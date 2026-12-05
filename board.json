@@ -527,7 +527,7 @@
       "isolated": false,
       "brief": "list --text shows parked; the Bolt README does not",
       "body": "## Seen (operator, 2026-12-05)\n\nFive python tasks carry `parked`, and `lym board list --text` shows it on each row, yet the board README rendered in Bolt shows nothing of it.\nReading the README, a parked task looks like any other draft or released task.\n\n## Idea\n\nThe README shows a park on the entry's own row, with its reason, as `list --text` does,\nand marks an entry parked by its project with that project's name.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-05T19:29:46Z",
       "revised": "2026-12-05T20:11:35Z",
       "released": "2026-12-05T18:32:34Z",
@@ -705,6 +705,27 @@
       "body": "The arbiter of run orch-role-render-active ruled finding F6 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Accept the reached size (orch-role.md 44,672 to 36,553 bytes, plus the autonomy column cut) as the board entry's own per-task pointer rule makes it; the half-the-bytes figure is an aim, not a requirement.\n\nFollow-up, which the run does not wait on: File a board note for a new task that cuts the role further, such as a per-task signal that renders a request pointer only for a run that sets its key.\n",
       "created": "2026-12-05T20:17:01Z",
       "revised": "2026-12-05T20:17:01Z"
+    },
+    {
+      "id": 2400,
+      "handle": "E9",
+      "slug": "orch-role-cut-further",
+      "title": "The orch role reaches half its start bytes: request pointers only where a run sets the key",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "orch",
+        "heddle"
+      ],
+      "issues": [],
+      "depends_on": [
+        "orch-role-render-active"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (orch, 2026-12-05)\n\n`orch-role-render-active` aimed at about half the bytes an orch on a loomyard-like hub reads at start, and reached about 18% less: `orch-role.md` from 44,672 to 36,553 bytes, `role-autonomy.md` from 22,472 to 20,545.\nEvery request pointer (discussion-review, code-review, drift-judge, row reached) still renders on every hub, since each request key may be set per task.\n\n## Idea\n\nRender a request pointer only when the hub or a released task sets its key, read from the hub config and the board, so an orch reads only the request sections it can receive.\nThen look for the next largest sections an orch at start rarely needs and move them to files read on demand.",
+      "created": "2026-12-05T20:19:10Z",
+      "revised": "2026-12-05T20:19:11Z"
     }
   ],
   "prime_owner": "neve",
