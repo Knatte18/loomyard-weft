@@ -1,0 +1,23 @@
+## Goal
+
+```markdown
+## Seen (board tidy 20261205T111428Z)
+
+In the `area-abi9-proof` landing, `internal/gateslot TestWaiters_DescribeEveryWaiterWhoseTicketIsHeld` and `internal/kwinplace TestAcquireWithin` (tier2) failed the landing gate and passed on a second run of the same head.
+
+## Idea
+
+Find the timing either test depends on under load and make it hold on the first run.
+```
+
+## Scope
+
+## Decisions
+
+## Constraints
+
+## Auto-mode assumptions
+
+## Open risks
+
+## Acceptance criteria
