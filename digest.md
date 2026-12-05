@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:25:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:27:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T15 pytest-counter
+
+- 12-05 14:27 board-write by ly:orch: changed T15 pytest-counter: status running · Weave · Weaver → none
+- 12-05 13:28 settle by ly:orch: hold: operator 2026-12-05 stopped the python project until the language-as-config design lands; this run had already started when its task went back to draft, because operator stopped P1 python work until language-as-config lands
+- 12-05 13:13 board-write by ly:orch: changed T15 pytest-counter: status running · Plan-Write → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
+- 12-05 13:11 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:33 board-write by ly:orch: changed T15 pytest-counter: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
 
 ## report-landed-extract-hangs
 
@@ -152,13 +160,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F3 orch-exit-stops-or-relaunches
 
 - 12-05 13:36 board-write by ly:orch: created F3 orch-exit-stops-or-relaunches (note), because operator request 2026-12-05
-
-## pytest-counter
-
-- 12-05 13:28 settle by ly:orch: hold: operator 2026-12-05 stopped the python project until the language-as-config design lands; this run had already started when its task went back to draft, because operator stopped P1 python work until language-as-config lands
-- 12-05 13:13 board-write by ly:orch: changed T15 pytest-counter: status running · Plan-Write → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
-- 12-05 13:11 run-start by ly:DOBBY: started the run's first pass
-- 12-05 12:33 board-write by ly:orch: changed T15 pytest-counter: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
 
 ## full-arbiter-rulings
 
