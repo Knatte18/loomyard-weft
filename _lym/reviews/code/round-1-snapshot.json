@@ -7,5 +7,6 @@
       "title": "Build (B): one shared renderer for gate lines that join every target",
       "digest": "c567efb5f471ea3ca0e3a72983f2579f9bbda34796a36e4aafa8d1d91c3513f1"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
