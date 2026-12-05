@@ -1,6 +1,6 @@
 # farmserve TestUpdate active-run case fails now and then in a landing gate
 
-`farmserve-update-grant-flake` · Task · bug, farm · running · Code-Burler-Review
+`farmserve-update-grant-flake` · Task · bug, farm · running · Code-Burler-Fix
 
 ## Seen (board tidy 20261205T162940Z)
 
