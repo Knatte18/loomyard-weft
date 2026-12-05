@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T18:57:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:03:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## language-table-plan
+
+- 12-05 19:03 run-start by ly:DOBBY: started the run's first pass
+- 12-05 14:30 board-write by ly:orch: changed T27 language-table-plan: released, status draft → none
+- 12-05 14:29 board-write by ly:orch: changed T27 language-table-plan: depends_on
+- 12-05 14:29 board-write by ly:orch: created T27 language-table-plan (task)
 
 ## triage-strand-guard
 
@@ -567,12 +574,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:52 run-start by ly:DOBBY: started the run's first pass
 - 12-05 13:22 board-write by ly:orch: changed T10 full-landing-rerun: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
 - 12-05 11:56 board-write by ly:orch: changed T10 full-landing-rerun: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
-
-## T27 language-table-plan
-
-- 12-05 14:30 board-write by ly:orch: changed T27 language-table-plan: released, status draft → none
-- 12-05 14:29 board-write by ly:orch: changed T27 language-table-plan: depends_on
-- 12-05 14:29 board-write by ly:orch: created T27 language-table-plan (task)
 
 ## report-landed-extract-hangs
 
