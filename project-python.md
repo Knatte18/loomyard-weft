@@ -1,6 +1,6 @@
 # P1 Python support in lym, with a Python glyph alphabet from quarry
 
-Rendered 2026-12-05 19:44 UTC; every age below is as of then.
+Rendered 2026-12-05 19:45 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`python`](design-python.md) · Age 9h · Owner `neve`
@@ -35,21 +35,21 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T27 | **Language table, part 3: plan checks, citations and loom fmt read the rows, and a literal scan** | [`language-table-plan`](design-language-table-plan.md) | darn · solid | landing · Finalize | neve | `B [2]` | 5h<br>5h | parsers, loom, webster, stencil, docs, quarry |
+| T27 | **Language table, part 3: plan checks, citations and loom fmt read the rows, and a literal scan** | [`language-table-plan`](design-language-table-plan.md) | darn · solid | Friction-Reflect | neve | `B [2]` | 5h<br>5h | parsers, loom, webster, stencil, docs, quarry |
 
 ## Draft (5)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T17 | `draft` **Red-first for the python scoper: the base's code under the head's tests, judged from the JUnit file** | [`python-red-first`](design-python-red-first.md)<br>[Sketch](decision-python-red-first.md) | jacquard · lean | T27<br>E3<br>E4 |  |  | 7h<br>3m | gate |
+| T17 | `draft` **Red-first for the python scoper: the base's code under the head's tests, judged from the JUnit file** | [`python-red-first`](design-python-red-first.md)<br>[Sketch](decision-python-red-first.md) | jacquard · lean | T27<br>E3<br>E4 |  |  | 7h<br>4m | gate |
 | T18 | `draft` **The python farm toolchain, and a local run for any worktree toolchain the farm does not hold** | [`python-farm-toolchain`](design-python-farm-toolchain.md)<br>[Sketch](decision-python-farm-toolchain.md) | jacquard · lean | T17<br>T15<br>T4 |  |  | 7h<br>1h | farm, gate |
 | T19 | `draft` **A python hub's farm runs: uv.lock dependencies, wheel sends and the python farm language** | [`python-farm-deps`](design-python-farm-deps.md)<br>[Sketch](decision-python-farm-deps.md) | jacquard · lean | T18 |  |  | 7h<br>1h | farm, gate, docs |
 | T20 | `draft` **docs/python-hub.md and the python lines of docs/gate-farm.md** | [`python-hub-docs`](design-python-hub-docs.md)<br>[Sketch](decision-python-hub-docs.md) | darn · docs | T19 |  |  | 7h<br>1h | docs |
-| T21 | `draft` **Python plans: quarry v0.5.0's Python glyphs in plan checks, citations and card scope** | [`python-plan-glyphs`](design-python-plan-glyphs.md)<br>[Sketch](decision-python-plan-glyphs.md) | jacquard · lean | T20<br>T27<br>T9 |  |  | 7h<br>28m | quarry, parsers, loom, webster, gate |
+| T21 | `draft` **Python plans: quarry v0.5.0's Python glyphs in plan checks, citations and card scope** | [`python-plan-glyphs`](design-python-plan-glyphs.md)<br>[Sketch](decision-python-plan-glyphs.md) | jacquard · lean | T20<br>T27<br>T9 |  |  | 7h<br>29m | quarry, parsers, loom, webster, gate |
 
 ## Enhancements (2)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Sweep the Go literals left outside the language table**<br>• webster, weaver, gatecli, failuretrace and testcover still assume go.mod | [`language-literal-sweep`](design-language-literal-sweep.md) | T27 |  | 19m<br>19m | gate, webster, weaver, friction |
-| E4 |  | **C# card seeds follow the csharp plan kind**<br>• CardCSharpSeeds stays ungated after language-table-plan; D3 asked for it behind the plan kind | [`csharp-seeds-by-plan-kind`](design-csharp-seeds-by-plan-kind.md) | T27 |  | 9m<br>9m | parsers, dotnet, gate |
+| E3 |  | **Sweep the Go literals left outside the language table**<br>• webster, weaver, gatecli, failuretrace and testcover still assume go.mod | [`language-literal-sweep`](design-language-literal-sweep.md) | T27 |  | 20m<br>20m | gate, webster, weaver, friction |
+| E4 |  | **C# card seeds follow the csharp plan kind**<br>• CardCSharpSeeds stays ungated after language-table-plan; D3 asked for it behind the plan kind | [`csharp-seeds-by-plan-kind`](design-csharp-seeds-by-plan-kind.md) | T27 |  | 10m<br>10m | parsers, dotnet, gate |
