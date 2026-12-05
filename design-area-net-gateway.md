@@ -29,5 +29,9 @@ Questions the design answers:
 
 - Claude's own API: through the proxy or as a fixed exit.
 - HTTPS shows the proxy only the host, not the path: whether that is enough beside the hooks' log, without opening the TLS.
-- How the area keeps every other connection out, since Landlock cannot filter by address: a network namespace, for one.
+- How the area keeps every other connection out.
+  Preferred, with no network namespace: Landlock's TCP rules, which filter by port and not by address,
+  let an area process connect to the proxy's port alone,
+  and the area's seccomp filter refuses UDP and raw sockets, so DNS and other traffic outside TCP stays shut.
+  The gap left is any other host that listens on that same port.
 - How the log is read and kept, beside the event record.
