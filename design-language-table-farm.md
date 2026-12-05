@@ -1,6 +1,6 @@
 # Language table, part 2: the farm's toolchain and dependency seams read the rows
 
-`language-table-farm` · Task · enhancement, farm, docs · running · Record-Write
+`language-table-farm` · Task · enhancement, farm, docs · running · Darn-Write
 
 Depends on: [`language-table-gate`](design-language-table-gate.md)
 
