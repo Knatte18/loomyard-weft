@@ -28,6 +28,12 @@ Decision: The writer runs the tier2 TestArea and tier3 TestAreaEngineSessions te
 
 Rationale: Booting the live hub's server inside an area while orch and agents run on it risks the hub; the two package tests prove ABI 9 behaviour.
 
+### Added after Discussion (parent, 2026-12-05): Landlock only in a child process
+
+Decision: Every test or probe that applies Landlock applies it only in a child process it starts itself, such as the area launcher or a small helper binary, never in the go test process or in any process of the live LYMHUB hub. No lym area start on this hub. Fixes stay within the Stage 1 area code in internal/areaengine and internal/areacli; nothing outside them starts restricting itself.
+
+Rationale: Operator 2026-12-05: Landlock is new on Neve (kernel 7.3) and its behaviour is not yet known; it is to be proven in a closed area with a small binary first, so a wrong ruleset cannot lock down lym.
+
 ## Constraints
 
 ## Auto-mode assumptions
