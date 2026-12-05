@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T18:01:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T18:01:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## full-triage-agent
 
+- 12-05 18:01 settle by arbiter: circling continue: Discussion-Bouncer round 1, because F6 settled by an arbiter decision from the board entry's dated operator decision (orch keeps depends_on; the agent releases only a task the depends_on rule leaves empty). F1 and F2 are BLOCKING and open in the ledger, fixed by the round-1 fixer but not yet re-reviewed, so an accept is held at full; round 2 re-reviews the fixes and the record's alignment with the decision.
 - 12-05 18:01 settle by arbiter: decision add: The orch keeps depends_on; the triage agent releases only a task that needs none, because The entry's dated operator decision names overlap and depends_on as the orch's, so the agent setting them under the orch's later override contradicts it; the Idea, which is not an operator decision but is the entry's design, has the agent release. Releasing only tasks the depends_on rule leaves empty keeps both: the agent makes no depends_on call, the orch's existing pass releases every draft task with its depends_on, and a line of independent notes still settles without waking the orch. This narrows D4 and widens nothing.
 - 12-05 18:01 settle by ly:orch: decision add: The triage agent leaves its tasks draft; the orch sets depends_on and releases; A create write refuses a removed note carrying outsider_text, because The entry's operator decisions (2026-12-05) keep overlap and depends_on with the orch, and F1 shows the board drafts a task made from a note even when the same write sets a null status, so the agent cannot release without a board change. Path (c) needs no board change and is the narrower reading at full autonomy.; Store.MergeTasks carries a removed entry's outsider_text onto the kept entry, so checking the kept note alone lets an outsider-marked task through. The fix keeps the guard whole within the entry's scope.
 - 12-05 17:39 run-start by ly:DOBBY: started the run's first pass
