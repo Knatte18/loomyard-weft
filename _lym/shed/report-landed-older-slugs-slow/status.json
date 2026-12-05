@@ -1,11 +1,11 @@
 {
-  "current_producer": "Record-Write",
+  "current_producer": "Drift-Baseline",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Record-Write",
-    "last": "Preflight → done",
+    "now": "Drift-Baseline",
+    "last": "Record-Write → done",
     "wait": ""
   },
   "history": [
@@ -15,6 +15,13 @@
       "output": "",
       "at": "2026-12-05T15:02:43Z",
       "started_at": "2026-12-05T15:02:43Z"
+    },
+    {
+      "producer": "Record-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/report-landed-older-slugs-slow/_lym/discussion/decision-record.md",
+      "at": "2026-12-05T15:02:45Z",
+      "started_at": "2026-12-05T15:02:45Z"
     }
   ],
   "product": {
