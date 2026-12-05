@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-05T18:17:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T7 full-triage-agent
+## S1 full-triage-agent
 
+- 12-05 18:17 board-write by operator: changed S1 full-triage-agent: handle T7 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-05 18:17 board-write by operator: changed T7 full-triage-agent: discussed, record_body_sha256
 - 12-05 18:12 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-05 18:12 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
