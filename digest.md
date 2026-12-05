@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T20:19:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T20:19:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E9 orch-role-cut-further
 
+- 12-05 20:19 board-write by ly:orch: changed E9 orch-role-cut-further: depends_on
 - 12-05 20:19 board-write by ly:orch: created E9 orch-role-cut-further (note)
 
 ## orch-role-render-active
