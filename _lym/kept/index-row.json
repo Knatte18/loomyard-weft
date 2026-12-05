@@ -1,0 +1,17 @@
+{
+  "slug": "language-table-farm",
+  "handle": "T26",
+  "title": "Language table, part 2: the farm's toolchain and dependency seams read the rows",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "83bdab2c191a5177250d5a54c624eb2e63b6fd1d",
+  "landing_time": "2026-12-05T19:03:44Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
