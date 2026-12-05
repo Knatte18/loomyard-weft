@@ -1406,3 +1406,4 @@
 {"time":"2026-12-05T16:46:03.489727142Z","id":"05d18e9fdc2e4a46","machine":"neve","actor":"ly:orch","handle":"F5","slug":"area-web-hook-log","kind":"board-write","what":"created F5 area-web-hook-log (note)","why":""}
 {"time":"2026-12-05T16:46:04.523594981Z","id":"8d77dfa9016e67bb","machine":"neve","actor":"ly:orch","handle":"F6","slug":"area-web-per-role","kind":"board-write","what":"created F6 area-web-per-role (note)","why":""}
 {"time":"2026-12-05T16:46:05.873727902Z","id":"16e9e2b674622383","machine":"neve","actor":"ly:orch","handle":"F7","slug":"area-contract-show","kind":"board-write","what":"created F7 area-contract-show (note)","why":""}
+{"time":"2026-12-05T16:46:07.061530506Z","id":"69b04885fb1a3db2","machine":"neve","actor":"ly:orch","handle":"T1","slug":"area-access-design","kind":"board-write","what":"removed T1 area-access-design","why":""}

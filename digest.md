@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T16:46:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T16:46:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 area-access-design
+
+- 12-05 16:46 board-write by ly:orch: removed T1 area-access-design
+- 12-05 16:45 settle by ly:orch: cancel --remove
+- 12-05 16:45 board-write by operator: changed T1 area-access-design: status running · Discussion-Write → draft
+- 12-05 16:44 run-start by ly:DOBBY: started the run's first pass
+- 12-05 16:44 board-write by ly:orch: changed T1 area-access-design: released, status draft → none
+- 12-05 16:44 board-write by ly:orch: created T1 area-access-design (task); merged F3 area-contract-show into area-access-design; merged F4 area-net-gateway into area-access-design
 
 ## F7 area-contract-show
 
@@ -43,14 +52,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:32 board-write by ly:orch: changed T11 full-piecer: released, status draft → none
 - 12-05 14:32 board-write by ly:orch: changed T11 full-piecer: body
 - 12-05 13:22 board-write by ly:orch: changed T11 full-piecer: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
-
-## area-access-design
-
-- 12-05 16:45 settle by ly:orch: cancel --remove
-- 12-05 16:45 board-write by operator: changed T1 area-access-design: status running · Discussion-Write → draft
-- 12-05 16:44 run-start by ly:DOBBY: started the run's first pass
-- 12-05 16:44 board-write by ly:orch: changed T1 area-access-design: released, status draft → none
-- 12-05 16:44 board-write by ly:orch: created T1 area-access-design (task); merged F3 area-contract-show into area-access-design; merged F4 area-net-gateway into area-access-design
 
 ## full-knock-off
 
