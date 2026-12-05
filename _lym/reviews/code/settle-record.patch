@@ -1,0 +1,1832 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 22d468f14..e3b6e133f 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -28,7 +28,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/battencli/arm.go":               1223,
+ 	"internal/battencli/wire.go":              1778,
+ 	"internal/battenshed/innerrun.go":         1275,
+-	"internal/beamcli/dobbydeps.go":           1573,
++	"internal/beamcli/dobbydeps.go":           1565,
+ 	"internal/boardcli/cli.go":                1599,
+ 	"internal/boardengine/render.go":          1164,
+ 	"internal/boardengine/store.go":           1364,
+diff --git a/docs/overview.md b/docs/overview.md
+index c095fc697..bbc2a072e 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -2155,6 +2155,18 @@ Four per-task settings, read up a note's board chain as `beam.autonomy` is, deci
+ 
+ The worktree-wide `beam.triage_wait_h` is the age at which a dobby lists a covered note due, and the orch's own value is the age past which it takes a covered note it still finds.
+ 
++The hand-backs, chases, run notices, landing notices and lym settles a dobby sends its orch each carry an event class:
++`hand-back`, `chase`, `run-notice`, `landing` or `lym-settle`.
++A hand-back and a chase always wake the orch.
++The line of a run that ended without landing and a motif run's Sketch line are hand-backs.
++The gate-hold notice is a run notice that always wakes the orch.
++For a run at `full`, the worktree-wide `beam.orch_wake_batched` of the run's parent worktree lists the batchable classes,
++`run-notice`, `landing` and `lym-settle`, that go to the dobby's batched report in place of a wake; its default is `landing,lym-settle`.
++A batched event is recorded in the hub's event record with its class, its beam and the delivery `batched`, and no line goes.
++Once per `beam.report_batch_min`, 60 by default, each dobby sends its orch one `[dobby report]` mail
++listing every batched event of its runs not yet reported, one line each with its run, class, actor and why, and sends nothing while there is none.
++Its mark of the reported event ids is a never-tracked cache under `.lym/beam/`.
++
+ The settlement table in `internal/stopclass` decides, per stop class or action and level, who settles the stop or takes the action.
+ Go branches ask it through `stopclass.Settle` and `stopclass.Decide`, and `orchengine.AutonomyTable` renders its action rows.
+ The orch's `role-autonomy.md` carries the same rendering, and a test keeps the block below equal to it.
+@@ -2184,7 +2196,7 @@ An `operator` cell at `full` is no ask: the orch holds the run or leaves the ent
+ | make a project, or set profile `wide` | operator | operator | operator |
+ | give an entry, when making it or later, a profile or a project whose block or project chain sets beam.autonomy or a triage key (beam.triage_cadence, beam.triage_types, beam.triage_batch_min or beam.triage_batch_count) | operator | operator | operator |
+ | set beam.autonomy, in a worktree's beam.yaml or a task's `run_settings` | operator | operator | operator |
+-| set beam.triage_cadence, beam.triage_types, beam.triage_batch_min or beam.triage_batch_count, in a worktree's beam.yaml or a task's `run_settings` | operator | operator | operator |
++| set beam.triage_cadence, beam.triage_types, beam.triage_batch_min or beam.triage_batch_count, in a worktree's beam.yaml or a task's `run_settings`, or beam.orch_wake_batched or beam.report_batch_min in a worktree's beam.yaml | operator | operator | operator |
+ | set any other per-worktree config key or `run_settings` key | operator | orch | orch |
+ | set a hub-wide config key | operator | operator | operator |
+ | end a pull request's review, or land a beam | operator | operator | operator |
+@@ -2194,6 +2206,10 @@ An `operator` cell at `full` is no ask: the orch holds the run or leaves the ent
+ | a Drift judge rules with the run's parent and never an operator interview; drift.judge_ask_parent decides at the level off | setting: drift.judge_ask_parent | lym | lym |
+ | post `[beam drained]` to the orch once a beam's work is done | none | lym | lym |
+ | post to Slack only the orch's replies that open with `[operator]` | none | lym | lym |
++| deliver a run event of a batchable class to the orch: at once, or in the batched report when beam.orch_wake_batched lists its class | orch | orch | setting: beam.orch_wake_batched |
++| the arbiter rules a decision finding the record does not settle, after the scope closed | none | none | lym |
++| grant one extra review round at the hard cap with an open BLOCKING finding | none | none | lym |
++| re-run a landing halted on transient failures only | none | none | lym |
+ <!-- /lym:autonomy-table -->
+ 
+ ## Execution stack (orchestration layers)
+diff --git a/internal/battencli/dobbyreading_test.go b/internal/battencli/dobbyreading_test.go
+index 5f2f55fe4..472d63e8b 100644
+--- a/internal/battencli/dobbyreading_test.go
++++ b/internal/battencli/dobbyreading_test.go
+@@ -133,6 +133,9 @@ func TestDobbyTasks_ReadsDependenciesAndParent(t *testing.T) {
+ 	if landed := bySlug["landed"]; landed.Parent != "" || landed.OwnedElsewhere {
+ 		t.Errorf("DobbyTasks() landed Parent, OwnedElsewhere = %q, %v; want none read for a done entry", landed.Parent, landed.OwnedElsewhere)
+ 	}
++	if member, landed := bySlug["beam-member"].BoardParent, bySlug["landed"].BoardParent; member != "beam-dep" || landed != "main" {
++		t.Errorf("DobbyTasks() BoardParent of a beam member and a prime entry = %q, %q; want %q, %q", member, landed, "beam-dep", "main")
++	}
+ }
+ 
+ func TestDobbyTasks_ComeInReleaseQueueOrder(t *testing.T) {
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index 932d8241a..a0eca0ea2 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -673,6 +673,7 @@ func laneBeam(tasks []boardengine.Task, project boardengine.Task) string {
+ // A released task is a task with an empty status.
+ // Released tasks get their parent worktree and owner read.
+ // The other entries carry neither.
++// Every entry carries its board parent: the nearest open beam above it, and the prime's worktree when there is none.
+ // A released task also carries the machine of the adopt hold that holds it, none for the fix task of an adopt-fix hold.
+ // It carries the reason of the park it stands under too, its own or its project's.
+ // A parent or owner that does not read fails the whole read.
+@@ -710,6 +711,10 @@ func DobbyTasks(prime *lymcwd.Location, boardDir string, parents *DobbyParents)
+ 	views := make([]dobbyengine.TaskView, 0, len(tasks))
+ 	for _, task := range boardengine.QueueOrder(tasks) {
+ 		view := dobbyengine.TaskView{Slug: task.Slug, Kind: task.Kind, Status: task.Status, Front: task.Front, Project: task.Project}
++		view.BoardParent = boardengine.ParentBeam(tasks, task.Slug)
++		if view.BoardParent == "" {
++			view.BoardParent = prime.WorktreeName
++		}
+ 		if task.Kind == boardengine.KindProject && task.Lane != "" {
+ 			view.Lane, view.LaneBeam = task.Lane, laneBeam(tasks, task)
+ 		}
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index 16bf90e37..1cb54301f 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -467,10 +467,7 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 	notifyOrch := scopedOrchNotice(worktree, geom.Slug)
+ 	autonomy := &runAutonomyStamps{worktree: worktree, tick: settings, post: notifyOrch}
+ 	runNotices := battencli.DobbyRunNotices(prime, pause.RecordPath, quiet)
+-	runNotices.Post = func(_ context.Context, slug, line string) error {
+-		stamped := autonomy.stamp(slug, line)
+-		return requirePosted(orchcli.NotifyRunFrom(worktree, geom.Slug, dobbyProgram, runNoticeTags(slug), stamped))
+-	}
++	runNotices.Post = runNoticePost(worktree, geom.Slug, autonomy)
+ 	deps := dobbyengine.Deps{
+ 		Now:        time.Now,
+ 		Awake:      pauserecord.MonotonicAwake(),
+@@ -567,6 +564,7 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 			return coverage.Covered, err
+ 		},
+ 		RunNotices:    runNotices,
++		Report:        dobbyReportDeps(notifyOrch, autonomy),
+ 		WaitReminders: waitReminderDeps(prime, worktree, geom.Slug, pause.RecordPath, dirs),
+ 		Severe:        severeDeps(prime, worktree, geom.Slug, autonomy),
+ 		LandNotice: func(slug string) (bool, error) {
+@@ -1107,13 +1105,7 @@ func slackProgramPost(prime, worktree *lymcwd.Location, slug string) func(contex
+ // autonomy reads each run's beam.autonomy level and stamps the chase lines with it.
+ func severeDeps(prime, worktree *lymcwd.Location, slug string, autonomy *runAutonomyStamps) dobbyengine.SevereDeps {
+ 	return dobbyengine.SevereDeps{
+-		Level: func(run string) (dobbyengine.AutonomyLevel, error) {
+-			level, read := autonomy.readLevelInTick(run)
+-			if !read {
+-				return level, fmt.Errorf("the %s of run %s does not read", autonomyName(), run)
+-			}
+-			return level, nil
+-		},
++		Level: autonomy.readLevelOrError,
+ 		Slack: slackProgramPost(prime, worktree, slug),
+ 		// Untagged, so no run notice replaces an unread chase line.
+ 		Orch: func(_ context.Context, run, line string) error {
+diff --git a/internal/beamcli/dobbyevents.go b/internal/beamcli/dobbyevents.go
+index 684af62b0..271238b04 100644
+--- a/internal/beamcli/dobbyevents.go
++++ b/internal/beamcli/dobbyevents.go
+@@ -1,9 +1,12 @@
+-// dobbyevents.go holds two seams of the dobby's wiring that reach out of the process:
+-// the line to the orch, and the hub event recorder that names the dobby as actor.
++// dobbyevents.go holds the seams of the dobby's wiring that carry its run events out of the process:
++// the lines to the orch, the batched report and the hub event recorder that names the dobby as actor.
+ 
+ package beamcli
+ 
+ import (
++	"context"
++	"fmt"
++
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/hubevents"
+@@ -19,16 +22,44 @@ func scopedOrchNotice(worktree *lymcwd.Location, slug string) func(line string)
+ 	}
+ }
+ 
++// runNoticePost returns the post of one run notice to the nearest live orch.
++// The dobby of the beam beamSlug, in worktree, signs it.
++// The notice is stamped with its run's autonomy and tagged with the run's slug.
++func runNoticePost(worktree *lymcwd.Location, beamSlug string, autonomy *runAutonomyStamps) func(ctx context.Context, slug, line string) error {
++	return func(_ context.Context, slug, line string) error {
++		stamped := autonomy.stamp(slug, line)
++		return requirePosted(orchcli.NotifyRunFrom(worktree, beamSlug, dobbyProgram, runNoticeTags(slug), stamped))
++	}
++}
++
++// dobbyReportDeps returns the seams of the dobby's batched report.
++// autonomy reads each run's level, and notifyOrch posts the report mail to the nearest live orch.
++func dobbyReportDeps(notifyOrch func(line string) error, autonomy *runAutonomyStamps) dobbyengine.ReportDeps {
++	return dobbyengine.ReportDeps{
++		Level: autonomy.readLevelOrError,
++		Post:  func(_ context.Context, mail string) error { return notifyOrch(mail) },
++	}
++}
++
++// readLevelOrError reads the autonomy level of the run slug from the tick's board reading, and a failed read as an error.
++func (s *runAutonomyStamps) readLevelOrError(slug string) (dobbyengine.AutonomyLevel, error) {
++	level, read := s.readLevelInTick(slug)
++	if !read {
++		return level, fmt.Errorf("the %s of run %s does not read", autonomyName(), slug)
++	}
++	return level, nil
++}
++
+ // dobbyEventRecorder returns the recorder that appends the dobby's events to the event record of the Bolt at boardDir.
+ // The hub at hubRoot names the dobby of the beam slug, empty for the prime's, as the actor of each draft with none.
+ func dobbyEventRecorder(hubRoot, boardDir, slug string) dobbyengine.EventRecorder {
+-	return func(drafts ...hubevents.Draft) {
++	return func(drafts ...hubevents.Draft) error {
+ 		actor := dobbyActor(hubRoot, slug)
+ 		for i := range drafts {
+ 			if drafts[i].Actor == "" {
+ 				drafts[i].Actor = actor
+ 			}
+ 		}
+-		boardengine.RecordEvents(boardDir, drafts...)
++		return boardengine.RecordEvents(boardDir, drafts...)
+ 	}
+ }
+diff --git a/internal/beamsetting/beamsetting.go b/internal/beamsetting/beamsetting.go
+index 905eee982..85770df16 100644
+--- a/internal/beamsetting/beamsetting.go
++++ b/internal/beamsetting/beamsetting.go
+@@ -3,6 +3,8 @@
+ // beam.window_placement, beam.plan_ahead, beam.gate_host, beam.account and beam.task_account are per-task settings too.
+ // So are the four triage settings.
+ // They are beam.triage_cadence, beam.triage_types, beam.triage_batch_min and beam.triage_batch_count.
++// It also names the two worktree-wide keys of the dobby's batched report.
++// They are beam.orch_wake_batched and beam.report_batch_min.
+ // Every package that reads, writes or refuses one of them takes its name from here, so each is declared once.
+ // It also reads the forms an account value is written in.
+ // Every validator of beam.account and of a board entry's account field takes those same forms.
+@@ -53,6 +55,15 @@ const (
+ 	TriageBatchCountKey = "triage_batch_count"
+ )
+ 
++// The worktree-wide keys of the dobby's batched report, which a worktree's beam.yaml sets and no run's run_settings does.
++const (
++	// OrchWakeBatchedKey lists the batchable event classes the batched report carries, as one comma-separated text.
++	// It applies to the runs at full autonomy under the worktree, whose dobby sends the report in place of a wake.
++	OrchWakeBatchedKey = "orch_wake_batched"
++	// ReportBatchMinKey is the minutes between two batched reports of a worktree's dobby.
++	ReportBatchMinKey = "report_batch_min"
++)
++
+ // TaskKeys returns the keys of beam.yaml's per-task settings.
+ func TaskKeys() []string {
+ 	return []string{
+diff --git a/internal/boardengine/events.go b/internal/boardengine/events.go
+index d4138c734..5d52d6599 100644
+--- a/internal/boardengine/events.go
++++ b/internal/boardengine/events.go
+@@ -132,10 +132,11 @@ func AppendReplayLosses(boardDir, actor string, losses []fabricengine.ReplayLoss
+ }
+ 
+ // RecordEvents appends drafts to the hub's event record in the Bolt checkout at boardDir and starts the board's pusher.
+-// It takes the board write lock with a bounded wait, and a failed record is logged and never fails its caller.
++// It takes the board write lock with a bounded wait.
++// A failed record is logged and returned for a caller that acts on it, and fails nothing else.
+ // BOARD_SKIP_GIT writes the lines and commits nothing.
+-func RecordEvents(boardDir string, drafts ...hubevents.Draft) {
+-	eventRecorder(boardDir, ApplySkipEnv(Config{}).SkipGit, true).Append(drafts...)
++func RecordEvents(boardDir string, drafts ...hubevents.Draft) error {
++	return eventRecorder(boardDir, ApplySkipEnv(Config{}).SkipGit, true).Append(drafts...)
+ }
+ 
+ // replayLossText words what a replay did not apply of the local change loss names.
+diff --git a/internal/dobbyengine/config.go b/internal/dobbyengine/config.go
+index dcc092e59..3a929f7c0 100644
+--- a/internal/dobbyengine/config.go
++++ b/internal/dobbyengine/config.go
+@@ -14,6 +14,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/stopclass"
+ )
+ 
+@@ -152,6 +153,11 @@ type Config struct {
+ 	// TriageWaitH is the hours a covered note waits since its creation before the triage line lists it as due.
+ 	// Each dobby reads its own worktree's value, and the orch reads its own worktree's value.
+ 	TriageWaitH int `yaml:"triage_wait_h"`
++	// OrchWakeBatched is beam.orch_wake_batched, a comma-separated list of batchable event classes.
++	// The runs at full autonomy under the worktree leave the events of those classes to the dobby's batched report.
++	OrchWakeBatched string `yaml:"orch_wake_batched"`
++	// ReportBatchMin is beam.report_batch_min, the minutes between two batched reports of the dobby.
++	ReportBatchMin int `yaml:"report_batch_min"`
+ }
+ 
+ // ConfigSpec returns beam's layered-load spec: a per-worktree module.
+@@ -187,6 +193,8 @@ func ConfigSpec() configengine.Spec {
+ 			IntakeIntervalMinKey:     configengine.CategoryNone,
+ 			TriageWaitHKey:           configengine.CategoryNone,
+ 
++			beamsetting.OrchWakeBatchedKey:  configengine.CategoryNone,
++			beamsetting.ReportBatchMinKey:   configengine.CategoryNone,
+ 			beamsetting.TriageCadenceKey:    configengine.CategoryNone,
+ 			beamsetting.TriageTypesKey:      configengine.CategoryNone,
+ 			beamsetting.TriageBatchMinKey:   configengine.CategoryNone,
+@@ -203,7 +211,8 @@ func ConfigSpec() configengine.Spec {
+ // LoadConfig resolves beam.yaml strictly from the layer stack under dirs, since dobby only ever runs inside a hub.
+ // A negative value is refused, naming its key.
+ // So is a beam.gate_hold_factor that is negative or not finite, and a beam.gate_hold_min or beam.halt_chase_min below 1.
+-// So is a beam.intake_interval_min below 5 and a beam.triage_wait_h below 1.
++// So is a beam.intake_interval_min below 5, and a beam.triage_wait_h or beam.report_batch_min below 1.
++// So is a beam.orch_wake_batched naming a class other than run-notice, landing or lym-settle, the batchable ones.
+ // A resolved per-task key holding a value it does not take is refused too.
+ // beam.pull_request takes review, off or trail, and beam.land_notice takes on or off.
+ // beam.run_watch takes stops, rows or off, and beam.autonomy takes off, halts or full.
+@@ -253,11 +262,20 @@ func LoadConfig(dirs configengine.Dirs) (Config, error) {
+ 		{haltChaseMinKey, cfg.HaltChaseMin, 1},
+ 		{IntakeIntervalMinKey, cfg.IntakeIntervalMin, minIntakeIntervalMin},
+ 		{TriageWaitHKey, cfg.TriageWaitH, minTriageWaitH},
++		{beamsetting.ReportBatchMinKey, cfg.ReportBatchMin, 1},
+ 	} {
+ 		if key.value < key.least {
+ 			return Config{}, configengine.MarkInvalid(fmt.Errorf("config key %q is %d: must be at least %d; way forward: fix it with `lym config beam --set %s=<value>`", keyName(key.name), key.value, key.least, key.name))
+ 		}
+ 	}
++	// A hand-back or a chase batched would reach the operator through its chase's severe post before the orch saw it.
++	batchable := hubevents.BatchableClasses()
++	for _, class := range splitCommaList(cfg.OrchWakeBatched) {
++		if !slices.Contains(batchable, class) {
++			return Config{}, configengine.MarkInvalid(fmt.Errorf("config key %q names %s, which is no batchable event class: it lists only %s; way forward: fix it with `lym config beam --set %s=<classes>`",
++				keyName(beamsetting.OrchWakeBatchedKey), class, strings.Join(batchable, ", "), beamsetting.OrchWakeBatchedKey))
++		}
++	}
+ 	var perTask map[string]any
+ 	if err := yaml.Unmarshal(resolved, &perTask); err != nil {
+ 		return Config{}, configengine.MarkInvalid(fmt.Errorf("unmarshal beam config: %w", err))
+diff --git a/internal/dobbyengine/config_test.go b/internal/dobbyengine/config_test.go
+index a03b56fd5..5b2cb6945 100644
+--- a/internal/dobbyengine/config_test.go
++++ b/internal/dobbyengine/config_test.go
+@@ -34,6 +34,7 @@ func defaultsWith(change func(*Config)) Config {
+ 		TaskHeadroom: 500, AdoptFixTries: 3,
+ 		GateHoldFactor: 1.5, GateHoldMin: 90, HaltChaseMin: 10,
+ 		IntakeIntervalMin: 60, TriageWaitH: 24,
++		OrchWakeBatched: "landing,lym-settle", ReportBatchMin: 60,
+ 	}
+ 	change(&cfg)
+ 	return cfg
+@@ -107,6 +108,11 @@ func TestLoadConfig(t *testing.T) {
+ 		{name: "a triage_batch_min of 0 is refused naming the key", worktree: "triage_batch_min: 0\n", wantErr: []string{`"beam.triage_batch_min"`, "a whole number of at least 1", "lym config beam --set triage_batch_min="}},
+ 		{name: "a triage_batch_count of -1 is refused naming the key", local: "triage_batch_count: -1\n", wantErr: []string{`"beam.triage_batch_count"`, "a whole number of at least 0", "lym config beam --layer local --set triage_batch_count="}},
+ 		{name: "a triage_wait_h of 0 is refused naming the key in full", local: "triage_wait_h: 0\n", wantErr: []string{`"beam.triage_wait_h"`, "at least 1", "lym config beam --set triage_wait_h=<value>"}},
++		{name: "an orch_wake_batched of run-notice and a report_batch_min of 5 resolve as set", worktree: "orch_wake_batched: run-notice\nreport_batch_min: 5\n", want: defaultsWith(func(c *Config) { c.OrchWakeBatched, c.ReportBatchMin = "run-notice", 5 })},
++		{name: "an empty orch_wake_batched batches none", local: "orch_wake_batched: \"\"\n", want: defaultsWith(func(c *Config) { c.OrchWakeBatched = "" })},
++		{name: "an orch_wake_batched naming hand-back is refused naming the batchable classes", worktree: "orch_wake_batched: landing,hand-back\n", wantErr: []string{`"beam.orch_wake_batched"`, "names hand-back", "run-notice, landing, lym-settle", "lym config beam --set orch_wake_batched=<classes>"}},
++		{name: "an orch_wake_batched naming chase is refused naming the batchable classes", local: "orch_wake_batched: chase\n", wantErr: []string{`"beam.orch_wake_batched"`, "names chase", "run-notice, landing, lym-settle"}},
++		{name: "a report_batch_min of 0 is refused naming the key in full", worktree: "report_batch_min: 0\n", wantErr: []string{`"beam.report_batch_min"`, "at least 1", "lym config beam --set report_batch_min=<value>"}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 83d1a6253..a09dc3dbb 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -173,7 +173,7 @@
+ //     A spawn that fails takes no slot and is a failing pass of the run.
+ //   - RunState.Park counts the spawned resumes, and the count resets once the run reads unparked or a dependency pending.
+ //     After Deps.ParkResumeCap resumes with the mark still committed the dobby resumes it no more,
+-//     and posts one dead-driver notice naming the cap.
++//     and sends one dead-driver run notice naming the cap, posted or batched as the batched report below decides.
+ //     Its way forward is `lym loom goto --to <row>` to the run's own row in the task worktree, then `lym loom resume`.
+ //
+ // The plan-ahead start:
+@@ -238,6 +238,7 @@
+ //     The marker RunNotices.MarkerPath names keeps the keys, and the state record keeps the child's state,
+ //     so a re-exec sends no notice twice.
+ //   - RunNotices.Post tags each notice with the run's slug, so a newer notice replaces one the orch has not read.
++//   - A notice whose delivery reads batched, as the batched report below decides, is recorded and not posted.
+ //   - While an anchor change stands no notice goes.
+ //
+ // The wait reminders:
+@@ -403,8 +404,43 @@
+ //   - A landed line asks the orch for nothing:
+ //     a member landing under a recorded pull request gets the description rewrite.
+ //   - An owed line stays in the state record and is posted every tick until a post succeeds.
++//   - A landing line whose delivery reads batched is recorded as a batched landing event and not posted.
++//     Its memory is dropped only once that append succeeded; a failed one posts the line at once.
++//     A Sketch line and the line of a run that ended without landing are hand-backs, so both always go at once.
+ //   - A run first seen past its Land row gets no line, and a done board entry owes none by itself.
+ //
++// The batched report:
++//
++//   - The hand-backs, chases, run notices, landing notices and lym settles the dobby sends the orch
++//     each carry an event class.
++//     A halt it reads is a hand-back, a `[dobby chase]` line a chase, and a run notice a run-notice.
++//     The line of a run that landed is a landing, bar a motif run's Sketch line;
++//     that line and the line of a run that ended without landing are hand-backs.
++//     A stop lym or one of its cold agents settled alone is a lym-settle, which its own site records.
++//   - A hand-back, a chase and the gate-hold notice always wake the orch.
++//     Any other event of a batchable class asks the orch-wake settlement row at its run's level, read by Report.Level.
++//     At full the row hands the answer to the dobby's own `beam.orch_wake_batched`, the worktree that flushes the event:
++//     an event whose class it lists is batched, and every other wakes the orch.
++//   - A batched event is recorded in the hub's event record and no line goes;
++//     every event records its class, the dobby's worktree as its beam, and its delivery, batched or wake.
++//   - Every dobby runs the flush on its scheduling ticks, whatever its own level,
++//     at most once per `beam.report_batch_min`.
++//     It sends nothing while no batched event of its scope is unreported,
++//     so an event batched before the level changed, or by a run at full under a dobby at another level, still goes.
++//   - The scope is the events of the runs whose nearest open parent beam on the board is the dobby's worktree,
++//     the prime's for a run under no open beam;
++//     an event with no slug, or whose slug the board no longer holds, is in scope when its beam names the worktree.
++//     So is an event whose beam is a project the board holds as done.
++//     Only that beam's own mark knows which of its events were mailed.
++//   - A flush lists, in one mail through Report.Post, every batched event of its scope stamped from the mark's start
++//     whose id the mark does not hold, one line each with its run, class, actor and why.
++//     So a line another machine stamped earlier, which reaches the record by replay, is listed once.
++//   - The mark at Geometry.ReportMarkPath is a never-tracked cache.
++//     It holds the ids its mails listed that the record still holds, so the record's pruning bounds it.
++//     It advances only once the mail went out, so a failed post is tried again on the next tick.
++//     A fresh machine without it lists the events stamped from the dobby's start.
++//   - A flush that sends a mail records a report-flush event.
++//
+ // The run watch:
+ //
+ //   - Each scheduling tick reads every listed run:
+@@ -452,6 +488,7 @@
+ //     A tree or marker scan that fails still sends the notice, naming the tree as unreadable.
+ //   - The noticed holds are kept in State.Watches, so a re-exec sends no second line, and a failed post is retried.
+ //     A new hold, by another process or with another start, is noticed again.
++//   - A line that went out is recorded as a run-notice event; it always wakes the orch and is never batched.
+ //   - The stall chase runs earlier in the tick.
+ //     So under `beam.autonomy` halts or full, a hold whose gate stall's chase was sent gets no notice.
+ //     One hold sends one line.
+@@ -625,8 +662,9 @@
+ // The hub events:
+ //
+ //   - Deps.RecordEvents takes the drafts of the dobby's acts and readings, and a nil one records nothing.
+-//   - Dobby writes one for a run start, a landing it notices, a halt it reads, a chase, a severe post,
+-//     an intake start, an intake conclusion and a triage line, each at the site where the act is made.
++//     It returns the append's error, which only a batched event acts on.
++//   - Dobby writes one for a run start, a landing it notices, a halt it reads, a chase, a run notice, a severe post,
++//     a report mail, an intake start, an intake conclusion and a triage line, each at the site where the act is made.
+ //   - It leaves every draft's Actor empty, and the hub wiring names the dobby as actor.
+ //   - A halt is recorded once: RunState.HaltEvent keeps the halt's key, so a restart reads the same halt and writes nothing.
+ //   - The halt's What carries its settle stamp.
+diff --git a/internal/dobbyengine/events.go b/internal/dobbyengine/events.go
+index 86dedd808..053524fe4 100644
+--- a/internal/dobbyengine/events.go
++++ b/internal/dobbyengine/events.go
+@@ -4,24 +4,41 @@
+ package dobbyengine
+ 
+ import (
++	"errors"
+ 	"fmt"
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/hubevents"
+ )
+ 
+-// EventRecorder appends drafts to the hub's event record.
++// EventRecorder appends drafts to the hub's event record and returns the append's error.
+ // Dobby leaves each draft's Actor empty, and the recorder the hub wiring supplies names the dobby as actor.
+-// A recorder never fails its caller.
+-type EventRecorder func(drafts ...hubevents.Draft)
++// A recorder logs its own failure, so a caller that does not act on the error drops it.
++type EventRecorder func(drafts ...hubevents.Draft) error
++
++// errNoEventRecorder is the error of a run event recorded with no Deps.RecordEvents wired.
++var errNoEventRecorder = errors.New("dobbyengine: no event recorder is wired")
+ 
+ // recordEvent records one event of the given kind about the run slug, empty for an event about no run.
+-// A nil Deps.RecordEvents records nothing.
++// A nil Deps.RecordEvents records nothing, and a failed append is the recorder's to log.
+ func (d *daemon) recordEvent(kind, slug, what string) {
+ 	if d.deps.RecordEvents == nil {
+ 		return
+ 	}
+-	d.deps.RecordEvents(hubevents.Draft{Kind: kind, Entry: hubevents.Entry{Slug: slug}, What: what})
++	_ = d.deps.RecordEvents(hubevents.Draft{Kind: kind, Entry: hubevents.Entry{Slug: slug}, What: what})
++}
++
++// recordRunEvent records one run event of kind about the run slug, with its class and delivery,
++// and the dobby's worktree as the beam it serves.
++// It returns the append's error, and errNoEventRecorder when no recorder is wired,
++// so a caller that left a line to the record alone can send it at once instead.
++func (d *daemon) recordRunEvent(kind, slug, what, class, delivery string) error {
++	if d.deps.RecordEvents == nil {
++		return errNoEventRecorder
++	}
++	return d.deps.RecordEvents(hubevents.Draft{
++		Kind: kind, Entry: hubevents.Entry{Slug: slug}, What: what, Class: class, Beam: d.geom.WorktreeName, Delivery: delivery,
++	})
+ }
+ 
+ // eventText returns line without its leading bracketed tag, the part that tells the orch a line from operator input.
+@@ -65,6 +82,7 @@ func (d *daemon) noteHalt(slug string, child ChildReading) {
+ 	if settle == "" {
+ 		settle = "unstamped"
+ 	}
+-	d.recordEvent(hubevents.KindHalt, slug,
+-		fmt.Sprintf("read halt %s at %s: class %s, settle %s", halt.Key, child.CurrentProducer, halt.Class, settle))
++	_ = d.recordRunEvent(hubevents.KindHalt, slug,
++		fmt.Sprintf("read halt %s at %s: class %s, settle %s", halt.Key, child.CurrentProducer, halt.Class, settle),
++		hubevents.ClassHandBack, hubevents.DeliveryWake)
+ }
+diff --git a/internal/dobbyengine/events_test.go b/internal/dobbyengine/events_test.go
+index 35ccf97c3..0aed2c35a 100644
+--- a/internal/dobbyengine/events_test.go
++++ b/internal/dobbyengine/events_test.go
+@@ -95,7 +95,10 @@ func TestRecordEvents_DobbyActs(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			var drafts []hubevents.Draft
+-			tt.drive(t, func(recorded ...hubevents.Draft) { drafts = append(drafts, recorded...) })
++			tt.drive(t, func(recorded ...hubevents.Draft) error {
++				drafts = append(drafts, recorded...)
++				return nil
++			})
+ 
+ 			var got []string
+ 			for _, draft := range drafts {
+@@ -106,6 +109,9 @@ func TestRecordEvents_DobbyActs(t *testing.T) {
+ 				if draft.Kind == hubevents.KindHalt && draft.What != tt.wantHalt {
+ 					t.Errorf("halt event What = %q; want %q", draft.What, tt.wantHalt)
+ 				}
++				if draft.Kind == hubevents.KindHalt && (draft.Class != hubevents.ClassHandBack || draft.Delivery != hubevents.DeliveryWake) {
++					t.Errorf("halt event class and delivery = %q, %q; want %q, %q", draft.Class, draft.Delivery, hubevents.ClassHandBack, hubevents.DeliveryWake)
++				}
+ 			}
+ 			slices.Sort(got)
+ 			if diff := cmp.Diff(tt.want, got); diff != "" {
+diff --git a/internal/dobbyengine/gatehold.go b/internal/dobbyengine/gatehold.go
+index 2983c151d..2026e814e 100644
+--- a/internal/dobbyengine/gatehold.go
++++ b/internal/dobbyengine/gatehold.go
+@@ -17,6 +17,7 @@ import (
+ 	"strings"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ )
+@@ -114,11 +115,13 @@ func (d *daemon) gateHolds(ctx context.Context, now time.Time) {
+ 				continue
+ 			}
+ 			tree, marked := d.gateHoldProcesses(run.Slug, hold)
+-			if err := seams.Post(ctx, run.Slug, gateHoldLine(run.Slug, hold, bound, tree, marked)); err != nil {
++			line := gateHoldLine(run.Slug, hold, bound, tree, marked)
++			if err := seams.Post(ctx, run.Slug, line); err != nil {
+ 				d.gateHoldPosts.Fail(run.Slug, "dobbyengine: a gate-hold notice did not go out", "slug", run.Slug, "error", err)
+ 				continue
+ 			}
+ 			d.gateHoldPosts.Recover(run.Slug, "dobbyengine: the gate-hold notices go out again", "slug", run.Slug)
++			_ = d.recordRunEvent(hubevents.KindRunNotice, run.Slug, eventText(line), hubevents.ClassRunNotice, hubevents.DeliveryWake)
+ 			kept = append(kept, key)
+ 		}
+ 		if slices.Equal(kept, noticed) {
+diff --git a/internal/dobbyengine/geometry.go b/internal/dobbyengine/geometry.go
+index 3ead93024..495df662a 100644
+--- a/internal/dobbyengine/geometry.go
++++ b/internal/dobbyengine/geometry.go
+@@ -53,6 +53,8 @@ type Geometry struct {
+ 	StatePath string
+ 	// ListingPath is the Listing record under the worktree's `.lym/beam/` directory.
+ 	ListingPath string
++	// ReportMarkPath is the batched report's mark under the worktree's `.lym/beam/` directory; empty sends no report.
++	ReportMarkPath string
+ 	// LogPath is the daemon's log file under the worktree's `.lym/beam/` directory.
+ 	LogPath string
+ 	// OutPath is the file under the worktree's `.lym/beam/` directory that the detached dobby's stdout and stderr go to.
+diff --git a/internal/dobbyengine/landnotice.go b/internal/dobbyengine/landnotice.go
+index 77ec0aa41..f2097ba97 100644
+--- a/internal/dobbyengine/landnotice.go
++++ b/internal/dobbyengine/landnotice.go
+@@ -2,6 +2,7 @@
+ // It goes out once a run seen ahead of its Land row lands or ends without landing.
+ // It goes only when the run's beam.land_notice setting read on, as read ahead of Land or, when that never read, after it.
+ // A landed motif run's line goes whatever beam.land_notice reads, since nothing else follows up the Sketch it leaves.
++// A landing line under the batched report is recorded as a batched event in place of its post.
+ 
+ package dobbyengine
+ 
+@@ -29,6 +30,10 @@ type LandNoticeState struct {
+ 	Read bool `json:"read,omitempty"`
+ 	// Line is the notice decided and not yet posted, posted again at each tick until a post succeeds.
+ 	Line string `json:"line,omitempty"`
++	// Class is the event class of the decided line, landing or hand-back.
++	// It is hand-back for a run that ended without landing and for a landed motif run's Sketch line.
++	// A memory an older binary wrote holds none: its line wakes the orch and its event records no class.
++	Class string `json:"class,omitempty"`
+ 	// ClearOwed is set only by a state record an older binary wrote, once it had posted the run's line.
+ 	// This binary never sets it; a run past Land that holds it owes nothing and is forgotten.
+ 	ClearOwed bool `json:"clear_owed,omitempty"`
+@@ -141,11 +146,12 @@ func rememberRuns(memory map[string]LandNoticeState, runs []RunView, requests ma
+ 		memory[run.Slug] = note
+ 		switch {
+ 		case run.Motif && run.Landed:
+-			note.Line = sketchNoticeLine(run)
++			// A hand-back always wakes the orch, which has the Sketch to follow up.
++			note.Line, note.Class = sketchNoticeLine(run), hubevents.ClassHandBack
+ 		case !note.read():
+ 			continue
+ 		case note.Requested:
+-			note.Line = landNoticeLine(run)
++			note.Line, note.Class = landNoticeLine(run), landNoticeClass(run)
+ 		}
+ 		if !note.owed() {
+ 			delete(memory, run.Slug)
+@@ -160,7 +166,10 @@ func rememberRuns(memory map[string]LandNoticeState, runs []RunView, requests ma
+ 	}
+ }
+ 
+-// settleLandNotices posts each owed line through Deps.Notice and drops a memory once it owes nothing.
++// settleLandNotices settles each owed line and drops a memory once it owes nothing.
++// A landing line whose delivery reads batched is recorded as a batched landing event in place of a post;
++// an append that fails leaves it to the post.
++// Any other line is posted through Deps.Notice and recorded as a wake.
+ // A failed post keeps the line for the next tick, with no cap on the tries, and is logged once per episode.
+ func (d *daemon) settleLandNotices(ctx context.Context, now time.Time) {
+ 	record, _, err := ReadState(d.geom.StatePath)
+@@ -173,17 +182,31 @@ func (d *daemon) settleLandNotices(ctx context.Context, now time.Time) {
+ 		if !note.owed() {
+ 			continue
+ 		}
++		if d.batchEvent(hubevents.KindLanding, slug, eventText(note.Line), note.Class) {
++			d.logLine(now, "land notice "+slug+" batched: "+note.Line)
++			d.dropLandNotice(slug)
++			continue
++		}
+ 		if err := d.deps.Notice(ctx, note.Line); err != nil {
+ 			d.landNoticePosts.Fail(slug, "dobbyengine: the landing notice did not go out; it stays owed for the next tick", "slug", slug, "error", err)
+ 			continue
+ 		}
+ 		d.landNoticePosts.Recover(slug, "dobbyengine: the owed landing notice went out", "slug", slug)
+ 		d.logLine(now, "land notice "+slug+": "+note.Line)
+-		d.recordEvent(hubevents.KindLanding, slug, eventText(note.Line))
++		_ = d.recordRunEvent(hubevents.KindLanding, slug, eventText(note.Line), note.Class, hubevents.DeliveryWake)
+ 		d.dropLandNotice(slug)
+ 	}
+ }
+ 
++// landNoticeClass is the event class of a run's landing notice.
++// It is landing for a run that landed, and hand-back for one that ended without landing, which the orch must look at.
++func landNoticeClass(run RunView) string {
++	if run.Landed {
++		return hubevents.ClassLanding
++	}
++	return hubevents.ClassHandBack
++}
++
+ // dropLandNotice drops slug's landing-notice memory.
+ func (d *daemon) dropLandNotice(slug string) {
+ 	err := UpdateState(d.geom.StatePath, func(s *State) error {
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index c9cf522aa..144ab2465 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -201,6 +201,8 @@ type Deps struct {
+ 	RecordEvents EventRecorder
+ 	// RunNotices are the seams the run notices of the runs this dobby drives read; a nil RunNotices.ReadChild sends none.
+ 	RunNotices RunNoticeDeps
++	// Report are the seams of the batched report: the run level a delivery is asked at and the report mail's post.
++	Report ReportDeps
+ 	// RunWatch are the seams of the run watch; a nil RunWatch.Level or RunWatch.Post watches nothing.
+ 	// The child it reads comes through RunNotices.ReadChild.
+ 	RunWatch RunWatchDeps
+@@ -287,7 +289,7 @@ func ReadsAsReexec(statePath string, pid int, startTicks string) (bool, error) {
+ // and an error after a re-exec posts a notice.
+ func Run(ctx context.Context, geom Geometry, deps Deps) error {
+ 	d := &daemon{
+-		geom: geom, deps: deps, probe: deps.ProbeInterval,
++		geom: geom, deps: deps, probe: deps.ProbeInterval, started: deps.Now(),
+ 		flights: map[string]flight{}, childSeen: map[string]time.Time{}, wasCovered: map[string]bool{}, liftPending: map[string]bool{},
+ 		handedOver: map[string]bool{},
+ 	}
+@@ -384,6 +386,10 @@ type daemon struct {
+ 	probe time.Duration
+ 	// startTicks is this process's start time, written beside every pid the dobby records.
+ 	startTicks string
++	// started is when this process started; a report mark made fresh lists the events stamped from it.
++	started time.Time
++	// reportFailures guards the batched report's reads, posts and mark writes by step.
++	reportFailures logger.EpisodeSet
+ 	// held is the dobby lock once taken, nil before.
+ 	held *lock.FileLock
+ 	// keptTidy and keptDescribe are the tidy and describer agents in flight the state record last showed.
+@@ -850,6 +856,7 @@ func (d *daemon) tick(ctx context.Context, now time.Time) error {
+ 		d.severeHalts(ctx, now)
+ 		d.waitReminders(ctx, now)
+ 		d.landNotices(ctx, now, d.listedRuns)
++		d.reportFlush(ctx, now)
+ 		d.runWatch(ctx, now)
+ 		d.gateHolds(ctx, now)
+ 		d.settleFronts(ctx)
+diff --git a/internal/dobbyengine/parked.go b/internal/dobbyengine/parked.go
+index c5945f341..1f81c3758 100644
+--- a/internal/dobbyengine/parked.go
++++ b/internal/dobbyengine/parked.go
+@@ -9,6 +9,7 @@ import (
+ 	"fmt"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/runfsm"
+ )
+ 
+@@ -19,7 +20,7 @@ type ParkState struct {
+ 	Closed bool `json:"closed,omitempty"`
+ 	// Resumes counts the resume passes spawned since the run last read unparked or with a dependency pending.
+ 	Resumes int `json:"resumes,omitempty"`
+-	// CapNoticed reports whether the notice of Resumes reaching the cap went out.
++	// CapNoticed reports whether the notice of Resumes reaching the cap went out or was left to the batched report.
+ 	CapNoticed bool `json:"cap_noticed,omitempty"`
+ }
+ 
+@@ -179,31 +180,36 @@ func (d *daemon) resumeParkedRuns(ctx context.Context, now time.Time) error {
+ 	return nil
+ }
+ 
+-// noticeParkResumeCap posts the dead-driver notice of a run still parked after the given number of resumes.
+-// It goes through the run notices' Post seam, else through Deps.Notice, and is recorded once it went out.
++// noticeParkResumeCap sends the dead-driver notice of a run still parked after the given number of resumes.
++// Under the batched report it is recorded as a batched run-notice event in place of a post.
++// Otherwise it goes through the run notices' Post seam, else through Deps.Notice, and is recorded as a wake.
++// Either way the cap is then remembered as noticed.
+ func (d *daemon) noticeParkResumeCap(ctx context.Context, run RunView, resumes int) {
+ 	row := run.Verdict.ParkedAt
+ 	line := fmt.Sprintf("%s %s: parked at %s; driver dead: resumed %d times, the cap of %d, with the park mark still committed; "+
+ 		"way forward: run `lym loom goto --to %s` in the task worktree, which clears the park mark and leaves the run paused, then `lym loom resume`",
+ 		runNoticePrefix, run.Slug, row, resumes, d.deps.ParkResumeCap, row)
+-	var err error
+-	switch {
+-	case d.deps.RunNotices.Post != nil:
+-		err = d.deps.RunNotices.Post(ctx, run.Slug, line)
+-	case d.deps.Notice != nil:
+-		err = d.deps.Notice(ctx, line)
+-	default:
+-		return
+-	}
+-	if err != nil {
+-		d.parkCapNotices.Fail(run.Slug, "dobbyengine: the parked run's resume-cap notice did not go out; the next tick tries again", "slug", run.Slug, "error", err)
+-		return
++	if !d.batchEvent(hubevents.KindRunNotice, run.Slug, eventText(line), hubevents.ClassRunNotice) {
++		var err error
++		switch {
++		case d.deps.RunNotices.Post != nil:
++			err = d.deps.RunNotices.Post(ctx, run.Slug, line)
++		case d.deps.Notice != nil:
++			err = d.deps.Notice(ctx, line)
++		default:
++			return
++		}
++		if err != nil {
++			d.parkCapNotices.Fail(run.Slug, "dobbyengine: the parked run's resume-cap notice did not go out; the next tick tries again", "slug", run.Slug, "error", err)
++			return
++		}
++		_ = d.recordRunEvent(hubevents.KindRunNotice, run.Slug, eventText(line), hubevents.ClassRunNotice, hubevents.DeliveryWake)
+ 	}
+ 	if err := d.updatePark(run.Slug, func(p *ParkState) { p.CapNoticed = true }); err != nil {
+-		d.parkCapNotices.Fail(run.Slug, "dobbyengine: the parked run's noticed resume cap could not be recorded; the next tick posts it again", "slug", run.Slug, "error", err)
++		d.parkCapNotices.Fail(run.Slug, "dobbyengine: the parked run's noticed resume cap could not be recorded; the next tick sends it again", "slug", run.Slug, "error", err)
+ 		return
+ 	}
+-	d.parkCapNotices.Recover(run.Slug, "dobbyengine: the parked run's resume-cap notice went out and is recorded", "slug", run.Slug)
++	d.parkCapNotices.Recover(run.Slug, "dobbyengine: the parked run's resume-cap notice is sent and recorded", "slug", run.Slug)
+ }
+ 
+ // updatePark applies mutate to the park memory of slug's run entry in the state record.
+diff --git a/internal/dobbyengine/reportflush.go b/internal/dobbyengine/reportflush.go
+new file mode 100644
+index 000000000..872e74ef1
+--- /dev/null
++++ b/internal/dobbyengine/reportflush.go
+@@ -0,0 +1,215 @@
++// reportflush.go holds the dobby's batched report.
++// It decides whether a run event of a batchable class wakes the orch or waits as a batched event.
++// It also flushes every batched event of the dobby's runs to the orch in one mail per beam.report_batch_min.
++
++package dobbyengine
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"slices"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/hubevents"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/stopclass"
++)
++
++// reportPrefix is the literal the report mail begins with, so the orch can tell the mail from operator input.
++const reportPrefix = "[dobby report]"
++
++// ReportDeps are the seams of the batched report, which the hub wiring gives to every dobby.
++type ReportDeps struct {
++	// Level reads the beam.autonomy level of the run slug, at which the settlement table's orch-wake row is asked.
++	// A failed read is an error, never a level; a nil Level reads no level, so every event wakes the orch.
++	Level func(slug string) (AutonomyLevel, error)
++	// Post sends one report mail to the nearest live orch; a nil Post sends no report.
++	Post func(ctx context.Context, mail string) error
++}
++
++// ReportMark is the batched report's memory, a never-tracked cache at Geometry.ReportMarkPath.
++type ReportMark struct {
++	// Since is when the mark was made, the dobby's start; the flush lists no event stamped before it.
++	Since time.Time `json:"since"`
++	// Flushed is when the last flush ended with nothing left to send.
++	Flushed time.Time `json:"flushed"`
++	// Reported holds the ids of the events a sent report listed that the event record still holds.
++	Reported []string `json:"reported,omitempty"`
++}
++
++// batchEvent records the event of kind and class about the run slug as batched when its delivery reads batched.
++// It reports whether it did, so the caller sends no line for it.
++// An append that fails reports false, and the caller sends the line at once.
++func (d *daemon) batchEvent(kind, slug, what, class string) bool {
++	if !d.deliversBatched(slug, class) {
++		return false
++	}
++	return d.recordRunEvent(kind, slug, what, class, hubevents.DeliveryBatched) == nil
++}
++
++// deliversBatched reports whether an event of class about the run slug goes to the batched report.
++// Only a batchable class that the dobby's own beam.orch_wake_batched lists can.
++// The settlement table's orch-wake row then answers at the run's level, and its setting verdict batches the event.
++// A level that does not read answers the row's unread column, and a beam.yaml that does not load batches nothing.
++func (d *daemon) deliversBatched(slug, class string) bool {
++	if !slices.Contains(hubevents.BatchableClasses(), class) {
++		return false
++	}
++	cfg, err := d.deps.LoadConfig()
++	if err != nil {
++		d.reportFailures.Fail("config", "dobbyengine: beam.yaml does not load, so every run event wakes the orch", "worktree", d.geom.WorktreeName, "error", err)
++		return false
++	}
++	d.reportFailures.Recover("config", "dobbyengine: beam.yaml loads again for the run events' delivery", "worktree", d.geom.WorktreeName)
++	if !slices.Contains(splitCommaList(cfg.OrchWakeBatched), class) {
++		return false
++	}
++	var level AutonomyLevel
++	read := false
++	if d.deps.Report.Level != nil {
++		var err error
++		level, err = d.deps.Report.Level(slug)
++		read = err == nil
++	}
++	return stopclass.Decide(stopclass.ActionOrchWake, level, read) == stopclass.VerdictSetting
++}
++
++// reportFlush sends the orch one report mail listing every batched event of the dobby's scope not yet reported.
++// It runs at most once per beam.report_batch_min, whatever the dobby's own level, and sends nothing while there is none.
++// The scope is the events of the runs whose board parent is the dobby's worktree;
++// an event with no slug, or whose slug the board no longer holds, is in scope when its beam names the worktree.
++// So is an event whose beam is a project the board holds as done.
++// Only that beam's own mark knows which of its events were mailed.
++// The mark advances only once the mail went out, so a failed post is tried again on the next tick.
++// A failure is logged once per episode.
++func (d *daemon) reportFlush(ctx context.Context, now time.Time) {
++	path := d.geom.ReportMarkPath
++	if d.deps.Report.Post == nil || path == "" {
++		return
++	}
++	mark, err := d.readReportMark(now)
++	if err != nil {
++		d.reportFailures.Fail("mark", "dobbyengine: the report mark does not read or write; no report this tick", "path", path, "error", err)
++		return
++	}
++	d.reportFailures.Recover("mark", "dobbyengine: the report mark reads again", "path", path)
++	cfg, err := d.deps.LoadConfig()
++	if err != nil {
++		d.reportFailures.Fail("config", "dobbyengine: beam.yaml does not load, so no report this tick", "worktree", d.geom.WorktreeName, "error", err)
++		return
++	}
++	d.reportFailures.Recover("config", "dobbyengine: beam.yaml loads again for the report", "worktree", d.geom.WorktreeName)
++	if now.Sub(mark.Flushed) < time.Duration(cfg.ReportBatchMin)*time.Minute {
++		return
++	}
++	listed, held, err := d.unreportedEvents(mark)
++	if err != nil {
++		d.reportFailures.Fail("read", "dobbyengine: the event record or the board does not read; no report this tick", "worktree", d.geom.WorktreeName, "error", err)
++		return
++	}
++	d.reportFailures.Recover("read", "dobbyengine: the event record and the board read again for the report", "worktree", d.geom.WorktreeName)
++	if len(listed) > 0 {
++		if err := d.deps.Report.Post(ctx, reportMail(listed)); err != nil {
++			d.reportFailures.Fail("post", "dobbyengine: the report mail did not go out; the next tick tries again", "worktree", d.geom.WorktreeName, "error", err)
++			return
++		}
++		d.reportFailures.Recover("post", "dobbyengine: the report mail goes out again", "worktree", d.geom.WorktreeName)
++		summary := fmt.Sprintf("reported %d batched events to the orch", len(listed))
++		d.recordEvent(hubevents.KindReportFlush, "", summary)
++		d.logLine(now, summary)
++	}
++	mark.Reported = slices.DeleteFunc(mark.Reported, func(id string) bool { return !held[id] })
++	for _, event := range listed {
++		mark.Reported = append(mark.Reported, event.ID)
++	}
++	mark.Flushed = now
++	if err := state.WriteJSON(path, lockPath(path), mark); err != nil {
++		logger.Warn("dobbyengine: the report mark was not written; the next flush may list its events again", "path", path, "error", err)
++	}
++}
++
++// readReportMark reads the report mark, making it when it is absent or does not decode.
++// A mark made fresh lists the events stamped from the dobby's start, or from now when the start is unknown.
++func (d *daemon) readReportMark(now time.Time) (ReportMark, error) {
++	path := d.geom.ReportMarkPath
++	mark, found, err := state.ReadJSON[ReportMark](path, lockPath(path))
++	if errors.Is(err, state.ErrDecode) {
++		logger.Warn("dobbyengine: the report mark does not decode and is made fresh", "path", path, "error", err)
++		found, err = false, nil
++	}
++	if err != nil || found {
++		return mark, err
++	}
++	start := d.started
++	if start.IsZero() {
++		start = now
++	}
++	mark = ReportMark{Since: start, Flushed: start}
++	return mark, state.WriteJSON(path, lockPath(path), mark)
++}
++
++// unreportedEvents returns the batched events of the dobby's scope that the mark does not hold, in time order.
++// It reads the events stamped from the mark's start, and also returns the ids of every event it read.
++func (d *daemon) unreportedEvents(mark ReportMark) ([]hubevents.Event, map[string]bool, error) {
++	span, err := hubevents.ReadSpan(d.geom.BoardDir, mark.Since)
++	if err != nil {
++		return nil, nil, err
++	}
++	parents := map[string]string{}
++	doneProjects := map[string]bool{}
++	if d.deps.Tasks != nil {
++		tasks, err := d.deps.Tasks()
++		if err != nil {
++			return nil, nil, err
++		}
++		for _, task := range tasks {
++			parents[task.Slug] = task.BoardParent
++			if task.Kind == boardengine.KindProject && boardengine.IsDoneStatus(task.Status) {
++				doneProjects[task.Slug] = true
++			}
++		}
++	}
++	held := make(map[string]bool, len(span.Events))
++	var listed []hubevents.Event
++	for _, event := range span.Events {
++		held[event.ID] = true
++		if event.Delivery == hubevents.DeliveryBatched && !slices.Contains(mark.Reported, event.ID) && reportScoped(event, parents, doneProjects, d.geom.WorktreeName) {
++			listed = append(listed, event)
++		}
++	}
++	return listed, held, nil
++}
++
++// reportScoped reports whether event belongs to the report of the dobby of worktree.
++// parents maps each board entry's slug to its board parent's worktree.
++// An event whose slug parents holds with a parent belongs to that parent, unless doneProjects holds its beam.
++// Any other event belongs to its beam.
++func reportScoped(event hubevents.Event, parents map[string]string, doneProjects map[string]bool, worktree string) bool {
++	if parent := parents[event.Entry.Slug]; event.Entry.Slug != "" && parent != "" && !doneProjects[event.Beam] {
++		return parent == worktree
++	}
++	return event.Beam == worktree
++}
++
++// reportMail is the report mail: a head line counting the events, then one line per event, oldest first.
++// Each line names the event's run, or its beam for an event about no run.
++// It also names the event's class, its actor and its why, which is the event's what when it records no why.
++func reportMail(events []hubevents.Event) string {
++	lines := []string{fmt.Sprintf("%s %d batched events since the last report:", reportPrefix, len(events))}
++	for _, event := range events {
++		subject := event.Entry.Slug
++		if subject == "" {
++			subject = event.Beam
++		}
++		why := event.Why
++		if why == "" {
++			why = event.What
++		}
++		lines = append(lines, fmt.Sprintf("- %s %s (%s): %s", subject, event.Class, event.Actor, why))
++	}
++	return strings.Join(lines, "\n")
++}
+diff --git a/internal/dobbyengine/reportflush_test.go b/internal/dobbyengine/reportflush_test.go
+new file mode 100644
+index 000000000..f611da9a3
+--- /dev/null
++++ b/internal/dobbyengine/reportflush_test.go
+@@ -0,0 +1,262 @@
++// reportflush_test.go pins the batched report over a pass harness whose events go to a real event record.
++// It covers which landings each run level and beam.orch_wake_batched batch or post at once.
++// It covers what each flush mails: the batched events of the dobby's runs, each once, and a failed post retried.
++
++package dobbyengine
++
++import (
++	"context"
++	"errors"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubevents"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// reportCommit is the landing commit of every landed run the report tests list.
++const reportCommit = "0123456789abcdef0123456789abcdef01234567"
++
++// reportHarness is a pass harness wired for the batched report, with what its seams were asked.
++type reportHarness struct {
++	*passHarness
++	boltDir string
++	// levels is each run's beam.autonomy level; batched is the dobby's beam.orch_wake_batched.
++	levels  map[string]AutonomyLevel
++	batched string
++	// failPosts is how many report posts fail before one succeeds; mails are the posted ones and posts every attempt.
++	failPosts int
++	mails     []string
++	posts     int
++	// failAppends makes every append to the event record fail.
++	failAppends bool
++}
++
++// newReportHarness returns the prime's dobby, its events going to a record in a fresh Bolt checkout.
++// The board holds running tasks a, b and c under the prime and other under beam-x.
++func newReportHarness(t *testing.T) *reportHarness {
++	t.Helper()
++	h := &reportHarness{passHarness: newPassHarness(t), boltDir: t.TempDir(), levels: map[string]AutonomyLevel{}, batched: "landing,lym-settle"}
++	h.d.geom.BoardDir = h.boltDir
++	h.d.geom.ReportMarkPath = filepath.Join(t.TempDir(), lymdirs.ReportMarkName)
++	stamps := 0
++	recorder := hubevents.Recorder{BoltDir: h.boltDir, SkipGit: true, Machine: "neve", RetentionDays: 14, Now: func() time.Time {
++		// Each append is a millisecond after the one before it, so the record's order is the order of the appends.
++		stamps++
++		return h.clock.now().Add(time.Duration(stamps) * time.Millisecond)
++	}}
++	h.d.deps.RecordEvents = func(drafts ...hubevents.Draft) error {
++		if h.failAppends {
++			return errors.New("the board lock is held")
++		}
++		for i := range drafts {
++			drafts[i].Actor = "ly:DOBBY"
++		}
++		return recorder.Append(drafts...)
++	}
++	h.d.deps.LandNotice = func(string) (bool, error) { return true, nil }
++	h.d.deps.LoadConfig = func() (Config, error) {
++		return Config{MaxRuns: h.fake.maxRuns, OrchWakeBatched: h.batched, ReportBatchMin: 60}, nil
++	}
++	h.d.deps.Report = ReportDeps{
++		Level: func(slug string) (AutonomyLevel, error) {
++			level, set := h.levels[slug]
++			if !set {
++				return "", errors.New("no level for the run")
++			}
++			return level, nil
++		},
++		Post: func(_ context.Context, mail string) error {
++			h.posts++
++			if h.posts <= h.failPosts {
++				return errors.New("no orch strand is recorded")
++			}
++			h.mails = append(h.mails, mail)
++			return nil
++		},
++	}
++	running := "running · Run-Shed"
++	for slug, parent := range map[string]string{"a": "prime", "b": "prime", "c": "prime", "other": "beam-x"} {
++		h.fake.tasks = append(h.fake.tasks, TaskView{Slug: slug, Kind: "task", Status: &running, BoardParent: parent})
++	}
++	return h
++}
++
++// landTwo runs one tick with runs a and b ahead of Land and one with both past it, each as past builds it.
++func (h *reportHarness) landTwo(past func(slug string) RunView) {
++	h.t.Helper()
++	h.fake.runs = []RunView{reportRunAhead("a"), reportRunAhead("b")}
++	h.tick(false)
++	h.fake.runs = []RunView{past("a"), past("b")}
++	h.tick(false)
++}
++
++// mailLines returns the event lines of each posted mail, without its head line.
++func (h *reportHarness) mailLines() [][]string {
++	var mails [][]string
++	for _, mail := range h.mails {
++		lines := strings.Split(mail, "\n")
++		mails = append(mails, lines[1:])
++	}
++	return mails
++}
++
++func reportRunAhead(slug string) RunView {
++	return RunView{Slug: slug, State: runStateRunning, Producer: producerRunShed}
++}
++
++func reportRunLanded(slug string) RunView {
++	return RunView{Slug: slug, State: runStateDone, Producer: "Worktree-Teardown", PastLand: true, Landed: true, LandingCommit: reportCommit}
++}
++
++func reportRunUnlanded(slug string) RunView {
++	run := reportRunLanded(slug)
++	run.Landed, run.LandingCommit = false, ""
++	return run
++}
++
++func reportRunLandedMotif(slug string) RunView {
++	run := reportRunLanded(slug)
++	run.Motif = true
++	return run
++}
++
++// TestReportFlush_AtFullTheDefaultKeysBatchIntoOneMailPerInterval pins a dobby at full with the default keys.
++// Two landings and two lym-settle events inside one interval post no notice and one mail listing the four.
++// No event of another beam's run, of no run under another beam, or of a done beam reaches the mail.
++// A line another machine stamped before the last flush, merged by replay, reaches the next mail once.
++func TestReportFlush_AtFullTheDefaultKeysBatchIntoOneMailPerInterval(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	h := newReportHarness(t)
++	h.levels = map[string]AutonomyLevel{"a": AutonomyFull, "b": AutonomyFull}
++	h.fake.runs = []RunView{reportRunAhead("a"), reportRunAhead("b")}
++	h.tick(false)
++	// A done beam's member reads the prime as its board parent, while the beam's dobby recorded its events.
++	done := "done"
++	h.fake.tasks = append(h.fake.tasks,
++		TaskView{Slug: "beam-done", Kind: "project", Status: &done, BoardParent: "prime"},
++		TaskView{Slug: "member", Kind: "task", Status: &done, BoardParent: "prime"})
++	settle := func(slug, beam, what string) hubevents.Draft {
++		return hubevents.Draft{Entry: hubevents.Entry{Slug: slug}, Kind: hubevents.KindSettle, What: what,
++			Class: hubevents.ClassLymSettle, Beam: beam, Delivery: hubevents.DeliveryBatched}
++	}
++	for _, draft := range []hubevents.Draft{
++		settle("a", "prime", "re-ran the landing"),
++		settle("", "prime", "dropped a stale stop"),
++		settle("other", "prime", "a run of beam-x by its board entry"),
++		settle("", "beam-x", "no run, under beam-x"),
++		settle("member", "beam-done", "a run of a done beam"),
++	} {
++		if err := h.d.deps.RecordEvents(draft); err != nil {
++			t.Fatalf("RecordEvents(%q) = %v; want nil", draft.What, err)
++		}
++	}
++	h.fake.runs = []RunView{reportRunLanded("a"), reportRunLanded("b")}
++	h.tick(false)
++
++	if len(h.fake.notices) != 0 {
++		t.Errorf("notices = %q; want none, the landings batched", h.fake.notices)
++	}
++	if len(h.mails) != 0 {
++		t.Errorf("mails before the interval = %q; want none", h.mails)
++	}
++	h.tickAfter(time.Hour)
++	lastFlush := h.clock.now()
++
++	remote := `{"time":"` + lastFlush.Add(-30*time.Minute).UTC().Format(time.RFC3339Nano) + `","id":"remote","machine":"septim","actor":"ly:DOBBY",` +
++		`"slug":"c","kind":"run-notice","what":"c: running; agents idle for 31m0s","why":"","class":"run-notice","beam":"prime","delivery":"batched"}` + "\n"
++	replay := fabriclayout.ReplayRequest{Dir: h.boltDir, Files: []fabriclayout.ReplayFile{{Path: hubevents.FileRel, After: []byte(remote)}}}
++	if _, err := (hubevents.Replayer{}).Apply(replay); err != nil {
++		t.Fatalf("Replayer.Apply() = %v; want nil", err)
++	}
++	h.tickAfter(time.Hour)
++	h.tickAfter(time.Hour)
++
++	want := [][]string{
++		{
++			"- a lym-settle (ly:DOBBY): re-ran the landing",
++			"- prime lym-settle (ly:DOBBY): dropped a stale stop",
++			"- a landing (ly:DOBBY): a: landed as 0123456789ab",
++			"- b landing (ly:DOBBY): b: landed as 0123456789ab",
++		},
++		{"- c run-notice (ly:DOBBY): c: running; agents idle for 31m0s"},
++	}
++	if diff := cmp.Diff(want, h.mailLines()); diff != "" {
++		t.Errorf("report mails mismatch (-want +got):\n%s", diff)
++	}
++	if len(h.mails) > 0 && !strings.HasPrefix(h.mails[0], "[dobby report] 4 batched events since the last report:\n") {
++		t.Errorf("first mail = %q; want it to open with its head line counting four events", h.mails[0])
++	}
++}
++
++// TestReportFlush_LandingDelivery pins how each notice of runs a and b past Land reaches the orch, and the mails after.
++func TestReportFlush_LandingDelivery(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const landedA, landedB = "[dobby notice] a: landed as 0123456789ab", "[dobby notice] b: landed as 0123456789ab"
++	const mailA, mailB = "- a landing (ly:DOBBY): a: landed as 0123456789ab", "- b landing (ly:DOBBY): b: landed as 0123456789ab"
++	const unlandedA, unlandedB = "[dobby notice] a: ended without landing; lym batten status a shows the run", "[dobby notice] b: ended without landing; lym batten status b shows the run"
++	const sketchA = "[dobby notice] a: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get a shows it"
++	const sketchB = "[dobby notice] b: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get b shows it"
++	full, halts := AutonomyFull, AutonomyHalts
++	tests := []struct {
++		name string
++		// levelA and levelB are the runs' levels, and batched the dobby's beam.orch_wake_batched.
++		levelA, levelB AutonomyLevel
++		batched        string
++		// failPosts is how many report posts fail before one succeeds.
++		failPosts int
++		// failAppends fails every append to the event record.
++		failAppends bool
++		// past builds each run once past Land; nil builds a landed run.
++		past        func(slug string) RunView
++		wantNotices []string
++		wantMails   [][]string
++		wantPosts   int
++	}{
++		{name: "WithTheKeyEmptyEachLandingPostsANoticeAtOnce", levelA: full, levelB: full, batched: "", wantNotices: []string{landedA, landedB}},
++		{name: "AtHaltsEachLandingPostsANoticeAtOnce", levelA: halts, levelB: halts, batched: "landing,lym-settle", wantNotices: []string{landedA, landedB}},
++		{name: "ARunAtFullIsBatchedBesideARunAtHalts", levelA: full, levelB: halts, batched: "landing", wantNotices: []string{landedB}, wantMails: [][]string{{mailA}}, wantPosts: 1},
++		{name: "AFailedPostIsListedByTheNextFlush", levelA: full, levelB: full, batched: "landing", failPosts: 1, wantMails: [][]string{{mailA, mailB}}, wantPosts: 2},
++		{name: "ABatchedLandingWhoseAppendFailsPostsAtOnce", levelA: full, levelB: full, batched: "landing", failAppends: true, wantNotices: []string{landedA, landedB}},
++		{name: "ARunEndedWithoutLandingPostsAtOnce", levelA: full, levelB: full, batched: "landing", past: reportRunUnlanded, wantNotices: []string{unlandedA, unlandedB}},
++		{name: "AMotifRunsSketchLinePostsAtOnce", levelA: full, levelB: full, batched: "landing", past: reportRunLandedMotif, wantNotices: []string{sketchA, sketchB}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			h := newReportHarness(t)
++			h.levels = map[string]AutonomyLevel{"a": tt.levelA, "b": tt.levelB}
++			h.batched, h.failPosts, h.failAppends = tt.batched, tt.failPosts, tt.failAppends
++			past := tt.past
++			if past == nil {
++				past = reportRunLanded
++			}
++
++			h.landTwo(past)
++			h.tickAfter(time.Hour)
++			h.tick(false)
++			h.tickAfter(time.Hour)
++
++			if !slices.Equal(h.fake.notices, tt.wantNotices) {
++				t.Errorf("notices = %q; want %q", h.fake.notices, tt.wantNotices)
++			}
++			if diff := cmp.Diff(tt.wantMails, h.mailLines()); diff != "" {
++				t.Errorf("report mails mismatch (-want +got):\n%s", diff)
++			}
++			if h.posts != tt.wantPosts {
++				t.Errorf("report posts = %d; want %d", h.posts, tt.wantPosts)
++			}
++		})
++	}
++}
+diff --git a/internal/dobbyengine/runnotice.go b/internal/dobbyengine/runnotice.go
+index 2857e27ec..5b27c1def 100644
+--- a/internal/dobbyengine/runnotice.go
++++ b/internal/dobbyengine/runnotice.go
+@@ -1,7 +1,7 @@
+ // runnotice.go implements the run notices dobby sends for the running child of each run it drives:
+ // a dead driver, a usage limit, an API-error stall and a quiet child.
+ // It decides each condition on a probe tick and keeps the episode keys of the notices sent in the run's marker.
+-// It posts each notice through the run notices' Post seam.
++// It posts each notice through the run notices' Post seam, or leaves it to the batched report.
+ 
+ package dobbyengine
+ 
+@@ -16,6 +16,7 @@ import (
+ 	"time"
+ 	"unicode"
+ 
++	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ )
+@@ -259,7 +260,7 @@ func (d *daemon) runNotice(ctx context.Context, now time.Time, slug string, memo
+ 		return
+ 	}
+ 	line := renderRunNotice(slug, conditionText(finding, child), child, memory.Since)
+-	if d.deliverRunNotice(ctx, slug, key, finding.condition, line) {
++	if d.batchEvent(hubevents.KindRunNotice, slug, eventText(line), hubevents.ClassRunNotice) || d.deliverRunNotice(ctx, slug, key, finding.condition, line) {
+ 		kept = append(kept, key)
+ 	}
+ }
+@@ -422,6 +423,7 @@ func (d *daemon) apiErrorNoticeDue(ctx context.Context, slug, key string, status
+ }
+ 
+ // deliverRunNotice makes one attempt to post line through the run notices' Post seam, and reports whether it was posted.
++// A posted notice records its run-notice event as a wake.
+ // A notice not posted after runNoticeMaxAttempts probe ticks is dropped with a Warn.
+ func (d *daemon) deliverRunNotice(ctx context.Context, slug, key, condition, line string) bool {
+ 	deliveryKey := slug + "|" + key
+@@ -440,6 +442,7 @@ func (d *daemon) deliverRunNotice(ctx context.Context, slug, key, condition, lin
+ 	err := post(ctx, slug, line)
+ 	if err == nil {
+ 		delete(d.deliveries, deliveryKey)
++		_ = d.recordRunEvent(hubevents.KindRunNotice, slug, eventText(line), hubevents.ClassRunNotice, hubevents.DeliveryWake)
+ 		return true
+ 	}
+ 	delivery.attempts++
+diff --git a/internal/dobbyengine/severe.go b/internal/dobbyengine/severe.go
+index 30c0c70e3..697c4869d 100644
+--- a/internal/dobbyengine/severe.go
++++ b/internal/dobbyengine/severe.go
+@@ -598,7 +598,7 @@ func (d *daemon) chaseStall(ctx context.Context, now time.Time, slug string, lev
+ 			stall.ChasedAt = now
+ 		}
+ 		if err == nil {
+-			d.recordEvent(hubevents.KindChase, slug, eventText(line))
++			_ = d.recordRunEvent(hubevents.KindChase, slug, eventText(line), hubevents.ClassChase, hubevents.DeliveryWake)
+ 		}
+ 		return
+ 	}
+diff --git a/internal/dobbyengine/starts.go b/internal/dobbyengine/starts.go
+index 34721dffc..bdcf68814 100644
+--- a/internal/dobbyengine/starts.go
++++ b/internal/dobbyengine/starts.go
+@@ -44,6 +44,9 @@ type TaskView struct {
+ 	PlanAhead bool
+ 	// Parent names the parent worktree, the prime's name for the prime; read for released tasks.
+ 	Parent string
++	// BoardParent is the worktree of the entry's nearest open parent beam on the board; read for every entry.
++	// With no such beam it is the prime's name.
++	BoardParent string
+ 	// OwnedElsewhere reports whether another machine owns the entry; read for released tasks.
+ 	OwnedElsewhere bool
+ 	// StartRefusal is the refusal every start of the slug gets now, such as a finished run record; empty when none.
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index 0f2fa4c36..2ea3a0e97 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -17,6 +17,8 @@ gate_hold_factor: 1.5  # dobby notices a gate slot a run holds past this many ti
+ gate_hold_min: 90  # the minutes the gate-hold bound is for a holder with no tier or a tier with no gate.tiers.<tier>.timeout_min, and under beam.autonomy halts or full the minutes of awake time a run's verify runs before dobby chases the orch about it; at least 1
+ halt_chase_min: 10  # under beam.autonomy halts or full, the minutes a halt handed to the orch, a dead driver past its respawn cap, an agent's unanswered creel question or a halt no hand-back stamped with who settles it (counted in awake time) stands before dobby chases the orch once, while an arbiter attempt left without a driver is chased after the driver start grace instead; a running run whose agents are all idle past the quiet window with no recorded wait, or whose row stands past its usual time, is chased this many minutes after that opens and never posted; under full, a stall still standing this many minutes after the chase is posted to Slack as a severe halt; at least 1
+ intake_interval_min: 60  # while the prime's beam.autonomy is full, the minutes between two listings of the hub repository's open issues by the prime's dobby on the prime's owner machine; a listing holding an issue written wholly by the hub's own GitHub token starts the intake agent over those issues alone; only the prime's value applies; at least 5
++orch_wake_batched: "landing,lym-settle"  # the event classes of a run under beam.autonomy full whose parent is this worktree that reach the orch in this worktree's dobby's batched report instead of waking it at once, as one comma-separated text of run-notice, landing and lym-settle; "" batches none; a hand-back, a chase, a gate-hold notice and a motif run's Sketch line always wake the orch; read from this worktree's beam.yaml alone, never a task's run_settings
++report_batch_min: 60  # the minutes between two batched reports of this worktree's dobby; each lists every batched event of its runs not yet reported, and none goes while there is none; at least 1
+ triage_wait_h: 24  # the hours a covered note waits since its creation before this worktree's dobby lists it to the orch as due for triage; each dobby reads its own worktree's value, and the orch reads its own worktree's value; at least 1
+ triage_cadence: "batch"  # per task: when the orch is sent a note the triage covers: immediate (as soon as it is filed), batch (together, once a covered note has waited beam.triage_batch_min minutes or beam.triage_batch_count fresh covered notes are waiting) or off (never); decided like beam.pull_request
+ triage_types: "bug"  # per task: the type labels the triage covers, as one comma-separated text such as "bug,enhancement"; decided like beam.pull_request
+diff --git a/internal/dobbyengine/triagesetting.go b/internal/dobbyengine/triagesetting.go
+index 1359f30c9..9cd1f37c6 100644
+--- a/internal/dobbyengine/triagesetting.go
++++ b/internal/dobbyengine/triagesetting.go
+@@ -44,7 +44,7 @@ func LookupTriage(chain TaskSettingChain) (TriageSetting, error) {
+ 	if err != nil {
+ 		return TriageSetting{}, err
+ 	}
+-	return TriageSetting{Cadence: cadence, Types: parseTriageTypes(types), BatchMin: batchMin, BatchCount: batchCount}, nil
++	return TriageSetting{Cadence: cadence, Types: splitCommaList(types), BatchMin: batchMin, BatchCount: batchCount}, nil
+ }
+ 
+ // lookupTriageNumber returns the value of a whole-number triage key over chain.
+@@ -56,8 +56,8 @@ func lookupTriageNumber(chain TaskSettingChain, key string) (int, error) {
+ 	return strconv.Atoi(text)
+ }
+ 
+-// parseTriageTypes splits the text of beam.triage_types on commas into trimmed labels and drops the empty ones.
+-func parseTriageTypes(text string) []string {
++// splitCommaList splits a comma-separated text, such as beam.triage_types, into trimmed items and drops the empty ones.
++func splitCommaList(text string) []string {
+ 	var types []string
+ 	for _, item := range strings.Split(text, ",") {
+ 		if label := strings.TrimSpace(item); label != "" {
+@@ -79,7 +79,7 @@ var triageTakes = map[string]string{
+ func checkTriageValue(key string, value any) (string, bool) {
+ 	if key == beamsetting.TriageTypesKey {
+ 		text, isText := value.(string)
+-		return text, isText && len(parseTriageTypes(text)) > 0
++		return text, isText && len(splitCommaList(text)) > 0
+ 	}
+ 	number, whole := wholeNumber(value)
+ 	least := 0
+diff --git a/internal/hubevents/doc.go b/internal/hubevents/doc.go
+index 8abc67fa8..4e3cf69e1 100644
+--- a/internal/hubevents/doc.go
++++ b/internal/hubevents/doc.go
+@@ -9,6 +9,14 @@
+ // A call with no strand has the actor `operator`.
+ // A read keeps the keys of a line this binary does not know, and a rewrite writes them back.
+ //
++// A run event the dobby or the driver sends the orch also carries three optional keys.
++// `class` is its event class: hand-back, chase, run-notice, landing or lym-settle.
++// `beam` is the worktree of the beam its run or agent serves.
++// `delivery` is `wake` for a line that reached the orch at once,
++// and `batched` for one left for the dobby's batched report, which lists it once per interval.
++// BatchableClasses names the classes that may be batched; a hand-back and a chase always wake the orch.
++// A line without the keys, as an older binary wrote it, reads with them empty.
++//
+ // # Appends
+ //
+ // An append holds the board's write lock, the lock under which the board's sync stages and commits the Bolt's whole tree.
+@@ -26,6 +34,8 @@
+ // It then drops every line past that bound in the same write.
+ // A missing Bolt checkout or a lock still held when the wait runs out fails an append.
+ // A failed append is logged and never fails the verb that made the event.
++// Recorder.Append also returns the failure for a caller that acts on it.
++// The dobby does: it sends a batched event at once when its line was not recorded.
+ //
+ // A why is stored as one line: every run of whitespace in it, line breaks included, becomes one space.
+ // ConfigChangeDrafts words a program's rewrite of one config layer file as one event per key it changed,
+diff --git a/internal/hubevents/event.go b/internal/hubevents/event.go
+index 261662d23..acbce1044 100644
+--- a/internal/hubevents/event.go
++++ b/internal/hubevents/event.go
+@@ -58,8 +58,41 @@ const (
+ 	KindConfigChange = "config-change"
+ 	// KindSlackPost is a post to Slack.
+ 	KindSlackPost = "slack-post"
++	// KindRunNotice is a run notice of the dobby, such as a dead driver, a usage limit or a held gate slot.
++	KindRunNotice = "run-notice"
++	// KindReportFlush is the dobby's batched report mail to the orch.
++	KindReportFlush = "report-flush"
+ )
+ 
++// The event classes, one per kind of run event the dobby or the driver sends the orch.
++const (
++	// ClassHandBack is a driver's hand-back to the run's parent, the halt the dobby reads included,
++	// or the notice of a run that ended without landing or of a landed motif run's Sketch.
++	ClassHandBack = "hand-back"
++	// ClassChase is a chase of the orch over a standing stall.
++	ClassChase = "chase"
++	// ClassRunNotice is a run notice: a dead driver, a usage limit, an API-error stall, a quiet child or a held gate slot.
++	ClassRunNotice = "run-notice"
++	// ClassLanding is the notice of a run that landed, bar a motif run's Sketch line.
++	ClassLanding = "landing"
++	// ClassLymSettle is a stop or action lym or one of its cold agents settled alone.
++	ClassLymSettle = "lym-settle"
++)
++
++// The deliveries: how an event of a class reached the orch.
++const (
++	// DeliveryWake is a line that reached the orch at once.
++	DeliveryWake = "wake"
++	// DeliveryBatched is an event left for the batched report, which lists it to the orch once per interval.
++	DeliveryBatched = "batched"
++)
++
++// BatchableClasses returns the classes whose events may reach the orch in the batched report in place of a wake.
++// A hand-back and a chase always wake the orch.
++func BatchableClasses() []string {
++	return []string{ClassRunNotice, ClassLanding, ClassLymSettle}
++}
++
+ // ActorOperator is the actor of an event that a call with no strand made: the operator at a terminal.
+ const ActorOperator = "operator"
+ 
+@@ -88,31 +121,40 @@ type Entry struct {
+ 
+ // Event is one line of the hub's event record.
+ // Time is in UTC, and ID is unique across the hub's machines.
++// Class, Beam and Delivery are set on a run event the dobby or the driver sends the orch, and empty on any other.
++// Class is its event class and Beam the worktree of the beam its run or agent serves.
++// Delivery is how it reached the orch.
+ // Unknown holds the line's keys this binary does not know, each with its raw JSON value, nil when there are none;
+ // encoding writes them back after the known keys, in key order.
+ type Event struct {
+-	Time    time.Time
+-	ID      string
+-	Machine string
+-	Actor   string
+-	Entry   Entry
+-	Kind    string
+-	What    string
+-	Why     string
+-	Unknown map[string]json.RawMessage
++	Time     time.Time
++	ID       string
++	Machine  string
++	Actor    string
++	Entry    Entry
++	Kind     string
++	What     string
++	Why      string
++	Class    string
++	Beam     string
++	Delivery string
++	Unknown  map[string]json.RawMessage
+ }
+ 
+ // eventLine is the JSON form of an Event's known keys.
+ type eventLine struct {
+-	Time    time.Time `json:"time"`
+-	ID      string    `json:"id"`
+-	Machine string    `json:"machine"`
+-	Actor   string    `json:"actor"`
+-	Handle  string    `json:"handle,omitempty"`
+-	Slug    string    `json:"slug,omitempty"`
+-	Kind    string    `json:"kind"`
+-	What    string    `json:"what"`
+-	Why     string    `json:"why"`
++	Time     time.Time `json:"time"`
++	ID       string    `json:"id"`
++	Machine  string    `json:"machine"`
++	Actor    string    `json:"actor"`
++	Handle   string    `json:"handle,omitempty"`
++	Slug     string    `json:"slug,omitempty"`
++	Kind     string    `json:"kind"`
++	What     string    `json:"what"`
++	Why      string    `json:"why"`
++	Class    string    `json:"class,omitempty"`
++	Beam     string    `json:"beam,omitempty"`
++	Delivery string    `json:"delivery,omitempty"`
+ }
+ 
+ // knownKeys is the set of lower-cased JSON keys eventLine declares; a decoded key outside it is kept in Unknown.
+@@ -131,6 +173,7 @@ func (e Event) MarshalJSON() ([]byte, error) {
+ 	known, err := json.Marshal(eventLine{
+ 		Time: e.Time.UTC(), ID: e.ID, Machine: e.Machine, Actor: e.Actor,
+ 		Handle: e.Entry.Handle, Slug: e.Entry.Slug, Kind: e.Kind, What: e.What, Why: e.Why,
++		Class: e.Class, Beam: e.Beam, Delivery: e.Delivery,
+ 	})
+ 	if err != nil || len(e.Unknown) == 0 {
+ 		return known, err
+@@ -164,6 +207,7 @@ func (e *Event) UnmarshalJSON(data []byte) error {
+ 	*e = Event{
+ 		Time: known.Time.UTC(), ID: known.ID, Machine: known.Machine, Actor: known.Actor,
+ 		Entry: Entry{Handle: known.Handle, Slug: known.Slug}, Kind: known.Kind, What: known.What, Why: known.Why,
++		Class: known.Class, Beam: known.Beam, Delivery: known.Delivery,
+ 	}
+ 	for key, value := range all {
+ 		if knownKeys[strings.ToLower(key)] {
+diff --git a/internal/hubevents/hubevents_test.go b/internal/hubevents/hubevents_test.go
+index ab8c7c5b2..82740eef0 100644
+--- a/internal/hubevents/hubevents_test.go
++++ b/internal/hubevents/hubevents_test.go
+@@ -162,7 +162,9 @@ func TestRecorderAppends(t *testing.T) {
+ 		t.Cleanup(func() { _ = held.Release() })
+ 		recorder := hubevents.Recorder{BoltDir: boltDir, SkipGit: true, Machine: "neve", RetentionDays: 14, LockWait: 20 * time.Millisecond}
+ 
+-		recorder.Append(hubevents.Draft{Actor: hubevents.ActorOperator, Kind: hubevents.KindBoardWrite, What: "x"})
++		if err := recorder.Append(hubevents.Draft{Actor: hubevents.ActorOperator, Kind: hubevents.KindBoardWrite, What: "x"}); err == nil {
++			t.Errorf("Append() = nil; want the held lock's error")
++		}
+ 
+ 		if _, err := os.Stat(hubevents.FilePath(boltDir)); !os.IsNotExist(err) {
+ 			t.Errorf("Stat(record) error = %v; want the record absent", err)
+@@ -216,18 +218,40 @@ func TestReplayerMergesByLineID(t *testing.T) {
+ }
+ 
+ // TestEventJSONKeepsUnknownKeys pins the line's JSON form: known keys first, then the unknown ones in key order.
++// It pins the run event's class, beam and delivery keys, and an older line without them reading with them empty.
+ func TestEventJSONKeepsUnknownKeys(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	event := hubevents.Event{Time: stamp, ID: "abc", Machine: "neve", Actor: "operator", Kind: "board-write", What: "x", Why: "y",
+ 		Unknown: map[string]json.RawMessage{"zeta": json.RawMessage(`2`), "alpha": json.RawMessage(`"one"`)}}
++	runEvent := hubevents.Event{Time: stamp, ID: "def", Machine: "neve", Actor: "ly:DOBBY", Entry: hubevents.Entry{Slug: "task"}, Kind: "landing", What: "x", Why: "",
++		Class: hubevents.ClassLanding, Beam: "prime", Delivery: hubevents.DeliveryBatched}
+ 
+-	got, err := json.Marshal(event)
+-	if err != nil {
+-		t.Fatalf("Marshal() = %v; want nil", err)
++	tests := []struct {
++		name  string
++		event hubevents.Event
++		want  string
++	}{
++		{"UnknownKeysFollowTheKnownOnes", event, `{"time":"2026-12-01T12:00:00Z","id":"abc","machine":"neve","actor":"operator","kind":"board-write","what":"x","why":"y","alpha":"one","zeta":2}`},
++		{"ARunEventCarriesItsClassBeamAndDelivery", runEvent, `{"time":"2026-12-01T12:00:00Z","id":"def","machine":"neve","actor":"ly:DOBBY","slug":"task","kind":"landing","what":"x","why":"","class":"landing","beam":"prime","delivery":"batched"}`},
+ 	}
+-	want := `{"time":"2026-12-01T12:00:00Z","id":"abc","machine":"neve","actor":"operator","kind":"board-write","what":"x","why":"y","alpha":"one","zeta":2}`
+-	if string(got) != want {
+-		t.Errorf("Marshal() = %s; want %s", got, want)
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, err := json.Marshal(tt.event)
++			if err != nil {
++				t.Fatalf("Marshal() = %v; want nil", err)
++			}
++			if string(got) != tt.want {
++				t.Errorf("Marshal() = %s; want %s", got, tt.want)
++			}
++			var back hubevents.Event
++			if err := json.Unmarshal(got, &back); err != nil {
++				t.Fatalf("Unmarshal() = %v; want nil", err)
++			}
++			if back.Class != tt.event.Class || back.Beam != tt.event.Beam || back.Delivery != tt.event.Delivery || len(back.Unknown) != len(tt.event.Unknown) {
++				t.Errorf("Unmarshal(Marshal()) = %+v; want %+v", back, tt.event)
++			}
++		})
+ 	}
+ }
+diff --git a/internal/hubevents/record.go b/internal/hubevents/record.go
+index 846c7f8f0..3da823021 100644
+--- a/internal/hubevents/record.go
++++ b/internal/hubevents/record.go
+@@ -54,25 +54,32 @@ type Recorder struct {
+ }
+ 
+ // Draft is an event before an append stamps its time, id and machine.
++// Class, Beam and Delivery are set on a run event alone, as an Event's are.
+ type Draft struct {
+-	Actor string
+-	Entry Entry
+-	Kind  string
+-	What  string
+-	Why   string
++	Actor    string
++	Entry    Entry
++	Kind     string
++	What     string
++	Why      string
++	Class    string
++	Beam     string
++	Delivery string
+ }
+ 
+ // Append takes the board's write lock, waiting at most the recorder's bound, and appends one line per draft.
+ // It commits the record file alone before it releases the lock, then starts the Bolt's pusher.
+-// It never fails its caller.
+-// A missing Bolt checkout, a lock still held when the wait runs out and a failed write are logged.
+-func (r Recorder) Append(drafts ...Draft) {
++// A missing Bolt checkout, a lock still held when the wait runs out and a failed write are logged and returned,
++// so a caller that acts on a failed append can; a caller that does not drops the error, and nothing else fails.
++// A failed commit returns nil, since the line stands and the pusher commits it.
++func (r Recorder) Append(drafts ...Draft) error {
+ 	if len(drafts) == 0 {
+-		return
++		return nil
+ 	}
+-	if err := r.appendLocking(drafts); err != nil {
++	err := r.appendLocking(drafts)
++	if err != nil {
+ 		logger.Warn("hubevents: the events were not recorded", "bolt", r.BoltDir, "events", len(drafts), "error", err)
+ 	}
++	return err
+ }
+ 
+ // AppendHeld appends one line per draft and commits the record file alone.
+@@ -129,7 +136,10 @@ func (r Recorder) write(drafts []Draft) error {
+ 		if err != nil {
+ 			return err
+ 		}
+-		event := Event{Time: stamped.Add(time.Duration(i)), ID: id, Machine: machine, Actor: draft.Actor, Entry: draft.Entry, Kind: draft.Kind, What: draft.What, Why: oneLine(draft.Why)}
++		event := Event{
++			Time: stamped.Add(time.Duration(i)), ID: id, Machine: machine, Actor: draft.Actor, Entry: draft.Entry,
++			Kind: draft.Kind, What: draft.What, Why: oneLine(draft.Why), Class: draft.Class, Beam: draft.Beam, Delivery: draft.Delivery,
++		}
+ 		l, err := newLine(event)
+ 		if err != nil {
+ 			return err
+diff --git a/internal/hubgeom/dobbygeom.go b/internal/hubgeom/dobbygeom.go
+index 3bbdfcca0..1b8302588 100644
+--- a/internal/hubgeom/dobbygeom.go
++++ b/internal/hubgeom/dobbygeom.go
+@@ -52,25 +52,26 @@ func DobbyGeometry(prime *lymcwd.Location, worktree string) (dobbyengine.Geometr
+ 	}
+ 	beamDir := DobbyBeamDir(own)
+ 	return dobbyengine.Geometry{
+-		HubRoot:       prime.HubPath,
+-		BoardDir:      fabriclayout.BoardDir(prime.HubPath),
+-		PrimeAnchor:   prime.AnchorPath(),
+-		WorktreeRoot:  root,
+-		WorktreeName:  worktree,
+-		Slug:          slug,
+-		LockPath:      filepath.Join(beamDir, dobbyengine.LockFileName),
+-		StatePath:     filepath.Join(beamDir, dobbyengine.StateFileName),
+-		ListingPath:   filepath.Join(beamDir, dobbyengine.ListingFileName),
+-		LogPath:       filepath.Join(beamDir, dobbyengine.LogFileName),
+-		OutPath:       filepath.Join(beamDir, dobbyengine.OutFileName),
+-		PrimeLogPath:  filepath.Join(DobbyBeamDir(prime), dobbyengine.LogFileName),
+-		TidyDir:       filepath.Join(beamDir, dobbyengine.TidyDirName),
+-		DescribeDir:   filepath.Join(beamDir, dobbyengine.DescribeDirName),
+-		PrimeRunsDir:  shedrun.RunsRoot(prime),
+-		LymExecutable: executable,
+-		MoveRecords:   moveRecords,
+-		IntakeRecord:  filepath.Join(DobbyBeamDir(prime), lymdirs.IntakeRecordName),
+-		IntakeReports: IntakeReportDir(prime),
++		HubRoot:        prime.HubPath,
++		BoardDir:       fabriclayout.BoardDir(prime.HubPath),
++		PrimeAnchor:    prime.AnchorPath(),
++		WorktreeRoot:   root,
++		WorktreeName:   worktree,
++		Slug:           slug,
++		LockPath:       filepath.Join(beamDir, dobbyengine.LockFileName),
++		StatePath:      filepath.Join(beamDir, dobbyengine.StateFileName),
++		ListingPath:    filepath.Join(beamDir, dobbyengine.ListingFileName),
++		ReportMarkPath: filepath.Join(beamDir, lymdirs.ReportMarkName),
++		LogPath:        filepath.Join(beamDir, dobbyengine.LogFileName),
++		OutPath:        filepath.Join(beamDir, dobbyengine.OutFileName),
++		PrimeLogPath:   filepath.Join(DobbyBeamDir(prime), dobbyengine.LogFileName),
++		TidyDir:        filepath.Join(beamDir, dobbyengine.TidyDirName),
++		DescribeDir:    filepath.Join(beamDir, dobbyengine.DescribeDirName),
++		PrimeRunsDir:   shedrun.RunsRoot(prime),
++		LymExecutable:  executable,
++		MoveRecords:    moveRecords,
++		IntakeRecord:   filepath.Join(DobbyBeamDir(prime), lymdirs.IntakeRecordName),
++		IntakeReports:  IntakeReportDir(prime),
+ 	}, nil
+ }
+ 
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index 5cf86afcc..8ca571b21 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -933,8 +933,8 @@ func (fz *Finalize) readConfigBeforeMerge() {
+ // Per changed file and its module it names each key whose tip value differs from both the fork point and the parent.
+ // Each named key comes with its base, tip and parent values;
+ // a file that changes no key, such as a comments-only edit, and a key the parent already holds are not named.
+-// beam.autonomy and the four beam.triage_ keys are never named either.
+-// It is the worktree's own setting, so a child's value is never meant for its parent.
++// beam.autonomy, the four beam.triage_ keys, beam.orch_wake_batched and beam.report_batch_min are never named either.
++// Each is the worktree's own setting, so a child's value is never meant for its parent.
+ // A beam's landing also leaves out beam.account and beam.task_account.
+ // A new beam drops the values its file holds before its first mark.
+ // A value set after that mark is its own.
+@@ -959,7 +959,10 @@ func (fz *Finalize) configChangeNotice() string {
+ 		return strings.Join(strings.Fields(line), " ")
+ 	}
+ 
+-	unnamedBeamKeys := []string{beamsetting.AutonomyKey, beamsetting.TriageCadenceKey, beamsetting.TriageTypesKey, beamsetting.TriageBatchMinKey, beamsetting.TriageBatchCountKey}
++	unnamedBeamKeys := []string{
++		beamsetting.AutonomyKey, beamsetting.TriageCadenceKey, beamsetting.TriageTypesKey, beamsetting.TriageBatchMinKey, beamsetting.TriageBatchCountKey,
++		beamsetting.OrchWakeBatchedKey, beamsetting.ReportBatchMinKey,
++	}
+ 	if fz.deps.PullRequest.BeamRecord != nil {
+ 		unnamedBeamKeys = append(unnamedBeamKeys, beamsetting.AccountKey, beamsetting.TaskAccountKey)
+ 	}
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index 317640ab2..f213cf8e2 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -114,6 +114,11 @@ const DetachMarkerName = "detach-marker"
+ // BeamDirName is the directory under a worktree's `.lym` that holds dobby's lock, state record and markers.
+ const BeamDirName = "beam"
+ 
++// ReportMarkName is the batched report's mark in a worktree's `.lym/beam/` directory.
++// It holds the ids of the events the dobby's report mails listed.
++// It is a never-tracked cache, and a fresh machine without it lists the events stamped from the dobby's start.
++const ReportMarkName = "report-mark.json"
++
+ // IntakeRecordName is the intake agent's record in the prime's `.lym/beam/` directory.
+ // It names the agent's strand and the issues it works, and stands only while the agent does.
+ const IntakeRecordName = "intake.json"
+diff --git a/internal/orchengine/autonomytable.go b/internal/orchengine/autonomytable.go
+index 1a60aa81d..d1a1989d4 100644
+--- a/internal/orchengine/autonomytable.go
++++ b/internal/orchengine/autonomytable.go
+@@ -26,6 +26,8 @@ func autonomyTableKeys() map[stopclass.SettingKey]string {
+ 		stopclass.KeyDiscussionInteractive: loomengine.DiscussionInteractiveKeyName(),
+ 		stopclass.KeyRaddleAutoApprove:     loomengine.RaddleAutoApproveKeyName(),
+ 		stopclass.KeyDriftJudgeAskParent:   driftengine.JudgeAskParentKeyName(),
++		stopclass.KeyOrchWakeBatched:       beamKey(beamsetting.OrchWakeBatchedKey),
++		stopclass.KeyReportBatchMin:        beamKey(beamsetting.ReportBatchMinKey),
+ 	}
+ }
+ 
+diff --git a/internal/stopclass/actions.go b/internal/stopclass/actions.go
+index 4d4a8299f..f17e7f2ce 100644
+--- a/internal/stopclass/actions.go
++++ b/internal/stopclass/actions.go
+@@ -79,6 +79,15 @@ const (
+ 	ActionBeamDrained Action = "beam-drained"
+ 	// ActionSlackOperatorOnly is posting to Slack only the orch's replies that open with `[operator]`.
+ 	ActionSlackOperatorOnly Action = "slack-operator-only"
++	// ActionOrchWake is how a run event of a batchable class reaches the orch:
++	// a wake at once, or a line of the batched report its setting key lists the class for.
++	ActionOrchWake Action = "orch-wake"
++	// ActionArbiterRuling is the arbiter ruling a decision finding the record does not settle, after the scope closed.
++	ActionArbiterRuling Action = "arbiter-ruling"
++	// ActionHardCapExtend is one extra review round at the hard cap with an open BLOCKING finding.
++	ActionHardCapExtend Action = "hard-cap-extend"
++	// ActionLandingRerun is lym re-running a landing halted on transient failures only.
++	ActionLandingRerun Action = "landing-rerun"
+ )
+ 
+ // The setting keys an action row's text or setting verdict names.
+@@ -99,6 +108,10 @@ const (
+ 	KeyRaddleAutoApprove SettingKey = "raddle-auto-approve"
+ 	// KeyDriftJudgeAskParent is the key that has a Drift judge rule with the run's parent.
+ 	KeyDriftJudgeAskParent SettingKey = "drift-judge-ask-parent"
++	// KeyOrchWakeBatched is the key that lists the event classes the batched report carries in place of a wake.
++	KeyOrchWakeBatched SettingKey = "orch-wake-batched"
++	// KeyReportBatchMin is the key for the minutes between two batched reports.
++	KeyReportBatchMin SettingKey = "report-batch-min"
+ )
+ 
+ // actionRow is one action row.
+@@ -124,7 +137,8 @@ var actionOrder = []Action{
+ 	ActionQueueMove, ActionPromoteSketch, ActionDiscussion, ActionRaddleProposal, ActionSplitApproval,
+ 	ActionMotifFromNote, ActionProjectOrWide, ActionProfileOrProject, ActionSetAutonomy, ActionSetTriageKeys,
+ 	ActionSetOtherKey, ActionSetHubWideKey, ActionEndReview, ActionChase, ActionSeverePost, ActionIntake,
+-	ActionDriftJudge, ActionBeamDrained, ActionSlackOperatorOnly,
++	ActionDriftJudge, ActionBeamDrained, ActionSlackOperatorOnly, ActionOrchWake, ActionArbiterRuling, ActionHardCapExtend,
++	ActionLandingRerun,
+ }
+ 
+ // actionTable is the action rows of the settlement table, one per action.
+@@ -219,8 +233,8 @@ var actionTable = map[Action]actionRow{
+ 		off:  VerdictOperator, halts: VerdictOperator, full: VerdictOperator, unread: LevelOff,
+ 	},
+ 	ActionSetTriageKeys: {
+-		text: "set %s, %s, %s or %s, in a worktree's beam.yaml or a task's `run_settings`",
+-		keys: []SettingKey{KeyTriageCadence, KeyTriageTypes, KeyTriageBatchMin, KeyTriageBatchCount},
++		text: "set %s, %s, %s or %s, in a worktree's beam.yaml or a task's `run_settings`, or %s or %s in a worktree's beam.yaml",
++		keys: []SettingKey{KeyTriageCadence, KeyTriageTypes, KeyTriageBatchMin, KeyTriageBatchCount, KeyOrchWakeBatched, KeyReportBatchMin},
+ 		off:  VerdictOperator, halts: VerdictOperator, full: VerdictOperator, unread: LevelOff,
+ 	},
+ 	ActionSetOtherKey: {
+@@ -260,6 +274,23 @@ var actionTable = map[Action]actionRow{
+ 		text: "post to Slack only the orch's replies that open with `[operator]`",
+ 		off:  VerdictNone, halts: VerdictLym, full: VerdictLym, unread: LevelOff,
+ 	},
++	ActionOrchWake: {
++		text: "deliver a run event of a batchable class to the orch: at once, or in the batched report when %s lists its class",
++		keys: []SettingKey{KeyOrchWakeBatched},
++		off:  VerdictOrch, halts: VerdictOrch, full: VerdictSetting, settingKey: KeyOrchWakeBatched, unread: LevelOff,
++	},
++	ActionArbiterRuling: {
++		text: "the arbiter rules a decision finding the record does not settle, after the scope closed",
++		off:  VerdictNone, halts: VerdictNone, full: VerdictLym, unread: LevelOff,
++	},
++	ActionHardCapExtend: {
++		text: "grant one extra review round at the hard cap with an open BLOCKING finding",
++		off:  VerdictNone, halts: VerdictNone, full: VerdictLym, unread: LevelOff,
++	},
++	ActionLandingRerun: {
++		text: "re-run a landing halted on transient failures only",
++		off:  VerdictNone, halts: VerdictNone, full: VerdictLym, unread: LevelOff,
++	},
+ }
+ 
+ // Decide answers the verdict of action's row at level.
+diff --git a/internal/stopclass/stopclass_test.go b/internal/stopclass/stopclass_test.go
+index 760dbd9fe..be557a892 100644
+--- a/internal/stopclass/stopclass_test.go
++++ b/internal/stopclass/stopclass_test.go
+@@ -164,6 +164,10 @@ func TestDecide_ActionRows(t *testing.T) {
+ 		{stopclass.ActionDriftJudge, setting, lym, lym, setting},
+ 		{stopclass.ActionBeamDrained, none, lym, lym, none},
+ 		{stopclass.ActionSlackOperatorOnly, none, lym, lym, none},
++		{stopclass.ActionOrchWake, orch, orch, setting, orch},
++		{stopclass.ActionArbiterRuling, none, none, lym, none},
++		{stopclass.ActionHardCapExtend, none, none, lym, none},
++		{stopclass.ActionLandingRerun, none, none, lym, none},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(string(tt.action), func(t *testing.T) {
+diff --git a/pattern/PATTERN-hub-events.md b/pattern/PATTERN-hub-events.md
+index 9f85a9d5d..52eaed9a5 100644
+--- a/pattern/PATTERN-hub-events.md
++++ b/pattern/PATTERN-hub-events.md
+@@ -43,6 +43,8 @@ The why is one line on the event and is stored nowhere else; a call without one
+ 
+ A failed append, such as a missing Bolt checkout or the lock still held when the wait runs out, is logged.
+ The verb that made the event goes on as if the append had succeeded.
++The append also returns its error, and a caller may act on it without failing,
++as the dobby posts a batched event's line at once when its append failed.
+ 
+ ## Replay and retention
+ 
