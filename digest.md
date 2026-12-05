@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:12:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:12:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-account-dir-trial
+
+- 12-05 13:12 landing by ly:DOBBY: area-account-dir-trial: landed as 07a2b723b047
+- 12-05 13:09 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-05 13:09 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-05 13:09 settle by ly:area-account-dir-trial:arbiter: circling accept: Code-Bouncer round 2, because F10 closed by the round-2 verifier (commits 5e3e37774, 1936bcd82). F11 (MEDIUM, decision) is settled by the board's Cap: 'at most six' real sessions is a hard ceiling, so option two (a seventh, second launch-flags session) widens the Cap and is out; option one is in place at docs/research/platform/account-dir-trial-2026-12.md lines 62-63 (commit f7215605f), which discloses one run per layout against the Cap's two runs.
+- 12-05 13:03 settle by ly:orch: resume, because round 2 fixes F1 in scope; F4 settled by keeping f721560
+- 12-05 13:03 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-05 13:02 settle by ly:area-account-dir-trial:arbiter: circling continue: Code-Bouncer round 1, because F4 settled by the board's Cap: 'at most six' real sessions is a hard limit, so a second launch-flags session is out; commit f7215605f adds the one-run-per-layout statement under Runs. Another round re-reviews that commit and the round-1 fixes.
+- 12-05 12:11 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:11 board-write by ly:orch: changed T1 area-account-dir-trial: released, status draft → none, because Operator asked for a thorough Fable investigation of the account-directory link hole from Landlock trial 5; research task with an exact cap, writer fable[high]. No depends_on: it lands only standalone trial binaries and a report under docs/research, no lym package.
+- 12-05 12:11 board-write by ly:orch: created T1 area-account-dir-trial (task), because Operator asked for a thorough Fable investigation of the account-directory link hole from Landlock trial 5; research task with an exact cap, writer fable[high]. No depends_on: it lands only standalone trial binaries and a report under docs/research, no lym package.
 
 ## python-scoper
 
@@ -12,18 +25,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 13:11 run-start by ly:DOBBY: started the run's first pass
 - 12-05 12:33 board-write by ly:orch: changed T15 pytest-counter: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
-
-## area-account-dir-trial
-
-- 12-05 13:09 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-05 13:09 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-05 13:09 settle by ly:area-account-dir-trial:arbiter: circling accept: Code-Bouncer round 2, because F10 closed by the round-2 verifier (commits 5e3e37774, 1936bcd82). F11 (MEDIUM, decision) is settled by the board's Cap: 'at most six' real sessions is a hard ceiling, so option two (a seventh, second launch-flags session) widens the Cap and is out; option one is in place at docs/research/platform/account-dir-trial-2026-12.md lines 62-63 (commit f7215605f), which discloses one run per layout against the Cap's two runs.
-- 12-05 13:03 settle by ly:orch: resume, because round 2 fixes F1 in scope; F4 settled by keeping f721560
-- 12-05 13:03 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-05 13:02 settle by ly:area-account-dir-trial:arbiter: circling continue: Code-Bouncer round 1, because F4 settled by the board's Cap: 'at most six' real sessions is a hard limit, so a second launch-flags session is out; commit f7215605f adds the one-run-per-layout statement under Runs. Another round re-reviews that commit and the round-1 fixes.
-- 12-05 12:11 run-start by ly:DOBBY: started the run's first pass
-- 12-05 12:11 board-write by ly:orch: changed T1 area-account-dir-trial: released, status draft → none, because Operator asked for a thorough Fable investigation of the account-directory link hole from Landlock trial 5; research task with an exact cap, writer fable[high]. No depends_on: it lands only standalone trial binaries and a report under docs/research, no lym package.
-- 12-05 12:11 board-write by ly:orch: created T1 area-account-dir-trial (task), because Operator asked for a thorough Fable investigation of the account-directory link hole from Landlock trial 5; research task with an exact cap, writer fable[high]. No depends_on: it lands only standalone trial binaries and a report under docs/research, no lym package.
 
 ## full-digest-skip
 
