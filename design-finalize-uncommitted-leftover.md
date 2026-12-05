@@ -1,6 +1,6 @@
 # Finalize blocks on an uncommitted edit a review agent left, and no role of the run may commit or drop it
 
-`finalize-uncommitted-leftover` · Task · bug, landing, shed, burler · starting · Worktree-Create
+`finalize-uncommitted-leftover` · Task · bug, landing, shed, burler · starting · Seed-Child
 
 ## Seen (gate-target-list-read-cost, 2026-12-05)
 
