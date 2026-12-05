@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:52:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:52:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 report-landed-extract-hangs
+
+- 12-05 13:52 board-write by ly:orch: changed T5 report-landed-extract-hangs: handle B7 → T5, kind note → task, status none → draft
+- 12-05 12:08 board-write by ly:orch: created B7 report-landed-extract-hangs (note), because Board tidy 20261205T120105Z item 6: lym report landed --extract hang
 
 ## full-landing-rerun
 
@@ -264,10 +269,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E2 quarry-v050-tagged
 
 - 12-05 12:23 board-write by ly:orch: created E2 quarry-v050-tagged (note), because python-plan-glyphs waits on quarry tagging v0.5.0 (python-support record D9); no board entry held that wait, so a note of its own names it.
-
-## B7 report-landed-extract-hangs
-
-- 12-05 12:08 board-write by ly:orch: created B7 report-landed-extract-hangs (note), because Board tidy 20261205T120105Z item 6: lym report landed --extract hang
 
 ## B6 farm-hubs-slots-replace-server
 
