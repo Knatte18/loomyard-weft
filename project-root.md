@@ -16,6 +16,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **At full the dobby batches landings and lym settles into one report mail to the orch** | [`full-wake-flush`](design-full-wake-flush.md)<br>[Sketch](decision-full-wake-flush.md) | darn · light | Code-Bouncer | neve | `B [2]` | 14m<br>14m | dobby, orch, config, cwd, docs |
 
+## Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | **Trial: a Landlock layout that keeps an area agent from changing what its next Claude session loads**<br>• Measure what Claude Code reads and writes in an account directory, and find the grant set or layout that stops an area agent swapping the settings.json and plugins links<br>• `darn: writer fable[high]` | [`area-account-dir-trial`](design-area-account-dir-trial.md) | darn · research |  | 1 |  | 0m<br>0m | claude |
+
 ## Layer A (3)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
@@ -29,7 +35,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T9 | **A tackler hand-back goes to the arbiter before the orch, with a recommended option first** | [`full-tackler-arbiter`](design-full-tackler-arbiter.md)<br>[Sketch](decision-full-tackler-arbiter.md) | darn · light | T6 |  |  | 14m<br>14m | arbiter, shed, loom, stencil |
-| T13 | **Measure farm run time before and after the shared build store** | [`farm-build-store-timing`](design-farm-build-store-timing.md) | darn · research | T4<br>T2 |  |  | 36m<br>12m | farm, gate |
+| T13 | **Measure farm run time before and after the shared build store** | [`farm-build-store-timing`](design-farm-build-store-timing.md) | darn · research | T4<br>T2 |  |  | 37m<br>12m | farm, gate |
 
 ## Layer C (1)
 
@@ -66,7 +72,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B2 |  | **Root-mode .NET farm test fails on septim: newuidmap may not write uid_map** | [`farm-rootmode-uidmap-refused`](design-farm-rootmode-uidmap-refused.md) |  | 1h<br>3m | farm, gate, testkit, dotnet |
+| B2 |  | **Root-mode .NET farm test fails on septim: newuidmap may not write uid_map** | [`farm-rootmode-uidmap-refused`](design-farm-rootmode-uidmap-refused.md) |  | 1h<br>4m | farm, gate, testkit, dotnet |
 | B3 |  | **Eleven TestArea subtests in internal/areacli failed a landing gate and passed on a second run** | [`areacli-testarea-landing-flake`](design-areacli-testarea-landing-flake.md) |  | 37m<br>37m | gate |
 | B4 |  | **TestWaiters_DescribeEveryWaiterWhoseTicketIsHeld and TestAcquireWithin failed a landing gate and passed on a second run** | [`gateslot-kwinplace-landing-flake`](design-gateslot-kwinplace-landing-flake.md) |  | 37m<br>37m | gate |
 | B5 |  | **A build refusal rerun on local slots turns void after buildDone, so a later SharedBuild tier runs without its build** | [`farm-rerun-void-skips-build`](design-farm-rerun-void-skips-build.md) |  | 3m<br>3m | gate, farm |
