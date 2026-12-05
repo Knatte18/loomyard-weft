@@ -3,6 +3,10 @@
 The important events of the 24 hours up to 2026-12-05T20:16:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## E4 area-enabled-swi-ruling-1237b4
+
+- 12-05 20:16 board-write by operator: created E4 area-enabled-swi-ruling-1237b4 (note)
+
 ## E3 area-enabled-swi-ruling-98bf44
 
 - 12-05 20:16 board-write by operator: created E3 area-enabled-swi-ruling-98bf44 (note)
