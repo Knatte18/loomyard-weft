@@ -1,0 +1,16 @@
+{
+  "slug": "report-landed-older-slugs-slow",
+  "handle": "T1",
+  "title": "lym report landed --slug and --extract still take tens of seconds for older derived slugs",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "396162881afce58db0308018fb01784b49824f65",
+  "landing_time": "2026-12-05T16:18:53Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
