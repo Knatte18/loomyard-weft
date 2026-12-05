@@ -1,0 +1,1444 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 313a8efc7..973dc680b 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -53,7 +53,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/planparser/validate.go":         1461,
+ 	"internal/reedengine/lifecycle.go":        1299,
+ 	"internal/shedadapters/bouncer.go":        2412,
+-	"internal/sheddriver/drive.go":            1214,
++	"internal/sheddriver/drive.go":            1208,
+ 	"internal/shellguard/rows.go":             1044,
+ 	"internal/shuttleengine/run.go":           1983,
+ 	"internal/shuttleengine/send.go":          1088,
+diff --git a/internal/battencli/drive.go b/internal/battencli/drive.go
+index e2be0142a..a9556b59c 100644
+--- a/internal/battencli/drive.go
++++ b/internal/battencli/drive.go
+@@ -28,6 +28,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/landingshed"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -376,6 +377,8 @@ func (c *battenCLI) driverDepsFor() (sheddriver.Deps, error) {
+ 		Arbiter:    c.arbiterSeam(runID),
+ 		Now:        time.Now,
+ 		StopRecord: sheddriver.StopRecordPaths{Path: shedrun.StopRecordFile(location, slug), LockPath: shedrun.StopRecordLock(location, slug)},
++		// A landing halt names its kind on the status, and landingshed names which kinds a re-run can pass.
++		TransientLandingHalt: landingshed.TransientHalt,
+ 		Autonomy: func() (stopclass.Level, bool) {
+ 			level, _, read := hubgeom.AutonomyWithRefusal(location, slug)
+ 			return level, read
+diff --git a/internal/hubevents/event.go b/internal/hubevents/event.go
+index acbce1044..2bfcd4ed2 100644
+--- a/internal/hubevents/event.go
++++ b/internal/hubevents/event.go
+@@ -96,6 +96,9 @@ func BatchableClasses() []string {
+ // ActorOperator is the actor of an event that a call with no strand made: the operator at a terminal.
+ const ActorOperator = "operator"
+ 
++// ActorLym is the actor of an event lym's own code settled alone, with no agent and no operator.
++const ActorLym = "lym"
++
+ // FileRel is the record's path relative to the Bolt checkout, as a slash path.
+ const FileRel = lymdirs.LymDirName + "/" + lymdirs.HubEventsDirName + "/" + lymdirs.HubEventsFileName
+ 
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index c21558e7b..b624f0339 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -149,6 +149,8 @@
+ // A rerun that refuses again halts the same way.
+ // A gate whose only failures are test packages over their time budget halts the same way, with no rerun:
+ // cutting tests to a time is the writer's design call, which the run's parent settles by sending the run back.
++// A run whose `beam.autonomy` is `full` takes one re-run of such a halt, as of a memory pressure stop, before that:
++// its driver resumes the row once per visit, and a package over budget on both runs still goes to the parent.
+ // A failure of test runs takes one flaky rerun of its failed tests alone on the same head before any fixer.
+ // A package failed outside any test takes it only when its one failure there is a process its tests left running;
+ // the rerun then runs that package whole.
+@@ -183,6 +185,10 @@
+ // a blocked stop at Parent-Align or Finalize whose reason opens with LandingStopPrefix.
+ // An escalate report halts under EscalateStopPrefix on a tapestry, jacquard, darn or sampler run, which is no hand-back.
+ // On a pawl run it halts under LandingStopPrefix.
++// Every landing halt also names its cause as a HaltKind, which the run's status records as its halt kind,
++// so a driver sorts a landing halt by that kind, never by its reason.
++// TransientHalt names the kinds the landing gate can pass when it runs again with nothing changed:
++// budget-only failures and a memory pressure stop.
+ //
+ // Landing config is hub-wide.
+ // Parent-Align and Finalize read it from the board dir, never from a task worktree's `_lym/config/`.
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index 275fbc10e..a8389174a 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -784,7 +784,7 @@ func (fz *Finalize) parentPushBlocks(ctx context.Context) *ending {
+ 	}
+ 	switch {
+ 	case state.Refused:
+-		return halt(ctx, finalizeName, fmt.Sprintf("%sthe push of parent branch %q is refused, so GitHub would merge into a base that lacks its landings; way forward: %s; then, once that cleared the refusal, run `lym loom resume` in the task worktree", LandingStopPrefix, fz.deps.ParentBranch, state.WayForward))
++		return landingHalt(ctx, finalizeName, HaltParentPushRefused, fmt.Sprintf("%sthe push of parent branch %q is refused, so GitHub would merge into a base that lacks its landings; way forward: %s; then, once that cleared the refusal, run `lym loom resume` in the task worktree", LandingStopPrefix, fz.deps.ParentBranch, state.WayForward))
+ 	case state.Owed:
+ 		return fail(ctx, finalizeName, shedengine.MarkTransient(shedengine.TransientGitTransport,
+ 			fmt.Errorf("landingshed: %s: parent branch %q still owes the push of a landing, so GitHub would merge into a stale base; the landing's re-step goes on once origin holds it", finalizeName, fz.deps.ParentBranch)))
+@@ -1158,12 +1158,12 @@ func (fz *Finalize) pushParent(ctx context.Context, landed string, headErr error
+ // Otherwise it ends the call:
+ // a halting Stuck for a release or an unreadable record, an error for an infrastructure fault.
+ func (fz *Finalize) recheckLock(ctx context.Context) *ending {
+-	reason, err := fz.guard.stillHeld(finalizeName)
++	kind, reason, err := fz.guard.stillHeld(finalizeName)
+ 	if err != nil {
+ 		return fail(ctx, finalizeName, err)
+ 	}
+ 	if reason != "" {
+-		return halt(ctx, finalizeName, reason)
++		return landingHalt(ctx, finalizeName, kind, reason)
+ 	}
+ 	return nil
+ }
+@@ -1238,7 +1238,7 @@ func (fz *Finalize) gateAndFix(ctx context.Context) *ending {
+ 		return fail(ctx, finalizeName, err)
+ 	}
+ 	if reason != "" {
+-		return halt(ctx, finalizeName, reason)
++		return landingHalt(ctx, finalizeName, HaltAttemptRecord, reason)
+ 	}
+ 	if rec.Halt == fixerHaltReviewCapped {
+ 		rec.Halt = ""
+@@ -1269,7 +1269,7 @@ func (fz *Finalize) gateAndFix(ctx context.Context) *ending {
+ 		return fail(ctx, finalizeName, err)
+ 	}
+ 	if halting {
+-		return halt(ctx, finalizeName, gateReason)
++		return landingHalt(ctx, finalizeName, gateHaltKind(gateResult), gateReason)
+ 	}
+ 	passed := gateReason == ""
+ 	if passed {
+@@ -1407,7 +1407,7 @@ func (fz *Finalize) runFixer(ctx context.Context, rec FixerAttempts) *ending {
+ 	case fixerEndSpent:
+ 		return fz.endSpent(ctx, updated, outcome.spent)
+ 	}
+-	return halt(ctx, finalizeName, outcome.haltReason(finalizeName, fz.deps.EscalateJudgedFirst))
++	return outcome.haltRow(ctx, finalizeName, fz.deps.EscalateJudgedFirst)
+ }
+ 
+ // judgeFixerChange judges the fixer's change, from the record's Baseline to HEAD, against the size and kind caps.
+@@ -1478,7 +1478,7 @@ func (fz *Finalize) judgeFixerChange(ctx context.Context, rec FixerAttempts) *en
+ 			if err := WriteFixerAttempts(attemptsPath, rec); err != nil {
+ 				return fail(ctx, finalizeName, err)
+ 			}
+-			return halt(ctx, finalizeName, fmt.Sprintf("%sthe fix review session of %s changed the task branch: %s; session: %s; way forward: restore the task branch to the fixer's commits %s..%s with a clean tree, then `lym loom resume`", LandingStopPrefix, finalizeName, review.cause, review.session, rec.Baseline, head))
++			return landingHalt(ctx, finalizeName, HaltFixReviewChanged, fmt.Sprintf("%sthe fix review session of %s changed the task branch: %s; session: %s; way forward: restore the task branch to the fixer's commits %s..%s with a clean tree, then `lym loom resume`", LandingStopPrefix, finalizeName, review.cause, review.session, rec.Baseline, head))
+ 		}
+ 		if rec.ReviewRounds >= fz.deps.Config.FinalizeFixReviewRounds {
+ 			return fz.haltReviewCapped(ctx, rec, head, capReason, review)
+@@ -1505,7 +1505,7 @@ func (fz *Finalize) haltReviewCapped(ctx context.Context, rec FixerAttempts, hea
+ 	if err := WriteFixerAttempts(FixerAttemptsPath(fz.deps.RecordsDir, finalizeName), rec); err != nil {
+ 		return fail(ctx, finalizeName, err)
+ 	}
+-	return halt(ctx, finalizeName, fmt.Sprintf("%sthe fix review of %s did not approve the fixer's change over the caps (%s) in %d rounds: %s; fixer commits: %s..%s; way forward: run `lym loom circling accept %s` to land the change as it stands with the open findings in the change description, or fix the findings on the task branch; then `lym loom resume`",
++	return landingHalt(ctx, finalizeName, HaltFixReviewRounds, fmt.Sprintf("%sthe fix review of %s did not approve the fixer's change over the caps (%s) in %d rounds: %s; fixer commits: %s..%s; way forward: run `lym loom circling accept %s` to land the change as it stands with the open findings in the change description, or fix the findings on the task branch; then `lym loom resume`",
+ 		LandingStopPrefix, finalizeName, capReason, rec.ReviewRounds, review.verdictSummary(), rec.Baseline, head, fz.deps.Slug))
+ }
+ 
+@@ -1527,7 +1527,7 @@ func (fz *Finalize) endSpent(ctx context.Context, rec FixerAttempts, gate spentG
+ 		return fail(ctx, finalizeName, err)
+ 	}
+ 	cause, wayForward := gate.causeAndWayForward(finalizeName)
+-	return halt(ctx, finalizeName, fmt.Sprintf("%s%s%s; way forward: %s", LandingStopPrefix, cause, commits, wayForward))
++	return landingHalt(ctx, finalizeName, HaltFixerSpent, fmt.Sprintf("%s%s%s; way forward: %s", LandingStopPrefix, cause, commits, wayForward))
+ }
+ 
+ // mergeParent merges the parent branch into the task worktree, and judges the merge.
+diff --git a/internal/landingshed/finalize_batch.go b/internal/landingshed/finalize_batch.go
+index cd3d8e2ef..d7262fdb8 100644
+--- a/internal/landingshed/finalize_batch.go
++++ b/internal/landingshed/finalize_batch.go
+@@ -344,7 +344,7 @@ func (fz *Finalize) leadBatch(ctx context.Context, parent parentMerger, members
+ 		}
+ 		switch judgeBatchGate(result, reason) {
+ 		case batchGateUnjudged:
+-			return true, halt(ctx, finalizeName, reason)
++			return true, landingHalt(ctx, finalizeName, gateHaltKind(result), reason)
+ 		case batchGateBudgetOnly:
+ 			logBatchGivenUp(result)
+ 			return false, nil
+@@ -395,7 +395,7 @@ func (fz *Finalize) bisectBatch(ctx context.Context, parent parentMerger, base s
+ 		case batchGatePassed:
+ 			bisection.record(prefix, true)
+ 		case batchGateUnjudged:
+-			return halt(ctx, finalizeName, reason), false
++			return landingHalt(ctx, finalizeName, gateHaltKind(result), reason), false
+ 		case batchGateBudgetOnly:
+ 			logBatchGivenUp(result)
+ 			return nil, true
+@@ -446,7 +446,7 @@ func (fz *Finalize) failAsCulprit(ctx context.Context, base string, result verif
+ 		return fail(ctx, finalizeName, err)
+ 	}
+ 	if reason != "" {
+-		return halt(ctx, finalizeName, reason)
++		return landingHalt(ctx, finalizeName, HaltAttemptRecord, reason)
+ 	}
+ 	if rec, err = fz.rebaseAfterParentMerge(rec); err != nil {
+ 		return fail(ctx, finalizeName, err)
+diff --git a/internal/landingshed/finalize_pr.go b/internal/landingshed/finalize_pr.go
+index 3d866201f..d6876b0fc 100644
+--- a/internal/landingshed/finalize_pr.go
++++ b/internal/landingshed/finalize_pr.go
+@@ -151,25 +151,26 @@ func (d Deps) completeSummary(summary *summaryparser.Summary) (string, error) {
+ // githubFailure judges producer's failed GitHub call named by action, and returns how the call ends on it.
+ // A token failure halts first, since the HTTP client wraps it in an error that reads as transient;
+ // a transient failure is returned as an error for the driver to re-step, and any other failure halts.
+-// Each halt reason opens with haltPrefix.
+-func githubFailure(ctx context.Context, producer, haltPrefix, action string, err error) *ending {
++// Each halt reason opens with haltPrefix, and each halt names kind as its landing-halt kind, empty for none.
++func githubFailure(ctx context.Context, producer string, kind HaltKind, haltPrefix, action string, err error) *ending {
+ 	if !tokenFailure(err) {
+ 		if terr := transientFailure(ctx, producer, action, err); terr != nil {
+ 			return &ending{err: terr}
+ 		}
+ 	}
+-	return halt(ctx, producer, haltPrefix+githubHaltReason(action, err))
++	return landingHalt(ctx, producer, kind, haltPrefix+githubHaltReason(action, err))
+ }
+ 
+ // githubFailure judges Finalize's failed GitHub call named by action; each halt opens with LandingStopPrefix.
+ func (fz *Finalize) githubFailure(ctx context.Context, action string, err error) *ending {
+-	return githubFailure(ctx, finalizeName, LandingStopPrefix, action, err)
++	return githubFailure(ctx, finalizeName, HaltGitHub, LandingStopPrefix, action, err)
+ }
+ 
+ // pushTask pushes the task branch for producer, and returns nil once the push has finished.
+ // A transient failure is an error the driver re-steps;
+ // any other failure halts with haltPrefix and the push's way forward.
+-func pushTask(ctx context.Context, deps Deps, producer, haltPrefix string) *ending {
++// The halt names kind as its landing-halt kind, empty for none.
++func pushTask(ctx context.Context, deps Deps, producer string, kind HaltKind, haltPrefix string) *ending {
+ 	err := deps.PullRequest.PushTask()
+ 	if err == nil {
+ 		return nil
+@@ -177,7 +178,7 @@ func pushTask(ctx context.Context, deps Deps, producer, haltPrefix string) *endi
+ 	if terr := transientFailure(ctx, producer, "push the task branch", err); terr != nil {
+ 		return &ending{err: terr}
+ 	}
+-	return halt(ctx, producer, haltPrefix+pushHaltReason(deps.WorktreeRoot, err))
++	return landingHalt(ctx, producer, kind, haltPrefix+pushHaltReason(deps.WorktreeRoot, err))
+ }
+ 
+ // pullRequestStatus opens the GitHub client for originURL through pr and reads the status of pull request number.
+@@ -315,7 +316,7 @@ func (fz *Finalize) pullRequestLanding(ctx context.Context) (prLanding, *ending)
+ 
+ 	mode, err := pr.Mode()
+ 	if err != nil {
+-		return prLanding{}, halt(ctx, finalizeName, LandingStopPrefix+beamModeUnreadableReason(err))
++		return prLanding{}, landingHalt(ctx, finalizeName, HaltPullRequest, LandingStopPrefix+beamModeUnreadableReason(err))
+ 	}
+ 	origin, err := pr.Origin()
+ 	if err != nil {
+@@ -359,7 +360,7 @@ func (fz *Finalize) pullRequestLanding(ctx context.Context) (prLanding, *ending)
+ 		return prLanding{}, fail(ctx, finalizeName, err)
+ 	}
+ 	if decision.Halt != "" {
+-		return prLanding{}, halt(ctx, finalizeName, LandingStopPrefix+decision.Halt)
++		return prLanding{}, landingHalt(ctx, finalizeName, HaltPullRequest, LandingStopPrefix+decision.Halt)
+ 	}
+ 	if beam == BeamWithPullRequest {
+ 		return fz.recordedBeamLanding(ctx, mode, beamPullRequest, origin, hasCommits, decision, rec, found)
+@@ -386,7 +387,7 @@ func (fz *Finalize) landingForDecision(ctx context.Context, decision PullRequest
+ 		return prLanding{}, fz.dropRecordedPullRequest(ctx, origin, rec, decision.Reason)
+ 	}
+ 	if !found && !decision.MergeAtOnce {
+-		return prLanding{}, halt(ctx, finalizeName, LandingStopPrefix+fmt.Sprintf("this landing goes through a pull request (%s) but the run has no pull request recorded; way forward: lym loom goto PR-Review, which opens it", decision.Reason))
++		return prLanding{}, landingHalt(ctx, finalizeName, HaltPullRequest, LandingStopPrefix+fmt.Sprintf("this landing goes through a pull request (%s) but the run has no pull request recorded; way forward: lym loom goto PR-Review, which opens it", decision.Reason))
+ 	}
+ 
+ 	api, err := pr.API(origin.URL)
+@@ -405,7 +406,7 @@ func (fz *Finalize) landingForDecision(ctx context.Context, decision PullRequest
+ 		return prLanding{merge: true, atOnce: decision.MergeAtOnce, api: api, record: rec}, nil
+ 	case pullrequest.StateClosed:
+ 		if !rec.ReviewEnded && !decision.MergeAtOnce {
+-			return prLanding{}, halt(ctx, finalizeName, LandingStopPrefix+fmt.Sprintf("the run's pull request %s was closed without a merge; way forward: reopen it on GitHub, then lym loom goto PR-Review, or lym batten cancel %s", rec.URL, fz.deps.Slug))
++			return prLanding{}, landingHalt(ctx, finalizeName, HaltPullRequest, LandingStopPrefix+fmt.Sprintf("the run's pull request %s was closed without a merge; way forward: reopen it on GitHub, then lym loom goto PR-Review, or lym batten cancel %s", rec.URL, fz.deps.Slug))
+ 		}
+ 		if decision.MergeAtOnce {
+ 			return prLanding{merge: true, atOnce: true, reopen: true, api: api, record: rec}, nil
+@@ -442,7 +443,7 @@ func (fz *Finalize) recordedBeamLanding(ctx context.Context, mode string, record
+ 		beamRecord := pullrequest.Record{Number: recorded.Number, URL: recorded.URL}
+ 		return prLanding{merge: true, atOnce: true, dropBeamRecord: true, api: api, record: beamRecord}, nil
+ 	case pullrequest.StateClosed:
+-		return prLanding{}, halt(ctx, finalizeName, LandingStopPrefix+fmt.Sprintf("the beam's pull request %s was closed without a merge; way forward: the operator reopens it on GitHub, then runs lym loom resume", recorded.URL))
++		return prLanding{}, landingHalt(ctx, finalizeName, HaltPullRequest, LandingStopPrefix+fmt.Sprintf("the beam's pull request %s was closed without a merge; way forward: the operator reopens it on GitHub, then runs lym loom resume", recorded.URL))
+ 	}
+ 
+ 	head, err := fz.deps.TaskHead()
+@@ -460,7 +461,7 @@ func (fz *Finalize) recordedBeamLanding(ctx context.Context, mode string, record
+ 				return prLanding{}, fail(ctx, finalizeName, err)
+ 			}
+ 			if again.Halt != "" {
+-				return prLanding{}, halt(ctx, finalizeName, LandingStopPrefix+again.Halt)
++				return prLanding{}, landingHalt(ctx, finalizeName, HaltPullRequest, LandingStopPrefix+again.Halt)
+ 			}
+ 			landing, end := fz.landingForDecision(ctx, again, origin, rec, found)
+ 			landing.dropBeamRecord = true
+@@ -521,7 +522,7 @@ func pullRequestCommitTitle(title string, number int) string {
+ // It returns nil when the landing goes on; each halt opens with LandingStopPrefix.
+ func (fz *Finalize) mergeOnGitHub(ctx context.Context, parentHandle parentMerger, landing prLanding, title, message string) *ending {
+ 	pr := fz.deps.PullRequest
+-	if end := pushTask(ctx, fz.deps, finalizeName, LandingStopPrefix); end != nil {
++	if end := pushTask(ctx, fz.deps, finalizeName, HaltTaskPush, LandingStopPrefix); end != nil {
+ 		return end
+ 	}
+ 	head, err := fz.deps.TaskHead()
+@@ -578,7 +579,7 @@ func (fz *Finalize) mergeOnGitHub(ctx context.Context, parentHandle parentMerger
+ 			wait = nextPRWait(wait, false)
+ 			continue
+ 		}
+-		return halt(ctx, finalizeName, LandingStopPrefix+fz.mergeRefusalReason(landing, refusal, state))
++		return landingHalt(ctx, finalizeName, HaltPullRequest, LandingStopPrefix+fz.mergeRefusalReason(landing, refusal, state))
+ 	}
+ 
+ 	// The merge commit GitHub reports is the landing commit, and the parent-side merge that follows finds nothing to add.
+@@ -591,14 +592,14 @@ func (fz *Finalize) mergeOnGitHub(ctx context.Context, parentHandle parentMerger
+ 		if terr := transientFailure(ctx, finalizeName, "fetch the parent's upstream after the merge", err); terr != nil {
+ 			return &ending{err: terr}
+ 		}
+-		return halt(ctx, finalizeName, LandingStopPrefix+fz.mergedButNotPulledReason(landing.record, fmt.Sprintf("the parent's upstream could not be fetched: %v", err)))
++		return landingHalt(ctx, finalizeName, HaltParentNotPulled, LandingStopPrefix+fz.mergedButNotPulledReason(landing.record, fmt.Sprintf("the parent's upstream could not be fetched: %v", err)))
+ 	}
+ 	result, err := parentHandle.FastForwardPair(fabricengine.SyncOptions{SkipPush: fz.deps.PushSkipped})
+ 	if err != nil {
+-		return halt(ctx, finalizeName, LandingStopPrefix+fz.mergedButNotPulledReason(landing.record, fmt.Sprintf("the parent pair could not be fast-forwarded: %v", err)))
++		return landingHalt(ctx, finalizeName, HaltParentNotPulled, LandingStopPrefix+fz.mergedButNotPulledReason(landing.record, fmt.Sprintf("the parent pair could not be fast-forwarded: %v", err)))
+ 	}
+ 	if result.Refusal != "" {
+-		return halt(ctx, finalizeName, LandingStopPrefix+fz.mergedButNotPulledReason(landing.record, fmt.Sprintf("the parent pair refused the fast-forward: %s", result.Refusal)))
++		return landingHalt(ctx, finalizeName, HaltParentNotPulled, LandingStopPrefix+fz.mergedButNotPulledReason(landing.record, fmt.Sprintf("the parent pair refused the fast-forward: %s", result.Refusal)))
+ 	}
+ 	return nil
+ }
+diff --git a/internal/landingshed/fixerrun.go b/internal/landingshed/fixerrun.go
+index 719c8aa69..f5d93e66d 100644
+--- a/internal/landingshed/fixerrun.go
++++ b/internal/landingshed/fixerrun.go
+@@ -90,6 +90,8 @@ type fixerOutcome struct {
+ 	dirty []string
+ 	// gateHalt is the landing gate's halt reason; set for a gate-halt end.
+ 	gateHalt string
++	// gateHaltKind is the landing-halt kind of the gate's result; set for a gate-halt end.
++	gateHaltKind HaltKind
+ }
+ 
+ // spentGate is the failed landing gate a halt over spent fixer attempts names.
+@@ -436,7 +438,7 @@ func (s *fixerSession) judge() (shuttleengine.GateResult, error) {
+ 		return shuttleengine.GateResult{}, err
+ 	}
+ 	if halting {
+-		s.outcome.gateHalt = reason
++		s.outcome.gateHalt, s.outcome.gateHaltKind = reason, gateHaltKind(result)
+ 		return s.halt(fixerEndGateHalt, reason)
+ 	}
+ 	if reason == "" {
+@@ -506,6 +508,34 @@ func (o fixerOutcome) haltReason(row string, escalateJudgedFirst bool) string {
+ 	return prefix + cause + "; way forward: " + wayForward
+ }
+ 
++// haltKind returns the landing-halt kind of the halt the row makes when its fixer run did not end fixed.
++// It returns none for a fixed end, and for an escalate end with escalateJudgedFirst true, which is no landing halt.
++func (o fixerOutcome) haltKind(escalateJudgedFirst bool) HaltKind {
++	switch o.end {
++	case fixerEndGateHalt:
++		return o.gateHaltKind
++	case fixerEndSpent:
++		return HaltFixerSpent
++	case fixerEndEscalate:
++		if escalateJudgedFirst {
++			return ""
++		}
++		return HaltEscalate
++	case fixerEndTimeout, fixerEndNoReport:
++		return HaltUnusableTurn
++	case fixerEndDirty:
++		return HaltDirtyTree
++	case fixerEndPushed:
++		return HaltRemoteMoved
++	}
++	return ""
++}
++
++// haltRow halts row's call on the fixer run's end, with its halt reason and its landing-halt kind.
++func (o fixerOutcome) haltRow(ctx context.Context, row string, escalateJudgedFirst bool) *ending {
++	return landingHalt(ctx, row, o.haltKind(escalateJudgedFirst), o.haltReason(row, escalateJudgedFirst))
++}
++
+ // singleLine returns text with every run of whitespace, line breaks included, replaced by one space;
+ // it also drops leading and trailing whitespace.
+ func singleLine(text string) string {
+diff --git a/internal/landingshed/handback.go b/internal/landingshed/handback.go
+index b469ddbdc..920144495 100644
+--- a/internal/landingshed/handback.go
++++ b/internal/landingshed/handback.go
+@@ -2,6 +2,8 @@
+ // HandsBack marks a landing halt that goes to the orch.
+ // EscalateHalt marks a tapestry, jacquard, darn or sampler merge fixer's escalate halt that goes to the arbiter first.
+ // Other stops are routed by the recipe itself.
++// It also holds the landing-halt kinds a run's status records.
++// TransientHalt names the kinds a re-run may pass.
+ 
+ package landingshed
+ 
+@@ -29,3 +31,67 @@ func EscalateHalt(producer, reason string) bool {
+ 	}
+ 	return false
+ }
++
++// HaltKind names the cause of a landing halt.
++// A landing halt is a blocked stop at Parent-Align or Finalize whose reason opens with LandingStopPrefix.
++// Its values are the strings a run's status records as its halt kind, so a reader never sorts a halt by its reason text.
++type HaltKind string
++
++// The landing-halt kinds, one per cause.
++const (
++	// HaltRunnerCrash is a landing gate whose test runner crashed in its run and its one rerun.
++	HaltRunnerCrash HaltKind = "runner-crash"
++	// HaltMemoryPressure is a landing gate run stopped for a memory limit other load filled, as was its one rerun.
++	HaltMemoryPressure HaltKind = "memory-pressure"
++	// HaltConfigRefused is a landing gate call that ran no test, as its gate config did not load.
++	HaltConfigRefused HaltKind = "config-refused"
++	// HaltBudgetOnly is a landing gate whose only failures are test packages over their time budget.
++	HaltBudgetOnly HaltKind = "budget-only"
++	// HaltFixerSpent is a landing gate that still fails once the fixer spent every attempt.
++	HaltFixerSpent HaltKind = "fixer-spent"
++	// HaltFixerOverCaps is a fixer change over the caps that no fix review judges.
++	HaltFixerOverCaps HaltKind = "fixer-over-caps"
++	// HaltFixReviewRounds is a fix review that did not approve the fixer's change within its rounds.
++	HaltFixReviewRounds HaltKind = "fix-review-rounds"
++	// HaltFixReviewChanged is a fix review session that changed the task branch.
++	HaltFixReviewChanged HaltKind = "fix-review-changed"
++	// HaltUnusableTurn is a fixer session that ended without a usable turn: one that timed out or left no report.
++	HaltUnusableTurn HaltKind = "unusable-turn"
++	// HaltDirtyTree is a fixer session that left the task worktree dirty after its last turn.
++	HaltDirtyTree HaltKind = "dirty-tree"
++	// HaltRemoteMoved is a change to the task branch's remote ref during a fixer session.
++	// The ref was deleted, or it moved to commits the task head lacks.
++	HaltRemoteMoved HaltKind = "remote-moved"
++	// HaltEscalate is a pawl run's fixer escalate, which no arbiter judges first.
++	HaltEscalate HaltKind = "escalate"
++	// HaltAttemptRecord is a fixer attempt record that does not decode.
++	HaltAttemptRecord HaltKind = "attempt-record"
++	// HaltLockNotOwned is a parent lock record that no longer names the run just before the landing.
++	HaltLockNotOwned HaltKind = "lock-not-owned"
++	// HaltLockUnreadable is a parent lock record that cannot be read just before the landing.
++	HaltLockUnreadable HaltKind = "lock-unreadable"
++	// HaltParentPushRefused is a refused push of the parent branch, which a merge on GitHub waits behind.
++	HaltParentPushRefused HaltKind = "parent-push-refused"
++	// HaltGitHub is a GitHub call that failed with no transient cause.
++	HaltGitHub HaltKind = "github"
++	// HaltTaskPush is a push of the task branch that failed with no transient cause.
++	HaltTaskPush HaltKind = "task-push"
++	// HaltPullRequest is a landing that cannot go through its pull request as things stand:
++	// its mode unreadable, none recorded, one closed without a merge, or a merge GitHub refused.
++	HaltPullRequest HaltKind = "pull-request"
++	// HaltParentNotPulled is a pull request merged on GitHub whose merge the parent pair could not take.
++	HaltParentNotPulled HaltKind = "parent-not-pulled"
++)
++
++// Transient reports whether a landing halt of kind k can pass when the landing gate runs again, with nothing changed.
++// It is true for a gate whose only failures are test packages over their time budget, and for a memory pressure stop:
++// load on the machine causes both, and neither judges the code.
++func (k HaltKind) Transient() bool {
++	return k == HaltBudgetOnly || k == HaltMemoryPressure
++}
++
++// TransientHalt reports whether kind, a halt kind as a run's status records it, is a transient landing-halt kind.
++// An empty or unknown kind is none.
++func TransientHalt(kind string) bool {
++	return HaltKind(kind).Transient()
++}
+diff --git a/internal/landingshed/handback_test.go b/internal/landingshed/handback_test.go
+index d72c2539e..46e05f6e2 100644
+--- a/internal/landingshed/handback_test.go
++++ b/internal/landingshed/handback_test.go
+@@ -7,8 +7,45 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+ 
++// TestGateHaltKind pins the landing-halt kind of each gate result a landing row halts on with no fixer,
++// and that only a budget-only result and a memory pressure stop are transient.
++func TestGateHaltKind(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name          string
++		result        verifytree.Result
++		want          HaltKind
++		wantTransient bool
++	}{
++		{"MemoryPressure", verifytree.Result{MemoryPressure: true}, HaltMemoryPressure, true},
++		{"MemoryPressureBesideBudget", verifytree.Result{MemoryPressure: true, BudgetFindings: "pkg over budget"}, HaltMemoryPressure, true},
++		{"ConfigRefused", verifytree.Result{ConfigRefused: true}, HaltConfigRefused, false},
++		{"RunnerCrash", verifytree.Result{RunnerCrash: true}, HaltRunnerCrash, false},
++		{"RunnerCrashBesideBudget", verifytree.Result{RunnerCrash: true, BudgetFindings: "pkg over budget"}, HaltRunnerCrash, false},
++		{"BudgetOnly", verifytree.Result{BudgetFindings: "pkg over budget"}, HaltBudgetOnly, true},
++		{"BudgetBesideOtherFailures", verifytree.Result{BudgetFindings: "pkg over budget", OtherFailuresStand: true}, "", false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got := gateHaltKind(tt.result)
++			if got != tt.want {
++				t.Errorf("gateHaltKind(%+v) = %q; want %q", tt.result, got, tt.want)
++			}
++			if transient := TransientHalt(string(got)); transient != tt.wantTransient {
++				t.Errorf("TransientHalt(%q) = %v; want %v", got, transient, tt.wantTransient)
++			}
++		})
++	}
++	if TransientHalt(string(HaltFixerSpent)) {
++		t.Errorf("TransientHalt(%q) = true; want false", HaltFixerSpent)
++	}
++}
++
+ func TestHandsBack(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/landingshed/parentalign.go b/internal/landingshed/parentalign.go
+index 3fc5d5451..1e906c2f0 100644
+--- a/internal/landingshed/parentalign.go
++++ b/internal/landingshed/parentalign.go
+@@ -122,6 +122,7 @@ func NewParentAlign(deps Deps) (*ParentAlign, error) {
+ // After the merge and the `landing` gate it aligns:
+ // it runs the merge fixer when the parent brought in commits or the gate fails,
+ // and every halt of that alignment is a Stuck with Halt whose reason opens with LandingStopPrefix.
++// Each such halt names its HaltKind.
+ // A gate whose result is a runner crash, a memory pressure stop or a gate config refusal judged no code:
+ // it halts the same way before any alignment, with no fixer.
+ // So does a gate whose only failures are test packages over their time budget.
+@@ -162,7 +163,7 @@ func (m *ParentAlign) Call(ctx context.Context) (shedengine.Outcome, shedengine.
+ 		return "", shedengine.OutputPointer{}, err
+ 	}
+ 	if attemptsReason != "" {
+-		return halt(ctx, parentAlignName, attemptsReason).result()
++		return landingHalt(ctx, parentAlignName, HaltAttemptRecord, attemptsReason).result()
+ 	}
+ 
+ 	reason, err := m.premerge.clear(parentAlignName, m.deps.ParentBranch)
+@@ -200,7 +201,7 @@ func (m *ParentAlign) Call(ctx context.Context) (shedengine.Outcome, shedengine.
+ 		return fail(ctx, parentAlignName, err).result()
+ 	}
+ 	if halting {
+-		return halt(ctx, parentAlignName, gateReason).result()
++		return landingHalt(ctx, parentAlignName, gateHaltKind(gateResult), gateReason).result()
+ 	}
+ 	if gateReason == "" {
+ 		reason, err = m.gate.clean(parentAlignName, "after the verify")
+@@ -407,13 +408,13 @@ func (m *ParentAlign) align(ctx context.Context, tip, mergeCommit string, gateRe
+ 		}
+ 		m.attempts = updated
+ 	}
+-	return halt(ctx, parentAlignName, outcome.haltReason(parentAlignName, m.deps.EscalateJudgedFirst))
++	return outcome.haltRow(ctx, parentAlignName, m.deps.EscalateJudgedFirst)
+ }
+ 
+ // haltSpent halts the entry whose attempts are spent over a gate that still fails.
+ // The halt names the log of gateResult, the verify that failed for gateReason.
+ func (m *ParentAlign) haltSpent(ctx context.Context, gateReason string, gateResult verifytree.Result) *ending {
+-	return halt(ctx, parentAlignName, fixerOutcome{end: fixerEndSpent, spent: spentGateOf(gateResult, gateReason)}.haltReason(parentAlignName, m.deps.EscalateJudgedFirst))
++	return fixerOutcome{end: fixerEndSpent, spent: spentGateOf(gateResult, gateReason)}.haltRow(ctx, parentAlignName, m.deps.EscalateJudgedFirst)
+ }
+ 
+ // judgeFixerChange judges the entry's fixer change against the caps when no review follows Parent-Align.
+@@ -453,7 +454,7 @@ func (m *ParentAlign) judgeFixerChange(ctx context.Context, rec FixerAttempts) *
+ 		return fail(ctx, parentAlignName, err)
+ 	}
+ 	m.attempts = rec
+-	return halt(ctx, parentAlignName, fmt.Sprintf("%sthe fixer's change in %s is over the caps: %s; fixer commits: %s..%s; way forward: review and fix on the task branch, then `lym loom resume`", LandingStopPrefix, parentAlignName, reason, rec.Baseline, head))
++	return landingHalt(ctx, parentAlignName, HaltFixerOverCaps, fmt.Sprintf("%sthe fixer's change in %s is over the caps: %s; fixer commits: %s..%s; way forward: review and fix on the task branch, then `lym loom resume`", LandingStopPrefix, parentAlignName, reason, rec.Baseline, head))
+ }
+ 
+ // writeRecord writes the merge record of one alignment:
+diff --git a/internal/landingshed/parentalign_fixer_test.go b/internal/landingshed/parentalign_fixer_test.go
+index 1f724520f..6b94a386d 100644
+--- a/internal/landingshed/parentalign_fixer_test.go
++++ b/internal/landingshed/parentalign_fixer_test.go
+@@ -66,12 +66,12 @@ func (fx *mergeInFixture) attemptsOnDisk(t *testing.T) (FixerAttempts, bool) {
+ 	return rec, true
+ }
+ 
+-// requireHalt asserts the call ended in a halting Stuck.
++// requireHalt asserts the call ended in a halting Stuck that names a landing-halt kind.
+ // Its reason opens with LandingStopPrefix and holds every fragment, and requireHalt returns the reason.
+ func requireHalt(t *testing.T, outcome shedengine.Outcome, ptr shedengine.OutputPointer, fragments ...string) string {
+ 	t.Helper()
+-	if outcome != shedengine.Stuck || !ptr.Halt || !strings.HasPrefix(ptr.Reason, LandingStopPrefix) {
+-		t.Fatalf("Call() = %q, %+v; want a halting Stuck opening with %q", outcome, ptr, LandingStopPrefix)
++	if outcome != shedengine.Stuck || !ptr.Halt || !strings.HasPrefix(ptr.Reason, LandingStopPrefix) || ptr.HaltKind == "" {
++		t.Fatalf("Call() = %q, %+v; want a halting Stuck opening with %q and naming its halt kind", outcome, ptr, LandingStopPrefix)
+ 	}
+ 	for _, want := range fragments {
+ 		if !strings.Contains(ptr.Reason, want) {
+@@ -96,6 +96,9 @@ func requireEscalateHalt(t *testing.T, outcome shedengine.Outcome, ptr shedengin
+ 	if HandsBack(producer, ptr.Reason) || !EscalateHalt(producer, ptr.Reason) {
+ 		t.Errorf("HandsBack(%q) = %v, EscalateHalt = %v for %q; want false and true", producer, HandsBack(producer, ptr.Reason), EscalateHalt(producer, ptr.Reason), ptr.Reason)
+ 	}
++	if ptr.HaltKind != "" {
++		t.Errorf("halt kind = %q; want none for an escalate the arbiter judges first", ptr.HaltKind)
++	}
+ }
+ 
+ // resumeAfterMerge readies the fixture for a resumed Merge-In whose merge is already up to date.
+diff --git a/internal/landingshed/parentguard.go b/internal/landingshed/parentguard.go
+index 91f95f6af..344193d8e 100644
+--- a/internal/landingshed/parentguard.go
++++ b/internal/landingshed/parentguard.go
+@@ -146,27 +146,28 @@ func (g parentGuard) release(producer string) {
+ // A record that no longer names the run, or none, means something released the lock:
+ // another machine's ownership of the run, whose hand-over releases it, or an operator's `lym batten lock release`.
+ // An unreadable record is a reason too, not an error.
+-// Both reasons open with LandingStopPrefix, so only the orch's `lym loom resume` lifts the halt they make.
++// Both reasons open with LandingStopPrefix, so only the orch's `lym loom resume` lifts the halt they make,
++// and each comes with its landing-halt kind.
+ // A guard with no lock store holds no lock and checks none.
+ // Any other failure is returned as an error.
+-func (g parentGuard) stillHeld(producer string) (string, error) {
++func (g parentGuard) stillHeld(producer string) (HaltKind, string, error) {
+ 	if g.lock.Store == nil {
+-		return "", nil
++		return "", "", nil
+ 	}
+ 	owner, err := g.lock.Owner()
+ 	if err != nil {
+-		return "", fmt.Errorf("landingshed: %s: resolve the parent lock owner: %w", producer, err)
++		return "", "", fmt.Errorf("landingshed: %s: resolve the parent lock owner: %w", producer, err)
+ 	}
+ 	record, found, err := g.lock.Store.Read(g.parentBranch)
+ 	switch {
+ 	case errors.Is(err, parentlock.ErrUnreadable):
+-		return fmt.Sprintf("%sthe parent lock record of %q is unreadable before the landing: %v; nothing was landed; way forward: run \"lym batten lock release %s\" from the prime, then \"lym loom resume\" in the task worktree", LandingStopPrefix, g.parentBranch, err, g.parentBranch), nil
++		return HaltLockUnreadable, fmt.Sprintf("%sthe parent lock record of %q is unreadable before the landing: %v; nothing was landed; way forward: run \"lym batten lock release %s\" from the prime, then \"lym loom resume\" in the task worktree", LandingStopPrefix, g.parentBranch, err, g.parentBranch), nil
+ 	case err != nil:
+-		return "", fmt.Errorf("landingshed: %s: re-read the parent lock on %q: %w", producer, g.parentBranch, err)
++		return "", "", fmt.Errorf("landingshed: %s: re-read the parent lock on %q: %w", producer, g.parentBranch, err)
+ 	case found && record.Owner.SameRun(owner):
+-		return "", nil
++		return "", "", nil
+ 	}
+-	return fmt.Sprintf("%sthe parent lock on %q no longer names this run, so something released it before the landing: another machine's ownership of the run, whose hand-over releases it, or an operator's `lym batten lock release`; nothing was landed; way forward: `lym loom resume` once the run is this machine's, which after an operator's release holds already", LandingStopPrefix, g.parentBranch), nil
++	return HaltLockNotOwned, fmt.Sprintf("%sthe parent lock on %q no longer names this run, so something released it before the landing: another machine's ownership of the run, whose hand-over releases it, or an operator's `lym batten lock release`; nothing was landed; way forward: `lym loom resume` once the run is this machine's, which after an operator's release holds already", LandingStopPrefix, g.parentBranch), nil
+ }
+ 
+ // pauseRequested reads the told pause seam, which reports a `--after` naming the waiting row.
+diff --git a/internal/landingshed/prreview.go b/internal/landingshed/prreview.go
+index 3fb09e7f1..ddcb0c6c9 100644
+--- a/internal/landingshed/prreview.go
++++ b/internal/landingshed/prreview.go
+@@ -216,7 +216,7 @@ func (p *PRReview) openPullRequest(ctx context.Context, origin Origin) *ending {
+ 	}
+ 	// A recorded review not yet ended is pushed only further down, once GitHub's head has been judged.
+ 	if !found || rec.ReviewEnded {
+-		if end := pushTask(ctx, p.deps, p.name, ""); end != nil {
++		if end := pushTask(ctx, p.deps, p.name, "", ""); end != nil {
+ 			return end
+ 		}
+ 	}
+@@ -261,7 +261,7 @@ func (p *PRReview) openPullRequest(ctx context.Context, origin Origin) *ending {
+ 		}
+ 		// The row does not itself push a head the gate refused or never ran.
+ 		if rec.GatedHead == "" || head == rec.GatedHead {
+-			if end := pushTask(ctx, p.deps, p.name, ""); end != nil {
++			if end := pushTask(ctx, p.deps, p.name, "", ""); end != nil {
+ 				return end
+ 			}
+ 		}
+@@ -744,7 +744,7 @@ func (p *PRReview) gateHead(ctx context.Context, head string, rec pullrequest.Re
+ 		return halt(ctx, p.name, reason)
+ 	}
+ 	if reason == "" {
+-		if end := pushTask(ctx, p.deps, p.name, ""); end != nil {
++		if end := pushTask(ctx, p.deps, p.name, "", ""); end != nil {
+ 			return end
+ 		}
+ 		if err := p.updateRecord(func(r *pullrequest.Record) { r.GatedHead = head }); err != nil {
+@@ -941,5 +941,5 @@ func (p *PRReview) dirtyEndReason(number int, dirty []string) string {
+ // A token failure and any other failure that is not transient are Stuck with Halt,
+ // and a transient one is an error the driver re-steps.
+ func (p *PRReview) githubFailure(ctx context.Context, action string, err error) *ending {
+-	return githubFailure(ctx, p.name, "", action, err)
++	return githubFailure(ctx, p.name, "", "", action, err)
+ }
+diff --git a/internal/landingshed/stuck.go b/internal/landingshed/stuck.go
+index 70190b741..8237b7c2e 100644
+--- a/internal/landingshed/stuck.go
++++ b/internal/landingshed/stuck.go
+@@ -58,6 +58,16 @@ func halt(ctx context.Context, producer, reason string) *ending {
+ 	return end
+ }
+ 
++// landingHalt ends producer's call like halt, naming kind as the halt kind the run's status records beside reason.
++// An empty kind halts with none.
++func landingHalt(ctx context.Context, producer string, kind HaltKind, reason string) *ending {
++	end := halt(ctx, producer, reason)
++	if end.out.Halt {
++		end.out.HaltKind = string(kind)
++	}
++	return end
++}
++
+ // gateEnding ends producer's call on one gate step's result: err as an error, a non-empty reason as a Stuck.
+ // It returns nil when the step passed, so the producer proceeds.
+ func gateEnding(ctx context.Context, producer, reason string, err error) *ending {
+diff --git a/internal/landingshed/verifygate.go b/internal/landingshed/verifygate.go
+index 18f89bfe8..b93db3550 100644
+--- a/internal/landingshed/verifygate.go
++++ b/internal/landingshed/verifygate.go
+@@ -651,3 +651,21 @@ func (g verifyGate) verdict(result verifytree.Result, what, producer, parentBran
+ 	}
+ 	return "", nil
+ }
++
++// gateHaltKind returns the landing-halt kind of a failed verify result the row halts on with no fixer.
++// Such a result judged no code, by a memory pressure stop, a gate config refusal or a runner crash.
++// Or its only failures are test packages over their time budget.
++// It returns none for any other result.
++func gateHaltKind(result verifytree.Result) HaltKind {
++	switch {
++	case result.MemoryPressure:
++		return HaltMemoryPressure
++	case result.ConfigRefused:
++		return HaltConfigRefused
++	case result.RunnerCrash:
++		return HaltRunnerCrash
++	case result.BudgetOnly():
++		return HaltBudgetOnly
++	}
++	return ""
++}
+diff --git a/internal/loomcli/drivewiring.go b/internal/loomcli/drivewiring.go
+index ef34dd2fb..47f72e676 100644
+--- a/internal/loomcli/drivewiring.go
++++ b/internal/loomcli/drivewiring.go
+@@ -378,6 +378,8 @@ func (c *loomCLI) goDriverDepsFor(release func() error) (sheddriver.Deps, error)
+ 		},
+ 		StartCheck: c.finalizeGuard(),
+ 		HandsBack:  arbiterstop.HandsBack,
++		// A landing halt names its kind on the status, and landingshed names which kinds a re-run can pass.
++		TransientLandingHalt: landingshed.TransientHalt,
+ 		// The shed loom drives restores the task branch before any row, and a failed restore halts with the history unchanged.
+ 		PreconditionHaltsLeaveNoEntry: true,
+ 		StopRecord:                    sheddriver.StopRecordPaths{Path: shedrun.StopRecordFile(location, c.runID), LockPath: shedrun.StopRecordLock(location, c.runID)},
+diff --git a/internal/loomengine/arbiter.go b/internal/loomengine/arbiter.go
+index fcdc23cd1..3cd6068dd 100644
+--- a/internal/loomengine/arbiter.go
++++ b/internal/loomengine/arbiter.go
+@@ -62,12 +62,16 @@ func SettleEventDraft(slug, what, why string) hubevents.Draft {
+ }
+ 
+ // SettlementEventDraft returns the hub event of the driver's settle record on the run slug.
+-// The arbiter's resume is a call the arbiter takes on its own, so it carries class hubevents.ClassLymSettle;
+-// any other settle carries no class.
++// The arbiter's resume is a call the arbiter takes on its own, so it carries class hubevents.ClassLymSettle.
++// A landing re-run is a call lym takes alone: it carries that class too, with hubevents.ActorLym as its actor.
++// Any other settle carries no class.
+ func SettlementEventDraft(slug string, record sheddriver.SettleRecord) hubevents.Draft {
+ 	draft := hubevents.Draft{Actor: record.Settler, Entry: hubevents.Entry{Slug: slug}, Kind: hubevents.KindSettle, What: sheddriver.SettlementText(record)}
+-	if record.Settler == shedrun.SettlerArbiter && record.Action == shedrun.SettleRestep {
++	switch {
++	case record.Settler == shedrun.SettlerArbiter && record.Action == shedrun.SettleRestep:
+ 		draft.Class = hubevents.ClassLymSettle
++	case record.Action == shedrun.SettleLandingRerun:
++		draft.Actor, draft.Class = hubevents.ActorLym, hubevents.ClassLymSettle
+ 	}
+ 	return draft
+ }
+diff --git a/internal/loomengine/arbiter_test.go b/internal/loomengine/arbiter_test.go
+index 1b04584e4..c504faeba 100644
+--- a/internal/loomengine/arbiter_test.go
++++ b/internal/loomengine/arbiter_test.go
+@@ -43,7 +43,7 @@ func TestIsArbiterStrand(t *testing.T) {
+ 	}
+ }
+ 
+-// TestSettlementEventDraft pins that only the arbiter's own re-step carries the lym-settle class.
++// TestSettlementEventDraft pins that only the arbiter's own re-step and lym's landing re-run carry the lym-settle class.
+ func TestSettlementEventDraft(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -56,6 +56,8 @@ func TestSettlementEventDraft(t *testing.T) {
+ 		{"ArbiterRestep", sheddriver.SettleRecord{Settler: shedrun.SettlerArbiter, Action: shedrun.SettleRestep}, "arbiter", true},
+ 		{"ArbiterSpawn", sheddriver.SettleRecord{Settler: shedrun.SettlerArbiter, Action: shedrun.SettleSpawn}, "arbiter", false},
+ 		{"TacklerRestep", sheddriver.SettleRecord{Settler: shedrun.SettlerTackler, Action: shedrun.SettleRestep}, "tackler", false},
++		{"GoRuleRestep", sheddriver.SettleRecord{Settler: shedrun.SettlerGoRule, Action: shedrun.SettleRestep}, "go-rule", false},
++		{"LandingRerun", sheddriver.SettleRecord{Settler: shedrun.SettlerGoRule, Action: shedrun.SettleLandingRerun}, "lym", true},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/reportengine/timingstops.go b/internal/reportengine/timingstops.go
+index 728e89760..ef85a58cd 100644
+--- a/internal/reportengine/timingstops.go
++++ b/internal/reportengine/timingstops.go
+@@ -287,7 +287,7 @@ func unmatchedRecords(row RunRow, records []shedrun.SettleRecord, taken []bool,
+ // settlerOf names who settled the stop, by the first of these that holds:
+ // a bounce was settled by the judge;
+ // a batten automatic step accounting for the stop makes it the shed's;
+-// a go-rule restep record, or a past run's verify-retry record, makes it the shed's;
++// a go-rule restep or landing-rerun record, or a past run's verify-retry record, makes it the shed's;
+ // a tackler restep record makes it the tackler's;
+ // an applied arbiter attempt spawned after the stop makes it the arbiter's;
+ // a parent-review alignment verdict spawned after the stop makes it alignment's;
+@@ -306,7 +306,7 @@ func settlerOf(stop TimingStop, record *shedrun.SettleRecord, row RunRow, rows [
+ 		}
+ 	}
+ 	if record != nil {
+-		if record.Settler == shedrun.SettlerGoRule && (record.Action == shedrun.SettleRestep || record.Action == shedrun.SettleVerifyRetry) {
++		if record.Settler == shedrun.SettlerGoRule && (record.Action == shedrun.SettleRestep || record.Action == shedrun.SettleVerifyRetry || record.Action == shedrun.SettleLandingRerun) {
+ 			return SettledByShed
+ 		}
+ 		if record.Settler == shedrun.SettlerTackler && record.Action == shedrun.SettleRestep {
+diff --git a/internal/sheddriver/doc.go b/internal/sheddriver/doc.go
+index 500dcf5cd..697eafb27 100644
+--- a/internal/sheddriver/doc.go
++++ b/internal/sheddriver/doc.go
+@@ -31,6 +31,9 @@
+ //   - a step that reported another holder of the run: exit and leave the run to the holder;
+ //   - an ownership error, or an error with no kind: hand back;
+ //   - a paused run: hold, and hand back;
++//   - a landing halt whose status records a kind the told `Deps.TransientLandingHalt` check marks transient,
++//     where the `landing-rerun` row gives lym the call at the run's level, the row's visit holds no re-run yet,
++//     and the settlement table gives the landing class at the row's halt count to no operator: re-run it once;
+ //   - a blocked stop the loop's envelope marks `hand_back`, or the told `Deps.HandsBack` check marks: hand back;
+ //   - a blocked stop whose reason starts with the bounce-budget-exhausted prefix:
+ //     re-step within the settlement table's bound, which grants one more budget, and hand back past it;
+@@ -65,7 +68,11 @@
+ // The bounded rows settle their own classes, and every other class goes to the tackler.
+ // The waits start at 15 s, double with each re-step of the stop and stop growing at `Deps.NetworkWaitCeiling`.
+ // While the driver waits one out it keeps a `DriveWait` record at `Deps.WaitRecordPath`.
+-// The landing-halt and precondition-unmet rows only hand back; they never resume a run.
++// The landing-halt hand-back and precondition-unmet rows only hand back; they never resume a run.
++// A landing re-run reads the halt's kind from the status, never its reason, and leaves a `landing-rerun` settle record.
++// The visit of the row is the run of history entries at it that ends at the halt entry, cut at a goto onto it.
++// A later landing halt in the same visit reads that record and is handed back, across a driver restart too.
++// The halt it re-ran stays in the row's history, so it still counts toward the row's third halt.
+ // A recipe's told `GotoGuard` rejects a tackler verdict whose goto it refuses or cannot decide.
+ // An arbiter resume whose outcome carries a board note goes on only once `ArbiterSeam.FileNote` has filed it;
+ // a failed filing hands back.
+@@ -128,7 +135,7 @@
+ // The step, status, run-lock, envelope, report, pause, hand-back, tackler, open-attempts and clock seams are required.
+ // The rest are optional, and an unwired one only removes rows or agents from the table, `Wait` excepted:
+ // `Arbiter`, `Arbiter.JudgesFirst`, `HandOver`, `Tamper`, `StartCheck`, `HandsBack`, `Watched` and `BoardSync`;
+-// also `CommitRecords` and `WriteFrictionNote`.
++// also `TransientLandingHalt`, `CommitRecords` and `WriteFrictionNote`.
+ // An unwired `Wait` removes no row: the driver then waits on the real clock before a re-step.
+ // A stop a removed row would have caught meets the later rows unchanged.
+ // No unwired seam adds a resume path: a tackler escalation with no arbiter hands back.
+diff --git a/internal/sheddriver/drive.go b/internal/sheddriver/drive.go
+index e75f9d5ba..2127493ce 100644
+--- a/internal/sheddriver/drive.go
++++ b/internal/sheddriver/drive.go
+@@ -167,6 +167,9 @@ type Deps struct {
+ 	StartCheck func(row string) (refusal string, err error)
+ 	// HandsBack reports whether a blocked stop with a producer and persisted error goes to the orch; nil marks none.
+ 	HandsBack func(producer, reason string) bool
++	// TransientLandingHalt reports whether a landing halt's kind, as the run's status records it, can pass on a re-run;
++	// nil marks none, and no landing halt is re-run.
++	TransientLandingHalt func(kind string) bool
+ 	// CompletedWake reads the stamp of the row's last completed wake, and whether one is recorded; nil reads none.
+ 	// A stamp at least wakeRestartGap after a key's last re-step restarts its repair count, so a long wait gets re-stepped.
+ 	CompletedWake func(row string) (at time.Time, found bool, err error)
+@@ -418,6 +421,9 @@ func (d *goDriver) settleStop(ctx context.Context, stop Stop) (attempt string, e
+ 			}
+ 			d.settle(stop, shedrun.SettlerGoRule, shedrun.SettleRestep, decision.Rule, "")
+ 			return "", false, nil
++		case driveActionLandingRerun:
++			d.settle(stop, shedrun.SettlerGoRule, shedrun.SettleLandingRerun, decision.Rule, "")
++			return "", false, nil
+ 		case driveActionTackler, driveActionArbiter:
+ 			d.judged, d.judgedKey = true, stop.Key()
+ 			var moved Stop
+@@ -764,19 +770,6 @@ func (d *goDriver) startReport(stop Stop) (string, error) {
+ 	return path, nil
+ }
+ 
+-// appendToFile appends text to the file at path.
+-func appendToFile(path, text string) error {
+-	file, err := os.OpenFile(path, os.O_APPEND|os.O_WRONLY, 0o644)
+-	if err != nil {
+-		return err
+-	}
+-	if _, err := file.WriteString(text); err != nil {
+-		_ = file.Close()
+-		return err
+-	}
+-	return file.Close()
+-}
+-
+ // checkBlockedStart runs the start check once, before the first step, for a run whose status shows a blocked stop.
+ // A refusal hands the run back at that stop with the refusal as the hand-back's rule,
+ // and a check error hands back as a failure; handedBack is true for both, and nothing is stepped.
+@@ -928,6 +921,7 @@ func (d *goDriver) facts(stop Stop) (driveFacts, error) {
+ 			history = status.History
+ 		}
+ 		facts.StuckCause = haltCause(stop, history)
++		facts.LandingRerun = d.landingRerunDue(stop, status, found, records)
+ 		if class := lymClassOf(stop, facts.StuckCause); class != "" {
+ 			facts.LymSettles = d.withinLymBound(stop, class, history, records)
+ 		}
+diff --git a/internal/sheddriver/driverules.go b/internal/sheddriver/driverules.go
+index e8472e716..c3350b8d6 100644
+--- a/internal/sheddriver/driverules.go
++++ b/internal/sheddriver/driverules.go
+@@ -208,6 +208,8 @@ type driveFacts struct {
+ 	LymSettles bool
+ 	// BoardSync is true when the recipe wires the board sync the board-claim rows need.
+ 	BoardSync bool
++	// LandingRerun is true when lym re-runs the landing halt at the stop once, as the landing-rerun row allows.
++	LandingRerun bool
+ }
+ 
+ // driveAction is what the loop does for a decision.
+@@ -222,6 +224,7 @@ const (
+ 	driveActionHandOver      driveAction = "hand-over"
+ 	driveActionTackler       driveAction = "tackler"
+ 	driveActionRestep        driveAction = "restep"
++	driveActionLandingRerun  driveAction = "landing-rerun"
+ )
+ 
+ // driveDecision is the table's answer for one stop.
+@@ -289,6 +292,8 @@ func decideDrive(stop Stop, facts driveFacts) driveDecision {
+ 		return driveDecision{Action: driveActionHandBack, Rule: "an ownership error, or an error with no kind: hand back"}
+ 	case state == string(shedengine.StatePaused):
+ 		return driveDecision{Action: driveActionHandBack, Rule: "the run is paused: hold and hand back", FrictionNote: stop.Reason == ""}
++	case stop.HandBack && state == string(shedengine.StateBlocked) && facts.LandingRerun:
++		return driveDecision{Action: driveActionLandingRerun, Rule: "a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once"}
+ 	case stop.HandBack && state == string(shedengine.StateBlocked):
+ 		return driveDecision{Action: driveActionHandBack, Rule: "a landing halt: only the orch's resume lifts it"}
+ 	case budgetExhausted(stop) && facts.LymSettles:
+diff --git a/internal/sheddriver/landingrerun.go b/internal/sheddriver/landingrerun.go
+new file mode 100644
+index 000000000..5e650de44
+--- /dev/null
++++ b/internal/sheddriver/landingrerun.go
+@@ -0,0 +1,56 @@
++// landingrerun.go decides lym's one re-run of a landing halted on a transient kind.
++// The re-run is read back from the settle records, so a restarted driver grants no second in the same visit of the row.
++
++package sheddriver
++
++import (
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/stopclass"
++)
++
++// landingRerunDue reports whether lym re-runs the landing halt at stop once.
++// stop must be a blocked hand-back.
++// status, read at stop's key, must record a halt kind the told check marks transient.
++// The landing-rerun row must answer lym at the run's level.
++// It reports false when records hold a re-run in the row's current visit.
++// It also reports false when the settlement table gives the landing class at the row's halt count to the operator.
++// status and found are the status read for the stop's facts, and records the run's settle records.
++func (d *goDriver) landingRerunDue(stop Stop, status shedengine.Status, found bool, records []SettleRecord) bool {
++	key := stop.Key()
++	if d.deps.TransientLandingHalt == nil || !stop.HandBack || key.State != string(shedengine.StateBlocked) {
++		return false
++	}
++	if !found || StopKeyOf(status) != key || !d.deps.TransientLandingHalt(status.HaltKind) {
++		return false
++	}
++	level, read := d.autonomy()
++	if stopclass.Decide(stopclass.ActionLandingRerun, level, read) != stopclass.VerdictLym {
++		return false
++	}
++	if rerunInVisit(status.History, records, key) {
++		return false
++	}
++	halts, lymSettles := CountAtRow(status.History, records, key.CurrentProducer, stopclass.ClassLanding)
++	return stopclass.Settle(stopclass.ClassLanding, d.level(), halts, lymSettles).Verdict != stopclass.VerdictOperator
++}
++
++// rerunInVisit reports whether records hold a landing re-run at key's row in the visit of key's halt entry.
++// A visit is the run of history entries at the row that ends at the halt entry.
++// A goto that moved the run onto the row starts it.
++// A halt entry history does not hold makes every re-run at the row count.
++func rerunInVisit(history []shedengine.HistoryEntry, records []SettleRecord, key StopKey) bool {
++	start := 0
++	if last := key.HistoryLength - 1; last >= 0 && last < len(history) {
++		start = last
++		for start > 0 && history[start].Outcome != shedengine.OutcomeGoto && history[start-1].Producer == key.CurrentProducer {
++			start--
++		}
++	}
++	for _, record := range records {
++		if record.Action == shedrun.SettleLandingRerun && record.StopKey.CurrentProducer == key.CurrentProducer && record.StopKey.HistoryLength > start {
++			return true
++		}
++	}
++	return false
++}
+diff --git a/internal/sheddriver/landingrerun_test.go b/internal/sheddriver/landingrerun_test.go
+new file mode 100644
+index 000000000..a8f2423fa
+--- /dev/null
++++ b/internal/sheddriver/landingrerun_test.go
+@@ -0,0 +1,148 @@
++// landingrerun_test.go pins lym's one re-run of a landing halted on a transient kind.
++// It drives the driver over fake seams and a temp run directory.
++
++package sheddriver
++
++import (
++	"slices"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/stopclass"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// landingTransientKind is the one halt kind the fake transient check marks transient.
++const landingTransientKind = "budget-only"
++
++// landingEnvelope is the envelope of a step that halted blocked at Build on a landing halt the loop marks hand_back.
++func landingEnvelope(t *testing.T, historyLength int) []byte {
++	t.Helper()
++	return driveEnvelopeJSON(t, map[string]any{"ok": true, "state": "blocked", "reason": "landing stop: the gate's only failures are over budget"},
++		map[string]any{"state": "blocked", "current_producer": "Build", "history_length": historyLength, "hand_back": true})
++}
++
++// landingStatus is the run halted at Build on a landing halt of kind, over history.
++func landingStatus(kind string, history ...shedengine.HistoryEntry) shedengine.Status {
++	return shedengine.Status{State: shedengine.StateBlocked, CurrentProducer: "Build", Error: "landing stop: the gate's only failures are over budget", HaltKind: kind, History: history}
++}
++
++// landingEntry is the history entry at row with outcome, folding repeats further calls into it.
++func landingEntry(row string, outcome shedengine.Outcome, repeats int) shedengine.HistoryEntry {
++	return shedengine.HistoryEntry{Producer: row, Outcome: outcome, Repeats: repeats, At: driveTestEpoch.Format(time.RFC3339)}
++}
++
++// TestGoDriver_LandingRerun pins when lym re-runs a landing halt once and when it hands the halt back.
++// A transient kind at full autonomy is re-run once per visit of the row, across a driver restart;
++// a second halt in the same visit, any other kind and any other level are handed back,
++// and a halt the re-run left counts toward the row's third halt.
++func TestGoDriver_LandingRerun(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	plan := landingEntry("Plan", shedengine.Done, 0)
++	halt := landingEntry("Build", shedengine.Stuck, 0)
++	refolded := landingEntry("Build", shedengine.Stuck, 1)
++	earlierRerun := SettleRecord{
++		StopKey: StopKey{CurrentProducer: "Build", HistoryLength: 2, State: string(shedengine.StateBlocked)},
++		Settler: shedrun.SettlerGoRule, Action: shedrun.SettleLandingRerun, Class: string(stopclass.ClassLanding), At: driveTestEpoch.Add(-time.Hour),
++	}
++	tests := []struct {
++		name   string
++		level  stopclass.Level
++		seeded []SettleRecord
++		// afters is the status after each step; each step's envelope names its history length.
++		afters      []shedengine.Status
++		wantActions []string
++		wantSettle  stopclass.Verdict
++		wantHalts   int
++	}{
++		{
++			name:        "a transient halt at full is re-run once, and the second in the visit is handed back",
++			level:       stopclass.LevelFull,
++			afters:      []shedengine.Status{landingStatus(landingTransientKind, plan, halt), landingStatus(landingTransientKind, plan, refolded)},
++			wantActions: []string{shedrun.SettleLandingRerun, shedrun.SettleHandBack},
++			wantSettle:  stopclass.VerdictOrch, wantHalts: 2,
++		},
++		{
++			name:        "a spent fixer's halt at full is handed back at once",
++			level:       stopclass.LevelFull,
++			afters:      []shedengine.Status{landingStatus("fixer-spent", plan, halt)},
++			wantActions: []string{shedrun.SettleHandBack},
++			wantSettle:  stopclass.VerdictOrch, wantHalts: 1,
++		},
++		{
++			name:        "a transient halt at halts is handed back as before",
++			level:       stopclass.LevelHalts,
++			afters:      []shedengine.Status{landingStatus(landingTransientKind, plan, halt)},
++			wantActions: []string{shedrun.SettleHandBack},
++			wantSettle:  stopclass.VerdictOrch, wantHalts: 1,
++		},
++		{
++			name:        "a driver restarted after the re-run hands the visit's next halt back",
++			level:       stopclass.LevelFull,
++			seeded:      []SettleRecord{earlierRerun},
++			afters:      []shedengine.Status{landingStatus(landingTransientKind, plan, refolded)},
++			wantActions: []string{shedrun.SettleLandingRerun, shedrun.SettleHandBack},
++			wantSettle:  stopclass.VerdictOrch, wantHalts: 2,
++		},
++		{
++			name:   "a later visit of the row is re-run again, and its next halt is the row's third",
++			level:  stopclass.LevelFull,
++			seeded: []SettleRecord{earlierRerun},
++			afters: []shedengine.Status{
++				landingStatus(landingTransientKind, plan, halt, plan, halt),
++				landingStatus(landingTransientKind, plan, halt, plan, refolded),
++			},
++			wantActions: []string{shedrun.SettleLandingRerun, shedrun.SettleLandingRerun, shedrun.SettleHandBack},
++			wantSettle:  stopclass.VerdictOperator, wantHalts: 3,
++		},
++		{
++			name:   "a goto onto the row starts a new visit",
++			level:  stopclass.LevelFull,
++			seeded: []SettleRecord{earlierRerun},
++			afters: []shedengine.Status{
++				landingStatus(landingTransientKind, plan, halt, landingEntry("Build", shedengine.OutcomeGoto, 0), halt),
++				landingStatus(landingTransientKind, plan, halt, landingEntry("Build", shedengine.OutcomeGoto, 0), refolded),
++			},
++			wantActions: []string{shedrun.SettleLandingRerun, shedrun.SettleLandingRerun, shedrun.SettleHandBack},
++			wantSettle:  stopclass.VerdictOperator, wantHalts: 3,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			root := t.TempDir()
++			seedHaltRecords(t, root, nil, tt.seeded)
++			envelopes := make([][]byte, len(tt.afters))
++			for i, after := range tt.afters {
++				envelopes[i] = landingEnvelope(t, len(after.History))
++			}
++
++			outcome := driveHaltRun(t, root, haltRun{
++				steps: len(tt.afters), level: tt.level, envelopes: envelopes, afters: tt.afters,
++				transientLandingHalt: func(kind string) bool { return kind == landingTransientKind },
++			})
++
++			var actions []string
++			for _, record := range outcome.settle {
++				actions = append(actions, record.Action)
++				if record.Action == shedrun.SettleLandingRerun && (record.Settler != shedrun.SettlerGoRule || record.Class != string(stopclass.ClassLanding)) {
++					t.Errorf("re-run settle record = %+v; want a go-rule record of class %q", record, stopclass.ClassLanding)
++				}
++			}
++			if !slices.Equal(actions, tt.wantActions) {
++				t.Fatalf("settle actions = %q; want %q", actions, tt.wantActions)
++			}
++			if want := outcome.settle[len(tt.seeded):]; !slices.EqualFunc(outcome.recorded, want, func(a, b SettleRecord) bool { return a.Action == b.Action && a.StopID == b.StopID }) {
++				t.Errorf("RecordSettlement calls = %+v; want the appended records %+v", outcome.recorded, want)
++			}
++			wantFacts := shedengine.HaltFacts{Class: string(stopclass.ClassLanding), Settle: string(tt.wantSettle), HaltsAtRow: tt.wantHalts, Halt: "Build/" + outcome.record.Stop.ID}
++			if outcome.record.Stop.Facts != wantFacts {
++				t.Errorf("facts on the stop record = %+v; want %+v", outcome.record.Stop.Facts, wantFacts)
++			}
++			checkHandBackStamp(t, outcome)
++		})
++	}
++}
+diff --git a/internal/sheddriver/reportfiles.go b/internal/sheddriver/reportfiles.go
+index 082ea1b43..9fcc90de6 100644
+--- a/internal/sheddriver/reportfiles.go
++++ b/internal/sheddriver/reportfiles.go
+@@ -1,10 +1,12 @@
+ // reportfiles.go names the files a driver leaves in a run's drive-reports directory.
+ // They are the stop reports and the stop envelopes it saves.
++// It also appends a line to a stop report already written.
+ 
+ package sheddriver
+ 
+ import (
+ 	"fmt"
++	"os"
+ 	"time"
+ )
+ 
+@@ -22,3 +24,16 @@ func ReportFileName(now time.Time, suffix string) string {
+ func EnvelopeFileName(now time.Time, suffix string) string {
+ 	return fmt.Sprintf("drive-envelope-%s-%s.json", now.Format(reportTimestampLayout), suffix)
+ }
++
++// appendToFile appends text to the file at path.
++func appendToFile(path, text string) error {
++	file, err := os.OpenFile(path, os.O_APPEND|os.O_WRONLY, 0o644)
++	if err != nil {
++		return err
++	}
++	if _, err := file.WriteString(text); err != nil {
++		_ = file.Close()
++		return err
++	}
++	return file.Close()
++}
+diff --git a/internal/sheddriver/stopidentity_test.go b/internal/sheddriver/stopidentity_test.go
+index e4dc3ba7d..724e512b1 100644
+--- a/internal/sheddriver/stopidentity_test.go
++++ b/internal/sheddriver/stopidentity_test.go
+@@ -48,7 +48,9 @@ type haltRun struct {
+ 	// afters, when set, is the status after each step, the last repeating, in place of after.
+ 	afters []shedengine.Status
+ 	// boardSync, when set, is wired as the board sync seam.
+-	boardSync              func() error
++	boardSync func() error
++	// transientLandingHalt, when set, is wired as the check of a transient landing-halt kind.
++	transientLandingHalt   func(kind string) bool
+ 	arbiter                *ArbiterSeam
+ 	handOver               *HandOverSeam
+ 	completedWake          func(row string) (time.Time, bool, error)
+@@ -205,6 +207,7 @@ func driveHaltRun(t *testing.T, root string, run haltRun) haltOutcome {
+ 		CompletedWake:                 run.completedWake,
+ 		PreconditionHaltsLeaveNoEntry: run.preconditionHasNoEntry,
+ 		BoardSync:                     run.boardSync,
++		TransientLandingHalt:          run.transientLandingHalt,
+ 	}
+ 	if run.unwiredHaltSeams {
+ 		deps.Autonomy, deps.RecordHalt = nil, nil
+diff --git a/internal/shedengine/doc.go b/internal/shedengine/doc.go
+index 40adb0ac7..448fb0606 100644
+--- a/internal/shedengine/doc.go
++++ b/internal/shedengine/doc.go
+@@ -64,6 +64,8 @@
+ //
+ // A Stuck verdict whose OutputPointer.Halt is set blocks the run at its own row with the producer's Reason.
+ // It ignores OnStuck, is budget-exempt, and can only stop a run, never advance or route it.
++// Its OutputPointer.HaltKind is persisted as the blocked status's halt_kind, and every other write clears it,
++// so a driver that reads the status tells the halt's cause by the producer's named kind, never by the reason text.
+ //
+ // # Entry gates
+ //
+diff --git a/internal/shedengine/failedstop.go b/internal/shedengine/failedstop.go
+index ebcd18c30..2d67807e5 100644
+--- a/internal/shedengine/failedstop.go
++++ b/internal/shedengine/failedstop.go
+@@ -88,6 +88,7 @@ func WriteFailedStop(req FailedStopRequest) (FailedStopResult, error) {
+ 		cur.Error = errorText
+ 		cur.Transient = string(req.Transient)
+ 		cur.Refusal = ""
++		cur.HaltKind = ""
+ 		cur.ParentNotice = ""
+ 		prevLast := cur.Activity.Last
+ 		cur.Activity = composeActivity(cur.CurrentProducer, cur.History, StateFailed, errorText, "")
+diff --git a/internal/shedengine/goto.go b/internal/shedengine/goto.go
+index c342cd129..b9350c1a4 100644
+--- a/internal/shedengine/goto.go
++++ b/internal/shedengine/goto.go
+@@ -156,6 +156,7 @@ func Goto(req GotoRequest) (Status, error) {
+ 		cur.Error = ""
+ 		cur.Transient = ""
+ 		cur.Refusal = ""
++		cur.HaltKind = ""
+ 		cur.PauseRequested = false
+ 		cur.PauseRequestedBy = ""
+ 		cur.PauseBefore = ""
+@@ -298,6 +299,7 @@ func Relaunch(req RelaunchRequest) (Status, error) {
+ 			cur.Error = ""
+ 			cur.Transient = ""
+ 			cur.Refusal = ""
++			cur.HaltKind = ""
+ 			cur.PauseReason = "re-launched onto " + req.Target
+ 			cur.PendingBy = ""
+ 			cur.History = append(cur.History, HistoryEntry{Producer: req.Target, Outcome: OutcomeGoto, At: nowRFC3339(), Block: target.Block})
+diff --git a/internal/shedengine/producer.go b/internal/shedengine/producer.go
+index c33afeb08..54adde1fd 100644
+--- a/internal/shedengine/producer.go
++++ b/internal/shedengine/producer.go
+@@ -82,6 +82,10 @@ type OutputPointer struct {
+ 	// StuckCause names why a Stuck verdict stopped, for a rule outside the producer that settles that cause.
+ 	// The engine copies it onto the Stuck's history entry, never routes on it, and ignores it on every other outcome.
+ 	StuckCause StuckCause
++	// HaltKind names why a Halt Stuck stopped, in the producer's own vocabulary.
++	// It serves a rule outside the producer that settles that kind.
++	// The engine persists it as the blocked status's HaltKind, never routes on it, and ignores it on a verdict without Halt.
++	HaltKind string
+ }
+ 
+ // StuckCause names why a producer's Stuck verdict stopped, where a rule outside the producer settles that cause.
+diff --git a/internal/shedengine/refusal_test.go b/internal/shedengine/refusal_test.go
+index 0973e6022..de567e36a 100644
+--- a/internal/shedengine/refusal_test.go
++++ b/internal/shedengine/refusal_test.go
+@@ -80,15 +80,66 @@ func TestStatusWritesOutsideAStep_ClearTheRefusalKind(t *testing.T) {
+ 			seed := commonSeed("B")
+ 			seed.State = tt.seed
+ 			seed.Refusal = string(RefusalPause)
++			seed.HaltKind = "budget-only"
+ 			seedStatus(t, shed.StatusPath, shed.StatusLockPath, seed)
+ 
+ 			if err := tt.write(shed); err != nil {
+ 				t.Fatalf("%s = %v; want nil", tt.name, err)
+ 			}
+ 
+-			if got := readStatus(t, shed.StatusPath, shed.StatusLockPath); got.Refusal != "" {
++			got := readStatus(t, shed.StatusPath, shed.StatusLockPath)
++			if got.Refusal != "" {
+ 				t.Errorf("persisted Refusal = %q; want empty", got.Refusal)
+ 			}
++			if got.HaltKind != "" {
++				t.Errorf("persisted HaltKind = %q; want empty", got.HaltKind)
++			}
++		})
++	}
++}
++
++func TestStep_PersistsTheHaltKindUntilTheNextWrite(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name string
++		halt bool
++		want string
++	}{
++		{"AHaltStuckPersistsItsKind", true, "budget-only"},
++		{"AStuckWithoutHaltPersistsNone", false, ""},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			shed, statusPath, _, statusLockPath := newTestShed(t)
++			stuck := true
++			shed.Producers = []ProducerDef{{Name: "A", Producer: &funcProducer{fn: func(ctx context.Context) (Outcome, OutputPointer, error) {
++				if stuck {
++					return Stuck, OutputPointer{Halt: tt.halt, HaltKind: "budget-only", Reason: "landing stop: x"}, nil
++				}
++				return Done, OutputPointer{}, nil
++			}}}}
++			seedStatus(t, statusPath, statusLockPath, commonSeed("A"))
++
++			if _, err := shed.Step(context.Background()); err != nil {
++				t.Fatalf("first Step(...) = _, %v; want nil error", err)
++			}
++			got := readStatus(t, statusPath, statusLockPath)
++			if got.State != StateBlocked || got.HaltKind != tt.want {
++				t.Errorf("persisted (State, HaltKind) = (%q, %q); want (%q, %q)", got.State, got.HaltKind, StateBlocked, tt.want)
++			}
++
++			stuck = false
++			got.State = StateRunning
++			seedStatus(t, statusPath, statusLockPath, got)
++			if _, err := shed.Step(context.Background()); err != nil {
++				t.Fatalf("second Step(...) = _, %v; want nil error", err)
++			}
++			if got := readStatus(t, statusPath, statusLockPath); got.HaltKind != "" {
++				t.Errorf("persisted HaltKind after the next step = %q; want empty", got.HaltKind)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/shedengine/run.go b/internal/shedengine/run.go
+index 5eca693ae..83ef9b91e 100644
+--- a/internal/shedengine/run.go
++++ b/internal/shedengine/run.go
+@@ -317,7 +317,7 @@ func (s *Shed) stepLocked(ctx context.Context) (StepResult, error) {
+ 	// It is conditional: on the ordinary running-to-running path it never fires,
+ 	// so the loop's one-persist-per-iteration shape holds for every step after the first.
+ 	if st.State != StateRunning || !started {
+-		if err := s.persistMarked(true, st.CurrentProducer, StateRunning, "", st.History, false, false, "", "", "", "", "", false); err != nil {
++		if err := s.persistMarked(true, st.CurrentProducer, StateRunning, "", st.History, false, false, "", "", "", "", "", false, ""); err != nil {
+ 			return StepResult{}, err
+ 		}
+ 	}
+@@ -419,7 +419,11 @@ func (s *Shed) stepLocked(ctx context.Context) (StepResult, error) {
+ 		case output.Halt || def.OnStuck == "":
+ 			nextHistory := appendHistory("")
+ 			reason := stuckReason(output.Reason)
+-			if err := s.persist(st.CurrentProducer, StateBlocked, reason, nextHistory, false, ""); err != nil {
++			kind := ""
++			if output.Halt {
++				kind = output.HaltKind
++			}
++			if err := s.persistHalt(st.CurrentProducer, reason, nextHistory, kind); err != nil {
+ 				return StepResult{}, err
+ 			}
+ 			return StepResult{Producer: def.Name, Outcome: outcome, Output: output.Path, Next: st.CurrentProducer, State: StateBlocked, Reason: reason, History: nextHistory}, nil
+@@ -916,13 +920,20 @@ func recordedVerdict(cur, next []HistoryEntry) bool {
+ // pauseReason is recorded as pause_reason when nextState is StatePaused.
+ // It keeps the entered row, so a resume or a halt re-calls the row without evaluating its entry gate.
+ func (s *Shed) persistTransient(nextCurrentProducer string, nextState State, nextError string, nextHistory []HistoryEntry, consumePause, clearConditions bool, routedTo string, transient TransientClass, parentNotice, pauseReason string) error {
+-	return s.persistMarked(false, nextCurrentProducer, nextState, nextError, nextHistory, consumePause, clearConditions, routedTo, transient, "", parentNotice, pauseReason, false)
++	return s.persistMarked(false, nextCurrentProducer, nextState, nextError, nextHistory, consumePause, clearConditions, routedTo, transient, "", parentNotice, pauseReason, false, "")
+ }
+ 
+ // persistFailed writes the failed status of a producer error, recording its transient class and refusal kind.
+ // It keeps the entered row, so a resume re-calls the row without evaluating its entry gate.
+ func (s *Shed) persistFailed(currentProducer, errorText string, nextHistory []HistoryEntry, transient TransientClass, refusal RefusalKind) error {
+-	return s.persistMarked(false, currentProducer, StateFailed, errorText, nextHistory, false, false, "", transient, refusal, "", "", false)
++	return s.persistMarked(false, currentProducer, StateFailed, errorText, nextHistory, false, false, "", transient, refusal, "", "", false, "")
++}
++
++// persistHalt writes the blocked status of a Stuck that blocks the run at its own row.
++// It records haltKind as the status's halt kind.
++// It keeps the entered row, so a resume re-calls the row without evaluating its entry gate.
++func (s *Shed) persistHalt(currentProducer, reason string, nextHistory []HistoryEntry, haltKind string) error {
++	return s.persistMarked(false, currentProducer, StateBlocked, reason, nextHistory, false, false, "", "", "", "", "", false, haltKind)
+ }
+ 
+ // persistRouted writes a routed running outcome or a skip, with an empty error, transient class and parent notice.
+@@ -930,7 +941,7 @@ func (s *Shed) persistFailed(currentProducer, errorText string, nextHistory []Hi
+ // a route back into it evaluates its gate again.
+ // It records ResumedBy as the pending caller label, since a skip can be the first write of a resumed run.
+ func (s *Shed) persistRouted(nextCurrentProducer string, nextState State, nextHistory []HistoryEntry, clearConditions bool, routedTo, pauseReason string) error {
+-	return s.persistMarked(true, nextCurrentProducer, nextState, "", nextHistory, false, clearConditions, routedTo, "", "", "", pauseReason, true)
++	return s.persistMarked(true, nextCurrentProducer, nextState, "", nextHistory, false, clearConditions, routedTo, "", "", "", pauseReason, true, "")
+ }
+ 
+ // persistMarked writes the status file for one transition of the run.
+@@ -938,12 +949,12 @@ func (s *Shed) persistRouted(nextCurrentProducer string, nextState State, nextHi
+ // It does so only over a blocked, failed or awaiting status with no label pending.
+ // The first label of a resumed run therefore stands, and a resume from paused records nothing.
+ // A write recording StatePaused sets pause_reason to pauseReason, and every other write clears it.
+-// Every write sets the refusal kind to refusal, so a later write never carries a stale one.
++// Every write sets the refusal kind to refusal and the halt kind to haltKind, so a later write never carries a stale one.
+ // Consuming pause_requested also clears pause_requested_by.
+ // Clearing the conditions clears both condition labels.
+ // A write that appends a skipped entry keeps a pending label for the next verdict's entry instead of the skipped one.
+ // clearEntered clears the entered row in the same write.
+-func (s *Shed) persistMarked(markResume bool, nextCurrentProducer string, nextState State, nextError string, nextHistory []HistoryEntry, consumePause, clearConditions bool, routedTo string, transient TransientClass, refusal RefusalKind, parentNotice, pauseReason string, clearEntered bool) error {
++func (s *Shed) persistMarked(markResume bool, nextCurrentProducer string, nextState State, nextError string, nextHistory []HistoryEntry, consumePause, clearConditions bool, routedTo string, transient TransientClass, refusal RefusalKind, parentNotice, pauseReason string, clearEntered bool, haltKind string) error {
+ 	err := state.UpdateJSON(s.StatusPath, s.StatusLockPath, func(cur Status, found bool) (Status, error) {
+ 		if !found {
+ 			return Status{}, fmt.Errorf("shedengine: status file %q vanished mid-run; Shed refuses to create one", s.StatusPath)
+@@ -963,6 +974,7 @@ func (s *Shed) persistMarked(markResume bool, nextCurrentProducer string, nextSt
+ 		cur.Error = nextError
+ 		cur.Transient = string(transient)
+ 		cur.Refusal = string(refusal)
++		cur.HaltKind = haltKind
+ 		cur.ParentNotice = parentNotice
+ 		cur.PauseReason = ""
+ 		if nextState == StatePaused {
+diff --git a/internal/shedengine/status.go b/internal/shedengine/status.go
+index 2f9d5cd44..5a23c082f 100644
+--- a/internal/shedengine/status.go
++++ b/internal/shedengine/status.go
+@@ -220,6 +220,10 @@ type Status struct {
+ 	// Refusal is the RefusalKind of the refusal that put the run in StateFailed, empty on every other write.
+ 	// A status file written before the field existed decodes as empty.
+ 	Refusal string `json:"refusal,omitempty"`
++	// HaltKind is the kind the producer named for the Halt Stuck that put the run in StateBlocked.
++	// It is empty on every other write.
++	// A status file written before the field existed decodes as empty.
++	HaltKind string `json:"halt_kind,omitempty"`
+ 	// ParentNotice is the one-line notice an awaiting producer handed for the run's parent, empty on every other write.
+ 	// A status file written before the field existed decodes as empty.
+ 	ParentNotice string `json:"parent_notice,omitempty"`
+diff --git a/internal/shedrun/intents.go b/internal/shedrun/intents.go
+index 38c6c6b17..18e7ab1ec 100644
+--- a/internal/shedrun/intents.go
++++ b/internal/shedrun/intents.go
+@@ -58,6 +58,7 @@ func FinishCancel(l *lymcwd.Location, runID string, finish shedengine.CancelFini
+ 		}
+ 		st.Cancel.Finish = &finish
+ 		st.State = shedengine.StateCancelled
++		st.HaltKind = ""
+ 		return nil
+ 	})
+ }
+diff --git a/internal/shedrun/settle.go b/internal/shedrun/settle.go
+index a92a90756..67318fea3 100644
+--- a/internal/shedrun/settle.go
++++ b/internal/shedrun/settle.go
+@@ -36,6 +36,8 @@ const (
+ 	SettleMoved       = "moved"
+ 	// SettleOpened opens an identity at a stop a driver found with none open, which retried nothing.
+ 	SettleOpened = "opened"
++	// SettleLandingRerun resumes a landing halted on a transient kind, once per visit of the halted row.
++	SettleLandingRerun = "landing-rerun"
+ )
+ 
+ // SettleRecord is one line of the settle-records file.
