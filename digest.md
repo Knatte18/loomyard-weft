@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:12:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:13:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T15 pytest-counter
+
+- 12-05 13:13 board-write by ly:orch: changed T15 pytest-counter: status running · Plan-Write → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
+- 12-05 13:11 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:33 board-write by ly:orch: changed T15 pytest-counter: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
 
 ## area-account-dir-trial
 
@@ -20,11 +26,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 13:12 landing by ly:DOBBY: python-scoper: landed as 29a4921422ed
 - 12-05 12:24 run-start by ly:DOBBY: started the run's first pass
-
-## pytest-counter
-
-- 12-05 13:11 run-start by ly:DOBBY: started the run's first pass
-- 12-05 12:33 board-write by ly:orch: changed T15 pytest-counter: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
 
 ## full-digest-skip
 
@@ -387,11 +388,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-04 13:20 landing by ly:DOBBY: autonomy-table: landed as 8564908b9583
 - 12-04 13:20 board-write by operator: removed T3 autonomy-table
-
-## landing-batch-misses-waiter
-
-- 12-04 13:12 landing by ly:DOBBY: landing-batch-misses-waiter: landed as 6c5160b934d7
-- 12-04 13:12 board-write by operator: removed T2 landing-batch-misses-waiter
 
 ## Events with no entry
 
