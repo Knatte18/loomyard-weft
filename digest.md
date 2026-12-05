@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T17:23:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T17:24:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gateslot-kwinplace-landing-flake
 
+- 12-05 17:24 settle by arbiter: decision add: No test seam: recreated-ticket removal in heldTickets, because The window between os.Stat and lock.TryAcquireReadLock in heldTickets cannot be driven from a test without adding a test-only hook to the gate slot's probe path, which this flake fix does not need. The removal is checked by identity and modification time, which the round-1 review and its verification read against the code (finding F3, Code-Review round 1).
 - 12-05 17:23 settle by ly:orch: decision add: No test seam, because Building a seam between a stat and a lock adds a test-only hook for one race; the operator prefers few broad tests over a seam per corner (2026-12-01), as for areacli-testarea-landing-flake.
 - 12-05 17:01 run-start by ly:DOBBY: started the run's first pass
 - 12-05 13:13 board-write by ly:orch: changed T23 gateslot-kwinplace-landing-flake: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
