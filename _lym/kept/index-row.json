@@ -1,0 +1,16 @@
+{
+  "slug": "research-entry-who-runs-trials",
+  "handle": "T6",
+  "title": "Research entry leaves unclear who runs trial programs and from where",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d6e8432b9b816b70a46a9bd16601c4dae3789c6e",
+  "landing_time": "2026-12-05T14:44:14Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
