@@ -1,0 +1,759 @@
+diff --git a/internal/configengine/config.go b/internal/configengine/config.go
+index 4e1d37b6e..d79ef8a68 100644
+--- a/internal/configengine/config.go
++++ b/internal/configengine/config.go
+@@ -416,9 +416,12 @@ func expansionEnv(dirs Dirs, spec Spec) (map[string]string, error) {
+ // a worktree base is written by lym config reconcile, a hub file by lym fabric reconcile,
+ // and a per-worktree repo default is written by the hub reconcile a run start performs.
+ // A per-worktree repo default can also be written by "lym config reconcile --layer default --apply" from the prime.
++// With no board dir, a reason the caller told for its absence replaces the worktree reconcile.
+ func missingBaseError(dirs Dirs, spec Spec) error {
+ 	path, _ := LayerFile(dirs, spec, BaseLayer(dirs, spec))
+ 	switch {
++	case dirs.Board == "" && dirs.NoBoard != "":
++		return fmt.Errorf("config file %s not found; %s", path, dirs.NoBoard)
+ 	case dirs.Board == "":
+ 		return fmt.Errorf("config file %s not found; run \"lym config reconcile\"", path)
+ 	case spec.HubWide:
+diff --git a/internal/configengine/doc.go b/internal/configengine/doc.go
+index f43bd309a..b11744a8e 100644
+--- a/internal/configengine/doc.go
++++ b/internal/configengine/doc.go
+@@ -1,7 +1,8 @@
+ // Package configengine loads, resolves and writes a module's YAML configuration under a base directory's `_lym/config/`.
+ // [KeyName] renders a key's full name, `<module>.<dotted path>`.
+ //
+-// [Load] is strict: an absent base layer is an error.
++// [Load] is strict: an absent base layer is an error naming the verb that writes it.
++// With no board dir, a reason the caller tells in [Dirs] for its absence names the way forward instead.
+ // [LoadOrTemplate] degrades to the caller's embedded template on proven absence of the base layer's `_lym/` or file.
+ // `PATTERN-config-layers` decides which of the two a caller adopts.
+ //
+diff --git a/internal/configengine/layers.go b/internal/configengine/layers.go
+index 43c5b922f..cf0033ead 100644
+--- a/internal/configengine/layers.go
++++ b/internal/configengine/layers.go
+@@ -33,6 +33,8 @@ import (
+ // It serves a load that must restrict how those files are opened, and no write goes through it.
+ // An error of it matching fs.ErrNotExist reads as an absent file.
+ // It is a pointer so that Dirs stays comparable.
++// NoBoard, when Board is empty, states why the hub holds no board dir and the way forward, as the caller found them.
++// A refusal over an absent base file then names it in place of the worktree reconcile.
+ // The caller sets each field, since none is derived.
+ type Dirs struct {
+ 	Anchor    string
+@@ -40,6 +42,7 @@ type Dirs struct {
+ 	Records   string
+ 	Local     *LocalDocuments
+ 	OpenLayer *func(path string) (*os.File, error)
++	NoBoard   string
+ }
+ 
+ // LocalDocuments is a local layer's documents, keyed by module name; a module it lacks has no local layer.
+diff --git a/internal/configreg/configreg.go b/internal/configreg/configreg.go
+index 22c7c6403..4c3808dbe 100644
+--- a/internal/configreg/configreg.go
++++ b/internal/configreg/configreg.go
+@@ -178,7 +178,7 @@ func Modules() []Module {
+ 		{Name: "models", Template: modelspec.ConfigTemplate, SeedOnly: true, CheckLoad: checkLoad(modelspec.LoadRegistry), Spec: modelspec.ConfigSpec},
+ 		{Name: loomengine.MotifModule, Template: loomengine.MotifConfigTemplate, OpenMaps: loomengine.MotifConfigOpenMaps(), CheckValues: loomengine.ValidateMotifLocalValues, CheckLoad: checkLoadNamed(loomengine.LoadMotifConfig, loomengine.MotifModule), Spec: loomengine.MotifConfigSpec},
+ 		{Name: "orch", Template: orchengine.ConfigTemplate, CheckLoad: checkLoadNamed(orchengine.LoadConfig, "orch"), Reinterpretations: []Reinterpretation{{ID: orchengine.RemoteControlOffReinterpretationID, Rewrite: orchengine.FlagRemoteControlDefault}}, Spec: orchengine.ConfigSpec},
+-		{Name: runprofile.ModuleName, Template: runprofile.ConfigTemplate, HubWide: true, SeedOnly: true, RunSettingsBlocks: true, CheckLoad: checkProfiles, CheckWrite: checkProfilesWrite, Reinterpretations: []Reinterpretation{{ID: dobbyengine.ProfilePullRequestModesReinterpretationID, Rewrite: dobbyengine.ReinterpretProfilePullRequestModes}, {ID: dobbyengine.ProfileAutonomyFullReinterpretationID, Rewrite: dobbyengine.ReinterpretProfileAutonomyFull}, {ID: dobbyengine.ProfileAutonomyLevelsReinterpretationID, Rewrite: dobbyengine.ReinterpretProfileAutonomyLevels}, {ID: runprofile.ArrasDefaultReinterpretationID, Rewrite: runprofile.ReinterpretArrasDefault}, {ID: runprofile.PawlDefaultReinterpretationID, Rewrite: runprofile.ReinterpretPawlDefault}, {ID: runprofile.JacquardBlocksReinterpretationID, Rewrite: runprofile.ReinterpretJacquardBlocks}}, Spec: runprofile.ConfigSpec},
++		{Name: runprofile.ModuleName, Template: runprofile.ConfigTemplate, HubWide: true, SeedOnly: true, RunSettingsBlocks: true, CheckLoad: checkProfiles, CheckWrite: checkProfilesWrite, Reinterpretations: []Reinterpretation{{ID: runprofile.PerRecipeBlocksReinterpretationID, Rewrite: runprofile.ReinterpretFlatProfiles}, {ID: dobbyengine.ProfilePullRequestModesReinterpretationID, Rewrite: dobbyengine.ReinterpretProfilePullRequestModes}, {ID: dobbyengine.ProfileAutonomyFullReinterpretationID, Rewrite: dobbyengine.ReinterpretProfileAutonomyFull}, {ID: dobbyengine.ProfileAutonomyLevelsReinterpretationID, Rewrite: dobbyengine.ReinterpretProfileAutonomyLevels}, {ID: runprofile.ArrasDefaultReinterpretationID, Rewrite: runprofile.ReinterpretArrasDefault}, {ID: runprofile.PawlDefaultReinterpretationID, Rewrite: runprofile.ReinterpretPawlDefault}, {ID: runprofile.JacquardBlocksReinterpretationID, Rewrite: runprofile.ReinterpretJacquardBlocks}}, Spec: runprofile.ConfigSpec},
+ 		{Name: "reed", Template: reedengine.ConfigTemplate, OpenMaps: reedengine.ConfigOpenMaps(), CheckLoad: checkLoadNamed(reedengine.LoadConfig, "reed"), Reinterpretations: []Reinterpretation{{ID: reedengine.BoardPolicySkillReinterpretationID, Rewrite: reedengine.RenameBoardPolicySkill, RunsWithoutFile: true}}, Spec: reedengine.ConfigSpec},
+ 		{Name: "report", Template: reportconfig.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(reportconfig.LoadConfig), Spec: reportconfig.ConfigSpec},
+ 		{Name: "sampler", Template: samplerengine.ConfigTemplate, HubWide: true, CheckLoad: checkLoadNamed(samplerengine.LoadConfig, "sampler"), Spec: samplerengine.ConfigSpec},
+diff --git a/internal/configreg/configreg_test.go b/internal/configreg/configreg_test.go
+index 3bcfa0be4..60fec1569 100644
+--- a/internal/configreg/configreg_test.go
++++ b/internal/configreg/configreg_test.go
+@@ -112,7 +112,8 @@ func TestLookup_ProfilesCarriesTheJacquardBlocksReinterpretationLast(t *testing.
+ 			t.Errorf("reinterpretation %q has no Rewrite; want one", change.ID)
+ 		}
+ 	}
+-	want := []string{"profiles-pull-request-modes", "profiles-autonomy-full", "profiles-autonomy-levels", "profiles-arras-default-dropped", "profiles-pawl-default-dropped", "profiles-jacquard-blocks"}
++	// The per-recipe blocks change runs first, so every later change reads profiles of one block per recipe.
++	want := []string{"profiles-per-recipe-blocks", "profiles-pull-request-modes", "profiles-autonomy-full", "profiles-autonomy-levels", "profiles-arras-default-dropped", "profiles-pawl-default-dropped", "profiles-jacquard-blocks"}
+ 	if !slices.Equal(ids, want) {
+ 		t.Errorf("Lookup(profiles).Reinterpretations IDs = %q; want %q", ids, want)
+ 	}
+diff --git a/internal/fabriccli/fabric.go b/internal/fabriccli/fabric.go
+index 9febc4b5b..40333a7eb 100644
+--- a/internal/fabriccli/fabric.go
++++ b/internal/fabriccli/fabric.go
+@@ -663,7 +663,8 @@ func runReconcile(ctx context.Context, out io.Writer, _ []string) int {
+ 	if err != nil {
+ 		return output.Err(out, err.Error())
+ 	}
+-	// A hub a killed clone left without its Bolt repository fails the pull below with a raw git error;
++	// A killed clone or the old layout leaves a hub without its Bolt repository.
++	// Such a hub fails the pull below with a raw git error;
+ 	// the refusal names the re-clone that replaces the hub.
+ 	if err := fabricengine.RefuseHubWithoutBolt(l); err != nil {
+ 		return output.Err(out, err.Error())
+diff --git a/internal/fabriccli/reconcile_missingbolt_integration_test.go b/internal/fabriccli/reconcile_missingbolt_integration_test.go
+index 8ab453899..519f842dc 100644
+--- a/internal/fabriccli/reconcile_missingbolt_integration_test.go
++++ b/internal/fabriccli/reconcile_missingbolt_integration_test.go
+@@ -14,6 +14,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/testkit/envelope"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -22,14 +23,27 @@ import (
+ // `lym fabric reconcile` refuses naming it, and a re-clone into the same directory refuses naming it too.
+ // A one-repository hub names its join and its seed, and a two-repository hub names both of its origin URLs.
+ // A hub whose records origin lacks names the clone that discards them.
++// A hub of the old layout, whose board directory sits beside the pairs, is named as such.
++// A config load in it names the same clone, and the move aside, in place of the config reconcile.
++// Its reset counts a local tag as work unless origin holds a tag of that name whose commit records the same tree.
+ func TestCommand_HubWithoutItsBoltNamesTheResetClone(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
++	twoRepository := func(t *testing.T) (*hubforge.Hub, fabriclayout.CloneOptions, string, string) {
++		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++		// A clone refusal names the plain --reset only for a hub whose records origin holds.
++		gitkit.Git(t, h.PrimeRecords(), "push", "-q", "origin", "--all")
++		recordsURL, codeURL := filepath.ToSlash(h.RecordsBare), filepath.ToSlash(h.CodeBare)
++		clone := "`lym fabric clone " + recordsURL + " " + codeURL + " --into " + h.Container + " --reset`"
++		return h, fabriclayout.CloneOptions{WeftURL: recordsURL, WarpURL: codeURL}, clone, clone
++	}
+ 	tests := []struct {
+ 		name string
+ 		// build returns the hub, the options of the clone into its container, and the reset clones the two refusals name.
+ 		build func(t *testing.T) (h *hubforge.Hub, opts fabriclayout.CloneOptions, wantReconcileReplacement, wantCloneReplacement string)
++		// oldLayout gives the hub the old layout's board directory in place of its Bolt checkout.
++		oldLayout bool
+ 	}{
+ 		{"OneRepository", func(t *testing.T) (*hubforge.Hub, fabriclayout.CloneOptions, string, string) {
+ 			h := hubforge.NewOneRepoHub(t, hubforge.OneRepoOptions{})
+@@ -37,22 +51,16 @@ func TestCommand_HubWithoutItsBoltNamesTheResetClone(t *testing.T) {
+ 			join := "`lym fabric clone " + url + " --into " + h.Container + " --reset`"
+ 			seed := "`lym fabric clone --single-repo --shortname <shortname> " + url + " --into " + h.Container + " --reset`"
+ 			return h, fabriclayout.CloneOptions{WeftURL: url}, join + " when origin holds the hub's board, or " + seed + " when it holds none", join
+-		}},
+-		{"TwoRepository", func(t *testing.T) (*hubforge.Hub, fabriclayout.CloneOptions, string, string) {
+-			h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-			// A clone refusal names the plain --reset only for a hub whose records origin holds.
+-			gitkit.Git(t, h.PrimeRecords(), "push", "-q", "origin", "--all")
+-			recordsURL, codeURL := filepath.ToSlash(h.RecordsBare), filepath.ToSlash(h.CodeBare)
+-			clone := "`lym fabric clone " + recordsURL + " " + codeURL + " --into " + h.Container + " --reset`"
+-			return h, fabriclayout.CloneOptions{WeftURL: recordsURL, WarpURL: codeURL}, clone, clone
+-		}},
++		}, false},
++		{"TwoRepository", twoRepository, false},
+ 		{"TwoRepositoryWithUnpushedRecords", func(t *testing.T) (*hubforge.Hub, fabriclayout.CloneOptions, string, string) {
+ 			h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+ 			recordsURL, codeURL := filepath.ToSlash(h.RecordsBare), filepath.ToSlash(h.CodeBare)
+ 			clone := "`lym fabric clone " + recordsURL + " " + codeURL + " --into " + h.Container + " --reset --discard-work`"
+ 			return h, fabriclayout.CloneOptions{WeftURL: recordsURL, WarpURL: codeURL},
+ 				clone + "; that clone loses the work origin lacks: ", "replace the hub and lose that work with " + clone
+-		}},
++		}, false},
++		{"OldLayout", twoRepository, true},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -63,13 +71,31 @@ func TestCommand_HubWithoutItsBoltNamesTheResetClone(t *testing.T) {
+ 			if err := os.RemoveAll(boltDir); err != nil {
+ 				t.Fatalf("remove the Bolt checkout: %v", err)
+ 			}
++			cause := "the hub at " + h.Path + " has no repository at its " + fabriclayout.BoltDirName + " checkout " + boltDir +
++				", as a clone that stopped before making it leaves"
++			if tt.oldLayout {
++				if err := os.Mkdir(filepath.Join(h.Path, lymdirs.OldLayoutBoardDirName), 0o755); err != nil {
++					t.Fatalf("make the old layout's board directory: %v", err)
++				}
++				cause = "the hub at " + h.Path + " has the old layout, a " + lymdirs.OldLayoutBoardDirName + " directory and no " +
++					fabriclayout.BoltDirName + " checkout, which this lym does not read"
++
++				code, output := runFabric(t, h.PrimeWorktree(), "pairs")
++				if code == 0 {
++					t.Fatalf("Execute(pairs) = 0; want a refusal\noutput: %s", output)
++				}
++				wantLoad := "; " + cause + "; way forward: replace the hub with " + wantReconcileReplacement +
++					", or move it aside with `mv " + h.Path + " " + h.Path + ".old"
++				if result := envelope.RequireErr(t, output, ""); !strings.HasPrefix(result.Error, "config file ") || !strings.Contains(result.Error, wantLoad) {
++					t.Errorf("Execute(pairs) error = %q; want a config file refusal holding %q", result.Error, wantLoad)
++				}
++			}
+ 
+ 			code, output := runFabric(t, h.PrimeWorktree(), "reconcile")
+ 			if code == 0 {
+ 				t.Fatalf("Execute(reconcile) = 0; want a refusal\noutput: %s", output)
+ 			}
+-			wantReconcile := "the hub at " + h.Path + " has no repository at its " + fabriclayout.BoltDirName + " checkout " + boltDir +
+-				", as a clone that stopped before making it leaves; way forward: replace the hub with " + wantReconcileReplacement
++			wantReconcile := cause + "; way forward: replace the hub with " + wantReconcileReplacement
+ 			// A refusal over unpushed work goes on to name each commit count, so only its opening is pinned.
+ 			losesWork := strings.HasSuffix(wantReconcileReplacement, ": ")
+ 			result := envelope.RequireErr(t, output, "")
+@@ -90,6 +116,35 @@ func TestCommand_HubWithoutItsBoltNamesTheResetClone(t *testing.T) {
+ 			} else if err == nil || err.Error() != wantClone {
+ 				t.Errorf("CloneHub(%+v) error = %v; want %q", opts, err, wantClone)
+ 			}
++			if !tt.oldLayout {
++				return
++			}
++
++			// Origin's history is rewritten under two archive tags the records store holds under other commits:
++			// one rewritten commit records the store's tree, the other an empty tree.
++			// The rewritten commits exist in origin alone, so the reset must fetch them to compare trees.
++			// Only the empty-tree tag's local commit is work origin lacks.
++			records := h.PrimeRecords()
++			tree := gitkit.Git(t, records, "rev-parse", "HEAD^{tree}")
++			parent := gitkit.Git(t, records, "rev-parse", "HEAD")
++			emptyTree := gitkit.Git(t, h.RecordsBare, "hash-object", "-w", "-t", "tree", os.DevNull)
++			for tag, originTree := range map[string]string{"archive/same-tree": tree, "archive/other-tree": emptyTree} {
++				rewritten := gitkit.Git(t, h.RecordsBare, "commit-tree", originTree, "-p", parent, "-m", "rewritten "+tag)
++				gitkit.Git(t, h.RecordsBare, "update-ref", "refs/tags/"+tag, rewritten)
++				local := gitkit.Git(t, records, "commit-tree", tree, "-p", "HEAD", "-m", "local "+tag)
++				gitkit.Git(t, records, "tag", tag, local)
++			}
++			refsBefore := gitkit.Git(t, records, "for-each-ref", "refs/heads", "refs/remotes")
++			resetOpts := opts
++			resetOpts.Reset = true
++			_, err = fabricengine.CloneHub(h.Container, resetOpts)
++			if want := "1 commit(s) of " + records + " that origin lacks"; err == nil || !strings.Contains(err.Error(), want) {
++				t.Errorf("CloneHub(reset) over rewritten tags error = %v; want a refusal naming %q", err, want)
++			}
++			// The fetch of origin's commits must write no branch or remote-tracking ref.
++			if refsAfter := gitkit.Git(t, records, "for-each-ref", "refs/heads", "refs/remotes"); refsAfter != refsBefore {
++				t.Errorf("CloneHub(reset) changed the records store's refs\nbefore: %s\nafter: %s", refsBefore, refsAfter)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/fabricengine/clone.go b/internal/fabricengine/clone.go
+index a862dccf6..f2eac363b 100644
+--- a/internal/fabricengine/clone.go
++++ b/internal/fabricengine/clone.go
+@@ -1,5 +1,5 @@
+ // clone.go implements CloneHub, the clone orchestration that tears the hub down when any step fails,
+-// and the refusal of a hub a killed clone left without its Bolt checkout.
++// and the refusal of a hub without its Bolt checkout, as a killed clone or the old layout leaves it.
+ 
+ package fabricengine
+ 
+@@ -19,6 +19,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/weftname"
+ )
+ 
+@@ -96,19 +97,38 @@ func moveAsideWayForward(hubPath string) string {
+ 	return fmt.Sprintf("move it aside with `%s`, choosing another name than %s when that one exists, and run the same clone again", command, moved)
+ }
+ 
+-// RefuseHubWithoutBolt refuses the hub of l when its Bolt checkout holds no repository, as a killed clone leaves it.
+-// The refusal names the --reset clone that replaces the hub, and the work that clone would lose.
+-// Any failure to read the layout or the hub's work is carried on the refusal,
+-// and an unreadable URL is named by a placeholder.
+-func RefuseHubWithoutBolt(l *lymcwd.Location) error {
+-	boltDir := fabriclayout.BoltDir(l.HubPath)
+-	if _, err := os.Lstat(filepath.Join(boltDir, ".git")); err == nil {
+-		return nil
+-	} else if !errors.Is(err, os.ErrNotExist) {
+-		return fmt.Errorf("fabricengine: look for the repository of the %s checkout at %s: %w", fabriclayout.BoltDirName, boltDir, err)
++// oldLayoutHub reports whether the hub at hubPath holds the old layout's board directory beside its pairs.
++// The caller has found no Bolt checkout in it.
++func oldLayoutHub(hubPath string) bool {
++	info, err := os.Stat(filepath.Join(hubPath, lymdirs.OldLayoutBoardDirName))
++	return err == nil && info.IsDir()
++}
++
++// oldLayoutCause states that the hub at hubPath holds the old layout, which no lym reads.
++func oldLayoutCause(hubPath string) string {
++	return fmt.Sprintf("the hub at %s has the old layout, a %s directory and no %s checkout, which this lym does not read",
++		hubPath, lymdirs.OldLayoutBoardDirName, fabriclayout.BoltDirName)
++}
++
++// oldLayoutWayForward states, for the hub of l when it holds the old layout, why it has no board dir and the way forward:
++// the --reset clone that replaces the hub, or a move aside and a fresh clone.
++// It returns the empty string for any other hub.
++// It reads no work of the hub, so the clone it names never discards any; that clone's own refusal names such work.
++func oldLayoutWayForward(l *lymcwd.Location) string {
++	if !oldLayoutHub(l.HubPath) {
++		return ""
+ 	}
++	// A records layout that cannot be read leaves the placeholders the replacement names in place of the URLs.
++	replacement, _ := hubReplacementClone(newSnapshotReader(l.HubPath, nil), l, false)
++	return oldLayoutCause(l.HubPath) + "; way forward: replace the hub with " + replacement + ", or " + moveAsideWayForward(l.HubPath)
++}
+ 
+-	reader := newSnapshotReader(l.HubPath, nil)
++// hubReplacementClone spells the --reset clone that replaces the hub of l, from the origin URLs its stores record.
++// A one-repository hub gets its join and its seed.
++// With discardsWork the clone accepts the loss of the work origin lacks.
++// An unreadable URL is named by a placeholder.
++// The error of a records layout that cannot be read is returned beside the text.
++func hubReplacementClone(reader *snapshotReader, l *lymcwd.Location, discardsWork bool) (string, error) {
+ 	codeURL := "<code-url>"
+ 	if url, err := reader.repo(l.WorktreePath()).RemoteURL(originRemoteName); err == nil {
+ 		codeURL = url
+@@ -127,22 +147,43 @@ func RefuseHubWithoutBolt(l *lymcwd.Location) error {
+ 		}
+ 	}
+ 
+-	work, workErr := hubWorkOriginLacks(reader, l.HubPath)
+-	discardsWork := workErr == nil && len(work.InUse) == 0 && len(work.Stores) > 0
+ 	parent := filepath.Dir(l.HubPath)
+ 	resetClone := func(opts fabriclayout.CloneOptions) string {
+ 		opts.DiscardWork = discardsWork
+ 		return "`" + fabriccore.CloneResetCommand(parent, opts) + "`"
+ 	}
+-	replacement := resetClone(fabriclayout.CloneOptions{WeftURL: recordsURL, WarpURL: codeURL})
+-	if oneRepository {
+-		join := resetClone(fabriclayout.CloneOptions{WeftURL: codeURL})
+-		seed := resetClone(fabriclayout.CloneOptions{SingleRepo: true, Shortname: "<shortname>", WeftURL: codeURL})
+-		replacement = fmt.Sprintf("%s when origin holds the hub's board, or %s when it holds none", join, seed)
++	if !oneRepository {
++		return resetClone(fabriclayout.CloneOptions{WeftURL: recordsURL, WarpURL: codeURL}), layoutErr
+ 	}
+-	refusal := fmt.Sprintf("the hub at %s has no repository at its %s checkout %s, as a clone that stopped before making it leaves; "+
+-		"way forward: replace the hub with %s",
+-		l.HubPath, fabriclayout.BoltDirName, boltDir, replacement)
++	join := resetClone(fabriclayout.CloneOptions{WeftURL: codeURL})
++	seed := resetClone(fabriclayout.CloneOptions{SingleRepo: true, Shortname: "<shortname>", WeftURL: codeURL})
++	return fmt.Sprintf("%s when origin holds the hub's board, or %s when it holds none", join, seed), layoutErr
++}
++
++// RefuseHubWithoutBolt refuses the hub of l when its Bolt checkout holds no repository.
++// A killed clone leaves a hub so, and so does the old layout, whose board directory sits beside the pairs.
++// The refusal names which of the two it found and the --reset clone that replaces the hub.
++// It also names the work that clone would lose.
++// Any failure to read the layout or the hub's work is carried on the refusal,
++// and an unreadable URL is named by a placeholder.
++func RefuseHubWithoutBolt(l *lymcwd.Location) error {
++	boltDir := fabriclayout.BoltDir(l.HubPath)
++	if _, err := os.Lstat(filepath.Join(boltDir, ".git")); err == nil {
++		return nil
++	} else if !errors.Is(err, os.ErrNotExist) {
++		return fmt.Errorf("fabricengine: look for the repository of the %s checkout at %s: %w", fabriclayout.BoltDirName, boltDir, err)
++	}
++
++	reader := newSnapshotReader(l.HubPath, nil)
++	work, workErr := hubWorkOriginLacks(reader, l.HubPath)
++	discardsWork := workErr == nil && len(work.InUse) == 0 && len(work.Stores) > 0
++	replacement, layoutErr := hubReplacementClone(reader, l, discardsWork)
++	cause := fmt.Sprintf("the hub at %s has no repository at its %s checkout %s, as a clone that stopped before making it leaves",
++		l.HubPath, fabriclayout.BoltDirName, boltDir)
++	if oldLayoutHub(l.HubPath) {
++		cause = oldLayoutCause(l.HubPath)
++	}
++	refusal := cause + "; way forward: replace the hub with " + replacement
+ 	if discardsWork {
+ 		refusal += "; that clone loses the work origin lacks: " + strings.Join(work.Stores, "; ") +
+ 			"; to keep it, push or commit it first, or " + moveAsideWayForward(l.HubPath)
+@@ -624,6 +665,8 @@ func mayHoldWork(dir, entry string, written []string, mayHoldEarlierLocks bool)
+ // countCommitsOriginLacks counts the commits reachable from HEAD, the branches and the tags that origin lacks.
+ // A remote-tracking ref covers no tag, so when the tracking refs leave a commit over, origin is asked what it advertises.
+ // An origin that cannot be read holds nothing more than the tracking refs do.
++// A local tag counts as pushed when origin holds a tag of the same name whose commit records the same tree.
++// A rewrite of origin's history leaves such tags.
+ func countCommitsOriginLacks(store *gitrepo.Repo) (int, error) {
+ 	// IgnoreMissing passes over an unborn HEAD, and an advertised object this repository never fetched.
+ 	query := gitrepo.CommitQuery{
+@@ -640,15 +683,79 @@ func countCommitsOriginLacks(store *gitrepo.Repo) (int, error) {
+ 	if err != nil {
+ 		return count, nil
+ 	}
++	// An annotated tag is advertised twice, and its peeled entry names the commit.
++	originTags := map[string]string{}
+ 	for _, ref := range advertised.Refs {
+ 		// A host's pull-request refs are many and are no place the owner's work is kept.
+ 		if !strings.HasPrefix(ref.Name, "refs/pull/") {
+ 			query.Hide = append(query.Hide, ref.SHA)
+ 		}
++		if name, isTag := strings.CutPrefix(ref.Name, tagRefPrefix); isTag && (ref.Peeled || originTags[name] == "") {
++			originTags[name] = ref.SHA
++		}
+ 	}
++	tagTips, err := tagsOriginLacksByTree(store, originTags)
++	if err != nil {
++		return 0, err
++	}
++	query.TipRefs = []gitrepo.RefSet{gitrepo.LocalBranches}
++	query.Tips = append(query.Tips, tagTips...)
+ 	return store.CountCommits(query)
+ }
+ 
++// tagRefPrefix opens the full name of every tag.
++const tagRefPrefix = "refs/tags/"
++
++// tagsOriginLacksByTree returns the full names of the local tags of store that origin does not hold by tree.
++// Origin holds a tag by tree when it holds a tag of the same name whose commit records the same tree as the local one.
++// originTags maps each tag name origin advertises to the commit it names.
++// The commits of origin's differing tags that store lacks are fetched first, into FETCH_HEAD alone.
++// A tag whose fetch or tree read fails is returned, so it still counts as work.
++func tagsOriginLacksByTree(store *gitrepo.Repo, originTags map[string]string) ([]string, error) {
++	local, err := store.ForEachRef(strings.TrimSuffix(tagRefPrefix, "/"))
++	if err != nil {
++		return nil, err
++	}
++	type commitPair struct{ local, origin string }
++	// differing maps a local tag that origin names under another commit to the two commits.
++	differing := map[string]commitPair{}
++	var tips, fetch []string
++	for _, ref := range local {
++		// A tag of no commit holds no commit to count.
++		commit, isCommit := ref.Commit()
++		if !isCommit {
++			continue
++		}
++		tips = append(tips, ref.Name)
++		originCommit := originTags[strings.TrimPrefix(ref.Name, tagRefPrefix)]
++		if originCommit == "" || originCommit == commit {
++			continue
++		}
++		differing[ref.Name] = commitPair{local: commit, origin: originCommit}
++		if held, err := store.HasCommit(originCommit); err != nil {
++			return nil, err
++		} else if !held {
++			fetch = append(fetch, ref.Name)
++		}
++	}
++	if len(fetch) > 0 {
++		if _, err := store.FetchUnderHeldRemoteRefs(append([]string{"--quiet", "--no-tags", "--refmap=", originRemoteName}, fetch...)...); err != nil {
++			logger.Warn("fabricengine: fetch origin's tags of the local tags it holds under another commit; counting them as work", "tags", fetch, "error", err)
++		}
++	}
++	return slices.DeleteFunc(tips, func(name string) bool {
++		pair, differs := differing[name]
++		return differs && sameTree(store, pair.local, pair.origin)
++	}), nil
++}
++
++// sameTree reports whether the commits a and b of store record the same tree; a commit it cannot read records none.
++func sameTree(store *gitrepo.Repo, a, b string) bool {
++	treeA, errA := store.CommitTree(a)
++	treeB, errB := store.CommitTree(b)
++	return errA == nil && errB == nil && treeA == treeB
++}
++
+ // looksLikeHub reports whether hubPath carries the Bolt checkout entry or at least one weft sibling directory.
+ // An unreadable directory is not a hub, since recursive removal is least defensible where contents cannot be enumerated.
+ func looksLikeHub(hubPath string) bool {
+diff --git a/internal/fabricengine/junctionnames.go b/internal/fabricengine/junctionnames.go
+index 4cb45be63..9002063f9 100644
+--- a/internal/fabricengine/junctionnames.go
++++ b/internal/fabricengine/junctionnames.go
+@@ -52,12 +52,18 @@ func BoltLockPath(boltDir, name string) (string, error) {
+ // the anchor, plus the hub's Bolt checkout and the paired weft checkout when each exists as a directory.
+ // A stat failure other than absence is treated as absence and logged,
+ // and a loader then degrades or refuses under its own base-layer rule.
++// A hub of the old layout, which holds no Bolt checkout, is told as the reason for the absent board dir,
++// so a refusal names the clone that replaces it.
+ func ConfigDirs(l *lymcwd.Location) configengine.Dirs {
+-	return configengine.Dirs{
++	dirs := configengine.Dirs{
+ 		Anchor:  l.AnchorPath(),
+ 		Board:   existingDirOrLog(fabriclayout.BoltDir(l.HubPath), "fabricengine: Bolt checkout not statable, loading the standalone config stack"),
+ 		Records: existingDirOrLog(RecordsWorktree(l), "fabricengine: weft checkout not statable, telling no records checkout"),
+ 	}
++	if dirs.Board == "" {
++		dirs.NoBoard = oldLayoutWayForward(l)
++	}
++	return dirs
+ }
+ 
+ // existingDirOrLog returns path when it exists as a directory and the empty string otherwise.
+diff --git a/internal/fabricengine/remoterefslock_test.go b/internal/fabricengine/remoterefslock_test.go
+index bf389ada2..97c237f39 100644
+--- a/internal/fabricengine/remoterefslock_test.go
++++ b/internal/fabricengine/remoterefslock_test.go
+@@ -19,6 +19,7 @@ import (
+ // remoteRefsLockFetchAllowlist lists the files whose unlocked fetch is deliberate.
+ // An entry is an internal/fabricengine file, or "<file>:<function>" for one function.
+ var remoteRefsLockFetchAllowlist = []scankit.Entry{
++	{Key: "internal/fabricengine/clone.go:tagsOriginLacksByTree", Why: "passes --refmap=, so the fetch writes FETCH_HEAD alone"},
+ 	{Key: "internal/fabricengine/originreconcile.go:fetchMovedHeads", Why: "runs inside the reconcile's moved-heads read, under the remote-refs locks its phase lock holds"},
+ 	{Key: "internal/fabricengine/recordsprobe.go:fetchWeftBranchTip", Why: "fetches into a throwaway probe clone that only its own call writes"},
+ 	{Key: "internal/fabricengine/remoteleftover.go:probeWeftLeftover", Why: "passes --refmap=, so the fetch writes FETCH_HEAD alone"},
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index ffc1997fd..317640ab2 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -18,6 +18,10 @@ const DotLymDirName = ".lym"
+ // BoltDirName is the name of the Bolt checkout inside a hub.
+ const BoltDirName = "_bolt"
+ 
++// OldLayoutBoardDirName is the board directory a hub of an earlier layout holds beside its pairs, with no Bolt checkout.
++// No lym reads such a hub; the name serves to tell one apart and name its way forward.
++const OldLayoutBoardDirName = "_board"
++
+ // PauseDirName is the directory under the hub's board-level `.lym` that holds the pause record and its lock.
+ const PauseDirName = "pause"
+ 
+diff --git a/internal/lymdirs/doc.go b/internal/lymdirs/doc.go
+index 86e35b2af..7aa2bd389 100644
+--- a/internal/lymdirs/doc.go
++++ b/internal/lymdirs/doc.go
+@@ -5,6 +5,7 @@
+ // Naming them from it cannot create an import cycle through internal/logger or internal/lymcwd.
+ // LymDirName is the tracked directory in a worktree, and DotLymDirName is the one git never tracks.
+ // BoltDirName names the Bolt checkout inside a hub.
++// OldLayoutBoardDirName names the board directory of an earlier hub layout, which lym only recognizes to refuse.
+ // The other constants name the directories modules keep under a worktree's or the hub's never-tracked directory.
+ // HandOverDirName sits beside the other hub-level names and holds a machine's hand-over marks.
+ // HubsDirName and ClaudeRegistryDirName sit under the per-user lym state directory, outside every hub.
+diff --git a/internal/runprofile/doc.go b/internal/runprofile/doc.go
+index 3a534a103..d5836b088 100644
+--- a/internal/runprofile/doc.go
++++ b/internal/runprofile/doc.go
+@@ -43,6 +43,9 @@
+ // It also sets `defaults.jacquard` to the profile `defaults.tapestry` names.
+ // It drops that default when the profile holds no jacquard block.
+ // Once written, a derived block that differs from `profiles.template-base` is the hub's own on later reconciles.
++// A profile written before the per-recipe blocks holds one flat block, module name to keys, which does not load.
++// A one-time reinterpretation replaces such a profile with the template's profile of its name and drops its old keys.
++// It flags each replacement, and each flat profile the template does not name, with its hand fix.
+ // A round count of 0 turns a perch off, since its Bouncer then settles approved with no review round.
+ // A darn run has no Discussion or Plan review,
+ // so its Code-Review reviewer also judges whether the run did what the entry asks.
+diff --git a/internal/runprofile/reinterpret.go b/internal/runprofile/reinterpret.go
+index 1b85f3a0b..1a29a8cc3 100644
+--- a/internal/runprofile/reinterpret.go
++++ b/internal/runprofile/reinterpret.go
+@@ -1,5 +1,6 @@
+-// reinterpret.go carries a hub's profiles.yaml across template changes the reconcile's follow alone gets wrong:
+-// the drop of the starting profiles' arras blocks and then their pawl blocks,
++// reinterpret.go carries a hub's profiles.yaml across template changes the reconcile's follow alone gets wrong.
++// The first is the move from one flat block per profile to one block per recipe.
++// Then come the drop of the starting profiles' arras blocks and then their pawl blocks,
+ // and the jacquard blocks the profiles gained beside their tapestry blocks.
+ 
+ package runprofile
+@@ -18,6 +19,10 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ )
+ 
++// PerRecipeBlocksReinterpretationID names the change that gave each profile one block per recipe.
++// A profile held one flat block before it, module name to keys.
++const PerRecipeBlocksReinterpretationID = "profiles-per-recipe-blocks"
++
+ // ArrasDefaultReinterpretationID names the change that stopped the starting profiles covering the arras recipe.
+ const ArrasDefaultReinterpretationID = "profiles-arras-default-dropped"
+ 
+@@ -39,6 +44,112 @@ const (
+ 	discussionArea = "discussion"
+ )
+ 
++// ReinterpretFlatProfiles repairs the bytes of a hub profiles.yaml that its flat profiles keep from loading.
++// A flat profile holds the old shape, module name to keys, with no recipe level.
++// A flat profile the template names is replaced with the template's profile of that name.
++// Most of its old keys no longer exist under the names it holds them by, so they are dropped,
++// and the replacement is reported as one flagged line with a way forward.
++// A flat profile the template does not name is flagged with its hand fix and left as it is.
++// So is one written through an alias or a merge key, or one holding a YAML anchor.
++// A profile of one block per recipe with a block that is no mapping is flagged for a hand fix and left as it is,
++// so its valid recipe blocks are kept.
++// It keeps comments and every other entry.
++// A file with no flat profile is returned unchanged, with no line.
++// The worktrees argument is unused, as the rewrite judges the file alone.
++func ReinterpretFlatProfiles(existing []byte, _ []configengine.HubWorktree) (rewritten []byte, rewrote, flagged []string, err error) {
++	var document yaml.Node
++	if err := yaml.Unmarshal(existing, &document); err != nil {
++		return nil, nil, nil, fmt.Errorf("parse the profiles config: %w", err)
++	}
++	if document.Kind != yaml.DocumentNode || len(document.Content) == 0 {
++		return existing, nil, nil, nil
++	}
++	var entries map[string]any
++	if err := document.Decode(&entries); err != nil {
++		return nil, nil, nil, fmt.Errorf("decode the profiles config: %w", err)
++	}
++	root := document.Content[0]
++	shipped := templateEntries()
++	replaced := false
++	for _, name := range slices.Sorted(maps.Keys(entries)) {
++		if name == DefaultsEntry {
++			continue
++		}
++		flat, mixed := flatProfile(entries[name])
++		if !flat && !mixed {
++			continue
++		}
++		profileKey := configengine.KeyName(ModuleName, name)
++		if mixed {
++			flagged = append(flagged, fmt.Sprintf("%s: profile %s holds a recipe block beside a block that is no mapping, so the file does not load, "+
++				"and it is left as it is, so its valid recipe blocks are kept; "+
++				"way forward: in the editor `lym config profiles` opens, fix the block that is no mapping",
++				profileKey, name))
++			continue
++		}
++		template, named := shipped[name]
++		if !named {
++			flagged = append(flagged, fmt.Sprintf("%s: profile %s holds the old flat shape, module name to keys, so the file does not load; "+
++				"way forward: give it one block per recipe, recipe name to module name to keys, with `lym config profiles --set %s='<json object>'`, "+
++				"or remove it in the editor `lym config profiles` opens",
++				profileKey, name, name))
++			continue
++		}
++		profileNode := mappingValue(root, name)
++		if profileNode == nil || profileNode.Kind != yaml.MappingNode || holdsAnchor(profileNode) {
++			flagged = append(flagged, fmt.Sprintf("%s: profile %s holds the old flat shape, module name to keys, so the file does not load, "+
++				"and it is written through an alias, a merge key or a YAML anchor, so it is left as it is; "+
++				"way forward: in the editor `lym config profiles` opens, replace it with the template's %s profile",
++				profileKey, name, name))
++			continue
++		}
++		var block yaml.Node
++		if err := block.Encode(template); err != nil {
++			return nil, nil, nil, fmt.Errorf("encode the template's profile %s: %w", name, err)
++		}
++		setMappingValue(root, name, &block)
++		replaced = true
++		flagged = append(flagged, fmt.Sprintf("%s: profile %s held the old flat shape, module name to keys, which does not load, "+
++			"so it is replaced with the template's %s profile and its old settings are dropped; "+
++			"way forward: retune a recipe's block with `lym config profiles --set %s.<recipe>='<json object>'`",
++			profileKey, name, name, name))
++	}
++	if !replaced {
++		return existing, nil, flagged, nil
++	}
++	rewritten, err = encodeDocument(&document)
++	if err != nil {
++		return nil, nil, nil, err
++	}
++	return rewritten, nil, flagged, nil
++}
++
++// flatProfile reports whether value, a decoded top-level entry of a profiles file, is flat or mixed.
++// The flat shape maps module name to keys, so every value one level below a recipe block's place is no mapping.
++// A profile with a mapping there beside a value that is none is mixed, not flat:
++// it is a profile of one block per recipe with a broken block.
++func flatProfile(value any) (flat, mixed bool) {
++	profile, ok := value.(map[string]any)
++	if !ok {
++		return false, false
++	}
++	var holdsMapping, holdsNonMapping bool
++	for _, block := range profile {
++		modules, ok := block.(map[string]any)
++		if !ok {
++			continue
++		}
++		for _, keys := range modules {
++			if _, ok := keys.(map[string]any); ok {
++				holdsMapping = true
++			} else {
++				holdsNonMapping = true
++			}
++		}
++	}
++	return holdsNonMapping && !holdsMapping, holdsNonMapping && holdsMapping
++}
++
+ // ReinterpretArrasDefault repairs the bytes of a hub profiles.yaml that its arras default keeps from loading.
+ // It drops defaults.arras when the profile it names holds no arras block.
+ // It keeps comments and every other key.
+diff --git a/internal/runprofile/reinterpret_test.go b/internal/runprofile/reinterpret_test.go
+index e9fc3b830..4bd095478 100644
+--- a/internal/runprofile/reinterpret_test.go
++++ b/internal/runprofile/reinterpret_test.go
+@@ -197,6 +197,98 @@ func TestReinterpretJacquardBlocks(t *testing.T) {
+ 	}
+ }
+ 
++// TestReinterpretFlatProfiles pins the one-time carry of profiles in the old flat shape, module name to keys.
++// A flat profile the template names takes the template's profile; any other flat profile is flagged and kept.
++// A profile of recipe blocks with a block that is no mapping is flagged and kept.
++// A profile already holding one block per recipe, and the shipped template, come back unchanged, with no line.
++func TestReinterpretFlatProfiles(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	var template map[string]any
++	if err := yaml.Unmarshal([]byte(runprofile.ConfigTemplate()), &template); err != nil {
++		t.Fatalf("parse the template: %v", err)
++	}
++	tests := []struct {
++		name     string
++		existing string
++		// wantProfiles maps a profile name to its decoded value after the rewrite.
++		wantProfiles map[string]any
++		// wantFlagged holds the opening of each line, in order.
++		wantFlagged []string
++		// wantUnchanged asks for the file back byte for byte.
++		wantUnchanged bool
++	}{
++		{
++			name: "a flat profile the template names takes the template's profile",
++			existing: "# kept comment\ndocs:\n  darn: {writer: \"sonnet[medium]\", review_max_bounces: 0}\n" +
++				"mine:\n  darn:\n    darn: {writer: opus}\n",
++			wantProfiles: map[string]any{
++				"docs": template["docs"],
++				"mine": map[string]any{"darn": map[string]any{"darn": map[string]any{"writer": "opus"}}},
++			},
++			wantFlagged: []string{"profiles.docs: profile docs held the old flat shape"},
++		},
++		{
++			name:          "a flat profile the template does not name is flagged and kept",
++			existing:      "budget:\n  loom: {plan_max_bounces: 2}\n  darn: {review_max_bounces: 1}\n",
++			wantFlagged:   []string{"profiles.budget: profile budget holds the old flat shape"},
++			wantUnchanged: true,
++		},
++		{
++			name:     "a flat profile the template names, written through an alias, is flagged and kept",
++			existing: "base: &b\n  darn: {writer: opus}\nlight: *b\n",
++			wantFlagged: []string{
++				"profiles.base: profile base holds the old flat shape",
++				"profiles.light: profile light holds the old flat shape, module name to keys, so the file does not load, and it is written through",
++			},
++			wantUnchanged: true,
++		},
++		{
++			name:          "a profile of recipe blocks with one null module block is flagged and kept",
++			existing:      "light:\n  darn:\n    darn: {writer: opus}\n  loom:\n    loom:\n",
++			wantFlagged:   []string{"profiles.light: profile light holds a recipe block beside a block that is no mapping"},
++			wantUnchanged: true,
++		},
++		{
++			name:          "a profile of one block per recipe is kept",
++			existing:      "light:\n  darn:\n    darn: {writer: opus}\n",
++			wantUnchanged: true,
++		},
++		{
++			name:          "the shipped template is kept",
++			existing:      runprofile.ConfigTemplate(),
++			wantUnchanged: true,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, rewrote, flagged, err := runprofile.ReinterpretFlatProfiles([]byte(tt.existing), nil)
++			if err != nil || len(rewrote) != 0 {
++				t.Fatalf("ReinterpretFlatProfiles() rewrote %q, error %v; want none", rewrote, err)
++			}
++			if !slices.EqualFunc(flagged, tt.wantFlagged, strings.HasPrefix) {
++				t.Errorf("flagged = %q; want lines opening %q", flagged, tt.wantFlagged)
++			}
++			var entries map[string]any
++			if err := yaml.Unmarshal(got, &entries); err != nil {
++				t.Fatalf("parse the rewritten file: %v\n%s", err, got)
++			}
++			for profile, want := range tt.wantProfiles {
++				if !reflect.DeepEqual(entries[profile], want) {
++					t.Errorf("%s = %v; want %v\n%s", profile, entries[profile], want, got)
++				}
++			}
++			if tt.wantUnchanged && string(got) != tt.existing {
++				t.Errorf("output = %q; want the file unchanged", got)
++			}
++			if !tt.wantUnchanged && !strings.HasPrefix(string(got), "# kept comment\n") {
++				t.Errorf("output = %q; want it to keep the file's comment", got)
++			}
++		})
++	}
++}
++
+ // TestReinterpretArrasDefault_HalfMergedDefaultIsFlagged pins the flag on an arras default a merge key also supplies.
+ // The file is left as it is, since dropping the own key alone would not drop the default.
+ func TestReinterpretArrasDefault_HalfMergedDefaultIsFlagged(t *testing.T) {
