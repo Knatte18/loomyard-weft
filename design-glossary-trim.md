@@ -1,6 +1,6 @@
 # The orch prompt carries a short core glossary; the full glossary is read on demand
 
-`glossary-trim` · Task · enhancement, heddle, docs
+`glossary-trim` · Task · enhancement, heddle, docs · starting · Worktree-Create
 
 ## Seen (operator, 2026-12-05)
 
