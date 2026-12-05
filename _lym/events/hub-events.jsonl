@@ -1661,3 +1661,4 @@
 {"time":"2026-12-05T19:51:26.989365768Z","id":"b38fc46cd26ddfe0","machine":"neve","actor":"ly:orch","handle":"T6","slug":"rename-jacquard-to-arras","kind":"board-write","what":"changed T6 rename-jacquard-to-arras: profile none → speed, triage_skip","why":""}
 {"time":"2026-12-05T19:51:29.416319374Z","id":"e086300dfd258110","machine":"neve","actor":"ly:orch","handle":"T3","slug":"readme-shows-parked","kind":"board-write","what":"changed T3 readme-shows-parked: depends_on","why":""}
 {"time":"2026-12-05T19:51:32.094687847Z","id":"4e19a65cf5f2ac5d","machine":"neve","actor":"ly:orch","handle":"T4","slug":"farm-dotnet-shm-skip","kind":"board-write","what":"changed T4 farm-dotnet-shm-skip: depends_on","why":""}
+{"time":"2026-12-05T19:51:34.755279398Z","id":"71c1b066a58fbd49","machine":"neve","actor":"ly:orch","handle":"T5","slug":"area-session-folders","kind":"board-write","what":"changed T5 area-session-folders: depends_on","why":""}
