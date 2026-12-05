@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T18:29:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T18:29:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 full-triage-agent
+## full-triage-agent
 
+- 12-05 18:29 landing by ly:DOBBY: full-triage-agent: landed, commit unknown
 - 12-05 18:29 board-write by operator: removed T4 full-triage-agent
 - 12-05 18:28 board-write by operator: changed T4 full-triage-agent: status running · Raddle-File → done
 - 12-05 18:21 run-start by ly:DOBBY: started the run's first pass

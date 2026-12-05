@@ -1526,3 +1526,4 @@
 {"time":"2026-12-05T18:28:53.870718338Z","id":"c263101c057e4ddc","machine":"neve","actor":"ly:orch","handle":"T6","slug":"triage-agent-dobby","kind":"board-write","what":"changed T6 triage-agent-dobby: released, status draft → none","why":""}
 {"time":"2026-12-05T18:28:58.410134225Z","id":"abd29e75924f6e6d","machine":"neve","actor":"ly:DOBBY","slug":"triage-strand-guard","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T18:29:35.697829228Z","id":"e11114a5f886dcb3","machine":"neve","actor":"operator","handle":"T4","slug":"full-triage-agent","kind":"board-write","what":"removed T4 full-triage-agent","why":""}
+{"time":"2026-12-05T18:29:38.835650224Z","id":"18460f04d417acab","machine":"neve","actor":"ly:DOBBY","slug":"full-triage-agent","kind":"landing","what":"full-triage-agent: landed, commit unknown","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
