@@ -1,0 +1,516 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 7c072e8ac..1ac674fc3 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -728,6 +728,9 @@ User-facing modules each get one `lym <module>` namespace:
+   Every session shuttle launches, run or opened, starts in its engine's bypass mode unless the caller passes `prompt`, which an interactive session accepts.
+   `lym shuttle run --advisor <model>` gives that one run Claude Code's advisor tool with the named model, an alias such as `opus` or a full model id;
+   no lym config key sets an advisor, and the codex engine refuses one.
++  A launch spec's context cap bounds the session's context in tokens:
++  the claude engine writes it as Claude Code's `autoCompactWindow` setting and refuses a cap below 100k, the smallest window Claude Code enforces,
++  and the codex engine passes a compaction limit below the cap as `model_auto_compact_token_limit` on the launch line.
+   `lym shuttle await <path>... [--cap]` is the read-only capped wait on one or more files, the keep-cache-warm wait any agent can run, needing no hub or git repository;
+   its cap defaults to the caller role's keep-warm cap from `claude.yaml`.
+   `lym shuttle await-forks [--cap]` is the same capped wait over the forks the calling agent session spawned, read from its transcript through the engine:
+@@ -2189,6 +2192,8 @@ For a run at `full`, the dobby gives each run notice, and each chase of an opera
+ The piecer is a cold agent, one per stop, so stops settle in parallel.
+ Its model is the worktree-wide `beam.piecer`, `haiku` by default, read at each start, so a change to `sonnet` takes effect on the next stop.
+ `beam.piecer_timeout_min`, 10 by default, bounds its run.
++Its launch caps its context at 100k tokens, whatever the model:
++Claude Code compacts the session before it fills that auto-compact window, and Codex compacts at a limit below the cap.
+ The settlement table's piecer rows open its verbs: `lym loom resume`, `lym loom start` or `lym tender revive`, a creel nudge, `lym loom goto` and `lym tender pause --hold`.
+ The piecer takes no content or design call and no stop the arbiter or the tackler could not settle:
+ a halt handed to the orch and an agent's open question are chased to the orch as before, and so is a batten run's own stop.
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 4b6835534..2e6104a3c 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -249,6 +249,7 @@
+ //     A halt handed to the orch, an agent's open question and a batten run's own stop are chased to the orch as before.
+ //   - Each stop gets its own piecer, a cold agent started through Piecer.Shuttle from the stencil `beam-template-piecer`,
+ //     on the model beam.piecer names, read from the dobby's own beam.yaml at each start, for beam.piecer_timeout_min.
++//     Its launch caps its context at 100k tokens, so the provider compacts it before it grows past that bound.
+ //     Its prompt names only the verbs whose settlement-table piecer row answers lym at the run's level.
+ //   - A stop whose child has moved on is dropped before its piecer starts, and again before the stop goes on.
+ //   - The state record keeps each piecer in flight, so a re-exec settles it.
+diff --git a/internal/dobbyengine/piecer.go b/internal/dobbyengine/piecer.go
+index 2db29514a..d88c255cd 100644
+--- a/internal/dobbyengine/piecer.go
++++ b/internal/dobbyengine/piecer.go
+@@ -43,6 +43,9 @@ const (
+ 	piecerLinePrefix = "[dobby piecer]"
+ 	// piecerPostAttempts is how many probe ticks try a line a piecer's stop owes the orch before it is dropped.
+ 	piecerPostAttempts = 3
++	// piecerContextCap is the most tokens a piecer's context holds.
++	// The provider compacts the session before its context reaches the cap, so a piecer stays under 100k tokens.
++	piecerContextCap = 100_000
+ )
+ 
+ // The verdicts a piecer writes.
+@@ -204,6 +207,7 @@ func PiecerPrompt(stencilsDir, engine string, in PiecerPromptInput) (string, err
+ // PromptEngine is engine, the engine the prompt was rendered for, which must be the one model resolves to.
+ // OutputFiles holds verdictPath alone, and ConfigRole is the piecer role, whose skills come from agents.yaml.
+ // Segment is the coordinator, since the piecer acts for the run's driver, and the session is autonomous.
++// ContextCap keeps the session's context under 100k tokens, whatever model beam.piecer names.
+ func PiecerSpec(prompt, verdictPath, engine string, model shuttleengine.ModelChoice, timeout time.Duration) shuttleengine.Spec {
+ 	return shuttleengine.Spec{
+ 		Prompt:       prompt,
+@@ -212,6 +216,7 @@ func PiecerSpec(prompt, verdictPath, engine string, model shuttleengine.ModelCho
+ 		OutputFiles:  []string{verdictPath},
+ 		ModelChoice:  model,
+ 		Timeout:      timeout,
++		ContextCap:   piecerContextCap,
+ 		Role:         PiecerRole,
+ 		Segment:      segmentcolor.Coordinator,
+ 	}
+diff --git a/internal/dobbyengine/piecer_test.go b/internal/dobbyengine/piecer_test.go
+index ad7291c5c..ca06d0f42 100644
+--- a/internal/dobbyengine/piecer_test.go
++++ b/internal/dobbyengine/piecer_test.go
+@@ -150,6 +150,9 @@ func TestPiecer_RunNotice(t *testing.T) {
+ 				if spec.Role != PiecerRole || !strings.Contains(spec.Prompt, "[dobby notice] task: running at Plan-Write; driver strand is dead") {
+ 					t.Errorf("piecer spec role %q, prompt naming the notice %v; want %q and true", spec.Role, strings.Contains(spec.Prompt, "[dobby notice]"), PiecerRole)
+ 				}
++				if spec.ContextCap != 100000 {
++					t.Errorf("piecer spec ContextCap = %d; want 100000", spec.ContextCap)
++				}
+ 				if got := h.runNotices(); len(got) != 0 {
+ 					t.Errorf("run notices while the piecer works = %q; want none", got)
+ 				}
+diff --git a/internal/shuttleengine/claudeengine/claudeengine.go b/internal/shuttleengine/claudeengine/claudeengine.go
+index f9b4ffa64..b8489ac8b 100644
+--- a/internal/shuttleengine/claudeengine/claudeengine.go
++++ b/internal/shuttleengine/claudeengine/claudeengine.go
+@@ -165,6 +165,8 @@ func validateSessionID(id string) error {
+ // It loads claude.yaml and the hub's gate.refuse_raw list, which the run's shell guard installs.
+ // A gate key the launch does not read never refuses it.
+ // It then validates spec.Effort, spec.Model, spec.PermissionMode and spec.ResumeSessionID before writing any artifacts.
++// It refuses a spec.ContextCap below the auto-compact window's floor before then too.
++// The settings carry the cap as the session's auto-compact window.
+ // It validates the prompt-cache TTL config, the keep-warm caps and the batching nudge before then too.
+ // With the batching nudge on it also seeds the nudge's state file beside the settings.
+ // The settings carry the session's scope, resolved from claude.session_scope, spec.Skills and spec.Role.
+@@ -217,6 +219,11 @@ func (c *Claude) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengi
+ 		return shuttleengine.Launch{}, err
+ 	}
+ 
++	// Claude Code reads a smaller window as its floor, so such a cap would not bound the session at the value asked.
++	if spec.ContextCap > 0 && spec.ContextCap < minAutoCompactWindow {
++		return shuttleengine.Launch{}, fmt.Errorf("claudeengine: context cap %d is below %d tokens, the smallest auto-compact window Claude Code enforces; way forward: cap the context at %d or more, or leave the cap at 0", spec.ContextCap, minAutoCompactWindow, minAutoCompactWindow)
++	}
++
+ 	// Resolve the bare-word model + version into the final model id before any artifact is written.
+ 	resolvedModel, err := resolveModelID(spec.Model, spec.Version)
+ 	if err != nil {
+@@ -305,7 +312,7 @@ func (c *Claude) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengi
+ 
+ 	scope := c.sessionScopeFor(claude.SessionScope, spec.Skills, spec.Role, launched.ConfigDir)
+ 	scope.Env = subagentEffortEnv(cfg.Agents, spec.ConfigRole)
+-	settingsJSON, err := buildSettings(eventsPathForHook, spec.Interactive, cfg, claude, spec.ForkSubagents, spec.DenyPublish, spec.AllowRawTmux, spec.ContextAfterCompaction, spec.TurnHookCommand, creelFlagDirForHook, spec.Advisor, lymPath, scope)
++	settingsJSON, err := buildSettings(eventsPathForHook, spec.Interactive, cfg, claude, spec.ForkSubagents, spec.DenyPublish, spec.AllowRawTmux, spec.ContextAfterCompaction, spec.TurnHookCommand, creelFlagDirForHook, spec.Advisor, spec.ContextCap, lymPath, scope)
+ 	if err != nil {
+ 		return shuttleengine.Launch{}, fmt.Errorf("build settings: %w", err)
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/editrecord_test.go b/internal/shuttleengine/claudeengine/editrecord_test.go
+index 88403b344..cf5afb3fd 100644
+--- a/internal/shuttleengine/claudeengine/editrecord_test.go
++++ b/internal/shuttleengine/claudeengine/editrecord_test.go
+@@ -143,7 +143,7 @@ func TestBuildSettings_EditHook(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			cfg := shuttleengine.Config{EditLoopEdits: tt.edits, EditLoopWindowS: 300}
+-			data, err := buildSettings(eventsPath, tt.interactive, cfg, templateConfig(t), false, false, false, "", "", "", "", testLymPath, sessionScope{})
++			data, err := buildSettings(eventsPath, tt.interactive, cfg, templateConfig(t), false, false, false, "", "", "", "", 0, testLymPath, sessionScope{})
+ 			if err != nil {
+ 				t.Fatalf("buildSettings() error: %v", err)
+ 			}
+diff --git a/internal/shuttleengine/claudeengine/hookcmd_integration_test.go b/internal/shuttleengine/claudeengine/hookcmd_integration_test.go
+index 90b315efb..4aed63b1e 100644
+--- a/internal/shuttleengine/claudeengine/hookcmd_integration_test.go
++++ b/internal/shuttleengine/claudeengine/hookcmd_integration_test.go
+@@ -31,7 +31,7 @@ func recordingHookCommands(t *testing.T, eventsPath string) map[string]string {
+ 	t.Helper()
+ 	commands := map[string]string{}
+ 	for _, interactive := range []bool{false, true} {
+-		data, err := buildSettings(eventsPath, interactive, shuttleengine.Config{}, Config{}, false, false, false, "", "", "", "", testLymPath, sessionScope{})
++		data, err := buildSettings(eventsPath, interactive, shuttleengine.Config{}, Config{}, false, false, false, "", "", "", "", 0, testLymPath, sessionScope{})
+ 		if err != nil {
+ 			t.Fatalf("buildSettings() error: %v", err)
+ 		}
+@@ -298,7 +298,7 @@ func (fx turnHookFixture) commands(t *testing.T, turnHook string, inHub bool) (p
+ 	if inHub {
+ 		flagDir = fx.flagDir
+ 	}
+-	data, err := buildSettings(fx.eventsPath, false, shuttleengine.Config{}, Config{}, false, false, false, "", turnHook, flagDir, "", testLymPath, sessionScope{})
++	data, err := buildSettings(fx.eventsPath, false, shuttleengine.Config{}, Config{}, false, false, false, "", turnHook, flagDir, "", 0, testLymPath, sessionScope{})
+ 	if err != nil {
+ 		t.Fatalf("buildSettings() error: %v", err)
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/scope_test.go b/internal/shuttleengine/claudeengine/scope_test.go
+index 680ffb748..b49dc95d7 100644
+--- a/internal/shuttleengine/claudeengine/scope_test.go
++++ b/internal/shuttleengine/claudeengine/scope_test.go
+@@ -119,7 +119,7 @@ func TestSessionScope_WrittenSettingsPerRole(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			scope := resolveSessionScope(tt.cfg, installed, tt.preloaded, tt.orch)
+-			data, err := buildSettings("/c/run/events.jsonl", tt.orch, shuttleengine.Config{}, Config{}, false, false, false, "", "", "", "", testLymPath, scope)
++			data, err := buildSettings("/c/run/events.jsonl", tt.orch, shuttleengine.Config{}, Config{}, false, false, false, "", "", "", "", 0, testLymPath, scope)
+ 			if err != nil {
+ 				t.Fatalf("buildSettings() error: %v", err)
+ 			}
+diff --git a/internal/shuttleengine/claudeengine/settings.go b/internal/shuttleengine/claudeengine/settings.go
+index e1f530256..4ffa19b9f 100644
+--- a/internal/shuttleengine/claudeengine/settings.go
++++ b/internal/shuttleengine/claudeengine/settings.go
+@@ -256,14 +256,21 @@ func buildOpenSettings(creelFlagDirPosix string, scope sessionScope) ([]byte, er
+ }
+ 
+ // settingsDoc is the Claude Code settings.json document written for a session:
+-// its hooks, the run's advisor model when it names one, and the session's scope as the last keys.
++// its hooks, the run's advisor model and context cap when it sets them, and the session's scope as the last keys.
+ type settingsDoc struct {
+ 	Hooks settingsHooks `json:"hooks"`
+ 	// AdvisorModel is Claude Code's advisorModel setting, which turns on the server-side advisor tool with that model.
+ 	AdvisorModel string `json:"advisorModel,omitempty"`
++	// AutoCompactWindow is Claude Code's autoCompactWindow setting, in tokens:
++	// the session compacts before its context fills that window, whatever window the model has.
++	AutoCompactWindow int `json:"autoCompactWindow,omitempty"`
+ 	sessionScope
+ }
+ 
++// minAutoCompactWindow is the smallest autoCompactWindow Claude Code takes as given;
++// it reads a smaller value as this one.
++const minAutoCompactWindow = 100_000
++
+ // shQuote wraps s in POSIX shell single quotes, escaping embedded quotes with the standard sh idiom.
+ // It keeps a path that contains an apostrophe from breaking out of the quoted argument.
+ func shQuote(s string) string {
+@@ -529,9 +536,10 @@ func activityStampHook(eventsPathPosix string) []hookEntry {
+ // the prompt command still exits 0, and the Stop command exits with its recording's status.
+ // In a merged creel Stop command it runs first, before creel's delivery, whether or not mail is then handed out.
+ // A non-empty advisorModel, an alias or a full model id, is written as `advisorModel`; an empty one leaves the key out.
++// A contextCap above zero is written as `autoCompactWindow`; zero leaves the key out.
+ // lymPath is the lym binary the python row's live check runs, shell-quoted into its command.
+ // scope is the session's scope, carried as the document's last keys; the zero scope adds none.
+-func buildSettings(eventsPathPosix string, interactive bool, cfg shuttleengine.Config, claude Config, forkSubagents, denyPublish, allowRawTmux bool, contextAfterCompaction, turnHookCommand, creelFlagDirPosix, advisorModel, lymPath string, scope sessionScope) ([]byte, error) {
++func buildSettings(eventsPathPosix string, interactive bool, cfg shuttleengine.Config, claude Config, forkSubagents, denyPublish, allowRawTmux bool, contextAfterCompaction, turnHookCommand, creelFlagDirPosix, advisorModel string, contextCap int, lymPath string, scope sessionScope) ([]byte, error) {
+ 	quotedEventsPath := shQuote(eventsPathPosix)
+ 	recordingHook := func(hookEventName string, alwaysSucceeds bool) []hookEntry {
+ 		command := recordingCommand(hookEventName, quotedEventsPath)
+@@ -562,8 +570,9 @@ func buildSettings(eventsPathPosix string, interactive bool, cfg shuttleengine.C
+ 			PreCompact:        activityStampHook(eventsPathPosix),
+ 			PostCompact:       activityStampHook(eventsPathPosix),
+ 		},
+-		AdvisorModel: advisorModel,
+-		sessionScope: scope,
++		AdvisorModel:      advisorModel,
++		AutoCompactWindow: contextCap,
++		sessionScope:      scope,
+ 	}
+ 
+ 	if contextAfterCompaction == "" {
+diff --git a/internal/shuttleengine/claudeengine/settings_test.go b/internal/shuttleengine/claudeengine/settings_test.go
+index 2123ff906..3f309fc4f 100644
+--- a/internal/shuttleengine/claudeengine/settings_test.go
++++ b/internal/shuttleengine/claudeengine/settings_test.go
+@@ -69,7 +69,7 @@ func TestBuildSettings_LeavesWorktreeSettingsOut(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			data, err := buildSettings("/c/run/events.jsonl", tt.interactive, shuttleengine.Config{}, Config{}, tt.fork, false, false, "", "", tt.flagDir, "", testLymPath, sessionScope{})
++			data, err := buildSettings("/c/run/events.jsonl", tt.interactive, shuttleengine.Config{}, Config{}, tt.fork, false, false, "", "", tt.flagDir, "", 0, testLymPath, sessionScope{})
+ 			if err != nil {
+ 				t.Fatalf("buildSettings() error: %v", err)
+ 			}
+@@ -118,7 +118,7 @@ func TestBuildSettings_RecordingHooks(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 
+-			data, err := buildSettings(tt.eventsPath, false, shuttleengine.Config{}, Config{}, false, false, false, "", "", "", "", testLymPath, sessionScope{})
++			data, err := buildSettings(tt.eventsPath, false, shuttleengine.Config{}, Config{}, false, false, false, "", "", "", "", 0, testLymPath, sessionScope{})
+ 			if err != nil {
+ 				t.Fatalf("buildSettings() error: %v", err)
+ 			}
+@@ -191,7 +191,7 @@ func TestBuildSettings_SessionStartHook(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			data, err := buildSettings("/c/run/events.jsonl", false, shuttleengine.Config{}, Config{}, false, false, false, tt.command, "", "", "", testLymPath, sessionScope{})
++			data, err := buildSettings("/c/run/events.jsonl", false, shuttleengine.Config{}, Config{}, false, false, false, tt.command, "", "", "", 0, testLymPath, sessionScope{})
+ 			if err != nil {
+ 				t.Fatalf("buildSettings() error: %v", err)
+ 			}
+@@ -292,7 +292,7 @@ func TestBuildSettings_CreelMailHook(t *testing.T) {
+ 		{"Standalone", "", []string{"touch '/c/run/activity-stamp'; true"}, []stopHook{{command: recordingCommand(hookEventStop, quotedEventsPath)}}},
+ 	}
+ 	for _, tt := range tests {
+-		data, err := buildSettings(eventsPath, false, shuttleengine.Config{}, Config{}, false, false, false, "", "", tt.flagDir, "", testLymPath, sessionScope{})
++		data, err := buildSettings(eventsPath, false, shuttleengine.Config{}, Config{}, false, false, false, "", "", tt.flagDir, "", 0, testLymPath, sessionScope{})
+ 		if err != nil {
+ 			t.Fatalf("buildSettings(%s) error: %v", tt.name, err)
+ 		}
+@@ -383,7 +383,7 @@ func TestBuildSettings_TurnHookCommand(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			data, err := buildSettings(eventsPath, false, shuttleengine.Config{}, Config{}, false, false, false, "", "lym slack hook", tt.flagDir, "", testLymPath, sessionScope{})
++			data, err := buildSettings(eventsPath, false, shuttleengine.Config{}, Config{}, false, false, false, "", "lym slack hook", tt.flagDir, "", 0, testLymPath, sessionScope{})
+ 			if err != nil {
+ 				t.Fatalf("buildSettings() error: %v", err)
+ 			}
+@@ -425,7 +425,7 @@ func TestBuildSettings_DenyToggleMatrix(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			cfg := shuttleengine.Config{}
+ 			claude := Config{DenyAskUserQuestion: tt.askUserDeny}
+-			data, err := buildSettings("/c/run/events.jsonl", tt.interactive, cfg, claude, tt.fork, tt.denyPublish, false, "", "", "", "", testLymPath, sessionScope{})
++			data, err := buildSettings("/c/run/events.jsonl", tt.interactive, cfg, claude, tt.fork, tt.denyPublish, false, "", "", "", "", 0, testLymPath, sessionScope{})
+ 			if err != nil {
+ 				t.Fatalf("buildSettings() error: %v", err)
+ 			}
+@@ -623,7 +623,7 @@ func TestBuildSettings_AgentWorktreeGuardAndForkGuard(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 
+-			data, err := buildSettings("/c/run/events.jsonl", tt.interactive, shuttleengine.Config{}, tt.claude, tt.fork, false, tt.allowRawTmux, "", "", "", "", testLymPath, sessionScope{})
++			data, err := buildSettings("/c/run/events.jsonl", tt.interactive, shuttleengine.Config{}, tt.claude, tt.fork, false, tt.allowRawTmux, "", "", "", "", 0, testLymPath, sessionScope{})
+ 			if err != nil {
+ 				t.Fatalf("buildSettings() error: %v", err)
+ 			}
+@@ -866,42 +866,65 @@ func TestPrepare_CreelMailHookFollowsTheBoardDirectory(t *testing.T) {
+ 	}
+ }
+ 
+-// TestPrepare_AdvisorReachesSettings pins that a spec's advisor lands in the run's settings.json as advisorModel,
+-// and that a spec naming none leaves the key out.
++// TestPrepare_AdvisorAndContextCapReachSettings pins two spec fields reaching the run's settings.json.
++// The advisor lands as advisorModel and the context cap as autoCompactWindow,
++// and a spec naming neither leaves both keys out.
++// A cap below Claude Code's floor is refused before any artifact is written.
+ //
+-//testtiming:keep pins advisorModel in settings.json for a spec naming an advisor and its absence for one naming none, which TestPrepare_BatchingNudgeHook does not assert
+-func TestPrepare_AdvisorReachesSettings(t *testing.T) {
++//testtiming:keep pins advisorModel and autoCompactWindow in settings.json for a spec naming each and their absence for one naming neither, which TestPrepare_BatchingNudgeHook does not assert
++func TestPrepare_AdvisorAndContextCapReachSettings(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	tests := []struct {
+ 		name    string
+ 		advisor string
++		cap     int
++		wantErr bool
+ 	}{
+-		{"NoAdvisor", ""},
+-		{"Advisor", "opus"},
++		{"NoAdvisor", "", 0, false},
++		{"Advisor", "opus", 0, false},
++		{"CapAtTheFloor", "", 100000, false},
++		{"CapBelowTheFloor", "", 99999, true},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			runDir := t.TempDir()
+ 			engine := engineWith(t, templateConfig(t))
+-			if _, err := engine.Prepare(runDir, shuttleengine.Spec{Prompt: "p", PromptEngine: engineName, Advisor: tt.advisor}, shuttleengine.Config{}); err != nil {
++			_, err := engine.Prepare(runDir, shuttleengine.Spec{Prompt: "p", PromptEngine: engineName, Advisor: tt.advisor, ContextCap: tt.cap}, shuttleengine.Config{})
++			if tt.wantErr {
++				if err == nil || !strings.Contains(err.Error(), "way forward: cap the context at 100000 or more") {
++					t.Errorf("Prepare() error = %v; want the refusal naming the 100000-token floor", err)
++				}
++				if entries, readErr := os.ReadDir(runDir); readErr != nil || len(entries) != 0 {
++					t.Errorf("ReadDir(%s) = %d entries, err=%v; want no artifacts after a refused Prepare", runDir, len(entries), readErr)
++				}
++				return
++			}
++			if err != nil {
+ 				t.Fatalf("Prepare() error: %v", err)
+ 			}
+ 			data, err := os.ReadFile(filepath.Join(runDir, settingsFileName))
+ 			if err != nil {
+ 				t.Fatalf("read settings.json: %v", err)
+ 			}
+-			got, present := parseSettings(t, data)["advisorModel"]
++			settings := parseSettings(t, data)
++			got, present := settings["advisorModel"]
+ 			if tt.advisor == "" {
+ 				if present {
+ 					t.Errorf("settings.json advisorModel = %v; want the key absent", got)
+ 				}
+-				return
+-			}
+-			if got != tt.advisor {
++			} else if got != tt.advisor {
+ 				t.Errorf("settings.json advisorModel = %v; want %q", got, tt.advisor)
+ 			}
++			got, present = settings["autoCompactWindow"]
++			if tt.cap == 0 {
++				if present {
++					t.Errorf("settings.json autoCompactWindow = %v; want the key absent", got)
++				}
++			} else if got != float64(tt.cap) {
++				t.Errorf("settings.json autoCompactWindow = %v; want %d", got, tt.cap)
++			}
+ 		})
+ 	}
+ }
+@@ -1081,7 +1104,7 @@ func TestBuildDenyNotice_MatchesInstalledDenies(t *testing.T) {
+ 				for _, fork := range []bool{false, true} {
+ 					cfg := shuttleengine.Config{DenyPython: pythonDeny, RefuseRaw: sampleRefuseRaw}
+ 					claude := Config{DenyAskUserQuestion: askUserDeny}
+-					data, err := buildSettings("/c/run/events.jsonl", interactive, cfg, claude, fork, false, false, "", "", "", "", testLymPath, sessionScope{})
++					data, err := buildSettings("/c/run/events.jsonl", interactive, cfg, claude, fork, false, false, "", "", "", "", 0, testLymPath, sessionScope{})
+ 					if err != nil {
+ 						t.Fatalf("buildSettings() error: %v", err)
+ 					}
+@@ -1180,7 +1203,7 @@ func TestBuildSettings_MatchesGolden(t *testing.T) {
+ 		cfg := shuttleengine.Config{DenyPython: bit(3)}
+ 		claude := Config{DenyAskUserQuestion: bit(2)}
+ 		label := goldenLabel(interactive, fork, claude.DenyAskUserQuestion, cfg.DenyPython)
+-		settings, err := buildSettings("/c/run/events.jsonl", interactive, cfg, claude, fork, false, false, "", "", "", "", testLymPath, sessionScope{})
++		settings, err := buildSettings("/c/run/events.jsonl", interactive, cfg, claude, fork, false, false, "", "", "", "", 0, testLymPath, sessionScope{})
+ 		if err != nil {
+ 			t.Fatalf("buildSettings(%s): %v", label, err)
+ 		}
+diff --git a/internal/shuttleengine/codexengine/codexengine.go b/internal/shuttleengine/codexengine/codexengine.go
+index 3662f4eb7..27870afb3 100644
+--- a/internal/shuttleengine/codexengine/codexengine.go
++++ b/internal/shuttleengine/codexengine/codexengine.go
+@@ -33,6 +33,14 @@ const engineName = "codex"
+ // It matches shuttle.submit_redraw_settle_ms in internal/shuttleengine/template.yaml.
+ const defaultSubmitRedrawSettleMS = 300
+ 
++// Codex compacts once the context reaches its limit,
++// so the limit sits below a spec's context cap to keep the context under it.
++// The limit is the cap times this numerator over this denominator.
++const (
++	autoCompactShareNumerator   = 9
++	autoCompactShareDenominator = 10
++)
++
+ // Codex implements shuttleengine.Engine for the Codex CLI's interactive TUI.
+ // Methods that read codex.yaml do so through the dirs fixed at construction.
+ // Every other method is a pure function of its arguments, the redraw settle and the files it is pointed at,
+@@ -148,6 +156,7 @@ func validateChoice(choice shuttleengine.ModelChoice, permissionMode string, cod
+ // They name each CLAUDE.md in the worktree that Codex does not read itself.
+ // The launch line raises Codex's cap on the project instructions it reads to the size of the files it reads there.
+ // The launch line also carries the effort its subagents take and the cap on their concurrent threads.
++// A spec's context cap rides it as a compaction limit below the cap.
+ // Items whose setting reaches the argument cap refuse the launch before anything is written.
+ // The launch line carries a PreToolUse hook per installed shell guard.
+ // An autonomous spec's question-tool deny comes before them, and the deny notice announces both.
+@@ -289,6 +298,7 @@ func (c *Codex) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengin
+ 		subagentEffort:        subagentEffort,
+ 		maxSubagentThreads:    codex.MaxSubagentThreads,
+ 		projectDocMaxBytes:    docMaxBytes,
++		autoCompactTokens:     spec.ContextCap * autoCompactShareNumerator / autoCompactShareDenominator,
+ 		hooks:                 hookSettings(eventsPath, tools, creel),
+ 		firstTurn:             firstTurn,
+ 		eventsPath:            eventsPath,
+diff --git a/internal/shuttleengine/codexengine/command.go b/internal/shuttleengine/codexengine/command.go
+index 01ad198ac..3a85dff0b 100644
+--- a/internal/shuttleengine/codexengine/command.go
++++ b/internal/shuttleengine/codexengine/command.go
+@@ -62,6 +62,8 @@ type launchLine struct {
+ 	maxSubagentThreads int
+ 	// projectDocMaxBytes is the cap on the project instruction text Codex reads; zero leaves Codex's default.
+ 	projectDocMaxBytes int
++	// autoCompactTokens is the context size in tokens at which Codex compacts the session; zero leaves Codex's default.
++	autoCompactTokens int
+ 	// hooks are the `-c` hook settings, each one `hooks.<Event>=[…]` value; none for an opened session.
+ 	hooks []string
+ 	// firstTurn is the session's first turn, typed as the positional prompt;
+@@ -90,7 +92,8 @@ func buildLaunchCmd(sh shell.Shell, line launchLine) string {
+ // It passes the subagent effort and the thread cap as `agents` settings when they are set.
+ // It passes the first turn as the positional prompt when there is one,
+ // and it loads CLAUDE.md as the project instructions of a directory with no AGENTS.md.
+-// It passes the cap on the project instructions it reads when the line carries one.
++// It passes the cap on the project instructions it reads when the line carries one,
++// and the context size at which Codex compacts the session when the line carries one.
+ // CODEX_HOME names the lym home as a command-scoped assignment.
+ func codexCommand(sh shell.Shell, line launchLine) string {
+ 	// The mode is one of two fixed words the config load admits, so it needs no quoting.
+@@ -120,6 +123,9 @@ func codexCommand(sh shell.Shell, line launchLine) string {
+ 	if line.projectDocMaxBytes > 0 {
+ 		cmd += " -c " + sh.Quote("project_doc_max_bytes="+strconv.Itoa(line.projectDocMaxBytes))
+ 	}
++	if line.autoCompactTokens > 0 {
++		cmd += " -c " + sh.Quote("model_auto_compact_token_limit="+strconv.Itoa(line.autoCompactTokens))
++	}
+ 	for _, hook := range line.hooks {
+ 		cmd += " -c " + sh.Quote(hook)
+ 	}
+diff --git a/internal/shuttleengine/codexengine/command_test.go b/internal/shuttleengine/codexengine/command_test.go
+index 838f20fd1..a60c633c2 100644
+--- a/internal/shuttleengine/codexengine/command_test.go
++++ b/internal/shuttleengine/codexengine/command_test.go
+@@ -12,6 +12,7 @@ import (
+ // TestBuildLaunchCmd pins the POSIX launch line.
+ // CODEX_HOME leads, and the spike's flags carry the sandbox mode and, under workspace-write, the network access.
+ // It carries the writable root, model, effort, developer instructions, subagent effort and thread cap when set.
++// It carries the compaction limit when set too.
+ // It also carries each hook setting, the bypass flag and the first turn.
+ // A danger-full-access line carries neither the network access nor the writable roots.
+ // It ends with the exit record appended to the events file, and then the shell exit.
+@@ -31,8 +32,8 @@ func TestBuildLaunchCmd(t *testing.T) {
+ 	}{
+ 		{
+ 			name: "EveryInput",
+-			line: launchLine{bin: "codex", home: "/h", sandboxMode: sandboxWorkspaceWrite, writableRoots: []string{"/links"}, model: "gpt-6-luna", effort: "low", developerInstructions: "say \"hi\"\nnext", subagentEffort: "medium", maxSubagentThreads: 16, projectDocMaxBytes: 40000, hooks: []string{`hooks.Stop=[{hooks=[]}]`}, firstTurn: "Read it", eventsPath: "/run/events.jsonl"},
+-			want: `CODEX_HOME='/h' 'codex' --no-alt-screen -a never -s workspace-write -c 'sandbox_workspace_write.network_access=true' -c 'sandbox_workspace_write.writable_roots=["/links"]' -m 'gpt-6-luna' -c 'model_reasoning_effort="low"' -c 'developer_instructions="say \"hi\"\nnext"' -c 'agents.default_subagent_reasoning_effort="medium"' -c 'agents.max_concurrent_threads_per_session=16' -c 'project_doc_fallback_filenames=["CLAUDE.md"]' -c 'project_doc_max_bytes=40000' -c 'hooks.Stop=[{hooks=[]}]' --dangerously-bypass-hook-trust 'Read it'; printf '%s\n' '{"hook_event_name":"LymExit"}' >> '/run/events.jsonl'; exit`,
++			line: launchLine{bin: "codex", home: "/h", sandboxMode: sandboxWorkspaceWrite, writableRoots: []string{"/links"}, model: "gpt-6-luna", effort: "low", developerInstructions: "say \"hi\"\nnext", subagentEffort: "medium", maxSubagentThreads: 16, projectDocMaxBytes: 40000, autoCompactTokens: 90000, hooks: []string{`hooks.Stop=[{hooks=[]}]`}, firstTurn: "Read it", eventsPath: "/run/events.jsonl"},
++			want: `CODEX_HOME='/h' 'codex' --no-alt-screen -a never -s workspace-write -c 'sandbox_workspace_write.network_access=true' -c 'sandbox_workspace_write.writable_roots=["/links"]' -m 'gpt-6-luna' -c 'model_reasoning_effort="low"' -c 'developer_instructions="say \"hi\"\nnext"' -c 'agents.default_subagent_reasoning_effort="medium"' -c 'agents.max_concurrent_threads_per_session=16' -c 'project_doc_fallback_filenames=["CLAUDE.md"]' -c 'project_doc_max_bytes=40000' -c 'model_auto_compact_token_limit=90000' -c 'hooks.Stop=[{hooks=[]}]' --dangerously-bypass-hook-trust 'Read it'; printf '%s\n' '{"hook_event_name":"LymExit"}' >> '/run/events.jsonl'; exit`,
+ 		},
+ 		{
+ 			name: "NoWritableRootModelOrEffort",
+diff --git a/internal/shuttleengine/spec.go b/internal/shuttleengine/spec.go
+index 40e82b5e2..b02438be2 100644
+--- a/internal/shuttleengine/spec.go
++++ b/internal/shuttleengine/spec.go
+@@ -74,6 +74,11 @@ type Spec struct {
+ 	// The value is provider vocabulary and is passed through as given; Spec validation does not check it.
+ 	// An engine whose provider has no advisor refuses a non-empty value before it writes anything.
+ 	Advisor string
++	// ContextCap, when above zero, is the most tokens the session's context may hold:
++	// the provider compacts the session before its context grows past it, so the bound holds whatever the prompt says.
++	// Zero leaves the provider's own window, and a negative value is refused at validation.
++	// An engine whose provider cannot enforce the value refuses it before it writes anything.
++	ContextCap int
+ 	// PermissionMode, when non-empty, selects the run's permission mode.
+ 	// Empty defers to the engine's default, its bypass mode.
+ 	// The values are provider vocabulary; only the engine knows which ones its provider realizes.
+@@ -221,6 +226,7 @@ type Spec struct {
+ // A misconfigured spec must fail loudly here, never become silent success.
+ // A negative Timeout is rejected, because it would launch a run whose deadline has already passed.
+ // A zero Timeout is replaced with cfg.RunTimeoutMin minutes.
++// A negative ContextCap is rejected, since no session can hold fewer than no tokens.
+ // An empty Display.Anchor defaults to render.AnchorOwnWindow,
+ // so a run's strand opens in its own window unless the spec names an anchor.
+ // A hidden anchor is refused: reed registers a hidden strand without starting its command or giving it a pane,
+@@ -268,6 +274,9 @@ func (s *Spec) validate(worktreeRoot string, cfg Config) error {
+ 	if s.Timeout == 0 {
+ 		s.Timeout = time.Duration(cfg.RunTimeoutMin) * time.Minute
+ 	}
++	if s.ContextCap < 0 {
++		return fmt.Errorf("shuttle: spec.ContextCap must not be negative (got %d); use 0 to leave the provider's own window", s.ContextCap)
++	}
+ 
+ 	if s.Display.Anchor == "" {
+ 		s.Display.Anchor = render.AnchorOwnWindow
+diff --git a/internal/shuttleengine/spec_test.go b/internal/shuttleengine/spec_test.go
+index f09c52616..3ae0d8715 100644
+--- a/internal/shuttleengine/spec_test.go
++++ b/internal/shuttleengine/spec_test.go
+@@ -100,6 +100,12 @@ func TestSpec_Validate(t *testing.T) {
+ 			wantErr:   true,
+ 			wantErrIn: "must not be negative",
+ 		},
++		{
++			name:      "negative context cap rejected",
++			spec:      Spec{Prompt: "do the thing", OutputFiles: []string{"out.md"}, ContextCap: -1},
++			wantErr:   true,
++			wantErrIn: "spec.ContextCap must not be negative",
++		},
+ 		{
+ 			name: "anchor defaults to own-window",
+ 			spec: Spec{Prompt: "do the thing", OutputFiles: []string{"out.md"}},
