@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T18:31:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T18:32:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P1 python
+
+- 12-05 18:32 board-write by ly:orch: changed P1 python: body
+- 12-05 16:33 board-write by ly:orch: changed P1 python: body
+- 12-05 14:39 board-write by ly:orch: changed P1 python: body
+- 12-05 13:16 board-write by ly:orch: changed P1 python: body, because operator 2026-12-05: python work stops until a language-as-config design exists
+- 12-05 10:24 board-write by ly:orch: created P1 python (project), because Operator 2026-12-05: make a project for Python support, coordinated with the quarry orch, which builds a Python glyph alphabet.
 
 ## configcli-board-set-flake
 
@@ -338,13 +346,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:41 board-write by ly:orch: changed F4 area-net-gateway: body, title
 - 12-05 16:41 board-write by ly:orch: changed F4 area-net-gateway: body
 - 12-05 16:40 board-write by ly:orch: created F4 area-net-gateway (note)
-
-## P1 python
-
-- 12-05 16:33 board-write by ly:orch: changed P1 python: body
-- 12-05 14:39 board-write by ly:orch: changed P1 python: body
-- 12-05 13:16 board-write by ly:orch: changed P1 python: body, because operator 2026-12-05: python work stops until a language-as-config design exists
-- 12-05 10:24 board-write by ly:orch: created P1 python (project), because Operator 2026-12-05: make a project for Python support, coordinated with the quarry orch, which builds a Python glyph alphabet.
 
 ## pytest-counter
 
