@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-05 13:26 UTC; every age below is as of then.
+Rendered 2026-12-05 13:27 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -36,11 +36,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T17 | `draft` **Red-first for the python scoper: the base's code under the head's tests, judged from the JUnit file** | [`python-red-first`](design-python-red-first.md)<br>[Sketch](decision-python-red-first.md) | jacquard · lean | T15 |  |  | 1h<br>52m | gate |
-| T18 | `draft` **The python farm toolchain, and a local run for any worktree toolchain the farm does not hold** | [`python-farm-toolchain`](design-python-farm-toolchain.md)<br>[Sketch](decision-python-farm-toolchain.md) | jacquard · lean | T17 |  |  | 1h<br>52m | farm, gate |
-| T19 | `draft` **A python hub's farm runs: uv.lock dependencies, wheel sends and the python farm language** | [`python-farm-deps`](design-python-farm-deps.md)<br>[Sketch](decision-python-farm-deps.md) | jacquard · lean | T18 |  |  | 1h<br>52m | farm, gate, docs |
+| T17 | `draft` **Red-first for the python scoper: the base's code under the head's tests, judged from the JUnit file** | [`python-red-first`](design-python-red-first.md)<br>[Sketch](decision-python-red-first.md) | jacquard · lean | T15 |  |  | 1h<br>53m | gate |
+| T18 | `draft` **The python farm toolchain, and a local run for any worktree toolchain the farm does not hold** | [`python-farm-toolchain`](design-python-farm-toolchain.md)<br>[Sketch](decision-python-farm-toolchain.md) | jacquard · lean | T17 |  |  | 1h<br>53m | farm, gate |
+| T19 | `draft` **A python hub's farm runs: uv.lock dependencies, wheel sends and the python farm language** | [`python-farm-deps`](design-python-farm-deps.md)<br>[Sketch](decision-python-farm-deps.md) | jacquard · lean | T18 |  |  | 1h<br>53m | farm, gate, docs |
 | T20 | `draft` **docs/python-hub.md and the python lines of docs/gate-farm.md** | [`python-hub-docs`](design-python-hub-docs.md)<br>[Sketch](decision-python-hub-docs.md) | darn · docs | T19 |  |  | 1h<br>1h | docs |
-| T21 | `draft` **Python plans: quarry v0.5.0's Python glyphs in plan checks, citations and card scope** | [`python-plan-glyphs`](design-python-plan-glyphs.md)<br>[Sketch](decision-python-plan-glyphs.md) | jacquard · lean | T19<br>E2 |  |  | 1h<br>52m | quarry, parsers, loom, webster, gate |
+| T21 | `draft` **Python plans: quarry v0.5.0's Python glyphs in plan checks, citations and card scope** | [`python-plan-glyphs`](design-python-plan-glyphs.md)<br>[Sketch](decision-python-plan-glyphs.md) | jacquard · lean | T19<br>E2 |  |  | 1h<br>53m | quarry, parsers, loom, webster, gate |
 
 ## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (6)
 
@@ -117,13 +117,13 @@ Owner `neve`
 | T1 | **Adding a language is one config entry plus quarry's glyph alphabet** | [`language-as-config`](design-language-as-config.md) | motif | Discussion-Write | neve | `B [2]` | 10m<br>10m | gate, farm, parsers, loom, quarry, config |
 | T2 | **Reading a long gate target list still costs the second symptom of issue #394** | [`gate-target-list-read-cost`](design-gate-target-list-read-cost.md) | darn · light | Code-Bouncer | neve | `B [2]` | 1h<br>13m | gate |
 | T5 | **An implementer reads every file a long card target list names** | [`webster-card-target-read-cost`](design-webster-card-target-read-cost.md) | darn · light | Darn-Write | neve | `B [2]` | 11m<br>3m | weaver, webster, stencil |
-| T6 | **At full the arbiter rules closed-scope decision findings and grants one extra round at the hard cap** | [`full-arbiter-rulings`](design-full-arbiter-rulings.md)<br>[Sketch](decision-full-arbiter-rulings.md) | darn · light | landing · Finalize | neve | `B [2]` | 1h<br>1h | arbiter, burler, loom, shed, stencil, batten |
+| T6 | **At full the arbiter rules closed-scope decision findings and grants one extra round at the hard cap** | [`full-arbiter-rulings`](design-full-arbiter-rulings.md)<br>[Sketch](decision-full-arbiter-rulings.md) | darn · light | Friction-Reflect | neve | `B [2]` | 1h<br>1h | arbiter, burler, loom, shed, stencil, batten |
 
 ### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T14 | **A run window still opens on the active desktop and only later moves, if at all, to its own desktop and tile** | [`window-spawns-on-active-desktop`](design-window-spawns-on-active-desktop.md) | darn · solid |  | 1 |  | 1m<br>1m | termwindow |
+| T14 | **A run window still opens on the active desktop and only later moves, if at all, to its own desktop and tile** | [`window-spawns-on-active-desktop`](design-window-spawns-on-active-desktop.md) | darn · solid |  | 1 |  | 2m<br>2m | termwindow |
 
 ### Layer A (1)
 
@@ -141,13 +141,13 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T22 | **Eleven TestArea subtests in internal/areacli failed a landing gate and passed on a second run** | [`areacli-testarea-landing-flake`](design-areacli-testarea-landing-flake.md) | darn · light | T2<br>T13<br>T3 |  |  | 1h<br>12m | gate |
+| T22 | **Eleven TestArea subtests in internal/areacli failed a landing gate and passed on a second run** | [`areacli-testarea-landing-flake`](design-areacli-testarea-landing-flake.md) | darn · light | T2<br>T13<br>T3 |  |  | 1h<br>13m | gate |
 
 ### Layer D (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T23 | **TestWaiters_DescribeEveryWaiterWhoseTicketIsHeld and TestAcquireWithin failed a landing gate and passed on a second run** | [`gateslot-kwinplace-landing-flake`](design-gateslot-kwinplace-landing-flake.md) | darn · light | T2<br>T13<br>T3<br>T22 |  |  | 1h<br>12m | gate |
+| T23 | **TestWaiters_DescribeEveryWaiterWhoseTicketIsHeld and TestAcquireWithin failed a landing gate and passed on a second run** | [`gateslot-kwinplace-landing-flake`](design-gateslot-kwinplace-landing-flake.md) | darn · light | T2<br>T13<br>T3<br>T22 |  |  | 1h<br>13m | gate |
 
 ### Research (2)
 
@@ -162,7 +162,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | B2 |  | **Root-mode .NET farm test fails on septim: newuidmap may not write uid_map** | [`farm-rootmode-uidmap-refused`](design-farm-rootmode-uidmap-refused.md) |  | 3h<br>1h | farm, gate, testkit, dotnet |
 | B7 |  | **lym report landed --extract spins at full CPU and writes nothing** | [`report-landed-extract-hangs`](design-report-landed-extract-hangs.md) |  | 1h<br>1h | report |
-| B8 |  | **lym config --set key="" stores two quote characters instead of an empty value** | [`config-set-empty-string-quotes`](design-config-set-empty-string-quotes.md) |  | 52m<br>52m | cli |
+| B8 |  | **lym config --set key="" stores two quote characters instead of an empty value** | [`config-set-empty-string-quotes`](design-config-set-empty-string-quotes.md) |  | 53m<br>53m | cli |
 | B9 |  | **lym gate test refuses every call when the hub declares no gate.tiers.tier0** | [`gate-test-refuses-without-tier0`](design-gate-test-refuses-without-tier0.md) |  | 20m<br>20m | gate |
 
 ### Enhancements (1)
