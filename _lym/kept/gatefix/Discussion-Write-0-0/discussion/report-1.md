@@ -1,0 +1,1 @@
+decision-not-in-acceptance: decision D4 is named in no acceptance criteria bullet; way forward: name it in the criterion that covers it, or add one; citation-path-missing: line 187: cited path `internal/langtable` does not exist; way forward: correct the path, or mark one the task creates or removes with ` (new)` or ` (removed)` right after the closing backtick
