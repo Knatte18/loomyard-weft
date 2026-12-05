@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:46:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:46:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 language-literal-sweep
+
+- 12-05 19:46 board-write by ly:orch: changed E3 language-literal-sweep: profile none → solid
+- 12-05 19:24 board-write by ly:orch: changed E3 language-literal-sweep: depends_on
+- 12-05 19:24 board-write by ly:orch: created E3 language-literal-sweep (note)
 
 ## E4 csharp-seeds-by-plan-kind
 
@@ -194,11 +200,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:55 board-write by ly:orch: changed T15 farm-ssh-without-root: depends_on, handle E1 → T15, kind note → task, status none → draft
 - 12-05 16:55 board-write by ly:orch: changed E1 farm-ssh-without-root: body, because operator decision 2026-12-05: the farm must not need a root login from the hub
 - 12-05 15:28 board-write by ly:orch: created E1 farm-ssh-without-root (note)
-
-## E3 language-literal-sweep
-
-- 12-05 19:24 board-write by ly:orch: changed E3 language-literal-sweep: depends_on
-- 12-05 19:24 board-write by ly:orch: created E3 language-literal-sweep (note)
 
 ## R4 antigravity-engine-spike
 

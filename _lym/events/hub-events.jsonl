@@ -1646,3 +1646,4 @@
 {"time":"2026-12-05T19:46:03.988318428Z","id":"7eb3974f4ac05fcf","machine":"neve","actor":"ly:DOBBY","slug":"language-table-plan","kind":"landing","what":"language-table-plan: landed as 4b13afef9a2b","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-05T19:46:28.182958583Z","id":"9e7b4bf9587527e4","machine":"neve","actor":"ly:orch","handle":"E6","slug":"gate-pass-reuse","kind":"board-write","what":"created E6 gate-pass-reuse (note)","why":""}
 {"time":"2026-12-05T19:46:48.70445647Z","id":"f8517a09e95d633e","machine":"neve","actor":"ly:orch","handle":"E4","slug":"csharp-seeds-by-plan-kind","kind":"board-write","what":"changed E4 csharp-seeds-by-plan-kind: profile none → light","why":""}
+{"time":"2026-12-05T19:46:50.573768584Z","id":"05975a1ce1495850","machine":"neve","actor":"ly:orch","handle":"E3","slug":"language-literal-sweep","kind":"board-write","what":"changed E3 language-literal-sweep: profile none → solid","why":""}
