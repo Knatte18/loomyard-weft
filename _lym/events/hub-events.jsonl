@@ -882,3 +882,4 @@
 {"time":"2026-12-05T10:47:52.106578468Z","id":"f486ccb8d6f0f005","machine":"neve","actor":"ly:DOBBY","slug":"farm-shared-build-store","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T10:49:07.899897678Z","id":"57a216d9d47787a8","machine":"neve","actor":"operator","kind":"board-write","what":"changed T4 farm-shared-build-store: depends_on; removed T3 card-gate-tier0-only","why":""}
 {"time":"2026-12-05T10:49:11.135002757Z","id":"cbfcdadc45d4f6e7","machine":"neve","actor":"ly:DOBBY","slug":"card-gate-tier0-only","kind":"landing","what":"card-gate-tier0-only: landed as baec05fb562c","why":""}
+{"time":"2026-12-05T10:51:03.365288461Z","id":"adecb74ba5c8ce04","machine":"neve","actor":"operator","handle":"T1","slug":"gocache-trim-auto","kind":"board-write","what":"removed T1 gocache-trim-auto","why":""}
