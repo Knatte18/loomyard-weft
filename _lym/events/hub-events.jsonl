@@ -1210,3 +1210,4 @@
 {"time":"2026-12-05T14:04:56.412948592Z","id":"4ab0be2112d212dc","machine":"neve","actor":"operator","handle":"T1","slug":"language-as-config","kind":"board-write","what":"removed T1 language-as-config","why":""}
 {"time":"2026-12-05T14:04:58.524752804Z","id":"747ab5e74b5e6b99","machine":"neve","actor":"ly:DOBBY","slug":"language-as-config","kind":"landing","what":"language-as-config: landed, commit unknown","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-05T14:06:59.525656074Z","id":"5eaad2c032cf7e09","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #398, #397, #396","why":""}
+{"time":"2026-12-05T14:07:14.089747645Z","id":"e6651e2f5b66eda4","machine":"neve","actor":"ly:intake","handle":"B3","slug":"fix-step-gate-no-tier0-fallback","kind":"intake-import","what":"imported issue #398 as note B3 fix-step-gate-no-tier0-fallback","why":""}
