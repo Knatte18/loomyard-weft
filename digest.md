@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:03:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:04:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farmserve-update-grant-flake
@@ -923,6 +923,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-05 19:04 board-write by operator: changed T27 language-table-plan: depends_on; changed T15 farm-ssh-without-root: depends_on; changed T2 farmserve-update-grant-flake: depends_on; removed T26 language-table-farm
 - 12-05 18:57 board-write by operator: changed T6 triage-agent-dobby: depends_on; removed T5 triage-strand-guard
 - 12-05 18:37 board-write by operator: changed T6 triage-agent-dobby: depends_on; removed T11 spawn-fits-window
 - 12-05 18:28 board-write by operator: changed T1 orch-role-render-active: depends_on; created T5 triage-strand-guard (task); created T6 triage-agent-dobby (task)
