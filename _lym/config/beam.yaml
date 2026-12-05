@@ -2,7 +2,7 @@ max_runs: 7
 autonomy: full
 pull_request: off
 land_notice: on
-account: B
+account: A
 hub_max_runs: 7
 gate_host: auto
 task_account: auto
