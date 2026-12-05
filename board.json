@@ -735,7 +735,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (orch, 2026-12-05)\n\n`lym config profiles --set 'lean.jacquard.jacquard.plan.lenses=\"\"'` stored the value as the two-character string `\"\"`, which `--resolved` shows as `lenses: '\"\"'`.\n`--set lean.jacquard.jacquard.plan.lenses=` stored the empty value.\n\n## Idea\n\nRead `=\"\"` as the empty string, or refuse it naming `key=` as the way to set an empty value.",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-05T12:34:01Z",
       "revised": "2026-12-05T12:34:01Z",
       "released": "2026-12-05T13:52:32Z",

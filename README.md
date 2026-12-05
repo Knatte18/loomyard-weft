@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-05 14:04 UTC; every age below is as of then.
+Rendered 2026-12-05 14:05 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -111,7 +111,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Reading a long gate target list still costs the second symptom of issue #394** | [`gate-target-list-read-cost`](design-gate-target-list-read-cost.md) | darn · light | halted · Finalize | neve | `B [2]` | 2h<br>51m | gate |
 | T5 | **lym report landed --extract spins at full CPU and writes nothing** | [`report-landed-extract-hangs`](design-report-landed-extract-hangs.md) | darn · light | Darn-Write | neve | `B [2]` | 1h<br>1h | report |
-| T6 | **lym config --set key="" stores two quote characters instead of an empty value** | [`config-set-empty-string-quotes`](design-config-set-empty-string-quotes.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 1h<br>1h | cli |
+| T6 | **lym config --set key="" stores two quote characters instead of an empty value** | [`config-set-empty-string-quotes`](design-config-set-empty-string-quotes.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 1h<br>1h | cli |
 
 ### Layer A (3)
 
