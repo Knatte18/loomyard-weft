@@ -1,6 +1,6 @@
 # A tackler hand-back goes to the arbiter before the orch, with a recommended option first
 
-`full-tackler-arbiter` · Task · feature, arbiter, shed, loom, stencil · running · Friction-Reflect
+`full-tackler-arbiter` · Task · feature, arbiter, shed, loom, stencil · done
 
 Decision record: [Sketch](decision-full-tackler-arbiter.md)
 
