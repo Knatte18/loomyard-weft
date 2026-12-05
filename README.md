@@ -26,11 +26,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`closed-area`](design-closed-area.md) · Age 8d · Owner `neve`
 
-### Ready (1)
+### Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Prove the closed area on a Landlock ABI 9 kernel** | [`area-abi9-proof`](design-area-abi9-proof.md) | darn |  | 1 |  | 1d<br>1d | reed, process, cli, pattern |
+| T11 | **Prove the closed area on a Landlock ABI 9 kernel** | [`area-abi9-proof`](design-area-abi9-proof.md) | darn | starting · Worktree-Create | neve |  | 1d<br>1d | reed, process, cli, pattern |
 
 ### Layer A (1)
 
