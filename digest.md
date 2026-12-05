@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T16:50:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T16:50:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 configcli-board-set-flake
+
+- 12-05 16:50 board-write by ly:orch: changed T3 configcli-board-set-flake: depends_on, handle B2 → T3, kind note → task, status none → draft
+- 12-05 16:33 board-write by ly:orch: created B2 configcli-board-set-flake (note)
 
 ## T2 farmserve-update-grant-flake
 
@@ -101,10 +106,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:39 board-write by ly:orch: changed P1 python: body
 - 12-05 13:16 board-write by ly:orch: changed P1 python: body, because operator 2026-12-05: python work stops until a language-as-config design exists
 - 12-05 10:24 board-write by ly:orch: created P1 python (project), because Operator 2026-12-05: make a project for Python support, coordinated with the quarry orch, which builds a Python glyph alphabet.
-
-## B2 configcli-board-set-flake
-
-- 12-05 16:33 board-write by ly:orch: created B2 configcli-board-set-flake (note)
 
 ## pytest-counter
 
