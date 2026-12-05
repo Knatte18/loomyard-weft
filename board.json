@@ -748,6 +748,27 @@
       "body": "## Seen (operator, 2026-12-05)\n\nTo pitch the closed area to people outside lym, its interface must be extremely clear:\nwhat a lym process can do inside, a given set of folders,\nand, strictly but plainly, what it can reach outside.\nToday that contract is spread over the `closed-area` decision record's D1 to D17 and the area's ruleset file.\n\n## Idea\n\nOne contract, kept in one place and printed by one verb such as `lym area show`, lists for a hub and for one session:\n\n- **Inside:** each folder the process may read, and each it may write.\n- **Outside:** each host exit by name, each socket it may connect to, and the network, stated as open.\n\nThe same list is what the area enforces, read from the ruleset itself and never written by hand beside it,\nand a doc page states it for a reader who has never used lym.\n",
       "created": "2026-12-05T16:38:45Z",
       "revised": "2026-12-05T16:38:45Z"
+    },
+    {
+      "id": 2370,
+      "handle": "F4",
+      "slug": "area-net-gateway",
+      "title": "Agents reach the web only through one logged lym gateway with a module per kind of access",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "creel",
+        "cwd"
+      ],
+      "issues": [],
+      "depends_on": [
+        "closed-area"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (operator, 2026-12-05)\n\nBlocking an area's network by site is too strict: much of what research needs sits where nobody knows in advance.\nThe closed area's design leaves TCP and UDP open (D16), so nothing records what an agent reached.\n\n## Idea\n\nAn agent in an area has no network of its own.\nIt reaches the outside only through one lym module, a gateway outside the area,\nwhich has a module per kind of access: web search, fetching a page, reading a GitHub repository and the like.\nThe prowler plugin's skills are a model for those modules.\nThe gateway logs every request: what was searched, which page was fetched, by which session and run.\nIt blocks no site by default.\n\nQuestions the design answers:\n\n- The traffic that cannot go through a module: Claude's own API, git against origin, and package downloads for Go, NuGet and pip,\n  each as a fixed exit or a module of its own.\n- Claude Code's own WebSearch and WebFetch tools: which of them run on the agent's machine and so must go through the gateway.\n- How the area keeps every other connection out, since Landlock cannot filter by address: a network namespace, for one.\n- How the gateway's log is read and kept, beside the event record.\n",
+      "created": "2026-12-05T16:40:52Z",
+      "revised": "2026-12-05T16:40:52Z"
     }
   ],
   "prime_owner": "neve",
