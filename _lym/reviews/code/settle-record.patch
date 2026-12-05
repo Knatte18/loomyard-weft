@@ -1,0 +1,79 @@
+diff --git a/contracts/stencils/weaver/weaver-template-batch.md b/contracts/stencils/weaver/weaver-template-batch.md
+index 5dd21584c..688500226 100644
+--- a/contracts/stencils/weaver/weaver-template-batch.md
++++ b/contracts/stencils/weaver/weaver-template-batch.md
+@@ -82,8 +82,13 @@ For each card above, in the order listed:
+ 1. Read the card's text, fenced under its pointer.
+    It is your whole instruction for that card.
+    When its `**Intent:**` field is empty, fall back to the one-line intent of its Card Index entry.
+-2. Read every file the card's target list and its `**Uses:**` list name, before you edit anything,
+-   starting from a span the journal's `Reads:` lists names.
++2. Before the card's first edit, read in one message what the card changes, starting from a span the journal's `Reads:` lists names:
++   each member target's own span, each file target whole,
++   and of a package target the files the card's text says it changes, found by listing the package's directory before that read when the card names none.
++   A `**Create:**` target that does not exist yet needs no read.
++   Of a `**Uses:**` entry, read in that same message only the spans the card's edits need, never the whole file it lies in, and decide which before the card's first edit.
++   A `**Uses:**` member is read as its span, and a `**Uses:**` file or package entry only as the spans the edits need from it.
++   A span missed up front is read in one further message, never as a whole file.
+    A card names its targets under type labels and what it reads under `**Uses:**`.
+ 3. Make exactly the changes the card describes, in exactly the targets its type labels name.
+    The plan's glyph names are the contract: keep every name a card gives a symbol and rename nothing the plan does not declare.
+diff --git a/contracts/stencils/webster/webster-body-implementer.md b/contracts/stencils/webster/webster-body-implementer.md
+index abb03e62c..43fde3f39 100644
+--- a/contracts/stencils/webster/webster-body-implementer.md
++++ b/contracts/stencils/webster/webster-body-implementer.md
+@@ -4,7 +4,8 @@
+ 
+ No code reaches you from Master: the plan and the repo's rules you hold stay current for this run, except a rules file a card of this run targets, which you read fresh like code.
+ Only your own reads of code, taken in this batch, are current.
+-Before you edit anything, read — in THIS turn — every card file this section points you at, plus every file that card's own target list and `Uses:` list name.
++Before you edit anything, read — in THIS turn — every card file this section points you at.
++Read a card's code before that card's first edit, bounded as step 2 says: what the card changes up front, and of what it only uses, the spans its edits need.
+ 
+ ## A parent decision
+ 
+@@ -55,8 +56,15 @@ Make exactly the changes the card describes, in exactly the targets its type lab
+ 
+ {{.rename_tools}}
+ 
+-   Locate them with one `lym quarry resolve <glyph>...` call over the card's target and `Uses:` glyphs: each answer gives the member's `file` and its `start` and `end` lines, so read those spans instead of grepping for them.
+-   The card is one change: before its first edit, read in one message every file it needs, a file whole when you need most of it, otherwise every span you need from it, never one file in slices over several turns.
++   Locate them with one `lym quarry resolve <glyph>...` call over the card's target and `Uses:` glyphs: each answer gives the member's `file` and its `start` and `end` lines, so read the spans this step asks for instead of grepping for them.
++   The card is one change: before its first edit, read in one message what it changes:
++   each member target's span, each file target whole,
++   and of a package target the files the card's text says it changes, found by listing the package's directory before that read when the card names none.
++   A `Create` target that does not exist yet needs no read.
++   Of a `Uses:` entry, read in that same message only the spans the card's edits need, never the whole file it lies in, and decide which before the card's first edit.
++   A `Uses:` member is read as its span, and a `Uses:` file or package entry only as the spans the edits need from it.
++   A span missed up front is read in one further message, never as a whole file.
++   Never read one file in slices over several turns.
+    A file you have read in this batch stays in your context: read it again only where a change you did not make by hand, such as a rename tool's run, touched it since, never to check an edit of your own, which the edit's own result confirms.
+    Put the card's edits that do not depend on each other in one message, and run the card's gate, as step 3 lists it, after the card's last edit rather than after each edit.
+    A card that removes or renames a name, such as a symbol, file, config key or string literal, retires the old name: sweep for it before the card's first hand edit, after any rename tool run.
+diff --git a/internal/fslink/linkcalls_enforcement_test.go b/internal/fslink/linkcalls_enforcement_test.go
+index c3037f9b6..62a155bbd 100644
+--- a/internal/fslink/linkcalls_enforcement_test.go
++++ b/internal/fslink/linkcalls_enforcement_test.go
+@@ -26,6 +26,7 @@ var allowedLinkCalls = []scankit.Entry{
+ 	{Key: "tools/deploy/main.go:os.Symlink", Why: "copies a plugin-tree symlink verbatim, keeping its raw target without reading whether it names a file or a directory, which fslink's primitives each need to know"},
+ 	{Key: "docs/research/platform/seccomp-connect-probe/main.go:os.Symlink", Why: "a study's standalone probe, built only by go run, links to Unix sockets, which fslink's directory links cannot name"},
+ 	{Key: "docs/research/platform/landlock-trials/", Why: "the Landlock trials are //go:build ignore binaries built only by their run.sh; they link to Unix sockets and to a stand-in account directory's files in their scratch directory to measure Landlock through a symlink, and make no lym link"},
++	{Key: "docs/research/platform/account-dir-trials/", Why: "the account-directory trials are //go:build ignore binaries built only by their run.sh; they link a stand-in config directory's files to measure Landlock grants and a Claude Code session over linked files, and make no lym link"},
+ }
+ 
+ // fslinkDir is the link package's own directory, whose files make the raw link calls.
+diff --git a/internal/lymcwd/enforcement_test.go b/internal/lymcwd/enforcement_test.go
+index 50fda65ab..9c3bb89ed 100644
+--- a/internal/lymcwd/enforcement_test.go
++++ b/internal/lymcwd/enforcement_test.go
+@@ -123,6 +123,10 @@ var enforcementAllowlist = []scankit.Entry{
+ 		Key: "docs/research/platform/landlock-trials/",
+ 		Why: "the Landlock trials are //go:build ignore binaries built only by their run.sh; each takes the scratch directory it runs in as its working directory and resolves no lym root",
+ 	},
++	{
++		Key: "docs/research/platform/account-dir-trials/",
++		Why: "the account-directory trials are //go:build ignore binaries built only by their run.sh; each takes the scratch directory it runs in as its working directory and resolves no lym root",
++	},
+ }
+ 
+ // TestEnforcement walks the repo source tree and verifies that no source file outside internal/lymcwd and cmd/lym contains the raw cwd/root primitives os.Getwd or git rev-parse --show-toplevel.
