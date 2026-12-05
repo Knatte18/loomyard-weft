@@ -2,7 +2,7 @@
 
 `area-session-folders` · Task · feature, cwd, shuttle
 
-Depends on: [`area-enabled-switch`](design-area-enabled-switch.md), [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md)
+Depends on: [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md)
 
 ## Seen (operator, 2026-12-05)
 

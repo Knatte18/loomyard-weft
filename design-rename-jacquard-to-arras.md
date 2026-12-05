@@ -2,8 +2,6 @@
 
 `rename-jacquard-to-arras` · Task · enhancement, shed, loom, config, heddle, docs · running · Darn-Write
 
-Depends on: [`area-enabled-switch`](design-area-enabled-switch.md)
-
 ## Seen (operator, 2026-12-05)
 
 The recipe name `jacquard` is heavy to type, in chat, on the board and in verbs.

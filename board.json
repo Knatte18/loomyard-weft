@@ -280,7 +280,6 @@
       ],
       "issues": [],
       "depends_on": [
-        "area-enabled-switch",
         "rename-jacquard-to-arras"
       ],
       "isolated": false,
@@ -329,8 +328,7 @@
       ],
       "issues": [],
       "depends_on": [
-        "area-session-folders",
-        "area-enabled-switch"
+        "area-session-folders"
       ],
       "isolated": false,
       "brief": "",
@@ -356,9 +354,7 @@
         "docs"
       ],
       "issues": [],
-      "depends_on": [
-        "area-enabled-switch"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "jacquard is heavy to type; arras is retired and free",
       "body": "## Seen (operator, 2026-12-05)\n\nThe recipe name `jacquard` is heavy to type, in chat, on the board and in verbs.\nThe name `arras` is free: the retired arras recipe is removed from the repository.\n\n## Decision (operator, 2026-12-05)\n\n- Rename the `jacquard` recipe to `arras`: the recipe name, its config keys such as `jacquard.implementer`,\n  its code identifiers, files, specs, stencils, skills, docs and the heddle glossary.\n- The rename is mechanical and nothing else: identifiers through `gopls rename`, files through `git mv`,\n  and text through a plain replace of the whole word in each file.\n  No logic changes, no rewording beyond the name, no cleanup on the way.\n- The tests pass after the rename: run `lym gate test --upto 2` before the change is done.\n- It runs alone: it waits on every run in flight, and every task released after it waits on it.\n\n## Before the rename\n\nFind whether anything still reads `arras` for the retired recipe, such as old run records or config,\nand how a stored `recipe: jacquard` on a board entry or in a hub's config carries over;\na stored value is read under both names until the next release, or migrated by the same change.\n`arras-remove` landed the reinterpretation `profiles-arras-dropped`, which drops every `arras` profile block and `defaults.arras`,\nand a hub records it as applied once:\ncheck that a hub that has not applied it yet cannot drop the profile blocks the rename puts under `arras`.\n",
@@ -466,30 +462,6 @@
       },
       "profile": "solid",
       "project": "python"
-    },
-    {
-      "id": 2389,
-      "handle": "T12",
-      "slug": "area-enabled-switch",
-      "title": "One per-hub switch, area.enabled, chooses area or no area",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "config",
-        "reed",
-        "cwd"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "off by default now, on once the area is ready",
-      "body": "## Seen (operator, 2026-12-05)\n\nlym works on a hub with an area and on a hub without one, and choosing between them is to be easy.\n\n## Decision (operator, 2026-12-05)\n\nOne switch per hub, `area.enabled`, chooses: off by default now, and on by default once the area is ready.\n\n## Idea\n\n`lym beam start` and every other verb that boots a hub's tmux server read `area.enabled` from the hub's config:\non, the hub boots inside its area through the supervisor; off, it runs as it does today.\n`lym config` shows and sets it like any hub key, and a change takes effect at the hub's next start, which the verb says.\n",
-      "status": "done",
-      "created": "2026-12-05T19:33:07Z",
-      "revised": "2026-12-05T19:33:07Z",
-      "released": "2026-12-05T19:33:39Z",
-      "profile": "light",
-      "project": "closed-area"
     },
     {
       "id": 2392,
@@ -607,7 +579,6 @@
       ],
       "issues": [],
       "depends_on": [
-        "area-enabled-switch",
         "area-session-folders",
         "rename-jacquard-to-arras"
       ],

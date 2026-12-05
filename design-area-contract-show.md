@@ -2,7 +2,7 @@
 
 `area-contract-show` · Task · feature, cwd, docs
 
-Depends on: [`area-session-folders`](design-area-session-folders.md), [`area-enabled-switch`](design-area-enabled-switch.md)
+Depends on: [`area-session-folders`](design-area-session-folders.md)
 
 ## Seen (operator, 2026-12-05)
 

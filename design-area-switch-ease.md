@@ -2,7 +2,7 @@
 
 `area-switch-ease` · Task · feature, reed, config
 
-Depends on: [`area-enabled-switch`](design-area-enabled-switch.md), [`area-session-folders`](design-area-session-folders.md), [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md)
+Depends on: [`area-session-folders`](design-area-session-folders.md), [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md)
 
 ## Seen (orch, 2026-12-05)
 
