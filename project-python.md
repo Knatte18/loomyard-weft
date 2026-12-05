@@ -31,11 +31,16 @@ Each side tells the other when a release or a change of the alphabet's shape lan
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Draft (7)
+## Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | `draft` **C# card seeds follow the csharp plan kind**<br>• CardCSharpSeeds stays ungated after language-table-plan; D3 asked for it behind the plan kind | [`csharp-seeds-by-plan-kind`](design-csharp-seeds-by-plan-kind.md) | darn · light |  |  |  | 11m<br>11m | parsers, dotnet, gate |
+| T13 | **C# card seeds follow the csharp plan kind**<br>• CardCSharpSeeds stays ungated after language-table-plan; D3 asked for it behind the plan kind | [`csharp-seeds-by-plan-kind`](design-csharp-seeds-by-plan-kind.md) | darn · light |  | 1 |  | 11m<br>11m | parsers, dotnet, gate |
+
+## Draft (6)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T14 | `draft` **Sweep the Go literals left outside the language table**<br>• webster, weaver, gatecli, failuretrace and testcover still assume go.mod | [`language-literal-sweep`](design-language-literal-sweep.md) | darn · solid | T13 |  |  | 22m<br>0m | gate, webster, weaver, friction |
 | T17 | `draft` **Red-first for the python scoper: the base's code under the head's tests, judged from the JUnit file** | [`python-red-first`](design-python-red-first.md)<br>[Sketch](decision-python-red-first.md) | jacquard · lean | T14<br>T13 |  |  | 7h<br>5m | gate |
 | T18 | `draft` **The python farm toolchain, and a local run for any worktree toolchain the farm does not hold** | [`python-farm-toolchain`](design-python-farm-toolchain.md)<br>[Sketch](decision-python-farm-toolchain.md) | jacquard · lean | T17<br>T15<br>T4 |  |  | 7h<br>1h | farm, gate |
