@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T16:27:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T16:27:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## report-landed-older-slugs-slow
+
+- 12-05 16:27 landing by ly:DOBBY: report-landed-older-slugs-slow: landed as 396162881afc
+- 12-05 15:01 run-start by ly:DOBBY: started the run's first pass
+- 12-05 14:39 board-write by ly:orch: changed T1 report-landed-older-slugs-slow: released, status draft → none
+- 12-05 14:39 board-write by ly:orch: changed T1 report-landed-older-slugs-slow: profile none → light
+- 12-05 14:39 board-write by ly:orch: changed T1 report-landed-older-slugs-slow: handle E3 → T1, kind note → task, status none → draft
+- 12-05 14:39 board-write by ly:orch: changed E3 report-landed-older-slugs-slow: body, labels, title
+- 12-05 14:39 board-write by ly:orch: renamed report-landed-ex-ruling-d9ca91 to report-landed-older-slugs-slow
 
 ## notebook-strip-outputs
 
@@ -165,15 +175,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:32 run-start by ly:DOBBY: started the run's first pass
 - 12-05 14:30 board-write by ly:orch: changed T9 area-restrict-hygiene: released, status draft → none
 - 12-05 14:30 board-write by ly:orch: created T9 area-restrict-hygiene (task); merged B1 area-open-fds-at-restrict into area-restrict-hygiene; merged E1 area-go-telemetry into area-restrict-hygiene
-
-## report-landed-older-slugs-slow
-
-- 12-05 15:01 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:39 board-write by ly:orch: changed T1 report-landed-older-slugs-slow: released, status draft → none
-- 12-05 14:39 board-write by ly:orch: changed T1 report-landed-older-slugs-slow: profile none → light
-- 12-05 14:39 board-write by ly:orch: changed T1 report-landed-older-slugs-slow: handle E3 → T1, kind note → task, status none → draft
-- 12-05 14:39 board-write by ly:orch: changed E3 report-landed-older-slugs-slow: body, labels, title
-- 12-05 14:39 board-write by ly:orch: renamed report-landed-ex-ruling-d9ca91 to report-landed-older-slugs-slow
 
 ## beam-start-kills-own-orch
 
