@@ -1,0 +1,16 @@
+{
+  "slug": "area-account-dir-trial",
+  "handle": "T1",
+  "title": "Trial: a Landlock layout that keeps an area agent from changing what its next Claude session loads",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "07a2b723b0475265d394b78c6c0c211cfa79773b",
+  "landing_time": "2026-12-05T13:11:21Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
