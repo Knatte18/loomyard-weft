@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T18:37:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T18:37:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## spawn-fits-window
+
+- 12-05 18:37 landing by ly:DOBBY: spawn-fits-window: landed as f37ab6ea3188
+- 12-05 17:57 run-start by ly:DOBBY: started the run's first pass
+- 12-05 16:51 board-write by ly:orch: changed T11 spawn-fits-window: released, status draft → none
+- 12-05 16:51 board-write by ly:orch: changed T11 spawn-fits-window: profile none → solid, because operator go-ahead 2026-12-05: F2 to be built now; after the running shuttle tasks
+- 12-05 16:50 board-write by ly:orch: changed T11 spawn-fits-window: depends_on, handle F2 → T11, kind note → task, status none → draft
+- 12-05 12:49 board-write by ly:orch: created F2 spawn-fits-window (note), because Operator idea in chat 2026-12-05: admit per spawned agent on its expected usage, so agents do not stop mid-work at a usage limit.
 
 ## tmuxrec-session-ends-flake
 
@@ -179,14 +188,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:14 board-write by ly:orch: changed T14 orch-resume-skips-role-inject: profile none → light
 - 12-05 16:13 board-write by ly:orch: changed T14 orch-resume-skips-role-inject: depends_on, handle E2 → T14, kind note → task, status none → draft
 - 12-05 16:13 board-write by ly:orch: created E2 orch-resume-skips-role-inject (note)
-
-## spawn-fits-window
-
-- 12-05 17:57 run-start by ly:DOBBY: started the run's first pass
-- 12-05 16:51 board-write by ly:orch: changed T11 spawn-fits-window: released, status draft → none
-- 12-05 16:51 board-write by ly:orch: changed T11 spawn-fits-window: profile none → solid, because operator go-ahead 2026-12-05: F2 to be built now; after the running shuttle tasks
-- 12-05 16:50 board-write by ly:orch: changed T11 spawn-fits-window: depends_on, handle F2 → T11, kind note → task, status none → draft
-- 12-05 12:49 board-write by ly:orch: created F2 spawn-fits-window (note), because Operator idea in chat 2026-12-05: admit per spawned agent on its expected usage, so agents do not stop mid-work at a usage limit.
 
 ## slack-action-lines-only
 
