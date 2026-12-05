@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T17:01:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T17:01:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## F1 farm-wake-on-lan
@@ -786,6 +786,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-05 17:01 board-write by operator: changed T23 gateslot-kwinplace-landing-flake: depends_on; changed T15 farm-ssh-without-root: depends_on; removed T22 areacli-testarea-landing-flake
 - 12-05 16:45 board-write by operator: changed T12 full-knock-off: depends_on; removed T11 full-piecer
 - 12-05 16:27 board-write by operator: changed T17 python-red-first: depends_on; changed T5 language-table-gate: depends_on; changed T9 notebook-strip-outputs: depends_on; removed T15 pytest-counter; removed T1 report-landed-older-slugs-slow
 - 12-05 16:19 board-write by operator: changed T22 areacli-testarea-landing-flake: depends_on; changed T23 gateslot-kwinplace-landing-flake: depends_on; removed T2 farm-rootmode-uidmap-refused; removed T3 farm-rerun-void-skips-build
