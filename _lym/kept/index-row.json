@@ -1,0 +1,18 @@
+{
+  "slug": "language-table-gate",
+  "handle": "T5",
+  "title": "Language table, part 1: the table, and the gate, build cache, shell guard and landing reading it",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "396fd1e3e54e147579d43c4c696edc3bf3f887e1",
+  "landing_time": "2026-12-05T18:21:26Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
