@@ -1,0 +1,16 @@
+{
+  "slug": "tmuxrec-session-ends-flake",
+  "handle": "T3",
+  "title": "tmuxrec RealTmux session-ends case fails now and then in a landing gate",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "37e8864aa524aebbe7f2ebcb4b73fa80da961867",
+  "landing_time": "2026-12-05T18:41:44Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
