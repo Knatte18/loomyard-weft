@@ -1,0 +1,17 @@
+{
+  "slug": "spawn-fits-window",
+  "handle": "T11",
+  "title": "Spawn an agent only when its expected usage fits the account window before the limit",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f37ab6ea3188ae310b538563e62a443da0a838ed",
+  "landing_time": "2026-12-05T18:36:24Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
