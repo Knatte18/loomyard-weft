@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T18:32:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T18:32:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B2 farm-dotnet-shm-skip
+
+- 12-05 18:32 board-write by ly:orch: created B2 farm-dotnet-shm-skip (note)
 
 ## B1 tmuxrec-session-ends-flake
 

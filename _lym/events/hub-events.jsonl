@@ -1531,3 +1531,4 @@
 {"time":"2026-12-05T18:31:55.473232066Z","id":"7572af201d4d2c93","machine":"neve","actor":"ly:DOBBY","slug":"configcli-board-set-flake","kind":"landing","what":"configcli-board-set-flake: landed as 396fd1e3e54e","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-05T18:32:19.061410315Z","id":"c1d25af4e24a0053","machine":"neve","actor":"ly:orch","handle":"P1","slug":"python","kind":"board-write","what":"changed P1 python: body","why":""}
 {"time":"2026-12-05T18:32:19.928814065Z","id":"d101c43665ccd14e","machine":"neve","actor":"ly:orch","handle":"B1","slug":"tmuxrec-session-ends-flake","kind":"board-write","what":"created B1 tmuxrec-session-ends-flake (note)","why":""}
+{"time":"2026-12-05T18:32:20.819969075Z","id":"0090f5fdbbf3ffbb","machine":"neve","actor":"ly:orch","handle":"B2","slug":"farm-dotnet-shm-skip","kind":"board-write","what":"created B2 farm-dotnet-shm-skip (note)","why":""}
