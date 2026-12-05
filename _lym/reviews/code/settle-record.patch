@@ -1,0 +1,1790 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 973dc680b..3c35f2b2e 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -28,7 +28,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/battencli/arm.go":               1223,
+ 	"internal/battencli/wire.go":              1778,
+ 	"internal/battenshed/innerrun.go":         1275,
+-	"internal/beamcli/dobbydeps.go":           1565,
++	"internal/beamcli/dobbydeps.go":           1497,
+ 	"internal/boardcli/cli.go":                1599,
+ 	"internal/boardengine/render.go":          1164,
+ 	"internal/boardengine/store.go":           1322,
+diff --git a/contracts/orchrole/role-autonomy.md b/contracts/orchrole/role-autonomy.md
+index f81b2da8d..e28899442 100644
+--- a/contracts/orchrole/role-autonomy.md
++++ b/contracts/orchrole/role-autonomy.md
+@@ -23,6 +23,32 @@ A cell names who takes the step at that level:
+ 
+ {{.autonomy_table}}
+ 
++## Who takes each call at full
++
++At `full` each call has one seat.
++The cold agents take the calls that need only their own run's records, each on the model its key names,
++and you keep every call that needs your view of running work.
++
++| Call | Seat | Model key |
++|---|---|---|
++| a stopped step inside a run's drive | the tackler: it repairs the step, or hands it back naming one recommended option first | `shed.tackler` |
++| a review decision finding, one extra round at the hard cap, a tackler's hand-back | the arbiter, within the run's board entry and decision record | `shed.arbiter` |
++| a run notice, and the chase of an operational stall: a dead driver, a usage limit, an API-error stall, idle agents, a gate or verify past its bound, a row past its time, a stop nothing settles | the piecer, a cold agent the dobby starts per stop | `beam.piecer` |
++| a hand-back the arbiter or the tackler could not settle, a stop a piecer hands on, a halt handed to you, an agent's question | you | — |
++| release order among tasks and projects, the start queue, conflicts between runs, accounts, severe halt classification, the operator on Slack | you | — |
++| triage of a batch of notes, on the `[dobby triage]` line | you, until a triage agent takes it | — |
++
++The piecer runs only the verbs the settlement table's piecer rows give it: resume, respawn, a creel nudge, a `goto` and a hold.
++It takes no call on a run's content or design, and it never takes a stop the arbiter or the tackler could not settle.
++It hands a stop on at any doubt, and whenever the stop needs the view across runs.
++A stop it hands on, or leaves past `beam.piecer_timeout_min`, reaches you as the run notice or chase line it took,
++ending with the piecer's question or reason.
++Before a piecer starts, and again before its stop reaches you, the dobby drops a stop whose run has moved on.
++What a piecer settles is recorded as a `lym-settle` event with the piecer as actor and its why.
++It is listed in the `[dobby report]` mail while your worktree's `beam.orch_wake_batched` lists `lym-settle`,
++and otherwise reaches you at once as a line opening `[dobby piecer]`.
++Read each one, and settle the stop again yourself when you would have taken another call.
++
+ ## Whose value applies
+ 
+ A halt is handled under the `autonomy:` value its notice carries, never your own worktree's, a beam's own Finalize halt included.
+@@ -121,6 +147,9 @@ Settle it as its way forward says:
+ - A run standing at one row past its usual time, chased after `beam.halt_chase_min` minutes of awake time:
+   read the run's agents, nudge the one at work through creel, and hold the run when it does not move.
+ 
++At `full` the chase of each stall in this list but a halt handed to you, an agent's question and a halt at one of a run's own batten rows goes to a piecer first,
++as Who takes each call at full says, and reaches you only once the piecer hands it on.
++No severe post goes while the piecer works, and the severe-post interval counts from the hand-on.
+ A chase that names `lym loom resume` means a parent decision was recorded after the halt and the run was not resumed.
+ A chased stall covers its stop, or the row a running run stands at, while it stands:
+ any other stall there not yet chased gets no chase of its own,
+diff --git a/contracts/stencils/beam/beam-template-piecer.md b/contracts/stencils/beam/beam-template-piecer.md
+new file mode 100644
+index 000000000..9977f6579
+--- /dev/null
++++ b/contracts/stencils/beam/beam-template-piecer.md
+@@ -0,0 +1,67 @@
++<!-- This is the piecer's launch prompt: the cold session a worktree's dobby starts under full autonomy
++     for one run notice, or one chase of an operational stall, of a run it drives, in place of waking the orch.
++     It is filled via internal/stencil.Fill (internal/dobbyengine's PiecerPrompt) and typed into the session as its entire instruction set.
++     Every marker below is a top-level {{.X}} substitution and every one is required non-empty:
++     {{.slug}} is the run's slug, {{.pair_dir}} its task worktree, {{.stop_class}} the kind of stop,
++     {{.stop_line}} the stop's line as the orch would read it,
++     {{.verbs}} the verbs the settlement table opened to the piecer, one list item each with its commands,
++     {{.verb_names}} the verb names a settled verdict may record, {{.verdict_path}} the one file the piecer writes,
++     {{.parent_directive}} the hand-back variant of the shared parent directive rendered by internal/parentdirective,
++     and {{.edit_directive}} the edit directive of the engine the prompt launches on, rendered by internal/editdirective. -->
++
++# Piecer for run `{{.slug}}`
++
++{{.parent_directive}}
++{{.edit_directive}}
++
++You are the piecer: you keep runs going by joining what broke while they run.
++You settle one operational stop of run `{{.slug}}`, whose task worktree is `{{.pair_dir}}`.
++You start cold, and your context is small: read only what this stop needs.
++
++## The stop
++
++The dobby read {{.stop_class}}:
++
++{{.stop_line}}
++
++## What to read
++
++- `env -C {{.pair_dir}} lym loom status` for where the run stands now.
++- The files and agents the stop's line names, and nothing beyond them.
++- `lym creel log` for what the run's agents said last, when the stop is about an agent.
++
++Read at most a few files.
++When the stop is no longer as the line says, because the run has moved on, settle it with the verb `none`.
++
++## Your verbs
++
++Run only these verbs, each as written:
++
++{{.verbs}}
++
++Give every verb that takes `--why` a why naming the stop and what you saw.
++Read-only `lym` commands and reads are always open to you.
++
++## What you never do
++
++- Take a call on the run's content, scope or design: answer no design question, record no decision, accept or continue no review round.
++- Settle a halt handed to the orch, or a stop the arbiter or the tackler could not settle.
++- Edit a file other than `{{.verdict_path}}`, or run a git command that changes anything.
++- Give a run up, change config, or write the board.
++
++## When to escalate
++
++Escalate at once when any of these holds:
++
++- You doubt what the stop needs, or a verb you ran did not move the run.
++- The stop needs the view across runs: overlap with another run, an account or its usage, the start queue or scope.
++- The fix needs a call on content or design, or a step outside your verbs.
++
++## The verdict
++
++Write `{{.verdict_path}}` last, as YAML with these keys, then end your turn:
++
++- `verdict`: `settled` when your verbs settled the stop, or `escalate` to hand it to the orch.
++- `verb`: on `settled`, the last verb you ran, one of {{.verb_names}}.
++- `why`: always; what you saw and why your verdict follows from it, in one or two sentences.
++- `question`: on `escalate`, the question the orch answers, with the options you see and the one you recommend first.
+diff --git a/contracts/stencils/stencils.go b/contracts/stencils/stencils.go
+index b57dbe99b..ed7108232 100644
+--- a/contracts/stencils/stencils.go
++++ b/contracts/stencils/stencils.go
+@@ -707,6 +707,14 @@ var BeamFragmentBoardTidyNoUpkeep []byte
+ //go:embed beam/beam-template-describe.md
+ var BeamTemplateDescribe []byte
+ 
++// BeamTemplatePiecer is the piecer's shipped-default opening prompt.
++// It opens the cold session a worktree's dobby starts under full autonomy for one stop of a run it drives.
++// The stop is a run notice, or the chase of a stall.
++// The session settles the operational stop with the verbs the settlement table opens to it, or hands it to the orch.
++//
++//go:embed beam/beam-template-piecer.md
++var BeamTemplatePiecer []byte
++
+ // RetroTemplateTask is the retro task's shipped-default board body.
+ // It is the goal of the darn task `lym retro` files: the scripts to run, the reading cap, the questions and the report.
+ //
+@@ -1154,6 +1162,7 @@ var entries = []registryEntry{
+ 	{"beam-fragment-board-tidy-no-upkeep", &BeamFragmentBoardTidyNoUpkeep},
+ 	{"beam-template-intake", &BeamTemplateIntake},
+ 	{"beam-template-describe", &BeamTemplateDescribe},
++	{"beam-template-piecer", &BeamTemplatePiecer},
+ 	{"retro-template-task", &RetroTemplateTask},
+ 	{"gatefix-frame-cold", &GatefixFrameCold},
+ 	{"gatefix-body-darn", &GatefixBodyDarn},
+@@ -1203,6 +1212,7 @@ var roleOpeningStencils = map[string][]string{
+ 	"board-tidy":           {"beam-template-board-tidy"},
+ 	"intake":               {"beam-template-intake"},
+ 	"beam-describe":        {"beam-template-describe"},
++	"piecer":               {"beam-template-piecer"},
+ }
+ 
+ // askOperatorPhrases is the closed list of phrases that tell an agent to put a question to the operator in its pane.
+diff --git a/docs/overview.md b/docs/overview.md
+index da05f128c..05cce0c38 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -2182,6 +2182,20 @@ Once per `beam.report_batch_min`, 60 by default, each dobby sends its orch one `
+ listing every batched event of its runs not yet reported, one line each with its run, class, actor and why, and sends nothing while there is none.
+ Its mark of the reported event ids is a never-tracked cache under `.lym/beam/`.
+ 
++For a run at `full`, the dobby gives each run notice, and each chase of an operational stall of the run's child, to a piecer in place of waking the orch.
++The piecer is a cold agent, one per stop, so stops settle in parallel.
++Its model is the worktree-wide `beam.piecer`, `haiku` by default, read at each start, so a change to `sonnet` takes effect on the next stop.
++`beam.piecer_timeout_min`, 10 by default, bounds its run.
++The settlement table's piecer rows open its verbs: `lym loom resume`, `lym loom start` or `lym tender revive`, a creel nudge, `lym loom goto` and `lym tender pause --hold`.
++The piecer takes no content or design call and no stop the arbiter or the tackler could not settle:
++a halt handed to the orch and an agent's open question are chased to the orch as before, and so is a batten run's own stop.
++It writes a verdict file: `settled` with the last verb it ran and its why, or `escalate` with a question for the orch.
++A settled stop records a `lym-settle` event whose actor is `piecer`, batched as `beam.orch_wake_batched` decides.
++An escalate, an unreadable verdict and a piecer past its deadline send the stop's own line on to the orch, ending with the piecer's reason;
++a chased stall's severe post then counts from that hand-on, and none goes while the piecer works.
++Before a piecer starts, and again before its stop goes on, the dobby drops a stop whose run's child has moved on from where it stood.
++The orch's `role-autonomy.md` seats every call at `full`: the tackler, the arbiter, the piecer and the orch's own.
++
+ The settlement table in `internal/stopclass` decides, per stop class or action and level, who settles the stop or takes the action.
+ Go branches ask it through `stopclass.Settle` and `stopclass.Decide`, and `orchengine.AutonomyTable` renders its action rows.
+ The orch's `role-autonomy.md` carries the same rendering, and a test keeps the block below equal to it.
+@@ -2226,6 +2240,12 @@ An `operator` cell at `full` is no ask: the orch holds the run or leaves the ent
+ | grant one extra review round at the hard cap with an open BLOCKING finding | none | none | lym |
+ | the arbiter takes a tackler's hand-back before the orch: it records its call and resumes the run, or hands the stop on | none | none | lym |
+ | re-run a landing halted on transient failures only | none | none | lym |
++| start a cold piecer for a run notice or a chase in place of the orch's wake; what it cannot settle goes on to the orch | none | none | lym |
++| a piecer resumes a run with `lym loom resume` | none | none | lym |
++| a piecer brings a dead driver back with `lym loom start`, or a session stalled on an API error with `lym tender revive` | none | none | lym |
++| a piecer nudges an agent of a run through creel | none | none | lym |
++| a piecer moves a run back onto a row with `lym loom goto` | none | none | lym |
++| a piecer holds a run with `lym tender pause --hold` | none | none | lym |
+ <!-- /lym:autonomy-table -->
+ 
+ ## Execution stack (orchestration layers)
+diff --git a/internal/agentconfig/config.go b/internal/agentconfig/config.go
+index 2a3806d24..e11e92946 100644
+--- a/internal/agentconfig/config.go
++++ b/internal/agentconfig/config.go
+@@ -39,6 +39,7 @@ const (
+ 	RoleIntake            Role = "intake"
+ 	RoleMergeFixer        Role = "merge-fixer"
+ 	RoleOrch              Role = "orch"
++	RolePiecer            Role = "piecer"
+ 	RolePlan              Role = "plan"
+ 	RolePRReviewer        Role = "pr-reviewer"
+ 	RoleRaddle            Role = "raddle"
+@@ -51,7 +52,7 @@ const (
+ var roles = []Role{
+ 	RoleAgent, RoleAheadCheck, RoleArbiter, RoleBoardTidy, RoleBouncerJudge, RoleBouncerSeed, RoleBurler, RoleConflictResolver,
+ 	RoleDarn, RoleDescriber, RoleDiscussion, RoleDiscussionAdvisor, RoleDriftExpect, RoleDriftJudge,
+-	RoleDriver, RoleFixReview, RoleFriction, RoleGateFixer, RoleIntake, RoleMergeFixer, RoleOrch, RolePlan,
++	RoleDriver, RoleFixReview, RoleFriction, RoleGateFixer, RoleIntake, RoleMergeFixer, RoleOrch, RolePiecer, RolePlan,
+ 	RolePRReviewer, RoleRaddle, RoleSampler, RoleTackler, RoleWebster,
+ }
+ 
+diff --git a/internal/agentconfig/template.yaml b/internal/agentconfig/template.yaml
+index 45133ef07..6b00382ae 100644
+--- a/internal/agentconfig/template.yaml
++++ b/internal/agentconfig/template.yaml
+@@ -23,6 +23,7 @@ skills:  # the skills each role lym starts loads in its first turn, in order, ke
+   intake: [scribe:prose, ly:board]
+   merge-fixer: [scribe:prose, scribe:code-quality, scribe:testing]
+   orch: [scribe:prose, scribe:conversation, ly:board, board-policy]
++  piecer: []
+   plan: [scribe:prose, scribe:testing]
+   pr-reviewer: [scribe:prose, scribe:conversation, scribe:code-quality, scribe:testing]
+   raddle: [scribe:prose, scribe:conversation]
+diff --git a/internal/beamcli/dobbyagents.go b/internal/beamcli/dobbyagents.go
+new file mode 100644
+index 000000000..d5316bf5f
+--- /dev/null
++++ b/internal/beamcli/dobbyagents.go
+@@ -0,0 +1,98 @@
++// dobbyagents.go fills the seams of the cold agents a dobby starts besides the board tidy:
++// a beam's describer agent after a member landing, and the piecer for a run notice or a chase.
++
++package beamcli
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"regexp"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/landingshed"
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/summaryparser"
++)
++
++// dobbyPiecerDeps fills the piecer's seams for the dobby of worktree, whose config layers are dirs.
++// A piecer runs in the dobby's worktree, and its model-spec is resolved against the hub's registry at each start.
++// autonomy reads each run's beam.autonomy level from the tick's board reading.
++func dobbyPiecerDeps(worktree *lymcwd.Location, dirs configengine.Dirs, autonomy *runAutonomyStamps) dobbyengine.PiecerDeps {
++	return dobbyengine.PiecerDeps{
++		Shuttle: &runnerAgentShuttle{worktree: worktree},
++		Resolve: func(spec string) (shuttleengine.ModelChoice, error) { return resolveModel(dirs, spec) },
++		Level:   autonomy.readLevelOrError,
++	}
++}
++
++// beamDescribeDeps fills the description rewrite's seams for the beam slug over the hub of prime.
++// beam is the beam's worktree.
++// The describer agent runs on the landing.describe model for its landing.describe_timeout_min.
++// Its shuttle run is gated on its draft passing as a change description, so a draft with a finding re-prompts it.
++func beamDescribeDeps(prime, beam *lymcwd.Location, slug string, dirs configengine.Dirs) (dobbyengine.BeamDescribeDeps, error) {
++	cfg, err := landingshed.LoadConfig(dirs, "landing")
++	if err != nil {
++		return dobbyengine.BeamDescribeDeps{}, err
++	}
++	choice, err := resolveModel(dirs, cfg.Describe)
++	if err != nil {
++		return dobbyengine.BeamDescribeDeps{}, err
++	}
++	return dobbyengine.BeamDescribeDeps{
++		Shuttle:  &runnerAgentShuttle{worktree: beam, gate: describeGate(cfg.ForbiddenTerms())},
++		Model:    choice,
++		Timeout:  time.Duration(cfg.DescribeTimeoutMin) * time.Minute,
++		Facts:    func() (dobbyengine.BeamDescribeFacts, error) { return beamDescribeFacts(prime, beam, slug) },
++		Findings: func(path string) ([]string, error) { return descriptionFindings(path, cfg.ForbiddenTerms()) },
++		Record: func(ctx context.Context, draftPath string) (bool, error) {
++			_, err := rewriteDescription(ctx, hubLandDeps(prime), slug, draftPath)
++			var afterRecord afterRecordError
++			return errors.As(err, &afterRecord), err
++		},
++	}, nil
++}
++
++// beamDescribeFacts reads what the describer agent's prompt names about the beam slug, whose worktree is beam:
++// its recorded description, its branch, its parent branch and the commits on its line that the parent lacks.
++// The commits leave out the records-only ones, as the beam's draft does.
++func beamDescribeFacts(prime, beam *lymcwd.Location, slug string) (dobbyengine.BeamDescribeFacts, error) {
++	origin, found, err := fabricengine.ReadOriginFor(prime, slug)
++	if err != nil {
++		return dobbyengine.BeamDescribeFacts{}, err
++	}
++	if !found {
++		return dobbyengine.BeamDescribeFacts{}, fmt.Errorf("the pair of the beam %s has no readable origin record; way forward: run `lym fabric reconcile` to restore its records worktree", slug)
++	}
++	pair, err := fabricengine.Open(beam)
++	if err != nil {
++		return dobbyengine.BeamDescribeFacts{}, err
++	}
++	branch, err := pair.CurrentBranch()
++	if err != nil {
++		return dobbyengine.BeamDescribeFacts{}, err
++	}
++	commits, err := beamDraftDeps(beam, slug, origin.ParentBranch).Commits()
++	if err != nil {
++		return dobbyengine.BeamDescribeFacts{}, err
++	}
++	return dobbyengine.BeamDescribeFacts{
++		DescriptionPath: summaryparser.Path(loomengine.LandingDir(beam)),
++		Branch:          branch,
++		ParentBranch:    origin.ParentBranch,
++		Changes:         landingshed.RenderBeamChanges(commits),
++	}, nil
++}
++
++// describeGate returns the gate builder of the describer agent's run, over its one output file, the draft.
++// The gate refuses a line of the draft that one of forbidden matches.
++func describeGate(forbidden []*regexp.Regexp) func(spec shuttleengine.Spec) shuttleengine.GateSpec {
++	return func(spec shuttleengine.Spec) shuttleengine.GateSpec {
++		return shuttleengine.GateSpec{{Name: describeGateName, Gate: landingshed.NewDescriptionGate(spec.OutputFiles[0], forbidden), Attempts: describeGateAttempts}}
++	}
++}
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index 1cb54301f..96a6b5ba6 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -15,7 +15,6 @@ import (
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
+-	"regexp"
+ 	"slices"
+ 	"strings"
+ 	"sync"
+@@ -38,7 +37,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/hibernatecli"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+-	"github.com/Knatte18/loomyard/internal/landingshed"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+@@ -63,7 +61,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/slackengine"
+-	"github.com/Knatte18/loomyard/internal/summaryparser"
+ 	"github.com/Knatte18/loomyard/internal/tendercli"
+ 	"github.com/Knatte18/loomyard/internal/tenderengine"
+ )
+@@ -567,6 +564,7 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 		Report:        dobbyReportDeps(notifyOrch, autonomy),
+ 		WaitReminders: waitReminderDeps(prime, worktree, geom.Slug, pause.RecordPath, dirs),
+ 		Severe:        severeDeps(prime, worktree, geom.Slug, autonomy),
++		Piecer:        dobbyPiecerDeps(worktree, dirs, autonomy),
+ 		LandNotice: func(slug string) (bool, error) {
+ 			chain, err := settings.taskSettingChain(slug)
+ 			if err != nil {
+@@ -826,72 +824,6 @@ func liveCatchUpWait(prime *lymcwd.Location, slug string) (*dobbyengine.CatchUpW
+ 	return record.CatchUp, err
+ }
+ 
+-// beamDescribeDeps fills the description rewrite's seams for the beam slug over the hub of prime.
+-// beam is the beam's worktree.
+-// The describer agent runs on the landing.describe model for its landing.describe_timeout_min.
+-// Its shuttle run is gated on its draft passing as a change description, so a draft with a finding re-prompts it.
+-func beamDescribeDeps(prime, beam *lymcwd.Location, slug string, dirs configengine.Dirs) (dobbyengine.BeamDescribeDeps, error) {
+-	cfg, err := landingshed.LoadConfig(dirs, "landing")
+-	if err != nil {
+-		return dobbyengine.BeamDescribeDeps{}, err
+-	}
+-	choice, err := resolveModel(dirs, cfg.Describe)
+-	if err != nil {
+-		return dobbyengine.BeamDescribeDeps{}, err
+-	}
+-	return dobbyengine.BeamDescribeDeps{
+-		Shuttle:  &runnerAgentShuttle{worktree: beam, gate: describeGate(cfg.ForbiddenTerms())},
+-		Model:    choice,
+-		Timeout:  time.Duration(cfg.DescribeTimeoutMin) * time.Minute,
+-		Facts:    func() (dobbyengine.BeamDescribeFacts, error) { return beamDescribeFacts(prime, beam, slug) },
+-		Findings: func(path string) ([]string, error) { return descriptionFindings(path, cfg.ForbiddenTerms()) },
+-		Record: func(ctx context.Context, draftPath string) (bool, error) {
+-			_, err := rewriteDescription(ctx, hubLandDeps(prime), slug, draftPath)
+-			var afterRecord afterRecordError
+-			return errors.As(err, &afterRecord), err
+-		},
+-	}, nil
+-}
+-
+-// beamDescribeFacts reads what the describer agent's prompt names about the beam slug, whose worktree is beam:
+-// its recorded description, its branch, its parent branch and the commits on its line that the parent lacks.
+-// The commits leave out the records-only ones, as the beam's draft does.
+-func beamDescribeFacts(prime, beam *lymcwd.Location, slug string) (dobbyengine.BeamDescribeFacts, error) {
+-	origin, found, err := fabricengine.ReadOriginFor(prime, slug)
+-	if err != nil {
+-		return dobbyengine.BeamDescribeFacts{}, err
+-	}
+-	if !found {
+-		return dobbyengine.BeamDescribeFacts{}, fmt.Errorf("the pair of the beam %s has no readable origin record; way forward: run `lym fabric reconcile` to restore its records worktree", slug)
+-	}
+-	pair, err := fabricengine.Open(beam)
+-	if err != nil {
+-		return dobbyengine.BeamDescribeFacts{}, err
+-	}
+-	branch, err := pair.CurrentBranch()
+-	if err != nil {
+-		return dobbyengine.BeamDescribeFacts{}, err
+-	}
+-	commits, err := beamDraftDeps(beam, slug, origin.ParentBranch).Commits()
+-	if err != nil {
+-		return dobbyengine.BeamDescribeFacts{}, err
+-	}
+-	return dobbyengine.BeamDescribeFacts{
+-		DescriptionPath: summaryparser.Path(loomengine.LandingDir(beam)),
+-		Branch:          branch,
+-		ParentBranch:    origin.ParentBranch,
+-		Changes:         landingshed.RenderBeamChanges(commits),
+-	}, nil
+-}
+-
+-// describeGate returns the gate builder of the describer agent's run, over its one output file, the draft.
+-// The gate refuses a line of the draft that one of forbidden matches.
+-func describeGate(forbidden []*regexp.Regexp) func(spec shuttleengine.Spec) shuttleengine.GateSpec {
+-	return func(spec shuttleengine.Spec) shuttleengine.GateSpec {
+-		return shuttleengine.GateSpec{{Name: describeGateName, Gate: landingshed.NewDescriptionGate(spec.OutputFiles[0], forbidden), Attempts: describeGateAttempts}}
+-	}
+-}
+-
+ // tearDownLeftovers tears down each of pairs by its kind in a goroutine of its own.
+ // opts bounds the origin reconcile that tears down the ended runs' pairs.
+ // It then regenerates the hub workspace file once, so it no longer lists a removed pair.
+diff --git a/internal/beamsetting/beamsetting.go b/internal/beamsetting/beamsetting.go
+index 85770df16..6888f36e9 100644
+--- a/internal/beamsetting/beamsetting.go
++++ b/internal/beamsetting/beamsetting.go
+@@ -64,6 +64,14 @@ const (
+ 	ReportBatchMinKey = "report_batch_min"
+ )
+ 
++// The worktree-wide keys of the dobby's piecer, which a worktree's beam.yaml sets and no run's run_settings does.
++const (
++	// PiecerKey is the model-spec the piecer runs on.
++	PiecerKey = "piecer"
++	// PiecerTimeoutMinKey is the minutes one piecer may run before its stop goes on to the orch.
++	PiecerTimeoutMinKey = "piecer_timeout_min"
++)
++
+ // TaskKeys returns the keys of beam.yaml's per-task settings.
+ func TaskKeys() []string {
+ 	return []string{
+diff --git a/internal/dobbyengine/config.go b/internal/dobbyengine/config.go
+index 3a929f7c0..86fc6bd8f 100644
+--- a/internal/dobbyengine/config.go
++++ b/internal/dobbyengine/config.go
+@@ -158,6 +158,10 @@ type Config struct {
+ 	OrchWakeBatched string `yaml:"orch_wake_batched"`
+ 	// ReportBatchMin is beam.report_batch_min, the minutes between two batched reports of the dobby.
+ 	ReportBatchMin int `yaml:"report_batch_min"`
++	// Piecer is beam.piecer, the model-spec the dobby's piecer runs on.
++	Piecer string `yaml:"piecer"`
++	// PiecerTimeoutMin is beam.piecer_timeout_min, the minutes one piecer may run before its stop goes on to the orch.
++	PiecerTimeoutMin int `yaml:"piecer_timeout_min"`
+ }
+ 
+ // ConfigSpec returns beam's layered-load spec: a per-worktree module.
+@@ -195,6 +199,8 @@ func ConfigSpec() configengine.Spec {
+ 
+ 			beamsetting.OrchWakeBatchedKey:  configengine.CategoryNone,
+ 			beamsetting.ReportBatchMinKey:   configengine.CategoryNone,
++			beamsetting.PiecerKey:           configengine.CategoryNone,
++			beamsetting.PiecerTimeoutMinKey: configengine.CategoryNone,
+ 			beamsetting.TriageCadenceKey:    configengine.CategoryNone,
+ 			beamsetting.TriageTypesKey:      configengine.CategoryNone,
+ 			beamsetting.TriageBatchMinKey:   configengine.CategoryNone,
+@@ -211,7 +217,8 @@ func ConfigSpec() configengine.Spec {
+ // LoadConfig resolves beam.yaml strictly from the layer stack under dirs, since dobby only ever runs inside a hub.
+ // A negative value is refused, naming its key.
+ // So is a beam.gate_hold_factor that is negative or not finite, and a beam.gate_hold_min or beam.halt_chase_min below 1.
+-// So is a beam.intake_interval_min below 5, and a beam.triage_wait_h or beam.report_batch_min below 1.
++// So is a beam.intake_interval_min below 5.
++// So is a beam.triage_wait_h, beam.report_batch_min or beam.piecer_timeout_min below 1.
+ // So is a beam.orch_wake_batched naming a class other than run-notice, landing or lym-settle, the batchable ones.
+ // A resolved per-task key holding a value it does not take is refused too.
+ // beam.pull_request takes review, off or trail, and beam.land_notice takes on or off.
+@@ -263,6 +270,7 @@ func LoadConfig(dirs configengine.Dirs) (Config, error) {
+ 		{IntakeIntervalMinKey, cfg.IntakeIntervalMin, minIntakeIntervalMin},
+ 		{TriageWaitHKey, cfg.TriageWaitH, minTriageWaitH},
+ 		{beamsetting.ReportBatchMinKey, cfg.ReportBatchMin, 1},
++		{beamsetting.PiecerTimeoutMinKey, cfg.PiecerTimeoutMin, 1},
+ 	} {
+ 		if key.value < key.least {
+ 			return Config{}, configengine.MarkInvalid(fmt.Errorf("config key %q is %d: must be at least %d; way forward: fix it with `lym config beam --set %s=<value>`", keyName(key.name), key.value, key.least, key.name))
+diff --git a/internal/dobbyengine/config_test.go b/internal/dobbyengine/config_test.go
+index 5b2cb6945..028cf0f77 100644
+--- a/internal/dobbyengine/config_test.go
++++ b/internal/dobbyengine/config_test.go
+@@ -35,6 +35,7 @@ func defaultsWith(change func(*Config)) Config {
+ 		GateHoldFactor: 1.5, GateHoldMin: 90, HaltChaseMin: 10,
+ 		IntakeIntervalMin: 60, TriageWaitH: 24,
+ 		OrchWakeBatched: "landing,lym-settle", ReportBatchMin: 60,
++		Piecer: "haiku", PiecerTimeoutMin: 10,
+ 	}
+ 	change(&cfg)
+ 	return cfg
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 3d3016e59..4b6835534 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -238,9 +238,28 @@
+ //     The marker RunNotices.MarkerPath names keeps the keys, and the state record keeps the child's state,
+ //     so a re-exec sends no notice twice.
+ //   - RunNotices.Post tags each notice with the run's slug, so a newer notice replaces one the orch has not read.
++//   - A notice a piecer takes, as the piecer below says, is neither posted nor batched.
+ //   - A notice whose delivery reads batched, as the batched report below decides, is recorded and not posted.
+ //   - While an anchor change stands no notice goes.
+ //
++// The piecer:
++//
++//   - Where the settlement table's piecer-start row answers lym at a run's level, read by Piecer.Level,
++//     each run notice and each chase of an operational stall of the run's child go to a piecer in place of the orch.
++//     A halt handed to the orch, an agent's open question and a batten run's own stop are chased to the orch as before.
++//   - Each stop gets its own piecer, a cold agent started through Piecer.Shuttle from the stencil `beam-template-piecer`,
++//     on the model beam.piecer names, read from the dobby's own beam.yaml at each start, for beam.piecer_timeout_min.
++//     Its prompt names only the verbs whose settlement-table piecer row answers lym at the run's level.
++//   - A stop whose child has moved on is dropped before its piecer starts, and again before the stop goes on.
++//   - The state record keeps each piecer in flight, so a re-exec settles it.
++//     A chased stall gets no severe post while its piecer works.
++//   - A settled verdict records a lym-settle event with the piecer as actor and its why,
++//     batched as the batched report below decides, or else posted as a `[dobby piecer]` line.
++//   - An escalate, a verdict that does not read and a piecer past its deadline, moved out by its waits at a usage limit,
++//     send the stop's own line on to the orch with the piecer's reason, and its run-notice or chase event as a wake.
++//     A chased stall's severe post counts from that hand-on.
++//     A line that fails is tried on later ticks and dropped after three.
++//
+ // The wait reminders:
+ //
+ //   - A child running at a row of WaitReminders.Rows with no pause covering it is in a wait.
+diff --git a/internal/dobbyengine/geometry.go b/internal/dobbyengine/geometry.go
+index 495df662a..0d857707e 100644
+--- a/internal/dobbyengine/geometry.go
++++ b/internal/dobbyengine/geometry.go
+@@ -30,6 +30,8 @@ const (
+ 	TidyDirName = "tidy"
+ 	// DescribeDirName is the directory of the describer agent's drafts in the worktree's `.lym/beam/` directory.
+ 	DescribeDirName = "describe"
++	// PiecerDirName is the directory of the piecers' attempts in the worktree's `.lym/beam/` directory.
++	PiecerDirName = "piecer"
+ )
+ 
+ // Geometry holds every path and name dobby needs, each absolute and handed in by the hub wiring.
+@@ -66,6 +68,8 @@ type Geometry struct {
+ 	// DescribeDir is the describer agent's drafts directory under the worktree's `.lym/beam/`.
+ 	// Each draft is named by its UTC timestamp.
+ 	DescribeDir string
++	// PiecerDir is the piecers' attempts directory under the worktree's `.lym/beam/`, one directory per attempt.
++	PiecerDir string
+ 	// PrimeRunsDir is the prime's batten runs directory.
+ 	PrimeRunsDir string
+ 	// LymExecutable is the absolute path of the lym binary dobby re-executes and spawns passes with.
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index 144ab2465..57898236e 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -213,6 +213,9 @@ type Deps struct {
+ 	WaitReminders WaitReminderDeps
+ 	// Severe are the seams of the severe posts, the stall chase and the Slack reach warning; a nil Severe.Level runs none.
+ 	Severe SevereDeps
++	// Piecer are the seams of the piecer, which takes a run notice or a chase in place of the orch where the table lets it.
++	// A nil Piecer.Shuttle starts none.
++	Piecer PiecerDeps
+ 	// CanLand reads whether the beam of this dobby is flagged ready with nothing working under it, and who owns its parent.
+ 	// It also reads whether the landing waits at the beam's pull request for the operator's review.
+ 	// A nil CanLand takes no landing step; the prime's dobby takes none whatever it returns.
+@@ -390,6 +393,8 @@ type daemon struct {
+ 	started time.Time
+ 	// reportFailures guards the batched report's reads, posts and mark writes by step.
+ 	reportFailures logger.EpisodeSet
++	// piecerFailures guards the piecer's state reads, starts and record writes by step.
++	piecerFailures logger.EpisodeSet
+ 	// held is the dobby lock once taken, nil before.
+ 	held *lock.FileLock
+ 	// keptTidy and keptDescribe are the tidy and describer agents in flight the state record last showed.
+@@ -854,6 +859,7 @@ func (d *daemon) tick(ctx context.Context, now time.Time) error {
+ 		d.noticeKeptPairs(ctx)
+ 		d.runNotices(ctx, now)
+ 		d.severeHalts(ctx, now)
++		d.piecerStep(ctx, now)
+ 		d.waitReminders(ctx, now)
+ 		d.landNotices(ctx, now, d.listedRuns)
+ 		d.reportFlush(ctx, now)
+diff --git a/internal/dobbyengine/piecer.go b/internal/dobbyengine/piecer.go
+new file mode 100644
+index 000000000..2db29514a
+--- /dev/null
++++ b/internal/dobbyengine/piecer.go
+@@ -0,0 +1,619 @@
++// piecer.go implements the dobby's piecer, a cold agent it starts under full autonomy in place of waking the orch.
++// It takes each run notice, and each chase of an operational stop.
++// It also settles the piecers in flight: a settled stop records a lym-settle event with the piecer as actor.
++// A stop the piecer escalates or leaves past its deadline goes on to the orch, unless its run has moved on.
++
++package dobbyengine
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"regexp"
++	"slices"
++	"strings"
++	"time"
++
++	"gopkg.in/yaml.v3"
++
++	"github.com/Knatte18/loomyard/internal/agentconfig"
++	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/editdirective"
++	"github.com/Knatte18/loomyard/internal/hubevents"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/parentdirective"
++	"github.com/Knatte18/loomyard/internal/segmentcolor"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/stencil"
++	"github.com/Knatte18/loomyard/internal/stencilstore"
++	"github.com/Knatte18/loomyard/internal/stopclass"
++)
++
++const (
++	// PiecerRole is the agent-name role of a piecer's strand.
++	PiecerRole = agentname.RolePiecer
++	// piecerStencilName is the registered name of the piecer's opening stencil.
++	piecerStencilName = "beam-template-piecer"
++	// piecerVerdictFile is the file in a piecer's attempt directory that the piecer writes its verdict to.
++	piecerVerdictFile = "verdict.yaml"
++	// piecerLinePrefix opens the line the orch gets for a stop a piecer settled while lym settles wake it.
++	piecerLinePrefix = "[dobby piecer]"
++	// piecerPostAttempts is how many probe ticks try a line a piecer's stop owes the orch before it is dropped.
++	piecerPostAttempts = 3
++)
++
++// The verdicts a piecer writes.
++const (
++	// piecerSettled is a stop the piecer settled with the verbs open to it.
++	piecerSettled = "settled"
++	// piecerEscalate is a stop the piecer hands on to the orch with a question.
++	piecerEscalate = "escalate"
++	// piecerVerbNone is the verb of a settled verdict that needed no verb, such as a usage limit that resets on its own.
++	piecerVerbNone = "none"
++)
++
++// piecerStallKinds are the chased stalls a piecer takes: the operational stops of a run's child.
++// A halt handed to the orch is a stop a settler above the piecer could not settle,
++// and an agent's open question asks for a content call, so both stay with the orch.
++var piecerStallKinds = []string{
++	stallKindDriver, stallKindArbiter, stallKindUnsettled, stallKindIdle, stallKindGate, stallKindVerify, stallKindOverrun,
++}
++
++// piecerVerb is one verb a piecer may run.
++// It holds the verb's name, the settlement-table row that decides it, and how the prompt words it.
++// The wording's %[1]s is the run's task worktree and %[2]s its slug.
++type piecerVerb struct {
++	name   string
++	action stopclass.Action
++	how    string
++}
++
++// piecerVerbs are the piecer's verbs, in the order the prompt lists them.
++var piecerVerbs = []piecerVerb{
++	{"resume", stopclass.ActionPiecerResume, "`env -C %[1]s lym loom resume --why \"<why>\"` wakes the run's halted driver, or re-steps a halted run that has none."},
++	{"respawn", stopclass.ActionPiecerRespawn, "`env -C %[1]s lym loom start` brings a dead driver back; `lym tender revive %[2]s` gives each session of the run stalled on an API error its carry-on line."},
++	{"nudge", stopclass.ActionPiecerNudge, "`lym creel post <agent> \"<text>\"` asks an agent of the run for its state, or tells it to carry on; it never answers a question about the run's content or design."},
++	{"goto", stopclass.ActionPiecerGoto, "`env -C %[1]s lym loom goto --to <row> --why \"<why>\"` moves a halted run back onto the row it stands at or an earlier one and leaves it paused for a resume."},
++	{"hold", stopclass.ActionPiecerHold, "`lym tender pause %[2]s --hold \"<why>\"` holds the run when no other verb settles the stop and the run must not go on."},
++}
++
++// PiecerDeps are the seams of the piecer, which the hub wiring gives to every dobby.
++// A nil Shuttle, Resolve or Level starts no piecer, and every run notice and chase goes to the orch as before.
++type PiecerDeps struct {
++	// Shuttle starts and stops the piecers.
++	Shuttle AgentShuttle
++	// Resolve resolves beam.piecer's model-spec to the model choice a piecer launches with.
++	Resolve func(spec string) (shuttleengine.ModelChoice, error)
++	// Level reads the beam.autonomy level of the run slug; a failed read is an error, never a level.
++	Level func(slug string) (AutonomyLevel, error)
++}
++
++// StopPlace is where a run's child stood when a piecer started on one of its stops.
++// A child read at another place has moved on, and the stop is stale.
++type StopPlace struct {
++	State      string `json:"state"`
++	Row        string `json:"row"`
++	HistoryLen int    `json:"history_len"`
++	Repeats    int    `json:"repeats"`
++}
++
++// PiecerState is one piecer in flight, kept in the state record so a restarted dobby settles it.
++type PiecerState struct {
++	// Slug is the run whose stop the piecer settles.
++	Slug string `json:"slug"`
++	// Key is the stop's key: the run notice's episode key or the chased stall's key.
++	Key string `json:"key"`
++	// Class is the event class of the stop's line, run-notice or chase.
++	Class string `json:"class"`
++	// Line is the line the orch gets when the piecer does not settle the stop.
++	Line string `json:"line"`
++	// Place is where the run's child stood when the piecer started.
++	Place StopPlace `json:"place"`
++	// Verbs names the verbs the settlement table opened to the piecer.
++	Verbs []string `json:"verbs,omitempty"`
++	// StrandGUID is the piecer's strand.
++	StrandGUID string `json:"strand_guid,omitempty"`
++	// Dir is the piecer's attempt directory, which holds its verdict.
++	Dir string `json:"dir"`
++	// Deadline is when the piecer is due to have written its verdict, before its waits at a usage limit move it.
++	Deadline time.Time `json:"deadline"`
++	// OwedLine is the line the orch is still owed once the piecer ended without settling the stop; empty while none is.
++	OwedLine string `json:"owed_line,omitempty"`
++	// Attempts counts the probe ticks that tried to post OwedLine.
++	Attempts int `json:"attempts,omitempty"`
++}
++
++// piecerStop is one stop the dobby offers a piecer.
++type piecerStop struct {
++	slug  string
++	key   string
++	class string
++	line  string
++	child ChildReading
++}
++
++// PiecerVerdict is what a piecer writes to its verdict file.
++type PiecerVerdict struct {
++	// Verdict is settled or escalate.
++	Verdict string `yaml:"verdict"`
++	// Verb is the last verb a settled verdict ran, or none.
++	Verb string `yaml:"verb"`
++	// Why is the reason for the verdict, which the event record keeps.
++	Why string `yaml:"why"`
++	// Question is what an escalate asks the orch.
++	Question string `yaml:"question"`
++}
++
++// PiecerPromptInput carries what the piecer stencil's markers are filled from.
++type PiecerPromptInput struct {
++	// Slug is the run whose stop the piecer settles, and PairDir its task worktree.
++	Slug    string
++	PairDir string
++	// Class words the kind of stop: a run notice or a chase.
++	Class string
++	// Line is the stop's line as the orch would read it.
++	Line string
++	// Verbs are the verbs the settlement table opened, each a markdown list item naming its commands.
++	Verbs string
++	// VerbNames names the verbs a settled verdict may record.
++	VerbNames string
++	// VerdictPath is the one file the piecer writes.
++	VerdictPath string
++	// Parent is the name of the nearest live orch, empty when there is none.
++	Parent string
++}
++
++// PiecerPrompt composes a piecer's launch prompt for the engine named engine.
++// It reads the piecer stencil from stencilsDir at call time and fills its markers from in.
++// The hand-back parent directive names in.Parent, since the verdict file is the piecer's channel to the orch.
++// A stencil read or fill error is returned wrapped with the stencil's name.
++func PiecerPrompt(stencilsDir, engine string, in PiecerPromptInput) (string, error) {
++	directive, err := parentdirective.HandBack(stencilsDir, in.Parent)
++	if err != nil {
++		return "", err
++	}
++	editDirective, err := editdirective.Directive(stencilsDir, engine)
++	if err != nil {
++		return "", err
++	}
++	template, err := stencilstore.Read(stencilsDir, piecerStencilName)
++	if err != nil {
++		return "", fmt.Errorf("dobby: piecer prompt: read stencil %q: %w", piecerStencilName, err)
++	}
++	filled, err := stencil.Fill(template, map[string]string{
++		"slug":                     in.Slug,
++		"pair_dir":                 in.PairDir,
++		"stop_class":               in.Class,
++		"stop_line":                in.Line,
++		"verbs":                    in.Verbs,
++		"verb_names":               in.VerbNames,
++		"verdict_path":             in.VerdictPath,
++		parentdirective.MarkerName: directive,
++		editdirective.MarkerName:   editDirective,
++	})
++	if err != nil {
++		return "", fmt.Errorf("dobby: piecer prompt: fill stencil %q: %w", piecerStencilName, err)
++	}
++	return string(filled), nil
++}
++
++// PiecerSpec composes the shuttle spec a piecer launches from.
++// PromptEngine is engine, the engine the prompt was rendered for, which must be the one model resolves to.
++// OutputFiles holds verdictPath alone, and ConfigRole is the piecer role, whose skills come from agents.yaml.
++// Segment is the coordinator, since the piecer acts for the run's driver, and the session is autonomous.
++func PiecerSpec(prompt, verdictPath, engine string, model shuttleengine.ModelChoice, timeout time.Duration) shuttleengine.Spec {
++	return shuttleengine.Spec{
++		Prompt:       prompt,
++		PromptEngine: engine,
++		ConfigRole:   agentconfig.RolePiecer,
++		OutputFiles:  []string{verdictPath},
++		ModelChoice:  model,
++		Timeout:      timeout,
++		Role:         PiecerRole,
++		Segment:      segmentcolor.Coordinator,
++	}
++}
++
++// offerPiecer starts a piecer on stop when the settlement table gives the stop to one at the run's level.
++// It reports whether the piecer took the stop, so the caller sends no line for it.
++// A piecer already in flight for the stop takes it again, and a stop whose run has moved on is dropped as taken.
++// Any failure to start reports false, so the stop goes to the orch as before.
++func (d *daemon) offerPiecer(ctx context.Context, now time.Time, stop piecerStop) bool {
++	seams := d.deps.Piecer
++	if seams.Shuttle == nil || seams.Resolve == nil || seams.Level == nil || stop.child.PairDir == "" {
++		return false
++	}
++	level, err := seams.Level(stop.slug)
++	if stopclass.Decide(stopclass.ActionPiecerStart, level, err == nil) != stopclass.VerdictLym {
++		return false
++	}
++	verbs := piecerVerbsAt(level)
++	if len(verbs) == 0 {
++		return false
++	}
++	current, _, err := ReadState(d.geom.StatePath)
++	if err != nil {
++		d.piecerFailures.Fail("state", "dobbyengine: the state record is unreadable; the stop goes to the orch", "slug", stop.slug, "error", err)
++		return false
++	}
++	d.piecerFailures.Recover("state", "dobbyengine: the state record reads again for the piecer", "slug", stop.slug)
++	if slices.ContainsFunc(current.Piecers, func(p PiecerState) bool { return p.Slug == stop.slug && p.Key == stop.key }) {
++		return true
++	}
++	if moved, read := d.stopMovedOn(stop.slug, placeOf(stop.child)); read && moved {
++		d.logLine(now, fmt.Sprintf("dropped the stale stop %s of %s: its run has moved on", stop.key, stop.slug))
++		return true
++	}
++	if err := d.startPiecer(now, stop, verbs); err != nil {
++		d.piecerFailures.Fail("start", "dobbyengine: a piecer did not start; the stop goes to the orch", "slug", stop.slug, "key", stop.key, "error", err)
++		return false
++	}
++	d.piecerFailures.Recover("start", "dobbyengine: piecers start again", "slug", stop.slug)
++	return true
++}
++
++// piecerVerbsAt returns the verbs whose settlement-table row gives them to lym at level.
++func piecerVerbsAt(level AutonomyLevel) []piecerVerb {
++	var open []piecerVerb
++	for _, verb := range piecerVerbs {
++		if lymActs(verb.action, level) {
++			open = append(open, verb)
++		}
++	}
++	return open
++}
++
++// piecerTakesStall reports whether a chase of stall at stop goes to a piecer.
++// Only an operational stall of a run's child does; a batten run's own stop is settled from the prime.
++func piecerTakesStall(stop severeStop, stall StallState) bool {
++	return !stop.battenRun && slices.Contains(piecerStallKinds, stall.Kind)
++}
++
++// placeOf returns where child stands.
++func placeOf(child ChildReading) StopPlace {
++	return StopPlace{State: child.State, Row: child.CurrentProducer, HistoryLen: child.HistoryLen, Repeats: child.LastRepeats}
++}
++
++// stopMovedOn reports whether the child of slug stands elsewhere than place, or no longer has a status file.
++// read is false when the child does not read, and the stop is then kept.
++func (d *daemon) stopMovedOn(slug string, place StopPlace) (moved, read bool) {
++	child, found, err := d.deps.RunNotices.ReadChild(slug)
++	if err != nil {
++		return false, false
++	}
++	return !found || placeOf(child) != place, true
++}
++
++// startPiecer launches a piecer on stop with verbs open to it and records it in the state record.
++// It reads beam.piecer and beam.piecer_timeout_min from the dobby's own beam.yaml at each start,
++// so a change of model takes effect on the next stop.
++// A record that cannot be written ends the piecer again, so no unrecorded piecer is left running.
++func (d *daemon) startPiecer(now time.Time, stop piecerStop, verbs []piecerVerb) error {
++	seams := d.deps.Piecer
++	cfg, err := d.deps.LoadConfig()
++	if err != nil {
++		return fmt.Errorf("load beam.yaml for the piecer's model: %w", err)
++	}
++	choice, err := seams.Resolve(cfg.Piecer)
++	if err != nil {
++		return fmt.Errorf("resolve the piecer's model %q: %w", cfg.Piecer, err)
++	}
++	engine, err := seams.Shuttle.EngineName(choice)
++	if err != nil {
++		return fmt.Errorf("resolve the piecer's engine: %w", err)
++	}
++	orch := ""
++	if d.deps.NearestOrch != nil {
++		if orch, err = d.deps.NearestOrch(); err != nil {
++			return fmt.Errorf("read the nearest live orch: %w", err)
++		}
++	}
++	dir := filepath.Join(d.geom.PiecerDir, stop.slug+"-"+pathSafe(stop.key))
++	// A directory left by an earlier piecer on the same stop holds its verdict, which this piecer must not be read as.
++	if err := os.RemoveAll(dir); err != nil {
++		return err
++	}
++	if err := os.MkdirAll(dir, 0o755); err != nil {
++		return err
++	}
++	verdictPath := filepath.Join(dir, piecerVerdictFile)
++	names := make([]string, len(verbs))
++	items := make([]string, len(verbs))
++	for i, verb := range verbs {
++		names[i] = verb.name
++		items[i] = fmt.Sprintf("- `%s`: %s", verb.name, fmt.Sprintf(verb.how, stop.child.PairDir, stop.slug))
++	}
++	prompt, err := PiecerPrompt(d.deps.StencilsDir, engine, PiecerPromptInput{
++		Slug: stop.slug, PairDir: stop.child.PairDir, Class: piecerClassWords(stop.class), Line: stop.line,
++		Verbs: strings.Join(items, "\n"), VerbNames: quotedNames(append(names, piecerVerbNone)),
++		VerdictPath: verdictPath, Parent: orch,
++	})
++	if err != nil {
++		return err
++	}
++	timeout := time.Duration(cfg.PiecerTimeoutMin) * time.Minute
++	guid, err := seams.Shuttle.Start(PiecerSpec(prompt, verdictPath, engine, choice, timeout))
++	if err != nil {
++		return fmt.Errorf("start the piecer: %w", err)
++	}
++	piecer := PiecerState{
++		Slug: stop.slug, Key: stop.key, Class: stop.class, Line: stop.line, Place: placeOf(stop.child), Verbs: names,
++		StrandGUID: guid, Dir: dir, Deadline: now.Add(timeout),
++	}
++	err = UpdateState(d.geom.StatePath, func(s *State) error {
++		s.Piecers = append(s.Piecers, piecer)
++		return nil
++	})
++	if err != nil {
++		d.stopPiecerStrand(guid)
++		return err
++	}
++	logger.Info("dobbyengine: a piecer started", "worktree", d.geom.WorktreeName, "slug", stop.slug, "key", stop.key, "strand", guid)
++	d.logLine(now, fmt.Sprintf("piecer started for %s %s %s", stop.slug, stop.class, stop.key))
++	return nil
++}
++
++// unsafePathChar matches a character a stop key may hold that an attempt directory's name does not.
++var unsafePathChar = regexp.MustCompile(`[^A-Za-z0-9-]`)
++
++// pathSafe returns key with every character that is not a letter, a digit or a dash replaced by a dash.
++func pathSafe(key string) string {
++	return unsafePathChar.ReplaceAllString(key, "-")
++}
++
++// quotedNames renders names as backticked names joined by commas.
++func quotedNames(names []string) string {
++	quoted := make([]string, len(names))
++	for i, name := range names {
++		quoted[i] = "`" + name + "`"
++	}
++	return strings.Join(quoted, ", ")
++}
++
++// piecerClassWords words the event class of a stop for the piecer's prompt.
++func piecerClassWords(class string) string {
++	if class == hubevents.ClassChase {
++		return "a chase of a stall nothing settled"
++	}
++	return "a run notice"
++}
++
++// piecerStep settles every piecer in flight, and keeps the loop out of its idle backoff while one runs.
++// A failure is logged once per episode and never fails the tick.
++func (d *daemon) piecerStep(ctx context.Context, now time.Time) {
++	if d.deps.Piecer.Shuttle == nil {
++		return
++	}
++	current, _, err := ReadState(d.geom.StatePath)
++	if err != nil {
++		d.piecerFailures.Fail("state", "dobbyengine: the state record is unreadable; no piecer is settled this tick", "error", err)
++		return
++	}
++	d.piecerFailures.Recover("state", "dobbyengine: the state record reads again for the piecer")
++	for _, piecer := range current.Piecers {
++		d.busy = true
++		d.settlePiecer(ctx, now, piecer)
++	}
++}
++
++// settlePiecer ends piecer once its verdict is written or its deadline has passed.
++// The deadline moves out by the time the piecer waited at usage limits.
++// A settled verdict records the piecer's call once the piecer is removed from the state record.
++// An escalate hands the stop on at once.
++// A verdict that does not read may be caught mid-write, so it hands the stop on only once the deadline has passed.
++// A piecer owing the orch a line retries the send on probe ticks only.
++func (d *daemon) settlePiecer(ctx context.Context, now time.Time, piecer PiecerState) {
++	if piecer.OwedLine != "" {
++		if d.probeDue {
++			d.sendOwedLine(ctx, piecer)
++		}
++		return
++	}
++	verdict, written, err := readPiecerVerdict(filepath.Join(piecer.Dir, piecerVerdictFile), piecer.Verbs)
++	switch {
++	case written && err == nil && verdict.Verdict == piecerSettled:
++		d.stopPiecerStrand(piecer.StrandGUID)
++		if d.dropPiecer(piecer) != nil {
++			return
++		}
++		d.recordPiecerSettle(ctx, piecer, verdict)
++		d.logLine(now, fmt.Sprintf("piecer settled %s %s with %s: %s", piecer.Slug, piecer.Key, verdict.Verb, oneLine(verdict.Why)))
++	case written && err == nil:
++		d.stopPiecerStrand(piecer.StrandGUID)
++		d.handOnPiecerStop(ctx, now, piecer, "the piecer escalated: "+verdict.Question)
++	case now.Before(d.agentDeadline(d.deps.Piecer.Shuttle, piecer.StrandGUID, piecer.Deadline, now)):
++	case written:
++		d.stopPiecerStrand(piecer.StrandGUID)
++		d.handOnPiecerStop(ctx, now, piecer, "the piecer's verdict does not read: "+err.Error())
++	default:
++		d.stopPiecerStrand(piecer.StrandGUID)
++		d.handOnPiecerStop(ctx, now, piecer, "the piecer wrote no verdict by its deadline")
++	}
++}
++
++// readPiecerVerdict reads the verdict at path and reports whether it is written.
++// It refuses a verdict other than settled or escalate, and an escalate with no question.
++// It refuses a settled verdict with no why, or with a verb that is neither in verbs nor none.
++func readPiecerVerdict(path string, verbs []string) (PiecerVerdict, bool, error) {
++	raw, err := os.ReadFile(path)
++	if errors.Is(err, fs.ErrNotExist) {
++		return PiecerVerdict{}, false, nil
++	}
++	if err != nil {
++		return PiecerVerdict{}, true, err
++	}
++	var verdict PiecerVerdict
++	if err := yaml.Unmarshal(raw, &verdict); err != nil {
++		return PiecerVerdict{}, true, err
++	}
++	switch verdict.Verdict {
++	case piecerSettled:
++		if strings.TrimSpace(verdict.Why) == "" {
++			return verdict, true, errors.New("a settled verdict names no why")
++		}
++		if verdict.Verb != piecerVerbNone && !slices.Contains(verbs, verdict.Verb) {
++			return verdict, true, fmt.Errorf("a settled verdict names the verb %q, which is none of %s", verdict.Verb, quotedNames(append(slices.Clone(verbs), piecerVerbNone)))
++		}
++	case piecerEscalate:
++		if strings.TrimSpace(verdict.Question) == "" {
++			return verdict, true, errors.New("an escalate verdict names no question for the orch")
++		}
++	default:
++		return verdict, true, fmt.Errorf("the verdict %q is neither %s nor %s", verdict.Verdict, piecerSettled, piecerEscalate)
++	}
++	return verdict, true, nil
++}
++
++// recordPiecerSettle records the piecer's call as a lym-settle event with the piecer as actor.
++// The event goes to the batched report when the dobby's beam.orch_wake_batched lists lym-settle at the run's level.
++// Otherwise, or when the batched append fails, a line names the call to the orch at once.
++// The event then records a wake when that line was sent.
++// It stays batched when the line was not sent, so the next report lists the call.
++func (d *daemon) recordPiecerSettle(ctx context.Context, piecer PiecerState, verdict PiecerVerdict) {
++	what := fmt.Sprintf("the piecer settled the %s %s with %s", piecer.Class, piecer.Key, verdict.Verb)
++	draft := hubevents.Draft{
++		Actor: agentname.RolePiecer, Entry: hubevents.Entry{Slug: piecer.Slug}, Kind: hubevents.KindSettle,
++		What: what, Why: verdict.Why, Class: hubevents.ClassLymSettle, Beam: d.geom.WorktreeName,
++	}
++	if d.deps.RecordEvents != nil && d.deliversBatched(piecer.Slug, hubevents.ClassLymSettle) {
++		batched := draft
++		batched.Delivery = hubevents.DeliveryBatched
++		if d.deps.RecordEvents(batched) == nil {
++			return
++		}
++	}
++	line := fmt.Sprintf("%s %s: %s: %s", piecerLinePrefix, piecer.Slug, what, oneLine(verdict.Why))
++	draft.Delivery = hubevents.DeliveryWake
++	if err := d.sendPiecerLine(ctx, piecer, line); err != nil {
++		logger.Warn("dobbyengine: the line of a stop a piecer settled did not reach the orch", "slug", piecer.Slug, "key", piecer.Key, "error", err)
++		draft.Delivery = hubevents.DeliveryBatched
++	}
++	if d.deps.RecordEvents != nil {
++		_ = d.deps.RecordEvents(draft)
++	}
++}
++
++// handOnPiecerStop sends the stop of piecer on to the orch with reason, or drops it when its run has moved on.
++// The line is stored in the piecer's record before it is sent, so a send that fails is tried again on the next tick.
++// A chased stall's chase counts from the hand-on, so its severe post comes one chase interval after the orch got it.
++func (d *daemon) handOnPiecerStop(ctx context.Context, now time.Time, piecer PiecerState, reason string) {
++	if moved, read := d.stopMovedOn(piecer.Slug, piecer.Place); read && moved {
++		_ = d.dropPiecer(piecer)
++		d.logLine(now, fmt.Sprintf("dropped the stale stop %s of %s after its piecer: its run has moved on", piecer.Key, piecer.Slug))
++		return
++	}
++	piecer.OwedLine = piecer.Line + "; " + oneLine(reason)
++	err := UpdateState(d.geom.StatePath, func(s *State) error {
++		for i := range s.Piecers {
++			if s.Piecers[i].Slug == piecer.Slug && s.Piecers[i].Key == piecer.Key {
++				s.Piecers[i].OwedLine = piecer.OwedLine
++			}
++		}
++		if piecer.Class != hubevents.ClassChase {
++			return nil
++		}
++		run := s.Runs[piecer.Slug]
++		for i := range run.Severe.Stalls {
++			if run.Severe.Stalls[i].Key == piecer.Key {
++				run.Severe.Stalls[i].ChasedAt = now
++			}
++		}
++		if s.Runs != nil {
++			s.Runs[piecer.Slug] = run
++		}
++		return nil
++	})
++	if err != nil {
++		d.piecerFailures.Fail("record", "dobbyengine: a piecer's hand-on could not be recorded; the next tick tries again", "slug", piecer.Slug, "error", err)
++		return
++	}
++	d.piecerFailures.Recover("record", "dobbyengine: piecer hand-ons are recorded again", "slug", piecer.Slug)
++	d.logLine(now, fmt.Sprintf("piecer handed %s %s on to the orch: %s", piecer.Slug, piecer.Key, oneLine(reason)))
++	d.sendOwedLine(ctx, piecer)
++}
++
++// sendOwedLine sends the line piecer owes the orch, records its event as a wake and drops the piecer.
++// A send that fails is tried again on the next probe tick, and only a failure on a probe tick counts as an attempt,
++// so the piecerPostAttempts bound spans probe ticks rather than the fast scheduling ticks.
++// The line is dropped once the attempts are spent.
++func (d *daemon) sendOwedLine(ctx context.Context, piecer PiecerState) {
++	err := d.sendPiecerLine(ctx, piecer, piecer.OwedLine)
++	if err == nil {
++		kind := hubevents.KindRunNotice
++		if piecer.Class == hubevents.ClassChase {
++			kind = hubevents.KindChase
++		}
++		_ = d.recordRunEvent(kind, piecer.Slug, eventText(piecer.OwedLine), piecer.Class, hubevents.DeliveryWake)
++		_ = d.dropPiecer(piecer)
++		return
++	}
++	if !d.probeDue {
++		logger.Warn("dobbyengine: a stop a piecer handed on did not reach the orch; the next probe tick tries again", "slug", piecer.Slug, "key", piecer.Key, "error", err)
++		return
++	}
++	piecer.Attempts++
++	logger.Warn("dobbyengine: a stop a piecer handed on did not reach the orch", "slug", piecer.Slug, "key", piecer.Key, "attempt", piecer.Attempts, "error", err)
++	if piecer.Attempts >= piecerPostAttempts {
++		logger.Warn("dobbyengine: a stop a piecer handed on is dropped", "slug", piecer.Slug, "key", piecer.Key, "attempts", piecer.Attempts)
++		_ = d.dropPiecer(piecer)
++		return
++	}
++	updateErr := UpdateState(d.geom.StatePath, func(s *State) error {
++		for i := range s.Piecers {
++			if s.Piecers[i].Slug == piecer.Slug && s.Piecers[i].Key == piecer.Key {
++				s.Piecers[i].Attempts = piecer.Attempts
++			}
++		}
++		return nil
++	})
++	if updateErr != nil {
++		logger.Warn("dobbyengine: a piecer's post attempts could not be recorded", "slug", piecer.Slug, "error", updateErr)
++	}
++}
++
++// sendPiecerLine sends line about the stop of piecer to the orch, by the seam its class's lines go through.
++func (d *daemon) sendPiecerLine(ctx context.Context, piecer PiecerState, line string) error {
++	if piecer.Class == hubevents.ClassChase {
++		if d.deps.Severe.Orch == nil {
++			return ErrNoOrchStrand
++		}
++		return d.deps.Severe.Orch(ctx, piecer.Slug, line)
++	}
++	if d.deps.RunNotices.Post == nil {
++		return ErrNoOrchStrand
++	}
++	return d.deps.RunNotices.Post(ctx, piecer.Slug, line)
++}
++
++// piecerInFlight reports whether a piecer works on the stop key of slug, or has yet to hand it on.
++// A state record that does not read counts as none.
++func (d *daemon) piecerInFlight(slug, key string) bool {
++	current, _, err := ReadState(d.geom.StatePath)
++	if err != nil {
++		return false
++	}
++	return slices.ContainsFunc(current.Piecers, func(p PiecerState) bool { return p.Slug == slug && p.Key == key })
++}
++
++// dropPiecer removes piecer from the state record and returns the error of a failed write, after logging it as a Warn.
++// The next tick settles the piecer again.
++func (d *daemon) dropPiecer(piecer PiecerState) error {
++	err := UpdateState(d.geom.StatePath, func(s *State) error {
++		s.Piecers = slices.DeleteFunc(s.Piecers, func(p PiecerState) bool { return p.Slug == piecer.Slug && p.Key == piecer.Key })
++		return nil
++	})
++	if err != nil {
++		logger.Warn("dobbyengine: a piecer could not be dropped from the state record", "slug", piecer.Slug, "key", piecer.Key, "error", err)
++	}
++	return err
++}
++
++// stopPiecerStrand ends a piecer's strand; a failure is logged, since the piecer ends on its own at its timeout.
++func (d *daemon) stopPiecerStrand(guid string) {
++	if err := d.deps.Piecer.Shuttle.StopStrand(guid); err != nil {
++		logger.Warn("dobbyengine: a piecer's strand did not stop", "worktree", d.geom.WorktreeName, "strand", guid, "error", err)
++	}
++}
+diff --git a/internal/dobbyengine/piecer_test.go b/internal/dobbyengine/piecer_test.go
+new file mode 100644
+index 000000000..ad7291c5c
+--- /dev/null
++++ b/internal/dobbyengine/piecer_test.go
+@@ -0,0 +1,298 @@
++// piecer_test.go pins the piecer over the run notice and severe harnesses.
++// It covers when a run notice or a chase goes to a piecer in place of the orch.
++// It also covers how a piecer's verdict, its deadline and a run that moved on end its stop.
++
++package dobbyengine
++
++import (
++	"errors"
++	"fmt"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/hubevents"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/stencilkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// piecerFake is what the piecer's seams of one test report, and what they were asked.
++type piecerFake struct {
++	shuttle *tidyShuttleFake
++	level   AutonomyLevel
++	// timeoutMin is the beam.piecer_timeout_min the dobby reads.
++	timeoutMin int
++	// events are the hub events the dobby recorded, as kind/actor/class/delivery.
++	events []string
++}
++
++// wirePiecer gives the harness's dobby the piecer's seams, every run at level and lym settles batched.
++func wirePiecer(t *testing.T, h *passHarness, level AutonomyLevel) *piecerFake {
++	t.Helper()
++	stencils := filepath.Join(t.TempDir(), "stencils")
++	stencilkit.SeedInto(t, stencils)
++	p := &piecerFake{shuttle: &tidyShuttleFake{}, level: level, timeoutMin: 10}
++	readLevel := func(string) (AutonomyLevel, error) { return p.level, nil }
++	h.d.deps.StencilsDir = stencils
++	h.d.geom.PiecerDir = filepath.Join(t.TempDir(), PiecerDirName)
++	h.d.deps.Piecer = PiecerDeps{
++		Shuttle: p.shuttle,
++		Resolve: func(string) (shuttleengine.ModelChoice, error) {
++			return shuttleengine.ModelChoice{Engine: "claude"}, nil
++		},
++		Level: readLevel,
++	}
++	h.d.deps.Report.Level = readLevel
++	load := h.d.deps.LoadConfig
++	h.d.deps.LoadConfig = func() (Config, error) {
++		cfg, err := load()
++		cfg.Piecer, cfg.PiecerTimeoutMin, cfg.OrchWakeBatched = "haiku", p.timeoutMin, "landing,lym-settle"
++		return cfg, err
++	}
++	h.d.deps.RecordEvents = func(drafts ...hubevents.Draft) error {
++		for _, draft := range drafts {
++			p.events = append(p.events, fmt.Sprintf("%s/%s/%s/%s", draft.Kind, draft.Actor, draft.Class, draft.Delivery))
++		}
++		return nil
++	}
++	return p
++}
++
++// piecers returns the piecers the harness's state record holds.
++func piecers(h *passHarness) []PiecerState {
++	h.t.Helper()
++	current, _, err := ReadState(h.d.geom.StatePath)
++	if err != nil {
++		h.t.Fatalf("ReadState() = %v; want nil", err)
++	}
++	return current.Piecers
++}
++
++// writeVerdict writes body as the verdict of the one piecer in flight.
++func writeVerdict(h *passHarness, body string) {
++	h.t.Helper()
++	inFlight := piecers(h)
++	if len(inFlight) != 1 {
++		h.t.Fatalf("piecers in flight = %d; want 1", len(inFlight))
++	}
++	if err := os.WriteFile(filepath.Join(inFlight[0].Dir, piecerVerdictFile), []byte(body), 0o644); err != nil {
++		h.t.Fatalf("WriteFile() = %v; want nil", err)
++	}
++}
++
++func TestPiecer_RunNotice(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const runNoticeWake = "run-notice//run-notice/wake"
++	tests := []struct {
++		name  string
++		level AutonomyLevel
++		// verdict is the piecer's verdict file, written after its start; empty writes none.
++		verdict string
++		// after acts between the verdict and the tick that settles the piecer.
++		after func(h *passHarness, f *noticeFake)
++		// started is how many piecers start; tail is how the one notice the orch gets ends, empty for none.
++		started int
++		tail    string
++		events  []string
++	}{
++		{
++			name: "AtHaltsTheNoticeGoesToTheOrchAndNoPiecerStarts", level: AutonomyHalts,
++			tail: "history 0", events: []string{runNoticeWake},
++		},
++		{
++			name: "ASettledVerdictRecordsThePiecersCallAsABatchedLymSettle", level: AutonomyFull,
++			verdict: "verdict: settled\nverb: respawn\nwhy: the driver strand had died; lym loom start brought it back\n",
++			started: 1, events: []string{"settle/piecer/lym-settle/batched"},
++		},
++		{
++			name: "AnEscalateSendsTheNoticeOnWithItsQuestion", level: AutonomyFull,
++			verdict: "verdict: escalate\nwhy: the driver dies at once\nquestion: Hold the run or file a selfreport? I recommend the hold.\n",
++			started: 1, tail: "; the piecer escalated: Hold the run or file a selfreport? I recommend the hold.", events: []string{runNoticeWake},
++		},
++		{
++			name: "APiecerPastItsDeadlineHandsTheStopOn", level: AutonomyFull,
++			after:   func(h *passHarness, _ *noticeFake) { h.advance(11 * time.Minute) },
++			started: 1, tail: "; the piecer wrote no verdict by its deadline", events: []string{runNoticeWake},
++		},
++		{
++			name: "AVerbTheTableDidNotOpenHandsTheStopOn", level: AutonomyFull,
++			verdict: "verdict: settled\nverb: cancel\nwhy: the run is stuck\n",
++			after:   func(h *passHarness, _ *noticeFake) { h.advance(11 * time.Minute) },
++			started: 1, tail: "; the piecer's verdict does not read: a settled verdict names the verb \"cancel\", which is none of `resume`, `respawn`, `nudge`, `goto`, `hold`, `none`",
++			events: []string{runNoticeWake},
++		},
++		{
++			name: "AStopWhoseRunMovedOnIsDroppedAfterItsEscalate", level: AutonomyFull,
++			verdict: "verdict: escalate\nwhy: unsure\nquestion: Resume it?\n",
++			after:   func(_ *passHarness, f *noticeFake) { f.child.HistoryLen = 5 },
++			started: 1,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			h, f := newNoticeHarness(t)
++			p := wirePiecer(t, h, tt.level)
++			f.alive = false
++			h.advance(driverStartGrace)
++			h.tick(true)
++			if got := len(p.shuttle.started); got != tt.started {
++				t.Fatalf("piecers started = %d; want %d", got, tt.started)
++			}
++			if tt.started > 0 {
++				spec := p.shuttle.started[0]
++				if spec.Role != PiecerRole || !strings.Contains(spec.Prompt, "[dobby notice] task: running at Plan-Write; driver strand is dead") {
++					t.Errorf("piecer spec role %q, prompt naming the notice %v; want %q and true", spec.Role, strings.Contains(spec.Prompt, "[dobby notice]"), PiecerRole)
++				}
++				if got := h.runNotices(); len(got) != 0 {
++					t.Errorf("run notices while the piecer works = %q; want none", got)
++				}
++				if tt.verdict != "" {
++					writeVerdict(h, tt.verdict)
++				}
++				if tt.after != nil {
++					tt.after(h, f)
++				}
++				h.tick(true)
++				if left := piecers(h); len(left) != 0 {
++					t.Errorf("piecers left = %+v; want none", left)
++				}
++				if len(p.shuttle.stopped) != 1 {
++					t.Errorf("strands stopped = %q; want the piecer's", p.shuttle.stopped)
++				}
++			}
++			notices := h.runNotices()
++			switch {
++			case tt.tail == "" && len(notices) != 0:
++				t.Errorf("run notices = %q; want none", notices)
++			case tt.tail != "" && (len(notices) != 1 || !strings.HasSuffix(notices[0], tt.tail)):
++				t.Errorf("run notices = %q; want one ending %q", notices, tt.tail)
++			}
++			if diff := cmp.Diff(tt.events, p.events); diff != "" {
++				t.Errorf("events mismatch (-want +got):\n%s", diff)
++			}
++		})
++	}
++}
++
++func TestPiecer_AVerdictThatDoesNotParseWaitsForTheDeadline(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	h, f := newNoticeHarness(t)
++	p := wirePiecer(t, h, AutonomyFull)
++	f.alive = false
++	h.advance(driverStartGrace)
++	h.tick(true)
++	writeVerdict(h, "verdict: [settled\n")
++	h.tick(true)
++	if len(piecers(h)) != 1 || len(p.shuttle.stopped) != 0 || len(h.runNotices()) != 0 {
++		t.Fatalf("piecers left %d, strands stopped %q, notices %q before the deadline; want 1, none and none",
++			len(piecers(h)), p.shuttle.stopped, h.runNotices())
++	}
++	h.advance(11 * time.Minute)
++	h.tick(true)
++	if notices := h.runNotices(); len(notices) != 1 || !strings.Contains(notices[0], "; the piecer's verdict does not read: ") {
++		t.Errorf("run notices after the deadline = %q; want one naming the unread verdict", notices)
++	}
++}
++
++func TestPiecer_ChaseOfAnUnsettledHalt(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		// run sets the child up and drives the chase to its end.
++		run func(t *testing.T, h *passHarness, f *noticeFake, s *severeFake, p *piecerFake)
++	}{
++		{
++			name: "AnUnsettledHaltGoesToAPiecerAndReachesTheOrchOnItsEscalate",
++			run: func(t *testing.T, h *passHarness, f *noticeFake, s *severeFake, p *piecerFake) {
++				p.timeoutMin = 30
++				stoppedAt(h, f, "blocked", "Code-Review")
++				h.tick(true)
++				h.probeAfter(11 * time.Minute)
++				if len(p.shuttle.started) != 1 || len(s.orch) != 0 {
++					t.Fatalf("piecers started %d, orch lines %q at the chase; want 1 and none", len(p.shuttle.started), s.orch)
++				}
++
++				// The chase's severe post would fall due here, but the piecer still works on the stall.
++				h.probeAfter(15 * time.Minute)
++				if len(s.slack) != 0 || len(s.orch) != 0 {
++					t.Fatalf("Slack posts %q, orch lines %q while the piecer works; want none", s.slack, s.orch)
++				}
++
++				writeVerdict(h, "verdict: escalate\nwhy: the stop names a review finding\nquestion: Rule on the finding?\n")
++				h.tick(true)
++				if len(s.orch) != 1 || !strings.HasPrefix(s.orch[0], chasePrefix+" task unsettled-Code-Review-4-0:") || !strings.HasSuffix(s.orch[0], "; the piecer escalated: Rule on the finding?") {
++					t.Fatalf("orch lines = %q; want the chase line with the piecer's question", s.orch)
++				}
++
++				// The severe post counts its chase interval from the hand-on.
++				h.probeAfter(5 * time.Minute)
++				if len(s.slack) != 0 {
++					t.Fatalf("Slack posts five minutes after the hand-on = %q; want none", s.slack)
++				}
++				h.probeAfter(6 * time.Minute)
++				if len(s.slack) != 1 {
++					t.Errorf("Slack posts eleven minutes after the hand-on = %q; want one", s.slack)
++				}
++			},
++		},
++		{
++			name: "AHaltHandedToTheOrchIsChasedToTheOrchAndStartsNoPiecer",
++			run: func(t *testing.T, h *passHarness, f *noticeFake, s *severeFake, p *piecerFake) {
++				haltAt(h, f, "Code-Review/k1", "orch")
++				h.probeAfter(11 * time.Minute)
++				if len(p.shuttle.started) != 0 || len(s.orch) != 1 || !strings.HasPrefix(s.orch[0], chasePrefix+" task Code-Review/k1:") {
++					t.Errorf("piecers started %d, orch lines %q; want 0 and the halt's chase line", len(p.shuttle.started), s.orch)
++				}
++			},
++		},
++		{
++			name: "AnAgentsOpenQuestionIsChasedToTheOrchAndStartsNoPiecer",
++			run: func(t *testing.T, h *passHarness, f *noticeFake, s *severeFake, p *piecerFake) {
++				f.child = ChildReading{State: childStateRunning, CurrentProducer: "Code-Fix", Modified: h.clock.now(), PairDir: "/wt/task"}
++				s.questions = []QuestionReading{{ID: 7, From: "ly:task:driver", Asked: h.clock.now()}}
++				h.probeAfter(11 * time.Minute)
++				if len(p.shuttle.started) != 0 || len(s.orch) != 1 || !strings.HasPrefix(s.orch[0], chasePrefix+" task question-7:") {
++					t.Errorf("piecers started %d, orch lines %q; want 0 and the question's chase line", len(p.shuttle.started), s.orch)
++				}
++			},
++		},
++		{
++			name: "AStopHandedOnWhileTheOrchIsUnreachableSurvivesFastTicksAndIsSentOnAProbeTick",
++			run: func(t *testing.T, h *passHarness, f *noticeFake, s *severeFake, p *piecerFake) {
++				stoppedAt(h, f, "blocked", "Code-Review")
++				h.tick(true)
++				h.probeAfter(11 * time.Minute)
++				writeVerdict(h, "verdict: escalate\nwhy: unsure\nquestion: Rule on the finding?\n")
++				down := errors.New("orch down")
++				s.orchFails = []error{down, down, down, down, down}
++				for range 4 {
++					h.tick(false)
++				}
++				h.tick(true)
++				s.orchFails = nil
++				h.tick(true)
++				if len(s.orch) != 1 || !strings.HasSuffix(s.orch[0], "; the piecer escalated: Rule on the finding?") {
++					t.Errorf("orch lines = %q; want the one chase line with the piecer's question", s.orch)
++				}
++			},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			h, f, s := newSevereHarness(t)
++			s.level = AutonomyFull
++			p := wirePiecer(t, h, AutonomyFull)
++			tt.run(t, h, f, s, p)
++		})
++	}
++}
+diff --git a/internal/dobbyengine/runnotice.go b/internal/dobbyengine/runnotice.go
+index 5b27c1def..89dc565f8 100644
+--- a/internal/dobbyengine/runnotice.go
++++ b/internal/dobbyengine/runnotice.go
+@@ -1,7 +1,8 @@
+ // runnotice.go implements the run notices dobby sends for the running child of each run it drives:
+ // a dead driver, a usage limit, an API-error stall and a quiet child.
+ // It decides each condition on a probe tick and keeps the episode keys of the notices sent in the run's marker.
+-// It posts each notice through the run notices' Post seam, or leaves it to the batched report.
++// It gives each notice to a piecer where the settlement table lets one take it.
++// It posts any other notice through the run notices' Post seam, or leaves it to the batched report.
+ 
+ package dobbyengine
+ 
+@@ -260,7 +261,9 @@ func (d *daemon) runNotice(ctx context.Context, now time.Time, slug string, memo
+ 		return
+ 	}
+ 	line := renderRunNotice(slug, conditionText(finding, child), child, memory.Since)
+-	if d.batchEvent(hubevents.KindRunNotice, slug, eventText(line), hubevents.ClassRunNotice) || d.deliverRunNotice(ctx, slug, key, finding.condition, line) {
++	piecer := piecerStop{slug: slug, key: key, class: hubevents.ClassRunNotice, line: line, child: child}
++	if d.offerPiecer(ctx, now, piecer) || d.batchEvent(hubevents.KindRunNotice, slug, eventText(line), hubevents.ClassRunNotice) ||
++		d.deliverRunNotice(ctx, slug, key, finding.condition, line) {
+ 		kept = append(kept, key)
+ 	}
+ }
+diff --git a/internal/dobbyengine/seam_enforcement_test.go b/internal/dobbyengine/seam_enforcement_test.go
+index 8e65a6675..d3b489757 100644
+--- a/internal/dobbyengine/seam_enforcement_test.go
++++ b/internal/dobbyengine/seam_enforcement_test.go
+@@ -19,6 +19,7 @@ import (
+ // dobbyengineAllowedImports are the only non-stdlib import paths production code in this package may use.
+ var dobbyengineAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/agentconfig",
++	"github.com/Knatte18/loomyard/internal/agentname",
+ 	"github.com/Knatte18/loomyard/internal/beamsetting",
+ 	"github.com/Knatte18/loomyard/internal/boardengine",
+ 	"github.com/Knatte18/loomyard/internal/configengine",
+diff --git a/internal/dobbyengine/severe.go b/internal/dobbyengine/severe.go
+index 697c4869d..9438b1065 100644
+--- a/internal/dobbyengine/severe.go
++++ b/internal/dobbyengine/severe.go
+@@ -567,6 +567,8 @@ func (d *daemon) readQuestionStalls(ctx context.Context, now time.Time, slug str
+ 
+ // chaseStall sends stall its chase line once it has stood chaseAfter.
+ // An arbiter stall is chased once it has stood driverStartGrace, and a gate or verify stall at once.
++// A piecer takes the chase of an operational stall in place of the line, where the settlement table gives it one.
++// No severe post goes while the piecer works on it.
+ // Under full autonomy a chase that finds no orch strand counts as sent, so the post still follows.
+ // Such a chase records no chase event, since its line reached no one.
+ // Under full autonomy it posts the stall as severe once the chase has stood chaseAfter more.
+@@ -593,6 +595,10 @@ func (d *daemon) chaseStall(ctx context.Context, now time.Time, slug string, lev
+ 			return
+ 		}
+ 		line := d.chaseLine(now, slug, stop, *stall)
++		if piecerTakesStall(stop, *stall) && d.offerPiecer(ctx, now, piecerStop{slug: slug, key: stall.Key, class: hubevents.ClassChase, line: line, child: child}) {
++			stall.ChasedAt = now
++			return
++		}
+ 		err := d.sendOrch(ctx, slug, line)
+ 		if err == nil || (lymActs(stopclass.ActionSeverePost, level) && errors.Is(err, ErrNoOrchStrand)) {
+ 			stall.ChasedAt = now
+@@ -603,7 +609,7 @@ func (d *daemon) chaseStall(ctx context.Context, now time.Time, slug string, lev
+ 		return
+ 	}
+ 	if stall.PostedAt.IsZero() {
+-		if !lymActs(stopclass.ActionSeverePost, level) || slowKind(stall.Kind) || stood(stall.ChasedAt) < chaseAfter {
++		if !lymActs(stopclass.ActionSeverePost, level) || slowKind(stall.Kind) || stood(stall.ChasedAt) < chaseAfter || d.piecerInFlight(slug, stall.Key) {
+ 			return
+ 		}
+ 		postLine := stallPostLine(now, slug, child, *stall)
+diff --git a/internal/dobbyengine/state.go b/internal/dobbyengine/state.go
+index d9bd6ea43..738c2acff 100644
+--- a/internal/dobbyengine/state.go
++++ b/internal/dobbyengine/state.go
+@@ -43,6 +43,8 @@ type State struct {
+ 	LandedSinceDescribe []string `json:"landed_since_describe,omitempty"`
+ 	// Describe is the describer agent in flight, nil when none is.
+ 	Describe *DescribeState `json:"describe,omitempty"`
++	// Piecers are the piecers in flight, and those whose stop still owes the orch its line.
++	Piecers []PiecerState `json:"piecers,omitempty"`
+ 	// LandNotices is the memory of the landing notices of the runs seen ahead of their Land row, keyed by slug.
+ 	LandNotices map[string]LandNoticeState `json:"land_notices,omitempty"`
+ 	// Watches is the run watch's memory, keyed by slug.
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index 2ea3a0e97..affa440e3 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -19,6 +19,8 @@ halt_chase_min: 10  # under beam.autonomy halts or full, the minutes a halt hand
+ intake_interval_min: 60  # while the prime's beam.autonomy is full, the minutes between two listings of the hub repository's open issues by the prime's dobby on the prime's owner machine; a listing holding an issue written wholly by the hub's own GitHub token starts the intake agent over those issues alone; only the prime's value applies; at least 5
+ orch_wake_batched: "landing,lym-settle"  # the event classes of a run under beam.autonomy full whose parent is this worktree that reach the orch in this worktree's dobby's batched report instead of waking it at once, as one comma-separated text of run-notice, landing and lym-settle; "" batches none; a hand-back, a chase, a gate-hold notice and a motif run's Sketch line always wake the orch; read from this worktree's beam.yaml alone, never a task's run_settings
+ report_batch_min: 60  # the minutes between two batched reports of this worktree's dobby; each lists every batched event of its runs not yet reported, and none goes while there is none; at least 1
++piecer: "haiku"  # the model-spec of the piecer, the cold agent this worktree's dobby starts under beam.autonomy full for each run notice and each chase of an operational stop of its runs, in place of waking the orch; a cheap model fits, since the piecer reads only its stop and never takes a content or design call; set sonnet here to give it a stronger model; read from this worktree's beam.yaml alone at each start
++piecer_timeout_min: 10  # the minutes one piecer may run, not counting its waits at a usage limit, before dobby stops it and sends its stop on to the orch; at least 1
+ triage_wait_h: 24  # the hours a covered note waits since its creation before this worktree's dobby lists it to the orch as due for triage; each dobby reads its own worktree's value, and the orch reads its own worktree's value; at least 1
+ triage_cadence: "batch"  # per task: when the orch is sent a note the triage covers: immediate (as soon as it is filed), batch (together, once a covered note has waited beam.triage_batch_min minutes or beam.triage_batch_count fresh covered notes are waiting) or off (never); decided like beam.pull_request
+ triage_types: "bug"  # per task: the type labels the triage covers, as one comma-separated text such as "bug,enhancement"; decided like beam.pull_request
+diff --git a/internal/hubgeom/dobbygeom.go b/internal/hubgeom/dobbygeom.go
+index 1b8302588..ec7542753 100644
+--- a/internal/hubgeom/dobbygeom.go
++++ b/internal/hubgeom/dobbygeom.go
+@@ -67,6 +67,7 @@ func DobbyGeometry(prime *lymcwd.Location, worktree string) (dobbyengine.Geometr
+ 		PrimeLogPath:   filepath.Join(DobbyBeamDir(prime), dobbyengine.LogFileName),
+ 		TidyDir:        filepath.Join(beamDir, dobbyengine.TidyDirName),
+ 		DescribeDir:    filepath.Join(beamDir, dobbyengine.DescribeDirName),
++		PiecerDir:      filepath.Join(beamDir, dobbyengine.PiecerDirName),
+ 		PrimeRunsDir:   shedrun.RunsRoot(prime),
+ 		LymExecutable:  executable,
+ 		MoveRecords:    moveRecords,
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index a8389174a..1a4bb9b0d 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -934,6 +934,7 @@ func (fz *Finalize) readConfigBeforeMerge() {
+ // Each named key comes with its base, tip and parent values;
+ // a file that changes no key, such as a comments-only edit, and a key the parent already holds are not named.
+ // beam.autonomy, the four beam.triage_ keys, beam.orch_wake_batched and beam.report_batch_min are never named either.
++// Nor are beam.piecer and beam.piecer_timeout_min.
+ // Each is the worktree's own setting, so a child's value is never meant for its parent.
+ // A beam's landing also leaves out beam.account and beam.task_account.
+ // A new beam drops the values its file holds before its first mark.
+@@ -959,7 +960,7 @@ func (fz *Finalize) configChangeNotice() string {
+ 		return strings.Join(strings.Fields(line), " ")
+ 	}
+ 
+-	unnamedBeamKeys := []string{beamsetting.AutonomyKey, beamsetting.TriageCadenceKey, beamsetting.TriageTypesKey, beamsetting.TriageBatchMinKey, beamsetting.TriageBatchCountKey, beamsetting.OrchWakeBatchedKey, beamsetting.ReportBatchMinKey}
++	unnamedBeamKeys := []string{beamsetting.AutonomyKey, beamsetting.TriageCadenceKey, beamsetting.TriageTypesKey, beamsetting.TriageBatchMinKey, beamsetting.TriageBatchCountKey, beamsetting.OrchWakeBatchedKey, beamsetting.ReportBatchMinKey, beamsetting.PiecerKey, beamsetting.PiecerTimeoutMinKey}
+ 	if fz.deps.PullRequest.BeamRecord != nil {
+ 		unnamedBeamKeys = append(unnamedBeamKeys, beamsetting.AccountKey, beamsetting.TaskAccountKey)
+ 	}
+diff --git a/internal/shuttleparity/producers_test.go b/internal/shuttleparity/producers_test.go
+index b0f325ad1..0d2c95527 100644
+--- a/internal/shuttleparity/producers_test.go
++++ b/internal/shuttleparity/producers_test.go
+@@ -108,6 +108,7 @@ func producers(t *testing.T, fx parityFixture) []producer {
+ 		{"internal/loomcli#driverSpec", buildDriver},
+ 		{"internal/dobbyengine#TidySpec", buildBoardTidy},
+ 		{"internal/dobbyengine#BeamDescribeSpec", buildBeamDescribe},
++		{"internal/dobbyengine#PiecerSpec", buildPiecer},
+ 		{"internal/intakeagent#Spec", buildIntakeAgent},
+ 		{"internal/mergeresolve#buildConflictSpec", buildConflict},
+ 		{"internal/shedarbiter#Spec", buildArbiter},
+@@ -379,6 +380,27 @@ func buildBeamDescribe(fx parityFixture, engine string) (shuttleengine.Spec, err
+ 	}), nil
+ }
+ 
++func buildPiecer(fx parityFixture, engine string) (shuttleengine.Spec, error) {
++	env := fx.env
++	prompt, err := dobbyengine.PiecerPrompt(env.StencilsDir, engine, dobbyengine.PiecerPromptInput{
++		Slug:        env.Slug,
++		PairDir:     standInPath(env, "pair"),
++		Class:       "a run notice",
++		Line:        "[dobby notice] stand-in: running at Plan-Write; driver strand is dead",
++		Verbs:       "- `resume`: the stand-in verb",
++		VerbNames:   "`resume`, `none`",
++		VerdictPath: standInPath(env, "piecer-verdict.yaml"),
++		Parent:      env.ParentName,
++	})
++	if err != nil {
++		return shuttleengine.Spec{}, err
++	}
++	return promptSpec(engine, prompt, shuttleengine.Spec{
++		ConfigRole: agentconfig.RolePiecer,
++		Role:       dobbyengine.PiecerRole,
++	}), nil
++}
++
+ func buildConflict(fx parityFixture, engine string) (shuttleengine.Spec, error) {
+ 	env := fx.env
+ 	skills, err := languageSkillsOf(env)
+diff --git a/internal/stopclass/actions.go b/internal/stopclass/actions.go
+index b4d13be45..55f78fbc2 100644
+--- a/internal/stopclass/actions.go
++++ b/internal/stopclass/actions.go
+@@ -90,6 +90,18 @@ const (
+ 	ActionTacklerHandBack Action = "tackler-hand-back"
+ 	// ActionLandingRerun is lym re-running a landing halted on transient failures only.
+ 	ActionLandingRerun Action = "landing-rerun"
++	// ActionPiecerStart is the dobby starting a cold piecer for a run notice or a chase in place of the orch's wake.
++	ActionPiecerStart Action = "piecer-start"
++	// ActionPiecerResume is a piecer resuming a run with `lym loom resume`.
++	ActionPiecerResume Action = "piecer-resume"
++	// ActionPiecerRespawn is a piecer bringing a dead driver or a session stalled on an API error back.
++	ActionPiecerRespawn Action = "piecer-respawn"
++	// ActionPiecerNudge is a piecer nudging an agent of a run through creel.
++	ActionPiecerNudge Action = "piecer-nudge"
++	// ActionPiecerGoto is a piecer moving a run back onto a row with `lym loom goto`.
++	ActionPiecerGoto Action = "piecer-goto"
++	// ActionPiecerHold is a piecer holding a run with `lym tender pause --hold`.
++	ActionPiecerHold Action = "piecer-hold"
+ )
+ 
+ // The setting keys an action row's text or setting verdict names.
+@@ -140,7 +152,8 @@ var actionOrder = []Action{
+ 	ActionMotifFromNote, ActionProjectOrWide, ActionProfileOrProject, ActionSetAutonomy, ActionSetTriageKeys,
+ 	ActionSetOtherKey, ActionSetHubWideKey, ActionEndReview, ActionChase, ActionSeverePost, ActionIntake,
+ 	ActionDriftJudge, ActionBeamDrained, ActionSlackOperatorOnly, ActionOrchWake, ActionArbiterRuling, ActionHardCapExtend,
+-	ActionTacklerHandBack, ActionLandingRerun,
++	ActionTacklerHandBack, ActionLandingRerun, ActionPiecerStart, ActionPiecerResume, ActionPiecerRespawn, ActionPiecerNudge,
++	ActionPiecerGoto, ActionPiecerHold,
+ }
+ 
+ // actionTable is the action rows of the settlement table, one per action.
+@@ -297,6 +310,30 @@ var actionTable = map[Action]actionRow{
+ 		text: "re-run a landing halted on transient failures only",
+ 		off:  VerdictNone, halts: VerdictNone, full: VerdictLym, unread: LevelOff,
+ 	},
++	ActionPiecerStart: {
++		text: "start a cold piecer for a run notice or a chase in place of the orch's wake; what it cannot settle goes on to the orch",
++		off:  VerdictNone, halts: VerdictNone, full: VerdictLym, unread: LevelOff,
++	},
++	ActionPiecerResume: {
++		text: "a piecer resumes a run with `lym loom resume`",
++		off:  VerdictNone, halts: VerdictNone, full: VerdictLym, unread: LevelOff,
++	},
++	ActionPiecerRespawn: {
++		text: "a piecer brings a dead driver back with `lym loom start`, or a session stalled on an API error with `lym tender revive`",
++		off:  VerdictNone, halts: VerdictNone, full: VerdictLym, unread: LevelOff,
++	},
++	ActionPiecerNudge: {
++		text: "a piecer nudges an agent of a run through creel",
++		off:  VerdictNone, halts: VerdictNone, full: VerdictLym, unread: LevelOff,
++	},
++	ActionPiecerGoto: {
++		text: "a piecer moves a run back onto a row with `lym loom goto`",
++		off:  VerdictNone, halts: VerdictNone, full: VerdictLym, unread: LevelOff,
++	},
++	ActionPiecerHold: {
++		text: "a piecer holds a run with `lym tender pause --hold`",
++		off:  VerdictNone, halts: VerdictNone, full: VerdictLym, unread: LevelOff,
++	},
+ }
+ 
+ // Decide answers the verdict of action's row at level.
+diff --git a/internal/stopclass/stopclass_test.go b/internal/stopclass/stopclass_test.go
+index 1c8a7791c..88b984560 100644
+--- a/internal/stopclass/stopclass_test.go
++++ b/internal/stopclass/stopclass_test.go
+@@ -169,6 +169,12 @@ func TestDecide_ActionRows(t *testing.T) {
+ 		{stopclass.ActionHardCapExtend, none, none, lym, none},
+ 		{stopclass.ActionTacklerHandBack, none, none, lym, none},
+ 		{stopclass.ActionLandingRerun, none, none, lym, none},
++		{stopclass.ActionPiecerStart, none, none, lym, none},
++		{stopclass.ActionPiecerResume, none, none, lym, none},
++		{stopclass.ActionPiecerRespawn, none, none, lym, none},
++		{stopclass.ActionPiecerNudge, none, none, lym, none},
++		{stopclass.ActionPiecerGoto, none, none, lym, none},
++		{stopclass.ActionPiecerHold, none, none, lym, none},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(string(tt.action), func(t *testing.T) {
