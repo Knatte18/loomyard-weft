@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T18:28:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T18:28:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 triage-agent-dobby
+
+- 12-05 18:28 board-write by ly:orch: changed T6 triage-agent-dobby: depends_on
 
 ## T4 full-triage-agent
 
