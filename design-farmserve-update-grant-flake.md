@@ -1,6 +1,6 @@
 # farmserve TestUpdate active-run case fails now and then in a landing gate
 
-`farmserve-update-grant-flake` · Task · bug, farm · running · Friction-Reflect
+`farmserve-update-grant-flake` · Task · bug, farm · done
 
 ## Seen (board tidy 20261205T162940Z)
 
