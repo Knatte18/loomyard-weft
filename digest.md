@@ -1,17 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T18:01:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T18:01:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## termwindow-attachline-flake
-
-- 12-05 18:01 settle by ly:orch: decision add: No test seam: the ETXTBSY race needs a concurrent fork during the stub write, because The flake is ETXTBSY: a sibling subtest's fork inherits the open write and the stub's exec fails with status 126 (gate logs 20261205T172758Z-tier2-1858383 and 20261205T174808Z-tier2-2266752). It needs another goroutine forking during the write, so no test fails deterministically on the merge base.
-- 12-05 17:59 run-start by ly:DOBBY: started the run's first pass
-- 12-05 17:59 board-write by ly:orch: changed T4 termwindow-attachline-flake: released, status draft → none, because full autonomy: a bug task built alone, no running termwindow task
-- 12-05 17:59 board-write by ly:orch: created T4 termwindow-attachline-flake (task), because board tidy 20261205T175408Z: landing-gate flake, full autonomy files and releases it
 
 ## full-triage-agent
 
+- 12-05 18:01 settle by arbiter: decision add: The orch keeps depends_on; the triage agent releases only a task that needs none, because The entry's dated operator decision names overlap and depends_on as the orch's, so the agent setting them under the orch's later override contradicts it; the Idea, which is not an operator decision but is the entry's design, has the agent release. Releasing only tasks the depends_on rule leaves empty keeps both: the agent makes no depends_on call, the orch's existing pass releases every draft task with its depends_on, and a line of independent notes still settles without waking the orch. This narrows D4 and widens nothing.
 - 12-05 18:01 settle by ly:orch: decision add: The triage agent leaves its tasks draft; the orch sets depends_on and releases; A create write refuses a removed note carrying outsider_text, because The entry's operator decisions (2026-12-05) keep overlap and depends_on with the orch, and F1 shows the board drafts a task made from a note even when the same write sets a null status, so the agent cannot release without a board change. Path (c) needs no board change and is the narrower reading at full autonomy.; Store.MergeTasks carries a removed entry's outsider_text onto the kept entry, so checking the kept note alone lets an outsider-marked task through. The fix keeps the guard whole within the entry's scope.
 - 12-05 17:39 run-start by ly:DOBBY: started the run's first pass
 - 12-05 13:22 board-write by ly:orch: changed T7 full-triage-agent: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
@@ -21,6 +15,13 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:13 board-write by ly:orch: changed F3 full-triage-agent: recipe none → motif, because full autonomy: the triage agent design (board guard, model choice, batch hand-off) needs a Discussion
 - 12-05 11:13 board-write by ly:orch: changed F3 full-triage-agent: depends_on, because seats in the table that task lands
 - 12-05 11:13 board-write by ly:orch: created F3 full-triage-agent (note), because Split out of full-autonomy-real-rules at its F10 ruling (narrower reading under full autonomy).
+
+## termwindow-attachline-flake
+
+- 12-05 18:01 settle by ly:orch: decision add: No test seam: the ETXTBSY race needs a concurrent fork during the stub write, because The flake is ETXTBSY: a sibling subtest's fork inherits the open write and the stub's exec fails with status 126 (gate logs 20261205T172758Z-tier2-1858383 and 20261205T174808Z-tier2-2266752). It needs another goroutine forking during the write, so no test fails deterministically on the merge base.
+- 12-05 17:59 run-start by ly:DOBBY: started the run's first pass
+- 12-05 17:59 board-write by ly:orch: changed T4 termwindow-attachline-flake: released, status draft → none, because full autonomy: a bug task built alone, no running termwindow task
+- 12-05 17:59 board-write by ly:orch: created T4 termwindow-attachline-flake (task), because board tidy 20261205T175408Z: landing-gate flake, full autonomy files and releases it
 
 ## P7 closed-area
 
