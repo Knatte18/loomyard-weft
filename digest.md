@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:36:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:36:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## window-spawns-on-active-desktop
+
+- 12-05 13:36 run-start by ly:DOBBY: started the run's first pass
+- 12-05 13:25 board-write by ly:orch: changed T14 window-spawns-on-active-desktop: released, status draft → none, because operator 2026-12-05: release the window placement bug
+- 12-05 13:25 board-write by ly:orch: changed T14 window-spawns-on-active-desktop: profile none → solid, because cause unknown across the KWin script, the planner and the launch checks: profile solid
+- 12-05 13:25 board-write by ly:orch: changed T14 window-spawns-on-active-desktop: handle B3 → T14, kind note → task, status none → draft, because operator 2026-12-05: release the window placement bug
+- 12-05 13:24 board-write by ly:orch: created B3 window-spawns-on-active-desktop (note), because operator report 2026-12-05: windows spawn on the active desktop
 
 ## F3 orch-exit-stops-or-relaunches
 
@@ -43,13 +51,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:27 run-start by ly:DOBBY: started the run's first pass
 - 12-05 13:22 board-write by ly:orch: changed T9 full-tackler-arbiter: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
 - 12-05 11:56 board-write by ly:orch: changed T9 full-tackler-arbiter: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
-
-## T14 window-spawns-on-active-desktop
-
-- 12-05 13:25 board-write by ly:orch: changed T14 window-spawns-on-active-desktop: released, status draft → none, because operator 2026-12-05: release the window placement bug
-- 12-05 13:25 board-write by ly:orch: changed T14 window-spawns-on-active-desktop: profile none → solid, because cause unknown across the KWin script, the planner and the launch checks: profile solid
-- 12-05 13:25 board-write by ly:orch: changed T14 window-spawns-on-active-desktop: handle B3 → T14, kind note → task, status none → draft, because operator 2026-12-05: release the window placement bug
-- 12-05 13:24 board-write by ly:orch: created B3 window-spawns-on-active-desktop (note), because operator report 2026-12-05: windows spawn on the active desktop
 
 ## webster-card-target-read-cost
 
