@@ -93,7 +93,7 @@ wide:
 docs:
     darn: {darn: {writer: 'sonnet[medium]'}, loom: {code: {hard_max_bounces: 1, max_bounces: 0, reviewer_fan: "", reviewer_model: 'opus[medium]'}}, drift: {scope: "off"}}
 lean:
-    jacquard: {loom: {code: {max_bounces: 1, hard_max_bounces: 2, reviewer_fan: ""}}, jacquard: {implementer: weaver, plan: {hard_max_bounces: 1, max_bounces: 0, lenses: '""'}}}
+    jacquard: {loom: {code: {max_bounces: 1, hard_max_bounces: 2, reviewer_fan: ""}}, jacquard: {implementer: weaver, plan: {hard_max_bounces: 1, max_bounces: 0, lenses: ""}}}
 research:
     darn:
         darn: {writer: "opus[medium]", report_dir: "docs/research"}
