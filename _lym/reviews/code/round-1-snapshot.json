@@ -7,5 +7,6 @@
       "title": "Refuse only a hub that declares tiers but no tier0; a zero-tier hub keeps its lints-only path",
       "digest": "2922de41256c9ae3684599ac3ab719462ee9eeb033a4ffd9b8c059c510ca33d2"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
