@@ -1,32 +1,30 @@
-# Skip a root-mode farm test where no_new_privs is set
+# lymbin: skip a root-mode farm start under no_new_privs
 
-`TestFarmRunOfADotnetFixtureOnARootModeFarmUnderUmask077PassesItsTests` failed whenever it ran inside a farm run:
-`newuidmap` reported `write to uid_map failed: Operation not permitted`.
-The farm sets `no_new_privs` and a seccomp filter before the test process starts.
-Under `no_new_privs` the kernel ignores the setuid bit of `newuidmap` and `newgidmap`,
-so their writes to the user namespace's maps fail on every farm machine, whatever its subordinate ranges.
+A farm run starts the test process with `no_new_privs` and a seccomp filter.
+Under `no_new_privs` the kernel ignores the setuid bit of `newuidmap` and `newgidmap`, so their write to `uid_map` gets `EPERM`.
+`TestFarmRunOfADotnetFixtureOnARootModeFarmUnderUmask077PassesItsTests` therefore failed on septim's farm runs with
+`newuidmap: write to uid_map failed: Operation not permitted`, although septim's subordinate-id and setuid setup is right.
 
-`lymbin.StartRootFarm` already skipped its test on a host that lacks the map programs or grants no subordinate range.
-It now also skips when the calling thread runs under `no_new_privs`, naming that cause.
-The test still runs where the setuid helpers work, such as a local run, and skips inside a farm run.
+`lymbin.StartRootFarm` already skips on a host that lacks the map programs or grants no subordinate range.
+It now also skips when the calling thread runs under `no_new_privs`.
+The test still runs where setuid helpers work, such as a local run, and skips inside a farm run.
 
 ## Design decisions
 
-- The check reads the flag with `prctl(PR_GET_NO_NEW_PRIVS)` rather than parsing `NoNewPrivs:` from `/proc/self/status`.
-  The flag is per thread, and `/proc/self/status` shows the main thread's;
-  `prctl` reports the calling thread, which is the one that starts the map programs.
-  Inside a farm run every thread carries the flag, so both reads agree there.
-- The check runs first in `StartRootFarm`, before the subordinate ranges are read,
-  so the skip names the real cause on a host whose ranges are also missing.
+- The check reads the flag with `prctl(PR_GET_NO_NEW_PRIVS)` on the calling thread, not `NoNewPrivs` in `/proc/self/status`.
+  The flag is per thread, and the thread that forks the map programs is the one whose flag the kernel applies.
+- A failed read of the flag fails the test rather than skipping it, like the other unexpected host errors in `StartRootFarm`.
+- The skip message names `no_new_privs`, which tells this skip from the skips of a host that lacks the map programs.
+- `TestStartRootFarm_SkipsUnderNoNewPrivs` in `internal/testkit/lymbin` covers the skip.
+  It sets `no_new_privs` on a locked OS thread inside a subtest, so the flag ends with that goroutine's thread and the rest of the package keeps its privileges.
+  It checks both that the subtest skipped and the exact skip message.
+- The doc comments of `StartRootFarm` and of the root-mode dotnet farm test name the new skip.
 
-## Tests
+## To check by hand
 
-`TestStartRootFarm_SkipsUnderNoNewPrivs` in `internal/testkit/lymbin/farm_integration_linux_test.go`
-runs a subtest on a locked OS thread that sets `no_new_privs`, then calls `StartRootFarm`, and asserts that the subtest skipped.
-The thread stays locked, so it ends with the subtest and the flag never reaches another test.
-Before the fix, on a host with `newuidmap` and a subordinate range, the subtest fails on the refused `uid_map` write.
+The farm-side outcome was not run here: the root-mode dotnet test should now report a skip on septim's farm run and still pass on a local run.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** testkit
+**Blast radius:** lymbin
