@@ -1,6 +1,6 @@
 # P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside
 
-Rendered 2026-12-05 16:36 UTC; every age below is as of then.
+Rendered 2026-12-05 16:37 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 9d · Owner `neve`
@@ -16,6 +16,14 @@ a static seccomp filter keeps every area process in its scope and decides no con
 A supervisor outside the area boots it and serves the host exits as fixed verbs (D3, D9, D12, D13).
 Every machine that runs an area needs Linux 7.1 or later, and no barrier is built for a lower ABI (D15).
 
+## Aim (operator, 2026-12-05)
+
+- lym always runs both with and without an area: a hub without one works as it does today.
+- In time every session runs inside Landlock.
+  The point is the filesystem: an agent reaches, for reading as well as writing, only the folders it is allowed, such as its own repository.
+- The network stays open: no blocking by site or domain, since research work needs the web.
+  This matches D16, which grants no network right, so TCP and UDP stay open.
+
 ## Parts
 
 The parts follow D14's build order:
@@ -29,7 +37,7 @@ The parts follow D14's build order:
 Lym is to get the closed area, but no more area code goes into lym until we know in full how Landlock behaves.
 That overview comes from small standalone test binaries, each run in its own folder or repository outside every hub:
 landlock-trial-binaries holds them.
-area-host-exits and every later area task wait for its report, and a difference it shows from the decision record goes to the operator first.
+Every area task not yet landed waits for its report, and a difference it shows from the decision record goes to the operator first.
 The closed area is built last of all, with no other run in flight (operator, 2026-11-26).
 
 Tasks are grouped by dependency layer and notes by type.
