@@ -1,16 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T16:07:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T16:07:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 piecer-context-cap
+
+- 12-05 16:07 board-write by ly:orch: changed T6 piecer-context-cap: handle E2 → T6, kind note → task, status none → draft
+- 12-05 15:53 board-write by ly:orch: changed E2 piecer-context-cap: body; merged E3 full-piecer-ruling-3cea67 into piecer-context-cap
+- 12-05 15:32 board-write by ly:orch: created E2 piecer-context-cap (note)
 
 ## B1 area-window-placement-off
 
 - 12-05 15:53 board-write by ly:orch: created B1 area-window-placement-off (note)
-
-## E2 piecer-context-cap
-
-- 12-05 15:53 board-write by ly:orch: changed E2 piecer-context-cap: body; merged E3 full-piecer-ruling-3cea67 into piecer-context-cap
-- 12-05 15:32 board-write by ly:orch: created E2 piecer-context-cap (note)
 
 ## F4 notebook-strip-outputs
 
