@@ -36,7 +36,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | **The pytest counter reads JUnit XML results, on this machine and returned from the farm** | [`pytest-counter`](design-pytest-counter.md)<br>[Sketch](decision-pytest-counter.md) | jacquard · lean | T14 |  |  | 45m<br>34m | gate, farm |
+| T15 | **The pytest counter reads JUnit XML results, on this machine and returned from the farm** | [`pytest-counter`](design-pytest-counter.md)<br>[Sketch](decision-pytest-counter.md) | jacquard · lean | T14 |  |  | 45m<br>35m | gate, farm |
 
 ### Layer B (1)
 
@@ -134,19 +134,19 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Farm: a refused build rerun turns void after the build, and two hubs replace each other's farm server** | [`farm-rerun-void-skips-build`](design-farm-rerun-void-skips-build.md) | darn · solid | T14<br>T15<br>T17<br>T18<br>T19<br>T21<br>T2<br>T13 |  |  | 1h<br>0m | farm, gate |
+| T3 | **Farm: a refused build rerun turns void after the build, and two hubs replace each other's farm server** | [`farm-rerun-void-skips-build`](design-farm-rerun-void-skips-build.md) | darn · solid | T14<br>T15<br>T17<br>T18<br>T19<br>T21<br>T2<br>T13 |  |  | 1h<br>1m | farm, gate |
 
 ### Layer I (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T22 | **Eleven TestArea subtests in internal/areacli failed a landing gate and passed on a second run** | [`areacli-testarea-landing-flake`](design-areacli-testarea-landing-flake.md) | darn · light | T14<br>T15<br>T17<br>T18<br>T19<br>T21<br>T2<br>T13<br>T3 |  |  | 1h<br>0m | gate |
+| T22 | **Eleven TestArea subtests in internal/areacli failed a landing gate and passed on a second run** | [`areacli-testarea-landing-flake`](design-areacli-testarea-landing-flake.md) | darn · light | T14<br>T15<br>T17<br>T18<br>T19<br>T21<br>T2<br>T13<br>T3 |  |  | 1h<br>1m | gate |
 
 ### Layer J (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T23 | **TestWaiters_DescribeEveryWaiterWhoseTicketIsHeld and TestAcquireWithin failed a landing gate and passed on a second run** | [`gateslot-kwinplace-landing-flake`](design-gateslot-kwinplace-landing-flake.md) | darn · light | T14<br>T15<br>T17<br>T18<br>T19<br>T21<br>T2<br>T13<br>T3<br>T22 |  |  | 1h<br>0m | gate |
+| T23 | **TestWaiters_DescribeEveryWaiterWhoseTicketIsHeld and TestAcquireWithin failed a landing gate and passed on a second run** | [`gateslot-kwinplace-landing-flake`](design-gateslot-kwinplace-landing-flake.md) | darn · light | T14<br>T15<br>T17<br>T18<br>T19<br>T21<br>T2<br>T13<br>T3<br>T22 |  |  | 1h<br>1m | gate |
 
 ### Draft (1)
 
@@ -168,7 +168,7 @@ Owner `neve`
 | B2 |  | **Root-mode .NET farm test fails on septim: newuidmap may not write uid_map** | [`farm-rootmode-uidmap-refused`](design-farm-rootmode-uidmap-refused.md) |  | 2h<br>1h | farm, gate, testkit, dotnet |
 | B7 |  | **lym report landed --extract spins at full CPU and writes nothing** | [`report-landed-extract-hangs`](design-report-landed-extract-hangs.md) |  | 1h<br>1h | report |
 | B8 |  | **lym config --set key="" stores two quote characters instead of an empty value** | [`config-set-empty-string-quotes`](design-config-set-empty-string-quotes.md) |  | 34m<br>34m | cli |
-| B9 |  | **lym gate test refuses every call when the hub declares no gate.tiers.tier0** | [`gate-test-refuses-without-tier0`](design-gate-test-refuses-without-tier0.md) |  | 1m<br>1m | gate |
+| B9 |  | **lym gate test refuses every call when the hub declares no gate.tiers.tier0** | [`gate-test-refuses-without-tier0`](design-gate-test-refuses-without-tier0.md) |  | 2m<br>2m | gate |
 
 ### Enhancements (1)
 
@@ -182,9 +182,3 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Wake a sleeping farm machine before a farm call falls back** | [`farm-wake-on-lan`](design-farm-wake-on-lan.md) |  | 1d<br>1d | farm, gate |
 | F2 |  | **Spawn an agent only when its expected usage fits the account window before the limit** | [`spawn-fits-window`](design-spawn-fits-window.md) |  | 19m<br>19m | claude, shuttle |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T5 | **A rendered digest.md of important events, report counts of wakes and slow settles, and a skip flag on notes** | [`full-digest-skip`](design-full-digest-skip.md)<br>[Sketch](decision-full-digest-skip.md) |  | 1h<br>1h | report, board, dobby, docs |

@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-full-piecer.md)
 
-Depends on: [`full-digest-skip`](design-full-digest-skip.md), [`full-tackler-arbiter`](design-full-tackler-arbiter.md)
+Depends on: [`full-tackler-arbiter`](design-full-tackler-arbiter.md)
 
 Filed from the Sketch `full-autonomy-real-rules`.
 
