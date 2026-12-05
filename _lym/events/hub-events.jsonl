@@ -1076,3 +1076,4 @@
 {"time":"2026-12-05T12:34:01.527829274Z","id":"7fd7b1dd5822183a","machine":"neve","actor":"ly:orch","handle":"B8","slug":"config-set-empty-string-quotes","kind":"board-write","what":"created B8 config-set-empty-string-quotes (note)","why":"lym bug met while setting the lean profile; worked around with key= ."}
 {"time":"2026-12-05T12:34:46.670829092Z","id":"7599455167f7016c","machine":"neve","actor":"ly:DOBBY","slug":"full-digest-skip","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T12:34:46.855705877Z","id":"aa18f55abecb21e8","machine":"neve","actor":"ly:DOBBY","slug":"full-arbiter-rulings","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-05T12:35:01.707687993Z","id":"687de125a50c386f","machine":"neve","actor":"operator","kind":"board-write","what":"changed T5 full-digest-skip: depends_on; changed T6 full-arbiter-rulings: depends_on; removed T3 full-wake-flush","why":""}
