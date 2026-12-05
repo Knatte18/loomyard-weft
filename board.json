@@ -822,7 +822,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (gate-target-list-read-cost, Darn-Write)\n\nIssue #394's own symptom: the implementer is told to read every file the card's target list and `Uses:` list name before it edits, so a card with a long target list costs a large read before any work.\nWeaver, the hub's implementer, carries the rule in `contracts/stencils/weaver/weaver-template-batch.md`; Webster's `webster-body-implementer.md` holds the same rule.\n`gate-target-list-read-cost` shortens the gate's own target-list lines only, and leaves this read rule as it is.\n\n## Idea\n\nBound what the implementer reads for a long target list, such as the files the card changes in full and the rest on demand, or a card size limit at Plan.",
-      "status": "landing · Finalize",
+      "status": "running · Friction-Reflect",
       "created": "2026-12-05T13:15:51Z",
       "revised": "2026-12-05T13:23:09Z",
       "released": "2026-12-05T13:23:38Z",
@@ -915,6 +915,25 @@
       "body": "## Seen (gate-target-list-read-cost, 2026-12-05)\n\nAfter the arbiter settled Code-Review round 1, Finalize blocked: `internal/gatecli/doc.go` held one uncommitted line on top of the fixer's commit `27dd384e8`.\nThe tackler handed it back, since its role runs no git command that changes anything; the orch may not edit or commit in a task pair either.\nThe only route left was asking the shed driver to commit it.\n\n## Idea\n\nThe row that made the edit commits it before it ends, enforced by its gate, or Finalize commits a leftover edit of the run's own agents as a fix commit and names it in the change description, instead of blocking.",
       "created": "2026-12-05T13:30:41Z",
       "revised": "2026-12-05T13:30:41Z"
+    },
+    {
+      "id": 2349,
+      "handle": "F3",
+      "slug": "orch-exit-stops-or-relaunches",
+      "title": "Leaving the orch with Ctrl+C twice ends only the orch, and bringing it back is awkward",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "orch",
+        "reed"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (operator, 2026-12-05)\n\nTo end a hub the operator typically leaves the orch session with Ctrl+C twice.\nThat ends the orch alone: the tmux server, dobby and every other strand of the hub keep running, and getting the orch going again is awkward.\n\n## Idea\n\nThe orch watcher sees the orch session end and acts on it, one of:\n\n1. Ending the orch ends the whole hub, as `lym area stop` does: tmux server, dobby, runs and every other process.\n2. Ending the orch is refused or undone: lym cannot block Claude Code's own Ctrl+C, so the watcher relaunches the orch at once from its last handoff and tells the operator how to stop the hub.\n\nThe operator chooses which.",
+      "created": "2026-12-05T13:36:39Z",
+      "revised": "2026-12-05T13:36:39Z"
     }
   ],
   "prime_owner": "neve",
