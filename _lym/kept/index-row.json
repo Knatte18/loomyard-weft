@@ -1,0 +1,16 @@
+{
+  "slug": "gate-test-refuses-without-tier0",
+  "handle": "T24",
+  "title": "lym gate test refuses every call when the hub declares no gate.tiers.tier0",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "22651190087e1165c34fbb8ee0037cf46a17e3c6",
+  "landing_time": "2026-12-05T15:18:00Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
