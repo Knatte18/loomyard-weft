@@ -3,6 +3,10 @@
 The important events of the 24 hours up to 2026-12-05T14:25:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## E3 report-landed-ex-ruling-d9ca91
+
+- 12-05 14:25 board-write by operator: created E3 report-landed-ex-ruling-d9ca91 (note)
+
 ## report-landed-extract-hangs
 
 - 12-05 14:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
