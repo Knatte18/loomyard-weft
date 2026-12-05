@@ -11,5 +11,6 @@
       "title": "Landlock only in a child process",
       "digest": "ef7a6a4065cb195173bbc44bc7655890ace7f09a9607f6b441cb553ec19ec326"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
