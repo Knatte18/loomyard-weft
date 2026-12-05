@@ -1,0 +1,18 @@
+{
+  "slug": "full-arbiter-rulings",
+  "handle": "T6",
+  "title": "At full the arbiter rules closed-scope decision findings and grants one extra round at the hard cap",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "3229d5a47bd513b0d434e5c7fdc8aaadc69a2035",
+  "landing_time": "2026-12-05T13:27:01Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
