@@ -1,19 +1,15 @@
 {
   "stop": {
-    "id": "20261205T133954.836650732Z-1",
+    "id": "20261205T133957.320650951Z-2",
     "stop_key": {
       "current_producer": "Discussion-Bouncer",
-      "history_length": 5,
+      "history_length": 6,
       "state": "awaiting"
     },
-    "history_index": 4,
-    "class": "stale-build",
-    "facts": {
-      "class": "stale-build",
-      "settle": "orch",
-      "halt": "Discussion-Bouncer/20261205T133954.836650732Z-1"
-    }
+    "history_index": 5,
+    "class": "review-escalation",
+    "facts": {}
   },
-  "open": false,
-  "opened": 1
+  "open": true,
+  "opened": 2
 }

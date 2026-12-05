@@ -1,0 +1,11 @@
+verdict: resume
+reason: |-
+  Review escalation at round 1 with cause decision; its one decision finding is F10, the order of this run against the running pytest-counter run.
+  The decision record settles it. D4 keeps the test counter and results format as tier keys that no row names. pytest-counter's plan (cards 01 to 08) adds only tier-keyed counting and language-neutral farm results wire: the JUnit reader, the pytest counter, farmBar's junit row, the JUnit variable, the results-chunk frames and the request field. Nothing of it moves onto the table, so neither run waits on the other, and the run that lands second merges onto the first's lines in the four shared packages. D9 says this run changes no other entry, so this run does not hold the running peer.
+  I recorded that call as an arbiter decision. It tells the writer the exact D9 bullet replacement and the Open risks line to add.
+  The ledger still holds BLOCKING F1 and F2 open. The round-1 fixer reports both fixed in the record: D2's narrowing source and the two build-config lists. At autonomy full an accept over an open BLOCKING entry is held, so I continued: round 1 is below the hard cap, and round 2 re-reviews the amended record.
+verbs:
+  - |-
+    lym loom decision add language-as-config --by arbiter --title "pytest-counter is a running peer; neither run waits on the other" --decision "…" --rationale "…"
+  - |-
+    lym loom circling continue language-as-config --why "F10 settled by the arbiter decision 'pytest-counter is a running peer; neither run waits on the other' (D4 and D9 settle it). BLOCKING F1 and F2 are open in the ledger, fixed in the record by the round-1 fixer; round 2 re-reviews the amended record."
