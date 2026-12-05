@@ -1,10 +1,8 @@
 # At full lym re-runs once a landing halted on a transient kind
 
-`full-landing-rerun` · Task · feature, landing, shed
+`full-landing-rerun` · Task · feature, landing, shed · starting · Worktree-Create
 
 Decision record: [Sketch](decision-full-landing-rerun.md)
-
-Depends on: [`full-tackler-arbiter`](design-full-tackler-arbiter.md)
 
 Filed from the Sketch `full-autonomy-real-rules`.
 

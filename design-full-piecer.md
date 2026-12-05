@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-full-piecer.md)
 
-Depends on: [`full-tackler-arbiter`](design-full-tackler-arbiter.md)
-
 Filed from the Sketch `full-autonomy-real-rules`.
 
 Takes: The operator's added entry of 2026-12-05 on D1's piecer, with the later entry seating calls by role: at full the dobby starts one cold piecer per run notice or chase, after dropping a stale stop whose run has moved on; its model is a config key read by the dobby, default Haiku 5.5 under 100k context, upgradable to Sonnet by config alone; its verbs are resume, respawn, creel nudge, goto and hold, each asking its settlement-table row; it never takes a content or design call, escalates to the orch on any doubt or for a stop needing the view across runs, and never takes a stop the arbiter could not settle; each call records a hub event with actor piecer and class lym-settle. D9's seating as that later entry gives it, written into contracts/orchrole/role-autonomy.md: tackler, arbiter (D3, the D4 extra round, D6 hand-backs), piecer, and the orch's own calls, note triage included until full-triage-agent seats it.

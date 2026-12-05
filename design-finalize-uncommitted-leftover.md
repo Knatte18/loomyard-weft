@@ -1,6 +1,8 @@
 # Finalize blocks on an uncommitted edit a review agent left, and no role of the run may commit or drop it
 
-`finalize-uncommitted-leftover` · Note · bug, landing, shed, burler
+`finalize-uncommitted-leftover` · Task · bug, landing, shed, burler
+
+Depends on: [`full-landing-rerun`](design-full-landing-rerun.md)
 
 ## Seen (gate-target-list-read-cost, 2026-12-05)
 

@@ -372,34 +372,6 @@
       "profile": "research"
     },
     {
-      "id": 2324,
-      "handle": "T9",
-      "slug": "full-tackler-arbiter",
-      "title": "A tackler hand-back goes to the arbiter before the orch, with a recommended option first",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "arbiter",
-        "shed",
-        "loom",
-        "stencil"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `full-autonomy-real-rules`.\n\nTakes: D6 with the operator's added entry of 2026-12-05: at full a writer row blocked with class unnamed goes to the tackler as today; a tackler hand-back goes to the arbiter before the orch; the arbiter takes the tackler's recommended option or its own when the call stays within the entry's goal and record, records it with lym loom decision add --by arbiter and resumes the run, and hands on to the orch for D3's hand-on cases or a call needing the view across runs; the tackler's hand-back names one recommended option first; each call records a hub event with its actor and class lym-settle. No fresh writer retry is added.\nDelivers: A tackler hand-back within the entry's scope settles without waking the orch.\nExports: the arbiter case for a tackler hand-back in shedarbiter and arbiterstop's eligibility for it\n\nThe part changes these packages:\n\n- internal/sheddriver (about 300 changed lines)\n- internal/shedarbiter (about 200 changed lines)\n- internal/arbiterstop (about 60 changed lines)\n- internal/loomcli (about 80 changed lines)\n- contracts/stencils/shed (about 30 changed lines)\n- contracts/stencils/loom (about 40 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-05T11:56:36Z",
-      "revised": "2026-12-05T13:22:34Z",
-      "released": "2026-12-05T11:56:56Z",
-      "profile": "light",
-      "project": "autonomy",
-      "discussed": true,
-      "record_body_sha256": "26f67e9a465b802c174fbb663fb90403e505049f09ebdf9ccf392796120e774e"
-    },
-    {
       "id": 2325,
       "handle": "T10",
       "slug": "full-landing-rerun",
@@ -412,12 +384,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "full-tackler-arbiter"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `full-autonomy-real-rules`.\n\nTakes: D5 whole: a typed landing-halt kind set at every halt landingshed.HandsBack admits, persisted beside the run's status; the two transient kinds; the driver's landing hand-back rule asking the landing-rerun row and re-running once per Finalize visit, kept across a driver restart; the re-run as a lym-settle event with actor lym. The D4 and D5 criterion stands as the later entries amend it: the grant follows the arbiter's yes (added entry on the arbiter's extra-round judgement), and the raised cap's stop is the orch's knock-off, written as the code's current severe halt until full-knock-off renames it.\nDelivers: A landing halted only by test packages over budget under load, or by memory pressure, lands on its one re-run without waking the orch.\nExports: the landing-halt kind type in landingshed and its field on shedengine.Status\n\nThe part changes these packages:\n\n- internal/landingshed (about 450 changed lines)\n- internal/shedengine (about 50 changed lines)\n- internal/shedrun (about 60 changed lines)\n- internal/sheddriver (about 300 changed lines)\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-05T11:56:36Z",
       "revised": "2026-12-05T13:22:35Z",
       "released": "2026-12-05T11:56:57Z",
@@ -442,9 +413,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "full-tackler-arbiter"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `full-autonomy-real-rules`.\n\nTakes: The operator's added entry of 2026-12-05 on D1's piecer, with the later entry seating calls by role: at full the dobby starts one cold piecer per run notice or chase, after dropping a stale stop whose run has moved on; its model is a config key read by the dobby, default Haiku 5.5 under 100k context, upgradable to Sonnet by config alone; its verbs are resume, respawn, creel nudge, goto and hold, each asking its settlement-table row; it never takes a content or design call, escalates to the orch on any doubt or for a stop needing the view across runs, and never takes a stop the arbiter could not settle; each call records a hub event with actor piecer and class lym-settle. D9's seating as that later entry gives it, written into contracts/orchrole/role-autonomy.md: tackler, arbiter (D3, the D4 extra round, D6 hand-backs), piecer, and the orch's own calls, note triage included until full-triage-agent seats it.\nDelivers: A run notice or chase at full settles through a cheap cold agent, and the orch's role text seats every call by role.\nExports: the piecer role, its stencil and its model key\n\nThe part changes these packages:\n\n- internal/dobbyengine (about 500 changed lines)\n- internal/beamcli (about 150 changed lines)\n- internal/stopclass (about 60 changed lines)\n- internal/agentconfig (about 20 changed lines)\n- contracts/stencils (about 150 changed lines)\n- internal/shuttleparity (about 20 changed lines)\n- contracts/orchrole (about 60 changed lines)\n- docs (about 40 changed lines)\n",
@@ -520,10 +489,10 @@
     },
     {
       "id": 2330,
-      "handle": "B7",
+      "handle": "T5",
       "slug": "report-landed-extract-hangs",
       "title": "lym report landed --extract spins at full CPU and writes nothing",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "report"
@@ -534,7 +503,9 @@
       "brief": "",
       "body": "## Seen (board tidy 20261205T120105Z)\n\n`lym report landed --slug landlock-trial-binaries --extract .scratch/rec/landlock-trial-binaries` ran at 99% CPU for over two minutes without creating its directory, and was stopped.\nA retry for `old-layout-hub-way-forward`, with the resolved path of `.scratch`, was cut off after 110 seconds with nothing written.\nThe tidy agent read the archive tags in `loomyard-weft` with git instead.\n\n## Idea\n\nFind the loop or the slow walk in `--extract` and make it finish in seconds on a landed slug, with a test over an archive tag.",
       "created": "2026-12-05T12:08:15Z",
-      "revised": "2026-12-05T12:08:15Z"
+      "revised": "2026-12-05T12:08:15Z",
+      "released": "2026-12-05T13:52:31Z",
+      "profile": "light"
     },
     {
       "id": 2333,
@@ -750,10 +721,10 @@
     },
     {
       "id": 2341,
-      "handle": "B8",
+      "handle": "T6",
       "slug": "config-set-empty-string-quotes",
       "title": "lym config --set key=\"\" stores two quote characters instead of an empty value",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "cli"
@@ -764,7 +735,9 @@
       "brief": "",
       "body": "## Seen (orch, 2026-12-05)\n\n`lym config profiles --set 'lean.jacquard.jacquard.plan.lenses=\"\"'` stored the value as the two-character string `\"\"`, which `--resolved` shows as `lenses: '\"\"'`.\n`--set lean.jacquard.jacquard.plan.lenses=` stored the empty value.\n\n## Idea\n\nRead `=\"\"` as the empty string, or refuse it naming `key=` as the way to set an empty value.",
       "created": "2026-12-05T12:34:01Z",
-      "revised": "2026-12-05T12:34:01Z"
+      "revised": "2026-12-05T12:34:01Z",
+      "released": "2026-12-05T13:52:32Z",
+      "profile": "light"
     },
     {
       "id": 2342,
@@ -787,10 +760,10 @@
     },
     {
       "id": 2343,
-      "handle": "B9",
+      "handle": "T24",
       "slug": "gate-test-refuses-without-tier0",
       "title": "lym gate test refuses every call when the hub declares no gate.tiers.tier0",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "gate"
@@ -798,12 +771,16 @@
       "issues": [
         395
       ],
-      "depends_on": [],
+      "depends_on": [
+        "gate-target-list-read-cost"
+      ],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #395](https://github.com/Knatte18/loomyard/issues/395).\n\nTwo agents in one task (a write step and code-review round 1 fixes) could not run any test through `lym gate test`.\nEach call, including `lym gate test --gate darn-write ./internal/engine -- -run TestPython`, answered that the hub declares no tier (`gate.tiers.tier0`) and ran no test.\nRaw `go test` is refused in these sessions, so the only remaining check was `go vet`.\nThe change landed with its tests compiled but never run, and no changed test was red-checked.\nThe fixture test's expected spans depended on a value only a test run shows, so the agent derived them by reading a grammar's external scanner.\n\nThis is abnormal: the only sanctioned test path refused outright, leaving agents with no way to run tests.\nEither the hub's gate config should be validated or defaulted when the run starts, so a missing tier fails early instead of at each agent's first test call,\nor the refusal should name the config key to add and the way forward for an agent that cannot edit hub config.\n\nProvenance: task py-extract; notes Darn-Write.md, burler-code-r1.md.",
       "created": "2026-12-05T13:06:44Z",
-      "revised": "2026-12-05T13:06:44Z"
+      "revised": "2026-12-05T13:52:22Z",
+      "released": "2026-12-05T13:52:33Z",
+      "profile": "light"
     },
     {
       "id": 2345,
@@ -826,7 +803,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nPython support took seven tasks across the scoper, the test counter, red-first, the farm toolchain, farm dependencies, plan glyphs and docs.\nGo and C#/.NET are each written into several of these places by hand, so every new language touches all of them.\n\n## Operator decision (2026-12-05)\n\nAdding a language is about one config entry, plus the glyph alphabet quarry supplies for it.\nNo further Python work runs until this design exists.\n\n## Idea\n\nOne language descriptor, data and not code, that every language-aware part of lym reads:\nfile extensions, the test command, the result format (JUnit XML or another named parser), the impact rule the scoper applies,\nhow red-first runs the base's code under the head's tests, the toolchain and dependency spec the farm installs from,\nand the quarry alphabet for plan glyphs.\nGo, C#/.NET and Python become three entries of it; code stays only for what no descriptor field can say, behind one adapter seam.\n\n## Open\n\n- Which parts can be pure data, and which need a small per-language adapter in code.\n- Where the descriptor lives: shipped with lym, in the hub's config, or both with a hub override.\n- How the drafted python tasks are rewritten against it.\n",
-      "status": "halted · Discussion-Bouncer",
+      "status": "running · Discussion-Burler-Review",
       "created": "2026-12-05T13:16:35Z",
       "revised": "2026-12-05T13:16:40Z",
       "released": "2026-12-05T13:16:41Z"
@@ -876,10 +853,10 @@
     },
     {
       "id": 2348,
-      "handle": "B3",
+      "handle": "T25",
       "slug": "finalize-uncommitted-leftover",
       "title": "Finalize blocks on an uncommitted edit a review agent left, and no role of the run may commit or drop it",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "landing",
@@ -887,12 +864,16 @@
         "burler"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "full-landing-rerun"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen (gate-target-list-read-cost, 2026-12-05)\n\nAfter the arbiter settled Code-Review round 1, Finalize blocked: `internal/gatecli/doc.go` held one uncommitted line on top of the fixer's commit `27dd384e8`.\nThe tackler handed it back, since its role runs no git command that changes anything; the orch may not edit or commit in a task pair either.\nThe only route left was asking the shed driver to commit it.\n\n## Idea\n\nThe row that made the edit commits it before it ends, enforced by its gate, or Finalize commits a leftover edit of the run's own agents as a fix commit and names it in the change description, instead of blocking.",
       "created": "2026-12-05T13:30:41Z",
-      "revised": "2026-12-05T13:30:41Z"
+      "revised": "2026-12-05T13:52:23Z",
+      "released": "2026-12-05T13:52:34Z",
+      "profile": "solid"
     },
     {
       "id": 2349,

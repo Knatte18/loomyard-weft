@@ -1,6 +1,8 @@
 # lym gate test refuses every call when the hub declares no gate.tiers.tier0
 
-`gate-test-refuses-without-tier0` · Note · bug, gate
+`gate-test-refuses-without-tier0` · Task · bug, gate
+
+Depends on: [`gate-target-list-read-cost`](design-gate-target-list-read-cost.md)
 
 Imported from [issue #395](https://github.com/Knatte18/loomyard/issues/395).
 
