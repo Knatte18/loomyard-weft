@@ -22,15 +22,9 @@ As read on `neve`.
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## [P1 Python support in lym, with a Python glyph alphabet from quarry](project-python.md) (8)
+## [P1 Python support in lym, with a Python glyph alphabet from quarry](project-python.md) (7)
 
 [`python`](design-python.md) · Age 1h · Owner `neve`
-
-### Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Python support: a python scoper and the gate, plan and farm parts that hang on it** | [`python-support`](design-python-support.md)<br>[Sketch](decision-python-support.md) | raddle | Raddle-File | neve | `A [1]` | 2h<br>8m | gate, loom, farm |
 
 ### Draft (7)
 
@@ -43,6 +37,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T19 | `draft` **A python hub's farm runs: uv.lock dependencies, wheel sends and the python farm language** | [`python-farm-deps`](design-python-farm-deps.md)<br>[Sketch](decision-python-farm-deps.md) | darn · light | T18 |  |  | 0m<br>0m | farm, gate, docs |
 | T20 | `draft` **docs/python-hub.md and the python lines of docs/gate-farm.md** | [`python-hub-docs`](design-python-hub-docs.md)<br>[Sketch](decision-python-hub-docs.md) | darn · docs | T19 |  |  | 0m<br>0m | docs |
 | T21 | `draft` **Python plans: quarry v0.5.0's Python glyphs in plan checks, citations and card scope** | [`python-plan-glyphs`](design-python-plan-glyphs.md)<br>[Sketch](decision-python-plan-glyphs.md) | darn · light | T19 |  |  | 0m<br>0m | quarry, parsers, loom, webster, gate |
+
+### Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T4 | **Python support: a python scoper and the gate, plan and farm parts that hang on it** | [`python-support`](design-python-support.md)<br>[Sketch](decision-python-support.md) |  | 2h<br>8m | gate, loom, farm |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (5)
 
