@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:52:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:52:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 config-set-empty-string-quotes
+
+- 12-05 13:52 board-write by ly:orch: changed T6 config-set-empty-string-quotes: released, status draft → none
+- 12-05 13:52 board-write by ly:orch: changed T6 config-set-empty-string-quotes: profile none → light
+- 12-05 13:52 board-write by ly:orch: changed T6 config-set-empty-string-quotes: handle B8 → T6, kind note → task, status none → draft
+- 12-05 12:34 board-write by ly:orch: created B8 config-set-empty-string-quotes (note), because lym bug met while setting the lean profile; worked around with key= .
 
 ## T5 report-landed-extract-hangs
 
@@ -42,12 +49,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: profile none → light
 - 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: depends_on, handle B9 → T24, kind note → task, status none → draft
-
-## T6 config-set-empty-string-quotes
-
-- 12-05 13:52 board-write by ly:orch: changed T6 config-set-empty-string-quotes: profile none → light
-- 12-05 13:52 board-write by ly:orch: changed T6 config-set-empty-string-quotes: handle B8 → T6, kind note → task, status none → draft
-- 12-05 12:34 board-write by ly:orch: created B8 config-set-empty-string-quotes (note), because lym bug met while setting the lean profile; worked around with key= .
 
 ## full-landing-rerun
 
