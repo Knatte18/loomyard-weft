@@ -1611,3 +1611,4 @@
 {"time":"2026-12-05T19:32:57.742027209Z","id":"64427e5ce3b6dd46","machine":"neve","actor":"ly:orch","handle":"F3","slug":"area-session-folders","kind":"board-write","what":"changed F3 area-session-folders: body, triage_skip","why":""}
 {"time":"2026-12-05T19:32:59.59030758Z","id":"cfa7bc4962835b4e","machine":"neve","actor":"ly:orch","handle":"F5","slug":"area-web-hook-log","kind":"board-write","what":"changed F5 area-web-hook-log: body, triage_skip","why":""}
 {"time":"2026-12-05T19:33:02.039053552Z","id":"90c8267d4c8b2b9d","machine":"neve","actor":"ly:orch","handle":"F7","slug":"area-contract-show","kind":"board-write","what":"changed F7 area-contract-show: body, triage_skip","why":""}
+{"time":"2026-12-05T19:33:03.908467441Z","id":"154b47af027a5db4","machine":"neve","actor":"ly:orch","handle":"F4","slug":"area-net-proxy-exit","kind":"board-write","what":"removed F4 area-net-proxy-exit","why":""}
