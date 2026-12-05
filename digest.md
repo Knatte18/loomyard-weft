@@ -1,18 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:54:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:55:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## report-landed-extract-hangs
+## S1 language-as-config
 
-- 12-05 13:54 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:52 board-write by ly:orch: changed T5 report-landed-extract-hangs: released, status draft → none
-- 12-05 13:52 board-write by ly:orch: changed T5 report-landed-extract-hangs: profile none → light
-- 12-05 13:52 board-write by ly:orch: changed T5 report-landed-extract-hangs: handle B7 → T5, kind note → task, status none → draft
-- 12-05 12:08 board-write by ly:orch: created B7 report-landed-extract-hangs (note), because Board tidy 20261205T120105Z item 6: lym report landed --extract hang
-
-## language-as-config
-
+- 12-05 13:55 board-write by ly:orch: changed S1 language-as-config: project none → python
 - 12-05 13:54 landing by ly:DOBBY: language-as-config: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get language-as-config shows it
 - 12-05 13:54 board-write by operator: changed S1 language-as-config: handle T1 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-05 13:54 board-write by operator: changed T1 language-as-config: discussed, record_body_sha256
@@ -28,6 +21,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:16 board-write by ly:orch: changed T1 language-as-config: recipe none → motif, because operator chose option 1: an open design across gate, farm, parsers and loom needs a Discussion
 - 12-05 13:16 board-write by ly:orch: changed T1 language-as-config: handle F3 → T1, kind note → task, status none → draft, because operator chose option 1: the language-as-config design runs as a motif
 - 12-05 13:16 board-write by ly:orch: created F3 language-as-config (note), because operator 2026-12-05: design languages as config before more python work
+
+## report-landed-extract-hangs
+
+- 12-05 13:54 run-start by ly:DOBBY: started the run's first pass
+- 12-05 13:52 board-write by ly:orch: changed T5 report-landed-extract-hangs: released, status draft → none
+- 12-05 13:52 board-write by ly:orch: changed T5 report-landed-extract-hangs: profile none → light
+- 12-05 13:52 board-write by ly:orch: changed T5 report-landed-extract-hangs: handle B7 → T5, kind note → task, status none → draft
+- 12-05 12:08 board-write by ly:orch: created B7 report-landed-extract-hangs (note), because Board tidy 20261205T120105Z item 6: lym report landed --extract hang
 
 ## full-landing-rerun
 
