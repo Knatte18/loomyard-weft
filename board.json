@@ -273,32 +273,6 @@
       "record_body_sha256": "567ad6b57f86f73911ce836c1d72961ee0c637ea9033bd408b0afb8dad76da4c"
     },
     {
-      "id": 2333,
-      "handle": "T15",
-      "slug": "pytest-counter",
-      "title": "The pytest counter reads JUnit XML results, on this machine and returned from the farm",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "gate",
-        "farm"
-      ],
-      "issues": [],
-      "recipe": "jacquard",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `python-support`.\n\nTakes: D3 whole: counter pytest with results junit and {args} in gateslot's tier validation; the gate's --junit-xml word at the front of {args} and the refusal of the call's own --junit-xml/--junitxml (beside trx.go's vstest handling in gatecli); exit 5 judged as 0 with zero tests; the farm request field asking for the file, the hub-rendered --junit-xml=\"$LYM_JUNIT_FILE\" word with the variable's name one farmwire constant, the farm setting it in the run's final env, results-chunk frames of at most MaxChunkBytes ahead of the RunResult, the 32 MiB cap, farmBar keeping a multi-invocation junit tier local, and no verdict for a missing or oversize file.\nDelivers: A tier with counter: pytest and results: junit counts pytest runs from the JUnit file, on this machine or on the farm.\nExports: the JUnit XML reader and the pytest counter in gatecli, a way for a caller to give the gate's --junit-xml its own file and keep it after counting (python-red-first uses it), farmwire's JUnit variable constant, results-chunk frame and request field\n\nThe part changes these packages:\n\n- internal/gateslot (about 60 changed lines)\n- internal/gatecli (about 750 changed lines)\n- internal/farmwire (about 200 changed lines)\n- internal/farmserve (about 300 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-05T12:22:52Z",
-      "revised": "2026-12-05T12:33:51Z",
-      "released": "2026-12-05T12:24:07Z",
-      "profile": "lean",
-      "project": "python",
-      "discussed": true,
-      "record_body_sha256": "3bd5f4564da7022ff03c7b76ad83261d15152565200a213eb44ba45740b21062"
-    },
-    {
       "id": 2334,
       "handle": "T17",
       "slug": "python-red-first",
@@ -310,9 +284,7 @@
       ],
       "issues": [],
       "recipe": "jacquard",
-      "depends_on": [
-        "pytest-counter"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `python-support`.\n\nTakes: D4 whole: the python row's red-first mode set to checkout (updating the D1 test's python row), test-side directories and the kept files, the worktree's .venv linked into the checkout through fslink, no shared build in red-first, pythonimpact's changed-test names and node ids, a JUnit file per invocation kept after counting, and the python judge's verdicts read from that file at any exit code. D5's steps for a gate run: lym finds and runs no interpreter, and red-first reaches the .venv through its link; the documented setup is python-hub-docs' part of D5.\nDelivers: lym gate red-first judges a bug run on a python hub red or green from the base's code under the head's changed tests.\nExports: pythonimpact.ChangedTests and the python red-first mode in gatecli (redfirstpython.go beside redfirstdotnet.go)\n\nThe part changes these packages:\n\n- internal/pythonimpact (about 450 changed lines)\n- internal/gatecli (about 650 changed lines)\n- internal/gateslot (about 10 changed lines)\n",
@@ -529,27 +501,6 @@
       "profile": "solid"
     },
     {
-      "id": 2355,
-      "handle": "T1",
-      "slug": "report-landed-older-slugs-slow",
-      "title": "lym report landed --slug and --extract still take tens of seconds for older derived slugs",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "report"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Follow-up the arbiter of `report-landed-extract-hangs` left open when it accepted that run's fix (`c5686f971`).\n\n## Seen\n\n`lym report landed --slug \u003cderived slug\u003e` and its `--extract` still take tens of seconds for older derived slugs:\n12.2 s for `agent-builds-trimpath`, 41.6 s for `drift-child-error-in-halt` (the arbiter's timings, not measured again).\nThe cost is parsing each board commit in the slug's span for the time join in `readLandings` (`internal/reportengine/landings.go`).\n\n## Work\n\nMake both finish in seconds for those slugs. Candidates:\n\n- skip the derived landing join on the `--extract` path, since `ExtractLanded` reads only `LandedRun.TagCommit`;\n- bound the time join's board read while keeping the one-slug listing in agreement with the listing of every slug.\n\nRead the `c5686f971` commit message first: a one-slug listing can already differ from the whole listing in two mis-join cases.\n",
-      "status": "done",
-      "created": "2026-12-05T14:25:14Z",
-      "revised": "2026-12-05T14:39:35Z",
-      "released": "2026-12-05T14:39:39Z",
-      "profile": "light"
-    },
-    {
       "id": 2356,
       "handle": "T5",
       "slug": "language-table-gate",
@@ -568,7 +519,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "pytest-counter",
         "gateslot-kwinplace-landing-flake"
       ],
       "isolated": false,
@@ -687,13 +637,11 @@
         "landing"
       ],
       "issues": [],
-      "depends_on": [
-        "pytest-counter"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Operator decision (2026-12-05)\n\nA Jupyter notebook is made lean only when the operator asks for that notebook to be edited:\nthen its outputs are deleted, figures, printed results and execution counts alike.\nEvery other notebook stays untouched, other people's above all, even when a run reads it.\nOutputs checked into git are clutter, and in the operator's Python repository they run to gigabytes of figures.\n\n## Idea\n\nWhen a task asks to edit a notebook, lym clears that notebook's outputs before the change lands,\nthe way `jupyter nbconvert --clear-output` or `nbstripout` does, and a gate refuses that notebook if it still holds outputs.\nA run never changes a notebook its task does not name for editing.\nAgents and reviewers read a notebook's code cells, never its outputs.",
-      "status": "starting · Open-IDE",
+      "status": "running · Drift-Baseline",
       "created": "2026-12-05T15:46:35Z",
       "revised": "2026-12-05T16:07:29Z",
       "released": "2026-12-05T16:07:33Z",

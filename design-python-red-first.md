@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-python-red-first.md)
 
-Depends on: [`pytest-counter`](design-pytest-counter.md)
-
 Filed from the Sketch `python-support`.
 
 Takes: D4 whole: the python row's red-first mode set to checkout (updating the D1 test's python row), test-side directories and the kept files, the worktree's .venv linked into the checkout through fslink, no shared build in red-first, pythonimpact's changed-test names and node ids, a JUnit file per invocation kept after counting, and the python judge's verdicts read from that file at any exit code. D5's steps for a gate run: lym finds and runs no interpreter, and red-first reaches the .venv through its link; the documented setup is python-hub-docs' part of D5.
