@@ -1541,3 +1541,4 @@
 {"time":"2026-12-05T18:32:34.14560246Z","id":"6a81f4a2355dc22e","machine":"neve","actor":"ly:orch","handle":"T4","slug":"farm-dotnet-shm-skip","kind":"board-write","what":"changed T4 farm-dotnet-shm-skip: profile none → light","why":""}
 {"time":"2026-12-05T18:32:34.276546685Z","id":"13e208b93fe475e0","machine":"neve","actor":"ly:DOBBY","slug":"tmuxrec-session-ends-flake","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T18:32:35.096881387Z","id":"016d3c8d222f9fc9","machine":"neve","actor":"ly:orch","handle":"T4","slug":"farm-dotnet-shm-skip","kind":"board-write","what":"changed T4 farm-dotnet-shm-skip: released, status draft → none","why":""}
+{"time":"2026-12-05T18:32:35.967405575Z","id":"e900a2c464bc0551","machine":"neve","actor":"ly:orch","handle":"T7","slug":"orch-restart-reread-owed","kind":"board-write","what":"changed T7 orch-restart-reread-owed: profile none → light","why":""}
