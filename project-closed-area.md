@@ -50,7 +50,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Design the area's access in full: folders, network, the web per role, and one plain contract** | [`area-access-design`](design-area-access-design.md) | motif | starting · Seed-IDE | neve |  | 5m<br>0m | cwd, shuttle, docs |
+| T1 | **Design the area's access in full: folders, network, the web per role, and one plain contract** | [`area-access-design`](design-area-access-design.md) | motif | starting · Open-IDE | neve |  | 5m<br>0m | cwd, shuttle, docs |
 
 ## Layer B (1)
 
