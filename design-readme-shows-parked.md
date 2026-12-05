@@ -1,6 +1,6 @@
 # The board README shows a parked entry and its reason
 
-`readme-shows-parked` · Task · bug, board · starting · Seed-Child
+`readme-shows-parked` · Task · bug, board · starting · Open-IDE
 
 ## Seen (operator, 2026-12-05)
 
