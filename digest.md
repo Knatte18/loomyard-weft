@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T17:35:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T17:35:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## piecer-context-cap
+
+- 12-05 17:35 landing by ly:DOBBY: piecer-context-cap: landed as a90c39829ad6
+- 12-05 16:09 settle by ly:orch: decision add: Wait for full-piecer, then build the whole entry, because The two halves land as one change; full-piecer lands within the hour.
+- 12-05 16:07 run-start by ly:DOBBY: started the run's first pass
+- 12-05 16:07 board-write by ly:orch: changed T6 piecer-context-cap: released, status draft → none
+- 12-05 16:07 board-write by ly:orch: changed T6 piecer-context-cap: profile none → light
+- 12-05 16:07 board-write by ly:orch: changed T6 piecer-context-cap: handle E2 → T6, kind note → task, status none → draft
+- 12-05 15:53 board-write by ly:orch: changed E2 piecer-context-cap: body; merged E3 full-piecer-ruling-3cea67 into piecer-context-cap
+- 12-05 15:32 board-write by ly:orch: created E2 piecer-context-cap (note)
 
 ## language-table-gate
 
@@ -253,16 +264,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:58 board-write by ly:orch: changed T2 farm-rootmode-uidmap-refused: profile none → light
 - 12-05 14:58 board-write by ly:orch: changed T2 farm-rootmode-uidmap-refused: handle B2 → T2, kind note → task, status none → draft
 - 12-05 14:57 board-write by ly:orch: changed B2 farm-rootmode-uidmap-refused: body
-
-## piecer-context-cap
-
-- 12-05 16:09 settle by ly:orch: decision add: Wait for full-piecer, then build the whole entry, because The two halves land as one change; full-piecer lands within the hour.
-- 12-05 16:07 run-start by ly:DOBBY: started the run's first pass
-- 12-05 16:07 board-write by ly:orch: changed T6 piecer-context-cap: released, status draft → none
-- 12-05 16:07 board-write by ly:orch: changed T6 piecer-context-cap: profile none → light
-- 12-05 16:07 board-write by ly:orch: changed T6 piecer-context-cap: handle E2 → T6, kind note → task, status none → draft
-- 12-05 15:53 board-write by ly:orch: changed E2 piecer-context-cap: body; merged E3 full-piecer-ruling-3cea67 into piecer-context-cap
-- 12-05 15:32 board-write by ly:orch: created E2 piecer-context-cap (note)
 
 ## describe-undo-gate-test
 
