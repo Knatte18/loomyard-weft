@@ -1,6 +1,6 @@
 # The board README shows a parked entry and its reason
 
-`readme-shows-parked` · Task · bug, board · running · Darn-Write
+`readme-shows-parked` · Task · bug, board · running · Code-Burler-Review
 
 ## Seen (operator, 2026-12-05)
 

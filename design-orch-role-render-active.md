@@ -1,6 +1,6 @@
 # Render the orch role per worktree with only the sections its config has active
 
-`orch-role-render-active` · Task · enhancement, orch, config · halted · Code-Bouncer
+`orch-role-render-active` · Task · enhancement, orch, config · running · Code-Burler-Review
 
 ## What was seen
 
