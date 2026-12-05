@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T20:24:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T20:24:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T16 orch-role-cut-further
+
+- 12-05 20:24 board-write by ly:orch: changed T16 orch-role-cut-further: depends_on, handle E9 → T16, kind note → task, status none → draft
+- 12-05 20:19 board-write by ly:orch: changed E9 orch-role-cut-further: depends_on
+- 12-05 20:19 board-write by ly:orch: created E9 orch-role-cut-further (note)
 
 ## T13 gate-pass-reuse
 
@@ -89,11 +95,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:49 run-start by ly:DOBBY: started the run's first pass
 - 12-05 17:50 board-write by ly:orch: changed T1 orch-role-render-active: released, status draft → none, because operator said yes to the role trim note; full autonomy releases it
 - 12-05 17:50 board-write by ly:orch: created T1 orch-role-render-active (task), because operator asked 2026-12-05 for a role rendered from what is active; darn solid, waits on running orch tasks
-
-## E9 orch-role-cut-further
-
-- 12-05 20:19 board-write by ly:orch: changed E9 orch-role-cut-further: depends_on
-- 12-05 20:19 board-write by ly:orch: created E9 orch-role-cut-further (note)
 
 ## E7 area-config-from-host
 
