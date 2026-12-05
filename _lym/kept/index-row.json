@@ -1,0 +1,17 @@
+{
+  "slug": "area-restrict-hygiene",
+  "handle": "T9",
+  "title": "The area closes descriptors it does not pass in before it restricts itself, and turns Go telemetry off",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f5da785ec7ddb31934453c2cae204b40b6aa578d",
+  "landing_time": "2026-12-05T15:00:37Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
