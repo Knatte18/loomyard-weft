@@ -1,6 +1,6 @@
 # docs/python-hub.md and the python lines of docs/gate-farm.md
 
-`python-hub-docs` · Task · feature, docs
+`python-hub-docs` · Task · feature, docs · draft
 
 Decision record: [Sketch](decision-python-hub-docs.md)
 
