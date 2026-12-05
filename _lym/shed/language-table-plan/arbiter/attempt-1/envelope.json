@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Cause decision, round 1, one decision finding (F1, MEDIUM), no BLOCKING finding, live gate not red, no refusal.\nThe task's scope is closed, so F1 is ruled under open rulings at full.\nD3 lists C#'s seeds under the csharp plan kind, but the goal binds lym's behaviour for go, none, dotnet and python to stay as today.\nCardCSharpSeeds has one non-test caller, deriveDotnetScope in internal/gatecli/scopekind.go:91, so it is already reached only by the dotnet-projects scope kind,\nand it already reads the plan's row through ParseRef (D5's \"card seeds read the plan's row\").\nGating it by plan kind would make a go-read (no language) or none plan on a dotnet hub give no seeds, a behaviour change the goal forbids.\nSo D3's seeds clause is read as not reaching a plan-kind gate on CardCSharpSeeds; the code stays as it is.\nThe ruling leaves no fixer work; F2 to F7 are LOW/NIT non-gating and already carry fixer commits. The round was accepted.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept language-table-plan --why \"Arbiter ruling on F1: CardCSharpSeeds stays ungated by plan kind; its one caller is the dotnet-projects scope kind (internal/gatecli/scopekind.go:91) and it already reads the plan's row through ParseRef, while gating it would change a go or none plan's seeds on a dotnet hub against the goal's unchanged behaviour. No fixer work, no open BLOCKING finding, live gate not red.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/language-table-plan/_lym/shed/language-table-plan/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/language-table-plan/_lym/shed/language-table-plan/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step language-table-plan --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "CardCSharpSeeds stays ungated by plan kind: only the dotnet-projects scope kind calls it, and gating it would change a go or none plan's seeds on a dotnet hub against the goal's unchanged behaviour."
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+verdict: resume
+reason: |-
+  Cause decision, round 1, one decision finding (F1, MEDIUM), no BLOCKING finding, live gate not red, no refusal.
+  The task's scope is closed, so F1 is ruled under open rulings at full.
+  D3 lists C#'s seeds under the csharp plan kind, but the goal binds lym's behaviour for go, none, dotnet and python to stay as today.
+  CardCSharpSeeds has one non-test caller, deriveDotnetScope in internal/gatecli/scopekind.go:91, so it is already reached only by the dotnet-projects scope kind,
+  and it already reads the plan's row through ParseRef (D5's "card seeds read the plan's row").
+  Gating it by plan kind would make a go-read (no language) or none plan on a dotnet hub give no seeds, a behaviour change the goal forbids.
+  So D3's seeds clause is read as not reaching a plan-kind gate on CardCSharpSeeds; the code stays as it is.
+  The ruling leaves no fixer work; F2 to F7 are LOW/NIT non-gating and already carry fixer commits. The round was accepted.
+verbs:
+  - |-
+    lym loom circling accept language-table-plan --why "Arbiter ruling on F1: CardCSharpSeeds stays ungated by plan kind; its one caller is the dotnet-projects scope kind (internal/gatecli/scopekind.go:91) and it already reads the plan's row through ParseRef, while gating it would change a go or none plan's seeds on a dotnet hub against the goal's unchanged behaviour. No fixer work, no open BLOCKING finding, live gate not red."
+rulings:
+  - finding: F1
+    call: |-
+      CardCSharpSeeds stays ungated by plan kind: only the dotnet-projects scope kind calls it, and gating it would change a go or none plan's seeds on a dotnet hub against the goal's unchanged behaviour.
