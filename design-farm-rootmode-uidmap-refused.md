@@ -1,6 +1,6 @@
 # Root-mode .NET farm test fails on septim: newuidmap may not write uid_map
 
-`farm-rootmode-uidmap-refused` · Task · bug, farm, gate, testkit, dotnet · running · Code-Bouncer
+`farm-rootmode-uidmap-refused` · Task · bug, farm, gate, testkit, dotnet · running · Drift-Recheck
 
 ## Seen (2026-12-05, board tidy upkeep run)
 
