@@ -1,6 +1,6 @@
 # Language table, part 2: the farm's toolchain and dependency seams read the rows
 
-`language-table-farm` · Task · enhancement, farm, docs · running · Code-Burler-Fix
+`language-table-farm` · Task · enhancement, farm, docs · running · Code-Bouncer
 
 Part 2 of 3 of the language table, split from the Sketch `language-as-config` on the operator's word (2026-12-05).
 It builds on part 1, which made `internal/langtable` and moved the gate onto it.
