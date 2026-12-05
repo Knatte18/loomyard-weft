@@ -85,7 +85,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Prove on Neve the Landlock port rule, the UDP refusal, a logging proxy and per-session folders** | [`area-access-probes`](design-area-access-probes.md) | darn · research | Darn-Write | neve | `B [2]` | 14m<br>14m | cwd, process |
+| T1 | **Prove on Neve the Landlock port rule, the UDP refusal, a logging proxy and per-session folders** | [`area-access-probes`](design-area-access-probes.md) | darn · research | Darn-Write | neve | `B [2]` | 15m<br>15m | cwd, process |
 
 ### Draft (1)
 
@@ -120,7 +120,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T14 | **A resumed orch session gets the role and note injection again** | [`orch-resume-skips-role-inject`](design-orch-resume-skips-role-inject.md) | darn · light | T13 |  |  | 47m<br>47m | orch, shuttle |
+| T14 | **A resumed orch session gets the role and note injection again** | [`orch-resume-skips-role-inject`](design-orch-resume-skips-role-inject.md) | darn · light | T13 |  |  | 48m<br>47m | orch, shuttle |
 
 ### Layer B (2)
 
