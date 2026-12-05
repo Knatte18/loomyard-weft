@@ -1,0 +1,249 @@
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index 9f0e57944..a5d607b57 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -446,6 +446,9 @@ This section holds only the orch's own rules.
+ An operator decision made in chat is recorded in the same turn:
+ 
+ - On an entry no run holds, write it into that entry's body through `lym board`.
++- A park the operator asks for, or the lift of one, goes into the entry's `parked` field with `lym board upsert`,
++  on a run-held entry too, its reason naming the operator and the date.
++  Never set or lift `parked` without the operator's word.
+ - On a task a run holds, record it with `lym loom decision add <slug> --by parent`;
+   the board's run lock means a held task's entry is never edited.
+   Once that task's scope is closed, it is a board note for a new task instead.
+diff --git a/contracts/orchrole/role-autonomy.md b/contracts/orchrole/role-autonomy.md
+index 0f01bd293..f0a642123 100644
+--- a/contracts/orchrole/role-autonomy.md
++++ b/contracts/orchrole/role-autonomy.md
+@@ -203,7 +203,7 @@ since it lists every covered note it does not hold as due by then: take it here
+ - Read each candidate note with `lym board get <slug>` first.
+   Skip a Sketch, which A Sketch a motif run left covers, and a note that carries `outsider_text`.
+   Skip, too, a note or draft task whose `lym board list` entry carries `parked`:
+-  the operator parked it or its project, and only the operator lifts a park.
++  the operator parked it or its project, and you lift a park only on the operator's word.
+ - Leave a note or draft task that waits on something outside lym, such as another machine, a credential,
+   a recording that has not yet occurred, or a trial or spike the operator runs by hand.
+ - A note that waits on another board entry is built all the same: its task's `depends_on` names that entry.
+diff --git a/internal/boardcli/doc.go b/internal/boardcli/doc.go
+index 63ea931cb..c88674b74 100644
+--- a/internal/boardcli/doc.go
++++ b/internal/boardcli/doc.go
+@@ -23,7 +23,7 @@
+ // A payload argument that is a bare handle reads as `{"handle":…}`, and any other bare slug as `{"slug":…}`.
+ // `upsert` takes `front`, `on_land` and `discussed` only as the entry's stored values, since only lym writes them.
+ // They mark a front task, its land action and an approved Discussion.
+-// `upsert` takes `parked`, the operator's reason for a park, from the operator alone;
++// `upsert` takes `parked`, the operator's reason for a park, from the operator or an orch strand alone;
+ // `list` carries the park each entry stands under as `parked` and the parked entry as `parked_by`, and `--text` shows it.
+ // `upsert` takes `triage_skip` from any session: a note's reason full autonomy's triage leaves it out.
+ // `list` carries it.
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index eda00c84d..bf65b6c88 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -97,7 +97,7 @@ func (b *Board) boardCriticalSection(fn func(store *Store) (any, error), afterSa
+ // It stamps the release of each task the write releases and the entry dates.
+ // It assigns the handles the mutation left missing or of another letter;
+ // it refuses a net change to a run-held entry's scope and a run agent's new task.
+-// It refuses an agent session's change to a park, and the release of a task under a park.
++// It refuses a change to a park from any session but the operator's or an orch's, and the release of a task under a park.
+ // It refuses an intake strand's net change its listing does not allow.
+ // It marks what that strand writes when its listing holds outsider text.
+ // It refuses a triage strand's net change its record does not allow.
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 1513f112b..c8054c1ac 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -287,10 +287,12 @@
+ //
+ // The parked field holds the operator's reason for parking an entry, a task, a note or a project; empty means none.
+ // Parks answers the park an entry stands under: its own, else that of its nearest parked project.
+-// The write critical section refuses an agent session's write that parks an entry or lifts a park.
++// The operator, who writes with no strand name, parks an entry or lifts a park.
++// An orch thread does the same on the operator's word.
++// The write critical section refuses that write from every other session, such as a run's agent or a triage strand.
+ // Removing a parked entry that is not done lifts its park.
+-// Only the operator, who writes with no strand name, parks an entry or lifts a park.
+-// It refuses every write that releases a task standing under a park, the operator's too.
++// It refuses every write that releases a task standing under a park, the operator's and an orch's too,
++// so a park an orch sets holds against the orch's own later releases.
+ // The refusal names the park's reason and the upsert that lifts it.
+ // A park is no scope change, so a run-held entry takes it, and the replay merges it as a field.
+ // A merge that upserts a removed slug again keeps its park unless the payload names `parked`.
+diff --git a/internal/boardengine/park.go b/internal/boardengine/park.go
+index c10288c22..4bdf063a8 100644
+--- a/internal/boardengine/park.go
++++ b/internal/boardengine/park.go
+@@ -1,5 +1,6 @@
+ // park.go — the operator's park on a board entry and the park an entry stands under.
+-// It holds the refusals of an agent session's change to a park and of a release under a park.
++// It holds the refusal of a release under a park.
++// It also refuses a change to a park from any session but the operator's or an orch's.
+ 
+ package boardengine
+ 
+@@ -48,13 +49,13 @@ func (p Parks) Of(slug string) (reason, parkedBy string) {
+ 	return "", ""
+ }
+ 
+-// checkParkChanges refuses a write from an agent session, named by strandName, that parks an entry or lifts a park.
+-// Only the operator, who writes with no strand name, does either.
++// checkParkChanges refuses a write from the session strandName that parks an entry or lifts a park.
++// The operator, who writes with no strand name, and an orch thread, which writes the operator's park, pass.
+ // An entry whose park after differs from the one loaded holds under its slug counts, and so does a new parked entry.
+ // A write that removes a parked entry lifts its park, unless the entry is done.
+ // It returns the first refusal in loaded's order, then after's.
+ func checkParkChanges(strandName string, loaded, after []Task) error {
+-	if strandName == "" {
++	if isOperatorOrOrchSession(strandName) {
+ 		return nil
+ 	}
+ 	afterBySlug := make(map[string]Task, len(after))
+@@ -81,9 +82,10 @@ func checkParkChanges(strandName string, loaded, after []Task) error {
+ 	return nil
+ }
+ 
+-// parkChangeRefusal is the refusal of the agent session strandName's change to the park of the entry slug.
++// parkChangeRefusal is the refusal of the session strandName's change to the park of the entry slug.
+ func parkChangeRefusal(strandName, slug string) error {
+-	return fmt.Errorf("the session %s cannot park entry %q or lift its park: only the operator parks an entry or lifts a park; "+
++	return fmt.Errorf("the session %s cannot park entry %q or lift its park: "+
++		"only the operator, or an orch on the operator's word, parks an entry or lifts a park; "+
+ 		"way forward: leave the entry's \"parked\" field as it stands, and name the change to the operator", strandName, slug)
+ }
+ 
+@@ -110,8 +112,8 @@ func checkParkedReleases(loaded, after []Task) error {
+ 		if parkedBy != task.Slug {
+ 			subject = fmt.Sprintf("task %q belongs to project %q, which is parked", task.Slug, parkedBy)
+ 		}
+-		return fmt.Errorf("%s: %s; a parked entry and every member of a parked project stay unreleased until the operator lifts the park; "+
+-			"way forward: the operator lifts it with %s, and the task is released again after that", subject, reason, liftParkCommand(parkedBy))
++		return fmt.Errorf("%s: %s; a parked entry and every member of a parked project stay unreleased until the park is lifted; "+
++			"way forward: on the operator's word alone, lift it with %s, and release the task again after that", subject, reason, liftParkCommand(parkedBy))
+ 	}
+ 	return nil
+ }
+diff --git a/internal/boardengine/park_test.go b/internal/boardengine/park_test.go
+index 40c062264..bce949467 100644
+--- a/internal/boardengine/park_test.go
++++ b/internal/boardengine/park_test.go
+@@ -35,12 +35,18 @@ func newParkBoard(t *testing.T, strandName string) (*boardengine.Board, string)
+ }
+ 
+ // TestParkGuards pins who may park an entry or lift a park, and that no write releases a task under a park.
+-// An agent session may edit a parked entry, carry its park through a merge and prune a done parked entry.
++// The operator and an orch thread may.
++// A run's agent may only edit a parked entry, carry its park through a merge and prune a done parked entry.
+ // A refused row leaves board.json byte-identical.
+ func TestParkGuards(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	const orch = "ly:orch"
++	const (
++		orch       = "ly:orch"
++		numberOrch = "ly:orch-2"
++		beamOrch   = "ly:area:orch"
++		runAgent   = "ly:other:darn"
++	)
+ 
+ 	tests := []struct {
+ 		name       string
+@@ -51,30 +57,50 @@ func TestParkGuards(t *testing.T) {
+ 		// wantParks maps a slug to the park the passing write leaves on it.
+ 		wantParks map[string]string
+ 	}{
+-		{name: "the orch parks an entry", strandName: orch, refusal: []string{orch, `"plain"`, `"parked"`},
++		{name: "the orch parks an entry", strandName: orch, wantParks: map[string]string{"plain": "hold"},
++			act: func(b *boardengine.Board) error {
++				_, err := b.UpsertTask(map[string]any{"slug": "plain", "parked": "hold"})
++				return err
++			}},
++		{name: "a numbered orch parks an entry", strandName: numberOrch, wantParks: map[string]string{"plain": "hold"},
++			act: func(b *boardengine.Board) error {
++				_, err := b.UpsertTask(map[string]any{"slug": "plain", "parked": "hold"})
++				return err
++			}},
++		{name: "the orch lifts a park", strandName: orch, wantParks: map[string]string{"solo": ""},
++			act: func(b *boardengine.Board) error {
++				_, err := b.UpsertTask(map[string]any{"slug": "solo", "parked": ""})
++				return err
++			}},
++		{name: "a beam's orch lifts a park", strandName: beamOrch, wantParks: map[string]string{"area": ""},
++			act: func(b *boardengine.Board) error {
++				_, err := b.UpsertTask(map[string]any{"slug": "area", "parked": ""})
++				return err
++			}},
++		{name: "a run agent parks an entry", strandName: runAgent, refusal: []string{runAgent, `"plain"`, `"parked"`},
+ 			act: func(b *boardengine.Board) error {
+ 				_, err := b.UpsertTask(map[string]any{"slug": "plain", "parked": "hold"})
+ 				return err
+ 			}},
+-		{name: "the orch lifts a park", strandName: orch, refusal: []string{orch, `"solo"`},
++		{name: "a run agent lifts a park", strandName: runAgent, refusal: []string{runAgent, `"solo"`},
+ 			act: func(b *boardengine.Board) error {
+ 				_, err := b.UpsertTask(map[string]any{"slug": "solo", "parked": ""})
+ 				return err
+ 			}},
+-		{name: "the orch removes a parked entry", strandName: orch, refusal: []string{orch, `"solo"`},
++		{name: "a run agent removes a parked entry", strandName: runAgent, refusal: []string{runAgent, `"solo"`},
+ 			act: func(b *boardengine.Board) error { return b.RemoveTask("solo") }},
+-		{name: "the orch edits a parked entry", strandName: orch, wantParks: map[string]string{"solo": "needs a probe"},
++		{name: "a run agent edits a parked entry", strandName: runAgent, wantParks: map[string]string{"solo": "needs a probe"},
+ 			act: func(b *boardengine.Board) error {
+ 				_, err := b.UpsertTask(map[string]any{"slug": "solo", "body": "more"})
+ 				return err
+ 			}},
+-		{name: "the orch merges into a parked entry", strandName: orch, wantParks: map[string]string{"solo": "needs a probe"},
++		{name: "a run agent merges into a parked entry", strandName: runAgent, wantParks: map[string]string{"solo": "needs a probe"},
+ 			act: func(b *boardengine.Board) error {
+ 				_, _, err := b.MergeTasks([]string{"solo", "plain"},
+ 					map[string]any{"slug": "solo", "title": "S", "kind": "task", "labels": []string{"bug"}, "status": "draft"}, nil)
+ 				return err
+ 			}},
+-		{name: "the orch prunes a done parked entry", strandName: orch, wantParks: map[string]string{"solo": "needs a probe"},
++		{name: "a run agent prunes a done parked entry", strandName: runAgent, wantParks: map[string]string{"solo": "needs a probe"},
+ 			act: func(b *boardengine.Board) error {
+ 				_, err := b.Prune(true)
+ 				return err
+diff --git a/internal/boardengine/store.go b/internal/boardengine/store.go
+index eef20d5b4..65ef86bea 100644
+--- a/internal/boardengine/store.go
++++ b/internal/boardengine/store.go
+@@ -591,7 +591,8 @@ type MergeStatusUpdate struct {
+ // "released" is output only too: a write that releases a task stamps it, and `lym board queue` moves it.
+ // "ahead_of" is output only as well: only SetAheadOf writes it, and an upsert naming it is refused as an unknown field.
+ // "outsider_text" is output only too: an intake import, an intake strand's write and a merge set it.
+-// "parked" is accepted, and the write critical section refuses an agent session's change to it.
++// "parked" is accepted,
++// and the write critical section refuses its change from any session but the operator's or an orch's.
+ // "triage_skip" is accepted from any session: a note's reason full autonomy's triage leaves it out, "" clearing it.
+ func UpsertPayloadKeys() (required, optional []string) {
+ 	return []string{"slug"}, []string{"title", "brief", "body", "depends_on", "isolated", "status", "kind", "labels", "recipe", "priority", "short_name", "issues", "created", "revised", "run_settings", "profile", "account", "owner_machine", "project", "order", "lane", "beam", "front", onLandKey, "discussed", parkedKey, TriageSkipKey}
+diff --git a/internal/boardengine/task.go b/internal/boardengine/task.go
+index f35f309f2..09f545f51 100644
+--- a/internal/boardengine/task.go
++++ b/internal/boardengine/task.go
+@@ -91,7 +91,7 @@ type Task struct {
+ 	OutsiderText bool `json:"outsider_text,omitempty"`
+ 	// Parked is the operator's reason for parking the entry, empty when it is not parked.
+ 	// No write releases a parked task or a task of a parked project, and no run of one starts;
+-	// only the operator sets or clears it.
++	// the operator sets or clears it, or an orch on the operator's word.
+ 	Parked string `json:"parked,omitempty"`
+ 	// TriageSkip is the reason full autonomy's triage leaves the note out, empty when the note is not skipped.
+ 	// Only a note carries it, and any session may set or clear it.
+diff --git a/plugins/ly/skills/board/SKILL.md b/plugins/ly/skills/board/SKILL.md
+index a3e86fcd1..c2281f5fd 100644
+--- a/plugins/ly/skills/board/SKILL.md
++++ b/plugins/ly/skills/board/SKILL.md
+@@ -31,7 +31,8 @@ Every entry carries a `kind`:
+   A released task also carries `queue`, its place in its parent's release queue.
+ `lym board list` also carries `parked`, the reason of the park an entry stands under, its own or its nearest parked project's,
+ and `parked_by`, the entry carrying that park.
+-Only the operator sets or lifts `parked` with `lym board upsert`.
++Only the operator, or an orch on the operator's word, sets or lifts `parked` with `lym board upsert`;
++the board refuses every other session's change to it.
+ 
+ A new entry without `kind` lands as a note, so claimable work must pass `kind: "task"`.
+ A note stays as written until the operator decides to build it;
