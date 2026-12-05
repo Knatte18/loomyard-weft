@@ -1,0 +1,32 @@
+## Goal
+
+```markdown
+## Seen (budget-finding-farm-draining, Code-Review round 2, seen but not raised)
+
+### A build refusal rerun turns void after the build
+
+`rerunOnLocalSlots` turns a build refusal into a void cause after `runBuild` has set `buildDone`.
+A later `SharedBuild` tier would then run without the build instead of being reported blocked.
+The reviewer's reading, not re-checked.
+
+### Two hubs replace each other's farm server
+
+Two hubs paired with one farm machine under different `gate.farm.slots` values replace each other's farm server on each explicit `lym gate farm start` or `pair`.
+
+## Idea
+
+- Confirm the rerun path with a test; when it holds, keep `buildDone` unset on a refused build, or report the later tier blocked.
+- Keep one server per farm machine whose slot count does not flip between hubs, such as the machine layer's value or the larger one, and say in `pair` output which value holds.
+```
+
+## Scope
+
+## Decisions
+
+## Constraints
+
+## Auto-mode assumptions
+
+## Open risks
+
+## Acceptance criteria
