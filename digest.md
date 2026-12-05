@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:55:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:57:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B2 farm-rootmode-uidmap-refused
+
+- 12-05 14:57 board-write by ly:orch: changed B2 farm-rootmode-uidmap-refused: body
 
 ## gate-test-refuses-without-tier0
 
