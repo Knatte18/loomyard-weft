@@ -138,6 +138,13 @@ Rationale: Operator in chat, 2026-12-05: the D4 judgement weighs review findings
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - arbiter-stencil-contradictory-open-choice-rule (class consistency, severity MEDIUM, open in rounds 1)
+  - no-test-handback-stays-with-parent-without-takeshandback (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - Review: D6: `contracts/stencils/shed/shed-template-tackler.md` asks the hand-back question to name a recommended option first.
