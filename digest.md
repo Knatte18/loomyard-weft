@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:13:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:13:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T18 python-farm-toolchain
+
+- 12-05 13:13 board-write by ly:orch: changed T18 python-farm-toolchain: status none → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
+- 12-05 12:33 board-write by ly:orch: changed T18 python-farm-toolchain: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
 
 ## T17 python-red-first
 
@@ -87,10 +92,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T19 python-farm-deps
 
 - 12-05 12:33 board-write by ly:orch: changed T19 python-farm-deps: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
-
-## T18 python-farm-toolchain
-
-- 12-05 12:33 board-write by ly:orch: changed T18 python-farm-toolchain: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
 
 ## T4 slack-action-lines-only
 
