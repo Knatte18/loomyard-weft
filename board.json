@@ -491,7 +491,7 @@
       "isolated": false,
       "brief": "arras is retired yet still in use, hidden; remove it before jacquard takes its name",
       "body": "## Seen (operator, 2026-12-05)\n\nThe `arras` recipe is retired, yet it is still in use, only not visible.\nOutside the research reports, `arras` still appears in `internal/loomrecipe`, `internal/boardengine`, `internal/battencli`,\n`internal/runprofile`, `internal/shedcli`, `internal/loomcli`, `internal/shedrun`, `internal/configsync`, `internal/configreg`,\n`internal/loomshed`, `internal/beamcli`, `contracts/recipes`, `docs/reference` and `docs/overview.md`.\n\n## Idea\n\nRemove the `arras` recipe from the whole repository: its recipe file, its registration, its profiles,\nevery code path that reads or names it, its config keys, and its lines in the docs and contracts.\nFind what still selects it today, and say in the change description what took its place.\nA board entry or stored record that names `recipe: arras` is refused or read as an unknown recipe, as any other unknown name is.\nResearch reports under `docs/research` stay as they are: they record past runs.\n\nThis frees the name for the rename of `jacquard`, which waits on this task.\n",
-      "status": "running · Describe",
+      "status": "running · PR-Review",
       "created": "2026-12-05T19:15:22Z",
       "revised": "2026-12-05T19:15:33Z",
       "released": "2026-12-05T19:15:26Z",
