@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-05T10:46:21Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/landlock-trial-binaries/_lym/landing/summary.md",
+      "at": "2026-12-05T11:09:12Z",
+      "started_at": "2026-12-05T10:46:21Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-05T11:06:42.539468546Z",
+          "end": "2026-12-05T11:06:42.588709241Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-05T11:06:42.66830835Z",
+          "end": "2026-12-05T11:09:10.601039119Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-05T11:09:10.785969335Z",
+          "end": "2026-12-05T11:09:10.791402471Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-05T11:09:10.856689992Z",
+          "end": "2026-12-05T11:09:10.954365854Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-05T11:09:11.029373703Z",
+          "end": "2026-12-05T11:09:11.035183604Z"
+        }
+      ]
     }
   ],
   "product": {
