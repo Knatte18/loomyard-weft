@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T20:19:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T20:22:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-enabled-switch
+
+- 12-05 20:22 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter rulings at round 2 (cause decision, hard cap): F1 closed by the verifier (commit 0b6d56a41); F2 accepted, option (a), beam start from a host shell keeps refusing and names lym area start and lym reed attach; F3 accepted, option (a), under the operator decision off by default now; F4 accepted, option (a), the cost the change description records. No fixer work, no open BLOCKING finding, live gate not red.
+- 12-05 20:16 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-05 20:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-05 20:16 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at round 1 (cause decision): F2 in scope, option (a): the board entry asks for area.enabled in the hub's config, set by lym config like any hub key, so the fixer rewrites PATTERN-config-layers' Local files bullet to admit the one hub-wide area.enabled switch, read by internal/areaengine with no symbolic link followed. F7 accepted, option (a): the hub's tmux server boots only through the supervisor inside its area, and from a host shell the refusal names lym area start and lym reed attach. F8 accepted, option (a), under the operator decision 'off by default now'. F14 accepted, option (a): the guard keeps host-shell writes out of an area hub's agent-written tree, and the area file's removal or a pane write turns the area off.
+- 12-05 19:33 run-start by ly:DOBBY: started the run's first pass
+- 12-05 19:33 board-write by ly:orch: changed T12 area-enabled-switch: released, status draft → none
+- 12-05 19:33 board-write by ly:orch: changed T12 area-enabled-switch: profile none → light
+- 12-05 19:33 board-write by ly:orch: changed T12 area-enabled-switch: handle F1 → T12, kind note → task, status none → draft
+- 12-05 19:33 board-write by ly:orch: created F1 area-enabled-switch (note)
 
 ## orch-role-render-active
 
@@ -39,17 +51,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 20:16 board-write by ly:orch: changed F1 beam-start-boots-area: project none → closed-area
 - 12-05 20:16 board-write by ly:orch: changed F1 beam-start-boots-area: depends_on
 - 12-05 20:16 board-write by ly:orch: created F1 beam-start-boots-area (note)
-
-## area-enabled-switch
-
-- 12-05 20:16 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-05 20:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-05 20:16 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at round 1 (cause decision): F2 in scope, option (a): the board entry asks for area.enabled in the hub's config, set by lym config like any hub key, so the fixer rewrites PATTERN-config-layers' Local files bullet to admit the one hub-wide area.enabled switch, read by internal/areaengine with no symbolic link followed. F7 accepted, option (a): the hub's tmux server boots only through the supervisor inside its area, and from a host shell the refusal names lym area start and lym reed attach. F8 accepted, option (a), under the operator decision 'off by default now'. F14 accepted, option (a): the guard keeps host-shell writes out of an area hub's agent-written tree, and the area file's removal or a pane write turns the area off.
-- 12-05 19:33 run-start by ly:DOBBY: started the run's first pass
-- 12-05 19:33 board-write by ly:orch: changed T12 area-enabled-switch: released, status draft → none
-- 12-05 19:33 board-write by ly:orch: changed T12 area-enabled-switch: profile none → light
-- 12-05 19:33 board-write by ly:orch: changed T12 area-enabled-switch: handle F1 → T12, kind note → task, status none → draft
-- 12-05 19:33 board-write by ly:orch: created F1 area-enabled-switch (note)
 
 ## E5 area-enabled-swi-ruling-ced822
 
