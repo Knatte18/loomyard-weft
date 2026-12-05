@@ -17,14 +17,14 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T2 | **Reading a long gate target list still costs the second symptom of issue #394** | [`gate-target-list-read-cost`](design-gate-target-list-read-cost.md) | darn · light | halted · Finalize | neve | `B [2]` | 2h<br>1h | gate |
 | T6 | **Research entry leaves unclear who runs trial programs and from where** | [`research-entry-who-runs-trials`](design-research-entry-who-runs-trials.md) | darn · light | landing · Finalize | neve | `B [2]` | 25m<br>25m | stencil, shuttle, process |
 | T14 | **lym beam start relaunching the orch from the orch's own pane leaves the hub with no orch** | [`beam-start-kills-own-orch`](design-beam-start-kills-own-orch.md) | darn · solid | Darn-Write | neve | `B [2]` | 11m<br>8m | orch, reed |
-| T25 | **Finalize blocks on an uncommitted edit a review agent left, and no role of the run may commit or drop it** | [`finalize-uncommitted-leftover`](design-finalize-uncommitted-leftover.md) | darn · solid | Darn-Write | neve | `B [2]` | 1h<br>40m | landing, shed, burler |
+| T25 | **Finalize blocks on an uncommitted edit a review agent left, and no role of the run may commit or drop it** | [`finalize-uncommitted-leftover`](design-finalize-uncommitted-leftover.md) | darn · solid | Darn-Write | neve | `B [2]` | 1h<br>41m | landing, shed, burler |
 
 ## Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T13 | **Measure farm run time before and after the shared build store** | [`farm-build-store-timing`](design-farm-build-store-timing.md) | darn · research | T2 |  |  | 2h<br>1h | farm, gate |
-| T24 | **lym gate test refuses every call when the hub declares no gate.tiers.tier0** | [`gate-test-refuses-without-tier0`](design-gate-test-refuses-without-tier0.md) | darn · light | T2 |  |  | 1h<br>12m | gate, burler |
+| T24 | **lym gate test refuses every call when the hub declares no gate.tiers.tier0** | [`gate-test-refuses-without-tier0`](design-gate-test-refuses-without-tier0.md) | darn · light | T2 |  |  | 1h<br>13m | gate, burler |
 
 ## Layer B (1)
 
@@ -62,7 +62,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E2 |  | **Wait: quarry tags v0.5.0 with its Python glyph alphabet** | [`quarry-v050-tagged`](design-quarry-v050-tagged.md) |  | 2h<br>2h | quarry |
-| E3 |  | **Decision for report-landed-extract-hangs: Accept the gap; the indexed slugs the board entry names now list and extract in under a second, and the tens of seconds left on older derived slugs is out of this task's fix.** | [`report-landed-ex-ruling-d9ca91`](design-report-landed-ex-ruling-d9ca91.md) |  | 7m<br>7m |  |
+| E3 |  | **Decision for report-landed-extract-hangs: Accept the gap; the indexed slugs the board entry names now list and extract in under a second, and the tens of seconds left on older derived slugs is out of this task's fix.** | [`report-landed-ex-ruling-d9ca91`](design-report-landed-ex-ruling-d9ca91.md) |  | 8m<br>8m |  |
 
 ## Features (3)
 

@@ -121,6 +121,12 @@ Decision: This replaces the piecer in the earlier D4 entry: at full, at the hard
 
 Rationale: Operator in chat, 2026-12-05: the D4 judgement weighs review findings, which is the arbiter's field; the piecer keeps the machinery running and may be upgraded by config when needed.
 
+### Added after Discussion (operator, 2026-12-05): The tackler and the piecer stay two roles; the tackler is shed's
+
+Decision: The tackler and the piecer stay two roles for now. The tackler is shed's: it settles a run's own stopped steps inside the drive, as it does today. The piecer is the dobby's: it settles run notices and chases from outside the drive. The two share one cold-agent spawn path and one form of model key.
+
+Rationale: Operator in chat, 2026-12-05 ("For nå: to roller. Tackler er shed sin."), answering whether the piecer and the tackler should be one role.
+
 ## Constraints
 
 - PATTERN-autonomy-table: every new lym action asks `stopclass.Decide` on its D2 row; no Go outside `internal/stopclass` compares a level.

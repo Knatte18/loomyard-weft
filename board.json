@@ -361,7 +361,7 @@
       "profile": "light",
       "project": "autonomy",
       "discussed": true,
-      "record_body_sha256": "6c3adf42c24330fb4b8e16f0044a5ed40a8d020aa502536e9da4ce1d4a0e50a2"
+      "record_body_sha256": "cd66a91696bc5962fed782875094f535ed536921a616e6a6983c2941baab3a17"
     },
     {
       "id": 2327,
@@ -911,7 +911,7 @@
       "isolated": false,
       "brief": "",
       "body": "Two findings of the Landlock trials (`docs/research/platform/landlock-trials-2026-12.md`) about what the area's process carries in and what its tools try to reach.\n\n## Open descriptors keep their rights (trial 7)\n\nA descriptor opened for write before `landlock_restrict_self` keeps its rights: a new open gets `EACCES`, but a write and a truncate through the old descriptor succeed.\nThe closed area's design does not state that nothing opened before the restriction carries rights into the area.\n\nBefore the area's process restricts itself, close or mark close-on-exec every descriptor it does not mean to pass into the area, and state the rule in the design.\nA test opens a writable file outside the allow list before the area starts and checks that no process in the area can write through it.\n\n## Go telemetry is denied inside the area (trial 4)\n\nUnder the area's allow list, `go version`, `go env` and `go build` succeed with the baseline's output, but `openat ~/.config/go/telemetry/local/weekends` is denied; Go goes on without it.\n\nSet `GOTELEMETRY=off` in the area's environment so Go makes no denied access, rather than leaving a denied open in every Go call.\n",
-      "status": "starting · Open-IDE",
+      "status": "running · Darn-Write",
       "created": "2026-12-05T11:27:44Z",
       "revised": "2026-12-05T14:30:46Z",
       "released": "2026-12-05T14:30:52Z",
