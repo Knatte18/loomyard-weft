@@ -1,6 +1,6 @@
 # Raddle-Write gets one review seat, as Describe has
 
-`raddle-review-seat` · Task · enhancement, loom, shed, burler
+`raddle-review-seat` · Task · enhancement, loom, shed, burler · starting · Worktree-Create
 
 ## Seen (operator, 2026-12-05)
 

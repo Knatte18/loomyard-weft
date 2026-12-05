@@ -1,6 +1,6 @@
 # Each session reads and writes only the folders its role needs
 
-`area-session-folders` · Task · feature, cwd, shuttle · starting · Worktree-Create
+`area-session-folders` · Task · feature, cwd, shuttle · running · Darn-Write
 
 ## Seen (operator, 2026-12-05)
 
