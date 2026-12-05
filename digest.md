@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:47:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:49:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## orch-role-render-active
+
+- 12-05 19:49 run-start by ly:DOBBY: started the run's first pass
+- 12-05 17:50 board-write by ly:orch: changed T1 orch-role-render-active: released, status draft → none, because operator said yes to the role trim note; full autonomy releases it
+- 12-05 17:50 board-write by ly:orch: created T1 orch-role-render-active (task), because operator asked 2026-12-05 for a role rendered from what is active; darn solid, waits on running orch tasks
 
 ## E5 language-table-p-ruling-ec18bf
 
@@ -379,11 +385,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 12:24 board-write by ly:orch: changed T4 slack-action-lines-only: profile none → light, because Operator 2026-12-05: Slack is for lines that need the operator to act only; status lines such as releases flood the phone.
 - 12-05 12:23 board-write by ly:orch: changed T4 slack-action-lines-only: depends_on, handle E3 → T4, kind note → task, status none → draft, because Operator 2026-12-05: Slack is for lines that need the operator to act only; status lines such as releases flood the phone. Darn task; waits on full-knock-off, which changes the same orch, slack and stencil texts.
 - 12-05 12:23 board-write by ly:orch: created E3 slack-action-lines-only (note), because Operator 2026-12-05: Slack is for lines that need the operator to act only; status lines such as releases flood the phone.
-
-## T1 orch-role-render-active
-
-- 12-05 17:50 board-write by ly:orch: changed T1 orch-role-render-active: released, status draft → none, because operator said yes to the role trim note; full autonomy releases it
-- 12-05 17:50 board-write by ly:orch: created T1 orch-role-render-active (task), because operator asked 2026-12-05 for a role rendered from what is active; darn solid, waits on running orch tasks
 
 ## gateslot-kwinplace-landing-flake
 
