@@ -719,6 +719,25 @@
       "body": "## Seen (2026-12-05, on septim)\n\nThe farm setup authorizes the hub machine's key for root on the farm distribution's sshd (`docs/gate-farm.md`),\nand `lym gate farm pair` and `lym gate farm start` work over that root login.\nRoot in a WSL2 distribution can mount any Windows drive with drvfs and turn interop back on in `/etc/wsl.conf`,\nand the setup script starts the distribution elevated at every logon,\nso root there reaches the Windows files with the rights that start gave it.\nEvery process on the hub machine that can read the SSH key gets that root, every agent session included.\nThe orch mounted `C:\\Code` read-only on septim over that login with no further grant.\n\n## Idea\n\nPair and start the farm through a farm user of its own whose sudo grant names only the commands `farm start` and the farm's upkeep need,\nsuch as mounting the RAM root and starting `lymfarm`,\nand stop authorizing the hub's key for root.\nUntil then the setup script could write the hub key's line with `from=\"\u003chub machine address\u003e\"` and `restrict`-style options, if the verbs allow it.\n",
       "created": "2026-12-05T15:28:48Z",
       "revised": "2026-12-05T15:28:48Z"
+    },
+    {
+      "id": 2362,
+      "handle": "E2",
+      "slug": "piecer-context-cap",
+      "title": "Cap the piecer session's context at its launch",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "dobby",
+        "shuttle"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-05, full-piecer Code-Review F8)\n\nThe piecer runs on the haiku alias, and the orch rules keep Haiku workers under 100k context.\nNo model-spec parameter or config bounds the piecer's context: `internal/modelspec` resolves haiku with no context parameter, and only the stencil's advice to read a few files bounds it.\n\n## Idea\n\nGive a launch a context cap that the piecer sets below 100k, so the bound holds without the stencil.",
+      "created": "2026-12-05T15:32:48Z",
+      "revised": "2026-12-05T15:32:48Z"
     }
   ],
   "prime_owner": "neve",
