@@ -26,11 +26,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`python`](design-python.md) · Age 7h · Owner `neve`
 
-### Ready (1)
+### Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T26 | **Language table, part 2: the farm's toolchain and dependency seams read the rows** | [`language-table-farm`](design-language-table-farm.md) | darn · solid |  | 1 |  | 3h<br>3h | farm, docs |
+| T26 | **Language table, part 2: the farm's toolchain and dependency seams read the rows** | [`language-table-farm`](design-language-table-farm.md) | darn · solid | starting · Worktree-Create | neve |  | 3h<br>3h | farm, docs |
 
 ### Layer A (1)
 
@@ -62,7 +62,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| S1 |  | **A cold triage agent turns a batch of covered notes into darn tasks under full autonomy**<br>• Under full autonomy, the dobby starts a cold one-shot agent with a fitted model, such as Sonnet for bug notes, to bundle a triage batch into darn tasks, instead of waking the orch. | [`full-triage-agent`](design-full-triage-agent.md)<br>[Sketch](decision-full-triage-agent.md) |  | 7h<br>3m | dobby, board, orch |
+| S1 |  | **A cold triage agent turns a batch of covered notes into darn tasks under full autonomy**<br>• Under full autonomy, the dobby starts a cold one-shot agent with a fitted model, such as Sonnet for bug notes, to bundle a triage batch into darn tasks, instead of waking the orch. | [`full-triage-agent`](design-full-triage-agent.md)<br>[Sketch](decision-full-triage-agent.md) |  | 7h<br>4m | dobby, board, orch |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (6)
 
@@ -98,7 +98,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **TestConfigOverRealHub board --set case fails now and then in a landing gate** | [`configcli-board-set-flake`](design-configcli-board-set-flake.md) | darn · light |  | 2 |  | 1h<br>22m | config |
+| T3 | **TestConfigOverRealHub board --set case fails now and then in a landing gate** | [`configcli-board-set-flake`](design-configcli-board-set-flake.md) | darn · light |  | 1 |  | 1h<br>22m | config |
 
 ### Layer A (2)
 
