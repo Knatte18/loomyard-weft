@@ -1,6 +1,6 @@
 # Full autonomy stops too often: concrete rules for what full settles
 
-`full-autonomy-real-rules` · Task · enhancement, arbiter, loom, orch, heddle · starting · Worktree-Create
+`full-autonomy-real-rules` · Task · enhancement, arbiter, loom, orch, heddle · starting · Open-Window
 
 ## Seen (operator, 2026-12-05: "full auto is not full auto today")
 
