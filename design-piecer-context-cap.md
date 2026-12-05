@@ -1,6 +1,6 @@
 # Cap the piecer session's context at its launch
 
-`piecer-context-cap` · Task · enhancement, dobby, shuttle
+`piecer-context-cap` · Task · enhancement, dobby, shuttle · starting · Worktree-Create
 
 ## Seen (2026-12-05, full-piecer Code-Review F8)
 
