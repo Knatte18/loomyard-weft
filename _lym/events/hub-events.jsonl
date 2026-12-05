@@ -1401,3 +1401,4 @@
 {"time":"2026-12-05T16:45:26.489945246Z","id":"74c2c926fda0e113","machine":"neve","actor":"operator","kind":"board-write","what":"changed T12 full-knock-off: depends_on; removed T11 full-piecer","why":""}
 {"time":"2026-12-05T16:45:30.776624186Z","id":"e6133788b8218c85","machine":"neve","actor":"ly:DOBBY","slug":"full-piecer","kind":"landing","what":"full-piecer: landed as 1946d5254a78","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-05T16:46:00.12788922Z","id":"3b006eb71e32dd65","machine":"neve","actor":"ly:orch","handle":"T8","slug":"area-relay-daemon-start","kind":"board-write","what":"changed T8 area-relay-daemon-start: status none → draft","why":""}
+{"time":"2026-12-05T16:46:01.293912694Z","id":"ebe7aae0e5d4ed5c","machine":"neve","actor":"ly:orch","handle":"F3","slug":"area-session-folders","kind":"board-write","what":"created F3 area-session-folders (note)","why":""}

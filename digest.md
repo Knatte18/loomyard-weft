@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T16:46:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T16:46:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F3 area-session-folders
+
+- 12-05 16:46 board-write by ly:orch: created F3 area-session-folders (note)
 
 ## T8 area-relay-daemon-start
 
