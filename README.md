@@ -91,7 +91,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **The area closes descriptors it does not pass in before it restricts itself, and turns Go telemetry off** | [`area-restrict-hygiene`](design-area-restrict-hygiene.md) | darn · light | landing · Finalize | neve | `B [2]` | 3h<br>24m | process, shuttle |
+| T9 | **The area closes descriptors it does not pass in before it restricts itself, and turns Go telemetry off** | [`area-restrict-hygiene`](design-area-restrict-hygiene.md) | darn · light | landing · Finalize | neve | `B [2]` | 3h<br>25m | process, shuttle |
 | T16 | **Stage 2 of the closed area: window, hibernate and deploy as supervisor verbs, and lym ide refused inside** | [`area-host-exits`](design-area-host-exits.md)<br>[Sketch](decision-area-host-exits.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 9d<br>4h | termwindow, hibernate, batten, ide, deploy, reed, claude, shuttle |
 | T28 | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) | darn · research | Code-Burler-Review | neve | `B [2]` | 3d<br>24m | tools |
 
@@ -111,7 +111,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T13 | **Measure farm run time before and after the shared build store** | [`farm-build-store-timing`](design-farm-build-store-timing.md) | darn · research | Darn-Write | neve | `B [2]` | 3h<br>1h | farm, gate |
 | T14 | **lym beam start relaunching the orch from the orch's own pane leaves the hub with no orch** | [`beam-start-kills-own-orch`](design-beam-start-kills-own-orch.md) | darn · solid | landing · Finalize | neve | `B [2]` | 33m<br>31m | orch, reed |
-| T24 | **lym gate test refuses every call when the hub declares no gate.tiers.tier0** | [`gate-test-refuses-without-tier0`](design-gate-test-refuses-without-tier0.md) | darn · light | Record-Write | neve |  | 1h<br>35m | gate, burler |
+| T24 | **lym gate test refuses every call when the hub declares no gate.tiers.tier0** | [`gate-test-refuses-without-tier0`](design-gate-test-refuses-without-tier0.md) | darn · light | Darn-Write | neve |  | 1h<br>35m | gate, burler |
 | T25 | **Finalize blocks on an uncommitted edit a review agent left, and no role of the run may commit or drop it** | [`finalize-uncommitted-leftover`](design-finalize-uncommitted-leftover.md) | darn · solid | landing · Finalize | neve | `B [2]` | 1h<br>1h | landing, shed, burler |
 
 ### Ready (1)
