@@ -1,55 +1,52 @@
-# A fresh auto launch waits for an account with room for its whole session
+# Admit a Claude launch only when its expected session fits the window
 
-Account admission judged a fresh launch by the account's forecast burn over `claude.pacing.horizon`, one hour by default.
-An agent admitted late in a five-hour or weekly window could therefore meet the usage limit partway through its work and stop mid-row.
-A fresh launch in a task worktree on `auto` is now also judged by how long its own session is expected to run.
+An agent admitted late in a five-hour or weekly window could meet the usage limit partway through its work and stop mid-row.
+Account admission judged a fresh launch by the account's forecast burn over `claude.pacing.horizon` alone, not by how long the session about to start runs.
+A launch now also needs room on an account for the session's expected duration.
 
-## Behaviour
+## What changes
 
-- Each session of a run that ends done adds its span, start to end, to the hub's session history.
-  A span is keyed by the run's recipe and profile, the row the run was at and the session's role.
-  The history keeps the ten newest spans per key.
-- Before a fresh launch asks for account room, the runner's launch estimate reads the median span of the launch's key.
-  With fewer than three spans the time is unknown and admission is unchanged.
-- With a known time, `ReserveLaunchRoom` forecasts each window of an account to the session's expected end, or to the window's reset when that comes first.
-  The session's rate is added to the burn of the active launches and open reservations.
-  The five-hour window may reach at most `claude.pacing.five_hour_target`, and the seven-day window at most its limit of 100 %.
-- An account that admits by the horizon forecast but lacks that room is refused with a reason such as
-  `five_hour forecasts 114% by the end of the session's expected 4h00m, over the target of 95%`.
-  It ranks among the refusing accounts, so the pick takes another account with room.
-  With none, the launch waits for room as a refused launch already does, and the wait shows in the account overview with that reason.
+- Each agent session of a run that ends done adds its span to a session history, keyed by the run's recipe and profile, the row and the session's role.
+  The history is `session-history.json` under the usage directory of the hub's board-level `.lym`.
+  It keeps the ten newest spans per key and is a cache: a fresh machine starts without it, and an undecodable file is removed and started anew.
+- A launch's expected session time is the median span of its key.
+  With fewer than three spans it is unknown, and the launch is judged by today's forecast alone.
+- With a known time, each window of an account is forecast to the earlier of the session's end and the window's reset, with the session's rate added to the burn.
+  The five-hour window may reach at most `claude.pacing.five_hour_target`, the seven-day window at most its limit.
+- An account that admits by the horizon forecast but lacks that room is passed over for one that has it.
+  With no such account the launch waits for room, as a refused launch does today.
+- A window the session alone would take past its bound over the shorter of its expected time and the window's length is left out of the check.
+  No account could ever have room in it, so the launch would otherwise wait for ever; the horizon forecast alone judges that window.
+- The first launch of a run dobby started no longer skips the wait when its expected time is known.
+  It is judged afresh: a refusal keeps dobby's reservation and the launch waits, an admission replaces it.
+  With an unknown time it takes the reservation as before.
 
-At 50 % used, four hours to the five-hour reset, 8 points an hour per session and one session running,
-the one-hour forecast admits a new session at 66 %.
-A session expected to run four hours forecasts 114 % and now waits.
+Worked example, from `docs/reference/claude-accounts.md`:
+at 50 % used with four hours to the five-hour reset, 8 points an hour per session and one session running,
+a session expected to run four hours forecasts 114 % and waits, though the one-hour forecast admits it at 66 %.
 
-## Design decisions
+## Design notes
 
-- The estimate is a time, not a percentage.
-  The usage records hold tokens and cost, which do not convert to window points;
-  the account's sample log already measures points an hour per kind and model.
-  Expected time multiplied by that rate gives the session's points in the account's own measure.
-- The spans are wall-clock time, including idle waits such as a session waiting for a reply.
-  That overstates a session's burn, so the check errs towards waiting rather than towards a stop at the limit.
-- The fit check is added to the horizon forecast, never put in its place.
-  A session shorter than the horizon is judged as today, so the change never admits a launch today's forecast refuses.
-- The key adds the session's role to the row, recipe and profile, because a row's producer and its fixers run for different lengths.
-  The row is the run's current row as the run's status names it, the same value the session usage record stores.
-- Only sessions that ended done add a span: a stopped, timed-out or died session tells nothing of how long its work takes.
-- The history lives under the hub's board-level `.lym`, at `usage/session-history.json`, as a cache a fresh machine starts without.
-  It is per hub, since one project's rows run for other lengths than another's.
-  It is written at session end, so judging a launch reads one small file and no archived records.
-- `shuttleengine` gains `Runner.SetLaunchEstimate`, and `LaunchRoomKeeper.ReserveLaunchRoom` takes the expected time.
-  Every runner that records session usage also sets the estimate, from `shedadapters.LaunchEstimator`.
-- The run's first launch still takes the reservation made when its run started, unjudged by its expected time, as before.
-  A launch under a letter, a resume, and orch or operator sessions still never wait.
+- `shuttleengine.LaunchRoomKeeper.ReserveLaunchRoom` takes the expected time as a second argument; zero means unknown.
+  `Runner.SetLaunchEstimate` supplies it, asked once per launch attempt and handed to every ask.
+  A nil estimate leaves every launch unknown.
+- `shedadapters.UsageRecorder` takes the history path and adds the span at session end;
+  `shedadapters.LaunchEstimator` reads the history.
+  Both are wired in `battencli` and `loomcli`, and in `gatecli`'s card fixer.
+- Only a session that ended done adds a span; a stopped or early-ended session says nothing of how long its work runs.
+- `hubgeom.UsageHistoryPath` names the file, and `lymdirs.UsageDirName` the directory.
+- The seven-day forecast over the horizon still refuses no session; the new limit applies only to a launch with a known time.
+- `docs/reference/claude-accounts.md`, the `claude` config template and `pattern/PATTERN-lym-files.md` are updated.
 
 ## To check by hand
 
-- `fitOrder` in `internal/shuttleengine/claudeengine/pickorder.go` moves accounts refused by the fit check behind the admitting ones with a stable sort.
-  Check that blocked accounts stay last and that the pick record lists the fit refusal as the candidate's reason.
+- No before and after measurement of how often runs stop at a limit was taken; the behaviour is covered by unit tests, not a live account.
+- Run a launch against a real account late in a window with a history of at least three sessions for its row, and confirm it waits in the account block of `lym batten overview`.
 
 ## Merge danger
 
 **Door:** two-way
 **Blast radius:** shuttle
+
+A wrong estimate holds back only the fresh launches of the one row, role, recipe and profile it is keyed to, until the window resets.
+The history is machine-local, and removing `session-history.json` returns every launch to today's forecast.
