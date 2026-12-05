@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:51:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:52:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## language-as-config
+
+- 12-05 13:52 settle by arbiter: circling continue: Discussion-Bouncer round 2, because Circling on d6-exempt-set-misses-kind-packages (round-2 F2, carrying round-1 F4) is converging: the round-2 fixer placed each file the review named under the kind whose code reaches it (cardtiers.go under go-packages via tagTiers in scope.go; gomodule.go under go-overlay via goModuleOf in redfirst.go; budget.go's owningPackageDir and holdsGoFile as a D5 reading; modulePathOf as Go tooling; the planparser and planglyph files under plan kind go), and D6 now states every literal-holding file is exempt or a D5 reading. Arbiter spot-checked the call sites. BLOCKING F1 is closed by the verifier. Round 2 is below the hard cap; round 3 re-reviews the amended D3, D5 and D6.
+- 12-05 13:41 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-05 13:41 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-05 13:41 settle by arbiter: circling continue: Discussion-Bouncer round 1, because F10 settled by the arbiter decision 'pytest-counter is a running peer; neither run waits on the other' (D4 and D9 settle it). BLOCKING F1 and F2 are open in the ledger, fixed in the record by the round-1 fixer; round 2 re-reviews the amended record.
+- 12-05 13:41 settle by arbiter: decision add: pytest-counter is a running peer; neither run waits on the other, because D4 already settles that a test counter and results format are tier keys no row names, and pytest-counter's plan (cards 01 to 08) adds only tier-keyed counting and language-neutral farm results wire, so the two designs do not conflict and only their edits overlap in shared files, which the later landing's merge resolves. D9 says this run changes no other entry, so it neither holds nor re-orders the running peer; pytest-counter was released before the board entry's operator decision stopped further python work.
+- 12-05 13:16 run-start by ly:DOBBY: started the run's first pass
+- 12-05 13:16 board-write by ly:orch: changed T1 language-as-config: released, status draft → none, because operator chose option 1: release the language-as-config motif
+- 12-05 13:16 board-write by ly:orch: changed T1 language-as-config: recipe none → motif, because operator chose option 1: an open design across gate, farm, parsers and loom needs a Discussion
+- 12-05 13:16 board-write by ly:orch: changed T1 language-as-config: handle F3 → T1, kind note → task, status none → draft, because operator chose option 1: the language-as-config design runs as a motif
+- 12-05 13:16 board-write by ly:orch: created F3 language-as-config (note), because operator 2026-12-05: design languages as config before more python work
 
 ## gate-target-list-read-cost
 
@@ -17,18 +30,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:58 board-write by ly:orch: changed T2 gate-target-list-read-cost: profile none → light, because Full autonomy: note gate-target-list-read-cost (E2) is buildable alone and outside triage types (bug); darn task, profile light, waits on running gate tasks.
 - 12-05 11:58 board-write by ly:orch: changed T2 gate-target-list-read-cost: depends_on, handle E2 → T2, kind note → task, status none → draft, because Full autonomy: note gate-target-list-read-cost (E2) is buildable alone and outside triage types (bug); darn task, profile light, waits on running gate tasks.
 - 12-05 11:34 board-write by ly:orch: created E2 gate-target-list-read-cost (note), because board tidy report item 2
-
-## language-as-config
-
-- 12-05 13:41 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-05 13:41 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-05 13:41 settle by arbiter: circling continue: Discussion-Bouncer round 1, because F10 settled by the arbiter decision 'pytest-counter is a running peer; neither run waits on the other' (D4 and D9 settle it). BLOCKING F1 and F2 are open in the ledger, fixed in the record by the round-1 fixer; round 2 re-reviews the amended record.
-- 12-05 13:41 settle by arbiter: decision add: pytest-counter is a running peer; neither run waits on the other, because D4 already settles that a test counter and results format are tier keys no row names, and pytest-counter's plan (cards 01 to 08) adds only tier-keyed counting and language-neutral farm results wire, so the two designs do not conflict and only their edits overlap in shared files, which the later landing's merge resolves. D9 says this run changes no other entry, so it neither holds nor re-orders the running peer; pytest-counter was released before the board entry's operator decision stopped further python work.
-- 12-05 13:16 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:16 board-write by ly:orch: changed T1 language-as-config: released, status draft → none, because operator chose option 1: release the language-as-config motif
-- 12-05 13:16 board-write by ly:orch: changed T1 language-as-config: recipe none → motif, because operator chose option 1: an open design across gate, farm, parsers and loom needs a Discussion
-- 12-05 13:16 board-write by ly:orch: changed T1 language-as-config: handle F3 → T1, kind note → task, status none → draft, because operator chose option 1: the language-as-config design runs as a motif
-- 12-05 13:16 board-write by ly:orch: created F3 language-as-config (note), because operator 2026-12-05: design languages as config before more python work
 
 ## window-spawns-on-active-desktop
 
