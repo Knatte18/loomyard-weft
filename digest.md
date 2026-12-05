@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T17:36:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T17:39:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## full-triage-agent
+
+- 12-05 17:39 run-start by ly:DOBBY: started the run's first pass
+- 12-05 13:22 board-write by ly:orch: changed T7 full-triage-agent: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
+- 12-05 11:21 board-write by ly:orch: changed T7 full-triage-agent: body, because operator decision in chat: triage covers E and F notes, a skip flag on notes, assessing agents may set it
+- 12-05 11:14 board-write by ly:orch: changed T7 full-triage-agent: released, status draft → none, because full autonomy: motif task from note F3, in no project; waits on full-autonomy-real-rules
+- 12-05 11:13 board-write by ly:orch: changed T7 full-triage-agent: handle F3 → T7, kind note → task, status none → draft, because full autonomy: motif task from note F3 that needs a Discussion; waits on full-autonomy-real-rules, whose table it seats in
+- 12-05 11:13 board-write by ly:orch: changed F3 full-triage-agent: recipe none → motif, because full autonomy: the triage agent design (board guard, model choice, batch hand-off) needs a Discussion
+- 12-05 11:13 board-write by ly:orch: changed F3 full-triage-agent: depends_on, because seats in the table that task lands
+- 12-05 11:13 board-write by ly:orch: created F3 full-triage-agent (note), because Split out of full-autonomy-real-rules at its F10 ruling (narrower reading under full autonomy).
 
 ## piecer-context-cap
 
@@ -527,16 +538,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 12:24 board-write by ly:orch: changed T4 slack-action-lines-only: profile none → light, because Operator 2026-12-05: Slack is for lines that need the operator to act only; status lines such as releases flood the phone.
 - 12-05 12:23 board-write by ly:orch: changed T4 slack-action-lines-only: depends_on, handle E3 → T4, kind note → task, status none → draft, because Operator 2026-12-05: Slack is for lines that need the operator to act only; status lines such as releases flood the phone. Darn task; waits on full-knock-off, which changes the same orch, slack and stencil texts.
 - 12-05 12:23 board-write by ly:orch: created E3 slack-action-lines-only (note), because Operator 2026-12-05: Slack is for lines that need the operator to act only; status lines such as releases flood the phone.
-
-## T7 full-triage-agent
-
-- 12-05 13:22 board-write by ly:orch: changed T7 full-triage-agent: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
-- 12-05 11:21 board-write by ly:orch: changed T7 full-triage-agent: body, because operator decision in chat: triage covers E and F notes, a skip flag on notes, assessing agents may set it
-- 12-05 11:14 board-write by ly:orch: changed T7 full-triage-agent: released, status draft → none, because full autonomy: motif task from note F3, in no project; waits on full-autonomy-real-rules
-- 12-05 11:13 board-write by ly:orch: changed T7 full-triage-agent: handle F3 → T7, kind note → task, status none → draft, because full autonomy: motif task from note F3 that needs a Discussion; waits on full-autonomy-real-rules, whose table it seats in
-- 12-05 11:13 board-write by ly:orch: changed F3 full-triage-agent: recipe none → motif, because full autonomy: the triage agent design (board guard, model choice, batch hand-off) needs a Discussion
-- 12-05 11:13 board-write by ly:orch: changed F3 full-triage-agent: depends_on, because seats in the table that task lands
-- 12-05 11:13 board-write by ly:orch: created F3 full-triage-agent (note), because Split out of full-autonomy-real-rules at its F10 ruling (narrower reading under full autonomy).
 
 ## P2 autonomy
 
