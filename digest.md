@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T16:53:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T16:55:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E1 farm-ssh-without-root
+
+- 12-05 16:55 board-write by ly:orch: changed E1 farm-ssh-without-root: body, because operator decision 2026-12-05: the farm must not need a root login from the hub
+- 12-05 15:28 board-write by ly:orch: created E1 farm-ssh-without-root (note)
 
 ## T11 spawn-fits-window
 
@@ -235,10 +240,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 10:17 board-write by ly:orch: changed T16 area-host-exits: depends_on, because Operator 2026-12-05: no more area code into lym before the Landlock trial binaries give a full overview.
 - 12-05 10:14 board-write by ly:orch: changed T16 area-host-exits: status none → draft, because Operator word in chat 2026-12-05: Landlock is new on Neve; test it in a closed area with a small binary before more area code goes into lym. Back to draft so it does not start when area-abi9-proof lands.
 - 12-05 10:06 board-write by ly:orch: changed T16 area-host-exits: released, status draft → none, because full autonomy: releases after area-abi9-proof, which it depends on
-
-## E1 farm-ssh-without-root
-
-- 12-05 15:28 board-write by ly:orch: created E1 farm-ssh-without-root (note)
 
 ## gate-test-refuses-without-tier0
 
