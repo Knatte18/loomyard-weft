@@ -1,0 +1,11 @@
+verdict: resume
+reason: |-
+  Cause decision, round 1, refusal none. The one decision finding, F4, asks which Cap rule gives way: six real sessions at most, or two runs per trial binary. The board entry's Cap settles it: "at most six" real sessions is a hard ceiling, so the finding's second option, a seventh session, contradicts the Cap and only the first option stays open. That option is a one-sentence disclosure in the report, so I made it as my one fix: commit f7215605f adds under `## Runs` that the session binary ran once per layout, against the Cap's two runs, so the six sessions could cover six layouts, and that the recommended design rests on session 6's one run. The task's scope is closed, so no decision entry was recorded; the ruling is in the continue's --why. The only BLOCKING finding, F1, is closed by the round-1 verifier (open=[]). I chose continue over accept so that round 2's fresh reviewers check commit f7215605f and the round-1 fixes of the MEDIUM gating finding F6 and the others; round 1 is below the hard cap and the verb accepted. The goto is the current row, Code-Bouncer, whose next review round is the first check of the commit.
+verbs:
+  - |-
+    git -C /home/knatte/Code/loomyard-LYMHUB/area-account-dir-trial add docs/research/platform/account-dir-trial-2026-12.md
+  - |-
+    git -C /home/knatte/Code/loomyard-LYMHUB/area-account-dir-trial commit (f7215605f, trailer Arbiter-Attempt: area-account-dir-trial)
+  - |-
+    lym loom circling continue area-account-dir-trial --why "F4 settled by the board's Cap: 'at most six' real sessions is a hard limit, so a second launch-flags session is out; commit f7215605f adds the one-run-per-layout statement under Runs. Another round re-reviews that commit and the round-1 fixes."
+goto: Code-Bouncer

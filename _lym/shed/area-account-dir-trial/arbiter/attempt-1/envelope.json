@@ -1,0 +1,15 @@
+{
+  "verdict": "hand-on",
+  "reason": "shedengine: goto target \"Code-Bouncer\" is not before the row \"Code-Bouncer\" the run is awaiting at; goto only moves a run back, so it never skips a row's own work or a review or approval row; \"lym shed status area-account-dir-trial\" shows the hand-off the run waits on; way forward: re-run goto with --to naming one of: Preflight, Record-Write, Drift-Baseline, Drift-Await, Drift-Expect, Darn-Write, Drift-Verify",
+  "question": "The arbiter could not settle this stop (precondition); decide it yourself and report the choice in the stop report. The arbiter committed on the task branch before the stop was handed on: f721560 account-dir-trial report: state that the session binary ran once per layout, against the cap's two runs; keep or revert those commits.",
+  "goto": "",
+  "verbs": null,
+  "cause": "precondition",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/area-account-dir-trial/_lym/shed/area-account-dir-trial/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/area-account-dir-trial/_lym/shed/area-account-dir-trial/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "",
+  "commits": [
+    "f721560 account-dir-trial report: state that the session binary ran once per layout, against the cap's two runs"
+  ]
+}
