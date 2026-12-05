@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:29:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:29:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 language-table-gate
+
+- 12-05 14:29 board-write by ly:orch: changed T5 language-table-gate: depends_on
+- 12-05 14:29 board-write by ly:orch: created T5 language-table-gate (task)
 
 ## T27 language-table-plan
 
@@ -10,10 +15,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T26 language-table-farm
 
 - 12-05 14:29 board-write by ly:orch: created T26 language-table-farm (task)
-
-## T5 language-table-gate
-
-- 12-05 14:29 board-write by ly:orch: created T5 language-table-gate (task)
 
 ## report-landed-extract-hangs
 
