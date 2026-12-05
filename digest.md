@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:52:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:52:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 config-set-empty-string-quotes
+
+- 12-05 13:52 board-write by ly:orch: changed T6 config-set-empty-string-quotes: handle B8 → T6, kind note → task, status none → draft
+- 12-05 12:34 board-write by ly:orch: created B8 config-set-empty-string-quotes (note), because lym bug met while setting the lean profile; worked around with key= .
 
 ## T5 report-landed-extract-hangs
 
@@ -217,10 +222,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 12:35 landing by ly:DOBBY: full-wake-flush: landed as 8a1198f70f9c
 - 12-05 11:56 run-start by ly:DOBBY: started the run's first pass
 - 12-05 11:56 board-write by ly:orch: changed T3 full-wake-flush: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
-
-## B8 config-set-empty-string-quotes
-
-- 12-05 12:34 board-write by ly:orch: created B8 config-set-empty-string-quotes (note), because lym bug met while setting the lean profile; worked around with key= .
 
 ## python-support
 
