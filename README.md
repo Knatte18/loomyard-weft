@@ -60,28 +60,28 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T20 | `draft` **docs/python-hub.md and the python lines of docs/gate-farm.md** | [`python-hub-docs`](design-python-hub-docs.md)<br>[Sketch](decision-python-hub-docs.md) | darn · docs | T19 |  |  | 4h<br>4h | docs |
 | T21 | `draft` **Python plans: quarry v0.5.0's Python glyphs in plan checks, citations and card scope** | [`python-plan-glyphs`](design-python-plan-glyphs.md)<br>[Sketch](decision-python-plan-glyphs.md) | jacquard · lean | T19 |  |  | 4h<br>4h | quarry, parsers, loom, webster, gate |
 
-## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (4)
+## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (3)
 
 [`autonomy`](design-autonomy.md) · Age 3h · Owner `neve`
 
-### Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **The piecer: a cold agent per run notice or chase at full, and the orch's seating of calls** | [`full-piecer`](design-full-piecer.md)<br>[Sketch](decision-full-piecer.md) | darn · light | Friction-Reflect | neve | `B [2]` | 4h<br>2h | dobby, orch, stencil, shuttle, docs |
-
-### Layer A (1)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **A stop that waits for a human is a knock-off, and the orch takes the calls full gives it** | [`full-knock-off`](design-full-knock-off.md)<br>[Sketch](decision-full-knock-off.md) | darn · solid | T11 |  |  | 4h<br>3h | dobby, slack, creel, report, orch, heddle, shed, burler, config, stencil, docs |
+| T12 | **A stop that waits for a human is a knock-off, and the orch takes the calls full gives it** | [`full-knock-off`](design-full-knock-off.md)<br>[Sketch](decision-full-knock-off.md) | darn · solid |  | 1 |  | 4h<br>3h | dobby, slack, creel, report, orch, heddle, shed, burler, config, stencil, docs |
 
-### Layer B (2)
+### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | **Slack carries only lines that ask the operator to act, never release or other status lines** | [`slack-action-lines-only`](design-slack-action-lines-only.md) | darn · light | T12 |  |  | 4h<br>3h | orch, slack, stencil |
 | T7 | **A cold triage agent turns a batch of covered notes into darn tasks under full autonomy**<br>• Under full autonomy, the dobby starts a cold one-shot agent with a fitted model, such as Sonnet for bug notes, to bundle a triage batch into darn tasks, instead of waking the orch. | [`full-triage-agent`](design-full-triage-agent.md) | motif | T12 |  |  | 5h<br>3h | dobby, board, orch |
+
+### Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T11 | **The piecer: a cold agent per run notice or chase at full, and the orch's seating of calls** | [`full-piecer`](design-full-piecer.md)<br>[Sketch](decision-full-piecer.md) |  | 4h<br>2h | dobby, orch, stencil, shuttle, docs |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (2)
 
@@ -93,7 +93,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Design the area's access in full: folders, network, the web per role, and one plain contract** | [`area-access-design`](design-area-access-design.md) | motif | Discussion-Write | neve |  | 6m<br>0m | cwd, shuttle, docs |
 
-### Layer B (1)
+### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
