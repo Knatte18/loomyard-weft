@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-05 10:14 UTC; every age below is as of then.
+Rendered 2026-12-05 10:15 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -9,13 +9,13 @@ As read on `neve`.
 
 | Beam | Autonomy | Triage cadence | Triage types | PR setting | Window | Max runs | Account | Tasks' account | Hub max runs |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| P0 | **full** | _batch_ (default) | _bug_ (default) | **off** | _next_ (machine) | **6** | **A** | **auto** | `6` |
+| P0 | **off** | _batch_ (default) | _bug_ (default) | **off** | _next_ (machine) | **6** | **A** | **auto** | `6` |
 
 | Hub setting | Value |
 | --- | --- |
 | Gate slots | `2` |
 | Farm | on |
-| Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
+| Intake | every `60` min, triage wait `24` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 
@@ -42,7 +42,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  | 3d<br>3m | tools |
+| E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  | 3d<br>4m | tools |
 
 ## [P0 Root: entries under no project](project-root.md) (6)
 
@@ -52,9 +52,9 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Dobby trims the Go build cache by itself** | [`gocache-trim-auto`](design-gocache-trim-auto.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 7m<br>7m | dobby, cleanup |
-| T2 | **An interrupted compact leaves the orch watcher stuck in compacting** | [`orch-compact-interrupt-stuck`](design-orch-compact-interrupt-stuck.md) | darn · light | Darn-Write | neve | `A [1]` | 5m<br>5m | orch |
-| T3 | **Card gate runs tier0 only and passes over a broken integration test** | [`card-gate-tier0-only`](design-card-gate-tier0-only.md) | darn · light | Darn-Write | neve | `A [1]` | 7m<br>7m | webster, gate, loom |
+| T1 | **Dobby trims the Go build cache by itself** | [`gocache-trim-auto`](design-gocache-trim-auto.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 8m<br>8m | dobby, cleanup |
+| T2 | **An interrupted compact leaves the orch watcher stuck in compacting** | [`orch-compact-interrupt-stuck`](design-orch-compact-interrupt-stuck.md) | darn · light | Darn-Write | neve | `A [1]` | 6m<br>6m | orch |
+| T3 | **Card gate runs tier0 only and passes over a broken integration test** | [`card-gate-tier0-only`](design-card-gate-tier0-only.md) | darn · light | Darn-Write | neve | `A [1]` | 8m<br>8m | webster, gate, loom |
 
 ### Research (2)
 
