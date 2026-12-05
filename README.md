@@ -82,7 +82,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **The dobby starts, concludes and hands on a cold triage agent at full autonomy** | [`triage-agent-dobby`](design-triage-agent-dobby.md)<br>[Sketch](decision-triage-agent-dobby.md) | darn · light | T5 |  |  | 13m<br>12m | dobby, orch, config, shuttle, stencil, heddle, docs, landing |
+| T6 | **The dobby starts, concludes and hands on a cold triage agent at full autonomy** | [`triage-agent-dobby`](design-triage-agent-dobby.md)<br>[Sketch](decision-triage-agent-dobby.md) | darn · light | T5 |  |  | 13m<br>13m | dobby, orch, config, shuttle, stencil, heddle, docs, landing |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (6)
 
@@ -104,15 +104,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | F6 |  | **Only the roles that need it get web search and fetch** | [`area-web-per-role`](design-area-web-per-role.md) |  | 1h<br>45m | shuttle, claude |
 | F7 |  | **An area states its inside folders and outside reach in one plain contract** | [`area-contract-show`](design-area-contract-show.md) |  | 1h<br>1h | cwd, docs |
 
-## [P0 Root: entries under no project](project-root.md) (9)
+## [P0 Root: entries under no project](project-root.md) (8)
 
 Owner `neve`
-
-### Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **tmuxrec RealTmux session-ends case fails now and then in a landing gate**<br>• flaky tier2 case in internal/testkit/tmuxrec | [`tmuxrec-session-ends-flake`](design-tmuxrec-session-ends-flake.md) | darn · light | Friction-Reflect | neve | `B [2]` | 9m<br>9m | testkit |
 
 ### Layer A (1)
 
@@ -146,3 +140,9 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Rename the jacquard recipe to arras**<br>• jacquard is heavy to type; arras is retired and free | [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md) |  | 20m<br>20m | shed, loom, config, heddle, docs |
+
+### Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T3 | **tmuxrec RealTmux session-ends case fails now and then in a landing gate**<br>• flaky tier2 case in internal/testkit/tmuxrec | [`tmuxrec-session-ends-flake`](design-tmuxrec-session-ends-flake.md) |  | 9m<br>9m | testkit |
