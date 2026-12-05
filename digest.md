@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T17:59:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T18:01:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## full-triage-agent
+
+- 12-05 18:01 settle by ly:orch: decision add: The triage agent leaves its tasks draft; the orch sets depends_on and releases; A create write refuses a removed note carrying outsider_text, because The entry's operator decisions (2026-12-05) keep overlap and depends_on with the orch, and F1 shows the board drafts a task made from a note even when the same write sets a null status, so the agent cannot release without a board change. Path (c) needs no board change and is the narrower reading at full autonomy.; Store.MergeTasks carries a removed entry's outsider_text onto the kept entry, so checking the kept note alone lets an outsider-marked task through. The fix keeps the guard whole within the entry's scope.
+- 12-05 17:39 run-start by ly:DOBBY: started the run's first pass
+- 12-05 13:22 board-write by ly:orch: changed T7 full-triage-agent: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
+- 12-05 11:21 board-write by ly:orch: changed T7 full-triage-agent: body, because operator decision in chat: triage covers E and F notes, a skip flag on notes, assessing agents may set it
+- 12-05 11:14 board-write by ly:orch: changed T7 full-triage-agent: released, status draft → none, because full autonomy: motif task from note F3, in no project; waits on full-autonomy-real-rules
+- 12-05 11:13 board-write by ly:orch: changed T7 full-triage-agent: handle F3 → T7, kind note → task, status none → draft, because full autonomy: motif task from note F3 that needs a Discussion; waits on full-autonomy-real-rules, whose table it seats in
+- 12-05 11:13 board-write by ly:orch: changed F3 full-triage-agent: recipe none → motif, because full autonomy: the triage agent design (board guard, model choice, batch hand-off) needs a Discussion
+- 12-05 11:13 board-write by ly:orch: changed F3 full-triage-agent: depends_on, because seats in the table that task lands
+- 12-05 11:13 board-write by ly:orch: created F3 full-triage-agent (note), because Split out of full-autonomy-real-rules at its F10 ruling (narrower reading under full autonomy).
 
 ## P7 closed-area
 
@@ -94,17 +106,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:22 board-write by ly:orch: changed T12 full-knock-off: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
 - 12-05 13:13 board-write by ly:orch: changed T12 full-knock-off: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
 - 12-05 11:56 board-write by ly:orch: changed T12 full-knock-off: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
-
-## full-triage-agent
-
-- 12-05 17:39 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:22 board-write by ly:orch: changed T7 full-triage-agent: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
-- 12-05 11:21 board-write by ly:orch: changed T7 full-triage-agent: body, because operator decision in chat: triage covers E and F notes, a skip flag on notes, assessing agents may set it
-- 12-05 11:14 board-write by ly:orch: changed T7 full-triage-agent: released, status draft → none, because full autonomy: motif task from note F3, in no project; waits on full-autonomy-real-rules
-- 12-05 11:13 board-write by ly:orch: changed T7 full-triage-agent: handle F3 → T7, kind note → task, status none → draft, because full autonomy: motif task from note F3 that needs a Discussion; waits on full-autonomy-real-rules, whose table it seats in
-- 12-05 11:13 board-write by ly:orch: changed F3 full-triage-agent: recipe none → motif, because full autonomy: the triage agent design (board guard, model choice, batch hand-off) needs a Discussion
-- 12-05 11:13 board-write by ly:orch: changed F3 full-triage-agent: depends_on, because seats in the table that task lands
-- 12-05 11:13 board-write by ly:orch: created F3 full-triage-agent (note), because Split out of full-autonomy-real-rules at its F10 ruling (narrower reading under full autonomy).
 
 ## piecer-context-cap
 
