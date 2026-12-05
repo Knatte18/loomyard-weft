@@ -5,7 +5,8 @@
 ## Seen (operator, 2026-12-05: "full auto is not full auto today")
 
 The event record for 2026-12-03 to 2026-12-05 shows most stops at `full` are review rounds at Code-Bouncer.
-The arbiter rules the round and then hands the stop on, and the orch must still run `circling accept` or `continue` and `lym loom resume`.
+The arbiter settles some rounds and resumes the run itself, as for `gocache-trim-auto` and `card-gate-tier0-only` on 2026-12-05.
+For others it rules the round and then hands the stop on, and the orch must still run `circling accept` or `continue` and `lym loom resume`.
 Until the hand-on, the circling verbs refuse the orch, so the run waits on two sessions in turn.
 `lym report digest --since 48h` lists ten such hand-backs, among them `fabric-slug-and-broad-tests`, `gatecli-farm-shared-toolchain` (twice), `finalize-tiers-off-farm` and `area-abi9-proof`.
 The other stops are a blocked writer row (`farm-dotnet-warm-tree`, Darn-Write, class unnamed) and a landing halt at Finalize (`landing-lock-rerun-waste`).
@@ -16,7 +17,8 @@ an accept over an open BLOCKING finding or a red gate, a cancel, a project or pr
 
 Concrete rules for `full`, to be settled with the operator in this note's Discussion:
 
-1. The arbiter takes the round it rules at `full`: it runs the circling verb and the resume itself, and hands the stop on only when the table holds it or it finds no ruling.
+1. The arbiter takes every round it rules at `full`, as it already does for some: it runs the circling verb and the resume itself.
+   It hands the stop on only when the table holds it or it finds no ruling; first find from the verdicts what made it hand on the others.
 2. At a review's hard cap with an open BLOCKING finding, `full` raises the cap by one round once, then makes the stop a severe halt, instead of holding it at once.
 3. A writer row blocked with class unnamed gets one fresh-agent retry from lym before it reaches the orch.
 4. A landing halt at Finalize is retried by lym once the parent lock frees, before it reaches the orch.
