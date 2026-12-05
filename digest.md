@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T20:28:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T20:28:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 orch-restart-reread-owed
+
+- 12-05 20:28 board-write by ly:orch: changed T7 orch-restart-reread-owed: body
+- 12-05 19:51 board-write by ly:orch: changed T7 orch-restart-reread-owed: depends_on
+- 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: released, status draft → none
+- 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: profile none → light
+- 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: depends_on, handle B3 → T7, kind note → task, status none → draft
+- 12-05 18:32 board-write by ly:orch: created B3 orch-restart-reread-owed (note)
 
 ## T6 rename-jacquard-to-arras
 
@@ -230,14 +239,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:28 run-start by ly:DOBBY: started the run's first pass
 - 12-05 19:28 board-write by ly:orch: changed T2 orch-can-park: released, status draft → none
 - 12-05 19:28 board-write by ly:orch: created T2 orch-can-park (task)
-
-## T7 orch-restart-reread-owed
-
-- 12-05 19:51 board-write by ly:orch: changed T7 orch-restart-reread-owed: depends_on
-- 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: released, status draft → none
-- 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: profile none → light
-- 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: depends_on, handle B3 → T7, kind note → task, status none → draft
-- 12-05 18:32 board-write by ly:orch: created B3 orch-restart-reread-owed (note)
 
 ## T5 area-session-folders
 
