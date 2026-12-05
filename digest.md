@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T21:09:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T21:09:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## areafile-dead-code
+
+- 12-05 21:09 run-start by ly:DOBBY: started the run's first pass
+- 12-05 21:05 board-write by ly:orch: changed T1 areafile-dead-code: released, status draft → none
+- 12-05 21:05 board-write by ly:orch: changed T1 areafile-dead-code: profile none → speed
+- 12-05 21:05 board-write by ly:orch: changed T1 areafile-dead-code: depends_on, handle B1 → T1, kind note → task, status none → draft
+- 12-05 21:05 board-write by ly:orch: created B1 areafile-dead-code (note)
 
 ## gate-pass-reuse
 
@@ -62,13 +70,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:32 board-write by ly:orch: changed T4 farm-dotnet-shm-skip: profile none → light
 - 12-05 18:32 board-write by ly:orch: changed T4 farm-dotnet-shm-skip: depends_on, handle B2 → T4, kind note → task, status none → draft
 - 12-05 18:32 board-write by ly:orch: created B2 farm-dotnet-shm-skip (note)
-
-## T1 areafile-dead-code
-
-- 12-05 21:05 board-write by ly:orch: changed T1 areafile-dead-code: released, status draft → none
-- 12-05 21:05 board-write by ly:orch: changed T1 areafile-dead-code: profile none → speed
-- 12-05 21:05 board-write by ly:orch: changed T1 areafile-dead-code: depends_on, handle B1 → T1, kind note → task, status none → draft
-- 12-05 21:05 board-write by ly:orch: created B1 areafile-dead-code (note)
 
 ## area-enabled-switch
 

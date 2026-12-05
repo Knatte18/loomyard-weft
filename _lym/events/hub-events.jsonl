@@ -1765,3 +1765,4 @@
 {"time":"2026-12-05T21:09:37.179063586Z","id":"15bdd7fffaf3427c","machine":"neve","actor":"ly:DOBBY","slug":"language-literal-sweep","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T21:09:37.481209736Z","id":"2fab41638b2141ee","machine":"neve","actor":"ly:DOBBY","slug":"raddle-review-seat","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T21:09:37.77836369Z","id":"77c8e260c2358119","machine":"neve","actor":"ly:DOBBY","slug":"gate-pass-reuse","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-05T21:09:38.096367455Z","id":"8a2e5fe3a63e3383","machine":"neve","actor":"ly:DOBBY","slug":"areafile-dead-code","kind":"run-start","what":"started the run's first pass","why":""}
