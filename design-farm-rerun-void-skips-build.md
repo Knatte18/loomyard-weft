@@ -2,8 +2,6 @@
 
 `farm-rerun-void-skips-build` · Task · bug, farm, gate · starting · Worktree-Create
 
-Depends on: [`farm-build-store-timing`](design-farm-build-store-timing.md)
-
 ## Seen (budget-finding-farm-draining, Code-Review round 2, seen but not raised)
 
 ### A build refusal rerun turns void after the build

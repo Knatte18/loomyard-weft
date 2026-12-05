@@ -234,7 +234,6 @@
       ],
       "issues": [],
       "depends_on": [
-        "farm-build-store-timing",
         "farm-rerun-void-skips-build"
       ],
       "isolated": false,
@@ -257,7 +256,6 @@
       ],
       "issues": [],
       "depends_on": [
-        "farm-build-store-timing",
         "farm-rerun-void-skips-build",
         "areacli-testarea-landing-flake"
       ],
@@ -268,28 +266,6 @@
       "revised": "2026-12-05T13:13:53Z",
       "released": "2026-12-05T13:07:53Z",
       "profile": "light"
-    },
-    {
-      "id": 2320,
-      "handle": "T13",
-      "slug": "farm-build-store-timing",
-      "title": "Measure farm run time before and after the shared build store",
-      "kind": "task",
-      "labels": [
-        "research",
-        "farm",
-        "gate"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (board tidy 20261205T111428Z)\n\n`farm-shared-build-store` (`3bef79e21`) landed without the before and after farm timing its record's added entry asked for, and without a check that the cache trim leaves linked caches alone.\n\n## Idea\n\nTime one tier2 run of one package set on septim at the commit before `3bef79e21` and at `3bef79e21`, two repeats each, from `_bolt/.lym/gate/runs/*.json` (host, placement, wall_seconds), and check once that the trim leaves a linked cache in place.\nCap: one input, one farm host, two commits, two repeats each.",
-      "status": "done",
-      "created": "2026-12-05T11:34:22Z",
-      "revised": "2026-12-05T13:13:49Z",
-      "released": "2026-12-05T11:59:01Z",
-      "profile": "research"
     },
     {
       "id": 2326,
@@ -369,9 +345,7 @@
         "gate"
       ],
       "issues": [],
-      "depends_on": [
-        "farm-build-store-timing"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (budget-finding-farm-draining, Code-Review round 2, seen but not raised)\n\n### A build refusal rerun turns void after the build\n\n`rerunOnLocalSlots` turns a build refusal into a void cause after `runBuild` has set `buildDone`.\nA later `SharedBuild` tier would then run without the build instead of being reported blocked.\nThe reviewer's reading, not re-checked.\n\n### Two hubs replace each other's farm server\n\nTwo hubs paired with one farm machine under different `gate.farm.slots` values replace each other's farm server on each explicit `lym gate farm start` or `pair`.\n\n## Idea\n\n- Confirm the rerun path with a test; when it holds, keep `buildDone` unset on a refused build, or report the later tier blocked.\n- Keep one server per farm machine whose slot count does not flip between hubs, such as the machine layer's value or the larger one, and say in `pair` output which value holds.\n",

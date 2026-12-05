@@ -2,7 +2,7 @@
 
 `areacli-testarea-landing-flake` · Task · bug, gate
 
-Depends on: [`farm-build-store-timing`](design-farm-build-store-timing.md), [`farm-rerun-void-skips-build`](design-farm-rerun-void-skips-build.md)
+Depends on: [`farm-rerun-void-skips-build`](design-farm-rerun-void-skips-build.md)
 
 ## Seen (board tidy 20261205T111428Z)
 
