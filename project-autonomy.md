@@ -1,6 +1,6 @@
 # P2 Full autonomy: lym and the orch settle stops without the operator
 
-Rendered 2026-12-05 17:09 UTC; every age below is as of then.
+Rendered 2026-12-05 17:10 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`autonomy`](design-autonomy.md) · Age 3h · Owner `neve`
@@ -16,7 +16,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **A stop that waits for a human is a knock-off, and the orch takes the calls full gives it** | [`full-knock-off`](design-full-knock-off.md)<br>[Sketch](decision-full-knock-off.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 5h<br>3h | dobby, slack, creel, report, orch, heddle, shed, burler, config, stencil, docs |
+| T12 | **A stop that waits for a human is a knock-off, and the orch takes the calls full gives it** | [`full-knock-off`](design-full-knock-off.md)<br>[Sketch](decision-full-knock-off.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 5h<br>3h | dobby, slack, creel, report, orch, heddle, shed, burler, config, stencil, docs |
 
 ## Layer A (2)
 
