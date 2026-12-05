@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:38:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:39:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P1 python
+
+- 12-05 14:39 board-write by ly:orch: changed P1 python: body
+- 12-05 13:16 board-write by ly:orch: changed P1 python: body, because operator 2026-12-05: python work stops until a language-as-config design exists
+- 12-05 10:24 board-write by ly:orch: created P1 python (project), because Operator 2026-12-05: make a project for Python support, coordinated with the quarry orch, which builds a Python glyph alphabet.
 
 ## area-restrict-hygiene
 
@@ -245,11 +251,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## P2 autonomy
 
 - 12-05 13:22 board-write by ly:orch: created P2 autonomy (project), because operator 2026-12-05: group the root's autonomy work in one project
-
-## P1 python
-
-- 12-05 13:16 board-write by ly:orch: changed P1 python: body, because operator 2026-12-05: python work stops until a language-as-config design exists
-- 12-05 10:24 board-write by ly:orch: created P1 python (project), because Operator 2026-12-05: make a project for Python support, coordinated with the quarry orch, which builds a Python glyph alphabet.
 
 ## T23 gateslot-kwinplace-landing-flake
 
