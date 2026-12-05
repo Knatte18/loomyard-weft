@@ -1,0 +1,16 @@
+{
+  "slug": "farm-rerun-void-skips-build",
+  "handle": "T3",
+  "title": "Farm: a refused build rerun turns void after the build, and two hubs replace each other's farm server",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "700ce25f2087a445e524c12f44d13fbd873d05c5",
+  "landing_time": "2026-12-05T15:43:44Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
