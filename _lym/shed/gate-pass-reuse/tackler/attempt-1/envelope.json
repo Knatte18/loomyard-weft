@@ -1,0 +1,11 @@
+{
+  "verdict": "resume",
+  "reason": "The blocked Worktree-Create row failed to claim the board entry of gate-pass-reuse because the owner write could not be pushed to origin main of loomyard-weft. Each of the three pushes was rejected by the remote with \"cannot lock ref 'refs/heads/main'\", each time reporting a different current tip (6aff2dc, 492e73a, 7aa105a), so other writers were advancing main during the retries (trace dbb5c923412ed9b5, stderr.log lines 1-3). The four attempts were exhausted, and the step stopped at 22:10:35. The stop is not an unreachable origin as its text says: at verdict time `git ls-remote` answered ad7d1fde0e1931ee1f767dbfe65712a8b49f1d59 for refs/heads/main, a tip that is none of the three tips seen during the retries, so the remote is reachable and still moving. The cause is a ref-lock race, which a plain re-launch of the row clears once the concurrent writes settle. This is the first stop on the run, with no prior resume, and the row is the producer that stopped, so goto Worktree-Create is the correct re-entry. The stop's suggested fix, lym board sync from the prime worktree, is a run-changing verb this tackler may not run; the re-launch reaches the same retry path without it.",
+  "question": "",
+  "goto": "Worktree-Create",
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/gate-pass-reuse/tackler/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/gate-pass-reuse/tackler/attempt-1/verdict.yaml",
+  "case_brief_path": ""
+}

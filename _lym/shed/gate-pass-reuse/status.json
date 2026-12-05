@@ -1,12 +1,12 @@
 {
   "current_producer": "Worktree-Create",
-  "state": "blocked",
-  "error": "battencli: claim the board entry of \"gate-pass-reuse\": board: origin is unreachable, so the owner write was not pushed: gitrepo: git push: gitrepo: push retries exhausted after 4 attempts: git push https://github.com/Knatte18/loomyard-weft.git refs/heads/main:refs/heads/main: exit 1: To https://github.com/Knatte18/loomyard-weft.git  ! [remote rejected]       main -\u003e main (failed) error: failed to push some refs to 'https://github.com/Knatte18/loomyard-weft.git'; way forward: run `lym board sync` from the prime worktree to retry the push",
+  "state": "running",
+  "error": "",
   "pause_requested": false,
   "activity": {
     "now": "Worktree-Create",
-    "last": "Worktree-Create → stuck",
-    "wait": "battencli: claim the board entry of \"gate-pass-reuse\": board: origin is unreachable, so the owner write was not pushed: gitrepo: git push: gitrepo: push retries exhausted after 4 attempts: git push https://github.com/Knatte18/loomyard-weft.git refs/heads/main:refs/heads/main: exit 1: To https://github.com/Knatte18/loomyard-weft.git  ! [remote rejected]       main -\u003e main (failed) error: failed to push some refs to 'https://github.com/Knatte18/loomyard-weft.git'; way forward: run `lym board sync` from the prime worktree to retry the push"
+    "last": "Worktree-Create → goto",
+    "wait": ""
   },
   "history": [
     {
@@ -17,6 +17,12 @@
       "started_at": "2026-12-05T21:10:12Z",
       "budget_exempt": true,
       "machine": "neve"
+    },
+    {
+      "producer": "Worktree-Create",
+      "outcome": "goto",
+      "output": "",
+      "at": "2026-12-05T21:11:49Z"
     }
   ]
 }

@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Worktree-Create",
+    "history_length": 1,
+    "state": "blocked"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "snapshot": {
+    "head": "",
+    "branch": "",
+    "dirty": null
+  },
+  "spawned_at": "2026-12-05T22:10:37.003340143+01:00",
+  "deadline": "2026-12-05T22:20:37.003340143+01:00",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/gate-pass-reuse/drive-reports/drive-envelope-20261205-221036-f72d.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/gate-pass-reuse/drive-reports/drive-report-20261205-221036-97b0.md",
+  "strand_guid": "311480a9a33a8021cbc32c42e646af0f"
+}
