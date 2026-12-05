@@ -1208,3 +1208,4 @@
 {"time":"2026-12-05T14:04:49.206749418Z","id":"7b80b316f3786c4a","machine":"neve","actor":"operator","handle":"T9","slug":"language-table","kind":"board-write","what":"created T9 language-table (task)","why":""}
 {"time":"2026-12-05T14:04:49.653027938Z","id":"808b7d721b9f064c","machine":"neve","actor":"operator","handle":"T1","slug":"language-as-config","kind":"board-write","what":"changed T1 language-as-config: status running · Raddle-File → done","why":""}
 {"time":"2026-12-05T14:04:56.412948592Z","id":"4ab0be2112d212dc","machine":"neve","actor":"operator","handle":"T1","slug":"language-as-config","kind":"board-write","what":"removed T1 language-as-config","why":""}
+{"time":"2026-12-05T14:04:58.524752804Z","id":"747ab5e74b5e6b99","machine":"neve","actor":"ly:DOBBY","slug":"language-as-config","kind":"landing","what":"language-as-config: landed, commit unknown","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
