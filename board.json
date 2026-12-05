@@ -759,7 +759,8 @@
       "body": "## Seen (operator, 2026-12-05)\n\nTo pitch the closed area to people outside lym, its interface must be extremely clear:\nwhat a lym process can do inside, a given set of folders,\nand, strictly but plainly, what it can reach outside.\nToday that contract is spread over the `closed-area` record's D1 to D17 and the area's ruleset file.\n\n## Idea\n\nOne contract, printed by one verb such as `lym area show`, lists for a hub and for one session:\n\n- **Inside:** each folder the process may read, and each it may write.\n- **Outside:** each host exit by name, each socket it may connect to, and the network's proxy and site list.\n\nThe list is read from the ruleset the area enforces, never written by hand beside it,\nand a doc page states it for a reader who has never used lym.\n",
       "created": "2026-12-05T16:46:05Z",
       "revised": "2026-12-05T16:46:05Z",
-      "project": "closed-area"
+      "project": "closed-area",
+      "triage_skip": "operator 2026-12-05: the closed area's access is designed in full first; waits on area-access-probes' report and the operator's design calls"
     },
     {
       "id": 2375,
