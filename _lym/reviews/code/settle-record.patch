@@ -1,0 +1,427 @@
+diff --git a/internal/reportcli/landed.go b/internal/reportcli/landed.go
+index 70f559ee1..643f2c5f5 100644
+--- a/internal/reportcli/landed.go
++++ b/internal/reportcli/landed.go
+@@ -126,7 +126,7 @@ Example:
+ 			if err != nil {
+ 				return fail(err)
+ 			}
+-			runs, err := reportengine.ListLanded(sources)
++			runs, err := reportengine.ListLanded(sources, slug)
+ 			if err != nil {
+ 				return fail(err)
+ 			}
+diff --git a/internal/reportengine/doc.go b/internal/reportengine/doc.go
+index 72ccdccdc..d00c49a53 100644
+--- a/internal/reportengine/doc.go
++++ b/internal/reportengine/doc.go
+@@ -205,6 +205,10 @@
+ // A tag with no index row whose Finalize ended Done is derived from the landings join; any other is not landed.
+ // That join judges no landing's freshness, so the listing blames no file.
+ // The listing reads each tag's kept records in one walk.
++// A listing of one slug reads only that slug's index rows and kept records;
++// the landing join of a derived run of that slug also reads the seed and status of every tag committed from its floor on,
++// and that join reads the history only from the earliest commit it can map to one of that slug's derived runs.
++// The join reads no run's records past its seed and status, and no board labels from before its walk.
+ // ExtractLanded writes one run's records into a new or empty directory.
+ // They are its decision record, plan, reviews, landing, drift and kept records.
+ // It writes through a sibling directory renamed onto the target, creates no symlink or submodule, and writes no ref.
+diff --git a/internal/reportengine/landed.go b/internal/reportengine/landed.go
+index 812404127..c38c0db4b 100644
+--- a/internal/reportengine/landed.go
++++ b/internal/reportengine/landed.go
+@@ -16,6 +16,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/driftengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+@@ -56,15 +57,19 @@ type LandedRun struct {
+ }
+ 
+ // ListLanded returns one LandedRun per archive tag of src that names a run.
++// A non-empty only limits the listing to the tags of that slug, and no other tag's index row or kept records are read.
++// The landing join of a derived run of that slug also reads the seed and status of each tag from its floor on.
+ // Runs with an index row come first, then newest tag commit first, then by tag name.
+ // A tag whose index row does not decode is listed with that error as its reason, and the listing goes on.
+ // A tag with no row is derived when its history holds a Finalize entry that ended Done, and not landed otherwise.
+-func ListLanded(src Sources) ([]LandedRun, error) {
++// The landing join of the derived runs of one slug reads the history only from the earliest commit it can map to them,
++// so a listing of one slug costs what that slug's span of history costs, not what the whole history costs.
++func ListLanded(src Sources, only string) ([]LandedRun, error) {
+ 	var runs []LandedRun
+ 	var deriving []int
+ 	for _, tag := range src.Tags {
+ 		slug, named := fabriclayout.ArchiveTagSlug(tag.Name)
+-		if !named {
++		if !named || (only != "" && slug != only) {
+ 			continue
+ 		}
+ 		run := LandedRun{Tag: tag.Name, Slug: slug, TagCommit: tag.Commit, TagTime: tag.Committed.UTC()}
+@@ -100,7 +105,23 @@ func ListLanded(src Sources) ([]LandedRun, error) {
+ 
+ 	if len(deriving) > 0 {
+ 		// The listing reads only which commit landed each run, so no landing is blamed for its freshness.
+-		report, err := Compute(src, Options{FreshDays: 1, joinOnly: true})
++		opts := Options{FreshDays: 1, joinOnly: true}
++		if only != "" {
++			for _, index := range deriving {
++				floor, err := earliestLanding(src, runs[index])
++				if err != nil {
++					return nil, err
++				}
++				if floor.IsZero() {
++					opts.Since = time.Time{}
++					break
++				}
++				if opts.Since.IsZero() || floor.Before(opts.Since) {
++					opts.Since = floor
++				}
++			}
++		}
++		report, err := Compute(src, opts)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+@@ -133,6 +154,40 @@ func ListLanded(src Sources) ([]LandedRun, error) {
+ 	return runs, nil
+ }
+ 
++// earliestLanding returns a time before which the landing join maps no commit to run.
++// The time join maps a commit committed after the opening of run's pair.
++// The exact join maps the task commit named by the newest trailer above that opening, or a later commit holding it.
++// So the time is the older of the opening and that task commit's committer time.
++// The bound holds for the task commit, a merge naming it, a later squash of its tree,
++// and a time-join window opened by a checkpoint of the run's own pair.
++// It does not reproduce two mis-joins of the unbounded join itself.
++// One maps an older parent-branch commit with the task commit's tree.
++// The other maps a checkpoint of an earlier untagged pair of the slug.
++// It is zero, the whole history, when the history below the tag ends before the pair's opening.
++func earliestLanding(src Sources, run LandedRun) (time.Time, error) {
++	var task string
++	var opened time.Time
++	err := walkTagHistory(src.Records, run.TagCommit, func(commit gitrepo.LogCommit) bool {
++		if opensPair(commit, run.Slug) {
++			opened = commit.Committed
++			return true
++		}
++		if sha, ok := fabricengine.TaskCommitOf(commit.Message); ok && task == "" {
++			task = sha
++		}
++		return false
++	})
++	if err != nil || opened.IsZero() || task == "" {
++		return opened, err
++	}
++	// A task commit the parent branch's repository does not hold joins no landing, so it moves nothing.
++	taskCommits, err := src.Code.Log(task, gitrepo.LogQuery{Limit: 1})
++	if err == nil && len(taskCommits) == 1 && taskCommits[0].Committed.Before(opened) {
++		return taskCommits[0].Committed, nil
++	}
++	return opened, nil
++}
++
+ // classifyUnindexedTag decides whether a tag with no index row names a run that ended Done at Finalize.
+ // It reports derived with an empty reason for such a run, and otherwise the reason the run is not landed.
+ func classifyUnindexedTag(src Sources, tag gitrepo.TagRef, slug string) (derived bool, reason string, err error) {
+diff --git a/internal/reportengine/landed_test.go b/internal/reportengine/landed_test.go
+index 93979cb12..10db828e0 100644
+--- a/internal/reportengine/landed_test.go
++++ b/internal/reportengine/landed_test.go
+@@ -46,7 +46,11 @@ func TestListLanded(t *testing.T) {
+ 	tests := []struct {
+ 		name  string
+ 		setup func(w *world)
+-		want  []wantListed
++		// slug is the slug the listing is limited to, empty for every slug.
++		slug string
++		// unread names the tag commits the listing must not read.
++		unread []string
++		want   []wantListed
+ 	}{
+ 		{
+ 			name: "a run with an index row and a derived landed run are both listed, the row first, and no landing is blamed",
+@@ -99,6 +103,28 @@ func TestListLanded(t *testing.T) {
+ 				{tag: tagName("bad", "tb"), reasonPrefix: "shedrun: index row does not decode", kept: []string{"_lym/kept/index-row.json"}},
+ 			},
+ 		},
++		{
++			name: "a listing of one slug lists and reads only that slug's tags",
++			setup: func(w *world) {
++				w.tagWith("indexed", "ti", at(100), seedText("tapestry"), statusText(w.t, "Finalize"), indexRow)
++				w.exactRun("other", "to", 120, "", finalizeDone)
++			},
++			slug:   "indexed",
++			unread: []string{"to"},
++			want:   []wantListed{{tag: tagName("indexed", "ti"), hasRow: true, kept: []string{"_lym/kept/index-row.json"}}},
++		},
++		{
++			name: "a derived run of the listed slug joins its landing with no unbounded walk of the parent branch or the board",
++			setup: func(w *world) {
++				w.parentCommit("L0", 5, "an older landing")
++				w.boardCommit("bd", 1, boardTask("derived", "", "feature"))
++				w.pairOpening("open", 100, "derived")
++				w.parentCommit("L1", 110, "land")
++				w.exactRun("derived", "td", 120, "L1", finalizeDone)
++			},
++			slug: "derived",
++			want: []wantListed{{tag: tagName("derived", "td"), derived: true, commit: "L1"}},
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -106,7 +132,7 @@ func TestListLanded(t *testing.T) {
+ 			w := newWorld(t)
+ 			tt.setup(w)
+ 
+-			runs, err := ListLanded(w.sources())
++			runs, err := ListLanded(w.sources(), tt.slug)
+ 
+ 			if err != nil {
+ 				t.Fatalf("ListLanded error = %v", err)
+@@ -114,6 +140,20 @@ func TestListLanded(t *testing.T) {
+ 			if len(w.code.blameCalls) != 0 {
+ 				t.Errorf("ListLanded blamed %+v; want no blame, since the listing judges no landing's freshness", w.code.blameCalls)
+ 			}
++			for _, commit := range tt.unread {
++				if reads := w.repo.fileReads[commit]; reads != 0 {
++					t.Errorf("ListLanded(%q) read %d files of the tag commit %s; want none", tt.slug, reads, commit)
++				}
++			}
++			if tt.slug != "" {
++				for name, repo := range map[string]*fakeRepo{"parent branch": w.code, "board": w.board} {
++					for _, query := range repo.logQueries {
++						if query.Since.IsZero() && query.Limit == 0 {
++							t.Errorf("ListLanded(%q) walked the whole %s history with %+v; want every walk bounded", tt.slug, name, query)
++						}
++					}
++				}
++			}
+ 			if len(runs) != len(tt.want) {
+ 				t.Fatalf("ListLanded() = %+v; want %d runs", runs, len(tt.want))
+ 			}
+diff --git a/internal/reportengine/landings.go b/internal/reportengine/landings.go
+index 6cfbc5a01..486804273 100644
+--- a/internal/reportengine/landings.go
++++ b/internal/reportengine/landings.go
+@@ -45,9 +45,9 @@ const (
+ const LLMStepsLanding = "landing"
+ 
+ const (
+-	// firstTrailerPage is the page size of the first walk down a tag's history for a task-commit trailer;
++	// firstHistoryPage is the page size of the first read of a walk down a tag's history;
+ 	// each later page doubles it.
+-	firstTrailerPage = 64
++	firstHistoryPage = 64
+ 
+ 	// boardStatusDone is the status a board entry carries once its task is done.
+ 	boardStatusDone = "done"
+@@ -128,6 +128,7 @@ func landingWalkStart(opts Options) time.Time {
+ // It reads the board's history once.
+ // The read starts at the parent walk's start or the oldest time-join window's opening, whichever is older.
+ // A landing's slug that the board in effect at that start lacks takes its labels from older board commits.
++// Under Options.joinOnly it takes none.
+ func readLandings(src Sources, opts Options, report *Report) error {
+ 	j := &landingJoiner{
+ 		src:        src,
+@@ -171,8 +172,10 @@ func readLandings(src Sources, opts Options, report *Report) error {
+ 		return err
+ 	}
+ 	j.joinTime(owners)
+-	if err := j.board.readOlderLabels(j.slugsLackingLabels()); err != nil {
+-		return err
++	if !opts.joinOnly {
++		if err := j.board.readOlderLabels(j.slugsLackingLabels()); err != nil {
++			return err
++		}
+ 	}
+ 	j.assemble()
+ 	return j.judgeFreshness()
+@@ -246,26 +249,49 @@ type taskCommitSearch struct {
+ // taskCommitBelow returns the task commit named by the newest trailer in the first-parent history of tagCommit.
+ // The walk stops at the commit that opened slug's pair.
+ // A trailer below that commit is the parent's and names one of the parent's landings, so the walk never reads it.
+-// It walks in growing pages, re-reading from the tag.
+-// It stops at a trailer, at the pair's opening commit, or when a page comes back short.
++// It stops at a trailer, at the pair's opening commit, or at the end of the history.
+ func (j *landingJoiner) taskCommitBelow(tagCommit, slug string) (taskCommitSearch, error) {
+-	for limit := firstTrailerPage; ; limit *= 2 {
+-		commits, err := j.src.Records.Log(tagCommit, gitrepo.LogQuery{FirstParent: true, Limit: limit})
++	var search taskCommitSearch
++	err := walkTagHistory(j.src.Records, tagCommit, func(commit gitrepo.LogCommit) bool {
++		if opensPair(commit, slug) {
++			search.openedAt = commit.Committed
++			return true
++		}
++		if sha, ok := fabricengine.TaskCommitOf(commit.Message); ok {
++			search.task, search.found = sha, true
++			return true
++		}
++		return false
++	})
++	return search, err
++}
++
++// opensPair reports whether commit is the origin-record commit that opened slug's pair.
++func opensPair(commit gitrepo.LogCommit, slug string) bool {
++	subject, _, _ := strings.Cut(commit.Message, "\n")
++	opened, ok := fabriclayout.OriginRecordSlug(subject)
++	return ok && opened == slug
++}
++
++// walkTagHistory calls visit on each commit of tagCommit's first-parent history in records, newest first.
++// It stops when visit reports true or the history ends.
++// It reads in growing pages, re-reading from the tag, so a walk that stops early reads little of a long history.
++func walkTagHistory(records Reader, tagCommit string, visit func(gitrepo.LogCommit) bool) error {
++	visited := 0
++	for limit := firstHistoryPage; ; limit *= 2 {
++		commits, err := records.Log(tagCommit, gitrepo.LogQuery{FirstParent: true, Limit: limit})
+ 		if err != nil {
+-			return taskCommitSearch{}, fmt.Errorf("reportengine: walk the history of %s: %w", tagCommit, err)
++			return fmt.Errorf("reportengine: walk the history of %s: %w", tagCommit, err)
+ 		}
+-		for _, commit := range commits {
+-			subject, _, _ := strings.Cut(commit.Message, "\n")
+-			if opened, ok := fabriclayout.OriginRecordSlug(subject); ok && opened == slug {
+-				return taskCommitSearch{openedAt: commit.Committed}, nil
+-			}
+-			if sha, ok := fabricengine.TaskCommitOf(commit.Message); ok {
+-				return taskCommitSearch{task: sha, found: true}, nil
++		for _, commit := range commits[visited:] {
++			if visit(commit) {
++				return nil
+ 			}
+ 		}
+ 		if len(commits) < limit {
+-			return taskCommitSearch{}, nil
++			return nil
+ 		}
++		visited = len(commits)
+ 	}
+ }
+ 
+diff --git a/internal/reportengine/report.go b/internal/reportengine/report.go
+index 2e5e83fda..88e1c6f1c 100644
+--- a/internal/reportengine/report.go
++++ b/internal/reportengine/report.go
+@@ -17,6 +17,8 @@ type Options struct {
+ 	HaltChaseMin int
+ 
+ 	// joinOnly leaves every landing's freshness unjudged, so no landing is blamed.
++	// It also leaves each run's own records unread past its seed and status.
++	// A landing whose slug the board in effect at the walk's start lacks keeps the kind of no labels.
+ 	// It serves a caller that reads only which commit landed each run.
+ 	joinOnly bool
+ }
+@@ -61,6 +63,7 @@ type Report struct {
+ }
+ 
+ // Compute selects the finished runs of src and reads each run's sources.
++// Under Options.joinOnly it reads no run's sources past its seed and status.
+ // An unreadable record is recorded as a finding, never returned as an error.
+ // An error means a failed read of the repositories themselves.
+ func Compute(src Sources, opts Options) (Report, error) {
+@@ -82,9 +85,12 @@ func Compute(src Sources, opts Options) (Report, error) {
+ 
+ 		OrchSettles: []OrchSettle{},
+ 	}
+-	batten, err := newBattenIndex(src, landingWalkStart(opts))
+-	if err != nil {
+-		return Report{}, err
++	var batten *battenIndex
++	if !opts.joinOnly {
++		var err error
++		if batten, err = newBattenIndex(src, landingWalkStart(opts)); err != nil {
++			return Report{}, err
++		}
+ 	}
+ 	if err := selectRuns(src, opts, &report, batten); err != nil {
+ 		return Report{}, err
+diff --git a/internal/reportengine/runs.go b/internal/reportengine/runs.go
+index 5934e305b..fb6885565 100644
+--- a/internal/reportengine/runs.go
++++ b/internal/reportengine/runs.go
+@@ -139,7 +139,7 @@ func isoWeekLabel(at time.Time) string {
+ 
+ // selectRuns adds a run, a partial run or a finding to report for each archive tag of src.
+ // A tag committed before opts.Since is skipped.
+-// Each run's batten source comes from batten.
++// Each run's batten source comes from batten, which is nil under Options.joinOnly, where no run's sources are read.
+ func selectRuns(src Sources, opts Options, report *Report, batten *battenIndex) error {
+ 	previousTag := map[string]gitrepo.TagRef{}
+ 	for _, tag := range src.Tags {
+@@ -185,37 +185,17 @@ func selectRuns(src Sources, opts Options, report *Report, batten *battenIndex)
+ 			Committed:    committed,
+ 			Week:         week,
+ 			Sources:      map[string]bool{},
++			LLMSteps:     map[string]int{},
+ 			childHistory: status.History,
+ 			startedAt:    seed.StartedAt,
+ 		}
+-		snapshots, recordCommit, battenFindings, err := batten.snapshotsOfRun(slug, tag.Name, earlierCommitted, seed.StartedAt, tag.Committed)
+-		if err != nil {
+-			return err
+-		}
+-		report.Findings = append(report.Findings, battenFindings...)
+-		row.battenSnapshots = snapshots
+-		row.battenCommit = recordCommit
+-		row.Sources[SourceBatten] = len(snapshots) > 0
+-		wakeFindings, err := row.readWakes(src.Records, tag)
+-		if err != nil {
+-			return err
+-		}
+-		stopFindings, err := row.readStops(src.Records, tag)
+-		if err != nil {
+-			return err
+-		}
+-		settleFindings, err := row.readSettles(src.Records, tag)
+-		if err != nil {
+-			return err
+-		}
+-		roundFindings, err := row.readRounds(src.Records, tag)
+-		if err != nil {
+-			return err
++		if !opts.joinOnly {
++			sourceFindings, err := row.readSources(src.Records, tag, batten, earlierCommitted)
++			if err != nil {
++				return err
++			}
++			report.Findings = append(report.Findings, sourceFindings...)
+ 		}
+-		report.Findings = append(report.Findings, wakeFindings...)
+-		report.Findings = append(report.Findings, stopFindings...)
+-		report.Findings = append(report.Findings, settleFindings...)
+-		report.Findings = append(report.Findings, roundFindings...)
+ 		finalizeDone := slices.ContainsFunc(status.History, func(entry shedengine.HistoryEntry) bool {
+ 			return entry.Producer == loomshed.NameFinalize && entry.Outcome == shedengine.Done
+ 		})
+@@ -230,6 +210,27 @@ func selectRuns(src Sources, opts Options, report *Report, batten *battenIndex)
+ 	return nil
+ }
+ 
++// readSources reads the run's batten snapshots from batten, and its wakes, stops, settles and rounds from the tag.
++// earlier is the commit time of the slug's previous archive tag, nil for its first.
++// It returns the findings of the records that do not decode.
++func (row *RunRow) readSources(records Reader, tag gitrepo.TagRef, batten *battenIndex, earlier *time.Time) ([]Finding, error) {
++	snapshots, recordCommit, findings, err := batten.snapshotsOfRun(row.Slug, tag.Name, earlier, row.startedAt, tag.Committed)
++	if err != nil {
++		return nil, err
++	}
++	row.battenSnapshots = snapshots
++	row.battenCommit = recordCommit
++	row.Sources[SourceBatten] = len(snapshots) > 0
++	for _, read := range []func(Reader, gitrepo.TagRef) ([]Finding, error){row.readWakes, row.readStops, row.readSettles, row.readRounds} {
++		readFindings, err := read(records, tag)
++		if err != nil {
++			return nil, err
++		}
++		findings = append(findings, readFindings...)
++	}
++	return findings, nil
++}
++
+ // noFinalizeReason is the reason of a partial run whose loom history holds no Finalize entry.
+ func noFinalizeReason() string {
+ 	return fmt.Sprintf("the loom history holds no %s entry", loomshed.NameFinalize)
