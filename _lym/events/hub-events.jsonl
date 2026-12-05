@@ -1411,3 +1411,4 @@
 {"time":"2026-12-05T16:46:16.227327668Z","id":"a79ee0fa800bb6d0","machine":"neve","actor":"ly:orch","handle":"T1","slug":"area-access-probes","kind":"board-write","what":"created T1 area-access-probes (task)","why":""}
 {"time":"2026-12-05T16:46:18.347082722Z","id":"a28b023a2476d239","machine":"neve","actor":"ly:orch","handle":"T1","slug":"area-access-probes","kind":"board-write","what":"changed T1 area-access-probes: released, status draft → none","why":""}
 {"time":"2026-12-05T16:46:25.470769008Z","id":"67a14ef27e81a701","machine":"neve","actor":"ly:DOBBY","slug":"area-access-probes","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-05T16:50:52.518120429Z","id":"cf203e64b7cc3726","machine":"neve","actor":"ly:orch","handle":"T2","slug":"farmserve-update-grant-flake","kind":"board-write","what":"changed T2 farmserve-update-grant-flake: depends_on, handle B1 → T2, kind note → task, status none → draft","why":""}
