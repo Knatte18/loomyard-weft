@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-full-tackler-arbiter.md)
 
-Depends on: [`full-arbiter-rulings`](design-full-arbiter-rulings.md)
-
 Filed from the Sketch `full-autonomy-real-rules`.
 
 Takes: D6 with the operator's added entry of 2026-12-05: at full a writer row blocked with class unnamed goes to the tackler as today; a tackler hand-back goes to the arbiter before the orch; the arbiter takes the tackler's recommended option or its own when the call stays within the entry's goal and record, records it with lym loom decision add --by arbiter and resumes the run, and hands on to the orch for D3's hand-on cases or a call needing the view across runs; the tackler's hand-back names one recommended option first; each call records a hub event with its actor and class lym-settle. No fresh writer retry is added.
