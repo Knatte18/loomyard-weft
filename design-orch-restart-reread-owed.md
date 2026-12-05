@@ -1,6 +1,6 @@
 # A lost restart line can drop an orch role change
 
-`orch-restart-reread-owed` · Task · bug, orch · running · Code-Burler-Review
+`orch-restart-reread-owed` · Task · bug, orch · running · Code-Burler-Fix
 
 ## Seen (board tidy 20261205T182936Z)
 
