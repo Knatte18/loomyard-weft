@@ -1,6 +1,6 @@
 # Dobby trims the Go build cache by itself
 
-`gocache-trim-auto` · Task · enhancement, dobby, cleanup · starting · Open-IDE
+`gocache-trim-auto` · Task · enhancement, dobby, cleanup · running · Record-Write
 
 ## Seen (2026-12-05, Neve)
 
