@@ -1,10 +1,8 @@
 # Stage 2 of the closed area: window, hibernate and deploy as supervisor verbs, and lym ide refused inside
 
-`area-host-exits` · Task · feature, termwindow, hibernate, batten, ide, deploy, reed, claude, shuttle
+`area-host-exits` · Task · feature, termwindow, hibernate, batten, ide, deploy, reed, claude, shuttle · starting · Worktree-Create
 
 Decision record: [Sketch](decision-area-host-exits.md)
-
-Depends on: [`landlock-trial-binaries`](design-landlock-trial-binaries.md)
 
 Builds Stage 2 of P7's decision record: D13.
 It starts only after the operator's stop of D14 step 3, at which the operator decides whether the Stage 1 area works well enough to go on.
