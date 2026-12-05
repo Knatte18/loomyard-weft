@@ -1,51 +1,52 @@
-# Bound the landed listing of one slug to that slug's tags and span
+# Bound `report landed --slug` to the slug's own tags and history
 
-`report landed --slug <slug>`, with or without `--extract`, used to read every archive tag of the records repository.
-Whenever any tag in the repository was a derived run, it also ran the landing join over the whole history of the parent branch, the board and the records branch.
-On a records repository of 1764 archive tags, 908 of them derived, that took over two minutes at full CPU before the extract began, so `--extract` looked hung and wrote nothing.
+`lym report landed --slug <slug> --extract <dir>` ran at full CPU for minutes and wrote nothing.
+The slug's listing went through `ListLanded`, which read the index row and kept records of every archive tag,
+and joined each tag with no index row to its landing through `Compute` over the whole parent-branch, board and tag history.
 
-## What changed
+## What changes
 
-- `ListLanded` takes the slug to list, empty for every slug.
-  A listing of one slug reads only that slug's tags.
-  An indexed run, which is every run landed since index rows exist, needs no join at all.
-- When the slug has derived runs, the landing join opens at the earliest commit it can map to one of them.
-  The time join maps only commits after the opening of the run's pair.
-  The exact join maps the task commit named by the newest trailer above that opening, or a later commit holding it.
-  So the window opens at the older of the pair's opening and that task commit.
-  When the history below a tag ends before its pair's opening, the join still reads the whole history.
-- A join-only report, which the listing alone uses, reads no run's batten, wake, stop, settle or round records and no board labels from before its walk.
-  The listing reads only which commit landed each run, so none of them changed its output.
-- The paged walk down a tag's history is now one function, `walkTagHistory`, shared by the exact join and the new window bound.
-
-## Figures
-
-Measured on the same records repository, before and after this change:
-
-| Call | Before | After |
-|---|---|---|
-| `--slug landlock-trial-binaries` (indexed) | 154.5 s | 0.22 s |
-| `--slug landlock-trial-binaries --extract <dir>` | over 120 s, stopped | 0.31 s, 24 files written |
-| `--slug agent-builds-trimpath` (derived, 2026-11-29) | not timed; ran the same whole-history join | 12.2 s |
-| `--slug drift-child-error-in-halt` (derived, 2026-11-03) | not timed; ran the same whole-history join | 41.6 s |
-| listing of every slug | 133.3 s | 83.2 s |
-
-The four derived slugs checked (`agent-builds-trimpath`, `drift-child-error-in-halt`, `codex-astra-fan-bench`, `plan-ahead-rename-old-side`) list the same landing commit, or the same reason for none, as the listing of every slug.
-The listing of every slug is identical to its output before the change, line for line, apart from the two runs archived between the two captures.
+- `ListLanded(src, only)` takes the slug to list.
+  A non-empty `only` skips every other slug's tag before its index row or kept records are read.
+  The `--slug` path of `internal/reportcli/landed.go` passes it.
+- For a derived run of that slug, the landing join no longer walks the whole history.
+  `earliestLanding` finds the older of the commit that opened the run's pair and the task commit its newest trailer names,
+  and the join starts there through `Options.Since`.
+  When the history below the tag ends before the pair's opening, the floor is zero and the join reads the whole history, as before.
+- Under `Options.joinOnly`, `Compute` reads no run's records past its seed and status.
+  It builds no batten index, reads no wakes, stops, settles or rounds, and reads no older board labels.
+  The listing needs only which commit landed each run.
+  `selectRuns` moves those reads into `RunRow.readSources`, and `LLMSteps` is initialised for every row.
+- `walkTagHistory` and `opensPair` factor out the paged first-parent walk that `taskCommitBelow` ran,
+  so `earliestLanding` and the join share it.
+  A later page now visits only the commits the earlier page did not.
+- `doc.go` and the doc comments of `ListLanded`, `Compute`, `readLandings` and `selectRuns` state the bounds and the `joinOnly` exception.
 
 ## Design decisions
 
-- The derived-run window keeps every tag in it, not only the slug's.
-  A clash, where two tags claim one landing commit, then leaves both unmapped exactly as in the listing of every slug.
-- An older derived slug still costs tens of seconds: almost all of it is parsing each board commit in the slug's span for the time join.
-  Bounding that would change which runs the time join weighs against each other, so the listing of one slug could disagree with the listing of every slug.
-  This change leaves it.
+- The floor is a bound, not a second join.
+  It holds for the task commit, a merge naming it, a later squash of its tree, and a time-join window opened by a checkpoint of the run's own pair.
+- A listing with no slug is unchanged apart from the `joinOnly` savings, since it still needs the whole history.
+- `joinOnly` keeps the kind of no labels for a landing whose slug the board at the walk's start lacks, rather than reading older board commits.
 
 ## Tests
 
-`TestListLanded` gains two rows.
-One lists one slug and checks that no file of another slug's tag is read.
-The other lists a slug whose derived run lands after its pair's opening, and checks that it joins its landing commit with every walk of the parent branch and the board bounded by a start time or a page limit.
+`TestListLanded` gains two cases.
+One lists a single slug among others and fails when a read touches the other slug's tag commit.
+The other joins a derived run's landing with an older landing and an old board commit present,
+and fails when any parent-branch or board walk is unbounded.
+
+## To check
+
+- `lym report landed --slug <slug> --extract <dir>` on a real hub's landed slug, such as one with an archive tag in `loomyard-weft`, was not run;
+  the tests use fake repositories, so the seconds-scale finish is not measured.
+- A slug with an old derived run is still slow.
+  The floor is that run's opening, so the join still reads the history from there.
+  A listing of one slug costs its span of history, not the whole history, and a slug whose span is long keeps a long walk.
+- `earliestLanding` does not reproduce two mis-joins of the unbounded join.
+  One maps an older parent-branch commit with the task commit's tree.
+  The other maps a checkpoint of an earlier untagged pair of the same slug.
+  A listing of one slug can therefore differ from the whole listing in those two cases.
 
 ## Merge danger
 
