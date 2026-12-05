@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T17:54:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T17:54:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## slack-action-lines-only
+
+- 12-05 17:54 landing by ly:DOBBY: slack-action-lines-only: landed as 8a28b6c4bb13
+- 12-05 17:39 run-start by ly:DOBBY: started the run's first pass
+- 12-05 13:22 board-write by ly:orch: changed T4 slack-action-lines-only: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
+- 12-05 12:24 board-write by ly:orch: changed T4 slack-action-lines-only: released, status draft → none, because Operator 2026-12-05: Slack is for lines that need the operator to act only; status lines such as releases flood the phone. Released on the operator's decision in chat.
+- 12-05 12:24 board-write by ly:orch: changed T4 slack-action-lines-only: profile none → light, because Operator 2026-12-05: Slack is for lines that need the operator to act only; status lines such as releases flood the phone.
+- 12-05 12:23 board-write by ly:orch: changed T4 slack-action-lines-only: depends_on, handle E3 → T4, kind note → task, status none → draft, because Operator 2026-12-05: Slack is for lines that need the operator to act only; status lines such as releases flood the phone. Darn task; waits on full-knock-off, which changes the same orch, slack and stencil texts.
+- 12-05 12:23 board-write by ly:orch: created E3 slack-action-lines-only (note), because Operator 2026-12-05: Slack is for lines that need the operator to act only; status lines such as releases flood the phone.
 
 ## T1 orch-role-render-active
 
@@ -37,15 +47,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:22 board-write by ly:orch: changed T12 full-knock-off: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
 - 12-05 13:13 board-write by ly:orch: changed T12 full-knock-off: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
 - 12-05 11:56 board-write by ly:orch: changed T12 full-knock-off: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
-
-## slack-action-lines-only
-
-- 12-05 17:39 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:22 board-write by ly:orch: changed T4 slack-action-lines-only: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
-- 12-05 12:24 board-write by ly:orch: changed T4 slack-action-lines-only: released, status draft → none, because Operator 2026-12-05: Slack is for lines that need the operator to act only; status lines such as releases flood the phone. Released on the operator's decision in chat.
-- 12-05 12:24 board-write by ly:orch: changed T4 slack-action-lines-only: profile none → light, because Operator 2026-12-05: Slack is for lines that need the operator to act only; status lines such as releases flood the phone.
-- 12-05 12:23 board-write by ly:orch: changed T4 slack-action-lines-only: depends_on, handle E3 → T4, kind note → task, status none → draft, because Operator 2026-12-05: Slack is for lines that need the operator to act only; status lines such as releases flood the phone. Darn task; waits on full-knock-off, which changes the same orch, slack and stencil texts.
-- 12-05 12:23 board-write by ly:orch: created E3 slack-action-lines-only (note), because Operator 2026-12-05: Slack is for lines that need the operator to act only; status lines such as releases flood the phone.
 
 ## full-triage-agent
 
