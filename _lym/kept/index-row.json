@@ -1,0 +1,16 @@
+{
+  "slug": "areafile-dead-code",
+  "handle": "T1",
+  "title": "areaengine.AreaFile is reached by no main and fails the dead-code guard",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "5329c196f286a6b79e378140082be08a30f19243",
+  "landing_time": "2026-12-05T21:18:49Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
