@@ -1514,3 +1514,4 @@
 {"time":"2026-12-05T18:26:33.445809351Z","id":"95c186c58c23aac0","machine":"neve","actor":"ly:orch","handle":"T17","slug":"python-red-first","kind":"board-write","what":"changed T17 python-red-first: depends_on","why":""}
 {"time":"2026-12-05T18:26:35.175129176Z","id":"c02672570e9db376","machine":"neve","actor":"ly:orch","handle":"T18","slug":"python-farm-toolchain","kind":"board-write","what":"changed T18 python-farm-toolchain: depends_on","why":""}
 {"time":"2026-12-05T18:26:40.077826249Z","id":"d8a206c0958c6ad0","machine":"neve","actor":"ly:orch","handle":"T21","slug":"python-plan-glyphs","kind":"board-write","what":"changed T21 python-plan-glyphs: depends_on","why":""}
+{"time":"2026-12-05T18:27:03.048398611Z","id":"b3b5393fb0ce08ae","machine":"neve","actor":"ly:orch","handle":"T17","slug":"python-red-first","kind":"board-write","what":"changed T17 python-red-first: released, status draft → none","why":""}
