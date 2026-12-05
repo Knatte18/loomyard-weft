@@ -1,0 +1,14 @@
+{
+  "session_id": "ea43b1cb-a1a0-4d62-9c2f-6aa731d4599a",
+  "row": "Code-Burler-Fix",
+  "role": "code-burler-fix",
+  "model": "claude-sonnet-5-5",
+  "engine": "claude",
+  "input_tokens": 52,
+  "cache_write_tokens": 110719,
+  "cache_read_tokens": 899313,
+  "output_tokens": 21923,
+  "cost_usd": 0.7527520999999999,
+  "started": "2026-12-05T15:06:30Z",
+  "ended": "2026-12-05T15:08:47Z"
+}
