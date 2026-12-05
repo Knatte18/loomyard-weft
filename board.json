@@ -727,6 +727,27 @@
       "body": "## Seen (board tidy 20261205T162940Z)\n\n`TestConfigOverRealHub/hub-wide_board_--set_commits_in_the_Bolt_checkout` (tier2, `internal/configcli`) failed in the landing gate of `farm-rootmode-uidmap-refused` (`b2c5896f0`), and the landing went through on a rerun.\n\n## Idea\n\nFind what the case races with and make it hold, or say why it cannot.",
       "created": "2026-12-05T16:33:13Z",
       "revised": "2026-12-05T16:33:13Z"
+    },
+    {
+      "id": 2369,
+      "handle": "F3",
+      "slug": "area-contract-show",
+      "title": "An area states its inside folders and outside reach in one plain contract",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "cwd",
+        "docs"
+      ],
+      "issues": [],
+      "depends_on": [
+        "closed-area"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (operator, 2026-12-05)\n\nTo pitch the closed area to people outside lym, its interface must be extremely clear:\nwhat a lym process can do inside, a given set of folders,\nand, strictly but plainly, what it can reach outside.\nToday that contract is spread over the `closed-area` decision record's D1 to D17 and the area's ruleset file.\n\n## Idea\n\nOne contract, kept in one place and printed by one verb such as `lym area show`, lists for a hub and for one session:\n\n- **Inside:** each folder the process may read, and each it may write.\n- **Outside:** each host exit by name, each socket it may connect to, and the network, stated as open.\n\nThe same list is what the area enforces, read from the ruleset itself and never written by hand beside it,\nand a doc page states it for a reader who has never used lym.\n",
+      "created": "2026-12-05T16:38:45Z",
+      "revised": "2026-12-05T16:38:45Z"
     }
   ],
   "prime_owner": "neve",
