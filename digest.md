@@ -1,19 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:57:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:57:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## B2 farm-rootmode-uidmap-refused
-
-- 12-05 14:57 board-write by ly:orch: changed B2 farm-rootmode-uidmap-refused: body
 
 ## gate-test-refuses-without-tier0
 
+- 12-05 14:57 settle by ly:orch: decision add: Refuse only a hub that declares tiers but no tier0; a zero-tier hub keeps its lints-only path, because Refusing zero-tier hubs would undo a deliberate documented rule and touch many fixtures; the improved refusal text covers the zero-tier case's agents.
 - 12-05 14:55 run-start by ly:DOBBY: started the run's first pass
 - 12-05 14:20 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: body, issues, labels; merged B3 fix-step-gate-no-tier0-fallback into gate-test-refuses-without-tier0
 - 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: released, status draft → none
 - 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: profile none → light
 - 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: depends_on, handle B9 → T24, kind note → task, status none → draft
+
+## B2 farm-rootmode-uidmap-refused
+
+- 12-05 14:57 board-write by ly:orch: changed B2 farm-rootmode-uidmap-refused: body
 
 ## farm-build-store-timing
 
