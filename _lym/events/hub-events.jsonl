@@ -1240,3 +1240,4 @@
 {"time":"2026-12-05T14:25:14.349007671Z","id":"8305fcfb6c28e94c","machine":"neve","actor":"arbiter","slug":"report-landed-extract-hangs","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-05T14:27:35.323707399Z","id":"96eeff609b37bb36","machine":"neve","actor":"ly:orch","handle":"T15","slug":"pytest-counter","kind":"board-write","what":"changed T15 pytest-counter: status running · Weave · Weaver → none","why":""}
 {"time":"2026-12-05T14:27:43.635190971Z","id":"0359c70224b77b82","machine":"neve","actor":"ly:orch","slug":"pytest-counter","kind":"settle","what":"hold lift","why":""}
+{"time":"2026-12-05T14:27:44.696250126Z","id":"94546cfe82ea8e34","machine":"neve","actor":"ly:orch","handle":"T9","slug":"language-table","kind":"board-write","what":"changed T9 language-table: depends_on","why":""}
