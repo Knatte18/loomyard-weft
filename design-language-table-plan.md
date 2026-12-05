@@ -1,6 +1,6 @@
 # Language table, part 3: plan checks, citations and loom fmt read the rows, and a literal scan
 
-`language-table-plan` · Task · enhancement, parsers, loom, webster, stencil, docs, quarry · running · Code-Burler-Review
+`language-table-plan` · Task · enhancement, parsers, loom, webster, stencil, docs, quarry · running · Code-Burler-Fix
 
 Part 3 of 3 of the language table, split from the Sketch `language-as-config` on the operator's word (2026-12-05).
 It builds on parts 1 and 2, which made `internal/langtable` and moved the gate, landing, shell guard and farm onto it.
