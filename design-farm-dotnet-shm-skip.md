@@ -2,8 +2,6 @@
 
 `farm-dotnet-shm-skip` · Task · bug, farm, dotnet
 
-Depends on: [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md)
-
 ## Seen (board tidy 20261205T182936Z)
 
 The upkeep gate's tier1 run on the farm (septim) skipped `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks`.

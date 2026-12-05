@@ -2,8 +2,6 @@
 
 `orch-restart-reread-owed` · Task · bug, orch
 
-Depends on: [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md)
-
 ## Seen (board tidy 20261205T182936Z)
 
 `orch-resume-skips-role-inject` (`0312ee037`) closed Code-Review by an automatic accept on budget, and its record keeps two MEDIUM findings as open risks.

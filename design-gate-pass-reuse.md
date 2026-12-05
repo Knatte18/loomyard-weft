@@ -2,8 +2,6 @@
 
 `gate-pass-reuse` · Task · enhancement, gate, landing · starting · Worktree-Create
 
-Depends on: [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md)
-
 ## Seen (operator, 2026-12-05)
 
 A run often runs the same gate twice on the same code.

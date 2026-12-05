@@ -2,7 +2,7 @@
 
 `orch-role-cut-further` · Task · enhancement, orch, heddle
 
-Depends on: [`orch-restart-reread-owed`](design-orch-restart-reread-owed.md), [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md)
+Depends on: [`orch-restart-reread-owed`](design-orch-restart-reread-owed.md)
 
 ## Seen (orch, 2026-12-05)
 

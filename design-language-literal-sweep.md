@@ -2,8 +2,6 @@
 
 `language-literal-sweep` · Task · enhancement, gate, webster, weaver · starting · Worktree-Create
 
-Depends on: [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md)
-
 ## Seen (orch, 2026-12-05)
 
 The language table moves the gate, shell guard, landing, farm and plan checks onto table rows,

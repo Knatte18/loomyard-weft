@@ -2,8 +2,6 @@
 
 `area-session-folders` · Task · feature, cwd, shuttle
 
-Depends on: [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md)
-
 ## Seen (operator, 2026-12-05)
 
 In time every lym session runs inside Landlock.

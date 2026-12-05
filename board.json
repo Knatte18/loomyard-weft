@@ -279,9 +279,7 @@
         "shuttle"
       ],
       "issues": [],
-      "depends_on": [
-        "rename-jacquard-to-arras"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator, 2026-12-05)\n\nIn time every lym session runs inside Landlock.\nThe point is the filesystem: an agent reaches, for reading as well as writing, only the folders it is allowed, such as its own repository.\nThe `closed-area` record has one domain per hub (D1), so every agent of a hub can read every worktree of that hub.\n\n## Decision (operator, 2026-12-05)\n\nEach session gets only the folders its role needs, in a domain nested below the hub's.\n\n## Design\n\nNarrow each session below the hub's domain to the folders its role needs:\nits own pair, the Bolt checkout parts it reads, its account directory, and the toolchains.\nThe design names each folder per role, and how a narrower domain per session sits with D1's one domain per hub.\nA hub without an area runs as it does today.\n\n## Probed (area-access-probes, 2026-12-05)\n\n`docs/research/platform/area-access-probes-2026-12.md`, question 5, shows on Neve that a process in a hub-wide domain\ncan nest a domain granting only its own worktree, with no privilege beyond `no_new_privs`.\nIt can then neither read nor write a sibling worktree nor list the hub root,\nthe hub-wide process beside it keeps its access, its children inherit the narrowing, and no later domain widens it.\nNot tried: what a session's domain must also grant (the git directory under the prime's `.git`, the account directory,\nthe Bolt checkout parts it reads, the toolchains, and the module and build caches); the run finds each and names it.\n",
@@ -340,31 +338,6 @@
       "project": "closed-area"
     },
     {
-      "id": 2376,
-      "handle": "T6",
-      "slug": "rename-jacquard-to-arras",
-      "title": "Rename the jacquard recipe to arras",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "shed",
-        "loom",
-        "config",
-        "heddle",
-        "docs"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "jacquard is heavy to type; arras is retired and free",
-      "body": "## Seen (operator, 2026-12-05)\n\nThe recipe name `jacquard` is heavy to type, in chat, on the board and in verbs.\nThe name `arras` is free: the retired arras recipe is removed from the repository.\n\n## Decision (operator, 2026-12-05)\n\n- Rename the `jacquard` recipe to `arras`: the recipe name, its config keys such as `jacquard.implementer`,\n  its code identifiers, files, specs, stencils, skills, docs and the heddle glossary.\n- The rename is mechanical and nothing else: identifiers through `gopls rename`, files through `git mv`,\n  and text through a plain replace of the whole word in each file.\n  No logic changes, no rewording beyond the name, no cleanup on the way.\n- The tests pass after the rename: run `lym gate test --upto 2` before the change is done.\n- It runs alone: it waits on every run in flight, and every task released after it waits on it.\n\n## Before the rename\n\nFind whether anything still reads `arras` for the retired recipe, such as old run records or config,\nand how a stored `recipe: jacquard` on a board entry or in a hub's config carries over;\na stored value is read under both names until the next release, or migrated by the same change.\n`arras-remove` landed the reinterpretation `profiles-arras-dropped`, which drops every `arras` profile block and `defaults.arras`,\nand a hub records it as applied once:\ncheck that a hub that has not applied it yet cannot drop the profile blocks the rename puts under `arras`.\n",
-      "status": "done",
-      "created": "2026-12-05T18:21:32Z",
-      "revised": "2026-12-05T20:28:55Z",
-      "released": "2026-12-05T19:51:44Z",
-      "profile": "speed"
-    },
-    {
       "id": 2380,
       "handle": "T4",
       "slug": "farm-dotnet-shm-skip",
@@ -376,9 +349,7 @@
         "dotnet"
       ],
       "issues": [],
-      "depends_on": [
-        "rename-jacquard-to-arras"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "dotnet nuget locals fails with ENOENT on the farm, and the test skips instead of failing",
       "body": "## Seen (board tidy 20261205T182936Z)\n\nThe upkeep gate's tier1 run on the farm (septim) skipped `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks`.\n`dotnet nuget locals` exited 1 there: creating the `NuGet-Migrations` mutex, `mkdirat` on\n`/srv/lf/v8fg/home/.dotnet/corefx/Runtime/SharedMemory/.dotnet/shm/session0` returned `ENOENT` (`farmdotnet_integration_linux_test.go:245`).\nThe program ran and failed, yet the test skipped and the gate reported no failure.\n\n## Idea\n\nMake the farm's dotnet home hold what `dotnet` needs to create its shared-memory folders, so the test runs on the farm.\nAnd let a skip cover only a missing program: a program that runs and errors fails the test.\n",
@@ -398,9 +369,7 @@
         "orch"
       ],
       "issues": [],
-      "depends_on": [
-        "rename-jacquard-to-arras"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "the reread notice lives only in file times against LaunchedAt; keep it owed until handed",
       "body": "## Seen (board tidy 20261205T182936Z)\n\n`orch-resume-skips-role-inject` (`0312ee037`) closed Code-Review by an automatic accept on budget, and its record keeps two MEDIUM findings as open risks.\n`role-change-report-consumed-by-unread-renders`: the reread notice has no state of its own.\nIt exists only while a role file is newer than `State.LaunchedAt` (`roleFilesChangedSince`, `internal/orchengine/prompt.go`).\nIf a restart line is lost before the session reads it, and a later launch moves `State.LaunchedAt` past the change, the role change is never reread.\n`resume-mid-clear-cycle-skips-role`: the phase list that forces a reread inside a clear cycle may be wrong at its edges.\nSince `orch-role-render-active`, the role files follow the worktree's config, so a config change can also call for the reread,\nand a file's time moves only when its text changes.\n\n## Idea\n\nCheck which launch updates `State.LaunchedAt`; if a lost restart line can drop a role change, keep the reread owed in the orch's state until a session has been handed it.\nCheck the phase list against the clear cycle's steps.\n",
@@ -422,9 +391,7 @@
         "burler"
       ],
       "issues": [],
-      "depends_on": [
-        "rename-jacquard-to-arras"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "raddle alone is not good enough; tune it with one review seat, not a perch",
       "body": "## Seen (operator, 2026-12-05)\n\nRaddle is not good enough today to run alone after a motif: Raddle-Write's proposal passes only the mechanical raddle gate,\nand Raddle-File files it with no review.\nThe split perch that reviewed a split lived only in the retired arras recipe, which `arras-remove` takes out.\n\n## Idea\n\nThis is tuning, not a perch: give Raddle-Write one extra review seat, as Describe has its Describe-Review seat.\nThe seat reads the proposal against the stored decision record and the code, and its findings go back to the writer\nbefore Raddle-File files the entries.\n",
@@ -446,9 +413,7 @@
         "weaver"
       ],
       "issues": [],
-      "depends_on": [
-        "rename-jacquard-to-arras"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "webster, weaver, gatecli, failuretrace and testcover still assume go.mod",
       "body": "## Seen (orch, 2026-12-05)\n\nThe language table moves the gate, shell guard, landing, farm and plan checks onto table rows,\nand the tier0 literal scan in `internal/langtable/literalscan_enforcement_test.go` catches a new language literal outside them.\nIts `literalExemptions` list lets several places keep a Go literal as \"lym's own Go tooling\":\n`internal/commentlint/`, `internal/testcover/`, `internal/failuretrace/`, `internal/weaverengine/verify.go`,\n`internal/websterengine/verifygate.go` and `modulePathOf` in `internal/gatecli/tierrun.go`.\nSeveral of them may run on any hub's worktree, not only on lym's own code:\nthe implementers' verify runs in every run of every hub, and a failure trace reads whatever a gate run failed on.\nOn a python or C# hub, a `go.mod` read there is a Go assumption the scan lets through.\n\n## Decision (orch under full autonomy, 2026-12-05)\n\nThis task decides whether lym is language-agnostic enough for P1's python tasks.\n\n- For each exemption named \"lym's own Go tooling\", find where the code runs:\n  only on lym's own repository, or on any hub's worktree.\n- One that runs on any hub's worktree reads its language through the language table's row, and its exemption goes.\n- One that runs only on lym's own repository keeps its exemption, with a `Why` that says where it runs.\n- Check the rest of `internal/gatecli/tierrun.go` for a `go.mod` read outside `modulePathOf`.\n- Check that each exemption for a go kind (scope, red-first, plan or gate extras) is reached only when that kind is chosen,\n  so a python or C# hub never reaches it.\n- Report in the change description which exemptions stay and why.\n",
@@ -478,9 +443,7 @@
       "issues": [
         401
       ],
-      "depends_on": [
-        "rename-jacquard-to-arras"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator, 2026-12-05)\n\nA run often runs the same gate twice on the same code.\nGitHub issue #401 is one case: a beam's landing runs the parent's finalize gate on a tree that its last member's landing had just passed.\nThe operator knows of several such repeats.\nOn a hub whose gates take half an hour, as the Models hub on OSL-1046, each repeat costs that half hour.\n\n## Idea\n\nA gate pass is recorded against the tree hash it tested, the gate key and the tiers it ran.\nBefore any row runs a gate, it looks for a pass of the same tree, key and tiers and records that pass in place of a new run.\nAny change of the tree, such as a parent commit the beam lacks, or any change of the tiers still runs the gate.\n\nThe task first lists every place in darn, jacquard and a beam's landing that runs a gate:\nthe writer's own run, Code-Review's fixer, Parent-Align, Finalize and the beam landing.\nFor each place it states whether the tree can equal one already gated, and the reuse covers each such place.\n",
@@ -557,8 +520,7 @@
       ],
       "issues": [],
       "depends_on": [
-        "orch-restart-reread-owed",
-        "rename-jacquard-to-arras"
+        "orch-restart-reread-owed"
       ],
       "isolated": false,
       "brief": "",
@@ -581,8 +543,7 @@
       ],
       "issues": [],
       "depends_on": [
-        "area-session-folders",
-        "rename-jacquard-to-arras"
+        "area-session-folders"
       ],
       "isolated": false,
       "brief": "",
@@ -604,12 +565,11 @@
         "config"
       ],
       "issues": [],
-      "depends_on": [
-        "rename-jacquard-to-arras"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (rename-jacquard-to-arras merge fixer, 2026-12-05)\n\nThe upkeep guard `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` fails on main since `bc2cee2e2` (`area-enabled-switch`):\n`internal/areaengine.AreaFile` (`area.go`) is reached by no main, only by tests in `internal/hubregistry` and `internal/creelcli`.\n\n## Idea\n\nMove `AreaFile` into the tests that use it, or route the production caller that should use it through it, so the guard passes.",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-05T21:05:00Z",
       "revised": "2026-12-05T21:05:04Z",
       "released": "2026-12-05T21:05:06Z",
