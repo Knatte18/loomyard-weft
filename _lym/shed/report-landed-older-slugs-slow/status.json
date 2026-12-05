@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-05T15:02:47Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/report-landed-older-slugs-slow/_lym/landing/summary.md",
+      "at": "2026-12-05T15:25:31Z",
+      "started_at": "2026-12-05T15:02:48Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-05T15:24:45.78950965Z",
+          "end": "2026-12-05T15:24:45.806378188Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-05T15:24:45.883585447Z",
+          "end": "2026-12-05T15:25:29.326229958Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-05T15:25:29.714357366Z",
+          "end": "2026-12-05T15:25:29.741683186Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-05T15:25:29.884259337Z",
+          "end": "2026-12-05T15:25:30.077635164Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-05T15:25:30.402572896Z",
+          "end": "2026-12-05T15:25:30.402763974Z"
+        }
+      ]
     }
   ],
   "product": {
