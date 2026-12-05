@@ -10,20 +10,20 @@ Autonomy **full** · Triage cadence _batch_ (default) · Triage types _bug_ (def
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (3)
+## Running (4)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **farmserve TestUpdate active-run case fails now and then in a landing gate** | [`farmserve-update-grant-flake`](design-farmserve-update-grant-flake.md) | darn · light | Code-Bouncer | neve | `B [2]` | 2h<br>1h | farm |
 | T3 | **The orch prompt carries a short core glossary; the full glossary is read on demand**<br>• one defining clause per term, rarely used terms out, about half the size | [`glossary-trim`](design-glossary-trim.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 8m<br>7m | heddle, docs |
-| T5 | **langtable ToolchainKinds and DependencyKinds are reached by no main package, so tier1 fails on main**<br>• the dead-code test fails on main since language-table-farm | [`langtable-kinds-unreached`](design-langtable-kinds-unreached.md) | darn · light | Describe | neve | `B [2]` | 7m<br>6m | farm |
+| T5 | **langtable ToolchainKinds and DependencyKinds are reached by no main package, so tier1 fails on main**<br>• the dead-code test fails on main since language-table-farm | [`langtable-kinds-unreached`](design-langtable-kinds-unreached.md) | darn · light | Describe | neve | `B [2]` | 7m<br>7m | farm |
+| T9 | **Remove the retired arras recipe from the whole repository**<br>• arras is retired yet still in use, hidden; remove it before jacquard takes its name | [`arras-remove`](design-arras-remove.md) | darn · solid | starting · Worktree-Create | neve |  | 0m<br>0m | shed, loom, board, profiles, config, docs |
 
-## Layer A (3)
+## Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Render the orch role per worktree with only the sections its config has active**<br>• role.md and role-autonomy.md render from the resolved config: request-mail sections on demand, one autonomy column, duplicates out | [`orch-role-render-active`](design-orch-role-render-active.md) | darn · solid | T6 |  |  | 1h<br>47m | orch, config |
-| T9 | **Remove the retired arras recipe from the whole repository**<br>• arras is retired yet still in use, hidden; remove it before jacquard takes its name | [`arras-remove`](design-arras-remove.md) | darn · solid | T27 |  |  | 0m<br>0m | shed, loom, board, profiles, config, docs |
 | T15 | **Pair and start the farm without root SSH on the farm machine** | [`farm-ssh-without-root`](design-farm-ssh-without-root.md) | darn · solid | T2 |  |  | 3h<br>2h | farm, gate |
 
 ## Layer B (2)
