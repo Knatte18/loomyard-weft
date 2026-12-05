@@ -1,6 +1,6 @@
 # A gate pass recorded by tree hash spares a repeat run of the same gate
 
-`gate-pass-reuse` · Task · enhancement, gate, landing · running · Code-Burler-Review
+`gate-pass-reuse` · Task · enhancement, gate, landing · running · Code-Burler-Fix
 
 ## Seen (operator, 2026-12-05)
 
