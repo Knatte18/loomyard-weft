@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-05 20:14 UTC; every age below is as of then.
+Rendered 2026-12-05 20:15 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -16,7 +16,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Render the orch role per worktree with only the sections its config has active**<br>• role.md and role-autonomy.md render from the resolved config: request-mail sections on demand, one autonomy column, duplicates out | [`orch-role-render-active`](design-orch-role-render-active.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 2h<br>1h | orch, config |
 | T3 | **The board README shows a parked entry and its reason**<br>• list --text shows parked; the Bolt README does not | [`readme-shows-parked`](design-readme-shows-parked.md) | darn · light | Darn-Write | neve | `B [2]` | 45m<br>3m | board |
-| T15 | **Pair and start the farm without root SSH on the farm machine** | [`farm-ssh-without-root`](design-farm-ssh-without-root.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 4h<br>3h | farm, gate |
+| T15 | **Pair and start the farm without root SSH on the farm machine** | [`farm-ssh-without-root`](design-farm-ssh-without-root.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 4h<br>3h | farm, gate |
 
 ## Layer A (1)
 
