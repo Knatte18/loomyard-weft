@@ -29,6 +29,12 @@ Run the Neve half now; the OSL-1046 half waits on that machine's kernel and is n
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-05): The writer runs the 2x3 probes itself, and the report goes under docs/research
+
+Decision: The writer runs the six probes itself in the foreground from its worktree root, as it proposed: build tools/machinecost to a binary in the worktree outside .scratch, alternate plain and -landlock, default counts, -dir and -out under the worktree, lym from PATH. Remove the built binary and the -landlock area temp root under /tmp afterwards, each by its literal path. The report goes under docs/research/ with the research index preamble, as the research instructions say, not under docs/benchmarks/; it names the machine, kernel and Landlock ABI, and links docs/benchmarks/gate-test-xdr.md for the OSL comparison.
+
+Rationale: A research task's writer runs its own capped measurement; the research report location follows the research profile's own rule.
+
 ## Constraints
 
 ## Auto-mode assumptions
