@@ -1,72 +1,59 @@
-# digest.md of important events, wake and settle counts, note skip flag
+# Render digest.md, report wakes and slow settles, add a note skip flag
 
-Coming back after a night away, the operator had only the JSON-lines event record and a `lym report digest` that prints every event.
-The orch could not see what each wake cost, or where `full` autonomy still stops and waits on it.
-And triage at `full` assessed the same not-now notes again at every tick.
-This change adds a readable digest file, the wake and settle figures, and a skip flag for notes.
+The hub's event record is JSON lines the operator never reads, and `lym report digest` prints every event.
+This change gives the operator one short file to read after a night away,
+gives the orch counts of what woke it against what was batched, and stops triage at full from reassessing the same note.
 
-## Important events and digest.md
+## What changes
 
-- `hubevents.Important(event)` marks an event important from its kind, class and actor, so no writer sets the mark.
-  - Always important: knock-off posts, landings, run starts, settles, triages, and any `lym-settle` class event.
-  - Never important: chases, run notices, report mails, Slack posts, config changes, replay losses, intake starts and ends.
-  - Any other kind, such as a board write, is important when the operator, the orch, an arbiter, a tackler or a piecer made it.
-    It is routine when a lym program or a run's own agent made it.
-    `agentname` gains `RoleArbiter`, `RoleTackler` and `RolePiecer` for this.
-- `digest.md` stands in the Bolt checkout's root (`lymdirs.HubDigestFileName`).
-  It holds the important events of the 24 hours up to the record's newest event, newest first, grouped by entry, each with its actor and why.
-  - Every append renders it from the record it wrote and commits it with the record.
-  - The hub-events replayer now claims `digest.md` too, and renders it again from the merged record in place of the commit's copy.
-  - The window ends at the record's newest event, not at the wall clock.
-    That keeps the file a function of the record alone, so two machines never render different files from the same record.
-- A report flush's event now names the ids it reported: `hubevents.ReportFlushWhat` writes them and `hubevents.ReportFlushIDs` reads them back.
-
-## Reports
-
-- `lym report digest`:
-  - It adds `deliveries`: per event class, the events that woke the orch, the batched ones, and the batched ones a flush reported.
-  - A `lym-settle` event now shows among the choices with its actor and class.
-  - `--important` shows only the important events.
-  - `ComputeDigest` takes the new `importantOnly` argument.
-- `lym report convergence` adds `orch_settles`, with one figure set per stop class.
-  - It covers every settle record that handed a stop back to the parent, when a later history entry moved that stop on.
-  - The figures are the count settled, how many took longer than `beam.halt_chase_min`, and the median settle time.
-  - Settle time runs from the hand-back to the stamp of the next history entry, skipping batten's Run-Shed state entries.
-  - The threshold is the prime worktree's `beam.halt_chase_min`.
-    A finished run's worktree is gone when the report runs, so it cannot be read there.
-  - Settle records are now read during run selection, so the convergence and timing reports share one read.
-
-## Triage skip flag
-
-- A board note gains `triage_skip` (`boardengine.TriageSkipKey`, `Task.TriageSkip`), the reason full autonomy's triage leaves it out.
-  - Any session sets or clears it through `lym board upsert`.
-  - It is stored trimmed, and dropped when the entry becomes a task or a project.
-  - The replay merges it as a field, `lym board list` carries it, and `--text` shows it.
-- The dobby's triage has new rules at the level where the settlement table gives the orch the making of darn tasks from triaged notes, which is `full`:
-  - A note carrying the flag is not covered.
-  - Bug, enhancement and feature notes are covered whatever `beam.triage_types` names.
-  The level check goes through `stopclass.Decide` on the existing `darn-from-triage` row; at any other level triage is unchanged.
-- `boardengine` exports `LabelBug`, `LabelEnhancement` and `LabelFeature`, and the report's landing kinds now use them.
-- `BriefTask` moves from `store.go` into its own file, and `store.go`'s length ratchet entry drops to its new length.
+- `digest.md` is rendered in the Bolt root from `hub-events.jsonl`, beside `README.md`.
+  It holds the last 24 hours before the record's newest event, newest first, grouped by entry, important events only, each with its actor and why.
+  `hubevents.Recorder` renders it on every append and the `hubevents` replayer renders it on replay of another machine's lines.
+  Both commit it with the record.
+  The file is a function of the record alone, so two machines holding the same record render the same file.
+  A commit's own `digest.md` is never applied on replay.
+  A digest that does not write is logged and fails no caller.
+- `hubevents.Important` decides which events are important, from an event's kind, class and actor, so no writer sets it.
+  Always important: events of class `lym-settle`, knock-off posts, landings and run starts.
+  Never important, unless the event's class is `lym-settle`: chases, run notices, report flushes, Slack posts,
+  config changes, replay losses and the intake agent's start and end.
+  Any other kind is important when its actor is the operator, the orch, the arbiter, the tackler or the piecer.
+- `lym report digest` counts, per event class, the events that woke the orch, the batched events, and how many batched events a report flush named.
+  It reads the `class` and `delivery` fields, which older lines lack and are read as before.
+  The dobby's flush event now names the ids it reported.
+  The flag `--important` shows only important events; the delivery counts still cover the whole span.
+  Each event carries its actor, so the actor of each `lym-settle` event shows.
+- `lym report convergence` adds an `orch_settles` list: per stop class, the stops handed back to the orch and later settled,
+  how many took longer than `beam.halt_chase_min` (read in the prime worktree), and the median settle time.
+- A note carries a `triage_skip` reason, set or cleared through `lym board upsert` by any session.
+  Only a note holds it; `lym board list` carries it and its `--text` form shows it.
+- Triage at full leaves a note with a `triage_skip` out of the dobby's batch, and covers bug, enhancement and feature notes whatever `beam.triage_types` names.
+  Below full, triage covers what `beam.triage_types` names, as before.
+- The orch role files, `README.md`, `docs/overview.md` and `pattern/PATTERN-hub-events.md` describe the above.
 
 ## Design decisions
 
-- The flag is open to any session, unlike `parked`, because the orch or a one-shot agent sets it when it assesses a note.
-- `digest.md` is rendered by the event record's own append and replay paths, not by the board's README render.
-  The board package imports `hubevents`, so the record cannot call back into the board's render path.
-  It is still rendered mechanically on every append and replay, and committed with the record.
-- The importance mark reads no event text, so a Slack post that names a held run is not important by itself.
-  The operator's or the orch's board write behind a hold is.
+- Whether triage widens is decided by `stopclass.Decide` on the `ActionDarnFromTriage` row, so no Go outside `internal/stopclass` compares a level.
+- The skip flag is stored on the note as `triage_skip`; `normalizeTask` trims it and clears it on any entry that is not a note.
+- The importance mark is derived at read and render time and stored nowhere, so changing the rule changes old lines too.
+- `boardengine`'s brief-task code moved out of `store.go` into `brieftask.go` to carry the new field; behavior is unchanged.
+
+## Tests
+
+- `internal/reportengine/weeks_test.go` covers the orch-settled stops, the over-chase count and the median per stop class.
+- `internal/reportengine/digest_test.go` covers a span where one landing woke the orch and one was batched,
+  counting one wake and one batched line in class `landing`.
+- `internal/dobbyengine/intake_test.go` covers triage at full:
+  a note with a skip flag stays out of the batch, and an enhancement note and a feature note come in.
 
 ## To check by hand
 
-- `internal/hubevents/record.go`: an append now also commits `digest.md`.
-  Check that a Bolt with git on commits both paths, and that the board's sync leaves no stray change behind.
-- `internal/dobbyengine/intake_test.go`: an existing triage row's off-type note changed from `enhancement` to `docs`.
-  An enhancement note at `full` is now covered.
-- `internal/reportengine/orchsettles.go`: a hand-back whose next history entry has no stamp counts as unsettled and is left out.
+- The orch's role files word the skip flag and `digest.md`, in `contracts/orchrole/orch-role.md` and `contracts/orchrole/role-triage.md`.
+- The triage wording at full says that bug, enhancement and feature notes are covered, in `README.md`, `docs/overview.md`, `internal/beamcli/doc.go` and the orch role files.
+- `pattern/PATTERN-hub-events.md` names `digest.md` in its background.
+- No run of the real flow was made: read a `digest.md` rendered in a live Bolt after a few events, and a replay of another machine's lines.
 
 ## Merge danger
 
 **Door:** one-way
-**Blast radius:** hub
+**Blast radius:** board
