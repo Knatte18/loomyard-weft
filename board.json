@@ -892,6 +892,26 @@
       "body": "## Seen (operator, 2026-12-05)\n\nAccount admission judges a fresh launch by the account's forecast burn (`35219cbd2`, `6b4f13be9`), not by what the agent about to start will use.\nAn agent admitted late in a five-hour or weekly window can meet the usage limit partway through its work, and its run stops mid-row.\n\n## Idea\n\nJudge every spawned agent, not each task: before a launch, estimate the usage of the row's agent from the usage records of earlier runs of that row, recipe and profile, and admit it on an account only when the account's window has room for that estimate before its limit.\nWhen no account has room, the launch waits for room as a refused launch does today, so no agent starts work it cannot finish.\nA row with too few earlier runs falls back to today's forecast.",
       "created": "2026-12-05T12:49:07Z",
       "revised": "2026-12-05T12:49:07Z"
+    },
+    {
+      "id": 2343,
+      "handle": "B9",
+      "slug": "gate-test-refuses-without-tier0",
+      "title": "lym gate test refuses every call when the hub declares no gate.tiers.tier0",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate"
+      ],
+      "issues": [
+        395
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #395](https://github.com/Knatte18/loomyard/issues/395).\n\nTwo agents in one task (a write step and code-review round 1 fixes) could not run any test through `lym gate test`.\nEach call, including `lym gate test --gate darn-write ./internal/engine -- -run TestPython`, answered that the hub declares no tier (`gate.tiers.tier0`) and ran no test.\nRaw `go test` is refused in these sessions, so the only remaining check was `go vet`.\nThe change landed with its tests compiled but never run, and no changed test was red-checked.\nThe fixture test's expected spans depended on a value only a test run shows, so the agent derived them by reading a grammar's external scanner.\n\nThis is abnormal: the only sanctioned test path refused outright, leaving agents with no way to run tests.\nEither the hub's gate config should be validated or defaulted when the run starts, so a missing tier fails early instead of at each agent's first test call,\nor the refusal should name the config key to add and the way forward for an agent that cannot edit hub config.\n\nProvenance: task py-extract; notes Darn-Write.md, burler-code-r1.md.",
+      "created": "2026-12-05T13:06:44Z",
+      "revised": "2026-12-05T13:06:44Z"
     }
   ],
   "prime_owner": "neve",
