@@ -600,6 +600,42 @@
       "created": "2026-12-05T19:07:27Z",
       "revised": "2026-12-05T19:07:27Z",
       "triage_skip": "operator 2026-12-05: asked whether to see the list of terms to drop before release"
+    },
+    {
+      "id": 2383,
+      "handle": "E3",
+      "slug": "langtable-toolchainkinds-dead",
+      "title": "langtable.ToolchainKinds is reached by no main package",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "farm"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Upkeep dead-code check: remove ToolchainKinds or give it a production caller",
+      "body": "## Seen (board tidy 20261205T190407Z)\n\nThe upkeep check `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) fails at `83bdab2c1`:\n`internal/langtable.ToolchainKinds` (`internal/langtable/langtable.go:143`) is reached by no main package of the module.\n`language-table-farm` (`83bdab2c1`) added it.\nIts callers are the registry coverage tests in `internal/farmserve/language_test.go` and `internal/farmlisten/language_test.go`.\n\n## Idea\n\nRemove the function, or give it its first production caller.\nThe two farm packages' registry tests still need the list of toolchain kinds to check that each has an entry (`PATTERN-test-only-code`, `PATTERN-language-table`).\n",
+      "created": "2026-12-05T19:07:47Z",
+      "revised": "2026-12-05T19:07:47Z"
+    },
+    {
+      "id": 2384,
+      "handle": "E4",
+      "slug": "langtable-dependencykinds-dead",
+      "title": "langtable.DependencyKinds is reached by no main package",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "farm"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Upkeep dead-code check: remove DependencyKinds or give it a production caller",
+      "body": "## Seen (board tidy 20261205T190407Z)\n\nThe upkeep check `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) fails at `83bdab2c1`:\n`internal/langtable.DependencyKinds` (`internal/langtable/langtable.go:148`) is reached by no main package of the module.\n`language-table-farm` (`83bdab2c1`) added it.\nIts callers are the registry coverage tests in `internal/farmwire/dependency_test.go`, `internal/farmserve/language_test.go`\nand `internal/farmlisten/language_test.go`.\n\n## Idea\n\nRemove the function, or give it its first production caller.\nThe three farm packages' registry tests still need the list of dependency kinds to check that each has an entry (`PATTERN-test-only-code`, `PATTERN-language-table`).\n",
+      "created": "2026-12-05T19:07:48Z",
+      "revised": "2026-12-05T19:07:48Z"
     }
   ],
   "prime_owner": "neve",

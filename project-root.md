@@ -37,9 +37,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 | R2 |  | **Trial: farm run time over the guest network against the home LAN**<br>• Two tier runs on the Septim farm from Neve over Tailscale, home Wi-Fi and phone hotspot, comparing transfer and wall time | [`septim-farm-trial`](design-septim-farm-trial.md) |  | 2d<br>2h | farm |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) |  | 2w<br>2d | shuttle |
 
-## Enhancements (2)
+## Enhancements (4)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Rename the jacquard recipe to arras**<br>• jacquard is heavy to type; arras is retired and free | [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md) |  | 46m<br>46m | shed, loom, config, heddle, docs |
 | E2 |  | **Shorten the glossary every orch prompt carries**<br>• one defining clause per term, rarely used terms out, about half the size | [`glossary-trim`](design-glossary-trim.md) |  | 0m<br>0m | heddle, docs |
+| E3 |  | **langtable.ToolchainKinds is reached by no main package**<br>• Upkeep dead-code check: remove ToolchainKinds or give it a production caller | [`langtable-toolchainkinds-dead`](design-langtable-toolchainkinds-dead.md) |  | 0m<br>0m | farm |
+| E4 |  | **langtable.DependencyKinds is reached by no main package**<br>• Upkeep dead-code check: remove DependencyKinds or give it a production caller | [`langtable-dependencykinds-dead`](design-langtable-dependencykinds-dead.md) |  | 0m<br>0m | farm |
