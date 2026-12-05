@@ -1,6 +1,6 @@
 # At full the arbiter rules closed-scope decision findings and grants one extra round at the hard cap
 
-`full-arbiter-rulings` · Task · feature, arbiter, burler, loom, shed, stencil, batten · running · Darn-Write
+`full-arbiter-rulings` · Task · feature, arbiter, burler, loom, shed, stencil, batten · running · Code-Bouncer
 
 Decision record: [Sketch](decision-full-arbiter-rulings.md)
 
