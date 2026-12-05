@@ -87,11 +87,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`closed-area`](design-closed-area.md) · Age 9d · Owner `neve`
 
-### Ready (1)
+### Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Design the area's access in full: folders, network, the web per role, and one plain contract** | [`area-access-design`](design-area-access-design.md) | motif |  | 1 |  | 5m<br>0m | cwd, shuttle, docs |
+| T1 | **Design the area's access in full: folders, network, the web per role, and one plain contract** | [`area-access-design`](design-area-access-design.md) | motif | starting · Worktree-Create | neve |  | 5m<br>0m | cwd, shuttle, docs |
 
 ### Layer B (1)
 
@@ -130,7 +130,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **farmserve TestUpdate active-run case fails now and then in a landing gate** | [`farmserve-update-grant-flake`](design-farmserve-update-grant-flake.md) |  | 10m<br>10m | farm |
+| B1 |  | **farmserve TestUpdate active-run case fails now and then in a landing gate** | [`farmserve-update-grant-flake`](design-farmserve-update-grant-flake.md) |  | 11m<br>11m | farm |
 | B2 |  | **TestConfigOverRealHub board --set case fails now and then in a landing gate** | [`configcli-board-set-flake`](design-configcli-board-set-flake.md) |  | 10m<br>10m | config |
 
 ### Enhancements (1)
