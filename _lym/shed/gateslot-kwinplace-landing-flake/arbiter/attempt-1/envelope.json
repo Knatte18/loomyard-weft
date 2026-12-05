@@ -1,0 +1,21 @@
+{
+  "verdict": "resume",
+  "reason": "Decision escalation at Code-Review round 1. The one decision finding, F3, asks the parent to choose between building a test seam in heldTickets or recording a `No test seam` entry for the recreated-ticket removal. Building a test-only hook into the gate slot's probe path goes beyond what this flake fix needs, so I recorded the `No test seam` bug entry. That is the one entry the decision verb still takes once scope is closed, and it changes no scope. F1, the only BLOCKING finding, is fixed in 2a8881385: the recreated check now compares modification time as well as file identity. The verifier closed it and I read the fix against priority.go. F2 (LOW) is fixed in 1ae473dbb. The escalation brief names no refusal, its live gate is not red, and no BLOCKING finding is open, so the accept passed.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom decision add gateslot-kwinplace-landing-flake --by arbiter --title \"No test seam: recreated-ticket removal in heldTickets\" --decision \"...\" --rationale \"...\"",
+    "lym loom circling accept gateslot-kwinplace-landing-flake --why \"Decision escalation, round 1: F3 ruled by a recorded 'No test seam' entry ...\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/gateslot-kwinplace-landing-flake/_lym/shed/gateslot-kwinplace-landing-flake/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/gateslot-kwinplace-landing-flake/_lym/shed/gateslot-kwinplace-landing-flake/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step gateslot-kwinplace-landing-flake --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F3",
+      "call": "Accept the test gap: the recreated-ticket removal in heldTickets gets a recorded No test seam entry, not a test-only seam between the listing stat and the lock."
+    }
+  ]
+}
