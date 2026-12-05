@@ -1,6 +1,6 @@
 # Trial: a Landlock layout that keeps an area agent from changing what its next Claude session loads
 
-`area-account-dir-trial` · Task · research, claude · running · PR-Review
+`area-account-dir-trial` · Task · research, claude · landing · Finalize
 
 ## Seen (docs/research/platform/landlock-trials-2026-12.md, trial 5)
 
