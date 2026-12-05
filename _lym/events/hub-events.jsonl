@@ -951,3 +951,4 @@
 {"time":"2026-12-05T11:27:13.89149163Z","id":"85e9436b15994d29","machine":"neve","actor":"ly:DOBBY","slug":"area-host-exits","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T11:27:22.45015575Z","id":"6096f526aa9aa5f9","machine":"neve","actor":"operator","kind":"board-write","what":"changed T16 area-host-exits: depends_on; removed T2 landlock-trial-binaries","why":""}
 {"time":"2026-12-05T11:27:23.693232616Z","id":"9a4b2912ecd6ba2f","machine":"neve","actor":"ly:DOBBY","slug":"landlock-trial-binaries","kind":"landing","what":"landlock-trial-binaries: landed as 97b5317737cc","why":""}
+{"time":"2026-12-05T11:27:44.204182122Z","id":"a4de1f5515505842","machine":"neve","actor":"ly:orch","handle":"B1","slug":"area-open-fds-at-restrict","kind":"board-write","what":"created B1 area-open-fds-at-restrict (note)","why":"Finding of the landed landlock-trial-binaries report; one finding per note."}
