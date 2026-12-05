@@ -1,82 +1,67 @@
-# A python scoper: one scoper table, pytest impact scope, .py shell guard
+# Add a python scoper, one scoper table and .py to the shell guard
 
-`gate.scoper` now accepts `python`.
-Under it, a computed or `--base` scope narrows each tier to the pytest test files the diff's imports reach.
-It falls back to a whole run, naming the reason, when it cannot narrow.
-The shell guard now refuses a `sed -i`, heredoc or redirect into a `.py` file.
+`gate.scoper: python` now validates.
+Under it, a computed or `--base` scope narrows a tier to the pytest test files the diff's imports reach.
+A diff the derivation cannot judge runs the tier whole, with the reason on stderr.
+A shell edit of a `.py` file is refused, as one of a `.go` or `.cs` file already is.
 
-## One scoper table (`internal/gateslot/scoper.go`)
+## Scoper table
 
-Every scoper-dependent choice used to be a branch on a scoper-name literal, spread over gateslot, gatecli, buildcache and beamcli.
-It now lives in one table of `ScoperRow` values keyed by name, with rows `go`, `none`, `dotnet` and `python`, read through `LookupScoper` and `Config.ScoperRow`.
+Every site that branched on a scoper name now reads one row of a table in `internal/gateslot/scoper.go`.
+The rows are `go`, `none`, `dotnet` and `python`; the validation message lists the table's names.
 A row holds:
+- the scope derivation and the red-first mode;
+- whether red-first runs the shared build;
+- the farm language and the build-cache trim;
+- whether the scoper takes Go's extras (guard step, `//lym:only` targets, carry-over, tmux prebuild);
+- how `own` and `card` scopes map.
 
-- the scope derivation (`ScopeGoPackages`, `ScopeDotnetProjects`, `ScopePythonTestFiles` or `ScopeWhole`);
-- whether scope `own` and `--card` run as the diff scope;
-- the red-first mode and whether red-first runs the shared build;
-- the farm language;
-- the build cache the upkeep trims;
-- whether the scoper takes Go's extras: the guard step, `//lym:only`, the carry-over of a green package entry and the tmux tier.
+The readers moved to the table are `gatecli` (`scope.go`, `tiers.go`, `run.go`, `only.go`, `green.go`, `farmroute.go`),
+`buildcache`'s trim map and `beamcli`'s dobbyprime skip.
+The `go`, `none` and `dotnet` rows keep their old behavior.
 
-Each former branch now reads a row field instead:
-the red-first mode map, `NarrowingTrusted`'s source rule and the validation in gateslot;
-`computeScope`, `tier0BaseScope`, `narrowDiffOnlyTiers`, the vet step, the `--guards` refusal, the guard scan, the tmux-tier refusal, `//lym:only`, the marked scope, the green record's package carry, `unrunProjectLines` and `farmLanguage` in gatecli;
-the trim map in buildcache;
-and the upkeep call in beamcli.
-The validation message now lists the table's names: `want go, none, dotnet or python`.
+The python row takes none of Go's extras, as the dotnet row.
+Scope `own` runs as `diff`, as under dotnet.
+Scope `card` runs as `diff` and says so on stderr, since no plan-card derivation exists for Python yet.
+Red-first is unsupported (as under `none`) and the row names no farm language.
+So a python hub's red-first check passes with its "cannot judge" exit, and every tier run stays on this machine.
+`farmBar` now names a missing farm language as the reason a run stays local.
 
-The python row:
+## Python impact derivation
 
-- narrows through `pythonimpact`;
-- runs scope `own` as `diff`, as dotnet does;
-- runs `--card` as the diff scope and prints a stderr line saying so, since it reads no plan cards yet;
-- has red-first mode unsupported, so red-first exits `RedFirstUnjudgedExit` and the red-first gate passes;
-- names no farm language, so `farmBar` keeps every tier run on this machine;
-- takes none of Go's extras.
+`internal/pythonimpact` is new.
+It reads Python source with its own lexer and runs no interpreter or pytest configuration read.
 
-## Python impact derivation (`internal/pythonimpact`)
-
-`DeriveDiff(ctx, worktree, dir, base, inert)` mirrors `dotnetimpact.DeriveDiff` and returns a `Scope` of the selected test files relative to the tier's `dir`, or `NoTestFile`, or Whole with a reason.
-
-- The lexer (`Imports`) reads every `import` and `from … import` statement anywhere in a file, and the string items of `pytest_plugins`.
-  It skips comments and all string literals, including those nested in f-string fields.
-  It follows backslash continuations and bracketed lines, and resolves relative imports against the importing file's directory.
-- A module `a.b.c` names every file whose path ends in `a/b/c.py` or `a/b/c/__init__.py`, and its parents do the same.
+- The lexer reads every `import a.b` and `from a.b import c` anywhere in a file, including functions, `try` and `if TYPE_CHECKING` blocks.
+  It also reads the string items of a `pytest_plugins` assignment.
+  It skips comments and every string literal, follows continuations and parenthesized lists, and resolves relative imports against the importing file.
+- A module `a.b.c` names every file whose worktree-relative path ends in `a/b/c.py` or `a/b/c/__init__.py`, and the same for its parents.
   `from a.b import c` also names `a.b.c`.
-  Matching by path suffix needs no source root, and it holds for src and flat layouts.
-  The matched paths include the changed `.py` paths that are gone from the working tree, so a test that still imports a deleted or renamed module is selected.
-- The closure grows from the changed `.py` files through their importers.
-  It selects the test files it reaches (`test_*.py`, `*_test.py`), and every test file below a `conftest.py` it reaches.
-- Tool output is dropped from the diff and skipped by the scan:
-  `.pyc` files, and paths under `.venv`, `__pycache__`, `.pytest_cache` or a directory holding `pyvenv.cfg`.
-  Inert paths are dropped next, and an empty remainder is the empty scope.
-  Any other non-`.py` path, such as `pyproject.toml` or `uv.lock`, and a `.py` file outside `dir` run whole.
+  Suffix matching needs no source-root rule and holds for src and flat layouts.
+  The paths matched include the `.py` paths the diff deletes or renames away, so a file that still imports a removed module is selected.
+- The closure starts at the changed `.py` files and adds every importer until nothing changes.
+  A test file (`test_*.py` or `*_test.py`) in the closure is selected;
+  a `conftest.py` in it selects every test file in its directory and below.
+- Tool output (`.venv`, `__pycache__`, `.pytest_cache`, a directory holding `pyvenv.cfg`, `.pyc` files) leaves the diff and the scan.
+  `gate.inert_paths` paths are inert; a diff of inert paths alone is the empty scope, and a non-empty diff selecting no test file is "no test file".
+- The scope is Whole, with a reason, when the base is empty or not an ancestor of HEAD, when a changed path is neither inert nor `.py`
+  (`pyproject.toml`, `uv.lock`, `pytest.ini`, data files), when a changed `.py` file lies outside the tier's `dir`, or when a git read, the scan or a source read fails.
+- A narrowed tier runs its command once, with `{targets}` as the selected files relative to the tier's `dir`; a Whole run renders `all_targets`.
 
-In gatecli, the per-base, per-directory loop that `dotnetScope` held is now `diffScopeByDir`, shared by `dotnetScope` and the new `pythonScope`.
-A narrowed python share runs the tier once in its `dir` with the selected files as `{targets}`.
-The "selected no test class" line now takes its noun from the row, so a python hub reads "selected no test file".
+The closure misses a module named only in a computed string (`importlib.import_module`, `__import__`), a plugin entry point,
+a file a test reads by path, and a test file outside pytest's default names.
+Two source roots holding a module of one dotted name both match, which costs time and misses no test.
 
-## Design decisions
+## Shell guard
 
-- `farmLanguage` still returns Go for a scoper name with no row.
-  A loaded config always names a row, so only configs built in code without a scoper reach this branch, and existing tests build such configs.
-  It keeps the old "Go under any other" answer for them.
-- `RedFirstSharedBuild` is set on the dotnet row and pinned by the row test, but nothing reads it yet.
-  The later python red-first work reads it to skip the shared build.
-- Under the python scoper, `--card` ids are dropped before the plan is read.
-  An unknown card id is therefore not refused there until the python card scope exists.
-- `ScopeWhole` is the zero derivation, so a hand-built config with no scoper behaves as before: every scoped form runs whole.
+`py` joins `sourceFilePattern` in `internal/shellguard/rows.go`, so `sed -i`, a heredoc or a redirect into a `.py` file is refused.
 
-## Tests
+## To check by hand
 
-- `gateslot.TestScoperRows` (tier0) replaces `TestConfig_RedFirstMode` and pins every row field of all four rows; the red-first assertions move into it unchanged.
-  The config load test gains `scoper: python`, and its unknown-scoper message names the four rows.
-- `pythonimpact.TestDeriveChanges` (tier0, fixture trees on disk) covers the cases the derivation section above lists, including a deleted module, untracked `.venv`, `pyvenv.cfg` and `__pycache__` content, and the Whole fallbacks.
-  `TestDeriveDiff` (tier1, real git) covers a changed module beside untracked tool output, a rename, a deletion, an empty base and a non-ancestor base.
-- `shellguard.TestShellEditPattern_PythonSources` (tier0) matches the shell-edit pattern with Go's regexp: a redirect or heredoc into a `.py` file is refused, and a `.pyc` target is not.
-  The grep-driven integration table gains the `.py` redirect row.
-
-I ran no tests while writing this; the packages build and vet clean.
+- `internal/pythonimpact/narrow.go`, `newModuleIndex`: absolute imports match by worktree-relative path.
+  Try a tier whose `dir` is a package and whose tests import it by its full dotted name, such as `from app.flat.calc import f` under `dir: app`,
+  and confirm a change to the module selects those tests.
+- Nothing here ran pytest or `uv` against a real project; the derivation is pinned by fixture trees only.
 
 ## Merge danger
 
