@@ -2,7 +2,7 @@
 
 `spawn-fits-window` · Task · feature, claude, shuttle
 
-Depends on: [`piecer-context-cap`](design-piecer-context-cap.md), [`orch-resume-skips-role-inject`](design-orch-resume-skips-role-inject.md)
+Depends on: [`orch-resume-skips-role-inject`](design-orch-resume-skips-role-inject.md)
 
 ## Seen (operator, 2026-12-05)
 
