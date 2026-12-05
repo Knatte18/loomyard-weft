@@ -1,0 +1,17 @@
+{
+  "slug": "gate-target-list-read-cost",
+  "handle": "T2",
+  "title": "Reading a long gate target list still costs the second symptom of issue #394",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e9aa47b9bba27448294b070ab2d452c95a8ce0d7",
+  "landing_time": "2026-12-05T14:48:48Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
