@@ -1,6 +1,6 @@
 # The board guard of the triage strand, its record reader and the triage role name
 
-`triage-strand-guard` · Task · feature, board, cwd, reed · starting · Worktree-Create
+`triage-strand-guard` · Task · feature, board, cwd, reed · starting · Seed-Child
 
 Decision record: [Sketch](decision-triage-strand-guard.md)
 
