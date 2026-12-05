@@ -108,9 +108,7 @@
         "dobby"
       ],
       "issues": [],
-      "depends_on": [
-        "full-knock-off"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (area-abi9-proof review, 2026-12-05)\n\nInside an area, `lym slack start` and `lym slack away` now start the hub's creel daemon before they ask the supervisor for the relay (`startCreelForAreaRelay` in `internal/slackcli/wiring.go`).\nThree other relay starts skip that step:\norch start's `relayStarter` (`internal/orchcli/start.go`), the anchor change's `StartRelay` (`internal/fabriccli/anchordeps.go`) and the dobby tick's `EnsureRelayWhileAway` (`internal/beamcli/dobbydeps.go`).\nTheir relay's first read waits until some other in-area creel call starts the daemon; `firstRead` in `internal/slackengine/relay.go` retries meanwhile.\nNo run has shown a fault on these paths.\n\n## Idea\n\nGive the three callers the same daemon start, `creelcli.StartHubDaemon` when the process runs inside an area, with a test that starts the relay through one of them on a hub whose daemon is down.\n",
@@ -135,9 +133,7 @@
       ],
       "issues": [],
       "recipe": "motif",
-      "depends_on": [
-        "full-knock-off"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Under full autonomy, the dobby starts a cold one-shot agent with a fitted model, such as Sonnet for bug notes, to bundle a triage batch into darn tasks, instead of waking the orch.",
       "body": "## What was seen\n\nThe Discussion of `full-autonomy-real-rules` drafted D9: a cold agent the dobby starts at `full` to turn a batch of notes into darn tasks, with a board guard, a `triage-agent` row in the settlement table and glossary lines.\nThat task was ruled to keep only D9's seating table, since its entry is about stops at `full`.\n\n## Idea\n\nThe operator asked (creel #5825) that cold one-shot agents with a fitted model may replace waking the orch for events such as bug triage.\nBuild that agent: the dobby starts it on a `[dobby triage]` batch at `full`, it bundles and releases darn tasks by the board policy's rules, and a board guard keeps it to its batch's notes.\nIt seats in the table `full-autonomy-real-rules` lands.\n\n## Operator decisions (2026-12-05)\n\n- Triage covers enhancement and feature notes as well as bugs.\n- Many enhancement and feature notes end as \"not now\".\n  So that one-shot agents do not each assess the same note again and reach the same answer, the board gets a flag on a note that full autonomy skips.\n- An agent that assesses a note may set that flag with its reason, such as \"needs much manual input from the operator\".\n- The orch keeps the overview: work across runs, overlap and `depends_on`, account pacing and scope.\n  The one-shot agents act within their row of the settlement table, write their why to the event record, and the orch reads a digest and may override.\n",
@@ -146,41 +142,6 @@
       "revised": "2026-12-05T13:22:38Z",
       "released": "2026-12-05T11:14:06Z",
       "project": "autonomy"
-    },
-    {
-      "id": 2327,
-      "handle": "T12",
-      "slug": "full-knock-off",
-      "title": "A stop that waits for a human is a knock-off, and the orch takes the calls full gives it",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "dobby",
-        "slack",
-        "creel",
-        "report",
-        "orch",
-        "heddle",
-        "shed",
-        "burler",
-        "config",
-        "stencil",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `full-autonomy-real-rules`.\n\nTakes: The operator's added entry of 2026-12-05 naming the knock-off: knock-off replaces severe halt at every level in code, stencils, the orch role files, docs and the glossary line in internal/heddleengine/glossary.md; the Slack and relay line opens [operator] knock-off \u003cslug\u003e:, with its producer and every parser (creelengine's slackpost, reportengine's digest) changed together; the closed classes stay as the classes that make a knock-off at full. Persisted names change only with their readers taking the old name too: the dobby's per-run state key severe and the hub event kind and action severe-post. D7 whole: the orch's autonomy text says an orch cell at full, and a board call no row names, is taken and reported afterwards, never proposed, and the profile-or-project row's text in stopclass covers taking an entry out of a project.\nDelivers: One name, knock-off, for every stop that waits for the operator, and an orch at full that acts and reports.\nExports: the renamed knock-off identifiers and line prefix in slackengine and dobbyengine\n\nThe part changes these packages:\n\n- internal/dobbyengine (about 410 changed lines)\n- internal/slackengine (about 35 changed lines)\n- internal/slackcli (about 5 changed lines)\n- internal/creelengine (about 10 changed lines)\n- internal/stopclass (about 25 changed lines)\n- internal/beamcli (about 10 changed lines)\n- internal/reportengine (about 10 changed lines)\n- internal/reportcli (about 2 changed lines)\n- internal/sheddriver (about 6 changed lines)\n- internal/shedadapters (about 2 changed lines)\n- internal/hubevents (about 5 changed lines)\n- internal/beamsetting (about 2 changed lines)\n- internal/orchengine (about 2 changed lines)\n- internal/heddleengine (about 2 changed lines)\n- internal/retroengine (about 2 changed lines)\n- internal/retrocli (about 2 changed lines)\n- contracts/orchrole (about 40 changed lines)\n- contracts/stencils/retro (about 2 changed lines)\n- docs (about 5 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-05T11:56:36Z",
-      "revised": "2026-12-05T13:22:36Z",
-      "released": "2026-12-05T11:56:57Z",
-      "profile": "solid",
-      "project": "autonomy",
-      "discussed": true,
-      "record_body_sha256": "567ad6b57f86f73911ce836c1d72961ee0c637ea9033bd408b0afb8dad76da4c"
     },
     {
       "id": 2334,
@@ -335,9 +296,7 @@
         "stencil"
       ],
       "issues": [],
-      "depends_on": [
-        "full-knock-off"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator, 2026-12-05)\n\nUnder full autonomy the orch posts every release line to Slack, opening `[operator] released`, and the relay forwards every orch reply that opens `[operator]`.\nThe operator's phone gets far too much: Slack is to carry only what asks the operator to act.\n\n## Decision\n\n- Slack gets a severe halt (a knock-off), a held run, a split ready and a merge ready, and nothing else.\n- The released line, and any other status line, is reported in the orch's pane only: it never opens `[operator]` and is never posted to `\u003cshortname\u003e:SLACK`.\n- Change the orch's autonomy and triage texts (Releasing notes, Reaching Slack, the full-stamped triage steps) and any stencil or doc that tells the orch to post a released line, and keep the relay's `[operator]` filter for the action lines.\n- Remove the matching section of the loomyard hub's orch rules (heddle `orch-rules`) once this lands.",
@@ -671,29 +630,6 @@
       "revised": "2026-12-05T16:46:05Z",
       "project": "closed-area",
       "triage_skip": "operator 2026-12-05: the closed area's access is designed in full first; waits on area-access-probes' report and the operator's design calls"
-    },
-    {
-      "id": 2375,
-      "handle": "T1",
-      "slug": "area-access-probes",
-      "title": "Prove on Neve the Landlock port rule, the UDP refusal, a logging proxy and per-session folders",
-      "kind": "task",
-      "labels": [
-        "research",
-        "cwd",
-        "process"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Aim (operator, 2026-12-05)\n\nBefore the area's access is designed, prove on Neve exactly the mechanisms the `closed-area` notes rest on,\nso the design is thought through once and no chain of tasks rewrites itself.\nThe report goes under `docs/research/platform/` and answers each question below with what was run and what it showed.\n\n## Questions\n\n1. **Landlock TCP port rule.** A process under a Landlock ruleset that handles `LANDLOCK_ACCESS_NET_CONNECT_TCP` and allows one port:\n   does its connect to that port succeed on loopback and on a remote host, and is a connect to any other port refused, loopback included?\n2. **Seccomp refusing UDP and raw sockets.** With a filter that refuses `socket` for `SOCK_DGRAM` and `SOCK_RAW` on `AF_INET` and `AF_INET6`:\n   what breaks besides DNS, and does a program that is given an HTTP proxy, such as `curl`, `git` over HTTPS and `go mod download`, still work through it?\n3. **The proxy.** A minimal HTTP CONNECT proxy outside the ruleset, which logs the host of each connection:\n   what it sees for `curl`, `git` over HTTPS and `go mod download`, and the time it adds per connection.\n4. **Claude Code and the web.** From Claude Code's documentation alone:\n   whether WebSearch and WebFetch run on Anthropic's side or on this machine,\n   whether Claude Code honors `HTTPS_PROXY` for its own API traffic,\n   and whether a PreToolUse hook receives the WebSearch query and the WebFetch URL.\n   Mark each answer as read in the docs, not tested.\n5. **Narrowing a session's folders.** Whether a process inside a hub-wide Landlock domain can restrict itself further to its own worktree,\n   so one session reads only its own folders, and what the existing reports under `docs/research/platform/` already answer of this.\n\n## Who runs what\n\nThe writer runs every probe itself, as small standalone Go binaries and shell commands in a folder of its own under `.scratch/`,\nnever inside a hub's area and never against a running hub.\nNo probe launches a Claude session; question 4 is answered from documentation alone.\nNo standing rule is lifted.\n\n## Cap\n\nOne machine, Neve, on its running kernel.\nEach probe of questions 1 to 3 runs three times; the proxy timing takes the median of 20 connections per program.\nQuestion 4 reads documentation only, and question 5 runs one probe three times.\n",
-      "status": "done",
-      "created": "2026-12-05T16:46:16Z",
-      "revised": "2026-12-05T16:46:16Z",
-      "released": "2026-12-05T16:46:18Z",
-      "profile": "research",
-      "project": "closed-area"
     }
   ],
   "prime_owner": "neve",

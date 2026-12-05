@@ -2,8 +2,6 @@
 
 `slack-action-lines-only` · Task · enhancement, orch, slack, stencil · running · Darn-Write
 
-Depends on: [`full-knock-off`](design-full-knock-off.md)
-
 ## Seen (operator, 2026-12-05)
 
 Under full autonomy the orch posts every release line to Slack, opening `[operator] released`, and the relay forwards every orch reply that opens `[operator]`.

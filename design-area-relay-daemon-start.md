@@ -2,8 +2,6 @@
 
 `area-relay-daemon-start` · Task · enhancement, slack, creel, orch, dobby · draft
 
-Depends on: [`full-knock-off`](design-full-knock-off.md)
-
 ## Seen (area-abi9-proof review, 2026-12-05)
 
 Inside an area, `lym slack start` and `lym slack away` now start the hub's creel daemon before they ask the supervisor for the relay (`startCreelForAreaRelay` in `internal/slackcli/wiring.go`).
