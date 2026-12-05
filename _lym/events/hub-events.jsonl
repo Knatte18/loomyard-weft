@@ -1579,3 +1579,4 @@
 {"time":"2026-12-05T19:15:26.584573143Z","id":"2adbd7931a8397b1","machine":"neve","actor":"ly:orch","handle":"T9","slug":"arras-remove","kind":"board-write","what":"changed T9 arras-remove: released, status draft → none","why":""}
 {"time":"2026-12-05T19:15:29.392189505Z","id":"870b92314f4c59a7","machine":"neve","actor":"ly:DOBBY","slug":"arras-remove","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T19:15:33.906106464Z","id":"1fe1fd0b15f53dea","machine":"neve","actor":"ly:orch","handle":"T9","slug":"arras-remove","kind":"board-write","what":"changed T9 arras-remove: depends_on","why":""}
+{"time":"2026-12-05T19:15:38.85381607Z","id":"c576ffe86a82689e","machine":"neve","actor":"ly:orch","handle":"T21","slug":"python-plan-glyphs","kind":"board-write","what":"changed T21 python-plan-glyphs: depends_on","why":""}
