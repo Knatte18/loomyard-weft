@@ -1,6 +1,6 @@
 # machinecost: measure the cost of a Landlock ruleset per process start and file access
 
-`machinecost-landlock-cost` · Task · research, tools · landing · Finalize
+`machinecost-landlock-cost` · Task · research, tools · running · Friction-Reflect
 
 Imported from [issue #357](https://github.com/Knatte18/loomyard/issues/357).
 
