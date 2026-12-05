@@ -691,6 +691,24 @@
       "revised": "2026-12-05T16:13:58Z",
       "released": "2026-12-05T16:14:03Z",
       "profile": "light"
+    },
+    {
+      "id": 2367,
+      "handle": "B1",
+      "slug": "farmserve-update-grant-flake",
+      "title": "farmserve TestUpdate active-run case fails now and then in a landing gate",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "farm"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (board tidy 20261205T162940Z)\n\n`TestUpdate/ACallerOfAnotherBuildUpdatesTheFarmOnceItsActiveRunEndsAndHoldsEveryNewGrantTillThen` (tier2, `internal/farmserve`) failed in the landing gate of `farm-rootmode-uidmap-refused` (`b2c5896f0`), and the landing went through on a rerun.\n\n## Idea\n\nFind what the case races with and make it hold, or say why it cannot.",
+      "created": "2026-12-05T16:33:05Z",
+      "revised": "2026-12-05T16:33:05Z"
     }
   ],
   "prime_owner": "neve",
