@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T15:35:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T15:44:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 describe-undo-gate-test
+
+- 12-05 15:44 board-write by operator: removed T6 describe-undo-gate-test
+- 12-05 15:18 run-start by ly:DOBBY: started the run's first pass
+- 12-05 15:05 board-write by ly:orch: changed T6 describe-undo-gate-test: released, status draft → none
+- 12-05 15:05 board-write by ly:orch: changed T6 describe-undo-gate-test: profile none → light
+- 12-05 15:05 board-write by ly:orch: changed T6 describe-undo-gate-test: handle E1 → T6, kind note → task, status none → draft
+- 12-05 15:05 board-write by ly:orch: changed E1 describe-undo-gate-test: body, labels, title
+- 12-05 15:05 board-write by ly:orch: renamed finalize-uncommi-ruling-80cab0 to describe-undo-gate-test
 
 ## full-piecer
 
@@ -48,15 +58,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: released, status draft → none
 - 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: profile none → light
 - 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: depends_on, handle B9 → T24, kind note → task, status none → draft
-
-## describe-undo-gate-test
-
-- 12-05 15:18 run-start by ly:DOBBY: started the run's first pass
-- 12-05 15:05 board-write by ly:orch: changed T6 describe-undo-gate-test: released, status draft → none
-- 12-05 15:05 board-write by ly:orch: changed T6 describe-undo-gate-test: profile none → light
-- 12-05 15:05 board-write by ly:orch: changed T6 describe-undo-gate-test: handle E1 → T6, kind note → task, status none → draft
-- 12-05 15:05 board-write by ly:orch: changed E1 describe-undo-gate-test: body, labels, title
-- 12-05 15:05 board-write by ly:orch: renamed finalize-uncommi-ruling-80cab0 to describe-undo-gate-test
 
 ## farm-build-store-timing
 
