@@ -1,51 +1,41 @@
-# Fix the gate slot probe races and the TestAcquireWithin timing flake
+# gateslot: probe tickets with a shared lock; bound kwinplace test wait
 
-`internal/gateslot TestWaiters_DescribeEveryWaiterWhoseTicketIsHeld` and `internal/kwinplace TestAcquireWithin` failed under load and passed when run again.
-The gateslot failures come from two races in the pool's own code.
-The kwinplace failure is a timing assumption in the test.
+`TestWaiters_DescribeEveryWaiterWhoseTicketIsHeld` (`internal/gateslot`) and `TestAcquireWithin` (`internal/kwinplace`) failed on a first run under load and passed on a second run of the same head.
+Both are changed to remove the timing dependence identified in each; no repeated first-run result was measured.
 
-## Gate slot probes
+## gateslot: concurrent probes read each other as waiters
 
-The pool learns whether a queue ticket, a slot or the drain lock is held by trying its lock and releasing it at once.
-That probe took the exclusive lock, so two probes running together each found the other's lock and counted the file as held.
-`Pool.Waiters` then listed a crashed waiter's ticket as a live waiter.
-For one poll, a waiter could also count that ticket as outranking it.
-The recorded failures show both: a `Waiters()` result holding the crashed `2-1-1` ticket, with `PID:1` and a zero `Started`.
+`lockIsHeld` and `heldTickets` probed with an exclusive lock.
+Two concurrent probes of one ticket, slot or drain lock therefore refused each other, and each read the other as a waiter or holder.
+Both now probe with a shared lock, which only a holder's exclusive lock refuses, and release it at once.
+`doc.go` states the rule.
 
-A probe now takes a shared lock.
-Every waiter and slot holder takes the exclusive lock, which refuses a shared one, so a probe still sees every real holder.
-Two shared locks do not refuse each other, so probes no longer see each other.
-`lockIsHeld` and `heldTickets` both changed, which covers the slot, drain-lock and ticket probes.
+Taking a lock creates the file when it is gone, so a probe of a ticket whose waiter dropped it between the directory listing and the lock recreated an empty ticket.
+`heldTickets` now stats the ticket at listing time and again once it holds the lock.
+A file that is not the listed one, or whose modification time differs, is the probe's own creation and is removed at once with its description.
+The modification time is compared as well as the file identity because ext4 reuses a freed inode number, and a ticket is never written after creation, so a live ticket's modification time does not change.
+The existing removal of tickets older than `staleTicketAge` now reads the listing-time stat.
 
-Taking a lock creates its file when the file is missing.
-When a waiter dropped its ticket between a probe's directory listing and its lock, the probe created the ticket file again as an empty, unheld file.
-The file stayed until it was a minute old.
-The recorded failures show this as a leftover `0-<pid>-<n>.lock` with no description beside it.
-`heldTickets` now stats each ticket before locking it and again after.
-When the locked file is not the listed one, the probe created it, and it removes the file while still holding its lock.
-A ticket name is unique to its process and sequence, so no waiter can be locking that name again.
-On Windows, `os.SameFile` compares the files as they are at the time of the comparison, so there the leftover file is still removed only once it is a minute old, as before.
+`TestWaiters_DescribeEveryWaiterWhoseTicketIsHeld` now holds a shared probe lock on the crashed waiter's ticket throughout, so it pins that a concurrent probe describes no waiter.
 
-`TestWaiters_DescribeEveryWaiterWhoseTicketIsHeld` now holds a shared lock on the crashed waiter's ticket for the whole test, as a concurrent probe would.
-On the previous code that lock makes the crashed ticket read as held, and the test fails at its first assertion.
+## kwinplace: `TestAcquireWithin` counted the given-up call too early
 
-## TestAcquireWithin
-
-`acquireWithin` starts its acquire in a goroutine and gives up once its bound passes.
-The test gave it a 20ms bound over a held lock and expected one acquire call when it returned.
-Under load the bound passed before the goroutine ran, and the recorded failures read `after 0 calls`.
-The test now waits for that given-up call to return, after the lock is released, and then checks that it made exactly one call.
-The commit records this change with a `Loosened-Check` trailer.
-The production function is unchanged.
+The test read the acquire-call count right after `acquireWithin` gave up.
+Under load the bound can pass before the call starts, so the count was read before the call had run.
+The test now counts the given-up call through its own acquire function and waits, bounded to a minute, for that call to return before it asserts exactly one call.
+Only the test changes.
 
 ## Design decisions
 
-- **Shared-lock probes instead of longer retries.**
-  Retrying the probe would only make the race less likely.
-  With a shared lock, one probe can no longer block another.
-- **Recreated-file check instead of a lock that does not create its file.**
-  The pinned `gofrs/flock` v0.8.1 always opens with `O_CREATE`.
-  Comparing the listed file with the locked one fixes the race without changing the dependency.
+- No test drives the removal of a recreated ticket in `heldTickets`.
+  The window between the stat and the lock has no seam, and adding a test-only hook to the probe path for one race is not worth it.
+  Only the final queue-files assertion of `TestWaiters_DescribeEveryWaiterWhoseTicketIsHeld` catches a regression there, and only when the race fires.
+
+## To check by hand
+
+- The recreated-ticket detection in `heldTickets` (`internal/gateslot/priority.go`):
+  check that the identity and modification-time comparison cannot remove a live waiter's ticket.
+- The two named tests were not rerun under load, so no repeated first-run result was measured.
 
 ## Merge danger
 
