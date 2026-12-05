@@ -1164,3 +1164,4 @@
 {"time":"2026-12-05T13:37:00.014816624Z","id":"0e96ab5db2675d6a","machine":"neve","actor":"operator","handle":"T5","slug":"webster-card-target-read-cost","kind":"board-write","what":"removed T5 webster-card-target-read-cost","why":""}
 {"time":"2026-12-05T13:37:01.873307572Z","id":"b5a76977af513c77","machine":"neve","actor":"ly:DOBBY","slug":"webster-card-target-read-cost","kind":"landing","what":"webster-card-target-read-cost: landed as 9bad28ceb9b7","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-05T13:37:18.15396876Z","id":"4dec1df75467a4c7","machine":"neve","actor":"ly:DOBBY","slug":"window-spawns-on-active-desktop","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-05T13:39:55.3079547Z","id":"b072b33377153ccd","machine":"neve","actor":"go-rule","slug":"language-as-config","kind":"settle","what":"driver hand-over at awaiting of Discussion-Bouncer: handed over to a fresh driver","why":""}
