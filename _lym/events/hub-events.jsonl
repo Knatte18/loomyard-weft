@@ -1471,3 +1471,4 @@
 {"time":"2026-12-05T17:56:28.336837521Z","id":"a3fcb5671b42a72e","machine":"neve","actor":"ly:board-tidy","handle":"F4","slug":"area-net-proxy-exit","kind":"board-write","what":"changed F4 area-net-proxy-exit: body","why":""}
 {"time":"2026-12-05T17:56:29.459447598Z","id":"7627bb5b89465e02","machine":"neve","actor":"ly:board-tidy","handle":"F5","slug":"area-web-hook-log","kind":"board-write","what":"changed F5 area-web-hook-log: body","why":""}
 {"time":"2026-12-05T17:56:30.443764397Z","id":"07046a9d10a1f450","machine":"neve","actor":"ly:board-tidy","handle":"F6","slug":"area-web-per-role","kind":"board-write","what":"changed F6 area-web-per-role: body","why":""}
+{"time":"2026-12-05T17:57:13.889488808Z","id":"96fd885e803b6811","machine":"neve","actor":"ly:DOBBY","slug":"spawn-fits-window","kind":"run-start","what":"started the run's first pass","why":""}
