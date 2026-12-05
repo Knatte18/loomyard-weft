@@ -3,6 +3,12 @@
 The important events of the 24 hours up to 2026-12-05T13:52:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## full-landing-rerun
+
+- 12-05 13:52 run-start by ly:DOBBY: started the run's first pass
+- 12-05 13:22 board-write by ly:orch: changed T10 full-landing-rerun: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
+- 12-05 11:56 board-write by ly:orch: changed T10 full-landing-rerun: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
+
 ## language-as-config
 
 - 12-05 13:52 settle by arbiter: circling continue: Discussion-Bouncer round 2, because Circling on d6-exempt-set-misses-kind-packages (round-2 F2, carrying round-1 F4) is converging: the round-2 fixer placed each file the review named under the kind whose code reaches it (cardtiers.go under go-packages via tagTiers in scope.go; gomodule.go under go-overlay via goModuleOf in redfirst.go; budget.go's owningPackageDir and holdsGoFile as a D5 reading; modulePathOf as Go tooling; the planparser and planglyph files under plan kind go), and D6 now states every literal-holding file is exempt or a D5 reading. Arbiter spot-checked the call sites. BLOCKING F1 is closed by the verifier. Round 2 is below the hard cap; round 3 re-reviews the amended D3, D5 and D6.
@@ -105,11 +111,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:22 board-write by ly:orch: changed T12 full-knock-off: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
 - 12-05 13:13 board-write by ly:orch: changed T12 full-knock-off: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
 - 12-05 11:56 board-write by ly:orch: changed T12 full-knock-off: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
-
-## T10 full-landing-rerun
-
-- 12-05 13:22 board-write by ly:orch: changed T10 full-landing-rerun: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
-- 12-05 11:56 board-write by ly:orch: changed T10 full-landing-rerun: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
 
 ## P2 autonomy
 
