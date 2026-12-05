@@ -127,7 +127,8 @@
       "profile": "lean",
       "project": "python",
       "discussed": true,
-      "record_body_sha256": "591a106742c73858c59899a3ba2d2d5185e07af050ad36fffd1674bd726fb94a"
+      "record_body_sha256": "591a106742c73858c59899a3ba2d2d5185e07af050ad36fffd1674bd726fb94a",
+      "parked": "operator 2026-12-05: waits until lym is language-agnostic enough"
     },
     {
       "id": 2335,
@@ -157,7 +158,8 @@
       "profile": "lean",
       "project": "python",
       "discussed": true,
-      "record_body_sha256": "fe70aa4606780181b44a4df434c38533900ad20865ef5ed2efb599855d6b271e"
+      "record_body_sha256": "fe70aa4606780181b44a4df434c38533900ad20865ef5ed2efb599855d6b271e",
+      "parked": "operator 2026-12-05: waits until lym is language-agnostic enough"
     },
     {
       "id": 2336,
@@ -186,7 +188,8 @@
       "profile": "lean",
       "project": "python",
       "discussed": true,
-      "record_body_sha256": "47f6ccb9ab80f40a5b84cbafe9cce588338e6ebfa03784263f9e962d3e616d4c"
+      "record_body_sha256": "47f6ccb9ab80f40a5b84cbafe9cce588338e6ebfa03784263f9e962d3e616d4c",
+      "parked": "operator 2026-12-05: waits until lym is language-agnostic enough"
     },
     {
       "id": 2337,
@@ -213,7 +216,8 @@
       "profile": "docs",
       "project": "python",
       "discussed": true,
-      "record_body_sha256": "f4935ab6eb3f7ee62594c759ca4123cb03676cc550be985bef2ec2b845f83f33"
+      "record_body_sha256": "f4935ab6eb3f7ee62594c759ca4123cb03676cc550be985bef2ec2b845f83f33",
+      "parked": "operator 2026-12-05: waits until lym is language-agnostic enough"
     },
     {
       "id": 2338,
@@ -246,7 +250,8 @@
       "profile": "lean",
       "project": "python",
       "discussed": true,
-      "record_body_sha256": "b4887b3bc6341c743e789eb0cf7d310a7c4c7d86b8420306b7437113e0771d93"
+      "record_body_sha256": "b4887b3bc6341c743e789eb0cf7d310a7c4c7d86b8420306b7437113e0771d93",
+      "parked": "operator 2026-12-05: waits until lym is language-agnostic enough"
     },
     {
       "id": 2346,
@@ -640,10 +645,32 @@
       "isolated": false,
       "brief": "the board refuses the orch a park the operator asked for, which defeats parked",
       "body": "## Seen (operator, 2026-12-05)\n\nThe operator told the orch to park the five python tasks until lym is language-agnostic enough.\nThe board refused: \"the session ly:orch cannot park entry ... only the operator parks an entry or lifts a park\" (`internal/boardengine/park.go`).\nSo the operator had to type the board writes by hand, which takes away much of the point of `parked`:\nthe operator decides in chat, and the orch is the one who writes the board.\n\n## Idea\n\nLet the orch strands, `orch` and the numbered orch roles, set and lift `parked`, on the operator's word, as they write every other board field.\nKeep the refusal for every other session: run agents, the triage agent, the intake agent and the dobby.\nThe full-autonomy release pass still skips a parked entry, so a park the orch sets holds against its own later releases.\nThe orch's texts and the board skills say the orch parks and lifts only on the operator's word.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-05T19:28:19Z",
       "revised": "2026-12-05T19:28:19Z",
       "released": "2026-12-05T19:28:20Z",
+      "profile": "light"
+    },
+    {
+      "id": 2388,
+      "handle": "T3",
+      "slug": "readme-shows-parked",
+      "title": "The board README shows a parked entry and its reason",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "board"
+      ],
+      "issues": [],
+      "depends_on": [
+        "orch-can-park"
+      ],
+      "isolated": false,
+      "brief": "list --text shows parked; the Bolt README does not",
+      "body": "## Seen (operator, 2026-12-05)\n\nFive python tasks carry `parked`, and `lym board list --text` shows it on each row, yet the board README rendered in Bolt shows nothing of it.\nReading the README, a parked task looks like any other draft or released task.\n\n## Idea\n\nThe README shows a park on the entry's own row, with its reason, as `list --text` does,\nand marks an entry parked by its project with that project's name.\n",
+      "created": "2026-12-05T19:29:46Z",
+      "revised": "2026-12-05T19:29:48Z",
+      "released": "2026-12-05T19:29:50Z",
       "profile": "light"
     }
   ],
