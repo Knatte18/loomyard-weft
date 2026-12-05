@@ -25,6 +25,12 @@ Decision: The entry is overtaken: bbfccc5a6 made the hub-wide --set asserts acce
 
 Rationale: Every archived failure is the digest.md assertion that landed work already fixed; the cause is the digest header's per-second time, not a race, so nothing is left to change.
 
+### Added after Discussion (parent, 2026-12-05): No bug fixed: overtaken by bbfccc5a6, no code or test change
+
+Decision: This run fixes no bug and adds no test: bbfccc5a6 already fixed the flake, so no test can fail on the merge base. The red-first gate takes this entry.
+
+Rationale: Under the close-as-overtaken call the diff changes no code.
+
 ## Constraints
 
 ## Auto-mode assumptions
