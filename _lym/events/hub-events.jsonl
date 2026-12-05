@@ -1161,3 +1161,4 @@
 {"time":"2026-12-05T13:35:35.892132673Z","id":"d4a9e74e15449145","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 4 batched events to the orch: 8ad05532f09b8707, 3a03f6cede6b105d, f413563f5cd01eee, 6dbe35b654e139d2","why":""}
 {"time":"2026-12-05T13:36:39.850176804Z","id":"1e5f4e2d5ee83868","machine":"neve","actor":"ly:orch","handle":"F3","slug":"orch-exit-stops-or-relaunches","kind":"board-write","what":"created F3 orch-exit-stops-or-relaunches (note)","why":"operator request 2026-12-05"}
 {"time":"2026-12-05T13:36:52.301337235Z","id":"3934ce38ad8b88dd","machine":"neve","actor":"ly:DOBBY","slug":"window-spawns-on-active-desktop","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-05T13:37:00.014816624Z","id":"0e96ab5db2675d6a","machine":"neve","actor":"operator","handle":"T5","slug":"webster-card-target-read-cost","kind":"board-write","what":"removed T5 webster-card-target-read-cost","why":""}
