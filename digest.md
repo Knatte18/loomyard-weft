@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T15:32:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T15:32:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-host-exits
+
+- 12-05 15:32 landing by ly:DOBBY: area-host-exits: landed as 9f648015668c
+- 12-05 14:42 settle by ly:orch: hold lift
+- 12-05 14:42 board-write by operator: changed T16 area-host-exits: record_body_sha256; replaced the decision record of T16 area-host-exits
+- 12-05 14:42 settle by ly:orch: decision add: Account links an agent can replace stay inside the area, because Operator go-ahead (2026-12-05, 'fiks det') on the recommended ruling; the open-descriptor result is handled by area-restrict-hygiene.
+- 12-05 11:34 settle by ly:orch: hold: closed-area's body: a difference the Landlock trial report shows from the decision record goes to the operator first; two results (account links replaceable, open descriptors keep rights) await the operator, because operator rule in project closed-area's body
+- 12-05 11:27 run-start by ly:DOBBY: started the run's first pass
+- 12-05 11:13 board-write by ly:orch: changed T16 area-host-exits: released, status draft → none, because full autonomy: release project closed-area, members T16 area-host-exits (draft task, waits on landlock-trial-binaries) and E1 area-relay-daemon-start (promoted note); E17 stays a note, waits on OSL outside lym
+- 12-05 10:17 board-write by ly:orch: changed T16 area-host-exits: depends_on, because Operator 2026-12-05: no more area code into lym before the Landlock trial binaries give a full overview.
+- 12-05 10:14 board-write by ly:orch: changed T16 area-host-exits: status none → draft, because Operator word in chat 2026-12-05: Landlock is new on Neve; test it in a closed area with a small binary before more area code goes into lym. Back to draft so it does not start when area-abi9-proof lands.
+- 12-05 10:06 board-write by ly:orch: changed T16 area-host-exits: released, status draft → none, because full autonomy: releases after area-abi9-proof, which it depends on
 
 ## E1 farm-ssh-without-root
 
@@ -166,18 +179,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:20 board-write by ly:orch: changed T6 research-entry-who-runs-trials: released, status draft → none
 - 12-05 14:20 board-write by ly:orch: changed T6 research-entry-who-runs-trials: profile none → light
 - 12-05 14:20 board-write by ly:orch: changed T6 research-entry-who-runs-trials: handle E3 → T6, kind note → task, status none → draft
-
-## area-host-exits
-
-- 12-05 14:42 settle by ly:orch: hold lift
-- 12-05 14:42 board-write by operator: changed T16 area-host-exits: record_body_sha256; replaced the decision record of T16 area-host-exits
-- 12-05 14:42 settle by ly:orch: decision add: Account links an agent can replace stay inside the area, because Operator go-ahead (2026-12-05, 'fiks det') on the recommended ruling; the open-descriptor result is handled by area-restrict-hygiene.
-- 12-05 11:34 settle by ly:orch: hold: closed-area's body: a difference the Landlock trial report shows from the decision record goes to the operator first; two results (account links replaceable, open descriptors keep rights) await the operator, because operator rule in project closed-area's body
-- 12-05 11:27 run-start by ly:DOBBY: started the run's first pass
-- 12-05 11:13 board-write by ly:orch: changed T16 area-host-exits: released, status draft → none, because full autonomy: release project closed-area, members T16 area-host-exits (draft task, waits on landlock-trial-binaries) and E1 area-relay-daemon-start (promoted note); E17 stays a note, waits on OSL outside lym
-- 12-05 10:17 board-write by ly:orch: changed T16 area-host-exits: depends_on, because Operator 2026-12-05: no more area code into lym before the Landlock trial binaries give a full overview.
-- 12-05 10:14 board-write by ly:orch: changed T16 area-host-exits: status none → draft, because Operator word in chat 2026-12-05: Landlock is new on Neve; test it in a closed area with a small binary before more area code goes into lym. Back to draft so it does not start when area-abi9-proof lands.
-- 12-05 10:06 board-write by ly:orch: changed T16 area-host-exits: released, status draft → none, because full autonomy: releases after area-abi9-proof, which it depends on
 
 ## P1 python
 
