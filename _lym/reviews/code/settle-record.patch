@@ -1,0 +1,2562 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 973dc680b..8aaebce63 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -39,7 +39,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/fabriccli/fabric.go":            1128,
+ 	"internal/fabricengine/destroy.go":        2971,
+ 	"internal/fabricengine/pushclassified.go": 1098,
+-	"internal/gatecli/tierrun.go":             1138,
++	"internal/gatecli/tierrun.go":             1103,
+ 	"internal/gateslot/runlog.go":             1038,
+ 	"internal/landingshed/finalize.go":        1716,
+ 	"internal/loomcli/checklist.go":           1032,
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index ac4e48c50..75e188621 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -164,6 +164,7 @@ A test that skips there for a program the farm run carries fails the run instead
+ the toolchain program of the hub's language, or of a language `gate.farm.toolchains` names.
+ A call's own `--host` replaces that placement.
+ A vstest tier that asks for a TRX results file, or runs more than one invocation, stays on the hub's machine too.
++So does a `results: junit` tier that runs more than one invocation.
+ A `shared_build` tier's run goes to the farm.
+ The call's first such run there runs the hub's build first, and the farm keeps the tree a passing build left,
+ so the call's later runs there skip the build,
+diff --git a/internal/farmlisten/doc.go b/internal/farmlisten/doc.go
+index c6e6969a4..5b25b3964 100644
+--- a/internal/farmlisten/doc.go
++++ b/internal/farmlisten/doc.go
+@@ -58,6 +58,8 @@
+ // # Runs
+ //
+ // A run is leased from the held farm, sent to it with its tree, and its output relayed back to the gate client.
++// The relay carries the run's results chunks with the output, in the order they came.
++// A client that takes no results chunks drops them.
+ // WorktreeDependencies reads the dependencies a worktree names, which a lease request carries.
+ // A Go worktree names the module versions of its go.sum.
+ // A .NET worktree names the NuGet packages of its projects' packages.lock.json files.
+diff --git a/internal/farmlisten/relay.go b/internal/farmlisten/relay.go
+index 6077e2999..e232051c4 100644
+--- a/internal/farmlisten/relay.go
++++ b/internal/farmlisten/relay.go
+@@ -29,9 +29,22 @@ func (w farmSendWriter) Write(p []byte) (int, error) {
+ 	return n, err
+ }
+ 
++// relayFrame is one buffered frame of a run: its output or one piece of its results file.
++type relayFrame struct {
++	frameType farmwire.FrameType
++	body      []byte
++}
++
++// resultsChunkSender is a client that takes a run's results chunks.
++type resultsChunkSender interface {
++	// sendResultsChunk sends the client the results chunk that body encodes.
++	sendResultsChunk(body []byte) error
++}
++
+ // runRelay is one lease on the held farm, and the runs under it one after another.
+-// It sends each run to the farm and hands the run's output to the gate client.
++// It sends each run to the farm and hands the run's output and results chunks to the gate client, in the order they came.
+ // It buffers what the client has not yet taken, so a client that stalls never stalls the farm's connection.
++// A client that takes no results chunks drops them.
+ type runRelay struct {
+ 	hub    *hub
+ 	farm   *heldFarm
+@@ -46,7 +59,7 @@ type runRelay struct {
+ 
+ 	// mu guards the fields below.
+ 	mu       sync.Mutex
+-	buffer   [][]byte
++	buffer   []relayFrame
+ 	buffered int
+ 	// ended is set once the farm ended the run, after which over closes when the buffer is drained.
+ 	ended  bool
+@@ -198,7 +211,7 @@ func (r *runRelay) sendCancel() {
+ 	}
+ }
+ 
+-// receive takes the run's data and end frames from the connection's reader, which it never blocks.
++// receive takes the run's data, results chunk and end frames from the connection's reader, which it never blocks.
+ func (r *runRelay) receive(frame farmwire.Frame) {
+ 	if frame.Type == farmwire.FrameRunEnd {
+ 		r.end(frame.Body)
+@@ -209,7 +222,7 @@ func (r *runRelay) receive(frame farmwire.Frame) {
+ 		r.mu.Unlock()
+ 		return
+ 	}
+-	r.buffer = append(r.buffer, frame.Body)
++	r.buffer = append(r.buffer, relayFrame{frameType: frame.Type, body: frame.Body})
+ 	r.buffered += len(frame.Body)
+ 	overflowed := r.buffered > farmwire.RunBufferBytes
+ 	r.mu.Unlock()
+@@ -275,7 +288,7 @@ func (r *runRelay) close() {
+ 	close(r.over)
+ }
+ 
+-// drain writes the buffered output to the client until the relay is over.
++// drain writes the buffered output and results chunks to the client until the relay is over.
+ func (r *runRelay) drain() {
+ 	for {
+ 		select {
+@@ -284,7 +297,7 @@ func (r *runRelay) drain() {
+ 		case <-r.more:
+ 		}
+ 		for {
+-			chunk, ended, ok := r.next()
++			frame, ended, ok := r.next()
+ 			if ended {
+ 				r.close()
+ 				return
+@@ -292,7 +305,7 @@ func (r *runRelay) drain() {
+ 			if !ok {
+ 				break
+ 			}
+-			if _, err := r.client.Write(chunk); err != nil {
++			if err := r.deliver(frame); err != nil {
+ 				logger.Debug("farmlisten: a gate client takes no more output", "run", r.id, "err", err)
+ 				r.cancel()
+ 				return
+@@ -301,15 +314,27 @@ func (r *runRelay) drain() {
+ 	}
+ }
+ 
+-// next takes the oldest buffered chunk, and reports false when none is buffered.
++// deliver hands frame to the client: output as a write, a results chunk to a client that takes one.
++func (r *runRelay) deliver(frame relayFrame) error {
++	if frame.frameType != farmwire.FrameResultsChunk {
++		_, err := r.client.Write(frame.body)
++		return err
++	}
++	if sender, takesChunks := r.client.(resultsChunkSender); takesChunks {
++		return sender.sendResultsChunk(frame.body)
++	}
++	return nil
++}
++
++// next takes the oldest buffered frame, and reports false when none is buffered.
+ // ended says that none is buffered and none will come.
+-func (r *runRelay) next() (chunk []byte, ended, ok bool) {
++func (r *runRelay) next() (frame relayFrame, ended, ok bool) {
+ 	r.mu.Lock()
+ 	defer r.mu.Unlock()
+ 	if len(r.buffer) == 0 {
+-		return nil, r.ended, false
++		return relayFrame{}, r.ended, false
+ 	}
+-	chunk, r.buffer = r.buffer[0], r.buffer[1:]
+-	r.buffered -= len(chunk)
+-	return chunk, false, true
++	frame, r.buffer = r.buffer[0], r.buffer[1:]
++	r.buffered -= len(frame.body)
++	return frame, false, true
+ }
+diff --git a/internal/farmlisten/relay_test.go b/internal/farmlisten/relay_test.go
+index 476e0c55a..b212263a0 100644
+--- a/internal/farmlisten/relay_test.go
++++ b/internal/farmlisten/relay_test.go
+@@ -40,7 +40,7 @@ func TestLeaseOfAFarmOfAnotherProtocolIsRefused(t *testing.T) {
+ 	if relay != nil || err == nil {
+ 		t.Fatalf("lease() = %+v, %v; want a refusal", relay, err)
+ 	}
+-	for _, want := range []string{"speaks protocol 1", "this listener protocol 9", "`lym gate farm pair`"} {
++	for _, want := range []string{"speaks protocol 1", "this listener protocol 10", "`lym gate farm pair`"} {
+ 		if !strings.Contains(err.Error(), want) {
+ 			t.Errorf("lease() error = %q; want it to name %q", err, want)
+ 		}
+diff --git a/internal/farmlisten/socket.go b/internal/farmlisten/socket.go
+index b66cddeb1..5acbe60c0 100644
+--- a/internal/farmlisten/socket.go
++++ b/internal/farmlisten/socket.go
+@@ -85,6 +85,17 @@ func (c *socketClient) Write(p []byte) (int, error) {
+ 	return len(p), nil
+ }
+ 
++// sendResultsChunk sends the client the results chunk that body encodes, in order with the run's output.
++// A body that does not decode is dropped with a log line, and the client then reads the file as missing.
++func (c *socketClient) sendResultsChunk(body []byte) error {
++	var chunk farmwire.ResultsChunk
++	if err := json.Unmarshal(body, &chunk); err != nil {
++		logger.Warn("farmlisten: a results chunk does not decode and is dropped", "err", err)
++		return nil
++	}
++	return c.send(farmwire.SocketMessage{Kind: farmwire.FrameResultsChunk, ResultsChunk: &chunk})
++}
++
+ // answer sends the client the answer to its lease request.
+ func (c *socketClient) answer(answer farmwire.LeaseAnswer) error {
+ 	return c.send(farmwire.SocketMessage{Kind: farmwire.FrameLeaseAnswer, LeaseAnswer: &answer})
+diff --git a/internal/farmlisten/socket_integration_linux_test.go b/internal/farmlisten/socket_integration_linux_test.go
+index 61f393f3f..ecce365cd 100644
+--- a/internal/farmlisten/socket_integration_linux_test.go
++++ b/internal/farmlisten/socket_integration_linux_test.go
+@@ -82,6 +82,35 @@ func runLease(lease *gateslot.FarmLease, line string, tree func(io.Writer) error
+ 
+ func emptyTree(io.Writer) error { return nil }
+ 
++// resultsOutput is a run output that records the results chunks it receives, and discards the run's text.
++type resultsOutput struct {
++	chunks []farmwire.ResultsChunk
++}
++
++// Write implements io.Writer.
++func (o *resultsOutput) Write(p []byte) (int, error) { return len(p), nil }
++
++// ReceiveResults implements gateslot.FarmResultsReceiver.
++func (o *resultsOutput) ReceiveResults(chunk farmwire.ResultsChunk) error {
++	o.chunks = append(o.chunks, chunk)
++	return nil
++}
++
++// runResultsLease runs a command that writes written to the JUnit results file, asking for the file when asks is set.
++func runResultsLease(lease *gateslot.FarmLease, asks bool, written int, output io.Writer) <-chan ranLease {
++	line := "head -c " + strconv.Itoa(written) + ` /dev/zero | tr '\0' x > "$` + farmwire.JUnitFileEnv + `"`
++	request := farmwire.RunRequest{
++		Tier: "unit", Commands: []farmwire.TierCommand{{Line: line, Dir: lease.Answer().Tree}},
++		TimeoutSeconds: 600, GraceSeconds: 5, PipeWaitDelay: 5 * time.Second, JUnitResults: asks,
++	}
++	outcome := make(chan ranLease, 1)
++	go func() {
++		result, ok, err := lease.Run(context.Background(), request, emptyTree, output)
++		outcome <- ranLease{result, ok, err}
++	}()
++	return outcome
++}
++
+ // eventually polls ok until it holds, failing the test after a minute.
+ func eventually(t *testing.T, what string, ok func() bool) {
+ 	t.Helper()
+@@ -189,6 +218,38 @@ func TestSocketWithAFarm(t *testing.T) {
+ 		next.lease.Release()
+ 	})
+ 
++	t.Run("AResultsFileReachesTheOutputAsChunksBeforeTheResult", func(t *testing.T) {
++		t.Parallel()
++		farm := startFarm(t, 1)
++		lease := grantedLease(t, farm)
++		// The file is more than two chunks long.
++		size := 2*farmwire.MaxChunkBytes + 1000
++		var asked, notAsked resultsOutput
++
++		got := outcomeOf(t, runResultsLease(lease, true, size, &asked))
++
++		if got.err != nil || !got.ok || got.result.ExitCode != 0 {
++			t.Fatalf("Run() = %+v; want its result with exit 0", got)
++		}
++		var joined []byte
++		for i, chunk := range asked.chunks {
++			if chunk.Offset != int64(len(joined)) || len(chunk.Data) > farmwire.MaxChunkBytes || chunk.Last != (i == len(asked.chunks)-1) {
++				t.Errorf("chunk %d = offset %d, %d bytes, last %v; want it to follow the %d bytes before it", i, chunk.Offset, len(chunk.Data), chunk.Last, len(joined))
++			}
++			joined = append(joined, chunk.Data...)
++		}
++		if want := bytes.Repeat([]byte("x"), size); !bytes.Equal(joined, want) {
++			t.Errorf("results file = %d bytes in %d chunks; want %d bytes of x", len(joined), len(asked.chunks), size)
++		}
++
++		if got := outcomeOf(t, runResultsLease(lease, false, size, &notAsked)); got.err != nil || !got.ok {
++			t.Fatalf("follow-up Run() = %+v; want its result", got)
++		}
++		if len(notAsked.chunks) != 0 {
++			t.Errorf("a run that did not ask for the file received %d chunks; want none", len(notAsked.chunks))
++		}
++	})
++
+ 	t.Run("AFailingTreeEndsTheRunWithItsError", func(t *testing.T) {
+ 		t.Parallel()
+ 		farm := startFarm(t, 1)
+diff --git a/internal/farmlisten/socket_test.go b/internal/farmlisten/socket_test.go
+index b0455d534..cbb8346af 100644
+--- a/internal/farmlisten/socket_test.go
++++ b/internal/farmlisten/socket_test.go
+@@ -92,8 +92,8 @@ func TestSocket(t *testing.T) {
+ 
+ 		answer := message.LeaseAnswer
+ 		if answer == nil || answer.Granted || !strings.Contains(answer.Refusal, "protocol 1") ||
+-			!strings.Contains(answer.Refusal, "protocol 9") {
+-			t.Errorf("answer = %+v; want a refusal naming protocols 1 and 9", answer)
++			!strings.Contains(answer.Refusal, "protocol 10") {
++			t.Errorf("answer = %+v; want a refusal naming protocols 1 and 10", answer)
+ 		}
+ 	})
+ 
+diff --git a/internal/farmlisten/state_test.go b/internal/farmlisten/state_test.go
+index 04e3209c9..9cdeb1c0d 100644
+--- a/internal/farmlisten/state_test.go
++++ b/internal/farmlisten/state_test.go
+@@ -31,7 +31,7 @@ func TestDownReason(t *testing.T) {
+ 		{"Draining", farmlisten.State{Farms: connected, Draining: true, DrainCause: "a new binary"}, true,
+ 			"draining: a new binary; way forward: once it has ended, a later `lym gate test` call starts a new listener"},
+ 		{"SocketCause", farmlisten.State{Farms: connected, SocketCause: "no socket"}, true, "no socket"},
+-		{"AnotherProtocol", farmlisten.State{Farms: otherProtocol}, true, "the farm on septim speaks protocol 1 and this lym protocol 9"},
++		{"AnotherProtocol", farmlisten.State{Farms: otherProtocol}, true, "the farm on septim speaks protocol 1 and this lym protocol 10"},
+ 		{"AFailedInstall", farmlisten.State{Farms: down}, true, "the farm on septim takes no run of this hub: the farm could not install jq"},
+ 		{"AnUpdateOfAFarmOfAnotherProtocol", farmlisten.State{Farms: updating}, true, "takes no run of this hub: the farm runs lymfarm build aaaa"},
+ 		{"Up", farmlisten.State{Farms: connected}, true, ""},
+diff --git a/internal/farmserve/connection.go b/internal/farmserve/connection.go
+index 705d5b67f..ac77d32a5 100644
+--- a/internal/farmserve/connection.go
++++ b/internal/farmserve/connection.go
+@@ -415,6 +415,11 @@ func (c *connection) startRun(runID uint32, body []byte) {
+ 		trees:   c.dialer.trees,
+ 		builds:  c.dialer.builds,
+ 		release: func(emptied bool) { c.endRun(runID, run, emptied) },
++		sendResults: func(chunks []farmwire.ResultsChunk) {
++			for _, chunk := range chunks {
++				c.send(farmwire.FrameResultsChunk, runID, chunk)
++			}
++		},
+ 	}
+ 	c.dialer.running.Go(func() {
+ 		defer cancel()
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index c40ec3c3d..f99e57633 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -220,6 +220,9 @@
+ // A run whose tree cannot be cleared ends with no result.
+ // A key that is no single name, or one beside no command, is dropped, and the run neither reuses nor keeps a build.
+ // A runner then runs the request, and its result is the body of the run end frame the farm sends.
++// A run that asks for its JUnit file sends it in results chunks ahead of its end frame, at most 32 MiB.
++// The file is junit.xml in the run's temporary directory, outside its tree,
++// and a file that is missing, linked or larger sends nothing.
+ // A run that has no result gets an empty one: its tree was refused, its runner did not start or gave none,
+ // or the run was cancelled.
+ // A cancel, a lost connection or an overdue runner kills the runner, which is the init of its PID namespace.
+@@ -237,6 +240,9 @@
+ // As its PID namespace's init it takes the mount steps, which PrepareRunNamespace holds.
+ // They mount a fresh /proc and an empty tmpfs over each masked path.
+ // They remount / and every disk mount read-only with bind remounts, and bring loopback up.
++// A request that asks for its JUnit file gets that file's path in every command's environment.
++// The variable that holds it is farmwire.JUnitFileEnv.
++// The run's own setting wins over a sent entry of that name.
+ // It then sets its core file size to 1, soft and hard, as the server sets its own.
+ // The kernel ignores a limit of 0 for a core dump piped to a helper but aborts any dump at 1.
+ // A runner that may not raise its hard limit ends before any command.
+diff --git a/internal/farmserve/results_test.go b/internal/farmserve/results_test.go
+new file mode 100644
+index 000000000..6bc5bf13f
+--- /dev/null
++++ b/internal/farmserve/results_test.go
+@@ -0,0 +1,91 @@
++// results_test.go covers how a run's JUnit results file is split into the chunks sent back to the caller.
++
++package farmserve
++
++import (
++	"bytes"
++	"os"
++	"path/filepath"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestResultsFileChunks(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	// runDirWith returns a run directory whose results file holds content, or has none when content is nil.
++	runDirWith := func(t *testing.T, content []byte) string {
++		t.Helper()
++		runDir := t.TempDir()
++		if err := os.MkdirAll(filepath.Join(runDir, lymdirs.FarmRunTmpName), 0o700); err != nil {
++			t.Fatal(err)
++		}
++		if content != nil {
++			if err := os.WriteFile(junitFilePath(runDir), content, 0o600); err != nil {
++				t.Fatal(err)
++			}
++		}
++		return runDir
++	}
++	big := bytes.Repeat([]byte("x"), 2*farmwire.MaxChunkBytes+5)
++
++	t.Run("AFileOfTwoChunksAndABitSplitsAtTheChunkSize", func(t *testing.T) {
++		t.Parallel()
++
++		got, err := resultsFileChunks(runDirWith(t, big), farmwire.MaxResultsFileBytes)
++
++		if err != nil || len(got) != 3 {
++			t.Fatalf("resultsFileChunks() = %d chunks, %v; want 3 and no error", len(got), err)
++		}
++		wantSizes := []int{farmwire.MaxChunkBytes, farmwire.MaxChunkBytes, 5}
++		for i, chunk := range got {
++			if chunk.Offset != int64(i*farmwire.MaxChunkBytes) || len(chunk.Data) != wantSizes[i] || chunk.Last != (i == 2) {
++				t.Errorf("chunk %d = offset %d, %d bytes, last %v; want offset %d, %d bytes, last %v",
++					i, chunk.Offset, len(chunk.Data), chunk.Last, i*farmwire.MaxChunkBytes, wantSizes[i], i == 2)
++			}
++		}
++	})
++
++	t.Run("AnEmptyFileGivesOneEmptyLastChunk", func(t *testing.T) {
++		t.Parallel()
++
++		got, err := resultsFileChunks(runDirWith(t, []byte{}), farmwire.MaxResultsFileBytes)
++
++		if err != nil || len(got) != 1 || got[0].Offset != 0 || len(got[0].Data) != 0 || !got[0].Last {
++			t.Errorf("resultsFileChunks() = %+v, %v; want one empty last chunk", got, err)
++		}
++	})
++
++	t.Run("AMissingFileIsRefused", func(t *testing.T) {
++		t.Parallel()
++		if got, err := resultsFileChunks(runDirWith(t, nil), farmwire.MaxResultsFileBytes); err == nil {
++			t.Errorf("resultsFileChunks() = %+v, nil; want an error", got)
++		}
++	})
++
++	t.Run("ALinkToAFileOutsideTheRunDirectoryIsRefused", func(t *testing.T) {
++		t.Parallel()
++		outside := filepath.Join(t.TempDir(), "outside.xml")
++		if err := os.WriteFile(outside, []byte("<testsuites/>"), 0o600); err != nil {
++			t.Fatal(err)
++		}
++		runDir := runDirWith(t, nil)
++		if err := os.Symlink(outside, junitFilePath(runDir)); err != nil {
++			t.Fatal(err)
++		}
++
++		if got, err := resultsFileChunks(runDir, farmwire.MaxResultsFileBytes); err == nil {
++			t.Errorf("resultsFileChunks() = %+v, nil; want an error", got)
++		}
++	})
++
++	t.Run("AFileOverTheLimitIsRefused", func(t *testing.T) {
++		t.Parallel()
++		if got, err := resultsFileChunks(runDirWith(t, big), int64(len(big))-1); err == nil {
++			t.Errorf("resultsFileChunks() = %+v, nil; want an error", got)
++		}
++	})
++}
+diff --git a/internal/farmserve/runner.go b/internal/farmserve/runner.go
+index 5626b6afe..a12a192b9 100644
+--- a/internal/farmserve/runner.go
++++ b/internal/farmserve/runner.go
+@@ -160,10 +160,14 @@ func runRequest(ctx context.Context, opts RunnerOptions, request farmwire.RunReq
+ 		"SHELL=" + runShell,
+ 		"LANG=" + runLocale,
+ 	}
++	runSettings := []string{gaterun.EnclosingGateEnv + "=" + strconv.Itoa(os.Getpid()), farmwire.RunEnv + "=1"}
++	if request.JUnitResults {
++		runSettings = append(runSettings, farmwire.JUnitFileEnv+"="+junitFilePath(opts.RunDir))
++	}
+ 	final := gaterun.FinalEnv{
+ 		Set: slices.Concat(homeSettings(opts.Home, temp), languageSettings,
+ 			// This process's pid, as its PID namespace numbers it, marks the processes of this run alone for the process cap.
+-			[]string{gaterun.EnclosingGateEnv + "=" + strconv.Itoa(os.Getpid()), farmwire.RunEnv + "=1"},
++			runSettings,
+ 			lease.InheritEnv(nil)),
+ 		// A sent GOTMPDIR would win over the run's TMPDIR and could point outside the run.
+ 		Unset:   append(slices.Clone(sessionBusEnv), "GOTMPDIR"),
+diff --git a/internal/farmserve/runner_integration_linux_test.go b/internal/farmserve/runner_integration_linux_test.go
+index 168ad4f22..a02223f72 100644
+--- a/internal/farmserve/runner_integration_linux_test.go
++++ b/internal/farmserve/runner_integration_linux_test.go
+@@ -210,7 +210,9 @@ func TestRunnerMode(t *testing.T) {
+ 
+ 		request := runRequestOf(runDir, line,
+ 			"HOME=/elsewhere", "GOCACHE=/elsewhere", "LYM_GATE_TEST_PID=1", "SENT_ONLY=kept", "REPLACED=run",
+-			"GOFLAGS=-count=1 -trimpath", "XDG_RUNTIME_DIR=/run/user/1000", "GOTMPDIR=/elsewhere", "PATH="+sentPath)
++			"GOFLAGS=-count=1 -trimpath", "XDG_RUNTIME_DIR=/run/user/1000", "GOTMPDIR=/elsewhere", "PATH="+sentPath,
++			farmwire.JUnitFileEnv+"=/elsewhere")
++		request.JUnitResults = true
+ 		// The command's own entries replace the run's, and the run's settings still win over both.
+ 		request.Commands[0].Env = []string{"REPLACED=command", "HOME=/command"}
+ 		output, result := runner.complete(t, request)
+@@ -226,26 +228,27 @@ func TestRunnerMode(t *testing.T) {
+ 		home := filepath.Join(runDir, "home")
+ 		moduleCache := filepath.Join(ramRoot, "gomodcache")
+ 		want := map[string]string{
+-			"HOME":              home,
+-			"XDG_CONFIG_HOME":   filepath.Join(home, ".config"),
+-			"XDG_CACHE_HOME":    filepath.Join(home, ".cache"),
+-			"XDG_DATA_HOME":     filepath.Join(home, ".local", "share"),
+-			"XDG_STATE_HOME":    filepath.Join(home, ".local", "state"),
+-			"GOENV":             "off",
+-			"GOCACHE":           filepath.Join(ramRoot, "gocache"),
+-			"GOMODCACHE":        moduleCache,
+-			"GOPROXY":           "file://" + filepath.Join(moduleCache, "cache", "download"),
+-			"GOSUMDB":           "off",
+-			"GOTOOLCHAIN":       "local",
+-			"GOTELEMETRY":       "off",
+-			"GOFLAGS":           "-count=1 -trimpath -mod=readonly",
+-			"PATH":              sentPath,
+-			"SHELL":             "/bin/bash",
+-			"LANG":              "C.UTF-8",
+-			"LYM_GATE_TEST_PID": vars["PPID"],
+-			"SENT_ONLY":         "kept",
+-			"REPLACED":          "command",
+-			"PARENT_MARKS":      "0",
++			"HOME":                home,
++			farmwire.JUnitFileEnv: filepath.Join(runDir, lymdirs.FarmRunTmpName, "junit.xml"),
++			"XDG_CONFIG_HOME":     filepath.Join(home, ".config"),
++			"XDG_CACHE_HOME":      filepath.Join(home, ".cache"),
++			"XDG_DATA_HOME":       filepath.Join(home, ".local", "share"),
++			"XDG_STATE_HOME":      filepath.Join(home, ".local", "state"),
++			"GOENV":               "off",
++			"GOCACHE":             filepath.Join(ramRoot, "gocache"),
++			"GOMODCACHE":          moduleCache,
++			"GOPROXY":             "file://" + filepath.Join(moduleCache, "cache", "download"),
++			"GOSUMDB":             "off",
++			"GOTOOLCHAIN":         "local",
++			"GOTELEMETRY":         "off",
++			"GOFLAGS":             "-count=1 -trimpath -mod=readonly",
++			"PATH":                sentPath,
++			"SHELL":               "/bin/bash",
++			"LANG":                "C.UTF-8",
++			"LYM_GATE_TEST_PID":   vars["PPID"],
++			"SENT_ONLY":           "kept",
++			"REPLACED":            "command",
++			"PARENT_MARKS":        "0",
+ 		}
+ 		for name, value := range want {
+ 			if got, set := vars[name]; !set || got != value {
+diff --git a/internal/farmserve/runsession.go b/internal/farmserve/runsession.go
+index f7a80ef2d..dafd53fbe 100644
+--- a/internal/farmserve/runsession.go
++++ b/internal/farmserve/runsession.go
+@@ -27,6 +27,52 @@ const RunnerMode = "run"
+ // CommandsMode is the argument with which a runner's init starts the process that runs the run's commands.
+ const CommandsMode = "commands"
+ 
++// junitFileName is the name of a run's JUnit results file in the run's temporary directory.
++const junitFileName = "junit.xml"
++
++// junitFilePath returns the path of the JUnit results file a run in runDir writes.
++// It lies in the run's temporary directory, outside its tree, so the stray-file check never sees it.
++func junitFilePath(runDir string) string {
++	return filepath.Join(runDir, lymdirs.FarmRunTmpName, junitFileName)
++}
++
++// resultsFileChunks reads the JUnit results file of the run in runDir.
++// It splits the file into chunks of at most farmwire.MaxChunkBytes, the last one marked;
++// an empty file gives one chunk with no data.
++// The file is opened below runDir, so no link leads outside it.
++// It returns an error for a file that is missing, is not a regular file, or is longer than limit bytes.
++func resultsFileChunks(runDir string, limit int64) ([]farmwire.ResultsChunk, error) {
++	file, err := os.OpenInRoot(runDir, filepath.Join(lymdirs.FarmRunTmpName, junitFileName))
++	if err != nil {
++		return nil, fmt.Errorf("farmserve: open the results file: %w", err)
++	}
++	defer file.Close()
++	info, err := file.Stat()
++	if err != nil {
++		return nil, fmt.Errorf("farmserve: stat the results file: %w", err)
++	}
++	if !info.Mode().IsRegular() {
++		return nil, fmt.Errorf("farmserve: the results file is no regular file, its mode is %s", info.Mode())
++	}
++	if info.Size() > limit {
++		return nil, fmt.Errorf("farmserve: the results file is %d bytes, over the limit of %d", info.Size(), limit)
++	}
++	var chunks []farmwire.ResultsChunk
++	for offset := int64(0); offset < info.Size(); {
++		data := make([]byte, min(farmwire.MaxChunkBytes, info.Size()-offset))
++		if _, err := io.ReadFull(file, data); err != nil {
++			return nil, fmt.Errorf("farmserve: read the results file: %w", err)
++		}
++		chunks = append(chunks, farmwire.ResultsChunk{Offset: offset, Data: data})
++		offset += int64(len(data))
++	}
++	if len(chunks) == 0 {
++		chunks = append(chunks, farmwire.ResultsChunk{})
++	}
++	chunks[len(chunks)-1].Last = true
++	return chunks, nil
++}
++
+ // runSession is one run in its run directory. It is used for one call of run.
+ type runSession struct {
+ 	dir runDir
+@@ -50,6 +96,8 @@ type runSession struct {
+ 	builds *buildStore
+ 	// release gives up what the run holds once its directory is emptied, or once emptying it failed, as emptied says.
+ 	release func(emptied bool)
++	// sendResults sends the chunks of the run's results file to the caller; nil sends none.
++	sendResults func([]farmwire.ResultsChunk)
+ }
+ 
+ // run unpacks tree into the run directory, runs request there and returns the runner's result.
+@@ -59,6 +107,8 @@ type runSession struct {
+ // A request whose build key the hub's store keeps runs from the kept tree and skips its first command, the build.
+ // Otherwise the copy of the tree its build left, when the runner made one, is kept under the key.
+ // A build key that is no single name, or one beside no command, is dropped, so the run neither reuses nor keeps a build.
++// A request that asks for the JUnit results file has it sent through sendResults once the runner gave a result.
++// A file that is missing, linked or over farmwire.MaxResultsFileBytes sends nothing and is logged.
+ func (s *runSession) run(ctx context.Context, request farmwire.RunRequest, tree io.Reader) (farmwire.RunResult, bool) {
+ 	defer func() {
+ 		err := s.dir.empty()
+@@ -95,6 +145,14 @@ func (s *runSession) run(ctx context.Context, request farmwire.RunRequest, tree
+ 	if request.BuildKey != "" {
+ 		s.keepBuild(request.BuildKey)
+ 	}
++	if ok && request.JUnitResults && s.sendResults != nil {
++		chunks, err := resultsFileChunks(s.dir.path, farmwire.MaxResultsFileBytes)
++		if err != nil {
++			logger.Warn("farmserve: a run's results file is not sent", "dir", s.dir.path, "err", err)
++		} else {
++			s.sendResults(chunks)
++		}
++	}
+ 	result.UnpackSeconds = unpacked
+ 	result.BuildReused = reused
+ 	return result, ok
+diff --git a/internal/farmwire/conn_test.go b/internal/farmwire/conn_test.go
+index f876c81ec..2d2965d25 100644
+--- a/internal/farmwire/conn_test.go
++++ b/internal/farmwire/conn_test.go
+@@ -423,6 +423,7 @@ func TestMux(t *testing.T) {
+ 	for _, frame := range []farmwire.Frame{
+ 		{Type: farmwire.FrameRunData, RunID: 1, Body: []byte("a")},
+ 		{Type: farmwire.FrameRunEnd, RunID: 2, Body: []byte("b")},
++		{Type: farmwire.FrameResultsChunk, RunID: 2, Body: []byte("f")},
+ 		{Type: farmwire.FrameCandidates, Body: []byte("c")},
+ 		{Type: farmwire.FrameRunData, RunID: 3, Body: []byte("d")},
+ 	} {
+@@ -438,7 +439,7 @@ func TestMux(t *testing.T) {
+ 	got = append(got, <-delivered)
+ 	c.farm.Close()
+ 
+-	if want := []string{"one:a", "two:b", "control:c", "control:d", "control:e"}; !slices.Equal(got, want) {
++	if want := []string{"one:a", "two:b", "two:f", "control:c", "control:d", "control:e"}; !slices.Equal(got, want) {
+ 		t.Errorf("deliveries = %q; want %q", got, want)
+ 	}
+ 	if err := <-served; err == nil {
+diff --git a/internal/farmwire/doc.go b/internal/farmwire/doc.go
+index a41f2fa5c..cfa76bcc0 100644
+--- a/internal/farmwire/doc.go
++++ b/internal/farmwire/doc.go
+@@ -40,7 +40,10 @@
+ // An end that sent nothing for a heartbeat period sends an empty heartbeat frame, which the peer's Receive consumes.
+ // A Receive that gets no whole frame within the silence bound ends the connection.
+ //
+-// A Mux shares one connection between runs by the run id of their data and end frames.
++// A Mux shares one connection between runs by the run id of their data, results chunk and end frames.
++// A run that asked for its JUnit results file gets it back in FrameResultsChunk frames ahead of its end frame.
++// Each holds a ResultsChunk of at most MaxChunkBytes, in order from offset 0, and the last chunk is marked.
++// The farm sends a file of at most MaxResultsFileBytes only.
+ // Every other frame is a control frame, which goes to one receiver whatever its run id.
+ //
+ // The handshake's byte layout and the frame layout never change in a later build.
+diff --git a/internal/farmwire/messages.go b/internal/farmwire/messages.go
+index 03f88d5dd..966c83fee 100644
+--- a/internal/farmwire/messages.go
++++ b/internal/farmwire/messages.go
+@@ -3,14 +3,19 @@
+ package farmwire
+ 
+ // ProtocolVersion is the version of the protocol past its frozen part.
+-const ProtocolVersion = 9
++const ProtocolVersion = 10
+ 
+ // HandshakeVersion is the version of the frozen part: the handshake, a stored pairing and a handoff.
+ const HandshakeVersion = 1
+ 
+ // MaxChunkBytes caps the piece of a binary one UpdateChunk carries.
++// It also caps the piece of a results file one ResultsChunk carries.
+ const MaxChunkBytes = 32 << 10
+ 
++// MaxResultsFileBytes is the largest results file a farm sends back.
++// A frame body is capped at MaxFrameBytes, so the file travels in ResultsChunk frames, not in a RunResult.
++const MaxResultsFileBytes = 32 << 20
++
+ // FrameType says what a frame's body holds.
+ type FrameType byte
+ 
+@@ -37,6 +42,8 @@ const (
+ 	FrameToolchainData  FrameType = 14
+ 	FrameToolchainEnd   FrameType = 15
+ 	FrameProvisionState FrameType = 16
++	// FrameResultsChunk goes from farm to caller, with the run's id, ahead of the run's end frame.
++	FrameResultsChunk FrameType = 17
+ )
+ 
+ // Hello is the farm's first message after the proofs: what it runs and what it offers.
+@@ -80,6 +87,16 @@ type UpdateChunk struct {
+ 	Last bool `json:"last"`
+ }
+ 
++// ResultsChunk carries one piece of a run's results file, of at most MaxChunkBytes.
++// A file of no bytes travels as one chunk with no data and Last set.
++type ResultsChunk struct {
++	// Offset is where Data starts in the file.
++	Offset int64  `json:"offset"`
++	Data   []byte `json:"data"`
++	// Last marks the file's final piece.
++	Last bool `json:"last"`
++}
++
+ // Handoff is what a newly started farm server tells the one already running.
+ type Handoff struct {
+ 	HandshakeVersion int     `json:"handshake_version"`
+diff --git a/internal/farmwire/mux.go b/internal/farmwire/mux.go
+index e15c538ce..0dd388bfc 100644
+--- a/internal/farmwire/mux.go
++++ b/internal/farmwire/mux.go
+@@ -36,7 +36,7 @@ func (m *Mux) Unregister(runID uint32) {
+ }
+ 
+ // Serve reads frames until the connection fails, and returns that failure.
+-// A run's data and end frames go to the receiver registered for their run id.
++// A run's data, results chunk and end frames go to the receiver registered for their run id.
+ // Every other frame goes to control, a run frame of an unregistered run id included.
+ // Both are called from Serve's goroutine, in the order the frames arrived.
+ func (m *Mux) Serve(control func(Frame)) error {
+@@ -46,7 +46,7 @@ func (m *Mux) Serve(control func(Frame)) error {
+ 			return err
+ 		}
+ 		deliver := control
+-		if frame.Type == FrameRunData || frame.Type == FrameRunEnd {
++		if frame.Type == FrameRunData || frame.Type == FrameResultsChunk || frame.Type == FrameRunEnd {
+ 			m.mu.Lock()
+ 			if registered := m.runs[frame.RunID]; registered != nil {
+ 				deliver = registered
+diff --git a/internal/farmwire/pairing_test.go b/internal/farmwire/pairing_test.go
+index 6e60a4e61..3df12feaa 100644
+--- a/internal/farmwire/pairing_test.go
++++ b/internal/farmwire/pairing_test.go
+@@ -40,6 +40,7 @@ func handoffJSON(t *testing.T, version int, pairing farmwire.Pairing) string {
+ //lym:seam internal/farmwire#Candidates
+ //lym:seam internal/farmwire#UpdateRequest
+ //lym:seam internal/farmwire#UpdateChunk
++//lym:seam internal/farmwire#ResultsChunk
+ //lym:seam internal/farmwire#Handoff
+ //lym:seam internal/farmwire#HandoffAnswer
+ //lym:seam internal/farmwire#LeaseRequest
+@@ -154,8 +155,9 @@ func TestDecodePairing(t *testing.T) {
+ 			farmwire.FrameLeaseRequest, farmwire.FrameLeaseAnswer, farmwire.FrameRunCancel,
+ 			farmwire.FrameQueueReport, farmwire.FrameRunStart, farmwire.FrameProvision, farmwire.FrameToolchainData,
+ 			farmwire.FrameToolchainEnd, farmwire.FrameProvisionState,
++			farmwire.FrameResultsChunk,
+ 		}
+-		if want := []farmwire.FrameType{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16}; !slices.Equal(got, want) {
++		if want := []farmwire.FrameType{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17}; !slices.Equal(got, want) {
+ 			t.Errorf("frame type values = %v; want %v", got, want)
+ 		}
+ 	})
+@@ -179,6 +181,7 @@ func TestDecodePairing(t *testing.T) {
+ 			{farmwire.Candidates{}, []string{"addresses"}},
+ 			{farmwire.UpdateRequest{}, []string{"sha256"}},
+ 			{farmwire.UpdateChunk{}, []string{"offset", "data", "last"}},
++			{farmwire.ResultsChunk{}, []string{"offset", "data", "last"}},
+ 			{farmwire.Handoff{}, []string{"handshake_version", "pairing", "slots,omitempty"}},
+ 			{farmwire.HandoffAnswer{}, []string{"joined", "draining", "refusal,omitempty"}},
+ 			{farmwire.LeaseRequest{}, []string{
+@@ -193,6 +196,7 @@ func TestDecodePairing(t *testing.T) {
+ 				"memory_guarding", "pipe_wait_delay_ns", "timeout_seconds", "grace_seconds", "prebuild",
+ 				"prebuild_parallel", "revision", "modified", "info_exclude", "excludes_file", "toolchain", "extra_toolchains",
+ 				"dependency_bytes", "extra_dependencies", "base_tree", "pack_bytes", "removed", "build_key,omitempty",
++				"junit_results,omitempty",
+ 			}},
+ 			{farmwire.GuardKill{}, []string{"line", "slice_pressure", "binary", "pid", "dir", "filter", "held_mb"}},
+ 			{farmwire.RunResult{}, []string{
+@@ -203,7 +207,8 @@ func TestDecodePairing(t *testing.T) {
+ 			{farmwire.QueueReport{}, []string{"slots", "holders", "queued", "hold,omitempty"}},
+ 			{farmwire.SocketMessage{}, []string{
+ 				"kind", "protocol_version", "lease_request,omitempty", "lease_answer,omitempty",
+-				"run_request,omitempty", "run_result,omitempty", "queue_report,omitempty", "data,omitempty",
++				"run_request,omitempty", "run_result,omitempty", "queue_report,omitempty", "results_chunk,omitempty",
++				"data,omitempty",
+ 			}},
+ 		} {
+ 			shape := reflect.TypeOf(row.message)
+diff --git a/internal/farmwire/runmessages.go b/internal/farmwire/runmessages.go
+index 775ac4c64..b5c10b6f9 100644
+--- a/internal/farmwire/runmessages.go
++++ b/internal/farmwire/runmessages.go
+@@ -8,6 +8,10 @@ import "time"
+ // so a test can tell that it runs inside a farm run's sandbox.
+ const RunEnv = "LYM_FARM_RUN"
+ 
++// JUnitFileEnv names the variable the farm sets to the path of a run's JUnit results file,
++// and the hub renders into the command line of a run that asks for the file.
++const JUnitFileEnv = "LYM_JUNIT_FILE"
++
+ // LeaseRequest asks the farm for slots for one run.
+ type LeaseRequest struct {
+ 	// RunID is picked by the caller, and every run frame of this run carries it.
+@@ -121,6 +125,9 @@ type RunRequest struct {
+ 	// Once that command passed, the farm keeps the run's tree as it stood then, under the key, for the caller's hub.
+ 	// A later run of a key the farm keeps starts from that tree in place of the one it sends, and skips its first command.
+ 	BuildKey string `json:"build_key,omitempty"`
++	// JUnitResults asks the farm to set JUnitFileEnv to a file outside the tree.
++	// The farm sends that file back in ResultsChunk frames ahead of the run's end frame.
++	JUnitResults bool `json:"junit_results,omitempty"`
+ }
+ 
+ // DependencyStream is one tar stream of dependency files of a run's data.
+@@ -211,6 +218,8 @@ type SocketMessage struct {
+ 	RunRequest   *RunRequest   `json:"run_request,omitempty"`
+ 	RunResult    *RunResult    `json:"run_result,omitempty"`
+ 	QueueReport  *QueueReport  `json:"queue_report,omitempty"`
++	// ResultsChunk is a piece of a run's results file.
++	ResultsChunk *ResultsChunk `json:"results_chunk,omitempty"`
+ 	// Data is a piece of a run's raw output or of its tree.
+ 	Data []byte `json:"data,omitempty"`
+ }
+diff --git a/internal/fslink/linkcalls_enforcement_test.go b/internal/fslink/linkcalls_enforcement_test.go
+index 367be1c17..27d6231d5 100644
+--- a/internal/fslink/linkcalls_enforcement_test.go
++++ b/internal/fslink/linkcalls_enforcement_test.go
+@@ -27,7 +27,6 @@ var allowedLinkCalls = []scankit.Entry{
+ 	{Key: "docs/research/platform/seccomp-connect-probe/main.go:os.Symlink", Why: "a study's standalone probe, built only by go run, links to Unix sockets, which fslink's directory links cannot name"},
+ 	{Key: "docs/research/platform/account-dir-trials/", Why: "the account-directory trials are //go:build ignore binaries built only by their run.sh; they link a stand-in account directory's files and a shared directory in their scratch directory to measure a session's and a restricted child's file access, and make no lym link"},
+ 	{Key: "docs/research/platform/landlock-trials/", Why: "the Landlock trials are //go:build ignore binaries built only by their run.sh; they link to Unix sockets and to a stand-in account directory's files in their scratch directory to measure Landlock through a symlink, and make no lym link"},
+-	{Key: "docs/research/platform/account-dir-trials/", Why: "the account-directory trials are //go:build ignore binaries built only by their run.sh; they link a stand-in config directory's files to measure Landlock grants and a Claude Code session over linked files, and make no lym link"},
+ }
+ 
+ // fslinkDir is the link package's own directory, whose files make the raw link calls.
+diff --git a/internal/gatecli/counters.go b/internal/gatecli/counters.go
+index decd5cc52..e078628a0 100644
+--- a/internal/gatecli/counters.go
++++ b/internal/gatecli/counters.go
+@@ -164,9 +164,13 @@ func (k *keptLines) add(line string) {
+ const killedBinaryLine = "signal: killed"
+ 
+ // newCounter returns the counter for kind, which writes the tier's text output to out.
+-// Any kind but `go-json` and `vstest` is an error.
++// Any kind but `go-json`, `vstest` and `pytest` is an error.
+ func newCounter(kind string, out io.Writer) (counter, error) {
+ 	switch kind {
++	case gateslot.CounterPytest:
++		c := &pytestCounter{}
++		c.lines = lineReader{out: out, handle: c.handle}
++		return c, nil
+ 	case counterGoJSON:
+ 		c := &goJSONCounter{}
+ 		c.lines = lineReader{out: out, handle: c.handle}
+@@ -176,7 +180,7 @@ func newCounter(kind string, out io.Writer) (counter, error) {
+ 		c.lines = lineReader{out: out, handle: c.handle}
+ 		return c, nil
+ 	}
+-	return nil, fmt.Errorf("gate counter %q is neither %q nor %q", kind, counterGoJSON, counterVSTest)
++	return nil, fmt.Errorf("gate counter %q is not %q, %q or %q", kind, counterGoJSON, counterVSTest, gateslot.CounterPytest)
+ }
+ 
+ // lineReader splits written bytes into lines and hands each to handle, serialising concurrent writers.
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 3c1e11409..dedeb0227 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -530,7 +530,9 @@
+ //
+ // # Counters, record and log
+ //
+-// A tier's output goes through its counter, `go-json` or `vstest`, which passes the text on and counts its tests.
++// A tier's output goes through its counter, `go-json`, `vstest` or `pytest`.
++// The counter passes the text on and counts its tests.
++// The `pytest` counter parses none of that text and counts from JUnit XML files instead.
+ // The `vstest` counter reads the summary of every console logger verbosity:
+ // the minimal one's `Passed!` or `Failed!` line, and the normal and detailed ones' `Total tests:` block.
+ // After each tier the verb prints `gateslot.TierSummaryLine` to stderr.
+@@ -553,6 +555,17 @@
+ // An invocation that wrote no readable TRX file keeps the console counts.
+ // A `vstest` tier that sets no `results` keeps the console counts and logs no crash cause.
+ //
++// A `pytest` tier sets `results: junit`, and the gate puts `--junit-xml=<file>` at the front of the tier's `{args}`.
++// The gate owns that option, so a call whose own words hold `--junit-xml` or `--junitxml` is refused.
++// The counts and failed tests come from the file of each invocation, and a collection error it records is a failed test.
++// Exit code 5, which pytest ends with when it collected no test, is judged as 0 when the file holds no test,
++// so the run passes with zero tests.
++// Any other non-zero exit fails the tier and is listed among the causes with its code.
++// A file that is missing or unreadable fails the tier, and the cause names its path.
++// On the farm the file comes back in results chunks, and the counter reads it as it reads a local one.
++// A farm attempt whose file is missing or over 32 MiB has no verdict, and the tier runs again on this machine.
++// A `pytest` tier with more than one invocation stays on this machine.
++//
+ // A `go-json` tier under the `go` scoper fails with exit 1 when a package holding a test under the tier's tag ran none;
+ // the tier's command then lacks its tag.
+ // The line names the tier, the package and `lym config gate`.
+diff --git a/internal/gatecli/farmattempt.go b/internal/gatecli/farmattempt.go
+index cfcbf6874..ff7f6a166 100644
+--- a/internal/gatecli/farmattempt.go
++++ b/internal/gatecli/farmattempt.go
+@@ -205,6 +205,10 @@ type farmBuildStep struct {
+ // and the last entry of a name wins, as it does for a local command.
+ // Of the other entries it leaves out those the session's environment holds unchanged.
+ // No command gets a variable that reaches a user session bus.
++// A tier with `results: junit` puts the word `--junit-xml="$LYM_JUNIT_FILE"` at the front of its command's {args}.
++// The word sits outside the quoting, so the farm's shell expands the variable the farm sets.
++// The request asks for that file.
++// The build's line never carries it.
+ // A non-empty third result is why the tier must run on this machine, with no request.
+ // The request leaves the exclude patterns to the caller.
+ func farmRunRequest(ctx context.Context, run tierRun, env []string, request testRequest, build farmBuildStep, treeDir string, identity buildvcs.Identity) (farmwire.RunRequest, []string, string) {
+@@ -238,6 +242,11 @@ func farmRunRequest(ctx context.Context, run tierRun, env []string, request test
+ 		commands = append(commands, build.step.Command)
+ 		sent = append(sent, farmwire.TierCommand{Line: build.step.Command, Dir: farmDir, Env: buildEnv})
+ 	}
++	asksForResults := run.tier.Results == gateslot.ResultsJUnit
++	gateWord := ""
++	if asksForResults {
++		gateWord = junitXMLArg + `"$` + farmwire.JUnitFileEnv + `"`
++	}
+ 	for _, invocation := range run.invocations {
+ 		dir := resolveRunDir(request.root, invocation.dir)
+ 		farmDir, inside := pathOnFarm(request.root, treeDir, dir)
+@@ -252,7 +261,7 @@ func farmRunRequest(ctx context.Context, run tierRun, env []string, request test
+ 				continue
+ 			}
+ 		}
+-		command, err := renderTierCommand(run.number, run.tier, invocation.targets, testTargets, invocation.terms, run.args)
++		command, err := renderTierCommand(run.number, run.tier, invocation.targets, testTargets, invocation.terms, gateWord, run.args)
+ 		if err != nil {
+ 			return farmwire.RunRequest{}, nil, err.Error()
+ 		}
+@@ -276,6 +285,7 @@ func farmRunRequest(ctx context.Context, run tierRun, env []string, request test
+ 		Revision:         identity.Revision,
+ 		Modified:         identity.Modified,
+ 		BuildKey:         buildKey,
++		JUnitResults:     asksForResults,
+ 	}, commands, ""
+ }
+ 
+@@ -416,6 +426,9 @@ func farmEnv(env, gateSet, session []string, root, treeDir string) []string {
+ // so the run goes ahead without it.
+ // A result with noVerdict set judged no code.
+ // Its run gave no result in time, ran short of free space, could not run on the farm, or crashed a Go toolchain program.
++// A tier with `results: junit` has no verdict either when the farm sent no whole JUnit XML file.
++// A whole file is at most farmwire.MaxResultsFileBytes long.
++// A whole file goes to the pytest counter with the farm's exit code, and the code it judges is the run's.
+ // The caller releases the lease.
+ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []string, request testRequest, build farmBuildStep, lease farmLease, tree farmTree) tierResult {
+ 	granted := time.Now()
+@@ -492,6 +505,17 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 	if err != nil {
+ 		return tierResult{refusal: fmt.Sprintf("gate test: %v; way forward: fix the counter of %s with \"lym config gate\" from the prime%s", err, tierName(run.number), roleClause)}
+ 	}
++	var output io.Writer = counter
++	var results *farmResultsFile
++	pytest, isPytest := counter.(*pytestCounter)
++	if run.tier.Results == gateslot.ResultsJUnit && isPytest {
++		results, err = newFarmResultsFile(run.junitFile)
++		if err != nil {
++			return tierResult{fallback: err.Error()}
++		}
++		defer results.discard()
++		output = farmResultsOutput{counter: counter, farmResultsFile: results}
++	}
+ 	tierEnv := slices.Concat(env, renderTierEnv(run.tier))
+ 	envLine, trimpathNote := "", ""
+ 	if len(run.invocations) > 0 {
+@@ -535,7 +559,8 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 		return nil
+ 	}
+ 
+-	result, finished, err := lease.Run(runCtx, farmRequest, sendTree, counter)
++	result, finished, err := lease.Run(runCtx, farmRequest, sendTree, output)
++	resultsWhole := results != nil && results.complete()
+ 	expired := errors.Is(context.Cause(runCtx), errTimeoutMinPassed)
+ 	reused := finished && result.BuildReused && build.step.Command != ""
+ 	if reused {
+@@ -560,6 +585,9 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 	default:
+ 		noVerdict = "the farm run ended with no result"
+ 	}
++	if finished && noVerdict == "" && results != nil && !resultsWhole {
++		noVerdict = fmt.Sprintf("the farm sent back no JUnit XML file of at most %d MiB", farmwire.MaxResultsFileBytes>>20)
++	}
+ 
+ 	var farm tierResult
+ 	if noVerdict != "" {
+@@ -580,8 +608,12 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 			// The kill's line is in the farm's output; a local guard also prints it here as it kills.
+ 			printLine(request.stderr, kill.Line)
+ 		}
++		exit := result.ExitCode
++		if results != nil {
++			exit = pytest.readInvocation(results.path, exit)
++		}
+ 		farm = finishTierRun(run, request, counter, tierEnd{
+-			started: granted, exit: result.ExitCode, commands: commands, stops: stops,
++			started: granted, exit: exit, commands: commands, stops: stops,
+ 			timedOut: result.TimedOut, timeout: timeout, trimpathNote: trimpathNote,
+ 		}, &logBuffer)
+ 		if line := result.StrayFiles; line != "" {
+diff --git a/internal/gatecli/farmattempt_integration_linux_test.go b/internal/gatecli/farmattempt_integration_linux_test.go
+index 41250a562..a4ace24ca 100644
+--- a/internal/gatecli/farmattempt_integration_linux_test.go
++++ b/internal/gatecli/farmattempt_integration_linux_test.go
+@@ -340,6 +340,37 @@ func runAttemptRows(t *testing.T, rig *farmRig) {
+ 		prepare func(t *testing.T, c *attemptCase)
+ 		check   func(t *testing.T, c *attemptCase, got tierResult, stderr string)
+ 	}{
++		{
++			name: "a pytest tier's JUnit file comes back and counts as a local one",
++			prepare: func(t *testing.T, c *attemptCase) {
++				recording, err := os.ReadFile(filepath.Join("testdata", "junit", "passed.xml"))
++				if err != nil {
++					t.Fatal(err)
++				}
++				c.rig.write(t, "passed.xml", string(recording))
++				t.Cleanup(func() {
++					if err := os.Remove(filepath.Join(c.rig.prime, "passed.xml")); err != nil {
++						t.Error(err)
++					}
++				})
++				c.run.tier.Counter, c.run.tier.Results = gateslot.CounterPytest, gateslot.ResultsJUnit
++				c.command(`cp passed.xml "$LYM_JUNIT_FILE"`)
++			},
++			check: func(t *testing.T, _ *attemptCase, got tierResult, _ string) {
++				record := got.record
++				if record.Outcome != "passed" || record.ExitCode != 0 || record.Discovered != 3 || record.Passed != 2 || record.Skipped != 1 {
++					t.Errorf("record = %+v; want a pass of 3 tests, 2 passed and 1 skipped, as the recording counts locally", record)
++				}
++			},
++		},
++		{
++			name: "a pytest tier that writes no JUnit file is no verdict",
++			prepare: func(_ *testing.T, c *attemptCase) {
++				c.run.tier.Counter, c.run.tier.Results = gateslot.CounterPytest, gateslot.ResultsJUnit
++				c.command("true")
++			},
++			check: noVerdict("no JUnit XML file of at most 32 MiB"),
++		},
+ 		{
+ 			name: "a memory guard kill is printed and marks the result",
+ 			prepare: func(_ *testing.T, c *attemptCase) {
+diff --git a/internal/gatecli/farmattempt_test.go b/internal/gatecli/farmattempt_test.go
+index 247fff7f3..ce1267bd0 100644
+--- a/internal/gatecli/farmattempt_test.go
++++ b/internal/gatecli/farmattempt_test.go
+@@ -118,6 +118,20 @@ func TestFarmRunRequest(t *testing.T) {
+ 			got.Commands, commands, got.TimeoutSeconds, got.BuildKey, reason, wantCommands)
+ 	}
+ 
++	// A junit tier's command holds the gate's word ahead of its quoted args, and its build's line holds none.
++	junitRun := run
++	junitRun.tier.Command, junitRun.tier.Results = "pytest {args}", gateslot.ResultsJUnit
++	junitRun.args = []string{"-k", "a b"}
++	got, _, reason = farmRunRequest(context.Background(), junitRun, env, request, build, treeDir, identity)
++	wantJUnitCommands := []farmwire.TierCommand{
++		{Line: "dotnet build All.sln", Dir: "/farm/tree/sln", Env: []string{"SHADOW=b", "OUT=/farm/tree/out"}},
++		{Line: `pytest --junit-xml="$LYM_JUNIT_FILE" '-k' 'a b'`, Dir: "/farm/tree/sub"},
++	}
++	if reason != "" || !reflect.DeepEqual(got.Commands, wantJUnitCommands) || !got.JUnitResults {
++		t.Errorf("farmRunRequest(junit tier with a build) = commands %+v, JUnitResults %t, reason %q; want %+v, JUnitResults true and no reason",
++			got.Commands, got.JUnitResults, reason, wantJUnitCommands)
++	}
++
+ 	run.invocations = []invocation{{dir: other}}
+ 	got, _, reason = farmRunRequest(context.Background(), run, env, request, farmBuildStep{}, treeDir, identity)
+ 	if !strings.Contains(reason, other) || len(got.Commands) != 0 {
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index 9240ff0a5..4ebb70716 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -104,7 +104,9 @@
+ // With the farm on, a `lym gate test` call in a hub starts the listener unless one is live, draining or not.
+ // A start that fails prints its cause, and the call goes on.
+ // Such a call may send a tier run that takes its own slots, runs no `--copies` and holds no `-overlay` flag to the farm.
+-// Its tier must count with `go-json`, or with `vstest` asking for no TRX file and running one invocation at most.
++// Its tier must count with `go-json`, `vstest` or `pytest`.
++// A `vstest` tier asks for no TRX file and runs one invocation at most.
++// A `pytest` tier runs one invocation at most, and its JUnit XML file comes back from the farm.
+ // The tier must not set `gate.tiers.<tier>.memory_mb`, and a `shared_build` run of the build alone stays local.
+ // The hub's `gate.scoper` names the language of its farm runs: .NET under `dotnet` and Go under any other.
+ // A tier with `gate.tiers.<tier>.farm: false` stays on this machine unless the call's own `--host` names the farm,
+diff --git a/internal/gatecli/farmresults.go b/internal/gatecli/farmresults.go
+new file mode 100644
+index 000000000..26ff6b356
+--- /dev/null
++++ b/internal/gatecli/farmresults.go
+@@ -0,0 +1,112 @@
++// farmresults.go holds the JUnit XML file a farm attempt receives from the farm in chunks,
++// and the output that takes both the run's console output and those chunks.
++
++package gatecli
++
++import (
++	"fmt"
++	"os"
++	"path/filepath"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymtemp"
++)
++
++// farmResultsFile is the JUnit XML file of one farm attempt, written from the chunks the farm sends.
++// The file is incomplete once a chunk does not start where the earlier ones ended.
++// It is incomplete too once a chunk takes the file past farmwire.MaxResultsFileBytes.
++// That chunk and every later one are dropped.
++// It is not safe for concurrent use.
++type farmResultsFile struct {
++	// path is where the file is written.
++	path string
++	// dir is the temp directory the file lies in, which discard removes; empty when the caller named the file.
++	dir  string
++	file *os.File
++	// written is the number of bytes the file holds so far.
++	written    int64
++	incomplete bool
++	// ended says the chunk marked Last was written.
++	ended bool
++}
++
++// newFarmResultsFile returns a farmResultsFile that writes callerFile.
++// When callerFile is empty it writes gate.xml in a fresh temp directory.
++func newFarmResultsFile(callerFile string) (*farmResultsFile, error) {
++	if callerFile != "" {
++		return &farmResultsFile{path: callerFile}, nil
++	}
++	dir, err := lymtemp.MkdirTemp("gate-pytest-")
++	if err != nil {
++		return nil, fmt.Errorf("make the directory for the farm's results file: %w", err)
++	}
++	return &farmResultsFile{path: filepath.Join(dir, junitFileName), dir: dir}, nil
++}
++
++// ReceiveResults implements gateslot.FarmResultsReceiver by writing chunk at the end of the file.
++// A chunk that leaves the file incomplete is dropped and gives no error, so the run still finishes with its result.
++// It returns an error only when writing the file fails.
++func (f *farmResultsFile) ReceiveResults(chunk farmwire.ResultsChunk) error {
++	if f.incomplete || f.ended {
++		return nil
++	}
++	if chunk.Offset != f.written || f.written+int64(len(chunk.Data)) > farmwire.MaxResultsFileBytes {
++		f.incomplete = true
++		return nil
++	}
++	if f.file == nil {
++		file, err := os.Create(f.path)
++		if err != nil {
++			return fmt.Errorf("create the farm's results file: %w", err)
++		}
++		f.file = file
++	}
++	if _, err := f.file.Write(chunk.Data); err != nil {
++		return fmt.Errorf("write the farm's results file: %w", err)
++	}
++	f.written += int64(len(chunk.Data))
++	if chunk.Last {
++		f.ended = true
++		return f.closeFile()
++	}
++	return nil
++}
++
++// complete reports whether the chunks made the whole file: in order from offset 0, ending in the one marked Last.
++// It closes the file.
++func (f *farmResultsFile) complete() bool {
++	if err := f.closeFile(); err != nil {
++		logger.Warn("gate test: could not close the farm's results file", "path", f.path, "cause", err)
++		return false
++	}
++	return f.ended && !f.incomplete
++}
++
++// closeFile closes the file when it is open.
++func (f *farmResultsFile) closeFile() error {
++	if f.file == nil {
++		return nil
++	}
++	err := f.file.Close()
++	f.file = nil
++	return err
++}
++
++// discard closes the file and removes the temp directory made for it; a file the caller named stays.
++func (f *farmResultsFile) discard() {
++	_ = f.closeFile()
++	if f.dir == "" {
++		return
++	}
++	if err := os.RemoveAll(f.dir); err != nil {
++		logger.Warn("gate test: could not remove the farm's results directory", "dir", f.dir, "cause", err)
++	}
++}
++
++// farmResultsOutput is the output of a farm run of a tier with a results file.
++// The counter takes the run's console output, and the file takes its results chunks.
++type farmResultsOutput struct {
++	counter
++	*farmResultsFile
++}
+diff --git a/internal/gatecli/farmresults_test.go b/internal/gatecli/farmresults_test.go
+new file mode 100644
+index 000000000..50b90cb2a
+--- /dev/null
++++ b/internal/gatecli/farmresults_test.go
+@@ -0,0 +1,56 @@
++// farmresults_test.go covers how a farm attempt joins the chunks of the farm's results file.
++
++package gatecli
++
++import (
++	"os"
++	"path/filepath"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestFarmResultsFile(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name         string
++		chunks       []farmwire.ResultsChunk
++		wantComplete bool
++		// wantContent is the file's content, checked only for a complete file.
++		wantContent string
++	}{
++		{"ChunksInOrderJoinIntoTheFile", []farmwire.ResultsChunk{{Offset: 0, Data: []byte("ab")}, {Offset: 2, Data: []byte("cd"), Last: true}}, true, "abcd"},
++		{"AnEmptyLastChunkEndsAnEmptyFile", []farmwire.ResultsChunk{{Offset: 0, Last: true}}, true, ""},
++		{"AGapLeavesTheFileIncomplete", []farmwire.ResultsChunk{{Offset: 0, Data: []byte("ab")}, {Offset: 5, Data: []byte("cd"), Last: true}}, false, ""},
++		{"ChunksAfterAGapAreDropped", []farmwire.ResultsChunk{{Offset: 0, Data: []byte("ab")}, {Offset: 5, Data: []byte("x")}, {Offset: 2, Data: []byte("cd"), Last: true}}, false, ""},
++		{"AChunkPastTheCapLeavesTheFileIncomplete", []farmwire.ResultsChunk{{Offset: 0, Data: make([]byte, farmwire.MaxResultsFileBytes+1), Last: true}}, false, ""},
++		{"ChunksWithNoLastOneLeaveTheFileIncomplete", []farmwire.ResultsChunk{{Offset: 0, Data: []byte("ab")}}, false, ""},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			path := filepath.Join(t.TempDir(), "gate.xml")
++			file := &farmResultsFile{path: path}
++
++			for _, chunk := range tt.chunks {
++				if err := file.ReceiveResults(chunk); err != nil {
++					t.Fatalf("ReceiveResults(offset %d, %d bytes) error = %v; want nil", chunk.Offset, len(chunk.Data), err)
++				}
++			}
++
++			if got := file.complete(); got != tt.wantComplete {
++				t.Fatalf("complete() = %t; want %t", got, tt.wantComplete)
++			}
++			if !tt.wantComplete {
++				return
++			}
++			content, err := os.ReadFile(path)
++			if err != nil || string(content) != tt.wantContent {
++				t.Errorf("results file = %q, error %v; want %q", content, err, tt.wantContent)
++			}
++		})
++	}
++}
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index 91b517efe..8ff3448ba 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -150,6 +150,7 @@ func farmLanguage(scoper string) farmwire.Language {
+ // The tier must count with `go-json`, or with `vstest`.
+ // A vstest tier must ask for no TRX results file, which the farm would keep.
+ // It must also run at most one invocation, since the farm counts the output of every invocation together.
++// A `results: junit` tier of the pytest counter must run at most one invocation too, since one file holds one run.
+ // It must have no memory cap, and it must run a test: a run of the shared build alone stays local.
+ // A tier kept off the farm goes only when the call's own --host names the farm, or the call is an upkeep call with none.
+ // The call's own words must hold no `-overlay` flag, whose file and the files it names are on this machine alone.
+@@ -183,6 +184,8 @@ func farmBar(cfg gateslot.Config, run tierRun, e *execution) string {
+ 		return tierKeyName(tier, tierResultsLeaf) + " asks for a results file, which the farm would keep"
+ 	case run.tier.Counter == counterVSTest && len(run.invocations) > 1:
+ 		return fmt.Sprintf("the run has %d invocations, and the farm counts the output of every invocation together", len(run.invocations))
++	case run.tier.Results == gateslot.ResultsJUnit && len(run.invocations) > 1:
++		return fmt.Sprintf("the run has %d invocations, and one results file would hold the runs of every invocation", len(run.invocations))
+ 	case run.buildOnly:
+ 		return "the run builds only, since its scope selected no test class, and the build alone runs on this machine"
+ 	case run.tier.MemoryMB != 0:
+diff --git a/internal/gatecli/farmroute_test.go b/internal/gatecli/farmroute_test.go
+index ccba1a520..fdd505152 100644
+--- a/internal/gatecli/farmroute_test.go
++++ b/internal/gatecli/farmroute_test.go
+@@ -57,6 +57,9 @@ func TestFarmBar(t *testing.T) {
+ 		{"a go-json tier with two invocations goes", on, nil, "", false, goJSON, 2, false, "", "", "", ""},
+ 		{"a vstest tier with a TRX results file stays local", on, nil, "", false, gateslot.Tier{Counter: counterVSTest, Results: gateslot.ResultsTRX}, 1, false, "", "", "",
+ 			"gate.tiers.tier0.results asks for a results file, which the farm would keep"},
++		{"a junit tier with one invocation goes", on, nil, "", false, gateslot.Tier{Counter: gateslot.CounterPytest, Results: gateslot.ResultsJUnit}, 1, false, "", "", "", ""},
++		{"a junit tier with two invocations stays local", on, nil, "", false, gateslot.Tier{Counter: gateslot.CounterPytest, Results: gateslot.ResultsJUnit}, 2, false, "", "", "",
++			"the run has 2 invocations, and one results file would hold the runs of every invocation"},
+ 		{"a shared-build tier goes", on, nil, "", false, gateslot.Tier{Counter: counterVSTest, SharedBuild: true}, 1, false, "", "", "", ""},
+ 		{"a shared-build run of the build alone stays local", on, nil, "", false, gateslot.Tier{Counter: counterVSTest, SharedBuild: true}, 0, true, "", "", "",
+ 			"the run builds only, since its scope selected no test class, and the build alone runs on this machine"},
+diff --git a/internal/gatecli/invocationresults.go b/internal/gatecli/invocationresults.go
+new file mode 100644
+index 000000000..55edbd83f
+--- /dev/null
++++ b/internal/gatecli/invocationresults.go
+@@ -0,0 +1,112 @@
++// invocationresults.go holds the results file one invocation of a tier run asks its test runner for:
++// where it is made before the command, how it is read into the counter after it, and when it is removed.
++
++package gatecli
++
++import (
++	"os"
++	"path/filepath"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymtemp"
++)
++
++// junitFileName is the name of the JUnit XML file the gate asks for in a temp directory of its own.
++const junitFileName = "gate.xml"
++
++// invocationResults is the results file handling of one invocation of a tier run.
++// The zero value holds no results file and no counter that reads one.
++// Its finish then only returns the exit code it is given.
++type invocationResults struct {
++	// tier is the name of the tier whose invocation this is, for the log lines.
++	tier string
++	// vstest is the run's vstest counter, nil for any other counter.
++	vstest *vstestCounter
++	// pytest is the run's pytest counter, nil for any other counter.
++	pytest *pytestCounter
++	// dir is the temp directory holding the invocation's results files, empty when the invocation has none.
++	dir string
++	// junitFile is the JUnit XML file the invocation's command writes, empty for a tier that asks for none.
++	junitFile string
++}
++
++// startInvocationResults prepares the results of one invocation of run, which counter will read.
++// A vstest counter's invocation opens first, with or without a results file,
++// so a summary or a failure block the last invocation left open ends here.
++// A tier with `results: trx` opens the invocation's {args} with vstestResultsArgs over a fresh temp directory.
++// A tier with `results: junit` opens them with the one word `--junit-xml=<file>`.
++// The file is run.junitFile when the caller set one, and otherwise gate.xml in a fresh temp directory.
++// It refuses nothing: a call whose own args hold a word the gate owns is refused before the run.
++// It returns the args the command renders with, which are run.args unchanged for any other tier.
++// A directory that cannot be made is logged.
++// A vstest run then keeps its console counts, and a pytest run fails for want of a results file.
++func startInvocationResults(run tierRun, counter counter) (invocationResults, []string) {
++	results := invocationResults{tier: tierName(run.number)}
++	results.vstest, _ = counter.(*vstestCounter)
++	results.pytest, _ = counter.(*pytestCounter)
++	if results.vstest != nil {
++		results.vstest.startInvocation()
++	}
++	switch run.tier.Results {
++	case gateslot.ResultsTRX:
++		made, err := lymtemp.MkdirTemp("gate-vstest-")
++		if err != nil {
++			logger.Warn("gate test: could not make the vstest results directory; the console counts stand", "tier", results.tier, "cause", err)
++			return results, run.args
++		}
++		results.dir = made
++		return results, append(vstestResultsArgs(made), run.args...)
++	case gateslot.ResultsJUnit:
++		results.junitFile = run.junitFile
++		if results.junitFile == "" {
++			made, err := lymtemp.MkdirTemp("gate-pytest-")
++			if err != nil {
++				logger.Warn("gate test: could not make the pytest results directory; the run has no results file", "tier", results.tier, "cause", err)
++				return results, run.args
++			}
++			results.dir = made
++			results.junitFile = filepath.Join(made, junitFileName)
++		}
++		return results, append([]string{junitXMLArg + results.junitFile}, run.args...)
++	}
++	return results, run.args
++}
++
++// finish reads the results of the invocation whose command ended with exit into counter, and removes what it made.
++// It flushes counter first.
++// A last console line without a newline is still pending, and would count on top of the file's results.
++// The vstest results files then replace the counts and failures the console output gave.
++// The pytest results file gives the counts and failures of a pytest run.
++// It returns the exit code the tier is judged by.
++// That is exit for a vstest invocation, and the counter's judgment of exit for a pytest invocation.
++// A JUnit file the caller named stays.
++func (r invocationResults) finish(counter counter, exit int) int {
++	if r.dir == "" && r.junitFile == "" && r.pytest == nil {
++		return exit
++	}
++	if err := counter.Flush(); err != nil {
++		logger.Warn("gate test: could not flush the tier's output", "tier", r.tier, "cause", err)
++	}
++	if r.vstest != nil && r.dir != "" {
++		if results, read := readTRXResults(r.dir); read {
++			r.vstest.replaceInvocation(results)
++		}
++	}
++	if r.pytest != nil {
++		exit = r.pytest.readInvocation(r.junitFile, exit)
++	}
++	r.discard()
++	return exit
++}
++
++// discard removes the results directory of an invocation, doing nothing when it made none.
++// A command that was never run leaves it unread.
++func (r invocationResults) discard() {
++	if r.dir == "" {
++		return
++	}
++	if err := os.RemoveAll(r.dir); err != nil {
++		logger.Warn("gate test: could not remove the results directory", "dir", r.dir, "cause", err)
++	}
++}
+diff --git a/internal/gatecli/junit.go b/internal/gatecli/junit.go
+new file mode 100644
+index 000000000..466129c66
+--- /dev/null
++++ b/internal/gatecli/junit.go
+@@ -0,0 +1,94 @@
++// junit.go reads the JUnit XML results file a pytest tier's invocation writes.
++// The tier's counts and failures come from a file the gate asked for.
++// They never come from console text, whose shape plugins and verbosity change.
++
++package gatecli
++
++import (
++	"encoding/xml"
++	"fmt"
++	"os"
++)
++
++// junitResults is what one JUnit XML results file reports.
++type junitResults struct {
++	counts   tierCounts
++	failures []runFailure
++}
++
++// junitFile is the part of a JUnit XML results file the gate reads.
++// The root is a testsuites element holding testsuite elements, or in older pytest a testsuite element itself.
++type junitFile struct {
++	Suites []junitSuite    `xml:"testsuite"`
++	Cases  []junitTestCase `xml:"testcase"`
++}
++
++// junitSuite is one testsuite element of a JUnit XML results file.
++type junitSuite struct {
++	Cases []junitTestCase `xml:"testcase"`
++}
++
++// junitTestCase is one testcase element, the result of one test or of one collection failure.
++type junitTestCase struct {
++	Classname string        `xml:"classname,attr"`
++	Name      string        `xml:"name,attr"`
++	Failure   *junitProblem `xml:"failure"`
++	Error     *junitProblem `xml:"error"`
++	Skipped   *struct{}     `xml:"skipped"`
++}
++
++// junitProblem is a failure or error element: the cause a test or a collection failed with.
++type junitProblem struct {
++	Message string `xml:"message,attr"`
++	Text    string `xml:",chardata"`
++}
++
++// readJUnitResults decodes the JUnit XML file at path and counts its test cases.
++// A test case holding a failure or error element counts as failed, one holding a skipped element as skipped,
++// and any other as passed.
++// A failed test is named by its node, `<classname>.<name>`.
++// When the classname is empty, as pytest writes a collection error, the name is `<name>` alone.
++// It keeps the first failureKeptLines non-empty lines of the element's message and text, and counts the rest.
++// It returns an error for a file that cannot be read or decoded.
++func readJUnitResults(path string) (junitResults, error) {
++	data, err := os.ReadFile(path)
++	if err != nil {
++		return junitResults{}, err
++	}
++	var file junitFile
++	if err := xml.Unmarshal(data, &file); err != nil {
++		return junitResults{}, fmt.Errorf("decode %s: %w", path, err)
++	}
++	cases := file.Cases
++	for _, suite := range file.Suites {
++		cases = append(cases, suite.Cases...)
++	}
++	var results junitResults
++	for _, testCase := range cases {
++		results.counts.discovered++
++		problem := testCase.Failure
++		if problem == nil {
++			problem = testCase.Error
++		}
++		switch {
++		case problem != nil:
++			results.counts.failed++
++			lines := nonEmptyLines(problem.Message, problem.Text)
++			kept := min(len(lines), failureKeptLines)
++			results.failures = append(results.failures, runFailure{test: testCase.node(), lines: lines[:kept], dropped: len(lines) - kept})
++		case testCase.Skipped != nil:
++			results.counts.skipped++
++		default:
++			results.counts.passed++
++		}
++	}
++	return results, nil
++}
++
++// node returns the name the failure report gives the test case.
++func (c junitTestCase) node() string {
++	if c.Classname == "" {
++		return c.Name
++	}
++	return c.Classname + "." + c.Name
++}
+diff --git a/internal/gatecli/junit_integration_test.go b/internal/gatecli/junit_integration_test.go
+new file mode 100644
+index 000000000..2a05b5d61
+--- /dev/null
++++ b/internal/gatecli/junit_integration_test.go
+@@ -0,0 +1,196 @@
++// junit_integration_test.go pins the recordings the JUnit reader is tested on to a real pytest's output.
++// It runs the real `python3 -m pytest` over a copy of the fixture suite.
++
++package gatecli
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"flag"
++	"fmt"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"slices"
++	"strconv"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// recordJUnit makes TestPytestJUnitContract write each fresh file over its recording instead of comparing.
++// It rewrites sources.txt too.
++var recordJUnit = flag.Bool("record-junit", false, "rewrite the pytest JUnit recordings and their sources from a real pytest run")
++
++const (
++	junitRecordingsDir = "testdata/junit"
++	junitSourcesFile   = "sources.txt"
++	pytestSuiteDir     = "testdata/pytestsuite"
++	// junitSourceSeparator splits the fields of one line of sources.txt.
++	junitSourceSeparator = " | "
++)
++
++// pytestRecordings are the JUnit recordings: the file each is kept in and the pytest arguments that produce it.
++var pytestRecordings = []struct {
++	file string
++	args []string
++}{
++	{"passed.xml", []string{"test_passing.py"}},
++	{"failed.xml", []string{"test_failing.py"}},
++	{"collection-error.xml", []string{"test_broken.py"}},
++	{"no-tests.xml", []string{"test_passing.py", "-k", "nothing_matches"}},
++}
++
++// TestPytestJUnitContract runs a real pytest over the fixture suite.
++// It compares what the JUnit reader reads from pytest's files with what it reads from the recordings,
++// and the exit codes with the ones sources.txt names.
++// With -record-junit it rewrites the recordings and sources.txt instead.
++// It skips when python3 or its pytest module is missing.
++func TestPytestJUnitContract(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	python, err := exec.LookPath("python3")
++	if err != nil {
++		t.Skip("python3 is not on PATH")
++	}
++	version, err := runPytest(t, python, t.TempDir(), "--version")
++	if err != nil {
++		t.Skip("pytest is not installed for python3: " + version)
++	}
++	version = strings.TrimSpace(version)
++
++	suite := t.TempDir()
++	copyPytestSuite(t, suite)
++	fresh := t.TempDir()
++
++	var sources []string
++	wantExit := map[string]int{}
++	if !*recordJUnit {
++		wantExit = recordedExitCodes(t)
++	}
++	for _, recording := range pytestRecordings {
++		freshFile := filepath.Join(fresh, recording.file)
++		args := append([]string{"-p", "no:cacheprovider", "--junit-xml=" + freshFile}, recording.args...)
++		_, runErr := runPytest(t, python, suite, args...)
++		exit := 0
++		if runErr != nil {
++			var exitErr *exec.ExitError
++			if !errors.As(runErr, &exitErr) {
++				t.Fatalf("pytest %v: %v", recording.args, runErr)
++			}
++			exit = exitErr.ExitCode()
++		}
++
++		recorded := filepath.Join(junitRecordingsDir, recording.file)
++		if *recordJUnit {
++			data, err := os.ReadFile(freshFile)
++			if err != nil {
++				t.Fatalf("pytest %v wrote no JUnit file: %v", recording.args, err)
++			}
++			if err := os.WriteFile(recorded, data, 0o644); err != nil {
++				t.Fatal(err)
++			}
++			sources = append(sources, strings.Join([]string{
++				recording.file,
++				"python3 -m pytest " + strings.Join(recording.args, " "),
++				fmt.Sprintf("exit %d", exit),
++				time.Now().UTC().Format(time.DateOnly),
++				version,
++			}, junitSourceSeparator))
++			continue
++		}
++
++		if want := wantExit[recording.file]; exit != want {
++			t.Errorf("pytest %v exit = %d; want %d, which %s names", recording.args, exit, want, junitSourcesFile)
++		}
++		got, err := readJUnitResults(freshFile)
++		if err != nil {
++			t.Errorf("readJUnitResults(fresh %s) = %v; want the file pytest wrote read", recording.file, err)
++			continue
++		}
++		want, err := readJUnitResults(recorded)
++		if err != nil {
++			t.Errorf("readJUnitResults(%s) = %v; want the recording read", recorded, err)
++			continue
++		}
++		if got.counts != want.counts {
++			t.Errorf("%s counts = %+v; want the recording's %+v", recording.file, got.counts, want.counts)
++		}
++		if gotNames, wantNames := failedTestNames(got), failedTestNames(want); !slices.Equal(gotNames, wantNames) {
++			t.Errorf("%s failed tests = %q; want the recording's %q", recording.file, gotNames, wantNames)
++		}
++	}
++	if *recordJUnit {
++		content := strings.Join(sources, "\n") + "\n"
++		if err := os.WriteFile(filepath.Join(junitRecordingsDir, junitSourcesFile), []byte(content), 0o644); err != nil {
++			t.Fatal(err)
++		}
++	}
++}
++
++// failedTestNames returns the names of the failed tests of results, in order.
++func failedTestNames(results junitResults) []string {
++	var names []string
++	for _, failure := range results.failures {
++		names = append(names, failure.test)
++	}
++	return names
++}
++
++// recordedExitCodes reads, per recording file, the exit code sources.txt names.
++func recordedExitCodes(t *testing.T) map[string]int {
++	t.Helper()
++	data, err := os.ReadFile(filepath.Join(junitRecordingsDir, junitSourcesFile))
++	if err != nil {
++		t.Fatal(err)
++	}
++	codes := map[string]int{}
++	for _, line := range nonEmptyLines(string(data)) {
++		fields := strings.Split(line, junitSourceSeparator)
++		if len(fields) < 3 {
++			t.Fatalf("%s line %q; want file, command, exit code, date and version", junitSourcesFile, line)
++		}
++		code, err := strconv.Atoi(strings.TrimPrefix(fields[2], "exit "))
++		if err != nil {
++			t.Fatalf("%s line %q names no exit code: %v", junitSourcesFile, line, err)
++		}
++		codes[fields[0]] = code
++	}
++	return codes
++}
++
++// runPytest runs `python -m pytest args` in dir, with no bytecode written, and returns its combined output.
++func runPytest(t *testing.T, python, dir string, args ...string) (string, error) {
++	t.Helper()
++	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
++	defer cancel()
++	cmd := exec.CommandContext(ctx, python, append([]string{"-m", "pytest"}, args...)...)
++	cmd.Dir = dir
++	cmd.Env = append(os.Environ(), "PYTHONDONTWRITEBYTECODE=1")
++	var output bytes.Buffer
++	cmd.Stdout, cmd.Stderr = &output, &output
++	err := cmd.Run()
++	return output.String(), err
++}
++
++// copyPytestSuite copies the fixture suite into dir, so pytest leaves no cache or bytecode in the tree.
++func copyPytestSuite(t *testing.T, dir string) {
++	t.Helper()
++	entries, err := os.ReadDir(pytestSuiteDir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, entry := range entries {
++		data, err := os.ReadFile(filepath.Join(pytestSuiteDir, entry.Name()))
++		if err != nil {
++			t.Fatal(err)
++		}
++		if err := os.WriteFile(filepath.Join(dir, entry.Name()), data, 0o644); err != nil {
++			t.Fatal(err)
++		}
++	}
++}
+diff --git a/internal/gatecli/junit_test.go b/internal/gatecli/junit_test.go
+new file mode 100644
+index 000000000..9616545a5
+--- /dev/null
++++ b/internal/gatecli/junit_test.go
+@@ -0,0 +1,84 @@
++// junit_test.go covers reading the JUnit XML results files of a pytest invocation into counts and failed tests.
++// It reads recordings and a temporary file and starts no process.
++
++package gatecli
++
++import (
++	"os"
++	"path/filepath"
++	"testing"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestReadJUnitResults(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	notXML := filepath.Join(t.TempDir(), "not-xml.xml")
++	if err := os.WriteFile(notXML, []byte("this is not xml"), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	bareSuite := filepath.Join(t.TempDir(), "bare-suite.xml")
++	if err := os.WriteFile(bareSuite, []byte(`<testsuite name="pytest"><testcase classname="a" name="b"><failure message="boom" /></testcase></testsuite>`), 0o644); err != nil {
++		t.Fatal(err)
++	}
++
++	tests := []struct {
++		name         string
++		path         string
++		wantCounts   tierCounts
++		wantFailures []runFailure
++		wantErr      bool
++	}{
++		{"Passed", "testdata/junit/passed.xml", tierCounts{discovered: 3, passed: 2, skipped: 1}, nil, false},
++		{
++			"Failed", "testdata/junit/failed.xml", tierCounts{discovered: 2, passed: 1, failed: 1},
++			[]runFailure{{test: "test_failing.test_breaks", lines: []string{
++				"AssertionError: first line of the message",
++				"second line of the message",
++				"assert False",
++				"def test_breaks():",
++				">       assert False, \"first line of the message\\nsecond line of the message\"",
++				"E       AssertionError: first line of the message",
++				"E         second line of the message",
++				"E       assert False",
++				"test_failing.py:6: AssertionError",
++			}}},
++			false,
++		},
++		{
++			"CollectionError", "testdata/junit/collection-error.xml", tierCounts{discovered: 1, failed: 1},
++			[]runFailure{{test: "test_broken", lines: []string{
++				"collection failure",
++				"ImportError while importing test module '/work/test_broken.py'.",
++				"Hint: make sure your test modules/packages have valid Python names.",
++				"Traceback:",
++				"test_broken.py:1: in <module>",
++				"import module_that_does_not_exist",
++				"E   ModuleNotFoundError: No module named 'module_that_does_not_exist'",
++			}}},
++			false,
++		},
++		{"NoTests", "testdata/junit/no-tests.xml", tierCounts{}, nil, false},
++		{"BareTestsuiteRoot", bareSuite, tierCounts{discovered: 1, failed: 1}, []runFailure{{test: "a.b", lines: []string{"boom"}}}, false},
++		{"NoXML", notXML, tierCounts{}, nil, true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, err := readJUnitResults(tt.path)
++			if (err != nil) != tt.wantErr {
++				t.Fatalf("readJUnitResults(%s) error = %v; want error %v", tt.path, err, tt.wantErr)
++			}
++			if got.counts != tt.wantCounts {
++				t.Errorf("readJUnitResults(%s) counts = %+v; want %+v", tt.path, got.counts, tt.wantCounts)
++			}
++			if diff := cmp.Diff(tt.wantFailures, got.failures, cmp.AllowUnexported(runFailure{})); diff != "" {
++				t.Errorf("readJUnitResults(%s) failures mismatch (-want +got):\n%s", tt.path, diff)
++			}
++		})
++	}
++}
+diff --git a/internal/gatecli/pytestcounter.go b/internal/gatecli/pytestcounter.go
+new file mode 100644
+index 000000000..2e9f268aa
+--- /dev/null
++++ b/internal/gatecli/pytestcounter.go
+@@ -0,0 +1,143 @@
++// pytestcounter.go counts a pytest tier's run from the JUnit XML files its invocations write.
++// The counter passes the console output through and reads none of it.
++
++package gatecli
++
++import (
++	"fmt"
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
++)
++
++// junitXMLArg opens the word that asks pytest for the JUnit XML file the gate reads.
++const junitXMLArg = "--junit-xml="
++
++// pytestNoTestsExit is the exit code pytest ends with when it collected no test.
++const pytestNoTestsExit = 5
++
++// pytestExitMeanings name the pytest exit codes that say why a run ended other than by failed tests.
++var pytestExitMeanings = map[int]string{2: "an interrupt", 3: "an internal error", 4: "a usage error"}
++
++// unreadJUnitFile is a JUnit XML file an invocation was meant to write and the gate could not read.
++type unreadJUnitFile struct {
++	path  string
++	cause error
++}
++
++// pytestCounter passes every line through and parses none.
++// Its counts and failures come only from the JUnit XML files readInvocation reads, one per invocation, added up.
++type pytestCounter struct {
++	lines    lineReader
++	counts   tierCounts
++	failures []runFailure
++	// exits holds the non-zero exit codes readInvocation judged, in order.
++	exits []int
++	// unread holds the files readInvocation could not read, in order.
++	unread []unreadJUnitFile
++}
++
++// readInvocation adds the counts and failures of the JUnit XML file at path, which one invocation wrote.
++// exit is the invocation's exit code, and it returns the code the invocation is judged by.
++// A file that was read judges the code by judgedPytestExit.
++// A file that is missing or cannot be decoded keeps the code, and turns 0 and 5 into 1, so the tier fails.
++// It records one cause per unread file.
++// It also records one per code that failed the invocation other than the 1 an unread file gives.
++// RunMessages returns them.
++func (c *pytestCounter) readInvocation(path string, exit int) int {
++	results, err := readJUnitResults(path)
++	c.lines.mu.Lock()
++	defer c.lines.mu.Unlock()
++	if err != nil {
++		c.unread = append(c.unread, unreadJUnitFile{path: path, cause: err})
++		if exit == 0 || exit == pytestNoTestsExit {
++			return 1
++		}
++		c.recordExit(exit)
++		return exit
++	}
++	c.counts.discovered += results.counts.discovered
++	c.counts.passed += results.counts.passed
++	c.counts.failed += results.counts.failed
++	c.counts.skipped += results.counts.skipped
++	c.failures = append(c.failures, results.failures...)
++	judged := judgedPytestExit(exit, results)
++	c.recordExit(judged)
++	return judged
++}
++
++// recordExit keeps exit among the exits the run's messages name, unless it is 0.
++func (c *pytestCounter) recordExit(exit int) {
++	if exit != 0 {
++		c.exits = append(c.exits, exit)
++	}
++}
++
++// judgedPytestExit returns the exit code a pytest invocation is judged by, given the file it wrote.
++// Exit code 5, which pytest ends with when it collected no test, reads as 0 when the file holds no test.
++// Every other code stands.
++func judgedPytestExit(exit int, results junitResults) int {
++	if exit == pytestNoTestsExit && results.counts.discovered == 0 {
++		return 0
++	}
++	return exit
++}
++
++// RunMessages returns the lines naming why the run's invocations failed, as the tier named tier ran them:
++// each exit code that failed an invocation, then each JUnit file that could not be read.
++func (c *pytestCounter) RunMessages(tier string) []string {
++	c.lines.mu.Lock()
++	defer c.lines.mu.Unlock()
++	var messages []string
++	for _, exit := range c.exits {
++		message := fmt.Sprintf("gate test: pytest of %s exited with code %d", tier, exit)
++		if meaning, named := pytestExitMeanings[exit]; named {
++			message += ", " + meaning
++		}
++		messages = append(messages, message)
++	}
++	for _, file := range c.unread {
++		messages = append(messages, fmt.Sprintf("gate test: %s wrote no readable JUnit XML file at %s: %v", tier, file.path, file.cause))
++	}
++	return messages
++}
++
++func (c *pytestCounter) Write(p []byte) (int, error) { return c.lines.Write(p) }
++
++func (c *pytestCounter) Flush() error { return c.lines.Flush() }
++
++func (c *pytestCounter) Counts() tierCounts {
++	c.lines.mu.Lock()
++	defer c.lines.mu.Unlock()
++	return c.counts
++}
++
++// TestsRun returns nil: a pytest run reports no per-package counts.
++func (c *pytestCounter) TestsRun() map[string]int { return nil }
++
++// Launches returns nil: a pytest run reports no per-package launch timing.
++func (c *pytestCounter) Launches() []gateslot.PackageLaunch { return nil }
++
++// PackageTimes returns nil: a pytest run reports no per-package time.
++func (c *pytestCounter) PackageTimes() map[string]packageTime { return nil }
++
++// Failures returns a copy of the failed tests the JUnit files reported, in file order.
++func (c *pytestCounter) Failures() []runFailure {
++	c.lines.mu.Lock()
++	defer c.lines.mu.Unlock()
++	return slices.Clone(c.failures)
++}
++
++// Unparsed returns nil: a pytest run's console output is never parsed.
++func (c *pytestCounter) Unparsed() []string { return nil }
++
++// Unfinished returns nil: a pytest run reports no start event of a test.
++func (c *pytestCounter) Unfinished() map[string][]string { return nil }
++
++// ToolSkips returns nil: a JUnit file gives no reason a test skipped for a missing program.
++func (c *pytestCounter) ToolSkips() []toolSkip { return nil }
++
++// handle runs under the line reader's lock.
++func (c *pytestCounter) handle(line []byte, terminated bool) error {
++	return c.lines.passThrough(line, terminated)
++}
+diff --git a/internal/gatecli/testdata/junit/collection-error.xml b/internal/gatecli/testdata/junit/collection-error.xml
+new file mode 100644
+index 000000000..c1cf7bcc2
+--- /dev/null
++++ b/internal/gatecli/testdata/junit/collection-error.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="0" skipped="0" tests="1" time="0.012" timestamp="2026-12-05T14:30:00.000000+00:00" hostname="rebuilt"><testcase classname="" name="test_broken" time="0.000"><error message="collection failure">ImportError while importing test module '/work/test_broken.py'.
++Hint: make sure your test modules/packages have valid Python names.
++Traceback:
++test_broken.py:1: in &lt;module&gt;
++    import module_that_does_not_exist
++E   ModuleNotFoundError: No module named 'module_that_does_not_exist'</error></testcase></testsuite></testsuites>
+diff --git a/internal/gatecli/testdata/junit/failed.xml b/internal/gatecli/testdata/junit/failed.xml
+new file mode 100644
+index 000000000..68331e7fa
+--- /dev/null
++++ b/internal/gatecli/testdata/junit/failed.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2" time="0.010" timestamp="2026-12-05T14:30:00.000000+00:00" hostname="rebuilt"><testcase classname="test_failing" name="test_holds" time="0.000" /><testcase classname="test_failing" name="test_breaks" time="0.001"><failure message="AssertionError: first line of the message&#10;second line of the message&#10;assert False">def test_breaks():
++&gt;       assert False, "first line of the message\nsecond line of the message"
++E       AssertionError: first line of the message
++E         second line of the message
++E       assert False
++
++test_failing.py:6: AssertionError</failure></testcase></testsuite></testsuites>
+diff --git a/internal/gatecli/testdata/junit/no-tests.xml b/internal/gatecli/testdata/junit/no-tests.xml
+new file mode 100644
+index 000000000..72cef6785
+--- /dev/null
++++ b/internal/gatecli/testdata/junit/no-tests.xml
+@@ -0,0 +1 @@
++<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="0" time="0.004" timestamp="2026-12-05T14:30:00.000000+00:00" hostname="rebuilt"></testsuite></testsuites>
+diff --git a/internal/gatecli/testdata/junit/passed.xml b/internal/gatecli/testdata/junit/passed.xml
+new file mode 100644
+index 000000000..c80cb8abf
+--- /dev/null
++++ b/internal/gatecli/testdata/junit/passed.xml
+@@ -0,0 +1 @@
++<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="1" tests="3" time="0.008" timestamp="2026-12-05T14:30:00.000000+00:00" hostname="rebuilt"><testcase classname="test_passing" name="test_adds" time="0.000" /><testcase classname="test_passing" name="test_joins" time="0.000" /><testcase classname="test_passing" name="test_skipped" time="0.000"><skipped type="pytest.skip" message="skipped on purpose">/work/test_passing.py:12: skipped on purpose</skipped></testcase></testsuite></testsuites>
+diff --git a/internal/gatecli/testdata/junit/sources.txt b/internal/gatecli/testdata/junit/sources.txt
+new file mode 100644
+index 000000000..5fb504468
+--- /dev/null
++++ b/internal/gatecli/testdata/junit/sources.txt
+@@ -0,0 +1,4 @@
++passed.xml | python3 -m pytest test_passing.py | exit 0 | 2026-12-05 | pytest 9.1.1, rebuilt without a pytest run, from the output format of _pytest/junitxml.py
++failed.xml | python3 -m pytest test_failing.py | exit 1 | 2026-12-05 | pytest 9.1.1, rebuilt without a pytest run, from the output format of _pytest/junitxml.py
++collection-error.xml | python3 -m pytest test_broken.py | exit 2 | 2026-12-05 | pytest 9.1.1, rebuilt without a pytest run, from the output format of _pytest/junitxml.py
++no-tests.xml | python3 -m pytest test_passing.py -k nothing_matches | exit 5 | 2026-12-05 | pytest 9.1.1, rebuilt without a pytest run, from the output format of _pytest/junitxml.py
+diff --git a/internal/gatecli/testdata/pytestsuite/test_broken.py b/internal/gatecli/testdata/pytestsuite/test_broken.py
+new file mode 100644
+index 000000000..c7080f189
+--- /dev/null
++++ b/internal/gatecli/testdata/pytestsuite/test_broken.py
+@@ -0,0 +1,5 @@
++import module_that_does_not_exist
++
++
++def test_never_collected():
++    assert module_that_does_not_exist
+diff --git a/internal/gatecli/testdata/pytestsuite/test_failing.py b/internal/gatecli/testdata/pytestsuite/test_failing.py
+new file mode 100644
+index 000000000..0a025e77d
+--- /dev/null
++++ b/internal/gatecli/testdata/pytestsuite/test_failing.py
+@@ -0,0 +1,6 @@
++def test_holds():
++    assert True
++
++
++def test_breaks():
++    assert False, "first line of the message\nsecond line of the message"
+diff --git a/internal/gatecli/testdata/pytestsuite/test_passing.py b/internal/gatecli/testdata/pytestsuite/test_passing.py
+new file mode 100644
+index 000000000..ecbe0a3d4
+--- /dev/null
++++ b/internal/gatecli/testdata/pytestsuite/test_passing.py
+@@ -0,0 +1,14 @@
++import pytest
++
++
++def test_adds():
++    assert 1 + 1 == 2
++
++
++def test_joins():
++    assert "a" + "b" == "ab"
++
++
++@pytest.mark.skip(reason="skipped on purpose")
++def test_skipped():
++    assert False
+diff --git a/internal/gatecli/tierrun.go b/internal/gatecli/tierrun.go
+index daea0a379..ce285cbd1 100644
+--- a/internal/gatecli/tierrun.go
++++ b/internal/gatecli/tierrun.go
+@@ -30,7 +30,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/impactset"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+-	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+ )
+@@ -731,10 +730,8 @@ func retryTier(ctx context.Context, stderr io.Writer, tier string, delay time.Du
+ // and the memory guard watches its test binaries, when the request turns it on.
+ // A tier with memory_mb runs each command under that cap, and a command that cannot be started under it is a refusal.
+ // A kill at that cap, or at the session's cap a tier without one keeps, is among the stops.
+-// A tier with `results: trx` opens each invocation's {args} with vstestResultsArgs over a fresh temp directory.
+ // It refuses a call whose own args hold a results directory or a trx logger, since the gate owns those words.
+-// Once the command ends, the counter reads its whole output.
+-// The results files there then replace the counts and failures its console output gave, and the directory is removed.
++// Each invocation's results file is made and read by startInvocationResults and its finish.
+ // After each passing invocation it hands notice the line of noTestNotice, when that line is not empty.
+ // It returns that exit code, the commands it rendered, what the guards stopped,
+ // and a refusal when a command could not be run at all.
+@@ -798,23 +795,10 @@ func runInvocations(ctx context.Context, run tierRun, counter counter, env []str
+ // and a refusal when the command could not be run at all.
+ // After a passing command it hands notice the line of noTestNotice, when that line is not empty.
+ func runCommandStep(ctx context.Context, run tierRun, step commandStep, inv invocation, dir string, counter counter, guards gaterun.Guards, request testRequest, notice func(string)) (command string, exit int, stops gaterun.Stops, refusal string) {
+-	args, resultsDir := run.args, ""
+-	// A summary or a failure block the last invocation left open ends here, with or without a results file.
+-	vstest, _ := counter.(*vstestCounter)
+-	if vstest != nil {
+-		vstest.startInvocation()
+-	}
+-	if run.tier.Results == gateslot.ResultsTRX {
+-		if made, err := lymtemp.MkdirTemp("gate-vstest-"); err != nil {
+-			logger.Warn("gate test: could not make the vstest results directory; the console counts stand", "tier", tierName(run.number), "cause", err)
+-		} else {
+-			resultsDir = made
+-			args = append(vstestResultsArgs(made), run.args...)
+-		}
+-	}
+-	command, err := renderTierCommand(step.number, step.tier, step.targets, step.testTargets, inv.terms, args)
++	results, args := startInvocationResults(run, counter)
++	command, err := renderTierCommand(step.number, step.tier, step.targets, step.testTargets, inv.terms, "", args)
+ 	if err != nil {
+-		removeResultsDir(resultsDir)
++		results.discard()
+ 		return "", 0, gaterun.Stops{}, err.Error()
+ 	}
+ 	discoveredBefore := counter.Counts().discovered
+@@ -828,16 +812,7 @@ func runCommandStep(ctx context.Context, run tierRun, step commandStep, inv invo
+ 	runErr := outcome.WaitErr
+ 	exit = gaterun.TierExitCode(runErr)
+ 	logger.Info("gate test: tier command ended", "tier", tierName(run.number), "exit", exit, "error", runErr, "memory_cap_kill", outcome.CapKilled, "session_cap_kill", outcome.CarriedCapKilled)
+-	if resultsDir != "" {
+-		// A last console line without a newline is still pending, and would count on top of the file's results.
+-		if err := counter.Flush(); err != nil {
+-			logger.Warn("gate test: could not flush the tier's output", "tier", tierName(run.number), "cause", err)
+-		}
+-		if results, read := readTRXResults(resultsDir); read {
+-			vstest.replaceInvocation(results)
+-		}
+-		removeResultsDir(resultsDir)
+-	}
++	exit = results.finish(counter, exit)
+ 	if errors.Is(runErr, proc.ErrMemoryCap) && ctx.Err() == nil {
+ 		if run.tier.MemoryMB == 0 {
+ 			return command, 0, gaterun.Stops{}, gaterun.ScopeStartRefusal("the command of "+tierName(run.number), dir, runErr)
+@@ -856,16 +831,6 @@ func runCommandStep(ctx context.Context, run tierRun, step commandStep, inv invo
+ 	return command, 0, gaterun.Stops{}, ""
+ }
+ 
+-// removeResultsDir removes a vstest invocation's results directory, doing nothing for an empty dir.
+-func removeResultsDir(dir string) {
+-	if dir == "" {
+-		return
+-	}
+-	if err := os.RemoveAll(dir); err != nil {
+-		logger.Warn("gate test: could not remove the vstest results directory", "dir", dir, "cause", err)
+-	}
+-}
+-
+ // noTestNotice returns the line of a passing `vstest` invocation whose output reported no test, or "" for any other.
+ // discovered is the number of tests the invocation's output reported, and dir is its run directory.
+ // A test project that sets IsTestProject false unless an MSBuild property is passed builds and exits 0 this way,
+diff --git a/internal/gatecli/tierrun_test.go b/internal/gatecli/tierrun_test.go
+index 2b9502d3a..225c71c69 100644
+--- a/internal/gatecli/tierrun_test.go
++++ b/internal/gatecli/tierrun_test.go
+@@ -651,6 +651,108 @@ func TestRunTierNoTestNotice(t *testing.T) {
+ 	}
+ }
+ 
++// TestRunTierReadsTheJUnitFile pins how a pytest tier is counted from the JUnit XML file the gate asks for.
++// The tier's command copies a recording into the file the gate's word names, when the row has one, and exits with a code.
++func TestRunTierReadsTheJUnitFile(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	if runtime.GOOS == "windows" {
++		t.Skip("the tier command is a POSIX shell case")
++	}
++
++	tests := []struct {
++		name string
++		// recording is the file of testdata/junit the command copies, "" for a command that writes none.
++		recording string
++		exit      int
++		// namedFile makes the run write to a file the test names, which must stay after counting.
++		namedFile    bool
++		wantExit     int
++		wantCounts   [4]int
++		wantFailures []string
++		// wantCauses may name the file as {file}.
++		wantCauses []string
++	}{
++		{name: "APassingFileCountsItsTests", recording: "passed.xml", wantCounts: [4]int{3, 2, 0, 1}},
++		{
++			name: "AFailedTestIsNamedWithTheExitCode", recording: "failed.xml", exit: 1, wantExit: 1,
++			wantCounts: [4]int{2, 1, 1, 0}, wantFailures: []string{"test_failing.test_breaks"},
++			wantCauses: []string{"gate test: pytest of tier0 exited with code 1"},
++		},
++		{
++			name: "ACollectionErrorCountsAsAFailedTestNamedByItsNode", recording: "collection-error.xml", exit: 2, wantExit: 2,
++			wantCounts: [4]int{1, 0, 1, 0}, wantFailures: []string{"test_broken"},
++			wantCauses: []string{"gate test: pytest of tier0 exited with code 2, an interrupt"},
++		},
++		{name: "ARunThatCollectedNoTestPasses", recording: "no-tests.xml", exit: 5},
++		{
++			name: "AMissingFileFailsTheRunNamingIt", namedFile: true, wantExit: 1,
++			wantCauses: []string{"gate test: tier0 wrote no readable JUnit XML file at {file}: open {file}: no such file or directory"},
++		},
++		{name: "AFileTheCallerNamedStaysAfterCounting", recording: "passed.xml", namedFile: true, wantCounts: [4]int{3, 2, 0, 1}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			dir := t.TempDir()
++			copyRecording := ":"
++			if tt.recording != "" {
++				recording, err := filepath.Abs(filepath.Join("testdata", "junit", tt.recording))
++				if err != nil {
++					t.Fatal(err)
++				}
++				copyRecording = "cp '" + recording + "' \"${a#--junit-xml=}\""
++			}
++			command := "for a in {args}; do case \"$a\" in --junit-xml=*) " + copyRecording + ";; esac; done; exit " + fmt.Sprint(tt.exit)
++			file := filepath.Join(dir, "named.xml")
++			run := tierRun{
++				number:      0,
++				tier:        gateslot.Tier{Command: command, Counter: gateslot.CounterPytest, Results: gateslot.ResultsJUnit, TimeoutMin: 1},
++				invocations: []invocation{{dir: dir}},
++			}
++			if tt.namedFile {
++				run.junitFile = file
++			}
++			request := testRequest{root: dir, stderr: io.Discard, timeoutUnit: 30 * time.Second, pipeWaitDelay: defaultPipeWaitDelay}
++
++			result := runTier(context.Background(), io.Discard, run, []string{"PATH=" + os.Getenv("PATH")}, request)
++
++			if result.refusal != "" {
++				t.Fatalf("runTier() refusal = %q; want none", result.refusal)
++			}
++			wantOutcome := "passed"
++			if tt.wantExit != 0 {
++				wantOutcome = "failed"
++			}
++			record := result.record
++			if record.ExitCode != tt.wantExit || record.Outcome != wantOutcome {
++				t.Errorf("runTier() record exit = %d, outcome = %q; want %d, %q", record.ExitCode, record.Outcome, tt.wantExit, wantOutcome)
++			}
++			if got := [4]int{record.Discovered, record.Passed, record.Failed, record.Skipped}; got != tt.wantCounts {
++				t.Errorf("runTier() record discovered, passed, failed, skipped = %v; want %v", got, tt.wantCounts)
++			}
++			var failures []string
++			for _, failure := range record.Failures {
++				failures = append(failures, failure.Test)
++			}
++			if !slices.Equal(failures, tt.wantFailures) {
++				t.Errorf("runTier() record failures = %q; want %q", failures, tt.wantFailures)
++			}
++			var wantCauses []string
++			for _, cause := range tt.wantCauses {
++				wantCauses = append(wantCauses, strings.ReplaceAll(cause, "{file}", file))
++			}
++			if !slices.Equal(result.causes, wantCauses) {
++				t.Errorf("runTier() causes = %q; want %q", result.causes, wantCauses)
++			}
++			_, statErr := os.Stat(file)
++			if kept := statErr == nil; kept != (tt.namedFile && tt.recording != "") {
++				t.Errorf("the named file kept = %v after the run; want it kept exactly when the command wrote it", kept)
++			}
++		})
++	}
++}
++
+ // A `Total tests:` summary one invocation leaves open takes no outcome line of the next, on a tier with no results file.
+ func TestRunTierEndsAVSTestSummaryWithItsInvocation(t *testing.T) {
+ 	tiergate.Require(t, 0)
+diff --git a/internal/gatecli/tiers.go b/internal/gatecli/tiers.go
+index 7dc831f9b..02c48e4a1 100644
+--- a/internal/gatecli/tiers.go
++++ b/internal/gatecli/tiers.go
+@@ -50,6 +50,10 @@ type tierRun struct {
+ 	invocations []invocation
+ 	// args are the words that fill the command's {args}.
+ 	args []string
++	// junitFile is the file the gate's `--junit-xml` word of a `results: junit` tier names, and it stays after counting.
++	// A tier run leaves it empty to have the gate write the file into a temp directory it removes.
++	// Every invocation writes the same file, so a caller sets it only for a run of one invocation.
++	junitFile string
+ 	// guardStep marks the run of a tier's command over the guard tests of the files that belong to that tier.
+ 	guardStep bool
+ 	// vetStep marks the run of `go vet` under a tier's build tag over a --card scope's packages.
+@@ -448,7 +452,8 @@ func ranWhole(runs []tierRun, number int, sc scope) bool {
+ // The renderings are ANDed together and with the terms ORed together.
+ // Those `--filter` words then leave {args}, since `dotnet test` refuses a second `--filter`.
+ // A placeholder the command does not hold is not added, so terms given to a command without {filter} filter nothing.
+-func renderTierCommand(number int, tier gateslot.Tier, targets, testTargets, terms, args []string) (string, error) {
++// gateWord is shell text put verbatim at the front of {args}, outside the quoting the args get; "" puts nothing.
++func renderTierCommand(number int, tier gateslot.Tier, targets, testTargets, terms []string, gateWord string, args []string) (string, error) {
+ 	var callerFilters []string
+ 	if strings.Contains(tier.Command, "{filter}") {
+ 		args, callerFilters = takeCallerFilters(args)
+@@ -465,6 +470,9 @@ func renderTierCommand(number int, tier gateslot.Tier, targets, testTargets, ter
+ 	if err != nil {
+ 		return "", err
+ 	}
++	if gateWord != "" {
++		quotedArgs = slices.Insert(quotedArgs, 0, gateWord)
++	}
+ 	filter := ""
+ 	if strings.Contains(tier.Command, "{filter}") {
+ 		if filter, err = filterArgument(runtime.GOOS, number, tier, callerFilters, terms); err != nil {
+diff --git a/internal/gatecli/tiers_unix_test.go b/internal/gatecli/tiers_unix_test.go
+index 9f076f213..0202fcf93 100644
+--- a/internal/gatecli/tiers_unix_test.go
++++ b/internal/gatecli/tiers_unix_test.go
+@@ -23,9 +23,11 @@ func TestRenderTierCommand(t *testing.T) {
+ 		targets     []string
+ 		testTargets []string
+ 		terms       []string
++		gateWord    string
+ 		args        []string
+ 		want        string
+ 	}{
++		{name: "a gate word stands unquoted ahead of the quoted args", command: "pytest {args}", gateWord: `--junit-xml="$LYM_JUNIT_FILE"`, args: []string{"-k", "a b"}, want: `pytest --junit-xml="$LYM_JUNIT_FILE" '-k' 'a b'`},
+ 		{name: "the test targets fill {test_targets} beside the targets", command: "go vet {targets} && go test {test_targets}", targets: []string{"./a", "./b"}, testTargets: []string{"./a"}, want: "go vet './a' './b' && go test './a'"},
+ 		{name: "each target and arg is quoted", command: "run {targets} -- {args}", targets: []string{"./a b", "it's"}, args: []string{"-run", "^(X|Y)$"}, want: `run './a b' 'it'\''s' -- '-run' '^(X|Y)$'`},
+ 		{name: "parallel is filled", command: "make -j{parallel}", targets: []string{"x"}, want: "make -j3"},
+@@ -54,7 +56,7 @@ func TestRenderTierCommand(t *testing.T) {
+ 	for _, tc := range tests {
+ 		t.Run(tc.name, func(t *testing.T) {
+ 			t.Parallel()
+-			got, err := renderTierCommand(2, gateslot.Tier{Command: tc.command, Filter: tc.filter, Parallel: 3, TestTimeoutMin: 25}, tc.targets, tc.testTargets, tc.terms, tc.args)
++			got, err := renderTierCommand(2, gateslot.Tier{Command: tc.command, Filter: tc.filter, Parallel: 3, TestTimeoutMin: 25}, tc.targets, tc.testTargets, tc.terms, tc.gateWord, tc.args)
+ 			if err != nil {
+ 				t.Fatalf("renderTierCommand() error = %v", err)
+ 			}
+diff --git a/internal/gatecli/trx.go b/internal/gatecli/trx.go
+index 9e507bd41..f310e8439 100644
+--- a/internal/gatecli/trx.go
++++ b/internal/gatecli/trx.go
+@@ -46,33 +46,36 @@ type trxRunInfo struct {
+ }
+ 
+ // resultsArgsRefusal returns the refusal of a call whose own args hold a word the gate owns for the tier numbered number.
+-// Only a tier with results: trx owns such words.
++// Only a tier with a results file owns such words.
++// A `results: trx` tier owns its directory and logger, and a `results: junit` tier its JUnit option.
+ // It returns "" for a call that holds none.
+ func resultsArgsRefusal(number int, tier gateslot.Tier, args []string) string {
+-	if tier.Results != gateslot.ResultsTRX {
+-		return ""
+-	}
+-	word := conflictingResultsWord(args)
++	word := conflictingResultsWord(tier.Results, args)
+ 	if word == "" {
+ 		return ""
+ 	}
+ 	return fmt.Sprintf("gate test: the words after \"--\" hold %s, which the gate sets itself because %s reads its results file; way forward: drop %s from the words after \"--\", then re-run the same command", word, tierName(number), word)
+ }
+ 
+-// conflictingResultsWord returns the first word of args that sets the results directory or a trx logger, or "" for none.
+-// The gate owns those words for a tier that reads a results file,
++// conflictingResultsWord returns the first word of args that the gate owns for a tier with the given results value.
++// It returns "" when there is none.
++// A `results: trx` tier owns the results directory and a trx logger,
+ // and a call's own copy could move the file out of the gate's directory.
+ // A logger word keeps its value, as `--logger trx;LogFileName=a.trx`.
+-func conflictingResultsWord(args []string) string {
++// A `results: junit` tier owns `--junit-xml` and `--junitxml`, alone or with `=<value>`.
++// A tier with any other results value owns none.
++func conflictingResultsWord(results string, args []string) string {
+ 	for i, arg := range args {
+ 		name, value, joined := arg, "", false
+ 		if cut := strings.IndexAny(arg, "=:"); cut >= 0 {
+ 			name, value, joined = arg[:cut], arg[cut+1:], true
+ 		}
+-		switch name {
+-		case "--results-directory":
++		switch {
++		case results == gateslot.ResultsJUnit && (name == "--junit-xml" || name == "--junitxml"):
+ 			return arg
+-		case "--logger", "-l":
++		case results == gateslot.ResultsTRX && name == "--results-directory":
++			return arg
++		case results == gateslot.ResultsTRX && (name == "--logger" || name == "-l"):
+ 			word := arg
+ 			if !joined && i+1 < len(args) {
+ 				value, word = args[i+1], arg+" "+args[i+1]
+@@ -176,8 +179,12 @@ func nonEmptyLines(texts ...string) []string {
+ }
+ 
+ // resultsFileLines returns one line per run-level message the results files of c's run reported, naming tier.
++// For a pytest counter they are the lines of why its invocations failed, an unreadable JUnit file among them.
+ // It returns nil for a counter that reads no results file.
+ func resultsFileLines(c counter, tier string) []string {
++	if pytest, ok := c.(*pytestCounter); ok {
++		return pytest.RunMessages(tier)
++	}
+ 	vstest, ok := c.(*vstestCounter)
+ 	if !ok {
+ 		return nil
+diff --git a/internal/gatecli/trx_test.go b/internal/gatecli/trx_test.go
+index 1cf835f23..16df3a674 100644
+--- a/internal/gatecli/trx_test.go
++++ b/internal/gatecli/trx_test.go
+@@ -133,6 +133,7 @@ func TestResultsArgsRefusal(t *testing.T) {
+ 			"way forward: drop " + word + " from the words after \"--\", then re-run the same command"
+ 	}
+ 	trxTier := gateslot.Tier{Results: gateslot.ResultsTRX}
++	junitTier := gateslot.Tier{Results: gateslot.ResultsJUnit}
+ 	tests := []struct {
+ 		name string
+ 		tier gateslot.Tier
+@@ -147,6 +148,11 @@ func TestResultsArgsRefusal(t *testing.T) {
+ 		{name: "a console logger is not refused", tier: trxTier, args: []string{"--logger", "console;verbosity=detailed"}},
+ 		{name: "a runtime option is not refused", tier: trxTier, args: []string{"-r", "linux-x64"}},
+ 		{name: "a tier that reads no results file refuses nothing", tier: gateslot.Tier{}, args: []string{"--results-directory", "/elsewhere"}},
++		{name: "a junit option", tier: junitTier, args: []string{"--junit-xml", "out.xml"}, want: refusal("--junit-xml")},
++		{name: "a joined junit option", tier: junitTier, args: []string{"--junit-xml=out.xml"}, want: refusal("--junit-xml=out.xml")},
++		{name: "the other junit spelling", tier: junitTier, args: []string{"--junitxml=out.xml"}, want: refusal("--junitxml=out.xml")},
++		{name: "a junit tier lets a trx logger word pass", tier: junitTier, args: []string{"--logger", "trx"}},
++		{name: "a trx tier lets a junit option pass", tier: trxTier, args: []string{"--junit-xml=out.xml"}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/gateslot/config_test.go b/internal/gateslot/config_test.go
+index b00128e83..72fd920c5 100644
+--- a/internal/gateslot/config_test.go
++++ b/internal/gateslot/config_test.go
+@@ -421,8 +421,8 @@ func TestLoadConfig(t *testing.T) {
+ 		{"tier without command", baseKeys + `tiers: {tier0: {timeout_min: 5, counter: vstest}}`, Config{}, `config key "gate.tiers.tier0.command": missing; want the shell command a run executes` + fixIt},
+ 		{"tier without timeout_min", baseKeys + `tiers: {tier0: {command: x, counter: vstest}}`, Config{}, `config key "gate.tiers.tier0.timeout_min": missing; want at least 1` + fixIt},
+ 		{"tier with timeout_min 0", baseKeys + `tiers: {tier0: {command: x, timeout_min: 0, counter: vstest}}`, Config{}, `config key "gate.tiers.tier0.timeout_min": 0; want at least 1` + fixIt},
+-		{"tier without counter", baseKeys + `tiers: {tier0: {command: x, timeout_min: 5}}`, Config{}, `config key "gate.tiers.tier0.counter": missing; want go-json or vstest` + fixIt},
+-		{"tier with an unknown counter", baseKeys + `tiers: {tier0: {command: x, timeout_min: 5, counter: tap}}`, Config{}, `config key "gate.tiers.tier0.counter": "tap"; want go-json or vstest` + fixIt},
++		{"tier without counter", baseKeys + `tiers: {tier0: {command: x, timeout_min: 5}}`, Config{}, `config key "gate.tiers.tier0.counter": missing; want go-json, vstest or pytest` + fixIt},
++		{"tier with an unknown counter", baseKeys + `tiers: {tier0: {command: x, timeout_min: 5, counter: tap}}`, Config{}, `config key "gate.tiers.tier0.counter": "tap"; want go-json, vstest or pytest` + fixIt},
+ 		{"command with {targets} and no all_targets", baseKeys + `tiers: {tier0: {command: "go test {targets}", timeout_min: 5, counter: go-json}}`, Config{}, `config key "gate.tiers.tier0.all_targets": missing; want the targets of a whole run, since the command holds {targets} or {test_targets}` + fixIt},
+ 		{"command with {test_targets} alone and no all_targets", baseKeys + `tiers: {tier0: {command: "go test {test_targets}", timeout_min: 5, counter: go-json}}`, Config{}, `config key "gate.tiers.tier0.all_targets": missing; want the targets of a whole run, since the command holds {targets} or {test_targets}` + fixIt},
+ 		{"tier with parallel 0", baseKeys + `tiers: {tier0: {command: x, timeout_min: 5, counter: vstest, parallel: 0}}`, Config{}, `config key "gate.tiers.tier0.parallel": 0; want at least 1` + fixIt},
+@@ -494,7 +494,16 @@ inert_paths: ["*.md", "docs/*"]
+ 				c.Tiers["tier0"] = Tier{Command: "dotnet test {args}", Parallel: 1, TimeoutMin: 5, Counter: "vstest", Slots: 1, Results: ResultsTRX}
+ 			}), "",
+ 		},
+-		{"results other than trx", baseKeys + `tiers: {tier0: {command: "dotnet test {args}", results: xml, timeout_min: 5, counter: vstest}}`, Config{}, `config key "gate.tiers.tier0.results": "xml"; want trx or no results` + fixIt},
++		{"results other than trx", baseKeys + `tiers: {tier0: {command: "dotnet test {args}", results: xml, timeout_min: 5, counter: vstest}}`, Config{}, `config key "gate.tiers.tier0.results": "xml"; want trx, junit or no results` + fixIt},
++		{
++			"results junit loads on a pytest tier whose command holds {args}", baseKeys + `tiers: {tier0: {command: "python3 -m pytest {args}", results: junit, timeout_min: 5, counter: pytest}}`,
++			hubWith(func(c *Config) {
++				c.Tiers["tier0"] = Tier{Command: "python3 -m pytest {args}", Parallel: 1, TimeoutMin: 5, Counter: CounterPytest, Slots: 1, Results: ResultsJUnit}
++			}), "",
++		},
++		{"a pytest tier with no results", baseKeys + `tiers: {tier0: {command: "python3 -m pytest {args}", timeout_min: 5, counter: pytest}}`, Config{}, `config key "gate.tiers.tier0.counter": "pytest", but no results junit is set; want results junit, since the counts come from the JUnit XML file the gate asks pytest for` + fixIt},
++		{"results junit on a vstest tier", baseKeys + `tiers: {tier0: {command: "dotnet test {args}", results: junit, timeout_min: 5, counter: vstest}}`, Config{}, `config key "gate.tiers.tier0.results": "junit", but the counter is "vstest"; want counter pytest or no results` + fixIt},
++		{"results junit on a command with no {args}", baseKeys + `tiers: {tier0: {command: "python3 -m pytest", results: junit, timeout_min: 5, counter: pytest}}`, Config{}, `config key "gate.tiers.tier0.results": "junit", but the command holds no {args}; want {args} in the command, where the gate puts the option that writes the results file, or no results` + fixIt},
+ 		{"results trx on a go-json tier", baseKeys + `tiers: {tier0: {command: "go test {args}", results: trx, timeout_min: 5, counter: go-json}}`, Config{}, `config key "gate.tiers.tier0.results": "trx", but the counter is "go-json"; want counter vstest or no results` + fixIt},
+ 		{"results trx on a command with no {args}", baseKeys + `tiers: {tier0: {command: "dotnet test", results: trx, timeout_min: 5, counter: vstest}}`, Config{}, `config key "gate.tiers.tier0.results": "trx", but the command holds no {args}; want {args} in the command, where the gate puts the options that write the results file, or no results` + fixIt},
+ 		{"build without command", baseKeys + "build: {dir: x, timeout_min: 5}\n", Config{}, `config key "gate.build.command": missing; want the shell command the build runs` + fixIt},
+diff --git a/internal/gateslot/farmlease.go b/internal/gateslot/farmlease.go
+index 23aa0df79..be5203c1c 100644
+--- a/internal/gateslot/farmlease.go
++++ b/internal/gateslot/farmlease.go
+@@ -94,6 +94,14 @@ func (l *FarmLease) Release() error {
+ 	return l.close()
+ }
+ 
++// FarmResultsReceiver is an output of FarmLease.Run that takes the run's results file.
++// The file arrives as chunks in order from offset 0, the last marked, all before Run returns the run's result.
++type FarmResultsReceiver interface {
++	// ReceiveResults takes one chunk of the file.
++	// An error ends the run, and Run returns it as the output's error.
++	ReceiveResults(chunk farmwire.ResultsChunk) error
++}
++
+ // farmRunEnd is how the listener's side of a run ended; its zero value is a connection that just ended.
+ type farmRunEnd struct {
+ 	result  *farmwire.RunResult
+@@ -105,6 +113,8 @@ type farmRunEnd struct {
+ 
+ // Run starts request under the lease with the tree that tree writes.
+ // It copies the run's output to output and returns the farm's result with true.
++// A run whose request asks for its results file receives it ahead of the result.
++// An output that implements FarmResultsReceiver takes the file; any other output drops its chunks.
+ // It reports false with no error for a run that ended with no result.
+ // A *FarmRefusal says the lease was withdrawn before the run started.
+ // An error of tree's own is returned as it is, with no result.
+@@ -166,7 +176,9 @@ func (l *FarmLease) receive(output io.Writer) farmRunEnd {
+ }
+ 
+ // readRun copies the run's output to output until the run ends, and returns how it ended.
++// It hands the run's results chunks to output when output takes them.
+ func (l *FarmLease) readRun(output io.Writer) farmRunEnd {
++	receiver, takesResults := output.(FarmResultsReceiver)
+ 	for {
+ 		var message farmwire.SocketMessage
+ 		if err := l.decoder.Decode(&message); err != nil {
+@@ -177,6 +189,12 @@ func (l *FarmLease) readRun(output io.Writer) farmRunEnd {
+ 			if _, err := output.Write(message.Data); err != nil {
+ 				return farmRunEnd{outputErr: err}
+ 			}
++		case farmwire.FrameResultsChunk:
++			if takesResults && message.ResultsChunk != nil {
++				if err := receiver.ReceiveResults(*message.ResultsChunk); err != nil {
++					return farmRunEnd{outputErr: err}
++				}
++			}
+ 		case farmwire.FrameRunEnd:
+ 			return farmRunEnd{result: message.RunResult}
+ 		case farmwire.FrameRunCancel:
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index 92d83d4a5..c475ddaa5 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -12,11 +12,12 @@ package_budget_exempt: []
+ 
+ # The hub's test tiers, keyed tier0, tier1, and so on; the template declares none.
+ # A tier is written whole with one flow mapping: lym config gate --set 'tiers.tier0={command: "go test -json {targets} {args}", all_targets: ./..., timeout_min: 60, counter: go-json}'
+-# A gate.tiers.<tier> entry holds command (with {targets}, {test_targets}, {parallel}, {args} and {test_timeout} placeholders; {test_targets} is {targets} narrowed to the packages holding a test of the tier, for go test), timeout_min (at least 1) and counter (go-json or vstest), and all_targets when the command holds {targets} or {test_targets}.
++# A gate.tiers.<tier> entry holds command (with {targets}, {test_targets}, {parallel}, {args} and {test_timeout} placeholders; {test_targets} is {targets} narrowed to the packages holding a test of the tier, for go test), timeout_min (at least 1) and counter (go-json, vstest or pytest), and all_targets when the command holds {targets} or {test_targets}.
+ # It may also hold about, dir (absolute or relative to the worktree root, the base drift.capture.dir uses too; default the worktree's anchor; a hub write refuses one that is no existing directory in the prime), env, parallel (at least 1, default 1), covers (lower tier numbers whose tests its run executes too), slots (a count of at least 1, or all; default 1), prebuilt_lym and manual (true keeps a tier above tier0 out of lym gate test --upto, so it runs only when --tier names it).
+ # More keys: filter (the tier's own test-filter expression, allowed only when the command holds {filter}), shared_build (true runs the hub's gate.build step first, once per call on this machine, and once per call on the farm, as the first command of the call's first such run sent there), carry (false keeps a green run from being carried over an unchanged tree; default true), test_timeout_min (the minutes {test_timeout} renders as, such as 20m for go test -timeout {test_timeout}, at least 1, allowed only when the command holds {test_timeout}; default 20), memory_mb (the megabytes the tier's command may hold with every process it starts, its builds and test binaries together, before the kernel kills the largest of them and the run fails; at least 1; default no cap of the tier's own, so the command keeps the cap of the session that runs it; on a host whose user manager cannot cap a scope, each process gets memory_mb alone as its data segment limit, nothing is killed and no cap line prints), test_cache (true lets go test keep and reuse the tier's test results instead of running every test with -count=1, each tier under a cache entry of its own; a tier whose covers names this one runs each package whose tests all belong to this tier under this tier's command and env, so it reuses the same results, when this tier's command holds {targets} and {args}, bar an invocation whose packages would all go so, which runs unsplit under the covering tier's command; a carry: false or manual tier, the billed tier, a --no-carry call, a --copies call and a call of a gate key with reuse: false still run with -count=1; only with counter go-json; default false) and farm (false keeps the tier's runs on the calling machine whatever beam.gate_host says, while a call's --host farm, or a call of the upkeep key with no --host, still sends them to the farm; default true).
+ # A tier may hold gate.tiers.<tier>.diff_only: true, which makes a gate key of scope all run it under the go scoper over the impacted set of the diff from the merge base with the parent branch, never over the whole tree; such a call runs it whole only when that set cannot be derived, when its command takes no targets or under --no-carry; refused beside gate.tiers.<tier>.carry: false; default false; it fits a tier whose tests reach a network service, listed on gate.gates.finalize so it runs only on a landing whose change reaches them.
+ # A tier with counter vstest and {args} in its command may hold results: trx, which makes the gate put the options that write a TRX results file at the front of {args} and take the run's counts, failed tests and a crashed test host's cause from that file; a call's own words after -- may then hold no results directory and no trx logger.
++# A tier with counter pytest must set results: junit and hold {args} in its command; the gate then puts --junit-xml=<file> at the front of {args} and takes the run's counts and failed tests, collection errors included, from that file; a call's own words after -- may then hold no --junit-xml or --junitxml option.
+ # Inside the mapping a value holding a brace, comma or bracket is a double-quoted string.
+ # One key of a declared tier is set alone with its dotted path: lym config gate --set tiers.tier0.env.LYM_TEST_TIER=0
+ tiers: {}
+diff --git a/internal/gateslot/tiers.go b/internal/gateslot/tiers.go
+index 103cfa73d..ce9b5895d 100644
+--- a/internal/gateslot/tiers.go
++++ b/internal/gateslot/tiers.go
+@@ -36,11 +36,14 @@ type Tier struct {
+ 	TimeoutMin int
+ 	// TestTimeoutMin is the per-binary bound the {test_timeout} placeholder renders, in minutes; 0 when there is none.
+ 	TestTimeoutMin int
+-	// Counter names how the command's output is counted: go-json or vstest.
++	// Counter names how the command's output is counted: go-json, vstest or CounterPytest.
+ 	Counter string
+-	// Results is ResultsTRX or empty.
+-	// ResultsTRX makes the gate ask the command for a TRX results file, which then decides the run's counts and failures.
+-	// It fits only a vstest tier whose command holds {args}, where the gate puts the options that write the file.
++	// Results is ResultsTRX, ResultsJUnit or empty.
++	// Either value makes the gate ask the command for a results file.
++	// That file then decides the run's counts and failures.
++	// ResultsTRX fits only a vstest tier and ResultsJUnit only a CounterPytest tier.
++	// Each needs {args} in its command, where the gate puts the options that write the file.
++	// A CounterPytest tier must set ResultsJUnit.
+ 	Results string
+ 	// Covers lists lower tier numbers whose tests this tier's run executes too.
+ 	Covers []int
+@@ -116,6 +119,12 @@ const TestTargetsPlaceholder = "{test_targets}"
+ // ResultsTRX is the Tier.Results value that makes the gate ask a vstest tier for a TRX results file.
+ const ResultsTRX = "trx"
+ 
++// ResultsJUnit is the Tier.Results value that makes the gate ask a pytest tier for a JUnit XML results file.
++const ResultsJUnit = "junit"
++
++// CounterPytest is the Tier.Counter value that counts a run from the JUnit XML file pytest writes.
++const CounterPytest = "pytest"
++
+ // HoldsTargets reports whether command takes a run's targets, through {targets} or TestTargetsPlaceholder.
+ func HoldsTargets(command string) bool {
+ 	return strings.Contains(command, "{targets}") || strings.Contains(command, TestTargetsPlaceholder)
+@@ -302,11 +311,11 @@ func decodeTier(key string, number int, file tierFile) (Tier, error) {
+ 		tier.MemoryMB = *file.MemoryMB
+ 	}
+ 	switch tier.Counter {
+-	case "go-json", "vstest":
++	case "go-json", "vstest", CounterPytest:
+ 	case "":
+-		return Tier{}, refuse("counter", "missing; want go-json or vstest")
++		return Tier{}, refuse("counter", "missing; want go-json, vstest or pytest")
+ 	default:
+-		return Tier{}, refuse("counter", fmt.Sprintf("%q; want go-json or vstest", tier.Counter))
++		return Tier{}, refuse("counter", fmt.Sprintf("%q; want go-json, vstest or pytest", tier.Counter))
+ 	}
+ 	if tier.TestCache && tier.Counter != "go-json" {
+ 		return Tier{}, refuse("test_cache", fmt.Sprintf("true, but the counter is %q; want counter go-json, whose go test keeps the result cache, or no test_cache", tier.Counter))
+@@ -323,8 +332,18 @@ func decodeTier(key string, number int, file tierFile) (Tier, error) {
+ 		if !strings.Contains(tier.Command, "{args}") {
+ 			return Tier{}, refuse("results", fmt.Sprintf("%q, but the command holds no {args}; want {args} in the command, where the gate puts the options that write the results file, or no results", tier.Results))
+ 		}
++	case ResultsJUnit:
++		if tier.Counter != CounterPytest {
++			return Tier{}, refuse("results", fmt.Sprintf("%q, but the counter is %q; want counter %s or no results", tier.Results, tier.Counter, CounterPytest))
++		}
++		if !strings.Contains(tier.Command, "{args}") {
++			return Tier{}, refuse("results", fmt.Sprintf("%q, but the command holds no {args}; want {args} in the command, where the gate puts the option that writes the results file, or no results", tier.Results))
++		}
+ 	default:
+-		return Tier{}, refuse("results", fmt.Sprintf("%q; want %s or no results", tier.Results, ResultsTRX))
++		return Tier{}, refuse("results", fmt.Sprintf("%q; want %s, %s or no results", tier.Results, ResultsTRX, ResultsJUnit))
++	}
++	if tier.Counter == CounterPytest && tier.Results != ResultsJUnit {
++		return Tier{}, refuse("counter", fmt.Sprintf("%q, but no results %s is set; want results %s, since the counts come from the JUnit XML file the gate asks pytest for", tier.Counter, ResultsJUnit, ResultsJUnit))
+ 	}
+ 	for _, covered := range tier.Covers {
+ 		if covered < 0 || covered >= number {
+diff --git a/internal/lymcwd/enforcement_test.go b/internal/lymcwd/enforcement_test.go
+index 21be96a3a..9c3bb89ed 100644
+--- a/internal/lymcwd/enforcement_test.go
++++ b/internal/lymcwd/enforcement_test.go
+@@ -119,10 +119,6 @@ var enforcementAllowlist = []scankit.Entry{
+ 		Key: "docs/research/platform/seccomp-connect-probe/main.go",
+ 		Why: "a study's standalone probe, built only by go run, restores its own working directory after a relative connect and resolves no root",
+ 	},
+-	{
+-		Key: "docs/research/platform/account-dir-trials/",
+-		Why: "the account-directory trials are //go:build ignore binaries built only by their run.sh; each takes the scratch directory it runs in as its working directory and resolves no lym root",
+-	},
+ 	{
+ 		Key: "docs/research/platform/landlock-trials/",
+ 		Why: "the Landlock trials are //go:build ignore binaries built only by their run.sh; each takes the scratch directory it runs in as its working directory and resolves no lym root",
