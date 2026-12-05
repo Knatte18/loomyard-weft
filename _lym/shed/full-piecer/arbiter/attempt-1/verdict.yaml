@@ -1,0 +1,14 @@
+verdict: resume
+reason: |-
+  Review escalation at round 1, cause decision, with one decision finding (F8, LOW) and no BLOCKING finding; the live gate is not red and no input failed to read.
+  The task's scope is closed, so decision add refuses, and F8 is ruled under the open rulings.
+  F8 asks whether "default Haiku 5.5 under 100k context" needs a built context cap. The operator's D1 piecer entry and the later seating entry set the model as a config key defaulting to Haiku 5.5. They name no cap mechanism. internal/modelspec offers no context parameter, and building one would widen the task's scope.
+  The record's bound is met by what is built: the haiku default (beam.piecer), a cold one-stop prompt, the stencil's "Read at most a few files" limit and beam.piecer_timeout_min. The 100k figure is Haiku 5.5's cheaper pricing tier (docs/benchmarks/haiku-5-5.md). Missing that tier costs more but breaks nothing.
+  The ruling leaves no fixer work. The fixer already fixed F1-F7 and F9 this round, with a green gate for ./internal/dobbyengine and ./internal/landingshed. The round is below the hard cap, so it is accepted: a continue would have the next reviewer raise F8 again.
+verbs:
+  - |-
+    lym loom circling accept full-piecer --why "Arbiter ruling F8: the decision record's 'default Haiku 5.5 kept under 100k context' is met by the haiku default, the cold one-stop prompt, the stencil's read-at-most-a-few-files limit and beam.piecer_timeout_min; no context cap is built, since no model-spec parameter offers one and building it widens the task's scope. No fixer work is left: F1-F7 and F9 were fixed this round with a green gate, and no BLOCKING finding is open."
+rulings:
+  - finding: F8
+    call: Keep the haiku default as built. The stencil's reading limit, the cold one-stop prompt and beam.piecer_timeout_min are the record's under-100k bound, and no context cap is built.
+    follow_up: A hard context cap for cold agents' launches, if wanted, is a new task, since internal/modelspec offers no context parameter today.
