@@ -93,10 +93,38 @@ Every lens returned a report.
 - A farm run on the farm server's own Python when no uv-managed CPython exists: rejected, the hub cannot then choose wheels for an unknown Python version (D6).
 - Filtering wheels by the farm's glibc: rejected, the farm reports no glibc version; the bound is stated (D7).
 - Restating quarry's Python glyph forms in the record: rejected, quarry's `docs/glyph.md` owns them (D9).
+- Keeping a `results: junit` tier on this machine, as a vstest tier with a results file is: rejected, it would leave the python farm language with no tier to run (D3, D6, D7).
+- Marking a directory with a `conftest.py` as test-side in red-first's checkout: rejected, a root `conftest.py` would keep every source module's head text (D4).
 
 ## Review rounds
 
-_No rounds yet._
+### Round 1
+
+- F1 (a pytest farm run's JUnit file never returns): fixed — D3 writes it in the farm run's temporary directory and returns it in results-chunk frames ahead of the run's result, since a frame body is capped at 64 KiB, bounded at 32 MiB, a larger or missing file leaving the attempt with no verdict.
+- F2 (a collection error exits 2): fixed — red-first adds `--continue-on-collection-errors` and reads red from the XML first; the pytest source facts are in Constraints.
+- F3, F4 (kept files): fixed differently — a test-side directory holds a test file and is not the tier's `dir`; a `conftest.py` does not mark one, since a root `conftest.py` would mark every source module.
+  Every changed file in one keeps the head's text, and so do the pytest settings files, with their bounds.
+- F5 (red-first runs `gate.build` in the checkout): fixed — D1's row says whether red-first runs the shared build, false for python.
+- F6, F7 (lock markers and the wheel tag filter): fixed — D7 keeps only package versions reachable from the project over edges whose markers are true on the farm and states the filter by the three tags; the marker keys are pinned from a recorded lock.
+- F8 (the listener's anchor toolchain): disputed — each farm attempt resolves the toolchain in the worktree and runs locally when that fails (`internal/gatecli/farmattempt.go:184`, `:437-439`); D6 now names that path.
+- F12 (program list and extra toolchain): fixed — D6 lists programs per language and sends an extra python toolchain alone.
+- F9, F13 (deleted modules and inert paths): fixed — D2 joins deleted paths into the match set and defines an inert path.
+- F10 (unpinned uv facts): fixed differently — the observed `uv python find` and `uv export` results and uv's portability sentence are in Constraints; the three facts that need a managed CPython or a Python run are an open risk the tests observe first.
+- F11 (a failing conftest exits 4): fixed — a D4 bound and a Constraints fact.
+- F14, F15 (acceptance criteria): fixed — the farm row's second run is within one call, and D9's checks sit in D9's text behind a `Review:` bullet.
+
+### Round 2
+
+- F16 (no carrier for the farm's JUnit path): fixed — the hub renders `--junit-xml="$LYM_JUNIT_FILE"`, a `farmwire` constant the farm sets in the run's final env for a request that asks for the file; `farmBar` keeps a multi-invocation `results: junit` tier local.
+- F17 (red-first's import error exits 4; no channel to the XML): fixed — Constraints cite pytest 9.1.1's node-id path, D4 reads its verdict from a JUnit file red-first owns at any exit code, reads unjudged from a file with no test case, and drops `--continue-on-collection-errors`, which a node-id run ignores.
+- F18 (the farm holds only the anchor's toolchain): fixed with option (a) — the anchor holds `gate.build`'s `.venv` (D8), and an attempt whose toolchain is neither provisioned nor held runs locally before sending; the version form is `3.12.7+uv0.13.9`.
+- F19 (three unpinned uv facts): fixed differently — the `uv python dir`, venv-reference, find-links path and `uv venv --relocatable` sentences are in Constraints, and `gate.build` uses `--relocatable`;
+  no uv page states that a managed CPython runs from another directory, so that one fact stays an open risk for the parent.
+
+### Round 3
+
+- F20 (a managed CPython's relocatability deferred to the operator): fixed with option (a) — D6's bound states the cost: a failing farm `gate.build` or tier command fails the tier with no local rerun, read in `internal/gaterun/attempt.go:80` and `internal/gatecli/farmroute.go:422-438`;
+  the Open risks bullet stays, and the tier1 farm test observes the fact.
 
 ## Question ledger
 
@@ -114,4 +142,10 @@ _No rounds yet._
 - Auto-pick: a TOML library joins `go.mod` to read `uv.lock` (D7) — no TOML reader exists in go.mod.
 - Auto-pick: the project stays out of `.venv` and imports through pytest's `pythonpath` (D5) — from the lens review.
 - Auto-pick: `.py` joins the shell guard's source files (D10) — from the lens review.
-- Resolved: uv's offline find-links install rests on its documented `--offline` and `UV_FIND_LINKS` sentences (Constraints).
+- Resolved: uv's offline find-links install rests on its documented `--offline`, `UV_FIND_LINKS` and find-links path sentences (Constraints) — round 2, F19.
+- Auto-pick: a python hub's anchor holds the `.venv` the listener provisions from, and a worktree of another toolchain runs locally (D6, D8) — round 2, F18 option (a), since provisioning per attempt would change the listener's one-provision-per-connection protocol.
+- Auto-pick: accept the risk that a uv-managed CPython does not run from the farm's toolchain directory, with its cost in D6's bound (Open risks) — round 3, F20 option (a); no uv document states it, and observing it needs a Python run that `shuttle.deny_python` refuses.
+- Auto-pick: the farm listener drains when the anchor's toolchain changes, so a rebuilt anchor `.venv` reaches the farm (D6) — round 2 self-check.
+- Auto-pick: a pytest farm run returns its JUnit file in the run result, bounded at 32 MiB (D3) — round 1, F1.
+- Auto-pick: red-first keeps the head's text of test-side directories and pytest settings files (D4) — round 1, F3 and F4.
+- Auto-pick: an extra python toolchain on a hub of another language travels with no dependencies (D6) — round 1, F12.
