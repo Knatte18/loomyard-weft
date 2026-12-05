@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:41:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:42:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-host-exits
+
+- 12-05 14:42 settle by ly:orch: decision add: Account links an agent can replace stay inside the area, because Operator go-ahead (2026-12-05, 'fiks det') on the recommended ruling; the open-descriptor result is handled by area-restrict-hygiene.
+- 12-05 11:34 settle by ly:orch: hold: closed-area's body: a difference the Landlock trial report shows from the decision record goes to the operator first; two results (account links replaceable, open descriptors keep rights) await the operator, because operator rule in project closed-area's body
+- 12-05 11:27 run-start by ly:DOBBY: started the run's first pass
+- 12-05 11:13 board-write by ly:orch: changed T16 area-host-exits: released, status draft → none, because full autonomy: release project closed-area, members T16 area-host-exits (draft task, waits on landlock-trial-binaries) and E1 area-relay-daemon-start (promoted note); E17 stays a note, waits on OSL outside lym
+- 12-05 10:17 board-write by ly:orch: changed T16 area-host-exits: depends_on, because Operator 2026-12-05: no more area code into lym before the Landlock trial binaries give a full overview.
+- 12-05 10:14 board-write by ly:orch: changed T16 area-host-exits: status none → draft, because Operator word in chat 2026-12-05: Landlock is new on Neve; test it in a closed area with a small binary before more area code goes into lym. Back to draft so it does not start when area-abi9-proof lands.
+- 12-05 10:06 board-write by ly:orch: changed T16 area-host-exits: released, status draft → none, because full autonomy: releases after area-abi9-proof, which it depends on
 
 ## gate-target-list-read-cost
 
@@ -476,15 +486,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:06 board-write by ly:orch: changed T3 old-layout-hub-way-forward: handle B1 → T3, kind note → task, status none → draft, because full autonomy: dobby triage note buildable on its own
 - 12-05 10:22 board-write by ly:orch: changed B1 old-layout-hub-way-forward: body, because Add the stale profiles.yaml shape seen on the same quarry re-clone.
 - 12-05 10:20 board-write by ly:orch: created B1 old-layout-hub-way-forward (note), because Found starting the quarry hub on 2026-12-05: the error named lym config reconcile, which cannot fix an old-layout hub.
-
-## area-host-exits
-
-- 12-05 11:34 settle by ly:orch: hold: closed-area's body: a difference the Landlock trial report shows from the decision record goes to the operator first; two results (account links replaceable, open descriptors keep rights) await the operator, because operator rule in project closed-area's body
-- 12-05 11:27 run-start by ly:DOBBY: started the run's first pass
-- 12-05 11:13 board-write by ly:orch: changed T16 area-host-exits: released, status draft → none, because full autonomy: release project closed-area, members T16 area-host-exits (draft task, waits on landlock-trial-binaries) and E1 area-relay-daemon-start (promoted note); E17 stays a note, waits on OSL outside lym
-- 12-05 10:17 board-write by ly:orch: changed T16 area-host-exits: depends_on, because Operator 2026-12-05: no more area code into lym before the Landlock trial binaries give a full overview.
-- 12-05 10:14 board-write by ly:orch: changed T16 area-host-exits: status none → draft, because Operator word in chat 2026-12-05: Landlock is new on Neve; test it in a closed area with a small binary before more area code goes into lym. Back to draft so it does not start when area-abi9-proof lands.
-- 12-05 10:06 board-write by ly:orch: changed T16 area-host-exits: released, status draft → none, because full autonomy: releases after area-abi9-proof, which it depends on
 
 ## E1 area-go-telemetry
 
