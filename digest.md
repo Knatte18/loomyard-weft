@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T20:09:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T20:09:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## arras-remove
+
+- 12-05 20:09 landing by ly:DOBBY: arras-remove: landed as 28130794a10f
+- 12-05 19:18 settle by ly:orch: decision add: Remove arras whole, with every path reached only through it, because The operator wants arras gone from the whole repository because it is still in use while hidden (2026-12-05); machinery reached only through a retired recipe is the same hidden use, and nothing selects it today.
+- 12-05 19:15 board-write by ly:orch: changed T9 arras-remove: depends_on
+- 12-05 19:15 run-start by ly:DOBBY: started the run's first pass
+- 12-05 19:15 board-write by ly:orch: changed T9 arras-remove: released, status draft → none
+- 12-05 19:15 board-write by ly:orch: created T9 arras-remove (task)
 
 ## T14 language-literal-sweep
 
@@ -269,14 +278,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:08 run-start by ly:DOBBY: started the run's first pass
 - 12-05 19:08 board-write by ly:orch: changed T5 langtable-kinds-unreached: released, status draft → none
 - 12-05 19:08 board-write by ly:orch: created T5 langtable-kinds-unreached (task); merged E3 langtable-toolchainkinds-dead into langtable-kinds-unreached; merged E4 langtable-dependencykinds-dead into langtable-kinds-unreached
-
-## arras-remove
-
-- 12-05 19:18 settle by ly:orch: decision add: Remove arras whole, with every path reached only through it, because The operator wants arras gone from the whole repository because it is still in use while hidden (2026-12-05); machinery reached only through a retired recipe is the same hidden use, and nothing selects it today.
-- 12-05 19:15 board-write by ly:orch: changed T9 arras-remove: depends_on
-- 12-05 19:15 run-start by ly:DOBBY: started the run's first pass
-- 12-05 19:15 board-write by ly:orch: changed T9 arras-remove: released, status draft → none
-- 12-05 19:15 board-write by ly:orch: created T9 arras-remove (task)
 
 ## language-table-farm
 
