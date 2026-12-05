@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-05 10:06 UTC; every age below is as of then.
+Rendered 2026-12-05 10:07 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -52,7 +52,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Dobby trims the Go build cache by itself** | [`gocache-trim-auto`](design-gocache-trim-auto.md) | darn · light | starting · Worktree-Create | neve |  | 0m<br>0m | dobby, cleanup |
+| T1 | **Dobby trims the Go build cache by itself** | [`gocache-trim-auto`](design-gocache-trim-auto.md) | darn · light | starting · Seed-Child | neve |  | 0m<br>0m | dobby, cleanup |
 
 ### Research (2)
 
