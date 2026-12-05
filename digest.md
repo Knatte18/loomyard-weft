@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-05T13:58:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 language-as-config
+## language-as-config
 
+- 12-05 13:58 run-start by ly:DOBBY: started the run's first pass
 - 12-05 13:58 board-write by ly:orch: changed T1 language-as-config: released
 - 12-05 13:55 board-write by ly:orch: changed T1 language-as-config: handle S1 → T1, kind note → task, recipe none → raddle, released, because operator 2026-12-05: the language-as-config design goes in project python and is split before any more python work
 - 12-05 13:55 board-write by ly:orch: changed S1 language-as-config: project none → python
