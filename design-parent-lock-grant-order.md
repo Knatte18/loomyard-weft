@@ -1,6 +1,6 @@
 # The parent lock grants a later waiter before the first one
 
-`parent-lock-grant-order` · Task · bug, batten, landing · landing · Finalize
+`parent-lock-grant-order` · Task · bug, batten, landing · done
 
 ## Seen (board tidy, 2026-12-05)
 
