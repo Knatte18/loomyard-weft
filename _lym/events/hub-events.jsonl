@@ -1847,3 +1847,4 @@
 {"time":"2026-12-05T21:11:31.394132435Z","id":"94c7c8602ec60b26","machine":"neve","actor":"ly:orch","handle":"E1","slug":"area-enabled-swi-ruling-4737cf","kind":"board-write","what":"removed E1 area-enabled-swi-ruling-4737cf","why":""}
 {"time":"2026-12-05T21:11:33.002190893Z","id":"9c07db82a2d7df89","machine":"neve","actor":"ly:orch","handle":"E4","slug":"area-enabled-swi-ruling-1237b4","kind":"board-write","what":"removed E4 area-enabled-swi-ruling-1237b4","why":""}
 {"time":"2026-12-05T21:11:34.377295865Z","id":"4330813917247d74","machine":"neve","actor":"ly:orch","handle":"E5","slug":"area-enabled-swi-ruling-ced822","kind":"board-write","what":"removed E5 area-enabled-swi-ruling-ced822","why":""}
+{"time":"2026-12-05T21:11:49.609825282Z","id":"58ab93956ac76edd","machine":"neve","actor":"tackler","slug":"gate-pass-reuse","kind":"settle","what":"driver restep at blocked of Worktree-Create: tackler resume, to Worktree-Create","why":""}
