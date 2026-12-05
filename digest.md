@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:20:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:20:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 shellguard-rm-rf-vs-rm-r
 
+- 12-05 14:20 board-write by ly:orch: changed T1 shellguard-rm-rf-vs-rm-r: profile none → light
 - 12-05 14:20 board-write by ly:orch: changed T1 shellguard-rm-rf-vs-rm-r: handle B4 → T1, kind note → task, status none → draft
 
 ## T24 gate-test-refuses-without-tier0
