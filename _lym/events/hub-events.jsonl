@@ -1203,3 +1203,4 @@
 {"time":"2026-12-05T13:58:31.697892414Z","id":"01400ea96fb4f16a","machine":"neve","actor":"operator","handle":"T14","slug":"window-spawns-on-active-desktop","kind":"board-write","what":"removed T14 window-spawns-on-active-desktop","why":""}
 {"time":"2026-12-05T13:58:33.868369527Z","id":"fb264ac56f4b35a1","machine":"neve","actor":"ly:DOBBY","slug":"window-spawns-on-active-desktop","kind":"landing","what":"window-spawns-on-active-desktop: landed as db283643e6e0","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-05T13:58:36.779902738Z","id":"4f51ca71c1cf72d4","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.max_runs 6 → 7 in the worktree layer","why":""}
+{"time":"2026-12-05T13:58:37.761369731Z","id":"c8396d29cc88feeb","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.hub_max_runs 6 → 7 in the worktree layer","why":""}
