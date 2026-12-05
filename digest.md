@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T17:01:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T17:01:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 farm-wake-on-lan
+
+- 12-05 17:01 board-write by ly:orch: removed F1 farm-wake-on-lan, because operator 2026-12-05: septim is trusted to stay awake; no wake needed
 
 ## gateslot-kwinplace-landing-flake
 
