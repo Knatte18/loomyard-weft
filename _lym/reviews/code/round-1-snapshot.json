@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "2f7e2fb5ad2994f33e32ead65c16bf3ae004227c",
+  "added_decisions": [
+    {
+      "title": "Build (B): one shared renderer for gate lines that join every target",
+      "digest": "c567efb5f471ea3ca0e3a72983f2579f9bbda34796a36e4aafa8d1d91c3513f1"
+    }
+  ]
+}
