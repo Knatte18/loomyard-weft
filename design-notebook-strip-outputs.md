@@ -1,6 +1,6 @@
 # A run strips the outputs of a Jupyter notebook the operator asked it to edit
 
-`notebook-strip-outputs` · Task · feature, gate, landing · running · PR-Review
+`notebook-strip-outputs` · Task · feature, gate, landing · landing · Finalize
 
 ## Operator decision (2026-12-05)
 
