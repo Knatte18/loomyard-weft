@@ -361,21 +361,26 @@
     },
     {
       "id": 2319,
-      "handle": "E2",
+      "handle": "T2",
       "slug": "gate-target-list-read-cost",
       "title": "Reading a long gate target list still costs the second symptom of issue #394",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "gate"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "budget-finding-farm-draining",
+        "python-support"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen (board tidy 20261205T111428Z)\n\n`card-gate-tier0-only` (`baec05fb5`) closed issue #394, but the issue's second symptom, the cost of reading a long target list, is not addressed.\n\n## Idea\n\nCut what an agent reads when a gate run names a long list of targets, such as a summary line per package instead of every target.",
+      "status": "draft",
       "created": "2026-12-05T11:34:21Z",
-      "revised": "2026-12-05T11:34:21Z"
+      "revised": "2026-12-05T11:58:52Z",
+      "profile": "light"
     },
     {
       "id": 2320,
