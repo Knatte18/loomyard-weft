@@ -1,0 +1,17 @@
+{
+  "slug": "gocache-trim-auto",
+  "handle": "T1",
+  "title": "Dobby trims the Go build cache by itself",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "85bfd4c7d176ee33a69b60056c54f17cea7a06ed",
+  "landing_time": "2026-12-05T10:49:49Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
