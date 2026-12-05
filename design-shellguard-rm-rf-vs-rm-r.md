@@ -1,6 +1,6 @@
 # Shell guard denies rm -rf of a tmp path whole but allows rm -r
 
-`shellguard-rm-rf-vs-rm-r` · Task · bug, process · running · Friction-Reflect
+`shellguard-rm-rf-vs-rm-r` · Task · bug, process · done
 
 Imported from [issue #397](https://github.com/Knatte18/loomyard/issues/397).
 
