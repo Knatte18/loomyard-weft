@@ -36,7 +36,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Language table, part 1: the table, and the gate, build cache, shell guard and landing reading it** | [`language-table-gate`](design-language-table-gate.md) | darn · solid | T15<br>T24<br>T23 |  |  | 55m<br>30m | gate, config, landing, process, pattern, heddle, docs |
+| T5 | **Language table, part 1: the table, and the gate, build cache, shell guard and landing reading it** | [`language-table-gate`](design-language-table-gate.md) | darn · solid | T15<br>T24<br>T23 |  |  | 56m<br>30m | gate, config, landing, process, pattern, heddle, docs |
 
 ### Layer E (1)
 
@@ -83,23 +83,28 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T4 | **Slack carries only lines that ask the operator to act, never release or other status lines** | [`slack-action-lines-only`](design-slack-action-lines-only.md) | darn · light | T12 |  |  | 2h<br>1h | orch, slack, stencil |
 | T7 | **A cold triage agent turns a batch of covered notes into darn tasks under full autonomy**<br>• Under full autonomy, the dobby starts a cold one-shot agent with a fitted model, such as Sonnet for bug notes, to bundle a triage batch into darn tasks, instead of waking the orch. | [`full-triage-agent`](design-full-triage-agent.md) | motif | T12 |  |  | 3h<br>1h | dobby, board, orch |
 
-## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (4)
+## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (3)
 
 [`closed-area`](design-closed-area.md) · Age 9d · Owner `neve`
 
-### Running (3)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **The area closes descriptors it does not pass in before it restricts itself, and turns Go telemetry off** | [`area-restrict-hygiene`](design-area-restrict-hygiene.md) | darn · light | Friction-Reflect | neve | `B [2]` | 3h<br>30m | process, shuttle |
 | T16 | **Stage 2 of the closed area: window, hibernate and deploy as supervisor verbs, and lym ide refused inside** | [`area-host-exits`](design-area-host-exits.md)<br>[Sketch](decision-area-host-exits.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 9d<br>4h | termwindow, hibernate, batten, ide, deploy, reed, claude, shuttle |
-| T28 | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) | darn · research | Code-Burler-Fix | neve | `B [2]` | 4d<br>29m | tools |
+| T28 | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) | darn · research | Code-Burler-Fix | neve | `B [2]` | 4d<br>30m | tools |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **Inside an area, three relay starts skip the creel daemon start** | [`area-relay-daemon-start`](design-area-relay-daemon-start.md) | darn · light | T12 |  |  | 4h<br>3h | slack, creel, orch, dobby |
+
+### Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T9 | **The area closes descriptors it does not pass in before it restricts itself, and turns Go telemetry off** | [`area-restrict-hygiene`](design-area-restrict-hygiene.md) |  | 3h<br>30m | process, shuttle |
 
 ## [P0 Root: entries under no project](project-root.md) (13)
 
