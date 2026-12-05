@@ -1563,3 +1563,4 @@
 {"time":"2026-12-05T19:07:38.925579909Z","id":"a959385f7d901859","machine":"neve","actor":"ly:orch","handle":"E1","slug":"rename-jacquard-to-arras","kind":"board-write","what":"changed E1 rename-jacquard-to-arras: triage_skip","why":""}
 {"time":"2026-12-05T19:07:39.879866547Z","id":"c9ee43cb60401f61","machine":"neve","actor":"ly:orch","handle":"E2","slug":"glossary-trim","kind":"board-write","what":"changed E2 glossary-trim: triage_skip","why":""}
 {"time":"2026-12-05T19:07:47.38492271Z","id":"2b66d344367c6b06","machine":"neve","actor":"ly:board-tidy","handle":"E3","slug":"langtable-toolchainkinds-dead","kind":"board-write","what":"created E3 langtable-toolchainkinds-dead (note)","why":""}
+{"time":"2026-12-05T19:07:48.400581376Z","id":"a3de4b39c6a47208","machine":"neve","actor":"ly:board-tidy","handle":"E4","slug":"langtable-dependencykinds-dead","kind":"board-write","what":"created E4 langtable-dependencykinds-dead (note)","why":""}
