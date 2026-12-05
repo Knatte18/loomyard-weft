@@ -1,6 +1,6 @@
 # A run window still opens on the active desktop and only later moves, if at all, to its own desktop and tile
 
-`window-spawns-on-active-desktop` · Task · bug, termwindow · running · PR-Review
+`window-spawns-on-active-desktop` · Task · bug, termwindow · landing · Finalize
 
 ## Seen (operator, 2026-12-05)
 
