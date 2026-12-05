@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "0038f2404127bd3d172ee663421bacdab867a699",
+  "added_decisions": [
+    {
+      "title": "Close as overtaken by bbfccc5a6",
+      "digest": "db30378182027b1308e92c60a49ba5f39794752beabdab5fb8d06fd291e87b51"
+    },
+    {
+      "title": "No bug fixed: overtaken by bbfccc5a6, no code or test change",
+      "digest": "198d6dcf817537349971e6d33db9263c93665a61ea7a22466fc58b611d9ee5a7"
+    }
+  ]
+}
