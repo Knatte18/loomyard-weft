@@ -362,34 +362,6 @@
       "profile": "research"
     },
     {
-      "id": 2321,
-      "handle": "T3",
-      "slug": "full-wake-flush",
-      "title": "At full the dobby batches landings and lym settles into one report mail to the orch",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "dobby",
-        "orch",
-        "config",
-        "cwd",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `full-autonomy-real-rules`.\n\nTakes: D1 whole but the piecer added entry, and D2 whole: the four D2 rows (orch-wake, arbiter-ruling, hard-cap-extend, landing-rerun) in internal/stopclass/actions.go, rendered into the orch's autonomy text and the overview's autonomy block; the keys beam.orch_wake_batched (batchable classes only, default landing and lym-settle) and beam.report_batch_min (default 60, at least 1) in beamsetting under the set-triage-keys row; the optional hub event fields class, beam and delivery beside the existing actor; the dobby's report flush with its mark under .lym named by lymdirs; class tags on every dobby event of the five classes, the hand-back halt event and run notices included; landnotice's owed line cleared only after the landing event's append succeeded. Per the added entry of 2026-12-05 on the piecer, a halted landing is a hand-back, never class landing.\nDelivers: Every run event the dobby sends carries a class and a delivery; at full, listed classes go out as one creel mail per beam.report_batch_min; the four new rows answer as D2's table gives them.\nExports: stopclass actions orch-wake, arbiter-ruling, hard-cap-extend and landing-rerun with the setting key beam.orch_wake_batched; hubevents.Event and Draft fields Class, Beam and Delivery with the class constants hand-back, chase, run-notice, landing and lym-settle and the delivery values batched and wake. A later part tags its own lym-settle events through these fields and the existing Actor field, naming arbiter, tackler, piecer or lym.\n\nThe part changes these packages:\n\n- internal/stopclass (about 90 changed lines)\n- internal/hubevents (about 150 changed lines)\n- internal/beamsetting (about 110 changed lines)\n- internal/configengine (about 20 changed lines)\n- internal/dobbyengine (about 750 changed lines)\n- internal/beamcli (about 120 changed lines)\n- internal/lymdirs (about 10 changed lines)\n- docs (about 50 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-05T11:56:36Z",
-      "revised": "2026-12-05T11:56:36Z",
-      "released": "2026-12-05T11:56:53Z",
-      "profile": "light",
-      "discussed": true,
-      "record_body_sha256": "5906347e1dd70668aac2c604dcd076e24c83d817637ec5ef03e56d8f42f0b03f"
-    },
-    {
       "id": 2322,
       "handle": "T5",
       "slug": "full-digest-skip",
@@ -404,12 +376,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "full-wake-flush"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `full-autonomy-real-rules`.\n\nTakes: D8 with its two added entries of 2026-12-05: lym report convergence's slow orch settles per stop class; lym report digest's wake and batched counts per class from the class and delivery fields, the actor of each lym-settle event, each flush's event naming its reported ids, and a flag showing important events alone; an importance mark derived in hubevents from an event's kind, class and actor, so no writer sets it; digest.md in the Bolt root rendered mechanically from hub-events.jsonl by the README render path, on every append and on replay, committed with the record, holding the last 24 hours newest first grouped by entry, important events only, each with actor and why. D10 with the operator's added entry on notes full autonomy skips: a board skip flag holding its reason, settable through lym board upsert; the dobby's triage batch at full leaves a flagged note out and takes enhancement and feature notes as well as bugs.\nDelivers: The operator reads digest.md after a night away; the orch reads wake against batched counts and slow settles; triage at full never reassesses a flagged note.\nExports: the board note field for the skip flag and its reason, the upsert payload key that sets it, and the hubevents importance function the digest and digest.md share\n\nThe part changes these packages:\n\n- internal/hubevents (about 80 changed lines)\n- internal/boardengine (about 300 changed lines)\n- internal/boardcli (about 60 changed lines)\n- internal/reportengine (about 350 changed lines)\n- internal/reportcli (about 60 changed lines)\n- internal/dobbyengine (about 150 changed lines)\n- docs (about 40 changed lines)\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-05T11:56:36Z",
       "revised": "2026-12-05T11:56:36Z",
       "released": "2026-12-05T11:56:54Z",
@@ -434,9 +405,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "full-wake-flush"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `full-autonomy-real-rules`.\n\nTakes: D3 whole: the arbiter's ruling, its Decision for note naming the arbiter as the one who ruled, accept or continue --in-scope below the hard cap and accept at it, its hand-on cases. D4 as the added entry of 2026-12-05 on the arbiter's extra-round judgement replaces it: at the hard cap with an open BLOCKING finding the arbiter judges whether one extra round is worth it; yes records the grant once per review segment per run, read by every cap reader D4 names, and the arbiter runs continue below the raised cap; no goes to the orch, whose no makes the stop a knock-off (the term of the added entry, written here as the code's current severe halt until full-knock-off renames it). Every call the arbiter takes records a hub event with actor arbiter and class lym-settle, in loomcli's and battencli's settle wiring, per the added entry on naming the actor. The D4 and D5 criterion's raised-cap stop is the orch's knock-off, and its grant follows the arbiter's yes; full-landing-rerun carries that criterion.\nDelivers: At full the arbiter closes a review segment with its ruling, and a capped segment with an open BLOCKING finding gets one judged extra round before the orch sees it.\nExports: the per-segment grant record in shedadapters and its reader, which every cap reader and the arbiter's eligibility use\n\nThe part changes these packages:\n\n- internal/shedadapters (about 480 changed lines)\n- internal/loomcli (about 300 changed lines)\n- internal/arbiterstop (about 180 changed lines)\n- internal/shedarbiter (about 370 changed lines)\n- internal/sheddriver (about 250 changed lines)\n- internal/battencli (about 20 changed lines)\n- contracts/stencils/loom (about 70 changed lines)\n",

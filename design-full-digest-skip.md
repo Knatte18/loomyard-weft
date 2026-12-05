@@ -1,10 +1,8 @@
 # A rendered digest.md of important events, report counts of wakes and slow settles, and a skip flag on notes
 
-`full-digest-skip` · Task · feature, report, board, dobby, docs
+`full-digest-skip` · Task · feature, report, board, dobby, docs · starting · Worktree-Create
 
 Decision record: [Sketch](decision-full-digest-skip.md)
-
-Depends on: [`full-wake-flush`](design-full-wake-flush.md)
 
 Filed from the Sketch `full-autonomy-real-rules`.
 
