@@ -1,6 +1,6 @@
 # C# card seeds follow the csharp plan kind
 
-`csharp-seeds-by-plan-kind` · Task · enhancement, parsers, dotnet, gate · running · Friction-Reflect
+`csharp-seeds-by-plan-kind` · Task · enhancement, parsers, dotnet, gate · done
 
 ## Seen (language-table-plan, Code-Review round 1, F1)
 
