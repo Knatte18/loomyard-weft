@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T15:32:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T15:32:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 piecer-context-cap
+
+- 12-05 15:32 board-write by ly:orch: created E2 piecer-context-cap (note)
 
 ## area-host-exits
 

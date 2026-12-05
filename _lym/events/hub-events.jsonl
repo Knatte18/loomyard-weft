@@ -1336,3 +1336,4 @@
 {"time":"2026-12-05T15:28:49.025773457Z","id":"2cf3bdaf73acd46f","machine":"neve","actor":"ly:orch","handle":"E1","slug":"farm-ssh-without-root","kind":"board-write","what":"created E1 farm-ssh-without-root (note)","why":""}
 {"time":"2026-12-05T15:32:12.897528836Z","id":"04ac18ab123aa3d6","machine":"neve","actor":"operator","kind":"board-write","what":"changed T12 full-knock-off: depends_on; removed T16 area-host-exits","why":""}
 {"time":"2026-12-05T15:32:34.270273977Z","id":"f2870044d4213f9d","machine":"neve","actor":"ly:DOBBY","slug":"area-host-exits","kind":"landing","what":"area-host-exits: landed as 9f648015668c","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-05T15:32:48.859014581Z","id":"336530cd2670c792","machine":"neve","actor":"ly:orch","handle":"E2","slug":"piecer-context-cap","kind":"board-write","what":"created E2 piecer-context-cap (note)","why":""}
