@@ -1,0 +1,17 @@
+{
+  "slug": "budget-finding-farm-draining",
+  "handle": "T1",
+  "title": "Farm: budget re-runs without a lease, and slot changes on a running server",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "6d49b7196dbe9921e502f6c7c2ddc3aea260606b",
+  "landing_time": "2026-12-05T12:00:39Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
