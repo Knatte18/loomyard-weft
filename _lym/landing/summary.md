@@ -1,23 +1,25 @@
-# config --set reads a value of "" or '' as the empty string
+# config --set reads "" and '' as the empty string
 
-A single-quoted `--set 'key=""'` reaches the command with the two quote characters as its value,
-and the write stored them as text: `--resolved` then showed `lenses: '""'` instead of an empty value.
-`parseSetFlags` in `internal/configcli` now reads a value of exactly `""` or `''` as the empty string, the same as `key=`.
-Any other value, a quoted non-empty one included, is passed through as before.
+`lym config <module> --set key=""` stored the two-character string `""` instead of an empty value.
+A shell passes the quotes of a single-quoted `'key=""'` through as text, so `--resolved` then showed `lenses: '""'`.
+Only the bare `key=` set the empty string.
+
+`parseSetFlags` in `internal/configcli` now reads a value of two double quotes or two single quotes as the empty string, the same as `key=`.
+The command's help text and the package doc state this.
 
 ## Design decisions
 
-- The value is read as the empty string rather than refused, since the empty string is what a user writing `key=""` means.
-- The conversion sits at the flag parser, the one boundary every `--set` path passes through,
-  so the template, open-map, per-name and JSON-entry writers all take the empty value without a change of their own.
-- The `lym config` help and the `configcli` package doc name the three spellings of the empty value.
+- The quotes are read as the empty string rather than refused, so the three spellings `key=`, `key=""` and `key=''` agree.
+- Only a value that is exactly the quote pair is rewritten.
+  A value that merely contains or starts with quotes, such as `"a"`, is stored as typed.
+- The rewrite happens in `parseSetFlags`, ahead of `configengine.Set`, so it holds for every module's `--set`, not only profiles.
 
 ## Tests
 
-`TestDispatchSetProfiles` gains two rows that set a profile's `jacquard.plan.lenses` to `""` and to `''`
-and expect the hub file to hold `lenses: ""`.
+`TestDispatchSetProfiles` gains two cases: a dotted profile key set to `""` and to `''` each write `lenses: ""`.
+They were not run here.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** config
+**Blast radius:** configcli
