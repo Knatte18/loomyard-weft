@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-05T14:45:31Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/machinecost-landlock-cost/_lym/landing/summary.md",
+      "at": "2026-12-05T14:55:17Z",
+      "started_at": "2026-12-05T14:45:31Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-05T14:54:25.667896852Z",
+          "end": "2026-12-05T14:54:25.681962553Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-05T14:54:25.746593479Z",
+          "end": "2026-12-05T14:55:16.401965871Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-05T14:55:16.666995928Z",
+          "end": "2026-12-05T14:55:16.679656049Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-05T14:55:16.730866381Z",
+          "end": "2026-12-05T14:55:16.829080788Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-05T14:55:16.879949741Z",
+          "end": "2026-12-05T14:55:16.880198627Z"
+        }
+      ]
     }
   ],
   "product": {
