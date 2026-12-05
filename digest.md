@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:45:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:46:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## language-table-plan
+
+- 12-05 19:46 landing by ly:DOBBY: language-table-plan: landed as 4b13afef9a2b
+- 12-05 19:35 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-05 19:35 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-05 19:35 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1: CardCSharpSeeds stays ungated by plan kind; its one caller is the dotnet-projects scope kind (internal/gatecli/scopekind.go:91) and it already reads the plan's row through ParseRef, while gating it would change a go or none plan's seeds on a dotnet hub against the goal's unchanged behaviour. No fixer work, no open BLOCKING finding, live gate not red.
+- 12-05 19:03 run-start by ly:DOBBY: started the run's first pass
+- 12-05 14:30 board-write by ly:orch: changed T27 language-table-plan: released, status draft → none
+- 12-05 14:29 board-write by ly:orch: changed T27 language-table-plan: depends_on
+- 12-05 14:29 board-write by ly:orch: created T27 language-table-plan (task)
 
 ## T17 python-red-first
 
@@ -14,16 +25,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:26 board-write by ly:orch: changed T17 python-red-first: body, record_body_sha256; replaced the decision record of T17 python-red-first
 - 12-05 13:13 board-write by ly:orch: changed T17 python-red-first: status none → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
 - 12-05 12:33 board-write by ly:orch: changed T17 python-red-first: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
-
-## language-table-plan
-
-- 12-05 19:35 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-05 19:35 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-05 19:35 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1: CardCSharpSeeds stays ungated by plan kind; its one caller is the dotnet-projects scope kind (internal/gatecli/scopekind.go:91) and it already reads the plan's row through ParseRef, while gating it would change a go or none plan's seeds on a dotnet hub against the goal's unchanged behaviour. No fixer work, no open BLOCKING finding, live gate not red.
-- 12-05 19:03 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:30 board-write by ly:orch: changed T27 language-table-plan: released, status draft → none
-- 12-05 14:29 board-write by ly:orch: changed T27 language-table-plan: depends_on
-- 12-05 14:29 board-write by ly:orch: created T27 language-table-plan (task)
 
 ## E5 language-table-p-ruling-ec18bf
 
