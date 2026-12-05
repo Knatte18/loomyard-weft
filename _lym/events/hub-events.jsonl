@@ -1539,3 +1539,4 @@
 {"time":"2026-12-05T18:32:31.958978639Z","id":"31ca215bd1d3c062","machine":"neve","actor":"ly:orch","handle":"T3","slug":"tmuxrec-session-ends-flake","kind":"board-write","what":"changed T3 tmuxrec-session-ends-flake: profile none → light","why":""}
 {"time":"2026-12-05T18:32:33.021073319Z","id":"79d3b03bee618dc0","machine":"neve","actor":"ly:orch","handle":"T3","slug":"tmuxrec-session-ends-flake","kind":"board-write","what":"changed T3 tmuxrec-session-ends-flake: released, status draft → none","why":""}
 {"time":"2026-12-05T18:32:34.14560246Z","id":"6a81f4a2355dc22e","machine":"neve","actor":"ly:orch","handle":"T4","slug":"farm-dotnet-shm-skip","kind":"board-write","what":"changed T4 farm-dotnet-shm-skip: profile none → light","why":""}
+{"time":"2026-12-05T18:32:34.276546685Z","id":"13e208b93fe475e0","machine":"neve","actor":"ly:DOBBY","slug":"tmuxrec-session-ends-flake","kind":"run-start","what":"started the run's first pass","why":""}
