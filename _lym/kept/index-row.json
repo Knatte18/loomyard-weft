@@ -1,0 +1,18 @@
+{
+  "slug": "full-piecer",
+  "handle": "T11",
+  "title": "The piecer: a cold agent per run notice or chase at full, and the orch's seating of calls",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "1946d5254a7890c905e0bdae50b560962c26fe53",
+  "landing_time": "2026-12-05T16:44:45Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
