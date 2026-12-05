@@ -1,75 +1,60 @@
 # Start, conclude and hand on a cold triage agent at full autonomy
 
-At `full` autonomy a dobby now gives each `[dobby triage]` line to a cold triage agent instead of waking the orch.
-The agent bundles the line's notes into draft darn tasks or marks a note `triage_skip`.
-Whatever it cannot settle goes back to the orch.
-The piecer, which already takes run notices, set the pattern this follows.
+At `beam.autonomy` `full`, a `[dobby triage]` line no longer wakes the orch.
+The dobby starts one cold triage agent on the line's notes instead.
+The agent bundles notes into draft darn tasks, marks a note it leaves out with `triage_skip`, and hands anything it cannot settle to the orch.
+At `off` and `halts` the line goes to the orch unchanged.
 
 ## What changes
 
-- **Start.** Where `postTriage` would post a line at a level whose new `triage-agent-start` row reads `lym`, the dobby starts one triage agent on that line's notes instead.
-  The line's listed notes and their new and due marks become the agent's listing.
-  The line is recorded as a `triage` event, as a posted line is.
-  A dobby runs one agent at a time, counting one whose hand-on is still owed.
-  While one runs, a line at `full` does not go: its notes stay fresh and `LineOwed` stays set.
-  A failed start, or a missing seam, posts the line as before.
-  Lines at `off` and `halts` are unchanged.
-- **Record.** The dobby writes the triage record (`boardengine.TriageRecord`: strand and listing) at `.lym/beam/triage.json`.
-  It holds the record's lock from before the launch, so the strand's first board write waits until its record stands.
-  The board's existing guard then holds the strand to its two writes.
-  The record is removed at the conclusion.
-- **Conclusion.** `concludeTriageAgent` runs at the head of `runTriage` on every tick, before the adopt-hold check, so an adopt hold does not skip it.
-  It concludes the agent once its YAML report reads, or at its deadline, which waits at a usage limit move out.
-  - `settled`: the line's new notes enter the seen set and leave the held set, and its due notes the due-listed set.
-    One `lym-settle` event, with the agent's strand as actor, names each task made with its notes and each note skipped, waiting or gone.
-    Its delivery is judged at the line's level, which the in-flight state keeps.
-    It is batched while `beam.orch_wake_batched` lists `lym-settle`, and otherwise posted as a `[dobby triage-agent]` line.
-  - `escalate`, an unreadable report or the deadline: the line is owed to the orch, rendered again over the listed notes still covered.
-    It ends with the tasks made and notes removed, read from the board, and the agent's question or reason.
-    It is posted on every tick until it posts, and only then do its notes enter the seen set.
-    So a skip the orch clears later finds the note seen and not held, and the next line lists it.
-- **State.** `State.TriageAgent` keeps the agent in flight or owing its hand-on, so a restarted dobby concludes it.
-- **Settlement table.** Three new action rows: `triage-agent-start`, `triage-agent-darn` and `triage-agent-skip`.
-  Each reads `none` at `off` and `halts` and `lym` at `full`, and answers at `off` when the level does not read.
-  The agent's prompt lists only the writes whose row gives them to `lym`.
-- **Config.** `beam.triage_agent` (`sonnet`) and `beam.triage_agent_timeout_min` (20, at least 1) are worktree-wide keys.
-  They are declared in `beamsetting` and defaulted in the dobby's template.
-  Run settings never carry them, and the landing's config-change notice leaves them out.
-- **Role and stencil.** The `triage` role joins `agentconfig` and the stencil registry's opening stencils.
-  `TriageAgentSpec` joins the shuttle parity producers.
-  The new stencil `contracts/stencils/beam/beam-template-triage-agent.md` states the steps, the never-list, the escalation cases and the report keys.
-  It also says every task the agent makes stays draft.
-  The launch has no context cap.
-- **Events.** `hubevents` counts the `triage` role among its deciding callers, so the agent's board writes and settles land in `digest.md`.
-- **Docs.** The orch's `role-autonomy.md` seats triage on the triage agent and says how its settle and hand-on reach the orch.
-  Its Releasing notes sweep now leaves a note whose `triage_skip` holds a reason.
-  `role-triage.md` says a line at `full` arrives only as a hand-on, and how the orch overrides the agent.
-  `docs/overview.md`, the glossary and the package docs describe the agent.
+- `internal/dobbyengine/triageagent.go` (new) starts the agent, and `triage.go` yields to it when the line's level reads `lym` on the new `triage-agent-start` row.
+  A dobby runs at most one agent, counting one whose hand-on line is still owed.
+  While one is in flight, a line at `full` does not go and its notes stay fresh; an owed line keeps `LineOwed`.
+  A failed start or a missing seam posts the line as before, so no line is lost.
+- The in-flight agent is kept in the dobby's state record, so a restarted dobby concludes it.
+  The conclusion runs in a step of its own each tick, like `piecerStep`, so an adopt hold does not skip it.
+- The dobby concludes on the tick the report reads, or at the deadline, stops the strand and removes the triage record.
+  - `settled` records one `lym-settle` event with the triage agent as actor, naming each task made, note skipped and note waiting.
+    It reaches the orch in the `[dobby report]` mail while `beam.orch_wake_batched` lists `lym-settle`, otherwise at once as a `[dobby triage-agent]` line.
+    Delivery is judged at the level the line was posted at, kept in the in-flight state, through `deliversBatchedAt` in `reportflush.go`.
+  - `escalate`, an unreadable report or the deadline owe the orch the line, re-rendered over the notes still covered.
+    It ends with the tasks the agent made, the notes removed, and the agent's question or reason, and is posted each tick until it posts.
+  - On a settle or a posted hand-on, the line's new notes enter the seen set and leave the held set, skipped notes included.
+    A skip the orch clears later therefore lists on the next line that goes.
+- `internal/boardengine/triageguard.go` gains `StartTriageRecord` and `RemoveTriageRecord`, which write and remove the triage record under its lock.
+  The agent's board writes wait until the record stands.
+- `internal/stopclass` gains three rows, `none` at `off` and `halts` and `lym` at `full`:
+  `triage-agent-start`, `triage-agent-darn` and `triage-agent-skip`.
+  `darn-from-triage` keeps `orch` at `full`.
+- `internal/beamsetting` and the dobby's config template add the worktree-wide keys `beam.triage_agent` (`sonnet`) and
+  `beam.triage_agent_timeout_min` (20, floor 1).
+  Like the piecer's keys, they stay out of a run's settings and of the landing's config-change notice (`internal/landingshed/finalize.go`).
+- `internal/agentconfig` and the `internal/shuttleparity` producer table gain the `triage` role.
+  `internal/hubevents` counts `triage` strands among its deciding callers, so the agent's board writes and its settle reach `digest.md`;
+  the `internal/reportcli` digest help says so.
+- `internal/beamcli` wires the seams as `dobbyPiecerDeps` does.
+  The launch carries no context cap, since the piecer's cap was set for Haiku workers.
+- The stencil `contracts/stencils/beam/beam-template-triage-agent.md` (new, registered in `contracts/stencils/stencils.go`) is the agent's prompt.
+- `contracts/orchrole/role-autonomy.md`, `contracts/orchrole/role-triage.md`, `docs/overview.md` and the glossary (`internal/heddleengine/glossary.md`) describe the agent.
+  The orch's Releasing notes sweep now leaves a note whose `triage_skip` holds a reason.
 
 ## Design decisions
 
-- The agent never sets `depends_on` and releases nothing.
-  The orch's Releasing notes pass sets `depends_on` on every draft task and releases it.
-- The triage record's writer sits beside its reader in `internal/boardengine/triageguard.go`.
-  `StartTriageRecord` holds the lock through the launch, and `RemoveTriageRecord` clears it.
-  The record's lock path then has one owner.
-- The record needs the strand's full agent name, which `AgentShuttle.Start` does not return.
-  `TriageAgentShuttle` adds `StartNamed`.
-  The hub's `runnerAgentShuttle.Start` now delegates to it, which shrinks `internal/beamcli/dobbydeps.go`, so its file-length ratchet entry is lowered.
-- `deliversBatched` is split so that `deliversBatchedAt` takes a level read.
-  The settle, which has no run slug, is then judged at the line's own level rather than through `Report.Level(slug)`.
-  The line's level comes from `postTriage`'s per-level loop, not from `Triage.Level`.
-- The triage agent's seams sit in `TriageDeps.Agent`, and its conclusion is called from `runTriage`.
-  This keeps `internal/dobbyengine/loop.go` under the 1000-line cap.
-- The hand-on reads the tasks made and notes removed through the existing `Deps.Tasks` board reading.
-  A listed slug that is now a task counts as made, and one the board no longer holds counts as removed.
+- Every task the agent makes stays draft, with no `depends_on`.
+  The orch's Releasing notes pass sets `depends_on` and releases it.
+  The board drafts a task made from a note even when the same write sets a null status, so the agent could not release one without a board change.
+- The agent runs on Sonnet by default: grouping notes by package and judging what a darn run can build asks for more than a piecer's single stop.
+- The orch's sweep may still take a listed note past `beam.triage_wait_h` while the agent runs.
+  The board's write lock orders the two writes, and the agent reports a note it can no longer load as `gone`.
+- The agent's prompt lists only the verbs whose row gives them to `lym` at the line's level.
 
-## Tests
+## To check by hand
 
-- `internal/dobbyengine/triageagent_test.go` is one broad test over the triage step and the conclusion, with stand-in seams.
-  It covers the start in place of the post, a held second line with `LineOwed` kept, a settle posted or batched, and the escalate, unreadable-report and deadline hand-ons.
-  It also covers a skip cleared after the conclusion or while the agent runs, a hand-on retried until it posts, a failed start, a line at `halts`, and a restarted dobby.
-- `stopclass`, `hubevents` and the dobby's config test each gain their rows, and the shuttle parity producers list `TriageAgentSpec`.
+- The agent has not run against a live board.
+  Run a `full` worktree with a few fresh `bug` notes and read the `lym-settle` event and the drafted tasks.
+- The stencil says a refusal because a note is parked or carries `depends_on` is one to escalate, whatever way forward it names.
+  The refusal-handling bullets for those two cases in `contracts/stencils/beam/beam-template-triage-agent.md` should be checked
+  against the same rule in `contracts/orchrole/role-triage.md`.
 
 ## Merge danger
 
