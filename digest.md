@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:22:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:22:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 full-knock-off
+
+- 12-05 13:22 board-write by ly:orch: changed T12 full-knock-off: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
+- 12-05 13:13 board-write by ly:orch: changed T12 full-knock-off: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
+- 12-05 11:56 board-write by ly:orch: changed T12 full-knock-off: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
 
 ## T10 full-landing-rerun
 
@@ -68,11 +74,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:07 board-write by ly:orch: changed T3 farm-rerun-void-skips-build: depends_on, handle B5 → T3, kind note → task, status none → draft, because dobby triage at full: bundle of B5 and B6 becomes a darn task; depends_on names the running and released gate and farm tasks
 - 12-05 13:07 board-write by ly:orch: changed B5 farm-rerun-void-skips-build: body, labels, title; merged B6 farm-hubs-slots-replace-server into farm-rerun-void-skips-build, because dobby triage at full: bundle B5 farm-rerun-void-skips-build and B6 farm-hubs-slots-replace-server, both in the gate farm code (role-triage, full)
 - 12-05 12:08 board-write by ly:orch: created B5 farm-rerun-void-skips-build (note), because Board tidy 20261205T120105Z item 3: unfiled review observation from budget-finding-farm-draining
-
-## T12 full-knock-off
-
-- 12-05 13:13 board-write by ly:orch: changed T12 full-knock-off: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
-- 12-05 11:56 board-write by ly:orch: changed T12 full-knock-off: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
 
 ## T13 farm-build-store-timing
 
