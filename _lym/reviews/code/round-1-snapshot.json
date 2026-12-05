@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "def405922e52f5a02738190f89e25a56b8c1268e",
+  "added_decisions": [
+    {
+      "title": "Proof runs allowed",
+      "digest": "29fe74abf413f07bcd1a06db8e4d16ff12a6f12361800731cb7ccec2b98e6f3e"
+    },
+    {
+      "title": "Landlock only in a child process",
+      "digest": "ef7a6a4065cb195173bbc44bc7655890ace7f09a9607f6b441cb553ec19ec326"
+    }
+  ]
+}
