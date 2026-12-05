@@ -1,10 +1,8 @@
 # The pytest counter reads JUnit XML results, on this machine and returned from the farm
 
-`pytest-counter` · Task · feature, gate, farm · starting · Seed-Child
+`pytest-counter` · Task · feature, gate, farm · starting · Seed-IDE
 
 Decision record: [Sketch](decision-pytest-counter.md)
-
-Depends on: [`python-scoper`](design-python-scoper.md)
 
 Filed from the Sketch `python-support`.
 
