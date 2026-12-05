@@ -1,6 +1,6 @@
 # Finalize blocks on an uncommitted edit a review agent left, and no role of the run may commit or drop it
 
-`finalize-uncommitted-leftover` · Task · bug, landing, shed, burler · running · Friction-Reflect
+`finalize-uncommitted-leftover` · Task · bug, landing, shed, burler · done
 
 ## Seen (gate-target-list-read-cost, 2026-12-05)
 
