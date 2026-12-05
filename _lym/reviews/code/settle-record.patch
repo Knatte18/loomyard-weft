@@ -1,0 +1,2164 @@
+diff --git a/README.md b/README.md
+index ac6bce549..4aae501f6 100644
+--- a/README.md
++++ b/README.md
+@@ -65,7 +65,7 @@ Each beam's dobby also tells its orch of new notes to triage, and the level deci
+ at `full` it bundles them into tasks and releases them, and below it proposes the bundles to you.
+ Four settings decide which notes and when:
+ `beam.triage_cadence` is `immediate`, `batch` or `off`,
+-`beam.triage_types` names the type labels triage covers, such as `bug,enhancement`,
++`beam.triage_types` names the type labels triage covers, such as `bug,enhancement`, and at `full` triage also covers bug, enhancement and feature notes whatever it names,
+ `beam.triage_batch_min` is the minutes a note waits before a batch lists it,
+ and `beam.triage_batch_count` is how many fresh notes send a batch at once.
+ 
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index e3b6e133f..4c9f826f3 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -31,7 +31,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/beamcli/dobbydeps.go":           1565,
+ 	"internal/boardcli/cli.go":                1599,
+ 	"internal/boardengine/render.go":          1164,
+-	"internal/boardengine/store.go":           1364,
++	"internal/boardengine/store.go":           1322,
+ 	"internal/burlerengine/cluster.go":        1005,
+ 	"internal/creelengine/fold.go":            1004,
+ 	"internal/creelengine/verbs.go":           1599,
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index 7619edd0b..414b58479 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -39,7 +39,7 @@ Files beside this one hold what a rarer event needs; read the one that fits befo
+ Four per-task settings decide which notes a `[dobby triage]` line lists and when it goes:
+ 
+ - `beam.triage_cadence`: `immediate` lists a covered note at once, `batch` lists covered notes together, `off` lists none.
+-- `beam.triage_types`: the type labels triage covers, comma-separated, such as `bug,enhancement`.
++- `beam.triage_types`: the type labels triage covers, comma-separated, such as `bug,enhancement`; at `full`, triage also covers bug, enhancement and feature notes whatever the key holds.
+ - `beam.triage_batch_min`: under `batch`, the minutes a covered note waits from its creation before a line lists it.
+ - `beam.triage_batch_count`: under `batch`, the count of fresh covered notes that sends a line before any has waited its minutes; 0 sets none.
+ 
+diff --git a/contracts/orchrole/role-triage.md b/contracts/orchrole/role-triage.md
+index 1cf1d2044..dd84c6254 100644
+--- a/contracts/orchrole/role-triage.md
++++ b/contracts/orchrole/role-triage.md
+@@ -4,6 +4,8 @@
+ 
+ A `[dobby triage]` line lists the covered notes under your own worktree: open notes holding a type label `beam.triage_types` names,
+ under a `beam.triage_cadence` other than `off`.
++A line stamped `full` also covers bug, enhancement and feature notes whatever `beam.triage_types` names,
++and leaves out a note whose `triage_skip` holds a reason.
+ The dobby sends it on that cadence, one line per autonomy level among the notes, and stamps each line with its level.
+ The settlement table's darn-from-triage row says what a line asks of you:
+ at `full` you bundle the notes into darn tasks and release them yourself; below it you propose the bundles to the operator.
+@@ -15,7 +17,7 @@ at `full` you bundle the notes into darn tasks and release them yourself; below
+   Skip one that is no longer a note or now carries `outsider_text`.
+ - Put each note in one group: the package its work touches, read from its module labels and body.
+   A note joins one group only.
+-  Its type label is the one `beam.triage_types` names, so a bug, an enhancement or any other covered type is grouped alike.
++  Its type label is the one triage covered it by, so a bug, an enhancement or any other covered type is grouped alike.
+ - A group of two or more notes, or one holding a note the line lists as due, becomes one bundle.
+   Any other note waits for a later line.
+ 
+@@ -30,6 +32,11 @@ at `full` you bundle the notes into darn tasks and release them yourself; below
+ - Then release it, on its own or through its project, as the release rule of Releasing notes says.
+ - After the release, post one line opening `[operator] released <slug>:` naming the notes the task bundles.
+ - Every one of these writes carries a `why` naming the notes bundled and the rule that made the task.
++- A note you leave out of every bundle because it needs much manual input from the operator, or is not for now,
++  gets its reason set with `lym board upsert '{"slug":"<slug>","triage_skip":"<reason>"}'`.
++  Triage at `full` then leaves it out until the flag is cleared with an empty reason.
++- `digest.md` in the Bolt root, or `lym report digest --important`, lists the calls the arbiter, tackler and piecer took.
++  Read it for the overview across runs, and override a call you disagree with.
+ 
+ ## A line stamped `halts` or `off`
+ 
+diff --git a/docs/overview.md b/docs/overview.md
+index bbc2a072e..f890d82cd 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -306,7 +306,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/dobbyengine/         dobby, the daemon of a beam worktree: it starts released tasks, drives their batten runs in passes and spawns the board-tidy agent and a beam's describer agent; the prime's also starts and concludes the intake agent and trims the hub scoper's build cache, and every dobby sends its own orch triage lines for the covered notes under its beam
+ ├── internal/boardcli/            the board CLI command
+ ├── internal/boardengine/         the board domain kernel
+-├── internal/hubevents/           the hub's event record in Bolt: one JSON line per event, appended under the board's write lock and committed alone, pruned by age, replayed by line id, and read by span
++├── internal/hubevents/           the hub's event record in Bolt: one JSON line per event, appended under the board's write lock and committed alone with digest.md, the rendered last day of important events, pruned by age, replayed by line id, and read by span; it owns the importance mark
+ ├── internal/boardserve/          the board's loopback server: the viewer page, the board's view projection, its live changes and the page's writes
+ ├── internal/hubissues/           the GitHub issues of the hub's own repository that `lym board intake` lists, reads, comments on and closes, with each issue's trust verdict from its authors
+ ├── internal/intakeagent/         the intake agent, which takes the hub repository's open issues onto the board in its own window, and its record of the strand and the issues it works
+@@ -331,8 +331,8 @@ github.com/Knatte18/loomyard/
+ ├── internal/reedcli/             the reed CLI command
+ ├── internal/reedengine/          the reed domain kernel (overlay + strand bookkeeping)
+ ├── internal/reedengine/render/   pure display-vocabulary leaf (Anchor, Display, ValidateDisplay)
+-├── internal/reportcli/           the report CLI command (`lym report convergence`, the read-only convergence report, `lym report timing`, the read-only timing report, `lym report cost`, the read-only cost report, `lym report raddle`, the read-only predicted-against-actual cost of each filed Sketch, `lym report replies`, the read-only count of creel's expected replies, `lym report landed`, which lists archived runs and extracts one run's kept records, `lym report fixers`, the read-only tally of archived runs' gate fixer episodes, and `lym report digest`, a span of the hub's event record summarized by entry, prime only)
+-├── internal/reportengine/        the report domain kernel (finished runs, wakes, stops, repairs, review rounds and landings for convergence, per-run time, waits, attempts and stop settlers for timing, per-cell dollars, hours and cost fits from the runs' usage records for cost, each filed Sketch's predicted cost against its parts' actual cost from the raddle store for raddle, read from git objects, and the per-role count of creel's expected replies, read from the creel log, and each archived run's per-row tally of its gate fixers' outcomes and time, read from the kept gate fixer records, and the hub digest, a span of the hub's event record grouped by entry beside the board)
++├── internal/reportcli/           the report CLI command (`lym report convergence`, the read-only convergence report, `lym report timing`, the read-only timing report, `lym report cost`, the read-only cost report, `lym report raddle`, the read-only predicted-against-actual cost of each filed Sketch, `lym report replies`, the read-only count of creel's expected replies, `lym report landed`, which lists archived runs and extracts one run's kept records, `lym report fixers`, the read-only tally of archived runs' gate fixer episodes, and `lym report digest`, a span of the hub's event record summarized by entry with the wakes and batched events per class, `--important` for the events that matter, prime only)
++├── internal/reportengine/        the report domain kernel (finished runs, wakes, stops, repairs, review rounds and landings and the orch's settle times per stop class for convergence, per-run time, waits, attempts and stop settlers for timing, per-cell dollars, hours and cost fits from the runs' usage records for cost, each filed Sketch's predicted cost against its parts' actual cost from the raddle store for raddle, read from git objects, and the per-role count of creel's expected replies, read from the creel log, and each archived run's per-row tally of its gate fixers' outcomes and time, read from the kept gate fixer records, and the hub digest, a span of the hub's event record grouped by entry beside the board, with its wakes and batched lines per class)
+ ├── internal/retrocli/            the retro CLI command (`lym retro`, filing and releasing the darn task that audits landed runs from their transcripts, prime only)
+ ├── internal/retroengine/         the retro domain kernel (the last retro's stamp, the landed runs a retro covers under its cap, and the retro task's body and board fields)
+ ├── internal/orchcli/             the orch CLI command
+@@ -933,6 +933,7 @@ User-facing modules each get one `lym <module>` namespace:
+   The prime's dobby also trims the build cache of the hub's scoper daily, and after a landing into any beam on the machine once six hours have passed since the last trim.
+   Every dobby sends its own orch `[dobby triage]` lines on its beam's cadence, listing the covered notes under its beam, one line per level:
+   at `full` the line asks the orch to bundle them into darn tasks and release them itself, and below it to propose the bundles.
++  At `full` the triage also covers enhancement and feature notes, and leaves out a note whose `triage_skip` holds a reason.
+   A line never walks up to an ancestor orch: it fails while the dobby's own orch is not live, and the notes stay fresh for a later tick.
+   It logs to its `dobby.log` the changes it sees, such as a task start, a run changing state and a failing pass episode, plus a heartbeat line every ten minutes.
+   A front task, filed through `internal/fronttask`, is the one open task of its worktree that dobby starts first, past `beam.max_runs`, while no other task of that worktree starts.
+@@ -942,8 +943,9 @@ User-facing modules each get one `lym <module>` namespace:
+   Its `on_land` action runs once it lands or its entry is removed by hand with `lym board remove`, from a closed action table and on the subject's owner machine only.
+   The verbs call each owning module's function in-process, and `internal/dobbyengine` holds the daemon.
+   ✅ Implemented. See the `internal/beamcli` package documentation.
+-- **report** — the read-only convergence, timing, cost, raddle, replies, fixers and digest reports (`internal/reportcli` + `internal/reportengine` + `internal/reportconfig`; `lym report convergence [--since <date>] [--fresh-days <n>] [--format json|markdown]`, `lym report timing [--since <date>] [--by day|week] [--format json|markdown]`, `lym report cost [--since <date>] [--format json|markdown]`, `lym report raddle [--format json|markdown]`, `lym report replies`, `lym report landed [--slug <slug>] [--tag <tag>] [--extract <dir>]`, `lym report fixers [--since <date>] [--format json|markdown]` and `lym report digest [--since <time|duration>] [--format json|markdown]`, prime only).
+-  The convergence report says, per finished run and per ISO week, what woke the orch, what stopped and repaired runs, how many review rounds each segment took and how landings fared.
++- **report** — the read-only convergence, timing, cost, raddle, replies, fixers and digest reports (`internal/reportcli` + `internal/reportengine` + `internal/reportconfig`; `lym report convergence [--since <date>] [--fresh-days <n>] [--format json|markdown]`, `lym report timing [--since <date>] [--by day|week] [--format json|markdown]`, `lym report cost [--since <date>] [--format json|markdown]`, `lym report raddle [--format json|markdown]`, `lym report replies`, `lym report landed [--slug <slug>] [--tag <tag>] [--extract <dir>]`, `lym report fixers [--since <date>] [--format json|markdown]` and `lym report digest [--since <time|duration>] [--important] [--format json|markdown]`, prime only).
++  The convergence report says, per finished run and per ISO week, what woke the orch, what stopped and repaired runs, how many review rounds each segment took and how landings fared,
++  and per stop class how many stops the orch settled, how many took longer than `beam.halt_chase_min` and the median settle time.
+   The timing report says where run time went, per run, per phase and per day or week, with machine sleep, waits and the time a run stood paused apart, and who settled each stop.
+   The cost report says, per recipe, profile and stored-record flag, what landed runs cost in dollars and hours, read from the usage records each run keeps, with a fixed cost and a cost per 100 changed lines fitted over the runs that landed code;
+   a cell under `report.cost_min_runs` reads "too few runs".
+@@ -2153,6 +2155,9 @@ Four per-task settings, read up a note's board chain as `beam.autonomy` is, deci
+ - `beam.triage_batch_min` is the minutes a covered note waits from its creation before a `batch` line lists it.
+ - `beam.triage_batch_count` is the count of fresh covered notes that sends a `batch` line before any has waited its minutes; 0 sets none.
+ 
++At `full` autonomy triage also covers bug, enhancement and feature notes, whatever `beam.triage_types` holds.
++It leaves out a note whose `triage_skip` holds a reason.
++
+ The worktree-wide `beam.triage_wait_h` is the age at which a dobby lists a covered note due, and the orch's own value is the age past which it takes a covered note it still finds.
+ 
+ The hand-backs, chases, run notices, landing notices and lym settles a dobby sends its orch each carry an event class:
+diff --git a/internal/agentname/agentname.go b/internal/agentname/agentname.go
+index 9fd00b5e1..98b370d9f 100644
+--- a/internal/agentname/agentname.go
++++ b/internal/agentname/agentname.go
+@@ -52,6 +52,12 @@ const (
+ 	RoleOrch = "orch"
+ 	// RoleDriver is the role other processes address a run's driver strand by.
+ 	RoleDriver = "driver"
++	// RoleArbiter is the role of a run's arbiter strand, which takes calls on the run's content and scope.
++	RoleArbiter = "arbiter"
++	// RoleTackler is the role of a tackler strand, which repairs a stopped step inside a run's drive.
++	RoleTackler = "tackler"
++	// RolePiecer is the role of a piecer strand, which settles an operational stop from outside a run's drive.
++	RolePiecer = "piecer"
+ 
+ 	// CallerOperator is the caller label of a process with no strand, the operator at a terminal.
+ 	CallerOperator = "operator"
+diff --git a/internal/beamcli/dobbytriage.go b/internal/beamcli/dobbytriage.go
+index 2cc46d5f4..78c29d016 100644
+--- a/internal/beamcli/dobbytriage.go
++++ b/internal/beamcli/dobbytriage.go
+@@ -80,6 +80,7 @@ func triageNotes(prime *lymcwd.Location, boardDir string, chainReads *logger.Epi
+ 			Level:        level,
+ 			Triage:       triage,
+ 			ChainUnread:  err != nil,
++			TriageSkip:   task.TriageSkip,
+ 		})
+ 	}
+ 	return notes, nil
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index 9252b57a6..adbc96e91 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -19,6 +19,8 @@
+ // They also read the beam each note belongs to, its labels and the dobby's own level.
+ // A post sends one line to the dobby's own worktree's orch alone.
+ // A covered note is one whose type label `beam.triage_types` names and whose `beam.triage_cadence` is not `off`.
++// At `full`, a bug, enhancement or feature note is covered whatever the key names.
++// A note with a `triage_skip` reason is not covered.
+ // The post fails while that orch is not live and never walks up to an ancestor orch.
+ // The notes then stay fresh for a later tick.
+ // Only the prime's dobby is wired with the issue intake, whose seams also read the hub repository's open issues.
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index 5c29bff87..c9c46b163 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -708,7 +708,7 @@ func storeVerbs(board func() *boardengine.Board, checks entrySettingsChecks, rec
+ 	// upsert subcommand: create or update a single task.
+ 	var bodyFile, recordFile string
+ 	upsertCmd := &cobra.Command{
+-		Use:         "upsert {slug, title?, brief?, body?, depends_on?, isolated?, status?, kind?, labels?, recipe?, priority?, short_name?, issues?, created?, revised?, run_settings?, profile?, account?, owner_machine?, project?, order?, lane?, beam?, front?, on_land?, discussed?, parked?, why?}",
++		Use:         "upsert {slug, title?, brief?, body?, depends_on?, isolated?, status?, kind?, labels?, recipe?, priority?, short_name?, issues?, created?, revised?, run_settings?, profile?, account?, owner_machine?, project?, order?, lane?, beam?, front?, on_land?, discussed?, parked?, triage_skip?, why?}",
+ 		Short:       "create or update a single task",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Create or update a task identified by its slug.
+@@ -742,7 +742,7 @@ Optional fields:
+   "lane"       string — a project's lane, "fast" to start its tasks first; "" clears it
+   "beam"       bool   — a project's beam flag; only the "lym beam" verbs set it
+   "front", "on_land", "discussed" — lym-only marks
+-  "parked"     string — the operator's park reason; "" lifts it
++  "parked", "triage_skip" string — park and triage-skip reasons; "" clears
+ 
+ Example:
+   lym board upsert '{"slug":"my-task","title":"My Task","kind":"task","labels":["enhancement"]}'` + slugLimitNote(),
+diff --git a/internal/boardcli/doc.go b/internal/boardcli/doc.go
+index 2f0731082..c1d4e6606 100644
+--- a/internal/boardcli/doc.go
++++ b/internal/boardcli/doc.go
+@@ -25,6 +25,8 @@
+ // They mark a front task, its land action and an approved Discussion.
+ // `upsert` takes `parked`, the operator's reason for a park, from the operator alone;
+ // `list` carries the park each entry stands under as `parked` and the parked entry as `parked_by`, and `--text` shows it.
++// `upsert` takes `triage_skip` from any session: a note's reason full autonomy's triage leaves it out.
++// `list` carries it.
+ // `get` and `list` carry an entry's `parent_beam`, `root` when the prime is the parent.
+ // `list` names the machine that owns the hub's prime as `prime_owner`.
+ // `list` carries each released task's place in its parent's release queue as `queue`, and `queue` moves a task in it.
+diff --git a/internal/boardcli/text.go b/internal/boardcli/text.go
+index 218edee77..e5b3a98bc 100644
+--- a/internal/boardcli/text.go
++++ b/internal/boardcli/text.go
+@@ -100,6 +100,9 @@ func RenderCompact(tasks []boardengine.BriefTask, accounts map[string]string, no
+ 		default:
+ 			line += columnGap + "parked by " + t.ParkedBy
+ 		}
++		if t.TriageSkip != "" {
++			line += columnGap + "triage skip: " + t.TriageSkip
++		}
+ 		target := &sb
+ 		if boardengine.IsSketch(t.Kind, t.Labels) {
+ 			target = &sketches
+diff --git a/internal/boardengine/brieftask.go b/internal/boardengine/brieftask.go
+new file mode 100644
+index 000000000..62ec10c20
+--- /dev/null
++++ b/internal/boardengine/brieftask.go
+@@ -0,0 +1,50 @@
++// brieftask.go defines BriefTask, the enriched read-only view of an entry that the store's list read returns.
++
++package boardengine
++
++import "time"
++
++// BriefTask is an entry's enriched read-only view, with Layer, Pending and HasProposal computed at read time.
++type BriefTask struct {
++	ID        int      `json:"id"`
++	Handle    string   `json:"handle,omitempty"`
++	Slug      string   `json:"slug"`
++	Title     string   `json:"title"`
++	DependsOn []string `json:"depends_on"`
++	// Pending lists the dependencies that are not yet met, in depends_on order; empty when the entry waits on nothing.
++	Pending     []string  `json:"pending,omitempty"`
++	Kind        string    `json:"kind"`
++	Labels      []string  `json:"labels"`
++	Isolated    bool      `json:"isolated"`
++	Brief       string    `json:"brief"`
++	Priority    string    `json:"priority,omitempty"`
++	Status      *string   `json:"status,omitempty"`
++	Created     time.Time `json:"created,omitzero"`
++	Revised     time.Time `json:"revised,omitzero"`
++	Layer       string    `json:"layer"`
++	HasProposal bool      `json:"has_proposal"`
++	// Project is the slug of the project the entry belongs to, empty for an entry under no project.
++	Project string `json:"project,omitempty"`
++	// Lane is a project's lane, empty for every other entry and for a project in no lane.
++	Lane string `json:"lane,omitempty"`
++	// Queue is a released task's 1-based place in its parent's release queue, the order its parent starts tasks in;
++	// zero, stored as no key, for every other entry.
++	Queue int `json:"queue,omitempty"`
++	// OwnerMachine is the effective owner, recorded or read through the parent; empty for a note or when unresolved.
++	OwnerMachine string `json:"owner_machine,omitempty"`
++	// ParentBeam is the slug of the beam the entry belongs to, RootSubject for the prime;
++	// empty when the beam cannot be resolved.
++	ParentBeam string `json:"parent_beam,omitempty"`
++	// Parked is the reason of the park the entry stands under, its own or its nearest parked project's;
++	// empty when no park holds it.
++	Parked string `json:"parked,omitempty"`
++	// ParkedBy is the slug of the entry carrying that park, the entry's own slug for its own park; empty for none.
++	ParkedBy string `json:"parked_by,omitempty"`
++	// TriageSkip is the reason full autonomy's triage leaves the note out; empty when the note is not skipped.
++	TriageSkip string `json:"triage_skip,omitempty"`
++}
++
++// IsDone reports whether the entry is done, the state that sorts it after every open entry.
++func (t BriefTask) IsDone() bool {
++	return t.Layer == doneLayer
++}
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 45657d1c5..94653bf95 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -295,6 +295,9 @@
+ // A park is no scope change, so a run-held entry takes it, and the replay merges it as a field.
+ // A merge that upserts a removed slug again keeps its park unless the payload names `parked`.
+ // `lym board list` carries the park each entry stands under as `parked` and the entry carrying it as `parked_by`.
++// The triage_skip field holds a note's reason full autonomy's triage leaves it out; empty means none.
++// Any session sets or clears it, and a write that makes the entry a task or a project drops it.
++// The replay merges it as a field.
+ //
+ // # Release queue
+ //
+diff --git a/internal/boardengine/labels.go b/internal/boardengine/labels.go
+index c27a53c25..4267d1ac5 100644
+--- a/internal/boardengine/labels.go
++++ b/internal/boardengine/labels.go
+@@ -13,6 +13,16 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ )
+ 
++// The type labels lym reads by name, as the board's default type vocabulary holds them.
++const (
++	// LabelBug marks an entry that fixes a defect.
++	LabelBug = "bug"
++	// LabelEnhancement marks an entry that improves existing behaviour.
++	LabelEnhancement = "enhancement"
++	// LabelFeature marks an entry that adds new behaviour.
++	LabelFeature = "feature"
++)
++
+ // validateLabels refuses an entry whose labels the vocabulary does not accept; label order is preserved as given.
+ // It also refuses the sketch type label on a task whose recipe is not raddle and on a project.
+ // prior is the snapshot's entry of the same slug, nil for a new entry.
+diff --git a/internal/boardengine/replay.go b/internal/boardengine/replay.go
+index 21908d03b..fa551e43b 100644
+--- a/internal/boardengine/replay.go
++++ b/internal/boardengine/replay.go
+@@ -221,6 +221,7 @@ var replayFields = entrymerge.Table[Task]{
+ 		{Name: "beam_color", Get: func(t Task) any { return t.BeamColor }, Set: func(dst *Task, src Task) { dst.BeamColor = src.BeamColor }},
+ 		{Name: "released", Get: func(t Task) any { return t.Released }, Set: func(dst *Task, src Task) { dst.Released = src.Released }},
+ 		{Name: parkedKey, Get: func(t Task) any { return t.Parked }, Set: func(dst *Task, src Task) { dst.Parked = src.Parked }},
++		{Name: TriageSkipKey, Get: func(t Task) any { return t.TriageSkip }, Set: func(dst *Task, src Task) { dst.TriageSkip = src.TriageSkip }},
+ 		// The outsider mark is sticky: a side that set it wins, since no write clears it.
+ 		{Name: outsiderTextKey, Get: func(t Task) any { return t.OutsiderText }, Set: func(dst *Task, src Task) { dst.OutsiderText = dst.OutsiderText || src.OutsiderText }},
+ 	},
+diff --git a/internal/boardengine/replay_test.go b/internal/boardengine/replay_test.go
+index d28469663..f66fbe151 100644
+--- a/internal/boardengine/replay_test.go
++++ b/internal/boardengine/replay_test.go
+@@ -119,6 +119,10 @@ func withParked(reason string) func(*Task) {
+ 	return func(task *Task) { task.Parked = reason }
+ }
+ 
++func withTriageSkip(reason string) func(*Task) {
++	return func(task *Task) { task.TriageSkip = reason }
++}
++
+ func withAheadOf(slugs ...string) func(*Task) {
+ 	return func(task *Task) { task.AheadOf = slugs }
+ }
+@@ -666,6 +670,19 @@ func TestFabricReplay(t *testing.T) {
+ 				}
+ 			},
+ 		},
++		{
++			name:        "TriageSkipOnlyTheCommitChangedLandsOnOrigin",
++			base:        []Task{replayEntry("a", asNote)},
++			origin:      []Task{replayEntry("a", asNote)},
++			parent:      []Task{replayEntry("a", asNote)},
++			commit:      []Task{replayEntry("a", asNote, withTriageSkip("needs the operator"))},
++			wantEntries: map[string]string{"a": "a"},
++			check: func(t *testing.T, _ string, got map[string]Task) {
++				if got["a"].TriageSkip != "needs the operator" {
++					t.Errorf("triage_skip = %q; want the commit's needs the operator", got["a"].TriageSkip)
++				}
++			},
++		},
+ 		{
+ 			name:        "AReleaseStampOnlyTheCommitChangedLandsOnOrigin",
+ 			base:        oneEntry,
+diff --git a/internal/boardengine/store.go b/internal/boardengine/store.go
+index e1b01841f..eef20d5b4 100644
+--- a/internal/boardengine/store.go
++++ b/internal/boardengine/store.go
+@@ -18,7 +18,6 @@ import (
+ 	"reflect"
+ 	"slices"
+ 	"strings"
+-	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+@@ -36,49 +35,6 @@ func swapLockPath(path string) string {
+ 	return lock.TrackedLockPath(filepath.Dir(path), filepath.Base(path)+swapLockSuffix)
+ }
+ 
+-// BriefTask is an entry's enriched read-only view, with Layer, Pending and HasProposal computed at read time.
+-type BriefTask struct {
+-	ID        int      `json:"id"`
+-	Handle    string   `json:"handle,omitempty"`
+-	Slug      string   `json:"slug"`
+-	Title     string   `json:"title"`
+-	DependsOn []string `json:"depends_on"`
+-	// Pending lists the dependencies that are not yet met, in depends_on order; empty when the entry waits on nothing.
+-	Pending     []string  `json:"pending,omitempty"`
+-	Kind        string    `json:"kind"`
+-	Labels      []string  `json:"labels"`
+-	Isolated    bool      `json:"isolated"`
+-	Brief       string    `json:"brief"`
+-	Priority    string    `json:"priority,omitempty"`
+-	Status      *string   `json:"status,omitempty"`
+-	Created     time.Time `json:"created,omitzero"`
+-	Revised     time.Time `json:"revised,omitzero"`
+-	Layer       string    `json:"layer"`
+-	HasProposal bool      `json:"has_proposal"`
+-	// Project is the slug of the project the entry belongs to, empty for an entry under no project.
+-	Project string `json:"project,omitempty"`
+-	// Lane is a project's lane, empty for every other entry and for a project in no lane.
+-	Lane string `json:"lane,omitempty"`
+-	// Queue is a released task's 1-based place in its parent's release queue, the order its parent starts tasks in;
+-	// zero, stored as no key, for every other entry.
+-	Queue int `json:"queue,omitempty"`
+-	// OwnerMachine is the effective owner, recorded or read through the parent; empty for a note or when unresolved.
+-	OwnerMachine string `json:"owner_machine,omitempty"`
+-	// ParentBeam is the slug of the beam the entry belongs to, RootSubject for the prime;
+-	// empty when the beam cannot be resolved.
+-	ParentBeam string `json:"parent_beam,omitempty"`
+-	// Parked is the reason of the park the entry stands under, its own or its nearest parked project's;
+-	// empty when no park holds it.
+-	Parked string `json:"parked,omitempty"`
+-	// ParkedBy is the slug of the entry carrying that park, the entry's own slug for its own park; empty for none.
+-	ParkedBy string `json:"parked_by,omitempty"`
+-}
+-
+-// IsDone reports whether the entry is done, the state that sorts it after every open entry.
+-func (t BriefTask) IsDone() bool {
+-	return t.Layer == doneLayer
+-}
+-
+ const (
+ 	// boardFile names the one store file a board directory holds.
+ 	boardFile = "board.json"
+@@ -636,8 +592,9 @@ type MergeStatusUpdate struct {
+ // "ahead_of" is output only as well: only SetAheadOf writes it, and an upsert naming it is refused as an unknown field.
+ // "outsider_text" is output only too: an intake import, an intake strand's write and a merge set it.
+ // "parked" is accepted, and the write critical section refuses an agent session's change to it.
++// "triage_skip" is accepted from any session: a note's reason full autonomy's triage leaves it out, "" clearing it.
+ func UpsertPayloadKeys() (required, optional []string) {
+-	return []string{"slug"}, []string{"title", "brief", "body", "depends_on", "isolated", "status", "kind", "labels", "recipe", "priority", "short_name", "issues", "created", "revised", "run_settings", "profile", "account", "owner_machine", "project", "order", "lane", "beam", "front", onLandKey, "discussed", parkedKey}
++	return []string{"slug"}, []string{"title", "brief", "body", "depends_on", "isolated", "status", "kind", "labels", "recipe", "priority", "short_name", "issues", "created", "revised", "run_settings", "profile", "account", "owner_machine", "project", "order", "lane", "beam", "front", onLandKey, "discussed", parkedKey, TriageSkipKey}
+ }
+ 
+ // upsertAllowedKeys is the set of field names every upsert path accepts, enforced at the store boundary.
+@@ -981,6 +938,7 @@ func (s *Store) ListTasksBrief(labels []string) []BriefTask {
+ 			ParentBeam:   parentBeam,
+ 		}
+ 		brief.Parked, brief.ParkedBy = parks.Of(t.Slug)
++		brief.TriageSkip = t.TriageSkip
+ 		result = append(result, brief)
+ 	}
+ 	return result
+diff --git a/internal/boardengine/store_test.go b/internal/boardengine/store_test.go
+index e976268e0..2c38ffdb1 100644
+--- a/internal/boardengine/store_test.go
++++ b/internal/boardengine/store_test.go
+@@ -423,6 +423,30 @@ func TestUpsertFieldAllowlist(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("upsert_triage_skip_is_stored_trimmed_cleared_and_dropped_by_a_task", func(t *testing.T) {
++		s := boardengine.NewStore("")
++		steps := []struct {
++			name   string
++			fields map[string]any
++			want   string
++		}{
++			{"set on a note", map[string]any{"slug": "n", "kind": "note", "triage_skip": "  needs the operator  "}, "needs the operator"},
++			{"kept by an upsert not naming it", map[string]any{"slug": "n", "title": "N"}, "needs the operator"},
++			{"cleared by an empty reason", map[string]any{"slug": "n", "triage_skip": ""}, ""},
++			{"set again", map[string]any{"slug": "n", "triage_skip": "needs much manual input"}, "needs much manual input"},
++			{"dropped when the entry becomes a task", map[string]any{"slug": "n", "kind": "task"}, ""},
++		}
++		for _, step := range steps {
++			task, err := s.UpsertTask(step.fields)
++			if err != nil {
++				t.Fatalf("%s: UpsertTask: %v", step.name, err)
++			}
++			if task.TriageSkip != step.want {
++				t.Errorf("%s: triage_skip = %q; want %q", step.name, task.TriageSkip, step.want)
++			}
++		}
++	})
++
+ 	t.Run("upsert_status_field_allowed_and_persisted", func(t *testing.T) {
+ 		s := boardengine.NewStore("")
+ 		task, err := s.UpsertTask(map[string]any{
+diff --git a/internal/boardengine/task.go b/internal/boardengine/task.go
+index 0ca887377..f35f309f2 100644
+--- a/internal/boardengine/task.go
++++ b/internal/boardengine/task.go
+@@ -93,6 +93,9 @@ type Task struct {
+ 	// No write releases a parked task or a task of a parked project, and no run of one starts;
+ 	// only the operator sets or clears it.
+ 	Parked string `json:"parked,omitempty"`
++	// TriageSkip is the reason full autonomy's triage leaves the note out, empty when the note is not skipped.
++	// Only a note carries it, and any session may set or clear it.
++	TriageSkip string `json:"triage_skip,omitempty"`
+ 
+ 	// Unknown holds the decoded entry's keys this binary does not know, each with its raw JSON value, nil when there are none.
+ 	// Encoding writes them back after the known fields in key order, and no step decodes a value into a Go type.
+@@ -102,6 +105,9 @@ type Task struct {
+ // onLandKey is the board.json key of Task.OnLand.
+ const onLandKey = "on_land"
+ 
++// TriageSkipKey is the board.json and upsert payload key of Task.TriageSkip.
++const TriageSkipKey = "triage_skip"
++
+ // taskKeys is the set of lower-cased JSON keys Task declares; a decoded key outside it is kept in Unknown.
+ var taskKeys = jsonKeySet(reflect.TypeFor[Task]())
+ 
+@@ -338,7 +344,8 @@ func CheckAccount(value string) error {
+ // normalizeTask puts t into its stored form, or refuses it when its fields do not fit its kind.
+ // A normal priority and empty run settings are stored as the empty value,
+ // and the dates are stored in whole UTC seconds.
+-// A park's reason is stored trimmed.
++// A park's reason and a note's triage skip reason are stored trimmed.
++// An entry that is not a note holds no triage skip.
+ // The owner and beam color are cleared unless t is a beam project.
+ // An entry with no run status holds no ahead_of.
+ // Only a project carries order, beam or lane, and a task's recipe is never the project recipe.
+@@ -358,6 +365,10 @@ func normalizeTask(t *Task) error {
+ 		t.RunSettings = nil
+ 	}
+ 	t.Parked = strings.TrimSpace(t.Parked)
++	t.TriageSkip = strings.TrimSpace(t.TriageSkip)
++	if t.Kind != KindNote {
++		t.TriageSkip = ""
++	}
+ 	if t.Kind != KindProject || !t.Beam {
+ 		t.OwnerMachine = ""
+ 		t.BeamColor = ""
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index a09dc3dbb..3d3016e59 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -633,6 +633,10 @@
+ //   - A covered note is an open note under the dobby's own beam whose chain read, no Sketch,
+ //     not marked `outsider_text` and under no park, that holds a type label its `beam.triage_types` names
+ //     and whose `beam.triage_cadence` is not `off`.
++//     Where the settlement table gives making darn tasks from triaged notes to the orch at the note's level, as at full,
++//     two rules change.
++//     The type labels also include bug, enhancement and feature.
++//     A note whose `triage_skip` holds a reason is not covered.
+ //   - State.Triage keeps the seen and held sets, the first triage's stamp, and every tick's start, end, level,
+ //     covered notes and read notes, the read notes being every open note under the beam whose chain read.
+ //     A note whose chain did not read at a tick is recorded as the last recorded tick recorded it,
+diff --git a/internal/dobbyengine/intake_test.go b/internal/dobbyengine/intake_test.go
+index 8af76a5ab..49e136e40 100644
+--- a/internal/dobbyengine/intake_test.go
++++ b/internal/dobbyengine/intake_test.go
+@@ -353,7 +353,7 @@ func TestTriageStep_ListsCoveredNotesByCadenceAndLevel(t *testing.T) {
+ 		elsewhere := immediate(bugNoteAt("elsewhere", "B2", filed))
+ 		elsewhere.ParentBeam = "bm-other"
+ 		wrongType := immediate(bugNoteAt("wrong-type", "B3", filed))
+-		wrongType.Labels = []string{"enhancement"}
++		wrongType.Labels = []string{"docs"}
+ 		cadenceOff := bugNoteAt("cadence-off", "B4", filed)
+ 		cadenceOff.Triage.Cadence = beamsetting.TriageCadenceOff
+ 		h.notes = []NoteView{immediate(bugNoteAt("mine", "B1", filed)), elsewhere, wrongType, cadenceOff}
+@@ -548,6 +548,46 @@ func TestTriageStep_ListsCoveredNotesByCadenceAndLevel(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("AtFullTheSkipFlagLeavesANoteOutAndEnhancementAndFeatureNotesComeIn", func(t *testing.T) {
++		t.Parallel()
++		h := started(t, AutonomyFull)
++		filed := minute(0).Add(30 * time.Second)
++		skipped := immediate(bugNoteAt("skipped", "B1", filed))
++		skipped.TriageSkip = "needs the operator"
++		enhancement := immediate(bugNoteAt("enhancement-note", "B2", filed))
++		enhancement.Labels = []string{"enhancement"}
++		feature := immediate(bugNoteAt("feature-note", "B3", filed))
++		feature.Labels = []string{"feature"}
++		h.notes = []NoteView{skipped, enhancement, feature}
++
++		h.tick(minute(1), false)
++
++		lines := h.postsWith(triageLinePrefix)
++		if len(lines) != 1 || lists(lines[0], "skipped") || !lists(lines[0], "enhancement-note") || !lists(lines[0], "feature-note") {
++			t.Errorf("triage lines = %+v; want one listing enhancement-note and feature-note, and not skipped", lines)
++		}
++	})
++
++	t.Run("BelowFullTheSkipFlagIsIgnoredAndEnhancementNotesStayOut", func(t *testing.T) {
++		t.Parallel()
++		h := started(t, AutonomyHalts)
++		filed := minute(0).Add(30 * time.Second)
++		skipped := immediate(bugNoteAt("skipped", "B1", filed))
++		skipped.TriageSkip = "needs the operator"
++		skipped.Level = AutonomyHalts
++		enhancement := immediate(bugNoteAt("enhancement-note", "B2", filed))
++		enhancement.Labels = []string{"enhancement"}
++		enhancement.Level = AutonomyHalts
++		h.notes = []NoteView{skipped, enhancement}
++
++		h.tick(minute(1), false)
++
++		lines := h.postsWith(triageLinePrefix)
++		if len(lines) != 1 || !lists(lines[0], "skipped") || lists(lines[0], "enhancement-note") {
++			t.Errorf("triage lines = %+v; want one listing skipped and not enhancement-note", lines)
++		}
++	})
++
+ 	t.Run("OneLinePerLevelEachAskingItsOwn", func(t *testing.T) {
+ 		t.Parallel()
+ 		h := started(t, AutonomyHalts)
+diff --git a/internal/dobbyengine/reportflush.go b/internal/dobbyengine/reportflush.go
+index 872e74ef1..44f588968 100644
+--- a/internal/dobbyengine/reportflush.go
++++ b/internal/dobbyengine/reportflush.go
+@@ -84,6 +84,7 @@ func (d *daemon) deliversBatched(slug, class string) bool {
+ // an event with no slug, or whose slug the board no longer holds, is in scope when its beam names the worktree.
+ // So is an event whose beam is a project the board holds as done.
+ // Only that beam's own mark knows which of its events were mailed.
++// A sent mail records a flush event whose what names the ids of the events the mail listed.
+ // The mark advances only once the mail went out, so a failed post is tried again on the next tick.
+ // A failure is logged once per episode.
+ func (d *daemon) reportFlush(ctx context.Context, now time.Time) {
+@@ -118,9 +119,12 @@ func (d *daemon) reportFlush(ctx context.Context, now time.Time) {
+ 			return
+ 		}
+ 		d.reportFailures.Recover("post", "dobbyengine: the report mail goes out again", "worktree", d.geom.WorktreeName)
+-		summary := fmt.Sprintf("reported %d batched events to the orch", len(listed))
+-		d.recordEvent(hubevents.KindReportFlush, "", summary)
+-		d.logLine(now, summary)
++		ids := make([]string, len(listed))
++		for i, event := range listed {
++			ids[i] = event.ID
++		}
++		d.recordEvent(hubevents.KindReportFlush, "", hubevents.ReportFlushWhat(ids))
++		d.logLine(now, fmt.Sprintf("reported %d batched events to the orch", len(listed)))
+ 	}
+ 	mark.Reported = slices.DeleteFunc(mark.Reported, func(id string) bool { return !held[id] })
+ 	for _, event := range listed {
+diff --git a/internal/dobbyengine/reportflush_test.go b/internal/dobbyengine/reportflush_test.go
+index f611da9a3..38b90c9c1 100644
+--- a/internal/dobbyengine/reportflush_test.go
++++ b/internal/dobbyengine/reportflush_test.go
+@@ -193,6 +193,22 @@ func TestReportFlush_AtFullTheDefaultKeysBatchIntoOneMailPerInterval(t *testing.
+ 	if diff := cmp.Diff(want, h.mailLines()); diff != "" {
+ 		t.Errorf("report mails mismatch (-want +got):\n%s", diff)
+ 	}
++	span, err := hubevents.ReadSpan(h.boltDir, time.Time{})
++	if err != nil {
++		t.Fatalf("ReadSpan() = %v; want nil", err)
++	}
++	var flushes []string
++	for _, event := range span.Events {
++		if event.Kind == hubevents.KindReportFlush {
++			flushes = append(flushes, event.What)
++		}
++	}
++	// The first flush lists four events whose ids are random, so only the lead and the count of ids are pinned.
++	if len(flushes) != 2 || !strings.HasPrefix(flushes[0], "reported 4 batched events to the orch: ") ||
++		strings.Count(flushes[0], ", ") != 3 || flushes[1] != "reported 1 batched events to the orch: remote" {
++		t.Errorf("flush events = %q; want the first naming four ids and the second %q", flushes,
++			"reported 1 batched events to the orch: remote")
++	}
+ 	if len(h.mails) > 0 && !strings.HasPrefix(h.mails[0], "[dobby report] 4 batched events since the last report:\n") {
+ 		t.Errorf("first mail = %q; want it to open with its head line counting four events", h.mails[0])
+ 	}
+diff --git a/internal/dobbyengine/triage.go b/internal/dobbyengine/triage.go
+index d065b3b11..5418dc04d 100644
+--- a/internal/dobbyengine/triage.go
++++ b/internal/dobbyengine/triage.go
+@@ -61,16 +61,28 @@ type NoteView struct {
+ 	Triage TriageSetting
+ 	// ChainUnread reports that the note's chain did not read, so Level and Triage say nothing about it.
+ 	ChainUnread bool
++	// TriageSkip is the reason full autonomy's triage leaves the note out, empty when the note is not skipped.
++	TriageSkip string
+ }
+ 
+ // covered reports whether the triage covers note.
+ // Its chain must read, it must be no Sketch, hold no outsider's text and stand under no park.
+ // It must hold a type label its triage_types names, and its cadence must not be off.
++// Two rules change where the settlement table gives making darn tasks from triaged notes to the orch at the note's level.
++// A note with a TriageSkip is not covered.
++// The type labels that cover it are its triage_types together with bug, enhancement and feature.
+ func (note NoteView) covered() bool {
+ 	if note.ChainUnread || note.Sketch || note.OutsiderText || note.Parked || note.Triage.Cadence == beamsetting.TriageCadenceOff {
+ 		return false
+ 	}
+-	return slices.ContainsFunc(note.Labels, func(label string) bool { return slices.Contains(note.Triage.Types, label) })
++	types := note.Triage.Types
++	if stopclass.Decide(stopclass.ActionDarnFromTriage, note.Level, true) == stopclass.VerdictOrch {
++		if note.TriageSkip != "" {
++			return false
++		}
++		types = append(slices.Clone(types), boardengine.LabelBug, boardengine.LabelEnhancement, boardengine.LabelFeature)
++	}
++	return slices.ContainsFunc(note.Labels, func(label string) bool { return slices.Contains(types, label) })
+ }
+ 
+ // TriageState is a dobby's memory of the covered notes it listed for triage and of the ticks that read them.
+diff --git a/internal/hubevents/digestfile.go b/internal/hubevents/digestfile.go
+new file mode 100644
+index 000000000..b73899e04
+--- /dev/null
++++ b/internal/hubevents/digestfile.go
+@@ -0,0 +1,141 @@
++// digestfile.go renders digest.md, the operator's digest of the record's important events, beside the record.
++// An append and a replay each render it from the record they wrote, so the file always follows the record.
++
++package hubevents
++
++import (
++	"fmt"
++	"path/filepath"
++	"slices"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/fsx"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++)
++
++// DigestFileRel is digest.md's path relative to the Bolt checkout, as a slash path: a file in the checkout's root.
++const DigestFileRel = lymdirs.HubDigestFileName
++
++// DigestWindow is how far back from the record's newest event digest.md reaches.
++const DigestWindow = 24 * time.Hour
++
++// digestFileTimeLayout is how digest.md prints an event's time, in UTC.
++const digestFileTimeLayout = "01-02 15:04"
++
++// digestNoEntryHeading heads the group of the events that concern no entry.
++const digestNoEntryHeading = "Events with no entry"
++
++// DigestFilePath returns digest.md's absolute path in the Bolt checkout at boltDir.
++func DigestFilePath(boltDir string) string {
++	return filepath.Join(boltDir, filepath.FromSlash(DigestFileRel))
++}
++
++// digestGroup is one entry's important events in digest.md, newest first; heading is empty for the events of no entry.
++type digestGroup struct {
++	heading string
++	events  []Event
++}
++
++// RenderDigestFile renders digest.md from the record's events.
++// It holds the important events of the DigestWindow up to the record's newest event.
++// The file is thus a function of the record alone: two machines that hold the same record render the same file.
++// The events are grouped by the entry each names, by slug or else by handle.
++// The group of the newest event comes first, and the events that concern no entry come last.
++// Each group lists its events newest first, each with its time, kind, actor, what and why.
++func RenderDigestFile(events []Event) string {
++	var newest time.Time
++	for _, event := range events {
++		if event.Time.After(newest) {
++			newest = event.Time
++		}
++	}
++	opens := newest.Add(-DigestWindow)
++
++	var b strings.Builder
++	b.WriteString("# Hub digest\n\n")
++	if newest.IsZero() {
++		b.WriteString("The event record holds no event.\n")
++		return b.String()
++	}
++	fmt.Fprintf(&b, "The important events of the %s up to %s UTC, newest first, grouped by entry.\n",
++		durationText(DigestWindow), newest.UTC().Format(time.RFC3339))
++	fmt.Fprintf(&b, "It is rendered from `%s` on every change of the record and is overwritten.\n\n", FileRel)
++
++	groups := groupDigestEvents(events, opens)
++	if len(groups) == 0 {
++		b.WriteString("No important event stands in that span.\n")
++		return b.String()
++	}
++	for _, group := range groups {
++		heading := group.heading
++		if heading == "" {
++			heading = digestNoEntryHeading
++		}
++		fmt.Fprintf(&b, "## %s\n\n", heading)
++		for _, event := range group.events {
++			fmt.Fprintf(&b, "- %s %s by %s: %s", event.Time.UTC().Format(digestFileTimeLayout), event.Kind, event.Actor, oneLine(event.What))
++			if event.Why != "" {
++				fmt.Fprintf(&b, ", because %s", oneLine(event.Why))
++			}
++			b.WriteString("\n")
++		}
++		b.WriteString("\n")
++	}
++	return b.String()
++}
++
++// groupDigestEvents returns the important events stamped at or after opens, grouped by entry, newest first.
++// The group of the events with no entry comes last.
++func groupDigestEvents(events []Event, opens time.Time) []digestGroup {
++	shown := slices.DeleteFunc(slices.Clone(events), func(event Event) bool {
++		return event.Time.Before(opens) || !Important(event)
++	})
++	slices.SortStableFunc(shown, func(a, b Event) int {
++		if c := b.Time.Compare(a.Time); c != 0 {
++			return c
++		}
++		return strings.Compare(b.ID, a.ID)
++	})
++	var groups []digestGroup
++	index := map[string]int{}
++	var noEntry digestGroup
++	for _, event := range shown {
++		heading := strings.TrimSpace(event.Entry.Handle + " " + event.Entry.Slug)
++		if heading == "" {
++			noEntry.events = append(noEntry.events, event)
++			continue
++		}
++		key := event.Entry.Slug
++		if key == "" {
++			key = event.Entry.Handle
++		}
++		at, held := index[key]
++		if !held {
++			at = len(groups)
++			index[key] = at
++			groups = append(groups, digestGroup{heading: heading})
++		}
++		groups[at].events = append(groups[at].events, event)
++	}
++	if len(noEntry.events) > 0 {
++		groups = append(groups, noEntry)
++	}
++	return groups
++}
++
++// durationText words a whole number of hours, such as `24 hours`.
++func durationText(span time.Duration) string {
++	return fmt.Sprintf("%d hours", int(span/time.Hour))
++}
++
++// writeDigestFile renders digest.md from lines, the record's lines, and writes it in the Bolt checkout at boltDir.
++func writeDigestFile(boltDir string, lines []line) error {
++	var events []Event
++	for _, l := range lines {
++		if l.decoded {
++			events = append(events, l.event)
++		}
++	}
++	return fsx.AtomicWriteBytes(DigestFilePath(boltDir), []byte(RenderDigestFile(events)))
++}
+diff --git a/internal/hubevents/doc.go b/internal/hubevents/doc.go
+index 4e3cf69e1..b3a842d81 100644
+--- a/internal/hubevents/doc.go
++++ b/internal/hubevents/doc.go
+@@ -17,11 +17,26 @@
+ // BatchableClasses names the classes that may be batched; a hand-back and a chase always wake the orch.
+ // A line without the keys, as an older binary wrote it, reads with them empty.
+ //
++// # Importance and digest.md
++//
++// Important marks the events the operator's digest keeps.
++// It reads each event's kind, class and actor, so no writer sets a mark.
++// Knock-offs, landings and run starts are important.
++// So is every stop or action lym or a cold agent settled alone.
++// So is any other call the operator, the orch, an arbiter, a tackler or a piecer made, such as a settle or a board write;
++// chases, run notices, report mails, Slack posts, config changes, triage mails and the writes of lym's programs are not.
++// digest.md stands in the Bolt checkout's root beside the board's README.
++// It lists the important events of the 24 hours up to the record's newest event, newest first, grouped by entry.
++// Each event shows its actor and why.
++// It is rendered from the record alone, never by an agent:
++// every append and every replay renders it from the record it wrote, and commits it with the record.
++// A report flush's event names the ids of the batched events it reported, worded and read back by this package.
++//
+ // # Appends
+ //
+ // An append holds the board's write lock, the lock under which the board's sync stages and commits the Bolt's whole tree.
+ // It stamps each line's time under that lock, so a machine's lines stand in time order.
+-// It commits the record file alone before the lock is released.
++// It commits the record file and digest.md alone before the lock is released.
+ // Recorder.AppendHeld serves a caller that already holds the lock, as the board's write section does;
+ // Recorder.Append takes it with a bounded wait.
+ // The commit goes through fabricengine's commit of a given path list under a held lock,
+@@ -49,6 +64,7 @@
+ // It merges a diverged commit by line id.
+ // The result is origin's lines, plus the commit's added lines, less the lines the commit pruned.
+ // The lines are ordered by time and then id, so two machines' appends never conflict.
++// The replayer also claims digest.md, and renders it again from the merged record in place of the commit's copy.
+ //
+ // # Reads
+ //
+diff --git a/internal/hubevents/hubevents_test.go b/internal/hubevents/hubevents_test.go
+index 82740eef0..f44af463f 100644
+--- a/internal/hubevents/hubevents_test.go
++++ b/internal/hubevents/hubevents_test.go
+@@ -1,4 +1,5 @@
+-// hubevents_test.go covers the event record's appends, its pruning by age and its by-line-id replay, with git off.
++// hubevents_test.go covers the record's appends, its pruning by age, its by-line-id replay and digest.md, with git off.
++// It also covers the importance mark and the report flush's named ids.
+ 
+ package hubevents_test
+ 
+@@ -148,6 +149,37 @@ func TestRecorderAppends(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("AnAppendRendersTheDigestOfTheLastDaysImportantEvents", func(t *testing.T) {
++		t.Parallel()
++		boltDir := t.TempDir()
++		old := `{"time":"` + stamp.Add(-48*time.Hour).Format(time.RFC3339) + `","id":"old","machine":"septim","actor":"ly:DOBBY","slug":"alpha","kind":"landing","what":"landed long ago","why":""}`
++		seedRecord(t, boltDir, old)
++		recorder := hubevents.Recorder{BoltDir: boltDir, SkipGit: true, Machine: "neve", RetentionDays: 14, Now: func() time.Time { return stamp }}
++		alpha := hubevents.Entry{Handle: "T1", Slug: "alpha"}
++
++		recorder.Append(
++			hubevents.Draft{Actor: "ly:DOBBY", Entry: alpha, Kind: hubevents.KindLanding, What: "landed alpha on main"},
++			hubevents.Draft{Actor: "ly:DOBBY", Entry: alpha, Kind: hubevents.KindChase, What: "chased the orch about alpha"},
++			hubevents.Draft{Actor: "ly:orch", Kind: hubevents.KindBoardWrite, What: "created B2 note-b (note)", Why: "a bug seen"},
++		)
++
++		data, err := os.ReadFile(hubevents.DigestFilePath(boltDir))
++		if err != nil {
++			t.Fatalf("ReadFile(digest.md) = %v; want the digest the append rendered", err)
++		}
++		digest := string(data)
++		for _, want := range []string{"landed alpha on main", "created B2 note-b (note), because a bug seen"} {
++			if !strings.Contains(digest, want) {
++				t.Errorf("digest.md = %q; want it to hold %q", digest, want)
++			}
++		}
++		for _, unwanted := range []string{"chased the orch about alpha", "landed long ago"} {
++			if strings.Contains(digest, unwanted) {
++				t.Errorf("digest.md = %q; want no %q, a routine event or one past the day", digest, unwanted)
++			}
++		}
++	})
++
+ 	t.Run("AnAppendThatWaitsOutAHeldLockWritesNothing", func(t *testing.T) {
+ 		t.Parallel()
+ 		boltDir := t.TempDir()
+@@ -191,8 +223,8 @@ func TestReplayerMergesByLineID(t *testing.T) {
+ 		After:  join(shared, eventLine("local-4", at(40), hubevents.KindReplayLost), eventLine("local-1", at(15), hubevents.KindBoardWrite), eventLine("a-tie", at(30), hubevents.KindBoardWrite)),
+ 	}}}
+ 	replayer := hubevents.Replayer{}
+-	if !replayer.Claims(hubevents.FileRel) || replayer.Claims("board.json") {
+-		t.Errorf("Claims() claims %q or board.json wrongly; want the record alone", hubevents.FileRel)
++	if !replayer.Claims(hubevents.FileRel) || !replayer.Claims(hubevents.DigestFileRel) || replayer.Claims("board.json") {
++		t.Errorf("Claims() claims %q, %q or board.json wrongly; want the record and digest.md alone", hubevents.FileRel, hubevents.DigestFileRel)
+ 	}
+ 
+ 	result, err := replayer.Apply(req)
+@@ -210,6 +242,9 @@ func TestReplayerMergesByLineID(t *testing.T) {
+ 	if got := eventIDs(span.Events); !slices.Equal(got, want) {
+ 		t.Errorf("merged ids = %v; want %v", got, want)
+ 	}
++	if _, err := os.Stat(hubevents.DigestFilePath(dir)); err != nil {
++		t.Errorf("Stat(digest.md) = %v; want the digest rendered from the merged record", err)
++	}
+ 
+ 	again, err := replayer.Apply(req)
+ 	if err != nil || !again.Empty {
+@@ -217,6 +252,69 @@ func TestReplayerMergesByLineID(t *testing.T) {
+ 	}
+ }
+ 
++// TestImportant pins which events the operator's digest keeps, by kind, class and actor.
++func TestImportant(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name  string
++		event hubevents.Event
++		want  bool
++	}{
++		{"ALandingIsImportant", hubevents.Event{Actor: "ly:DOBBY", Kind: hubevents.KindLanding}, true},
++		{"AKnockOffPostIsImportant", hubevents.Event{Actor: "ly:orch", Kind: hubevents.KindSeverePost}, true},
++		{"ARunStartIsImportant", hubevents.Event{Actor: "ly:DOBBY", Kind: hubevents.KindRunStart}, true},
++		{"ASettleIsImportant", hubevents.Event{Actor: "ly:orch", Kind: hubevents.KindSettle}, true},
++		{"ATacklersSettleIsImportant", hubevents.Event{Actor: "tackler", Kind: hubevents.KindSettle}, true},
++		{"AGoRuleSettleIsRoutine", hubevents.Event{Actor: "go-rule", Kind: hubevents.KindSettle}, false},
++		{"ADobbysTriageIsRoutine", hubevents.Event{Actor: "ly:DOBBY", Kind: hubevents.KindTriage}, false},
++		{"AColdAgentsSettleIsImportantWhateverItsKind", hubevents.Event{Actor: "ly:alpha:piecer", Kind: hubevents.KindRunNotice, Class: hubevents.ClassLymSettle}, true},
++		{"AChaseIsRoutine", hubevents.Event{Actor: "ly:DOBBY", Kind: hubevents.KindChase, Class: hubevents.ClassChase}, false},
++		{"AConfigChangeIsRoutineEvenTheOperators", hubevents.Event{Actor: hubevents.ActorOperator, Kind: hubevents.KindConfigChange}, false},
++		{"AnOrchsSlackPostIsRoutine", hubevents.Event{Actor: "ly:orch", Kind: hubevents.KindSlackPost}, false},
++		{"TheOperatorsBoardWriteIsImportant", hubevents.Event{Actor: hubevents.ActorOperator, Kind: hubevents.KindBoardWrite}, true},
++		{"TheOrchsBoardWriteIsImportant", hubevents.Event{Actor: "ly:orch", Kind: hubevents.KindBoardWrite}, true},
++		{"ANumberedArbitersBoardWriteIsImportant", hubevents.Event{Actor: "ly:alpha:arbiter-2", Kind: hubevents.KindBoardWrite}, true},
++		{"ABareTacklerRoleIsImportant", hubevents.Event{Actor: "tackler", Kind: hubevents.KindBoardWrite}, true},
++		{"AProgramsBoardWriteIsRoutine", hubevents.Event{Actor: "ly:DOBBY", Kind: hubevents.KindBoardWrite}, false},
++		{"ADriversBoardWriteIsRoutine", hubevents.Event{Actor: "ly:alpha:driver", Kind: hubevents.KindBoardWrite}, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := hubevents.Important(tt.event); got != tt.want {
++				t.Errorf("Important(%+v) = %t; want %t", tt.event, got, tt.want)
++			}
++		})
++	}
++}
++
++// TestReportFlushIDs pins the report flush event's what and the ids read back from it.
++func TestReportFlushIDs(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	if got, want := hubevents.ReportFlushWhat([]string{"a1", "b2"}), "reported 2 batched events to the orch: a1, b2"; got != want {
++		t.Errorf("ReportFlushWhat() = %q; want %q", got, want)
++	}
++	tests := []struct {
++		name  string
++		event hubevents.Event
++		want  []string
++	}{
++		{"AFlushNamesItsIDs", hubevents.Event{Kind: hubevents.KindReportFlush, What: "reported 2 batched events to the orch: a1, b2"}, []string{"a1", "b2"}},
++		{"AnOlderFlushNamesNone", hubevents.Event{Kind: hubevents.KindReportFlush, What: "reported 3 batched events to the orch"}, nil},
++		{"AnotherKindNamesNone", hubevents.Event{Kind: hubevents.KindLanding, What: "landed: a1"}, nil},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := hubevents.ReportFlushIDs(tt.event); !slices.Equal(got, tt.want) {
++				t.Errorf("ReportFlushIDs(%q) = %q; want %q", tt.event.What, got, tt.want)
++			}
++		})
++	}
++}
++
+ // TestEventJSONKeepsUnknownKeys pins the line's JSON form: known keys first, then the unknown ones in key order.
+ // It pins the run event's class, beam and delivery keys, and an older line without them reading with them empty.
+ func TestEventJSONKeepsUnknownKeys(t *testing.T) {
+diff --git a/internal/hubevents/importance.go b/internal/hubevents/importance.go
+new file mode 100644
+index 000000000..e45e091b4
+--- /dev/null
++++ b/internal/hubevents/importance.go
+@@ -0,0 +1,90 @@
++// importance.go decides which events are important: the ones the operator's digest keeps.
++// It also words the report flush's event, which names the ids of the batched events the flush reported.
++
++package hubevents
++
++import (
++	"fmt"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/agentname"
++)
++
++// importantKinds are the kinds whose every event is important:
++// a knock-off posted to the operator, a landing and a run's start on its release.
++var importantKinds = []string{KindSeverePost, KindLanding, KindRunStart}
++
++// routineKinds are the kinds whose events are never important, whoever made them:
++// chases, run notices, report mails, Slack posts, config changes, replay losses and the intake agent's start and end.
++var routineKinds = []string{
++	KindChase, KindRunNotice, KindReportFlush, KindSlackPost, KindConfigChange, KindReplayLost, KindIntakeStart, KindIntakeConclusion,
++}
++
++// decidingCallers are the caller labels of the actors whose calls are important:
++// the operator, the orch, and the arbiter, tackler and piecer that take calls on their own.
++var decidingCallers = []string{
++	agentname.CallerOperator, agentname.RoleOrch, agentname.RoleArbiter, agentname.RoleTackler, agentname.RolePiecer,
++}
++
++// Important reports whether event belongs in the operator's digest of what happened and who decided it.
++// The mark is derived from the event's kind, class and actor, so no writer sets it.
++// A stop or action lym or a cold agent settled alone is important, whatever its kind.
++// So is every event of a kind importantKinds names, and no event of a kind routineKinds names.
++// An event of any other kind is important when its actor is the operator, the orch, an arbiter, a tackler or a piecer.
++// Such kinds are a settled stop, a triage, a board write, an intake import or close, and a refused replay.
++// The event of such a kind that a lym program or a run's own agent made is routine.
++// A mechanical restep by lym's rules and a triage mail are examples.
++func Important(event Event) bool {
++	switch {
++	case event.Class == ClassLymSettle:
++		return true
++	case slices.Contains(importantKinds, event.Kind):
++		return true
++	case slices.Contains(routineKinds, event.Kind):
++		return false
++	}
++	return slices.Contains(decidingCallers, callerOf(event.Actor))
++}
++
++// callerOf returns the caller label of actor: its role, a numbered role's base, or `operator` for none.
++// A bare role such as `arbiter` reads as itself.
++func callerOf(actor string) string {
++	label := agentname.CallerLabel(actor)
++	for _, base := range decidingCallers {
++		if agentname.MatchesRole(label, base) {
++			return base
++		}
++	}
++	return label
++}
++
++// reportFlushIDsLead opens the part of a report flush's what that names the reported ids.
++const reportFlushIDsLead = ": "
++
++// reportFlushIDsJoin separates two ids in that part.
++const reportFlushIDsJoin = ", "
++
++// ReportFlushWhat words the what of a report flush's event: the count of batched events it reported, then their ids.
++func ReportFlushWhat(ids []string) string {
++	return fmt.Sprintf("reported %d batched events to the orch%s%s", len(ids), reportFlushIDsLead, strings.Join(ids, reportFlushIDsJoin))
++}
++
++// ReportFlushIDs returns the ids of the batched events the report flush event reported, in the order it names them.
++// It returns none for an event of any other kind, and for a flush event an older binary wrote, which named no ids.
++func ReportFlushIDs(event Event) []string {
++	if event.Kind != KindReportFlush {
++		return nil
++	}
++	_, named, found := strings.Cut(event.What, reportFlushIDsLead)
++	if !found {
++		return nil
++	}
++	var ids []string
++	for _, id := range strings.Split(named, reportFlushIDsJoin) {
++		if id = strings.TrimSpace(id); id != "" {
++			ids = append(ids, id)
++		}
++	}
++	return ids
++}
+diff --git a/internal/hubevents/record.go b/internal/hubevents/record.go
+index 3da823021..9cac83119 100644
+--- a/internal/hubevents/record.go
++++ b/internal/hubevents/record.go
+@@ -1,4 +1,5 @@
+-// record.go appends events under the board's write lock, prunes the record by age and commits the record file alone.
++// record.go appends events under the board's write lock and prunes the record by age.
++// It renders digest.md and commits the two files alone.
+ 
+ package hubevents
+ 
+@@ -67,7 +68,8 @@ type Draft struct {
+ }
+ 
+ // Append takes the board's write lock, waiting at most the recorder's bound, and appends one line per draft.
+-// It commits the record file alone before it releases the lock, then starts the Bolt's pusher.
++// It renders digest.md and commits it and the record file alone before it releases the lock.
++// It then starts the Bolt's pusher.
+ // A missing Bolt checkout, a lock still held when the wait runs out and a failed write are logged and returned,
+ // so a caller that acts on a failed append can; a caller that does not drops the error, and nothing else fails.
+ // A failed commit returns nil, since the line stands and the pusher commits it.
+@@ -82,7 +84,7 @@ func (r Recorder) Append(drafts ...Draft) error {
+ 	return err
+ }
+ 
+-// AppendHeld appends one line per draft and commits the record file alone.
++// AppendHeld appends one line per draft, renders digest.md and commits the two files alone.
+ // It serves a caller that holds the board's write lock.
+ // It then starts the Bolt's pusher.
+ // It never fails its caller: a failed write is logged.
+@@ -120,7 +122,8 @@ func (r Recorder) appendLocking(drafts []Draft) error {
+ 	return r.write(drafts)
+ }
+ 
+-// write stamps drafts and appends them to the record, which the caller's lock guards, then commits the file.
++// write stamps drafts and appends them to the record, which the caller's lock guards.
++// It then renders digest.md from the record and commits the two files.
+ // Each draft is stamped a nanosecond after the one before it, so a batch keeps its order in a record sorted by time.
+ // When a line stands a day past the retention bound, the record is rewritten without every line past the bound.
+ func (r Recorder) write(drafts []Draft) error {
+@@ -152,12 +155,21 @@ func (r Recorder) write(drafts []Draft) error {
+ 	if err != nil {
+ 		return err
+ 	}
++	var written []line
+ 	if kept, pruned := r.prune(lines, stamped); pruned {
+-		if err := fsx.AtomicWriteBytes(path, encodeLines(append(kept, added...))); err != nil {
++		written = append(kept, added...)
++		if err := fsx.AtomicWriteBytes(path, encodeLines(written)); err != nil {
+ 			return err
+ 		}
+-	} else if err := appendToFile(path, data, added); err != nil {
+-		return err
++	} else {
++		if err := appendToFile(path, data, added); err != nil {
++			return err
++		}
++		written = append(lines, added...)
++	}
++	// The lines stand, so a digest that does not write fails nothing; the next append or replay renders it again.
++	if err := writeDigestFile(r.BoltDir, written); err != nil {
++		logger.Warn("hubevents: digest.md was not rendered", "bolt", r.BoltDir, "error", err)
+ 	}
+ 	r.commit()
+ 	return nil
+@@ -217,13 +229,13 @@ func appendToFile(path string, data []byte, added []line) error {
+ 	return file.Close()
+ }
+ 
+-// commit commits the record file alone and starts the Bolt's pusher.
++// commit commits the record file and digest.md alone and starts the Bolt's pusher.
+ // A failed commit is logged and leaves the line for the pusher's sync, which commits the Bolt's whole tree.
+ func (r Recorder) commit() {
+ 	if r.SkipGit {
+ 		return
+ 	}
+-	if _, _, err := fabricengine.NewBolt(r.BoltDir).CommitPathsHeld(commitMessage, []string{FileRel}); err != nil {
++	if _, _, err := fabricengine.NewBolt(r.BoltDir).CommitPathsHeld(commitMessage, []string{FileRel, DigestFileRel}); err != nil {
+ 		logger.Warn("hubevents: the event record was written but not committed; the Bolt's pusher commits it", "bolt", r.BoltDir, "error", err)
+ 	}
+ 	if r.StartPusher != nil {
+diff --git a/internal/hubevents/replayer.go b/internal/hubevents/replayer.go
+index 5e1fca73a..ed0b82947 100644
+--- a/internal/hubevents/replayer.go
++++ b/internal/hubevents/replayer.go
+@@ -1,4 +1,5 @@
+-// replayer.go holds the event record's Bolt replayer: the by-line-id merge of a local record commit onto origin's record.
++// replayer.go holds the event record's Bolt replayer: the by-line-id merge of a local record commit onto origin's record,
++// and the render of digest.md from the merged record.
+ 
+ package hubevents
+ 
+@@ -8,10 +9,11 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/fsx"
++	"github.com/Knatte18/loomyard/internal/logger"
+ )
+ 
+ // Replayer is the event record's Bolt replayer, named hubevents.
+-// It holds no state, claims the record file alone, and is no run ledger.
++// It holds no state, claims the record file and digest.md, and is no run ledger.
+ type Replayer struct{}
+ 
+ var _ fabricengine.BoltReplayer = Replayer{}
+@@ -19,13 +21,15 @@ var _ fabricengine.BoltReplayer = Replayer{}
+ // Name returns the replayer's registry name.
+ func (Replayer) Name() string { return "hubevents" }
+ 
+-// Claims reports whether path, a Bolt-root-relative slash path, is the event record.
+-func (Replayer) Claims(path string) bool { return path == FileRel }
++// Claims reports whether path, a Bolt-root-relative slash path, is the event record or digest.md.
++func (Replayer) Claims(path string) bool { return path == FileRel || path == DigestFileRel }
+ 
+ // Apply merges the request's record commit onto origin's record in req.Dir by line id.
+ // The merged record holds origin's lines, plus the lines the commit added, less the lines the commit pruned.
+ // The lines are ordered by time and then id;
+ // a line that does not decode stays as origin holds it.
++// It then renders digest.md from the merged record; the commit's own digest.md is never applied.
++// A digest that does not write is logged and fails nothing, and the next append or replay renders it again.
+ // It writes nothing, and reports empty, when origin already holds what the commit changed.
+ // It loses and refuses nothing, and takes no lock, since its caller holds the Bolt's write and push locks.
+ func (Replayer) Apply(req fabriclayout.ReplayRequest) (fabriclayout.ReplayResult, error) {
+@@ -68,6 +72,9 @@ func (Replayer) Apply(req fabriclayout.ReplayRequest) (fabriclayout.ReplayResult
+ 	if err := fsx.AtomicWriteBytes(path, encodeLines(merged)); err != nil {
+ 		return fabriclayout.ReplayResult{}, fmt.Errorf("write %s: %w", FileRel, err)
+ 	}
++	if err := writeDigestFile(req.Dir, merged); err != nil {
++		logger.Warn("hubevents: digest.md was not rendered", "bolt", req.Dir, "error", err)
++	}
+ 	return fabriclayout.ReplayResult{}, nil
+ }
+ 
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index f213cf8e2..2185bc797 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -132,6 +132,9 @@ const HubEventsDirName = "events"
+ // HubEventsFileName is the hub's event record in that directory: one JSON object per line, one line per event.
+ const HubEventsFileName = "hub-events.jsonl"
+ 
++// HubDigestFileName is the operator's digest of the event record's important events, in the Bolt checkout's root.
++const HubDigestFileName = "digest.md"
++
+ // CreelFlagDirName is the directory under the `creel` directory that holds one flag file per strand with unread mail.
+ const CreelFlagDirName = "flags"
+ 
+diff --git a/internal/reportcli/cli.go b/internal/reportcli/cli.go
+index 379cb064c..58930a9b0 100644
+--- a/internal/reportcli/cli.go
++++ b/internal/reportcli/cli.go
+@@ -10,6 +10,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+@@ -96,6 +97,10 @@ reports, per run and per ISO week, the answers to four board questions:
+ do orch wakes per run fall, do the same stop and failure classes recur, does the
+ share of fixes that repair freshly landed code fall, and do review rounds per
+ segment fall. A record a run lacks is reported absent, never as zero.
++It also reports, per stop class, how many stops handed back to the orch it
++settled, how many of those took longer than the chase threshold, which is the
++prime worktree's beam.halt_chase_min, and the median settle time (the
++"orch_settles" list).
+ 
+   --since <date>      UTC date (YYYY-MM-DD) before which a run is left out
+                       (default: twelve weeks ago)
+@@ -138,6 +143,11 @@ Example:
+ 			if err != nil {
+ 				return fail(err)
+ 			}
++			beam, err := dobbyengine.LoadConfig(fabricengine.ConfigDirs(location))
++			if err != nil {
++				return fail(fmt.Errorf("report: read beam.halt_chase_min from the prime worktree: %w", err))
++			}
++			options.HaltChaseMin = beam.HaltChaseMin
+ 			report, err := reportengine.Compute(sources, options)
+ 			if err != nil {
+ 				return fail(err)
+@@ -148,13 +158,14 @@ Example:
+ 				return nil
+ 			}
+ 			clihelp.SetExit(ctx, output.Ok(out, map[string]any{
+-				"selection": report.Selection,
+-				"runs":      report.Runs,
+-				"partial":   report.Partial,
+-				"landings":  report.Landings,
+-				"weeks":     report.Weeks,
+-				"absent":    report.Absent,
+-				"findings":  report.Findings,
++				"selection":    report.Selection,
++				"runs":         report.Runs,
++				"partial":      report.Partial,
++				"landings":     report.Landings,
++				"weeks":        report.Weeks,
++				"orch_settles": report.OrchSettles,
++				"absent":       report.Absent,
++				"findings":     report.Findings,
+ 			}))
+ 			return nil
+ 		},
+diff --git a/internal/reportcli/digest.go b/internal/reportcli/digest.go
+index f5585375a..281960dc5 100644
+--- a/internal/reportcli/digest.go
++++ b/internal/reportcli/digest.go
+@@ -36,6 +36,7 @@ func parseDigestSince(since string, now time.Time) (time.Time, error) {
+ // digestCommand returns the `report digest` verb.
+ func digestCommand() *cobra.Command {
+ 	var since, format string
++	var important bool
+ 	cmd := &cobra.Command{
+ 		Use:         "digest",
+ 		Short:       "summarize a span of the hub's event record, grouped by entry",
+@@ -50,8 +51,17 @@ record's earliest event shows what the record holds and says where it starts.
+ 
+   --since <when>      an RFC 3339 time, or a duration back from now such as 8h
+                       (default 12h)
++  --important         show only the important events: knock-offs, landings,
++                      run starts, and the calls of the operator, the orch,
++                      the arbiter, the tackler and the piecer, and the agents
++                      that settle stops alone
+   --format <form>     json (default) or markdown
+ 
++The digest also counts, per event class, the events that woke the orch, the
++events left for the batched report and how many of those a report mail named
++(the "deliveries" list); the counts cover the whole span, with or without
++--important.
++
+ It runs from the hub's prime worktree only and writes nothing.
+ 
+ Example:
+@@ -96,7 +106,7 @@ Example:
+ 			if err != nil {
+ 				return fail(fmt.Errorf("report: read the hub's event record: %w", err))
+ 			}
+-			digest := reportengine.ComputeDigest(span, board, opens)
++			digest := reportengine.ComputeDigest(span, board, opens, important)
+ 
+ 			if format == formatMarkdown {
+ 				fmt.Fprint(out, reportengine.RenderDigestMarkdown(digest))
+@@ -106,6 +116,7 @@ Example:
+ 				"since":           digest.Since,
+ 				"record_start":    digest.RecordStart,
+ 				"predates_record": digest.PredatesRecord,
++				"deliveries":      digest.Deliveries,
+ 				"entries":         digest.Entries,
+ 				"no_entry":        digest.NoEntry,
+ 			}))
+@@ -113,6 +124,7 @@ Example:
+ 		},
+ 	}
+ 	cmd.Flags().StringVar(&since, "since", "", "an RFC 3339 time, or a duration back from now such as 8h (default 12h)")
++	cmd.Flags().BoolVar(&important, "important", false, "show only the important events: knock-offs, landings, run starts, and the calls of the operator, the orch, the arbiter, the tackler, the piecer and the agents that settle stops alone")
+ 	cmd.Flags().StringVar(&format, "format", formatJSON, "output form: json or markdown")
+ 	return cmd
+ }
+diff --git a/internal/reportcli/doc.go b/internal/reportcli/doc.go
+index cb3caa093..4ddd2bfa5 100644
+--- a/internal/reportcli/doc.go
++++ b/internal/reportcli/doc.go
+@@ -7,7 +7,7 @@
+ //   - `lym report replies`, the count of creel's expected replies.
+ //   - `lym report landed [--slug <slug>] [--tag <tag>] [--extract <dir>]`, the archived runs and one run's kept records.
+ //   - `lym report fixers [--since <date>] [--format json|markdown]`, the archived runs' gate fixer episodes.
+-//   - `lym report digest [--since <time|duration>] [--format json|markdown]`, a span of hub events by entry.
++//   - `lym report digest [--since <time|duration>] [--important] [--format json|markdown]`, a span of hub events by entry.
+ //
+ // Each verb validates its flags, resolves the prime's geometry and hands it to internal/reportengine.
+ // The engine does the computing, and its package documentation describes every figure.
+@@ -67,12 +67,14 @@
+ //
+ // With `json` each verb prints one `{"ok":true}` envelope:
+ //
+-//   - `convergence` holds `selection`, `runs`, `partial`, `landings`, `weeks`, `absent` and `findings`.
++//   - `convergence` holds `selection`, `runs`, `partial`, `landings`, `weeks`, `orch_settles`, `absent` and `findings`.
++//     `convergence` reads `beam.halt_chase_min` from the prime worktree as the threshold of a slow orch settle.
+ //   - `timing` holds `selection`, `runs`, `phases`, `buckets`, `sleep_note` and `findings`.
+ //   - `cost` holds `selection`, `cells` and `findings`.
+ //   - `raddle` holds `selection`, `rows` and `findings`.
+ //   - `fixers` holds `selection`, `runs`, `total` and `findings`.
+-//   - `digest` holds `since`, `record_start`, `predates_record`, `entries` and `no_entry`.
++//   - `digest` holds `since`, `record_start`, `predates_record`, `deliveries`, `entries` and `no_entry`.
++//     `--important` leaves the routine events out of the entries, and `deliveries` still counts the whole span.
+ //
+ // With `markdown` each prints its rendered document instead.
+ // The report verbs exit 0 whatever findings the report holds.
+diff --git a/internal/reportengine/digest.go b/internal/reportengine/digest.go
+index e6e4ec934..0980026f4 100644
+--- a/internal/reportengine/digest.go
++++ b/internal/reportengine/digest.go
+@@ -27,6 +27,19 @@ type DigestEvent struct {
+ 	Actor string    `json:"actor"`
+ 	What  string    `json:"what"`
+ 	Why   string    `json:"why,omitempty"`
++
++	// Class is the event's class, empty for an event that has none.
++	Class string `json:"class,omitempty"`
++}
++
++// DigestDelivery counts one event class's events of the span by how they reached the orch.
++// Wakes counts the events that woke the orch at once, and Batched those left for the batched report.
++// Reported counts the batched events that a report flush of the span names.
++type DigestDelivery struct {
++	Class    string `json:"class"`
++	Wakes    int    `json:"wakes"`
++	Batched  int    `json:"batched"`
++	Reported int    `json:"reported"`
+ }
+ 
+ // DigestWait is a post of the span that waits on the operator: Wait names what it waits for, such as `held`.
+@@ -64,12 +77,14 @@ type DigestGroup struct {
+ // PredatesRecord is true when the span opens before that event, or the record is empty,
+ // so the digest shows only what the record still holds.
+ // Entries holds one group per entry, in slug order; NoEntry holds the events that concern no entry.
++// Deliveries holds one count per event class the span holds, in class order, over every event of the span.
+ type Digest struct {
+-	Since          time.Time     `json:"since"`
+-	RecordStart    time.Time     `json:"record_start,omitzero"`
+-	PredatesRecord bool          `json:"predates_record"`
+-	Entries        []DigestGroup `json:"entries"`
+-	NoEntry        DigestGroup   `json:"no_entry"`
++	Since          time.Time        `json:"since"`
++	RecordStart    time.Time        `json:"record_start,omitzero"`
++	PredatesRecord bool             `json:"predates_record"`
++	Deliveries     []DigestDelivery `json:"deliveries"`
++	Entries        []DigestGroup    `json:"entries"`
++	NoEntry        DigestGroup      `json:"no_entry"`
+ }
+ 
+ // BoardTasks returns the board's entries at the snapshot's board tip.
+@@ -94,11 +109,14 @@ func BoardTasks(src Sources) ([]boardengine.Task, error) {
+ // A group shows its entry's handle only while the board holds the entry open.
+ // An entry with a run on the board gets a group even with no event in the span.
+ // In each group a landing lands, and a halt or severe post halts.
+-// A settle, a triage or any other event with a why is a choice.
++// A settle, a triage, an event lym settled alone or any other event with a why is a choice.
++// When importantOnly is set, an event hubevents.Important marks routine is left out of the groups;
++// the board's run groups still show, and the delivery counts still cover every event of the span.
++// Deliveries counts each event class's wakes and batched events, and how many batched events a report flush names.
+ // A Slack post opening with an operator wait waits on the operator while its entry stays on the board and is not done.
+ // For each wait only the entry's latest such post is kept.
+ // It reads no clock.
+-func ComputeDigest(span hubevents.Span, board []boardengine.Task, since time.Time) Digest {
++func ComputeDigest(span hubevents.Span, board []boardengine.Task, since time.Time, importantOnly bool) Digest {
+ 	bySlug := map[string]boardengine.Task{}
+ 	slugOfHandle := map[string]string{}
+ 	for _, task := range board {
+@@ -134,6 +152,9 @@ func ComputeDigest(span hubevents.Span, board []boardengine.Task, since time.Tim
+ 	noEntry := newDigestGroup()
+ 	slugs := slugsAfterRenamesAndMerges(span.Events)
+ 	for i, event := range span.Events {
++		if importantOnly && !hubevents.Important(event) {
++			continue
++		}
+ 		slug := slugs[i]
+ 		if slug == "" {
+ 			slug = slugOfHandle[event.Entry.Handle]
+@@ -147,7 +168,7 @@ func ComputeDigest(span hubevents.Span, board []boardengine.Task, since time.Tim
+ 		target.add(event, open)
+ 	}
+ 
+-	digest := Digest{Since: since, RecordStart: span.Start, NoEntry: *noEntry, Entries: []DigestGroup{}}
++	digest := Digest{Since: since, RecordStart: span.Start, Deliveries: digestDeliveries(span.Events), NoEntry: *noEntry, Entries: []DigestGroup{}}
+ 	digest.PredatesRecord = span.Start.IsZero() || since.Before(span.Start)
+ 	for _, key := range slices.Sorted(maps.Keys(groups)) {
+ 		digest.Entries = append(digest.Entries, *groups[key])
+@@ -155,6 +176,43 @@ func ComputeDigest(span hubevents.Span, board []boardengine.Task, since time.Tim
+ 	return digest
+ }
+ 
++// digestDeliveries counts the wakes, batched events and reported batched events of each event class in events.
++// An event with no class is not counted.
++// The result is sorted by class and never nil.
++func digestDeliveries(events []hubevents.Event) []DigestDelivery {
++	reported := map[string]bool{}
++	for _, event := range events {
++		for _, id := range hubevents.ReportFlushIDs(event) {
++			reported[id] = true
++		}
++	}
++	byClass := map[string]*DigestDelivery{}
++	for _, event := range events {
++		if event.Class == "" {
++			continue
++		}
++		counts := byClass[event.Class]
++		if counts == nil {
++			counts = &DigestDelivery{Class: event.Class}
++			byClass[event.Class] = counts
++		}
++		switch event.Delivery {
++		case hubevents.DeliveryWake:
++			counts.Wakes++
++		case hubevents.DeliveryBatched:
++			counts.Batched++
++			if reported[event.ID] {
++				counts.Reported++
++			}
++		}
++	}
++	deliveries := []DigestDelivery{}
++	for _, class := range slices.Sorted(maps.Keys(byClass)) {
++		deliveries = append(deliveries, *byClass[class])
++	}
++	return deliveries
++}
++
+ // slugsAfterRenamesAndMerges returns the slug each of events names after the later renames and merges.
+ // The events come in time order.
+ // A merged slug leads to the entry the merge folded it into.
+@@ -208,9 +266,11 @@ func newDigestGroup() *DigestGroup {
+ // add files event into the group's part its kind and why pick.
+ // open reports whether the event's entry is still open on the board.
+ func (g *DigestGroup) add(event hubevents.Event, open bool) {
+-	shown := DigestEvent{Time: event.Time, Kind: event.Kind, Actor: event.Actor, What: event.What, Why: event.Why}
++	shown := DigestEvent{Time: event.Time, Kind: event.Kind, Actor: event.Actor, What: event.What, Why: event.Why, Class: event.Class}
+ 	wait, _ := operatorWait(event.What)
+ 	switch {
++	case event.Class == hubevents.ClassLymSettle:
++		g.Chosen = append(g.Chosen, shown)
+ 	case event.Kind == hubevents.KindLanding:
+ 		g.Landed = append(g.Landed, shown)
+ 	case event.Kind == hubevents.KindHalt || event.Kind == hubevents.KindSeverePost:
+diff --git a/internal/reportengine/digest_test.go b/internal/reportengine/digest_test.go
+index 888f1ea3a..6d06bd6c7 100644
+--- a/internal/reportengine/digest_test.go
++++ b/internal/reportengine/digest_test.go
+@@ -47,12 +47,36 @@ func TestComputeDigest(t *testing.T) {
+ 		{Time: at(10, 40), Actor: "ly:orch", Entry: hubevents.Entry{Handle: "T5", Slug: "epsilon"}, Kind: hubevents.KindBoardWrite, What: "created T5 epsilon (task); merged B1 note-a into epsilon", Why: "bundle the note"},
+ 	}
+ 	shown := func(event hubevents.Event) DigestEvent {
+-		return DigestEvent{Time: event.Time, Kind: event.Kind, Actor: event.Actor, What: event.What, Why: event.Why}
++		return DigestEvent{Time: event.Time, Kind: event.Kind, Actor: event.Actor, What: event.What, Why: event.Why, Class: event.Class}
+ 	}
+ 	group := func(handle, slug, title string, run *DigestRun) DigestGroup {
+ 		return DigestGroup{Handle: handle, Slug: slug, Title: title, Run: run, Landed: []DigestEvent{}, Halted: []DigestEvent{}, Chosen: []DigestEvent{}, Waiting: []DigestWait{}}
+ 	}
+ 	alphaRun, gammaRun := &DigestRun{State: "halted", Row: "Darn-Write"}, &DigestRun{State: "running", Row: "Weave"}
++	noDeliveries := []DigestDelivery{}
++
++	// The delivery events are a landing that woke the orch, one that was batched and then reported, and a chase.
++	// An action lym settled alone and the report flush that names the batched landing follow.
++	landingWake := hubevents.Event{ID: "e1", Time: at(11, 0), Actor: "ly:DOBBY", Entry: beta, Kind: hubevents.KindLanding, What: "landed on main", Class: hubevents.ClassLanding, Delivery: hubevents.DeliveryWake}
++	landingBatched := hubevents.Event{ID: "e2", Time: at(11, 5), Actor: "ly:DOBBY", Entry: beta, Kind: hubevents.KindLanding, What: "landed again", Class: hubevents.ClassLanding, Delivery: hubevents.DeliveryBatched}
++	chase := hubevents.Event{ID: "e3", Time: at(11, 10), Actor: "ly:DOBBY", Entry: alpha, Kind: hubevents.KindChase, What: "chased the orch", Class: hubevents.ClassChase, Delivery: hubevents.DeliveryWake}
++	lymSettle := hubevents.Event{ID: "e4", Time: at(11, 15), Actor: "lym", Entry: alpha, Kind: hubevents.KindHalt, What: "restepped", Class: hubevents.ClassLymSettle, Delivery: hubevents.DeliveryBatched}
++	reportFlush := hubevents.Event{ID: "e5", Time: at(11, 20), Actor: "lym", Kind: hubevents.KindReportFlush, What: hubevents.ReportFlushWhat([]string{"e2"})}
++	deliveryEvents := []hubevents.Event{landingWake, landingBatched, chase, lymSettle, reportFlush}
++	wantDeliveries := []DigestDelivery{
++		{Class: "chase", Wakes: 1},
++		{Class: "landing", Wakes: 1, Batched: 1, Reported: 1},
++		{Class: "lym-settle", Batched: 1},
++	}
++	wantDeliveryBeta := group("", "beta", "Beta", nil)
++	wantDeliveryBeta.Landed = []DigestEvent{shown(landingWake), shown(landingBatched)}
++	wantDeliveryAlpha := group("T1", "alpha", "Alpha", alphaRun)
++	wantDeliveryAlpha.Chosen = []DigestEvent{shown(lymSettle)}
++	wantDeliveryAlpha.Other = 1
++	wantDeliveryNoEntry := group("", "", "", nil)
++	wantDeliveryNoEntry.Other = 1
++	wantImportantAlpha := group("T1", "alpha", "Alpha", alphaRun)
++	wantImportantAlpha.Chosen = []DigestEvent{shown(lymSettle)}
+ 
+ 	wantAlpha := group("T1", "alpha", "Alpha", alphaRun)
+ 	wantAlpha.Halted = []DigestEvent{shown(events[0])}
+@@ -78,16 +102,18 @@ func TestComputeDigest(t *testing.T) {
+ 	recordStart := time.Date(2026, 12, 2, 22, 0, 0, 0, time.UTC)
+ 	lateStart := at(6, 0)
+ 	tests := []struct {
+-		name  string
+-		span  hubevents.Span
+-		board []boardengine.Task
+-		want  Digest
++		name          string
++		span          hubevents.Span
++		board         []boardengine.Task
++		importantOnly bool
++		want          Digest
+ 	}{
+ 		{
+ 			"a span inside the record groups by entry into landed, halted, chosen and waiting parts",
+ 			hubevents.Span{Events: events, Start: recordStart},
+ 			board,
+-			Digest{Since: since, RecordStart: recordStart, Entries: []DigestGroup{
++			false,
++			Digest{Since: since, RecordStart: recordStart, Deliveries: noDeliveries, Entries: []DigestGroup{
+ 				wantAlpha, wantBeta, wantDelta, wantEpsilon, group("T3", "gamma", "Gamma", gammaRun), wantGone,
+ 			}, NoEntry: wantNoEntry},
+ 		},
+@@ -95,7 +121,8 @@ func TestComputeDigest(t *testing.T) {
+ 			"a span reaching back before the record notes where the record starts and shows the board's runs",
+ 			hubevents.Span{Start: lateStart},
+ 			board,
+-			Digest{Since: since, RecordStart: lateStart, PredatesRecord: true, Entries: []DigestGroup{
++			false,
++			Digest{Since: since, RecordStart: lateStart, PredatesRecord: true, Deliveries: noDeliveries, Entries: []DigestGroup{
+ 				group("T1", "alpha", "Alpha", alphaRun), group("T3", "gamma", "Gamma", gammaRun),
+ 			}, NoEntry: group("", "", "", nil)},
+ 		},
+@@ -103,14 +130,46 @@ func TestComputeDigest(t *testing.T) {
+ 			"an empty record predates every span",
+ 			hubevents.Span{},
+ 			nil,
+-			Digest{Since: since, PredatesRecord: true, Entries: []DigestGroup{}, NoEntry: group("", "", "", nil)},
++			false,
++			Digest{Since: since, PredatesRecord: true, Deliveries: noDeliveries, Entries: []DigestGroup{}, NoEntry: group("", "", "", nil)},
++		},
++		{
++			"a landing that woke the orch and one that was batched count as one wake and one batched event",
++			hubevents.Span{Events: []hubevents.Event{
++				{ID: "e1", Time: at(11, 0), Kind: hubevents.KindLanding, What: "landed", Class: hubevents.ClassLanding, Delivery: hubevents.DeliveryWake},
++				{ID: "e2", Time: at(11, 5), Kind: hubevents.KindLanding, What: "landed", Class: hubevents.ClassLanding, Delivery: hubevents.DeliveryBatched},
++			}, Start: recordStart},
++			nil,
++			false,
++			Digest{Since: since, RecordStart: recordStart, Deliveries: []DigestDelivery{{Class: "landing", Wakes: 1, Batched: 1}}, Entries: []DigestGroup{}, NoEntry: func() DigestGroup {
++				noEntry := group("", "", "", nil)
++				noEntry.Landed = []DigestEvent{
++					{Time: at(11, 0), Kind: hubevents.KindLanding, What: "landed", Class: hubevents.ClassLanding},
++					{Time: at(11, 5), Kind: hubevents.KindLanding, What: "landed", Class: hubevents.ClassLanding},
++				}
++				return noEntry
++			}()},
++		},
++		{
++			"a report flush makes a batched event reported, and an event lym settled alone is a choice carrying its class",
++			hubevents.Span{Events: deliveryEvents, Start: recordStart},
++			board[:2],
++			false,
++			Digest{Since: since, RecordStart: recordStart, Deliveries: wantDeliveries, Entries: []DigestGroup{wantDeliveryAlpha, wantDeliveryBeta}, NoEntry: wantDeliveryNoEntry},
++		},
++		{
++			"important only drops the chase and the flush from the groups and keeps the landings, the settle and the counts",
++			hubevents.Span{Events: deliveryEvents, Start: recordStart},
++			board[:2],
++			true,
++			Digest{Since: since, RecordStart: recordStart, Deliveries: wantDeliveries, Entries: []DigestGroup{wantImportantAlpha, wantDeliveryBeta}, NoEntry: group("", "", "", nil)},
+ 		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 
+-			if got := ComputeDigest(tt.span, tt.board, since); !reflect.DeepEqual(got, tt.want) {
++			if got := ComputeDigest(tt.span, tt.board, since, tt.importantOnly); !reflect.DeepEqual(got, tt.want) {
+ 				t.Errorf("ComputeDigest() = %+v; want %+v", got, tt.want)
+ 			}
+ 		})
+diff --git a/internal/reportengine/digestmarkdown.go b/internal/reportengine/digestmarkdown.go
+index d838a79b9..77c287eea 100644
+--- a/internal/reportengine/digestmarkdown.go
++++ b/internal/reportengine/digestmarkdown.go
+@@ -12,6 +12,7 @@ import (
+ const digestTimeLayout = "01-02 15:04"
+ 
+ // RenderDigestMarkdown renders d as markdown, opening with a note when the span reaches back before the record.
++// A section of the wakes and batched events per event class follows when the span holds any.
+ // One section per entry follows, and one for the events with no entry.
+ // Each section names its parts only when they hold something.
+ func RenderDigestMarkdown(d Digest) string {
+@@ -23,6 +24,13 @@ func RenderDigestMarkdown(d Digest) string {
+ 	case d.PredatesRecord:
+ 		fmt.Fprintf(&b, "The event record starts at %s; nothing before it is shown.\n\n", d.RecordStart.UTC().Format(time.RFC3339))
+ 	}
++	if len(d.Deliveries) > 0 {
++		b.WriteString("## Deliveries to the orch\n\n")
++		for _, delivery := range d.Deliveries {
++			fmt.Fprintf(&b, "- %s: %d woke the orch, %d batched, %d of them reported\n", delivery.Class, delivery.Wakes, delivery.Batched, delivery.Reported)
++		}
++		b.WriteString("\n")
++	}
+ 	for _, group := range d.Entries {
+ 		heading := strings.TrimSpace(strings.Join([]string{group.Handle, group.Slug}, " "))
+ 		if group.Title != "" {
+diff --git a/internal/reportengine/doc.go b/internal/reportengine/doc.go
+index f2a140d0f..72ccdccdc 100644
+--- a/internal/reportengine/doc.go
++++ b/internal/reportengine/doc.go
+@@ -6,6 +6,8 @@
+ // Every figure comes from records lym already writes, read from git objects.
+ // Each is read through a tolerant parse in the package that owns its format.
+ // A record a run lacks is reported absent, never as zero.
++// Compute also reports, per stop class, the stops handed back to the orch that a later history entry moved on:
++// how many, how many took longer than Options.HaltChaseMin minutes, and the median settle time.
+ // ComputeTiming, ComputeCost and ComputeRaddle work over the same snapshot as Compute.
+ // ComputeReplies reads creel log entries instead of a snapshot.
+ //
+@@ -241,6 +243,10 @@
+ // A wait is shown as its latest Slack post, such as for a severe halt, a held run or a beam ready to merge.
+ // It is listed only while its entry stays on the board and is not done.
+ // Every other event of the group is counted, not listed.
++// An event lym settled alone is listed as a choice with its class.
++// Deliveries counts, per event class, the events that woke the orch, the batched events,
++// and the batched events a report flush of the span names; it covers the whole span.
++// With importantOnly, the events hubevents.Important marks routine stay out of the groups.
+ // When the span opens before the record's earliest event, the digest says where the record starts.
+ //
+ // # Outputs
+diff --git a/internal/reportengine/fake_test.go b/internal/reportengine/fake_test.go
+index a615313f3..673a1a4c5 100644
+--- a/internal/reportengine/fake_test.go
++++ b/internal/reportengine/fake_test.go
+@@ -55,12 +55,14 @@ type fakeRepo struct {
+ 	// blameCalls logs every BlameLines call in order.
+ 	blameCalls []blameCall
+ 	// fileReads counts the FileAtRevision calls per known commit, and logQueries logs every Log query in order.
++	// pathReads counts the same calls per commit and path, keyed "<commit>:<path>".
+ 	fileReads  map[string]int
++	pathReads  map[string]int
+ 	logQueries []gitrepo.LogQuery
+ }
+ 
+ func newFakeRepo() *fakeRepo {
+-	return &fakeRepo{commits: map[string]fakeCommit{}, preImages: map[string]map[string][]int{}, blames: map[string]map[int]string{}, fileReads: map[string]int{}}
++	return &fakeRepo{commits: map[string]fakeCommit{}, preImages: map[string]map[string][]int{}, blames: map[string]map[int]string{}, fileReads: map[string]int{}, pathReads: map[string]int{}}
+ }
+ 
+ // commitOnChain appends a commit to the main line whose tree is the previous commit's with set written and remove deleted.
+@@ -122,6 +124,7 @@ func (f *fakeRepo) FileAtRevision(rev, relPath string) ([]byte, error) {
+ 		return nil, err
+ 	}
+ 	f.fileReads[rev]++
++	f.pathReads[rev+":"+relPath]++
+ 	content, ok := commit.files[relPath]
+ 	if !ok {
+ 		return nil, gitrepo.ErrPathNotAtRevision
+diff --git a/internal/reportengine/landings.go b/internal/reportengine/landings.go
+index 01a1da052..6cfbc5a01 100644
+--- a/internal/reportengine/landings.go
++++ b/internal/reportengine/landings.go
+@@ -12,6 +12,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/battenrecipe"
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+@@ -51,9 +52,9 @@ const (
+ 	// boardStatusDone is the status a board entry carries once its task is done.
+ 	boardStatusDone = "done"
+ 
+-	labelBug         = "bug"
+-	labelFeature     = "feature"
+-	labelEnhancement = "enhancement"
++	labelBug         = boardengine.LabelBug
++	labelFeature     = boardengine.LabelFeature
++	labelEnhancement = boardengine.LabelEnhancement
+ )
+ 
+ // Landing is one first-parent commit of the parent branch.
+diff --git a/internal/reportengine/markdown.go b/internal/reportengine/markdown.go
+index e690b9653..0cc971577 100644
+--- a/internal/reportengine/markdown.go
++++ b/internal/reportengine/markdown.go
+@@ -18,6 +18,8 @@ const (
+ 	HeadingStops      = "## Do the same stop and failure classes recur?"
+ 	HeadingFreshFixes = "## Does the fresh-code fix share fall?"
+ 	HeadingRounds     = "## Do review rounds per segment fall?"
++	// HeadingOrchSettles heads the section on how long the orch took to settle the stops handed back to it.
++	HeadingOrchSettles = "## How long does the orch take to settle a stop?"
+ )
+ 
+ // RenderMarkdown renders r as one document: the selection it was computed over, then one section per board question.
+@@ -44,9 +46,21 @@ func RenderMarkdown(r Report) string {
+ 
+ 	b.WriteString("\n" + HeadingRounds + "\n\n")
+ 	table(&b, []string{"Week", "Segment", "Mean rounds", "Runs", "Lacking", "Outcomes"}, roundRows(r.Weeks))
++
++	b.WriteString("\n" + HeadingOrchSettles + "\n\n")
++	table(&b, []string{"Class", "Settled", "Over chase", "Median"}, orchSettleRows(r.OrchSettles))
+ 	return b.String()
+ }
+ 
++// orchSettleRows spells each class's settled count, over-chase count and median settle time as a table row.
++func orchSettleRows(settles []OrchSettle) [][]string {
++	rows := make([][]string, len(settles))
++	for i, settle := range settles {
++		rows[i] = []string{settle.Class, fmt.Sprint(settle.Settled), fmt.Sprint(settle.OverChase), formatSeconds(settle.MedianSeconds)}
++	}
++	return rows
++}
++
+ // table writes a markdown table, or no data under the heading when it has no rows.
+ func table(b *strings.Builder, header []string, rows [][]string) {
+ 	if len(rows) == 0 {
+diff --git a/internal/reportengine/orchsettles.go b/internal/reportengine/orchsettles.go
+new file mode 100644
+index 000000000..352650ef8
+--- /dev/null
++++ b/internal/reportengine/orchsettles.go
+@@ -0,0 +1,113 @@
++// orchsettles.go tallies, per stop class, the stops handed back to the orch and how long the orch took to settle them.
++
++package reportengine
++
++import (
++	"maps"
++	"slices"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/battenrecipe"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++)
++
++// OrchSettle is the tally of one stop class over the stops handed back to the orch that a later history entry moved on.
++// Settled counts those stops, and OverChase counts those that took longer than the chase threshold to settle.
++// MedianSeconds is the median settle time in whole seconds.
++type OrchSettle struct {
++	Class         string `json:"class"`
++	Settled       int    `json:"settled"`
++	OverChase     int    `json:"over_chase"`
++	MedianSeconds *int64 `json:"median_seconds"`
++}
++
++// computeOrchSettles tallies the hand-back records to the parent of rows by stop class, sorted by class.
++// A record with no class, and a record whose stop no later history entry moved on, is left out.
++// Of several records for one stop, the one with the latest time counts alone.
++// A settle time over haltChaseMin minutes counts as over chase; a haltChaseMin of zero counts none.
++// The result is never nil.
++func computeOrchSettles(rows []RunRow, haltChaseMin int) []OrchSettle {
++	threshold := time.Duration(haltChaseMin) * time.Minute
++	secondsByClass := map[string][]int64{}
++	overChase := map[string]int{}
++	for _, row := range rows {
++		for _, source := range []struct {
++			records []shedrun.SettleRecord
++			history []shedengine.HistoryEntry
++		}{{row.childSettles, row.childHistory}, {row.battenSettles, latestBattenHistory(row)}} {
++			lastHandBack := map[int]shedrun.SettleRecord{}
++			for _, record := range source.records {
++				if record.Settler != shedrun.SettlerParent || record.Action != shedrun.SettleHandBack || record.Class == "" {
++					continue
++				}
++				index := stopIndexOf(record)
++				if earlier, found := lastHandBack[index]; !found || record.At.After(earlier.At) {
++					lastHandBack[index] = record
++				}
++			}
++			for _, index := range slices.Sorted(maps.Keys(lastHandBack)) {
++				record := lastHandBack[index]
++				settleTime, settled := settleTimeOf(record, index, source.history)
++				if !settled {
++					continue
++				}
++				secondsByClass[record.Class] = append(secondsByClass[record.Class], int64(settleTime.Seconds()))
++				if threshold > 0 && settleTime > threshold {
++					overChase[record.Class]++
++				}
++			}
++		}
++	}
++
++	settles := []OrchSettle{}
++	for _, class := range slices.Sorted(maps.Keys(secondsByClass)) {
++		seconds := secondsByClass[class]
++		settles = append(settles, OrchSettle{Class: class, Settled: len(seconds), OverChase: overChase[class], MedianSeconds: medianSeconds(seconds)})
++	}
++	return settles
++}
++
++// stopIndexOf returns the history index of the entry the hand-back record stopped at:
++// the record's history index, or the last entry its stop key counts.
++func stopIndexOf(record shedrun.SettleRecord) int {
++	if record.HistoryIndex != nil {
++		return *record.HistoryIndex
++	}
++	return record.StopKey.HistoryLength - 1
++}
++
++// settleTimeOf returns the time from the hand-back record to the moment the run moved the stop at index on.
++// The run moved on when the next history entry's call began, or at its recorded time for an entry no producer call wrote.
++// A batten Run-Shed entry records a state change and never moves a stop on, so it is skipped.
++// It reports false when index is not in history or no later entry has a readable time.
++func settleTimeOf(record shedrun.SettleRecord, index int, history []shedengine.HistoryEntry) (time.Duration, bool) {
++	if index < 0 || index >= len(history) {
++		return 0, false
++	}
++	for _, later := range history[index+1:] {
++		if later.Producer == battenrecipe.NameRunShed {
++			continue
++		}
++		movedOn, stamped := movedOnAt(later)
++		if !stamped {
++			return 0, false
++		}
++		return movedOn.Sub(record.At), true
++	}
++	return 0, false
++}
++
++// movedOnAt returns the UTC time the step recorded by entry began, and whether it is readable.
++// An entry no producer call wrote has no start, so its recorded time stands in.
++func movedOnAt(entry shedengine.HistoryEntry) (time.Time, bool) {
++	text := entry.At
++	if entry.StartedAt != "" {
++		text = entry.StartedAt
++	}
++	moved, err := time.Parse(time.RFC3339, text)
++	if err != nil {
++		return time.Time{}, false
++	}
++	return moved.UTC(), true
++}
+diff --git a/internal/reportengine/report.go b/internal/reportengine/report.go
+index 955233bab..2e5e83fda 100644
+--- a/internal/reportengine/report.go
++++ b/internal/reportengine/report.go
+@@ -12,6 +12,10 @@ type Options struct {
+ 	// FreshDays is how many days a fix may trail the landing it repairs and still count as repairing fresh code.
+ 	FreshDays int
+ 
++	// HaltChaseMin is the minutes of beam.halt_chase_min: an orch-settled stop that took longer counts as over chase.
++	// Zero counts no stop as slow.
++	HaltChaseMin int
++
+ 	// joinOnly leaves every landing's freshness unjudged, so no landing is blamed.
+ 	// It serves a caller that reads only which commit landed each run.
+ 	joinOnly bool
+@@ -45,6 +49,9 @@ type Report struct {
+ 	Landings  []Landing    `json:"landings"`
+ 	Weeks     []Week       `json:"weeks"`
+ 
++	// OrchSettles tallies, per stop class sorted by class, the stops handed back to the orch that a later entry moved on.
++	OrchSettles []OrchSettle `json:"orch_settles"`
++
+ 	// Absent counts, per source, the selected runs lacking it.
+ 	Absent   map[string]int `json:"absent"`
+ 	Findings []Finding      `json:"findings"`
+@@ -72,6 +79,8 @@ func Compute(src Sources, opts Options) (Report, error) {
+ 		Partial:  []PartialRun{},
+ 		Landings: []Landing{},
+ 		Findings: []Finding{},
++
++		OrchSettles: []OrchSettle{},
+ 	}
+ 	batten, err := newBattenIndex(src, landingWalkStart(opts))
+ 	if err != nil {
+@@ -84,6 +93,7 @@ func Compute(src Sources, opts Options) (Report, error) {
+ 	if err := readLandings(src, opts, &report); err != nil {
+ 		return Report{}, err
+ 	}
++	report.OrchSettles = computeOrchSettles(report.Runs, opts.HaltChaseMin)
+ 	report.Weeks = computeWeeks(report)
+ 	report.Absent = absentCounts(report.Runs)
+ 	return report, nil
+diff --git a/internal/reportengine/runs.go b/internal/reportengine/runs.go
+index 75c1d8275..5934e305b 100644
+--- a/internal/reportengine/runs.go
++++ b/internal/reportengine/runs.go
+@@ -204,12 +204,17 @@ func selectRuns(src Sources, opts Options, report *Report, batten *battenIndex)
+ 		if err != nil {
+ 			return err
+ 		}
++		settleFindings, err := row.readSettles(src.Records, tag)
++		if err != nil {
++			return err
++		}
+ 		roundFindings, err := row.readRounds(src.Records, tag)
+ 		if err != nil {
+ 			return err
+ 		}
+ 		report.Findings = append(report.Findings, wakeFindings...)
+ 		report.Findings = append(report.Findings, stopFindings...)
++		report.Findings = append(report.Findings, settleFindings...)
+ 		report.Findings = append(report.Findings, roundFindings...)
+ 		finalizeDone := slices.ContainsFunc(status.History, func(entry shedengine.HistoryEntry) bool {
+ 			return entry.Producer == loomshed.NameFinalize && entry.Outcome == shedengine.Done
+diff --git a/internal/reportengine/runs_test.go b/internal/reportengine/runs_test.go
+index 3f6095498..acc2dcf23 100644
+--- a/internal/reportengine/runs_test.go
++++ b/internal/reportengine/runs_test.go
+@@ -231,10 +231,11 @@ func TestCompute_SelectsRuns(t *testing.T) {
+ }
+ 
+ // battenReadExpectation is what a row expects of the one run in the window.
+-// snapshots holds the history length of each batten snapshot, and reads the status reads per commit.
++// snapshots holds the history length of each batten snapshot, and reads the reads per commit of slug's status file.
+ // walks holds the Since of each walk of the records branch for status files, in order.
+ // A zero time is a walk of the whole history.
+ type battenReadExpectation struct {
++	slug      string
+ 	snapshots []int
+ 	reads     map[string]int
+ 	walks     []time.Time
+@@ -267,6 +268,7 @@ func TestCompute_ReadsBattenStatusesOnlyOverEachRunsSpan(t *testing.T) {
+ 				w.battenStatus("b302", 302, "reused", create, runShed, land)
+ 				w.finishedRun("reused", "t2", 303)
+ 				return battenReadExpectation{
++					slug:      "reused",
+ 					snapshots: []int{1, 2, 3},
+ 					reads:     map[string]int{"b0": 0, "b1": 0, "b2": 0, "gap": 1, "b300": 1, "b301": 1, "b302": 1},
+ 					walks:     []time.Time{at(82)},
+@@ -280,6 +282,7 @@ func TestCompute_ReadsBattenStatusesOnlyOverEachRunsSpan(t *testing.T) {
+ 				w.battenStatus("l270", 270, "long", create, runShed)
+ 				w.finishedRun("long", "t1", 300)
+ 				return battenReadExpectation{
++					slug:      "long",
+ 					snapshots: []int{1, 2},
+ 					reads:     map[string]int{"l0": 1, "l270": 1},
+ 					walks:     []time.Time{at(82), at(-86)},
+@@ -299,7 +302,7 @@ func TestCompute_ReadsBattenStatusesOnlyOverEachRunsSpan(t *testing.T) {
+ 				w.battenStatus("b0", 0, "reused", create)
+ 				w.finishedRun("reused", "t1", 3)
+ 				w.finishedRun("reused", "t2", 300)
+-				return battenReadExpectation{reads: map[string]int{"b0": 0}, walks: []time.Time{at(82), at(3)}}
++				return battenReadExpectation{slug: "reused", reads: map[string]int{"b0": 0}, walks: []time.Time{at(82), at(3)}}
+ 			},
+ 		},
+ 	}
+@@ -325,8 +328,8 @@ func TestCompute_ReadsBattenStatusesOnlyOverEachRunsSpan(t *testing.T) {
+ 				t.Errorf("snapshots = %v; want %v", snapshots, want.snapshots)
+ 			}
+ 			for sha, wantReads := range want.reads {
+-				if got := w.repo.fileReads[sha]; got != wantReads {
+-					t.Errorf("reads at %s = %d; want %d", sha, got, wantReads)
++				if got := w.repo.pathReads[sha+":"+recordPaths(t, want.slug).Status]; got != wantReads {
++					t.Errorf("status reads at %s = %d; want %d", sha, got, wantReads)
+ 				}
+ 			}
+ 
+diff --git a/internal/reportengine/timing.go b/internal/reportengine/timing.go
+index e71e7785a..86390b805 100644
+--- a/internal/reportengine/timing.go
++++ b/internal/reportengine/timing.go
+@@ -204,10 +204,6 @@ func ComputeTiming(src Sources, opts TimingOptions) (TimingReport, error) {
+ 		var readFindings []Finding
+ 		if i < landed {
+ 			tag := gitrepo.TagRef{Name: rows[i].Tag, Commit: rows[i].Commit, Committed: rows[i].Committed}
+-			settleFindings, err := rows[i].readSettles(src.Records, tag)
+-			if err != nil {
+-				return TimingReport{}, err
+-			}
+ 			waitFindings, err := rows[i].readLandingWaits(src.Records, tag)
+ 			if err != nil {
+ 				return TimingReport{}, err
+@@ -216,7 +212,7 @@ func ComputeTiming(src Sources, opts TimingOptions) (TimingReport, error) {
+ 			if err != nil {
+ 				return TimingReport{}, err
+ 			}
+-			readFindings = append(append(settleFindings, waitFindings...), batchFindings...)
++			readFindings = append(waitFindings, batchFindings...)
+ 		}
+ 		run, findings := timeRun(rows[i], opts, src.SnapshotAt)
+ 		findings = append(readFindings, findings...)
+diff --git a/internal/reportengine/weeks_test.go b/internal/reportengine/weeks_test.go
+index f04d8929d..19e8a5667 100644
+--- a/internal/reportengine/weeks_test.go
++++ b/internal/reportengine/weeks_test.go
+@@ -10,10 +10,12 @@ import (
+ 	"slices"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/haltnote"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -222,7 +224,53 @@ func TestCompute_Weeks(t *testing.T) {
+ 			},
+ 		},
+ 		{
+-			name: "the JSON envelope carries its seven keys and an absent wake source encodes as null",
++			name: "orch settles tally the hand-backs to the parent per class, the slow ones over the chase threshold",
++			setup: func(w *world) {
++				handBack := func(class string, length int, handedBack time.Time) shedrun.SettleRecord {
++					record := settleRecord("Plan-Write", length, "blocked", shedrun.SettlerParent, shedrun.SettleHandBack)
++					record.Class, record.At = class, handedBack
++					return record
++				}
++				classless := handBack("", 1, at(10))
++				byTackler := settleRecord("Plan-Write", 1, "blocked", shedrun.SettlerTackler, shedrun.SettleRestep)
++				byTackler.Class = "gate-red"
++				// A step's call began well before its verdict was recorded; the settle ends at the start.
++				began := func(entry shedengine.HistoryEntry, started time.Time) shedengine.HistoryEntry {
++					entry.StartedAt = started.Format(time.RFC3339)
++					return entry
++				}
++				w.fullRun("a", "ta", 100, nil, []shedengine.HistoryEntry{
++					stuckAt("Plan-Write", at(10)),
++					began(entryAt("Plan-Write", at(10).Add(3*time.Minute)), at(10).Add(2*time.Minute)),
++					stuckAt("Describe", at(11)),
++					began(entryAt("Describe", at(11).Add(30*time.Minute)), at(11).Add(20*time.Minute)),
++				}, map[string]string{recordPaths(w.t, "a").SettleRecords: settleFile(w.t,
++					handBack("gate-red", 1, at(10).Add(time.Minute)),
++					// A second hand-back at the same stop replaces the earlier one.
++					handBack("gate-red", 1, at(10).Add(90*time.Second)),
++					handBack("gate-red", 3, at(11).Add(5*time.Minute)),
++					// The stop at the history's last entry has no later entry to move it on.
++					handBack("unsettled", 5, at(12)),
++					classless,
++					byTackler,
++				)})
++				w.fullRun("b", "tb", 40, nil, []shedengine.HistoryEntry{stuckAt("Land", at(20))}, map[string]string{
++					recordPaths(w.t, "b").SettleRecords: settleFile(w.t, handBack("review-stall", 1, at(20).Add(time.Minute))),
++				})
++			},
++			check: func(t *testing.T, report Report) {
++				gateMedian, stallMedian := int64(465), int64(35940)
++				want := []OrchSettle{
++					{Class: "gate-red", Settled: 2, OverChase: 1, MedianSeconds: &gateMedian},
++					{Class: "review-stall", Settled: 1, OverChase: 1, MedianSeconds: &stallMedian},
++				}
++				if !reflect.DeepEqual(report.OrchSettles, want) {
++					t.Errorf("OrchSettles = %+v; want %+v", report.OrchSettles, want)
++				}
++			},
++		},
++		{
++			name: "the JSON envelope carries its eight keys and an absent wake source encodes as null",
+ 			setup: func(w *world) {
+ 				w.fullRun("a", "ta", 100, nil, nil, nil)
+ 			},
+@@ -240,7 +288,7 @@ func TestCompute_Weeks(t *testing.T) {
+ 					keys = append(keys, key)
+ 				}
+ 				slices.Sort(keys)
+-				if want := []string{"absent", "findings", "landings", "partial", "runs", "selection", "weeks"}; !slices.Equal(keys, want) {
++				if want := []string{"absent", "findings", "landings", "orch_settles", "partial", "runs", "selection", "weeks"}; !slices.Equal(keys, want) {
+ 					t.Errorf("envelope keys = %v; want %v", keys, want)
+ 				}
+ 				var runs []struct {
+@@ -263,7 +311,7 @@ func TestCompute_Weeks(t *testing.T) {
+ 			w := newWorld(t)
+ 			tt.setup(w)
+ 
+-			report, err := Compute(w.sources(), Options{Since: at(-500), FreshDays: 3})
++			report, err := Compute(w.sources(), Options{Since: at(-500), FreshDays: 3, HaltChaseMin: 10})
+ 			if err != nil {
+ 				t.Fatalf("Compute error = %v", err)
+ 			}
+diff --git a/pattern/PATTERN-hub-events.md b/pattern/PATTERN-hub-events.md
+index 52eaed9a5..c452c01dd 100644
+--- a/pattern/PATTERN-hub-events.md
++++ b/pattern/PATTERN-hub-events.md
+@@ -31,7 +31,7 @@ The why is one line on the event and is stored nowhere else; a call without one
+ 
+ ## Under the board's write lock
+ 
+-- An append holds the board's write lock and commits the record file alone before it releases the lock,
++- An append holds the board's write lock and commits the record file and `digest.md`, the rendered day of important events, alone before it releases the lock,
+   through fabricengine's commit of a given path list under a held lock.
+ - A caller that already holds the lock appends with `AppendHeld`; every other caller appends with `Append`,
+   which waits at most five seconds for the lock.
+@@ -50,6 +50,7 @@ as the dobby posts a batched event's line at once when its append failed.
+ 
+ - `hubevents.Replayer` is registered wherever the board's replayer is, so a commit of the record replays by entry.
+   It merges by line id: origin's lines, plus the commit's added lines, less the lines the commit pruned, in time and then id order.
++  It also claims `digest.md` and renders it again from the merged record in place of the commit's copy.
+ - An append that finds a line a day past `report.event_retention_days` drops every line past the bound in the same write.
+ - Clocks of a hub's machines may differ; the record orders by each line's own time and corrects no skew.
+ - Event text may quote an outsider's issue: the record is data for the operator, and no agent acts on it.
