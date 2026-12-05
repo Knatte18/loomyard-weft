@@ -1,6 +1,6 @@
 # Research entry leaves unclear who runs trial programs and from where
 
-`research-entry-who-runs-trials` · Task · enhancement, stencil, shuttle, process · running · PR-Review
+`research-entry-who-runs-trials` · Task · enhancement, stencil, shuttle, process · landing · Finalize
 
 Imported from [issue #396](https://github.com/Knatte18/loomyard/issues/396).
 
