@@ -1318,3 +1318,4 @@
 {"time":"2026-12-05T15:05:34.463083158Z","id":"9d9170569d0c9f52","machine":"neve","actor":"ly:orch","handle":"T6","slug":"describe-undo-gate-test","kind":"board-write","what":"changed T6 describe-undo-gate-test: handle E1 → T6, kind note → task, status none → draft","why":""}
 {"time":"2026-12-05T15:05:35.370586708Z","id":"0ce178c615e693a6","machine":"neve","actor":"ly:orch","handle":"T6","slug":"describe-undo-gate-test","kind":"board-write","what":"changed T6 describe-undo-gate-test: profile none → light","why":""}
 {"time":"2026-12-05T15:05:36.265964534Z","id":"2e8c1d91e1d1f5fd","machine":"neve","actor":"ly:orch","handle":"T6","slug":"describe-undo-gate-test","kind":"board-write","what":"changed T6 describe-undo-gate-test: released, status draft → none","why":""}
+{"time":"2026-12-05T15:06:59.002439739Z","id":"9aa418ea4bf33743","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #399","why":""}
