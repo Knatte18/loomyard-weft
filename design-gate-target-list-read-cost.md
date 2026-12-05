@@ -2,7 +2,7 @@
 
 `gate-target-list-read-cost` · Task · enhancement, gate
 
-Depends on: [`python-support`](design-python-support.md)
+Depends on: [`python-hub-docs`](design-python-hub-docs.md), [`python-plan-glyphs`](design-python-plan-glyphs.md)
 
 ## Seen (board tidy 20261205T111428Z)
 
