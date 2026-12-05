@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T16:07:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T16:07:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T9 notebook-strip-outputs
 
+- 12-05 16:07 board-write by ly:orch: changed T9 notebook-strip-outputs: depends_on
 - 12-05 16:07 board-write by ly:orch: changed T9 notebook-strip-outputs: profile none → solid
 - 12-05 16:07 board-write by ly:orch: changed T9 notebook-strip-outputs: handle F4 → T9, kind note → task, status none → draft
 - 12-05 15:47 board-write by ly:orch: changed F4 notebook-strip-outputs: body, title

@@ -1355,3 +1355,4 @@
 {"time":"2026-12-05T16:07:23.928414225Z","id":"47a001cd4a74302e","machine":"neve","actor":"ly:orch","handle":"T6","slug":"piecer-context-cap","kind":"board-write","what":"changed T6 piecer-context-cap: profile none → light","why":""}
 {"time":"2026-12-05T16:07:25.914624196Z","id":"3bbedecbba39a774","machine":"neve","actor":"ly:orch","handle":"T10","slug":"area-window-placement-off","kind":"board-write","what":"changed T10 area-window-placement-off: profile none → light","why":""}
 {"time":"2026-12-05T16:07:27.835216544Z","id":"634602ace13e625b","machine":"neve","actor":"ly:orch","handle":"T9","slug":"notebook-strip-outputs","kind":"board-write","what":"changed T9 notebook-strip-outputs: profile none → solid","why":""}
+{"time":"2026-12-05T16:07:29.924660055Z","id":"a843accc0dc6c7fb","machine":"neve","actor":"ly:orch","handle":"T9","slug":"notebook-strip-outputs","kind":"board-write","what":"changed T9 notebook-strip-outputs: depends_on","why":""}
