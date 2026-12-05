@@ -1625,3 +1625,4 @@
 {"time":"2026-12-05T19:33:32.24823636Z","id":"421e5b860ad643f6","machine":"neve","actor":"ly:orch","handle":"T5","slug":"area-session-folders","kind":"board-write","what":"changed T5 area-session-folders: depends_on","why":""}
 {"time":"2026-12-05T19:33:34.056412683Z","id":"78f9800d87ba6aa2","machine":"neve","actor":"ly:orch","handle":"T10","slug":"area-web-hook-log","kind":"board-write","what":"changed T10 area-web-hook-log: depends_on","why":""}
 {"time":"2026-12-05T19:33:36.133233685Z","id":"ebe13644a63bb4c1","machine":"neve","actor":"ly:orch","handle":"T11","slug":"area-contract-show","kind":"board-write","what":"changed T11 area-contract-show: depends_on","why":""}
+{"time":"2026-12-05T19:33:38.177801573Z","id":"6d5e16f1c6264387","machine":"neve","actor":"ly:orch","handle":"T8","slug":"area-relay-daemon-start","kind":"board-write","what":"changed T8 area-relay-daemon-start: depends_on","why":""}
