@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:58:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:58:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## pytest-counter
+
+- 12-05 14:58 settle by ly:orch: decision add: Batch 05 builds card 6's farm side, since card 7's test needs it, because A plan ordering slip; building card 6 early to its own spec costs less than a re-plan.
+- 12-05 14:31 run-start by ly:DOBBY: started the run's first pass
+- 12-05 14:28 run-start by ly:DOBBY: started the run's first pass
+- 12-05 14:27 settle by ly:orch: hold lift
+- 12-05 14:27 board-write by ly:orch: changed T15 pytest-counter: status running · Weave · Weaver → none
+- 12-05 13:28 settle by ly:orch: hold: operator 2026-12-05 stopped the python project until the language-as-config design lands; this run had already started when its task went back to draft, because operator stopped P1 python work until language-as-config lands
+- 12-05 13:13 board-write by ly:orch: changed T15 pytest-counter: status running · Plan-Write → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
+- 12-05 13:11 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:33 board-write by ly:orch: changed T15 pytest-counter: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
 
 ## T2 farm-rootmode-uidmap-refused
 
@@ -140,17 +152,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:52 run-start by ly:DOBBY: started the run's first pass
 - 12-05 13:22 board-write by ly:orch: changed T10 full-landing-rerun: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
 - 12-05 11:56 board-write by ly:orch: changed T10 full-landing-rerun: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
-
-## pytest-counter
-
-- 12-05 14:31 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:28 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:27 settle by ly:orch: hold lift
-- 12-05 14:27 board-write by ly:orch: changed T15 pytest-counter: status running · Weave · Weaver → none
-- 12-05 13:28 settle by ly:orch: hold: operator 2026-12-05 stopped the python project until the language-as-config design lands; this run had already started when its task went back to draft, because operator stopped P1 python work until language-as-config lands
-- 12-05 13:13 board-write by ly:orch: changed T15 pytest-counter: status running · Plan-Write → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
-- 12-05 13:11 run-start by ly:DOBBY: started the run's first pass
-- 12-05 12:33 board-write by ly:orch: changed T15 pytest-counter: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
 
 ## T27 language-table-plan
 
