@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T16:46:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T16:46:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P7 closed-area
+
+- 12-05 16:46 board-write by ly:orch: changed P7 closed-area: body
+- 12-05 16:38 board-write by ly:orch: changed P7 closed-area: body
+- 12-05 16:37 board-write by ly:orch: changed P7 closed-area: body
+- 12-05 10:17 board-write by ly:orch: changed P7 closed-area: body, because Operator decision 2026-12-05: Landlock proven in small standalone binaries outside lym before more area code; replaces the stale Parked section.
 
 ## T1 area-access-design
 
@@ -66,12 +73,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:41 board-write by ly:orch: changed F4 area-net-gateway: body, title
 - 12-05 16:41 board-write by ly:orch: changed F4 area-net-gateway: body
 - 12-05 16:40 board-write by ly:orch: created F4 area-net-gateway (note)
-
-## P7 closed-area
-
-- 12-05 16:38 board-write by ly:orch: changed P7 closed-area: body
-- 12-05 16:37 board-write by ly:orch: changed P7 closed-area: body
-- 12-05 10:17 board-write by ly:orch: changed P7 closed-area: body, because Operator decision 2026-12-05: Landlock proven in small standalone binaries outside lym before more area code; replaces the stale Parked section.
 
 ## areacli-testarea-landing-flake
 
