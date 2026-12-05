@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-05T14:58:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## pytest-counter
+## T15 pytest-counter
 
+- 12-05 14:58 board-write by operator: replaced the decision record of T15 pytest-counter
 - 12-05 14:58 settle by ly:orch: decision add: Batch 05 builds card 6's farm side, since card 7's test needs it, because A plan ordering slip; building card 6 early to its own spec costs less than a re-plan.
 - 12-05 14:31 run-start by ly:DOBBY: started the run's first pass
 - 12-05 14:28 run-start by ly:DOBBY: started the run's first pass
