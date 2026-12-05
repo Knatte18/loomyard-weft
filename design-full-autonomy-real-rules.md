@@ -1,6 +1,8 @@
 # Full autonomy stops too often: concrete rules for what full settles
 
-`full-autonomy-real-rules` · Task · enhancement, arbiter, loom, orch, heddle · running · Discussion-Bouncer
+`full-autonomy-real-rules` · Note · sketch, arbiter, loom, orch, heddle
+
+Decision record: [Sketch](decision-full-autonomy-real-rules.md)
 
 ## Seen (operator, 2026-12-05: "full auto is not full auto today")
 
