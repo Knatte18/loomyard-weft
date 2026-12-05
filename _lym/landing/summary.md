@@ -1,40 +1,43 @@
 # C# card seeds follow the csharp plan kind
 
-`planparser.CardCSharpSeeds` mapped every plan's card targets to C# seeds, whatever the plan's language.
-C# seeding now sits behind the csharp plan kind, like the other per-kind plan code.
+`planparser.CardCSharpSeeds` seeded C# targets from any plan's cards, whatever the plan's language.
+Only the dotnet-projects scope kind called it, so behaviour was unchanged, but the seeding was not tied to the plan kind the language table names.
+It now follows the csharp plan kind, like the plan checks do.
 
 ## What changes
 
-- `planKind` in `internal/planparser/plankind.go` gains a `seedsCSharp` field, set for the csharp kind alone.
-- `CardCSharpSeeds` now returns `(seeds, seeded)`.
-  For a plan whose kind seeds no C# targets, a Go plan or one with no language, it returns `nil, false`.
-  The old fallback for a nil plan is gone, since its one caller always passes the plan it parsed.
-- `deriveDotnetScope` in `internal/gatecli/scopekind.go` handles the unseeded case.
-  On a `--card` call it runs every listed tier whole,
-  and prints `gate test: the scope falls back to whole: the plan's language "<lang>" seeds no C# targets from its cards`.
-  The `gatecli` package doc says so in its dotnet scoper paragraph.
-
-## Design decisions
-
-- **A non-C# plan's cards run whole, never empty.**
-  `dotnetimpact.DeriveCards` turns an empty seed list into a share with no projects, and that share runs no test.
-  Passing the empty list on would have made a `--card` call on a dotnet hub with a Go or language-less plan pass while running nothing.
-  The whole fallback keeps such a call testing everything, as other underivable dotnet scopes already do.
-  Before this change, such a plan's refs mostly fell back to whole by chance:
-  a `.go` path is "neither inert nor a .cs file".
-  A Go glyph, though, seeded its owner name as a C# type name.
-- **The kind check stays in `planparser`.**
-  `gatecli` reads only the `seeded` result, so no code outside the plan-kind registry branches on a plan kind.
+- `planKind` in `internal/planparser/plankind.go` gains a `seedsCSharp` field, set for the csharp kind only.
+- `CardCSharpSeeds` returns `(seeds, seeded)`.
+  A plan whose language row's plan kind seeds no C#, such as a go plan or a plan with no language, yields `nil, false`.
+  A csharp plan yields its seeds and `true`, as before.
+  The function no longer accepts a nil plan: the old nil fallback is gone, and the plan kind lookup would panic on one.
+  Its only non-test caller, `deriveDotnetScope`, passes a parsed plan.
+- `deriveDotnetScope` in `internal/gatecli/scopekind.go` handles `seeded == false` on a `--card` call.
+  An empty seed list would have run no test, so the scope falls back to whole.
+  It prints `gate test: the scope falls back to whole: the plan's language "<name>" seeds no C# targets from its cards`.
+  The name is the plan's resolved language row, or the language as written when it names no row.
+  A go or none plan on a dotnet hub therefore still runs its tests on a `--card` call.
+- The doc comments of `langtable.PlanKind`, `planKind`, `Plan.kind`, `docs/languages.md` and the `gatecli` package doc
+  now say a plan kind covers the card-target seeding beside the plan checks.
 
 ## Tests
 
-- `TestCardCSharpSeeds` gains rows for a Go plan and a plan with no language, each seeding nothing and reporting false.
-  Its existing rows now also assert `seeded` is true.
-- `TestGateTest_DotnetScopes` gains a step:
-  `--card` under the dotnet scoper with a Go plan runs whole and prints the reason.
-  Its card-plan fixture `writeCardPlan` now takes the plan's language.
+- `TestCardCSharpSeeds` gains a go plan case and a no-language plan case, both unseeded, and checks the `seeded` result in every case.
+- `TestGateTest_DotnetScopes` gains a `--card` step with a go plan under dotnet, expecting a whole run and the fallback line.
+  Its card-plan helper takes the plan's language as a parameter.
+
+## Design decisions
+
+- Falling back to whole, rather than running nothing, keeps a `--card` call on a mixed hub testing something.
+  The fallback line names the reason, so the wider run is not silent.
+- The `seeded` result separates "no C# seeding for this plan" from "a csharp plan whose cards name no C# target".
+  The second still reaches `dotnetScope` with an empty list, as before.
+
+## To check by hand
+
+Nothing was run by hand beyond the tests above.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** gate
+**Blast radius:** planparser
