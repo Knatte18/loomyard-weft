@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T15:19:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T15:19:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gate-test-refuses-without-tier0
+
+- 12-05 15:19 landing by ly:DOBBY: gate-test-refuses-without-tier0: landed as 22651190087e
+- 12-05 14:57 settle by ly:orch: decision add: Refuse only a hub that declares tiers but no tier0; a zero-tier hub keeps its lints-only path, because Refusing zero-tier hubs would undo a deliberate documented rule and touch many fixtures; the improved refusal text covers the zero-tier case's agents.
+- 12-05 14:55 run-start by ly:DOBBY: started the run's first pass
+- 12-05 14:20 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: body, issues, labels; merged B3 fix-step-gate-no-tier0-fallback into gate-test-refuses-without-tier0
+- 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: released, status draft → none
+- 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: profile none → light
+- 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: depends_on, handle B9 → T24, kind note → task, status none → draft
 
 ## describe-undo-gate-test
 
@@ -117,15 +127,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:13 board-write by ly:orch: changed T15 pytest-counter: status running · Plan-Write → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
 - 12-05 13:11 run-start by ly:DOBBY: started the run's first pass
 - 12-05 12:33 board-write by ly:orch: changed T15 pytest-counter: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
-
-## gate-test-refuses-without-tier0
-
-- 12-05 14:57 settle by ly:orch: decision add: Refuse only a hub that declares tiers but no tier0; a zero-tier hub keeps its lints-only path, because Refusing zero-tier hubs would undo a deliberate documented rule and touch many fixtures; the improved refusal text covers the zero-tier case's agents.
-- 12-05 14:55 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:20 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: body, issues, labels; merged B3 fix-step-gate-no-tier0-fallback into gate-test-refuses-without-tier0
-- 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: released, status draft → none
-- 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: profile none → light
-- 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: depends_on, handle B9 → T24, kind note → task, status none → draft
 
 ## E1 finalize-uncommi-ruling-80cab0
 
