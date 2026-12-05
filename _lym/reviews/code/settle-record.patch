@@ -1,0 +1,700 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index dc6e44ea0..580efa35e 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -28,7 +28,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/battencli/arm.go":               1223,
+ 	"internal/battencli/wire.go":              1778,
+ 	"internal/battenshed/innerrun.go":         1275,
+-	"internal/beamcli/dobbydeps.go":           1596,
++	"internal/beamcli/dobbydeps.go":           1587,
+ 	"internal/boardcli/cli.go":                1599,
+ 	"internal/boardengine/render.go":          1164,
+ 	"internal/boardengine/store.go":           1364,
+diff --git a/docs/overview.md b/docs/overview.md
+index 5c819b4bf..c095fc697 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -303,7 +303,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/agentconfig/         the hub-wide `agents.yaml` config: the skills each role lym starts loads, and the effort of its Claude sessions and their subagents by role and model, a leaf
+ ├── internal/agentname/           the sole former, parser and validator of agent names (`<shortname>:<slug>:<role>`), a stdlib-only leaf
+ ├── internal/beamcli/             the beam CLI command (`lym beam`, the making and starting of beams from board project entries, and the wiring of their dobby, the prime's carrying the hibernate request and bringing back the Slack relay)
+-├── internal/dobbyengine/         dobby, the daemon of a beam worktree: it starts released tasks, drives their batten runs in passes and spawns the board-tidy agent and a beam's describer agent; the prime's also starts and concludes the intake agent, and every dobby sends its own orch triage lines for the covered notes under its beam
++├── internal/dobbyengine/         dobby, the daemon of a beam worktree: it starts released tasks, drives their batten runs in passes and spawns the board-tidy agent and a beam's describer agent; the prime's also starts and concludes the intake agent and trims the hub scoper's build cache, and every dobby sends its own orch triage lines for the covered notes under its beam
+ ├── internal/boardcli/            the board CLI command
+ ├── internal/boardengine/         the board domain kernel
+ ├── internal/hubevents/           the hub's event record in Bolt: one JSON line per event, appended under the board's write lock and committed alone, pruned by age, replayed by line id, and read by span
+@@ -314,7 +314,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/prcli/               the pr CLI command (`lym pr review <number>`, a colleague's pull request in a review pair of its own; `lym pr remove <number>`, that pair's removal with no origin step)
+ ├── internal/prreview/            the review pair: its pair over a pull request's head branch, its review agent and its record the dobby keeps it by
+ ├── internal/cleanupcli/          the cleanup CLI command (`lym cleanup`, the routine cleanups of the hub prime's leftover state, a dry run by default)
+-├── internal/buildcache/          the trim of the hub scoper's shared build cache, such as the go command's GOCACHE, of entries unused for a day
++├── internal/buildcache/          the trim of the hub scoper's shared build cache, such as the go command's GOCACHE, of entries unused for a day, run by `lym cleanup --apply` and by the prime's dobby daily and after a landing
+ ├── internal/fabriccli/           the fabric CLI command (git coordination of code and records)
+ ├── internal/fabricengine/        the fabric domain kernel
+ ├── internal/gatecli/             the gate CLI command (`lym gate test`, the tier runner: the hub's test tiers over a scope, slotted, bounded, counted and logged; `lym gate status`, the holders of the hub's gate slots, the worktree's waits and the farm; `lym gate farm`, the hub's gate farm; `lym gate report`, the machine's run records totalled per slug, gate key and host, beside each slug's gate fixer episodes; `lym gate red-first`, the tests the worktree's diff adds or changes, run once on the merge base's code)
+@@ -930,6 +930,7 @@ User-facing modules each get one `lym <module>` namespace:
+   alive or not, the runs it drives with their state, stage, time in stage and last pass, under a run at the implementer row its batches, and each released task it has not started with what the task waits on, and the beam's orch: strand live, watcher live and the recorded session, then the same accounts block the window draws, then one adopt check item per subject, shown only when the hub holds a record of it: the subject, its state, the tier in flight, the tiers done and the paths of its log and output.
+   Dobby starts the beam's released tasks from an empty status, drives their batten runs in short passes, sends its beam's orch, or while that orch is not started or is stopped the nearest live orch above, its own notices, the `[dobby notice]` lines of a running child (a dead driver, an API-error stall, a usage limit, idle agents) and the `[run watch]` lines of every run it drives, one per stop or, under `beam.run_watch: rows`, one per change, a landing excepted, and a `[dobby notice]` for a gate slot a driven run holds past its bound, spawns the board-tidy agent every few landings, and, while a beam's pull request is recorded, spawns a describer agent after each member landing to rewrite the beam's change description.
+   The prime's dobby also concludes the intake agent with a `[dobby intake]` line and, under full autonomy, starts it on its timer.
++  The prime's dobby also trims the build cache of the hub's scoper daily, and after a landing into any beam on the machine once six hours have passed since the last trim.
+   Every dobby sends its own orch `[dobby triage]` lines on its beam's cadence, listing the covered notes under its beam, one line per level:
+   at `full` the line asks the orch to bundle them into darn tasks and release them itself, and below it to propose the bundles.
+   A line never walks up to an ancestor orch: it fails while the dobby's own orch is not live, and the notes stay fresh for a later tick.
+diff --git a/internal/battencli/cli.go b/internal/battencli/cli.go
+index 058ac8a24..4783f79f1 100644
+--- a/internal/battencli/cli.go
++++ b/internal/battencli/cli.go
+@@ -106,7 +106,7 @@
+ //
+ // dobbyreads.go holds the reads of what a worktree's dobby drives.
+ // They are exported for the dobby's own wiring and for the overview.
+-// `DobbyRuns`, `DobbyLandings` and `DobbyTasks` read over a `DobbyParents` cache.
++// The run, landing and task reads take a `DobbyParents` cache.
+ // `DobbyRuns` also acts on each run this machine owns: it starts the pair's pusher and settles the run's code tip.
+ // `DobbyViewReader` builds the dobby's view from outside its process and acts on no run.
+ // It draws a live dobby's runs from the dobby's listing record while that record was written by the live dobby's process.
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index 3ad0b16ce..932d8241a 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -608,6 +608,26 @@ func DobbyLandings(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *D
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	return landedSlugs(runs, machines), nil
++}
++
++// MachineLandings lists the slugs of the batten runs of the prime that hold a Land that finished under one of machines.
++// A run counts whatever its parent worktree is, so a landing into any beam of the machine is listed.
++// machines holds this machine's current and former names, none of them empty.
++func MachineLandings(prime *lymcwd.Location, parents *DobbyParents, machines []string) ([]string, error) {
++	slugs, err := shedrun.List(prime)
++	if err != nil {
++		return nil, err
++	}
++	runs, err := battenRunsWhere(prime, parents, slugs, func(string) bool { return true })
++	if err != nil {
++		return nil, err
++	}
++	return landedSlugs(runs, machines), nil
++}
++
++// landedSlugs lists the slugs of runs whose batten history holds a Land that finished under one of machines.
++func landedSlugs(runs []dobbyRun, machines []string) []string {
+ 	var landed []string
+ 	for _, run := range runs {
+ 		if slices.ContainsFunc(run.status.History, func(entry shedengine.HistoryEntry) bool {
+@@ -616,7 +636,7 @@ func DobbyLandings(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *D
+ 			landed = append(landed, run.slug)
+ 		}
+ 	}
+-	return landed, nil
++	return landed
+ }
+ 
+ // unreadableDoneRunStart tracks failure episodes of released tasks whose done run record's start judgment does not read.
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index f0d09cbfd..3f136cd4a 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -607,10 +607,7 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 			},
+ 		},
+ 		SettleFronts: func() error { return fronttask.Settle(settleFronts) },
+-		Landings: machineLandings(func() (string, []string, error) {
+-			here, err := pairteardown.ThisMachine(prime.HubPath)
+-			return here.Current, here.Former, err
+-		}, func(machines []string) ([]string, error) {
++		Landings: machineLandings(thisMachineNames(prime.HubPath), func(machines []string) ([]string, error) {
+ 			return battencli.DobbyLandings(prime, geom, parents, machines)
+ 		}),
+ 		Log: func(path, line string, rotate bool) {
+@@ -672,17 +669,11 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 		deps.TidyShuttle = &runnerAgentShuttle{worktree: worktree}
+ 	}
+ 	if geom.Slug == "" {
+-		deps.UpkeepCall = func() (string, error) {
+-			cfg, err := gateslot.LoadConfig(fabricengine.ConfigDirs(prime))
+-			if err != nil {
+-				return "", fmt.Errorf("load the gate config: %w", err)
+-			}
+-			// Only the go scoper finds the marked tests, so under any other the call would always be refused.
+-			if cfg.Scoper != gateslot.ScoperGo {
+-				return "", nil
+-			}
+-			return cfg.AgentGateCall(gateslot.UpkeepGateKey)
+-		}
++		deps.UpkeepCall = hubUpkeepCall(prime)
++		deps.TrimBuildCache = hubCacheTrim(prime)
++		deps.MachineLandings = machineLandings(thisMachineNames(prime.HubPath), func(machines []string) ([]string, error) {
++			return battencli.MachineLandings(prime, parents, machines)
++		})
+ 	}
+ 	return deps, nil
+ }
+@@ -1581,6 +1572,14 @@ func (s *runnerAgentShuttle) UsageLimitWaitWithin(guid string, from, to time.Tim
+ 	return s.runner.UsageLimitWaitWithin(guid, from, to)
+ }
+ 
++// thisMachineNames returns a read of this machine's current name and its former names for the hub at hubPath.
++func thisMachineNames(hubPath string) func() (string, []string, error) {
++	return func() (string, []string, error) {
++		here, err := pairteardown.ThisMachine(hubPath)
++		return here.Current, here.Former, err
++	}
++}
++
+ // machineLandings returns a Landings seam that reads this machine's names on each call.
+ // It passes the current name and then the former names to read.
+ // A name that cannot be read fails the call with the read's own way forward,
+diff --git a/internal/beamcli/dobbypairanchor_test.go b/internal/beamcli/dobbypairanchor_test.go
+index d96e0362f..ebba17a3c 100644
+--- a/internal/beamcli/dobbypairanchor_test.go
++++ b/internal/beamcli/dobbypairanchor_test.go
+@@ -196,6 +196,17 @@ func TestDobbyLandings_CountsOnlyThisMachine(t *testing.T) {
+ 	if err != nil || !reflect.DeepEqual(got, []string{"here", "renamed"}) {
+ 		t.Errorf("DobbyLandings([m1 m0]) = %v, %v; want [here renamed], nil", got, err)
+ 	}
++
++	// A beam's geometry reads no run whose parent is the prime; the machine-wide read lists them whatever their parent.
++	got, err = battencli.DobbyLandings(prime, dobbyengine.Geometry{Slug: "beam"}, battencli.NewDobbyParents(prime), []string{"m1", "m0"})
++	if err != nil || len(got) != 0 {
++		t.Errorf("DobbyLandings(beam geometry) = %v, %v; want none, nil", got, err)
++	}
++	got, err = battencli.MachineLandings(prime, battencli.NewDobbyParents(prime), []string{"m1", "m0"})
++	slices.Sort(got)
++	if err != nil || !reflect.DeepEqual(got, []string{"here", "renamed"}) {
++		t.Errorf("MachineLandings([m1 m0]) = %v, %v; want [here renamed], nil", got, err)
++	}
+ }
+ 
+ func TestDobbyRuns_ReadsWhetherAPausedRunsWorkReachedItsParent(t *testing.T) {
+diff --git a/internal/beamcli/dobbyprime.go b/internal/beamcli/dobbyprime.go
+new file mode 100644
+index 000000000..c580a33ed
+--- /dev/null
++++ b/internal/beamcli/dobbyprime.go
+@@ -0,0 +1,54 @@
++// dobbyprime.go fills the seams the hub wiring gives the prime's dobby alone that read the hub's gate config:
++// the upkeep checks' gate call and the build cache trim.
++
++package beamcli
++
++import (
++	"context"
++	"fmt"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/buildcache"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++)
++
++// hubUpkeepCall renders the gate call of the upkeep checks the prime's board-tidy agent runs, from prime's gate config.
++// Under a scoper other than go it renders none, since only the go scoper finds the marked tests.
++func hubUpkeepCall(prime *lymcwd.Location) func() (string, error) {
++	return func() (string, error) {
++		cfg, err := gateslot.LoadConfig(fabricengine.ConfigDirs(prime))
++		if err != nil {
++			return "", fmt.Errorf("load the gate config: %w", err)
++		}
++		if cfg.Scoper != gateslot.ScoperGo {
++			return "", nil
++		}
++		return cfg.AgentGateCall(gateslot.UpkeepGateKey)
++	}
++}
++
++// hubCacheTrim trims the build cache of the scoper prime's gate config names of the entries no build used for a day.
++// It returns a line naming the entries and bytes removed and the cache, or why it read no cache.
++// A trim that removed some entries and failed on others names the removed ones beside its error.
++func hubCacheTrim(prime *lymcwd.Location) func(ctx context.Context, now time.Time) (string, error) {
++	return func(ctx context.Context, now time.Time) (string, error) {
++		cfg, err := gateslot.LoadConfig(fabricengine.ConfigDirs(prime))
++		if err != nil {
++			return "", fmt.Errorf("load the gate config: %w", err)
++		}
++		report, err := buildcache.Trim(ctx, cfg.Scoper, now, true)
++		if report.Skipped != "" {
++			return "skipped: " + report.Skipped, err
++		}
++		if report.Dir == "" {
++			return "", err
++		}
++		line := fmt.Sprintf("removed %d entries, %d MB, from %s", report.RemovedFiles, report.RemovedBytes>>20, report.Dir)
++		if err != nil {
++			return "", fmt.Errorf("%s; %w", line, err)
++		}
++		return line, nil
++	}
++}
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index 955792fa9..9252b57a6 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -288,6 +288,7 @@
+ // `hubDobbyDeps` fills every seam of the engine from told paths.
+ // The dobby's working directory is the hub root and never a worktree.
+ // Only the prime's dobby carries the hub's hibernate request and Slack relay.
++// It alone also trims the build cache of the scoper the hub's gate config names.
+ // Inside a closed area its relay starts and its presence reads go through the area's supervisor.
+ // It also restarts the hub's pushers at the start of its `Tick`, the one hub-wide pusher restart:
+ // the prime's, the board's, the landing target's and that of each beam pair with parent work.
+diff --git a/internal/dobbyengine/cachetrim.go b/internal/dobbyengine/cachetrim.go
+new file mode 100644
+index 000000000..573cbb0e2
+--- /dev/null
++++ b/internal/dobbyengine/cachetrim.go
+@@ -0,0 +1,106 @@
++// cachetrim.go implements the prime dobby's trim of the machine's build cache.
++// It decides when a trim is due, runs it off the tick and logs its outcome.
++
++package dobbyengine
++
++import (
++	"context"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++const (
++	// cacheTrimInterval is the longest the dobby lets pass between the starts of two build cache trims.
++	cacheTrimInterval = 24 * time.Hour
++	// cacheTrimAfterLanding is how long after the last trim's start a landing makes the next trim due.
++	cacheTrimAfterLanding = 6 * time.Hour
++)
++
++// CacheTrimState is the memory of the build cache trims, which a restarted dobby reads so it trims no sooner than due.
++type CacheTrimState struct {
++	// LastStart is when the last trim started, zero before the first.
++	LastStart time.Time `json:"last_start,omitzero"`
++	// LandedSince reports whether a landing on this machine, into any beam, appeared since the last trim started.
++	LandedSince bool `json:"landed_since,omitempty"`
++	// SeenLandings holds the slugs of the machine's landings the mark has already weighed.
++	SeenLandings map[string]bool `json:"seen_landings,omitempty"`
++}
++
++// markMachineLandings weighs the machine's landed slugs against trim.SeenLandings.
++// A slug not seen before marks a landing since the last trim, unless baseline is set, which only records them.
++// The seen set then holds exactly landed, so it never outgrows the runs that exist.
++func markMachineLandings(trim *CacheTrimState, landed []string, baseline bool) {
++	seen := make(map[string]bool, len(landed))
++	for _, slug := range landed {
++		seen[slug] = true
++		if !baseline && !trim.SeenLandings[slug] {
++			trim.LandedSince = true
++		}
++	}
++	trim.SeenLandings = seen
++}
++
++// cacheTrimOutcome is what one trim returned.
++type cacheTrimOutcome struct {
++	line string
++	err  error
++}
++
++// cacheTrimDue reports whether a trim is due at now.
++// It is due when none has started yet, or cacheTrimInterval has passed since the last one started.
++// It is also due when cacheTrimAfterLanding has passed and a landing was counted since.
++func cacheTrimDue(trim CacheTrimState, now time.Time) bool {
++	since := now.Sub(trim.LastStart)
++	return trim.LastStart.IsZero() || since >= cacheTrimInterval || trim.LandedSince && since >= cacheTrimAfterLanding
++}
++
++// trimBuildCache logs the outcome of the trim in flight once it ended, and starts the next trim once one is due.
++// It runs only on the dobby wired with Deps.TrimBuildCache, and never while a trim is in flight.
++// The trim runs on its own goroutine, so a long walk of the cache holds no tick.
++// Its start is recorded before it runs.
++// So a trim that fails, or one a dobby's end cut short, waits for the next due time.
++// The loop's binary check waits for a trim in flight, so a re-exec onto a changed binary never cuts one short.
++// An error reading or writing the state record starts no trim.
++func (d *daemon) trimBuildCache(ctx context.Context, now time.Time) error {
++	if d.deps.TrimBuildCache == nil {
++		return nil
++	}
++	if d.cacheTrim != nil {
++		select {
++		case outcome := <-d.cacheTrim:
++			d.cacheTrim = nil
++			d.logCacheTrim(now, outcome)
++		default:
++			return nil
++		}
++	}
++	current, _, err := ReadState(d.geom.StatePath)
++	if err != nil || !cacheTrimDue(current.CacheTrim, now) {
++		return err
++	}
++	if err := UpdateState(d.geom.StatePath, func(s *State) error {
++		s.CacheTrim = CacheTrimState{LastStart: now, SeenLandings: s.CacheTrim.SeenLandings}
++		return nil
++	}); err != nil {
++		return err
++	}
++	done := make(chan cacheTrimOutcome, 1)
++	d.cacheTrim = done
++	trim := d.deps.TrimBuildCache
++	go func() {
++		line, err := trim(ctx, now)
++		done <- cacheTrimOutcome{line: line, err: err}
++	}()
++	return nil
++}
++
++// logCacheTrim writes the outcome of one trim to the dobby's log, a failure also at Warn.
++func (d *daemon) logCacheTrim(now time.Time, outcome cacheTrimOutcome) {
++	if outcome.err != nil {
++		logger.Warn("dobbyengine: the build cache trim failed; the next one waits for its due time", "worktree", d.geom.WorktreeName, "error", outcome.err)
++		d.logLine(now, "build cache trim failed: "+oneLine(outcome.err.Error()))
++		return
++	}
++	d.logLine(now, "build cache trim: "+outcome.line)
++}
+diff --git a/internal/dobbyengine/cachetrim_test.go b/internal/dobbyengine/cachetrim_test.go
+new file mode 100644
+index 000000000..3854b971e
+--- /dev/null
++++ b/internal/dobbyengine/cachetrim_test.go
+@@ -0,0 +1,185 @@
++// cachetrim_test.go pins the prime dobby's build cache trim over a fake trim and a temp state record:
++// when a trim is due, that one runs at a time, and how its outcome is logged.
++
++package dobbyengine
++
++import (
++	"context"
++	"errors"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// cacheTrimHarness drives a daemon's landing count and build cache trim over a fake trim.
++type cacheTrimHarness struct {
++	t *testing.T
++	d *daemon
++	// trims counts the trims started, and release, when set, holds each one until it is closed.
++	trims   int
++	release chan struct{}
++	// result and err are what each trim returns.
++	result string
++	err    error
++	// logged holds the dobby log lines written, without their timestamps.
++	logged []string
++	landed []string
++	// machineLanded holds the landings on the machine under any parent, which the trim's landing mark reads.
++	machineLanded []string
++	now           time.Time
++}
++
++func newCacheTrimHarness(t *testing.T) *cacheTrimHarness {
++	t.Helper()
++	h := &cacheTrimHarness{t: t, result: "removed 3 entries", now: time.Date(2026, 12, 5, 12, 0, 0, 0, time.UTC)}
++	h.d = &daemon{
++		geom: Geometry{WorktreeName: "prime", StatePath: filepath.Join(t.TempDir(), StateFileName)},
++		deps: Deps{
++			Landings:        func() ([]string, error) { return slices.Clone(h.landed), nil },
++			MachineLandings: func() ([]string, error) { return slices.Clone(h.machineLanded), nil },
++			TrimBuildCache: func(context.Context, time.Time) (string, error) {
++				if h.release != nil {
++					<-h.release
++				}
++				return h.result, h.err
++			},
++			Log: func(_, line string, _ bool) {
++				_, text, _ := strings.Cut(line, " ")
++				h.logged = append(h.logged, text)
++			},
++		},
++	}
++	return h
++}
++
++// seed writes a baselined record whose last trim started ago before the harness's clock, and none when ago is zero.
++func (h *cacheTrimHarness) seed(ago time.Duration) {
++	h.t.Helper()
++	err := UpdateState(h.d.geom.StatePath, func(s *State) error {
++		s.LandingsBaselined, s.LandingsMachineOnly = true, true
++		if ago != 0 {
++			s.CacheTrim.LastStart = h.now.Add(-ago)
++		}
++		return nil
++	})
++	if err != nil {
++		h.t.Fatalf("UpdateState() = %v; want nil", err)
++	}
++}
++
++// step runs the landing count and the trim step at the harness's clock, counting the trim it starts.
++func (h *cacheTrimHarness) step() {
++	h.t.Helper()
++	if err := h.d.countLandings(h.now); err != nil {
++		h.t.Fatalf("countLandings() = %v; want nil", err)
++	}
++	inFlight := h.d.cacheTrim
++	if err := h.d.trimBuildCache(context.Background(), h.now); err != nil {
++		h.t.Fatalf("trimBuildCache() = %v; want nil", err)
++	}
++	if h.d.cacheTrim != nil && h.d.cacheTrim != inFlight {
++		h.trims++
++	}
++}
++
++// awaitTrim waits for the trim in flight to end and leaves its outcome for the next step to read.
++func (h *cacheTrimHarness) awaitTrim() {
++	h.t.Helper()
++	outcome := <-h.d.cacheTrim
++	kept := make(chan cacheTrimOutcome, 1)
++	kept <- outcome
++	h.d.cacheTrim = kept
++}
++
++func (h *cacheTrimHarness) state() State {
++	h.t.Helper()
++	current, _, err := ReadState(h.d.geom.StatePath)
++	if err != nil {
++		h.t.Fatalf("ReadState() = %v; want nil", err)
++	}
++	return current
++}
++
++func TestTrimBuildCache(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	t.Run("a due trim runs and a recent one is skipped", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name string
++			// ago is how long before the step the last trim started, zero for none yet.
++			ago      time.Duration
++			landing  bool
++			wantTrim bool
++		}{
++			{"NoTrimYet", 0, false, true},
++			{"StartedAnHourAgo", time.Hour, false, false},
++			{"StartedSevenHoursAgoWithNoLanding", 7 * time.Hour, false, false},
++			{"StartedADayAgo", 24 * time.Hour, false, true},
++			{"StartedSevenHoursAgoWithALandingSince", 7 * time.Hour, true, true},
++			{"StartedTwoHoursAgoWithALandingSince", 2 * time.Hour, true, false},
++		}
++		// The landing is one into a beam: only the machine-wide read lists it, not the dobby's own.
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				h := newCacheTrimHarness(t)
++				h.seed(tt.ago)
++				if tt.landing {
++					h.machineLanded = []string{"beam-member"}
++				}
++				h.step()
++				if got := h.trims == 1; got != tt.wantTrim {
++					t.Errorf("trim started = %v; want %v", got, tt.wantTrim)
++				}
++				if trim := h.state().CacheTrim; tt.wantTrim && (!trim.LastStart.Equal(h.now) || trim.LandedSince) {
++					t.Errorf("state CacheTrim = %+v; want the start at %v and no landing mark", trim, h.now)
++				}
++				if trim := h.state().CacheTrim; tt.landing && !trim.SeenLandings["beam-member"] {
++					t.Errorf("state CacheTrim = %+v; want the beam landing kept as seen, so it marks nothing twice", trim)
++				}
++			})
++		}
++	})
++
++	t.Run("one trim runs at a time and its outcome is logged once it ends", func(t *testing.T) {
++		t.Parallel()
++		h := newCacheTrimHarness(t)
++		h.release = make(chan struct{})
++		h.step()
++		h.now = h.now.Add(25 * time.Hour)
++		h.step()
++		if h.trims != 1 || len(h.logged) != 0 {
++			t.Fatalf("trims, log lines while one runs = %d, %q; want 1 and none", h.trims, h.logged)
++		}
++		close(h.release)
++		h.awaitTrim()
++		h.step()
++		if want := []string{"build cache trim: removed 3 entries"}; !slices.Equal(h.logged, want) {
++			t.Errorf("log lines = %q; want %q", h.logged, want)
++		}
++		if h.trims != 2 {
++			t.Errorf("trims = %d; want a second once the first ended past its due time", h.trims)
++		}
++	})
++
++	t.Run("a failed trim is logged and waits for the next due time", func(t *testing.T) {
++		t.Parallel()
++		h := newCacheTrimHarness(t)
++		h.err = errors.New("no README")
++		h.step()
++		h.awaitTrim()
++		h.step()
++		if want := []string{"build cache trim failed: no README"}; !slices.Equal(h.logged, want) {
++			t.Errorf("log lines = %q; want %q", h.logged, want)
++		}
++		if h.trims != 1 {
++			t.Errorf("trims = %d; want no retry before the next due time", h.trims)
++		}
++	})
++}
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 556dd821c..83d1a6253 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -474,6 +474,18 @@
+ //     and a call that does not render is logged.
+ //   - A landing whose run records `lym batten cleanup --apply` removed before dobby read them is not counted.
+ //
++// The build cache trim:
++//
++//   - Only the dobby wired with Deps.TrimBuildCache, the prime's, runs it.
++//     It runs after the landing count on every tick whatever hold stands, and a tick an earlier step failed skips it.
++//   - A trim is due when none has started yet, a day after the last one started,
++//     and six hours after it once a landing on this machine has appeared since, into any beam or the prime.
++//     Deps.MachineLandings reads those landings, apart from the landing count's own.
++//   - State.CacheTrim keeps the last start and the landing mark, so a restarted dobby trims no sooner than due.
++//     The start is recorded before the trim runs, so a failed trim waits for the next due time.
++//   - The trim runs on its own goroutine, one at a time, and its outcome is one dobby log line at a later tick.
++//     The binary check waits for a trim in flight, as it does for a teardown, so a re-exec never cuts one short.
++//
+ // The description rewrite:
+ //
+ //   - A beam's dobby whose Deps.BeamDescribe.Record is set records each landing it counts as one to describe.
+diff --git a/internal/dobbyengine/intake.go b/internal/dobbyengine/intake.go
+index 8a8d3f5aa..c736175c9 100644
+--- a/internal/dobbyengine/intake.go
++++ b/internal/dobbyengine/intake.go
+@@ -240,14 +240,14 @@ func (d *daemon) startIntake(now time.Time, issues []intakeagent.ListedIssue) er
+ 	return nil
+ }
+ 
+-// stepFailed logs a failed intake or triage step of the dobby of worktree once per episode, naming what failed.
++// stepFailed logs a failed step of the dobby of worktree once per episode, naming what failed.
+ // A nil err ends the episode.
+ func stepFailed(episode *logger.Episode, worktree, what string, err error) {
+ 	if err == nil {
+-		episode.Recover("dobbyengine: an intake or triage step succeeds again", "worktree", worktree)
++		episode.Recover("dobbyengine: a dobby step succeeds again", "worktree", worktree)
+ 		return
+ 	}
+-	episode.Fail("dobbyengine: an intake or triage step failed; a later tick tries again", "worktree", worktree, "step", what, "error", err)
++	episode.Fail("dobbyengine: a dobby step failed; a later tick tries again", "worktree", worktree, "step", what, "error", err)
+ }
+ 
+ // intakeOutcomes is what a finished intake report says the agent did.
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index 6bd3125ba..b754231c0 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -182,6 +182,9 @@ type Deps struct {
+ 	// Landings returns the slugs of this dobby's runs that hold a Land Done naming this machine, whatever their state.
+ 	// A nil Landings, or a nil TidyShuttle, leaves the board tidy off.
+ 	Landings func() ([]string, error)
++	// MachineLandings returns the slugs of every run that holds a Land Done naming this machine, under any parent.
++	// It feeds the build cache trim's landing mark alone; a nil MachineLandings never marks one.
++	MachineLandings func() ([]string, error)
+ 	// TidyShuttle starts and stops the board-tidy agent.
+ 	TidyShuttle AgentShuttle
+ 	// TidyModel is the model the board-tidy agent runs on, resolved by the hub wiring.
+@@ -241,6 +244,9 @@ type Deps struct {
+ 	// Triage are the seams of the covered-note triage, which the hub wiring gives to every dobby.
+ 	// A nil Triage.Notes runs none.
+ 	Triage TriageDeps
++	// TrimBuildCache removes the build cache entries no build used for a day, and returns a line naming what it removed.
++	// The hub wiring gives it to the prime's dobby alone; a nil TrimBuildCache trims nothing.
++	TrimBuildCache func(ctx context.Context, now time.Time) (string, error)
+ }
+ 
+ // reexecLockWait is how long a re-exec waits for the dobby lock, which the process it replaced releases as it execs.
+@@ -545,6 +551,9 @@ type daemon struct {
+ 	concludeFailures logger.Episode
+ 	listFailures     logger.Episode
+ 	triageFailures   logger.Episode
++	// cacheTrim delivers the outcome of the build cache trim in flight, nil when none is; cacheTrimFailures guards its step.
++	cacheTrim         <-chan cacheTrimOutcome
++	cacheTrimFailures logger.Episode
+ }
+ 
+ // releaseLock releases the dobby lock when it is held.
+@@ -737,8 +746,9 @@ func (d *daemon) loop(ctx context.Context, events <-chan struct{}) error {
+ 		}
+ 		d.rememberKeptAgents(keptTidy, keptDescribe, readErr)
+ 
+-		// A re-exec would cut a teardown in flight short, half done, so the check waits for it to end.
+-		if d.teardown == nil {
++		// A re-exec would cut a teardown or a build cache trim in flight short,
++		// so the check waits for either to end.
++		if d.teardown == nil && d.cacheTrim == nil {
+ 			d.deps.CheckBinary(
+ 				func() { d.logOwn(d.deps.Now(), "re-exec onto the changed lym binary") },
+ 				func(err error) {
+@@ -801,6 +811,8 @@ func (d *daemon) standingMove() string {
+ // A tick that holds the scheduling asks no task for account room, so it clears every recorded account wait.
+ // An error of the description step is logged once per episode and holds neither the tidy step nor the landing step.
+ // The intake step runs on every tick but under the adopt hold, and its error is logged once per episode too.
++// So is the build cache trim's, which runs after the landing count on every tick whatever hold stands,
++// and a tick an earlier step failed skips it.
+ // The triage step runs at every dobby as a deferred call, so the tick it read is recorded at the tick's end.
+ // A sleep the watch sees owes the catch-up from origin, which runs first, before any scheduling.
+ // While it stands owed the tick holds the scheduling and the landing step as under an anchor change.
+@@ -876,6 +888,7 @@ func (d *daemon) tick(ctx context.Context, now time.Time) error {
+ 	if err := d.countLandings(now); err != nil {
+ 		return err
+ 	}
++	stepFailed(&d.cacheTrimFailures, d.geom.WorktreeName, "trim the build cache", d.trimBuildCache(ctx, now))
+ 	if scheduling {
+ 		d.clearDoneRuns(now)
+ 		if err := d.describeStep(ctx, now); err != nil {
+diff --git a/internal/dobbyengine/state.go b/internal/dobbyengine/state.go
+index 4d20f0caa..d9bd6ea43 100644
+--- a/internal/dobbyengine/state.go
++++ b/internal/dobbyengine/state.go
+@@ -68,6 +68,8 @@ type State struct {
+ 	Intake IntakeState `json:"intake,omitzero"`
+ 	// Triage is the prime's dobby's memory of the bug notes it listed for triage and of the ticks that read them.
+ 	Triage TriageState `json:"triage,omitzero"`
++	// CacheTrim is the prime's dobby's memory of its build cache trims.
++	CacheTrim CacheTrimState `json:"cache_trim,omitzero"`
+ }
+ 
+ // PushPeriod is one stretch of time in which a push or a network wait stood owed.
+diff --git a/internal/dobbyengine/tidy.go b/internal/dobbyengine/tidy.go
+index 9a74ef81d..0a6f5dca2 100644
+--- a/internal/dobbyengine/tidy.go
++++ b/internal/dobbyengine/tidy.go
+@@ -158,6 +158,7 @@ func TidySpec(prompt, reportPath, engine string, model shuttleengine.ModelChoice
+ // While a board-tidy agent is in flight nothing is counted,
+ // so the record's slugs since the last tidy are exactly the agent's.
+ // A dobby that rewrites its beam's description also records each landing it counts as one to describe.
++// Deps.MachineLandings also marks a landing into any beam on this machine as one since the last build cache trim started.
+ // A baselined record not yet marked machine-only has its landed-since-tidy list emptied once, ahead of the count.
+ // The list may hold other machines' landings.
+ func (d *daemon) countLandings(now time.Time) error {
+@@ -169,10 +170,19 @@ func (d *daemon) countLandings(now time.Time) error {
+ 		return fmt.Errorf("read the landings: %w", err)
+ 	}
+ 	d.landed = landed
++	var machineLanded []string
++	if d.deps.MachineLandings != nil {
++		if machineLanded, err = d.deps.MachineLandings(); err != nil {
++			return fmt.Errorf("read the machine's landings: %w", err)
++		}
++	}
+ 	return UpdateState(d.geom.StatePath, func(s *State) error {
+ 		if s.CountedLandings == nil {
+ 			s.CountedLandings = map[string]bool{}
+ 		}
++		if d.deps.MachineLandings != nil {
++			markMachineLandings(&s.CacheTrim, machineLanded, !s.LandingsBaselined)
++		}
+ 		if !s.LandingsBaselined {
+ 			for _, slug := range landed {
+ 				s.CountedLandings[slug] = true
