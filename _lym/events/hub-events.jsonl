@@ -1606,3 +1606,4 @@
 {"time":"2026-12-05T19:29:10.677814577Z","id":"c1254b27a12fafba","machine":"neve","actor":"operator","handle":"T20","slug":"python-hub-docs","kind":"board-write","what":"changed T20 python-hub-docs: parked","why":""}
 {"time":"2026-12-05T19:29:12.593773289Z","id":"487d6bd23ae0512f","machine":"neve","actor":"operator","handle":"T21","slug":"python-plan-glyphs","kind":"board-write","what":"changed T21 python-plan-glyphs: parked","why":""}
 {"time":"2026-12-05T19:29:47.021909084Z","id":"2d2dc483310194ce","machine":"neve","actor":"ly:orch","handle":"T3","slug":"readme-shows-parked","kind":"board-write","what":"created T3 readme-shows-parked (task)","why":""}
+{"time":"2026-12-05T19:29:48.746378846Z","id":"e0bf69499e1b66c3","machine":"neve","actor":"ly:orch","handle":"T3","slug":"readme-shows-parked","kind":"board-write","what":"changed T3 readme-shows-parked: depends_on","why":""}
