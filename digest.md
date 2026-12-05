@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## full-triage-agent
 
+- 12-05 18:01 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-05 18:01 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 - 12-05 18:01 settle by arbiter: circling continue: Discussion-Bouncer round 1, because F6 settled by an arbiter decision from the board entry's dated operator decision (orch keeps depends_on; the agent releases only a task the depends_on rule leaves empty). F1 and F2 are BLOCKING and open in the ledger, fixed by the round-1 fixer but not yet re-reviewed, so an accept is held at full; round 2 re-reviews the fixes and the record's alignment with the decision.
 - 12-05 18:01 settle by arbiter: decision add: The orch keeps depends_on; the triage agent releases only a task that needs none, because The entry's dated operator decision names overlap and depends_on as the orch's, so the agent setting them under the orch's later override contradicts it; the Idea, which is not an operator decision but is the entry's design, has the agent release. Releasing only tasks the depends_on rule leaves empty keeps both: the agent makes no depends_on call, the orch's existing pass releases every draft task with its depends_on, and a line of independent notes still settles without waking the orch. This narrows D4 and widens nothing.
