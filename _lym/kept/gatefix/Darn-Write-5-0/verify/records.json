@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "84d76d763711237e3e2a1706c295face",
+    "sessionId": "5def55a6-59fc-4f50-ac2b-046538c6dace",
+    "engine": "claude",
+    "spawnedAt": "2026-12-05T20:52:55Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/rename-jacquard-to-arras/.lym/shuttle/97232770c1574360a7866f6142bd94a9",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/rename-jacquard-to-arras/.lym/shuttle/97232770c1574360a7866f6142bd94a9/events.jsonl",
+    "eventsOffset": 2143,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/rename-jacquard-to-arras/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/rename-jacquard-to-arras/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-05T20:54:47Z",
+    "verdict": "passed"
+  }
+]

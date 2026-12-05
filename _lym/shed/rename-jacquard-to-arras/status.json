@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-05T20:33:28Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/rename-jacquard-to-arras/_lym/landing/summary.md",
+      "at": "2026-12-05T20:54:58Z",
+      "started_at": "2026-12-05T20:33:28Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-05T20:51:24.998262413Z",
+          "end": "2026-12-05T20:51:25.015372193Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-05T20:51:25.083366088Z",
+          "end": "2026-12-05T20:54:56.758978617Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-05T20:54:56.794555284Z",
+          "end": "2026-12-05T20:54:56.79740835Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-05T20:54:56.829360097Z",
+          "end": "2026-12-05T20:54:56.925672475Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-05T20:54:56.957619764Z",
+          "end": "2026-12-05T20:54:56.957785474Z"
+        }
+      ]
     }
   ],
   "product": {
