@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T16:36:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T16:37:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P7 closed-area
+
+- 12-05 16:37 board-write by ly:orch: changed P7 closed-area: body
+- 12-05 10:17 board-write by ly:orch: changed P7 closed-area: body, because Operator decision 2026-12-05: Landlock proven in small standalone binaries outside lym before more area code; replaces the stale Parked section.
 
 ## areacli-testarea-landing-flake
 
@@ -712,10 +717,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 10:08 board-write by ly:orch: changed T2 orch-compact-interrupt-stuck: profile none → light, because full autonomy: darn profile
 - 12-05 10:08 board-write by ly:orch: changed T2 orch-compact-interrupt-stuck: handle B2 → T2, kind note → task, status none → draft, because full autonomy: buildable bug
 - 12-05 10:08 board-write by ly:orch: created B2 orch-compact-interrupt-stuck (note), because seen 2026-12-05: the operator interrupted a compact and the queued refresh never ran
-
-## P7 closed-area
-
-- 12-05 10:17 board-write by ly:orch: changed P7 closed-area: body, because Operator decision 2026-12-05: Landlock proven in small standalone binaries outside lym before more area code; replaces the stale Parked section.
 
 ## Events with no entry
 
