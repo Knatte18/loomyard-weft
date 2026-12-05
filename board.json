@@ -618,7 +618,7 @@
       "isolated": false,
       "brief": "the dead-code test fails on main since language-table-farm",
       "body": "## Seen (board tidy 20261205T190407Z)\n\n`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (tier1, `cmd/lym`) fails on main since `language-table-farm` (`83bdab2c1`) landed:\n`langtable.ToolchainKinds` and `langtable.DependencyKinds` (`internal/langtable/langtable.go`) are reached by no main package.\nOnly the registry coverage tests in `internal/farmlisten`, `internal/farmserve` and `internal/farmwire` call them.\n\n## Idea\n\nGive those coverage tests their list of kinds without a production function no main reaches,\nfor instance from a test helper beside the tests, or by having a production path that does run use the lists,\nso the dead-code test passes on main again.\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Open-Window",
       "created": "2026-12-05T19:07:47Z",
       "revised": "2026-12-05T19:08:41Z",
       "released": "2026-12-05T19:08:42Z",
