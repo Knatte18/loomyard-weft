@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:49:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:49:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-build-store-timing
@@ -601,6 +601,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-05 14:49 board-write by operator: changed T22 areacli-testarea-landing-flake: depends_on; changed T23 gateslot-kwinplace-landing-flake: depends_on; changed T13 farm-build-store-timing: depends_on; changed T3 farm-rerun-void-skips-build: depends_on; changed T24 gate-test-refuses-without-tier0: depends_on; changed T5 language-table-gate: depends_on; removed T2 gate-target-list-read-cost
 - 12-05 14:32 board-write by operator: changed T12 full-knock-off: depends_on; changed T25 finalize-uncommitted-leftover: depends_on; removed T10 full-landing-rerun; removed T1 shellguard-rm-rf-vs-rm-r
 - 12-05 13:52 board-write by operator: changed T10 full-landing-rerun: depends_on; changed T11 full-piecer: depends_on; changed T25 finalize-uncommitted-leftover: depends_on; removed T9 full-tackler-arbiter
 - 12-05 13:28 board-write by operator: changed T9 full-tackler-arbiter: depends_on; removed T6 full-arbiter-rulings
