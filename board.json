@@ -637,6 +637,30 @@
       "body": "## Seen (operator, 2026-12-05)\n\nRaddle is not good enough today to run alone after a motif: Raddle-Write's proposal passes only the mechanical raddle gate,\nand Raddle-File files it with no review.\nThe split perch that reviewed a split lived only in the retired arras recipe, which `arras-remove` takes out.\n\n## Idea\n\nThis is tuning, not a perch: give Raddle-Write one extra review seat, as Describe has its Describe-Review seat.\nThe seat reads the proposal against the stored decision record and the code, and its findings go back to the writer\nbefore Raddle-File files the entries.\n",
       "created": "2026-12-05T19:20:53Z",
       "revised": "2026-12-05T19:20:54Z"
+    },
+    {
+      "id": 2386,
+      "handle": "E3",
+      "slug": "language-literal-sweep",
+      "title": "Sweep the Go literals left outside the language table",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "gate",
+        "webster",
+        "weaver",
+        "friction"
+      ],
+      "issues": [],
+      "depends_on": [
+        "language-table-plan"
+      ],
+      "isolated": false,
+      "brief": "webster, weaver, gatecli, failuretrace and testcover still assume go.mod",
+      "body": "## Seen (orch, 2026-12-05)\n\nThe language table (`language-table-gate` and `language-table-farm` landed, `language-table-plan` running) moves the gate, shell guard, landing,\nfarm and plan checks onto table rows.\nProduction code outside the table and outside the per-language adapters still assumes Go by literal `go.mod` or `\"go\"`:\n\n- `internal/websterengine/verifygate.go` and `internal/weaverengine/verify.go` open `go.mod` in the worktree;\n- `internal/gatecli/only.go` and `internal/gatecli/tierrun.go` stat or read `go.mod`;\n- `internal/failuretrace/trace.go` reads `go.mod`;\n- `internal/testcover/spawnscan.go` compares a value to `\"go\"`.\n\nThe adapters themselves, such as `internal/dotnetimpact`, `internal/gatecli/redfirstdotnet.go` and the go scoper in `internal/impactset`, are meant to be language-specific.\n\n## Idea\n\nOnce `language-table-plan` lands, sweep production code for language literals outside the table and its adapters,\nand route each through the language table's row, or say why it is Go-only by design, such as lym's own tooling.\nExtend the tier0 literal scan `language-table-plan` adds so a new one is caught.\n",
+      "created": "2026-12-05T19:24:33Z",
+      "revised": "2026-12-05T19:24:36Z",
+      "project": "python"
     }
   ],
   "prime_owner": "neve",
