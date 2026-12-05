@@ -78,7 +78,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "area-abi9-proof",
         "landlock-trial-binaries"
       ],
       "isolated": false,
@@ -131,30 +130,6 @@
       "body": "## Seen (2026-12-03)\n\n`farm-over-private-net` built the private-network listener (`lym gate farm pair --listen`) and the per-hub tree store,\nso a farm run sends a pack of missing tree objects plus the changed files.\nIts measurement was dropped from the run, since it needs a caller away from the home LAN.\n\n## Idea\n\nThe operator runs one tier of one package, such as tier1 of `./internal/reedengine`, on the farm twice:\nonce from Neve on the home LAN, once from OSL46 at home on mobile data over the tailnet.\nThe mobile run needs no trip to work.\nRead `TransferSec` and `WallSec` from each run record and compare.\n",
       "created": "2026-12-03T10:02:39Z",
       "revised": "2026-12-03T10:34:46Z"
-    },
-    {
-      "id": 2285,
-      "handle": "T11",
-      "slug": "area-abi9-proof",
-      "title": "Prove the closed area on a Landlock ABI 9 kernel",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "reed",
-        "process",
-        "cli",
-        "pattern"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Why\n\n`area-seccomp-core` lands without proof that the area holds: Neve ran kernel 7.0 without Landlock ABI 9,\nso `TestArea` and every other test that boots an area skipped, and `lym area start` refuses on such a kernel.\n\n## What\n\nOnce the operator has booted a kernel with Landlock ABI 9 on Neve:\n\n- Run the probe `docs/research/platform/landlock-resolve-unix-probe/main.go` and record its result.\n- Run every area test that skips below ABI 9, `TestArea` included, through the gate's tiers on Neve, and see none skip for the kernel.\n- Boot an area with `lym area start` on this hub and check by hand that its connect barrier and socket grants hold as the decision record says.\n- Fix every fault the runs show, each with a test that failed before the fix.\n\nWhere the probe shows ABI 9 behaving other than the decision record assumes, stop and put the difference to the operator before changing the design.\n",
-      "status": "done",
-      "created": "2026-12-04T07:54:19Z",
-      "revised": "2026-12-04T07:54:19Z",
-      "released": "2026-12-05T10:06:14Z",
-      "project": "closed-area"
     },
     {
       "id": 2300,
