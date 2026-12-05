@@ -1,0 +1,18 @@
+{
+  "slug": "pytest-counter",
+  "handle": "T15",
+  "title": "The pytest counter reads JUnit XML results, on this machine and returned from the farm",
+  "recipe": "jacquard",
+  "parent_branch": "main",
+  "landing_commit": "01a05af50dfaf5d72b23a573bdd2cba4c1baec84",
+  "landing_time": "2026-12-05T16:18:53Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
