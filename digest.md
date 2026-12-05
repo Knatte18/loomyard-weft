@@ -1,16 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:07:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:07:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 glossary-trim
+
+- 12-05 19:07 board-write by ly:orch: changed E2 glossary-trim: triage_skip
+- 12-05 19:07 board-write by ly:orch: created E2 glossary-trim (note)
 
 ## E1 rename-jacquard-to-arras
 
 - 12-05 19:07 board-write by ly:orch: changed E1 rename-jacquard-to-arras: triage_skip
 - 12-05 18:21 board-write by ly:orch: created E1 rename-jacquard-to-arras (note)
-
-## E2 glossary-trim
-
-- 12-05 19:07 board-write by ly:orch: created E2 glossary-trim (note)
 
 ## farmserve-update-grant-flake
 
