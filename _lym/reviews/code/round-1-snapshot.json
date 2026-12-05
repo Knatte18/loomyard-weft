@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "384e050f6bb35750e6b4b8e93395ab6787b0acb7",
+  "added_decisions": [
+    {
+      "title": "Wait for full-piecer, then build the whole entry",
+      "digest": "512c87b36d73815753fa9a4135ed73f6155d41e6d4f9e36cdbee57672f9caff6"
+    }
+  ]
+}
