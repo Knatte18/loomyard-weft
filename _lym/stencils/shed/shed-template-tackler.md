@@ -1,15 +1,23 @@
-<!-- This is the shed tackler's launch prompt: the whole procedure of the cold session that settles one stop of a run the shed driver's rules could not settle.
-     It is filled via internal/stencil.Fill (internal/sheddriver's tacklerPrompt) and typed into the tackler session as its entire instruction set.
+<!-- This is the shed tackler's launch prompt:
+     the whole procedure of the cold session that settles one stop of a run the shed driver's rules could not settle.
+     It is filled via internal/stencil.Fill (RenderTacklerPrompt in internal/sheddriver)
+     and typed into the tackler session as its entire instruction set.
      Every marker below is a top-level {{.X}} substitution and every one is required non-empty:
-     {{.run_id}} is the run whose stop is judged, {{.slug}} the task it belongs to, {{.worktree}} the directory every command runs in,
-     {{.recipe}} the one-line description of the recipe the run belongs to, {{.goto_rows}} the rows a `resume` may name in its `goto`,
-     {{.envelope_path}} the stop envelope, {{.report_path}} the shed driver's stop report so far (the literal `none` when absent),
-     {{.trace_copy}} the copy of the stop step's trace, {{.stderr_path}} the stop step's captured stderr, {{.trace_dir}} the directory of the child traces and {{.driver_log}} the shed driver's own log,
+     {{.run_id}} is the run whose stop is judged, {{.slug}} the task it belongs to,
+     {{.worktree}} the directory every command runs in,
+     {{.recipe}} the one-line description of the recipe the run belongs to,
+     {{.goto_rows}} the rows a `resume` may name in its `goto`,
+     {{.envelope_path}} the stop envelope,
+     {{.report_path}} the shed driver's stop report so far (the literal `none` when absent),
+     {{.trace_copy}} the copy of the stop step's trace, {{.stderr_path}} the stop step's captured stderr,
+     {{.trace_dir}} the directory of the child traces, {{.driver_log}} the shed driver's own log,
      {{.verdict_path}} the file the tackler always writes, {{.case_brief_path}} the file it writes on an escalate,
-     {{.parent_directive}} the no-parent variant of the shared parent directive rendered by internal/parentdirective,
-     and {{.edit_directive}} the shared edit directive rendered by internal/editdirective.
-     The body is recipe-blind: the recipe and the rows a `goto` may name arrive only through {{.recipe}} and {{.goto_rows}}, and everything else through the stop envelope and the files it points at.
-lym-stencil: sha256=18e6aea9bb058eac4b8d6f0675bdbb696f8523c308561e3d3372cc137a303f6d build=7f0f65b3dfa2c2647cdf07667fc21d04fb5fc289 time=2026-11-03T12:23:50Z -->
+     {{.parent_directive}} the hand-back variant of the shared parent directive rendered by internal/parentdirective,
+     and {{.edit_directive}} the edit directive of the engine the prompt launches on, rendered by internal/editdirective.
+     The body is recipe-blind:
+     the recipe and the rows a `goto` may name arrive only through {{.recipe}} and {{.goto_rows}},
+     and everything else through the stop envelope and the files it points at.
+lym-stencil: sha256=2a087dac7fa40c5d7f6a67853d984af0d5875f7e1477828f1274e3b2dce856bc build=56a9546b350a3c0441525f1f019eabe809214de9 time=2026-12-05T13:51:59Z -->
 
 # Shed tackler for run `{{.run_id}}`
 
@@ -74,13 +82,15 @@ Write `{{.verdict_path}}` last, as YAML with these keys:
 - `reason`: why, always.
 - `goto`: optional, only on a `resume`; the only rows it may name are {{.goto_rows}}.
 - `question`: required on a `hand-back`; the question for the shed driver's stop report, addressed to the run's parent, never to an operator.
+  It names the options you see, the one you recommend first with why, so one answer settles the stop.
 
 A `resume` at a `blocked` stop needs a `goto`.
 
 Choose the verdict this way:
 
 - `resume` when the cause is named from what you read and a plain re-launch, or a move back by `goto`, settles it.
-- `hand-back` for a scope or design choice that is the run's parent to make.
+- `hand-back` for a scope or design choice that is the run's parent to make;
+  its question names your recommended option first.
 - `escalate` when you cannot name the cause from what you read, or when the cause needs code read and judged: a stronger agent or the run's parent takes the case.
 
 ## The case brief
