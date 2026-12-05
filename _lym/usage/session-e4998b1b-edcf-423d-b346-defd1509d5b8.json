@@ -1,0 +1,48 @@
+{
+  "session_id": "e4998b1b-edcf-423d-b346-defd1509d5b8",
+  "row": "Discussion-Write",
+  "role": "discussion",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 176,
+  "cache_write_tokens": 644630,
+  "cache_read_tokens": 5234373,
+  "output_tokens": 129937,
+  "cost_usd": 6.04513723,
+  "started": "2026-12-05T11:22:23Z",
+  "ended": "2026-12-05T11:36:25Z",
+  "models": [
+    {
+      "model": "\u003csynthetic\u003e",
+      "input_tokens": 0,
+      "cache_write_tokens": 0,
+      "cache_read_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "input_tokens": 8,
+      "cache_write_tokens": 173282,
+      "cache_read_tokens": 11703,
+      "output_tokens": 12784,
+      "cost_usd": 0.04116623
+    },
+    {
+      "model": "claude-opus-5-5",
+      "input_tokens": 104,
+      "cache_write_tokens": 359022,
+      "cache_read_tokens": 4689410,
+      "output_tokens": 104152,
+      "cost_usd": 5.317877
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 64,
+      "cache_write_tokens": 112326,
+      "cache_read_tokens": 533260,
+      "output_tokens": 13001,
+      "cost_usd": 0.686094
+    }
+  ]
+}
