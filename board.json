@@ -337,7 +337,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `python-support`.\n\nTakes: D3 whole: counter pytest with results junit and {args} in gateslot's tier validation; the gate's --junit-xml word at the front of {args} and the refusal of the call's own --junit-xml/--junitxml (beside trx.go's vstest handling in gatecli); exit 5 judged as 0 with zero tests; the farm request field asking for the file, the hub-rendered --junit-xml=\"$LYM_JUNIT_FILE\" word with the variable's name one farmwire constant, the farm setting it in the run's final env, results-chunk frames of at most MaxChunkBytes ahead of the RunResult, the 32 MiB cap, farmBar keeping a multi-invocation junit tier local, and no verdict for a missing or oversize file.\nDelivers: A tier with counter: pytest and results: junit counts pytest runs from the JUnit file, on this machine or on the farm.\nExports: the JUnit XML reader and the pytest counter in gatecli, a way for a caller to give the gate's --junit-xml its own file and keep it after counting (python-red-first uses it), farmwire's JUnit variable constant, results-chunk frame and request field\n\nThe part changes these packages:\n\n- internal/gateslot (about 60 changed lines)\n- internal/gatecli (about 750 changed lines)\n- internal/farmwire (about 200 changed lines)\n- internal/farmserve (about 300 changed lines)\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-05T12:22:52Z",
       "revised": "2026-12-05T12:33:51Z",
       "released": "2026-12-05T12:24:07Z",
