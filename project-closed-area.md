@@ -23,6 +23,9 @@ Every machine that runs an area needs Linux 7.1 or later, and no barrier is buil
   The point is the filesystem: an agent reaches, for reading as well as writing, only the folders it is allowed, such as its own repository.
 - The network stays open: no blocking by site or domain, since research work needs the web.
   This matches D16, which grants no network right, so TCP and UDP stay open.
+- The area is pitched to people outside, so its interface is to be extremely clear:
+  the set of folders a lym process may work in inside,
+  and a strict, short and plainly listed set of what it can reach outside, each host exit and the network named.
 
 ## Parts
 
