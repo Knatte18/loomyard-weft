@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T21:05:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T21:09:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-dotnet-shm-skip
+
+- 12-05 21:09 run-start by ly:DOBBY: started the run's first pass
+- 12-05 19:51 board-write by ly:orch: changed T4 farm-dotnet-shm-skip: depends_on
+- 12-05 18:32 board-write by ly:orch: changed T4 farm-dotnet-shm-skip: released, status draft → none
+- 12-05 18:32 board-write by ly:orch: changed T4 farm-dotnet-shm-skip: profile none → light
+- 12-05 18:32 board-write by ly:orch: changed T4 farm-dotnet-shm-skip: depends_on, handle B2 → T4, kind note → task, status none → draft
+- 12-05 18:32 board-write by ly:orch: created B2 farm-dotnet-shm-skip (note)
 
 ## T1 areafile-dead-code
 
@@ -274,14 +283,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:32 board-write by ly:orch: changed F3 area-session-folders: body, triage_skip
 - 12-05 17:07 board-write by ly:orch: changed F3 area-session-folders: triage_skip, because triage line #6049: closed-area design notes stay notes
 - 12-05 16:46 board-write by ly:orch: created F3 area-session-folders (note)
-
-## T4 farm-dotnet-shm-skip
-
-- 12-05 19:51 board-write by ly:orch: changed T4 farm-dotnet-shm-skip: depends_on
-- 12-05 18:32 board-write by ly:orch: changed T4 farm-dotnet-shm-skip: released, status draft → none
-- 12-05 18:32 board-write by ly:orch: changed T4 farm-dotnet-shm-skip: profile none → light
-- 12-05 18:32 board-write by ly:orch: changed T4 farm-dotnet-shm-skip: depends_on, handle B2 → T4, kind note → task, status none → draft
-- 12-05 18:32 board-write by ly:orch: created B2 farm-dotnet-shm-skip (note)
 
 ## triage-agent-dobby
 
