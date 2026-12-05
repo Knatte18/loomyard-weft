@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:25:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:25:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T20 python-hub-docs
+
+- 12-05 19:25 board-write by ly:orch: changed T20 python-hub-docs: status none → draft
+- 12-05 18:27 board-write by ly:orch: changed T20 python-hub-docs: released, status draft → none
+- 12-05 18:26 board-write by ly:orch: changed T20 python-hub-docs: body, record_body_sha256; replaced the decision record of T20 python-hub-docs
+- 12-05 13:13 board-write by ly:orch: changed T20 python-hub-docs: status none → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
 
 ## T19 python-farm-deps
 
@@ -208,12 +215,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:13 board-write by ly:orch: changed F3 full-triage-agent: recipe none → motif, because full autonomy: the triage agent design (board guard, model choice, batch hand-off) needs a Discussion
 - 12-05 11:13 board-write by ly:orch: changed F3 full-triage-agent: depends_on, because seats in the table that task lands
 - 12-05 11:13 board-write by ly:orch: created F3 full-triage-agent (note), because Split out of full-autonomy-real-rules at its F10 ruling (narrower reading under full autonomy).
-
-## T20 python-hub-docs
-
-- 12-05 18:27 board-write by ly:orch: changed T20 python-hub-docs: released, status draft → none
-- 12-05 18:26 board-write by ly:orch: changed T20 python-hub-docs: body, record_body_sha256; replaced the decision record of T20 python-hub-docs
-- 12-05 13:13 board-write by ly:orch: changed T20 python-hub-docs: status none → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
 
 ## language-table-gate
 
