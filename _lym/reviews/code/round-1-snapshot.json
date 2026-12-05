@@ -7,5 +7,6 @@
       "title": "No test seam: the TestArea hangup race is a scheduling race inside the test",
       "digest": "d961b2890ae23892fd733485961a68205a84e3b1ebc4494bdc0a9283dbeecd9b"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
