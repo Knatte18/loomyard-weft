@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-05 10:26 UTC; every age below is as of then.
+Rendered 2026-12-05 10:27 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -9,13 +9,13 @@ As read on `neve`.
 
 | Beam | Autonomy | Triage cadence | Triage types | PR setting | Window | Max runs | Account | Tasks' account | Hub max runs |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| P0 | **halts** | _batch_ (default) | _bug_ (default) | **off** | _next_ (machine) | **6** | **A** | **auto** | `6` |
+| P0 | **full** | _batch_ (default) | _bug_ (default) | **off** | _next_ (machine) | **6** | **A** | **auto** | `6` |
 
 | Hub setting | Value |
 | --- | --- |
 | Gate slots | `2` |
 | Farm | on |
-| Intake | every `60` min, triage wait `24` h; on the operator's word |
+| Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 
@@ -30,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | **Python support: a python scoper and the gate, plan and farm parts that hang on it** | [`python-support`](design-python-support.md) |  | 5m<br>2m | gate, loom, farm |
+| F2 |  | **Python support: a python scoper and the gate, plan and farm parts that hang on it** | [`python-support`](design-python-support.md) |  | 6m<br>2m | gate, loom, farm |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (4)
 
@@ -69,7 +69,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Dobby trims the Go build cache by itself** | [`gocache-trim-auto`](design-gocache-trim-auto.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 20m<br>20m | dobby, cleanup |
-| T2 | **An interrupted compact leaves the orch watcher stuck in compacting** | [`orch-compact-interrupt-stuck`](design-orch-compact-interrupt-stuck.md) | darn · light | Code-Bouncer | neve | `A [1]` | 18m<br>18m | orch |
+| T2 | **An interrupted compact leaves the orch watcher stuck in compacting** | [`orch-compact-interrupt-stuck`](design-orch-compact-interrupt-stuck.md) | darn · light | Code-Bouncer | neve | `B [2]` | 18m<br>18m | orch |
 | T3 | **Card gate runs tier0 only and passes over a broken integration test** | [`card-gate-tier0-only`](design-card-gate-tier0-only.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 20m<br>20m | webster, gate, loom |
 
 ### Research (2)
