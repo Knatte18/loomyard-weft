@@ -1517,3 +1517,4 @@
 {"time":"2026-12-05T18:27:03.048398611Z","id":"b3b5393fb0ce08ae","machine":"neve","actor":"ly:orch","handle":"T17","slug":"python-red-first","kind":"board-write","what":"changed T17 python-red-first: released, status draft → none","why":""}
 {"time":"2026-12-05T18:27:04.322751483Z","id":"9b260e0323a1915c","machine":"neve","actor":"ly:orch","handle":"T18","slug":"python-farm-toolchain","kind":"board-write","what":"changed T18 python-farm-toolchain: released, status draft → none","why":""}
 {"time":"2026-12-05T18:27:05.564388095Z","id":"cc1e5e64a7dbffee","machine":"neve","actor":"ly:orch","handle":"T19","slug":"python-farm-deps","kind":"board-write","what":"changed T19 python-farm-deps: released, status draft → none","why":""}
+{"time":"2026-12-05T18:27:06.808507292Z","id":"cc595ae57d6fb3c0","machine":"neve","actor":"ly:orch","handle":"T20","slug":"python-hub-docs","kind":"board-write","what":"changed T20 python-hub-docs: released, status draft → none","why":""}
