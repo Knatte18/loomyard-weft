@@ -1854,3 +1854,4 @@
 {"time":"2026-12-05T21:21:16.969269008Z","id":"f1b702807dec5c7d","machine":"neve","actor":"operator","handle":"T9","slug":"raddle-review-seat","kind":"board-write","what":"changed T9 raddle-review-seat: status running · Darn-Write → draft","why":""}
 {"time":"2026-12-05T21:21:29.358574501Z","id":"3a784c8ad30c3f64","machine":"neve","actor":"ly:orch","slug":"raddle-review-seat","kind":"settle","what":"cancel --remove","why":""}
 {"time":"2026-12-05T21:21:34.418268807Z","id":"c3c9a5775c7e9a79","machine":"neve","actor":"ly:orch","handle":"T9","slug":"raddle-review-seat","kind":"board-write","what":"changed T9 raddle-review-seat: body, brief, labels, title","why":""}
+{"time":"2026-12-05T21:21:41.273629398Z","id":"d2dc40b2924228fe","machine":"neve","actor":"ly:orch","handle":"T9","slug":"raddle-stencil-tune","kind":"board-write","what":"renamed raddle-review-seat to raddle-stencil-tune","why":""}

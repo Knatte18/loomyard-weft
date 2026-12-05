@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T21:21:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T21:21:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 raddle-stencil-tune
+
+- 12-05 21:21 board-write by ly:orch: renamed raddle-review-seat to raddle-stencil-tune
 
 ## T9 raddle-review-seat
 
