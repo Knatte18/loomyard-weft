@@ -1,6 +1,6 @@
 # tmuxrec RealTmux session-ends case fails now and then in a landing gate
 
-`tmuxrec-session-ends-flake` · Task · bug, testkit · running · Code-Bouncer
+`tmuxrec-session-ends-flake` · Task · bug, testkit · running · Code-Burler-Review
 
 ## Seen (board tidy 20261205T182936Z)
 
