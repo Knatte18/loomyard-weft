@@ -1,6 +1,6 @@
 # The board README shows a parked entry and its reason
 
-`readme-shows-parked` · Task · bug, board
+`readme-shows-parked` · Task · bug, board · starting · Worktree-Create
 
 ## Seen (operator, 2026-12-05)
 
