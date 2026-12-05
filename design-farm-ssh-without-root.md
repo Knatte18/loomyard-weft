@@ -2,7 +2,7 @@
 
 `farm-ssh-without-root` · Task · enhancement, farm, gate
 
-Depends on: [`farmserve-update-grant-flake`](design-farmserve-update-grant-flake.md), [`language-table-farm`](design-language-table-farm.md)
+Depends on: [`farmserve-update-grant-flake`](design-farmserve-update-grant-flake.md)
 
 ## Seen (2026-12-05, on septim)
 

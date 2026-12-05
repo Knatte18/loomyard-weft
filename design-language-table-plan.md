@@ -2,8 +2,6 @@
 
 `language-table-plan` · Task · enhancement, parsers, loom, webster, stencil, docs, quarry · starting · Worktree-Create
 
-Depends on: [`language-table-farm`](design-language-table-farm.md)
-
 Part 3 of 3 of the language table, split from the Sketch `language-as-config` on the operator's word (2026-12-05).
 It builds on parts 1 and 2, which made `internal/langtable` and moved the gate, landing, shell guard and farm onto it.
 
