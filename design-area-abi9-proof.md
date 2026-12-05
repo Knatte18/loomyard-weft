@@ -1,6 +1,6 @@
 # Prove the closed area on a Landlock ABI 9 kernel
 
-`area-abi9-proof` · Task · feature, reed, process, cli, pattern · starting · Worktree-Create
+`area-abi9-proof` · Task · feature, reed, process, cli, pattern · starting · Seed-Child
 
 ## Why
 

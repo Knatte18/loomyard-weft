@@ -148,7 +148,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Why\n\n`area-seccomp-core` lands without proof that the area holds: Neve ran kernel 7.0 without Landlock ABI 9,\nso `TestArea` and every other test that boots an area skipped, and `lym area start` refuses on such a kernel.\n\n## What\n\nOnce the operator has booted a kernel with Landlock ABI 9 on Neve:\n\n- Run the probe `docs/research/platform/landlock-resolve-unix-probe/main.go` and record its result.\n- Run every area test that skips below ABI 9, `TestArea` included, through the gate's tiers on Neve, and see none skip for the kernel.\n- Boot an area with `lym area start` on this hub and check by hand that its connect barrier and socket grants hold as the decision record says.\n- Fix every fault the runs show, each with a test that failed before the fix.\n\nWhere the probe shows ABI 9 behaving other than the decision record assumes, stop and put the difference to the operator before changing the design.\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Seed-Child",
       "created": "2026-12-04T07:54:19Z",
       "revised": "2026-12-04T07:54:19Z",
       "released": "2026-12-05T10:06:14Z",
@@ -211,9 +211,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-05, Neve)\n\n`~/.cache/go-build` had grown to 306 GB, of which 27 GB had been used in the last 24 hours; the operator emptied it with `go clean -cache`.\nlym's trim (`internal/buildcache`, entries unused for `MaxUnused`) runs only in the `buildcache` segment of a hand-run `lym cleanup --apply`, and nothing starts that on its own.\n\n## Operator decision (2026-12-05)\n\nlym trims the Go build cache by itself, without the operator running `lym cleanup --apply`.\n\n## Idea\n\nHave the prime's dobby run the build cache trim on its own: once a day, and after a landing batch when the last trim is older than some hours.\nThe trim already refuses a directory without the go command's README and leaves an entry a build used within `MaxUnused`, so it is safe while runs build.\nThe farm keeps its own Go cache; check whether `farmserve` grows one the same way, and trim it there too when it does.\nShow it with a dobby test that a due trim runs and a recent one is skipped.\n",
-      "status": "draft",
       "created": "2026-12-05T10:06:29Z",
       "revised": "2026-12-05T10:06:29Z",
+      "released": "2026-12-05T10:06:29Z",
       "profile": "light"
     }
   ],
