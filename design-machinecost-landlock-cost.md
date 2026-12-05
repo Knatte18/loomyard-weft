@@ -10,10 +10,12 @@ Tier runs on OSL-1046 pay about 3 ms per process start that Neve does not (`tool
 Landlock adds a check on every file access of a restricted process: the kernel walks the rules of the domain on each path lookup, and a nested role domain (the per-role rulesets of issue #355, not built) adds a second walk.
 The Landlock research measured whether the rules work, not what they cost, and a test run opens and starts thousands of files and processes.
 
-## State (2026-12-04)
+## State (2026-12-05)
 
 Stage 1 of the area landed (`area-seccomp-core`, `b0f0b3fdc`), with its ruleset in `internal/areaengine`; its cost is still unmeasured.
-The area refuses below Landlock ABI 9: Neve's kernel reports ABI 8, and OSL-1046 is not expected to get an ABI 9 kernel soon.
+The area refuses below Landlock ABI 9.
+Neve now runs kernel 7.3.0-1007-oem with Landlock ABI 11, so its half can run.
+OSL-1046 moves to Ubuntu 26.04 with the 7.0 kernel on 2026-12-07; whether it gets an ABI 9 kernel waits on the operator's question to IT.
 
 ## Idea
 
