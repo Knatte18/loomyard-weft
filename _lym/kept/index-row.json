@@ -1,0 +1,18 @@
+{
+  "slug": "old-layout-hub-way-forward",
+  "handle": "T3",
+  "title": "An old-layout hub gets a wrong way forward, and clone --reset refuses rewritten tags",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "abbbcdda9de7142fb1dc163a1484616a605b4764",
+  "landing_time": "2026-12-05T11:44:19Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
