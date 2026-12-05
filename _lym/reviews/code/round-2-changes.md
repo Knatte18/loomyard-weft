@@ -1,0 +1,12 @@
+docs/overview.md
+internal/areacli/area_test.go
+internal/areacli/deploygit.go
+internal/areacli/deploygit_test.go
+internal/areacli/doc.go
+internal/areacli/export_test.go
+internal/areacli/hostexits.go
+internal/areacli/hostexits_test.go
+internal/areaengine/client_linux_test.go
+internal/reedcli/areaattach.go
+internal/reedcli/attach.go
+internal/reedcli/cli.go
