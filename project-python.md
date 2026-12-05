@@ -3,7 +3,7 @@
 Rendered 2026-12-05 14:24 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`python`](design-python.md) · Age 3h · Owner `neve`
+[`python`](design-python.md) · Age 4h · Owner `neve`
 
 ## Operator decision (2026-12-05): stopped until languages are config
 
