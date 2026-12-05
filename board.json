@@ -343,6 +343,25 @@
       "body": "## Seen (2026-12-05, board tidy upkeep run)\n\n`lym gate test --gate upkeep` failed one test in guard tier2 on the farm machine septim:\n`TestFarmRunOfADotnetFixtureOnARootModeFarmUnderUmask077PassesItsTests` in `internal/gatecli/farmdotnetrootmode_integration_linux_test.go`.\n\n```\nfarmdotnetrootmode_integration_linux_test.go:76: lymbin: [newuidmap 587 0 999 1 1 100000 65536]: exit status 1\n    newuidmap: write to uid_map failed: Operation not permitted\nfarmrun_integration_linux_test.go:249: farm server stderr:\n```\n\nGate log on Neve: `20261205T101006Z-tier2-34991.log`.\nThe log `20261204T131533Z-tier2-546919.log` holds the same two `newuidmap` lines for this test.\n\n## Earlier runs\n\n- `20261204T114804Z-tier2-1594278.log` shows the test passing.\n- `20261204T114948Z-tier2-1672587.log` shows a farm run skipping it because `newuidmap` was not on `PATH`.\n\n## To find out\n\n`lymbin.StartRootFarm` (`internal/testkit/lymbin/farm_linux.go`) skips the test on a host that lacks `newuidmap` or grants no subordinate range.\nIt does not skip when `newuidmap` is there and the kernel refuses the write.\nWhy septim refuses it was not investigated.\nEither the machine needs a setting, or the helper should detect such a host and skip with a reason.\n",
       "created": "2026-12-05T10:25:23Z",
       "revised": "2026-12-05T10:25:23Z"
+    },
+    {
+      "id": 2309,
+      "handle": "E1",
+      "slug": "farm-shared-build-store",
+      "title": "Farm: the shared build store gatecli-farm-shared-toolchain left unbuilt",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "farm",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (board tidy, 2026-12-05)\n\n`gatecli-farm-shared-toolchain` (`d300ca2e2`) landed a shared toolchain parent only.\nThe shared build store its goal asked for is not built: its Code-Review left the finding `shared-build-store-not-built` open,\nand the run took no timing before and after.\n`lym report landed --slug gatecli-farm-shared-toolchain --extract` prints its record and landing summary.\n\n## Idea\n\nBuild the shared build store on the farm, so farm tier runs of different tasks reuse one another's build output,\nand record the before and after time of one farm tier run beside it.\n",
+      "created": "2026-12-05T10:26:13Z",
+      "revised": "2026-12-05T10:26:13Z"
     }
   ],
   "prime_owner": "neve",
