@@ -1,6 +1,6 @@
 # An area states its inside folders and outside reach in one plain contract
 
-`area-contract-show` · Task · feature, cwd, docs · draft
+`area-contract-show` · Task · feature, cwd, docs
 
 Depends on: [`area-session-folders`](design-area-session-folders.md), [`area-enabled-switch`](design-area-enabled-switch.md)
 
