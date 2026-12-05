@@ -1,43 +1,48 @@
-# Refuse a hub without tier0 at run start; route agents past its refusal
+# Preflight refuses a hub with gate tiers but no tier0
 
-A hub whose gate config declares no `gate.tiers.tier0` refuses every `lym gate test` call, since tier0 is the tier every call without `--tier`, `--upto` or `--gate` runs.
-Runs on such hubs reached that refusal only when an agent first tried to run a test.
-The refusal named only `lym config gate` from the prime,
-so an agent that cannot edit hub config had no sanctioned route and finished with its tests compiled but never run.
+A hub whose `gate.yaml` declares `gate.tiers` entries but no `tier0` refuses every `lym gate test` call,
+because `tier0` is the tier a call without `--tier`, `--upto` or `--gate` runs.
+A run on such a hub started, spent tokens on its agent rows, and left each agent unable to run a test.
+Agents then fell back to `go vet` alone, so changes landed with their tests compiled but never run.
+
+Closes #395
+Closes #398
 
 ## What changes
 
-- **Run start.** Every loom run's Preflight row now runs a gate config check before any agent row.
-  It refuses a hub that declares gate tiers but no `gate.tiers.tier0`,
-  so the run stops before an agent spends work it cannot test.
-  The stuck reason carries the command that declares the tier.
-- **The `lym gate test` refusal.** It now names `gate.tiers.tier0`, the `lym config gate --set 'tiers.tier0={command: ..., all_targets: ..., timeout_min: ..., counter: ...}'` command to run from the prime, and a route for a session that is not the prime:
-  report status FAILED naming `gate.tiers.tier0` to its parent, and run no test any other way.
-- **`gateslot.Config.RequireTier0`** holds the refusal of a config that declares tiers but no tier0.
-  `Config.Gate` now gives that refusal, which names the set command, and the Preflight check reuses it.
-  `gateslot.Tier0SetCommand` renders the command for both texts.
+- The Preflight row of every loom recipe gets a gate config check, `preflightshed.Checks.Gate`, wired from `Env.PreflightGate`.
+  It loads the hub's `gate.yaml` at each call and refuses a hub that declares tiers but no `tier0`.
+  The run stops as stuck with the reason `gate config check failed: …`, before any agent row runs.
+  It runs after the drift check and before the hardener check.
+- `gateslot.Config.RequireTier0` is the new refusal.
+  It names the `lym config gate --set 'tiers.tier0={command: ..., all_targets: ..., timeout_min: ..., counter: ...}'` command,
+  built by `gateslot.Tier0SetCommand`.
+  `Config.Gate` now delegates its `tier0` refusal to it, so the preflight and a gate key's lookup share one text.
+- The `lym gate test` refusal for a hub with no `tier0` names `gate.tiers.tier0` and the same set command.
+  It tells a session that is not the prime to report `status: FAILED` naming `gate.tiers.tier0` to its parent and to run no test any other way.
+  This replaces the generic `lym config gate` refusal plus role clause for this case.
+  `internal/gatecli/doc.go` describes the exception.
 
 ## Design decisions
 
-- **A hub that declares no tier at all keeps starting runs.**
-  The gate config's rule that a fresh hub with no tests yet runs its gate keys with lints alone stays.
-  Refusing such hubs at run start would have undone that rule and needed tier0 added to many test fixtures.
-  Agents on such a hub still meet the reworded `lym gate test` refusal, which now gives them their route.
-- **An absent `gate.yaml` passes the Preflight check.**
-  Every gate call refuses it with its own way forward, and a run outside a hub may hold none.
-  Any other load failure stops the row, since every gate call of the run would meet it too.
-- **The check runs for every loom recipe**, after the drift check and before the hardener check, because every recipe holds agent rows whose instructions run `lym gate test`.
-- `internal/loomcli/wiring.go` sits at its file-length ceiling, so the check lives in its own file, `internal/loomcli/preflightgate.go`, and the wiring adds no net line.
+- A hub that declares no tier at all still starts runs.
+  `gateslot`'s fresh-hub rule stays: such a hub has no tests yet and runs its gates with lints alone.
+  Refusing it would undo that documented rule and change many fixtures.
+  Its agents meet the reworded `lym gate test` refusal instead, which now gives them a way forward.
+- The preflight passes an absent `gate.yaml`, since every gate call refuses that with its own way forward.
+  Any other load failure is returned, because every gate call of the run would meet it too.
+- `preflightGate` reads the config dirs at each call rather than capturing them at wiring time.
+  The drift check's wiring in `internal/loomcli/wiring.go` was changed the same way.
 
-## Tests
+## To check by hand
 
-- `gateslot`: a `RequireTier0` table covers a hub with tier0, a hub with no tier and a hub with tiers but no tier0, the last pinned to the exact refusal.
-  The `Gate`, `MeasureCall` and `TierList` rows for a hub without tier0 assert the new refusal.
-- `gatecli`: the planner's no-tier0 row pins the reworded refusal exactly, and the integration row for a hub with no tier checks it names the set command and the route to the parent.
-- `preflightshed`: rows cover a failing gate check's stuck reason and the drift check's precedence over it.
-- `loomcli`: the default-config wiring test asserts Preflight gets the gate check, which passes over a hub with no tier and refuses one that declares only tier1.
+- Run a loom recipe on a hub whose `gate.yaml` declares only `tier1`.
+  Preflight should stop the run with the gate reason and the set command.
+  The tests cover the check and its wiring, not a whole run.
+- The `lym gate test` refusal text lives in `noTier0Refusal` in `internal/gatecli/tiers.go`.
+  It is a long single line; confirm it reads well on a terminal.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** preflight
+**Blast radius:** gate
