@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## language-as-config
 
+- 12-05 13:41 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-05 13:41 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 - 12-05 13:41 settle by arbiter: circling continue: Discussion-Bouncer round 1, because F10 settled by the arbiter decision 'pytest-counter is a running peer; neither run waits on the other' (D4 and D9 settle it). BLOCKING F1 and F2 are open in the ledger, fixed in the record by the round-1 fixer; round 2 re-reviews the amended record.
 - 12-05 13:41 settle by arbiter: decision add: pytest-counter is a running peer; neither run waits on the other, because D4 already settles that a test counter and results format are tier keys no row names, and pytest-counter's plan (cards 01 to 08) adds only tier-keyed counting and language-neutral farm results wire, so the two designs do not conflict and only their edits overlap in shared files, which the later landing's merge resolves. D9 says this run changes no other entry, so it neither holds nor re-orders the running peer; pytest-counter was released before the board entry's operator decision stopped further python work.
