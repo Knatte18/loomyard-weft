@@ -179,7 +179,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (board tidy 20261205T111428Z)\n\nIn the `gocache-trim-auto` landing, eleven `TestArea` subtests in `internal/areacli` (tier2) failed the landing gate and passed on a second run of the same head, so no fixer ran.\n\n## Idea\n\nFind what makes them fail under the landing gate's load, such as a timeout, a shared resource or a race, and make them hold on the first run.",
-      "status": "starting · Open-IDE",
+      "status": "running · Record-Write",
       "created": "2026-12-05T11:34:19Z",
       "revised": "2026-12-05T13:13:52Z",
       "released": "2026-12-05T13:07:52Z",
