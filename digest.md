@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T17:57:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T17:59:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 farmserve-update-grant-flake
+
+- 12-05 17:59 board-write by ly:orch: changed T2 farmserve-update-grant-flake: body, because board tidy 20261205T175408Z: a second farmserve landing-gate flake folded in
+- 12-05 16:51 board-write by ly:orch: changed T2 farmserve-update-grant-flake: released, status draft → none
+- 12-05 16:50 board-write by ly:orch: changed T2 farmserve-update-grant-flake: profile none → light, because triage on operator request: B1 alone in the farm group, after language-table-farm which carries farm
+- 12-05 16:50 board-write by ly:orch: changed T2 farmserve-update-grant-flake: depends_on, handle B1 → T2, kind note → task, status none → draft
+- 12-05 16:33 board-write by ly:orch: created B1 farmserve-update-grant-flake (note)
 
 ## orch-resume-skips-role-inject
 
@@ -193,13 +201,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:50 board-write by ly:orch: changed T3 configcli-board-set-flake: profile none → light, because triage on operator request: B2 alone in the config group, after language-table-gate which carries config
 - 12-05 16:50 board-write by ly:orch: changed T3 configcli-board-set-flake: depends_on, handle B2 → T3, kind note → task, status none → draft
 - 12-05 16:33 board-write by ly:orch: created B2 configcli-board-set-flake (note)
-
-## T2 farmserve-update-grant-flake
-
-- 12-05 16:51 board-write by ly:orch: changed T2 farmserve-update-grant-flake: released, status draft → none
-- 12-05 16:50 board-write by ly:orch: changed T2 farmserve-update-grant-flake: profile none → light, because triage on operator request: B1 alone in the farm group, after language-table-farm which carries farm
-- 12-05 16:50 board-write by ly:orch: changed T2 farmserve-update-grant-flake: depends_on, handle B1 → T2, kind note → task, status none → draft
-- 12-05 16:33 board-write by ly:orch: created B1 farmserve-update-grant-flake (note)
 
 ## P7 closed-area
 
