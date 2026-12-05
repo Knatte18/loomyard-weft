@@ -1,6 +1,6 @@
 # Spawn an agent only when its expected usage fits the account window before the limit
 
-`spawn-fits-window` · Task · feature, claude, shuttle · draft
+`spawn-fits-window` · Task · feature, claude, shuttle
 
 Depends on: [`piecer-context-cap`](design-piecer-context-cap.md), [`orch-resume-skips-role-inject`](design-orch-resume-skips-role-inject.md)
 

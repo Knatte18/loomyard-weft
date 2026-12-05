@@ -427,9 +427,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator, 2026-12-05)\n\nAccount admission judges a fresh launch by the account's forecast burn (`35219cbd2`, `6b4f13be9`), not by what the agent about to start will use.\nAn agent admitted late in a five-hour or weekly window can meet the usage limit partway through its work, and its run stops mid-row.\n\n## Idea\n\nJudge every spawned agent, not each task: before a launch, estimate the usage of the row's agent from the usage records of earlier runs of that row, recipe and profile, and admit it on an account only when the account's window has room for that estimate before its limit.\nWhen no account has room, the launch waits for room as a refused launch does today, so no agent starts work it cannot finish.\nA row with too few earlier runs falls back to today's forecast.",
-      "status": "draft",
       "created": "2026-12-05T12:49:07Z",
       "revised": "2026-12-05T16:50:55Z",
+      "released": "2026-12-05T16:51:07Z",
       "profile": "solid"
     },
     {
