@@ -1,6 +1,6 @@
 # A window placed inside an area does not move
 
-`area-window-placement-off` · Task · bug, termwindow · starting · Seed-IDE
+`area-window-placement-off` · Task · bug, termwindow · starting · Open-IDE
 
 ## Seen (2026-12-05, board tidy after area-host-exits landed as 9f6480156)
 
