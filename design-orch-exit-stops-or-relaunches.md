@@ -1,6 +1,6 @@
 # Leaving the orch with Ctrl+C twice ends only the orch, and bringing it back is awkward
 
-`orch-exit-stops-or-relaunches` · Note · feature, orch, reed
+`orch-exit-stops-or-relaunches` · Task · feature, orch, reed · starting · Worktree-Create
 
 ## Seen (operator, 2026-12-05)
 
