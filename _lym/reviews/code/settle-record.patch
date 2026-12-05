@@ -1,0 +1,996 @@
+diff --git a/cmd/lym/gitrepoboundary_test.go b/cmd/lym/gitrepoboundary_test.go
+index be4919bd7..1ffa8e8de 100644
+--- a/cmd/lym/gitrepoboundary_test.go
++++ b/cmd/lym/gitrepoboundary_test.go
+@@ -99,6 +99,7 @@ var gitrepoPinnedRunBoundMethods = []string{
+ 	"TreeHasDir",
+ 	"TreeHasPath",
+ 	"FileAt",
++	"FilteredFileAt",
+ 	"TreeFiles",
+ 	"Blob",
+ 	"ChangedPaths",
+diff --git a/contracts/specs/shed-recipe-spec.md b/contracts/specs/shed-recipe-spec.md
+index bdefc69e1..c20b3e684 100644
+--- a/contracts/specs/shed-recipe-spec.md
++++ b/contracts/specs/shed-recipe-spec.md
+@@ -163,8 +163,8 @@ It requires the absolute `Env.WorktreeRoot`.
+ `Env.VerifyTreeScope`, when set, selects the darn form; the round form is the default.
+ The darn form runs the tree-scoped command it answers for a diff wholly under the configured trees.
+ For any other diff it runs the impact-scoped command.
+-`Env.VerifyMergeBase`, when set, is the base of the headroom lint, which runs before the comment lint.
+-Under the darn form it is the base of both lints, and that form requires it.
++`Env.VerifyMergeBase`, when set, is the base of the headroom lint and the notebook lint, which run before the comment lint.
++Under the darn form it is the base of all three lints, and that form requires it.
+ A gate element of the `DarnWrite`, `PlanWrite` and `DiscussionWrite` rows also takes the optional `fixer` key:
+ a `<module>.<key>` setting holding a model-spec, or `""` to turn the fixer off.
+ Any other row refuses `fixer` as an unknown key.
+diff --git a/docs/overview.md b/docs/overview.md
+index df60d0763..4eaa3a772 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -434,6 +434,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/shellguard/          the one neutral table of the guards lym installs against shell commands, rendered by each engine
+ ├── internal/commentlint/        the comment line lint: fixed-column wraps and over-long lines in the `//` comment blocks a diff creates, over a told worktree and base
+ ├── internal/patternlint/        the PATTERN headroom lint: growth of the overview past its headroom line, over a told worktree and base
++├── internal/notebooklint/       the Jupyter notebook lint and strip: a notebook a change touches that holds outputs, and the clearing of its outputs and execution counts, over a told worktree and base
+ ├── internal/tierlint/           the test tier lint: a test file whose functions do not each name one tier through `tiergate.Require`, over one file's source or the test files a told worktree changes against a told base
+ ├── internal/impactset/          the impacted-set command a gate key's `diff` scope runs: the packages a diff reaches over the import graph, plus the `//lym:guard` tests, or a fallback reason to run the full verify
+ ├── internal/testcover/          the per-test coverage engine of `cmd/testtiming -redundancy`: runs each test of a package alone under a coverage binary and judges contained and removable tests
+@@ -1463,6 +1464,10 @@ User-facing modules each get one `lym <module>` namespace:
+   it reports each `_test.go` file the working tree changes that breaks the test tier rule, untracked files included.
+   It compares the working tree with HEAD, or with `--base` when given.
+   The lints only read git and files.
++  `strip-notebooks [--base <commit>]` runs `internal/notebooklint` over the worktree:
++  it clears the outputs and execution counts of each `.ipynb` file the working tree changes against HEAD, or against `--base`,
++  untracked files included, and never rewrites a notebook the change leaves alone.
++  The row verify gate refuses a notebook the branch changed that still holds them.
+   The same functions run as the lint steps that a `gate.yaml` gate key lists, such as the template's `card` key.
+   They run inside that key's `lym gate test` call.
+   `fmt <file>...` rewrites each named `.go` file inside the worktree to its `go/format` form in-process.
+diff --git a/internal/gitrepo/treereads.go b/internal/gitrepo/treereads.go
+index ab0b38afe..fd7ab8a40 100644
+--- a/internal/gitrepo/treereads.go
++++ b/internal/gitrepo/treereads.go
+@@ -78,6 +78,22 @@ func (r *Repo) FileAt(rev, relPath string) ([]byte, bool, error) {
+ 	return []byte(content), true, nil
+ }
+ 
++// FilteredFileAt returns the content of the file at the slash-separated path relPath in rev's tree.
++// The repository's filters apply, so the content is the form a checkout of rev gives.
++// A file stored through a clean and smudge filter, such as git LFS, comes back as its smudged content.
++// It reports false when rev's tree holds no such path.
++func (r *Repo) FilteredFileAt(rev, relPath string) ([]byte, bool, error) {
++	present, err := r.TreeHasPath(rev, relPath)
++	if err != nil || !present {
++		return nil, false, err
++	}
++	content, err := r.runChecked("cat-file", "--filters", rev+":"+relPath)
++	if err != nil {
++		return nil, false, fmt.Errorf("gitrepo: read %s at %s in %s with its filters: %w", relPath, rev, r.path, err)
++	}
++	return []byte(content), true, nil
++}
++
+ // TreeFile is one file entry of a tree.
+ type TreeFile struct {
+ 	// Mode is the entry's octal file mode, such as 100644.
+diff --git a/internal/heddleengine/shipped.json b/internal/heddleengine/shipped.json
+index 0b2407b17..2a29e110a 100644
+--- a/internal/heddleengine/shipped.json
++++ b/internal/heddleengine/shipped.json
+@@ -24,6 +24,14 @@
+         "agents-file"
+       ]
+     },
++    {
++      "slug": "lym-notebooks",
++      "text": "## Edit a Jupyter notebook only when your task names it\n\n- Change a Jupyter notebook (`.ipynb`) only when your task names that notebook for editing; leave every other notebook as it is, even one you read, and above all one someone else owns.\n- Read a notebook's code and markdown cells, never its outputs: its figures, printed results and execution counts are no part of the change.\n- Before you commit a notebook you changed, clear its outputs and execution counts with `lym loom strip-notebooks --base <the merge base of HEAD with the parent tip>`, which clears only the notebooks the change touches; the verify gate refuses a changed notebook that still holds them.",
++      "order": 40,
++      "targets": [
++        "agents-file"
++      ]
++    },
+     {
+       "slug": "lym-no-attribution",
+       "text": "{\"attribution\": {\"commit\": \"\", \"pr\": \"\"}}",
+diff --git a/internal/heddleengine/store_test.go b/internal/heddleengine/store_test.go
+index 114f340b1..86014beb2 100644
+--- a/internal/heddleengine/store_test.go
++++ b/internal/heddleengine/store_test.go
+@@ -186,6 +186,7 @@ func TestStore(t *testing.T) {
+ 			{"lym-batching", "agents-file", "## Batch your calls", false},
+ 			{"lym-plan-edits-before-gate", "agents-file", "## Make every round of edits in this order", false},
+ 			{"lym-shell-directory", "agents-file", "## ", true},
++			{"lym-notebooks", "agents-file", "## ", true},
+ 			{"lym-no-attribution", "claude-settings", "", false},
+ 			{"lym-plugins", "claude-settings", "", false},
+ 			{"lym-tool-deny", "claude-settings", "", false},
+diff --git a/internal/loomcli/cli.go b/internal/loomcli/cli.go
+index 6eefe62e1..f9a5c253a 100644
+--- a/internal/loomcli/cli.go
++++ b/internal/loomcli/cli.go
+@@ -365,7 +365,7 @@ func inReviewGroup(cmd *cobra.Command) bool {
+ // That includes `step`, which drives a producer through `shedengine.Shed.Step`.
+ func verbUsesLightweightWiring(name string) bool {
+ 	switch name {
+-	case "status", "pause", "goto", "validate-discussion", "validate-plan", "validate-parts", "validate-description", "lint-comments", "lint-pattern", "lint-tiers", "fmt", "commit-records", "insert-card", "remove-card", "restore-renumber", "raddle-propose", "raddle-approve":
++	case "status", "pause", "goto", "validate-discussion", "validate-plan", "validate-parts", "validate-description", "lint-comments", "lint-pattern", "lint-tiers", "strip-notebooks", "fmt", "commit-records", "insert-card", "remove-card", "restore-renumber", "raddle-propose", "raddle-approve":
+ 		return true
+ 	default:
+ 		return false
+@@ -582,7 +582,7 @@ Example:
+ 	gotoVerb.Args = cobra.MaximumNArgs(1)
+ 	c.addGotoWhy(gotoVerb)
+ 
+-	parent.AddCommand(c.startCmd(), c.resumeCmd(), runVerb, stepVerb, statusVerb, pauseVerb, gotoVerb, c.validateDiscussionCmd(), c.validatePlanCmd(), c.validatePartsCmd(), c.joinPartsCmd(), c.insertCardCmd(), c.removeCardCmd(), c.restoreRenumberCmd(), c.validateDescriptionCmd(), c.lintCommentsCmd(), c.lintPatternCmd(), c.lintTiersCmd(), c.fmtCmd(), c.commitRecordsCmd(), c.prContinueCmd(), c.samplerDoneCmd(), c.raddleProposeCmd(), c.raddleApproveCmd(), c.circlingCmd(), c.decisionCmd(), c.parentReviewCmd(), c.peersCmd(), c.arbiterCmd(), c.checklistCmd(), c.driveCmd(), c.pusherCmd())
++	parent.AddCommand(c.startCmd(), c.resumeCmd(), runVerb, stepVerb, statusVerb, pauseVerb, gotoVerb, c.validateDiscussionCmd(), c.validatePlanCmd(), c.validatePartsCmd(), c.joinPartsCmd(), c.insertCardCmd(), c.removeCardCmd(), c.restoreRenumberCmd(), c.validateDescriptionCmd(), c.lintCommentsCmd(), c.lintPatternCmd(), c.lintTiersCmd(), c.stripNotebooksCmd(), c.fmtCmd(), c.commitRecordsCmd(), c.prContinueCmd(), c.samplerDoneCmd(), c.raddleProposeCmd(), c.raddleApproveCmd(), c.circlingCmd(), c.decisionCmd(), c.parentReviewCmd(), c.peersCmd(), c.arbiterCmd(), c.checklistCmd(), c.driveCmd(), c.pusherCmd())
+ 
+ 	return parent
+ }
+diff --git a/internal/loomcli/stripnotebooks.go b/internal/loomcli/stripnotebooks.go
+new file mode 100644
+index 000000000..3140fa5ba
+--- /dev/null
++++ b/internal/loomcli/stripnotebooks.go
+@@ -0,0 +1,69 @@
++// stripnotebooks.go implements the `strip-notebooks` loom verb.
++// The verb clears the outputs of the notebooks the current change touches.
++// It calls `notebooklint.StripChanged`, whose notebooks are the ones the verify gate's notebook lint judges.
++
++package loomcli
++
++import (
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/notebooklint"
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/spf13/cobra"
++)
++
++// stripNotebooksCmd builds the `strip-notebooks` subcommand.
++// It rewrites only the notebooks the change touches, and commits nothing.
++func (c *loomCLI) stripNotebooksCmd() *cobra.Command {
++	var base string
++
++	cmd := &cobra.Command{
++		Use:         "strip-notebooks",
++		Short:       "clear the outputs and execution counts of the Jupyter notebooks the current change touches",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Long: `strip-notebooks runs notebooklint.StripChanged over the current worktree and
++reports the result as one JSON envelope. It clears every code cell's outputs
++and execution count in each .ipynb file the working tree changes, committed
++or not and untracked files included: against HEAD without --base, and
++against that commit with --base. A notebook the change does not touch is
++never rewritten, whatever outputs it holds, and a notebook that held none
++keeps its bytes. The envelope lists the notebooks it cleared under
++"stripped"; commit them afterwards. A changed notebook that is not a
++notebook's JSON, or is older than nbformat 4, fails the call before any
++notebook is rewritten. A failed
++write still lists the notebooks already cleared under "stripped". It takes no
++arguments.
++
++Example:
++  lym loom strip-notebooks
++  lym loom strip-notebooks --base 1a2b3c4`,
++		Args: cobra.NoArgs,
++		RunE: func(cmd *cobra.Command, args []string) error {
++			if clihelp.ShouldAbort(cmd.Context()) {
++				return nil
++			}
++			out := cmd.OutOrStdout()
++
++			stripped, err := notebooklint.StripChanged(c.env.WorktreeRoot, base)
++			if err != nil {
++				if stripped == nil {
++					stripped = []string{}
++				}
++				clihelp.SetExit(cmd.Context(), output.ErrFields(out, "loom: strip notebooks in "+c.env.WorktreeRoot+": "+err.Error(), map[string]any{
++					"worktree": c.env.WorktreeRoot,
++					"stripped": stripped,
++				}))
++				return nil
++			}
++
++			clihelp.SetExit(cmd.Context(), output.Ok(out, map[string]any{
++				"worktree": c.env.WorktreeRoot,
++				"stripped": stripped,
++			}))
++			return nil
++		},
++	}
++
++	cmd.Flags().StringVar(&base, "base", "", "clear the notebooks changed since this commit instead of since HEAD")
++
++	return cmd
++}
+diff --git a/internal/loomcli/wiring_test.go b/internal/loomcli/wiring_test.go
+index 51fc4f73d..06376e6c8 100644
+--- a/internal/loomcli/wiring_test.go
++++ b/internal/loomcli/wiring_test.go
+@@ -878,6 +878,7 @@ func TestVerbUsesLightweightWiring(t *testing.T) {
+ 		{"LintComments", "lint-comments", true},
+ 		{"LintPattern", "lint-pattern", true},
+ 		{"LintTiers", "lint-tiers", true},
++		{"StripNotebooks", "strip-notebooks", true},
+ 		{"Fmt", "fmt", true},
+ 		{"InsertCard", "insert-card", true},
+ 		{"RemoveCard", "remove-card", true},
+diff --git a/internal/loomshed/doc.go b/internal/loomshed/doc.go
+index d4131ffd6..4059b91f0 100644
+--- a/internal/loomshed/doc.go
++++ b/internal/loomshed/doc.go
+@@ -58,7 +58,9 @@
+ // so each fix row and writer runs its own key and shares no pass with Webster's end gate.
+ // Told a tree scope reader, it takes the darn form; otherwise it takes the round form.
+ // The form is a told reader, never inferred from the merge base reader's presence.
+-// Both forms lint headroom and comments before any test, then run the told command through verifytree.Verify.
++// Both forms lint headroom, notebooks and comments before any test, then run the told command through verifytree.Verify.
++// The notebook lint fails a Jupyter notebook the branch changed that still holds outputs.
++// It never judges another notebook.
+ // The gate runs no flake rerun, and the key lists the tiers it runs.
+ // Publish reruns both verifies in full regardless, and stays the guard.
+ // A watchdog quit of a healthy package has no code fix:
+diff --git a/internal/loomshed/seam_enforcement_test.go b/internal/loomshed/seam_enforcement_test.go
+index 45a3ea91d..f85d78272 100644
+--- a/internal/loomshed/seam_enforcement_test.go
++++ b/internal/loomshed/seam_enforcement_test.go
+@@ -103,6 +103,9 @@ var loomshedAllowedImports = []string{
+ 	// internal/output recognises a CLI error envelope line in an entry body.
+ 	// It imports only the standard library and resolves no geometry.
+ 	"github.com/Knatte18/loomyard/internal/output",
++	// internal/notebooklint finds the changed notebooks that hold outputs, for the round gate's notebook lint.
++	// It is told the worktree and resolves no geometry.
++	"github.com/Knatte18/loomyard/internal/notebooklint",
+ }
+ 
+ func TestToldGeometryInvariant_AllowlistOnly(t *testing.T) {
+diff --git a/internal/loomshed/verifygate.go b/internal/loomshed/verifygate.go
+index 171fc14e4..2f1376dc9 100644
+--- a/internal/loomshed/verifygate.go
++++ b/internal/loomshed/verifygate.go
+@@ -19,6 +19,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/notebooklint"
+ 	"github.com/Knatte18/loomyard/internal/pattern"
+ 	"github.com/Knatte18/loomyard/internal/patternlint"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+@@ -63,11 +64,13 @@ const failedAloneNote = "The tests that failed the last verify run were run alon
+ // So a first round lints rather than skips.
+ // With neither base, no comment lint runs.
+ // An empty told command passes with a logged warning.
+-// When mergeBase is non-nil, the headroom lint also runs before the comment lint and any test.
+-// It runs from the merge base mergeBase reads to HEAD; nil skips it.
++// When mergeBase is non-nil, the headroom lint and then the notebook lint also run before the comment lint and any test.
++// Both run from the merge base mergeBase reads to HEAD; nil skips them.
++// The notebook lint fails each Jupyter notebook the branch adds or changes that still holds outputs at HEAD,
++// so a notebook the branch leaves alone is never judged.
+ //
+ // With treeScope non-nil the gate takes the darn form, and mergeBase must be non-nil.
+-// The headroom lint and then the comment lint run from the merge base mergeBase reads to HEAD.
++// The headroom lint, the notebook lint and then the comment lint run from the merge base mergeBase reads to HEAD.
+ // So every attempt diffs from the merge base.
+ // Then treeScope is read.
+ // A tree-scoped diff runs the tree-scoped command it answers.
+@@ -95,6 +98,7 @@ const failedAloneNote = "The tests that failed the last verify run were run alon
+ // A `StatusFailed` result whose only failures are test packages over their time budget fails terminally too.
+ // It names the packages, since cutting tests to a time is a call for the run's parent to send back.
+ // A headroom finding or a comment lint finding fails with its file and line or its bytes and the way forward.
++// A notebook finding fails with each notebook and the strip command over the merge base.
+ // Comment lint findings also name the `lym loom lint-comments --base` call that checks a fix from the lint's own base.
+ // A command, merge base or tree scope read error is a returned error.
+ // So is a failure to read git, a lint run error or a cancelled verify.
+@@ -155,6 +159,18 @@ func NewVerifyGate(worktreeRoot, verifyDir, siteLabel string, command, mergeBase
+ 				logger.Warn("loomshed: verify gate found the overview past its headroom line", "gate", siteLabel, "attempt", attempt)
+ 				return shuttleengine.GateResult{Passed: false, Findings: headroomFindings(finding)}, nil
+ 			}
++			var notebookFindings []notebooklint.Finding
++			// An empty merge base names no range to lint, as the comment lint below also assumes.
++			if headroomBase != "" {
++				notebookFindings, err = notebooklint.LintCommitRange(worktreeRoot, headroomBase)
++				if err != nil {
++					return shuttleengine.GateResult{}, fmt.Errorf("loomshed: verify gate: lint the notebooks: %w", err)
++				}
++			}
++			if len(notebookFindings) > 0 {
++				logger.Warn("loomshed: verify gate found changed notebooks that hold outputs", "gate", siteLabel, "attempt", attempt, "count", len(notebookFindings))
++				return shuttleengine.GateResult{Passed: false, Findings: notebookLintFindings(notebookFindings, headroomBase)}, nil
++			}
+ 		}
+ 		if lintBase != "" {
+ 			commentFindings, err := commentlint.LintCommitRange(worktreeRoot, lintBase)
+@@ -281,6 +297,19 @@ func headroomFindings(f pattern.Finding) string {
+ 	return fmt.Sprintf("The branch grew PATTERN.md past its headroom line, so no test ran: %s.\n\nWay forward: %s, then re-step the row.\n", f.Message, patternlint.WayForward)
+ }
+ 
++// notebookLintFindings renders the notebook lint's findings as one line each, and closes with the way forward over base.
++// base is the merge base the gate linted from.
++func notebookLintFindings(findings []notebooklint.Finding, base string) string {
++	var b strings.Builder
++	b.WriteString("The branch changed Jupyter notebooks that still hold outputs or that the lint cannot read as an nbformat 4 notebook, so no test ran. " +
++		"A notebook the branch edits is committed with no output and no execution count in any code cell:\n\n")
++	for _, f := range findings {
++		fmt.Fprintln(&b, f.String())
++	}
++	fmt.Fprintf(&b, "\nWay forward: %s, then re-step the row.\n", notebooklint.WayForward(base))
++	return b.String()
++}
++
+ // commentLintFindings renders the comment lint's findings as one line each, file and line first.
+ // It closes with the `lym loom lint-comments` call that lints the working tree from base.
+ // base is the commit the gate linted from.
+diff --git a/internal/loomshed/verifygate_integration_test.go b/internal/loomshed/verifygate_integration_test.go
+index 900b1077a..aa287fe99 100644
+--- a/internal/loomshed/verifygate_integration_test.go
++++ b/internal/loomshed/verifygate_integration_test.go
+@@ -485,6 +485,42 @@ func TestVerifyGate_RoundScenario(t *testing.T) {
+ 		return
+ 	}
+ 
++	if !t.Run("fails a notebook the branch changed that still holds outputs before any command runs, and never one it left alone", func(t *testing.T) {
++		const notebookWithCount = `{"cells": [{"cell_type": "code", "execution_count": 1, "metadata": {}, "outputs": [], "source": []}], "nbformat": 4}`
++		const notebookLean = `{"cells": [{"cell_type": "code", "execution_count": null, "metadata": {}, "outputs": [], "source": []}], "nbformat": 4}`
++		f.commitFiles(t, map[string]string{"theirs/other.ipynb": notebookWithCount})
++		parent := head(t)
++		f.commitFiles(t, map[string]string{"work/edited.ipynb": notebookWithCount})
++		logsBefore := verifyLogs(t, f.verifyDir)
++
++		passed, findings := f.runGate(t, baseOf(parent))
++		if passed {
++			t.Fatal("gate() passed; want a failure for the changed notebook's execution count")
++		}
++		for _, want := range []string{"work/edited.ipynb: holds outputs or execution counts", "`lym loom strip-notebooks --base " + parent + "`"} {
++			if !strings.Contains(findings, want) {
++				t.Errorf("Findings = %q; want it to contain %q", findings, want)
++			}
++		}
++		if strings.Contains(findings, "theirs/other.ipynb") {
++			t.Errorf("Findings = %q; want no word of the notebook the branch left alone", findings)
++		}
++		darn, err := f.diffGate(toldCommand, baseOf(parent), notScoped)
++		if err != nil || darn.Passed || !strings.Contains(darn.Findings, "work/edited.ipynb") {
++			t.Errorf("darn gate() = %+v, %v; want a failure naming work/edited.ipynb", darn, err)
++		}
++		if logs := verifyLogs(t, f.verifyDir); len(logs) != len(logsBefore) {
++			t.Errorf("verify logs = %q; want %q, no command to have run", logs, logsBefore)
++		}
++
++		f.commitFiles(t, map[string]string{"work/edited.ipynb": notebookLean})
++		if passed, findings := f.runGate(t, baseOf(parent)); !passed {
++			t.Errorf("gate() findings = %q; want a pass once the changed notebook is lean", findings)
++		}
++	}) {
++		return
++	}
++
+ 	t.Run("refuses a dirty tree", func(t *testing.T) {
+ 		if err := os.WriteFile(filepath.Join(f.worktree, "stray.txt"), []byte("x"), 0o644); err != nil {
+ 			t.Fatal(err)
+diff --git a/internal/notebooklint/changed.go b/internal/notebooklint/changed.go
+new file mode 100644
+index 000000000..9c9f12422
+--- /dev/null
++++ b/internal/notebooklint/changed.go
+@@ -0,0 +1,143 @@
++// changed.go declares LintCommitRange and StripChanged over the notebooks a change touches, and their Finding.
++
++package notebooklint
++
++import (
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/gitrepo"
++)
++
++// notebookExtension is the file extension of a Jupyter notebook.
++const notebookExtension = ".ipynb"
++
++// notebookPathspec matches every notebook at any depth of a repository.
++const notebookPathspec = "*" + notebookExtension
++
++// keepAllButDeleted is the diff filter that lists every change but a deletion, as git's --diff-filter=d does.
++const keepAllButDeleted = "d"
++
++// StripVerb is the command that clears the outputs of the notebooks a change touches since the base it is given.
++const StripVerb = "lym loom strip-notebooks"
++
++// Finding is one notebook a change touches that holds outputs, is no notebook's JSON, or is older than nbformat 4.
++type Finding struct {
++	// File is the slash-separated path relative to the worktree.
++	File string
++	// Problem says what is wrong with the notebook.
++	Problem string
++}
++
++// String renders the finding as `file: problem`.
++func (f Finding) String() string {
++	return f.File + ": " + f.Problem
++}
++
++// holdsOutputsProblem is the problem of a notebook whose code cells hold outputs or execution counts.
++const holdsOutputsProblem = "holds outputs or execution counts"
++
++// WayForward returns the fix a finding calls for, naming the strip command over base.
++func WayForward(base string) string {
++	return fmt.Sprintf("first repair or restore a notebook named as not a notebook's JSON, or as an old nbformat, since the strip refuses it; then clear the outputs with `%s --base %s`, which clears every notebook changed since that commit and leaves every other notebook alone, then commit the cleared notebooks", StripVerb, base)
++}
++
++// LintCommitRange returns a finding for each notebook that the commits from base to HEAD add or change in worktree.
++// A notebook is a finding when it holds outputs at HEAD, is no notebook's JSON there, or is older than nbformat 4.
++// It reads HEAD with the repository's filters applied, never the working tree,
++// so it checks the committed tree a gate verifies.
++// Findings are ordered by path.
++func LintCommitRange(worktree, base string) ([]Finding, error) {
++	repo := gitrepo.New(worktree)
++	paths, err := repo.ChangedPaths(base, "HEAD", gitrepo.DiffQuery{Filter: keepAllButDeleted, Pathspec: []string{notebookPathspec}})
++	if err != nil {
++		return nil, fmt.Errorf("notebooklint: list the changed notebooks: %w", err)
++	}
++	slices.Sort(paths)
++	var findings []Finding
++	for _, path := range paths {
++		content, found, err := repo.FilteredFileAt("HEAD", path)
++		if err != nil {
++			return nil, fmt.Errorf("notebooklint: read %s at HEAD: %w", path, err)
++		}
++		if !found {
++			continue
++		}
++		holds, err := holdsOutputs(content)
++		switch {
++		case err != nil:
++			findings = append(findings, Finding{File: path, Problem: err.Error()})
++		case holds:
++			findings = append(findings, Finding{File: path, Problem: holdsOutputsProblem})
++		}
++	}
++	return findings, nil
++}
++
++// StripChanged clears the outputs and execution counts of every notebook in worktree that differs from base.
++// It covers committed and uncommitted changes and untracked files.
++// An empty base is HEAD, so only the uncommitted notebooks are cleared.
++// It rewrites only a notebook that held outputs, and returns the slash-separated paths it rewrote, sorted.
++// A notebook that is no notebook's JSON, or is older than nbformat 4, fails the call before any notebook is rewritten.
++func StripChanged(worktree, base string) ([]string, error) {
++	if base == "" {
++		base = "HEAD"
++	}
++	repo := gitrepo.New(worktree)
++	committed, err := repo.ChangedPaths(base, "HEAD", gitrepo.DiffQuery{Filter: keepAllButDeleted, Pathspec: []string{notebookPathspec}})
++	if err != nil {
++		return nil, fmt.Errorf("notebooklint: list the changed notebooks: %w", err)
++	}
++	uncommitted, err := repo.WorktreeChangedFiles()
++	if err != nil {
++		return nil, fmt.Errorf("notebooklint: list the uncommitted notebooks: %w", err)
++	}
++	paths := append(committed, uncommitted...)
++	slices.Sort(paths)
++	paths = slices.Compact(paths)
++
++	type rewrite struct {
++		path    string
++		content []byte
++		mode    fs.FileMode
++	}
++	var rewrites []rewrite
++	for _, path := range paths {
++		if !strings.HasSuffix(path, notebookExtension) {
++			continue
++		}
++		file := filepath.Join(worktree, filepath.FromSlash(path))
++		info, err := os.Stat(file)
++		if errors.Is(err, fs.ErrNotExist) {
++			continue
++		}
++		if err != nil {
++			return nil, fmt.Errorf("notebooklint: %w", err)
++		}
++		content, err := os.ReadFile(file)
++		if err != nil {
++			return nil, fmt.Errorf("notebooklint: %w", err)
++		}
++		stripped, changed, err := stripOutputs(content)
++		if err != nil {
++			return nil, fmt.Errorf("notebooklint: %s: %w", path, err)
++		}
++		if changed {
++			rewrites = append(rewrites, rewrite{path: path, content: stripped, mode: info.Mode().Perm()})
++		}
++	}
++
++	rewritten := []string{}
++	for _, r := range rewrites {
++		if err := os.WriteFile(filepath.Join(worktree, filepath.FromSlash(r.path)), r.content, r.mode); err != nil {
++			return rewritten, fmt.Errorf("notebooklint: write %s: %w", r.path, err)
++		}
++		rewritten = append(rewritten, r.path)
++	}
++	return rewritten, nil
++}
+diff --git a/internal/notebooklint/changed_integration_test.go b/internal/notebooklint/changed_integration_test.go
+new file mode 100644
+index 000000000..6b9d54801
+--- /dev/null
++++ b/internal/notebooklint/changed_integration_test.go
+@@ -0,0 +1,156 @@
++// changed_integration_test.go drives LintCommitRange and StripChanged over a real repository.
++
++package notebooklint_test
++
++import (
++	"os"
++	"path/filepath"
++	"slices"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/notebooklint"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++const (
++	notebookWithOutputs = "{\n \"cells\": [\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": 2,\n   \"metadata\": {},\n   \"outputs\": [\n    {\n     \"name\": \"stdout\",\n     \"output_type\": \"stream\",\n     \"text\": [\n      \"4\\n\"\n     ]\n    }\n   ],\n   \"source\": [\n    \"print(2 + 2)\"\n   ]\n  }\n ],\n \"metadata\": {},\n \"nbformat\": 4,\n \"nbformat_minor\": 5\n}\n"
++	notebookLean        = "{\n \"cells\": [\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": null,\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"print(2 + 2)\"\n   ]\n  }\n ],\n \"metadata\": {},\n \"nbformat\": 4,\n \"nbformat_minor\": 5\n}\n"
++)
++
++// TestLintCommitRange_ReadsTheNotebookThroughTheRepositoryFilters commits a stand-in blob that a smudge filter expands.
++// The lint judges the expanded notebook, the form a checkout gives, and not the stored stand-in.
++func TestLintCommitRange_ReadsTheNotebookThroughTheRepositoryFilters(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	dir := t.TempDir()
++	gitkit.Git(t, dir, "init", "-q")
++	files := map[string]string{
++		"base.txt":         "base\n",
++		"expanded.json":    notebookWithOutputs,
++		".gitattributes":   "*.ipynb filter=expand\n",
++		"work/stand.ipynb": "stand-in\n",
++	}
++	for name, content := range files {
++		path := filepath.Join(dir, filepath.FromSlash(name))
++		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++			t.Fatalf("MkdirAll(%s): %v", name, err)
++		}
++		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++			t.Fatalf("WriteFile(%s): %v", name, err)
++		}
++	}
++	gitkit.Git(t, dir, "config", "filter.expand.smudge", "cat expanded.json")
++	gitkit.Git(t, dir, "add", "base.txt", "expanded.json", ".gitattributes")
++	gitkit.Git(t, dir, "commit", "-q", "-m", "base")
++	base := gitkit.Git(t, dir, "rev-parse", "HEAD")
++	gitkit.Git(t, dir, "add", "work/stand.ipynb")
++	gitkit.Git(t, dir, "commit", "-q", "-m", "branch")
++
++	findings, err := notebooklint.LintCommitRange(dir, base)
++	if err != nil {
++		t.Fatalf("LintCommitRange() error = %v", err)
++	}
++	if len(findings) != 1 || findings[0].String() != "work/stand.ipynb: holds outputs or execution counts" {
++		t.Errorf("LintCommitRange() = %v; want the expanded notebook's outputs finding", findings)
++	}
++}
++
++// TestChangedNotebooks_OverARepository walks one repository from a base that holds another notebook's outputs.
++// A branch then commits a notebook with outputs, makes an uncommitted edit and strips.
++// The steps share the repository and run in order, so the test is parallel as a whole and no step is.
++func TestChangedNotebooks_OverARepository(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	dir := t.TempDir()
++	gitkit.Git(t, dir, "init", "-q")
++	write := func(name, content string) {
++		t.Helper()
++		path := filepath.Join(dir, filepath.FromSlash(name))
++		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++			t.Fatalf("MkdirAll(%s): %v", name, err)
++		}
++		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++			t.Fatalf("WriteFile(%s): %v", name, err)
++		}
++	}
++	read := func(name string) string {
++		t.Helper()
++		data, err := os.ReadFile(filepath.Join(dir, filepath.FromSlash(name)))
++		if err != nil {
++			t.Fatalf("ReadFile(%s): %v", name, err)
++		}
++		return string(data)
++	}
++	commit := func(message string) {
++		t.Helper()
++		gitkit.Git(t, dir, "add", "-A")
++		gitkit.Git(t, dir, "commit", "-q", "-m", message)
++	}
++
++	write("theirs/other.ipynb", notebookWithOutputs)
++	write("work/edited.ipynb", notebookLean)
++	commit("base")
++	base := gitkit.Git(t, dir, "rev-parse", "HEAD")
++
++	write("work/edited.ipynb", notebookWithOutputs)
++	write("work/zbroken.ipynb", "not json")
++	write("work/notes.md", "notes\n")
++	commit("branch")
++
++	t.Run("the lint names each changed notebook that holds outputs or is no notebook, and none the branch left alone", func(t *testing.T) {
++		findings, err := notebooklint.LintCommitRange(dir, base)
++		if err != nil {
++			t.Fatalf("LintCommitRange() error = %v", err)
++		}
++		var files []string
++		for _, f := range findings {
++			files = append(files, f.File)
++		}
++		if want := []string{"work/edited.ipynb", "work/zbroken.ipynb"}; !slices.Equal(files, want) {
++			t.Errorf("LintCommitRange() files = %v; want %v", files, want)
++		}
++		if len(findings) == 2 && findings[0].String() != "work/edited.ipynb: holds outputs or execution counts" {
++			t.Errorf("findings[0] = %q; want the outputs finding", findings[0].String())
++		}
++	})
++
++	t.Run("a strip refuses a changed notebook that is no notebook and rewrites nothing", func(t *testing.T) {
++		if _, err := notebooklint.StripChanged(dir, base); err == nil {
++			t.Fatal("StripChanged() error = nil; want the broken notebook named")
++		}
++		if got := read("work/edited.ipynb"); got != notebookWithOutputs {
++			t.Errorf("work/edited.ipynb = %q; want it untouched", got)
++		}
++	})
++
++	write("work/zbroken.ipynb", notebookLean)
++	write("work/new.ipynb", notebookWithOutputs)
++	t.Run("a strip from the base clears the committed and untracked notebooks alone", func(t *testing.T) {
++		stripped, err := notebooklint.StripChanged(dir, base)
++		if err != nil {
++			t.Fatalf("StripChanged() error = %v", err)
++		}
++		if want := []string{"work/edited.ipynb", "work/new.ipynb"}; !slices.Equal(stripped, want) {
++			t.Errorf("StripChanged() = %v; want %v", stripped, want)
++		}
++		for _, name := range []string{"work/edited.ipynb", "work/new.ipynb", "work/zbroken.ipynb"} {
++			if got := read(name); got != notebookLean {
++				t.Errorf("%s = %q; want the lean notebook", name, got)
++			}
++		}
++		if got := read("theirs/other.ipynb"); got != notebookWithOutputs {
++			t.Errorf("theirs/other.ipynb = %q; want the notebook the branch left alone untouched", got)
++		}
++	})
++
++	commit("stripped")
++	t.Run("the lint passes the committed lean notebooks", func(t *testing.T) {
++		findings, err := notebooklint.LintCommitRange(dir, base)
++		if err != nil || len(findings) != 0 {
++			t.Errorf("LintCommitRange() = %v, %v; want no findings", findings, err)
++		}
++	})
++}
+diff --git a/internal/notebooklint/doc.go b/internal/notebooklint/doc.go
+new file mode 100644
+index 000000000..dfb37aa69
+--- /dev/null
++++ b/internal/notebooklint/doc.go
+@@ -0,0 +1,17 @@
++// Package notebooklint keeps the outputs of a Jupyter notebook out of a change.
++// A notebook a change edits is committed lean: no code cell holds an output or an execution count.
++// Outputs checked into git are clutter, and figures can run a repository's history to gigabytes.
++//
++// LintCommitRange finds each `.ipynb` file that the commits from a base to HEAD add or change.
++// It reads each one at HEAD with the repository's filters applied, for a gate that verifies the committed tree.
++// It reports each one that still holds outputs, is no notebook's JSON, or is older than nbformat 4.
++// StripChanged clears the outputs and execution counts of each notebook the working tree changes against a base.
++// It covers committed and uncommitted changes and untracked files, and rewrites only a notebook that held any.
++// Both read only the notebooks the change touches.
++// A notebook the change leaves alone is never judged or rewritten, whatever outputs it holds.
++// Both are told the worktree and the base and resolve no cwd.
++//
++// A stripped notebook is rewritten as nbformat writes one: keys sorted, one space of indent and a closing newline.
++// Every key besides a code cell's outputs and execution count keeps its value, and numbers keep their text.
++// Bound: a notebook that git holds in another layout is reformatted whole the first time it is stripped.
++package notebooklint
+diff --git a/internal/notebooklint/export_test.go b/internal/notebooklint/export_test.go
+new file mode 100644
+index 000000000..d0a14126a
+--- /dev/null
++++ b/internal/notebooklint/export_test.go
+@@ -0,0 +1,6 @@
++// export_test.go exposes the strip of one notebook's text to the external tests.
++
++package notebooklint
++
++// StripOutputs is stripOutputs, the strip of one notebook's text that StripChanged applies to each changed notebook.
++var StripOutputs = stripOutputs
+diff --git a/internal/notebooklint/notebook.go b/internal/notebooklint/notebook.go
+new file mode 100644
+index 000000000..088651ec4
+--- /dev/null
++++ b/internal/notebooklint/notebook.go
+@@ -0,0 +1,104 @@
++// notebook.go reads a notebook's JSON, reports whether its code cells hold outputs, and clears them.
++
++package notebooklint
++
++import (
++	"bytes"
++	"encoding/json"
++	"fmt"
++)
++
++// Keys and values of the nbformat JSON this package reads and writes.
++const (
++	cellsKey          = "cells"
++	cellTypeKey       = "cell_type"
++	codeCellType      = "code"
++	outputsKey        = "outputs"
++	executionCountKey = "execution_count"
++	nbformatKey       = "nbformat"
++)
++
++// minimumNbformat is the oldest nbformat major version whose cells sit at the top level of the notebook.
++const minimumNbformat = 4
++
++// nbformatIndent is the indent nbformat writes a notebook with, so a stripped notebook diffs only where it changed.
++const nbformatIndent = " "
++
++// parseNotebook decodes content as a notebook's top-level JSON object, keeping each number's text.
++func parseNotebook(content []byte) (map[string]any, error) {
++	decoder := json.NewDecoder(bytes.NewReader(content))
++	decoder.UseNumber()
++	var notebook map[string]any
++	if err := decoder.Decode(&notebook); err != nil {
++		return nil, fmt.Errorf("not a notebook's JSON: %w", err)
++	}
++	// An nbformat 3 notebook keeps its cells under worksheets, which this package does not read.
++	if version, ok := notebook[nbformatKey].(json.Number); ok {
++		if major, err := version.Int64(); err == nil && major < minimumNbformat {
++			return nil, fmt.Errorf("nbformat %d notebook; upgrade it to nbformat %d before committing it", major, minimumNbformat)
++		}
++	}
++	return notebook, nil
++}
++
++// codeCells returns the code cells of notebook, in order.
++func codeCells(notebook map[string]any) []map[string]any {
++	cells, _ := notebook[cellsKey].([]any)
++	var code []map[string]any
++	for _, cell := range cells {
++		if fields, ok := cell.(map[string]any); ok && fields[cellTypeKey] == codeCellType {
++			code = append(code, fields)
++		}
++	}
++	return code
++}
++
++// cellHoldsOutputs reports whether a code cell holds an output or an execution count.
++func cellHoldsOutputs(cell map[string]any) bool {
++	outputs, _ := cell[outputsKey].([]any)
++	return len(outputs) > 0 || cell[executionCountKey] != nil
++}
++
++// holdsOutputs reports whether any code cell of the notebook content holds an output or an execution count.
++// It returns an error when content is not a notebook's JSON.
++func holdsOutputs(content []byte) (bool, error) {
++	notebook, err := parseNotebook(content)
++	if err != nil {
++		return false, err
++	}
++	for _, cell := range codeCells(notebook) {
++		if cellHoldsOutputs(cell) {
++			return true, nil
++		}
++	}
++	return false, nil
++}
++
++// stripOutputs returns the notebook content with every code cell's outputs emptied and its execution count null.
++// It reports whether anything was cleared; a notebook that held nothing comes back as content itself, byte for byte.
++// It returns an error when content is not a notebook's JSON.
++func stripOutputs(content []byte) ([]byte, bool, error) {
++	notebook, err := parseNotebook(content)
++	if err != nil {
++		return nil, false, err
++	}
++	stripped := false
++	for _, cell := range codeCells(notebook) {
++		if cellHoldsOutputs(cell) {
++			cell[outputsKey] = []any{}
++			cell[executionCountKey] = nil
++			stripped = true
++		}
++	}
++	if !stripped {
++		return content, false, nil
++	}
++	var out bytes.Buffer
++	encoder := json.NewEncoder(&out)
++	encoder.SetEscapeHTML(false)
++	encoder.SetIndent("", nbformatIndent)
++	if err := encoder.Encode(notebook); err != nil {
++		return nil, false, fmt.Errorf("write the stripped notebook: %w", err)
++	}
++	return out.Bytes(), true, nil
++}
+diff --git a/internal/notebooklint/notebook_test.go b/internal/notebooklint/notebook_test.go
+new file mode 100644
+index 000000000..0560a1f36
+--- /dev/null
++++ b/internal/notebooklint/notebook_test.go
+@@ -0,0 +1,97 @@
++// notebook_test.go checks the strip of one notebook's text: what it clears, what it keeps and how it writes the result.
++
++package notebooklint_test
++
++import (
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/notebooklint"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// leanNotebook is a notebook as nbformat writes it, with a markdown cell and a code cell that holds nothing.
++const leanNotebook = `{
++ "cells": [
++  {
++   "cell_type": "markdown",
++   "metadata": {},
++   "source": [
++    "# Title <b>&</b>"
++   ]
++  },
++  {
++   "cell_type": "code",
++   "execution_count": null,
++   "metadata": {
++    "scale": 1.50
++   },
++   "outputs": [],
++   "source": [
++    "print(\"æøå\")"
++   ]
++  }
++ ],
++ "metadata": {},
++ "nbformat": 4,
++ "nbformat_minor": 5
++}
++`
++
++func TestStripOutputs(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	withOutputs := strings.Replace(leanNotebook, `"outputs": [],`, `"outputs": [
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "æøå\n"
++     ]
++    }
++   ],`, 1)
++	withOutputs = strings.Replace(withOutputs, `"execution_count": null`, `"execution_count": 3`, 1)
++	countOnly := strings.Replace(leanNotebook, `"execution_count": null`, `"execution_count": 7`, 1)
++	unsorted := "{\"nbformat\": 4, \"nbformat_minor\": 5, \"metadata\": {}, \"cells\": [{\"cell_type\": \"code\", \"source\": [], \"metadata\": {}, \"outputs\": [{\"output_type\": \"display_data\", \"data\": {}, \"metadata\": {}}], \"execution_count\": 1}]}"
++	unsortedStripped := "{\n \"cells\": [\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": null,\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": []\n  }\n ],\n \"metadata\": {},\n \"nbformat\": 4,\n \"nbformat_minor\": 5\n}\n"
++
++	tests := []struct {
++		name         string
++		content      string
++		want         string
++		wantStripped bool
++	}{
++		{"OutputsAndCount_ClearedAndRewrittenAsNbformatWrites", withOutputs, leanNotebook, true},
++		{"ExecutionCountAlone_Cleared", countOnly, leanNotebook, true},
++		{"LeanNotebook_ReturnedByteForByte", leanNotebook, leanNotebook, false},
++		{"OtherLayout_RewrittenSortedWithOneSpaceIndent", unsorted, unsortedStripped, true},
++		{"MarkdownOnly_ReturnedAsItIs", `{"cells": [{"cell_type": "markdown", "metadata": {}, "source": []}], "nbformat": 4}`, `{"cells": [{"cell_type": "markdown", "metadata": {}, "source": []}], "nbformat": 4}`, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, stripped, err := notebooklint.StripOutputs([]byte(tt.content))
++			if err != nil {
++				t.Fatalf("StripOutputs() error = %v; want nil", err)
++			}
++			if string(got) != tt.want || stripped != tt.wantStripped {
++				t.Errorf("StripOutputs() = %q, %v; want %q, %v", got, stripped, tt.want, tt.wantStripped)
++			}
++		})
++	}
++
++	t.Run("Nbformat3_IsAnError", func(t *testing.T) {
++		t.Parallel()
++		v3 := `{"nbformat": 3, "worksheets": [{"cells": [{"cell_type": "code", "outputs": [{"output_type": "stream"}], "prompt_number": 1}]}]}`
++		if _, _, err := notebooklint.StripOutputs([]byte(v3)); err == nil || !strings.Contains(err.Error(), "nbformat 3 notebook") {
++			t.Errorf("StripOutputs(nbformat 3) error = %v; want one naming the nbformat 3 notebook", err)
++		}
++	})
++
++	t.Run("NotJSON_IsAnError", func(t *testing.T) {
++		t.Parallel()
++		if _, _, err := notebooklint.StripOutputs([]byte("not json")); err == nil || !strings.Contains(err.Error(), "not a notebook's JSON") {
++			t.Errorf("StripOutputs(not json) error = %v; want one saying it is not a notebook's JSON", err)
++		}
++	})
++}
+diff --git a/internal/notebooklint/testmain_test.go b/internal/notebooklint/testmain_test.go
+new file mode 100644
+index 000000000..eeed8ce23
+--- /dev/null
++++ b/internal/notebooklint/testmain_test.go
+@@ -0,0 +1,18 @@
++// testmain_test.go runs the test binary under the hermetic git environment and tmux isolation.
++// It serves every tier's tests, since the package's one test binary holds them all.
++
++package notebooklint_test
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++)
++
++// TestMain installs the hermetic git environment and runs the tests under tmuxkit.Main.
++func TestMain(m *testing.M) {
++	gitkit.HermeticGitEnv()
++	os.Exit(tmuxkit.Main(m))
++}
+diff --git a/internal/shedrecipe/entries_gate.go b/internal/shedrecipe/entries_gate.go
+index 112405c7b..e90635a01 100644
+--- a/internal/shedrecipe/entries_gate.go
++++ b/internal/shedrecipe/entries_gate.go
+@@ -53,8 +53,8 @@ const gateDrift = "drift"
+ // the gate's told command is env.VerifyCommand read for the row's gate key;
+ // its tree scope is env.VerifyTreeScope read for that key, so the row runs its own key of the hub's gate.yaml;
+ // env.VerifyTreeScope alone selects the darn form;
+-// it requires env.VerifyMergeBase, the base of both lints in that form;
+-// otherwise env.VerifyMergeBase is the base of the headroom lint;
++// it requires env.VerifyMergeBase, the base of all three lints in that form;
++// otherwise env.VerifyMergeBase is the base of the headroom lint and the notebook lint;
+ // "drift" requires the env.Drift seams Config, Status, Head, CaptureCurrent, TrailerCommit, FileAt and Compare;
+ // it returns driftengine.NewDriftGate over them;
+ // "expectation" requires the env.Drift seams Config, TrailerCommit and FileAt;
+diff --git a/internal/shedrecipe/recipe.go b/internal/shedrecipe/recipe.go
+index 0c823c2d2..f945e94e9 100644
+--- a/internal/shedrecipe/recipe.go
++++ b/internal/shedrecipe/recipe.go
+@@ -117,7 +117,8 @@ type Env struct {
+ 	// The gate requires it at each arrival, and its error is the gate's returned error.
+ 	VerifyCommand func(gateKey string) (string, error)
+ 	// VerifyMergeBase is the told reader of the task branch's merge base, read by the "verify" gate.
+-	// It is the base of the headroom lint, or of both lints when VerifyTreeScope is set; nil skips the headroom lint.
++	// It is the base of the headroom lint and the notebook lint, or of all three lints when VerifyTreeScope is set.
++	// Nil skips the headroom and notebook lints.
+ 	VerifyMergeBase func() (string, error)
+ 	// VerifyTreeScope is the told lookup, keyed by a row's gate key, of the task diff's tree classification.
+ 	// It answers the tree-scoped command and true for a diff wholly under the configured trees, and false otherwise.
+diff --git a/pattern/PATTERN-gate-slot.md b/pattern/PATTERN-gate-slot.md
+index 2846b4a84..d44aa0353 100644
+--- a/pattern/PATTERN-gate-slot.md
++++ b/pattern/PATTERN-gate-slot.md
+@@ -70,6 +70,10 @@ A mechanical gate's **closure** and its CLI self-check verb call the same packag
+   `patternlint.Lint` over `pattern.Headroom`.
+   The Webster-Burler-Fix round gate (`loomshed.NewVerifyGate`) is the pair's third caller when it is told a merge base.
+ - A gate key's `tiers` lint step in `lym gate test` and `lym loom lint-tiers`: `tierlint.Lint`.
++- The round and darn verify gate's notebook lint (`loomshed.NewVerifyGate`, told a merge base) runs `notebooklint.LintCommitRange`.
++  It has no self-check verb.
++  Its fixer verb `lym loom strip-notebooks` runs `notebooklint.StripChanged` over the same notebooks,
++  with the same check of a code cell's outputs and execution count.
+ - Every burler round's `review` gate and `lym burler validate-review`:
+   `burlerengine.CheckReviewFile`, over `ParseReview`.
+ 
