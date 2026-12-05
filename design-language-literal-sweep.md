@@ -1,6 +1,6 @@
 # The literal scan exempts only code that runs on lym alone; the rest reads the language table
 
-`language-literal-sweep` · Task · enhancement, gate, webster, weaver
+`language-literal-sweep` · Task · enhancement, gate, webster, weaver · starting · Worktree-Create
 
 Depends on: [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md)
 
