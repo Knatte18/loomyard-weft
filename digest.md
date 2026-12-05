@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:27:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:27:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## glossary-trim
+
+- 12-05 19:27 landing by ly:DOBBY: glossary-trim: landed as 14ea57ea778c
+- 12-05 19:08 run-start by ly:DOBBY: started the run's first pass
+- 12-05 19:08 board-write by ly:orch: changed T3 glossary-trim: released, status draft → none
+- 12-05 19:08 board-write by ly:orch: changed T3 glossary-trim: profile none → light
+- 12-05 19:08 board-write by ly:orch: changed T3 glossary-trim: handle E2 → T3, kind note → task, status none → draft
+- 12-05 19:08 board-write by ly:orch: changed E2 glossary-trim: body, title, triage_skip
+- 12-05 19:07 board-write by ly:orch: changed E2 glossary-trim: triage_skip
+- 12-05 19:07 board-write by ly:orch: created E2 glossary-trim (note)
 
 ## farm-ssh-without-root
 
@@ -105,16 +116,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:50 board-write by ly:orch: changed T2 farmserve-update-grant-flake: profile none → light, because triage on operator request: B1 alone in the farm group, after language-table-farm which carries farm
 - 12-05 16:50 board-write by ly:orch: changed T2 farmserve-update-grant-flake: depends_on, handle B1 → T2, kind note → task, status none → draft
 - 12-05 16:33 board-write by ly:orch: created B1 farmserve-update-grant-flake (note)
-
-## glossary-trim
-
-- 12-05 19:08 run-start by ly:DOBBY: started the run's first pass
-- 12-05 19:08 board-write by ly:orch: changed T3 glossary-trim: released, status draft → none
-- 12-05 19:08 board-write by ly:orch: changed T3 glossary-trim: profile none → light
-- 12-05 19:08 board-write by ly:orch: changed T3 glossary-trim: handle E2 → T3, kind note → task, status none → draft
-- 12-05 19:08 board-write by ly:orch: changed E2 glossary-trim: body, title, triage_skip
-- 12-05 19:07 board-write by ly:orch: changed E2 glossary-trim: triage_skip
-- 12-05 19:07 board-write by ly:orch: created E2 glossary-trim (note)
 
 ## language-table-farm
 
