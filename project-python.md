@@ -1,6 +1,6 @@
 # P1 Python support in lym, with a Python glyph alphabet from quarry
 
-Rendered 2026-12-05 15:44 UTC; every age below is as of then.
+Rendered 2026-12-05 15:46 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`python`](design-python.md) · Age 5h · Owner `neve`
@@ -65,3 +65,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T19 | `draft` **A python hub's farm runs: uv.lock dependencies, wheel sends and the python farm language** | [`python-farm-deps`](design-python-farm-deps.md)<br>[Sketch](decision-python-farm-deps.md) | jacquard · lean | T18 |  |  | 3h<br>3h | farm, gate, docs |
 | T20 | `draft` **docs/python-hub.md and the python lines of docs/gate-farm.md** | [`python-hub-docs`](design-python-hub-docs.md)<br>[Sketch](decision-python-hub-docs.md) | darn · docs | T19 |  |  | 3h<br>3h | docs |
 | T21 | `draft` **Python plans: quarry v0.5.0's Python glyphs in plan checks, citations and card scope** | [`python-plan-glyphs`](design-python-plan-glyphs.md)<br>[Sketch](decision-python-plan-glyphs.md) | jacquard · lean | T19 |  |  | 3h<br>3h | quarry, parsers, loom, webster, gate |
+
+## Features (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| F4 |  | **A run strips every output from a Jupyter notebook it changes** | [`notebook-strip-outputs`](design-notebook-strip-outputs.md) |  | 0m<br>0m | gate, landing |

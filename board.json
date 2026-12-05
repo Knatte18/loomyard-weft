@@ -733,6 +733,26 @@
       "body": "The arbiter of run full-piecer ruled finding F8 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Keep the haiku default as built. The stencil's reading limit, the cold one-stop prompt and beam.piecer_timeout_min are the record's under-100k bound, and no context cap is built.\n\nFollow-up, which the run does not wait on: A hard context cap for cold agents' launches, if wanted, is a new task, since internal/modelspec offers no context parameter today.\n",
       "created": "2026-12-05T15:33:27Z",
       "revised": "2026-12-05T15:33:27Z"
+    },
+    {
+      "id": 2364,
+      "handle": "F4",
+      "slug": "notebook-strip-outputs",
+      "title": "A run strips every output from a Jupyter notebook it changes",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "gate",
+        "landing"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Operator decision (2026-12-05)\n\nEvery Jupyter notebook a run works on is kept lean: its outputs are deleted, figures, printed results and execution counts alike.\nOutputs checked into git are clutter, and in the operator's Python repository they run to gigabytes of figures.\n\n## Idea\n\nWhen a run's change touches an `.ipynb` file, lym clears that notebook's outputs before the change lands,\nthe way `jupyter nbconvert --clear-output` or `nbstripout` does, and a gate refuses a changed notebook that still holds outputs.\nA notebook the run does not touch stays as it is.\nAgents and reviewers read a notebook's code cells, never its outputs.",
+      "created": "2026-12-05T15:46:35Z",
+      "revised": "2026-12-05T15:46:35Z",
+      "project": "python"
     }
   ],
   "prime_owner": "neve",
