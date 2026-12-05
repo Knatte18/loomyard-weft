@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:28:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:28:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## full-arbiter-rulings
+
+- 12-05 13:28 landing by ly:DOBBY: full-arbiter-rulings: landed as 3229d5a47bd5
+- 12-05 12:34 run-start by ly:DOBBY: started the run's first pass
+- 12-05 11:56 board-write by ly:orch: changed T6 full-arbiter-rulings: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
 
 ## full-tackler-arbiter
 
@@ -182,11 +188,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 12:35 landing by ly:DOBBY: full-wake-flush: landed as 8a1198f70f9c
 - 12-05 11:56 run-start by ly:DOBBY: started the run's first pass
 - 12-05 11:56 board-write by ly:orch: changed T3 full-wake-flush: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
-
-## full-arbiter-rulings
-
-- 12-05 12:34 run-start by ly:DOBBY: started the run's first pass
-- 12-05 11:56 board-write by ly:orch: changed T6 full-arbiter-rulings: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
 
 ## B8 config-set-empty-string-quotes
 
