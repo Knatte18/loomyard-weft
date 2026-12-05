@@ -1,6 +1,6 @@
 # Farm: a refused build rerun turns void after the build, and two hubs replace each other's farm server
 
-`farm-rerun-void-skips-build` · Task · bug, farm, gate · running · Code-Burler-Review
+`farm-rerun-void-skips-build` · Task · bug, farm, gate · running · Code-Burler-Fix
 
 ## Seen (budget-finding-farm-draining, Code-Review round 2, seen but not raised)
 
