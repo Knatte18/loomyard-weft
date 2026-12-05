@@ -1,0 +1,17 @@
+{
+  "slug": "area-window-placement-off",
+  "handle": "T10",
+  "title": "A window placed inside an area does not move",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0dc6d51c85909e449920e551bc95187023d06d39",
+  "landing_time": "2026-12-05T17:03:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
