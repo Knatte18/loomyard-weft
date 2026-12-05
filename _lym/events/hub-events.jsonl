@@ -1838,3 +1838,5 @@
 {"time":"2026-12-05T21:10:24.120774283Z","id":"f97384b94625076d","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"profiles.wide.tapestry.jacquard.plan.max_bounces 2 → absent in the default layer","why":""}
 {"time":"2026-12-05T21:10:25.896354489Z","id":"952897cfaa42c9eb","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"arras.implementer absent → weaver in the worktree layer","why":""}
 {"time":"2026-12-05T21:10:25.89635449Z","id":"c1703af5b2c26639","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"jacquard.implementer weaver → absent in the worktree layer","why":""}
+{"time":"2026-12-05T21:10:27.353976592Z","id":"63d08e2dbad66783","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"arras.implementer absent → weaver in the worktree layer","why":""}
+{"time":"2026-12-05T21:10:27.353976593Z","id":"bae452a663311979","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"jacquard.implementer weaver → absent in the worktree layer","why":""}
