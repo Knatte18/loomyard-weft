@@ -2,38 +2,45 @@
 
 The python farm toolchain, and a local run for any worktree toolchain the farm does not hold
 
-Takes: D6 but its sentence that a hub whose scoper is python runs that language, which python-farm-deps builds with D7: farmwire's python language with the program list python3 and uv read whole by farmPrograms and the tool-skip check; the python hub row resolving uv python find through uv python dir, the hub-side seam for extra files carrying uv into the distribution's bin, the version form <CPython>+uv<uv>; the farm-side python row with UV_OFFLINE, UV_FIND_LINKS at the python dependency root's wheel directory (filled by python-farm-deps), UV_PYTHON and UV_CACHE_DIR; for every language, the listener's state record of provisioned and farm-held toolchains rewritten on each hello, the local run before sending when the worktree toolchain is none of them with both versions and the way forward, the missing .venv line, and the listener drain on a changed anchor toolchain. Until python-farm-deps lands, python reaches the farm only through gate.farm.toolchains, which D6 sends with no dependencies.
-Delivers: gate.farm.toolchains may name python; any language's worktree toolchain that the farm neither holds nor is provisioned runs on this machine with a named way forward; a rebuilt anchor toolchain drains the listener.
-Exports: farmwire.LanguagePython, the python hub and farm rows, the provisioned-toolchain fields of farmlisten.State
+Takes: D6 whole: the python row's farm block written as data in internal/langtable/languages.yaml, with the program list python3 and uv, the version form <CPython>+uv<uv>, and the run settings UV_OFFLINE, UV_PYTHON and UV_CACHE_DIR, its dependency kind `none` until python-farm-deps; a toolchain kind `uv-python` (new) declared in internal/langtable and registered on both farm sides, the hub side resolving uv python find through uv python dir and carrying uv into the distribution's bin as an extra file, the server side deriving the settings the row cannot state; for every language, the listener's state record of provisioned and farm-held toolchains rewritten on each hello, the local run before sending when the worktree toolchain is none of them with both versions and the way forward, the missing .venv line, and the listener drain on a changed anchor toolchain.
+Delivers: python is a farm language, which gate.farm.toolchains may name; any language's worktree toolchain that the farm neither holds nor is provisioned runs on this machine with a named way forward; a rebuilt anchor toolchain drains the listener.
+Exports: the python row's farm block, the `uv-python` toolchain kind and its registry entries, the provisioned-toolchain fields of farmlisten.State
 
 ## Scope
 
 The part changes these packages:
 
-- internal/farmwire (about 80 changed lines)
+- internal/langtable (about 40 changed lines, languages.yaml's python row among them)
+- internal/farmwire (about 30 changed lines)
 - internal/farmlisten (about 450 changed lines)
-- internal/farmserve (about 200 changed lines)
-- internal/gatecli (about 450 changed lines)
+- internal/farmserve (about 150 changed lines)
+- internal/gatecli (about 400 changed lines)
+- docs (about 5 changed lines, docs/languages.md's toolchain kinds)
 
 ## Decisions
 
 ### D6 — The python farm language and its toolchain
 
-`farmwire` gains the language `python` (new).
-The language seam's program becomes a list per language, which `farmPrograms` and the carried tool-skip check read whole:
-python's list is `python3` and `uv`, and Go's and .NET's each hold their one program.
-A hub whose scoper is `python` runs that language, and `gate.farm.toolchains` may name it for another hub.
+The farm reads its languages from the language table, as `language-table-farm` leaves it: a farm language is a row that owns a farm block, and its code sits behind a toolchain kind and a dependency kind.
+The python row gains a farm block of its own, written as data in `internal/langtable/languages.yaml`:
+its program list `python3` and `uv`, its toolchain version pattern accepting the form below, its program's path inside the distribution,
+its run settings, and its dependency kind `none`, which `python-farm-deps` replaces.
+Its toolchain kind is `uv-python` (new), declared in `internal/langtable` beside `go-env` and `dotnet-sdk` and registered in the hub-side and server-side toolchain registries.
+So a hub whose scoper is `python` runs the python farm language, and `gate.farm.toolchains` may name it for another hub.
 Each farm attempt resolves the toolchain in the worktree, through `farmlisten.CallerToolchain`, as it does for Go and .NET:
-the python row takes the interpreter `uv python find` prints there and resolves it, through its symlinks, to the uv-managed install it belongs to below the directory `uv python dir` prints.
+the `uv-python` kind takes the interpreter `uv python find` prints there and resolves it, through its symlinks, to the uv-managed install it belongs to below the directory `uv python dir` prints.
 The toolchain's distribution is that install's directory, and the caller's `uv` binary travels into the distribution's `bin` directory;
-the hub-side language seam gains the extra files a toolchain carries from outside its root for this.
+the hub-side toolchain seam gains the extra files a toolchain kind carries from outside its root for this.
 The toolchain's version is the interpreter's version with the uv version appended, so a change of either provisions again.
 Its form is `<CPython version>+uv<uv version>`, such as `3.12.7+uv0.13.9` from `--version`'s `Python 3.12.7` and uv 0.13.9,
-since the farm names the toolchain's directory by the version (`internal/farmserve/runner.go:233`), and the python row's version check accepts that form.
+since the farm names the toolchain's directory by the version (`internal/farmserve/runner.go:233`), and the python row's version pattern accepts that form.
 A run's settings make uv offline and local:
-`UV_OFFLINE=1`, `UV_FIND_LINKS` set to the farm's wheel directory (D7), `UV_PYTHON` set to the toolchain's interpreter and `UV_CACHE_DIR` inside the run's temporary directory.
+`UV_OFFLINE=1`, `UV_PYTHON` set to the toolchain's interpreter and `UV_CACHE_DIR` inside the run's temporary directory,
+each in the row's run settings with their placeholders, or derived at run time by the kind's server registry entry where a placeholder cannot state it;
+`python-farm-deps` adds `UV_FIND_LINKS` at the farm's wheel directory with its dependency kind.
+Until `python-farm-deps` lands, a python run sends the toolchain with no dependencies, so a test that needs a third-party package fails on the farm.
 
-The python row's resolution fails when the worktree's interpreter lies outside `uv python dir`, such as a system Python,
+The `uv-python` resolution fails when the worktree's interpreter lies outside `uv python dir`, such as a system Python,
 and the attempt's existing fallback then keeps the tier run on this machine, naming that the worktree's toolchain is unknown.
 
 The farm holds only the toolchain the listener provisions, which the listener resolves once, as it starts, in the hub's anchor worktree
@@ -61,7 +68,7 @@ Rationale: a uv-managed CPython install is self-contained and so can be sent; a 
 
 ## Constraints
 
-- `PATTERN-code-conventions`: no new branch on a language literal; D1's table holds every scoper-dependent choice, and D9's plan checks read a language row.
+- `PATTERN-code-conventions` and `PATTERN-language-table`: no new branch on a language literal; the language table (`internal/langtable`, `docs/languages.md`) holds every language-dependent choice, and code sits only behind a kind a row names, one registry per concern.
 - `PATTERN-gate-farm`: only the tree, builds, toolchain and dependencies travel, and a run stays off the network (D6, D7).
 - `PATTERN-lym-files`: the checkout's `.venv` link goes through `fslink` (D4).
 - `PATTERN-test-stand-ins`: pytest, uv and CPython are outside the repository.
@@ -109,7 +116,8 @@ Rationale: a uv-managed CPython install is self-contained and so can be sent; a 
 
 ## Acceptance criteria
 
+- The farm's existing tests that its languages are the shipped table's rows with a farm block, and that each toolchain kind registry covers every declared kind, pass with python and `uv-python` in them.
 - A tier0 test pins D6's toolchain choice: a `.venv` interpreter linked into an install under `uv python dir` resolves to that install, with uv carried in its `bin`; one outside it fails the resolution, and the attempt runs locally naming the reason;
-  python's program list holds `python3` and `uv`; the version reads `3.12.7+uv0.13.9` for CPython 3.12.7 and uv 0.13.9;
+  the python row's program list holds `python3` and `uv`; the version reads `3.12.7+uv0.13.9` for CPython 3.12.7 and uv 0.13.9;
   a worktree toolchain that is neither the listener's provisioned one nor one the farm holds keeps the run on this machine, naming both versions and the way forward;
   a changed anchor toolchain drains the listener.

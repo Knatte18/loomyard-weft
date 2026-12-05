@@ -2,66 +2,38 @@
 
 A python hub's farm runs: uv.lock dependencies, wheel sends and the python farm language
 
-Takes: D7 whole: a TOML library in go.mod, the uv.lock reader of version 1, marker evaluation for Linux, the hub's architecture and the toolchain's CPython, registry dependencies reachable over true edges, the farm's flat wheel directory with one marker file per held name and version written after its wheels, wheel fetch from the lock's URLs checked against sha256, the three-tag wheel filter, and the farm route keeping python tiers local naming a git source, an unsendable dependency, a lock version other than 1 or no readable uv.lock. D6's remaining sentence: a hub whose scoper is python runs the python farm language, set in the python row's farm language (updating the D1 test's python row). docs/python-hub.md (new) is created with its gate.build section holding the build command D7 names, which the tier1 farm test runs; python-hub-docs writes the rest.
+Takes: D7 whole, as a dependency kind `uv-lock` (new) declared in internal/langtable, registered on both farm sides and named in the python row's farm block in place of `none`: a TOML library in go.mod, the uv.lock reader of version 1, marker evaluation for Linux, the hub's architecture and the toolchain's CPython, registry dependencies reachable over true edges, the farm's flat wheel directory with one marker file per held name and version written after its wheels, UV_FIND_LINKS at that directory in a python run's settings, wheel fetch from the lock's URLs checked against sha256, the three-tag wheel filter, and the farm route keeping python tiers local naming a git source, an unsendable dependency, a lock version other than 1 or no readable uv.lock. docs/python-hub.md (new) is created with its gate.build section holding the build command D7 names, which the tier1 farm test runs; python-hub-docs writes the rest.
 Delivers: A python hub's tiers run on the farm with its toolchain and wheels sent, offline, and stay on this machine with a named reason when the lock cannot be sent.
-Exports: the uv.lock reader and wheel filter in farmlisten, python's dependency layout in farmwire, the gate.build command line in docs/python-hub.md
+Exports: the `uv-lock` dependency kind: its uv.lock reader and wheel filter in farmlisten, its held-file layout in farmwire, its cache walker in farmserve; the gate.build command line in docs/python-hub.md
 
 ## Scope
 
 The part changes these packages:
 
 - go.mod (about 5 changed lines)
+- internal/langtable (about 15 changed lines, languages.yaml's python row among them)
 - internal/farmlisten (about 900 changed lines)
 - internal/farmwire (about 60 changed lines)
 - internal/farmserve (about 150 changed lines)
-- internal/gatecli (about 450 changed lines)
-- docs (about 30 changed lines)
+- internal/gatecli (about 400 changed lines)
+- docs (about 35 changed lines, docs/languages.md's dependency kinds among them)
 
 ## Decisions
 
-### D6 — The python farm language and its toolchain
+### D6 — The python farm language and its toolchain (built by python-farm-toolchain)
 
-`farmwire` gains the language `python` (new).
-The language seam's program becomes a list per language, which `farmPrograms` and the carried tool-skip check read whole:
-python's list is `python3` and `uv`, and Go's and .NET's each hold their one program.
-A hub whose scoper is `python` runs that language, and `gate.farm.toolchains` may name it for another hub.
-Each farm attempt resolves the toolchain in the worktree, through `farmlisten.CallerToolchain`, as it does for Go and .NET:
-the python row takes the interpreter `uv python find` prints there and resolves it, through its symlinks, to the uv-managed install it belongs to below the directory `uv python dir` prints.
-The toolchain's distribution is that install's directory, and the caller's `uv` binary travels into the distribution's `bin` directory;
-the hub-side language seam gains the extra files a toolchain carries from outside its root for this.
-The toolchain's version is the interpreter's version with the uv version appended, so a change of either provisions again.
-Its form is `<CPython version>+uv<uv version>`, such as `3.12.7+uv0.13.9` from `--version`'s `Python 3.12.7` and uv 0.13.9,
-since the farm names the toolchain's directory by the version (`internal/farmserve/runner.go:233`), and the python row's version check accepts that form.
-A run's settings make uv offline and local:
-`UV_OFFLINE=1`, `UV_FIND_LINKS` set to the farm's wheel directory (D7), `UV_PYTHON` set to the toolchain's interpreter and `UV_CACHE_DIR` inside the run's temporary directory.
-
-The python row's resolution fails when the worktree's interpreter lies outside `uv python dir`, such as a system Python,
-and the attempt's existing fallback then keeps the tier run on this machine, naming that the worktree's toolchain is unknown.
-
-The farm holds only the toolchain the listener provisions, which the listener resolves once, as it starts, in the hub's anchor worktree
-(`farmlisten.CallerToolchain` in `location.AnchorPath()`, `internal/gatecli/farm.go:139-144`, and the same for extras at `:154`, `:196`), and it sends only that distribution (`internal/farmlisten/provision.go:114-125`).
-The farm refuses a run naming a version it does not hold (`internal/farmserve/runner.go:233-236`), which leaves the attempt with no verdict (`internal/gatecli/farmattempt.go:551-552`) and runs the tier again on this machine.
-So a python hub's anchor worktree holds `gate.build`'s `.venv` (D8), and the listener's state record gains the toolchains it provisions and those the farm's hello reports holding, rewritten on each hello.
-For every language, an attempt whose worktree toolchain is none of those falls back to this machine before it sends the run, naming the worktree's version and the provisioned one,
-with the way forward: remake the worktree's toolchain as the anchor's, or, to move the hub to the worktree's, rebuild the anchor's.
-With no provisioned version, as when the anchor holds no `.venv`, the line names that missing `.venv` (D8) instead.
-The listener drains when the anchor's toolchain resolves to another version than the one it provisions, beside its drain on a replaced binary, config or token (`internal/gatecli/farm.go:130-138`),
-so the next gate call starts a listener that provisions the rebuilt one.
-A worktree whose `.venv` was made from another CPython patch or uv version than the anchor's, and which the farm does not hold, so runs on this machine.
-A `gate.farm.toolchains` entry naming python on a hub of another language sends the toolchain alone, with no dependencies.
-
-Bound: on a hub of another language, a test that needs a third-party Python package fails on the farm.
-A uv-managed CPython that does not run from the farm's toolchain directory, or a `.venv` that does not run from a kept build's copy, makes the farm's `gate.build` or tier command exit non-zero (Open risks).
-The gate reads that as a failed tier and runs no rerun on this machine:
-`gate.build` is the run's first command, which ends the run at a non-zero exit (`internal/gaterun/attempt.go:80`, `internal/gatecli/farmattempt.go:238-239`),
-and of a run with a verdict only a shortage marker in its output, a crash signal or a memory-guard stop leads to a rerun (`internal/gatecli/farmroute.go:422-438`, `internal/gatecli/tierrun.go:651-661`).
-The tier fails at `gate.build` or at its first command with the interpreter's error and no test run.
-So every python tier the farm runs fails until the tiers run on this machine:
-`beam.gate_host: local` or each python tier's `farm: false`, set from the prime, keeps every call's runs here, and `--host local` keeps one call's.
-
-Rationale: a uv-managed CPython install is self-contained and so can be sent; a farm run needs a known Python version for D7's wheel choice.
+`python-farm-toolchain` gave the python row a farm block with the toolchain kind `uv-python` and the dependency kind `none`,
+so a python hub already runs the python farm language and sends its uv-managed CPython, with uv in its `bin`, from the anchor worktree's `.venv`.
+A run's settings hold `UV_OFFLINE=1`, `UV_PYTHON` and `UV_CACHE_DIR`; this part adds `UV_FIND_LINKS`.
+A uv-managed CPython that does not run from the farm's toolchain directory, or a `.venv` that does not run from a kept build's copy, fails the farm's tier at `gate.build` or its first command,
+and `beam.gate_host: local` or each python tier's `farm: false` keeps the tiers on this machine (Open risks).
 
 ### D7 — The python farm dependencies
+
+D7 is the dependency kind `uv-lock` (new), declared in `internal/langtable` beside `none`, `go-sum` and `nuget-lock`, and named in the python row's farm block in place of `none`.
+Its held-file layout sits in `internal/farmwire/dependency.go`, its hub-side reader and archive in `internal/farmlisten`, and its server-side cache walker in `internal/farmserve`,
+each in its concern's registry as the existing dependency kinds are.
+`UV_FIND_LINKS` set to the farm's wheel directory joins a python run's settings.
 
 A Python worktree's dependencies are the packages its root `uv.lock` names, read by lym with a TOML library added to `go.mod`.
 lym reads only a lock whose `version` is 1.
@@ -96,7 +68,7 @@ Rationale: the lock's wheel URLs and hashes name exactly the files an offline in
 
 ## Constraints
 
-- `PATTERN-code-conventions`: no new branch on a language literal; D1's table holds every scoper-dependent choice, and D9's plan checks read a language row.
+- `PATTERN-code-conventions` and `PATTERN-language-table`: no new branch on a language literal; the language table (`internal/langtable`, `docs/languages.md`) holds every language-dependent choice, and code sits only behind a kind a row names, one registry per concern.
 - `PATTERN-gate-farm`: only the tree, builds, toolchain and dependencies travel, and a run stays off the network (D6, D7).
 - `PATTERN-lym-files`: the checkout's `.venv` link goes through `fslink` (D4).
 - `PATTERN-test-stand-ins`: pytest, uv and CPython are outside the repository.
@@ -151,6 +123,7 @@ Rationale: the lock's wheel URLs and hashes name exactly the files an offline in
 
 ## Acceptance criteria
 
+- The farm's existing dependency kind registry tests cover `uv-lock`, and the shipped table's python row names it.
 - A tier0 test pins D7's lock reading and wheel choice over a recorded `uv.lock`: registry packages become dependencies, the project and editable sources do not, a git source keeps the run local,
   a Windows-only package, a package reached only through it and a second version under a fork marker for another Python version are no dependency,
   and the tag filter keeps only the fitting wheels, a `cp39-abi3` Linux wheel among them on a `cp312` toolchain.

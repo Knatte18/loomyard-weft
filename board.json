@@ -188,15 +188,15 @@
       ],
       "isolated": false,
       "brief": "",
-      "body": "Filed from the Sketch `python-support`.\n\nTakes: D6 but its sentence that a hub whose scoper is python runs that language, which python-farm-deps builds with D7: farmwire's python language with the program list python3 and uv read whole by farmPrograms and the tool-skip check; the python hub row resolving uv python find through uv python dir, the hub-side seam for extra files carrying uv into the distribution's bin, the version form \u003cCPython\u003e+uv\u003cuv\u003e; the farm-side python row with UV_OFFLINE, UV_FIND_LINKS at the python dependency root's wheel directory (filled by python-farm-deps), UV_PYTHON and UV_CACHE_DIR; for every language, the listener's state record of provisioned and farm-held toolchains rewritten on each hello, the local run before sending when the worktree toolchain is none of them with both versions and the way forward, the missing .venv line, and the listener drain on a changed anchor toolchain. Until python-farm-deps lands, python reaches the farm only through gate.farm.toolchains, which D6 sends with no dependencies.\nDelivers: gate.farm.toolchains may name python; any language's worktree toolchain that the farm neither holds nor is provisioned runs on this machine with a named way forward; a rebuilt anchor toolchain drains the listener.\nExports: farmwire.LanguagePython, the python hub and farm rows, the provisioned-toolchain fields of farmlisten.State\n\nThe part changes these packages:\n\n- internal/farmwire (about 80 changed lines)\n- internal/farmlisten (about 450 changed lines)\n- internal/farmserve (about 200 changed lines)\n- internal/gatecli (about 450 changed lines)\n",
+      "body": "Filed from the Sketch `python-support`; rewritten against the language table (`language-as-config` D9, 2026-12-05).\n\nTakes: D6 whole, on the farm block and kinds `language-table-farm` adds:\nthe python row's farm block written as data in `internal/langtable/languages.yaml`, with the program list `python3` and `uv`, the version form `\u003cCPython\u003e+uv\u003cuv\u003e`,\nthe run settings `UV_OFFLINE`, `UV_PYTHON` and `UV_CACHE_DIR`, and the dependency kind `none` until python-farm-deps;\na toolchain kind `uv-python` (new) declared in `internal/langtable` and registered on both farm sides,\nthe hub side resolving `uv python find` through `uv python dir` and carrying uv into the distribution's `bin` as an extra file, the server side deriving the settings the row cannot state.\nFor every language: the listener's state record of provisioned and farm-held toolchains rewritten on each hello,\nthe local run before sending when the worktree toolchain is none of them with both versions and the way forward, the missing `.venv` line, and the listener drain on a changed anchor toolchain.\n\nDelivers: python is a farm language, which `gate.farm.toolchains` may name; any language's worktree toolchain that the farm neither holds nor is provisioned runs on this machine with a named way forward; a rebuilt anchor toolchain drains the listener.\n\nExports: the python row's farm block, the `uv-python` toolchain kind and its registry entries, the provisioned-toolchain fields of `farmlisten.State`.\n\nThe part changes these packages:\n\n- internal/langtable (about 40 changed lines)\n- internal/farmwire (about 30 changed lines)\n- internal/farmlisten (about 450 changed lines)\n- internal/farmserve (about 150 changed lines)\n- internal/gatecli (about 400 changed lines)\n- docs (about 5 changed lines)\n",
       "status": "draft",
       "created": "2026-12-05T12:22:52Z",
-      "revised": "2026-12-05T12:33:53Z",
+      "revised": "2026-12-05T18:26:13Z",
       "released": "2026-12-05T12:24:07Z",
       "profile": "lean",
       "project": "python",
       "discussed": true,
-      "record_body_sha256": "3a126f035595a7ba00c2073b428f0e6535ace1f3015f718131532a049174fb69"
+      "record_body_sha256": "fe70aa4606780181b44a4df434c38533900ad20865ef5ed2efb599855d6b271e"
     },
     {
       "id": 2336,
@@ -217,15 +217,15 @@
       ],
       "isolated": false,
       "brief": "",
-      "body": "Filed from the Sketch `python-support`.\n\nTakes: D7 whole: a TOML library in go.mod, the uv.lock reader of version 1, marker evaluation for Linux, the hub's architecture and the toolchain's CPython, registry dependencies reachable over true edges, the farm's flat wheel directory with one marker file per held name and version written after its wheels, wheel fetch from the lock's URLs checked against sha256, the three-tag wheel filter, and the farm route keeping python tiers local naming a git source, an unsendable dependency, a lock version other than 1 or no readable uv.lock. D6's remaining sentence: a hub whose scoper is python runs the python farm language, set in the python row's farm language (updating the D1 test's python row). docs/python-hub.md (new) is created with its gate.build section holding the build command D7 names, which the tier1 farm test runs; python-hub-docs writes the rest.\nDelivers: A python hub's tiers run on the farm with its toolchain and wheels sent, offline, and stay on this machine with a named reason when the lock cannot be sent.\nExports: the uv.lock reader and wheel filter in farmlisten, python's dependency layout in farmwire, the gate.build command line in docs/python-hub.md\n\nThe part changes these packages:\n\n- go.mod (about 5 changed lines)\n- internal/farmlisten (about 900 changed lines)\n- internal/farmwire (about 60 changed lines)\n- internal/farmserve (about 150 changed lines)\n- internal/gatecli (about 450 changed lines)\n- docs (about 30 changed lines)\n",
+      "body": "Filed from the Sketch `python-support`; rewritten against the language table (`language-as-config` D9, 2026-12-05).\n\nTakes: D7 whole, as a dependency kind `uv-lock` (new) declared in `internal/langtable`, registered on both farm sides and named in the python row's farm block in place of `none`:\na TOML library in go.mod, the uv.lock reader of version 1, marker evaluation for Linux, the hub's architecture and the toolchain's CPython,\nregistry dependencies reachable over true edges, the farm's flat wheel directory with one marker file per held name and version written after its wheels,\n`UV_FIND_LINKS` at that directory in a python run's settings, wheel fetch from the lock's URLs checked against sha256, the three-tag wheel filter,\nand the farm route keeping python tiers local naming a git source, an unsendable dependency, a lock version other than 1 or no readable uv.lock.\n`docs/python-hub.md` (new) is created with its gate.build section holding the build command D7 names, which the tier1 farm test runs; python-hub-docs writes the rest.\n\nDelivers: A python hub's tiers run on the farm with its toolchain and wheels sent, offline, and stay on this machine with a named reason when the lock cannot be sent.\n\nExports: the `uv-lock` dependency kind, with its uv.lock reader and wheel filter in farmlisten, its held-file layout in farmwire and its cache walker in farmserve; the gate.build command line in `docs/python-hub.md`.\n\nThe part changes these packages:\n\n- go.mod (about 5 changed lines)\n- internal/langtable (about 15 changed lines)\n- internal/farmlisten (about 900 changed lines)\n- internal/farmwire (about 60 changed lines)\n- internal/farmserve (about 150 changed lines)\n- internal/gatecli (about 400 changed lines)\n- docs (about 35 changed lines)\n",
       "status": "draft",
       "created": "2026-12-05T12:22:52Z",
-      "revised": "2026-12-05T12:33:54Z",
+      "revised": "2026-12-05T18:26:15Z",
       "released": "2026-12-05T12:24:07Z",
       "profile": "lean",
       "project": "python",
       "discussed": true,
-      "record_body_sha256": "1a8735ea99f1abd1e2bc88d0633144abf42f3bf32ab20fd3e59dab890ab8cd04"
+      "record_body_sha256": "47f6ccb9ab80f40a5b84cbafe9cce588338e6ebfa03784263f9e962d3e616d4c"
     },
     {
       "id": 2337,
@@ -443,7 +443,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (board tidy 20261205T162940Z)\n\n`TestConfigOverRealHub/hub-wide_board_--set_commits_in_the_Bolt_checkout` (tier2, `internal/configcli`) failed in the landing gate of `farm-rootmode-uidmap-refused` (`b2c5896f0`), and the landing went through on a rerun.\n\n## Seen (board tidy 20261205T175408Z)\n\n`TestConfigOverRealHub/hub-wide_fabric_--set_commits_in_the_Bolt_checkout` (`internal/configcli`) failed in the landing gate of `full-knock-off` (`335cd71f2`), and passed on a second run of the same head.\nThe later `area-access-probes` landing changed `internal/configcli/configcli_integration_test.go`.\n\n## Idea\n\nFind what the hub-wide `--set` cases race with and make them hold, or say why they cannot.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Drift-Verify",
       "created": "2026-12-05T16:33:13Z",
       "revised": "2026-12-05T17:59:06Z",
       "released": "2026-12-05T16:51:05Z",
