@@ -1,10 +1,11 @@
-# A webster implementer reads every file a long card target list names
+# An implementer reads every file a long card target list names
 
-`webster-card-target-read-cost` · Note · enhancement, webster, stencil
+`webster-card-target-read-cost` · Note · enhancement, weaver, webster, stencil
 
 ## Seen (gate-target-list-read-cost, Darn-Write)
 
-Issue #394's own symptom: `webster-body-implementer.md` tells the implementer to read every file the card's target list names, so a card with a long target list costs a large read before any work.
+Issue #394's own symptom: the implementer is told to read every file the card's target list and `Uses:` list name before it edits, so a card with a long target list costs a large read before any work.
+Weaver, the hub's implementer, carries the rule in `contracts/stencils/weaver/weaver-template-batch.md`; Webster's `webster-body-implementer.md` holds the same rule.
 `gate-target-list-read-cost` shortens the gate's own target-list lines only, and leaves this read rule as it is.
 
 ## Idea
