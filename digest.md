@@ -3,16 +3,17 @@
 The important events of the 24 hours up to 2026-12-05T14:20:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## shellguard-rm-rf-vs-rm-r
+
+- 12-05 14:20 run-start by ly:DOBBY: started the run's first pass
+- 12-05 14:20 board-write by ly:orch: changed T1 shellguard-rm-rf-vs-rm-r: released, status draft → none
+- 12-05 14:20 board-write by ly:orch: changed T1 shellguard-rm-rf-vs-rm-r: profile none → light
+- 12-05 14:20 board-write by ly:orch: changed T1 shellguard-rm-rf-vs-rm-r: handle B4 → T1, kind note → task, status none → draft
+
 ## T6 research-entry-who-runs-trials
 
 - 12-05 14:20 board-write by ly:orch: changed T6 research-entry-who-runs-trials: profile none → light
 - 12-05 14:20 board-write by ly:orch: changed T6 research-entry-who-runs-trials: handle E3 → T6, kind note → task, status none → draft
-
-## T1 shellguard-rm-rf-vs-rm-r
-
-- 12-05 14:20 board-write by ly:orch: changed T1 shellguard-rm-rf-vs-rm-r: released, status draft → none
-- 12-05 14:20 board-write by ly:orch: changed T1 shellguard-rm-rf-vs-rm-r: profile none → light
-- 12-05 14:20 board-write by ly:orch: changed T1 shellguard-rm-rf-vs-rm-r: handle B4 → T1, kind note → task, status none → draft
 
 ## T24 gate-test-refuses-without-tier0
 
