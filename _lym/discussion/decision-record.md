@@ -14,7 +14,7 @@ the support log's Turn 2 holds the archived records each rule was checked agains
 
 ## Scope
 
-In: the decisions below, D1 to D9, each at `full` only unless it says otherwise.
+In: the decisions below, D1 to D10, each at `full` only unless it says otherwise.
 
 Out:
 
@@ -25,7 +25,8 @@ Out:
 - The farm-lease cause of a budget finding, which note `budget-finding-farm-draining` owns.
 - `orchengine.Watcher`, which watches the orch session's own context and stays as it is.
 - Severe posts and the triage line: they keep their own paths and are no D1 class.
-- D9's cold triage agent, its board guard, `triage-agent` row and glossary lines (parent's added entry).
+- D9's cold triage agent, its board guard, `triage-agent` row and glossary lines (parent's added entry);
+  task `full-triage-agent` builds them.
 
 ## Decisions
 
@@ -63,15 +64,15 @@ The dobby's event seam returns the append's error for this, and the dobby acts o
 
 Every dobby holds a report flush, whatever its own level;
 it sends nothing while no `batched` event of its scope is unreported.
-So an event batched by a run at `full` under a beam at another level, or before the beam's level changed, is still reported.
+So an event batched by a run at `full` under a beam at another level is still reported,
+and so is one batched before the beam's level changed.
 Once per `beam.report_batch_min`, it reads the event record and sends the orch one creel mail
 listing every batched event not yet reported, one line each with its run, class and why; when it has none, it sends nothing.
 The flush takes the events of runs whose parent beam is the dobby's worktree's beam, looked up on the board by the event's slug.
 Every event of the five classes records a hub event carrying a new `class` field, a run notice included, which records none today.
 Each such event also records two new fields:
 `beam`, the worktree of the beam its run or agent serves, and `delivery`, `batched` or `wake`, how it reached the orch.
-An event the dobby's own triage agent records is scoped to that dobby's worktree, whatever its slug;
-an event with no slug, or whose slug the board no longer holds, is scoped by its `beam` field.
+An event with no slug, or whose slug the board no longer holds, is scoped by its `beam` field.
 The flush's mark holds every event id it reported within `report.event_retention_days`.
 Each flush lists every `batched` event of its scope since the retention bound whose id the mark does not hold.
 So an event another machine stamped earlier is reported once,
@@ -99,10 +100,8 @@ no batchable class holds a run waiting on the orch.
 | `arbiter-ruling` | the arbiter ruling a decision finding the record does not settle, after the scope closed | none | none | lym |
 | `hard-cap-extend` | one extra review round at the hard cap with an open BLOCKING finding | none | none | lym |
 | `landing-rerun` | lym re-running a landing halted on transient failures only | none | none | lym |
-| `triage-agent` | the dobby starting the triage agent on a triage batch | none | none | lym |
 
 `none` keeps today's path for its row.
-`darn-from-triage` stays `orch` at `full`, so a batch the triage agent fails goes to the orch, which may still make the task.
 The orch's autonomy text and the overview's autonomy block render the rows from the table.
 
 Rationale: PATTERN-autonomy-table puts every level answer in one table, and a `setting` cell hands a level's answer to config.
@@ -122,7 +121,10 @@ and the segment still closes: the run waits on no such action.
 
 It then closes the segment with the ruling in the verb's why:
 
-- below the hard cap, `lym loom circling continue`, with `--in-scope <id>` for a ruling that leaves the fixer work;
+- below the hard cap, a ruling that leaves the fixer work closes with `lym loom circling continue --in-scope <id>`;
+- below the hard cap, a ruling that leaves no fixer work closes with `lym loom circling accept`
+  when the round has no open BLOCKING finding and a green gate, the `accept-clean` case of the three archived hand-ons;
+  a continue would re-run the round, whose reviewer reads no `Decision for` note and raises the same finding again;
 - at the hard cap, `lym loom circling accept`, and a ruling that leaves fixer work names that work in its note as a follow-up.
 
 It writes `verdict: resume`, and the settle is a `lym-settle` event.
@@ -130,6 +132,7 @@ It writes `verdict: resume`, and the settle is a `lym-settle` event.
 It still hands on when:
 
 - the closing verb's row answers `held` or `operator`, as `accept-held` does at `full`;
+- a ruling leaves no fixer work over an open BLOCKING finding or a red gate, since its accept is `accept-held`;
 - a verb refuses or an input is unreadable;
 - the ruling would add work outside the entry's goal, a scope change;
 - the ruling's correctness rests on an action no run agent can take.
@@ -145,15 +148,24 @@ At `off` and `halts` the arbiter hands on as today.
 When a review segment reaches its hard cap with an open BLOCKING finding and the `hard-cap-extend` row answers `lym`,
 the driver records a grant in the run's records that raises that segment's effective hard cap by one,
 then sends the stop to the arbiter instead of relaying it to the operator.
-The arbiter reads the escalation's cause from the round's circling records, as its stop does today.
-At a `hard-cap` escalation whose segment holds a grant, it runs `lym loom circling continue` below the raised cap,
+The Bouncer escalates such a round with cause `budget`, not `hard-cap`:
+its soft-cap window counts the hard cap as open, and an open BLOCKING finding there escalates with cause `budget`
+(`settleUndecided` in `internal/shedadapters/bouncer.go`).
+So the grant and the arbiter's rule key on the round being at its hard cap with a grant, whatever the escalation's cause.
+At an escalation at the hard cap whose segment holds a grant, of any cause,
+the arbiter runs `lym loom circling continue` below the raised cap,
 and rules each open decision-class finding as D3 does, with `--in-scope <id>` when the ruling leaves the fixer work.
-The circling verb's in-scope check admits a `hard-cap` escalation whose segment holds a grant,
+The circling verb's in-scope check admits an escalation whose segment holds a grant, of any cause,
 as it admits a `decision` one.
+A grant opens that continue whatever the arbiter's budget ruling (`internal/arbiterstop/budget.go`) says
+of the segment's one continue past a spent budget, so an earlier budget continue in the segment does not close it.
 The grant covers every review segment, Harden-Bouncer's included.
-Every reader of the cap reads the grant: the circling verb's cap check, the loom review loop's cap,
+Every reader of the cap reads the grant: the circling verb's cap check,
+the loom review loop's cap, which is the Bouncer's `atHardCap`, read by its soft-cap window and its later rounds,
 Harden-Bouncer's cap reader, which reads `hardener.hard_max_bounces` on its own path,
-the driver's awaits-operator fact and the arbiter's eligibility.
+the arbiter's budget ruling, the driver's awaits-operator fact and the arbiter's eligibility.
+The Bouncer writes the escalation's awaits-operator mark and way-forward text at the old cap, before the grant exists,
+so the driver's fact and the arbiter's eligibility read the grant over that recorded mark.
 The grant is once per review segment per run, so a restarted or handed-over driver reads it and never grants a second.
 At the raised cap, the stop is the `operator-step` severe halt it is today.
 The grant is a `lym-settle` event.
@@ -223,7 +235,7 @@ An event of the span counts under its `class` field, and as batched or a wake by
 
 Rationale: the operator sees where `full` still stops and what each wake cost, and can tune D1's keys from it.
 
-### D9 — Calls that need no orch context go to cold one-shot agents; triage is the new one
+### D9 — Calls that need no orch context go to the cold one-shot agents; the rest stay with the orch
 
 The orch's calls at `full` are seated this way:
 
@@ -231,41 +243,27 @@ The orch's calls at `full` are seated this way:
 |---|---|---|
 | a review decision finding | the arbiter (D3) | `shed.arbiter` |
 | a stop no rule names | the tackler (D6) | `shed.tackler` |
-| triage of a batch of notes | the triage agent (new) | `beam.triage_agent_model`, default `sonnet[medium]` |
+| triage of a batch of notes | the orch, on the `[dobby triage]` line (D10), until task `full-triage-agent` seats it | — |
 | a hand-back the arbiter or tackler could not settle, a chase, a run notice | the orch | — |
-| release order among tasks other than the triage agent's own darn tasks, projects, queue, cross-run conflicts, severe classification, the operator on Slack | the orch | — |
+| release order among tasks, projects, queue, cross-run conflicts, severe classification, the operator on Slack | the orch | — |
 
-When the dobby's triage cadence fires and the `triage-agent` row answers `lym` for a note's level,
-the dobby starts the triage agent on those notes instead of sending `[dobby triage]`;
-notes at any other level go to the orch on the triage line as today.
-The agent is one cold session in its own window, started through shuttle like the intake agent, with its own stencil,
-one report file and a time limit.
-It takes each note to one outcome: make and release a darn task from it, fold it into another note, or leave it a note.
-It follows the orch's triage rules (`contracts/orchrole/role-triage.md`), which its stencil renders.
-The dobby leaves every note titled `Decision for` out of the agent's batch.
-Its record stands from its start to its conclusion and names the notes of its batch;
-the triage tick is recorded when the agent concludes or when the fallback line posts,
-so a dobby restart mid-agent starts no second agent on the batch.
-A new board guard, keyed on that record as the intake agent's guard is, refuses the agent's strand any write
-outside its batch's notes and the darn tasks made from them, and any project, profile or queue change.
-The guard admits a new task only with recipe `darn`, made from notes of its batch,
-and with no status, `run_settings`, `depends_on`, project, lane, order, front, priority or `discussed`;
-with no status set, the write releases the task.
-The queue change it refuses is a move of tasks already in a release queue.
-The agent's strand name carries no slug, as the intake agent's does,
-so the board's refusal of task creation by a run agent's session does not apply to it.
-Each outcome is a `lym-settle` event naming the note's slug and, for a darn task, the task's slug.
-When the agent fails or times out, its batch goes to the orch as a `[dobby triage]` line, as today.
+Rationale: a review decision finding and an unnamed stop read only their run's records,
+so a cold agent settles them without a wake;
+every other call reads the orch's view of running work, and a cold triage agent is left to a new task.
 
-The glossary's task line becomes:
-**task**: an entry a run works; only the operator makes or promotes one, or, under full autonomy, the orch or lym's triage agent from the notes it can build on its own. Never: card, job.
-A new line is added:
-**triage agent**: the cold agent the dobby opens under full autonomy, in place of the orch, to triage a batch of notes into darn tasks, folds or notes. Never: triage fork.
+### D10 — A note full autonomy skips carries a flag; triage at `full` covers every note type
 
-Rationale: a triage call reads one batch of notes and the board, and needs none of the orch's conversation,
-so a cold session on a cheaper model settles it without a wake.
-Bound: the agent writes only its batch's notes and darn tasks made from them, and only at `full`;
-at `off` and `halts` triage reaches the orch as today.
+This decision carries the operator's added entry "Notes full autonomy skips, and who keeps the overview".
+The board gains a skip flag on a note, holding the reason it was set.
+Whoever assesses a note at `full`, the orch or a one-shot agent, may set the flag,
+with a reason such as the note needing much manual input from the operator.
+The dobby's triage batch at `full` leaves a flagged note out, so the note is not assessed again while the flag stands.
+Triage at `full` takes enhancement and feature notes as well as bugs.
+A one-shot agent acts within its settlement-table row and writes its why to the event record;
+the orch keeps the overview across runs, of overlap, `depends_on`, account pacing and scope,
+and reads D8's digest, where it may override a one-shot agent's call.
+
+Rationale: many enhancement and feature notes end as not now, and assessing the same note at every triage is waste.
 
 ### Added after Discussion (arbiter, 2026-12-05): The parent's directions frame the design
 
@@ -302,14 +300,11 @@ Rationale: Operator in chat, 2026-12-05: many E and F notes end as not now, and 
 - PATTERN-config-key-names and PATTERN-config-layers: the new `beam` keys are named through `configengine`'s key-name helper.
 - PATTERN-daemon-wakeups: the flush runs on the dobby's tick and adds no wait of its own.
 - PATTERN-sole-parsers: D5's driver reads the typed landing-halt kind, never the halt's reason text.
-- PATTERN-stencil-ownership: the arbiter, tackler, triage-agent and orch-role wording lives in their stencils.
-- PATTERN-shuttle-provider-seam: the triage agent's model resolves through `NewModelChoice`, like the intake agent's.
-- PATTERN-reed-panes: the triage agent is an interactive session in its own window, never headless.
-- PATTERN-dobby-runs: the triage agent makes and releases tasks; their runs still start only through their parent's dobby.
+- PATTERN-stencil-ownership: the arbiter, tackler and orch-role wording lives in their stencils.
 - The arbiter's `verdict: resume` at a review escalation needs a circling decision recorded first (`internal/shedarbiter/call.go`);
   D3 keeps that order.
 - `--in-scope` is checked in code only for cause `decision` and a decision-class finding (`internal/shedadapters/circling.go`);
-  D4 widens the cause check to a `hard-cap` escalation whose segment holds a grant.
+  D4 widens the cause check to an escalation of any cause whose segment holds a grant.
   D3's entry-goal bound is held by the stencil and the review.
 
 ## Auto-mode assumptions
@@ -317,38 +312,35 @@ Rationale: Operator in chat, 2026-12-05: many E and F notes end as not now, and 
 - D1: the dobby hosts the parent's watcher, and the batchable classes and both keys' defaults are the writer's picks.
 - D1: the new keys sit under the `set-triage-keys` row, as siblings of the triage keys.
 - D5: the transient set is the writer's pick from the halt kinds D5 introduces.
-- D9: the triage agent's default model is the intake agent's, and only triage gets a new cold agent.
 
 ## Open risks
 
-- Question for the run's parent: the frame and D9 rest on creel #5823 and #5825, which no board note or added decision records.
-  Is building the triage agent in this task's scope, or should D9 keep only the seating table and the triage agent be filed as a note?
-  Either way, the parent may record both mails with `lym loom decision add` so later rows read them from the record.
-- Question for the run's parent: the record departs from the entry's rule 3 (no fresh-agent retry, D6)
-  and rule 4 (a re-run on transient halt kinds instead of when the lock frees, D5), on the archived evidence in the support log.
 - D3 lets the arbiter close a segment on its own reading of a decision finding; a wrong reading lands before the orch reads the report.
   The orch can still act on the ruling's note.
 - D4's extra round costs one fixer and one review round per capped segment at `full`.
-- D9's triage agent makes tasks without the orch's view of running work; a duplicate or badly ordered task is seen only in the report.
 
 ## Acceptance criteria
 
 - D1: a dobby test at `full` with the default keys takes, inside one interval,
-  two landings, one `lym-settle` event and one triage fold outcome,
+  two landings and two `lym-settle` events,
   and sees no landing notice and exactly one report mail listing all four;
   with `beam.orch_wake_batched` empty, each landing posts a notice at once; at `halts` the same landings each post a notice at once.
   The same test merges by replay another machine's line stamped before the last flush,
   and sees it in the next mail exactly once,
   and sees no event of another beam's run.
-  When a flush's post fails once, the next flush lists its events. Tier 0.
+  When a flush's post fails once, the next flush lists its events.
+  A run at `full` through `run_settings` under a dobby at `halts` has its landing listed in that dobby's next flush. Tier 0.
 - D1: `configengine`'s check refuses `hand-back` or `chase` in `beam.orch_wake_batched`. Tier 0.
 - D2: the settlement table answers the new rows as D2's table gives them,
   and the overview's autonomy block matches the renderer (the existing renderer test holds it). Tier 0.
-- D3: a broad arbiter test at `full` on a cause-`decision` escalation whose finding the record does not settle files the decision note,
-  records the circling verb, consumes `verdict: resume` and resumes the run; at `halts` the same stop hands on.
-  On a `hard-cap` escalation whose segment holds a grant, the arbiter records `continue` below the raised cap,
-  with `--in-scope` for its decision-class finding. Tier 0.
-- D4: a circling verb test admits `--in-scope` on a `hard-cap` escalation whose segment holds a grant,
+- D3: a broad arbiter test at `full` on a cause-`decision` escalation
+  whose finding the record does not settle files the decision note.
+  With no fixer work, no open BLOCKING finding and a green gate,
+  it records `accept`, consumes `verdict: resume` and resumes the run;
+  with fixer work, it records `continue --in-scope`; at `halts` the same stop hands on.
+  On a cause-`budget` escalation at the hard cap whose segment holds a grant,
+  the arbiter records `continue` below the raised cap, with `--in-scope` for its decision-class finding. Tier 0.
+- D4: a circling verb test admits `--in-scope` on a cause-`budget` escalation at the hard cap whose segment holds a grant,
   and refuses it on one without a grant. Tier 0.
 - D4 and D5: one broad driver-rule test at `full` covers: the hard cap with an open BLOCKING finding grants one round,
   the circling continue at the old cap passes, and the raised cap's stop is an `operator-step` severe halt;
@@ -360,22 +352,20 @@ Rationale: Operator in chat, 2026-12-05: many E and F notes end as not now, and 
   `beam.halt_chase_min` and the median settle time. Tier 0.
 - D8: a digest test over a span where one landing woke the orch at `halts` and one was batched at `full`
   counts one wake and one batched line in class `landing`. Tier 0.
-- D9: a dobby test at `full` starts the triage agent when the cadence fires and sends no `[dobby triage]` line for its notes;
-  a dobby restarted mid-agent starts no second agent; when the agent fails, the batch goes to the orch as a `[dobby triage]` line;
-  at `halts` the line goes as today. Tier 0.
-- D9: a board test admits the triage agent's darn task from a note in its batch,
-  and refuses its write to a note outside the batch and a darn task carrying `run_settings`. Tier 0.
-- Review: D3: `contracts/stencils/loom/loom-template-arbiter.md` gives the arbiter at `full` the ruling, the note and the closing verb
-  below and at the hard cap, lists D3's four hand-on cases,
-  and gives it D4's ruling at a `hard-cap` escalation whose segment holds a grant.
+- Review: D3: `contracts/stencils/loom/loom-template-arbiter.md` gives the arbiter at `full` the ruling and the note,
+  both closing verbs below the hard cap, `continue --in-scope` for fixer work and `accept` for none,
+  and `accept` at the hard cap;
+  it lists D3's hand-on cases,
+  and gives it D4's ruling at an escalation at the hard cap whose segment holds a grant, of any cause.
 - Review: D5: `internal/landingshed/doc.go`'s budget-only paragraph says a run at `full` takes one re-run.
 - Review: D6: `contracts/stencils/shed/shed-template-tackler.md` asks the hand-back question to name a recommended option first.
 - Review: D7: `contracts/orchrole/role-autonomy.md` says an `orch` cell at `full` is taken and reported afterwards, never asked,
   and the `profile-or-project` row's text covers taking an entry out of a project.
-- Review: D9: `internal/heddleengine/glossary.md` carries D9's task line and triage agent line.
-- Review: D1 and D9: `docs/overview.md` and `internal/dobbyengine/doc.go` describe the report flush, its keys and the triage agent.
+- D10: a dobby test at `full` leaves a note carrying the skip flag out of its triage batch,
+  and takes an enhancement note and a feature note into it. Tier 0.
+- Review: D9: `contracts/orchrole/role-autonomy.md` seats the calls as D9's table gives them.
+- Review: D1: `docs/overview.md` and `internal/dobbyengine/doc.go` describe the report flush and its keys.
 
 ## Notes for the plan writer
 
 - Triage's cadence and tick record in `internal/dobbyengine/triage.go` are the model for the flush and its mark.
-- The intake agent in `internal/intakeagent` is the model for the triage agent's start, record and board guard.
