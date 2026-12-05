@@ -100,8 +100,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Trial: a Landlock layout that keeps an area agent from changing what its next Claude session loads**<br>• Measure what Claude Code reads and writes in an account directory, and find the grant set or layout that stops an area agent swapping the settings.json and plugins links<br>• `darn: writer fable[high]` | [`area-account-dir-trial`](design-area-account-dir-trial.md) | darn · research | Code-Bouncer | neve | `B [2]` | 49m<br>49m | claude |
-| T5 | **A rendered digest.md of important events, report counts of wakes and slow settles, and a skip flag on notes** | [`full-digest-skip`](design-full-digest-skip.md)<br>[Sketch](decision-full-digest-skip.md) | darn · light | Describe | neve | `B [2]` | 1h<br>1h | report, board, dobby, docs |
+| T1 | **Trial: a Landlock layout that keeps an area agent from changing what its next Claude session loads**<br>• Measure what Claude Code reads and writes in an account directory, and find the grant set or layout that stops an area agent swapping the settings.json and plugins links<br>• `darn: writer fable[high]` | [`area-account-dir-trial`](design-area-account-dir-trial.md) | darn · research | Code-Bouncer | neve | `B [2]` | 50m<br>50m | claude |
+| T5 | **A rendered digest.md of important events, report counts of wakes and slow settles, and a skip flag on notes** | [`full-digest-skip`](design-full-digest-skip.md)<br>[Sketch](decision-full-digest-skip.md) | darn · light | PR-Review | neve | `B [2]` | 1h<br>1h | report, board, dobby, docs |
 | T6 | **At full the arbiter rules closed-scope decision findings and grants one extra round at the hard cap** | [`full-arbiter-rulings`](design-full-arbiter-rulings.md)<br>[Sketch](decision-full-arbiter-rulings.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 1h<br>1h | arbiter, burler, loom, shed, stencil, batten |
 
 ### Layer A (1)
@@ -148,19 +148,19 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B2 |  | **Root-mode .NET farm test fails on septim: newuidmap may not write uid_map** | [`farm-rootmode-uidmap-refused`](design-farm-rootmode-uidmap-refused.md) |  | 2h<br>53m | farm, gate, testkit, dotnet |
+| B2 |  | **Root-mode .NET farm test fails on septim: newuidmap may not write uid_map** | [`farm-rootmode-uidmap-refused`](design-farm-rootmode-uidmap-refused.md) |  | 2h<br>54m | farm, gate, testkit, dotnet |
 | B3 |  | **Eleven TestArea subtests in internal/areacli failed a landing gate and passed on a second run** | [`areacli-testarea-landing-flake`](design-areacli-testarea-landing-flake.md) |  | 1h<br>1h | gate |
 | B4 |  | **TestWaiters_DescribeEveryWaiterWhoseTicketIsHeld and TestAcquireWithin failed a landing gate and passed on a second run** | [`gateslot-kwinplace-landing-flake`](design-gateslot-kwinplace-landing-flake.md) |  | 1h<br>1h | gate |
-| B5 |  | **A build refusal rerun on local slots turns void after buildDone, so a later SharedBuild tier runs without its build** | [`farm-rerun-void-skips-build`](design-farm-rerun-void-skips-build.md) |  | 52m<br>52m | gate, farm |
-| B6 |  | **Two hubs paired with one farm under different gate.farm.slots replace each other's server** | [`farm-hubs-slots-replace-server`](design-farm-hubs-slots-replace-server.md) |  | 52m<br>52m | farm, gate |
-| B7 |  | **lym report landed --extract spins at full CPU and writes nothing** | [`report-landed-extract-hangs`](design-report-landed-extract-hangs.md) |  | 52m<br>52m | report |
+| B5 |  | **A build refusal rerun on local slots turns void after buildDone, so a later SharedBuild tier runs without its build** | [`farm-rerun-void-skips-build`](design-farm-rerun-void-skips-build.md) |  | 53m<br>53m | gate, farm |
+| B6 |  | **Two hubs paired with one farm under different gate.farm.slots replace each other's server** | [`farm-hubs-slots-replace-server`](design-farm-hubs-slots-replace-server.md) |  | 53m<br>53m | farm, gate |
+| B7 |  | **lym report landed --extract spins at full CPU and writes nothing** | [`report-landed-extract-hangs`](design-report-landed-extract-hangs.md) |  | 53m<br>53m | report |
 | B8 |  | **lym config --set key="" stores two quote characters instead of an empty value** | [`config-set-empty-string-quotes`](design-config-set-empty-string-quotes.md) |  | 27m<br>27m | cli |
 
 ### Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Wait: quarry tags v0.5.0 with its Python glyph alphabet** | [`quarry-v050-tagged`](design-quarry-v050-tagged.md) |  | 37m<br>37m | quarry |
+| E2 |  | **Wait: quarry tags v0.5.0 with its Python glyph alphabet** | [`quarry-v050-tagged`](design-quarry-v050-tagged.md) |  | 38m<br>38m | quarry |
 
 ### Features (2)
 

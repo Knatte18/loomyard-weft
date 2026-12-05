@@ -1,6 +1,6 @@
 # A rendered digest.md of important events, report counts of wakes and slow settles, and a skip flag on notes
 
-`full-digest-skip` · Task · feature, report, board, dobby, docs · running · Describe
+`full-digest-skip` · Task · feature, report, board, dobby, docs · running · PR-Review
 
 Decision record: [Sketch](decision-full-digest-skip.md)
 
