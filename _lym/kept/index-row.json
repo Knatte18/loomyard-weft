@@ -1,0 +1,16 @@
+{
+  "slug": "areacli-testarea-landing-flake",
+  "handle": "T22",
+  "title": "Eleven TestArea subtests in internal/areacli failed a landing gate and passed on a second run",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "9f88558b2ba22aed2e85d63eff2b0a664cbafccd",
+  "landing_time": "2026-12-05T16:46:09Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
