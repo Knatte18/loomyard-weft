@@ -1,0 +1,21 @@
+{
+  "verdict": "resume",
+  "reason": "The cause is `decision` at round 2. The one decision finding is F1. It carries round 1's F6: the role does not reach the board entry's aim of about half the bytes.\nThe decision record holds only the Goal. The board entry's own rule renders each request pointer when its key is on or may be set per task.\nAll four request keys may be set per task, so every pointer renders on every hub, and the diff cannot reach the aim without breaking that rule.\nThe Bounds call the halving an aim (\"about half\"). Their binding rule is that nothing an orch must do is lost, and the review found that rule kept.\nMy rulings are open. I ruled F1 the same way attempt 1 ruled F6: accept the reached size. That keeps the task within the entry's goal and leaves no fixer work.\nThe scope is closed, so no decision was recorded.\nRound 2 holds no open BLOCKING finding. Its review is APPROVED and the judge's verdict is CONVERGED. The escalation reads live_red false and unreadable false.\nSo the ruling leaves no fixer work, and I closed the segment with an accept, which the verb took.\nOne thing is left for the landing writer, under `_lym/` where I may not edit: the review's Rejected section notes that `_lym/landing/summary.md` still names the old test TestRoleRequestKeys_NameATaskSettableKeyForEveryRequest and its \"a task may set\" claim. F9's fix renamed that test, so the writer should correct the summary before landing.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept orch-role-render-active --why \"Arbiter ruling on F1 (decision, carries round 1's F6): accept the reached role size (orch-role.md 44,672 to 36,553 bytes, role-autonomy.md 22,472 to 20,545 bytes before rows are left out), which the board entry's own rule to render a request pointer when its key may be set per task makes the most this change can cut; the Bounds give the halving as an aim, and further cuts go to a new task. The ruling leaves no fixer work; round 2 holds no open BLOCKING finding, its live gate is green, and the judge's verdict is CONVERGED.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/orch-role-render-active/_lym/shed/orch-role-render-active/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/orch-role-render-active/_lym/shed/orch-role-render-active/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step orch-role-render-active --until-stop --arbiter-attempt 2",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Accept the reached size (orch-role.md 44,672 to 36,553 bytes, role-autonomy.md 22,472 to 20,545 bytes before rows are left out), which the board entry's own per-task pointer rule caps; the half-the-bytes figure is an aim, not a requirement.",
+      "follow_up": "File a board note for a new task that cuts the role further, such as a per-task signal that renders a request pointer only for a run that sets its key."
+    }
+  ]
+}
