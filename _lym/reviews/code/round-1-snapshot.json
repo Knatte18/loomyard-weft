@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "192bcceb47e81a24c560387e461f7e42c77bf6ea",
+  "added_decisions": [
+    {
+      "title": "Account links an agent can replace stay inside the area",
+      "digest": "144efc567c2da98afdb2379163384d6d4dcf2b4f111b8a091aa39848e3f1a200"
+    }
+  ]
+}
