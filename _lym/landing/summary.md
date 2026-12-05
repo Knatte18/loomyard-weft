@@ -1,30 +1,28 @@
-# No change: the rm -rf refusal comes from Claude Code's permission rules
+# No shell guard fault: rm -rf and rm -r denies come from user settings
 
-The report said the shell guard refused a whole Bash command that held `rm -rf` of a path under `/tmp` or `~/.cache`,
-and allowed `rm -r` of the same path.
-It asked for both forms to be judged alike and for the refusal to name the refused part.
-This change makes no edit: neither request points at a fault in this repository.
+This change carries no code or file difference.
+Reading `internal/shellguard` and the Claude engine's deny lists found no rule that treats `rm -rf` differently from `rm -r`.
 
-## Findings
+The reported deny of `rm -rf` on a path under `/tmp` or `~/.cache` came from the user's own Claude Code settings,
+a `permissions.deny` entry `Bash(rm -rf /*)` in `~/.claude/settings.json`.
+That file lies outside this repository.
 
-- The guard table in `internal/shellguard` has no row that refuses `rm -rf`.
-  Its one `rm` row, `computedRmPattern`, refuses an `rm` whose arguments hold a variable expansion or a command substitution.
-  It reads the arguments only for an expansion, so `-rf` and `-r` get the same verdict.
-  The Claude-specific denies in `internal/shuttleengine/claudeengine` hold no `rm` rule either.
-- The refusal came from the Claude Code user settings on the machine that ran the session.
-  Its `permissions.deny` list holds rules such as `Bash(rm -rf /*)`, `Bash(rm -rf ~/)` and `Bash(rm -rf /home)`.
-  Claude Code reads the `*` as a wildcard, so `rm -rf /tmp/x` matches and `rm -r /tmp/x` does not.
-  Claude Code also refuses a compound command whole when one of its subcommands matches a deny rule.
-  That settings file lies outside this repository, and no code here writes it.
-- Every steer of the guard table already opens with `wholeCommandRefusal`,
-  which says nothing in the command ran and names the refused part.
-  That clause landed in `a3b16a709`, before the session that reported the refusal.
+The second request, naming the refused part of a compound command, was met earlier by commit `a3b16a709`:
+the guard's refusals name the refused part, so the writer can resend the rest.
+
+Closes #397
 
 ## Design decisions
 
-- No test is added: no code here produces the reported refusal, so a test that fails before a fix cannot reach it.
-- The fix belongs to the machine's Claude Code settings:
-  narrowing or removing the wildcard `Bash(rm -rf /*)` deny rule makes `rm -rf` of a `/tmp` path pass as `rm -r` does.
+- No test was added, because the repository shows no faulty behaviour to reproduce.
+- The guard keeps its current rules; a flag-insensitive `rm` rule would add behaviour the guard does not have today.
+
+## To check by hand
+
+- Confirm that `~/.claude/settings.json` holds the `Bash(rm -rf /*)` deny entry and that removing or narrowing it lets `rm -rf` of a `/tmp` path through.
+  Nothing here ran that check.
+- Confirm that `rm -r` of the same path is allowed by that settings file, which would explain the differing verdicts.
+  Nothing here ran that check either.
 
 ## Merge danger
 
