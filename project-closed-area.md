@@ -72,4 +72,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Entry | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| T12 | **One per-hub switch, area.enabled, chooses area or no area**<br>• off by default now, on once the area is ready | [`area-enabled-switch`](design-area-enabled-switch.md) |  | 59m<br>59m | config, reed, cwd |
+| T12 | **One per-hub switch, area.enabled, chooses area or no area**<br>• off by default now, on once the area is ready | [`area-enabled-switch`](design-area-enabled-switch.md) |  | 1h<br>1h | config, reed, cwd |
