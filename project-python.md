@@ -35,7 +35,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **A run strips the outputs of a Jupyter notebook the operator asked it to edit** | [`notebook-strip-outputs`](design-notebook-strip-outputs.md) | darn · solid | Darn-Write | neve | `B [2]` | 48m<br>27m | gate, landing |
+| T9 | **A run strips the outputs of a Jupyter notebook the operator asked it to edit** | [`notebook-strip-outputs`](design-notebook-strip-outputs.md) | darn · solid | Darn-Write | neve | `B [2]` | 49m<br>28m | gate, landing |
 
 ## Layer B (1)
 
