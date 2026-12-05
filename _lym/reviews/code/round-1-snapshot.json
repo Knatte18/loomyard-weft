@@ -11,5 +11,6 @@
       "title": "No bug fixed: overtaken by bbfccc5a6, no code or test change",
       "digest": "198d6dcf817537349971e6d33db9263c93665a61ea7a22466fc58b611d9ee5a7"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
