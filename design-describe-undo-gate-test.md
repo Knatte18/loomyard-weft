@@ -1,6 +1,6 @@
 # No test shows describeEntry swapping in the undo clean gate on a dirty worktree
 
-`describe-undo-gate-test` · Task · enhancement, shed, loom · running · Drift-Baseline
+`describe-undo-gate-test` · Task · enhancement, shed, loom · running · Darn-Write
 
 Follow-up the arbiter of `finalize-uncommitted-leftover` left open when it accepted that run's fix (`ecab34bae`).
 
