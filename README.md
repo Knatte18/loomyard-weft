@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-05 10:09 UTC; every age below is as of then.
+Rendered 2026-12-05 10:10 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -54,17 +54,12 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Dobby trims the Go build cache by itself** | [`gocache-trim-auto`](design-gocache-trim-auto.md) | darn · light | Darn-Write | neve | `B [2]` | 3m<br>3m | dobby, cleanup |
 
-### Ready (1)
+### Ready (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **An interrupted compact leaves the orch watcher stuck in compacting** | [`orch-compact-interrupt-stuck`](design-orch-compact-interrupt-stuck.md) | darn · light |  | 1 |  | 1m<br>1m | orch |
-
-### Draft (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | `draft` **Card gate runs tier0 only and passes over a broken integration test** | [`card-gate-tier0-only`](design-card-gate-tier0-only.md) | darn · light |  |  |  | 3m<br>3m | webster, gate, loom |
+| T3 | **Card gate runs tier0 only and passes over a broken integration test** | [`card-gate-tier0-only`](design-card-gate-tier0-only.md) | darn · light |  | 2 |  | 3m<br>3m | webster, gate, loom |
 
 ### Research (2)
 
