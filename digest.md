@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T18:32:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T18:32:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 tmuxrec-session-ends-flake
 
+- 12-05 18:32 board-write by ly:orch: changed T3 tmuxrec-session-ends-flake: released, status draft → none
 - 12-05 18:32 board-write by ly:orch: changed T3 tmuxrec-session-ends-flake: profile none → light
 - 12-05 18:32 board-write by ly:orch: changed T3 tmuxrec-session-ends-flake: handle B1 → T3, kind note → task, status none → draft
 - 12-05 18:32 board-write by ly:orch: created B1 tmuxrec-session-ends-flake (note)
