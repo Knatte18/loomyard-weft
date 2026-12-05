@@ -1,0 +1,90 @@
+diff --git a/contracts/orchrole/role-autonomy.md b/contracts/orchrole/role-autonomy.md
+index 64e21577b..0f01bd293 100644
+--- a/contracts/orchrole/role-autonomy.md
++++ b/contracts/orchrole/role-autonomy.md
+@@ -241,9 +241,10 @@ since it lists every covered note it does not hold as due by then: take it here
+   Release the project once each of those members qualifies under this section;
+   until then, and while the project has a run status, the whole project waits.
+   A project with a parked draft member waits too, since its release refuses the whole write.
+-- After each release, post one line opening `[operator] released <slug>:` naming the notes the task bundles,
++- After each release, report one line in your pane opening `released <slug>:` naming the notes the task bundles,
+   or saying a draft task was released.
+   For a project's release, `<slug>` is the project's, and the line names the members released.
++  It is a status line, so it never opens with `[operator]` and never goes to Slack, as Reaching Slack says.
+ - Every one of these writes carries a `why` naming the notes bundled, the draft task or the project,
+   and the rule that made the release.
+ 
+@@ -304,7 +305,9 @@ and `lym beam land <slug>` waits for the operator's word too.
+ 
+ ## Reaching Slack
+ 
+-Post each knock-off relay, held line, released line, merge-ready and split-ready notice
+-to `<shortname>:SLACK` with `lym creel post` as well,
++Slack carries only the lines that ask the operator to act: a knock-off relay, a held line, a split-ready and a merge-ready notice.
++Post each of them to `<shortname>:SLACK` with `lym creel post` as well,
+ so the hook's filter on turn replies never loses one.
+ Send one relay per turn, and open that turn's reply with it.
++Report every status line in your pane only, a released line included:
++it never opens with `[operator]` and never goes to `<shortname>:SLACK`.
+diff --git a/contracts/orchrole/role-slack.md b/contracts/orchrole/role-slack.md
+index e5d7d18fb..dd99ecfb8 100644
+--- a/contracts/orchrole/role-slack.md
++++ b/contracts/orchrole/role-slack.md
+@@ -19,6 +19,8 @@ While the presence is `slack` and your button is on, lym posts the final reply o
+ so you need not track the presence.
+ `role-autonomy.md` is the exception while your autonomy is `halts` or `full`: lym then posts only a reply that opens with `[operator]`.
+ While the presence is slack, open every reply meant for the operator with `[operator]`, whatever your autonomy.
++While your autonomy is `halts` or `full`, a status line, such as a released line, is not meant for the operator:
++it stays in your pane, as Reaching Slack in `role-autonomy.md` says.
+ To send anything else to Slack, such as when the operator asks for something to be sent there, post it to `<shortname>:SLACK` with `lym creel post`.
+ 
+ Post to an orch on another machine with `lym creel post <machine>::<name> "<text>"` while your slack button is on.
+diff --git a/contracts/orchrole/role-triage.md b/contracts/orchrole/role-triage.md
+index dd84c6254..e472c51d8 100644
+--- a/contracts/orchrole/role-triage.md
++++ b/contracts/orchrole/role-triage.md
+@@ -30,7 +30,8 @@ at `full` you bundle the notes into darn tasks and release them yourself; below
+ - Its `depends_on` names the tasks the `depends_on` rule of Releasing notes in `role-autonomy.md` names.
+ - It stays in the project of the kept note, or the project the hub's board rules name for bundled fixes.
+ - Then release it, on its own or through its project, as the release rule of Releasing notes says.
+-- After the release, post one line opening `[operator] released <slug>:` naming the notes the task bundles.
++- After the release, report one line in your pane opening `released <slug>:` naming the notes the task bundles.
++  It never opens with `[operator]` and never goes to Slack, as Reaching Slack in `role-autonomy.md` says.
+ - Every one of these writes carries a `why` naming the notes bundled and the rule that made the task.
+ - A note you leave out of every bundle because it needs much manual input from the operator, or is not for now,
+   gets its reason set with `lym board upsert '{"slug":"<slug>","triage_skip":"<reason>"}'`.
+diff --git a/internal/creelengine/slackpost.go b/internal/creelengine/slackpost.go
+index 50fb3c824..efc9542cb 100644
+--- a/internal/creelengine/slackpost.go
++++ b/internal/creelengine/slackpost.go
+@@ -24,8 +24,6 @@ const (
+ 	KnockOffPhrase = "knock-off"
+ 	// HeldPhrase names a held run.
+ 	HeldPhrase = "held"
+-	// ReleasedPhrase names a released run.
+-	ReleasedPhrase = "released"
+ 	// MergeReadyPhrase names a beam ready to merge.
+ 	MergeReadyPhrase = "merge ready"
+ 	// SplitReadyPhrase names a split ready for approval.
+@@ -36,8 +34,7 @@ const (
+ 
+ // slackKindPhrases are the kind phrases that follow OperatorMarker, each one or more words, before the entry's slug.
+ var slackKindPhrases = [][]string{
+-	strings.Fields(KnockOffPhrase), strings.Fields(HeldPhrase), strings.Fields(ReleasedPhrase),
+-	strings.Fields(MergeReadyPhrase), strings.Fields(SplitReadyPhrase), strings.Fields(LegacyKnockOffPhrase),
++	strings.Fields(KnockOffPhrase), strings.Fields(HeldPhrase), strings.Fields(MergeReadyPhrase), strings.Fields(SplitReadyPhrase), strings.Fields(LegacyKnockOffPhrase),
+ }
+ 
+ // slackRelayCheck asks the bridge about a post from sender to receiver when receiver is this hub's Slack relay program.
+diff --git a/internal/creelengine/slackpost_test.go b/internal/creelengine/slackpost_test.go
+index 81f761a4d..012f662d0 100644
+--- a/internal/creelengine/slackpost_test.go
++++ b/internal/creelengine/slackpost_test.go
+@@ -19,7 +19,6 @@ func TestOpeningSlug(t *testing.T) {
+ 		{"KnockOff", "[operator] knock-off fix-login Build/3: the gate failed", "fix-login"},
+ 		{"KnockOffUnkeyed", "[operator] knock-off fix-login: scope change", "fix-login"},
+ 		{"Held", "[operator] held fix-login: waits for you", "fix-login"},
+-		{"Released", "[operator] released fix-login: bundles B1, B2", "fix-login"},
+ 		{"MergeReady", "[operator] merge ready fix-login: https://example/pr/1", "fix-login"},
+ 		{"SplitReady", "[operator] split ready fix-login: attach", "fix-login"},
+ 		{"SlugOnFirstLine", "[operator] merge ready fix-login\nsecond line", "fix-login"},
