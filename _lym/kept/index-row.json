@@ -1,0 +1,16 @@
+{
+  "slug": "shellguard-rm-rf-vs-rm-r",
+  "handle": "T1",
+  "title": "Shell guard denies rm -rf of a tmp path whole but allows rm -r",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "94961d2fd4a48359d6844f9771c91f5df7585439",
+  "landing_time": "2026-12-05T14:14:46Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
