@@ -27,6 +27,12 @@ Where a run still meets the refusal, it names the config key to add and the way 
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-05): Refuse only a hub that declares tiers but no tier0; a zero-tier hub keeps its lints-only path
+
+Decision: Take the narrower option. Preflight refuses a loom run only when the hub declares gate tiers but no gate.tiers.tier0, naming the lym config gate --set command as its way forward. A hub with no tiers at all keeps starting runs, as gateslot's fresh-hub rule says, and no fixture changes for it. Reword the lym gate test refusal so it names gate.tiers.tier0 and the set command, and tells a non-prime agent to report status FAILED naming the missing key to its parent and never fall back to raw test runs.
+
+Rationale: Refusing zero-tier hubs would undo a deliberate documented rule and touch many fixtures; the improved refusal text covers the zero-tier case's agents.
+
 ## Constraints
 
 ## Auto-mode assumptions
