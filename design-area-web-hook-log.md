@@ -1,6 +1,6 @@
 # Hooks log every web search and fetch with its session and run
 
-`area-web-hook-log` · Task · feature, shuttle, claude · draft
+`area-web-hook-log` · Task · feature, shuttle, claude
 
 Depends on: [`area-session-folders`](design-area-session-folders.md)
 
