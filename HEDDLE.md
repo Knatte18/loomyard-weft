@@ -457,13 +457,6 @@ Appended to the system prompt of every orch session at its launch.
 - OSL-1046 (`osl46`): Cortex XDR holds each new binary about 10 s and scans every file opened; no LoomYard development there.
 - Hub-to-hub mail goes through creel.
 - Sandbox hubs, PR review off, the orch drives them: `lyt` general trials, `cs` C# only, `sbone` one-repository trials.
-
-## Slack carries only what needs the operator (operator, 2026-12-05)
-
-- Slack gets only a line that asks the operator to act: a severe halt (a knock-off once `full-knock-off` lands), a held run, a split ready or a merge ready.
-- A status line, such as a release, a landing or a filed note, never opens with `[operator]` and never goes to `<shortname>:SLACK`;
-  report it in the pane reply alone.
-- This overrides `role-autonomy.md`'s released line and its Reaching Slack section until lym ships the change.
 ```
 
 #### `orch-operator-rules`
