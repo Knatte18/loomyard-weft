@@ -2,7 +2,7 @@
 
 `language-literal-sweep` · Task · enhancement, gate, webster, weaver, friction
 
-Depends on: [`csharp-seeds-by-plan-kind`](design-csharp-seeds-by-plan-kind.md)
+Depends on: [`csharp-seeds-by-plan-kind`](design-csharp-seeds-by-plan-kind.md), [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md)
 
 ## Seen (orch, 2026-12-05)
 
