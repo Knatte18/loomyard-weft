@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:30:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:31:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## pytest-counter
+
+- 12-05 14:31 run-start by ly:DOBBY: started the run's first pass
+- 12-05 14:28 run-start by ly:DOBBY: started the run's first pass
+- 12-05 14:27 settle by ly:orch: hold lift
+- 12-05 14:27 board-write by ly:orch: changed T15 pytest-counter: status running · Weave · Weaver → none
+- 12-05 13:28 settle by ly:orch: hold: operator 2026-12-05 stopped the python project until the language-as-config design lands; this run had already started when its task went back to draft, because operator stopped P1 python work until language-as-config lands
+- 12-05 13:13 board-write by ly:orch: changed T15 pytest-counter: status running · Plan-Write → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
+- 12-05 13:11 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:33 board-write by ly:orch: changed T15 pytest-counter: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
 
 ## T28 machinecost-landlock-cost
 
@@ -56,16 +67,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:24 board-write by ly:orch: changed T14 beam-start-kills-own-orch: handle B3 → T14, kind note → task, status none → draft
 - 12-05 14:24 board-write by ly:orch: changed B3 beam-start-kills-own-orch: body, title
 - 12-05 14:22 board-write by ly:orch: created B3 beam-start-kills-own-orch (note); merged B3 reed-agent-misses-creel-mail into beam-start-kills-own-orch
-
-## pytest-counter
-
-- 12-05 14:28 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:27 settle by ly:orch: hold lift
-- 12-05 14:27 board-write by ly:orch: changed T15 pytest-counter: status running · Weave · Weaver → none
-- 12-05 13:28 settle by ly:orch: hold: operator 2026-12-05 stopped the python project until the language-as-config design lands; this run had already started when its task went back to draft, because operator stopped P1 python work until language-as-config lands
-- 12-05 13:13 board-write by ly:orch: changed T15 pytest-counter: status running · Plan-Write → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
-- 12-05 13:11 run-start by ly:DOBBY: started the run's first pass
-- 12-05 12:33 board-write by ly:orch: changed T15 pytest-counter: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
 
 ## T9 language-table
 
