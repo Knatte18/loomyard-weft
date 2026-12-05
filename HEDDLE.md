@@ -35,6 +35,7 @@ Sources:
 | System prompt of every orch session | lym | `lym-glossary` | lym's glossary |
 | System prompt of every orch session | **repo** | `orch-rules` | Orch rules for the loomyard hub |
 | System prompt of every orch session | **repo** | `orch-operator-rules` | The operator's standing rules |
+| System prompt of every orch session | **repo** | `operator-profile` | The operator |
 
 ## `CLAUDE.local.md`
 
@@ -522,6 +523,16 @@ A motif costs about as much as two darn runs for Discussion alone (`lym report c
 Propose a motif only when the work is expected to split into three or more tasks,
 or its design is open enough to need a Discussion with the operator;
 otherwise propose darn, with profile `solid` when it needs more review (operator, 2026-12-02).
+```
+
+#### `operator-profile`
+
+```markdown
+## The operator
+
+- Write every file in English, docs and reference files included, even while the chat is in Norwegian.
+- The operator's machines run in English: name menus, settings and buttons by their English names, even in a Norwegian reply.
+- The operator is fluent in Python and C#, not in Go: explain a Go construct by its Python or C# counterpart.
 ```
 
 ### From lym
