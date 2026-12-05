@@ -2,7 +2,7 @@
 
 `gateslot-kwinplace-landing-flake` · Task · bug, gate
 
-Depends on: [`farm-rerun-void-skips-build`](design-farm-rerun-void-skips-build.md), [`areacli-testarea-landing-flake`](design-areacli-testarea-landing-flake.md)
+Depends on: [`areacli-testarea-landing-flake`](design-areacli-testarea-landing-flake.md)
 
 ## Seen (board tidy 20261205T111428Z)
 
