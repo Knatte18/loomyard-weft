@@ -1,0 +1,143 @@
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index e4fea72e1..dd0d4ac9b 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -29,6 +29,8 @@
+ // Beside it, at the same stem with `.yaml`, a Waiter record describes the wait:
+ // its priority, tier, gate key and slot count.
+ // Pool.Waiters lists the waiters whose ticket is held.
++// A probe of a ticket, a slot or the drain lock takes a shared lock, which only a holder's exclusive lock refuses.
++// Concurrent probes therefore never read each other as a waiter or a holder.
+ // While a higher ticket's lock is held, a lower acquirer takes no slot and no drain lock, even with a slot free,
+ // and a lower multi-slot acquire that holds the drain lock and only part of its slots releases them all and waits again.
+ // A rank-0 ticket outranks nobody, since a waiter is outranked only by a ticket of a rank above its own.
+diff --git a/internal/gateslot/pool.go b/internal/gateslot/pool.go
+index 8f083367a..ebe38cacf 100644
+--- a/internal/gateslot/pool.go
++++ b/internal/gateslot/pool.go
+@@ -479,9 +479,10 @@ func (p *Pool) Inherited(slot string) bool {
+ 	return err == nil && held
+ }
+ 
+-// lockIsHeld reports whether another holder has lockPath locked; a lock it can take is released at once.
++// lockIsHeld reports whether a holder has lockPath locked exclusively.
++// It probes with a shared lock, released at once, so a concurrent probe never reads as a holder.
+ func lockIsHeld(lockPath string) (bool, error) {
+-	fileLock, free, err := lock.TryAcquireWriteLock(lockPath)
++	fileLock, free, err := lock.TryAcquireReadLock(lockPath)
+ 	if err != nil {
+ 		return false, err
+ 	}
+diff --git a/internal/gateslot/priority.go b/internal/gateslot/priority.go
+index 550d095a6..080865002 100644
+--- a/internal/gateslot/priority.go
++++ b/internal/gateslot/priority.go
+@@ -182,8 +182,11 @@ func (p *Pool) outranked(priority Priority) (bool, error) {
+ }
+ 
+ // heldTickets returns the queue tickets whose lock a waiter holds, in name order.
++// It probes each ticket with a shared lock, which a waiter's exclusive lock refuses and another probe's does not.
++// Concurrent probes therefore never count each other as waiters.
+ // A ticket file of any rank that no process holds is removed with its description once it is older than staleTicketAge,
+ // so a crashed waiter counts as ahead of nobody.
++// A file the probe's own lock created again, because its waiter dropped the ticket after the listing, is removed at once.
+ func (p *Pool) heldTickets() ([]heldTicket, error) {
+ 	entries, err := os.ReadDir(p.queueDir())
+ 	if errors.Is(err, os.ErrNotExist) {
+@@ -203,7 +206,14 @@ func (p *Pool) heldTickets() ([]heldTicket, error) {
+ 			continue
+ 		}
+ 		path := filepath.Join(p.queueDir(), entry.Name())
+-		fileLock, free, err := lock.TryAcquireWriteLock(path)
++		listed, err := os.Stat(path)
++		if errors.Is(err, os.ErrNotExist) {
++			continue
++		}
++		if err != nil {
++			return nil, fmt.Errorf("read gate queue ticket: %w", err)
++		}
++		fileLock, free, err := lock.TryAcquireReadLock(path)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+@@ -211,8 +221,14 @@ func (p *Pool) heldTickets() ([]heldTicket, error) {
+ 			tickets = append(tickets, heldTicket{path: path, rank: Priority(ranked)})
+ 			continue
+ 		}
++		// Taking the lock creates a file that is gone.
++		// A file other than the listed one, or one with a different modification time, is therefore the probe's own.
++		// The modification time is compared too because the filesystem may reuse the freed inode number,
++		// and a ticket is never written after it is created, so a live ticket's modification time does not change.
++		locked, err := os.Stat(path)
++		recreated := err == nil && (!os.SameFile(listed, locked) || !locked.ModTime().Equal(listed.ModTime()))
+ 		// The file is removed while the probe holds its lock, so no waiter can be holding it meanwhile.
+-		if info, err := entry.Info(); err == nil && time.Since(info.ModTime()) > staleTicketAge {
++		if recreated || time.Since(listed.ModTime()) > staleTicketAge {
+ 			if err := errors.Join(removeIfPresent(waiterPath(path)), removeIfPresent(path)); err != nil {
+ 				logger.Warn("gate slot: could not remove a stale queue ticket", "ticket", path, "cause", err)
+ 			}
+diff --git a/internal/gateslot/priority_test.go b/internal/gateslot/priority_test.go
+index 464829db2..213c2a303 100644
+--- a/internal/gateslot/priority_test.go
++++ b/internal/gateslot/priority_test.go
+@@ -14,6 +14,7 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -135,6 +136,12 @@ func TestWaiters_DescribeEveryWaiterWhoseTicketIsHeld(t *testing.T) {
+ 			t.Fatal(err)
+ 		}
+ 	}
++	// A concurrent probe of the queue holds the crashed waiter's ticket throughout, and still describes no waiter.
++	probe, probed, err := lock.TryAcquireReadLock(crashed)
++	if err != nil || !probed {
++		t.Fatalf("TryAcquireReadLock(%s) = %v, %v; want the probe's shared lock", crashed, probed, err)
++	}
++	t.Cleanup(func() { _ = probe.Release() })
+ 
+ 	waiting := acquireSlotsAsync(shortContext(t), pool, Holder{Site: "other", Tier: "tier1", GateKey: "finalize"}, 1)
+ 	var waiters []Waiter
+diff --git a/internal/kwinplace/runner_test.go b/internal/kwinplace/runner_test.go
+index 85f5fdc65..92e819471 100644
+--- a/internal/kwinplace/runner_test.go
++++ b/internal/kwinplace/runner_test.go
+@@ -592,9 +592,17 @@ func TestAcquireWithin(t *testing.T) {
+ 	}
+ 
+ 	holder := hold()
+-	got, taken, err := acquireWithin(t.Context(), path, 20*time.Millisecond, counted)
+-	if got != nil || taken || err != nil || calls.Load() != 1 {
+-		t.Fatalf("acquireWithin() over a held lock = %v, %v, %v after %d calls; want not taken after 1", got, taken, err, calls.Load())
++	// The bound can pass before the call starts, so its count is read once the call has returned.
++	var givenUpCalls atomic.Int32
++	givenUpReturned := make(chan struct{}, 2)
++	givenUp := func(path string) (*lock.FileLock, error) {
++		givenUpCalls.Add(1)
++		defer func() { givenUpReturned <- struct{}{} }()
++		return lock.AcquireWriteLock(path)
++	}
++	got, taken, err := acquireWithin(t.Context(), path, 20*time.Millisecond, givenUp)
++	if got != nil || taken || err != nil {
++		t.Fatalf("acquireWithin() over a held lock = %v, %v, %v; want not taken", got, taken, err)
+ 	}
+ 
+ 	cancelled, cancel := context.WithCancel(t.Context())
+@@ -611,6 +619,14 @@ func TestAcquireWithin(t *testing.T) {
+ 		t.Fatalf("acquireWithin() after the release = %v, %v; want taken, so the abandoned call let go", taken, err)
+ 	}
+ 	got.Release()
++	select {
++	case <-givenUpReturned:
++	case <-time.After(time.Minute):
++		t.Fatal("acquireWithin() over a held lock never returned from its acquire call")
++	}
++	if n := givenUpCalls.Load(); n != 1 {
++		t.Errorf("acquireWithin() over a held lock made %d acquire calls; want 1", n)
++	}
+ 
+ 	holder = hold()
+ 	calls.Store(0)
