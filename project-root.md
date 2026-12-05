@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-05 14:35 UTC; every age below is as of then.
+Rendered 2026-12-05 14:36 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -16,7 +16,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Reading a long gate target list still costs the second symptom of issue #394** | [`gate-target-list-read-cost`](design-gate-target-list-read-cost.md) | darn · light | halted · Finalize | neve | `B [2]` | 3h<br>1h | gate |
 | T6 | **Research entry leaves unclear who runs trial programs and from where** | [`research-entry-who-runs-trials`](design-research-entry-who-runs-trials.md) | darn · light | landing · Finalize | neve | `B [2]` | 28m<br>28m | stencil, shuttle, process |
-| T14 | **lym beam start relaunching the orch from the orch's own pane leaves the hub with no orch** | [`beam-start-kills-own-orch`](design-beam-start-kills-own-orch.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 13m<br>11m | orch, reed |
+| T14 | **lym beam start relaunching the orch from the orch's own pane leaves the hub with no orch** | [`beam-start-kills-own-orch`](design-beam-start-kills-own-orch.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 14m<br>11m | orch, reed |
 | T25 | **Finalize blocks on an uncommitted edit a review agent left, and no role of the run may commit or drop it** | [`finalize-uncommitted-leftover`](design-finalize-uncommitted-leftover.md) | darn · solid | Darn-Write | neve | `B [2]` | 1h<br>43m | landing, shed, burler |
 
 ## Layer A (2)
@@ -24,7 +24,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T13 | **Measure farm run time before and after the shared build store** | [`farm-build-store-timing`](design-farm-build-store-timing.md) | darn · research | T2 |  |  | 3h<br>1h | farm, gate |
-| T24 | **lym gate test refuses every call when the hub declares no gate.tiers.tier0** | [`gate-test-refuses-without-tier0`](design-gate-test-refuses-without-tier0.md) | darn · light | T2 |  |  | 1h<br>15m | gate, burler |
+| T24 | **lym gate test refuses every call when the hub declares no gate.tiers.tier0** | [`gate-test-refuses-without-tier0`](design-gate-test-refuses-without-tier0.md) | darn · light | T2 |  |  | 1h<br>16m | gate, burler |
 
 ## Layer B (1)
 
