@@ -18,5 +18,6 @@
       "title": "The orch keeps depends_on; the triage agent releases only a task that needs none",
       "digest": "ba275ab7a3d10e079704d0009450287e102dc8b3c4168f1b2382f9e6b4036284"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
