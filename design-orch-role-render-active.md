@@ -2,7 +2,7 @@
 
 `orch-role-render-active` · Task · enhancement, orch, config
 
-Depends on: [`orch-resume-skips-role-inject`](design-orch-resume-skips-role-inject.md), [`slack-action-lines-only`](design-slack-action-lines-only.md), [`full-triage-agent`](design-full-triage-agent.md)
+Depends on: [`orch-resume-skips-role-inject`](design-orch-resume-skips-role-inject.md), [`full-triage-agent`](design-full-triage-agent.md)
 
 ## What was seen
 

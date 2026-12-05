@@ -284,30 +284,6 @@
       "record_body_sha256": "459b59ec2a6e1e88546b5fc1c930ecc4e042b6d5926d567bad2e6d37b026f69f"
     },
     {
-      "id": 2340,
-      "handle": "T4",
-      "slug": "slack-action-lines-only",
-      "title": "Slack carries only lines that ask the operator to act, never release or other status lines",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "orch",
-        "slack",
-        "stencil"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (operator, 2026-12-05)\n\nUnder full autonomy the orch posts every release line to Slack, opening `[operator] released`, and the relay forwards every orch reply that opens `[operator]`.\nThe operator's phone gets far too much: Slack is to carry only what asks the operator to act.\n\n## Decision\n\n- Slack gets a severe halt (a knock-off), a held run, a split ready and a merge ready, and nothing else.\n- The released line, and any other status line, is reported in the orch's pane only: it never opens `[operator]` and is never posted to `\u003cshortname\u003e:SLACK`.\n- Change the orch's autonomy and triage texts (Releasing notes, Reaching Slack, the full-stamped triage steps) and any stencil or doc that tells the orch to post a released line, and keep the relay's `[operator]` filter for the action lines.\n- Remove the matching section of the loomyard hub's orch rules (heddle `orch-rules`) once this lands.",
-      "status": "done",
-      "created": "2026-12-05T12:23:58Z",
-      "revised": "2026-12-05T13:22:39Z",
-      "released": "2026-12-05T12:24:01Z",
-      "profile": "light",
-      "project": "autonomy"
-    },
-    {
       "id": 2342,
       "handle": "T11",
       "slug": "spawn-fits-window",
@@ -645,7 +621,6 @@
       "issues": [],
       "depends_on": [
         "orch-resume-skips-role-inject",
-        "slack-action-lines-only",
         "full-triage-agent"
       ],
       "isolated": false,
