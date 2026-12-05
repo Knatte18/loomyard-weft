@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:30:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:30:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 area-restrict-hygiene
+
+- 12-05 14:30 board-write by ly:orch: created T9 area-restrict-hygiene (task); merged B1 area-open-fds-at-restrict into area-restrict-hygiene; merged E1 area-go-telemetry into area-restrict-hygiene
 
 ## T27 language-table-plan
 
