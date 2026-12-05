@@ -1,0 +1,13 @@
+---
+round: 1
+focus:
+  - "D3 and D4 with Constraints' pytest facts: which exit code and XML content does a real pytest give for a collection or import error, for a conftest import error, and for a requested node id whose file fails to import or whose test is missing on the base? Settle whether D3's 'collection error counts as a failure', D4's 'counts as red' and D4's 'exit 2, 3 or 4 is neither red nor green' can all hold, and whether each result is pinned."
+  - "D4's checkout: for a bug run whose diff also changes non-.py files (pyproject.toml with pythonpath or markers, uv.lock, test data), renames or adds modules, or adds test helpers, what does the base checkout hold, and does the run judge the base's code? Check how the linked .venv behaves when red-first or its tier is placed on a farm."
+  - "D2's closure: does suffix resolution over the head's scan still link importers to a deleted or renamed module, and are there other ways a changed or removed .py file selects no importer that the stated Bound does not cover? Check what 'inert' resolves to and how a changed __init__.py or conftest.py propagates."
+  - "D7: how are lock packages that carry environment markers for other platforms treated (for example a Windows-only dependency with no Linux wheel), including sdist-only entries and one name locked at several versions? Settle whether the keep-local rule leaves ordinary locks able to farm, and whether the marker-file held scheme matches how held dependencies are keyed."
+  - "D5, D6, D7 and D8 tool facts: are the observed results pinned for the exact offline build sequence (venv creation, lock export, uv pip install from a flat find-links directory under UV_OFFLINE and UV_PYTHON), for a kept build's .venv still reaching its interpreter from another directory or after a toolchain change, for resolving uv python find's output to the managed install when a .venv exists, and for that install being relocatable to the farm?"
+  - "D9 and its acceptance bullet: settle who files the separate task and whether the Decision has this run file or promote one, whether the cited parent answer covers it, and whether criteria addressed to another task belong in this run's Acceptance criteria."
+  - "D1 against the code: does one table row cover what every scoper-name branch does today, including the farm's language choice and gate.farm.toolchains naming python for a non-python hub? Does each new edge (python row, card-as-diff fallback, exit 5 as pass, keep-local routes) state what it can skip and what bounds it?"
+---
+
+Seed focus for round 1, set from a read of the artifact pair; no code or tool behaviour was verified here.
