@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:54:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:54:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## S1 language-as-config
+## language-as-config
 
+- 12-05 13:54 landing by ly:DOBBY: language-as-config: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get language-as-config shows it
 - 12-05 13:54 board-write by operator: changed S1 language-as-config: handle T1 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-05 13:54 board-write by operator: changed T1 language-as-config: discussed, record_body_sha256
 - 12-05 13:52 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
