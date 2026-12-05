@@ -122,8 +122,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | `draft` **Cap the piecer session's context at its launch** | [`piecer-context-cap`](design-piecer-context-cap.md) | darn |  |  |  | 34m<br>13m | dobby, shuttle |
-| T10 | `draft` **A window placed inside an area does not move** | [`area-window-placement-off`](design-area-window-placement-off.md) | darn |  |  |  | 13m<br>13m | termwindow |
+| T6 | `draft` **Cap the piecer session's context at its launch** | [`piecer-context-cap`](design-piecer-context-cap.md) | darn · light |  |  |  | 34m<br>13m | dobby, shuttle |
+| T10 | `draft` **A window placed inside an area does not move** | [`area-window-placement-off`](design-area-window-placement-off.md) | darn · light |  |  |  | 13m<br>13m | termwindow |
 
 ### Research (2)
 
