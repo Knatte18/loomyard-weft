@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:28:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:28:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gate-target-list-read-cost
+
+- 12-05 13:28 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 settled: main's 3229d5a47 already carries the same account-dir-trials allowlist entries in both guard tests, so the split F1 offers has happened and keeping 677b97b22 on this branch lands nothing beyond main; removing it would turn the branch's guard tests red, since its base 07a2b723b lacks the entries. F2 and F3 are fixed in 27dd384e8; no BLOCKING finding, live gate green.
+- 12-05 13:15 settle by ly:orch: decision add: Build (B): one shared renderer for gate lines that join every target, because The entry's Idea names gate run output; (A) changes webster's plan card read rule, another package, and goes to a board note of its own (narrower reading at full autonomy).
+- 12-05 13:13 run-start by ly:DOBBY: started the run's first pass
+- 12-05 13:13 board-write by ly:orch: changed T2 gate-target-list-read-cost: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
+- 12-05 11:59 board-write by ly:orch: changed T2 gate-target-list-read-cost: released, status draft → none, because Full autonomy release of the task built from note gate-target-list-read-cost (Releasing notes).
+- 12-05 11:58 board-write by ly:orch: changed T2 gate-target-list-read-cost: profile none → light, because Full autonomy: note gate-target-list-read-cost (E2) is buildable alone and outside triage types (bug); darn task, profile light, waits on running gate tasks.
+- 12-05 11:58 board-write by ly:orch: changed T2 gate-target-list-read-cost: depends_on, handle E2 → T2, kind note → task, status none → draft, because Full autonomy: note gate-target-list-read-cost (E2) is buildable alone and outside triage types (bug); darn task, profile light, waits on running gate tasks.
+- 12-05 11:34 board-write by ly:orch: created E2 gate-target-list-read-cost (note), because board tidy report item 2
 
 ## full-arbiter-rulings
 
@@ -80,16 +91,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 13:16 board-write by ly:orch: changed P1 python: body, because operator 2026-12-05: python work stops until a language-as-config design exists
 - 12-05 10:24 board-write by ly:orch: created P1 python (project), because Operator 2026-12-05: make a project for Python support, coordinated with the quarry orch, which builds a Python glyph alphabet.
-
-## gate-target-list-read-cost
-
-- 12-05 13:15 settle by ly:orch: decision add: Build (B): one shared renderer for gate lines that join every target, because The entry's Idea names gate run output; (A) changes webster's plan card read rule, another package, and goes to a board note of its own (narrower reading at full autonomy).
-- 12-05 13:13 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:13 board-write by ly:orch: changed T2 gate-target-list-read-cost: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
-- 12-05 11:59 board-write by ly:orch: changed T2 gate-target-list-read-cost: released, status draft → none, because Full autonomy release of the task built from note gate-target-list-read-cost (Releasing notes).
-- 12-05 11:58 board-write by ly:orch: changed T2 gate-target-list-read-cost: profile none → light, because Full autonomy: note gate-target-list-read-cost (E2) is buildable alone and outside triage types (bug); darn task, profile light, waits on running gate tasks.
-- 12-05 11:58 board-write by ly:orch: changed T2 gate-target-list-read-cost: depends_on, handle E2 → T2, kind note → task, status none → draft, because Full autonomy: note gate-target-list-read-cost (E2) is buildable alone and outside triage types (bug); darn task, profile light, waits on running gate tasks.
-- 12-05 11:34 board-write by ly:orch: created E2 gate-target-list-read-cost (note), because board tidy report item 2
 
 ## T23 gateslot-kwinplace-landing-flake
 
