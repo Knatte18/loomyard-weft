@@ -30,7 +30,7 @@ Out of scope:
 - Any Python feature: the drafted python tasks build python's red-first, farm and plan facts on the table once this lands.
 - Hub-defined languages and hub overrides of a row (D1).
 - The test counters and tier commands, which stay tier keys (D4).
-- lym's own Go tooling, which serves Go code by design and stays exempt from the scan (D6): `internal/commentlint/`, `internal/testcover/`, `internal/failuretrace/`, the go.mod reads of `internal/weaverengine/verify.go` and `internal/websterengine/verifygate.go`, and the places lym runs the go tool for itself.
+- lym's own Go tooling, which serves Go code by design and stays exempt from the scan (D6): `internal/commentlint/`, `internal/testcover/`, `internal/failuretrace/`, the go.mod reads of `internal/weaverengine/verify.go`, `internal/websterengine/verifygate.go` and `modulePathOf` in `internal/gatecli/tierrun.go`, and the places lym runs the go tool for itself.
 - Any change to quarry.
 
 ## Decisions
@@ -77,13 +77,19 @@ The row is the one place a language picks its code, which is the single adapter 
 `internal/langtable` (new) declares each concern's closed set of kind names, and a row names one kind per concern; each concern has one registry, keyed by kind, in the package that owns the concern:
 
 - scope kind (`whole`, `go-packages`, `dotnet-projects`, `python-test-files`) in the gate's scope derivation, which also holds the dotnet-only text in `internal/gatecli/`;
+  its `go-packages` kind also covers the card tiers' Go build-tag reads (`internal/gatecli/cardtiers.go`), which its scope derivation calls;
 - red-first kind (`none`, `go-overlay`, `dotnet-checkout`) in the gate's red-first;
+  its `go-overlay` kind also covers the Go module reads of `internal/gatecli/gomodule.go`, which its red-first calls;
 - gate extras kind (`none`, `go`) in the gate, covering the guard step, `//lym:only` markers, green carry-over and the tmux prebuild;
 - build cache kind (`none`, `go`) in `internal/buildcache/buildcache.go`;
 - toolchain kind (`go-env`, `dotnet-sdk`) on both farm sides: the hub's probe and distribution filter, and the server's settings derived at run time, such as .NET's symlink-resolved `DOTNET_ROOT`;
   the kind's server registry entry names its cache directories by `lymdirs` constants, as `internal/farmserve`'s Go and .NET languages do today;
 - dependency kind (`none`, `go-sum`, `nuget-lock`): the held-file layout in `internal/farmwire/dependency.go`, the hub's reader and archive, and the server's cache walker;
 - plan kind (`none`, `go`, `csharp`) in the plan checks, covering Go's toolchain checks and method signature check and C#'s seeds and resign targets;
+  its `go` kind also covers nested Go modules (`internal/planparser/nestedmodules.go`),
+  the verify-package check (`internal/planparser/verifypackage.go`),
+  the export-name and target-directory Go unit reads (`internal/planparser/exportname.go`, `internal/planparser/targetdirs.go`)
+  and the reference checks of `internal/planglyph` (`buildenv.go`, `callercoverage.go`, `deleteorder.go`, `typesload.go`).
 - formatter kind (`none`, `go-format`) in `lym loom fmt`.
 
 A kind named `none` or `whole` takes no code, so a row with no farm block that names only such kinds adds a language with no Go change.
@@ -91,6 +97,7 @@ A row with a farm block always names a toolchain kind, so a farm language needs 
 `lym loom fmt` refuses a file of a row whose formatter kind is `none`, or of an extension no row holds, naming the language or extension and that lym ships no formatter for it.
 Each consumer that loads a hub's config receives the table or its row as a value from the call that loads that config, and no such decision site reads a package-level table, so a test hands such a consumer a table it parsed itself.
 The farm server and the shell guard load no hub config, and read the embedded table through the one load of it in `internal/langtable` (new).
+The shell guard does so through a new admission of `internal/langtable` (new) in its PATTERN-leaf-packages entry, rather than through `internal/gateslot`, which the entry admits for environment-variable names alone.
 Rationale: one registry per concern keeps each adapter in the package whose boundary already owns that concern, so plan packages import no farm code and the farm imports no gate code.
 
 ### D4 — Test command and result format stay tier keys
@@ -118,6 +125,7 @@ Each site reads one of four things, chosen by what it reads today:
     and keeps its Go package walk behind the go row's source extension and fixture directory, so a dotnet hub's record citations resolve as today;
   - the merge record's overlap counts package directories by the source extensions of the rows whose scope kind is `go-packages`,
     so it counts Go package directories in every hub as today;
+  - the package time budget's owning package of a file (`owningPackageDir` and `holdsGoFile` in `internal/gatecli/budget.go`) reads the same extensions, so it attributes a file to its Go package in every hub as today;
   - the doc-go-unlisted check of `internal/loomshed/docgo.go` reads the same extensions, so it checks Go package doc files in every plan as today.
 
 Only the go row sets a narrowing source (`.go`, `testdata`), so `gateslot.Config.NarrowingTrusted` stays false for none, dotnet and python.
@@ -132,7 +140,8 @@ Rationale: the task re-seats existing behaviour, and a re-seat that changes a re
 A tier0 test scans every non-test Go file under `internal/` and `cmd/` for a string literal equal to a row's source extension, shell guard extension, or build-config base name or extension, such as `".go"`, `".cs"`, `".py"`, `"go.mod"` or `".csproj"`.
 Its exempt set is `internal/langtable` (new), each file that holds a D3 registry entry or implements a kind, the packages that implement a scope kind (`internal/dotnetimpact`, `internal/pythonimpact` and `internal/impactset`), `internal/testkit/`, and the Go tooling named out of scope, each listed by package-qualified path in the test.
 A kind implementation keeps its literals and reads none from the row, since its code is that kind's language alone;
-every other site named in Scope reads its literals from the row, so the scan passes on the tree this task leaves.
+every other site named in Scope reads its literals from the row.
+Every non-test file that holds such a literal is in that exempt set or is a site D5 gives a reading, so the scan passes on the tree this task leaves.
 Row names are not scanned, since `"go"` and `"none"` are also ordinary literals across the tree, such as the go program lym runs for itself and unrelated `none` values.
 Rationale: PATTERN-code-conventions already forbids hard-coded languages; the scan makes the file-level half of that rule a check, so the next language cannot be added by an extension branch in a caller.
 Bound: the scan matches whole literals only, so a row-name branch, a literal built at run time, and a literal holding an extension inside a longer string, such as a pattern or glob, pass it, and review still reads such a site.
@@ -185,6 +194,7 @@ Rationale: D4 already settles that a test counter and results format are tier ke
 - PATTERN-sole-parsers: the table's data file is a new on-disk format, so `internal/langtable` (new) is its sole parser and joins the background's list.
 - PATTERN-config-layers: no config key, layer or meaning changes; `gate.scoper` keeps its values, so no reinterpretation or move table ships.
 - PATTERN-test-only-code: the table reaches every consumer that loads a hub's config as a value (D3), so the tests that hand a parsed table need no production function only tests call.
+- PATTERN-leaf-packages: `internal/shellguard` imports a closed set; it is widened to admit `internal/langtable` (new), which imports only the standard library and the YAML library (D3).
 - PATTERN-lym-files: a farm language's cache directories stay named by `lymdirs` constants, which its toolchain kind's server registry entry names (D3).
 - quarry v0.4.0's glyph package implements the alphabets `go` and `csharp`, and its parse refuses any other name as an unsupported language; its extension map lives in quarry's internal engine package and is not exported (quarry v0.4.0 source in the module cache).
 - Today's scoper rows `go`, `none`, `dotnet` and `python` hold the facts D2's gate group restates, and `none` runs its farm tiers as Go (`internal/gateslot/scoper.go`).
@@ -210,7 +220,7 @@ Rationale: D4 already settles that a test counter and results format are tier ke
 - D3: in each package that holds a kind registry, a tier0 test fails when a kind its concern declares has no entry there.
 - D3: a tier0 test hands the consumers a parsed table with an extra row that names only `none` and `whole` kinds and no farm language or glyph alphabet, and the gate's scope, red-first, farm route and plan language checks each treat it as the row says: whole scope, red-first unjudged, the run local with its reason, glyph checks off.
 - D3: a tier0 test that `lym loom fmt` refuses a file of a row whose formatter kind is `none` and a file of an extension no row holds, naming each.
-- D5: the existing tests of the gate, farm, plan, landing and shell guard packages pass with their expectations unchanged, bar the constructors and lookups they reach the table through.
+- D5: the existing tests of the gate, farm, plan, landing and shell guard packages pass with their expectations unchanged, bar the constructors and lookups they reach the table through and the shell guard's import allowlist (`internal/shellguard/rows_test.go`), which gains `internal/langtable` (new).
 - D5: a tier0 test that each of the rows `go`, `none`, `dotnet` and `python` yields the values the old scoper table held for it: scope, own and card as diff, test unit, red-first, shared build, farm language, build cache, Go extras and narrowing source.
 - D6: the tier0 scan fails on an added non-test file outside its exempt set that holds a row's source extension or build-config name as a string literal, and passes on the tree this task leaves.
 - D7: a tier0 test in the farm server that the languages it runs are exactly the shipped table's rows that own a farm block.
@@ -222,6 +232,7 @@ Rationale: D4 already settles that a test counter and results format are tier ke
 ## PATTERN changes
 
 - `PATTERN-language-table` — adds: Choosing behaviour by a hub's language: only `langtable`'s rows, from its one shipped file; code only behind a kind a row names, one registry per concern, each covering every kind its concern declares. (test)
+- `PATTERN-leaf-packages` — changes: `internal/shellguard` imports only the standard library, `internal/agentname`, `internal/gateslot` and `internal/langtable` (new), admitted for the rows' shell guard extensions.
 
 ## Notes for the plan writer
 
