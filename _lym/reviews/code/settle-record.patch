@@ -1,0 +1,603 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index ac3ed4cb6..4909e8511 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -46,8 +46,8 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/loomcli/decision.go":            2338,
+ 	"internal/loomcli/landingdeps.go":         1394,
+ 	"internal/loomcli/wiring.go":              1674,
+-	"internal/orchcli/start.go":               1054,
+-	"internal/orchengine/watcher.go":          1462,
++	"internal/orchcli/start.go":               1041,
++	"internal/orchengine/watcher.go":          1458,
+ 	"internal/pairteardown/teardown.go":       1109,
+ 	"internal/planparser/validate.go":         1457,
+ 	"internal/reedengine/lifecycle.go":        1299,
+diff --git a/contracts/stencils/orch/orch-template-restart.md b/contracts/stencils/orch/orch-template-restart.md
+index 5c19b6beb..57cdf6e1f 100644
+--- a/contracts/stencils/orch/orch-template-restart.md
++++ b/contracts/stencils/orch/orch-template-restart.md
+@@ -2,5 +2,5 @@
+      RenderRestartPrompt (internal/orchengine/prompt.go) renders it.
+      The resumed session keeps its context, role and skills, so the pointer asks for no reread unless its reread marker is set, and no skills are loaded before it.
+      It must render to ONE line: shuttle's Send refuses multi-line text.
+-     Its markers are {{.role_path}}, the role file, and {{.role_reread}}, set only when a role file was modified after the session's launch or the session may have lost the role from its context. -->
++     Its markers are {{.role_path}}, the role file, and {{.role_reread}}, set only when a role file was modified after the session's launch or the session may have lost the role from its context, or a reread an earlier pointer asked for is still owed. -->
+ [lym orch] Your session was resumed after a restart and keeps its context, role and skills, so continue the work you were doing.{{if .role_reread}} Read {{.role_path}} in full again first: the orch role changed, or left your context, since you last read it.{{end}}
+diff --git a/internal/orchcli/start.go b/internal/orchcli/start.go
+index b57e54fc6..a09e750c0 100644
+--- a/internal/orchcli/start.go
++++ b/internal/orchcli/start.go
+@@ -807,23 +807,6 @@ func (c *orchCLI) restoreRunAccount(guid string, renewal shuttleengine.RunAccoun
+ 	return errors.Join(cause, listErr, restoreErr)
+ }
+ 
+-// soleOrchStrand returns the orch strand among strands and whether one is listed.
+-// It refuses a listing that names more than one.
+-func soleOrchStrand(strands []reedengine.StrandStatus) (strand reedengine.StrandStatus, listed bool, err error) {
+-	named := orchStrands(strands)
+-	if len(named) > 1 {
+-		guids := make([]string, len(named))
+-		for i, s := range named {
+-			guids[i] = s.GUID
+-		}
+-		return strand, false, fmt.Errorf("orch: %d strands are named %q (%s); remove the extras with `lym reed remove` and re-run", len(named), orchStrandName, strings.Join(guids, ", "))
+-	}
+-	if len(named) == 1 {
+-		return named[0], true, nil
+-	}
+-	return strand, false, nil
+-}
+-
+ // relaunchOrch relaunches the orch session over the orch strand reed lists, live or not.
+ // It returns the new strand's GUID.
+ // It runs directly, deciding nothing about whether the orch is already running and waiting for no watcher to go.
+@@ -851,6 +834,7 @@ func (c *orchCLI) relaunchOrch(st orchengine.State, fresh bool, note string) (st
+ // It removes the strand listed and launches through launchOrch.
+ // It then registers the new process as the worktree's orch and saves st reset onto the new strand.
+ // It records the launch's strand, abandoned session and warnings in report, and the session id when the launch resumed.
++// A launch whose pointer names the role records the reread as owed until the session answers that pointer.
+ // It returns the new strand's GUID and the prompt source of the launch.
+ // With fresh set the recorded session id is cleared first, so the launch starts fresh.
+ func (c *orchCLI) relaunchStrand(st orchengine.State, strand reedengine.StrandStatus, hasStrand bool, note string, fresh bool, report *BeamUpReport) (guid, source string, err error) {
+@@ -879,7 +863,7 @@ func (c *orchCLI) relaunchStrand(st orchengine.State, strand reedengine.StrandSt
+ 	}
+ 	remoteControlName := c.launchRemoteControlName(strand, hasStrand)
+ 	checkpoint, checkpointRead := c.launchRemoteControlCheckpoint(st.SessionID, remoteControlName)
+-	started, source, abandoned, err := c.launchOrch(st, note, remoteControlName)
++	started, source, abandoned, namesRole, err := c.launchOrch(st, note, remoteControlName)
+ 	report.AbandonedSession = abandoned
+ 	if err != nil {
+ 		return "", "", err
+@@ -896,6 +880,7 @@ func (c *orchCLI) relaunchStrand(st orchengine.State, strand reedengine.StrandSt
+ 	}
+ 	next := orchengine.ResetForFreshLaunch(st, started.GUID, time.Now())
+ 	next.SessionID, next.RunDir = started.SessionID, started.RunDir
++	next.RoleRereadOwed, next.RoleRereadOnLaunch = namesRole, namesRole
+ 	if err := c.saveFreshLaunch(next, firstFailure, creel, receiver); err != nil {
+ 		return "", "", err
+ 	}
+@@ -914,55 +899,57 @@ func (c *orchCLI) relaunchStrand(st orchengine.State, strand reedengine.StrandSt
+ // and the session it gave up is named as abandoned; every other failed resume fails the start.
+ // A fresh launch takes the last completed handoff, else the start stencil, and note joins its prompt.
+ // Either launch starts with remote control on under remoteControlName when it is non-empty.
+-func (c *orchCLI) launchOrch(st orchengine.State, note, remoteControlName string) (started startedSession, source, abandoned string, err error) {
++// namesRole reports whether the launch's pointer names the role file, as every fresh launch's does.
++func (c *orchCLI) launchOrch(st orchengine.State, note, remoteControlName string) (started startedSession, source, abandoned string, namesRole bool, err error) {
+ 	if st.SessionID != "" {
+-		started, err := c.resumeOrch(st, remoteControlName)
++		started, reread, err := c.resumeOrch(st, remoteControlName)
+ 		if err == nil {
+-			return started, orchengine.SourceResume, "", nil
++			return started, orchengine.SourceResume, "", reread, nil
+ 		}
+ 		if !errors.Is(err, shuttleengine.ErrNoTranscript) {
+-			return startedSession{}, "", "", err
++			return startedSession{}, "", "", false, err
+ 		}
+ 		logger.Warn("orch: this machine holds no transcript of the recorded session; launching fresh", "sessionID", st.SessionID, "cause", err)
+ 		abandoned = st.SessionID
+ 	}
+ 	prompt, source, err := orchengine.ChooseStartPrompt(c.stencilsDir, c.paths.RolePath, st, fileExists)
+ 	if err != nil {
+-		return startedSession{}, "", abandoned, err
++		return startedSession{}, "", abandoned, false, err
+ 	}
+ 	prompt = orchengine.WithLaunchFacts(c.paths, prompt)
+ 	if note != "" {
+ 		prompt += "\n\n" + note
+ 	}
+ 	started, err = c.starter.StartSession(c.orchSpec(prompt, time.Now(), remoteControlName))
+-	return started, source, abandoned, err
++	return started, source, abandoned, true, err
+ }
+ 
+ // resumeOrch resumes the orch session st records with the restart pointer and no skill-load turn.
+ // The resumed session still holds the role and skills it read before,
+ // so the pointer asks for a reread of the role only when the session may not hold it current.
++// reread reports whether it asked for one.
+ // The resume stays on the account the record of st's run directory names, when st records one.
+ // Remote control is on under remoteControlName when it is non-empty.
+ // A resume refused for a live holder ends that holder when it is this worktree's registered orch, then resumes once more.
+ // Any other holder refuses, naming its pid.
+-func (c *orchCLI) resumeOrch(st orchengine.State, remoteControlName string) (startedSession, error) {
+-	restart, err := orchengine.RenderRestartPromptFor(c.stencilsDir, c.paths.RolePath, st)
++func (c *orchCLI) resumeOrch(st orchengine.State, remoteControlName string) (started startedSession, reread bool, err error) {
++	restart, reread, err := orchengine.RenderRestartPromptFor(c.stencilsDir, c.paths.RolePath, st)
+ 	if err != nil {
+-		return startedSession{}, err
++		return startedSession{}, false, err
+ 	}
+ 	spec := c.orchSpec(orchengine.WithLaunchFacts(c.paths, restart), time.Now(), remoteControlName)
+ 	spec.ResumeSessionID, spec.ResumeRunDir, spec.SkipSkillLoadTurn = st.SessionID, st.RunDir, true
+-	started, err := c.starter.StartSession(spec)
++	started, err = c.starter.StartSession(spec)
+ 	var held *shuttleengine.SessionHeldError
+ 	if !errors.As(err, &held) {
+-		return started, resumeFailure(st.SessionID, err)
++		return started, reread, resumeFailure(st.SessionID, err)
+ 	}
+ 	if err := c.endOwnHolder(st.SessionID, held.PID); err != nil {
+-		return startedSession{}, err
++		return startedSession{}, false, err
+ 	}
+ 	spec.TranscriptCopied = held.TranscriptCopied
+ 	started, err = c.starter.StartSession(spec)
+-	return started, resumeFailure(st.SessionID, err)
++	return started, reread, resumeFailure(st.SessionID, err)
+ }
+ 
+ // endOwnHolder ends pid, the live process holding the orch session sessionID, when it is this worktree's registered orch.
+@@ -1040,6 +1027,7 @@ func (c *orchCLI) adoptListedStrand(st orchengine.State, strand reedengine.Stran
+ // The reset clears the recorded session id, since it named the other run's session;
+ // the watcher's first reading of guid's run fills it.
+ // It clears the recorded run directory too, which named the other run's launch.
++// The adopt owes a role reread, since no pointer of this start is known to have reached the adopted session.
+ func (c *orchCLI) adoptStrand(st orchengine.State, guid string, creel orchengine.Creel, name string) error {
+ 	if st.Strand == guid {
+ 		return nil
+@@ -1050,5 +1038,6 @@ func (c *orchCLI) adoptStrand(st orchengine.State, guid string, creel orchengine
+ 	}
+ 	next := orchengine.ResetForFreshLaunch(st, guid, time.Now())
+ 	next.SessionID, next.RunDir = "", ""
++	next.RoleRereadOwed = true
+ 	return c.saveFreshLaunch(next, firstFailure, creel, name)
+ }
+diff --git a/internal/orchcli/start_test.go b/internal/orchcli/start_test.go
+index b0de71f9f..287b0f61c 100644
+--- a/internal/orchcli/start_test.go
++++ b/internal/orchcli/start_test.go
+@@ -1538,6 +1538,8 @@ func TestStart_ResumesTheRecordedSession(t *testing.T) {
+ 		roleCurrent bool
+ 		// phase is the phase the seeded state holds; empty seeds idle.
+ 		phase orchengine.Phase
++		// owed seeds a role reread an earlier launch handed and no turn end has settled.
++		owed bool
+ 		// wantWarning is the warning the start adds beside the starter's own.
+ 		wantWarning string
+ 
+@@ -1565,6 +1567,10 @@ func TestStart_ResumesTheRecordedSession(t *testing.T) {
+ 			name: "a recorded id left partway through a clear cycle is resumed with the restart pointer naming the role", strands: corpse, recorded: recordedTestSessionID, roleCurrent: true, phase: orchengine.PhaseResuming,
+ 			wantStarts: 1, wantResumeID: recordedTestSessionID, wantSource: orchengine.SourceResume, wantSaved: recordedTestSessionID, wantSessionID: recordedTestSessionID,
+ 		},
++		{
++			name: "a recorded id whose last restart pointer went unread is resumed with the restart pointer naming the role", strands: corpse, recorded: recordedTestSessionID, roleCurrent: true, owed: true,
++			wantStarts: 1, wantResumeID: recordedTestSessionID, wantSource: orchengine.SourceResume, wantSaved: recordedTestSessionID, wantSessionID: recordedTestSessionID,
++		},
+ 		{
+ 			name:    "a stop leaves the id and the next start resumes it",
+ 			strands: []reedengine.StrandStatus{{GUID: "g1", Name: "orch", Live: true}}, recorded: recordedTestSessionID, seedStrand: "g1", stopFirst: true,
+@@ -1641,6 +1647,7 @@ func TestStart_ResumesTheRecordedSession(t *testing.T) {
+ 				}
+ 				seed.LaunchedAt = time.Now()
+ 			}
++			seed.RoleRereadOwed, seed.RoleRereadOnLaunch = c.owed, c.owed
+ 			saveSeedState(t, h, seed)
+ 			if c.stopping {
+ 				l, err := lock.AcquireWriteLock(h.cli.paths.WatchLockPath)
+@@ -1684,9 +1691,10 @@ func TestStart_ResumesTheRecordedSession(t *testing.T) {
+ 				t.Errorf("first spec ResumeRunDir = %q; want %q", first.ResumeRunDir, wantResumeRunDir)
+ 			}
+ 			launched := h.starter.specs[len(h.starter.specs)-1]
++			// Every fresh launch's pointer names the role; a resume's does when the role may not be current.
++			wantReread := c.wantSource != orchengine.SourceResume || !c.roleCurrent || c.phase != "" || c.owed
+ 			switch c.wantSource {
+ 			case orchengine.SourceResume:
+-				wantReread := !c.roleCurrent || c.phase != ""
+ 				restart, err := orchengine.RenderRestartPrompt(h.cli.stencilsDir, h.cli.paths.RolePath, wantReread)
+ 				if err != nil {
+ 					t.Fatal(err)
+@@ -1696,7 +1704,7 @@ func TestStart_ResumesTheRecordedSession(t *testing.T) {
+ 					t.Errorf("resume spec = %+v; want the restart pointer %q, with the presence line when presence is slack, and no skill-load turn", launched, wantPrompt)
+ 				}
+ 				if names := strings.Contains(launched.Prompt, h.cli.paths.RolePath); names != wantReread {
+-					t.Errorf("prompt = %q names the role file %v; want it named only when a role file is newer than the launch or the phase is inside a cycle", launched.Prompt, names)
++					t.Errorf("prompt = %q names the role file %v; want it named only when a role file is newer than the launch, the phase is inside a cycle or a reread is owed", launched.Prompt, names)
+ 				}
+ 			case orchengine.SourceLastHandoff:
+ 				resume, err := orchengine.RenderResumePrompt(h.cli.stencilsDir, h.cli.paths.RolePath, seed.LastHandoff)
+@@ -1732,6 +1740,9 @@ func TestStart_ResumesTheRecordedSession(t *testing.T) {
+ 			if st := h.state(t); st.Strand != "new-guid" || st.SessionID != c.wantSaved || st.RunDir != "/runs/launched" || st.LastHandoff != wantNote {
+ 				t.Errorf("state = %+v; want LastHandoff %q kept, strand new-guid, session id %q and run dir /runs/launched", st, wantNote, c.wantSaved)
+ 			}
++			if st := h.state(t); st.RoleRereadOwed != wantReread || st.RoleRereadOnLaunch != wantReread {
++				t.Errorf("RoleRereadOwed = %v, RoleRereadOnLaunch = %v; want both %v, owed until the launched session answers a pointer naming the role", st.RoleRereadOwed, st.RoleRereadOnLaunch, wantReread)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/orchcli/status.go b/internal/orchcli/status.go
+index d03e3538d..883443009 100644
+--- a/internal/orchcli/status.go
++++ b/internal/orchcli/status.go
+@@ -7,6 +7,7 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"os"
++	"strings"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+@@ -33,6 +34,23 @@ func trackedStrand(strands []reedengine.StrandStatus, guid string) (reedengine.S
+ 	return reedengine.StrandStatus{}, false
+ }
+ 
++// soleOrchStrand returns the orch strand among strands and whether one is listed.
++// It refuses a listing that names more than one.
++func soleOrchStrand(strands []reedengine.StrandStatus) (strand reedengine.StrandStatus, listed bool, err error) {
++	named := orchStrands(strands)
++	if len(named) > 1 {
++		guids := make([]string, len(named))
++		for i, s := range named {
++			guids[i] = s.GUID
++		}
++		return strand, false, fmt.Errorf("orch: %d strands are named %q (%s); remove the extras with `lym reed remove` and re-run", len(named), orchStrandName, strings.Join(guids, ", "))
++	}
++	if len(named) == 1 {
++		return named[0], true, nil
++	}
++	return strand, false, nil
++}
++
+ // statusFields builds the status envelope's fields;
+ // context_tokens is nil while unknown, and strand_elsewhere is empty for an untracked strand.
+ func statusFields(st orchengine.State, cfg orchengine.Config, strand reedengine.StrandStatus, tracked, watcherLive, watcherRestarted bool) map[string]any {
+diff --git a/internal/orchengine/doc.go b/internal/orchengine/doc.go
+index 5497737ab..63a2f3aaa 100644
+--- a/internal/orchengine/doc.go
++++ b/internal/orchengine/doc.go
+@@ -32,7 +32,11 @@
+ //
+ // A start resumes the session State.SessionID records, with the restart pointer and no skill-load turn.
+ // The resumed session still holds the role and skills it read, so the pointer only says it was resumed;
+-// it names the role file only when the start's render changed a role file.
++// it names the role file only when the start's render changed a role file or the recorded phase lies inside a cycle.
++// It names the role file too while State.RoleRereadOwed records a reread the session has not yet read.
++// A launch whose pointer names the role sets that field, and so do a clear and a compaction;
++// only a turn end showing that the session read such a pointer, or the session-start hook delivering it, clears it,
++// so a pointer lost unread is named again.
+ // Only a launch with no session recorded, or whose resume failed to start, picks a fresh prompt (ChooseStartPrompt):
+ // the resume stencil pointed at State.LastHandoff when that file exists, else the start stencil.
+ // A PendingHandoff is never chosen, since an aborted cycle may have left it partial.
+diff --git a/internal/orchengine/prompt.go b/internal/orchengine/prompt.go
+index 5853fb034..69821bde9 100644
+--- a/internal/orchengine/prompt.go
++++ b/internal/orchengine/prompt.go
+@@ -255,7 +255,8 @@ const restartRoleRereadMarker = "role_reread"
+ // RenderRestartPrompt renders the one-line pointer typed into an orch session resumed after a restart.
+ // The resumed session keeps its context, so the pointer asks for no reread of the role;
+ // with reread set it names rolePath and asks the session to read the role again.
+-// Reread is for a role changed after the session's launch, or one the session may no longer hold.
++// Reread is for a role changed after the session's launch, one the session may no longer hold,
++// or a reread an earlier pointer asked for that the session has not yet read.
+ func RenderRestartPrompt(stencilsDir, rolePath string, reread bool) (string, error) {
+ 	template, err := stencilstore.Read(stencilsDir, restartStencilName)
+ 	if err != nil {
+@@ -270,16 +271,19 @@ func RenderRestartPrompt(stencilsDir, rolePath string, reread bool) (string, err
+ }
+ 
+ // RenderRestartPromptFor renders the restart pointer for resuming the orch session st records, with rolePath filled in.
+-// The pointer asks for a reread of the role when a role file was modified after the session's launch,
++// It reports whether the pointer asks for a reread of the role.
++// It asks for one while st records the reread as owed, when a role file was modified after the session's launch,
+ // or when the recorded phase lies inside a clear, resume or compaction cycle, where the session may have lost the role.
+ // A handoff request comes before the clear, so the role is still in the context during that phase.
+-func RenderRestartPromptFor(stencilsDir, rolePath string, st State) (string, error) {
++func RenderRestartPromptFor(stencilsDir, rolePath string, st State) (pointer string, reread bool, err error) {
+ 	changed, err := roleFilesChangedSince(rolePath, st.LaunchedAt)
+ 	if err != nil {
+-		return "", err
++		return "", false, err
+ 	}
+ 	inCycle := st.Phase == PhaseClearing || st.Phase == PhaseResuming || st.Phase == PhaseCompacting
+-	return RenderRestartPrompt(stencilsDir, rolePath, changed || inCycle)
++	reread = st.RoleRereadOwed || changed || inCycle
++	pointer, err = RenderRestartPrompt(stencilsDir, rolePath, reread)
++	return pointer, reread, err
+ }
+ 
+ // RenderUsageLimitWake renders the one-line wake line typed once a usage limit that stopped the orch should have reset.
+diff --git a/internal/orchengine/state.go b/internal/orchengine/state.go
+index 3af713e6b..b75b9ea68 100644
+--- a/internal/orchengine/state.go
++++ b/internal/orchengine/state.go
+@@ -165,6 +165,16 @@ type State struct {
+ 	// LaunchedAt is when the current orch session was launched or adopted; zero in a state file an older binary wrote.
+ 	// A hub pause that began at or before it never interrupts this session.
+ 	LaunchedAt time.Time `json:"launched_at"`
++	// RoleRereadOwed is true while the session may not hold the current role, so a restart pointer must name it.
++	// A launch whose pointer names the role sets it.
++	// A clear and a compaction set it too, since they drop the role from the context.
++	// A turn end showing that the session read a pointer naming the role clears it.
++	// So does the session-start hook delivering that pointer.
++	// A pointer lost before the session read it is named again by the next restart.
++	RoleRereadOwed bool `json:"role_reread_owed"`
++	// RoleRereadOnLaunch is true when the launch LaunchedAt records handed the owed reread in its own pointer.
++	// The launched session's first turn end after LaunchedAt that no usage limit stopped then settles it.
++	RoleRereadOnLaunch bool `json:"role_reread_on_launch"`
+ 
+ 	// CompactionBaseline is the time of the newest compaction boundary already handled, or the launch time of the session;
+ 	// only a boundary after it triggers a reload.
+@@ -488,11 +498,14 @@ func NewHandoffPath(p Paths, now time.Time) string {
+ // the new session's first turn end sets them again.
+ // CompactionBaseline becomes launchedAt.
+ // A compaction boundary the session already carried never triggers a reload, and LaunchedAt records it.
+-// LastHandoff, CycleCount, CycleTrigger, LastDeferral and SessionID survive;
++// LastHandoff, CycleCount, CycleTrigger, LastDeferral, SessionID and RoleRereadOwed survive;
+ // the caller sets SessionID for the session it launched or bound.
++// RoleRereadOnLaunch is cleared, since no pointer of the new launch is known to name the role;
++// a caller whose launch typed such a pointer sets both reread fields.
+ func ResetForFreshLaunch(s State, strand string, launchedAt time.Time) State {
+ 	s.CompactionBaseline = launchedAt
+ 	s.LaunchedAt = launchedAt
++	s.RoleRereadOnLaunch = false
+ 	s.ReloadStep, s.ReloadTypedAt, s.ReloadRetry, s.ReloadSkipsSkills = ReloadStepSkills, time.Time{}, nil, false
+ 	s.LastContextTokens, s.LastContextKnown = 0, false
+ 	s.ReadingTurnEnd = nil
+@@ -514,3 +527,32 @@ func ResetForFreshLaunch(s State, strand string, launchedAt time.Time) State {
+ 	s.WatcherExit = ""
+ 	return s
+ }
++
++// storeReading records reading in st, taken through turnEnd; an unknown reading is stored as zero tokens.
++func storeReading(st *State, reading shuttleengine.ContextReading, turnEnd shuttleengine.Event) {
++	st.ReadingTurnEnd = &turnEnd
++	st.LastContextTokens, st.LastContextKnown = reading.Tokens, reading.Known
++	if !reading.Known {
++		st.LastContextTokens = 0
++	}
++}
++
++// oweRoleReread records that the session may have lost the role, as a clear or a compaction drops it.
++// The reread stays owed until the session reads the reload's pointer.
++func oweRoleReread(st *State) {
++	st.RoleRereadOwed, st.RoleRereadOnLaunch = true, false
++}
++
++// settleRoleReread records that the session read a pointer naming the role, so no reread is owed.
++func settleRoleReread(st *State) {
++	st.RoleRereadOwed, st.RoleRereadOnLaunch = false, false
++}
++
++// settleLaunchReread settles a reread the launch's own pointer handed once turnEnd shows the session answered it.
++// Only a turn end after LaunchedAt that limit does not mark as a usage limit counts:
++// a turn end at or before LaunchedAt may end the launch's skill-load turn, which precedes the pointer.
++func settleLaunchReread(st *State, turnEnd shuttleengine.Event, limit shuttleengine.UsageLimit) {
++	if st.RoleRereadOnLaunch && !limit.Limited && turnEnd.At.After(st.LaunchedAt) {
++		settleRoleReread(st)
++	}
++}
+diff --git a/internal/orchengine/state_test.go b/internal/orchengine/state_test.go
+index 3fefb4757..5cf679bdb 100644
+--- a/internal/orchengine/state_test.go
++++ b/internal/orchengine/state_test.go
+@@ -289,8 +289,11 @@ func TestResetForFreshLaunch(t *testing.T) {
+ 	deferred := time.Date(2026, 1, 2, 3, 5, 6, 0, time.UTC)
+ 	launched := time.Date(2026, 1, 2, 3, 6, 7, 0, time.UTC)
+ 	t.Run("idle", func(t *testing.T) {
+-		in := State{Phase: PhaseIdle, LastHandoff: "h", PhaseEventsOffset: 5, LastInjectionOffset: 6, CycleCount: 2, LastContextTokens: 9, LastContextKnown: true, ReloadStep: ReloadStepRetry, ReloadTypedAt: deferred, ReloadRetry: []string{"ly:board"}, RequestReadAt: deferred, UsageLimitAt: deferred, UsageLimitResetsAt: deferred, UsageLimitWakeAt: deferred}
++		in := State{Phase: PhaseIdle, LastHandoff: "h", PhaseEventsOffset: 5, LastInjectionOffset: 6, CycleCount: 2, LastContextTokens: 9, LastContextKnown: true, ReloadStep: ReloadStepRetry, ReloadTypedAt: deferred, ReloadRetry: []string{"ly:board"}, RequestReadAt: deferred, UsageLimitAt: deferred, UsageLimitResetsAt: deferred, UsageLimitWakeAt: deferred, RoleRereadOwed: true, RoleRereadOnLaunch: true}
+ 		got := ResetForFreshLaunch(in, "g2", launched)
++		if !got.RoleRereadOwed || got.RoleRereadOnLaunch {
++			t.Errorf("RoleRereadOwed = %v, RoleRereadOnLaunch = %v, want true and false", got.RoleRereadOwed, got.RoleRereadOnLaunch)
++		}
+ 		if !got.RequestReadAt.IsZero() {
+ 			t.Errorf("RequestReadAt = %v, want cleared", got.RequestReadAt)
+ 		}
+diff --git a/internal/orchengine/watcher.go b/internal/orchengine/watcher.go
+index 28f2a6b90..1579e60a1 100644
+--- a/internal/orchengine/watcher.go
++++ b/internal/orchengine/watcher.go
+@@ -330,6 +330,7 @@ func (w *Watcher) tick() (done bool, err error) {
+ 			case boundary.TurnEndsAfter == 1 && boundary.ReadTurnEndAfter:
+ 				logger.Info("orch: compaction boundary found", "strandGUID", st.Strand, "boundaryAt", boundary.At)
+ 				compactedAt = boundary.At
++				oweRoleReread(&st)
+ 			}
+ 		}
+ 	}
+@@ -360,6 +361,7 @@ func (w *Watcher) tick() (done bool, err error) {
+ 	limitEnded := false
+ 	if lastTurnEnd != nil {
+ 		limitEnded = recordUsageLimit(&st, limit, now)
++		settleLaunchReread(&st, *lastTurnEnd, limit)
+ 	}
+ 	if readingChanged {
+ 		if err := w.save(st); err != nil {
+@@ -940,15 +942,6 @@ func reloadStepName(step int) string {
+ 	return "pointer"
+ }
+ 
+-// storeReading records reading in st, taken through turnEnd; an unknown reading is stored as zero tokens.
+-func storeReading(st *State, reading shuttleengine.ContextReading, turnEnd shuttleengine.Event) {
+-	st.ReadingTurnEnd = &turnEnd
+-	st.LastContextTokens, st.LastContextKnown = reading.Tokens, reading.Known
+-	if !reading.Known {
+-		st.LastContextTokens = 0
+-	}
+-}
+-
+ func (w *Watcher) tickIdle(st State, now time.Time) error {
+ 	if !w.compactedAt.IsZero() {
+ 		return w.startAutoReload(st, now)
+@@ -1221,6 +1214,7 @@ func (w *Watcher) tickClearing(st State, now time.Time) error {
+ 		return err
+ 	}
+ 	st.PointerMarkSince = st.CompactionBaseline
++	oweRoleReread(&st)
+ 	return w.startReload(st, now, false)
+ }
+ 
+@@ -1254,6 +1248,7 @@ func (w *Watcher) startAutoReload(st State, now time.Time) error {
+ 	if err != nil || !held {
+ 		return err
+ 	}
++	oweRoleReread(&st)
+ 	if err := w.renderRoleFile(); err != nil {
+ 		w.compactedAt = time.Time{}
+ 		return w.toIdle(st, err.Error())
+@@ -1324,6 +1319,7 @@ func (w *Watcher) typeReloadStep(st State, now time.Time) error {
+ 	}
+ 	if mark, delivered := w.hookDelivered(st); delivered {
+ 		logger.Info("orch: pointer delivered by the session-start hook", "strandGUID", st.Strand, "markAt", mark.At)
++		settleRoleReread(&st)
+ 		return w.toIdle(st, "")
+ 	}
+ 	return w.sendStep(&st, false, CreelStep{Text: st.PendingResume}, "", now)
+@@ -1428,6 +1424,7 @@ func (w *Watcher) tickResuming(st State, now time.Time) error {
+ 					return err
+ 				}
+ 				storeReading(&st, reading, turnEnd)
++				settleRoleReread(&st)
+ 				return w.toIdle(st, "")
+ 			}
+ 		default:
+diff --git a/internal/orchengine/watcher_compact.go b/internal/orchengine/watcher_compact.go
+index c25a4839c..0101352cb 100644
+--- a/internal/orchengine/watcher_compact.go
++++ b/internal/orchengine/watcher_compact.go
+@@ -43,6 +43,7 @@ func (w *Watcher) startCompacting(st State, now time.Time) error {
+ // It then enters the reload sequence.
+ // A stencil failure returns to idle with the reason.
+ func (w *Watcher) reloadAfterCompaction(st State, now time.Time) error {
++	oweRoleReread(&st)
+ 	if err := w.renderRoleFile(); err != nil {
+ 		return w.toIdle(st, err.Error())
+ 	}
+diff --git a/internal/orchengine/watcher_compact_test.go b/internal/orchengine/watcher_compact_test.go
+index 01515968f..c2fb0be46 100644
+--- a/internal/orchengine/watcher_compact_test.go
++++ b/internal/orchengine/watcher_compact_test.go
+@@ -520,9 +520,14 @@ func TestCompact_CycleReloadsPluginsThenPointerNamingTheNote(t *testing.T) {
+ 	e.tick() // boundary read: the plugins queued
+ 	if st := e.state(); st.Phase != PhaseResuming || st.ReloadStep != ReloadStepPlugins || !st.ReloadSkipsSkills {
+ 		t.Fatalf("state = %+v", st)
++	} else if !st.RoleRereadOwed {
++		t.Errorf("RoleRereadOwed = false, want the compaction to owe the role reread until the pointer is read")
+ 	}
+ 	e.tick() // the plugins typed, the pointer queued
+ 	e.endTurn("resumed")
++	if st := e.state(); st.RoleRereadOwed {
++		t.Errorf("RoleRereadOwed = true, want it settled by the pointer's turn end")
++	}
+ 	e.assertReload("compact:", e.state().LastHandoff, false)
+ 	if role, err := os.ReadFile(e.paths.RolePath); err != nil || !strings.Contains(string(role), "Decision for <slug>:") {
+ 		t.Errorf("role file = %q, %v; want it rendered", role, err)
+diff --git a/internal/orchengine/watcher_test.go b/internal/orchengine/watcher_test.go
+index 121261e64..45e0e8185 100644
+--- a/internal/orchengine/watcher_test.go
++++ b/internal/orchengine/watcher_test.go
+@@ -705,8 +705,8 @@ func TestWatcher_HandoffCompleteClearsThenResumes(t *testing.T) {
+ 			holds := e.c.count("hold:")
+ 			e.tick()
+ 			st := e.state()
+-			if st.Phase != PhaseResuming || st.CycleCount != 1 || st.LastHandoff != handoff {
+-				t.Fatalf("state = %+v", st)
++			if st.Phase != PhaseResuming || st.CycleCount != 1 || st.LastHandoff != handoff || !st.RoleRereadOwed {
++				t.Fatalf("state = %+v, want resuming with the role reread owed once the clear was typed", st)
+ 			}
+ 			if last := e.s.calls[len(e.s.calls)-1]; last != reloadPluginsCall {
+ 				t.Fatalf("last call = %q, want the plugins reload", last)
+@@ -720,8 +720,8 @@ func TestWatcher_HandoffCompleteClearsThenResumes(t *testing.T) {
+ 				t.Errorf("holds = %d releases = %d, want the hold renewed on each of the two ticks and still kept", got, e.c.count("release:"))
+ 			}
+ 			e.endTurn("resumed")
+-			if st := e.state(); st.Phase != PhaseIdle {
+-				t.Fatalf("phase = %s, want idle", st.Phase)
++			if st := e.state(); st.Phase != PhaseIdle || st.RoleRereadOwed {
++				t.Fatalf("state = %+v, want idle with no role reread owed once the pointer's turn ended", st)
+ 			}
+ 			if got := e.c.count("release:"); got != 1 {
+ 				t.Errorf("releases = %d, want the hold released once when the pointer's turn end ended the phase", got)
+@@ -837,8 +837,47 @@ func TestWatcher_ResumeTurnNeverEndingReturnsIdleUnknown(t *testing.T) {
+ 			e.clock.advance(51 * time.Second)
+ 			e.tick()
+ 			st := e.state()
+-			if st.Phase != PhaseIdle || st.LastAbortReason != "resume timed out" || st.LastContextKnown {
+-				t.Fatalf("state = %+v", st)
++			if st.Phase != PhaseIdle || st.LastAbortReason != "resume timed out" || st.LastContextKnown || !st.RoleRereadOwed {
++				t.Fatalf("state = %+v, want idle after the timeout with the role reread still owed", st)
++			}
++		})
++	}
++}
++
++// TestWatcher_LaunchRereadSettlesOnlyWhenTheLaunchedSessionAnswers pins which idle turn end settles a launch's reread.
++func TestWatcher_LaunchRereadSettlesOnlyWhenTheLaunchedSessionAnswers(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name string
++		// onLaunch seeds the owed reread as handed by the launch, else as owed by a clear or compaction.
++		onLaunch bool
++		// after is how long after the launch the turn ends.
++		after   time.Duration
++		limited bool
++		want    bool
++	}{
++		{"a turn end after the launch settles it", true, time.Second, false, false},
++		{"a turn end at the launch, as the skill-load turn's, keeps it", true, 0, false, true},
++		{"a usage-limited turn end keeps it", true, time.Second, true, true},
++		{"a reread a cycle owes is not settled by an idle turn end", false, time.Second, false, true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			e := newWatchEnv(t)
++			launchedAt := e.clock.now
++			e.setState(func(st *State) {
++				st.LaunchedAt, st.RoleRereadOwed, st.RoleRereadOnLaunch = launchedAt, true, tt.onLaunch
++			})
++			if tt.limited {
++				e.s.limits = map[string]shuttleengine.UsageLimit{"turn": {Limited: true}}
++			}
++			e.s.events = append(e.s.events, shuttleengine.Event{Kind: shuttleengine.EventStop, Message: "turn", At: launchedAt.Add(tt.after)})
++			e.tick()
++			if st := e.state(); st.RoleRereadOwed != tt.want || st.RoleRereadOnLaunch != (tt.want && tt.onLaunch) {
++				t.Errorf("RoleRereadOwed = %v, RoleRereadOnLaunch = %v; want %v and %v", st.RoleRereadOwed, st.RoleRereadOnLaunch, tt.want, tt.want && tt.onLaunch)
+ 			}
+ 		})
+ 	}
+@@ -1731,8 +1770,8 @@ func TestWatcher_AutoCompactionReloadGoesIdleWhenTheRoleRenderFails(t *testing.T
+ 	e.s.usage["a"] = 100
+ 	e.endTurn("a")
+ 	st := e.state()
+-	if want := "role file failed to render"; st.Phase != PhaseIdle || !strings.HasPrefix(st.LastAbortReason, want) {
+-		t.Fatalf("state = %+v, want idle with the reason %q", st, want)
++	if want := "role file failed to render"; st.Phase != PhaseIdle || !strings.HasPrefix(st.LastAbortReason, want) || !st.RoleRereadOwed {
++		t.Fatalf("state = %+v, want idle with the reason %q and the role reread owed for the compaction", st, want)
+ 	}
+ 	e.tick()
+ 	if got := e.state(); got.Phase != PhaseIdle {
+@@ -1790,8 +1829,8 @@ func TestWatcher_AutoCompactionReloadsOnlyAFreshBoundary(t *testing.T) {
+ 			e.c.failNext("hold", errBoom)
+ 			e.endTurn("a")
+ 			e.assertNoCalls()
+-			if st := e.state(); st.Phase != PhaseIdle || !st.StuckByCreel {
+-				t.Fatalf("state = %+v, want idle with the refused hold recorded", st)
++			if st := e.state(); st.Phase != PhaseIdle || !st.StuckByCreel || !st.RoleRereadOwed {
++				t.Fatalf("state = %+v, want idle with the refused hold recorded and the role reread owed", st)
+ 			}
+ 			e.endTurn("b")
+ 			e.tick()
