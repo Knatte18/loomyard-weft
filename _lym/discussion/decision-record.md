@@ -196,6 +196,12 @@ Rationale: Two added entries conflict and only the parent withdraws one. Path (c
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: converged; each finding below was fixed or disputed by the round's fixer, and no fresh reviewer has seen the result; the fixer report says which.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - stencil-settles-refusals-d4-escalates (class scope, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - tier0, `internal/dobbyengine`, one broad test over the triage step and the conclusion step with stand-in seams (D1, D2, D6):
