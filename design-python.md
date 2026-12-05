@@ -2,6 +2,12 @@
 
 `python` · Project · feature, gate, loom, farm
 
+## Operator decision (2026-12-05): stopped until languages are config
+
+No more Python work until a design lands under which adding a language is about one config entry plus quarry's glyph alphabet for it.
+The remaining members are back to draft and are not released until that design exists; they are rewritten against it, or replaced by it.
+`python-scoper` and `python-support` had already landed.
+
 ## Aim (operator, 2026-12-05)
 
 lym supports Python repositories as it supports Go and C#/.NET: a Python hub gets gated runs, plans whose cards cite Python code by glyph, and farm runs.

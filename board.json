@@ -164,9 +164,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Aim (operator, 2026-12-05)\n\nlym supports Python repositories as it supports Go and C#/.NET: a Python hub gets gated runs, plans whose cards cite Python code by glyph, and farm runs.\n\n## Parts\n\n- **Quarry's Python glyph alphabet**: built in the quarry repository by the quarry hub's orch (`qry:orch`), beside its Go and C# alphabets (quarry `7fb89f3`, \"Add a C# glyph alphabet beside Go, chosen by extension\").\n  It ships as a quarry release; lym depends on quarry through `go.mod` (`github.com/Knatte18/quarry`).\n- **lym's side**: python-support holds it: a `python` scoper, the red-first gate, plan glyphs and card seeds for Python files, the hub setup docs and a `python` farm toolchain.\n  Its plan-glyph part takes the quarry release with the Python alphabet.\n\n## Coordination with quarry\n\nThe two orchs coordinate through creel, `ly:orch` with `qry:orch`.\nquarry owns the glyph grammar for Python; lym takes it as quarry exposes it and asks quarry for any change to it, never working around it in lym.\nEach side tells the other when a release or a change of the alphabet's shape lands.\n",
+      "body": "## Operator decision (2026-12-05): stopped until languages are config\n\nNo more Python work until a design lands under which adding a language is about one config entry plus quarry's glyph alphabet for it.\nThe remaining members are back to draft and are not released until that design exists; they are rewritten against it, or replaced by it.\n`python-scoper` and `python-support` had already landed.\n\n## Aim (operator, 2026-12-05)\n\nlym supports Python repositories as it supports Go and C#/.NET: a Python hub gets gated runs, plans whose cards cite Python code by glyph, and farm runs.\n\n## Parts\n\n- **Quarry's Python glyph alphabet**: built in the quarry repository by the quarry hub's orch (`qry:orch`), beside its Go and C# alphabets (quarry `7fb89f3`, \"Add a C# glyph alphabet beside Go, chosen by extension\").\n  It ships as a quarry release; lym depends on quarry through `go.mod` (`github.com/Knatte18/quarry`).\n- **lym's side**: python-support holds it: a `python` scoper, the red-first gate, plan glyphs and card seeds for Python files, the hub setup docs and a `python` farm toolchain.\n  Its plan-glyph part takes the quarry release with the Python alphabet.\n\n## Coordination with quarry\n\nThe two orchs coordinate through creel, `ly:orch` with `qry:orch`.\nquarry owns the glyph grammar for Python; lym takes it as quarry exposes it and asks quarry for any change to it, never working around it in lym.\nEach side tells the other when a release or a change of the alphabet's shape lands.\n",
       "created": "2026-12-05T10:24:28Z",
-      "revised": "2026-12-05T10:24:28Z"
+      "revised": "2026-12-05T13:16:33Z"
     },
     {
       "id": 2308,
@@ -828,6 +828,51 @@
       "body": "Imported from [issue #395](https://github.com/Knatte18/loomyard/issues/395).\n\nTwo agents in one task (a write step and code-review round 1 fixes) could not run any test through `lym gate test`.\nEach call, including `lym gate test --gate darn-write ./internal/engine -- -run TestPython`, answered that the hub declares no tier (`gate.tiers.tier0`) and ran no test.\nRaw `go test` is refused in these sessions, so the only remaining check was `go vet`.\nThe change landed with its tests compiled but never run, and no changed test was red-checked.\nThe fixture test's expected spans depended on a value only a test run shows, so the agent derived them by reading a grammar's external scanner.\n\nThis is abnormal: the only sanctioned test path refused outright, leaving agents with no way to run tests.\nEither the hub's gate config should be validated or defaulted when the run starts, so a missing tier fails early instead of at each agent's first test call,\nor the refusal should name the config key to add and the way forward for an agent that cannot edit hub config.\n\nProvenance: task py-extract; notes Darn-Write.md, burler-code-r1.md.",
       "created": "2026-12-05T13:06:44Z",
       "revised": "2026-12-05T13:06:44Z"
+    },
+    {
+      "id": 2344,
+      "handle": "E3",
+      "slug": "webster-card-target-read-cost",
+      "title": "A webster implementer reads every file a long card target list names",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "webster",
+        "stencil"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (gate-target-list-read-cost, Darn-Write)\n\nIssue #394's own symptom: `webster-body-implementer.md` tells the implementer to read every file the card's target list names, so a card with a long target list costs a large read before any work.\n`gate-target-list-read-cost` shortens the gate's own target-list lines only, and leaves this read rule as it is.\n\n## Idea\n\nBound what the implementer reads for a long target list, such as the files the card changes in full and the rest on demand, or a card size limit at Plan.",
+      "created": "2026-12-05T13:15:51Z",
+      "revised": "2026-12-05T13:15:51Z"
+    },
+    {
+      "id": 2345,
+      "handle": "T1",
+      "slug": "language-as-config",
+      "title": "Adding a language is one config entry plus quarry's glyph alphabet",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "gate",
+        "farm",
+        "parsers",
+        "loom",
+        "quarry",
+        "config"
+      ],
+      "issues": [],
+      "recipe": "motif",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nPython support took seven tasks across the scoper, the test counter, red-first, the farm toolchain, farm dependencies, plan glyphs and docs.\nGo and C#/.NET are each written into several of these places by hand, so every new language touches all of them.\n\n## Operator decision (2026-12-05)\n\nAdding a language is about one config entry, plus the glyph alphabet quarry supplies for it.\nNo further Python work runs until this design exists.\n\n## Idea\n\nOne language descriptor, data and not code, that every language-aware part of lym reads:\nfile extensions, the test command, the result format (JUnit XML or another named parser), the impact rule the scoper applies,\nhow red-first runs the base's code under the head's tests, the toolchain and dependency spec the farm installs from,\nand the quarry alphabet for plan glyphs.\nGo, C#/.NET and Python become three entries of it; code stays only for what no descriptor field can say, behind one adapter seam.\n\n## Open\n\n- Which parts can be pure data, and which need a small per-language adapter in code.\n- Where the descriptor lives: shipped with lym, in the hub's config, or both with a hub override.\n- How the drafted python tasks are rewritten against it.\n",
+      "status": "starting · Worktree-Create",
+      "created": "2026-12-05T13:16:35Z",
+      "revised": "2026-12-05T13:16:40Z",
+      "released": "2026-12-05T13:16:41Z"
     }
   ],
   "prime_owner": "neve",
