@@ -696,7 +696,7 @@
       "isolated": false,
       "brief": "",
       "body": "Follow-up the arbiter of `report-landed-extract-hangs` left open when it accepted that run's fix (`c5686f971`).\n\n## Seen\n\n`lym report landed --slug \u003cderived slug\u003e` and its `--extract` still take tens of seconds for older derived slugs:\n12.2 s for `agent-builds-trimpath`, 41.6 s for `drift-child-error-in-halt` (the arbiter's timings, not measured again).\nThe cost is parsing each board commit in the slug's span for the time join in `readLandings` (`internal/reportengine/landings.go`).\n\n## Work\n\nMake both finish in seconds for those slugs. Candidates:\n\n- skip the derived landing join on the `--extract` path, since `ExtractLanded` reads only `LandedRun.TagCommit`;\n- bound the time join's board read while keeping the one-slug listing in agreement with the listing of every slug.\n\nRead the `c5686f971` commit message first: a one-slug listing can already differ from the whole listing in two mis-join cases.\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Seed-Child",
       "created": "2026-12-05T14:25:14Z",
       "revised": "2026-12-05T14:39:35Z",
       "released": "2026-12-05T14:39:39Z",
@@ -787,29 +787,6 @@
       "released": "2026-12-05T14:30:18Z",
       "profile": "solid",
       "project": "python"
-    },
-    {
-      "id": 2359,
-      "handle": "T9",
-      "slug": "area-restrict-hygiene",
-      "title": "The area closes descriptors it does not pass in before it restricts itself, and turns Go telemetry off",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "process",
-        "shuttle"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Two findings of the Landlock trials (`docs/research/platform/landlock-trials-2026-12.md`) about what the area's process carries in and what its tools try to reach.\n\n## Open descriptors keep their rights (trial 7)\n\nA descriptor opened for write before `landlock_restrict_self` keeps its rights: a new open gets `EACCES`, but a write and a truncate through the old descriptor succeed.\nThe closed area's design does not state that nothing opened before the restriction carries rights into the area.\n\nBefore the area's process restricts itself, close or mark close-on-exec every descriptor it does not mean to pass into the area, and state the rule in the design.\nA test opens a writable file outside the allow list before the area starts and checks that no process in the area can write through it.\n\n## Go telemetry is denied inside the area (trial 4)\n\nUnder the area's allow list, `go version`, `go env` and `go build` succeed with the baseline's output, but `openat ~/.config/go/telemetry/local/weekends` is denied; Go goes on without it.\n\nSet `GOTELEMETRY=off` in the area's environment so Go makes no denied access, rather than leaving a denied open in every Go call.\n",
-      "status": "done",
-      "created": "2026-12-05T11:27:44Z",
-      "revised": "2026-12-05T14:30:46Z",
-      "released": "2026-12-05T14:30:52Z",
-      "profile": "light",
-      "project": "closed-area"
     },
     {
       "id": 2360,
