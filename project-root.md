@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-05 18:38 UTC; every age below is as of then.
+Rendered 2026-12-05 18:39 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,19 +14,19 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **tmuxrec RealTmux session-ends case fails now and then in a landing gate**<br>• flaky tier2 case in internal/testkit/tmuxrec | [`tmuxrec-session-ends-flake`](design-tmuxrec-session-ends-flake.md) | darn · light | Code-Bouncer | neve | `B [2]` | 6m<br>6m | testkit |
+| T3 | **tmuxrec RealTmux session-ends case fails now and then in a landing gate**<br>• flaky tier2 case in internal/testkit/tmuxrec | [`tmuxrec-session-ends-flake`](design-tmuxrec-session-ends-flake.md) | darn · light | Describe | neve | `B [2]` | 6m<br>6m | testkit |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **farmserve TestUpdate active-run case fails now and then in a landing gate** | [`farmserve-update-grant-flake`](design-farmserve-update-grant-flake.md) | darn · light | T26 |  |  | 2h<br>39m | farm |
+| T2 | **farmserve TestUpdate active-run case fails now and then in a landing gate** | [`farmserve-update-grant-flake`](design-farmserve-update-grant-flake.md) | darn · light | T26 |  |  | 2h<br>40m | farm |
 
 ## Layer B (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Render the orch role per worktree with only the sections its config has active**<br>• role.md and role-autonomy.md render from the resolved config: request-mail sections on demand, one autonomy column, duplicates out | [`orch-role-render-active`](design-orch-role-render-active.md) | darn · solid | T6 |  |  | 48m<br>10m | orch, config |
+| T1 | **Render the orch role per worktree with only the sections its config has active**<br>• role.md and role-autonomy.md render from the resolved config: request-mail sections on demand, one autonomy column, duplicates out | [`orch-role-render-active`](design-orch-role-render-active.md) | darn · solid | T6 |  |  | 49m<br>10m | orch, config |
 | T15 | **Pair and start the farm without root SSH on the farm machine** | [`farm-ssh-without-root`](design-farm-ssh-without-root.md) | darn · solid | T2<br>T26 |  |  | 3h<br>1h | farm, gate |
 
 ## Layer C (2)
