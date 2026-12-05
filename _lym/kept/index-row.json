@@ -1,0 +1,17 @@
+{
+  "slug": "gate-pass-reuse",
+  "handle": "T13",
+  "title": "A gate pass recorded by tree hash spares a repeat run of the same gate",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "62de674f06cab46fce3cff68c45c0e6f259f46f0",
+  "landing_time": "2026-12-05T21:34:17Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
