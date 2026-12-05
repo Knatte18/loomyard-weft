@@ -1,6 +1,6 @@
 # Farm: the shared build store gatecli-farm-shared-toolchain left unbuilt
 
-`farm-shared-build-store` · Task · enhancement, farm, gate · landing · Finalize
+`farm-shared-build-store` · Task · enhancement, farm, gate · running · Friction-Reflect
 
 ## Seen (board tidy, 2026-12-05)
 
