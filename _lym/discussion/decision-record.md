@@ -25,6 +25,7 @@ Out:
 - The farm-lease cause of a budget finding, which note `budget-finding-farm-draining` owns.
 - `orchengine.Watcher`, which watches the orch session's own context and stays as it is.
 - Severe posts and the triage line: they keep their own paths and are no D1 class.
+- D9's cold triage agent, its board guard, `triage-agent` row and glossary lines (parent's added entry).
 
 ## Decisions
 
@@ -38,15 +39,17 @@ Every run event the dobby or the driver sends the orch belongs to one event clas
 | `chase` | a `[dobby chase]` line | no |
 | `run-notice` | a `[dobby notice]` line: dead driver, usage limit, API-error stall, quiet child | yes |
 | `landing` | the landing notice of a run that landed, bar a motif run's Sketch line | yes |
-| `lym-settle` | a stop or action lym or one of its cold agents settled alone (D3, D4, D5, D9) | yes |
+| `lym-settle` | a stop or action lym or one of its cold agents settled alone (D3, D4, D5) | yes |
 
 `hand-back` and `chase` always wake the orch at once: the dobby's chase posts a standing stall as severe
 one `beam.halt_chase_min` after its chase, so a batched one would reach the operator before the orch.
 A motif run's Sketch line always wakes, since nothing else follows it up.
 
-How a class reaches the orch is the settlement row `orch-wake` (D2):
+How a class reaches the orch is the settlement row `orch-wake` (D2), asked at the run's level:
 at `off` and `halts` its verdict is `orch`, and every event mails the orch at once, as today;
 at `full` it is `setting`: the site, holding that verdict, reads `beam.orch_wake_batched` and batches its class if listed.
+The site reads the key from the `beam.yaml` of the run's parent beam worktree, the worktree whose dobby flushes the event,
+never from the task worktree's own files.
 The key lists batchable classes only; `configengine`'s check refuses any other.
 Its default is `landing` and `lym-settle`.
 `beam.report_batch_min` is the batch interval, default 60, at least 1.
@@ -58,7 +61,9 @@ and clears `landnotice`'s owed line only once that append succeeded;
 a failed append leaves the notice owed, and it posts at once, as at `halts`.
 The dobby's event seam returns the append's error for this, and the dobby acts on it without failing.
 
-The dobby of a worktree whose level is `full` holds a report flush.
+Every dobby holds a report flush, whatever its own level;
+it sends nothing while no `batched` event of its scope is unreported.
+So an event batched by a run at `full` under a beam at another level, or before the beam's level changed, is still reported.
 Once per `beam.report_batch_min`, it reads the event record and sends the orch one creel mail
 listing every batched event not yet reported, one line each with its run, class and why; when it has none, it sends nothing.
 The flush takes the events of runs whose parent beam is the dobby's worktree's beam, looked up on the board by the event's slug.
@@ -279,6 +284,12 @@ Rationale: Creel #5823 makes the entry's rules inputs, not the design. Rule 4's 
 Decision: This task does not build D9's cold triage agent, its board guard, the triage-agent row or its glossary lines. D9 keeps only its seating table; the triage agent is filed as a board note for a new task. The writer drops the triage Open risks bullet.
 
 Rationale: Full autonomy, narrower reading: the board entry is about stops at full and never names note triage; the operator's creel #5825 asked only to weigh cold agents, not to build one here.
+
+### Added after Discussion (operator, 2026-12-05): Notes full autonomy skips, and who keeps the overview
+
+Decision: The board gets a flag on a note that full autonomy skips, so one-shot agents do not assess the same note again and again. An agent that assesses a note may set the flag with its reason, such as needing much manual input from the operator. Triage at full covers enhancement and feature notes as well as bugs. One-shot agents act within their settlement-table row and write their why to the event record; the orch keeps the overview across runs (overlap, depends_on, account pacing, scope) and reads a digest it may override. Building the triage agent itself stays in full-triage-agent.
+
+Rationale: Operator in chat, 2026-12-05: many E and F notes end as not now, and repeated assessment by one-shot agents is waste.
 
 ## Constraints
 
