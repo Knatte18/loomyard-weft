@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "3a429075c28de08ac77b1c77ed5487c22cebd7d8",
+  "added_decisions": [
+    {
+      "title": "Four tier2 farm calls in two bench worktrees, and a tier0 test for the trim check",
+      "digest": "8a7ebc525c220ba3d45d2cceb7d784d3070ac858c6291f0eef3645aa458118f1"
+    }
+  ]
+}
