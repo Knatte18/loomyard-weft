@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Review",
+  "current_producer": "Code-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Review",
-    "last": "Code-Bouncer → bounced to Code-Burler-Review",
+    "now": "Code-Burler-Fix",
+    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -98,6 +98,30 @@
       "at": "2026-12-05T18:00:09Z",
       "started_at": "2026-12-05T17:59:48Z",
       "routed_to": "Code-Burler-Review"
+    },
+    {
+      "producer": "Code-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/language-table-gate/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-05T18:05:04Z",
+      "started_at": "2026-12-05T18:00:09Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-05T18:05:03.855355213Z",
+          "end": "2026-12-05T18:05:03.856286335Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-05T18:05:03.972105664Z",
+          "end": "2026-12-05T18:05:03.972668697Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Burler-Fix"
     }
   ],
   "product": {
