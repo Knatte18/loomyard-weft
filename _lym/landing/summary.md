@@ -1,51 +1,48 @@
-# A resumed orch gets a short restart line, not the role and skills again
+# A resumed orch session gets a short restart line, not the role again
 
-When a start resumes the orch's recorded session after a reboot, a stop, a dead strand or an account move,
-the session keeps its context.
-It still got the full start injection: a first turn loading every skill of the orch role, then the reload pointer,
-which orders a full reread of the role file.
-Both repeat what the context already holds and spend tokens on every restart.
+When `lym orch start` resumes the orch's recorded session, the session keeps its context, yet it was handed the full start injection again.
+That meant an order to read the role file and a skill-load turn, repeating what the context already holds on every restart.
+
+A resumed orch now gets one short restart line and no skill-load turn.
+A fresh launch, whether from the last handoff or the start stencil, keeps today's prompt and skill-load turn.
 
 ## What changes
 
-- `resumeOrch` (`internal/orchcli/start.go`) sets `SkipSkillLoadTurn` on the resume spec,
-  so the resumed session takes no skill-load turn and its pointer rides the launch line,
-  as the shuttle's own crash resume and account relaunch already do.
-- The resume types a new one-line stencil, `orch-template-restart`, rendered by `orchengine.RenderRestartPrompt`.
-  It says the session was resumed and keeps its context, role and skills, and to continue its work.
-- The line says what changed since only when something did:
-  `RenderRoleFile` now reports whether it wrote any role file,
-  leaving a file that already holds its text untouched.
-  When the start's render changed a role file, as after a binary update, the line names the role file and asks for a reread.
-- The autonomy and presence facts stay appended to the line, as on every other pointer,
-  since either may have changed while the session was down and the session acts on both.
+- New stencil `orch-template-restart`, rendered by `RenderRestartPrompt` in `internal/orchengine/prompt.go`, replaces the reload pointer on a resume.
+  The line says the session was resumed and keeps its context, role and skills, and tells it to continue.
+  It names the role file and asks for a full reread only when the reread marker is set.
+- `resumeOrch` in `internal/orchcli/start.go` sets `SkipSkillLoadTurn` on the resume spec, so shuttle loads no skills before the pointer.
+- The reread marker is set in two cases:
+  - A role file, the role or an on-demand file beside it, was modified after the recorded session's launch.
+    `RoleFilesChangedSince` compares each file's modification time to `State.LaunchedAt`, and reports true when `LaunchedAt` is zero.
+  - The recorded phase is `PhaseClearing`, `PhaseResuming` or `PhaseCompacting`, since a session left inside a clear cycle may have lost the role from its context.
+    A handoff request precedes `/clear`, so a session left at that earlier point still holds the role.
+- `RenderRoleFile` now leaves a file untouched when it already holds the rendered text.
+  Without this, the render that runs on every relaunch would bump every role file's modification time and trigger a reread each time.
+  `writeFilled` reports whether it wrote.
+- Doc comments in `internal/orchengine/doc.go` and `internal/orchcli/start.go` describe the new order.
 
-A fresh launch, a launch from the last handoff note, and the compaction and clear-cycle pointers are unchanged:
-they still load the skills and point at the role.
+## What lym cannot change
 
-## What stays outside this repository
-
-Claude Code itself shows a resumed session some start text that this change cannot touch:
-its skill and tool listings, the system prompt and appended system prompt it rebuilds at each launch,
-and the `SessionStart` hooks of the operator's own plugins, which fire with source `resume` and may inject text of their own.
-The `SessionStart` hook this repository installs only records the event for every source but `compact`,
-so it adds nothing to a resumed session's context.
+The skill and tool listings a resumed session shows come from Claude Code itself.
+lym cannot change those.
+This change touches only what the orch start path types and loads on a resume: the pointer line and the skill-load turn.
+It changes no SessionStart hook, and the description makes no claim about what a hook injects on a `resume` source.
 
 ## Design decisions
 
-- A new stencil, not an edit of `orch-template-reload`:
-  the reload pointer still serves a compaction, after which the session does need the role again.
-- Role change detection compares the rendered text with the file on disk,
-  so a role the session never saw, such as one written for the first time, also counts as changed.
-- A handoff note is not named on the restart line:
-  a resumed session wrote its own notes, so a note is never news to it.
+- The restart pointer is one line, because shuttle's `Send` refuses multi-line text; the stencil header says so.
+- The cycle-phase test is conservative: it asks for a reread whenever the session may have lost the role, at the cost of tokens in that rare case.
 
-## Tests
+## To check by hand
 
-- `TestStart_ResumesTheRecordedSession` asserts the restart pointer, the absent skill-load turn on a resume,
-  the skill-load turn on both fresh launch kinds, and that the line names the role file only when the start's render changed it.
-- `TestRenderRoleFile_ReportsWhetherItWroteAFile` pins the change report: a first render and a render over an edited file report a change, a render over current files none.
-- The pointer one-line and multi-line-override tests cover the new stencil.
+- `internal/orchcli/start.go`, `launchOrch`: a session resumed from inside a clear cycle always gets the reread, even when it did not lose the role.
+  Check that the phase list is right, and that a session left at the handoff request needs no reread.
+- `internal/orchcli/start.go`, `relaunchStrand`: `RenderRoleFile` runs first, then `RoleFilesChangedSince` compares file modification times to `State.LaunchedAt`.
+  The reread notice has no state of its own: it exists only while a role file is newer than `State.LaunchedAt`.
+  If the restart line is lost before the session reads it, the next restart asks for a reread only when `State.LaunchedAt` is still older than the changed file.
+  Check which launch updates `State.LaunchedAt`, and that a lost line cannot drop a role change.
+- Resume an orch by hand after editing a role template, and again with no change, and read the typed line each time.
 
 ## Merge danger
 
