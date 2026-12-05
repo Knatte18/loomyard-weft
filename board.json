@@ -538,6 +538,23 @@
       "created": "2026-12-05T21:25:10Z",
       "revised": "2026-12-05T21:25:10Z",
       "project": "closed-area"
+    },
+    {
+      "id": 2408,
+      "handle": "E3",
+      "slug": "language-literal-ruling-939346",
+      "title": "Decision for language-literal-sweep: Accept the deferral: the goal's go-kind bullet ends at the check and its report in the change description, and the four sites reached outside their kind stay exempt in this change.",
+      "kind": "note",
+      "labels": [
+        "enhancement"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "The arbiter of run language-literal-sweep ruled finding F2 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Accept the deferral: the goal's go-kind bullet ends at the check and its report in the change description, and the four sites reached outside their kind stay exempt in this change.\n\nFollow-up, which the run does not wait on: Board note go-kind-literal-reach (E1) carries the gating of planparser.CheckExportName, planparser unitDir via CardTargetDirs, planglyph classifyAmbiguity, and impactset.HoldsTierTest and TestsUseLymBinary, for a later task.\n",
+      "created": "2026-12-05T21:43:18Z",
+      "revised": "2026-12-05T21:43:18Z"
     }
   ],
   "prime_owner": "neve",
