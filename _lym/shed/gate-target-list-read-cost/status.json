@@ -1,12 +1,12 @@
 {
   "current_producer": "Finalize",
-  "state": "running",
-  "error": "",
+  "state": "blocked",
+  "error": "the task worktree has uncommitted changes before the merge-in: internal/gatecli/doc.go; commit or remove them on the task branch, then resume",
   "pause_requested": false,
   "activity": {
     "now": "Finalize",
-    "last": "PR-Review → done",
-    "wait": ""
+    "last": "Finalize → stuck",
+    "wait": "the task worktree has uncommitted changes before the merge-in: internal/gatecli/doc.go; commit or remove them on the task branch, then resume"
   },
   "history": [
     {
@@ -227,6 +227,14 @@
       "output": "",
       "at": "2026-12-05T13:29:56Z",
       "started_at": "2026-12-05T13:29:56Z"
+    },
+    {
+      "producer": "Finalize",
+      "outcome": "stuck",
+      "output": "",
+      "at": "2026-12-05T13:29:59Z",
+      "started_at": "2026-12-05T13:29:57Z",
+      "budget_exempt": true
     }
   ],
   "product": {
