@@ -1,0 +1,16 @@
+{
+  "slug": "farm-shared-build-store",
+  "handle": "T4",
+  "title": "Farm: the shared build store gatecli-farm-shared-toolchain left unbuilt",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "3bef79e21fd16e28b5c92c015c4ccb190dd92153",
+  "landing_time": "2026-12-05T11:13:08Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
