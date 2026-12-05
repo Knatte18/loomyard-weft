@@ -873,6 +873,25 @@
       "body": "## Seen (orch, 2026-12-05)\n\n`lym config profiles --set 'lean.jacquard.jacquard.plan.lenses=\"\"'` stored the value as the two-character string `\"\"`, which `--resolved` shows as `lenses: '\"\"'`.\n`--set lean.jacquard.jacquard.plan.lenses=` stored the empty value.\n\n## Idea\n\nRead `=\"\"` as the empty string, or refuse it naming `key=` as the way to set an empty value.",
       "created": "2026-12-05T12:34:01Z",
       "revised": "2026-12-05T12:34:01Z"
+    },
+    {
+      "id": 2342,
+      "handle": "F2",
+      "slug": "spawn-fits-window",
+      "title": "Spawn an agent only when its expected usage fits the account window before the limit",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "claude",
+        "shuttle"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (operator, 2026-12-05)\n\nAccount admission judges a fresh launch by the account's forecast burn (`35219cbd2`, `6b4f13be9`), not by what the agent about to start will use.\nAn agent admitted late in a five-hour or weekly window can meet the usage limit partway through its work, and its run stops mid-row.\n\n## Idea\n\nJudge every spawned agent, not each task: before a launch, estimate the usage of the row's agent from the usage records of earlier runs of that row, recipe and profile, and admit it on an account only when the account's window has room for that estimate before its limit.\nWhen no account has room, the launch waits for room as a refused launch does today, so no agent starts work it cannot finish.\nA row with too few earlier runs falls back to today's forecast.",
+      "created": "2026-12-05T12:49:07Z",
+      "revised": "2026-12-05T12:49:07Z"
     }
   ],
   "prime_owner": "neve",
