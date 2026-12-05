@@ -1,6 +1,6 @@
 # Measure farm run time before and after the shared build store
 
-`farm-build-store-timing` · Task · research, farm, gate · starting · Seed-Child
+`farm-build-store-timing` · Task · research, farm, gate · starting · Open-Window
 
 Depends on: [`gate-target-list-read-cost`](design-gate-target-list-read-cost.md)
 
