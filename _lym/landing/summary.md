@@ -19,12 +19,11 @@ Their archived logs give this order:
 
 The run that queued first was granted first.
 The earlier report took `farm-compiler-crash-as-failure`'s grant time, 13:40:56, for the time it queued.
-What the incident cost was a missed landing batch.
-Commit `6c5160b93` already fixed that.
+What the incident cost was a missed landing batch, which commit `6c5160b93` already fixed.
 
 ## Design decisions
 
-- No test is added.
+- No code changes and no test is added.
   `TestTryAcquire_GrantsWaitersInTicketOrderSkippingDeadOnes` in `internal/parentlock/store_test.go` already queues waiters behind a holder.
   It checks that the later waiter is refused on the free lock while the first is granted.
 
