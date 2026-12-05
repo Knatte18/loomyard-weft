@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T17:24:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T17:24:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gateslot-kwinplace-landing-flake
 
+- 12-05 17:24 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 17:24 settle by arbiter: circling accept: Code-Bouncer round 1, because Decision escalation, round 1: F3 ruled by a recorded 'No test seam' entry (arbiter) for the recreated-ticket removal in heldTickets; F1 (BLOCKING) is fixed in 2a8881385 and verified closed; F2 (LOW) is fixed in 1ae473dbb; no BLOCKING finding open and the live gate is not red.
 - 12-05 17:24 settle by arbiter: decision add: No test seam: recreated-ticket removal in heldTickets, because The window between os.Stat and lock.TryAcquireReadLock in heldTickets cannot be driven from a test without adding a test-only hook to the gate slot's probe path, which this flake fix does not need. The removal is checked by identity and modification time, which the round-1 review and its verification read against the code (finding F3, Code-Review round 1).
 - 12-05 17:23 settle by ly:orch: decision add: No test seam, because Building a seam between a stat and a lock adds a test-only hook for one race; the operator prefers few broad tests over a seam per corner (2026-12-01), as for areacli-testarea-landing-flake.
