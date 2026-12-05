@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:35:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:36:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F3 orch-exit-stops-or-relaunches
+
+- 12-05 13:36 board-write by ly:orch: created F3 orch-exit-stops-or-relaunches (note), because operator request 2026-12-05
 
 ## B3 finalize-uncommitted-leftover
 
