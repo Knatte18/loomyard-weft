@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:50:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:50:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 quarry-v050-tagged
+
+- 12-05 14:50 board-write by ly:orch: changed E2 quarry-v050-tagged: status none → done
+- 12-05 12:23 board-write by ly:orch: created E2 quarry-v050-tagged (note), because python-plan-glyphs waits on quarry tagging v0.5.0 (python-support record D9); no board entry held that wait, so a note of its own names it.
 
 ## machinecost-landlock-cost
 
@@ -414,10 +419,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:21 board-write by ly:orch: changed F2 python-support: recipe none → motif, because full autonomy: Python support needs a Discussion (interpreter, runners, scoper depth); only its glyph part waits on quarry, which raddle can split out behind a wait
 - 12-05 10:24 board-write by ly:orch: changed F2 python-support: project none → python, because Put the Python support note into the new python project.
 - 12-05 10:21 board-write by ly:orch: created F2 python-support (note), because Operator 2026-12-05: time to get Python support into lym.
-
-## E2 quarry-v050-tagged
-
-- 12-05 12:23 board-write by ly:orch: created E2 quarry-v050-tagged (note), because python-plan-glyphs waits on quarry tagging v0.5.0 (python-support record D9); no board entry held that wait, so a note of its own names it.
 
 ## B6 farm-hubs-slots-replace-server
 
