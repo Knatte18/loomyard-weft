@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T17:44:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T17:46:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gateslot-kwinplace-landing-flake
+
+- 12-05 17:46 landing by ly:DOBBY: gateslot-kwinplace-landing-flake: landed as 4c73905ac412
+- 12-05 17:24 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-05 17:24 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-05 17:24 settle by arbiter: circling accept: Code-Bouncer round 1, because Decision escalation, round 1: F3 ruled by a recorded 'No test seam' entry (arbiter) for the recreated-ticket removal in heldTickets; F1 (BLOCKING) is fixed in 2a8881385 and verified closed; F2 (LOW) is fixed in 1ae473dbb; no BLOCKING finding open and the live gate is not red.
+- 12-05 17:24 settle by arbiter: decision add: No test seam: recreated-ticket removal in heldTickets, because The window between os.Stat and lock.TryAcquireReadLock in heldTickets cannot be driven from a test without adding a test-only hook to the gate slot's probe path, which this flake fix does not need. The removal is checked by identity and modification time, which the round-1 review and its verification read against the code (finding F3, Code-Review round 1).
+- 12-05 17:23 settle by ly:orch: decision add: No test seam, because Building a seam between a stat and a lock adds a test-only hook for one race; the operator prefers few broad tests over a seam per corner (2026-12-01), as for areacli-testarea-landing-flake.
+- 12-05 17:01 run-start by ly:DOBBY: started the run's first pass
+- 12-05 13:13 board-write by ly:orch: changed T23 gateslot-kwinplace-landing-flake: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
+- 12-05 13:07 board-write by ly:orch: changed T23 gateslot-kwinplace-landing-flake: released, status draft → none, because dobby triage at full: release the darn task made from triaged notes (settlement table, darn-from-triage row)
+- 12-05 13:07 board-write by ly:orch: changed T23 gateslot-kwinplace-landing-flake: profile none → light, because role-triage full: a single-note task takes profile light
+- 12-05 13:07 board-write by ly:orch: changed T23 gateslot-kwinplace-landing-flake: depends_on, handle B4 → T23, kind note → task, status none → draft, because dobby triage at full: due note B4 becomes a darn task; depends_on names the running and released gate tasks
+- 12-05 11:34 board-write by ly:orch: created B4 gateslot-kwinplace-landing-flake (note), because board tidy report item 3; one finding per note
 
 ## area-access-probes
 
@@ -74,20 +89,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:07 board-write by ly:orch: changed T9 notebook-strip-outputs: handle F4 → T9, kind note → task, status none → draft
 - 12-05 15:47 board-write by ly:orch: changed F4 notebook-strip-outputs: body, title
 - 12-05 15:46 board-write by ly:orch: created F4 notebook-strip-outputs (note)
-
-## gateslot-kwinplace-landing-flake
-
-- 12-05 17:24 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-05 17:24 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-05 17:24 settle by arbiter: circling accept: Code-Bouncer round 1, because Decision escalation, round 1: F3 ruled by a recorded 'No test seam' entry (arbiter) for the recreated-ticket removal in heldTickets; F1 (BLOCKING) is fixed in 2a8881385 and verified closed; F2 (LOW) is fixed in 1ae473dbb; no BLOCKING finding open and the live gate is not red.
-- 12-05 17:24 settle by arbiter: decision add: No test seam: recreated-ticket removal in heldTickets, because The window between os.Stat and lock.TryAcquireReadLock in heldTickets cannot be driven from a test without adding a test-only hook to the gate slot's probe path, which this flake fix does not need. The removal is checked by identity and modification time, which the round-1 review and its verification read against the code (finding F3, Code-Review round 1).
-- 12-05 17:23 settle by ly:orch: decision add: No test seam, because Building a seam between a stat and a lock adds a test-only hook for one race; the operator prefers few broad tests over a seam per corner (2026-12-01), as for areacli-testarea-landing-flake.
-- 12-05 17:01 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:13 board-write by ly:orch: changed T23 gateslot-kwinplace-landing-flake: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
-- 12-05 13:07 board-write by ly:orch: changed T23 gateslot-kwinplace-landing-flake: released, status draft → none, because dobby triage at full: release the darn task made from triaged notes (settlement table, darn-from-triage row)
-- 12-05 13:07 board-write by ly:orch: changed T23 gateslot-kwinplace-landing-flake: profile none → light, because role-triage full: a single-note task takes profile light
-- 12-05 13:07 board-write by ly:orch: changed T23 gateslot-kwinplace-landing-flake: depends_on, handle B4 → T23, kind note → task, status none → draft, because dobby triage at full: due note B4 becomes a darn task; depends_on names the running and released gate tasks
-- 12-05 11:34 board-write by ly:orch: created B4 gateslot-kwinplace-landing-flake (note), because board tidy report item 3; one finding per note
 
 ## orch-exit-stops-or-relaunches
 
