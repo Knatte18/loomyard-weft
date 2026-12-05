@@ -20,6 +20,12 @@ Decision: No test seam for the recreated-ticket removal in heldTickets: the wind
 
 Rationale: Building a seam between a stat and a lock adds a test-only hook for one race; the operator prefers few broad tests over a seam per corner (2026-12-01), as for areacli-testarea-landing-flake.
 
+### Added after Discussion (arbiter, 2026-12-05): No test seam: recreated-ticket removal in heldTickets
+
+Decision: The removal in heldTickets (internal/gateslot/priority.go) of a ticket file the probe's own shared lock created again, after its waiter dropped the ticket between the listing stat and the lock, has no test that pins it. No test builds a seam between that stat and the lock. Only the final queue-files assertion of TestWaiters_DescribeEveryWaiterWhoseTicketIsHeld catches a regression, and only when the race fires during it.
+
+Rationale: The window between os.Stat and lock.TryAcquireReadLock in heldTickets cannot be driven from a test without adding a test-only hook to the gate slot's probe path, which this flake fix does not need. The removal is checked by identity and modification time, which the round-1 review and its verification read against the code (finding F3, Code-Review round 1).
+
 ## Constraints
 
 ## Auto-mode assumptions
