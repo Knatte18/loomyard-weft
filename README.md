@@ -42,13 +42,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T26 | **Language table, part 2: the farm's toolchain and dependency seams read the rows** | [`language-table-farm`](design-language-table-farm.md) | darn · solid | T5 |  |  | 42m<br>42m | farm, docs |
+| T26 | **Language table, part 2: the farm's toolchain and dependency seams read the rows** | [`language-table-farm`](design-language-table-farm.md) | darn · solid | T5 |  |  | 43m<br>43m | farm, docs |
 
 ### Layer E (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T27 | **Language table, part 3: plan checks, citations and loom fmt read the rows, and a literal scan** | [`language-table-plan`](design-language-table-plan.md) | darn · solid | T26 |  |  | 42m<br>42m | parsers, loom, webster, stencil, docs, quarry |
+| T27 | **Language table, part 3: plan checks, citations and loom fmt read the rows, and a literal scan** | [`language-table-plan`](design-language-table-plan.md) | darn · solid | T26 |  |  | 43m<br>43m | parsers, loom, webster, stencil, docs, quarry |
 
 ### Draft (5)
 
@@ -68,7 +68,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **The piecer: a cold agent per run notice or chase at full, and the orch's seating of calls** | [`full-piecer`](design-full-piecer.md)<br>[Sketch](decision-full-piecer.md) | darn · light | Darn-Write | neve | `B [2]` | 3h<br>39m | dobby, orch, stencil, shuttle, docs |
+| T11 | **The piecer: a cold agent per run notice or chase at full, and the orch's seating of calls** | [`full-piecer`](design-full-piecer.md)<br>[Sketch](decision-full-piecer.md) | darn · light | Darn-Write | neve | `B [2]` | 3h<br>40m | dobby, orch, stencil, shuttle, docs |
 
 ### Layer A (1)
 
@@ -103,20 +103,20 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 Owner `neve`
 
-### Running (3)
+### Running (4)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **lym report landed --slug and --extract still take tens of seconds for older derived slugs** | [`report-landed-older-slugs-slow`](design-report-landed-older-slugs-slow.md) | darn · light | Darn-Write | neve | `B [2]` | 47m<br>33m | report |
-| T2 | **Root-mode .NET farm test fails on septim: newuidmap may not write uid_map** | [`farm-rootmode-uidmap-refused`](design-farm-rootmode-uidmap-refused.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 4h<br>14m | farm, gate, testkit, dotnet |
+| T2 | **Root-mode .NET farm test fails on septim: newuidmap may not write uid_map** | [`farm-rootmode-uidmap-refused`](design-farm-rootmode-uidmap-refused.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 4h<br>15m | farm, gate, testkit, dotnet |
+| T3 | **Farm: a refused build rerun turns void after the build, and two hubs replace each other's farm server** | [`farm-rerun-void-skips-build`](design-farm-rerun-void-skips-build.md) | darn · solid | starting · Worktree-Create | neve |  | 3h<br>1h | farm, gate |
 | T24 | **lym gate test refuses every call when the hub declares no gate.tiers.tier0** | [`gate-test-refuses-without-tier0`](design-gate-test-refuses-without-tier0.md) | darn · light | Code-Bouncer | neve | `B [2]` | 2h<br>52m | gate, burler |
 
-### Ready (2)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Farm: a refused build rerun turns void after the build, and two hubs replace each other's farm server** | [`farm-rerun-void-skips-build`](design-farm-rerun-void-skips-build.md) | darn · solid |  | 1 |  | 3h<br>1h | farm, gate |
-| T6 | **No test shows describeEntry swapping in the undo clean gate on a dirty worktree** | [`describe-undo-gate-test`](design-describe-undo-gate-test.md) | darn · light |  | 2 |  | 20m<br>7m | shed, loom |
+| T6 | **No test shows describeEntry swapping in the undo clean gate on a dirty worktree** | [`describe-undo-gate-test`](design-describe-undo-gate-test.md) | darn · light |  | 1 |  | 21m<br>7m | shed, loom |
 
 ### Layer A (1)
 

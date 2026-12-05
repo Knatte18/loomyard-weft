@@ -375,6 +375,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (budget-finding-farm-draining, Code-Review round 2, seen but not raised)\n\n### A build refusal rerun turns void after the build\n\n`rerunOnLocalSlots` turns a build refusal into a void cause after `runBuild` has set `buildDone`.\nA later `SharedBuild` tier would then run without the build instead of being reported blocked.\nThe reviewer's reading, not re-checked.\n\n### Two hubs replace each other's farm server\n\nTwo hubs paired with one farm machine under different `gate.farm.slots` values replace each other's farm server on each explicit `lym gate farm start` or `pair`.\n\n## Idea\n\n- Confirm the rerun path with a test; when it holds, keep `buildDone` unset on a refused build, or report the later tier blocked.\n- Keep one server per farm machine whose slot count does not flip between hubs, such as the machine layer's value or the larger one, and say in `pair` output which value holds.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-05T12:08:14Z",
       "revised": "2026-12-05T13:13:51Z",
       "released": "2026-12-05T13:07:52Z",
