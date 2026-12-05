@@ -1,6 +1,6 @@
 # Prove on Neve the Landlock port rule, the UDP refusal, a logging proxy and per-session folders
 
-`area-access-probes` · Task · research, cwd, process · running · PR-Review
+`area-access-probes` · Task · research, cwd, process · landing · Finalize
 
 ## Aim (operator, 2026-12-05)
 
