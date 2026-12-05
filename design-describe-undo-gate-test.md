@@ -1,6 +1,6 @@
 # Decision for finalize-uncommitted-leftover: Keep the diff's undo route; the Describe row's clean gate holds the lead until it puts a stray edit back and names the defect in the description, which settles the leftover in the row that made it, without an unreviewed commit after Code-Review.
 
-`finalize-uncommi-ruling-80cab0` · Note · enhancement
+`describe-undo-gate-test` · Note · enhancement
 
 The arbiter of run finalize-uncommitted-leftover ruled finding F2 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.
 

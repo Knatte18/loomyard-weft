@@ -53,7 +53,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Decision for finalize-uncommitted-leftover: Keep the diff's undo route; the Describe row's clean gate holds the lead until it puts a stray edit back and names the defect in the description, which settles the leftover in the row that made it, without an unreviewed commit after Code-Review.** | [`finalize-uncommi-ruling-80cab0`](design-finalize-uncommi-ruling-80cab0.md) |  | 13m<br>13m |  |
+| E1 |  | **Decision for finalize-uncommitted-leftover: Keep the diff's undo route; the Describe row's clean gate holds the lead until it puts a stray edit back and names the defect in the description, which settles the leftover in the row that made it, without an unreviewed commit after Code-Review.** | [`describe-undo-gate-test`](design-describe-undo-gate-test.md) |  | 13m<br>13m |  |
 
 ## Features (3)
 

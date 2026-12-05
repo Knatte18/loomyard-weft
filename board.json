@@ -791,7 +791,7 @@
     {
       "id": 2360,
       "handle": "E1",
-      "slug": "finalize-uncommi-ruling-80cab0",
+      "slug": "describe-undo-gate-test",
       "title": "Decision for finalize-uncommitted-leftover: Keep the diff's undo route; the Describe row's clean gate holds the lead until it puts a stray edit back and names the defect in the description, which settles the leftover in the row that made it, without an unreviewed commit after Code-Review.",
       "kind": "note",
       "labels": [
