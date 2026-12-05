@@ -1,25 +1,25 @@
-# Test that the Describe row asks its lead to undo a stray edit
+# Test that describeEntry swaps in the undo clean gate on a dirty worktree
 
-The Describe row's `clean` gate entry runs `loomshed.NewUndoCleanGate` instead of `loomshed.NewCleanGate`,
-because the Describe lead never commits and must put a stray edit back instead.
-`TestUndoCleanGate` covers the gate on its own, but no test showed that `describeEntry` swaps it in.
-A regression in that swap would let the Describe lead be told to commit its stray edit after code review.
+`TestUndoCleanGate` covers the undo clean gate alone and the recipes' gate names.
+No test showed that `describeEntry` replaces the Describe row's `clean` gate with the undo variant when the worktree is dirty.
+The lead never commits, so a plain clean gate that tells it to commit leftover edits would be wrong for this row.
 
-## Changes
+This adds `TestDescribeEntry_CleanGateAsksToUndoAStrayEdit` in `internal/shedrecipe/entries_describe_integration_test.go`, an integration test that runs over a git repository.
+It makes a git repository with one committed file, edits that file, and runs `describeEntry` with a `clean` gate of 3 attempts.
+It then checks the table the seat runner received:
 
-- `TestDescribeEntry_CleanGateAsksToUndoAStrayEdit`, a tier-1 test in `internal/shedrecipe/entries_describe_integration_test.go`,
-  builds the Describe row with a `clean` gate over a git repository holding an uncommitted edit.
-  It runs the producer through a fake seat runner, then runs the `clean` entry of the table the runner received.
-  It checks that the gate fails naming the file, asks the lead to put the file back and never commit, and does not ask it to commit.
+- The table holds one gate entry, named `clean`, with 3 attempts.
+- Running that gate reports the worktree as not passed.
+- Its findings contain "Never commit" and do not contain "Commit each one".
+
+The change adds only the test file; no production code changes.
 
 ## Design decisions
 
-- The test sits in its own `_integration_test.go` file beside the tier-0 `describeEntry` tests,
-  following the HardenFix row's tier-1 test, since it needs a git repository.
-- It reads the gate from the table the seat runner receives rather than from `describeEntry`'s internals,
-  so it also checks that the swapped gate reaches the lead.
+The test asserts only the undo gate's own wording, so a later rewording of the shared clean-gate text does not break it.
+It runs in parallel with the other tier-1 tests and keeps all state in its own worktree.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** tests
+**Blast radius:** shedrecipe
