@@ -300,7 +300,28 @@
       "brief": "",
       "body": "## Seen (operator, 2026-12-05)\n\nThe operator wants lym to support Python repositories.\nToday lym's language-specific parts know Go and C#/.NET only:\n\n- `gate.scoper` is `go` (`internal/impactset`) or `dotnet` (`internal/dotnetimpact`); it picks the packages a `lym gate test` run covers.\n- The red-first gate (`internal/loomshed/redfirstgate.go`) passes a hub whose scoper is neither, since it cannot show a test red there.\n- Plan glyphs and card seeds (`internal/planglyph`, `internal/planparser/csharpseed.go`) know Go and C#.\n- `language.yaml` names a hub's skills and rename tools; scribe already ships `scribe:python-comments`, `scribe:python-testing` and `scribe:python-build`.\n- The farm's toolchains (`farm.toolchains`) cover Go and dotnet.\n- Every lym session refuses python unless the hub sets `shuttle.deny_python: false`.\n\n## Idea\n\nA `python` scoper and the parts that hang on it, so a Python hub gets the same gated runs a Go hub gets:\n\n- a `python` scoper that maps a diff to the test modules to run, falling back to the whole suite as the Go scoper does;\n- the red-first gate working for it, with pytest as the runner;\n- plan glyphs and card seeds for Python files;\n- a documented `language.yaml` and `gate.yaml` setup for a Python hub, with its rename tool (such as rope) and `shuttle.deny_python: false`;\n- a `python` farm toolchain.\n\nOpen for a Discussion: how a run finds the interpreter and virtual environment, which test runners besides pytest, and how far the scoper reads imports.\n",
       "created": "2026-12-05T10:21:01Z",
-      "revised": "2026-12-05T10:21:01Z"
+      "revised": "2026-12-05T10:24:29Z",
+      "project": "python"
+    },
+    {
+      "id": 2307,
+      "handle": "P1",
+      "slug": "python",
+      "title": "Python support in lym, with a Python glyph alphabet from quarry",
+      "kind": "project",
+      "labels": [
+        "feature",
+        "gate",
+        "loom",
+        "farm"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Aim (operator, 2026-12-05)\n\nlym supports Python repositories as it supports Go and C#/.NET: a Python hub gets gated runs, plans whose cards cite Python code by glyph, and farm runs.\n\n## Parts\n\n- **Quarry's Python glyph alphabet**: built in the quarry repository by the quarry hub's orch (`qry:orch`), beside its Go and C# alphabets (quarry `7fb89f3`, \"Add a C# glyph alphabet beside Go, chosen by extension\").\n  It ships as a quarry release; lym depends on quarry through `go.mod` (`github.com/Knatte18/quarry`).\n- **lym's side**: python-support holds it: a `python` scoper, the red-first gate, plan glyphs and card seeds for Python files, the hub setup docs and a `python` farm toolchain.\n  Its plan-glyph part takes the quarry release with the Python alphabet.\n\n## Coordination with quarry\n\nThe two orchs coordinate through creel, `ly:orch` with `qry:orch`.\nquarry owns the glyph grammar for Python; lym takes it as quarry exposes it and asks quarry for any change to it, never working around it in lym.\nEach side tells the other when a release or a change of the alphabet's shape lands.\n",
+      "created": "2026-12-05T10:24:28Z",
+      "revised": "2026-12-05T10:24:28Z"
     }
   ],
   "prime_owner": "neve",
