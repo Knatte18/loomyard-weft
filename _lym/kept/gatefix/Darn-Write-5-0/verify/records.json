@@ -1,0 +1,30 @@
+[
+  {
+    "strandGuid": "2d4246794c706c2cef29e9f57ae67fa2",
+    "sessionId": "a5557bcb-f081-4a43-ac3a-ccd51e4e8843",
+    "engine": "claude",
+    "spawnedAt": "2026-12-05T11:20:53Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/budget-finding-farm-draining/.lym/shuttle/b015aaac7f13c7ed42e72dbf06dfbe99",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/budget-finding-farm-draining/.lym/shuttle/b015aaac7f13c7ed42e72dbf06dfbe99/events.jsonl",
+    "eventsOffset": 2175,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/budget-finding-farm-draining/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/budget-finding-farm-draining/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-05T11:21:10Z",
+    "verdict": "handed-back"
+  },
+  {
+    "strandGuid": "7e2f5da336b18d0f19e9c4ec4762dc37",
+    "sessionId": "d7d604d2-20c7-4e05-8e3b-95aac02ede5f",
+    "engine": "claude",
+    "spawnedAt": "2026-12-05T11:23:24Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/budget-finding-farm-draining/.lym/shuttle/fc62848b04e8f21c9b79936888bd8146",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/budget-finding-farm-draining/.lym/shuttle/fc62848b04e8f21c9b79936888bd8146/events.jsonl",
+    "eventsOffset": 2175,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/budget-finding-farm-draining/_lym/kept/gatefix/Darn-Write-5-0/verify/report-2.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/budget-finding-farm-draining/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-2.md",
+    "status": "done",
+    "endedAt": "2026-12-05T11:27:24Z",
+    "verdict": "passed"
+  }
+]
