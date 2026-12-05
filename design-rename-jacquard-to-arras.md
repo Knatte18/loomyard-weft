@@ -1,6 +1,6 @@
 # Rename the jacquard recipe to arras
 
-`rename-jacquard-to-arras` · Task · enhancement, shed, loom, config, heddle, docs · running · Drift-Recheck
+`rename-jacquard-to-arras` · Task · enhancement, shed, loom, config, heddle, docs · landing · Finalize
 
 ## Seen (operator, 2026-12-05)
 
