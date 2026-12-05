@@ -1,6 +1,6 @@
 # The farm skips the dotnet packages test when dotnet errors on its shared-memory folder
 
-`farm-dotnet-shm-skip` · Task · bug, farm, dotnet · running · Code-Burler-Fix
+`farm-dotnet-shm-skip` · Task · bug, farm, dotnet · running · Code-Bouncer
 
 ## Seen (board tidy 20261205T182936Z)
 
