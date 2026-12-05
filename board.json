@@ -150,7 +150,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Why\n\n`area-seccomp-core` lands without proof that the area holds: Neve ran kernel 7.0 without Landlock ABI 9,\nso `TestArea` and every other test that boots an area skipped, and `lym area start` refuses on such a kernel.\n\n## What\n\nOnce the operator has booted a kernel with Landlock ABI 9 on Neve:\n\n- Run the probe `docs/research/platform/landlock-resolve-unix-probe/main.go` and record its result.\n- Run every area test that skips below ABI 9, `TestArea` included, through the gate's tiers on Neve, and see none skip for the kernel.\n- Boot an area with `lym area start` on this hub and check by hand that its connect barrier and socket grants hold as the decision record says.\n- Fix every fault the runs show, each with a test that failed before the fix.\n\nWhere the probe shows ABI 9 behaving other than the decision record assumes, stop and put the difference to the operator before changing the design.\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-04T07:54:19Z",
       "revised": "2026-12-04T07:54:19Z",
       "released": "2026-12-05T10:06:14Z",
@@ -216,7 +216,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-05, Neve)\n\n`~/.cache/go-build` had grown to 306 GB, of which 27 GB had been used in the last 24 hours; the operator emptied it with `go clean -cache`.\nlym's trim (`internal/buildcache`, entries unused for `MaxUnused`) runs only in the `buildcache` segment of a hand-run `lym cleanup --apply`, and nothing starts that on its own.\n\n## Operator decision (2026-12-05)\n\nlym trims the Go build cache by itself, without the operator running `lym cleanup --apply`.\n\n## Idea\n\nHave the prime's dobby run the build cache trim on its own: once a day, and after a landing batch when the last trim is older than some hours.\nThe trim already refuses a directory without the go command's README and leaves an entry a build used within `MaxUnused`, so it is safe while runs build.\nThe farm keeps its own Go cache; check whether `farmserve` grows one the same way, and trim it there too when it does.\nShow it with a dobby test that a due trim runs and a recent one is skipped.\n",
-      "status": "halted · Finalize",
+      "status": "landing · Finalize",
       "created": "2026-12-05T10:06:29Z",
       "revised": "2026-12-05T10:06:29Z",
       "released": "2026-12-05T10:06:29Z",
@@ -407,6 +407,25 @@
       "body": "## Seen (operator, 2026-12-05: \"full auto is not full auto today\")\n\nThe event record for 2026-12-03 to 2026-12-05 shows most stops at `full` are review rounds at Code-Bouncer.\nThe arbiter settles some rounds and resumes the run itself, as for `gocache-trim-auto` and `card-gate-tier0-only` on 2026-12-05.\nFor others it rules the round and then hands the stop on, and the orch must still run `circling accept` or `continue` and `lym loom resume`.\nUntil the hand-on, the circling verbs refuse the orch, so the run waits on two sessions in turn.\n`lym report digest --since 48h` lists ten such hand-backs, among them `fabric-slug-and-broad-tests`, `gatecli-farm-shared-toolchain` (twice), `finalize-tiers-off-farm` and `area-abi9-proof`.\nThe other stops are a blocked writer row (`farm-dotnet-warm-tree`, Darn-Write, class unnamed) and a landing halt at Finalize (`landing-lock-rerun-waste`).\nThe settlement table in `.lym/orch/role-autonomy.md` also leaves rows to the operator at `full`, or holds them:\nan accept over an open BLOCKING finding or a red gate, a cancel, a project or profile `wide`, a queue move and a hub-wide config key.\n\n## Idea\n\nConcrete rules for `full`, to be settled with the operator in this note's Discussion:\n\n1. The arbiter takes every round it rules at `full`, as it already does for some: it runs the circling verb and the resume itself.\n   It hands the stop on only when the table holds it or it finds no ruling; first find from the verdicts what made it hand on the others.\n2. At a review's hard cap with an open BLOCKING finding, `full` raises the cap by one round once, then makes the stop a severe halt, instead of holding it at once.\n3. A writer row blocked with class unnamed gets one fresh-agent retry from lym before it reaches the orch.\n4. A landing halt at Finalize is retried by lym once the parent lock frees, before it reaches the orch.\n5. At `full`, a run whose entry landed work has overtaken is held and reported, as today; every other operator-only row stays the operator's.\n6. A stop the orch takes longer than `beam.halt_chase_min` to settle is measured in `lym report convergence`, so the operator sees where `full` still stops.\n",
       "created": "2026-12-05T10:38:40Z",
       "revised": "2026-12-05T10:40:13Z"
+    },
+    {
+      "id": 2313,
+      "handle": "B4",
+      "slug": "budget-finding-farm-draining",
+      "title": "A budget finding stands when its farm re-run cannot get a lease",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "farm"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (gocache-trim-auto, Finalize, 2026-12-05)\n\nThe landing gate's tier2 ran on septim, and two packages took over their time budget there: `cmd/lym` (72.1 s over 60) and `internal/battencli` (84.7 s).\nTheir re-runs judged no time because the farm lease was refused: \"the farm listener is draining: the lym binary was replaced\".\nThe gate then let the first times stand and halted the landing, though no re-run had measured them.\nThe orch had to resume the run by hand.\nLog: `_bolt/.lym/gate/runs/20261205T103948Z-tier2-383076.log`.\n\n## Idea\n\nWhen a budget re-run cannot get a farm lease, run it on the local host or wait for the listener to come back.\nNever let an unconfirmed farm time stand as a budget finding.\nAdd a test where the lease is refused during a re-run and the gate does not report a budget finding.\n",
+      "created": "2026-12-05T10:40:40Z",
+      "revised": "2026-12-05T10:40:40Z"
     }
   ],
   "prime_owner": "neve",
