@@ -1,6 +1,6 @@
 # One scoper table with a python row, the python impact derivation and .py in the shell guard
 
-`python-scoper` · Task · feature, gate, dobby, process · running · Describe
+`python-scoper` · Task · feature, gate, dobby, process · running · PR-Review
 
 Decision record: [Sketch](decision-python-scoper.md)
 
