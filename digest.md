@@ -3,6 +3,16 @@
 The important events of the 24 hours up to 2026-12-05T21:09:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## orch-restart-reread-owed
+
+- 12-05 21:09 run-start by ly:DOBBY: started the run's first pass
+- 12-05 20:28 board-write by ly:orch: changed T7 orch-restart-reread-owed: body
+- 12-05 19:51 board-write by ly:orch: changed T7 orch-restart-reread-owed: depends_on
+- 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: released, status draft → none
+- 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: profile none → light
+- 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: depends_on, handle B3 → T7, kind note → task, status none → draft
+- 12-05 18:32 board-write by ly:orch: created B3 orch-restart-reread-owed (note)
+
 ## farm-dotnet-shm-skip
 
 - 12-05 21:09 run-start by ly:DOBBY: started the run's first pass
@@ -86,15 +96,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 20:28 board-write by ly:orch: removed E3 area-enabled-swi-ruling-98bf44
 - 12-05 20:23 board-write by ly:triage: changed E3 area-enabled-swi-ruling-98bf44: triage_skip, because triage agent: note area-enabled-swi-ruling-98bf44 is an arbiter ruling record with nothing of its own for a darn run; skip rule for a note that is not for now or needs the operator
 - 12-05 20:16 board-write by operator: created E3 area-enabled-swi-ruling-98bf44 (note)
-
-## T7 orch-restart-reread-owed
-
-- 12-05 20:28 board-write by ly:orch: changed T7 orch-restart-reread-owed: body
-- 12-05 19:51 board-write by ly:orch: changed T7 orch-restart-reread-owed: depends_on
-- 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: released, status draft → none
-- 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: profile none → light
-- 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: depends_on, handle B3 → T7, kind note → task, status none → draft
-- 12-05 18:32 board-write by ly:orch: created B3 orch-restart-reread-owed (note)
 
 ## orch-role-render-active
 
