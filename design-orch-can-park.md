@@ -1,6 +1,6 @@
 # The orch sets and lifts parked on the operator's word
 
-`orch-can-park` · Task · bug, board, orch · draft
+`orch-can-park` · Task · bug, board, orch
 
 ## Seen (operator, 2026-12-05)
 

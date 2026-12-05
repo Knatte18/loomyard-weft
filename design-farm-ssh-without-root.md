@@ -1,6 +1,6 @@
 # Pair and start the farm without root SSH on the farm machine
 
-`farm-ssh-without-root` · Task · enhancement, farm, gate · starting · Open-Window
+`farm-ssh-without-root` · Task · enhancement, farm, gate · starting · Seed-IDE
 
 ## Seen (2026-12-05, on septim)
 
