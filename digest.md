@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T17:04:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T17:04:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T10 area-window-placement-off
+## area-window-placement-off
 
+- 12-05 17:04 landing by ly:DOBBY: area-window-placement-off: landed as 0dc6d51c8590
 - 12-05 17:04 board-write by operator: removed T10 area-window-placement-off
 - 12-05 16:07 run-start by ly:DOBBY: started the run's first pass
 - 12-05 16:07 board-write by ly:orch: changed T10 area-window-placement-off: released, status draft → none
