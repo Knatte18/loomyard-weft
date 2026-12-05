@@ -1,6 +1,6 @@
 # A run strips the outputs of a Jupyter notebook the operator asked it to edit
 
-`notebook-strip-outputs` · Task · feature, gate, landing · draft
+`notebook-strip-outputs` · Task · feature, gate, landing
 
 Depends on: [`pytest-counter`](design-pytest-counter.md)
 

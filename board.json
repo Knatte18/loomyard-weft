@@ -714,9 +714,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-05, full-piecer Code-Review F8)\n\nThe piecer runs on the haiku alias, and the orch rules keep Haiku workers under 100k context.\nNo model-spec parameter or config bounds the piecer's context: `internal/modelspec` resolves haiku with no context parameter.\nThe arbiter of `full-piecer` kept the haiku default as built:\nthe stencil's reading limit, the cold one-stop prompt and `beam.piecer_timeout_min` stand for the under-100k bound.\n\n## Idea\n\nGive a cold agent's launch a hard context cap, which the piecer sets below 100k, so the bound holds without the stencil.\n",
-      "status": "draft",
       "created": "2026-12-05T15:32:48Z",
       "revised": "2026-12-05T15:53:36Z",
+      "released": "2026-12-05T16:07:31Z",
       "profile": "light"
     },
     {
@@ -737,9 +737,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Operator decision (2026-12-05)\n\nA Jupyter notebook is made lean only when the operator asks for that notebook to be edited:\nthen its outputs are deleted, figures, printed results and execution counts alike.\nEvery other notebook stays untouched, other people's above all, even when a run reads it.\nOutputs checked into git are clutter, and in the operator's Python repository they run to gigabytes of figures.\n\n## Idea\n\nWhen a task asks to edit a notebook, lym clears that notebook's outputs before the change lands,\nthe way `jupyter nbconvert --clear-output` or `nbstripout` does, and a gate refuses that notebook if it still holds outputs.\nA run never changes a notebook its task does not name for editing.\nAgents and reviewers read a notebook's code cells, never its outputs.",
-      "status": "draft",
       "created": "2026-12-05T15:46:35Z",
       "revised": "2026-12-05T16:07:29Z",
+      "released": "2026-12-05T16:07:33Z",
       "profile": "solid",
       "project": "python"
     },
