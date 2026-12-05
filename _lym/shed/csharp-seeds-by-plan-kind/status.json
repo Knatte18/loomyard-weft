@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-05T19:47:52Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/csharp-seeds-by-plan-kind/_lym/landing/summary.md",
+      "at": "2026-12-05T19:52:14Z",
+      "started_at": "2026-12-05T19:47:52Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-05T19:50:31.940948289Z",
+          "end": "2026-12-05T19:50:31.95931192Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-05T19:50:32.317089254Z",
+          "end": "2026-12-05T19:52:10.599370951Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-05T19:52:11.357415179Z",
+          "end": "2026-12-05T19:52:11.435700967Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-05T19:52:11.659426219Z",
+          "end": "2026-12-05T19:52:12.001736482Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-05T19:52:12.5022112Z",
+          "end": "2026-12-05T19:52:12.506412469Z"
+        }
+      ]
     }
   ],
   "product": {
