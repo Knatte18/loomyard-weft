@@ -3,7 +3,7 @@
 Rendered 2026-12-05 21:24 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`python`](design-python.md) · Age 10h · Owner `neve`
+[`python`](design-python.md) · Age 11h · Owner `neve`
 
 ## Aim (operator, 2026-12-05)
 
@@ -35,7 +35,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T14 | **The literal scan exempts only code that runs on lym alone; the rest reads the language table**<br>• webster, weaver, gatecli, failuretrace and testcover still assume go.mod<br>• `beam: land_notice on` | [`language-literal-sweep`](design-language-literal-sweep.md) | darn · solid | Darn-Write | neve | `B [2]` | 1h<br>1h | gate, webster, weaver |
+| T14 | **The literal scan exempts only code that runs on lym alone; the rest reads the language table**<br>• webster, weaver, gatecli, failuretrace and testcover still assume go.mod<br>• `beam: land_notice on` | [`language-literal-sweep`](design-language-literal-sweep.md) | darn · solid | Darn-Write | neve | `B [2]` | 2h<br>1h | gate, webster, weaver |
 
 ## Draft (5)
 
