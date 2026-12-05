@@ -310,37 +310,15 @@
         "gate"
       ],
       "issues": [],
-      "depends_on": [
-        "farmserve-update-grant-flake"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-05, on septim)\n\nThe farm setup authorizes the hub machine's key for root on the farm distribution's sshd (`docs/gate-farm.md`),\nand `lym gate farm pair` and `lym gate farm start` work over that root login.\nRoot in a WSL2 distribution can mount any Windows drive with drvfs and turn interop back on in `/etc/wsl.conf`,\nso root there reaches the Windows files.\nEvery process on the hub machine that can read the SSH key gets that root, every agent session included.\nThe orch mounted `C:\\Code` read-only on septim over that login with no further grant.\n\n## Decision (operator, 2026-12-05)\n\nThe farm must not need a root login from the hub.\nThe hub reaches the farm machine only as an unprivileged farm user of its own, and its key is never authorized for root.\n\n## Design\n\n- What needs root is done once, on the farm machine, by the operator's own setup script, never over the hub's SSH:\n  installing `openssh-server`, creating the farm user, and making the RAM root,\n  for example as a tmpfs line in `/etc/fstab` owned by the farm user, so it is mounted at every start of the distribution.\n- `lymfarm` runs as the farm user.\n  Each run's namespaces come from an unprivileged user namespace (`CLONE_NEWUSER`, which `internal/farmserve/launch_linux.go` already takes on one path),\n  so the per-run proc, tmpfs and bind mounts in `internal/farmserve/namespace_linux.go` need no root.\n- The hub's key is authorized only for the farm user, with `restrict` and, where the verbs allow it, `from=\"\u003chub machine address\u003e\"`.\n- `lym gate farm pair --ssh` and `lym gate farm start` work against `ssh://\u003cfarm user\u003e@\u003chost\u003e:\u003cport\u003e`,\n  and refuse a destination whose user is `root`, naming the farm user as the way forward.\n- The farm's start probes refuse to start when `lymfarm` runs as root.\n- `docs/gate-farm.md` describes the new setup and how to move an existing root-paired farm to it.\n\n## Open for the run\n\nFind every other place the farm's start, update or upkeep needs root today, such as stopping the server, the build store or the slot cgroups,\nand give each an unprivileged way or a step in the operator's setup script.\nWhen one cannot be made unprivileged, the run stops and says so.\n\n## Switch-over\n\nMoving septim to the new setup is the operator's step after the landing: re-run the setup script there and re-pair from Neve.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-05T15:28:48Z",
       "revised": "2026-12-05T16:55:51Z",
       "released": "2026-12-05T16:55:56Z",
       "profile": "solid"
-    },
-    {
-      "id": 2367,
-      "handle": "T2",
-      "slug": "farmserve-update-grant-flake",
-      "title": "farmserve TestUpdate active-run case fails now and then in a landing gate",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "farm"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (board tidy 20261205T162940Z)\n\n`TestUpdate/ACallerOfAnotherBuildUpdatesTheFarmOnceItsActiveRunEndsAndHoldsEveryNewGrantTillThen` (tier2, `internal/farmserve`) failed in the landing gate of `farm-rootmode-uidmap-refused` (`b2c5896f0`), and the landing went through on a rerun.\n\n## Seen (board tidy 20261205T175408Z)\n\n`TestRunnerMode/TheResultCarriesWhatTheAttemptFound/ACPUWatchdogQuit` (`internal/farmserve`) failed in the landing gate of `slack-action-lines-only` (`8a28b6c4b`), and passed on a second run of the same head.\n\n## Idea\n\nFind what each case races with and make it hold, or say why it cannot.\n",
-      "status": "done",
-      "created": "2026-12-05T16:33:05Z",
-      "revised": "2026-12-05T17:59:05Z",
-      "released": "2026-12-05T16:51:03Z",
-      "profile": "light"
     },
     {
       "id": 2370,
@@ -570,28 +548,6 @@
       "created": "2026-12-05T18:32:21Z",
       "revised": "2026-12-05T18:32:31Z",
       "released": "2026-12-05T18:32:36Z",
-      "profile": "light"
-    },
-    {
-      "id": 2382,
-      "handle": "T3",
-      "slug": "glossary-trim",
-      "title": "The orch prompt carries a short core glossary; the full glossary is read on demand",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "heddle",
-        "docs"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "one defining clause per term, rarely used terms out, about half the size",
-      "body": "## Seen (operator, 2026-12-05)\n\nThe glossary, `internal/heddleengine/glossary.md`, has grown long, and the shipped heddle entry `lym-glossary` puts all of it into every orch prompt.\nSeveral lines run to three or four clauses, such as parked run, full autonomy and halts,\nand many terms come up only now and then, such as pusher, support log and triage cadence.\n\n## Decision (operator, 2026-12-05)\n\nThe overview is important and stays whole, but most of it is needed only on demand.\n\n## Idea\n\n- Split the glossary in two: a short core that the orch prompt carries, and the full glossary read on demand.\n- The core holds the terms the orch uses with the operator in most turns, such as board, entry, task, note, project, run, recipe,\n  decision record, Sketch and autonomy, each as one defining clause with its banned words.\n- The full glossary stays one file, with every term, and is reached on demand:\n  the core says where it is and when to read it, such as before naming a term the core lacks.\n- The rule that a word a line rules out is named, and that a new term is added to the glossary, stays in the core.\n",
-      "status": "done",
-      "created": "2026-12-05T19:07:27Z",
-      "revised": "2026-12-05T19:08:21Z",
-      "released": "2026-12-05T19:08:25Z",
       "profile": "light"
     },
     {

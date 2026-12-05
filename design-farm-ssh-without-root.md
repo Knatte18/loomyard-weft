@@ -1,8 +1,6 @@
 # Pair and start the farm without root SSH on the farm machine
 
-`farm-ssh-without-root` · Task · enhancement, farm, gate
-
-Depends on: [`farmserve-update-grant-flake`](design-farmserve-update-grant-flake.md)
+`farm-ssh-without-root` · Task · enhancement, farm, gate · starting · Worktree-Create
 
 ## Seen (2026-12-05, on septim)
 
