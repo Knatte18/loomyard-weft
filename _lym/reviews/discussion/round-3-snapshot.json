@@ -1,0 +1,14 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/discussion/decision-record.md",
+    "_lym/discussion/support-log.md"
+  ],
+  "target_id": "36976b26a75a84025514f351a3a66b95276aec593b9d73cd940e8ef9ff065123",
+  "added_decisions": [
+    {
+      "title": "pytest-counter is a running peer; neither run waits on the other",
+      "digest": "d7539b4108e8faee4284069c9890c3b12beaf37e999607b5879c0c4225aafd60"
+    }
+  ]
+}
