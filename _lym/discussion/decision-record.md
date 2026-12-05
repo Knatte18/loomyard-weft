@@ -201,6 +201,17 @@ Rationale: Operator in chat, 2026-12-05: the D4 judgement weighs review findings
   The orch can still act on the ruling's note.
 - D4's extra round costs one fixer and one review round per capped segment at `full`.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - extra-round-grant-before-continue-checks (class design, severity MEDIUM, open in rounds 1)
+  - operator-decide-step-contradicts-arbiter-stencil (class consistency, severity MEDIUM, open in rounds 1)
+  - ruling-note-slugs-untested (class design, severity MEDIUM, open in rounds 1)
+  - ruling-notes-share-parent-decision-title (class consistency, severity MEDIUM, open in rounds 1)
+  - rulings-not-limited-to-closed-scope (class scope, severity MEDIUM, open in rounds 1)
+  - settle-event-draft-untested (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D3: a broad arbiter test at `full` on a cause-`decision` escalation
