@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "2d09469f763fea4ad07f458220dc2708",
+    "sessionId": "4a4ffcb5-c71a-47dc-85cf-e9fa4f03e1d2",
+    "engine": "claude",
+    "spawnedAt": "2026-12-05T19:55:07Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/farm-ssh-without-root/.lym/shuttle/fa55424621f244c907ebd01c30c7fb04",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/farm-ssh-without-root/.lym/shuttle/fa55424621f244c907ebd01c30c7fb04/events.jsonl",
+    "eventsOffset": 2119,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/farm-ssh-without-root/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/farm-ssh-without-root/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-05T19:57:09Z",
+    "verdict": "passed"
+  }
+]
