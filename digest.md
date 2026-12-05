@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T18:12:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T18:12:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## full-triage-agent
 
+- 12-05 18:12 settle by arbiter: circling continue: Discussion-Bouncer round 2, because F12 settled by the parent's recorded entry 'Path (c) stands: the arbiter's one-write release is withdrawn' (committed f0a28cfd69): the agent releases nothing and sets no depends_on. F10 lapses with the release; F11's alignment to the withdrawn entry is superseded by the alignment to path (c). The record still reads path (a) in the Goal, D3, D4, D5, Constraints, D8 and the boardengine acceptance rows, so a round over the record realigns it; round 2 is below the hard cap.
 - 12-05 18:12 settle by ly:orch: decision add: Path (c) stands: the arbiter's one-write release is withdrawn, because Two added entries conflict and only the parent withdraws one. Path (c) is the narrower reading at full autonomy, needs no board status signal for a release, and keeps depends_on and release with the orch as the entry's operator decisions (2026-12-05) say.
 - 12-05 18:01 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-05 18:01 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
