@@ -1,6 +1,6 @@
 # Python support: a python scoper and the gate, plan and farm parts that hang on it
 
-`python-support` · Note · feature, gate, loom, farm
+`python-support` · Task · feature, gate, loom, farm · starting · Worktree-Create
 
 ## Seen (operator, 2026-12-05)
 
