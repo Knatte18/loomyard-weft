@@ -1,6 +1,6 @@
 # Spawn an agent only when its expected usage fits the account window before the limit
 
-`spawn-fits-window` · Task · feature, claude, shuttle · starting · Open-IDE
+`spawn-fits-window` · Task · feature, claude, shuttle · running · Darn-Write
 
 ## Seen (operator, 2026-12-05)
 
