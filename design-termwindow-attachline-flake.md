@@ -1,6 +1,6 @@
 # termwindow TestAttachLine exit-0 case fails now and then in a landing gate
 
-`termwindow-attachline-flake` · Task · bug, termwindow · running · Describe
+`termwindow-attachline-flake` · Task · bug, termwindow · landing · Finalize
 
 ## Seen (board tidy 20261205T175408Z)
 
