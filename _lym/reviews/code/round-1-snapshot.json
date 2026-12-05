@@ -7,5 +7,6 @@
       "title": "No test seam: both flakes are races in the tests themselves",
       "digest": "7735297a0976601fec13ccfef9d362af7b2d1fe2c55be19f3e1aa02556cd5d0a"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
