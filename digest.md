@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:27:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:27:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-ssh-without-root
@@ -977,6 +977,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-05 19:27 board-write by operator: changed T15 farm-ssh-without-root: depends_on; removed T2 farmserve-update-grant-flake; removed T3 glossary-trim
 - 12-05 19:04 board-write by operator: changed T27 language-table-plan: depends_on; changed T15 farm-ssh-without-root: depends_on; changed T2 farmserve-update-grant-flake: depends_on; removed T26 language-table-farm
 - 12-05 18:57 board-write by operator: changed T6 triage-agent-dobby: depends_on; removed T5 triage-strand-guard
 - 12-05 18:37 board-write by operator: changed T6 triage-agent-dobby: depends_on; removed T11 spawn-fits-window
