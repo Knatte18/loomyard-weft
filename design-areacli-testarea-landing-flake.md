@@ -1,6 +1,6 @@
 # Eleven TestArea subtests in internal/areacli failed a landing gate and passed on a second run
 
-`areacli-testarea-landing-flake` · Task · bug, gate · running · Record-Write
+`areacli-testarea-landing-flake` · Task · bug, gate · running · Drift-Baseline
 
 ## Seen (board tidy 20261205T111428Z)
 
