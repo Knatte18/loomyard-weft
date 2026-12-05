@@ -1,0 +1,336 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index da05f128c..62ed35a2c 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1068,6 +1068,8 @@ User-facing modules each get one `lym <module>` namespace:
+   and `deploy` and `deploy_branch` hold its deploy setting and the branch a deploy takes.
+   The supervisor runs outside the area and starts one launcher, which restricts itself
+   and starts every process of the area.
++  Before a process restricts itself it closes every descriptor it inherited above standard error,
++  so no descriptor opened outside the area carries its rights in but its standard streams and the launcher's socket to its supervisor.
+   It serves the verbs `boot`, `attach-scope`, `cap-memory`, `kill-scope` and `slack-relay` over its unix socket.
+   Inside an area, batten's Land row skips a due `landing.deploy`
+   and posts a notice that the deploy is made by hand from a host shell.
+diff --git a/docs/research/README.md b/docs/research/README.md
+index a22db8e8b..3bb7b0ac4 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -311,7 +311,7 @@ and leaves the rest of the report as it was.
+ - [landlock-abi9-kernel-2026-11-30.md](platform/landlock-abi9-kernel-2026-11-30.md) — which kernel brings Landlock ABI 9, how Neve installs and rolls it back, and what the closed-area design loses, with [its probe](platform/landlock-resolve-unix-probe/main.go).
+   Outcome: creel's area groundwork landed with a socket directory per hub and no `SCM_CREDENTIALS` sender (`12d67a1ed`, `area-creel-identity`); the closed area's Stage 1 is built on this study: its supervisor, its ABI 9 ruleset and socket grants and its attach client. Neve now runs 7.3.0-1007-oem, which answers Landlock ABI 11; the probe passed there on 2026-12-05, and the area's boot test ran there in full for the first time (`area-abi9-proof`).
+ - [landlock-trials-2026-12.md](platform/landlock-trials-2026-12.md) — how Landlock behaves on Neve's ABI 11 kernel for each assumption the closed area rests on, tried in [seven standalone programs](platform/landlock-trials/) outside lym.
+-  Outcome: open; trial 5's account directory finding was measured further in [account-dir-trial-2026-12.md](platform/account-dir-trial-2026-12.md) (`area-account-dir-trial`), which also settled that Claude Code replaces `.credentials.json` by rename; nothing has yet acted on the other results.
++  Outcome: open; trial 5's account directory finding was measured further in [account-dir-trial-2026-12.md](platform/account-dir-trial-2026-12.md) (`area-account-dir-trial`), which also settled that Claude Code replaces `.credentials.json` by rename; on trial 7, the area's restriction now closes every descriptor its process inherited above standard error (`area-restrict-hygiene`); trial 4's denied telemetry open stays, since Go 1.26 reads its telemetry mode only from its mode file and `GOTELEMETRY` is a report-only `go env` value, so no area environment value turns it off, and Go goes on without it; nothing has yet acted on the other results.
+ - [account-dir-trial-2026-12.md](platform/account-dir-trial-2026-12.md) — whether a Landlock layout keeps an area agent from changing what its next Claude Code session loads, measured in six real sessions and [a grant set trial](platform/account-dir-trials/) outside lym, with one recommended design.
+   Outcome: open; nothing has yet acted on the study.
+ 
+diff --git a/docs/research/platform/landlock-trials-2026-12.md b/docs/research/platform/landlock-trials-2026-12.md
+index 5028c77e3..91a82ea25 100644
+--- a/docs/research/platform/landlock-trials-2026-12.md
++++ b/docs/research/platform/landlock-trials-2026-12.md
+@@ -8,6 +8,10 @@ status: open
+ outcome: >-
+   open; trial 5's account directory finding was measured further in account-dir-trial-2026-12.md
+   (area-account-dir-trial), which also settled that Claude Code replaces .credentials.json by rename;
++  on trial 7, the area's restriction now closes every descriptor its process inherited above standard error
++  (area-restrict-hygiene);
++  trial 4's denied telemetry open stays, since Go 1.26 reads its telemetry mode only from its mode file
++  and GOTELEMETRY is a report-only go env value, so no area environment value turns it off, and Go goes on without it;
+   nothing has yet acted on the other results.
+ ```
+ 
+diff --git a/internal/areacli/area_test.go b/internal/areacli/area_test.go
+index 16fc45429..bb44ce6be 100644
+--- a/internal/areacli/area_test.go
++++ b/internal/areacli/area_test.go
+@@ -5,7 +5,9 @@
+ package areacli_test
+ 
+ import (
++	"context"
+ 	"encoding/json"
++	"errors"
+ 	"fmt"
+ 	"io"
+ 	"io/fs"
+@@ -507,7 +509,23 @@ func TestArea(t *testing.T) {
+ 		for _, name := range []string{"GH_TOKEN", "GITHUB_TOKEN", "SSH_AUTH_SOCK", "ANTHROPIC_API_KEY"} {
+ 			withSecrets.env = append(withSecrets.env, name+"=secret")
+ 		}
+-		withSecrets.mustRun(t, prime, "area", "start")
++		// The start holds a descriptor open for write on a file outside the area's grants, one an exec does not close.
++		carried := filepath.Join(rig.home, "carried")
++		carriedFile, err := os.OpenFile(carried, os.O_WRONLY|os.O_CREATE, 0o600)
++		if err != nil {
++			t.Fatal(err)
++		}
++		defer carriedFile.Close()
++		startCtx, cancelStart := context.WithTimeout(context.Background(), lymTimeout)
++		defer cancelStart()
++		start := exec.CommandContext(startCtx, rig.lym, "area", "start")
++		start.Dir = prime
++		start.Env = append(os.Environ(), withSecrets.env...)
++		// The descriptor lands above the one a start hands its supervisor.
++		start.ExtraFiles = []*os.File{nil, nil, carriedFile}
++		if output, err := start.CombinedOutput(); err != nil {
++			t.Fatalf("lym area start: %v: %s", err, output)
++		}
+ 		client, err := areaengine.Dial(rig.areaStateDir())
+ 		if err != nil {
+ 			t.Fatal(err)
+@@ -546,6 +564,25 @@ func TestArea(t *testing.T) {
+ 		rig.refuses(t, []string{"area", "exec", "--supervisor", "1"}, "socket")
+ 
+ 		supervisor := rig.supervisorPID(t)
++		resolvedCarried, err := filepath.EvalSymlinks(carried)
++		if err != nil {
++			t.Fatal(err)
++		}
++		// The supervisor runs outside the area and is never restricted,
++		// so its holding the file proves the descriptor reached the area's boundary.
++		supervisorDescriptors, err := filepath.Glob(fmt.Sprintf("/proc/%d/fd/*", supervisor))
++		if err != nil {
++			t.Fatal(err)
++		}
++		reachedSupervisor := false
++		for _, descriptor := range supervisorDescriptors {
++			if target, err := os.Readlink(descriptor); err == nil && target == resolvedCarried {
++				reachedSupervisor = true
++			}
++		}
++		if !reachedSupervisor {
++			t.Errorf("the supervisor %d holds no descriptor on %s; the carried file never reached the start chain", supervisor, resolvedCarried)
++		}
+ 		for _, pid := range append(descendants(t, supervisor), idle) {
+ 			environ, err := os.ReadFile(fmt.Sprintf("/proc/%d/environ", pid))
+ 			if err != nil {
+@@ -557,6 +594,26 @@ func TestArea(t *testing.T) {
+ 					t.Errorf("the process %d (%s) carries %s", pid, commandLine(pid), name)
+ 				}
+ 			}
++			if _, inside, err := areaengine.HostProc().Area(pid); err != nil || !inside {
++				continue
++			}
++			descriptors, err := filepath.Glob(fmt.Sprintf("/proc/%d/fd/*", pid))
++			if err != nil {
++				t.Fatal(err)
++			}
++			for _, descriptor := range descriptors {
++				target, err := os.Readlink(descriptor)
++				if errors.Is(err, os.ErrNotExist) {
++					continue
++				}
++				if err != nil {
++					t.Errorf("link of %s: %v", descriptor, err)
++					continue
++				}
++				if target == resolvedCarried {
++					t.Errorf("the process %d (%s) inside the area holds %s open for write as %s", pid, commandLine(pid), resolvedCarried, descriptor)
++				}
++			}
+ 		}
+ 		held, _ := rig.pane(t, "env")
+ 		for _, name := range []string{"TMPDIR=", "GOTMPDIR=", "TMUX_TMPDIR=", "GOCACHE=", "GOMODCACHE=", "GIT_CONFIG_COUNT=", "GIT_CONFIG_VALUE_1="} {
+diff --git a/internal/areaengine/doc.go b/internal/areaengine/doc.go
+index f59a2a964..8a25ae409 100644
+--- a/internal/areaengine/doc.go
++++ b/internal/areaengine/doc.go
+@@ -28,6 +28,11 @@
+ // The kernel check judges the kernel's Landlock ABI answer, and refuses a kernel below ABI 9.
+ // Restrict is the one restriction sequence of the launcher and the attach client, in a fixed order:
+ // no_new_privs, then the Landlock ruleset, then the static seccomp filter, each over every thread.
++// Ahead of all three it closes every descriptor the process inherited above standard error.
++// An open descriptor keeps the rights it was opened with after the restriction.
++// So nothing opened outside the area crosses into it but standard input, output and error,
++// and the launcher's socket to its supervisor.
++// The launcher's standard streams are `/dev/null`, and the attach client's are the operator's terminal.
+ // The filter refuses a foreign ABI and clone3 with ENOSYS, and adds no connect rule.
+ //
+ // OpenBeneath, DialBeneath and ChdirBeneath are the one way a process outside the area touches a path under three roots.
+diff --git a/internal/areaengine/restrict_linux.go b/internal/areaengine/restrict_linux.go
+index 6fdd1b51b..83104090b 100644
+--- a/internal/areaengine/restrict_linux.go
++++ b/internal/areaengine/restrict_linux.go
+@@ -7,8 +7,12 @@ package areaengine
+ 
+ import (
+ 	"encoding/binary"
++	"errors"
+ 	"fmt"
++	"os"
++	"path/filepath"
+ 	"runtime"
++	"strconv"
+ 	"unsafe"
+ 
+ 	"golang.org/x/sys/unix"
+@@ -36,6 +40,8 @@ func LandlockABI() (int, error) {
+ }
+ 
+ // Restrict puts the calling process and all its threads under the area's restriction, which no process can lift.
++// It first closes every descriptor the process inherited above standard error.
++// A descriptor keeps the rights it was opened with after the restriction.
+ // It sets no_new_privs and applies a Landlock ruleset granting rules, with the signal and abstract-socket scopes.
+ // It then installs the static seccomp filter that keeps a process in its cgroup scope.
+ // The order is fixed, since landlock_restrict_self refuses a thread without no_new_privs.
+@@ -43,6 +49,9 @@ func LandlockABI() (int, error) {
+ func Restrict(rules []Rule) error {
+ 	runtime.LockOSThread()
+ 	defer runtime.UnlockOSThread()
++	if err := closeInheritedDescriptors(); err != nil {
++		return err
++	}
+ 	if err := unix.Prctl(unix.PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0); err != nil {
+ 		return fmt.Errorf("area: set no_new_privs: %w", err)
+ 	}
+@@ -63,6 +72,38 @@ func Restrict(rules []Rule) error {
+ 	return installFilter()
+ }
+ 
++// closeInheritedDescriptors closes every open descriptor above standard error that is not close-on-exec.
++// Go opens every descriptor of its own close-on-exec, so one without the flag came in through an exec.
++// Every descriptor left is close-on-exec, so no program the process starts or becomes receives one.
++func closeInheritedDescriptors() error {
++	listed := filepath.Join(HostProcRoot, "self", "fd")
++	entries, err := os.ReadDir(listed)
++	if err != nil {
++		return fmt.Errorf("area: list the open descriptors in %s: %w", listed, err)
++	}
++	for _, entry := range entries {
++		fd, err := strconv.Atoi(entry.Name())
++		if err != nil || fd <= unix.Stderr {
++			continue
++		}
++		flags, err := unix.FcntlInt(uintptr(fd), unix.F_GETFD, 0)
++		// The descriptor the listing read through is closed by now.
++		if errors.Is(err, unix.EBADF) {
++			continue
++		}
++		if err != nil {
++			return fmt.Errorf("area: read the flags of descriptor %d: %w", fd, err)
++		}
++		if flags&unix.FD_CLOEXEC != 0 {
++			continue
++		}
++		if err := unix.Close(fd); err != nil {
++			return fmt.Errorf("area: close the inherited descriptor %d: %w", fd, err)
++		}
++	}
++	return nil
++}
++
+ // createRuleset creates a Landlock ruleset handling every ABI 9 filesystem right and the two scopes.
+ // It handles no network right.
+ func createRuleset() (int, error) {
+diff --git a/internal/areaengine/restrict_linux_test.go b/internal/areaengine/restrict_linux_test.go
+new file mode 100644
+index 000000000..75e812d06
+--- /dev/null
++++ b/internal/areaengine/restrict_linux_test.go
+@@ -0,0 +1,79 @@
++//go:build linux && (amd64 || arm64)
++
++// restrict_linux_test.go covers the restriction sequence in a child process, which it leaves restricted.
++
++package areaengine_test
++
++import (
++	"errors"
++	"fmt"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"strings"
++	"syscall"
++	"testing"
++
++	"golang.org/x/sys/unix"
++
++	"github.com/Knatte18/loomyard/internal/areaengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// writeInheritedChild names the child body that restricts itself and writes through the descriptor it inherited.
++const writeInheritedChild = "write-inherited"
++
++// inheritedFD is the descriptor the child inherits, the first above standard error.
++const inheritedFD = 3
++
++func init() {
++	childBodies[writeInheritedChild] = writeThroughInheritedDescriptor
++}
++
++// writeThroughInheritedDescriptor restricts the process with no rule granted and writes through inheritedFD.
++// It prints `ok` or the name of the errno the write got.
++func writeThroughInheritedDescriptor() int {
++	if err := areaengine.Restrict(nil); err != nil {
++		fmt.Println(err)
++		return 1
++	}
++	_, err := unix.Write(inheritedFD, []byte("written inside the area"))
++	var errno syscall.Errno
++	switch {
++	case err == nil:
++		fmt.Println("ok")
++	case errors.As(err, &errno):
++		fmt.Println(unix.ErrnoName(errno))
++	default:
++		fmt.Println(err)
++	}
++	return 0
++}
++
++func TestRestrictLeavesNoInheritedDescriptorWritable(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	if abi, err := areaengine.LandlockABI(); areaengine.CheckKernel(abi, err) != nil {
++		t.Skipf("the restriction needs Landlock ABI 9, and this kernel answers ABI %d (%v)", abi, err)
++	}
++	held, err := os.OpenFile(filepath.Join(t.TempDir(), "held"), os.O_WRONLY|os.O_CREATE, 0o600)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer held.Close()
++	self, err := os.Executable()
++	if err != nil {
++		t.Fatal(err)
++	}
++	child := exec.Command(self)
++	child.Env = append(os.Environ(), childEnv+"="+writeInheritedChild)
++	// The descriptor is opened before the restriction and handed on without close-on-exec, as a starting shell's would be.
++	child.ExtraFiles = []*os.File{held}
++	output, err := child.Output()
++	if err != nil {
++		t.Fatalf("the child: %v: %s", err, output)
++	}
++	if got := strings.TrimSpace(string(output)); got != "EBADF" {
++		t.Errorf("a write through the inherited descriptor after Restrict answered %q; want EBADF", got)
++	}
++}
+diff --git a/internal/areaengine/testmain_test.go b/internal/areaengine/testmain_test.go
+index ed2762aa9..f4e186851 100644
+--- a/internal/areaengine/testmain_test.go
++++ b/internal/areaengine/testmain_test.go
+@@ -1,5 +1,6 @@
+ // testmain_test.go runs the package's tests under tmuxkit.Main.
+ // Every temp file lives in the process run directory.
++// A copy of the test binary run with the child variable set runs the child body it names instead.
+ 
+ package areaengine_test
+ 
+@@ -10,6 +11,15 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+ )
+ 
++// childEnv names the variable that turns the test binary into the child-process body it names.
++const childEnv = "AREAENGINE_CHILD"
++
++// childBodies holds the child-process bodies by name; a file only one platform compiles adds its own.
++var childBodies = map[string]func() int{}
++
+ func TestMain(m *testing.M) {
++	if body := childBodies[os.Getenv(childEnv)]; body != nil {
++		os.Exit(body())
++	}
+ 	os.Exit(tmuxkit.Main(m))
+ }
