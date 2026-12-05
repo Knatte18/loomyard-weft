@@ -7,5 +7,6 @@
       "title": "No bug fixed",
       "digest": "5d1dd7fea4d825cae57ce3f55f0ccaed3236b6dd02fa4ffb96299a0165507e8f"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
