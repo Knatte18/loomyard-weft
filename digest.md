@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:20:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:20:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E2 raddle-review-seat
 
+- 12-05 19:20 board-write by ly:orch: changed E2 raddle-review-seat: depends_on
 - 12-05 19:20 board-write by ly:orch: created E2 raddle-review-seat (note)
 
 ## langtable-kinds-unreached
