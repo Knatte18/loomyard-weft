@@ -1,6 +1,6 @@
 # Measure farm run time before and after the shared build store
 
-`farm-build-store-timing` · Task · research, farm, gate · draft
+`farm-build-store-timing` · Task · research, farm, gate
 
 Depends on: [`budget-finding-farm-draining`](design-budget-finding-farm-draining.md), [`python-support`](design-python-support.md), [`gate-target-list-read-cost`](design-gate-target-list-read-cost.md)
 
