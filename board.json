@@ -629,7 +629,8 @@
       "brief": "",
       "body": "The arbiter of run area-enabled-switch ruled finding F8 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Accepted, option (a), under the operator decision \"off by default now\": a hub with an area file runs with no area after its next start until its switch is on, and lym area start refuses until then and names the switch.\n\nFollow-up, which the run does not wait on: The operator turns area.enabled on, with lym config area --set enabled=true, for each hub that already has an area file and should keep it.\n",
       "created": "2026-12-05T20:16:28Z",
-      "revised": "2026-12-05T20:16:28Z"
+      "revised": "2026-12-05T20:16:28Z",
+      "triage_skip": "triage agent 2026-12-05: ruling record; its follow-up is the operator's own step, setting area.enabled on each hub that has an area file and should keep it"
     },
     {
       "id": 2396,
@@ -761,7 +762,8 @@
       "brief": "",
       "body": "The arbiter of run area-enabled-switch ruled finding F2 of round 2 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Accepted, option (a): with the switch on, the hub's tmux server boots only through the supervisor inside its area; from a host shell lym beam start keeps refusing and names lym area start and lym reed attach, which meets the entry's \"boots inside its area through the supervisor\".\n\nFollow-up, which the run does not wait on: A later task may make lym beam start from a host shell start the area as lym area start does, for a hub whose switch is on.\n",
       "created": "2026-12-05T20:22:43Z",
-      "revised": "2026-12-05T20:22:43Z"
+      "revised": "2026-12-05T20:22:43Z",
+      "triage_skip": "triage agent 2026-12-05: ruling record repeating area-enabled-swi-ruling-98bf44; its follow-up is tracked by note beam-start-boots-area"
     },
     {
       "id": 2403,
