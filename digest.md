@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:08:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:08:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T5 langtable-kinds-unreached
 
+- 12-05 19:08 board-write by ly:orch: changed T5 langtable-kinds-unreached: released, status draft → none
 - 12-05 19:08 board-write by ly:orch: created T5 langtable-kinds-unreached (task); merged E3 langtable-toolchainkinds-dead into langtable-kinds-unreached; merged E4 langtable-dependencykinds-dead into langtable-kinds-unreached
 
 ## glossary-trim
