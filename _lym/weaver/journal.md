@@ -56,3 +56,20 @@ Reads:
 - `internal/farmserve/runsession.go` lines 25-175: junitFileName, junitFilePath, resultsFileChunks, the runSession.sendResults field and its call in run
 - `internal/farmserve/connection.go` lines 400-430: startRun, whose sendResults sends each chunk as a FrameResultsChunk ahead of sendRunEnd
 - `internal/farmserve/doc.go` lines 225-254: the Runs and Runner sections' lines on the JUnit file and farmwire.JUnitFileEnv
+
+## Batch 08-farm-junit-attempt, attempt 1
+
+Card 8 is committed; the card gate, which is also the batch gate, passed on the committed tree.
+New file internal/gatecli/farmresults.go holds farmResultsFile (ReceiveResults, complete, discard, newFarmResultsFile) and farmResultsOutput.
+runFarmAttempt builds the output only for a pytest counter with results junit, reads the file after lease.Run,
+and passes the farm's exit code through pytestCounter.readInvocation before finishTierRun.
+A file that is not whole gives noVerdict with "the farm sent back no JUnit XML file of at most 32 MiB", derived from farmwire.MaxResultsFileBytes.
+farmBar bars a results junit tier with more than one invocation.
+The tier1 rows in runAttemptRows copy testdata/junit/passed.xml into the rig's worktree and remove it in cleanup.
+The cold fixer only reworded comment lines.
+
+Reads:
+- `internal/gatecli/farmattempt.go` lines 195-280, 405-614: farmRunRequest and runFarmAttempt, where the gate word, the request field, the results output and the exit judgment live
+- `internal/gatecli/farmroute.go` lines 147-195: farmBar and its doc comment
+- `internal/gatecli/tiers.go` lines 434-474: renderTierCommand
+- `internal/gatecli/farmattempt_integration_linux_test.go` lines 277-345: attemptCase, its helpers and the start of runAttemptRows

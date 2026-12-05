@@ -1,7 +1,7 @@
 {
   "runGuid": "cce85c7cba93a3e9b82e4ab1722bf510",
   "planRecordsCommit": "f4b438a1f79ce445cbe84e0e18f98fdc177ee0a6",
-  "planFingerprint": "c4bccc19957790ec6667b7b4b1e5c2c0d8089a53e7f0d7b950766ebbe45e4065",
+  "planFingerprint": "41fa52df6345b6604698a5bd93233b58667fa5cfb60aa57bc5bee3f922d99871",
   "planFileHashes": {
     "00-overview.md": "ca58366d9ab4d6ebce92258c99e721cc01345038e5a22ce5aa42fcd4ad464a9f",
     "01-pytest-tier-config.md": "b3a4aca78eb09a5bf26a43d6d2864c76b8e173eca7e3ac1b003bdb3315a9ba23",
@@ -11,7 +11,7 @@
     "05-farm-results-wire.md": "41d5db3521e00c8a1cab5d34d49235a8195f12f17b82f136c56e78aa5dad0512",
     "06-farm-results-send.md": "457a8abbe752c72be9a8cf4ddbe9364925e637f0dd0192fd37a4e93830e9d9df",
     "07-farm-results-relay.md": "86cf4a6199fb6f3a77895f82d1e2d09c1b063b2072193b6eb608edaf88e99fa3",
-    "08-farm-junit-attempt.md": "409fc9fcae87e54a1a5b1aa25e0e5f58780bd4f3f8bbf59e6fe73b629b642c29"
+    "08-farm-junit-attempt.md": "17813dc462cd14f34db2fb28487db4a01782b83ff356b18874c81458e5f49cae"
   },
   "planOverviewFrameHash": "c9251ba4e588abbbf3e08f471bd8ac3aa326cbec9867819ad8b03ce1f0125f0f",
   "partition": [
@@ -378,6 +378,33 @@
       "cardShas": [
         "0281540f4533b87cb191f4921b33cbad8896e185"
       ]
+    },
+    "8": {
+      "slug": "farm-junit-attempt",
+      "cards": [
+        "08-farm-junit-attempt"
+      ],
+      "cardHashes": {
+        "08-farm-junit-attempt": "17813dc462cd14f34db2fb28487db4a01782b83ff356b18874c81458e5f49cae"
+      },
+      "startSha": "0281540f4533b87cb191f4921b33cbad8896e185",
+      "kind": "strand",
+      "spawnedAt": "2026-12-05T15:11:56Z",
+      "begunAt": "2026-12-05T15:11:56Z",
+      "endedAt": "2026-12-05T15:22:21Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "08-farm-junit-attempt",
+        "status": "done",
+        "head_sha": "c5003a9d72fa2c94e7c2f39639e078a5604fe7f0",
+        "deviations": [
+          "internal/gatecli/farmresults.go"
+        ]
+      },
+      "cardShas": [
+        "c5003a9d72fa2c94e7c2f39639e078a5604fe7f0"
+      ]
     }
   },
   "attempts": [
@@ -438,13 +465,24 @@
       "strandName": "ly:pytest-counter:weaver",
       "outcome": "done",
       "beganAt": "2026-12-05T15:10:56Z"
+    },
+    {
+      "batch": 8,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/pytest-counter/_lym/weaver/reports/08-farm-junit-attempt-a1.yaml",
+      "strandGuid": "d3fd9240a8656492eecc206860024dee",
+      "strandName": "ly:pytest-counter:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-05T15:11:56Z"
     }
   ],
   "batchEnds": {
     "1": "e7289933657751c96eb6e107827dfb884afaac3a",
     "3": "a46204e728b0a5ad50c9ae7d53033d06dfbc4f64",
     "5": "0281540f4533b87cb191f4921b33cbad8896e185",
-    "6": "0281540f4533b87cb191f4921b33cbad8896e185"
+    "6": "0281540f4533b87cb191f4921b33cbad8896e185",
+    "8": "c5003a9d72fa2c94e7c2f39639e078a5604fe7f0"
   },
-  "lastEnd": "0281540f4533b87cb191f4921b33cbad8896e185"
+  "lastEnd": "c5003a9d72fa2c94e7c2f39639e078a5604fe7f0"
 }

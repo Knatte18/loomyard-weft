@@ -1,10 +1,10 @@
 # Card 8 — farm-junit-attempt
 
 **Create:**
-- `plan:internal/gatecli#farmResultsFile` -> `type farmResultsFile struct`
-- `plan:internal/gatecli#farmResultsFile.ReceiveResults` -> `func (f *farmResultsFile) ReceiveResults(chunk farmwire.ResultsChunk) error`
-- `plan:internal/gatecli#farmResultsOutput` -> `type farmResultsOutput struct`
-- `plan:internal/gatecli#TestFarmResultsFile` -> `func TestFarmResultsFile(t *testing.T)`
+- `internal/gatecli#farmResultsFile`
+- `internal/gatecli#farmResultsFile.ReceiveResults`
+- `internal/gatecli#farmResultsOutput`
+- `internal/gatecli#TestFarmResultsFile`
 
 **Edit:**
 - `internal/gatecli#renderTierCommand` -> `func renderTierCommand(number int, tier gateslot.Tier, targets, testTargets, terms []string, gateWord string, args []string) (string, error)`
