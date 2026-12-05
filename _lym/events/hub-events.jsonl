@@ -1360,3 +1360,4 @@
 {"time":"2026-12-05T16:07:33.892827033Z","id":"abf2675e7a9f4251","machine":"neve","actor":"ly:orch","handle":"T9","slug":"notebook-strip-outputs","kind":"board-write","what":"changed T9 notebook-strip-outputs: released, status draft → none","why":""}
 {"time":"2026-12-05T16:07:35.747030346Z","id":"c241fa65474f93db","machine":"neve","actor":"ly:orch","handle":"T10","slug":"area-window-placement-off","kind":"board-write","what":"changed T10 area-window-placement-off: released, status draft → none","why":""}
 {"time":"2026-12-05T16:07:37.441333767Z","id":"8cc9604c55b73ced","machine":"neve","actor":"ly:DOBBY","slug":"piecer-context-cap","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-05T16:07:38.051047134Z","id":"8c0633919937524f","machine":"neve","actor":"ly:DOBBY","slug":"area-window-placement-off","kind":"run-start","what":"started the run's first pass","why":""}
