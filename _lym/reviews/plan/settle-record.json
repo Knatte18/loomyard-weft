@@ -1,11 +1,11 @@
 {
   "subject": {
     "kind": "document",
-    "hash": "988fffee58322285bdfb057462a1623ca4f5429ea82f916b9ddbda585ea9ae06"
+    "hash": "474bbdafe3b651009faf3c8868ab5e0630ef68709c4974eb9713eb02103374c4"
   },
-  "base": "547ad8a005555299dc76c2f61608815565b34221",
+  "base": "2be07621ad4b6d90a1e4fe134c33e458fdd50004",
   "generation": 1,
   "round": 0,
-  "settled_at": "2026-12-05T13:24:33Z",
+  "settled_at": "2026-12-05T15:10:49Z",
   "settled": true
 }
