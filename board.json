@@ -785,35 +785,6 @@
       "profile": "light"
     },
     {
-      "id": 2345,
-      "handle": "T1",
-      "slug": "language-as-config",
-      "title": "Adding a language is one config entry plus quarry's glyph alphabet",
-      "kind": "task",
-      "labels": [
-        "sketch",
-        "gate",
-        "farm",
-        "parsers",
-        "loom",
-        "quarry",
-        "config"
-      ],
-      "issues": [],
-      "recipe": "raddle",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nPython support took seven tasks across the scoper, the test counter, red-first, the farm toolchain, farm dependencies, plan glyphs and docs.\nGo and C#/.NET are each written into several of these places by hand, so every new language touches all of them.\n\n## Operator decision (2026-12-05)\n\nAdding a language is about one config entry, plus the glyph alphabet quarry supplies for it.\nNo further Python work runs until this design exists.\n\n## Idea\n\nOne language descriptor, data and not code, that every language-aware part of lym reads:\nfile extensions, the test command, the result format (JUnit XML or another named parser), the impact rule the scoper applies,\nhow red-first runs the base's code under the head's tests, the toolchain and dependency spec the farm installs from,\nand the quarry alphabet for plan glyphs.\nGo, C#/.NET and Python become three entries of it; code stays only for what no descriptor field can say, behind one adapter seam.\n\n## Open\n\n- Which parts can be pure data, and which need a small per-language adapter in code.\n- Where the descriptor lives: shipped with lym, in the hub's config, or both with a hub override.\n- How the drafted python tasks are rewritten against it.\n",
-      "status": "running · Raddle-File",
-      "created": "2026-12-05T13:16:35Z",
-      "revised": "2026-12-05T13:55:03Z",
-      "released": "2026-12-05T11:14:04Z",
-      "project": "python",
-      "discussed": true,
-      "record_body_sha256": "2bd6050b20d89024f03c88a553704eb5e7b417029f9c4ba5bb7d7049a6cbb96c"
-    },
-    {
       "id": 2346,
       "handle": "P2",
       "slug": "autonomy",
