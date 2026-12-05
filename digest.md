@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:32:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:33:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## shellguard-rm-rf-vs-rm-r
+
+- 12-05 14:33 landing by ly:DOBBY: shellguard-rm-rf-vs-rm-r: landed as 8406f56d1eb3
+- 12-05 14:22 settle by ly:orch: decision add: No bug fixed, because The writer's reading of internal/shellguard and the claudeengine denies shows no lym fault for a red-first test to reach; the settings file lies outside this repository and is the operator's to change.
+- 12-05 14:20 run-start by ly:DOBBY: started the run's first pass
+- 12-05 14:20 board-write by ly:orch: changed T1 shellguard-rm-rf-vs-rm-r: released, status draft → none
+- 12-05 14:20 board-write by ly:orch: changed T1 shellguard-rm-rf-vs-rm-r: profile none → light
+- 12-05 14:20 board-write by ly:orch: changed T1 shellguard-rm-rf-vs-rm-r: handle B4 → T1, kind note → task, status none → draft
 
 ## T11 full-piecer
 
@@ -99,14 +108,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E3 report-landed-ex-ruling-d9ca91
 
 - 12-05 14:25 board-write by operator: created E3 report-landed-ex-ruling-d9ca91 (note)
-
-## shellguard-rm-rf-vs-rm-r
-
-- 12-05 14:22 settle by ly:orch: decision add: No bug fixed, because The writer's reading of internal/shellguard and the claudeengine denies shows no lym fault for a red-first test to reach; the settings file lies outside this repository and is the operator's to change.
-- 12-05 14:20 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:20 board-write by ly:orch: changed T1 shellguard-rm-rf-vs-rm-r: released, status draft → none
-- 12-05 14:20 board-write by ly:orch: changed T1 shellguard-rm-rf-vs-rm-r: profile none → light
-- 12-05 14:20 board-write by ly:orch: changed T1 shellguard-rm-rf-vs-rm-r: handle B4 → T1, kind note → task, status none → draft
 
 ## B3 reed-agent-misses-creel-mail
 
