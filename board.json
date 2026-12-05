@@ -150,7 +150,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Why\n\n`area-seccomp-core` lands without proof that the area holds: Neve ran kernel 7.0 without Landlock ABI 9,\nso `TestArea` and every other test that boots an area skipped, and `lym area start` refuses on such a kernel.\n\n## What\n\nOnce the operator has booted a kernel with Landlock ABI 9 on Neve:\n\n- Run the probe `docs/research/platform/landlock-resolve-unix-probe/main.go` and record its result.\n- Run every area test that skips below ABI 9, `TestArea` included, through the gate's tiers on Neve, and see none skip for the kernel.\n- Boot an area with `lym area start` on this hub and check by hand that its connect barrier and socket grants hold as the decision record says.\n- Fix every fault the runs show, each with a test that failed before the fix.\n\nWhere the probe shows ABI 9 behaving other than the decision record assumes, stop and put the difference to the operator before changing the design.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-04T07:54:19Z",
       "revised": "2026-12-04T07:54:19Z",
       "released": "2026-12-05T10:06:14Z",
