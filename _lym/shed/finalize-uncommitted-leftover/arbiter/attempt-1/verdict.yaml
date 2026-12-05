@@ -1,0 +1,17 @@
+verdict: resume
+reason: |-
+  Cause decision at Code-Review round 1, below the hard cap, with no open BLOCKING finding and a green live gate.
+  The one decision finding, F2, asks whether the diff's route (the Describe row's clean gate holds the lead until it undoes a stray edit) satisfies the board entry, whose Idea names two routes that keep the edit.
+  The scope is closed, so I ruled it under open rulings: keep the undo route.
+  The board entry's title names the defect as an uncommitted edit that no role of the run may commit or drop, and its first route is that the row which made the edit settles it before it ends, enforced by its gate; the diff gates exactly that row.
+  The Describe lead never commits because its commit would land after Code-Review, unreviewed, and the stencil has it name a defect it finds in the description instead of editing code, so the finding is kept and the task stays within the entry's goal.
+  The ruling leaves no fixer work.
+  F1 (design, MEDIUM) and F3 (LOW) were already fixed by the round-1 fixer: loomshed.NewUndoCleanGate gives the Describe lead never-commit, undo text, pinned by TestUndoCleanGate with a red-check, and the duplicate test was folded into TestDarnVerifyBudget.
+  So the round was accepted.
+verbs:
+  - |-
+    lym loom circling accept finalize-uncommitted-leftover --why "Arbiter ruling F2: keep the diff's undo route. The board title names the defect as no role being able to commit or drop the leftover, and the Idea's first route is the row that made the edit settling it before it ends under its gate; Describe never commits because its commit would land after Code-Review unreviewed, so undoing the edit and naming the defect in the description keeps the task within the entry's goal. F1 and F3 were fixed by the round-1 fixer (NewUndoCleanGate with TestUndoCleanGate; test folded into TestDarnVerifyBudget); no BLOCKING finding is open and the live gate is green."
+rulings:
+  - finding: F2
+    call: Keep the diff's undo route; the Describe row's clean gate holds the lead until it puts a stray edit back and names the defect in the description, which settles the leftover in the row that made it, without an unreviewed commit after Code-Review.
+    follow_up: The fixer's self-check deferred a LOW gap, a tier-1 test in internal/shedrecipe showing that describeEntry swaps in the undo clean gate on a dirty worktree; a later task may add it.
