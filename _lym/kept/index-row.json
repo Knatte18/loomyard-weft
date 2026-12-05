@@ -1,0 +1,18 @@
+{
+  "slug": "rename-jacquard-to-arras",
+  "handle": "T6",
+  "title": "Rename the jacquard recipe to arras",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "92a35f33aeae249de04434bdb9407a8a99f1601c",
+  "landing_time": "2026-12-05T21:09:27Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
