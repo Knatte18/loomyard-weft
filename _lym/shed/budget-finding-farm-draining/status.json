@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Review",
+  "current_producer": "Code-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Review",
-    "last": "Code-Bouncer → bounced to Code-Burler-Review",
+    "now": "Code-Burler-Fix",
+    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -186,6 +186,30 @@
       "started_at": "2026-12-05T11:40:12Z",
       "routed_to": "Code-Burler-Review",
       "by": "shed"
+    },
+    {
+      "producer": "Code-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/budget-finding-farm-draining/_lym/reviews/code/round-2-review.md",
+      "at": "2026-12-05T11:42:53Z",
+      "started_at": "2026-12-05T11:40:13Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-05T11:42:53.204442071Z",
+          "end": "2026-12-05T11:42:53.205218674Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-05T11:42:53.367039152Z",
+          "end": "2026-12-05T11:42:53.367272579Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Burler-Fix"
     }
   ],
   "product": {
