@@ -1,0 +1,16 @@
+{
+  "slug": "describe-undo-gate-test",
+  "handle": "T6",
+  "title": "No test shows describeEntry swapping in the undo clean gate on a dirty worktree",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "1ea65bffea81200029a10c9b84c7a88603608a7b",
+  "landing_time": "2026-12-05T15:43:37Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
