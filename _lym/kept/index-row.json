@@ -1,0 +1,16 @@
+{
+  "slug": "csharp-seeds-by-plan-kind",
+  "handle": "T13",
+  "title": "C# card seeds follow the csharp plan kind",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "7e73b20f14813d37c5bd930c1c9992bf7eaaace9",
+  "landing_time": "2026-12-05T20:06:10Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
