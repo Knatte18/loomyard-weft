@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-05T18:58:03Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/triage-agent-dobby/_lym/landing/summary.md",
+      "at": "2026-12-05T19:16:00Z",
+      "started_at": "2026-12-05T18:58:03Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-05T19:15:06.646994538Z",
+          "end": "2026-12-05T19:15:06.694995282Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-05T19:15:06.786277931Z",
+          "end": "2026-12-05T19:15:58.363315844Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-05T19:15:58.829986257Z",
+          "end": "2026-12-05T19:15:58.842536091Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-05T19:15:58.991740741Z",
+          "end": "2026-12-05T19:15:59.169926097Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-05T19:15:59.556507267Z",
+          "end": "2026-12-05T19:15:59.55797367Z"
+        }
+      ]
     }
   ],
   "product": {
