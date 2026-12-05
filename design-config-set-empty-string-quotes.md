@@ -1,6 +1,6 @@
 # lym config --set key="" stores two quote characters instead of an empty value
 
-`config-set-empty-string-quotes` · Task · bug, cli · running · Code-Bouncer
+`config-set-empty-string-quotes` · Task · bug, cli · running · Code-Burler-Review
 
 ## Seen (orch, 2026-12-05)
 
