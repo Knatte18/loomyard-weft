@@ -2,8 +2,6 @@
 
 `budget-finding-farm-draining` · Task · bug, farm, gate · running · Darn-Write
 
-Depends on: [`farm-shared-build-store`](design-farm-shared-build-store.md)
-
 Two farm findings from 2026-12-05, bundled because both change the farm's gate and server code.
 
 ## A budget finding stands when its farm re-run cannot get a lease

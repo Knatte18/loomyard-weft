@@ -256,28 +256,6 @@
       "revised": "2026-12-05T10:25:23Z"
     },
     {
-      "id": 2309,
-      "handle": "T4",
-      "slug": "farm-shared-build-store",
-      "title": "Farm: the shared build store gatecli-farm-shared-toolchain left unbuilt",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "farm",
-        "gate"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (board tidy, 2026-12-05)\n\n`gatecli-farm-shared-toolchain` (`d300ca2e2`) landed a shared toolchain parent only.\nThe shared build store its goal asked for is not built: its Code-Review left the finding `shared-build-store-not-built` open,\nand the run took no timing before and after.\n`lym report landed --slug gatecli-farm-shared-toolchain --extract` prints its record and landing summary.\n\n## Idea\n\nBuild the shared build store on the farm, so farm tier runs of different tasks reuse one another's build output,\nand record the before and after time of one farm tier run beside it.\n",
-      "status": "done",
-      "created": "2026-12-05T10:26:13Z",
-      "revised": "2026-12-05T10:27:21Z",
-      "released": "2026-12-05T10:27:23Z",
-      "profile": "solid"
-    },
-    {
       "id": 2310,
       "handle": "T6",
       "slug": "parent-lock-grant-order",
@@ -361,9 +339,7 @@
         "gate"
       ],
       "issues": [],
-      "depends_on": [
-        "farm-shared-build-store"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Two farm findings from 2026-12-05, bundled because both change the farm's gate and server code.\n\n## A budget finding stands when its farm re-run cannot get a lease\n\n### Seen (gocache-trim-auto, Finalize)\n\nThe landing gate's tier2 ran on septim, and two packages took over their time budget there: `cmd/lym` (72.1 s over 60) and `internal/battencli` (84.7 s).\nTheir re-runs judged no time because the farm lease was refused: \"the farm listener is draining: the lym binary was replaced\".\nThe gate then let the first times stand and halted the landing, though no re-run had measured them.\nThe orch had to resume the run by hand.\nLog: `_bolt/.lym/gate/runs/20261205T103948Z-tier2-383076.log`.\n\n### Idea\n\nWhen a budget re-run cannot get a farm lease, run it on the local host or wait for the listener to come back.\nNever let an unconfirmed farm time stand as a budget finding.\nAdd a test where the lease is refused during a re-run and the gate does not report a budget finding.\n\n## A farm.slots change does not reach the running farm server\n\n### Seen\n\nThe orch raised `gate.farm.slots` to 3 for septim in the machine layer.\nA running farm server keeps the slot count it started with:\n`lym gate farm start` starts nothing while a farm is connected, and a later start only joins the running server's pairings.\nThe server drains only for a start of another handshake version or an update put in place (`internal/farmserve/handoff.go`).\nThe new count took effect only after the operator restarted WSL on septim.\n\n### Idea\n\nLet a start whose `gate.farm.slots` differs from the running server's count make the server drain once its active runs end, so the next start offers the new count.\nOr apply the count live over the pairing.\nAdd a test: change the count while a server runs, and the next run sees the new slot count.\n",
