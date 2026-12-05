@@ -1,15 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T20:16:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T20:16:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 beam-start-boots-area
+
+- 12-05 20:16 board-write by ly:orch: changed F1 beam-start-boots-area: depends_on
+- 12-05 20:16 board-write by ly:orch: created F1 beam-start-boots-area (note)
 
 ## E7 area-config-from-host
 
 - 12-05 20:16 board-write by ly:orch: created E7 area-config-from-host (note)
-
-## F1 beam-start-boots-area
-
-- 12-05 20:16 board-write by ly:orch: created F1 beam-start-boots-area (note)
 
 ## area-enabled-switch
 
