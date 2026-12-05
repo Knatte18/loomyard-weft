@@ -1680,3 +1680,4 @@
 {"time":"2026-12-05T20:10:53.838494741Z","id":"93f631f73cd7d5d3","machine":"neve","actor":"operator","handle":"T19","slug":"python-farm-deps","kind":"board-write","what":"changed T19 python-farm-deps: parked","why":""}
 {"time":"2026-12-05T20:10:54.690380498Z","id":"fdbe3ee8648b7b42","machine":"neve","actor":"operator","handle":"T20","slug":"python-hub-docs","kind":"board-write","what":"changed T20 python-hub-docs: parked","why":""}
 {"time":"2026-12-05T20:10:55.516643135Z","id":"25f6a331d1fd3359","machine":"neve","actor":"operator","handle":"T21","slug":"python-plan-glyphs","kind":"board-write","what":"changed T21 python-plan-glyphs: parked","why":""}
+{"time":"2026-12-05T20:11:35.984718609Z","id":"c91bb8f8d78e7d9e","machine":"neve","actor":"ly:orch","handle":"T3","slug":"readme-shows-parked","kind":"board-write","what":"changed T3 readme-shows-parked: depends_on","why":""}

@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T20:10:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T20:11:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 readme-shows-parked
+
+- 12-05 20:11 board-write by ly:orch: changed T3 readme-shows-parked: depends_on
+- 12-05 19:51 board-write by ly:orch: changed T3 readme-shows-parked: depends_on
+- 12-05 19:29 board-write by ly:orch: changed T3 readme-shows-parked: released, status draft → none
+- 12-05 19:29 board-write by ly:orch: changed T3 readme-shows-parked: depends_on
+- 12-05 19:29 board-write by ly:orch: created T3 readme-shows-parked (task)
 
 ## T21 python-plan-glyphs
 
@@ -133,13 +141,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:32 board-write by ly:orch: changed T4 farm-dotnet-shm-skip: profile none → light
 - 12-05 18:32 board-write by ly:orch: changed T4 farm-dotnet-shm-skip: depends_on, handle B2 → T4, kind note → task, status none → draft
 - 12-05 18:32 board-write by ly:orch: created B2 farm-dotnet-shm-skip (note)
-
-## T3 readme-shows-parked
-
-- 12-05 19:51 board-write by ly:orch: changed T3 readme-shows-parked: depends_on
-- 12-05 19:29 board-write by ly:orch: changed T3 readme-shows-parked: released, status draft → none
-- 12-05 19:29 board-write by ly:orch: changed T3 readme-shows-parked: depends_on
-- 12-05 19:29 board-write by ly:orch: created T3 readme-shows-parked (task)
 
 ## triage-agent-dobby
 
