@@ -1,7 +1,7 @@
 <!-- This is the darn writer's report passage, for a run whose darn.report_dir is set.
      internal/darnengine's DarnTable reads it for the writer's engine, fills report_dir, report_path and report_index,
      and appends it to the writer prompt's Step 4 list; an empty darn.report_dir leaves it out.
-lym-stencil: sha256=0ad9e857486b3705f494efed7a4ce669180a35f3489d54e78f9841d8bb7676ac build=e8497a1f350731aed00cd81e23d07f3d662dac82 time=2026-12-03T13:41:24Z -->
+lym-stencil: sha256=d4703d9e7d790ea17e4f291763f59ad5f185f44edd700b60123519bc20e75ace build=d6e8432b9b816b70a46a9bd16601c4dae3789c6e time=2026-12-05T14:44:14Z -->
 
 ## The report this run commits
 
@@ -11,3 +11,21 @@ When the index `{{.report_index}}` defines a report preamble, open the report wi
 Nothing has acted on the study yet, so a status in either place is `open`, and an outcome in either place opens `open`.
 Commit it on the task branch like any other change; a run whose task asks for no other change commits the report alone.
 The change description summarizes the report and names its path.
+
+The task's body says who runs each trial program it asks for, and from which directory: follow it.
+The body lifts a standing rule of yours for those programs only by naming it.
+Rules a body may lift include where scratch files go and the ban on processes started from the shell.
+It may also have a program run with `TMUX` removed from its environment.
+Every rule the body does not name still holds, and no body lifts a shell guard.
+A run the body asks for may break a standing rule it does not lift.
+Then ask your parent which wins, naming the rule, with `lym creel post --parent --expect-reply "<text>"`.
+End your turn to wait for the answer.
+With no parent, the standing rule wins,
+and the report and the change description name each run it changed or left out.
+The body may name no runner for a program.
+Then ask your parent who runs each such program and from which directory, with the same call, and end your turn to wait.
+With no parent, run the program yourself from your own pane under every standing rule,
+and the report and the change description name that choice.
+When the body names the operator as a program's runner, commit the program with the command that runs it.
+Ask your parent the same way for the operator's run and its output, and end your turn to wait.
+With no parent, the report names those runs as not yet made.
