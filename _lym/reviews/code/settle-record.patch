@@ -1,0 +1,510 @@
+diff --git a/cmd/lymfarm/main.go b/cmd/lymfarm/main.go
+index 2e53bde78..359f0b1dc 100644
+--- a/cmd/lymfarm/main.go
++++ b/cmd/lymfarm/main.go
+@@ -10,7 +10,7 @@
+ // Once its RAM root is ready it logs to a file there, and before that to its standard error.
+ // A start that finds the lock held hands its pairing to the running server and exits 0 once that server serves it.
+ // That server drains when it speaks another handshake version.
+-// It drains too when the start's -slots names another count than it offers.
++// It drains too when the start's -slots names more slots than it offers.
+ // The start then waits for it to exit and serves.
+ // It exits 3 when the running server's handoff socket does not answer.
+ // It exits 4 when the machine fails a start probe, and 1 on any other failure.
+@@ -45,7 +45,8 @@
+ //
+ // The serve and probe modes take `-slots <n>`, the run slots the server offers, which a start script passes.
+ // A count of 0 or less, or none, keeps two slots per 16 hardware threads, and at least one.
+-// A start that hands its pairing to a running server leaves that server's count as it is.
++// A start that hands its pairing to a running server leaves that server's count as it is, unless it names more slots.
++// So hubs that name different counts never replace each other's server: the larger count holds.
+ //
+ // The serve mode's `-test-` flags exist for tests alone.
+ // Tests run the server without root, inside a user and mount namespace of their own.
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index ac4e48c50..cc78b5527 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -194,8 +194,13 @@ The farm's server offers two run slots per 16 hardware threads, and at least one
+ lym config gate --layer machine --set farm.slots=4
+ ```
+ 
+-`lym gate farm start` starts the farm's server while the connected farm offers another count than a `gate.farm.slots` above 0 names;
++`lym gate farm start` starts the farm's server while the connected farm offers fewer slots than `gate.farm.slots` names;
+ the running server then drains, ending once its active runs have, and the new server serves with the new count.
++A start that names fewer slots than the running server offers joins it and leaves its count as it is.
++So two hubs paired with one farm machine under different counts never replace each other's server: the larger count holds,
++and `lym gate farm pair` says so.
++A lower count holds once the running server is stopped with `kill <pid>` as root on the farm machine
++and started again with `lym gate farm start`.
+ The restart after an update keeps the count the server started with.
+ 
+ ## When the server refuses to start
+diff --git a/docs/overview.md b/docs/overview.md
+index 62ed35a2c..2f1031d19 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1094,7 +1094,8 @@ User-facing modules each get one `lym <module>` namespace:
+   and `gate.farm.listen` is the machine's farm listener address, which `lym gate farm pair` writes.
+   `gate.farm.ssh` is the farm machine's SSH destination as root, which `lym gate farm pair --ssh` writes.
+   A tier run on the farm takes the tier's `gate.farm.tier_parallel.<farm machine>` count, or else the farm machine's thread count, as its parallel and as the `GOMAXPROCS` its env sets.
+-  `gate.farm.slots` sets the run slots the farm's server offers, which a start passes it; 0, the template's value, keeps two per 16 of the farm's hardware threads.
++  `gate.farm.slots` is the run slot count a start passes the farm's server, and a running server keeps the larger of its own count and the one a start names;
++  0, the template's value, keeps two per 16 of the farm's hardware threads.
+   The operator's one-time setup of a farm machine is in [gate-farm.md](gate-farm.md).
+   `lym gate farm pair` creates the hub's farm token, writes `gate.farm.listen`, starts the listener,
+   writes the farm machine's setup script, which the operator runs once there, and starts the farm over SSH.
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index c40ec3c3d..1c606bfa8 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -29,7 +29,7 @@
+ // A start that finds the lock held reads its pairing and hands it to the running server over that socket, and then ends.
+ // The running server stores the pairing and serves it beside its others, so none of its live runs is cut;
+ // a pairing of a hub it serves already replaces that hub's for the next dial.
+-// A handoff of another handshake version, or one that names another slot count, makes the running server drain instead:
++// A handoff of another handshake version, or one that names more slots than the server offers, makes it drain instead:
+ // it refuses every queued and later lease, and ends once no run holds slots.
+ // The handing start waits for the lock meanwhile, and then serves as any start does.
+ // A start whose handoff the socket answers on none of its tries, a second apart, returns ErrRunning.
+diff --git a/internal/farmserve/handoff.go b/internal/farmserve/handoff.go
+index 847d01a3e..a9b7a9e27 100644
+--- a/internal/farmserve/handoff.go
++++ b/internal/farmserve/handoff.go
+@@ -1,6 +1,6 @@
+ // handoff.go holds both ends of the handoff socket.
+ // A start that finds the server lock held hands its pairing to the running server.
+-// The running server joins the pairing or drains for a server of another handshake version or slot count.
++// The running server joins the pairing or drains for a server of another handshake version or of more slots.
+ 
+ package farmserve
+ 
+@@ -42,7 +42,7 @@ func handoffSocket(installDir string) string {
+ }
+ 
+ // handOff hands pairing to the server that holds the lock at lockPath, over its handoff socket.
+-// The handoff names the slot count opts says this start named, so a server that offers another count drains for it.
++// The handoff names the slot count opts says this start named, so a server that offers fewer slots drains for it.
+ // A start that named none sends none.
+ // It returns no lock and no error once that server has joined the pairing.
+ // When that server drains instead, it keeps handing over and waits longer between tries.
+@@ -84,7 +84,7 @@ func handOff(ctx context.Context, opts Options, pairing farmwire.Pairing, lockPa
+ 		case answer.Draining:
+ 			if !draining {
+ 				fmt.Fprintf(opts.Notices, "lymfarm: the farm server already running here, %s, speaks another handshake version "+
+-					"or offers another slot count, so it drains; this server starts once that one has ended its active runs and exited\n", holder)
++					"or offers fewer slots, so it drains; this server starts once that one has ended its active runs and exited\n", holder)
+ 				draining = true
+ 			} else {
+ 				wait = min(2*wait, handoffDrainCeiling)
+@@ -166,9 +166,10 @@ func (s *server) takeHandoff(conn net.Conn) {
+ }
+ 
+ // answerHandoff reads one handoff from r and acts on it.
+-// A pairing of this server's handshake version and slot count joins the server, which serves it from now on.
+-// A handoff that names no slot count joins on the version alone.
+-// A handoff of another version or slot count makes the server drain.
++// A pairing of this server's handshake version joins the server, which serves it from now on.
++// It joins when the handoff names no slot count or no more slots than the server offers.
++// So hubs that name different counts never replace each other's server, which keeps the larger count.
++// A handoff of another version, or of more slots, makes the server drain.
+ // The handing start then runs once this server has exited.
+ func (s *server) answerHandoff(r io.Reader) farmwire.HandoffAnswer {
+ 	handoff, err := farmwire.DecodeHandoff(r)
+@@ -179,7 +180,7 @@ func (s *server) answerHandoff(r io.Reader) farmwire.HandoffAnswer {
+ 	case handoff.HandshakeVersion != s.opts.HandshakeVersion:
+ 		s.drain(fmt.Sprintf("a server of handshake version %d", handoff.HandshakeVersion))
+ 		return farmwire.HandoffAnswer{Draining: true}
+-	case handoff.Slots > 0 && handoff.Slots != s.opts.Slots:
++	case handoff.Slots > s.opts.Slots:
+ 		s.drain(fmt.Sprintf("a server of %d slots, where this one offers %d", handoff.Slots, s.opts.Slots))
+ 		return farmwire.HandoffAnswer{Draining: true}
+ 	}
+diff --git a/internal/farmserve/handoff_integration_linux_test.go b/internal/farmserve/handoff_integration_linux_test.go
+index c95afaece..d84d106f9 100644
+--- a/internal/farmserve/handoff_integration_linux_test.go
++++ b/internal/farmserve/handoff_integration_linux_test.go
+@@ -8,7 +8,6 @@ import (
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
+-	"runtime"
+ 	"strconv"
+ 	"strings"
+ 	"syscall"
+@@ -82,8 +81,8 @@ func TestHandoff(t *testing.T) {
+ 	t.Run("ASecondStartJoinsItsPairingToTheRunningServerAndExitsLeavingItsLiveRun", func(t *testing.T) {
+ 		t.Parallel()
+ 		binary := lymbin.InstallFarm(t, bin)
+-		// A count other than the default a start naming none resolves, so a handoff that sent it would drain.
+-		first := farmkit.ConnectFarm(t, binary, DefaultSlots(runtime.NumCPU())+1, lymbin.StartFarm)
++		// The second start names fewer slots than the first server offers, so the larger count holds and the server stays.
++		first := farmkit.ConnectFarm(t, binary, 2, lymbin.StartFarm)
+ 		lease := leaseOn(t, first)
+ 		runDir := filepath.Dir(lease.Answer().Tree)
+ 		marker := filepath.Join(t.TempDir(), "live")
+@@ -93,12 +92,14 @@ func TestHandoff(t *testing.T) {
+ 		live := startedAs(readMarker(t, marker))
+ 		waitUntil(t, "the live run's start", func() bool { return len(farmkit.ProcessesWhere(t, live)) > 0 })
+ 
+-		secondPaths, second, read := startSecond(t, binary, farmwire.HandshakeVersion)
++		secondPaths, second, read := startSecond(t, binary, farmwire.HandshakeVersion, farmwire.SlotsFlag, "1")
+ 
+ 		if code := exitCode(t, second); code != 0 || !strings.Contains(read(), "serves the pairing of hub two") {
+ 			t.Errorf("second start = exit %d, stderr %q; want exit 0 naming the joined pairing", code, read())
+ 		}
+-		farmkit.WaitState(t, secondPaths, connected)
++		if record := farmkit.WaitState(t, secondPaths, connected); record.Farms[0].Slots != 2 {
++			t.Errorf("second listener's farm slots = %d; want the running server's 2", record.Farms[0].Slots)
++		}
+ 		if info, err := os.Stat(handoffSocket(filepath.Dir(binary))); err != nil || info.Mode().Perm() != 0o600 {
+ 			t.Errorf("stat of the handoff socket = %v, %v; want mode 0600", info, err)
+ 		}
+@@ -111,7 +112,7 @@ func TestHandoff(t *testing.T) {
+ 		}
+ 	})
+ 
+-	// The first server offers 1 slot, so the version row's second start names that count and the slot row's another.
++	// The first server offers 1 slot, so the version row's second start names that count and the slot row's more.
+ 	drains := []struct {
+ 		name    string
+ 		version int
+@@ -124,7 +125,7 @@ func TestHandoff(t *testing.T) {
+ 			[]string{"-test-handshake-version", strconv.Itoa(farmwire.HandshakeVersion + 1), farmwire.SlotsFlag, "1"}, 1,
+ 		},
+ 		{
+-			"AHandoffOfAnotherSlotCountDrainsTheRunningServerAndStartsOnceItExitsOfferingTheNewCount", farmwire.HandshakeVersion,
++			"AHandoffOfMoreSlotsDrainsTheRunningServerAndStartsOnceItExitsOfferingTheNewCount", farmwire.HandshakeVersion,
+ 			[]string{farmwire.SlotsFlag, "2"}, 2,
+ 		},
+ 	}
+diff --git a/internal/farmserve/scheduler.go b/internal/farmserve/scheduler.go
+index d6a247542..0668edd00 100644
+--- a/internal/farmserve/scheduler.go
++++ b/internal/farmserve/scheduler.go
+@@ -76,7 +76,7 @@ type scheduler struct {
+ 
+ // drainRefusal is the refusal of every request a draining scheduler answers.
+ const drainRefusal = "the farm server is draining: it ends once its active runs do, " +
+-	"since a farm server of another handshake version or slot count starts on the farm machine; " +
++	"since a farm server of another handshake version or of more slots starts on the farm machine; " +
+ 	"way forward: a later run takes the new server once it has connected"
+ 
+ // newScheduler returns a scheduler of slots slots, which weighs root before a grant.
+diff --git a/internal/farmserve/serve.go b/internal/farmserve/serve.go
+index ac435a9b9..8346bce1e 100644
+--- a/internal/farmserve/serve.go
++++ b/internal/farmserve/serve.go
+@@ -313,7 +313,7 @@ type server struct {
+ 	// mu guards dialers, draining, closed and restart.
+ 	mu      sync.Mutex
+ 	dialers map[string]*dialer
+-	// draining is set once the server drains for a server of another handshake version or slot count.
++	// draining is set once the server drains for a server of another handshake version or of more slots.
+ 	draining bool
+ 	// closed is set once ctx has ended, after which no dial loop starts.
+ 	closed bool
+diff --git a/internal/farmwire/doc.go b/internal/farmwire/doc.go
+index a41f2fa5c..b3a33608d 100644
+--- a/internal/farmwire/doc.go
++++ b/internal/farmwire/doc.go
+@@ -111,7 +111,7 @@
+ // UpdateRequest names a farm server binary by its SHA-256, and UpdateChunk carries one piece of it.
+ // Pairing is what a farm stores of one hub, and Handoff hands a pairing to a server that already runs.
+ // HandoffAnswer says whether that server joined the pairing or drains.
+-// It drains for a server of another handshake version or slot count.
++// It drains for a server of another handshake version or of more slots.
+ // DecodePairing is the one parser of a stored pairing, and DecodeHandoff checks a handoff's pairing the same way.
+ //
+ // # Start script
+diff --git a/internal/farmwire/messages.go b/internal/farmwire/messages.go
+index 03f88d5dd..35ed17dc6 100644
+--- a/internal/farmwire/messages.go
++++ b/internal/farmwire/messages.go
+@@ -92,7 +92,7 @@ type Handoff struct {
+ type HandoffAnswer struct {
+ 	// Joined says the running server stored the pairing and serves it from now on.
+ 	Joined bool `json:"joined"`
+-	// Draining says the running server speaks another handshake version or offers another slot count:
++	// Draining says the running server speaks another handshake version or offers fewer slots than the handoff names:
+ 	// it grants nothing new and exits once its active runs end.
+ 	Draining bool `json:"draining"`
+ 	// Refusal says why the running server took neither step, with the way forward.
+diff --git a/internal/gatecli/budget_test.go b/internal/gatecli/budget_test.go
+index fd866bf3c..64e1bd23f 100644
+--- a/internal/gatecli/budget_test.go
++++ b/internal/gatecli/budget_test.go
+@@ -4,16 +4,20 @@
+ package gatecli
+ 
+ import (
++	"bytes"
+ 	"encoding/json"
+ 	"io"
+ 	"os"
+ 	"path/filepath"
++	"runtime"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/google/go-cmp/cmp"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -233,3 +237,49 @@ func TestBudgetJudgment(t *testing.T) {
+ 		})
+ 	}
+ }
++
++func TestBudgetRerunOnLocalSlots_ARefusedBuildLeavesTheBuildToTheNextSharedBuildTier(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	if runtime.GOOS == "windows" {
++		t.Skip("the tier command is a POSIX shell command")
++	}
++	root := t.TempDir()
++	var out, stderr bytes.Buffer
++	e := &execution{
++		ctx: t.Context(),
++		out: &out,
++		request: testRequest{
++			root: root, stderr: &stderr, timeoutUnit: 30 * time.Second, pipeWaitDelay: defaultPipeWaitDelay,
++		},
++		// The build's dir does not exist, so the shell that would run the build cannot start.
++		cfg:      gateslot.Config{Build: gateslot.BuildStep{Command: "exit 0", Dir: "missing", TimeoutMin: 1}},
++		location: &lymcwd.Location{HubPath: t.TempDir(), WorktreeName: "work"},
++		pool: &gateslot.Pool{
++			Dir:    t.TempDir(),
++			Limits: func() (gateslot.Limits, error) { return gateslot.Limits{Slots: 1}, nil },
++			Poll:   time.Millisecond,
++		},
++		env:       []string{"PATH=" + os.Getenv("PATH")},
++		runLogDir: t.TempDir(),
++		callID:    "refused-build",
++	}
++	sharedBuildRun := func(number int) tierRun {
++		return tierRun{
++			number:      number,
++			tier:        gateslot.Tier{Command: "exit 0", Counter: counterGoJSON, TimeoutMin: 1, Slots: 1, SharedBuild: true},
++			invocations: []invocation{{dir: root}},
++		}
++	}
++
++	if _, cause := e.rerunOnLocalSlots(sharedBuildRun(1)); !strings.HasPrefix(cause, "the build on this machine could not run: ") {
++		t.Fatalf("rerunOnLocalSlots() cause = %q; want the build's refusal", cause)
++	}
++	end := e.runListed(sharedBuildRun(2))
++
++	const refusal = "could not start the shell for the build"
++	if !end.halt || end.code != 1 || !strings.Contains(out.String(), refusal) {
++		t.Errorf("runListed() of the next shared-build tier = %+v, out %q; want a halt with exit 1 on the build's refusal %q",
++			end, out.String(), refusal)
++	}
++}
+diff --git a/internal/gatecli/build.go b/internal/gatecli/build.go
+index 531245ba3..a7510a430 100644
+--- a/internal/gatecli/build.go
++++ b/internal/gatecli/build.go
+@@ -31,12 +31,12 @@ const scopeBuild = "build"
+ // and the build is bounded by its own gate.build.timeout_min counted from now.
+ // It writes the build's run record, scope form build, for the tier it precedes, and prints its summary line.
+ // A kernel kill at the session's memory cap adds a line to stderr and the log, and leaves the exit code to decide.
+-// It marks the build started, so no later tier runs it again.
++// A build whose shell started is marked done, so no later tier runs it again.
+ // ok is false when the tier must not run its command.
+-// The result then holds a refusal when the shell could not start.
++// The result then holds a refusal when the shell could not start,
++// and the build stays undone, so the next tier that opts into it runs it.
+ // It marks the tier blocked when the build failed or timed out, and records the log path and exit code.
+ func (e *execution) runBuild(run tierRun, env []string) (result tierResult, ok bool) {
+-	e.buildDone = true
+ 	step := e.cfg.Build
+ 	dir := resolveRunDir(e.request.root, step.Dir)
+ 	timeout := time.Duration(step.TimeoutMin) * e.request.timeoutUnit
+@@ -61,6 +61,7 @@ func (e *execution) runBuild(run tierRun, env []string) (result tierResult, ok b
+ 	if cmd.Process == nil && e.ctx.Err() == nil {
+ 		return tierResult{refusal: fmt.Sprintf("gate test: could not start the shell for the build in %s: %v; way forward: make build.dir an existing directory and put the platform shell on PATH, then re-run the same command", dir, runErr)}, false
+ 	}
++	e.buildDone = true
+ 
+ 	if carriedCapKilled {
+ 		line := gaterun.CarriedCapKillLine("the build", "", configengine.KeyName(reedengine.ConfigSpec().Name, reedengine.PaneMemoryMaxKey))
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index ad753b9de..046842767 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -279,6 +279,8 @@
+ // A failed build is a failed run counted before its tier, and every tier that opted in from there on runs no command:
+ // its record has outcome failed, the build's exit code and `blocked_by` the build's log.
+ // Tiers that do not opt in still run.
++// A build whose shell could not start ran no build, so the next opted-in tier runs it before its command.
++// That holds after a budget re-run on this machine that such a refusal left unmeasured.
+ // `lym gate report` totals build records apart, in `build_runs` and `build_seconds`.
+ // Bound: a `shared_build` tier whose command lacks `--no-build` builds again inside its own run; lym does not read it.
+ //
+diff --git a/internal/gatecli/farm_test.go b/internal/gatecli/farm_test.go
+index 49333458b..93936d40b 100644
+--- a/internal/gatecli/farm_test.go
++++ b/internal/gatecli/farm_test.go
+@@ -583,7 +583,8 @@ func TestOffersSlots(t *testing.T) {
+ 		want  bool
+ 	}{
+ 		{"TheConfiguredCount", farmlisten.Farm{Slots: 3}, 3, true},
+-		{"AnotherCount", farmlisten.Farm{Slots: 2}, 3, false},
++		{"FewerSlots", farmlisten.Farm{Slots: 2}, 3, false},
++		{"MoreSlotsAnotherHubNamed", farmlisten.Farm{Slots: 4}, 3, true},
+ 		{"NoConfiguredCount", farmlisten.Farm{Slots: 2}, 0, true},
+ 	}
+ 	for _, tt := range tests {
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index 9240ff0a5..cc66af7ef 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -40,13 +40,14 @@
+ // It runs the installed server, or else the kept previous one, once its probe passes.
+ // Otherwise it fetches the server from a candidate by its SHA-256, and runs it once its digest and probe check out.
+ // A farm server already running takes a handed pairing beside its others.
+-// It drains instead for a server of another handshake version or slot count.
++// It drains instead for a server of another handshake version or of more slots.
++// So hubs that name different slot counts never replace each other's server, and the larger count holds.
+ // Bound: pair writes the machine layer's address and SSH destination, the token, the kept binary and the setup script.
+ // It starts only the listener on this machine.
+ // Bound: the setup script holds the public key alone, never the token.
+ //
+ // `lym gate farm start` starts the farm's server over SSH at `gate.farm.ssh` while no farm is connected.
+-// It also starts one while the connected farm offers another slot count than a `gate.farm.slots` above 0 names,
++// It also starts one while the connected farm offers fewer slots than `gate.farm.slots` names,
+ // and the running server drains for it.
+ // It refuses outside every hub, with `gate.farm.enabled` false and while `gate.farm.listen` or `gate.farm.ssh` is empty.
+ // It starts the hub's listener first when none runs.
+diff --git a/internal/gatecli/farmssh.go b/internal/gatecli/farmssh.go
+index 970fa926d..2a8ee22ce 100644
+--- a/internal/gatecli/farmssh.go
++++ b/internal/gatecli/farmssh.go
+@@ -254,9 +254,9 @@ func sshRefusal(destination string, target sshTarget, printed string) error {
+ // The script runs the installed farm server, or fetches this hub's from the listener, and that server dials the listener.
+ // A farm server already running there takes the pairing instead, and the started script ends.
+ // It starts the hub's listener first when none runs.
+-// Unless evenIfConnected is set, it starts nothing while a connected farm offers cfg's slot count;
++// Unless evenIfConnected is set, it starts nothing while a connected farm offers cfg's slot count or more;
+ // set, it hands a connected farm's server the pairing again.
+-// A connected farm that offers another count than cfg names gets a start, so its server drains for the one started.
++// A connected farm that offers fewer slots than cfg names gets a start, so its server drains for the one started.
+ // It returns a line saying what it did.
+ // An error wrapping errFarmUnreachable says the farm machine did not answer over SSH.
+ // A caller holds the farm directory's start lock, so two starts never write the farm's start script at once.
+@@ -321,10 +321,11 @@ func startFarmOverSSH(ctx context.Context, location *lymcwd.Location, cfg gatesl
+ 		cfg.Farm.SSH, logPath), nil
+ }
+ 
+-// offersSlots reports whether farm, a connected farm, offers slots, the run slot count the hub's config names.
++// offersSlots reports whether farm, a connected farm, offers at least slots, the run slot count the hub's config names.
++// A farm that offers more keeps them, since its server keeps the larger count another paired hub names.
+ // A count of 0 keeps the farm's own count, which every farm offers.
+ func offersSlots(farm farmlisten.Farm, slots int) bool {
+-	return slots == 0 || farm.Slots == slots
++	return farm.Slots >= slots
+ }
+ 
+ // farmStartCmd builds `lym gate farm start`.
+@@ -337,8 +338,10 @@ func farmStartCmd() *cobra.Command {
+ The script runs the installed lymfarm once its probe passes, and otherwise fetches this hub's from the listener by its SHA-256.
+ A farm server already running there takes the pairing beside the ones it serves.
+ start first starts the hub's listener when none runs, and starts nothing while a farm is connected,
+-unless that farm offers another slot count than ` + keyName(gateslot.FarmSlotsKey) + ` names:
++unless that farm offers fewer slots than ` + keyName(gateslot.FarmSlotsKey) + ` names:
+ its server then drains, ending once its active runs have, and the server started serves with the new count.
++A farm's server keeps the larger count, so hubs that name different counts never replace each other's server.
++A lower count holds once the running server is stopped as root on the farm machine and started again.
+ Concurrent starts run one, and a later one answers that a start runs.
+ A gate call that may send tier runs to the farm runs start in the background while no farm is connected, at most once a minute.`,
+ 		Args: cobra.NoArgs,
+diff --git a/internal/gatecli/pair.go b/internal/gatecli/pair.go
+index ebff53d85..bf4a120b5 100644
+--- a/internal/gatecli/pair.go
++++ b/internal/gatecli/pair.go
+@@ -85,6 +85,7 @@ It creates the hub's farm token when there is none, keeps the lymfarm installed
+ It writes the farm machine's setup script into the hub's farm directory and names it.
+ Run that script once on the farm machine: it gives this machine SSH access as root to its WSL distribution, keeps WSL running and runs again at every logon.
+ pair then writes this hub's start script on the farm machine over SSH and starts it, handing a running farm server the pairing again.
++It says which run slot count holds: a running farm server keeps the larger of its own count and the one ` + keyName(gateslot.FarmSlotsKey) + ` names.
+ Each start runs the installed lymfarm, or else the kept previous one, once its probe passes, and otherwise fetches it from this hub's listener by its SHA-256.
+ A farm machine that does not answer yet is started by the hub's gate calls once it does.
+ A start that fails for another cause is a refusal naming it.`,
+@@ -268,17 +269,33 @@ func runFarmPair(ctx context.Context, out io.Writer, destination, listenHost str
+ 	case err != nil:
+ 		return refuse("wrote the farm machine's setup script %s, but the farm's start failed: %v", setupScript, err)
+ 	}
++	farmSlots := farmSlotsLine(cfg.Farm.Slots)
+ 	if _, err := fmt.Fprintf(out, "Run %s once on the farm machine.\n"+
+ 		"It asks for administrator rights, gives this machine SSH access as root to its WSL distribution on port %s, keeps WSL running and runs again at every logon.\n"+
+-		"%s\n\n", setupScript, target.port, farmStart); err != nil {
++		"%s\n%s\n\n", setupScript, target.port, farmStart, farmSlots); err != nil {
+ 		return refuse("print the setup script's path: %v; way forward: re-run the same command", err)
+ 	}
+ 	return output.Ok(out, map[string]any{
+ 		"hub": hubName, "listen": address, "sha256": digest, "listen_changed": changed,
+-		"ssh": cfg.Farm.SSH, "setup_script": setupScript, "farm_start": farmStart,
++		"ssh": cfg.Farm.SSH, "setup_script": setupScript, "farm_start": farmStart, "farm_slots": farmSlots,
+ 	})
+ }
+ 
++// farmSlotsLine says which run slot count the farm's server offers once a start names slots, the hub's configured count.
++// A running server keeps the larger of its own count and the named one.
++// So two hubs that name different counts never replace each other's server.
++func farmSlotsLine(slots int) string {
++	key := keyName(gateslot.FarmSlotsKey)
++	if slots == 0 {
++		return fmt.Sprintf("%s names no count, so a running farm server keeps its own, "+
++			"and a server this start starts offers two run slots per 16 hardware threads", key)
++	}
++	return fmt.Sprintf("%s is %d: a running farm server keeps the larger of its own count and %d, "+
++		"so a larger count another paired hub names holds; "+
++		"a lower count holds once that server is stopped with `kill <pid>` as root on the farm machine and started again with `lym gate farm start`",
++		key, slots, slots)
++}
++
+ // ensureFarmToken returns the token the file at path holds in hex.
+ // With no file it first writes a new token read from random, readable by its owner alone.
+ // Concurrent calls on one path return one token.
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 5873caa83..812eb8915 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -529,7 +529,7 @@ type execution struct {
+ 	green *greenRun
+ 	// lastStamp is the time of the latest run record, kept so two records of one process never share a stamped name.
+ 	lastStamp time.Time
+-	// buildDone is set once the build step starts, so only the first opted-in tier that acquires slots runs it.
++	// buildDone is set once the build step's shell starts, so only the first opted-in tier that starts it runs it.
+ 	buildDone bool
+ 	// buildFailure is the build step's log path once it failed or timed out; later opted-in tiers run no command.
+ 	buildFailure string
+diff --git a/internal/gateslot/keynames.go b/internal/gateslot/keynames.go
+index 0dd6cbd6c..d132455e8 100644
+--- a/internal/gateslot/keynames.go
++++ b/internal/gateslot/keynames.go
+@@ -35,7 +35,8 @@ const FarmToolchainsKey = "farm.toolchains"
+ // FarmTierParallelKey is the gate.yaml mapping of each farm machine's parallel for each tier it names.
+ const FarmTierParallelKey = "farm.tier_parallel"
+ 
+-// FarmSlotsKey is the gate.yaml key of the run slots the farm's server offers, 0 keeping the farm's own count.
++// FarmSlotsKey is the gate.yaml key of the run slots a start of the farm's server names, 0 keeping the farm's own count;
++// a running server keeps the larger count.
+ const FarmSlotsKey = "farm.slots"
+ 
+ // The gate.yaml keys of the path risk ranking.
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index 92d83d4a5..9a35897c5 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -85,4 +85,4 @@ farm:
+   packages: [gcc, git, tmux, jq]  # the OS packages a tier run needs on the farm, which installs a missing one from its distribution
+   toolchains: []  # the languages besides the hub's own, go or dotnet, whose toolchains a tier run needs on PATH on the farm, such as [dotnet] for a Go hub whose tests run dotnet; the farm gets this machine's version of each, after the hub's own on PATH, and a run is sent the dependencies the worktree's lock files name in each
+   tier_parallel: {}  # each farm's parallel for a tier, farm machine name to tier name to a count of at least 1, such as farm.tier_parallel.<farm machine>.tier1=8; it renders the tier's {parallel} and replaces a GOMAXPROCS the tier's env sets on that farm; a tier with no entry for its farm takes the farm machine's thread count; it takes a machine override, whose entry for a farm replaces that farm's whole mapping, so it sets every tier it wants for that farm
+-  slots: 0  # the run slots the farm's server offers to every paired hub's tier runs, at least 0; lym gate farm start passes it to the server it starts, and a server that already runs keeps its count until its next start; 0 keeps the farm's own count, two per 16 hardware threads and at least one; it takes a machine override
++  slots: 0  # the run slots a start of the farm's server names, at least 0; lym gate farm start passes it to the server it starts, and a server that already runs keeps the larger of its own count and the one a start names; 0 keeps the farm's own count, two per 16 hardware threads and at least one; it takes a machine override
