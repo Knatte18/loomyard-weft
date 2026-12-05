@@ -579,6 +579,25 @@
       "revised": "2026-12-05T18:32:31Z",
       "released": "2026-12-05T18:32:36Z",
       "profile": "light"
+    },
+    {
+      "id": 2382,
+      "handle": "E2",
+      "slug": "glossary-trim",
+      "title": "Shorten the glossary every orch prompt carries",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "heddle",
+        "docs"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "one defining clause per term, rarely used terms out, about half the size",
+      "body": "## Seen (operator, 2026-12-05)\n\nThe glossary, `internal/heddleengine/glossary.md`, has grown long, and the shipped heddle entry `lym-glossary` puts all of it into every orch prompt.\nSeveral lines run to three or four clauses, such as parked run, full autonomy and halts,\nand some terms rarely come up in the orch's talk with the operator, such as pusher, support log and triage cadence.\n\n## Idea\n\nShorten every line to its one defining clause and its banned words, leaving the details to the docs that own them.\nKeep the glossary to the terms an agent and the operator use; move the rest to the reference docs.\nAim at about half its present size, keeping the rule that a used word a line rules out is named.\n",
+      "created": "2026-12-05T19:07:27Z",
+      "revised": "2026-12-05T19:07:27Z"
     }
   ],
   "prime_owner": "neve",
