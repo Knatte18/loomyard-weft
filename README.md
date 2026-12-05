@@ -112,7 +112,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **tmuxrec RealTmux session-ends case fails now and then in a landing gate**<br>• flaky tier2 case in internal/testkit/tmuxrec | [`tmuxrec-session-ends-flake`](design-tmuxrec-session-ends-flake.md) | darn · light | starting · Open-Window | neve |  | 0m<br>0m | testkit |
+| T3 | **tmuxrec RealTmux session-ends case fails now and then in a landing gate**<br>• flaky tier2 case in internal/testkit/tmuxrec | [`tmuxrec-session-ends-flake`](design-tmuxrec-session-ends-flake.md) | darn · light | starting · Open-IDE | neve |  | 0m<br>0m | testkit |
 | T11 | **Spawn an agent only when its expected usage fits the account window before the limit** | [`spawn-fits-window`](design-spawn-fits-window.md) | darn · solid | landing · Finalize | neve | `B [2]` | 5h<br>1h | claude, shuttle |
 
 ### Layer A (1)
