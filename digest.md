@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:51:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:51:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 readme-shows-parked
+
+- 12-05 19:51 board-write by ly:orch: changed T3 readme-shows-parked: depends_on
+- 12-05 19:29 board-write by ly:orch: changed T3 readme-shows-parked: released, status draft → none
+- 12-05 19:29 board-write by ly:orch: changed T3 readme-shows-parked: depends_on
+- 12-05 19:29 board-write by ly:orch: created T3 readme-shows-parked (task)
 
 ## T6 rename-jacquard-to-arras
 
@@ -156,12 +163,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:33 board-write by ly:orch: removed F4 area-net-proxy-exit
 - 12-05 17:07 board-write by ly:orch: changed F4 area-net-proxy-exit: triage_skip, because triage line #6049: closed-area design notes stay notes
 - 12-05 16:46 board-write by ly:orch: created F4 area-net-proxy-exit (note)
-
-## T3 readme-shows-parked
-
-- 12-05 19:29 board-write by ly:orch: changed T3 readme-shows-parked: released, status draft → none
-- 12-05 19:29 board-write by ly:orch: changed T3 readme-shows-parked: depends_on
-- 12-05 19:29 board-write by ly:orch: created T3 readme-shows-parked (task)
 
 ## T21 python-plan-glyphs
 
