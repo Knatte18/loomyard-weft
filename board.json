@@ -160,15 +160,15 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "Filed from the Sketch `python-support`.\n\nTakes: D4 whole: the python row's red-first mode set to checkout (updating the D1 test's python row), test-side directories and the kept files, the worktree's .venv linked into the checkout through fslink, no shared build in red-first, pythonimpact's changed-test names and node ids, a JUnit file per invocation kept after counting, and the python judge's verdicts read from that file at any exit code. D5's steps for a gate run: lym finds and runs no interpreter, and red-first reaches the .venv through its link; the documented setup is python-hub-docs' part of D5.\nDelivers: lym gate red-first judges a bug run on a python hub red or green from the base's code under the head's changed tests.\nExports: pythonimpact.ChangedTests and the python red-first mode in gatecli (redfirstpython.go beside redfirstdotnet.go)\n\nThe part changes these packages:\n\n- internal/pythonimpact (about 450 changed lines)\n- internal/gatecli (about 650 changed lines)\n- internal/gateslot (about 10 changed lines)\n",
+      "body": "Filed from the Sketch `python-support`; rewritten against the language table (`language-as-config` D9, 2026-12-05).\n\nTakes: D4 whole: a red-first kind `python-checkout` (new) declared in `internal/langtable`, registered in gatecli's `redFirstKinds` and named in the python row of `internal/langtable/languages.yaml`, with `docs/languages.md`'s kinds table;\ntest-side directories and the kept files, the worktree's `.venv` linked into the checkout through fslink, no shared build in red-first,\npythonimpact's changed-test names and node ids, a JUnit file per invocation kept after counting, and the python judge's verdicts read from that file at any exit code.\nD5's steps for a gate run: lym finds and runs no interpreter, and red-first reaches the `.venv` through its link; the documented setup is python-hub-docs' part of D5.\n\nDelivers: lym gate red-first judges a bug run on a python hub red or green from the base's code under the head's changed tests.\n\nExports: `pythonimpact.ChangedTests`, `langtable.RedFirstPythonCheckout` and its `redFirstKinds` entry in gatecli (`redfirstpython.go` beside `redfirstdotnet.go`).\n\nThe part changes these packages:\n\n- internal/pythonimpact (about 450 changed lines)\n- internal/gatecli (about 650 changed lines)\n- internal/langtable (about 15 changed lines)\n- docs (about 5 changed lines)\n",
       "status": "draft",
       "created": "2026-12-05T12:22:52Z",
-      "revised": "2026-12-05T12:33:52Z",
+      "revised": "2026-12-05T18:26:11Z",
       "released": "2026-12-05T12:24:07Z",
       "profile": "lean",
       "project": "python",
       "discussed": true,
-      "record_body_sha256": "c35263739ea87c33dfc5959c65c0807ccd41fa2936e2373249d9be8c5675f1b8"
+      "record_body_sha256": "591a106742c73858c59899a3ba2d2d5185e07af050ad36fffd1674bd726fb94a"
     },
     {
       "id": 2335,

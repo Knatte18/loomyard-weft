@@ -2,9 +2,9 @@
 
 Red-first for the python scoper: the base's code under the head's tests, judged from the JUnit file
 
-Takes: D4 whole: the python row's red-first mode set to checkout (updating the D1 test's python row), test-side directories and the kept files, the worktree's .venv linked into the checkout through fslink, no shared build in red-first, pythonimpact's changed-test names and node ids, a JUnit file per invocation kept after counting, and the python judge's verdicts read from that file at any exit code. D5's steps for a gate run: lym finds and runs no interpreter, and red-first reaches the .venv through its link; the documented setup is python-hub-docs' part of D5.
+Takes: D4 whole: a red-first kind `python-checkout` (new) declared in internal/langtable, registered in gatecli's redFirstKinds and named in the python row of internal/langtable/languages.yaml, with docs/languages.md's kinds table, test-side directories and the kept files, the worktree's .venv linked into the checkout through fslink, no shared build in red-first, pythonimpact's changed-test names and node ids, a JUnit file per invocation kept after counting, and the python judge's verdicts read from that file at any exit code. D5's steps for a gate run: lym finds and runs no interpreter, and red-first reaches the .venv through its link; the documented setup is python-hub-docs' part of D5.
 Delivers: lym gate red-first judges a bug run on a python hub red or green from the base's code under the head's changed tests.
-Exports: pythonimpact.ChangedTests and the python red-first mode in gatecli (redfirstpython.go beside redfirstdotnet.go)
+Exports: pythonimpact.ChangedTests, langtable.RedFirstPythonCheckout and its redFirstKinds entry in gatecli (redfirstpython.go beside redfirstdotnet.go)
 
 ## Scope
 
@@ -12,20 +12,23 @@ The part changes these packages:
 
 - internal/pythonimpact (about 450 changed lines)
 - internal/gatecli (about 650 changed lines)
-- internal/gateslot (about 10 changed lines)
+- internal/langtable (about 15 changed lines, languages.yaml's python row among them)
+- docs (about 5 changed lines, docs/languages.md's red-first kinds)
 
 ## Decisions
 
 ### D4 — Red-first for the python scoper
 
-The python row's red-first mode is the checkout mode dotnet uses:
+Red-first for python is a red-first kind of its own, `python-checkout` (new), which the language table declares beside `go-overlay` and `dotnet-checkout`,
+gatecli's `redFirstKinds` registers, and the python row of `internal/langtable/languages.yaml` names in place of `none`.
+It works as `dotnet-checkout` does:
 the run exports the merge base's tree and runs only the tests the diff adds or changes, once, on the base's code.
 A test-side directory is a directory that holds a test file and is not the tier's `dir`, together with every directory below it.
 The checkout keeps the head's text of each changed test file, each changed `conftest.py`, each changed file of any extension in a test-side directory,
 and each changed file pytest reads its settings from: `pyproject.toml`, `pytest.ini`, `setup.cfg` and `tox.ini`.
 Every other changed file keeps the base's text.
 lym links the worktree's `.venv` into the checkout, so the tier's command finds its interpreter and the locked dependencies, and the project's own modules import from the checkout (D5).
-Red-first's tier runs skip the shared build, the linked `.venv` standing in for it, as D1's python row says, so red-first never runs `gate.build` in the checkout.
+Red-first's tier runs skip the shared build, the linked `.venv` standing in for it, as the python row's `red_first_shared_build: false` says, so red-first never runs `gate.build` in the checkout.
 `internal/pythonimpact` (new) names the changed tests: each function whose name starts with `test`, at module level or in a class whose name starts with `Test`, in a test file,
 whose source text, from its first decorator to the end of its body, is new or differs from the base's.
 Its node id, relative to the tier's `dir`, is `<path>::<name>`, or `<path>::<Class>::<name>` with every enclosing class joined by `::`.
@@ -69,7 +72,7 @@ and it needs no build backend, which the farm could not install offline.
 
 ## Constraints
 
-- `PATTERN-code-conventions`: no new branch on a language literal; D1's table holds every scoper-dependent choice, and D9's plan checks read a language row.
+- `PATTERN-code-conventions` and `PATTERN-language-table`: no new branch on a language literal; the language table (`internal/langtable`, `docs/languages.md`) holds every language-dependent choice, and code sits only behind a kind a row names, one registry per concern.
 - `PATTERN-gate-farm`: only the tree, builds, toolchain and dependencies travel, and a run stays off the network (D6, D7).
 - `PATTERN-lym-files`: the checkout's `.venv` link goes through `fslink` (D4).
 - `PATTERN-test-stand-ins`: pytest, uv and CPython are outside the repository.
@@ -117,6 +120,7 @@ and it needs no build backend, which the farm could not install offline.
 
 ## Acceptance criteria
 
+- The existing red-first registry test covers `python-checkout`, and the shipped table's python row names it.
 - A tier0 test pins D4's changed-test names and kept files: a new test function, a changed method in a nested `Test*` class with its full node id, a decorator-only change, an unchanged test not named, a method in a class not named `Test*` not named;
   a changed helper and a changed data file in a test-side directory and a changed `pyproject.toml` kept with the head's text,
   while a changed source module under `src/`, outside every test-side directory, that only a test file imports keeps the base's text.
