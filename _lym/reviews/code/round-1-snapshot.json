@@ -1,0 +1,23 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "5a7b89bbc36a00818bedb7966f5b0c666925b94e",
+  "added_decisions": [
+    {
+      "title": "The triage agent leaves its tasks draft; the orch sets depends_on and releases",
+      "digest": "9a0919a8f1d23c203ffaeb112d7e65244d3a9fb231b88e8ba2884ba55b2c154b"
+    },
+    {
+      "title": "A create write refuses a removed note carrying outsider_text",
+      "digest": "1a059f574566a7d4062da0c6a589f493dc61fe4b83c60b57d8118f60ddd9631a"
+    },
+    {
+      "title": "The orch keeps depends_on; the triage agent releases only a task that needs none",
+      "digest": "ba275ab7a3d10e079704d0009450287e102dc8b3c4168f1b2382f9e6b4036284"
+    },
+    {
+      "title": "Path (c) stands: the arbiter's one-write release is withdrawn",
+      "digest": "9cc7912da7263ac480df97b8384f0c47575c2ec007c5e8f596560820fcf4c959"
+    }
+  ]
+}
