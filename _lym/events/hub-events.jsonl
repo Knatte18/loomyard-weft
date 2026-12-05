@@ -1591,3 +1591,4 @@
 {"time":"2026-12-05T19:24:41.365880815Z","id":"9e99899dc57f2693","machine":"neve","actor":"ly:orch","handle":"T17","slug":"python-red-first","kind":"board-write","what":"changed T17 python-red-first: depends_on","why":""}
 {"time":"2026-12-05T19:25:27.983596902Z","id":"83d5d63700c928cb","machine":"neve","actor":"ly:orch","handle":"T17","slug":"python-red-first","kind":"board-write","what":"changed T17 python-red-first: status none → draft","why":""}
 {"time":"2026-12-05T19:25:29.710734855Z","id":"a3442270051dd30e","machine":"neve","actor":"ly:orch","handle":"T18","slug":"python-farm-toolchain","kind":"board-write","what":"changed T18 python-farm-toolchain: status none → draft","why":""}
+{"time":"2026-12-05T19:25:31.600394556Z","id":"d51818775e434c32","machine":"neve","actor":"ly:orch","handle":"T19","slug":"python-farm-deps","kind":"board-write","what":"changed T19 python-farm-deps: status none → draft","why":""}
