@@ -1,0 +1,511 @@
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index ea49ed9b3..cad13ad52 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -478,6 +478,13 @@
+ //
+ // `lym gate test` carries a green tier forward over an unchanged tree, at every site and manual run alike.
+ // The record is `green.json` in the worktree's never-tracked gate directory, and an unreadable file reads as empty.
++// A call in a hub also reads the hub's record, `green-hub.json` in the hub's gate directory, for HEAD's tree.
++// Every pass it records goes to both records,
++// so a call in one worktree carries a tier that a run in another worktree passed on the same tree.
++// That serves a beam's landing, whose merged tree its last member's landing gate often passed in its own worktree.
++// It also serves a landing batch's chain gate, whose tree can be one a member's pre-verify passed.
++// The hub's record holds only passes that ran on their tree, never an inert carry,
++// and it keeps the entries of the 50 trees written last.
+ // A tier's fingerprint hashes its declaration without `gate.tiers.<tier>.parallel` and `gate.tiers.<tier>.slots`.
+ // It leaves out `gate.tiers.<tier>.timeout_min` and `gate.tiers.<tier>.test_timeout_min` too.
+ // It adds the hub's `gate.build` declaration for a `shared_build` tier.
+@@ -511,7 +518,7 @@
+ // only a whole entry with empty args outlives its tree and can serve as a base.
+ // The record only saves time, so a failure around it is logged and decides nothing: every tier runs.
+ //
+-// Bound: a carried tier trusts a pass over the same tree, tier declaration and args on this worktree,
++// Bound: a carried tier trusts a pass over the same tree, tier declaration and args on any worktree of the hub,
+ // so a flaky test that passed once is not rerun.
+ // A Go toolchain change, inherited environment variables outside the tier's `env` and ignored files are outside it.
+ // The record never leaves the machine, so an adopted run tests afresh.
+diff --git a/internal/gatecli/farmroute_integration_linux_test.go b/internal/gatecli/farmroute_integration_linux_test.go
+index b3f897af7..87e92ac5f 100644
+--- a/internal/gatecli/farmroute_integration_linux_test.go
++++ b/internal/gatecli/farmroute_integration_linux_test.go
+@@ -357,7 +357,7 @@ func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
+ 		clean := t.TempDir()
+ 		gitkit.Git(t, clean, "init", "-q")
+ 		gitkit.CommitFile(t, clean, "a.txt", "one\n", "first")
+-		exe.green = openGreen(greenDir, clean, "go", exe.cfg, "")
++		exe.green = openGreen(greenDir, "", clean, "go", exe.cfg, "")
+ 	}
+ 	if tt.build != nil {
+ 		exe.cfg.Build = gateslot.BuildStep{Command: tt.build(r.prime), TimeoutMin: 1}
+diff --git a/internal/gatecli/green.go b/internal/gatecli/green.go
+index 62898ffa6..480da953b 100644
+--- a/internal/gatecli/green.go
++++ b/internal/gatecli/green.go
+@@ -1,5 +1,6 @@
+-// green.go keeps the per-worktree green record that `lym gate test` carries a passed tier forward with.
+-// It also plans which targets of a tier the record already holds green.
++// green.go keeps the green records that `lym gate test` carries a passed tier forward with:
++// the per-worktree record and the hub's record, which shares passes run on their tree with every worktree of the hub.
++// It also plans which targets of a tier the records already hold green.
+ 
+ package gatecli
+ 
+@@ -26,7 +27,9 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/verifytree"
+@@ -35,6 +38,13 @@ import (
+ // greenFileName is the green record's file name in the worktree's gate directory.
+ const greenFileName = "green.json"
+ 
++// hubGreenFileName is the hub green record's file name in the hub's gate directory.
++// It differs from greenFileName, since the prime worktree's gate directory is the hub's.
++const hubGreenFileName = "green-hub.json"
++
++// hubGreenTreesKept is how many trees the hub green record keeps entries of: those written last.
++const hubGreenTreesKept = 50
++
+ // greenWholeCommitsKept is how many of a tier fingerprint's newest whole-green commits a write keeps.
+ // The current tree's entries are kept in addition.
+ // Only whole entries with empty args count, as only they can serve as a diff base.
+@@ -93,11 +103,17 @@ func packagesOf(entries []greenEntry) []string {
+ }
+ 
+ // runsCovering returns the logs of the runs behind each entry that passed at least one of packages.
++// A log that several entries name, as the worktree's and the hub's record both do for one pass, is listed once.
+ func runsCovering(entries []greenEntry, packages []string) []string {
+ 	var runs []string
+ 	for _, entry := range entries {
+-		if slices.ContainsFunc(entry.Packages, func(pkg string) bool { return slices.Contains(packages, pkg) }) {
+-			runs = append(runs, entry.reusedRuns()...)
++		if !slices.ContainsFunc(entry.Packages, func(pkg string) bool { return slices.Contains(packages, pkg) }) {
++			continue
++		}
++		for _, run := range entry.reusedRuns() {
++			if !slices.Contains(runs, run) {
++				runs = append(runs, run)
++			}
+ 		}
+ 	}
+ 	return runs
+@@ -163,8 +179,22 @@ func readGreen(path string) greenRecord {
+ // Each fingerprint keeps at most greenWholeCommitsKept of those commits.
+ // A malformed file is replaced by a record holding entry alone.
+ func recordGreen(path string, entry greenEntry, now time.Time) error {
++	return updateGreen(path, func(current greenRecord) greenRecord { return current.with(entry, now) })
++}
++
++// recordHubGreen adds entry, stamped now, to the hub green record at path under the record's lock.
++// Entries join as recordGreen joins them,
++// and a write keeps only the entries of the hubGreenTreesKept trees written last, entry's own among them.
++// A malformed file is replaced by a record holding entry alone.
++func recordHubGreen(path string, entry greenEntry, now time.Time) error {
++	return updateGreen(path, func(current greenRecord) greenRecord { return current.withOnHub(entry, now) })
++}
++
++// updateGreen rewrites the green record at path to what change makes of it, under the record's lock.
++// A malformed file is removed first and changed as an empty record.
++func updateGreen(path string, change func(greenRecord) greenRecord) error {
+ 	update := func(current greenRecord, _ bool) (greenRecord, error) {
+-		return current.with(entry, now), nil
++		return change(current), nil
+ 	}
+ 	err := state.UpdateJSON(path, path+".lock", update)
+ 	if errors.Is(err, state.ErrDecode) {
+@@ -176,14 +206,13 @@ func recordGreen(path string, entry greenEntry, now time.Time) error {
+ 	return err
+ }
+ 
+-// with returns r with entry added and the entries pruned.
+-func (r greenRecord) with(entry greenEntry, now time.Time) greenRecord {
+-	entry.Written = now
++// joined returns r's entries with entry added.
++// A same-key whole entry replaces the key's entries and a same-key package entry joins the key's packages and runs.
++// added is false when a same-key whole entry already covers entry, which then changes nothing.
++func (r greenRecord) joined(entry greenEntry) (entries []greenEntry, added bool) {
+ 	sameKey := func(other greenEntry) bool {
+ 		return other.Fingerprint == entry.Fingerprint && other.Tree == entry.Tree && other.ModuleDir == entry.ModuleDir && slices.Equal(other.Args, entry.Args) && slices.Equal(other.Held, entry.Held)
+ 	}
+-
+-	var entries []greenEntry
+ 	for _, held := range r.Entries {
+ 		switch {
+ 		case !sameKey(held):
+@@ -193,13 +222,46 @@ func (r greenRecord) with(entry greenEntry, now time.Time) greenRecord {
+ 			entries = append(entries, held)
+ 		case held.Whole && !entry.Whole:
+ 			// A whole entry already covers every package the new one names.
+-			return r
++			return nil, false
+ 		case !held.Whole && !entry.Whole:
+ 			entry.Packages = unionSorted(entry.Packages, held.Packages)
+ 			entry.Runs = unionSorted(entry.Runs, held.Runs)
+ 		}
+ 	}
+-	entries = append(entries, entry)
++	return append(entries, entry), true
++}
++
++// withOnHub returns r with entry added, keeping the entries of the hubGreenTreesKept trees written last.
++func (r greenRecord) withOnHub(entry greenEntry, now time.Time) greenRecord {
++	entry.Written = now
++	entries, added := r.joined(entry)
++	if !added {
++		return r
++	}
++	newest := slices.Clone(entries)
++	sort.SliceStable(newest, func(i, j int) bool { return newest[i].Written.After(newest[j].Written) })
++	kept := map[string]bool{}
++	for _, held := range newest {
++		if len(kept) == hubGreenTreesKept && !kept[held.Tree] {
++			break
++		}
++		kept[held.Tree] = true
++	}
++	return greenRecord{Entries: slices.DeleteFunc(entries, func(held greenEntry) bool { return !kept[held.Tree] })}
++}
++
++// onTree returns the entries of r that stand for tree.
++func (r greenRecord) onTree(tree string) []greenEntry {
++	return slices.DeleteFunc(slices.Clone(r.Entries), func(held greenEntry) bool { return held.Tree != tree })
++}
++
++// with returns r with entry added and the entries pruned.
++func (r greenRecord) with(entry greenEntry, now time.Time) greenRecord {
++	entry.Written = now
++	entries, added := r.joined(entry)
++	if !added {
++		return r
++	}
+ 
+ 	type wholeCommit struct{ fingerprint, commit string }
+ 	newest := slices.Clone(entries)
+@@ -305,14 +367,18 @@ func unionSorted(a, b []string) []string {
+ 	return slices.Compact(merged)
+ }
+ 
+-// greenRun is one call's use of the green record: the clean tree it started on and the record read for it.
++// greenRun is one call's use of the green records: the clean tree it started on and the record read for it.
++// The record read holds the worktree's entries and the hub record's entries for that tree.
+ // A call on a dirty tree, or one whose HEAD cannot be read, holds none.
+ type greenRun struct {
+-	path   string
+-	root   string
+-	tree   string
+-	commit string
+-	record greenRecord
++	path string
++	// hubPath is the hub green record, which every worktree of the hub reads and adds its passes to;
++	// empty for a call outside a hub.
++	hubPath string
++	root    string
++	tree    string
++	commit  string
++	record  greenRecord
+ 	// scoperGo means the hub's scoper takes Go's extras, so a package entry carries its packages.
+ 	scoperGo bool
+ 	goBinary string
+@@ -342,12 +408,14 @@ func (g *greenRun) reuses(run tierRun) bool {
+ }
+ 
+ // openGreen reads the green record for a call at root when the worktree is clean.
++// The record is the worktree's own in gateDir, joined by the hub record's entries for HEAD's tree in hubGateDir.
++// An empty hubGateDir, for a call outside a hub, reads and writes no hub record.
+ // It returns nil when the worktree is dirty or a status or HEAD read fails, so the call runs every tier.
+ // A failed read is logged.
+ // gate is the call's gate key, empty for a call with manual flags.
+ // A key that sets `gate.gates.<key>.reuse` to false carries nothing.
+ // Finalize's gate key carries only a pass of the exact tree.
+-func openGreen(gateDir, root, goBinary string, cfg gateslot.Config, gate string) *greenRun {
++func openGreen(gateDir, hubGateDir, root, goBinary string, cfg gateslot.Config, gate string) *greenRun {
+ 	dirty, err := verifytree.DirtyPaths(root)
+ 	if err != nil {
+ 		logger.Warn("gate test: could not check the worktree for the green record; running every tier", "cause", err)
+@@ -363,13 +431,27 @@ func openGreen(gateDir, root, goBinary string, cfg gateslot.Config, gate string)
+ 		return nil
+ 	}
+ 	recordPath := filepath.Join(gateDir, greenFileName)
++	record := readGreen(recordPath)
++	var hubPath string
++	if hubGateDir != "" {
++		hubPath = filepath.Join(hubGateDir, hubGreenFileName)
++		record.Entries = append(record.Entries, readGreen(hubPath).onTree(tree)...)
++	}
+ 	noReuse := gate != "" && !cfg.Gates[gate].Reuses()
+ 	return &greenRun{
+-		path: recordPath, root: root, tree: tree, commit: commit, record: readGreen(recordPath), scoperGo: cfg.GoExtras(), goBinary: goBinary, cfg: cfg,
++		path: recordPath, hubPath: hubPath, root: root, tree: tree, commit: commit, record: record, scoperGo: cfg.GoExtras(), goBinary: goBinary, cfg: cfg,
+ 		noReuse: noReuse, exactTreeOnly: gate == gateslot.FinalizeGateKey,
+ 	}
+ }
+ 
++// hubGateDirOf returns the gate directory of location's hub for a call in a hub, and empty for any other call.
++func hubGateDirOf(location *lymcwd.Location, inHub bool) string {
++	if !inHub {
++		return ""
++	}
++	return hubgeom.GateDir(location)
++}
++
+ // headIdentity returns HEAD's tree and commit in root.
+ func headIdentity(root string) (tree, commit string, err error) {
+ 	out, err := gitexec.Run([]string{"rev-parse", "HEAD^{tree}", "HEAD"}, root)
+@@ -550,6 +632,7 @@ func (g *greenRun) stillGreen() bool {
+ }
+ 
+ // recordPass records the invocations of run that just passed, when the tree is still the one the call started on.
++// Each entry goes to the worktree's record and, for a call in a hub, to the hub's record.
+ // Each entry names the pass's log path, log, which is "" for a pass that wrote none.
+ // The carried packages that plan names count toward a whole entry, which then also names the runs that passed them.
+ // An invocation is recorded whole when it ran every target of its tier.
+@@ -600,6 +683,12 @@ func (g *greenRun) recordPass(ctx context.Context, run tierRun, ran []invocation
+ 		if err := recordGreen(g.path, entry, now); err != nil {
+ 			logger.Warn("gate test: could not write the green record", "tier", tierName(run.number), "cause", err)
+ 		}
++		if g.hubPath == "" {
++			continue
++		}
++		if err := recordHubGreen(g.hubPath, entry, now); err != nil {
++			logger.Warn("gate test: could not write the hub green record", "tier", tierName(run.number), "cause", err)
++		}
+ 	}
+ }
+ 
+diff --git a/internal/gatecli/green_integration_test.go b/internal/gatecli/green_integration_test.go
+index eb0a7e9fa..6d3eef255 100644
+--- a/internal/gatecli/green_integration_test.go
++++ b/internal/gatecli/green_integration_test.go
+@@ -1,5 +1,6 @@
+-// green_integration_test.go covers the one green-record rule that needs a real git repository:
+-// a pass is recorded only while the tree it ran on is still HEAD's.
++// green_integration_test.go covers the green-record rules that need a real git repository:
++// a pass is recorded only while the tree it ran on is still HEAD's,
++// and a pass the hub record holds carries in another worktree on the same tree.
+ 
+ package gatecli
+ 
+@@ -25,6 +26,31 @@ func TestGreenRunRecordPass(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatalf("headIdentity() = %v; want nil", err)
+ 	}
++	greenTier := func(noCarry bool) gateslot.Tier {
++		return gateslot.Tier{Command: "go test {args}", Dir: ".", Counter: "go-json", TimeoutMin: 1, Parallel: 1, Slots: 1, NoCarry: noCarry}
++	}
++
++	// It runs before the rows, since the last row moves root's HEAD for good.
++	t.Run("a pass the hub record holds carries in another worktree on the same tree", func(t *testing.T) {
++		hubDir := t.TempDir()
++		first := &greenRun{path: filepath.Join(t.TempDir(), greenFileName), hubPath: filepath.Join(hubDir, hubGreenFileName), root: root, tree: tree, commit: commit}
++		first.recordPass(context.Background(), tierRun{number: 1, tier: greenTier(false)}, []invocation{{dir: "."}}, greenPlan{}, nil, "", time.Now())
++
++		other := t.TempDir()
++		gitkit.Git(t, other, "init", "-q")
++		gitkit.CommitFile(t, other, "a.txt", "one\n", "the same content in another repository")
++		second := openGreen(t.TempDir(), hubDir, other, "go", gateslot.Config{}, gateslot.FinalizeGateKey)
++		if second == nil || second.tree != tree {
++			t.Fatalf("openGreen(other worktree) = %+v; want a clean call on tree %s", second, tree)
++		}
++		fingerprint := tierFingerprint(greenTier(false), gateslot.BuildStep{}, nil)
++		if whole, _ := second.record.covered(fingerprint, tree, ".", nil, nil, true); whole == nil {
++			t.Errorf("covered(exact tree) in the other worktree over %+v = no whole entry; want the first worktree's pass", second.record.Entries)
++		}
++		if alone := openGreen(t.TempDir(), "", other, "go", gateslot.Config{}, ""); len(alone.record.Entries) != 0 {
++			t.Errorf("openGreen(outside a hub) entries = %+v; want none", alone.record.Entries)
++		}
++	})
+ 
+ 	// The rows run one after another over the one repository: the last commits a change, which moves HEAD for good.
+ 	tests := []struct {
+@@ -35,24 +61,26 @@ func TestGreenRunRecordPass(t *testing.T) {
+ 		noCarry     bool
+ 		wantEntries int
+ 	}{
+-		{name: "a pass on the tree the call started on is recorded", wantEntries: 1},
++		{name: "a pass on the tree the call started on is recorded in the worktree and hub records", wantEntries: 1},
+ 		{name: "a carry: false tier's pass is not recorded", noCarry: true, wantEntries: 0},
+ 		{name: "a tree that changed during the run records nothing", moveHead: true, wantEntries: 0},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+-			green := &greenRun{path: filepath.Join(t.TempDir(), greenFileName), root: root, tree: tree, commit: commit}
++			green := &greenRun{path: filepath.Join(t.TempDir(), greenFileName), hubPath: filepath.Join(t.TempDir(), hubGreenFileName), root: root, tree: tree, commit: commit}
+ 
+ 			if tt.moveHead {
+ 				gitkit.CommitFile(t, root, "b.txt", "two\n", "second")
+ 			}
+-			tier := gateslot.Tier{Command: "go test {args}", Dir: ".", Counter: "go-json", TimeoutMin: 1, Parallel: 1, Slots: 1, NoCarry: tt.noCarry}
+-			run := tierRun{number: 1, tier: tier}
++			run := tierRun{number: 1, tier: greenTier(tt.noCarry)}
+ 			green.recordPass(context.Background(), run, []invocation{{dir: "."}}, greenPlan{}, nil, "", time.Now())
+ 
+ 			if got := len(readGreen(green.path).Entries); got != tt.wantEntries {
+ 				t.Errorf("green record entries after recordPass = %d; want %d", got, tt.wantEntries)
+ 			}
++			if got := len(readGreen(green.hubPath).Entries); got != tt.wantEntries {
++				t.Errorf("hub green record entries after recordPass = %d; want %d", got, tt.wantEntries)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/gatecli/green_test.go b/internal/gatecli/green_test.go
+index e554c8f01..d2a3bedc1 100644
+--- a/internal/gatecli/green_test.go
++++ b/internal/gatecli/green_test.go
+@@ -1,7 +1,7 @@
+ // green_test.go covers the green record.
+ // It tests a tier's fingerprint and what an entry covers.
+ // It tests how a call subtracts an entry from a tier run.
+-// It also tests how writes merge and prune, and how a malformed file reads.
++// It also tests how writes to the worktree and hub records merge and prune, and how a malformed file reads.
+ 
+ package gatecli
+ 
+@@ -238,6 +238,36 @@ func TestGreenRecord(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a hub write keeps every entry of the trees written last and drops the older trees", func(t *testing.T) {
++		t.Parallel()
++		path := filepath.Join(t.TempDir(), hubGreenFileName)
++		start := time.Date(2026, 10, 24, 12, 0, 0, 0, time.UTC)
++		const written = hubGreenTreesKept + 5
++		for i := range written {
++			entry := greenEntry{Fingerprint: "f", Tree: fmt.Sprintf("tree%02d", i), Commit: fmt.Sprintf("commit%02d", i), ModuleDir: ".", Packages: []string{"./a"}, RanOnTree: true}
++			if err := recordHubGreen(path, entry, start.Add(time.Duration(i)*time.Minute)); err != nil {
++				t.Fatalf("recordHubGreen() = %v; want nil", err)
++			}
++		}
++		newestTree := fmt.Sprintf("tree%02d", written-1)
++		second := greenEntry{Fingerprint: "g", Tree: newestTree, Commit: "elsewhere", ModuleDir: ".", Whole: true, RanOnTree: true}
++		if err := recordHubGreen(path, second, start.Add(time.Hour)); err != nil {
++			t.Fatalf("recordHubGreen() = %v; want nil", err)
++		}
++
++		record := readGreen(path)
++		trees := map[string]bool{}
++		for _, entry := range record.Entries {
++			trees[entry.Tree] = true
++		}
++		if len(trees) != hubGreenTreesKept || !trees[newestTree] || trees["tree00"] || trees[fmt.Sprintf("tree%02d", written-hubGreenTreesKept-1)] {
++			t.Errorf("trees after %d writes = %v; want the %d written last", written, trees, hubGreenTreesKept)
++		}
++		if onTree := record.onTree(newestTree); len(onTree) != 2 {
++			t.Errorf("onTree(%s) = %+v; want the package entry and the whole entry of another fingerprint", newestTree, onTree)
++		}
++	})
++
+ 	t.Run("a package entry joins the key's packages, and a whole entry replaces them and is never replaced by packages", func(t *testing.T) {
+ 		t.Parallel()
+ 		path := filepath.Join(t.TempDir(), greenFileName)
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index c7c84bcd8..829135430 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -120,11 +120,11 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	request.hubEnv = hubEnv
+ 	request.sessionEnv = os.Environ()
+ 
+-	// The green record lives in the wait dir of location, the hub's worktree.
+-	// A plain worktree's call therefore neither reads nor writes it.
++	// The green record lives in the wait dir of location, the hub's worktree, beside the hub's record in its gate dir.
++	// A plain worktree's call therefore neither reads nor writes either.
+ 	var green *greenRun
+ 	if plainRoot == "" {
+-		green = openGreen(gateslot.WaitDir(location.AnchorPath()), request.root, request.goBinary, cfg, request.gate)
++		green = openGreen(gateslot.WaitDir(location.AnchorPath()), hubGateDirOf(location, inHub), request.root, request.goBinary, cfg, request.gate)
+ 	}
+ 	if request.checkoutRoot != "" {
+ 		request.root = request.checkoutRoot
+diff --git a/internal/gatecli/scopekind.go b/internal/gatecli/scopekind.go
+index 489b9dedb..67b4063d5 100644
+--- a/internal/gatecli/scopekind.go
++++ b/internal/gatecli/scopekind.go
+@@ -20,7 +20,8 @@ type scopeCall struct {
+ 	request  testRequest
+ 	// form is the call's scope form; scopeCard when the call names cards the kind reads.
+ 	form string
+-	// green is the worktree's green record, nil for a dirty worktree.
++	// green is the call's green record: the worktree's, joined in a hub by the hub record's entries for HEAD's tree;
++	// nil for a dirty worktree.
+ 	green *greenRun
+ }
+ 
+diff --git a/internal/gatecli/scopes_integration_test.go b/internal/gatecli/scopes_integration_test.go
+index 054c18dee..f4f56d042 100644
+--- a/internal/gatecli/scopes_integration_test.go
++++ b/internal/gatecli/scopes_integration_test.go
+@@ -331,11 +331,15 @@ func (f *scopesHub) commitChange(t *testing.T, rel, content string) string {
+ 	return gitkit.RevParse(t, f.pair, "HEAD")
+ }
+ 
+-// removeGreen deletes the pair's green record when there is one.
++// removeGreen deletes the pair's green record and the hub's green record when there are any.
++// The hub record is shared by every worktree, so a step that left it would carry its passes into the next step.
+ func (f *scopesHub) removeGreen(t *testing.T) {
+ 	t.Helper()
+-	if err := os.Remove(f.greenPath); err != nil && !os.IsNotExist(err) {
+-		t.Fatal(err)
++	hubGreenPath := filepath.Join(hubgeom.GateDir(f.hub.Location), hubGreenFileName)
++	for _, path := range []string{f.greenPath, hubGreenPath} {
++		if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
++			t.Fatal(err)
++		}
+ 	}
+ }
+ 
+@@ -1055,6 +1059,8 @@ func TestGateTest_CardScope(t *testing.T) {
+ 		f.wantArgs(t, f.gate(t, f.pair, nil, "--card", "1"), []string{"./watched"}, scopesGuardInvocation)
+ 
+ 		plankit.Write(t, planparser.PlanDir(f.prime), watchedPlan)
++		// The prime stands on the tree the pair's first call passed, whose guard step the hub record would carry.
++		f.removeGreen(t)
+ 		f.wantArgs(t, f.gate(t, f.prime, nil, "--card", "1"), []string{"./watched"}, scopesGuardInvocation)
+ 	})
+ 
+diff --git a/internal/hubgeom/gateslots.go b/internal/hubgeom/gateslots.go
+index 350201472..d81cd9273 100644
+--- a/internal/hubgeom/gateslots.go
++++ b/internal/hubgeom/gateslots.go
+@@ -12,6 +12,12 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ )
+ 
++// GateDir returns the gate directory of l's hub, the Bolt checkout's, which every worktree of the hub shares.
++// It holds the gate-slot pool and the gate records the hub's worktrees share.
++func GateDir(l *lymcwd.Location) string {
++	return gateslot.Dir(fabriclayout.BoltDir(l.HubPath))
++}
++
+ // GateSlots returns the gate-slot pool of l's hub.
+ // Its slot directory is the Bolt checkout's.
+ // Its limits are read strictly from the Bolt checkout's gate.yaml and this machine's override at every acquire.
+@@ -21,7 +27,7 @@ import (
+ func GateSlots(l *lymcwd.Location) *gateslot.Pool {
+ 	boltDir := fabriclayout.BoltDir(l.HubPath)
+ 	return &gateslot.Pool{
+-		Dir: gateslot.Dir(boltDir),
++		Dir: GateDir(l),
+ 		Limits: func() (gateslot.Limits, error) {
+ 			dirs := fabricengine.ConfigDirs(l)
+ 			cfg, err := gateslot.LoadConfig(dirs)
+diff --git a/pattern/PATTERN-gate-slot.md b/pattern/PATTERN-gate-slot.md
+index d44aa0353..cccfb20ed 100644
+--- a/pattern/PATTERN-gate-slot.md
++++ b/pattern/PATTERN-gate-slot.md
+@@ -35,6 +35,9 @@ Code a gate run builds never locates the module root from a `runtime.Caller` pat
+ ### Gate carry
+ 
+ A test tier is skipped as already green only on `lym gate test`'s own green record, and only over a clean tree.
++The record is the worktree's, joined in a hub by the hub's record for the same tree,
++so a pass run in one worktree carries in another worktree whose tree is the same, as a beam's landing after its last member's.
++The hub's record holds only passes run on their tree.
+ The record never leaves the machine.
+ It holds only passes, plus the entries an inert-only carry writes for the tree it carried to.
+ A skipped tier names the earlier run it reuses.
