@@ -1,6 +1,6 @@
 # Design the area's access in full: folders, network, the web per role, and one plain contract
 
-`area-access-design` · Task · feature, cwd, shuttle, docs · running · Discussion-Write
+`area-access-design` · Task · feature, cwd, shuttle, docs · draft
 
 ## Aim (operator, 2026-12-05)
 
