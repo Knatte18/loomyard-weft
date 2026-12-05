@@ -362,6 +362,25 @@
       "body": "## Seen (board tidy, 2026-12-05)\n\n`gatecli-farm-shared-toolchain` (`d300ca2e2`) landed a shared toolchain parent only.\nThe shared build store its goal asked for is not built: its Code-Review left the finding `shared-build-store-not-built` open,\nand the run took no timing before and after.\n`lym report landed --slug gatecli-farm-shared-toolchain --extract` prints its record and landing summary.\n\n## Idea\n\nBuild the shared build store on the farm, so farm tier runs of different tasks reuse one another's build output,\nand record the before and after time of one farm tier run beside it.\n",
       "created": "2026-12-05T10:26:13Z",
       "revised": "2026-12-05T10:26:13Z"
+    },
+    {
+      "id": 2310,
+      "handle": "B3",
+      "slug": "parent-lock-grant-order",
+      "title": "The parent lock grants a later waiter before the first one",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "batten",
+        "landing"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (board tidy, 2026-12-05)\n\n`landing-batch-misses-waiter` (`6c5160b93`) let a run with a verified fixer change lead a landing batch.\nThe incident's cause is not confirmed, and the parent lock's grant order is unchanged:\na waiter queued first got the lock second.\n`lym report landed --slug landing-batch-misses-waiter --extract` prints its record and landing summary.\n\n## Idea\n\nGrant the parent lock in queue order, so the first waiter gets it first, with a test that queues two waiters and shows the order.\nConfirm the incident's cause from its logs before the fix, and name it in the change.\n",
+      "created": "2026-12-05T10:26:14Z",
+      "revised": "2026-12-05T10:26:14Z"
     }
   ],
   "prime_owner": "neve",
