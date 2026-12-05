@@ -1,49 +1,59 @@
-# Remove the retired arras recipe and everything only it reached
+# Remove the retired arras recipe and the machinery only it reached
 
-The `arras` recipe discussed a task, split its decision record into entries under a review perch of its own, and could turn the task's own entry into the project of the family it filed.
-It had been retired from use, but its code still ran on every load: it was registered and armed, its config keys were read, and raddle carried a whole mode for it.
-This change removes it and every path only it reached, which frees the name.
+The `arras` recipe was retired and no longer offered, but the code still armed, named and read it.
+This change removes it from the repository, along with every path only it reached, so the name is free for the `jacquard` rename.
+Research reports under `docs/research` are untouched, since they record past runs.
 
-## What selected it, and what took its place
+## What changes
 
-Nothing selected it any more.
-The board refused a write that gave a new entry `recipe: arras`, no starting profile or default covered it, and `lym shed` left it out of the names it offered.
-Only a hand-written seed or an entry that already held the recipe could still start a run.
-The route that replaced it is `motif`: a tapestry-sized note runs a Discussion that leaves a Sketch, and its raddle run splits the Sketch into entries the operator approves, or files them itself in auto mode.
+- **Recipe and names.**
+  `contracts/recipes/arras-recipe.yaml`, its embedding in `contracts/recipes`, `shedrun.RecipeArras`, the `lym shed` arming row,
+  and the `loomrecipe` registration are gone.
+  `shedrun.OfferedRecipeNames` existed only to hide arras, so it is gone too, and the unknown-recipe errors list `RecipeNames()`.
+  The board store's offered-recipe check (`checkOfferedRecipe`) is dropped with it.
+- **Split perch.**
+  The `loom.split.*` keys, `loomengine.PerchSplit` and `SplitConfig`, the Raddle-Review segment's rows,
+  and the `loom-rubric-raddle-review` stencil are removed.
+  `stopclass.ActionSplitApproval` and its row in the orch texts are removed.
+- **Raddle perch mode.**
+  `RaddleModePerch`, `loomrecipe.HoldsSplitPerch`, the `SplitPerch` seam of the raddle write,
+  the perch flag and perch-outcome check in `raddleparser`, the perch branches of raddle approve and propose,
+  and the perch refusals of the decision verbs are removed.
+- **Family filing.**
+  `convertRunEntry` and `endsAsFamilyProject` in `boardengine`, `shedrun`'s filing mark,
+  and the reads of it in `battencli` and `loomcli` are removed.
+  A raddle run now only ends its entry done in its own Raddle-File.
+- **Docs and contracts.**
+  `docs/overview.md`, the weaving glossary, the raddle proposal spec and the raddle stencils lose their arras and split-perch lines.
+- **Profiles.**
+  The starting profiles' `arras` blocks and `defaults.arras` are dropped from the template.
+  A new reinterpretation, `runprofile.ArrasDroppedReinterpretationID` (`profiles-arras-dropped`), drops them from an existing hub's `profiles.yaml`,
+  since a file still holding the blocks no longer loads.
+  It replaces the earlier arras-default-only reinterpretation.
 
-## What goes
+## What took its place
 
-- **The recipe and its names.**
-  `contracts/recipes/arras-recipe.yaml`, `recipes.ArrasRecipe`, `shedrun.RecipeArras` and its registration in `loomrecipe`, the `lym shed` arming table and batten's admitted child recipes all go.
-  `shedrun.OfferedRecipeNames` goes too, since every recipe is now offered, and so does the board's arras refusal.
-  A seed or entry naming `arras` is now refused at the seed as an unknown recipe, like any other unknown name.
-- **The family filing.**
-  This was a raddle proposal of shape `project` under the run's own entry.
-  It goes along with `boardengine`'s entry conversion and its run-lock and record-upsert allowances, `shedrun`'s filing mark, and every reader of that mark: the run's status writes, and batten's start guard, commit paths and cleanup.
-  A grouping project on record is now always refused at a batten start.
-- **The split perch and raddle perch mode.**
-  These were the `Raddle-Review` segment and its `Raddle-Bouncer`, `Raddle-Burler-Review` and `Raddle-Burler-Fix` rows, their names, interrupt policies, segment wiring and `loom-rubric-raddle-review` stencil.
-  The `loom.split.*` keys go, with the `split_*` rows of loom's move table.
-  `loomengine.RaddleModePerch` goes, with `loomrecipe.HoldsSplitPerch`, the RaddleWrite `SplitPerch` seam, `raddleparser`'s `Perch` flag and `perch-outcome` check, the perch branches of `raddle-propose` and `raddle-approve`, and the decision verbs' perch refusals.
-  The autonomy table's split-approval row (`stopclass.ActionSplitApproval`) goes too.
-  A raddle run now runs in auto or interactive mode.
-- **The hub profiles' arras entries.**
-  The `profiles-arras-dropped` reinterpretation replaces `profiles-arras-default-dropped`.
-  It drops every profile's `arras` block and `defaults.arras`, flagging each drop, because a block holding `loom.split` keys would otherwise keep `profiles.yaml` from loading.
-  An entry written through an alias, merge key or anchor is flagged for a hand edit and left as it is.
-
-Research reports under `docs/research` are unchanged, since they record past runs.
+Nothing selected arras any more, since the board refused to offer it.
+The design-first route it served is the `motif` recipe: its Discussion stores the decision record and leaves a Sketch, and the raddle run splits that Sketch.
 
 ## Design decisions
 
-- The removal covers the machinery only arras reached, not just the recipe's name.
-  The split perch, perch mode and family filing had no other route in, so leaving them would have kept the same hidden use alive.
-- The profiles drop uses a new reinterpretation ID rather than widening the old one.
-  A hub that already ran `profiles-arras-default-dropped` still has to lose its tuned arras blocks, and a marker runs only once.
-  The retired name is held in one unexported constant in `runprofile`, since no recipe constant names it any more.
-- A hub that still holds a `loom.split.*` key, or a flat `split_*` key, gets the ordinary unknown-key warning and keeps the key until the operator's `lym config reconcile`.
-  No move table names those keys any more.
-- The glossary keeps the weaving term `arras` and marks it free.
+- An entry or stored record that names `recipe: arras` is refused or read as an unknown recipe, like any other unknown name.
+  The earlier carve-out that let an entry already holding the recipe keep taking writes is gone.
+- The `loom.split.*` keys stay in `loomengine.ConfigSpec` as retired entries, each under the category it held,
+  so a hub's stored config that still carries one is reconciled rather than rejected.
+  The `split_*` flat-key moves are dropped from the move table.
+- The profiles reinterpretation flags each dropped block, because dropping it loses the settings the hub tuned in it.
+  An entry written through an alias, a merge key or a YAML anchor is flagged for a hand edit and left as it is,
+  while the other entries are still dropped.
+- `boardengine.ClearProjectRunStatus` is removed, since it lost its only production caller with the filing.
+
+## To check by hand
+
+- Run `lym config` on a hub whose `profiles.yaml` still holds arras blocks and `defaults.arras`:
+  the file should load afterwards and each drop should show as one flagged line.
+  A file holding an arras block through an alias or anchor needs the hand edit the line names.
+- Check a hub's `loom.yaml` that still sets a `loom.split.*` key, and confirm it reconciles without a refusal.
 
 ## Merge danger
 
