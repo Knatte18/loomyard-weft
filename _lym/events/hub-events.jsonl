@@ -1758,3 +1758,4 @@
 {"time":"2026-12-05T21:05:00.698439789Z","id":"15a00d8446266c28","machine":"neve","actor":"ly:orch","handle":"B1","slug":"areafile-dead-code","kind":"board-write","what":"created B1 areafile-dead-code (note)","why":""}
 {"time":"2026-12-05T21:05:04.755375Z","id":"3cf16850aae3bb6e","machine":"neve","actor":"ly:orch","handle":"T1","slug":"areafile-dead-code","kind":"board-write","what":"changed T1 areafile-dead-code: depends_on, handle B1 → T1, kind note → task, status none → draft","why":""}
 {"time":"2026-12-05T21:05:05.698050532Z","id":"874c612b37486e98","machine":"neve","actor":"ly:orch","handle":"T1","slug":"areafile-dead-code","kind":"board-write","what":"changed T1 areafile-dead-code: profile none → speed","why":""}
+{"time":"2026-12-05T21:05:06.502434555Z","id":"f92afe00b9a3addb","machine":"neve","actor":"ly:orch","handle":"T1","slug":"areafile-dead-code","kind":"board-write","what":"changed T1 areafile-dead-code: released, status draft → none","why":""}
