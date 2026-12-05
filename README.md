@@ -101,7 +101,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Trial: a Landlock layout that keeps an area agent from changing what its next Claude session loads**<br>• Measure what Claude Code reads and writes in an account directory, and find the grant set or layout that stops an area agent swapping the settings.json and plugins links<br>• `darn: writer fable[high]` | [`area-account-dir-trial`](design-area-account-dir-trial.md) | darn · research | Darn-Write | neve | `A [1]` | 16m<br>16m | claude |
-| T3 | **At full the dobby batches landings and lym settles into one report mail to the orch** | [`full-wake-flush`](design-full-wake-flush.md)<br>[Sketch](decision-full-wake-flush.md) | darn · light | PR-Review | neve | `B [2]` | 31m<br>31m | dobby, orch, config, cwd, docs |
+| T3 | **At full the dobby batches landings and lym settles into one report mail to the orch** | [`full-wake-flush`](design-full-wake-flush.md)<br>[Sketch](decision-full-wake-flush.md) | darn · light | landing · Finalize | neve | `B [2]` | 31m<br>31m | dobby, orch, config, cwd, docs |
 
 ### Layer A (2)
 
