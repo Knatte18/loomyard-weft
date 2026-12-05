@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T16:45:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T16:45:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## full-piecer
+
+- 12-05 16:45 landing by ly:DOBBY: full-piecer: landed as 1946d5254a78
+- 12-05 15:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-05 15:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-05 15:33 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F8: the decision record's 'default Haiku 5.5 kept under 100k context' is met by the haiku default, the cold one-stop prompt, the stencil's read-at-most-a-few-files limit and beam.piecer_timeout_min; no context cap is built, since no model-spec parameter offers one and building it widens the task's scope. No fixer work is left: F1-F7 and F9 were fixed this round with a green gate, and no BLOCKING finding is open.
+- 12-05 14:58 run-start by ly:DOBBY: started the run's first pass
+- 12-05 14:33 board-write by ly:orch: changed T11 full-piecer: record_body_sha256; replaced the decision record of T11 full-piecer
+- 12-05 14:32 board-write by ly:orch: changed T11 full-piecer: released, status draft → none
+- 12-05 14:32 board-write by ly:orch: changed T11 full-piecer: body
+- 12-05 13:22 board-write by ly:orch: changed T11 full-piecer: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
 
 ## area-access-design
 
@@ -160,17 +172,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 15:05 board-write by ly:orch: changed T6 describe-undo-gate-test: handle E1 → T6, kind note → task, status none → draft
 - 12-05 15:05 board-write by ly:orch: changed E1 describe-undo-gate-test: body, labels, title
 - 12-05 15:05 board-write by ly:orch: renamed finalize-uncommi-ruling-80cab0 to describe-undo-gate-test
-
-## full-piecer
-
-- 12-05 15:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-05 15:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-05 15:33 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F8: the decision record's 'default Haiku 5.5 kept under 100k context' is met by the haiku default, the cold one-stop prompt, the stencil's read-at-most-a-few-files limit and beam.piecer_timeout_min; no context cap is built, since no model-spec parameter offers one and building it widens the task's scope. No fixer work is left: F1-F7 and F9 were fixed this round with a green gate, and no BLOCKING finding is open.
-- 12-05 14:58 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:33 board-write by ly:orch: changed T11 full-piecer: record_body_sha256; replaced the decision record of T11 full-piecer
-- 12-05 14:32 board-write by ly:orch: changed T11 full-piecer: released, status draft → none
-- 12-05 14:32 board-write by ly:orch: changed T11 full-piecer: body
-- 12-05 13:22 board-write by ly:orch: changed T11 full-piecer: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
 
 ## E3 full-piecer-ruling-3cea67
 

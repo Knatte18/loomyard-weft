@@ -1399,3 +1399,4 @@
 {"time":"2026-12-05T16:45:01.819905133Z","id":"855a2708087c9ded","machine":"neve","actor":"operator","handle":"T1","slug":"area-access-design","kind":"board-write","what":"changed T1 area-access-design: status running · Discussion-Write → draft","why":""}
 {"time":"2026-12-05T16:45:16.410218095Z","id":"139870215d677d8a","machine":"neve","actor":"ly:orch","slug":"area-access-design","kind":"settle","what":"cancel --remove","why":""}
 {"time":"2026-12-05T16:45:26.489945246Z","id":"74c2c926fda0e113","machine":"neve","actor":"operator","kind":"board-write","what":"changed T12 full-knock-off: depends_on; removed T11 full-piecer","why":""}
+{"time":"2026-12-05T16:45:30.776624186Z","id":"e6133788b8218c85","machine":"neve","actor":"ly:DOBBY","slug":"full-piecer","kind":"landing","what":"full-piecer: landed as 1946d5254a78","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
