@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:16:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:16:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F3 language-as-config
+
+- 12-05 13:16 board-write by ly:orch: created F3 language-as-config (note), because operator 2026-12-05: design languages as config before more python work
 
 ## P1 python
 
