@@ -3,17 +3,18 @@
 The important events of the 24 hours up to 2026-12-05T20:17:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E8 orch-role-render-ruling-066a9e
-
-- 12-05 20:17 board-write by operator: created E8 orch-role-render-ruling-066a9e (note)
-
 ## orch-role-render-active
 
+- 12-05 20:17 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-05 20:17 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 20:16 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F6 (decision): accept the reached role size as the board entry's own per-task pointer rule makes it; the half-the-bytes figure is an aim, and further cuts go to a new task. F6 leaves no fixer work. Continue because the round's BLOCKING F1, F2 and gating design F3, F4, F5 were fixed in commits after the review and need a fresh round to verify them; an accept now would be held over the open BLOCKING ledger entries.
 - 12-05 19:49 run-start by ly:DOBBY: started the run's first pass
 - 12-05 17:50 board-write by ly:orch: changed T1 orch-role-render-active: released, status draft → none, because operator said yes to the role trim note; full autonomy releases it
 - 12-05 17:50 board-write by ly:orch: created T1 orch-role-render-active (task), because operator asked 2026-12-05 for a role rendered from what is active; darn solid, waits on running orch tasks
+
+## E8 orch-role-render-ruling-066a9e
+
+- 12-05 20:17 board-write by operator: created E8 orch-role-render-ruling-066a9e (note)
 
 ## E7 area-config-from-host
 
