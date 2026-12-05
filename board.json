@@ -494,7 +494,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator, 2026-12-05)\n\nTo end a hub the operator typically leaves the orch session with Ctrl+C twice.\nThat ends the orch alone: the tmux server, dobby and every other strand of the hub keep running, and getting the orch going again is awkward.\n\n## Operator decision (2026-12-05)\n\nThe orch watcher sees the orch session end and acts on which orch it was.\n\n- **A beam's orch:** ending it ends the beam: the beam's dobby stops, and so does every strand and process of that beam.\n- **The prime's orch (P0):** ending it must not take the prime's dobby down by accident, but it must be possible.\n  The watcher relaunches the prime's orch from its last handoff,\n  and that relaunched orch tells the operator how to stop the whole hub, as `lym area stop` does, should that be the aim.\n",
-      "status": "running · PR-Review",
+      "status": "landing · Finalize",
       "created": "2026-12-05T13:36:39Z",
       "revised": "2026-12-05T16:09:00Z",
       "released": "2026-12-05T16:09:15Z",
