@@ -1,47 +1,44 @@
-# farmserve: two integration tests stop racing their machine
+# farmserve: steady the update bind and CPU watchdog flaky tests
 
-Two `internal/farmserve` integration tests failed now and then and passed when run again.
-Both raced the machine they ran on, not the code under test, so the fix is in the tests and the test kit.
+Two `internal/farmserve` integration tests failed now and then under load and passed on a rerun of the same head.
+Both were races in the tests, not defects in production code, so the change touches test code and a test helper only.
 
-## TestUpdate: a probed low port taken before the listener binds it
+## `TestUpdate`: a probed port taken before the listener bound it
 
-`ACallerOfAnotherBuildUpdatesTheFarmOnceItsActiveRunEndsAndHoldsEveryNewGrantTillThen` and
-`AnUpdatedServerWhoseStartProbesFailPutsThePreviousBackWhichServesTheNextRun` start a listener on a port below the ephemeral range,
-so the listener can later restart on the same address.
-`addressBelowEphemeralPorts` finds such a port by binding it and closing it, and `farmkit.StartListener` then binds it again.
-Another socket can take the port between the two binds.
-The start then fails at once with `bind: address already in use`.
-Past test logs show this failure on five different ports, on local runs and farm runs alike.
+The active-run case and the failing-start case drew a port below the ephemeral range with `addressBelowEphemeralPorts`,
+then handed it to `farmkit.StartListener`.
+Another process could take the probed port between the probe and the bind, and the bind failed.
 
-`farmkit.StartOnAddressFrom` now runs a listener on an address that a caller-supplied function picks.
-When the bind finds the address in use, it picks a new one, up to five attempts.
-`StartOnFreePort` keeps its behaviour and now calls it with `FreeAddress`.
-Both update subtests start their first listener through it with `addressBelowEphemeralPorts`.
-That helper now takes `testing.TB` so it fits the function type.
+`farmkit.StartOnFreePort` already drew a new address when its first bind found the port taken.
+That retry now lives in a new helper, `farmkit.StartOnAddressFrom`, which takes the function that draws the address;
+`StartOnFreePort` calls it with `FreeAddress`.
+Both `TestUpdate` cases call it with `addressBelowEphemeralPorts`, so they keep the low-port range the restart needs and also retry a taken port.
+`addressBelowEphemeralPorts` takes a `testing.TB` so it fits the helper's `draw` parameter.
 
-## TestRunnerMode/ACPUWatchdogQuit: a single busy thread on a loaded machine
+## `TestRunnerMode/TheResultCarriesWhatTheAttemptFound/ACPUWatchdogQuit`: one busy thread under a loaded farm
 
-The row ran one busy shell loop under a binary named `busy.test` and expected the CPU watchdog to quit it.
-The watchdog counts a sample as busy only when the binary used at least 90 percent of a core.
-On a loaded farm, one thread can stay under that in every sample.
-In the failing run the watchdog never quit the loop, and the runner's three-minute deadline killed the run.
+The row ran `sh -c 'while :; do :; done'`, a single busy thread.
+The diagnosis this change rests on is that, on a loaded machine, that thread could stay under the watchdog's share of a core in every sample, so the watchdog never quit it.
+The race was not reproduced.
 
-The row now builds `testdata/busyspin`, a Go program that keeps a thread busy on each processor `GOMAXPROCS` allows, as `busyspin.test`.
-The row runs that program instead of the shell loop.
-Together its threads can reach a core's worth of CPU where one thread cannot.
-The row's assertions are unchanged: a non-zero exit that is no timeout, and a watchdog line naming the binary.
-`buildTestdataCommand` now builds both this program and the seccomp probe, which `TheFilterAndTheCoreLimitBoundEveryCommand` used to build inline.
+The row now builds a spinner from the new `testdata/busyspin` command, which keeps a thread busy on each processor Go may use (`GOMAXPROCS`).
+The expectation is that several busy threads together reach the watchdog's share where one does not; no before and after figures back this.
+The build is a shared helper, `buildTestdataCommand`, which the seccomp-probe row now uses too.
+The row's table gains a `program` field naming the testdata command to build into the run's tree.
 
 ## Design decisions
 
-- No regression test is added that fails before the fix.
-  Both cases race the load and the sockets of the machine they run on, and both pass on the unfixed code most of the time,
-  so no test makes the old code fail on demand.
-- The update test keeps its low-port range rather than using an ephemeral port.
-  The second subtest restarts its listener on the same address, and an outgoing connection can take an ephemeral port while the listener is down.
-- Before the change, both tests passed once on the unfixed code, as an intermittent failure does.
+- No new test pins either race.
+  Both tests pass on the merge base as a flake does, so none can be made to fail there on demand, and no production code is at fault.
+- The spinner is built static (`CGO_ENABLED=0`) from a Go program, mirroring how the seccomp probe is built.
+
+## To check by hand
+
+- Both flakes depend on machine load, so a clean run does not prove them gone.
+  Run `go test -count=20 -run 'TestUpdate|TestRunnerMode' ./internal/farmserve` under load, for instance beside other test processes, and watch the active-run case and `ACPUWatchdogQuit`.
+- `StartOnFreePort` now delegates to `StartOnAddressFrom`, so its callers' tests in `internal/farmserve`, `internal/gatecli` and `internal/farmlisten` also pass through the new code; run them once.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** tests
+**Blast radius:** farmkit
