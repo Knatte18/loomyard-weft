@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:33:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:33:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 area-session-folders
+
+- 12-05 19:33 board-write by ly:orch: changed T5 area-session-folders: handle F3 → T5, kind note → task, status none → draft
+- 12-05 19:32 board-write by ly:orch: changed F3 area-session-folders: body, triage_skip
+- 12-05 17:07 board-write by ly:orch: changed F3 area-session-folders: triage_skip, because triage line #6049: closed-area design notes stay notes
+- 12-05 16:46 board-write by ly:orch: created F3 area-session-folders (note)
 
 ## F1 area-enabled-switch
 
@@ -31,12 +38,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:32 board-write by ly:orch: changed F5 area-web-hook-log: body, triage_skip
 - 12-05 17:07 board-write by ly:orch: changed F5 area-web-hook-log: triage_skip, because triage line #6049: closed-area design notes stay notes
 - 12-05 16:46 board-write by ly:orch: created F5 area-web-hook-log (note)
-
-## F3 area-session-folders
-
-- 12-05 19:32 board-write by ly:orch: changed F3 area-session-folders: body, triage_skip
-- 12-05 17:07 board-write by ly:orch: changed F3 area-session-folders: triage_skip, because triage line #6049: closed-area design notes stay notes
-- 12-05 16:46 board-write by ly:orch: created F3 area-session-folders (note)
 
 ## T3 readme-shows-parked
 
