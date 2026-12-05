@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-05 11:28 UTC; every age below is as of then.
+Rendered 2026-12-05 11:29 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -46,7 +46,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Inside an area, three relay starts skip the creel daemon start** | [`area-relay-daemon-start`](design-area-relay-daemon-start.md) | darn · light | T2 |  |  | 55m<br>14m | slack, creel, orch, dobby |
+| T8 | **Inside an area, three relay starts skip the creel daemon start** | [`area-relay-daemon-start`](design-area-relay-daemon-start.md) | darn · light | T2 |  |  | 55m<br>15m | slack, creel, orch, dobby |
 
 ### Bugs (1)
 
@@ -69,8 +69,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Farm: budget re-runs without a lease, and slot changes on a running server** | [`budget-finding-farm-draining`](design-budget-finding-farm-draining.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 48m<br>22m | farm, gate |
-| T2 | **Full autonomy stops too often: concrete rules for what full settles** | [`full-autonomy-real-rules`](design-full-autonomy-real-rules.md)<br>[Sketch](decision-full-autonomy-real-rules.md) | raddle | Raddle-Write | neve | `B [2]` | 50m<br>0m | arbiter, loom, orch, heddle |
+| T1 | **Farm: budget re-runs without a lease, and slot changes on a running server** | [`budget-finding-farm-draining`](design-budget-finding-farm-draining.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 48m<br>22m | farm, gate |
+| T2 | **Full autonomy stops too often: concrete rules for what full settles** | [`full-autonomy-real-rules`](design-full-autonomy-real-rules.md)<br>[Sketch](decision-full-autonomy-real-rules.md) | raddle | Raddle-Write | neve | `B [2]` | 50m<br>1m | arbiter, loom, orch, heddle |
 | T3 | **An old-layout hub gets a wrong way forward, and clone --reset refuses rewritten tags** | [`old-layout-hub-way-forward`](design-old-layout-hub-way-forward.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 1h<br>1h | config, fabric |
 
 ### Layer A (1)
