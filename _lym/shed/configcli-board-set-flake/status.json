@@ -77,7 +77,11 @@
           "end": "2026-12-05T18:25:25.320816655Z"
         }
       ],
-      "budget_exempt": true
+      "budget_exempt": true,
+      "class": "stale-build",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Darn-Write/20261205T182526.351615824Z-1"
     }
   ],
   "product": {
