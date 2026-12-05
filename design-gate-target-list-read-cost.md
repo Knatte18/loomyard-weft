@@ -1,6 +1,6 @@
 # Reading a long gate target list still costs the second symptom of issue #394
 
-`gate-target-list-read-cost` · Task · enhancement, gate · starting · Seed-Child
+`gate-target-list-read-cost` · Task · enhancement, gate · starting · Open-IDE
 
 ## Seen (board tidy 20261205T111428Z)
 
