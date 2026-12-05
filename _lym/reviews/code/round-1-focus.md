@@ -1,0 +1,15 @@
+---
+round: 1
+focus:
+  - "Questions 1 and 5: compare the paths in the report's section 1, the digests under account-dir-trials/data/ and the rows of section 5. Does every file a session loads from get an answer on replace or remove under the recommended design? Include entries a session writes and may later read back, such as the config directory's projects/<project>/memory/ and session state, the home-directory paths, the files above the working directory and the marketplace manifests."
+  - "Aim and recommended design: do the claims that the design works, in 'Answer in brief', the design section, section 5 and the change description, stay within what session 6 and the other runs measured? Look at what was not planted, not combined with Landlock or run once, and at any config-directory route the next session still loads."
+  - "Report against evidence: check each figure and each statement of loaded, refused or written in the report, summary and README entries against data/session-*.txt, the digest TSVs and grants-run*.txt. This covers the section 2 write table, the try counts in section 3, the section 4 tables, the claims about sessions 2 to 4 and plugins, and the statements on the bundled source and the three real login files, which may have no committed evidence."
+  - "Questions 3, 4 and the Landlock conclusion: do the grant sets in grants/main.go and session/main.go grant what the report says, and does the replay mirror the traced write sequences? Is 'every set that stops the swap also stops the save' and the broader 'no Landlock grant set does it' supported, including for per-file grants and other layouts?"
+  - "Differences from D10: read the record with `lym board get closed-area --record` and check that the report's list names every difference the recommended design has from it and states the record correctly."
+  - "Trial programs as code: in session/main.go, grants/main.go and run.sh, check the handling of the copied login on every exit path (failure, signal, early stop, every layout), anything that could write to the real account directory or ~/.claude, whether restriction and trace-digest errors can pass silently as a measured result, and whether run.sh builds and runs as its header says."
+  - "Committed data and redaction: do the files under account-dir-trials/data/ hold tokens, account or organisation ids, email addresses, private paths or names of unrelated private projects that the redaction missed, and does the redaction code cover what the programs' comments say it does?"
+  - "Repository rules and scope: the research preamble of both reports and their README index entries against PATTERN-research-preamble (including the edit to the earlier report), the Cap in the board entry against what the report says ran, and comments in the new Go and shell files against the repository's conventions."
+---
+
+The diff is a research study: one report, two standalone programs with a run script, their captured output, and index edits.
+The board entry's Aim, Questions, How and Cap are the measuring stick.
