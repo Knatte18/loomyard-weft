@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T20:23:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T20:24:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 area-switch-ease
+
+- 12-05 20:24 board-write by ly:orch: created T2 area-switch-ease (task); merged F1 beam-start-boots-area into area-switch-ease; merged E7 area-config-from-host into area-switch-ease; merged E12 area-enabled-swi-ruling-e75a71 into area-switch-ease
 
 ## E10 orch-role-render-ruling-0594ea
 
