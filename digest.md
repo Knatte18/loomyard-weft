@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:52:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:52:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T24 gate-test-refuses-without-tier0
+
+- 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: profile none → light
+- 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: depends_on, handle B9 → T24, kind note → task, status none → draft
 
 ## T6 config-set-empty-string-quotes
 
@@ -19,10 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 13:52 board-write by ly:orch: changed T25 finalize-uncommitted-leftover: depends_on, handle B3 → T25, kind note → task, status none → draft
 - 12-05 13:30 board-write by ly:orch: created B3 finalize-uncommitted-leftover (note), because lym bug seen while settling a Finalize block at full autonomy
-
-## T24 gate-test-refuses-without-tier0
-
-- 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: depends_on, handle B9 → T24, kind note → task, status none → draft
 
 ## full-landing-rerun
 
