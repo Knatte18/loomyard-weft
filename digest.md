@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-05T13:54:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 language-as-config
+## S1 language-as-config
 
+- 12-05 13:54 board-write by operator: changed S1 language-as-config: handle T1 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-05 13:54 board-write by operator: changed T1 language-as-config: discussed, record_body_sha256
 - 12-05 13:52 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-05 13:52 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
