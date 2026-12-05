@@ -347,7 +347,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (board tidy 20261205T162940Z)\n\n`TestUpdate/ACallerOfAnotherBuildUpdatesTheFarmOnceItsActiveRunEndsAndHoldsEveryNewGrantTillThen` (tier2, `internal/farmserve`) failed in the landing gate of `farm-rootmode-uidmap-refused` (`b2c5896f0`), and the landing went through on a rerun.\n\n## Seen (board tidy 20261205T175408Z)\n\n`TestRunnerMode/TheResultCarriesWhatTheAttemptFound/ACPUWatchdogQuit` (`internal/farmserve`) failed in the landing gate of `slack-action-lines-only` (`8a28b6c4b`), and passed on a second run of the same head.\n\n## Idea\n\nFind what each case races with and make it hold, or say why it cannot.\n",
-      "status": "starting · Open-IDE",
+      "status": "running · Record-Write",
       "created": "2026-12-05T16:33:05Z",
       "revised": "2026-12-05T17:59:05Z",
       "released": "2026-12-05T16:51:03Z",
