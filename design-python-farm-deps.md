@@ -1,6 +1,6 @@
 # A python hub's farm runs: uv.lock dependencies, wheel sends and the python farm language
 
-`python-farm-deps` · Task · feature, farm, gate, docs
+`python-farm-deps` · Task · feature, farm, gate, docs · draft
 
 Decision record: [Sketch](decision-python-farm-deps.md)
 
