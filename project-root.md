@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-05 19:47 UTC; every age below is as of then.
+Rendered 2026-12-05 19:49 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,8 +14,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **The orch sets and lifts parked on the operator's word**<br>• the board refuses the orch a park the operator asked for, which defeats parked | [`orch-can-park`](design-orch-can-park.md) | darn · light | landing · Finalize | neve | `B [2]` | 19m<br>19m | board, orch |
-| T9 | **Remove the retired arras recipe from the whole repository**<br>• arras is retired yet still in use, hidden; remove it before jacquard takes its name | [`arras-remove`](design-arras-remove.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 32m<br>32m | shed, loom, board, profiles, config, docs |
+| T2 | **The orch sets and lifts parked on the operator's word**<br>• the board refuses the orch a park the operator asked for, which defeats parked | [`orch-can-park`](design-orch-can-park.md) | darn · light | landing · Finalize | neve | `B [2]` | 21m<br>21m | board, orch |
+| T9 | **Remove the retired arras recipe from the whole repository**<br>• arras is retired yet still in use, hidden; remove it before jacquard takes its name | [`arras-remove`](design-arras-remove.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 34m<br>34m | shed, loom, board, profiles, config, docs |
 | T15 | **Pair and start the farm without root SSH on the farm machine** | [`farm-ssh-without-root`](design-farm-ssh-without-root.md) | darn · solid | Darn-Write | neve | `B [2]` | 4h<br>2h | farm, gate |
 
 ## Layer A (3)
@@ -23,7 +23,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Render the orch role per worktree with only the sections its config has active**<br>• role.md and role-autonomy.md render from the resolved config: request-mail sections on demand, one autonomy column, duplicates out | [`orch-role-render-active`](design-orch-role-render-active.md) | darn · solid | T6 |  |  | 1h<br>1h | orch, config |
-| T3 | **The board README shows a parked entry and its reason**<br>• list --text shows parked; the Bolt README does not | [`readme-shows-parked`](design-readme-shows-parked.md) | darn · light | T2 |  |  | 18m<br>18m | board |
+| T3 | **The board README shows a parked entry and its reason**<br>• list --text shows parked; the Bolt README does not | [`readme-shows-parked`](design-readme-shows-parked.md) | darn · light | T2 |  |  | 19m<br>19m | board |
 | T4 | **The farm skips the dotnet packages test when dotnet errors on its shared-memory folder**<br>• dotnet nuget locals fails with ENOENT on the farm, and the test skips instead of failing | [`farm-dotnet-shm-skip`](design-farm-dotnet-shm-skip.md) | darn · light | T15 |  |  | 1h<br>1h | farm, dotnet |
 
 ## Layer B (1)
@@ -42,6 +42,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Rename the jacquard recipe to arras**<br>• jacquard is heavy to type; arras is retired and free | [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md) | T9 |  | 1h<br>32m | shed, loom, config, heddle, docs |
-| E2 |  | **Raddle-Write gets one review seat, as Describe has**<br>• raddle alone is not good enough; tune it with one review seat, not a perch | [`raddle-review-seat`](design-raddle-review-seat.md) | T9 |  | 26m<br>26m | loom, shed, burler |
-| E6 |  | **A gate pass recorded by tree hash spares a repeat run of the same gate** | [`gate-pass-reuse`](design-gate-pass-reuse.md) |  |  | 1m<br>1m | gate, landing |
+| E1 |  | **Rename the jacquard recipe to arras**<br>• jacquard is heavy to type; arras is retired and free | [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md) | T9 |  | 1h<br>34m | shed, loom, config, heddle, docs |
+| E2 |  | **Raddle-Write gets one review seat, as Describe has**<br>• raddle alone is not good enough; tune it with one review seat, not a perch | [`raddle-review-seat`](design-raddle-review-seat.md) | T9 |  | 28m<br>28m | loom, shed, burler |
+| E6 |  | **A gate pass recorded by tree hash spares a repeat run of the same gate** | [`gate-pass-reuse`](design-gate-pass-reuse.md) |  |  | 3m<br>3m | gate, landing |

@@ -1,6 +1,6 @@
 # The dobby starts, concludes and hands on a cold triage agent at full autonomy
 
-`triage-agent-dobby` · Task · feature, dobby, orch, config, shuttle, stencil, heddle, docs, landing · landing · Finalize
+`triage-agent-dobby` · Task · feature, dobby, orch, config, shuttle, stencil, heddle, docs, landing · running · Friction-Reflect
 
 Decision record: [Sketch](decision-triage-agent-dobby.md)
 
