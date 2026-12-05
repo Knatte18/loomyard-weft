@@ -1,6 +1,6 @@
 # Measure farm run time before and after the shared build store
 
-`farm-build-store-timing` · Task · research, farm, gate
+`farm-build-store-timing` · Task · research, farm, gate · starting · Worktree-Create
 
 Depends on: [`gate-target-list-read-cost`](design-gate-target-list-read-cost.md)
 
