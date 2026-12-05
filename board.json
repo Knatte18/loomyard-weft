@@ -806,29 +806,6 @@
       "revised": "2026-12-05T13:06:44Z"
     },
     {
-      "id": 2344,
-      "handle": "T5",
-      "slug": "webster-card-target-read-cost",
-      "title": "An implementer reads every file a long card target list names",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "weaver",
-        "webster",
-        "stencil"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (gate-target-list-read-cost, Darn-Write)\n\nIssue #394's own symptom: the implementer is told to read every file the card's target list and `Uses:` list name before it edits, so a card with a long target list costs a large read before any work.\nWeaver, the hub's implementer, carries the rule in `contracts/stencils/weaver/weaver-template-batch.md`; Webster's `webster-body-implementer.md` holds the same rule.\n`gate-target-list-read-cost` shortens the gate's own target-list lines only, and leaves this read rule as it is.\n\n## Idea\n\nBound what the implementer reads for a long target list, such as the files the card changes in full and the rest on demand, or a card size limit at Plan.",
-      "status": "done",
-      "created": "2026-12-05T13:15:51Z",
-      "revised": "2026-12-05T13:23:09Z",
-      "released": "2026-12-05T13:23:38Z",
-      "profile": "light"
-    },
-    {
       "id": 2345,
       "handle": "T1",
       "slug": "language-as-config",
@@ -891,6 +868,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator, 2026-12-05)\n\nA run's terminal window opens on the active virtual desktop, and only afterwards is it sometimes moved to the desktop and KWin tile it belongs on; sometimes it stays.\n`internal/kwinplace` says the desktop is chosen before launch and an arm script on KWin's `windowAdded` sets the desktop as KWin adds the window, so it never shows on the active desktop first.\nThat does not hold on the operator's machine.\n\n## Idea\n\nFind why the pre-launch path does not take: the arm script missing the window (title match, timing, the script lock), a plan that falls back to moving after the window shows (parent with no place yet, failed plan), or the pre-launch checks failing so the window opens unplaced.\nThe window must open on its target desktop from the start, every time; when the arm fails, the run's log names why.",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-05T13:24:54Z",
       "revised": "2026-12-05T13:24:54Z",
       "released": "2026-12-05T13:25:42Z",
