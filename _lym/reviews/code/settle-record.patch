@@ -1,0 +1,56 @@
+diff --git a/contracts/stencils/darn/darn-fragment-report.md b/contracts/stencils/darn/darn-fragment-report.md
+index 3b3dada1f..86bf9e162 100644
+--- a/contracts/stencils/darn/darn-fragment-report.md
++++ b/contracts/stencils/darn/darn-fragment-report.md
+@@ -10,3 +10,21 @@ When the index `{{.report_index}}` defines a report preamble, open the report wi
+ Nothing has acted on the study yet, so a status in either place is `open`, and an outcome in either place opens `open`.
+ Commit it on the task branch like any other change; a run whose task asks for no other change commits the report alone.
+ The change description summarizes the report and names its path.
++
++The task's body says who runs each trial program it asks for, and from which directory: follow it.
++The body lifts a standing rule of yours for those programs only by naming it.
++Rules a body may lift include where scratch files go and the ban on processes started from the shell.
++It may also have a program run with `TMUX` removed from its environment.
++Every rule the body does not name still holds, and no body lifts a shell guard.
++A run the body asks for may break a standing rule it does not lift.
++Then ask your parent which wins, naming the rule, with `lym creel post --parent --expect-reply "<text>"`.
++End your turn to wait for the answer.
++With no parent, the standing rule wins,
++and the report and the change description name each run it changed or left out.
++The body may name no runner for a program.
++Then ask your parent who runs each such program and from which directory, with the same call, and end your turn to wait.
++With no parent, run the program yourself from your own pane under every standing rule,
++and the report and the change description name that choice.
++When the body names the operator as a program's runner, commit the program with the command that runs it.
++Ask your parent the same way for the operator's run and its output, and end your turn to wait.
++With no parent, the report names those runs as not yet made.
+diff --git a/internal/darnengine/doc.go b/internal/darnengine/doc.go
+index 9aa6507c8..3f7611821 100644
+--- a/internal/darnengine/doc.go
++++ b/internal/darnengine/doc.go
+@@ -30,6 +30,8 @@
+ // DarnTable refuses an empty required field by name and a writer model-spec the registry cannot resolve.
+ // With `darn.report_dir` set, the writer commits the task's report under it.
+ // When that directory's `README.md` defines a report preamble, the report opens with it.
++// The same passage has the writer run each trial program as the task's body says: by whom and from where.
++// The body lifts only the standing rules it names.
+ //
+ // The package is told every path it reads and imports no resolver.
+ package darnengine
+diff --git a/internal/heddleengine/board-policy.md b/internal/heddleengine/board-policy.md
+index c5b12fde5..774d02950 100644
+--- a/internal/heddleengine/board-policy.md
++++ b/internal/heddleengine/board-policy.md
+@@ -75,6 +75,12 @@ where it differs from a rule above it, the hub's rule wins.
+   Its body states an exact cap on runs:
+   inputs, models, efforts and repeats by number, one or two inputs unless the operator names more.
+   It never uses an open word such as "many".
++  Its body also states who runs each trial program and from which directory:
++  the task's writer from its own pane, or the operator from a host shell.
++  It names each of the writer's standing rules that it lifts for those programs,
++  and the writer keeps every other rule and every shell guard.
++  Such rules include where scratch files go and the ban on processes started from the shell.
++  A body that has a program run with `TMUX` removed from its environment says so too.
+   Under full autonomy the orch releases one whose body states that cap without the operator's approval,
+   as the exception for autonomy above says.
+ - A full board body is no reason to lower a task's Discussion rounds:
