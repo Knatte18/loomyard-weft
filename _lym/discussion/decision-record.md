@@ -19,6 +19,12 @@ Provenance: task `area-account-dir-trial`, note `Darn-Write.md`.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-05): No bug fixed
+
+Decision: lym's shell guard has no rm -rf row and treats -rf and -r alike; the deny came from the operator's own Claude Code settings (permissions.deny Bash(rm -rf /*) in ~/.claude/settings.json), and lym's guard steers already name the refused part since a3b16a709. The run changes no code and lands with no change, or with only what its writer judges needed to state this in its report.
+
+Rationale: The writer's reading of internal/shellguard and the claudeengine denies shows no lym fault for a red-first test to reach; the settings file lies outside this repository and is the operator's to change.
+
 ## Constraints
 
 ## Auto-mode assumptions
