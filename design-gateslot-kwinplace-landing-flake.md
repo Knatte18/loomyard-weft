@@ -1,6 +1,6 @@
 # TestWaiters_DescribeEveryWaiterWhoseTicketIsHeld and TestAcquireWithin failed a landing gate and passed on a second run
 
-`gateslot-kwinplace-landing-flake` · Task · bug, gate · landing · Finalize
+`gateslot-kwinplace-landing-flake` · Task · bug, gate · done
 
 ## Seen (board tidy 20261205T111428Z)
 
