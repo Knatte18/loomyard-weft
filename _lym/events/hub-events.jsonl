@@ -1241,3 +1241,4 @@
 {"time":"2026-12-05T14:27:35.323707399Z","id":"96eeff609b37bb36","machine":"neve","actor":"ly:orch","handle":"T15","slug":"pytest-counter","kind":"board-write","what":"changed T15 pytest-counter: status running · Weave · Weaver → none","why":""}
 {"time":"2026-12-05T14:27:43.635190971Z","id":"0359c70224b77b82","machine":"neve","actor":"ly:orch","slug":"pytest-counter","kind":"settle","what":"hold lift","why":""}
 {"time":"2026-12-05T14:27:44.696250126Z","id":"94546cfe82ea8e34","machine":"neve","actor":"ly:orch","handle":"T9","slug":"language-table","kind":"board-write","what":"changed T9 language-table: depends_on","why":""}
+{"time":"2026-12-05T14:28:40.440936126Z","id":"2c5021d2eaf56c49","machine":"neve","actor":"ly:DOBBY","slug":"pytest-counter","kind":"run-start","what":"started the run's first pass","why":""}
