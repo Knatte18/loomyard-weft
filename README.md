@@ -36,7 +36,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T17 | `draft` **Red-first for the python scoper: the base's code under the head's tests, judged from the JUnit file** | [`python-red-first`](design-python-red-first.md)<br>[Sketch](decision-python-red-first.md) | jacquard · lean | T14 |  |  | 8h<br>42m | gate |
+| T17 | `draft` **Red-first for the python scoper: the base's code under the head's tests, judged from the JUnit file** | [`python-red-first`](design-python-red-first.md)<br>[Sketch](decision-python-red-first.md) | jacquard · lean | T14 |  |  | 8h<br>43m | gate |
 | T18 | `draft` **The python farm toolchain, and a local run for any worktree toolchain the farm does not hold** | [`python-farm-toolchain`](design-python-farm-toolchain.md)<br>[Sketch](decision-python-farm-toolchain.md) | jacquard · lean | T17<br>T15<br>T4 |  |  | 8h<br>1h | farm, gate |
 | T19 | `draft` **A python hub's farm runs: uv.lock dependencies, wheel sends and the python farm language** | [`python-farm-deps`](design-python-farm-deps.md)<br>[Sketch](decision-python-farm-deps.md) | jacquard · lean | T18 |  |  | 8h<br>1h | farm, gate, docs |
 | T20 | `draft` **docs/python-hub.md and the python lines of docs/gate-farm.md** | [`python-hub-docs`](design-python-hub-docs.md)<br>[Sketch](decision-python-hub-docs.md) | darn · docs | T19 |  |  | 8h<br>1h | docs |
@@ -54,7 +54,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **One per-hub switch, area.enabled, chooses area or no area**<br>• off by default now, on once the area is ready | [`area-enabled-switch`](design-area-enabled-switch.md) | darn · light | landing · Finalize | neve | `B [2]` | 50m<br>50m | config, reed, cwd |
+| T12 | **One per-hub switch, area.enabled, chooses area or no area**<br>• off by default now, on once the area is ready | [`area-enabled-switch`](design-area-enabled-switch.md) | darn · light | landing · Finalize | neve | `B [2]` | 51m<br>51m | config, reed, cwd |
 
 ### Layer B (1)
 
@@ -82,15 +82,14 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **lym beam start from a host shell boots an area hub through the supervisor** | [`beam-start-boots-area`](design-beam-start-boots-area.md) | T12 |  | 7m<br>7m | reed, config |
 
-## [P0 Root: entries under no project](project-root.md) (19)
+## [P0 Root: entries under no project](project-root.md) (18)
 
 Owner `neve`
 
-### Running (3)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Render the orch role per worktree with only the sections its config has active**<br>• role.md and role-autonomy.md render from the resolved config: request-mail sections on demand, one autonomy column, duplicates out | [`orch-role-render-active`](design-orch-role-render-active.md) | darn · solid | Friction-Reflect | neve | `B [2]` | 2h<br>1h | orch, config |
 | T3 | **The board README shows a parked entry and its reason**<br>• list --text shows parked; the Bolt README does not | [`readme-shows-parked`](design-readme-shows-parked.md) | darn · light | Friction-Reflect | neve | `B [2]` | 54m<br>12m | board |
 | T15 | **Pair and start the farm without root SSH on the farm machine** | [`farm-ssh-without-root`](design-farm-ssh-without-root.md) | darn · solid | landing · Finalize | neve | `B [2]` | 4h<br>3h | farm, gate |
 
@@ -98,14 +97,14 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Rename the jacquard recipe to arras**<br>• jacquard is heavy to type; arras is retired and free | [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md) | darn · speed | T1<br>T12<br>T15<br>T3 |  |  | 2h<br>12m | shed, loom, config, heddle, docs |
+| T6 | **Rename the jacquard recipe to arras**<br>• jacquard is heavy to type; arras is retired and free | [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md) | darn · speed | T12<br>T15<br>T3 |  |  | 2h<br>12m | shed, loom, config, heddle, docs |
 
 ### Layer B (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | **The farm skips the dotnet packages test when dotnet errors on its shared-memory folder**<br>• dotnet nuget locals fails with ENOENT on the farm, and the test skips instead of failing | [`farm-dotnet-shm-skip`](design-farm-dotnet-shm-skip.md) | darn · light | T15<br>T6 |  |  | 1h<br>32m | farm, dotnet |
-| T7 | **A lost restart line can drop an orch role change**<br>• the reread notice lives only in file times against LaunchedAt; keep it owed until handed | [`orch-restart-reread-owed`](design-orch-restart-reread-owed.md) | darn · light | T1<br>T6 |  |  | 1h<br>32m | orch |
+| T7 | **A lost restart line can drop an orch role change**<br>• the reread notice lives only in file times against LaunchedAt; keep it owed until handed | [`orch-restart-reread-owed`](design-orch-restart-reread-owed.md) | darn · light | T6 |  |  | 1h<br>32m | orch |
 
 ### Research (1)
 
@@ -115,17 +114,23 @@ Owner `neve`
 
 ### Enhancements (12)
 
-| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Decision for area-enabled-switch: In scope, option (a): rewrite the `Local files` bullet at pattern/PATTERN-config-layers.md:66-67 so that it keeps the area file outside every layer, read only by internal/areaengine from outside the area, and says the hub-wide `area.enabled` switch is the one hub-layer area setting, which internal/areaengine reads with no symbolic link followed. Land that text in this diff, since the board entry asks for the switch in the hub's config.** | [`area-enabled-swi-ruling-4737cf`](design-area-enabled-swi-ruling-4737cf.md) |  |  | 7m<br>7m |  |
-| E2 |  | **Raddle-Write gets one review seat, as Describe has**<br>• raddle alone is not good enough; tune it with one review seat, not a perch | [`raddle-review-seat`](design-raddle-review-seat.md) |  |  | 1h<br>1h | loom, shed, burler |
-| E3 |  | **Decision for area-enabled-switch: Accepted, option (a): with the switch on, the hub's tmux server boots only through the supervisor inside its area. From a host shell, lym beam start keeps refusing and names lym area start and lym reed attach. That meets the entry's "boots inside its area through the supervisor".** | [`area-enabled-swi-ruling-98bf44`](design-area-enabled-swi-ruling-98bf44.md) |  |  | 7m<br>7m |  |
-| E4 |  | **Decision for area-enabled-switch: Accepted, option (a), under the operator decision "off by default now": a hub with an area file runs with no area after its next start until its switch is on, and lym area start refuses until then and names the switch.** | [`area-enabled-swi-ruling-1237b4`](design-area-enabled-swi-ruling-1237b4.md) |  |  | 7m<br>7m |  |
-| E5 |  | **Decision for area-enabled-switch: Accepted, option (a): the guard keeps host-shell lym writes out of an area hub's tree, which agents write. The area stays off-switchable by removing the area file from a host shell, or by a write from a pane of the hub's server, as the change description records.** | [`area-enabled-swi-ruling-ced822`](design-area-enabled-swi-ruling-ced822.md) |  |  | 7m<br>7m |  |
-| E6 |  | **A gate pass recorded by tree hash spares a repeat run of the same gate** | [`gate-pass-reuse`](design-gate-pass-reuse.md) |  |  | 37m<br>37m | gate, landing |
-| E8 |  | **Decision for orch-role-render-active: Accept the reached size (orch-role.md 44,672 to 36,553 bytes, plus the autonomy column cut) as the board entry's own per-task pointer rule makes it; the half-the-bytes figure is an aim, not a requirement.** | [`orch-role-render-ruling-066a9e`](design-orch-role-render-ruling-066a9e.md) |  |  | 7m<br>7m |  |
-| E9 |  | **The orch role reaches half its start bytes: request pointers only where a run sets the key** | [`orch-role-cut-further`](design-orch-role-cut-further.md) | T1 |  | 4m<br>4m | orch, heddle |
-| E10 |  | **Decision for orch-role-render-active: Accept the reached size (orch-role.md 44,672 to 36,553 bytes, role-autonomy.md 22,472 to 20,545 bytes before rows are left out), which the board entry's own per-task pointer rule caps; the half-the-bytes figure is an aim, not a requirement.** | [`orch-role-render-ruling-0594ea`](design-orch-role-render-ruling-0594ea.md) |  |  | 4m<br>4m |  |
-| E11 |  | **Decision for area-enabled-switch: Accepted, option (a): with the switch on, the hub's tmux server boots only through the supervisor inside its area; from a host shell lym beam start keeps refusing and names lym area start and lym reed attach, which meets the entry's "boots inside its area through the supervisor".** | [`area-enabled-swi-ruling-da9cef`](design-area-enabled-swi-ruling-da9cef.md) |  |  | 1m<br>1m |  |
-| E12 |  | **Decision for area-enabled-switch: Accepted, option (a), under the operator decision "off by default now": a hub with an area file runs with no area from its next start until its switch is on.** | [`area-enabled-swi-ruling-e75a71`](design-area-enabled-swi-ruling-e75a71.md) |  |  | 1m<br>1m |  |
-| E13 |  | **Decision for area-enabled-switch: Accepted, option (a): the guard keeps host-shell lym writes out of an area hub's tree, and the area can still be turned off by removing the area file from a host shell or by a write from a pane of the hub's server, as the change description records.** | [`area-enabled-swi-ruling-e9c548`](design-area-enabled-swi-ruling-e9c548.md) |  |  | 1m<br>1m |  |
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| E1 |  | **Decision for area-enabled-switch: In scope, option (a): rewrite the `Local files` bullet at pattern/PATTERN-config-layers.md:66-67 so that it keeps the area file outside every layer, read only by internal/areaengine from outside the area, and says the hub-wide `area.enabled` switch is the one hub-layer area setting, which internal/areaengine reads with no symbolic link followed. Land that text in this diff, since the board entry asks for the switch in the hub's config.** | [`area-enabled-swi-ruling-4737cf`](design-area-enabled-swi-ruling-4737cf.md) |  | 7m<br>7m |  |
+| E2 |  | **Raddle-Write gets one review seat, as Describe has**<br>• raddle alone is not good enough; tune it with one review seat, not a perch | [`raddle-review-seat`](design-raddle-review-seat.md) |  | 1h<br>1h | loom, shed, burler |
+| E3 |  | **Decision for area-enabled-switch: Accepted, option (a): with the switch on, the hub's tmux server boots only through the supervisor inside its area. From a host shell, lym beam start keeps refusing and names lym area start and lym reed attach. That meets the entry's "boots inside its area through the supervisor".** | [`area-enabled-swi-ruling-98bf44`](design-area-enabled-swi-ruling-98bf44.md) |  | 7m<br>7m |  |
+| E4 |  | **Decision for area-enabled-switch: Accepted, option (a), under the operator decision "off by default now": a hub with an area file runs with no area after its next start until its switch is on, and lym area start refuses until then and names the switch.** | [`area-enabled-swi-ruling-1237b4`](design-area-enabled-swi-ruling-1237b4.md) |  | 7m<br>7m |  |
+| E5 |  | **Decision for area-enabled-switch: Accepted, option (a): the guard keeps host-shell lym writes out of an area hub's tree, which agents write. The area stays off-switchable by removing the area file from a host shell, or by a write from a pane of the hub's server, as the change description records.** | [`area-enabled-swi-ruling-ced822`](design-area-enabled-swi-ruling-ced822.md) |  | 7m<br>7m |  |
+| E6 |  | **A gate pass recorded by tree hash spares a repeat run of the same gate** | [`gate-pass-reuse`](design-gate-pass-reuse.md) |  | 37m<br>37m | gate, landing |
+| E8 |  | **Decision for orch-role-render-active: Accept the reached size (orch-role.md 44,672 to 36,553 bytes, plus the autonomy column cut) as the board entry's own per-task pointer rule makes it; the half-the-bytes figure is an aim, not a requirement.** | [`orch-role-render-ruling-066a9e`](design-orch-role-render-ruling-066a9e.md) |  | 7m<br>7m |  |
+| E9 |  | **The orch role reaches half its start bytes: request pointers only where a run sets the key** | [`orch-role-cut-further`](design-orch-role-cut-further.md) |  | 5m<br>5m | orch, heddle |
+| E10 |  | **Decision for orch-role-render-active: Accept the reached size (orch-role.md 44,672 to 36,553 bytes, role-autonomy.md 22,472 to 20,545 bytes before rows are left out), which the board entry's own per-task pointer rule caps; the half-the-bytes figure is an aim, not a requirement.** | [`orch-role-render-ruling-0594ea`](design-orch-role-render-ruling-0594ea.md) |  | 4m<br>4m |  |
+| E11 |  | **Decision for area-enabled-switch: Accepted, option (a): with the switch on, the hub's tmux server boots only through the supervisor inside its area; from a host shell lym beam start keeps refusing and names lym area start and lym reed attach, which meets the entry's "boots inside its area through the supervisor".** | [`area-enabled-swi-ruling-da9cef`](design-area-enabled-swi-ruling-da9cef.md) |  | 1m<br>1m |  |
+| E12 |  | **Decision for area-enabled-switch: Accepted, option (a), under the operator decision "off by default now": a hub with an area file runs with no area from its next start until its switch is on.** | [`area-enabled-swi-ruling-e75a71`](design-area-enabled-swi-ruling-e75a71.md) |  | 1m<br>1m |  |
+| E13 |  | **Decision for area-enabled-switch: Accepted, option (a): the guard keeps host-shell lym writes out of an area hub's tree, and the area can still be turned off by removing the area file from a host shell or by a write from a pane of the hub's server, as the change description records.** | [`area-enabled-swi-ruling-e9c548`](design-area-enabled-swi-ruling-e9c548.md) |  | 1m<br>1m |  |
+
+### Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T1 | **Render the orch role per worktree with only the sections its config has active**<br>• role.md and role-autonomy.md render from the resolved config: request-mail sections on demand, one autonomy column, duplicates out | [`orch-role-render-active`](design-orch-role-render-active.md) |  | 2h<br>1h | orch, config |
