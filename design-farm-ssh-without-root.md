@@ -1,6 +1,6 @@
 # Pair and start the farm without root SSH on the farm machine
 
-`farm-ssh-without-root` · Task · enhancement, farm, gate · landing · Finalize
+`farm-ssh-without-root` · Task · enhancement, farm, gate · running · Friction-Reflect
 
 ## Seen (2026-12-05, on septim)
 
