@@ -1,6 +1,6 @@
 # Farm: budget re-runs without a lease, and slot changes on a running server
 
-`budget-finding-farm-draining` · Task · bug, farm, gate · running · Friction-Reflect
+`budget-finding-farm-draining` · Task · bug, farm, gate · done
 
 Two farm findings from 2026-12-05, bundled because both change the farm's gate and server code.
 
