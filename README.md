@@ -92,7 +92,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **termwindow TestAttachLine exit-0 case fails now and then in a landing gate**<br>• Make the a_stub_exiting_0 case of TestAttachLine_EndsOrKeepsTheShellByAttachStatus hold | [`termwindow-attachline-flake`](design-termwindow-attachline-flake.md) | darn · light | Code-Bouncer | neve | `B [2]` | 5m<br>5m | termwindow |
+| T4 | **termwindow TestAttachLine exit-0 case fails now and then in a landing gate**<br>• Make the a_stub_exiting_0 case of TestAttachLine_EndsOrKeepsTheShellByAttachStatus hold | [`termwindow-attachline-flake`](design-termwindow-attachline-flake.md) | darn · light | Describe | neve | `B [2]` | 5m<br>5m | termwindow |
 | T11 | **Spawn an agent only when its expected usage fits the account window before the limit** | [`spawn-fits-window`](design-spawn-fits-window.md) | darn · solid | Darn-Write | neve | `B [2]` | 5h<br>1h | claude, shuttle |
 
 ### Layer A (2)
