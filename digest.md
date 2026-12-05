@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T17:59:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T17:59:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P7 closed-area
+
+- 12-05 17:59 board-write by ly:orch: changed P7 closed-area: body, because board tidy 20261205T175408Z: area-access-probes landed; body no longer words it as the run to come
+- 12-05 16:46 board-write by ly:orch: changed P7 closed-area: body
+- 12-05 16:38 board-write by ly:orch: changed P7 closed-area: body
+- 12-05 16:37 board-write by ly:orch: changed P7 closed-area: body
+- 12-05 10:17 board-write by ly:orch: changed P7 closed-area: body, because Operator decision 2026-12-05: Landlock proven in small standalone binaries outside lym before more area code; replaces the stale Parked section.
 
 ## termwindow-attachline-flake
 
@@ -208,13 +216,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:55 board-write by ly:orch: changed T15 farm-ssh-without-root: depends_on, handle E1 → T15, kind note → task, status none → draft
 - 12-05 16:55 board-write by ly:orch: changed E1 farm-ssh-without-root: body, because operator decision 2026-12-05: the farm must not need a root login from the hub
 - 12-05 15:28 board-write by ly:orch: created E1 farm-ssh-without-root (note)
-
-## P7 closed-area
-
-- 12-05 16:46 board-write by ly:orch: changed P7 closed-area: body
-- 12-05 16:38 board-write by ly:orch: changed P7 closed-area: body
-- 12-05 16:37 board-write by ly:orch: changed P7 closed-area: body
-- 12-05 10:17 board-write by ly:orch: changed P7 closed-area: body, because Operator decision 2026-12-05: Landlock proven in small standalone binaries outside lym before more area code; replaces the stale Parked section.
 
 ## T1 area-access-design
 
