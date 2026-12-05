@@ -2,7 +2,7 @@
 
 `gate-target-list-read-cost` · Task · enhancement, gate
 
-Depends on: [`budget-finding-farm-draining`](design-budget-finding-farm-draining.md), [`python-support`](design-python-support.md)
+Depends on: [`python-support`](design-python-support.md)
 
 ## Seen (board tidy 20261205T111428Z)
 
