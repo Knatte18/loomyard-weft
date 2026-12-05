@@ -313,6 +313,12 @@ Decision: The term for a stop that waits for a human is knock-off, at every auto
 
 Rationale: Operator in chat, 2026-12-05: a stop needing a human needs its own weaving name; knock-off is the loom motion that stops the loom on its own until the weaver comes.
 
+### Added after Discussion (operator, 2026-12-05): D5 stands as written
+
+Decision: The operator approved D5 as written: at full lym re-runs once a landing halted on a transient kind, and a second transient halt in the same Finalize visit goes to the orch.
+
+Rationale: Operator in chat, 2026-12-05, going through D1-D10.
+
 ## Constraints
 
 - PATTERN-autonomy-table: every new lym action asks `stopclass.Decide` on its D2 row; no Go outside `internal/stopclass` compares a level.
