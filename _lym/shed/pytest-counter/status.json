@@ -1,12 +1,11 @@
 {
-  "current_producer": "Weave",
+  "current_producer": "Plan-Burler-Review",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Weave",
-    "last": "Weave → stuck",
+    "now": "Plan-Burler-Review",
+    "last": "Weave → rerouted to Plan-Burler-Review",
     "wait": ""
   },
   "history": [
@@ -114,6 +113,15 @@
       "settle": "orch",
       "halts_at_row": 1,
       "halt": "Weave/20261205T143514.359821450Z-1"
+    },
+    {
+      "producer": "Weave",
+      "outcome": "reroute",
+      "output": "",
+      "at": "2026-12-05T15:03:04Z",
+      "started_at": "2026-12-05T14:35:18Z",
+      "routed_to": "Plan-Burler-Review",
+      "by": "shed"
     }
   ],
   "product": {
