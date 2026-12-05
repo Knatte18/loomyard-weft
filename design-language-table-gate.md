@@ -2,7 +2,7 @@
 
 `language-table-gate` · Task · enhancement, gate, config, landing, process, pattern, heddle, docs
 
-Depends on: [`pytest-counter`](design-pytest-counter.md), [`gate-test-refuses-without-tier0`](design-gate-test-refuses-without-tier0.md), [`gateslot-kwinplace-landing-flake`](design-gateslot-kwinplace-landing-flake.md)
+Depends on: [`pytest-counter`](design-pytest-counter.md), [`gateslot-kwinplace-landing-flake`](design-gateslot-kwinplace-landing-flake.md)
 
 Part 1 of 3 of the language table, split from the Sketch `language-as-config` on the operator's word (2026-12-05).
 Parts 2 (farm) and 3 (plan) build on this one.
