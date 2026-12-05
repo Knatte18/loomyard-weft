@@ -483,7 +483,7 @@
       "isolated": false,
       "brief": "off by default now, on once the area is ready",
       "body": "## Seen (operator, 2026-12-05)\n\nlym works on a hub with an area and on a hub without one, and choosing between them is to be easy.\n\n## Decision (operator, 2026-12-05)\n\nOne switch per hub, `area.enabled`, chooses: off by default now, and on by default once the area is ready.\n\n## Idea\n\n`lym beam start` and every other verb that boots a hub's tmux server read `area.enabled` from the hub's config:\non, the hub boots inside its area through the supervisor; off, it runs as it does today.\n`lym config` shows and sets it like any hub key, and a change takes effect at the hub's next start, which the verb says.\n",
-      "status": "landing · Finalize",
+      "status": "running · Friction-Reflect",
       "created": "2026-12-05T19:33:07Z",
       "revised": "2026-12-05T19:33:07Z",
       "released": "2026-12-05T19:33:39Z",
