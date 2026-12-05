@@ -1,6 +1,8 @@
 # A cold triage agent turns a batch of covered notes into darn tasks under full autonomy
 
-`full-triage-agent` · Task · feature, dobby, board, orch · running · Discussion-Bouncer
+`full-triage-agent` · Note · sketch, dobby, board, orch
+
+Decision record: [Sketch](decision-full-triage-agent.md)
 
 ## What was seen
 
