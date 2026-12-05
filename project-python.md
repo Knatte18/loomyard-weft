@@ -29,4 +29,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Python support: a python scoper and the gate, plan and farm parts that hang on it** | [`python-support`](design-python-support.md)<br>[Sketch](decision-python-support.md) | raddle | starting · Worktree-Create | neve |  | 1h<br>0m | gate, loom, farm |
+| T4 | **Python support: a python scoper and the gate, plan and farm parts that hang on it** | [`python-support`](design-python-support.md)<br>[Sketch](decision-python-support.md) | raddle | Raddle-Write | neve |  | 1h<br>0m | gate, loom, farm |
