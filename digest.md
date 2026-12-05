@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:50:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:50:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## machinecost-landlock-cost
+
+- 12-05 14:50 settle by ly:orch: decision add: The writer runs the 2x3 probes itself, and the report goes under docs/research, because A research task's writer runs its own capped measurement; the research report location follows the research profile's own rule.
+- 12-05 14:44 run-start by ly:DOBBY: started the run's first pass
+- 12-05 14:30 board-write by ly:orch: changed T28 machinecost-landlock-cost: released, status draft → none
+- 12-05 14:30 board-write by ly:orch: changed T28 machinecost-landlock-cost: body, labels, profile none → research
+- 12-05 14:30 board-write by ly:orch: changed T28 machinecost-landlock-cost: handle E17 → T28, kind note → task, status none → draft
+- 12-05 10:11 board-write by ly:orch: changed E17 machinecost-landlock-cost: body, because Bring the State section up to date: Neve now reports Landlock ABI 11 (kernel 7.3, 2026-12-05); the OSL-1046 half still waits outside lym, so the note stays a note.
 
 ## gate-target-list-read-cost
 
@@ -37,14 +46,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:20 board-write by ly:orch: changed T6 research-entry-who-runs-trials: released, status draft → none
 - 12-05 14:20 board-write by ly:orch: changed T6 research-entry-who-runs-trials: profile none → light
 - 12-05 14:20 board-write by ly:orch: changed T6 research-entry-who-runs-trials: handle E3 → T6, kind note → task, status none → draft
-
-## machinecost-landlock-cost
-
-- 12-05 14:44 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:30 board-write by ly:orch: changed T28 machinecost-landlock-cost: released, status draft → none
-- 12-05 14:30 board-write by ly:orch: changed T28 machinecost-landlock-cost: body, labels, profile none → research
-- 12-05 14:30 board-write by ly:orch: changed T28 machinecost-landlock-cost: handle E17 → T28, kind note → task, status none → draft
-- 12-05 10:11 board-write by ly:orch: changed E17 machinecost-landlock-cost: body, because Bring the State section up to date: Neve now reports Landlock ABI 11 (kernel 7.3, 2026-12-05); the OSL-1046 half still waits outside lym, so the note stays a note.
 
 ## area-host-exits
 
