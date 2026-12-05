@@ -30,7 +30,8 @@ and no recorded run shows the new assertion's message.
 
 ## Design decisions
 
-- No code changes: the cause is the per-second digest header, and the fix in `bbfccc5a6` already covers both outcomes.
+- No code or test changes: the cause is the per-second digest header, and the fix in `bbfccc5a6` already covers both outcomes.
+  No new test can fail before this change, since the fix is already on the base.
 
 ## Merge danger
 
