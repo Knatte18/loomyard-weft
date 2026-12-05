@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T15:19:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T15:28:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E1 farm-ssh-without-root
+
+- 12-05 15:28 board-write by ly:orch: created E1 farm-ssh-without-root (note)
 
 ## gate-test-refuses-without-tier0
 
