@@ -1,6 +1,6 @@
 # A cold triage agent turns a batch of covered notes into darn tasks under full autonomy
 
-`full-triage-agent` · Task · feature, dobby, board, orch
+`full-triage-agent` · Task · feature, dobby, board, orch · starting · Worktree-Create
 
 Depends on: [`full-knock-off`](design-full-knock-off.md)
 
