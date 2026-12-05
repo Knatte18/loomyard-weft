@@ -1,0 +1,3076 @@
+diff --git a/docs/languages.md b/docs/languages.md
+index 11f95535a..c935597ef 100644
+--- a/docs/languages.md
++++ b/docs/languages.md
+@@ -7,7 +7,8 @@ A hub neither overrides a row nor adds one: only a lym release changes the table
+ 
+ ## What a row holds
+ 
+-A row has a `name`, a `files` group and a `gate` group.
++A row has a `name`, a `files` group and a `gate` group,
++and either a `farm` block of its own, a `farm_from` naming the row whose block it uses, or neither.
+ `internal/langtable` parses it and refuses an unknown key, so a misspelt fact never reads as its zero value.
+ Every extension is a dot followed by lowercase letters and digits.
+ 
+@@ -36,8 +37,6 @@ The `gate` group:
+ - `red_first_shared_build` records that the language's tests run from built output,
+   so a red-first check needs the hub's shared build first.
+   The red-first check does not read it yet.
+-- `farm_language` names the language of a farm run of the hub, as the farm's wire protocol spells it.
+-  It is empty for a language whose runs the farm does not take.
+ - `build_cache` is the build cache kind: the code that finds and trims the language's shared build cache.
+ - `extras` is the gate extras kind: the gate steps the language adds to every call.
+ - `narrowing` names the source files a gate narrowed to the row's scope is trusted over.
+@@ -46,6 +45,31 @@ The `gate` group:
+ A row names no test command, counter or result format:
+ those stay the hub's `gate.tiers.<tier>.command`, `.counter` and `.results`.
+ 
++## The farm group
++
++A row that owns a `farm` block is a farm language: a gate farm takes its tier runs.
++A row with `farm_from` runs on the farm as the row it names, with that row's block, as `none` names `go`.
++`farm_from` must name a row that owns a block.
++A row with neither keeps its tier runs on this machine.
++`gate.farm.toolchains` names farm languages.
++
++The `farm` block:
++
++- `toolchain` is the toolchain kind.
++- `programs` are the toolchain's programs a run finds on PATH; the first is the one that reports its version.
++- `version_pattern` is the regular expression of a toolchain version a farm keeps a distribution of.
++- `program_path` is the slash path of the first program inside a distribution.
++- `run_settings` are the `NAME=value` entries every command of a farm run gets.
++  A value may hold `{home}` and `{temp}`, the run's own directories, and `{root}`, the farm's RAM root.
++  It may also hold `{toolchain}`, the program the run uses.
++- `go_flags` are appended to `GOFLAGS` of every command of a farm run.
++- `prebuilds` lets a farm run ask for its program under test to be built once, before its commands.
++- `system_packages` are the OS packages a farm installs for a caller of the language.
++- `dependencies` is the dependency kind.
++
++The farm server reads the table built into its own binary and runs exactly the rows that own a block.
++A `lymfarm` older than its `lym` refuses a language its table lacks, naming the language.
++
+ ## Kinds
+ 
+ What a row cannot say as data sits behind a kind.
+@@ -58,12 +82,16 @@ and the package that owns the concern holds one registry of the code behind each
+ | red-first | `none` leaves the tests unjudged; `go-overlay` runs them under an overlay of the base's production files; `dotnet-checkout` runs them in a checkout of the base | `redFirstKinds` in `internal/gatecli/redfirst.go` |
+ | gate extras | `none` adds no step; `go` adds the guard step, the `//lym:only` markers, the carry-over of a green package entry and the tmux tier's prebuild | `goExtrasByKind` in `internal/gateslot/language.go` |
+ | build cache | `none` keeps no cache; `go` trims the go command's build cache | `trims` in `internal/buildcache/buildcache.go` |
++| farm toolchain | `go-env` reads the toolchain `go env` names and keeps its build cache on the farm; `dotnet-sdk` reads the SDK `dotnet --version` names, sends that one SDK of the distribution and sets `DOTNET_ROOT` from the program a run uses | `hubToolchains` in `internal/farmlisten/language.go`; `serverToolchains` in `internal/farmserve/language.go` |
++| farm dependencies | `none` names none; `go-sum` sends the module versions of the go.sum into the farm's module cache; `nuget-lock` sends the NuGet packages of the lock and assets files into the farm's global packages folder | `dependencyLayouts` in `internal/farmwire/dependency.go`; `hubDependencyKinds` in `internal/farmlisten/language.go`; `serverDependencyKinds` in `internal/farmserve/language.go` |
+ 
+ ## Adding a language
+ 
+ A language whose needs the declared kinds meet is one new row in `languages.yaml`:
+ its files facts, and for each concern the kind that fits.
+ The kinds `whole` and `none` serve a concern where no kind narrows or runs anything for the language.
++A language a farm runs also needs a `farm` block,
++and a toolchain kind and a dependency kind of its own unless an existing one fits.
+ The hub then names the row in `gate.scoper`.
+ 
+ ## Adding a kind
+@@ -71,3 +99,4 @@ The hub then names the row in `gate.scoper`.
+ A new kind is a new name in its concern's list in `internal/langtable/langtable.go`,
+ and a new entry in that concern's registry.
+ Each registry's package holds a test that fails while a declared kind has no entry.
++A farm kind's code spans both ends of a farm run, so it has a registry in each farm package that holds code for it.
+diff --git a/internal/farmlisten/dependencies.go b/internal/farmlisten/dependencies.go
+index 715a94fe1..8df95152e 100644
+--- a/internal/farmlisten/dependencies.go
++++ b/internal/farmlisten/dependencies.go
+@@ -24,6 +24,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ )
+ 
+@@ -58,6 +59,7 @@ var projectFileSuffixes = []string{".csproj", ".fsproj", ".vbproj"}
+ const globalPackagesPrefix = "global-packages:"
+ 
+ // WorktreeDependencies returns the dependencies of language that the worktree at root names.
++// language is a farm language of languages, whose dependency kind decides how.
+ // A Go worktree names the module versions of the go.sum at its root, each once, in the file's order;
+ // a version whose every line names its go.mod alone is MetadataOnly, and a worktree with no go.sum names none.
+ // A .NET worktree names the packages in its lock files and assets files.
+@@ -67,12 +69,12 @@ const globalPackagesPrefix = "global-packages:"
+ // It names each package once, ordered by id and version.
+ // It returns an error for a .NET project with neither a lock file nor an assets file as new as the project file.
+ // The packages that project needs are then unknown.
+-func WorktreeDependencies(language farmwire.Language, root string) ([]farmwire.Dependency, error) {
+-	row, err := hubLanguageOf(language)
++func WorktreeDependencies(languages langtable.Table, language farmwire.Language, root string) ([]farmwire.Dependency, error) {
++	row, err := hubLanguageOf(languages, language)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	return row.worktreeDependencies(root)
++	return row.dependencies.worktreeDependencies(root)
+ }
+ 
+ // worktreeModules returns the module versions the go.sum at the root of the worktree at root names.
+@@ -318,6 +320,8 @@ func minimumVersion(versionRange string) (string, bool) {
+ // A farm that lacks some of a run's dependencies is sent them from this machine's dependency cache of the language.
+ type DependencySource struct {
+ 	Language farmwire.Language
++	// Languages is the language table whose farm block of Language names its dependency kind.
++	Languages langtable.Table
+ 	// Program is the toolchain program: go or dotnet; empty means the language's program on PATH.
+ 	Program string
+ 	// Dir is the worktree the program runs in.
+@@ -344,11 +348,11 @@ func (s DependencySource) Archive(ctx context.Context, missing []farmwire.Depend
+ 	if len(missing) == 0 {
+ 		return &DependencyArchive{}, nil
+ 	}
+-	row, err := hubLanguageOf(s.Language)
++	row, err := hubLanguageOf(s.Languages, s.Language)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	return row.archive(ctx, s, missing)
++	return row.dependencies.archive(ctx, s, missing)
+ }
+ 
+ // moduleArchive returns the stream of the module cache files of missing.
+@@ -358,7 +362,7 @@ func (s DependencySource) moduleArchive(ctx context.Context, missing []farmwire.
+ 		return nil, err
+ 	}
+ 	downloads := filepath.Join(strings.TrimSpace(cache), filepath.FromSlash(farmwire.ModuleDownloadDir))
+-	if lacking := lackingDependencies(s.Language, downloads, missing); len(lacking) > 0 {
++	if lacking := lackingDependencies(farmwire.LayoutOf(langtable.DependenciesGoSum), downloads, missing); len(lacking) > 0 {
+ 		args := []string{"mod", "download"}
+ 		for _, module := range lacking {
+ 			args = append(args, module.Name+"@"+module.Version)
+@@ -366,7 +370,7 @@ func (s DependencySource) moduleArchive(ctx context.Context, missing []farmwire.
+ 		if _, err := s.run(ctx, args...); err != nil {
+ 			return nil, err
+ 		}
+-		if lacking := lackingDependencies(s.Language, downloads, missing); len(lacking) > 0 {
++		if lacking := lackingDependencies(farmwire.LayoutOf(langtable.DependenciesGoSum), downloads, missing); len(lacking) > 0 {
+ 			return nil, fmt.Errorf("farmlisten: this machine's module cache %s lacks %s, which `go mod download` did not fetch",
+ 				downloads, dependencyNames(lacking))
+ 		}
+@@ -394,7 +398,8 @@ func (s DependencySource) packageArchive(ctx context.Context, missing []farmwire
+ 		return nil, fmt.Errorf("farmlisten: `dotnet nuget locals global-packages --list` printed %q, which names no folder", listed)
+ 	}
+ 	folder = strings.TrimSpace(folder)
+-	if lacking := lackingDependencies(s.Language, folder, missing); len(lacking) > 0 {
++	layout := farmwire.LayoutOf(langtable.DependenciesNuGetLock)
++	if lacking := lackingDependencies(layout, folder, missing); len(lacking) > 0 {
+ 		return nil, fmt.Errorf("%w: its NuGet global packages folder %s lacks %s; "+
+ 			"way forward: run `dotnet restore` in the worktree, which fetches them", ErrPackagesLacking, folder, dependencyNames(lacking))
+ 	}
+@@ -411,7 +416,7 @@ func (s DependencySource) packageArchive(ctx context.Context, missing []farmwire
+ 				return err
+ 			}
+ 			name := filepath.ToSlash(relative)
+-			if s.Language.IsHeldMarker(name) {
++			if layout.IsHeldMarker(name) {
+ 				markers = append(markers, name)
+ 				return nil
+ 			}
+@@ -516,12 +521,12 @@ func writeDependencyFile(archive *tar.Writer, source, name string) error {
+ }
+ 
+ // lackingDependencies returns each dependency of wanted that lacks a needed file below base.
+-// base is a dependency file root of language.
++// base is a dependency file root laid out as layout.
+ // A dependency whose name or version names no file there lacks them.
+-func lackingDependencies(language farmwire.Language, base string, wanted []farmwire.Dependency) []farmwire.Dependency {
++func lackingDependencies(layout farmwire.DependencyLayout, base string, wanted []farmwire.Dependency) []farmwire.Dependency {
+ 	var lacking []farmwire.Dependency
+ 	for _, dep := range wanted {
+-		files, ok := language.HeldFiles(dep)
++		files, ok := layout.HeldFiles(dep)
+ 		if !ok {
+ 			lacking = append(lacking, dep)
+ 			continue
+diff --git a/internal/farmlisten/dependencies_test.go b/internal/farmlisten/dependencies_test.go
+index 2e6db9466..77ca3d38a 100644
+--- a/internal/farmlisten/dependencies_test.go
++++ b/internal/farmlisten/dependencies_test.go
+@@ -11,6 +11,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmlisten"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -66,7 +67,7 @@ func TestWorktreeDependencies(t *testing.T) {
+ 			{Name: "c.com/z", Version: "v3.0.0"},
+ 		}, ""},
+ 		{"GoWithNoGoSumNamesNone", farmwire.LanguageGo, map[string]string{"main.go": "package main"}, nil, ""},
+-		{"DotnetReadsLockAndAssetsFilesAndSkipsBinAndTestdata", farmwire.LanguageDotnet, map[string]string{
++		{"DotnetReadsLockAndAssetsFilesAndSkipsBinAndTestdata", farmwire.Language("dotnet"), map[string]string{
+ 			"packages.lock.json":              rootLock,
+ 			"src/Other/packages.lock.json":    otherLock,
+ 			"bin/packages.lock.json":          binLock,
+@@ -87,15 +88,15 @@ func TestWorktreeDependencies(t *testing.T) {
+ 			{Name: "Serilog", Version: "3.1.1"},
+ 			{Name: "System.Memory", Version: "4.5.5"},
+ 		}, ""},
+-		{"DotnetWithNoProjectNamesNone", farmwire.LanguageDotnet, map[string]string{"README.md": "text"}, nil, ""},
+-		{"DotnetAProjectWithALockFileBesideItIsNamedByIt", farmwire.LanguageDotnet, map[string]string{
++		{"DotnetWithNoProjectNamesNone", farmwire.Language("dotnet"), map[string]string{"README.md": "text"}, nil, ""},
++		{"DotnetAProjectWithALockFileBesideItIsNamedByIt", farmwire.Language("dotnet"), map[string]string{
+ 			"App.csproj": "<Project />", "packages.lock.json": otherLock,
+ 			"obj/project.assets.json": `{"targets":{"net8.0":{"Serilog/2.0.0":{"dependencies":{"Unlocked.Bound":"1.0.0"}}}}}`,
+ 		}, []farmwire.Dependency{
+ 			{Name: "newtonsoft.json", Version: "13.0.3"},
+ 			{Name: "Serilog", Version: "2.0.0"},
+ 		}, ""},
+-		{"DotnetAProjectNeverRestoredIsRefused", farmwire.LanguageDotnet, map[string]string{"src/App/App.csproj": "<Project />"},
++		{"DotnetAProjectNeverRestoredIsRefused", farmwire.Language("dotnet"), map[string]string{"src/App/App.csproj": "<Project />"},
+ 			nil, "run `dotnet restore` in the worktree"},
+ 	}
+ 	for _, tt := range tests {
+@@ -108,7 +109,7 @@ func TestWorktreeDependencies(t *testing.T) {
+ 				mustDo(t, os.WriteFile(file, []byte(content), 0o644))
+ 			}
+ 
+-			got, err := farmlisten.WorktreeDependencies(tt.language, root)
++			got, err := farmlisten.WorktreeDependencies(langtable.Shipped(), tt.language, root)
+ 
+ 			if (tt.wantErr == "") != (err == nil) || (err != nil && !strings.Contains(err.Error(), tt.wantErr)) {
+ 				t.Fatalf("WorktreeDependencies(%q) error = %v; want one holding %q", tt.language, err, tt.wantErr)
+diff --git a/internal/farmlisten/language.go b/internal/farmlisten/language.go
+index 9cf573e7d..49741805f 100644
+--- a/internal/farmlisten/language.go
++++ b/internal/farmlisten/language.go
+@@ -1,7 +1,7 @@
+-// language.go holds the hub side's language seam.
+-// It is what the listener reads, sends and provisions for the runs of one language.
+-// Each language owns how a worktree names its dependencies and how they are sent.
+-// It also owns its toolchain and the share of it a farm gets.
++// language.go holds the hub side's language seam: the code behind each toolchain kind and each dependency kind.
++// A farm language is a row of the language table that owns a farm block, which names one kind of each.
++// The toolchain kind reads this machine's toolchain and the share of it a farm gets.
++// The dependency kind reads how a worktree names its dependencies, and sends them.
+ 
+ package farmlisten
+ 
+@@ -12,54 +12,74 @@ import (
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/langtable"
+ )
+ 
+-// hubLanguage is what the hub reads and sends for the runs of one programming language.
+-type hubLanguage interface {
++// hubToolchain is what the hub reads and sends of one toolchain kind.
++type hubToolchain interface {
++	// callerToolchain returns this machine's toolchain of language as program resolves in the directory dir.
++	// It also returns the root of the toolchain's distribution.
++	callerToolchain(ctx context.Context, language farmwire.Language, program, dir string) (farmwire.Toolchain, string, error)
++	// keepsDistributionEntry returns whether the entry at a slash path of toolchain's distribution travels to a farm.
++	keepsDistributionEntry(toolchain farmwire.Toolchain) func(name string) bool
++	// dependencyProgram returns the toolchain program that finds and fetches the dependencies.
++	// goBinary is the call's own go binary, and an empty result names the language's program on PATH.
++	dependencyProgram(goBinary string) string
++}
++
++// hubToolchains holds the hub's code for every toolchain kind.
++var hubToolchains = map[langtable.ToolchainKind]hubToolchain{
++	langtable.ToolchainGoEnv:     goEnvToolchain{},
++	langtable.ToolchainDotnetSDK: dotnetSDKToolchain{},
++}
++
++// hubDependencies is what the hub reads and sends of one dependency kind.
++type hubDependencies interface {
+ 	// worktreeDependencies returns the dependencies the worktree at root names.
+ 	worktreeDependencies(root string) ([]farmwire.Dependency, error)
+ 	// archive returns the stream of the dependency files of missing that source's machine holds or can fetch.
+ 	archive(ctx context.Context, source DependencySource, missing []farmwire.Dependency) (*DependencyArchive, error)
+-	// callerToolchain returns this machine's toolchain as it resolves in the directory dir, and the root of its distribution.
+-	callerToolchain(ctx context.Context, dir string) (farmwire.Toolchain, string, error)
+-	// keepsDistributionEntry returns whether the entry at a slash path of toolchain's distribution travels to a farm.
+-	keepsDistributionEntry(toolchain farmwire.Toolchain) func(name string) bool
+-	// program returns the toolchain program that finds and fetches the dependencies, given the call's own go binary.
+-	// It is empty for the program of the language on PATH.
+-	program(goBinary string) string
+ }
+ 
+-// hubLanguages holds every language the hub sends runs of.
+-var hubLanguages = map[farmwire.Language]hubLanguage{
+-	farmwire.LanguageGo:     goHub{},
+-	farmwire.LanguageDotnet: dotnetHub{},
++// hubDependencyKinds holds the hub's code for every dependency kind.
++var hubDependencyKinds = map[langtable.DependencyKind]hubDependencies{
++	langtable.DependenciesNone:      noDependencies{},
++	langtable.DependenciesGoSum:     goSumDependencies{},
++	langtable.DependenciesNuGetLock: nugetLockDependencies{},
++}
++
++// hubLanguage is one farm language as the hub reads and sends its runs: its farm block and the code behind its kinds.
++type hubLanguage struct {
++	name         farmwire.Language
++	farm         langtable.Farm
++	toolchain    hubToolchain
++	dependencies hubDependencies
+ }
+ 
+-// hubLanguageOf returns the language named name, and an error for one no farm runs.
+-func hubLanguageOf(name farmwire.Language) (hubLanguage, error) {
+-	language, ok := hubLanguages[name]
++// hubLanguageOf returns the farm language named name in languages,
++// and an error for a name whose row owns no farm block.
++func hubLanguageOf(languages langtable.Table, name farmwire.Language) (hubLanguage, error) {
++	farm, ok := languages.FarmOf(string(name))
+ 	if !ok {
+-		return nil, fmt.Errorf("farmlisten: %q is no language a farm runs", name)
++		return hubLanguage{}, fmt.Errorf("farmlisten: %q is no language a farm runs", name)
+ 	}
+-	return language, nil
++	return hubLanguage{
++		name: name, farm: farm, toolchain: hubToolchains[farm.Toolchain], dependencies: hubDependencyKinds[farm.Dependencies],
++	}, nil
+ }
+ 
+-// goHub is the Go language of the hub.
+-type goHub struct{}
+-
+-// worktreeDependencies implements hubLanguage: the module versions of the go.sum at the worktree's root.
+-func (goHub) worktreeDependencies(root string) ([]farmwire.Dependency, error) {
+-	return worktreeModules(root)
++// callerToolchain returns this machine's toolchain of the language as it resolves in the directory dir.
++// It also returns the root of the toolchain's distribution.
++func (l hubLanguage) callerToolchain(ctx context.Context, dir string) (farmwire.Toolchain, string, error) {
++	return l.toolchain.callerToolchain(ctx, l.name, l.farm.Programs[0], dir)
+ }
+ 
+-// archive implements hubLanguage: the module cache files of the modules.
+-func (goHub) archive(ctx context.Context, source DependencySource, missing []farmwire.Dependency) (*DependencyArchive, error) {
+-	return source.moduleArchive(ctx, missing)
+-}
++// goEnvToolchain is the Go toolchain `go env` describes.
++type goEnvToolchain struct{}
+ 
+-// callerToolchain implements hubLanguage: the toolchain `go env GOVERSION GOROOT` names.
+-func (goHub) callerToolchain(ctx context.Context, dir string) (farmwire.Toolchain, string, error) {
+-	out, err := runToolchain(ctx, dir, farmwire.LanguageGo.Program(), "env", "GOVERSION", "GOROOT")
++// callerToolchain implements hubToolchain: the toolchain `go env GOVERSION GOROOT` names.
++func (goEnvToolchain) callerToolchain(ctx context.Context, language farmwire.Language, program, dir string) (farmwire.Toolchain, string, error) {
++	out, err := runToolchain(ctx, dir, program, "env", "GOVERSION", "GOROOT")
+ 	if err != nil {
+ 		return farmwire.Toolchain{}, "", err
+ 	}
+@@ -67,41 +87,31 @@ func (goHub) callerToolchain(ctx context.Context, dir string) (farmwire.Toolchai
+ 	if len(lines) != 2 {
+ 		return farmwire.Toolchain{}, "", fmt.Errorf("farmlisten: `go env GOVERSION GOROOT` printed %q, not two lines", out)
+ 	}
+-	return farmwire.Toolchain{Language: farmwire.LanguageGo, Version: strings.TrimSpace(lines[0])}, strings.TrimSpace(lines[1]), nil
++	return farmwire.Toolchain{Language: language, Version: strings.TrimSpace(lines[0])}, strings.TrimSpace(lines[1]), nil
+ }
+ 
+-// keepsDistributionEntry implements hubLanguage: every entry of a Go distribution travels.
+-func (goHub) keepsDistributionEntry(farmwire.Toolchain) func(string) bool {
++// keepsDistributionEntry implements hubToolchain: every entry of a Go distribution travels.
++func (goEnvToolchain) keepsDistributionEntry(farmwire.Toolchain) func(string) bool {
+ 	return func(string) bool { return true }
+ }
+ 
+-// program implements hubLanguage: the call's own go binary.
+-func (goHub) program(goBinary string) string {
++// dependencyProgram implements hubToolchain: the call's own go binary.
++func (goEnvToolchain) dependencyProgram(goBinary string) string {
+ 	return goBinary
+ }
+ 
+-// dotnetHub is the .NET language of the hub.
+-type dotnetHub struct{}
+-
+-// worktreeDependencies implements hubLanguage: the NuGet packages of the worktree's lock and assets files.
+-func (dotnetHub) worktreeDependencies(root string) ([]farmwire.Dependency, error) {
+-	return worktreePackages(root)
+-}
+-
+-// archive implements hubLanguage: the global packages folder files of the packages.
+-func (dotnetHub) archive(ctx context.Context, source DependencySource, missing []farmwire.Dependency) (*DependencyArchive, error) {
+-	return source.packageArchive(ctx, missing)
+-}
++// dotnetSDKToolchain is a .NET SDK.
++type dotnetSDKToolchain struct{}
+ 
+-// callerToolchain implements hubLanguage: the SDK `dotnet --version` names in dir.
++// callerToolchain implements hubToolchain: the SDK `dotnet --version` names in dir.
+ // Its root is the directory that holds the sdk directory `dotnet --list-sdks` lists.
+-func (dotnetHub) callerToolchain(ctx context.Context, dir string) (farmwire.Toolchain, string, error) {
+-	version, err := runToolchain(ctx, dir, farmwire.LanguageDotnet.Program(), "--version")
++func (dotnetSDKToolchain) callerToolchain(ctx context.Context, language farmwire.Language, program, dir string) (farmwire.Toolchain, string, error) {
++	version, err := runToolchain(ctx, dir, program, "--version")
+ 	if err != nil {
+ 		return farmwire.Toolchain{}, "", err
+ 	}
+ 	version = strings.TrimSpace(version)
+-	sdks, err := runToolchain(ctx, dir, farmwire.LanguageDotnet.Program(), "--list-sdks")
++	sdks, err := runToolchain(ctx, dir, program, "--list-sdks")
+ 	if err != nil {
+ 		return farmwire.Toolchain{}, "", err
+ 	}
+@@ -109,30 +119,69 @@ func (dotnetHub) callerToolchain(ctx context.Context, dir string) (farmwire.Tool
+ 	if !ok {
+ 		return farmwire.Toolchain{}, "", fmt.Errorf("farmlisten: `dotnet --list-sdks` printed %q, which names no SDK %s", sdks, version)
+ 	}
+-	return farmwire.Toolchain{Language: farmwire.LanguageDotnet, Version: version}, root, nil
++	return farmwire.Toolchain{Language: language, Version: version}, root, nil
+ }
+ 
+-// keepsDistributionEntry implements hubLanguage.
++// keepsDistributionEntry implements hubToolchain.
+ // Of the SDKs in the sdk directory, only the one of toolchain's version travels.
+-func (dotnetHub) keepsDistributionEntry(toolchain farmwire.Toolchain) func(string) bool {
++func (dotnetSDKToolchain) keepsDistributionEntry(toolchain farmwire.Toolchain) func(string) bool {
+ 	return func(name string) bool {
+ 		dir, base := path.Split(name)
+ 		return dir != dotnetSDKDirName+"/" || base == toolchain.Version
+ 	}
+ }
+ 
+-// program implements hubLanguage: the dotnet program on PATH.
+-func (dotnetHub) program(string) string {
++// dependencyProgram implements hubToolchain: the dotnet program on PATH.
++func (dotnetSDKToolchain) dependencyProgram(string) string {
+ 	return ""
+ }
+ 
++// noDependencies is the dependency kind of a language whose worktree names no dependency.
++type noDependencies struct{}
++
++// worktreeDependencies implements hubDependencies: none.
++func (noDependencies) worktreeDependencies(string) ([]farmwire.Dependency, error) {
++	return nil, nil
++}
++
++// archive implements hubDependencies: a language that keeps no dependency cache has none to send.
++func (noDependencies) archive(_ context.Context, source DependencySource, missing []farmwire.Dependency) (*DependencyArchive, error) {
++	return nil, fmt.Errorf("farmlisten: the %s language keeps no dependency cache, so %s cannot be sent", source.Language, dependencyNames(missing))
++}
++
++// goSumDependencies is the dependency kind of the Go module versions a go.sum names.
++type goSumDependencies struct{}
++
++// worktreeDependencies implements hubDependencies: the module versions of the go.sum at the worktree's root.
++func (goSumDependencies) worktreeDependencies(root string) ([]farmwire.Dependency, error) {
++	return worktreeModules(root)
++}
++
++// archive implements hubDependencies: the module cache files of the modules.
++func (goSumDependencies) archive(ctx context.Context, source DependencySource, missing []farmwire.Dependency) (*DependencyArchive, error) {
++	return source.moduleArchive(ctx, missing)
++}
++
++// nugetLockDependencies is the dependency kind of the NuGet packages a worktree's lock and assets files name.
++type nugetLockDependencies struct{}
++
++// worktreeDependencies implements hubDependencies: the NuGet packages of the worktree's lock and assets files.
++func (nugetLockDependencies) worktreeDependencies(root string) ([]farmwire.Dependency, error) {
++	return worktreePackages(root)
++}
++
++// archive implements hubDependencies: the global packages folder files of the packages.
++func (nugetLockDependencies) archive(ctx context.Context, source DependencySource, missing []farmwire.Dependency) (*DependencyArchive, error) {
++	return source.packageArchive(ctx, missing)
++}
++
+ // DependencyProgram returns the toolchain program that finds and fetches the dependencies of language.
+-// goBinary is the call's own go binary, which a Go run uses.
++// language is a farm language of languages, and goBinary is the call's own go binary, which a Go run uses.
+ // An empty result names the language's program on PATH, as it does for a language no farm runs.
+-func DependencyProgram(language farmwire.Language, goBinary string) string {
+-	row, err := hubLanguageOf(language)
++func DependencyProgram(languages langtable.Table, language farmwire.Language, goBinary string) string {
++	row, err := hubLanguageOf(languages, language)
+ 	if err != nil {
+ 		return ""
+ 	}
+-	return row.program(goBinary)
++	return row.toolchain.dependencyProgram(goBinary)
+ }
+diff --git a/internal/farmlisten/language_test.go b/internal/farmlisten/language_test.go
+new file mode 100644
+index 000000000..9f3d52b3e
+--- /dev/null
++++ b/internal/farmlisten/language_test.go
+@@ -0,0 +1,25 @@
++// language_test.go covers that the hub side's kind registries hold an entry for every kind the language table declares.
++
++package farmlisten
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestKindRegistries_CoverEveryDeclaredKind(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	for _, kind := range langtable.ToolchainKinds() {
++		if _, ok := hubToolchains[kind]; !ok {
++			t.Errorf("hubToolchains has no entry for the toolchain kind %s; want one for each declared kind", kind)
++		}
++	}
++	for _, kind := range langtable.DependencyKinds() {
++		if _, ok := hubDependencyKinds[kind]; !ok {
++			t.Errorf("hubDependencyKinds has no entry for the dependency kind %s; want one for each declared kind", kind)
++		}
++	}
++}
+diff --git a/internal/farmlisten/provision.go b/internal/farmlisten/provision.go
+index dde300c08..0e898679f 100644
+--- a/internal/farmlisten/provision.go
++++ b/internal/farmlisten/provision.go
+@@ -17,6 +17,7 @@ import (
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ )
+ 
+@@ -52,13 +53,14 @@ func (p Provision) extraToolchains() []farmwire.Toolchain {
+ }
+ 
+ // CallerToolchain returns this machine's toolchain of language as it resolves in the directory dir.
++// language is a farm language of languages.
+ // It also returns the root of the toolchain's distribution.
+ // An empty dir is the directory of this process.
+-// The Go toolchain is the one `go env GOVERSION GOROOT` names.
+-// The .NET toolchain is the SDK `dotnet --version` names, which honours the global.json of dir.
++// The go-env toolchain is the one `go env GOVERSION GOROOT` names.
++// The dotnet-sdk toolchain is the SDK `dotnet --version` names, which honours the global.json of dir.
+ // Its root is the directory that holds the sdk directory `dotnet --list-sdks` lists.
+-func CallerToolchain(ctx context.Context, language farmwire.Language, dir string) (farmwire.Toolchain, string, error) {
+-	row, err := hubLanguageOf(language)
++func CallerToolchain(ctx context.Context, languages langtable.Table, language farmwire.Language, dir string) (farmwire.Toolchain, string, error) {
++	row, err := hubLanguageOf(languages, language)
+ 	if err != nil {
+ 		return farmwire.Toolchain{}, "", err
+ 	}
+@@ -141,7 +143,7 @@ func (h *hub) provision(held *heldFarm, hello farmwire.Hello) {
+ 	for _, distribution := range sent {
+ 		logger.Info("farmlisten: sending a farm this machine's toolchain distribution", "machine", held.farm.Machine,
+ 			"language", distribution.Toolchain.Language, "version", distribution.Toolchain.Version, "root", distribution.Root)
+-		if err := writeToolchainRoot(farmwire.NewToolchainWriter(held.conn), distribution.Toolchain, distribution.Root); err != nil {
++		if err := writeToolchainRoot(farmwire.NewToolchainWriter(held.conn), h.opts.Languages, distribution.Toolchain, distribution.Root); err != nil {
+ 			logger.Warn("farmlisten: a farm got no whole toolchain distribution, and its connection is closed",
+ 				"machine", held.farm.Machine, "err", err)
+ 			held.conn.Close()
+@@ -158,14 +160,14 @@ func (h *hub) provision(held *heldFarm, hello farmwire.Hello) {
+ // A .NET distribution travels with the SDK of toolchain's version alone of its sdk directory's SDKs.
+ // Every symbolic link is resolved: its target's content travels under the link's own name.
+ // It refuses a link that leads back to a directory it is within, whose stream would never end.
+-// It refuses a toolchain of a language no farm runs.
+-func writeToolchainRoot(w io.Writer, toolchain farmwire.Toolchain, root string) error {
+-	row, err := hubLanguageOf(toolchain.Language)
++// It refuses a toolchain of a language that languages gives no farm block.
++func writeToolchainRoot(w io.Writer, languages langtable.Table, toolchain farmwire.Toolchain, root string) error {
++	row, err := hubLanguageOf(languages, toolchain.Language)
+ 	if err != nil {
+ 		return err
+ 	}
+ 	archive := tar.NewWriter(w)
+-	if err := writeTree(archive, root, "", nil, row.keepsDistributionEntry(toolchain)); err != nil {
++	if err := writeTree(archive, root, "", nil, row.toolchain.keepsDistributionEntry(toolchain)); err != nil {
+ 		return err
+ 	}
+ 	return archive.Close()
+diff --git a/internal/farmlisten/provision_caller_test.go b/internal/farmlisten/provision_caller_test.go
+index 19f309a6f..8ced075f5 100644
+--- a/internal/farmlisten/provision_caller_test.go
++++ b/internal/farmlisten/provision_caller_test.go
+@@ -12,6 +12,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmlisten"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -31,7 +32,7 @@ func TestCallerToolchain(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 
+-			toolchain, root, err := farmlisten.CallerToolchain(context.Background(), tt.language, "")
++			toolchain, root, err := farmlisten.CallerToolchain(context.Background(), langtable.Shipped(), tt.language, "")
+ 
+ 			if err != nil {
+ 				t.Fatal(err)
+diff --git a/internal/farmlisten/provision_frames_test.go b/internal/farmlisten/provision_frames_test.go
+index 1c634e820..27ff10b32 100644
+--- a/internal/farmlisten/provision_frames_test.go
++++ b/internal/farmlisten/provision_frames_test.go
+@@ -14,6 +14,7 @@ import (
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -63,7 +64,7 @@ func TestProvisionSendsEachToolchainDistributionTheFarmLacks(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	goToolchain := farmwire.Toolchain{Language: farmwire.LanguageGo, Version: "go1.99.0"}
+-	dotnetToolchain := farmwire.Toolchain{Language: farmwire.LanguageDotnet, Version: "10.0.115"}
++	dotnetToolchain := farmwire.Toolchain{Language: "dotnet", Version: "10.0.115"}
+ 	tests := []struct {
+ 		name string
+ 		held []farmwire.Toolchain
+@@ -107,7 +108,7 @@ func TestProvisionSendsEachToolchainDistributionTheFarmLacks(t *testing.T) {
+ 					}
+ 				}
+ 			}()
+-			h := newHub(Options{Provision: Provision{
++			h := newHub(Options{Languages: langtable.Shipped(), Provision: Provision{
+ 				Toolchain: goToolchain, Root: goRoot,
+ 				Extras: []ExtraToolchain{{Toolchain: dotnetToolchain, Root: dotnetRoot}},
+ 			}}, State{})
+diff --git a/internal/farmlisten/provision_test.go b/internal/farmlisten/provision_test.go
+index 2d99e85e2..241406b2b 100644
+--- a/internal/farmlisten/provision_test.go
++++ b/internal/farmlisten/provision_test.go
+@@ -15,13 +15,14 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmlisten"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+ func TestSendsToolchain(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	goLanguage, dotnet := farmwire.LanguageGo, farmwire.LanguageDotnet
++	goLanguage, dotnet := farmwire.LanguageGo, farmwire.Language("dotnet")
+ 	held := farmwire.Hello{Toolchains: []farmwire.Toolchain{
+ 		{Language: goLanguage, Version: "go1.26"},
+ 		{Language: goLanguage, Version: "go1.25.4"},
+@@ -138,7 +139,7 @@ func TestWriteToolchainRoot(t *testing.T) {
+ 		mustDo(t, os.Symlink("go", filepath.Join(root, "bin", "gofmt")))
+ 
+ 		var stream bytes.Buffer
+-		mustDo(t, farmlisten.WriteToolchainRoot(&stream, goToolchain, root))
++		mustDo(t, farmlisten.WriteToolchainRoot(&stream, langtable.Shipped(), goToolchain, root))
+ 
+ 		want := []entry{
+ 			{"bin/", tar.TypeDir, ""},
+@@ -164,7 +165,7 @@ func TestWriteToolchainRoot(t *testing.T) {
+ 		mustDo(t, os.WriteFile(filepath.Join(root, "sdk", "9.0.100", "b"), []byte("left out"), 0o644))
+ 
+ 		var stream bytes.Buffer
+-		mustDo(t, farmlisten.WriteToolchainRoot(&stream, farmwire.Toolchain{Language: farmwire.LanguageDotnet, Version: "10.0.115"}, root))
++		mustDo(t, farmlisten.WriteToolchainRoot(&stream, langtable.Shipped(), farmwire.Toolchain{Language: "dotnet", Version: "10.0.115"}, root))
+ 
+ 		want := []entry{
+ 			{"dotnet", tar.TypeReg, "host"},
+@@ -185,7 +186,7 @@ func TestWriteToolchainRoot(t *testing.T) {
+ 		mustDo(t, os.MkdirAll(filepath.Join(root, "misc"), 0o755))
+ 		mustDo(t, os.Symlink("..", filepath.Join(root, "misc", "loop")))
+ 
+-		err := farmlisten.WriteToolchainRoot(io.Discard, goToolchain, root)
++		err := farmlisten.WriteToolchainRoot(io.Discard, langtable.Shipped(), goToolchain, root)
+ 
+ 		if err == nil || !strings.Contains(err.Error(), "leads back to") {
+ 			t.Errorf("WriteToolchainRoot() error = %v; want a refusal of the loop", err)
+diff --git a/internal/farmlisten/run.go b/internal/farmlisten/run.go
+index b2b030ebc..57519aa0a 100644
+--- a/internal/farmlisten/run.go
++++ b/internal/farmlisten/run.go
+@@ -16,6 +16,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gaterun"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ )
+@@ -35,6 +36,8 @@ type Options struct {
+ 	Paths Paths
+ 	// Provision is what the hub's runs need on a farm, which every farm that connects is told.
+ 	Provision Provision
++	// Languages is the language table whose farm blocks say how each toolchain distribution the listener sends travels.
++	Languages langtable.Table
+ 	// Binaries is the directory that keeps the farm server binaries a pairing of the hub named.
+ 	// Each is kept under its SHA-256 in hex.
+ 	// The bootstrap request is answered from it; empty answers none.
+diff --git a/internal/farmserve/apt_integration_linux_test.go b/internal/farmserve/apt_integration_linux_test.go
+index 0928ba728..dbbaf194b 100644
+--- a/internal/farmserve/apt_integration_linux_test.go
++++ b/internal/farmserve/apt_integration_linux_test.go
+@@ -168,7 +168,7 @@ func TestProvisionInstallsTheLanguagesPackagesAndRefusesAToolStillBelowTheFloor(
+ 		{"AGitBelowTheFloorWithNoPackageTool", "git version 2.40.1", "tmux 3.6a", farmwire.Provision{Packages: []string{"jq"}},
+ 			true, "the farm's git fails lym's floor, and the farm has no package tool: ", nil},
+ 		{"ADotnetCallerInstallsItsRuntimeLibraries", "git version 2.53.0", "tmux 3.6a",
+-			farmwire.Provision{Toolchain: farmwire.Toolchain{Language: farmwire.LanguageDotnet}, Packages: []string{"jq"}},
++			farmwire.Provision{Toolchain: farmwire.Toolchain{Language: farmwire.Language("dotnet")}, Packages: []string{"jq"}},
+ 			false, "", []string{"jq", "libunwind8", "libicu-dev"}},
+ 	}
+ 	for _, tt := range tests {
+diff --git a/internal/farmserve/dependencies.go b/internal/farmserve/dependencies.go
+index 1e7b9f4ce..01313f2c2 100644
+--- a/internal/farmserve/dependencies.go
++++ b/internal/farmserve/dependencies.go
+@@ -15,6 +15,7 @@ import (
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/langtable"
+ )
+ 
+ // stagedDependenciesName is the directory, under a run's temporary directory, for unpacking the run's dependency stream.
+@@ -34,6 +35,9 @@ func receiveDependencies(stream io.Reader, size int64, staging, cache string, na
+ 	if !ok {
+ 		return fmt.Errorf("%q is no language the farm runs", name)
+ 	}
++	if lang.farm.Dependencies == langtable.DependenciesNone {
++		return fmt.Errorf("%q keeps no dependency cache, so it takes no dependency stream", name)
++	}
+ 	counted := &countingReader{reader: io.LimitReader(stream, size)}
+ 	if err := os.Mkdir(staging, 0o700); err != nil {
+ 		return err
+@@ -71,10 +75,10 @@ func receiveDependencies(stream io.Reader, size int64, staging, cache string, na
+ 			return err
+ 		}
+ 		relative = filepath.ToSlash(relative)
+-		if !name.IsDependencyFile(relative) {
++		if !lang.layout.IsDependencyFile(relative) {
+ 			return fmt.Errorf("%q is no %s dependency file", relative, name)
+ 		}
+-		if name.IsHeldMarker(relative) {
++		if lang.layout.IsHeldMarker(relative) {
+ 			markers = append(markers, relative)
+ 			return nil
+ 		}
+diff --git a/internal/farmserve/dependencies_test.go b/internal/farmserve/dependencies_test.go
+index 578291f69..6f63af901 100644
+--- a/internal/farmserve/dependencies_test.go
++++ b/internal/farmserve/dependencies_test.go
+@@ -97,11 +97,11 @@ func TestReceiveDependencies(t *testing.T) {
+ 				mustDo(t, os.Symlink(elsewhere, filepath.Join(download, "example.com")))
+ 				return elsewhere
+ 			}},
+-		{name: "ANuGetPackageFileIsInstalledAtTheSamePath", language: farmwire.LanguageDotnet,
++		{name: "ANuGetPackageFileIsInstalledAtTheSamePath", language: farmwire.Language("dotnet"),
+ 			files: map[string]string{dllFile: "dll"}, wantFiles: map[string]string{dllFile: "dll"}},
+-		{name: "ANuGetPackageWithItsMarkerIsInstalledWhole", language: farmwire.LanguageDotnet,
++		{name: "ANuGetPackageWithItsMarkerIsInstalledWhole", language: farmwire.Language("dotnet"),
+ 			files: map[string]string{dllFile: "dll", marker: "{}"}, wantFiles: map[string]string{dllFile: "dll", marker: "{}"}},
+-		{name: "ANuGetPackageWhoseOtherFilesFailToInstallIsNotMarkedWhole", language: farmwire.LanguageDotnet,
++		{name: "ANuGetPackageWhoseOtherFilesFailToInstallIsNotMarkedWhole", language: farmwire.Language("dotnet"),
+ 			files: map[string]string{dllFile: "dll", marker: "{}"}, wantErr: "is no directory", wantAbsent: marker,
+ 			prepare: func(t *testing.T, cache string) string {
+ 				blocker := filepath.Join(cache, "newtonsoft.json", "13.0.3", "lib")
+@@ -109,10 +109,10 @@ func TestReceiveDependencies(t *testing.T) {
+ 				mustDo(t, os.WriteFile(blocker, []byte("a file where the directory belongs"), 0o644))
+ 				return ""
+ 			}},
+-		{name: "ANuGetPathWithAnUpperCaseIdIsRefused", language: farmwire.LanguageDotnet,
++		{name: "ANuGetPathWithAnUpperCaseIdIsRefused", language: farmwire.Language("dotnet"),
+ 			files:   map[string]string{"Newtonsoft.Json/13.0.3/lib/x.dll": "dll"},
+ 			wantErr: `"Newtonsoft.Json/13.0.3/lib/x.dll" is no dotnet dependency file`, wantAbsent: "Newtonsoft.Json"},
+-		{name: "AnOwnerExecutableFileIsInstalledExecutableForEveryUser", language: farmwire.LanguageDotnet,
++		{name: "AnOwnerExecutableFileIsInstalledExecutableForEveryUser", language: farmwire.Language("dotnet"),
+ 			files: map[string]string{"tool.pkg/1.0.0/tools/run": "#!/bin/sh"}, executable: "tool.pkg/1.0.0/tools/run",
+ 			wantFiles:  map[string]string{"tool.pkg/1.0.0/tools/run": "#!/bin/sh"},
+ 			wantModeOf: "tool.pkg/1.0.0/tools/run", wantMode: 0o755},
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index 014dc4183..7c32bcb57 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -140,9 +140,12 @@
+ //
+ // # Languages
+ //
+-// The farm runs Go and .NET, each behind one language seam.
+-// A language owns four parts:
+-// the form of its toolchain distribution, its caches in the RAM root, its dependency cache and the settings its runs get.
++// The farm runs each row of the language table built into its own binary that owns a farm block.
++// The block names the form of the toolchain's versions, its program's path in a distribution and the run settings.
++// It also names the added Go flags, whether a run prebuilds, the system packages, a toolchain kind and a dependency kind.
++// The toolchain kind owns its caches in the RAM root and the settings it derives at run time.
++// .NET's DOTNET_ROOT is one, resolved from the program the run uses.
++// The dependency kind owns the dependency cache, the settings that point a run at it and the walk of its items.
+ // Go's toolchain is a Go distribution with its go binary at `bin/go`.
+ // Its version is a release as `go env GOVERSION` prints it.
+ // Its caches are the build cache and the module cache, and its dependency cache is the module cache's download directory.
+diff --git a/internal/farmserve/dotnet.go b/internal/farmserve/dotnet.go
+index 49eb05bf5..d9e10623a 100644
+--- a/internal/farmserve/dotnet.go
++++ b/internal/farmserve/dotnet.go
+@@ -1,4 +1,5 @@
+-// dotnet.go is the .NET language of the farm: its SDKs, its NuGet global packages folder and its run settings.
++// dotnet.go holds the farm's code for the dotnet-sdk toolchain kind and the nuget-lock dependency kind:
++// the root a .NET host needs, and the NuGet global packages folder.
+ 
+ package farmserve
+ 
+@@ -6,109 +7,64 @@ import (
+ 	"errors"
+ 	"io/fs"
+ 	"path/filepath"
+-	"regexp"
+ 
+-	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ )
+ 
+-// dotnetVersionPattern is the form of a .NET SDK version the server keeps a distribution of.
+-// It matches a version as `dotnet --version` prints it, a preview's label included.
+-var dotnetVersionPattern = regexp.MustCompile(`^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$`)
++// dotnetSDKToolchain is a .NET SDK, whose host needs the root of its distribution.
++type dotnetSDKToolchain struct{}
+ 
+-// The OS packages of the libraries the .NET runtime loads on Linux that a farm distribution may lack.
+-const (
+-	// libunwindPackage holds the unwinder that the runtime of a distribution built from source links against.
+-	libunwindPackage = "libunwind8"
+-	// icuPackage brings the release's ICU library, which the runtime's globalization loads.
+-	// The library's own package carries ICU's version in its name, which differs per release;
+-	// this package's name is the same on every Debian and Ubuntu release.
+-	icuPackage = "libicu-dev"
+-)
+-
+-// dotnetLanguage is the .NET language of the farm.
+-type dotnetLanguage struct{}
+-
+-// validVersion implements language.
+-func (dotnetLanguage) validVersion(version string) bool {
+-	return dotnetVersionPattern.MatchString(version)
++// cacheDirNames implements serverToolchain: a .NET SDK keeps no cache of its own in the RAM root.
++func (dotnetSDKToolchain) cacheDirNames() []string {
++	return nil
+ }
+ 
+-// binaryIn implements language: the host program at the distribution's root.
+-func (dotnetLanguage) binaryIn(root string) string {
+-	return filepath.Join(root, farmwire.LanguageDotnet.Program())
++// settings implements serverToolchain: DOTNET_ROOT, the directory of the host program the run uses.
++// A host program on PATH is often a link into its distribution, whose directory is the root the host needs.
++func (dotnetSDKToolchain) settings(_, toolchain string) []string {
++	resolved, err := filepath.EvalSymlinks(toolchain)
++	if err != nil {
++		resolved = toolchain
++	}
++	return []string{"DOTNET_ROOT=" + filepath.Dir(resolved)}
+ }
+ 
+-// prebuilds implements language: a .NET run builds nothing ahead of its commands.
+-func (dotnetLanguage) prebuilds() bool {
+-	return false
++// cacheItems implements serverToolchain: none.
++func (dotnetSDKToolchain) cacheItems(string) ([]cacheItem, error) {
++	return nil, nil
+ }
+ 
+-// pathProgram implements language.
+-func (dotnetLanguage) pathProgram() string {
+-	return farmwire.LanguageDotnet.Program()
+-}
++// nugetLockDependencies is the dependency kind of NuGet packages, kept in a global packages folder in the RAM root.
++type nugetLockDependencies struct{}
+ 
+-// cacheDirNames implements language: the NuGet global packages folder.
+-func (dotnetLanguage) cacheDirNames() []string {
++// cacheDirNames implements serverDependencies: the NuGet global packages folder.
++func (nugetLockDependencies) cacheDirNames() []string {
+ 	return []string{lymdirs.FarmNuGetPackagesDirName}
+ }
+ 
+-// dependencyCache implements language: the NuGet global packages folder.
+-func (dotnetLanguage) dependencyCache(root string) string {
++// cache implements serverDependencies: the NuGet global packages folder.
++func (nugetLockDependencies) cache(root string) string {
+ 	return filepath.Join(root, lymdirs.FarmNuGetPackagesDirName)
+ }
+ 
+-// cachePath implements language: a package file lies in the global packages folder as the caller names it.
+-func (dotnetLanguage) cachePath(name string) string {
++// cachePath implements serverDependencies: a package file lies in the global packages folder as the caller names it.
++func (nugetLockDependencies) cachePath(name string) string {
+ 	return name
+ }
+ 
+-// runSettings implements language.
++// settings implements serverDependencies.
+ // Packages come from the global packages folder in the RAM root, which every run shares;
+ // a restore that needs one it lacks reaches for a feed, which the run's network does not reach.
+-// The CLI's home, NuGet's other caches and the SDK's first-run files stay in the run.
+-// No telemetry, notice or developer certificate step runs.
+-// A build node ends with its build, so none outlives a command.
+-func (d dotnetLanguage) runSettings(home, temp, root, toolchain string) []string {
+-	// A host program on PATH is often a link into its distribution, whose directory is the root the host needs.
+-	resolved, err := filepath.EvalSymlinks(toolchain)
+-	if err != nil {
+-		resolved = toolchain
+-	}
+-	return []string{
+-		"DOTNET_ROOT=" + filepath.Dir(resolved),
+-		"DOTNET_CLI_HOME=" + home,
+-		"NUGET_PACKAGES=" + d.dependencyCache(root),
+-		"NUGET_HTTP_CACHE_PATH=" + filepath.Join(temp, "nuget-http"),
+-		"NUGET_PLUGINS_CACHE_PATH=" + filepath.Join(temp, "nuget-plugins"),
+-		"DOTNET_CLI_TELEMETRY_OPTOUT=1",
+-		"DOTNET_NOLOGO=1",
+-		"DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1",
+-		"DOTNET_GENERATE_ASPNET_CERTIFICATE=false",
+-		"DOTNET_ADD_GLOBAL_TOOLS_TO_PATH=false",
+-		"DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=1",
+-		"DOTNET_MULTILEVEL_LOOKUP=0",
+-		"MSBUILDDISABLENODEREUSE=1",
+-	}
+-}
+-
+-// goFlags implements language: a .NET run sets none.
+-func (dotnetLanguage) goFlags() []string {
+-	return nil
+-}
+-
+-// systemPackages implements language: the unwinder and ICU, without which `dotnet` fails as it starts.
+-func (dotnetLanguage) systemPackages() []string {
+-	return []string{libunwindPackage, icuPackage}
++func (d nugetLockDependencies) settings(root string) []string {
++	return []string{"NUGET_PACKAGES=" + d.cache(root)}
+ }
+ 
+-// cacheItems implements language: each package version of the global packages folder is one item.
++// cacheItems implements serverDependencies: each package version of the global packages folder is one item.
+ // It lies two levels down, under the package's id.
+ // Any other file there is one item.
+ // An item's last use is when its version directory was made, since NuGet marks no later use of it.
+-func (d dotnetLanguage) cacheItems(root string) ([]cacheItem, error) {
+-	dir := d.dependencyCache(root)
++func (d nugetLockDependencies) cacheItems(root string) ([]cacheItem, error) {
++	dir := d.cache(root)
+ 	var items []cacheItem
+ 	err := filepath.WalkDir(dir, func(path string, entry fs.DirEntry, err error) error {
+ 		if errors.Is(err, fs.ErrNotExist) {
+diff --git a/internal/farmserve/export_test.go b/internal/farmserve/export_test.go
+index cd0d648a4..f45a46d86 100644
+--- a/internal/farmserve/export_test.go
++++ b/internal/farmserve/export_test.go
+@@ -3,19 +3,28 @@
+ 
+ package farmserve
+ 
+-import "context"
++import (
++	"context"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++)
+ 
+ var (
+ 	ProvisionPackages     = provisionPackages
+ 	PackagesToInstall     = packagesToInstall
+ 	ValidPackageName      = validPackageName
+-	ValidGoVersion        = validGoVersion
+ 	AptUpdateArgs         = aptUpdateArgs
+ 	AptInstallArgs        = aptInstallArgs
+ 	AptEnv                = aptEnv
+ 	ReadInstalledPackages = readInstalledPackages
+ )
+ 
++// ValidGoVersion reports whether version is a Go release the server keeps a distribution of.
++func ValidGoVersion(version string) bool {
++	lang, _ := languageOf(farmwire.LanguageGo)
++	return lang.validVersion(version)
++}
++
+ // NamesHeldLock reports whether an apt-get answer of stdout and stderr names a held lock, as the installer reads it.
+ func NamesHeldLock(stdout, stderr string) bool {
+ 	return namesHeldLock(aptAnswer{stdout: stdout, stderr: stderr})
+diff --git a/internal/farmserve/findtoolchain_test.go b/internal/farmserve/findtoolchain_test.go
+index 281440a89..92a85d72e 100644
+--- a/internal/farmserve/findtoolchain_test.go
++++ b/internal/farmserve/findtoolchain_test.go
+@@ -19,7 +19,7 @@ func TestFindToolchain(t *testing.T) {
+ 		return farmwire.Toolchain{Language: farmwire.LanguageGo, Version: version}
+ 	}
+ 	dotnetToolchain := func(version string) farmwire.Toolchain {
+-		return farmwire.Toolchain{Language: farmwire.LanguageDotnet, Version: version}
++		return farmwire.Toolchain{Language: "dotnet", Version: version}
+ 	}
+ 	tests := []struct {
+ 		name      string
+@@ -27,19 +27,19 @@ func TestFindToolchain(t *testing.T) {
+ 		// kept is the slash path, below the toolchain parent, of the program the test makes; empty makes none.
+ 		kept string
+ 		// wantLanguage is the language returned for a kept program.
+-		wantLanguage language
++		wantLanguage *language
+ 		// wantRefusal are the texts the refusal holds; none means the kept program is returned.
+ 		wantRefusal []string
+ 	}{
+ 		{"AGoVersionTheFarmLacks", goToolchain("go1.99.0"), "", nil, []string{"the farm holds no go go1.99.0", "way forward"}},
+ 		{"AGoVersionThatIsNoRelease", goToolchain("devel go1.27-x"), "", nil,
+ 			[]string{`"devel go1.27-x" is no go release the farm keeps`, "way forward"}},
+-		{"AKeptGoVersion", goToolchain("go1.99.0"), "lymfarm-go/go1.99.0/bin/go", goLanguage{}, nil},
++		{"AKeptGoVersion", goToolchain("go1.99.0"), "lymfarm-go/go1.99.0/bin/go", mustLanguage(t, farmwire.LanguageGo), nil},
+ 		{"ADotnetVersionTheFarmLacks", dotnetToolchain("8.0.100"), "", nil,
+ 			[]string{"the farm holds no dotnet 8.0.100", "way forward"}},
+ 		{"ADotnetVersionThatIsNoRelease", dotnetToolchain("8.0"), "", nil,
+ 			[]string{`"8.0" is no dotnet release the farm keeps`, "way forward"}},
+-		{"AKeptDotnetVersion", dotnetToolchain("8.0.100"), "lymfarm-dotnet/8.0.100/dotnet", dotnetLanguage{}, nil},
++		{"AKeptDotnetVersion", dotnetToolchain("8.0.100"), "lymfarm-dotnet/8.0.100/dotnet", mustLanguage(t, "dotnet"), nil},
+ 		{"ALanguageTheFarmDoesNotRun", farmwire.Toolchain{Language: "python", Version: "3.12.0"}, "", nil,
+ 			[]string{`"python" is no language the farm runs`, "way forward"}},
+ 	}
+diff --git a/internal/farmserve/golang.go b/internal/farmserve/golang.go
+index 76487ab14..f416f9b03 100644
+--- a/internal/farmserve/golang.go
++++ b/internal/farmserve/golang.go
+@@ -1,4 +1,5 @@
+-// golang.go is the Go language of the farm: its distributions, its build and module caches and its run settings.
++// golang.go holds the farm's code for the go-env toolchain kind and the go-sum dependency kind:
++// the build cache, the module cache and the settings that point a run at them.
+ 
+ package farmserve
+ 
+@@ -7,105 +8,62 @@ import (
+ 	"io/fs"
+ 	"path"
+ 	"path/filepath"
+-	"regexp"
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ )
+ 
+-// goVersionPattern is the form of a Go version the server keeps a distribution of.
+-// It matches a release as `go env GOVERSION` prints it.
+-var goVersionPattern = regexp.MustCompile(`^go[0-9]+(\.[0-9]+){0,2}((rc|beta)[0-9]+)?$`)
++// goEnvToolchain is the Go toolchain `go env` describes, with its build cache in the RAM root.
++type goEnvToolchain struct{}
+ 
+-// runGoFlags are appended to the GOFLAGS of every build and command of a Go run.
+-// They keep module mode read-only, so no run rewrites its tree's go.mod or go.sum.
+-var runGoFlags = []string{"-mod=readonly"}
+-
+-// validGoVersion reports whether version is a Go release the server keeps a distribution of.
+-func validGoVersion(version string) bool {
+-	return goVersionPattern.MatchString(version)
+-}
+-
+-// goLanguage is the Go language of the farm.
+-type goLanguage struct{}
+-
+-// validVersion implements language.
+-func (goLanguage) validVersion(version string) bool {
+-	return validGoVersion(version)
++// cacheDirNames implements serverToolchain: the build cache.
++func (goEnvToolchain) cacheDirNames() []string {
++	return []string{lymdirs.FarmGoCacheDirName}
+ }
+ 
+-// binaryIn implements language: the go binary at bin/go.
+-func (goLanguage) binaryIn(root string) string {
+-	return filepath.Join(root, "bin", farmwire.LanguageGo.Program())
++// settings implements serverToolchain.
++// The build cache sits in the RAM root, so runs of trees at different paths share it.
++func (goEnvToolchain) settings(root, _ string) []string {
++	return []string{"GOCACHE=" + filepath.Join(root, lymdirs.FarmGoCacheDirName)}
+ }
+ 
+-// prebuilds implements language: a Go run builds its program under test with go.
+-func (goLanguage) prebuilds() bool {
+-	return true
++// cacheItems implements serverToolchain: each file of the build cache.
++func (goEnvToolchain) cacheItems(root string) ([]cacheItem, error) {
++	return fileItems(filepath.Join(root, lymdirs.FarmGoCacheDirName))
+ }
+ 
+-// pathProgram implements language.
+-func (goLanguage) pathProgram() string {
+-	return farmwire.LanguageGo.Program()
+-}
++// goSumDependencies is the dependency kind of Go modules, kept in a module cache in the RAM root.
++type goSumDependencies struct{}
+ 
+-// cacheDirNames implements language: the build cache and the module cache.
+-func (goLanguage) cacheDirNames() []string {
+-	return []string{lymdirs.FarmGoCacheDirName, lymdirs.FarmGoModCacheDirName}
++// cacheDirNames implements serverDependencies: the module cache.
++func (goSumDependencies) cacheDirNames() []string {
++	return []string{lymdirs.FarmGoModCacheDirName}
+ }
+ 
+-// dependencyCache implements language: the module cache.
+-func (goLanguage) dependencyCache(root string) string {
++// cache implements serverDependencies: the module cache.
++func (goSumDependencies) cache(root string) string {
+ 	return filepath.Join(root, lymdirs.FarmGoModCacheDirName)
+ }
+ 
+-// cachePath implements language: a module file lies in the module cache's download directory.
+-func (goLanguage) cachePath(name string) string {
++// cachePath implements serverDependencies: a module file lies in the module cache's download directory.
++func (goSumDependencies) cachePath(name string) string {
+ 	return path.Join(farmwire.ModuleDownloadDir, name)
+ }
+ 
+-// runSettings implements language.
+-// The Go caches sit in the RAM root, so runs of trees at different paths share them.
+-// Modules come from the module cache alone, served as a file proxy, with no checksum database and no other toolchain.
+-// GOTMPDIR stays unset: `t.TempDir` prefers it over TMPDIR,
+-// so a test that points TMPDIR elsewhere would find its temp directories outside it, unlike on a local run.
+-// The go command's own temp files follow TMPDIR, which names the run's temp directory.
+-func (g goLanguage) runSettings(_, _, root, _ string) []string {
+-	moduleCache := g.dependencyCache(root)
++// settings implements serverDependencies.
++// Modules come from the module cache alone, served as a file proxy.
++func (g goSumDependencies) settings(root string) []string {
++	moduleCache := g.cache(root)
+ 	return []string{
+-		// No go env file, of the caller's or of this machine, sets a Go setting.
+-		"GOENV=off",
+-		"GOCACHE=" + filepath.Join(root, lymdirs.FarmGoCacheDirName),
+ 		"GOMODCACHE=" + moduleCache,
+ 		"GOPROXY=file://" + filepath.Join(moduleCache, filepath.FromSlash(farmwire.ModuleDownloadDir)),
+-		"GOSUMDB=off",
+-		"GOTOOLCHAIN=local",
+-		"GOTELEMETRY=off",
+ 	}
+ }
+ 
+-// goFlags implements language.
+-func (goLanguage) goFlags() []string {
+-	return runGoFlags
+-}
+-
+-// systemPackages implements language: a Go toolchain loads no library a farm distribution lacks.
+-func (goLanguage) systemPackages() []string {
+-	return nil
+-}
+-
+-// cacheItems implements language: each file of the build cache, and the module cache's items.
+-func (g goLanguage) cacheItems(root string) ([]cacheItem, error) {
+-	items, err := fileItems(filepath.Join(root, lymdirs.FarmGoCacheDirName))
+-	if err != nil {
+-		return nil, err
+-	}
+-	modules, err := moduleCacheItems(g.dependencyCache(root))
+-	if err != nil {
+-		return nil, err
+-	}
+-	return append(items, modules...), nil
++// cacheItems implements serverDependencies: the module cache's items.
++func (g goSumDependencies) cacheItems(root string) ([]cacheItem, error) {
++	return moduleCacheItems(g.cache(root))
+ }
+ 
+ // moduleCacheItems returns the items of the module cache at dir:
+diff --git a/internal/farmserve/language.go b/internal/farmserve/language.go
+index 262534bea..92beb44f0 100644
+--- a/internal/farmserve/language.go
++++ b/internal/farmserve/language.go
+@@ -1,57 +1,183 @@
+-// language.go holds the farm side's language seam: what the farm keeps and sets for the runs of one language.
+-// Each language owns its toolchain's form, its shared caches in the RAM root, its dependency cache and its run settings.
++// language.go holds the farm side's language seam: what the farm keeps and sets for the runs of one farm language.
++// A farm language is a row of the server's own language table that owns a farm block.
++// The block holds what a row can say as data, and its toolchain kind and dependency kind hold the code.
++// A toolchain kind owns its caches in the RAM root and the settings it derives at run time.
++// A dependency kind owns its dependency cache, the settings that point a run at it and the walk of its items.
+ 
+ package farmserve
+ 
+ import (
+ 	"path/filepath"
++	"slices"
++	"sync"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ )
+ 
+-// language is what the farm keeps and sets for the runs of one programming language.
+-type language interface {
+-	// validVersion reports whether version is a toolchain release the farm keeps a distribution of.
+-	validVersion(version string) bool
+-	// binaryIn returns the toolchain program of the distribution whose root is root.
+-	binaryIn(root string) string
+-	// pathProgram is the toolchain program that a run naming no version looks up on the server's PATH.
+-	pathProgram() string
+-	// cacheDirNames are the directories under the RAM root that hold the language's caches, which every run shares.
++// serverToolchain is what the farm keeps and sets for one toolchain kind.
++type serverToolchain interface {
++	// cacheDirNames are the directories under the RAM root that hold the kind's caches, which every run shares.
+ 	cacheDirNames() []string
+-	// dependencyCache returns the language's dependency cache in the RAM root at root.
+-	dependencyCache(root string) string
++	// settings returns the entries the kind sets over every build and command of a run.
++	// root is the RAM root and toolchain the toolchain program the run uses.
++	settings(root, toolchain string) []string
++	// cacheItems returns the items of the kind's caches in the RAM root at root, which a trim may remove.
++	cacheItems(root string) ([]cacheItem, error)
++}
++
++// serverToolchains holds the farm's code for every toolchain kind.
++var serverToolchains = map[langtable.ToolchainKind]serverToolchain{
++	langtable.ToolchainGoEnv:     goEnvToolchain{},
++	langtable.ToolchainDotnetSDK: dotnetSDKToolchain{},
++}
++
++// serverDependencies is what the farm keeps and sets for one dependency kind.
++type serverDependencies interface {
++	// cacheDirNames are the directories under the RAM root that hold the kind's dependency cache.
++	cacheDirNames() []string
++	// cache returns the kind's dependency cache in the RAM root at root.
++	cache(root string) string
+ 	// cachePath returns where, below the dependency cache, lies the file that the dependency file root names as name.
+ 	cachePath(name string) string
+-	// runSettings returns the entries the language sets over every build and command of a run.
+-	// home and temp are the run's own, root is the RAM root and toolchain the toolchain program the run uses.
+-	// None of them points outside the run or the shared caches.
+-	runSettings(home, temp, root, toolchain string) []string
+-	// goFlags returns what is appended to GOFLAGS of every build and command of a run; nil for none.
+-	goFlags() []string
+-	// prebuilds reports whether a run of the language may ask for its program under test to be built once.
+-	// That build runs before the run's commands.
+-	prebuilds() bool
+-	// cacheItems returns the items of the language's caches in the RAM root at root, which a trim may remove.
++	// settings returns the entries the kind sets over every build and command of a run, given the RAM root.
++	settings(root string) []string
++	// cacheItems returns the items of the kind's dependency cache in the RAM root at root, which a trim may remove.
+ 	cacheItems(root string) ([]cacheItem, error)
+-	// systemPackages returns the OS packages of the libraries the language's toolchain loads at run time.
+-	// The farm installs them for a caller of the language beside the packages the caller names; nil for none.
+-	systemPackages() []string
+ }
+ 
+-// languages holds every language the farm runs.
+-var languages = map[farmwire.Language]language{
+-	farmwire.LanguageGo:     goLanguage{},
+-	farmwire.LanguageDotnet: dotnetLanguage{},
++// serverDependencyKinds holds the farm's code for every dependency kind.
++var serverDependencyKinds = map[langtable.DependencyKind]serverDependencies{
++	langtable.DependenciesNone:      noDependencies{},
++	langtable.DependenciesGoSum:     goSumDependencies{},
++	langtable.DependenciesNuGetLock: nugetLockDependencies{},
++}
++
++// language is one farm language: its farm block and the code behind its kinds.
++type language struct {
++	name         farmwire.Language
++	farm         langtable.Farm
++	toolchain    serverToolchain
++	dependencies serverDependencies
++	layout       farmwire.DependencyLayout
++}
++
++// farmLanguages returns a language for each row of table that owns a farm block, in the table's order.
++func farmLanguages(table langtable.Table) []*language {
++	var languages []*language
++	for _, name := range table.FarmLanguages() {
++		farm, _ := table.FarmOf(name)
++		languages = append(languages, &language{
++			name: farmwire.Language(name), farm: farm,
++			toolchain: serverToolchains[farm.Toolchain], dependencies: serverDependencyKinds[farm.Dependencies],
++			layout: farmwire.LayoutOf(farm.Dependencies),
++		})
++	}
++	return languages
+ }
+ 
++// servedLanguages returns the languages the server runs: those of the language table built into its own binary.
++// A caller names a language that table lacks only from a newer build, and the server refuses it.
++var servedLanguages = sync.OnceValue(func() []*language {
++	return farmLanguages(langtable.Shipped())
++})
++
+ // languageOf returns the language named name, and false for one the farm does not run.
+-func languageOf(name farmwire.Language) (language, bool) {
+-	lang, ok := languages[name]
+-	return lang, ok
++func languageOf(name farmwire.Language) (*language, bool) {
++	served := servedLanguages()
++	index := slices.IndexFunc(served, func(lang *language) bool { return lang.name == name })
++	if index < 0 {
++		return nil, false
++	}
++	return served[index], true
++}
++
++// validVersion reports whether version is a toolchain release the farm keeps a distribution of.
++func (l *language) validVersion(version string) bool {
++	return l.farm.VersionPattern.MatchString(version)
++}
++
++// binaryIn returns the toolchain program of the distribution whose root is root.
++func (l *language) binaryIn(root string) string {
++	return filepath.Join(root, filepath.FromSlash(l.farm.ProgramPath))
+ }
+ 
++// pathProgram is the toolchain program that a run naming no version looks up on the server's PATH.
++func (l *language) pathProgram() string {
++	return l.farm.Programs[0]
++}
++
++// cacheDirNames are the directories under the RAM root that hold the language's caches, which every run shares.
++func (l *language) cacheDirNames() []string {
++	return slices.Concat(l.toolchain.cacheDirNames(), l.dependencies.cacheDirNames())
++}
++
++// dependencyCache returns the language's dependency cache in the RAM root at root.
++func (l *language) dependencyCache(root string) string {
++	return l.dependencies.cache(root)
++}
++
++// cachePath returns where, below the dependency cache, lies the file that the dependency file root names as name.
++func (l *language) cachePath(name string) string {
++	return l.dependencies.cachePath(name)
++}
++
++// runSettings returns the entries the language sets over every build and command of a run.
++// home and temp are the run's own, root is the RAM root and toolchain the toolchain program the run uses.
++// None of them points outside the run or the shared caches.
++func (l *language) runSettings(home, temp, root, toolchain string) []string {
++	return slices.Concat(l.toolchain.settings(root, toolchain), l.dependencies.settings(root), l.farm.Settings(home, temp, root, toolchain))
++}
++
++// goFlags returns what is appended to GOFLAGS of every build and command of a run; empty for none.
++func (l *language) goFlags() []string {
++	return l.farm.GoFlags
++}
++
++// prebuilds reports whether a run of the language may ask for its program under test to be built once.
++// That build runs before the run's commands.
++func (l *language) prebuilds() bool {
++	return l.farm.Prebuilds
++}
++
++// cacheItems returns the items of the language's caches in the RAM root at root, which a trim may remove.
++func (l *language) cacheItems(root string) ([]cacheItem, error) {
++	items, err := l.toolchain.cacheItems(root)
++	if err != nil {
++		return nil, err
++	}
++	dependencies, err := l.dependencies.cacheItems(root)
++	if err != nil {
++		return nil, err
++	}
++	return append(items, dependencies...), nil
++}
++
++// systemPackages returns the OS packages of the libraries the language's toolchain loads at run time.
++// The farm installs them for a caller of the language beside the packages the caller names.
++func (l *language) systemPackages() []string {
++	return l.farm.SystemPackages
++}
++
++// noDependencies is the dependency kind of a language whose runs name no dependency: it keeps no dependency cache.
++type noDependencies struct{}
++
++// cacheDirNames implements serverDependencies: none.
++func (noDependencies) cacheDirNames() []string { return nil }
++
++// cache implements serverDependencies: none, so a stream of the kind finds no cache to fill.
++func (noDependencies) cache(string) string { return "" }
++
++// cachePath implements serverDependencies.
++func (noDependencies) cachePath(name string) string { return name }
++
++// settings implements serverDependencies: none.
++func (noDependencies) settings(string) []string { return nil }
++
++// cacheItems implements serverDependencies: none.
++func (noDependencies) cacheItems(string) ([]cacheItem, error) { return nil, nil }
++
+ // toolchainDir returns the directory under parent that holds the toolchain distributions of the language name.
+ func toolchainDir(parent string, name farmwire.Language) string {
+ 	return filepath.Join(parent, lymdirs.FarmToolchainDirName(string(name)))
+@@ -60,8 +186,8 @@ func toolchainDir(parent string, name farmwire.Language) string {
+ // languageCacheDirNames returns the cache directories of every language under the RAM root.
+ func languageCacheDirNames() []string {
+ 	var names []string
+-	for _, name := range farmwire.Languages() {
+-		names = append(names, languages[name].cacheDirNames()...)
++	for _, lang := range servedLanguages() {
++		names = append(names, lang.cacheDirNames()...)
+ 	}
+ 	return names
+ }
+@@ -74,13 +200,12 @@ func languageCacheDirNames() []string {
+ func missingDependencies(name farmwire.Language, root string, wanted []farmwire.Dependency) []farmwire.Dependency {
+ 	var missing []farmwire.Dependency
+ 	for _, dep := range wanted {
+-		depLanguage := dep.LanguageIn(name)
+-		lang, ok := languageOf(depLanguage)
++		lang, ok := languageOf(dep.LanguageIn(name))
+ 		if !ok {
+ 			missing = append(missing, dep)
+ 			continue
+ 		}
+-		files, ok := depLanguage.HeldFiles(dep)
++		files, ok := lang.layout.HeldFiles(dep)
+ 		if !ok {
+ 			missing = append(missing, dep)
+ 			continue
+diff --git a/internal/farmserve/language_test.go b/internal/farmserve/language_test.go
+index a744ce293..532789aa9 100644
+--- a/internal/farmserve/language_test.go
++++ b/internal/farmserve/language_test.go
+@@ -1,4 +1,5 @@
+-// language_test.go covers what each language of the farm reports as missing from its dependency cache,
++// language_test.go covers the languages the farm runs and the kind registries behind them.
++// It also covers what each language reports as missing from its dependency cache,
+ // and the environment entries it sets over a run.
+ 
+ package farmserve
+@@ -11,15 +12,66 @@ import (
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
++// mustLanguage returns the served language named name, and fails the test for one the farm does not run.
++func mustLanguage(t *testing.T, name farmwire.Language) *language {
++	t.Helper()
++	lang, ok := languageOf(name)
++	if !ok {
++		t.Fatalf("languageOf(%q) found no language; want one", name)
++	}
++	return lang
++}
++
++func TestServedLanguages_AreTheShippedRowsThatOwnAFarmBlock(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	var want []farmwire.Language
++	for _, name := range langtable.Shipped().FarmLanguages() {
++		want = append(want, farmwire.Language(name))
++	}
++	var got []farmwire.Language
++	for _, lang := range servedLanguages() {
++		got = append(got, lang.name)
++		row, _ := langtable.Shipped().Lookup(string(lang.name))
++		if row.Farm == nil || lang.farm.ProgramPath != row.Farm.ProgramPath || lang.farm.Toolchain != row.Farm.Toolchain ||
++			lang.farm.Dependencies != row.Farm.Dependencies {
++			t.Errorf("served language %q runs with the block %+v; want its shipped row's block %+v", lang.name, lang.farm, row.Farm)
++		}
++	}
++	if !slices.Equal(got, want) {
++		t.Errorf("servedLanguages() = %q; want the shipped rows that own a farm block, %q", got, want)
++	}
++	if _, ok := languageOf("none"); ok {
++		t.Errorf("languageOf(\"none\") found a language; want none, since the none row names another row's block")
++	}
++}
++
++func TestKindRegistries_CoverEveryDeclaredKind(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	for _, kind := range langtable.ToolchainKinds() {
++		if _, ok := serverToolchains[kind]; !ok {
++			t.Errorf("serverToolchains has no entry for the toolchain kind %s; want one for each declared kind", kind)
++		}
++	}
++	for _, kind := range langtable.DependencyKinds() {
++		if _, ok := serverDependencyKinds[kind]; !ok {
++			t.Errorf("serverDependencyKinds has no entry for the dependency kind %s; want one for each declared kind", kind)
++		}
++	}
++}
++
+ func TestMissingDependencies(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	const goDownloads = lymdirs.FarmGoModCacheDirName + "/cache/download/example.com/m/@v/"
+ 	const nugetDir = lymdirs.FarmNuGetPackagesDirName + "/newtonsoft.json/13.0.3/"
++	const dotnet = farmwire.Language("dotnet")
+ 	module := farmwire.Dependency{Name: "example.com/m", Version: "v1.0.0"}
+ 	metadataOnly := farmwire.Dependency{Name: "example.com/m", Version: "v1.0.0", MetadataOnly: true}
+ 	nugetPackage := farmwire.Dependency{Name: "Newtonsoft.Json", Version: "13.0.3"}
+@@ -39,21 +91,21 @@ func TestMissingDependencies(t *testing.T) {
+ 			[]farmwire.Dependency{metadataOnly}, nil},
+ 		{"AGoModuleWhoseVersionNamesAnotherDirectoryIsMissing", farmwire.LanguageGo, []string{goDownloads + "v1.0.0.mod"},
+ 			[]farmwire.Dependency{{Name: "example.com/m", Version: "../v1"}}, []farmwire.Dependency{{Name: "example.com/m", Version: "../v1"}}},
+-		{"ANuGetPackageWithItsMetadataFileIsHeld", farmwire.LanguageDotnet, []string{nugetDir + ".nupkg.metadata"},
++		{"ANuGetPackageWithItsMetadataFileIsHeld", dotnet, []string{nugetDir + ".nupkg.metadata"},
+ 			[]farmwire.Dependency{nugetPackage}, nil},
+-		{"ANuGetPackageWithoutItsMetadataFileIsMissing", farmwire.LanguageDotnet, []string{nugetDir + "lib/x.dll"},
++		{"ANuGetPackageWithoutItsMetadataFileIsMissing", dotnet, []string{nugetDir + "lib/x.dll"},
+ 			[]farmwire.Dependency{nugetPackage}, []farmwire.Dependency{nugetPackage}},
+-		{"ANuGetPackageWhoseIdNamesAnotherDirectoryIsMissing", farmwire.LanguageDotnet, nil,
++		{"ANuGetPackageWhoseIdNamesAnotherDirectoryIsMissing", dotnet, nil,
+ 			[]farmwire.Dependency{{Name: "../x", Version: "1.0.0"}}, []farmwire.Dependency{{Name: "../x", Version: "1.0.0"}}},
+ 		{"EveryDependencyOfALanguageTheFarmDoesNotRunIsMissing", "python", []string{goDownloads + "v1.0.0.mod"},
+ 			[]farmwire.Dependency{module, nugetPackage}, []farmwire.Dependency{module, nugetPackage}},
+ 		{"ADependencyThatNamesItsLanguageIsLookedUpInThatLanguagesCache", farmwire.LanguageGo,
+ 			[]string{goDownloads + "v1.0.0.mod", goDownloads + "v1.0.0.zip", nugetDir + ".nupkg.metadata"},
+-			[]farmwire.Dependency{module, {Name: "Newtonsoft.Json", Version: "13.0.3", Language: farmwire.LanguageDotnet}}, nil},
++			[]farmwire.Dependency{module, {Name: "Newtonsoft.Json", Version: "13.0.3", Language: dotnet}}, nil},
+ 		{"ADependencyThatNamesItsLanguageIsMissingWithoutItInThatLanguagesCache", farmwire.LanguageGo,
+ 			[]string{goDownloads + "v1.0.0.mod", goDownloads + "v1.0.0.zip"},
+-			[]farmwire.Dependency{module, {Name: "Newtonsoft.Json", Version: "13.0.3", Language: farmwire.LanguageDotnet}},
+-			[]farmwire.Dependency{{Name: "Newtonsoft.Json", Version: "13.0.3", Language: farmwire.LanguageDotnet}}},
++			[]farmwire.Dependency{module, {Name: "Newtonsoft.Json", Version: "13.0.3", Language: dotnet}},
++			[]farmwire.Dependency{{Name: "Newtonsoft.Json", Version: "13.0.3", Language: dotnet}}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -79,7 +131,7 @@ func TestRunSettings(t *testing.T) {
+ 	t.Parallel()
+ 	tests := []struct {
+ 		name string
+-		lang language
++		lang farmwire.Language
+ 		// viaLink says the program the settings are asked for is a symlink to the program in the distribution.
+ 		viaLink bool
+ 		// want returns the entries the settings must hold, given the distribution's directory and the run's directories.
+@@ -87,17 +139,17 @@ func TestRunSettings(t *testing.T) {
+ 		// unset names variables the settings must not set.
+ 		unset []string
+ 	}{
+-		{"DotnetRootIsTheDirectoryOfTheProgramTheLinkResolvesTo", dotnetLanguage{}, true,
++		{"DotnetRootIsTheDirectoryOfTheProgramTheLinkResolvesTo", "dotnet", true,
+ 			func(distribution, home, temp, root string) []string {
+ 				return []string{
+ 					"DOTNET_ROOT=" + distribution, "DOTNET_CLI_HOME=" + home,
+ 					"NUGET_PACKAGES=" + filepath.Join(root, "nugetpackages"),
+ 				}
+ 			}, nil},
+-		{"DotnetRootIsTheDirectoryOfAProgramThatIsNoLink", dotnetLanguage{}, false,
++		{"DotnetRootIsTheDirectoryOfAProgramThatIsNoLink", "dotnet", false,
+ 			func(distribution, _, _, _ string) []string { return []string{"DOTNET_ROOT=" + distribution} }, nil},
+ 		// A test's temp directories follow TMPDIR, as on a local run, because GOTMPDIR would win over it.
+-		{"GoCachesLieInTheRamRootAndTempDirectoriesFollowTMPDIR", goLanguage{}, false,
++		{"GoCachesLieInTheRamRootAndTempDirectoriesFollowTMPDIR", farmwire.LanguageGo, false,
+ 			func(_, _, _, root string) []string {
+ 				return []string{
+ 					"GOMODCACHE=" + filepath.Join(root, "gomodcache"),
+@@ -122,7 +174,7 @@ func TestRunSettings(t *testing.T) {
+ 			}
+ 			home, temp, root := filepath.Join(dir, "home"), filepath.Join(dir, "temp"), filepath.Join(dir, "ram")
+ 
+-			got := tt.lang.runSettings(home, temp, root, program)
++			got := mustLanguage(t, tt.lang).runSettings(home, temp, root, program)
+ 
+ 			for _, want := range tt.want(distribution, home, temp, root) {
+ 				if !slices.Contains(got, want) {
+diff --git a/internal/farmserve/provision.go b/internal/farmserve/provision.go
+index 8f7f50362..cf1c92f92 100644
+--- a/internal/farmserve/provision.go
++++ b/internal/farmserve/provision.go
+@@ -23,6 +23,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
++	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+@@ -385,10 +386,10 @@ func (m *machine) releaseProvisions() {
+ // It names the toolchains of every language, and the Go versions alone too.
+ func (m *machine) state(named []string) farmwire.Hello {
+ 	hello := farmwire.Hello{GoVersions: []string{}, Toolchains: []farmwire.Toolchain{}, Packages: []string{}}
+-	for _, name := range farmwire.Languages() {
+-		for _, version := range toolchainVersions(m.toolchains, name) {
+-			hello.Toolchains = append(hello.Toolchains, farmwire.Toolchain{Language: name, Version: version})
+-			if name == farmwire.LanguageGo {
++	for _, lang := range servedLanguages() {
++		for _, version := range toolchainVersions(m.toolchains, lang) {
++			hello.Toolchains = append(hello.Toolchains, farmwire.Toolchain{Language: lang.name, Version: version})
++			if lang.farm.Toolchain == langtable.ToolchainGoEnv {
+ 				hello.GoVersions = append(hello.GoVersions, version)
+ 			}
+ 		}
+@@ -559,8 +560,8 @@ func holdToolchainParent(parent string) func() {
+ // removeToolchainStaging removes the staging directories that a server which ended mid-stream left behind.
+ // It looks in the toolchain directory of each language under parent.
+ func removeToolchainStaging(parent string) {
+-	for _, name := range farmwire.Languages() {
+-		dir := toolchainDir(parent, name)
++	for _, lang := range servedLanguages() {
++		dir := toolchainDir(parent, lang.name)
+ 		stale, err := filepath.Glob(filepath.Join(dir, lymdirs.FarmToolchainIncomingPattern))
+ 		if err != nil {
+ 			logger.Warn("farmserve: a toolchain directory's staging directories are not listed", "dir", dir, "err", err)
+@@ -679,11 +680,10 @@ func openToEveryUser(dir string) error {
+ 	})
+ }
+ 
+-// toolchainVersions returns the versions of the language name held in its toolchain directory under parent.
++// toolchainVersions returns the versions of lang held in its toolchain directory under parent.
+ // A version counts when its distribution holds its toolchain program.
+-func toolchainVersions(parent string, name farmwire.Language) []string {
+-	lang := languages[name]
+-	dir := toolchainDir(parent, name)
++func toolchainVersions(parent string, lang *language) []string {
++	dir := toolchainDir(parent, lang.name)
+ 	entries, err := os.ReadDir(dir)
+ 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+ 		logger.Warn("farmserve: a toolchain directory cannot be read", "dir", dir, "err", err)
+diff --git a/internal/farmserve/provision_test.go b/internal/farmserve/provision_test.go
+index da6840fbc..b04a62e49 100644
+--- a/internal/farmserve/provision_test.go
++++ b/internal/farmserve/provision_test.go
+@@ -69,12 +69,12 @@ func TestProvisionPackages(t *testing.T) {
+ 		want  []string
+ 	}{
+ 		{"AGoCallerGetsTheNamedPackages", farmwire.LanguageGo, "", named, named},
+-		{"ADotnetCallerGetsTheLibrariesTheRuntimeLoadsToo", farmwire.LanguageDotnet, "", named,
++		{"ADotnetCallerGetsTheLibrariesTheRuntimeLoadsToo", farmwire.Language("dotnet"), "", named,
+ 			[]string{"gcc", "git", "tmux", "jq", "libunwind8", "libicu-dev"}},
+-		{"ADotnetLibraryTheCallerNamesIsNamedOnce", farmwire.LanguageDotnet, "", []string{"libunwind8"},
++		{"ADotnetLibraryTheCallerNamesIsNamedOnce", farmwire.Language("dotnet"), "", []string{"libunwind8"},
+ 			[]string{"libunwind8", "libicu-dev"}},
+ 		{"ACallerOfNoLanguageGetsTheNamedPackages", "", "", named, named},
+-		{"AGoCallerWithAnExtraDotnetToolchainGetsItsLibrariesToo", farmwire.LanguageGo, farmwire.LanguageDotnet, named,
++		{"AGoCallerWithAnExtraDotnetToolchainGetsItsLibrariesToo", farmwire.LanguageGo, farmwire.Language("dotnet"), named,
+ 			[]string{"gcc", "git", "tmux", "jq", "libunwind8", "libicu-dev"}},
+ 	}
+ 	for _, tt := range tests {
+diff --git a/internal/farmserve/rootprep_linux_test.go b/internal/farmserve/rootprep_linux_test.go
+index e6c91a165..b774a2d88 100644
+--- a/internal/farmserve/rootprep_linux_test.go
++++ b/internal/farmserve/rootprep_linux_test.go
+@@ -9,7 +9,6 @@ import (
+ 	"syscall"
+ 	"testing"
+ 
+-	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -82,7 +81,7 @@ func TestPrepareInstallDirsKeepsTheInstallDirectoryToRootAndOpensTheBinary(t *te
+ 
+ 	toolchains := filepath.Join(t.TempDir(), "toolchains")
+ 	// A distribution an earlier server kept under the umask 077.
+-	kept := filepath.Join(toolchainDir(toolchains, farmwire.LanguageDotnet), "8.0.100")
++	kept := filepath.Join(toolchainDir(toolchains, "dotnet"), "8.0.100")
+ 	if err := os.MkdirAll(filepath.Join(kept, "sdk"), 0o700); err != nil {
+ 		t.Fatal(err)
+ 	}
+@@ -95,8 +94,8 @@ func TestPrepareInstallDirsKeepsTheInstallDirectoryToRootAndOpensTheBinary(t *te
+ 	wanted := map[string]os.FileMode{
+ 		installDir: 0o700, binary: 0o755, kept: 0o755, filepath.Join(kept, "sdk"): 0o755, filepath.Join(kept, "dotnet"): 0o755,
+ 	}
+-	for _, name := range farmwire.Languages() {
+-		wanted[toolchainDir(toolchains, name)] = 0o755
++	for _, lang := range servedLanguages() {
++		wanted[toolchainDir(toolchains, lang.name)] = 0o755
+ 	}
+ 	for path, want := range wanted {
+ 		info, err := os.Stat(path)
+diff --git a/internal/farmserve/runner.go b/internal/farmserve/runner.go
+index a12a192b9..7c49b1b93 100644
+--- a/internal/farmserve/runner.go
++++ b/internal/farmserve/runner.go
+@@ -108,7 +108,7 @@ func runRequest(ctx context.Context, opts RunnerOptions, request farmwire.RunReq
+ 		return farmwire.RunResult{Refusal: refusal}, nil
+ 	}
+ 	type extraToolchain struct {
+-		lang   language
++		lang   *language
+ 		binary string
+ 	}
+ 	var extras []extraToolchain
+@@ -217,7 +217,7 @@ func runRequest(ctx context.Context, opts RunnerOptions, request farmwire.RunReq
+ // A named version uses the program of its distribution in its language's toolchain directory under parent.
+ // An empty version uses the language's program on PATH.
+ // It returns a refusal naming the way forward when there is no such program.
+-func findToolchain(parent string, toolchain farmwire.Toolchain) (language, string, string) {
++func findToolchain(parent string, toolchain farmwire.Toolchain) (*language, string, string) {
+ 	lang, ok := languageOf(toolchain.Language)
+ 	if !ok {
+ 		return nil, "", fmt.Sprintf("farm runner: %q is no language the farm runs; way forward: run the gate with a lym of the farm's build", toolchain.Language)
+diff --git a/internal/farmserve/runsession_integration_linux_test.go b/internal/farmserve/runsession_integration_linux_test.go
+index 454e6c197..01fa7ca4b 100644
+--- a/internal/farmserve/runsession_integration_linux_test.go
++++ b/internal/farmserve/runsession_integration_linux_test.go
+@@ -347,7 +347,7 @@ func TestRunSession(t *testing.T) {
+ 			}
+ 			extra := dependencyStream(t, map[string]string{packageFile: "dll"})
+ 			request.DependencyBytes = int64(len(own))
+-			request.ExtraDependencies = []farmwire.DependencyStream{{Language: farmwire.LanguageDotnet, Bytes: int64(len(extra))}}
++			request.ExtraDependencies = []farmwire.DependencyStream{{Language: farmwire.Language("dotnet"), Bytes: int64(len(extra))}}
+ 			sent := io.MultiReader(bytes.NewReader(own), bytes.NewReader(extra),
+ 				tarOf(t, tar.Header{Typeflag: tar.TypeReg, Name: "file"}))
+ 
+diff --git a/internal/farmserve/serve.go b/internal/farmserve/serve.go
+index 8346bce1e..4e63b626e 100644
+--- a/internal/farmserve/serve.go
++++ b/internal/farmserve/serve.go
+@@ -458,13 +458,13 @@ func prepareInstallDirs(installDir, toolchains, runnerBinary string) {
+ 	if err := os.Chmod(runnerBinary, 0o755); err != nil {
+ 		logger.Warn("farmserve: the run user may be unable to start the runner binary", "binary", runnerBinary, "err", err)
+ 	}
+-	for _, name := range farmwire.Languages() {
+-		dir := toolchainDir(toolchains, name)
++	for _, lang := range servedLanguages() {
++		dir := toolchainDir(toolchains, lang.name)
+ 		// The mode is set again, since MkdirAll applies the umask.
+ 		if err := errors.Join(os.MkdirAll(dir, 0o755), os.Chmod(dir, 0o755)); err != nil {
+ 			logger.Warn("farmserve: a toolchain directory is not ready", "dir", dir, "err", err)
+ 		}
+-		for _, version := range toolchainVersions(toolchains, name) {
++		for _, version := range toolchainVersions(toolchains, lang) {
+ 			if err := openToEveryUser(filepath.Join(dir, version)); err != nil {
+ 				logger.Warn("farmserve: a kept toolchain distribution may stay closed to the run user",
+ 					"dir", filepath.Join(dir, version), "err", err)
+diff --git a/internal/farmserve/serve_test.go b/internal/farmserve/serve_test.go
+index 0ddd9cc36..2a04bbf7c 100644
+--- a/internal/farmserve/serve_test.go
++++ b/internal/farmserve/serve_test.go
+@@ -444,7 +444,7 @@ func TestRun(t *testing.T) {
+ 		liveServer bool
+ 	}{
+ 		{"AGoStagingDirectoryAnEarlierServerLeftIsRemoved", farmwire.LanguageGo, "go1.99.0", false},
+-		{"ADotnetStagingDirectoryAnEarlierServerLeftIsRemoved", farmwire.LanguageDotnet, "8.0.100", false},
++		{"ADotnetStagingDirectoryAnEarlierServerLeftIsRemoved", farmwire.Language("dotnet"), "8.0.100", false},
+ 		{"AStagingDirectoryStaysWhileAnotherLiveServerSharesTheToolchainParent", farmwire.LanguageGo, "go1.99.0", true},
+ 	} {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -536,7 +536,7 @@ func TestRun(t *testing.T) {
+ 		}
+ 		wantToolchains := []farmwire.Toolchain{
+ 			{Language: farmwire.LanguageGo, Version: "go1.99.0"},
+-			{Language: farmwire.LanguageDotnet, Version: "8.0.100"},
++			{Language: farmwire.Language("dotnet"), Version: "8.0.100"},
+ 		}
+ 		if !slices.Equal(got.Toolchains, wantToolchains) {
+ 			t.Errorf("second Hello Toolchains = %v; want %v", got.Toolchains, wantToolchains)
+diff --git a/internal/farmserve/toolchainmode_linux_test.go b/internal/farmserve/toolchainmode_linux_test.go
+index 303b87003..899e0602e 100644
+--- a/internal/farmserve/toolchainmode_linux_test.go
++++ b/internal/farmserve/toolchainmode_linux_test.go
+@@ -24,7 +24,7 @@ func TestStoreToolchainOpensTheDistributionToEveryUserUnderAnyUmask(t *testing.T
+ 	tiergate.Require(t, 0)
+ 	previous := syscall.Umask(0o077)
+ 	t.Cleanup(func() { syscall.Umask(previous) })
+-	toolchain := farmwire.Toolchain{Language: farmwire.LanguageDotnet, Version: "8.0.100"}
++	toolchain := farmwire.Toolchain{Language: farmwire.Language("dotnet"), Version: "8.0.100"}
+ 	m := &machine{toolchains: t.TempDir()}
+ 	directory := toolchainDir(m.toolchains, toolchain.Language)
+ 	mustDo(t, os.MkdirAll(directory, 0o755))
+diff --git a/internal/farmserve/toolchainstore_test.go b/internal/farmserve/toolchainstore_test.go
+index 5c9502164..af8c47bd4 100644
+--- a/internal/farmserve/toolchainstore_test.go
++++ b/internal/farmserve/toolchainstore_test.go
+@@ -23,7 +23,7 @@ func TestStoreToolchainKeepsADistributionOnlyWithItsProgram(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	goToolchain := farmwire.Toolchain{Language: farmwire.LanguageGo, Version: "go1.99.0"}
+-	dotnetToolchain := farmwire.Toolchain{Language: farmwire.LanguageDotnet, Version: "8.0.100"}
++	dotnetToolchain := farmwire.Toolchain{Language: farmwire.Language("dotnet"), Version: "8.0.100"}
+ 	tests := []struct {
+ 		name      string
+ 		toolchain farmwire.Toolchain
+diff --git a/internal/farmserve/trim.go b/internal/farmserve/trim.go
+index 2e5fb3f97..b0fca5cd9 100644
+--- a/internal/farmserve/trim.go
++++ b/internal/farmserve/trim.go
+@@ -11,7 +11,6 @@ import (
+ 	"slices"
+ 	"time"
+ 
+-	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ )
+@@ -128,8 +127,8 @@ func (r *ramRoot) cacheItems(running map[string]bool) ([]cacheItem, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	for _, name := range farmwire.Languages() {
+-		held, err := languages[name].cacheItems(r.dir)
++	for _, lang := range servedLanguages() {
++		held, err := lang.cacheItems(r.dir)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+diff --git a/internal/farmserve/trim_test.go b/internal/farmserve/trim_test.go
+index 52e258a7d..babf3a2e0 100644
+--- a/internal/farmserve/trim_test.go
++++ b/internal/farmserve/trim_test.go
+@@ -176,13 +176,13 @@ func TestCacheItemsOfEachLanguage(t *testing.T) {
+ 	const nugetPackages = lymdirs.FarmNuGetPackagesDirName
+ 	tests := []struct {
+ 		name string
+-		lang language
++		lang *language
+ 		// files are the sizes of the files, by slash path below the RAM root, that the caches hold.
+ 		files map[string]int
+ 		// want are the items by slash path below the RAM root.
+ 		want map[string]item
+ 	}{
+-		{"GoKeepsEachDownloadedFileAnItemAndAnExtractedModuleOne", goLanguage{},
++		{"GoKeepsEachDownloadedFileAnItemAndAnExtractedModuleOne", mustLanguage(t, "go"),
+ 			map[string]int{
+ 				goModules + "/cache/download/example.com/m/@v/v1.0.0.mod": 10,
+ 				goModules + "/cache/download/example.com/m/@v/v1.0.0.zip": 10,
+@@ -193,7 +193,7 @@ func TestCacheItemsOfEachLanguage(t *testing.T) {
+ 				goModules + "/cache/download/example.com/m/@v/v1.0.0.zip": {itemFile, 10},
+ 				goModules + "/example.com/m@v1.0.0":                       {itemModuleDir, 10},
+ 			}},
+-		{"DotnetKeepsAPackageVersionDirectoryAsOneItemOfItsFilesBytes", dotnetLanguage{},
++		{"DotnetKeepsAPackageVersionDirectoryAsOneItemOfItsFilesBytes", mustLanguage(t, "dotnet"),
+ 			map[string]int{
+ 				nugetPackages + "/newtonsoft.json/13.0.3/lib/x.dll":         4,
+ 				nugetPackages + "/newtonsoft.json/13.0.3/.nupkg.metadata":   6,
+diff --git a/internal/farmwire/dependency.go b/internal/farmwire/dependency.go
+index eb2cd65fc..e94c27210 100644
+--- a/internal/farmwire/dependency.go
++++ b/internal/farmwire/dependency.go
+@@ -1,5 +1,5 @@
+-// dependency.go declares the languages a farm runs, their toolchains, and the dependencies a run may need.
+-// It also holds where each language's dependency cache keeps a dependency's files, which both ends agree on.
++// dependency.go declares the language of a farm run, its toolchains, and the dependencies a run may need.
++// It also holds where each dependency kind's cache keeps a dependency's files, which both ends agree on.
+ 
+ package farmwire
+ 
+@@ -9,34 +9,16 @@ import (
+ 	"regexp"
+ 	"slices"
+ 	"strings"
++
++	"github.com/Knatte18/loomyard/internal/langtable"
+ )
+ 
+-// Language names the programming language of a hub's runs.
++// Language names the programming language of a hub's runs: a row of the language table that owns a farm block.
+ // It decides the toolchain a farm provisions, the dependency cache it keeps and the environment its runs get.
+ type Language string
+ 
+-// The languages a farm runs.
+-const (
+-	LanguageGo     Language = "go"
+-	LanguageDotnet Language = "dotnet"
+-)
+-
+-// Languages returns every language a farm runs.
+-func Languages() []Language {
+-	return []Language{LanguageGo, LanguageDotnet}
+-}
+-
+-// programs holds the toolchain program of every language a farm runs, by the name a run finds it under on PATH.
+-var programs = map[Language]string{
+-	LanguageGo:     "go",
+-	LanguageDotnet: "dotnet",
+-}
+-
+-// Program returns the name of the language's toolchain program on a run's PATH.
+-// It returns "" for a language no farm runs.
+-func (l Language) Program() string {
+-	return programs[l]
+-}
++// LanguageGo is Go's farm language, the one language the Hello's list of Go versions alone is of.
++const LanguageGo Language = "go"
+ 
+ // Toolchain is one version of a language's toolchain.
+ type Toolchain struct {
+@@ -65,51 +47,52 @@ func (d Dependency) LanguageIn(run Language) Language {
+ 	return d.Language
+ }
+ 
+-// The dependency file root of a language is the directory its dependency files lie below, by slash paths both ends share:
+-// a Go module cache's download directory, or a NuGet global packages folder.
++// The dependency file root of a dependency kind is the directory its dependency files lie below.
++// Both ends name its files by the same slash paths.
++// It is a Go module cache's download directory, or a NuGet global packages folder.
+ 
+-// cacheLayout is how one language's dependency file root lays out a dependency's files.
+-type cacheLayout struct {
++// DependencyLayout is how one dependency kind's file root lays out a dependency's files.
++type DependencyLayout struct {
+ 	// heldFiles returns the files a run needs of a dependency.
+ 	// It reports false for one that would name a file outside its own directory.
+ 	heldFiles func(dep Dependency) ([]string, bool)
+-	// isFile reports whether a slash path is a dependency file of the language.
++	// isFile reports whether a slash path is a dependency file of the kind.
+ 	isFile func(name string) bool
+ 	// isMarker reports whether a slash path is a file that marks a dependency whole.
+ 	isMarker func(name string) bool
+ }
+ 
+-// cacheLayouts holds the layout of every language a farm runs.
+-var cacheLayouts = map[Language]cacheLayout{
+-	LanguageGo:     {heldFiles: moduleHeldFiles, isFile: IsModuleFile, isMarker: neverMarker},
+-	LanguageDotnet: {heldFiles: packageHeldFiles, isFile: IsNuGetPackageFile, isMarker: isNuGetMarker},
++// dependencyLayouts holds the layout of every dependency kind.
++var dependencyLayouts = map[langtable.DependencyKind]DependencyLayout{
++	langtable.DependenciesNone:      {heldFiles: noHeldFiles, isFile: never, isMarker: never},
++	langtable.DependenciesGoSum:     {heldFiles: moduleHeldFiles, isFile: IsModuleFile, isMarker: never},
++	langtable.DependenciesNuGetLock: {heldFiles: packageHeldFiles, isFile: IsNuGetPackageFile, isMarker: isNuGetMarker},
++}
++
++// LayoutOf returns the layout of the dependency kind kind, which both ends of a farm run read.
++func LayoutOf(kind langtable.DependencyKind) DependencyLayout {
++	return dependencyLayouts[kind]
+ }
+ 
+-// HeldFiles returns the slash paths, below the language's dependency file root, of the files a run needs of dep.
++// HeldFiles returns the slash paths, below the kind's dependency file root, of the files a run needs of dep.
+ // A cache that holds each of them holds dep.
+ // It reports false for a dependency whose name or version would name a file outside its own directory there.
+-// It also reports false for a language the farm does not run.
+-func (l Language) HeldFiles(dep Dependency) ([]string, bool) {
+-	layout, ok := cacheLayouts[l]
+-	if !ok {
+-		return nil, false
+-	}
+-	return layout.heldFiles(dep)
++// It also reports false for every dependency of a kind that keeps none.
++func (l DependencyLayout) HeldFiles(dep Dependency) ([]string, bool) {
++	return l.heldFiles(dep)
+ }
+ 
+ // IsDependencyFile reports whether a caller may send the file at the slash path name.
+-// The path is relative to the language's dependency file root.
+-func (l Language) IsDependencyFile(name string) bool {
+-	layout, ok := cacheLayouts[l]
+-	return ok && layout.isFile(name)
++// The path is relative to the kind's dependency file root.
++func (l DependencyLayout) IsDependencyFile(name string) bool {
++	return l.isFile(name)
+ }
+ 
+ // IsHeldMarker reports whether the file at the slash path name tells the language's tools that its dependency is whole.
+ // A cache that receives such a file writes it after every other file of the dependency,
+ // so a run that reads the cache meanwhile never takes a part of one for the whole.
+-func (l Language) IsHeldMarker(name string) bool {
+-	layout, ok := cacheLayouts[l]
+-	return ok && layout.isMarker(name)
++func (l DependencyLayout) IsHeldMarker(name string) bool {
++	return l.isMarker(name)
+ }
+ 
+ // moduleHeldFiles returns the files of the Go module dep that a build needs, below a module cache's download directory.
+@@ -134,11 +117,17 @@ func packageHeldFiles(dep Dependency) ([]string, bool) {
+ 	return []string{dir + "/" + NuGetMetadataName}, true
+ }
+ 
+-// neverMarker reports false for every name: a Go module has no file that marks it whole.
+-func neverMarker(string) bool {
++// never reports false for every name.
++// A kind that keeps no dependency has no dependency file, and a Go module has no file that marks it whole.
++func never(string) bool {
+ 	return false
+ }
+ 
++// noHeldFiles reports false for every dependency: a kind that keeps no dependency cache holds none.
++func noHeldFiles(Dependency) ([]string, bool) {
++	return nil, false
++}
++
+ // isNuGetMarker reports whether the slash path name is a file that marks a NuGet package installed.
+ func isNuGetMarker(name string) bool {
+ 	base := path.Base(name)
+diff --git a/internal/farmwire/dependency_test.go b/internal/farmwire/dependency_test.go
+index 5be38fc54..8bbefa236 100644
+--- a/internal/farmwire/dependency_test.go
++++ b/internal/farmwire/dependency_test.go
+@@ -1,5 +1,5 @@
+-// dependency_test.go covers where each language's dependency cache keeps a dependency's files.
+-// It also covers which paths name such a file.
++// dependency_test.go covers where each dependency kind's cache keeps a dependency's files.
++// It also covers which paths name such a file, and that every declared kind has a layout.
+ 
+ package farmwire_test
+ 
+@@ -8,41 +8,54 @@ import (
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
++// TestLayoutOf_CoversEveryDependencyKind fails while a dependency kind the language table declares has no layout.
++func TestLayoutOf_CoversEveryDependencyKind(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	for _, kind := range langtable.DependencyKinds() {
++		if !farmwire.HasLayout(kind) {
++			t.Errorf("the dependency kind %s has no layout; want an entry for each declared kind", kind)
++		}
++	}
++}
++
+ func TestHeldFiles(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
++	goSum, nugetLock := langtable.DependenciesGoSum, langtable.DependenciesNuGetLock
+ 	tests := []struct {
+-		name     string
+-		language farmwire.Language
+-		dep      farmwire.Dependency
+-		want     []string
+-		wantOK   bool
++		name   string
++		kind   langtable.DependencyKind
++		dep    farmwire.Dependency
++		want   []string
++		wantOK bool
+ 	}{
+-		{"GoUpperCaseIsEscaped", farmwire.LanguageGo, farmwire.Dependency{Name: "github.com/BurntSushi/toml", Version: "v1.2.0"},
++		{"GoUpperCaseIsEscaped", goSum, farmwire.Dependency{Name: "github.com/BurntSushi/toml", Version: "v1.2.0"},
+ 			[]string{"github.com/!burnt!sushi/toml/@v/v1.2.0.mod", "github.com/!burnt!sushi/toml/@v/v1.2.0.zip"}, true},
+-		{"GoMetadataOnly", farmwire.LanguageGo, farmwire.Dependency{Name: "example.com/m", Version: "v1.0.0", MetadataOnly: true},
++		{"GoMetadataOnly", goSum, farmwire.Dependency{Name: "example.com/m", Version: "v1.0.0", MetadataOnly: true},
+ 			[]string{"example.com/m/@v/v1.0.0.mod"}, true},
+-		{"GoAPathThatLeavesTheDirectory", farmwire.LanguageGo, farmwire.Dependency{Name: "../x", Version: "v1.0.0"}, nil, false},
+-		{"GoAVersionWithASlash", farmwire.LanguageGo, farmwire.Dependency{Name: "example.com/m", Version: "v1/../../x"}, nil, false},
+-		{"GoAnEscapeInThePath", farmwire.LanguageGo, farmwire.Dependency{Name: "example.com/!m", Version: "v1.0.0"}, nil, false},
+-		{"GoNoVersion", farmwire.LanguageGo, farmwire.Dependency{Name: "example.com/m"}, nil, false},
+-		{"NuGetIsLowerCased", farmwire.LanguageDotnet, farmwire.Dependency{Name: "Newtonsoft.Json", Version: "13.0.3-Beta1"},
++		{"GoAPathThatLeavesTheDirectory", goSum, farmwire.Dependency{Name: "../x", Version: "v1.0.0"}, nil, false},
++		{"GoAVersionWithASlash", goSum, farmwire.Dependency{Name: "example.com/m", Version: "v1/../../x"}, nil, false},
++		{"GoAnEscapeInThePath", goSum, farmwire.Dependency{Name: "example.com/!m", Version: "v1.0.0"}, nil, false},
++		{"GoNoVersion", goSum, farmwire.Dependency{Name: "example.com/m"}, nil, false},
++		{"NuGetIsLowerCased", nugetLock, farmwire.Dependency{Name: "Newtonsoft.Json", Version: "13.0.3-Beta1"},
+ 			[]string{"newtonsoft.json/13.0.3-beta1/.nupkg.metadata"}, true},
+-		{"NuGetAnIDWithASlash", farmwire.LanguageDotnet, farmwire.Dependency{Name: "a/b", Version: "1.0.0"}, nil, false},
+-		{"NuGetAParentStep", farmwire.LanguageDotnet, farmwire.Dependency{Name: "..", Version: "1.0.0"}, nil, false},
+-		{"NuGetAVersionWithASlash", farmwire.LanguageDotnet, farmwire.Dependency{Name: "a", Version: "1.0/x"}, nil, false},
+-		{"NuGetNoVersion", farmwire.LanguageDotnet, farmwire.Dependency{Name: "a"}, nil, false},
+-		{"AnUnknownLanguage", "python", farmwire.Dependency{Name: "a", Version: "1.0.0"}, nil, false},
++		{"NuGetAnIDWithASlash", nugetLock, farmwire.Dependency{Name: "a/b", Version: "1.0.0"}, nil, false},
++		{"NuGetAParentStep", nugetLock, farmwire.Dependency{Name: "..", Version: "1.0.0"}, nil, false},
++		{"NuGetAVersionWithASlash", nugetLock, farmwire.Dependency{Name: "a", Version: "1.0/x"}, nil, false},
++		{"NuGetNoVersion", nugetLock, farmwire.Dependency{Name: "a"}, nil, false},
++		{"AKindThatKeepsNoDependency", langtable.DependenciesNone, farmwire.Dependency{Name: "a", Version: "1.0.0"}, nil, false},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			got, ok := tt.language.HeldFiles(tt.dep)
++			got, ok := farmwire.LayoutOf(tt.kind).HeldFiles(tt.dep)
+ 			if !slices.Equal(got, tt.want) || ok != tt.wantOK {
+-				t.Errorf("%s.HeldFiles(%+v) = %q, %v; want %q, %v", tt.language, tt.dep, got, ok, tt.want, tt.wantOK)
++				t.Errorf("LayoutOf(%s).HeldFiles(%+v) = %q, %v; want %q, %v", tt.kind, tt.dep, got, ok, tt.want, tt.wantOK)
+ 			}
+ 		})
+ 	}
+@@ -51,37 +64,40 @@ func TestHeldFiles(t *testing.T) {
+ func TestIsDependencyFile(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
++	goSum, nugetLock := langtable.DependenciesGoSum, langtable.DependenciesNuGetLock
+ 	tests := []struct {
+-		name     string
+-		language farmwire.Language
+-		path     string
+-		want     bool
+-		marker   bool
++		name   string
++		kind   langtable.DependencyKind
++		path   string
++		want   bool
++		marker bool
+ 	}{
+-		{"GoAZip", farmwire.LanguageGo, "example.com/m/@v/v1.0.0.zip", true, false},
+-		{"GoAZipHash", farmwire.LanguageGo, "example.com/m/@v/v1.0.0.ziphash", true, false},
+-		{"GoAVersionList", farmwire.LanguageGo, "example.com/m/@v/list", false, false},
+-		{"GoALockFile", farmwire.LanguageGo, "example.com/m/@v/v1.0.0.lock", false, false},
+-		{"GoNoModulePath", farmwire.LanguageGo, "@v/v1.0.0.mod", false, false},
+-		{"GoOutsideAVersionDirectory", farmwire.LanguageGo, "example.com/m/v1.0.0.mod", false, false},
+-		{"GoAParentStep", farmwire.LanguageGo, "example.com/../@v/v1.0.0.mod", false, false},
+-		{"GoASuffixAlone", farmwire.LanguageGo, "example.com/m/@v/.mod", false, false},
+-		{"NuGetALibrary", farmwire.LanguageDotnet, "newtonsoft.json/13.0.3/lib/net6.0/Newtonsoft.Json.dll", true, false},
+-		{"NuGetTheMetadata", farmwire.LanguageDotnet, "newtonsoft.json/13.0.3/.nupkg.metadata", true, true},
+-		{"NuGetTheHash", farmwire.LanguageDotnet, "newtonsoft.json/13.0.3/newtonsoft.json.13.0.3.nupkg.sha512", true, true},
+-		{"NuGetAnUpperCaseID", farmwire.LanguageDotnet, "Newtonsoft.Json/13.0.3/x.dll", false, false},
+-		{"NuGetNoVersionDirectory", farmwire.LanguageDotnet, "newtonsoft.json/x.dll", false, false},
+-		{"NuGetAParentStep", farmwire.LanguageDotnet, "newtonsoft.json/13.0.3/../../x", false, false},
+-		{"NuGetAnAbsolutePath", farmwire.LanguageDotnet, "/newtonsoft.json/13.0.3/x", false, false},
++		{"GoAZip", goSum, "example.com/m/@v/v1.0.0.zip", true, false},
++		{"GoAZipHash", goSum, "example.com/m/@v/v1.0.0.ziphash", true, false},
++		{"GoAVersionList", goSum, "example.com/m/@v/list", false, false},
++		{"GoALockFile", goSum, "example.com/m/@v/v1.0.0.lock", false, false},
++		{"GoNoModulePath", goSum, "@v/v1.0.0.mod", false, false},
++		{"GoOutsideAVersionDirectory", goSum, "example.com/m/v1.0.0.mod", false, false},
++		{"GoAParentStep", goSum, "example.com/../@v/v1.0.0.mod", false, false},
++		{"GoASuffixAlone", goSum, "example.com/m/@v/.mod", false, false},
++		{"NuGetALibrary", nugetLock, "newtonsoft.json/13.0.3/lib/net6.0/Newtonsoft.Json.dll", true, false},
++		{"NuGetTheMetadata", nugetLock, "newtonsoft.json/13.0.3/.nupkg.metadata", true, true},
++		{"NuGetTheHash", nugetLock, "newtonsoft.json/13.0.3/newtonsoft.json.13.0.3.nupkg.sha512", true, true},
++		{"NuGetAnUpperCaseID", nugetLock, "Newtonsoft.Json/13.0.3/x.dll", false, false},
++		{"NuGetNoVersionDirectory", nugetLock, "newtonsoft.json/x.dll", false, false},
++		{"NuGetAParentStep", nugetLock, "newtonsoft.json/13.0.3/../../x", false, false},
++		{"NuGetAnAbsolutePath", nugetLock, "/newtonsoft.json/13.0.3/x", false, false},
++		{"AKindThatKeepsNoDependencyTakesNoFile", langtable.DependenciesNone, "example.com/m/@v/v1.0.0.zip", false, false},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			if got := tt.language.IsDependencyFile(tt.path); got != tt.want {
+-				t.Errorf("%s.IsDependencyFile(%q) = %v; want %v", tt.language, tt.path, got, tt.want)
++			layout := farmwire.LayoutOf(tt.kind)
++			if got := layout.IsDependencyFile(tt.path); got != tt.want {
++				t.Errorf("LayoutOf(%s).IsDependencyFile(%q) = %v; want %v", tt.kind, tt.path, got, tt.want)
+ 			}
+-			if got := tt.language.IsHeldMarker(tt.path); got != tt.marker {
+-				t.Errorf("%s.IsHeldMarker(%q) = %v; want %v", tt.language, tt.path, got, tt.marker)
++			if got := layout.IsHeldMarker(tt.path); got != tt.marker {
++				t.Errorf("LayoutOf(%s).IsHeldMarker(%q) = %v; want %v", tt.kind, tt.path, got, tt.marker)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/farmwire/doc.go b/internal/farmwire/doc.go
+index 36f7547bb..ac6324372 100644
+--- a/internal/farmwire/doc.go
++++ b/internal/farmwire/doc.go
+@@ -61,7 +61,7 @@
+ // A grant names those the farm's dependency cache of that language lacks.
+ // The run's data then opens with a tar stream of their files, and the RunRequest names its length.
+ // Its paths lie below the language's dependency file root.
+-// Language.HeldFiles and Language.IsDependencyFile share that root's layout:
++// The DependencyLayout of the language's dependency kind, which both ends read, holds that root's layout:
+ // a Go module cache's download directory, where ModuleCacheFile names a module version's file,
+ // or a NuGet global packages folder, where NuGetPackageDir names a package's directory.
+ // A grant also names the trees the farm's store of the caller's hub holds.
+diff --git a/internal/farmwire/export_test.go b/internal/farmwire/export_test.go
+new file mode 100644
+index 000000000..f2c7747c9
+--- /dev/null
++++ b/internal/farmwire/export_test.go
+@@ -0,0 +1,11 @@
++// export_test.go exposes to the external tests whether a dependency kind has a layout.
++
++package farmwire
++
++import "github.com/Knatte18/loomyard/internal/langtable"
++
++// HasLayout reports whether the dependency kind kind has an entry among the layouts.
++func HasLayout(kind langtable.DependencyKind) bool {
++	_, ok := dependencyLayouts[kind]
++	return ok
++}
+diff --git a/internal/gatecli/farm.go b/internal/gatecli/farm.go
+index 0d5bf8e4d..4093bffc4 100644
+--- a/internal/gatecli/farm.go
++++ b/internal/gatecli/farm.go
+@@ -25,6 +25,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/farmlisten"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+@@ -140,7 +141,7 @@ func runFarmListen(ctx context.Context, out io.Writer, candidates []string) int
+ 	toolchain, toolchainRoot := farmwire.Toolchain{Language: language}, ""
+ 	if language == "" {
+ 		logger.Info("gate farm listen: the hub's scoper names no farm language, so the farm runs none of its tiers", "scoper", cfg.Scoper)
+-	} else if own, root, err := farmlisten.CallerToolchain(ctx, language, location.AnchorPath()); err != nil {
++	} else if own, root, err := farmlisten.CallerToolchain(ctx, cfg.Languages, language, location.AnchorPath()); err != nil {
+ 		logger.Warn("gate farm listen: the farm's runs use the farm's own toolchain, since this machine's is unknown", "err", err)
+ 	} else {
+ 		toolchain, toolchainRoot = own, root
+@@ -154,8 +155,9 @@ func runFarmListen(ctx context.Context, out io.Writer, candidates []string) int
+ 		Token: token,
+ 		Provision: farmlisten.Provision{
+ 			Toolchain: toolchain, Root: toolchainRoot, Packages: cfg.Farm.Packages,
+-			Extras: farmExtraToolchains(ctx, cfg.Farm.Toolchains, language, location.AnchorPath()),
++			Extras: farmExtraToolchains(ctx, cfg.Languages, cfg.Farm.Toolchains, language, location.AnchorPath()),
+ 		},
++		Languages: cfg.Languages,
+ 		Candidates: func() []string {
+ 			if len(candidates) > 0 {
+ 				return candidates
+@@ -187,16 +189,17 @@ func runFarmListen(ctx context.Context, out io.Writer, candidates []string) int
+ }
+ 
+ // farmExtraToolchains returns this machine's toolchain of each language of names, as it resolves in the directory dir.
++// Each is a farm language of languages.
+ // The hub's own language own is left out.
+ // So is a language whose toolchain this machine cannot read, such as one with no program on PATH, with a warning.
+-func farmExtraToolchains(ctx context.Context, names []string, own farmwire.Language, dir string) []farmlisten.ExtraToolchain {
++func farmExtraToolchains(ctx context.Context, languages langtable.Table, names []string, own farmwire.Language, dir string) []farmlisten.ExtraToolchain {
+ 	var extras []farmlisten.ExtraToolchain
+ 	for _, name := range names {
+ 		language := farmwire.Language(name)
+ 		if language == own {
+ 			continue
+ 		}
+-		toolchain, root, err := farmlisten.CallerToolchain(ctx, language, dir)
++		toolchain, root, err := farmlisten.CallerToolchain(ctx, languages, language, dir)
+ 		if err != nil {
+ 			logger.Warn("gate farm listen: the farm's runs get no toolchain of a language the gate config names, since this machine's is unknown",
+ 				"language", language, "err", err)
+diff --git a/internal/gatecli/farmattempt.go b/internal/gatecli/farmattempt.go
+index ff7f6a166..055dfca0b 100644
+--- a/internal/gatecli/farmattempt.go
++++ b/internal/gatecli/farmattempt.go
+@@ -26,6 +26,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gaterun"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ )
+@@ -85,6 +86,8 @@ type worktreeTree struct {
+ 	root string
+ 	// language is the language of the hub's runs, whose dependencies the worktree sends.
+ 	language farmwire.Language
++	// languages is the language table whose farm blocks say how the worktree's toolchain and dependencies are read.
++	languages langtable.Table
+ 	// goBinary is the call's own go binary, which finds and fetches Go dependencies.
+ 	goBinary string
+ 	// env is the environment of the toolchain program that finds and fetches dependencies; nil means this process's.
+@@ -149,8 +152,9 @@ func (t worktreeTree) Dependencies(ctx context.Context, language farmwire.Langua
+ 	if language == "" {
+ 		language = t.language
+ 	}
+-	program := farmlisten.DependencyProgram(language, t.goBinary)
+-	return farmlisten.DependencySource{Language: language, Program: program, Dir: t.root, Env: t.env}.Archive(ctx, missing)
++	program := farmlisten.DependencyProgram(t.languages, language, t.goBinary)
++	source := farmlisten.DependencySource{Language: language, Languages: t.languages, Program: program, Dir: t.root, Env: t.env}
++	return source.Archive(ctx, missing)
+ }
+ 
+ // dependencyGroup is the missing dependencies of one language other than the run's.
+@@ -181,7 +185,7 @@ func splitMissingDependencies(missing []farmwire.Dependency) ([]farmwire.Depende
+ 
+ // Toolchain implements farmTree.
+ func (t worktreeTree) Toolchain(ctx context.Context) (farmwire.Toolchain, error) {
+-	toolchain, _, err := farmlisten.CallerToolchain(ctx, t.language, t.root)
++	toolchain, _, err := farmlisten.CallerToolchain(ctx, t.languages, t.language, t.root)
+ 	return toolchain, err
+ }
+ 
+diff --git a/internal/gatecli/farmattempt_integration_linux_test.go b/internal/gatecli/farmattempt_integration_linux_test.go
+index a4ace24ca..30d69f43c 100644
+--- a/internal/gatecli/farmattempt_integration_linux_test.go
++++ b/internal/gatecli/farmattempt_integration_linux_test.go
+@@ -26,6 +26,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/farmlisten"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -121,12 +122,12 @@ func TestRunFarmAttemptSendsTheDependencyStreamsAheadOfTheTree(t *testing.T) {
+ 	dotnet := filepath.Join(programs, "dotnet")
+ 	lymbin.CopyExecutable(t, script, dotnet)
+ 	tree := sourcedTree{sources: map[farmwire.Language]farmlisten.DependencySource{
+-		"":                      {Language: farmwire.LanguageGo, Dir: programs, Env: append(os.Environ(), "GOMODCACHE="+modules)},
+-		farmwire.LanguageDotnet: {Language: farmwire.LanguageDotnet, Program: dotnet, Dir: programs},
++		"":       {Language: farmwire.LanguageGo, Languages: langtable.Shipped(), Dir: programs, Env: append(os.Environ(), "GOMODCACHE="+modules)},
++		"dotnet": {Language: "dotnet", Languages: langtable.Shipped(), Program: dotnet, Dir: programs},
+ 	}}
+ 	// The extra language's dependency is named first, so only the attempt's own ordering puts the run's stream ahead.
+ 	lease := &keepingLease{answer: farmwire.LeaseAnswer{Tree: "/farm/tree", MissingDependencies: []farmwire.Dependency{
+-		{Name: "fixture.words", Version: "1.0.0", Language: farmwire.LanguageDotnet},
++		{Name: "fixture.words", Version: "1.0.0", Language: farmwire.Language("dotnet")},
+ 		{Name: "example.com/m", Version: "v1.0.0", MetadataOnly: true},
+ 	}}}
+ 	var out, stderr bytes.Buffer
+@@ -145,7 +146,7 @@ func TestRunFarmAttemptSendsTheDependencyStreamsAheadOfTheTree(t *testing.T) {
+ 	got := runFarmAttempt(ctx, &out, run, os.Environ(), request, farmBuildStep{}, lease, tree)
+ 
+ 	own, extras := lease.request.DependencyBytes, lease.request.ExtraDependencies
+-	if len(extras) != 1 || extras[0].Language != farmwire.LanguageDotnet || int64(lease.sent.Len()) < own+extras[0].Bytes {
++	if len(extras) != 1 || extras[0].Language != farmwire.Language("dotnet") || int64(lease.sent.Len()) < own+extras[0].Bytes {
+ 		t.Fatalf("request names %d bytes and %+v of %d sent; result %+v; want one dotnet stream within the data", own, extras, lease.sent.Len(), got)
+ 	}
+ 	sent := lease.sent.Bytes()
+@@ -542,7 +543,7 @@ func runAttemptRows(t *testing.T, rig *farmRig) {
+ 					samplePeriod: 50 * time.Millisecond, pipeWaitDelay: 200 * time.Millisecond,
+ 				},
+ 				env:    os.Environ(),
+-				tree:   hookedTree{worktreeTree: worktreeTree{root: rig.prime, language: farmwire.LanguageGo}},
++				tree:   hookedTree{worktreeTree: worktreeTree{root: rig.prime, language: farmwire.LanguageGo, languages: langtable.Shipped()}},
+ 				ctx:    ctx,
+ 				cancel: cancelCall,
+ 			}
+diff --git a/internal/gatecli/farmattempt_test.go b/internal/gatecli/farmattempt_test.go
+index ce1267bd0..8e9b0c896 100644
+--- a/internal/gatecli/farmattempt_test.go
++++ b/internal/gatecli/farmattempt_test.go
+@@ -194,8 +194,8 @@ func TestSplitMissingDependencies(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	module := farmwire.Dependency{Name: "example.com/m", Version: "v1.0.0"}
+-	nunit := farmwire.Dependency{Name: "NUnit", Version: "4.3.2", Language: farmwire.LanguageDotnet}
+-	sdk := farmwire.Dependency{Name: "Microsoft.NET.Test.Sdk", Version: "17.14.1", Language: farmwire.LanguageDotnet}
++	nunit := farmwire.Dependency{Name: "NUnit", Version: "4.3.2", Language: farmwire.Language("dotnet")}
++	sdk := farmwire.Dependency{Name: "Microsoft.NET.Test.Sdk", Version: "17.14.1", Language: farmwire.Language("dotnet")}
+ 	python := farmwire.Dependency{Name: "requests", Version: "2.0.0", Language: "python"}
+ 
+ 	own, groups := splitMissingDependencies([]farmwire.Dependency{nunit, module, python, sdk})
+@@ -204,7 +204,7 @@ func TestSplitMissingDependencies(t *testing.T) {
+ 		t.Errorf("splitMissingDependencies() own = %+v; want %+v", own, want)
+ 	}
+ 	wantGroups := []dependencyGroup{
+-		{language: farmwire.LanguageDotnet, missing: []farmwire.Dependency{nunit, sdk}},
++		{language: farmwire.Language("dotnet"), missing: []farmwire.Dependency{nunit, sdk}},
+ 		{language: "python", missing: []farmwire.Dependency{python}},
+ 	}
+ 	if !reflect.DeepEqual(groups, wantGroups) {
+diff --git a/internal/gatecli/farmchoice.go b/internal/gatecli/farmchoice.go
+index 0d2786ad2..13e58d258 100644
+--- a/internal/gatecli/farmchoice.go
++++ b/internal/gatecli/farmchoice.go
+@@ -243,7 +243,7 @@ func (e *execution) localQueue() (gateslot.LocalQueue, error) {
+ // Another language's that cannot be read are left out with a warning.
+ func (e *execution) farmDependencies(run tierRun) ([]farmwire.Dependency, string) {
+ 	language := farmLanguage(e.cfg)
+-	dependencies, err := farmlisten.WorktreeDependencies(language, e.request.root)
++	dependencies, err := farmlisten.WorktreeDependencies(e.cfg.Languages, language, e.request.root)
+ 	if err != nil {
+ 		return nil, err.Error()
+ 	}
+@@ -252,7 +252,7 @@ func (e *execution) farmDependencies(run tierRun) ([]farmwire.Dependency, string
+ 		if extra == language {
+ 			continue
+ 		}
+-		found, err := farmlisten.WorktreeDependencies(extra, e.request.root)
++		found, err := farmlisten.WorktreeDependencies(e.cfg.Languages, extra, e.request.root)
+ 		if err != nil {
+ 			logger.Warn("gate test: the farm run gets no dependency of a language besides the hub's", "language", extra, "cause", err)
+ 			continue
+diff --git a/internal/gatecli/farmchoice_test.go b/internal/gatecli/farmchoice_test.go
+index e7c45110e..4187652e6 100644
+--- a/internal/gatecli/farmchoice_test.go
++++ b/internal/gatecli/farmchoice_test.go
+@@ -171,6 +171,7 @@ func TestPlaceTier_FarmRequestLostWithTheFarm(t *testing.T) {
+ 			}
+ 			e := &execution{
+ 				ctx:      context.Background(),
++				cfg:      gateslot.Config{Scoper: "go", Languages: langtable.Shipped()},
+ 				location: &lymcwd.Location{HubPath: t.TempDir()},
+ 				request:  testRequest{root: t.TempDir(), stderr: lines},
+ 				// An unreadable pool sends a run that waits nowhere yet to the farm.
+@@ -206,7 +207,7 @@ func TestPlaceRun_ARunKeptOnThisMachineSaysWhy(t *testing.T) {
+ 	busy := farmwire.QueueReport{Slots: 1, Holders: []farmwire.QueueHolder{{Tier: "tier2", Slots: 1, Since: weighedAt, ExpectedSeconds: 600}}}
+ 	e := &execution{
+ 		ctx:         context.Background(),
+-		cfg:         gateslot.Config{Farm: gateslot.FarmConfig{Enabled: true, Listen: "127.0.0.1:1"}},
++		cfg:         gateslot.Config{Scoper: "go", Languages: langtable.Shipped(), Farm: gateslot.FarmConfig{Enabled: true, Listen: "127.0.0.1:1"}},
+ 		location:    &lymcwd.Location{HubPath: t.TempDir()},
+ 		request:     testRequest{root: t.TempDir(), stderr: &stderr},
+ 		pool:        &gateslot.Pool{Dir: t.TempDir(), Limits: func() (gateslot.Limits, error) { return gateslot.Limits{Slots: 1}, nil }},
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index aff9d2bb8..179f71598 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -135,11 +135,7 @@ func readListener(paths farmlisten.Paths) (farmlisten.State, bool, error) {
+ 
+ // farmLanguage returns the language of the hub's farm runs, which the config's language row names.
+ // It is empty for a row whose runs the farm does not take.
+-// A config built in code with no scoper names no row and takes Go's.
+ func farmLanguage(cfg gateslot.Config) farmwire.Language {
+-	if cfg.Scoper == "" {
+-		return farmwire.LanguageGo
+-	}
+ 	return farmwire.Language(cfg.Language().Gate.FarmLanguage)
+ }
+ 
+@@ -358,7 +354,7 @@ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine
+ 	}
+ 	language := farmLanguage(e.cfg)
+ 	tree := worktreeTree{
+-		root: e.request.root, language: language, goBinary: e.request.goBinary, env: e.env,
++		root: e.request.root, language: language, languages: e.cfg.Languages, goBinary: e.request.goBinary, env: e.env,
+ 	}
+ 	result := runFarmAttempt(e.ctx, e.out, farmTierRun(run, e.cfg.Farm, machine, threads), e.env, e.request, e.farmBuild(run), lease, tree)
+ 	if result.fallback != "" {
+@@ -502,16 +498,12 @@ func farmRerunCause(result tierResult, toolSkipsStand bool) (cause, signal strin
+ }
+ 
+ // farmPrograms returns the toolchain programs a farm run of the hub under cfg has on PATH:
+-// its own language's, and that of each language `gate.farm.toolchains` names.
++// its own language's, and those of each language `gate.farm.toolchains` names, as their farm blocks list them.
+ func farmPrograms(cfg gateslot.Config) []string {
+-	languages := []farmwire.Language{farmLanguage(cfg)}
+-	for _, name := range cfg.Farm.Toolchains {
+-		languages = append(languages, farmwire.Language(name))
+-	}
+ 	var programs []string
+-	for _, language := range languages {
+-		if program := language.Program(); program != "" {
+-			programs = append(programs, program)
++	for _, name := range append([]string{string(farmLanguage(cfg))}, cfg.Farm.Toolchains...) {
++		if farm, ok := cfg.Languages.FarmOf(name); ok {
++			programs = append(programs, farm.Programs...)
+ 		}
+ 	}
+ 	return programs
+diff --git a/internal/gatecli/farmroute_integration_linux_test.go b/internal/gatecli/farmroute_integration_linux_test.go
+index 2476ebf7f..b3f897af7 100644
+--- a/internal/gatecli/farmroute_integration_linux_test.go
++++ b/internal/gatecli/farmroute_integration_linux_test.go
+@@ -22,6 +22,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gaterun"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/langtable"
+ )
+ 
+ // recordingLeaser passes every call to the real leaser, and records what was asked and what the lease did.
+@@ -323,7 +324,9 @@ func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
+ 				Ended:   func(record gateslot.RunRecord) { ended = append(ended, record.Outcome) },
+ 			},
+ 		},
+-		cfg:        gateslot.Config{Farm: gateslot.FarmConfig{Enabled: !tt.farmDisabled, Listen: "127.0.0.1:1"}},
++		cfg: gateslot.Config{
++			Scoper: "go", Languages: langtable.Shipped(), Farm: gateslot.FarmConfig{Enabled: !tt.farmDisabled, Listen: "127.0.0.1:1"},
++		},
+ 		location:   location,
+ 		pool:       pool,
+ 		priority:   gateslot.Priority(2),
+diff --git a/internal/gatecli/farmroute_test.go b/internal/gatecli/farmroute_test.go
+index 338b4bc7f..5bf068f07 100644
+--- a/internal/gatecli/farmroute_test.go
++++ b/internal/gatecli/farmroute_test.go
+@@ -21,8 +21,9 @@ func TestFarmLanguage_ShippedRowsNameAFarmLanguage(t *testing.T) {
+ 	t.Parallel()
+ 	for _, row := range langtable.Shipped().Rows() {
+ 		cfg := gateslot.Config{Scoper: row.Name, Languages: langtable.Shipped()}
+-		if got := farmLanguage(cfg); got != "" && !slices.Contains(farmwire.Languages(), got) {
+-			t.Errorf("farmLanguage(Config{Scoper: %q}) = %q; want empty or one of %v", row.Name, got, farmwire.Languages())
++		farmLanguages := langtable.Shipped().FarmLanguages()
++		if got := farmLanguage(cfg); got != "" && !slices.Contains(farmLanguages, string(got)) {
++			t.Errorf("farmLanguage(Config{Scoper: %q}) = %q; want empty or one of %v", row.Name, got, farmLanguages)
+ 		}
+ 	}
+ }
+@@ -31,14 +32,24 @@ func TestFarmBar(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	on := gateslot.FarmConfig{Enabled: true, Listen: "127.0.0.1:1"}
++	extraTable, err := langtable.Parse([]byte(`languages:
++  - name: extra
++    files: {source_extensions: [.ex]}
++    gate: {scope: whole, red_first: none, build_cache: none, extras: none}
++`))
++	if err != nil {
++		t.Fatalf("Parse() error = %v; want nil", err)
++	}
++	farmOn := gateslot.FarmConfig{Enabled: true, Listen: "127.0.0.1:1"}
++	on := gateslot.Config{Scoper: "go", Languages: langtable.Shipped(), Farm: farmOn}
++	extraHub := gateslot.Config{Scoper: "extra", Languages: extraTable, Farm: farmOn}
+ 	goJSON := gateslot.Tier{Counter: counterGoJSON}
+ 	noFarm := gateslot.Tier{Counter: counterGoJSON, NoFarm: true}
+ 	farmHost := beamsetting.GateHostFarm
+ 
+ 	tests := []struct {
+ 		name     string
+-		farm     gateslot.FarmConfig
++		cfg      gateslot.Config
+ 		args     []string
+ 		checkout string
+ 		// plain says the call runs in a plain git worktree of the hub's repository.
+@@ -55,8 +66,10 @@ func TestFarmBar(t *testing.T) {
+ 		want string
+ 	}{
+ 		{"a go-json tier goes", on, nil, "", false, goJSON, 1, false, "", "", "", ""},
+-		{"a hub with the farm off stays local", gateslot.FarmConfig{Listen: "127.0.0.1:1"}, nil, "", false, goJSON, 1, false, "", farmHost, "", "gate.farm.enabled is false"},
+-		{"a machine with no listen address stays local", gateslot.FarmConfig{Enabled: true}, nil, "", false, goJSON, 1, false, "", farmHost, "", "gate.farm.listen is empty"},
++		{"a scoper whose row names no farm language stays local", extraHub, nil, "", false, goJSON, 1, false, "", "", "",
++			"the extra scoper names no farm language, so its tier runs stay on this machine"},
++		{"a hub with the farm off stays local", gateslot.Config{Farm: gateslot.FarmConfig{Listen: "127.0.0.1:1"}}, nil, "", false, goJSON, 1, false, "", farmHost, "", "gate.farm.enabled is false"},
++		{"a machine with no listen address stays local", gateslot.Config{Farm: gateslot.FarmConfig{Enabled: true}}, nil, "", false, goJSON, 1, false, "", farmHost, "", "gate.farm.listen is empty"},
+ 		{"an overlay flag with its file stays local", on, []string{"-overlay=/tmp/overlay.json", "-run=^(TestA)$"}, "", false, goJSON, 1, false, "", "", "",
+ 			"the call holds an -overlay flag, whose files are on this machine alone"},
+ 		{"an overlay flag spelled apart from its file stays local", on, []string{"--overlay", "/tmp/overlay.json"}, "", false, goJSON, 1, false, "", "", "",
+@@ -95,7 +108,7 @@ func TestFarmBar(t *testing.T) {
+ 			exe := &execution{pool: &gateslot.Pool{}, plain: tt.plain, placeOn: tt.host, request: testRequest{args: tt.args, checkoutRoot: tt.checkout, host: tt.hostFlag, gate: tt.gate}}
+ 			run := tierRun{tier: tt.tier, invocations: make([]invocation, tt.invocations), buildOnly: tt.buildOnly}
+ 
+-			if got := farmBar(gateslot.Config{Farm: tt.farm}, run, exe); got != tt.want {
++			if got := farmBar(tt.cfg, run, exe); got != tt.want {
+ 				t.Errorf("farmBar(args %q, plain %t, tier %+v, %d invocations, build only %t, host %q, --host %q, gate %q) = %q; want %q",
+ 					tt.args, tt.plain, tt.tier, tt.invocations, tt.buildOnly, tt.host, tt.hostFlag, tt.gate, got, tt.want)
+ 			}
+@@ -231,8 +244,8 @@ func TestFailOnCarriedToolSkips(t *testing.T) {
+ 		return []toolSkip{{pkg: "example.com/p", test: "TestA", reason: reason}}
+ 	}
+ 	dotnetSkip := skip("a_test.go:9: dotnet is not on PATH")
+-	goHub := gateslot.Config{}
+-	goHubWithDotnet := gateslot.Config{Farm: gateslot.FarmConfig{Toolchains: []string{string(farmwire.LanguageDotnet)}}}
++	goHub := gateslot.Config{Scoper: "go", Languages: langtable.Shipped()}
++	goHubWithDotnet := gateslot.Config{Scoper: "go", Languages: langtable.Shipped(), Farm: gateslot.FarmConfig{Toolchains: []string{"dotnet"}}}
+ 	dotnetHub := gateslot.Config{Scoper: "dotnet", Languages: langtable.Shipped()}
+ 	tests := []struct {
+ 		name     string
+diff --git a/internal/langtable/doc.go b/internal/langtable/doc.go
+index c6e8973c9..0db759f5d 100644
+--- a/internal/langtable/doc.go
++++ b/internal/langtable/doc.go
+@@ -1,5 +1,7 @@
+ // Package langtable holds lym's language table: one row per language, read from one YAML file embedded in the binary.
+ // A row holds a language's files facts and gate facts, and names one adapter kind per concern for what data cannot say.
++// A row may also own a farm block, or name the row whose block its farm runs use;
++// the rows that own one are the farm languages.
+ // The package declares each concern's closed set of kinds.
+ // The package that owns a concern keeps the code behind each kind.
+ // This package is the table file's sole parser.
+diff --git a/internal/langtable/langtable.go b/internal/langtable/langtable.go
+index 1abc2aaff..d982c4788 100644
+--- a/internal/langtable/langtable.go
++++ b/internal/langtable/langtable.go
+@@ -8,6 +8,7 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"io"
++	"io/fs"
+ 	"regexp"
+ 	"slices"
+ 	"strings"
+@@ -86,6 +87,38 @@ const (
+ // buildCacheKindNames are the build cache kinds' names in the table file, indexed by kind.
+ var buildCacheKindNames = []string{"none", "go"}
+ 
++// ToolchainKind names the code that reads a farm language's toolchain on the hub and sets it up for a farm run.
++type ToolchainKind int
++
++// The toolchain kinds a farm block may name.
++// A farm block always names one, so no kind stands for none.
++const (
++	// ToolchainGoEnv is the Go toolchain `go env` describes, with its build cache in the farm's RAM root.
++	ToolchainGoEnv ToolchainKind = iota
++	// ToolchainDotnetSDK is a .NET SDK, of which a distribution sent to a farm keeps the one SDK the hub uses.
++	ToolchainDotnetSDK
++)
++
++// toolchainKindNames are the toolchain kinds' names in the table file, indexed by kind.
++var toolchainKindNames = []string{"go-env", "dotnet-sdk"}
++
++// DependencyKind names the code that finds the dependencies a worktree names, sends them and keeps them on a farm.
++type DependencyKind int
++
++// The dependency kinds a farm block may name.
++const (
++	// DependenciesNone names no dependency, and a farm keeps no dependency cache for the language.
++	DependenciesNone DependencyKind = iota
++	// DependenciesGoSum names the module versions of the worktree's go.sum, kept in a Go module cache.
++	DependenciesGoSum
++	// DependenciesNuGetLock names the NuGet packages of the worktree's lock and assets files.
++	// A farm keeps them in a global packages folder.
++	DependenciesNuGetLock
++)
++
++// dependencyKindNames are the dependency kinds' names in the table file, indexed by kind.
++var dependencyKindNames = []string{"none", "go-sum", "nuget-lock"}
++
+ // ScopeKinds returns every scope kind, so a registry can check that it covers each.
+ func ScopeKinds() []ScopeKind {
+ 	return kindsOf[ScopeKind](scopeKindNames)
+@@ -106,6 +139,16 @@ func BuildCacheKinds() []BuildCacheKind {
+ 	return kindsOf[BuildCacheKind](buildCacheKindNames)
+ }
+ 
++// ToolchainKinds returns every toolchain kind, so a registry can check that it covers each.
++func ToolchainKinds() []ToolchainKind {
++	return kindsOf[ToolchainKind](toolchainKindNames)
++}
++
++// DependencyKinds returns every dependency kind, so a registry can check that it covers each.
++func DependencyKinds() []DependencyKind {
++	return kindsOf[DependencyKind](dependencyKindNames)
++}
++
+ // String returns the kind's name in the table file.
+ func (k ScopeKind) String() string { return scopeKindNames[k] }
+ 
+@@ -118,6 +161,12 @@ func (k ExtrasKind) String() string { return extrasKindNames[k] }
+ // String returns the kind's name in the table file.
+ func (k BuildCacheKind) String() string { return buildCacheKindNames[k] }
+ 
++// String returns the kind's name in the table file.
++func (k ToolchainKind) String() string { return toolchainKindNames[k] }
++
++// String returns the kind's name in the table file.
++func (k DependencyKind) String() string { return dependencyKindNames[k] }
++
+ // kindsOf returns one kind per name, in the order of names.
+ func kindsOf[K ~int](names []string) []K {
+ 	kinds := make([]K, len(names))
+@@ -135,6 +184,57 @@ type Row struct {
+ 	Files Files
+ 	// Gate are the facts about the language's gate.
+ 	Gate Gate
++	// Farm is the farm block the language's farm runs use: the row's own, or that of the row it names.
++	// It is nil for a language no farm runs.
++	Farm *Farm
++}
++
++// Farm is a farm language's block: what a farm keeps and sets for the runs of the language.
++type Farm struct {
++	// Toolchain is the code that reads the hub's toolchain and sets it up for a farm run.
++	Toolchain ToolchainKind
++	// Programs are the toolchain's programs a run finds on PATH; the first is the one that reports its version.
++	Programs []string
++	// VersionPattern is the form of a toolchain version a farm keeps a distribution of.
++	VersionPattern *regexp.Regexp
++	// ProgramPath is the slash path of the first program inside a distribution of the toolchain.
++	ProgramPath string
++	// RunSettings are the environment entries the language sets over every build and command of a farm run.
++	// Settings fills in their placeholders.
++	RunSettings []string
++	// GoFlags are appended to GOFLAGS of every build and command of a farm run.
++	GoFlags []string
++	// Prebuilds reports whether a farm run of the language may ask for its program under test to be built once.
++	// That build runs before the run's commands.
++	Prebuilds bool
++	// SystemPackages are the OS packages of the libraries the toolchain loads at run time.
++	// A farm installs them for a caller of the language.
++	SystemPackages []string
++	// Dependencies is the code that finds, sends and keeps the dependencies a worktree names.
++	Dependencies DependencyKind
++}
++
++// The placeholders a run setting may hold, which Settings fills in.
++const (
++	homePlaceholder      = "{home}"
++	tempPlaceholder      = "{temp}"
++	rootPlaceholder      = "{root}"
++	toolchainPlaceholder = "{toolchain}"
++)
++
++// placeholderPattern matches each placeholder of a run setting.
++var placeholderPattern = regexp.MustCompile(`\{[^{}]*\}`)
++
++// Settings returns the block's run settings for one run.
++// home and temp are the run's own directories, and root is the farm's RAM root.
++// toolchain is the toolchain program the run uses.
++func (f Farm) Settings(home, temp, root, toolchain string) []string {
++	filler := strings.NewReplacer(homePlaceholder, home, tempPlaceholder, temp, rootPlaceholder, root, toolchainPlaceholder, toolchain)
++	settings := make([]string, len(f.RunSettings))
++	for i, setting := range f.RunSettings {
++		settings[i] = filler.Replace(setting)
++	}
++	return settings
+ }
+ 
+ // Files are the facts about one language's files.
+@@ -178,7 +278,8 @@ type Gate struct {
+ 	// so a red-first check needs the hub's shared build first.
+ 	// The red-first check does not read it yet.
+ 	RedFirstSharedBuild bool
+-	// FarmLanguage names the language of a farm run of the hub, as the farm's wire protocol spells it.
++	// FarmLanguage names the language of a farm run of the hub, as the farm's wire protocol spells it:
++	// the name of the row whose farm block the row's runs use.
+ 	// It is empty for a language whose runs the farm does not take.
+ 	FarmLanguage string
+ 	// BuildCache is the code that finds and trims the language's shared build cache.
+@@ -225,6 +326,31 @@ func (t Table) Names() []string {
+ 	return names
+ }
+ 
++// FarmLanguages returns the names of the rows that own a farm block, in file order: the languages a farm runs.
++func (t Table) FarmLanguages() []string {
++	var names []string
++	for _, row := range t.rows {
++		if row.ownsFarm() {
++			names = append(names, row.Name)
++		}
++	}
++	return names
++}
++
++// FarmOf returns the farm block of the row named language, and whether that row owns one.
++func (t Table) FarmOf(language string) (Farm, bool) {
++	row, ok := t.Lookup(language)
++	if !ok || !row.ownsFarm() {
++		return Farm{}, false
++	}
++	return *row.Farm, true
++}
++
++// ownsFarm reports whether the row's farm block is its own rather than another row's.
++func (r Row) ownsFarm() bool {
++	return r.Farm != nil && r.Gate.FarmLanguage == r.Name
++}
++
+ // SourceExtensionsOf returns the source extensions of every row whose scope kind is kind, in file order.
+ func (t Table) SourceExtensionsOf(kind ScopeKind) []string {
+ 	var extensions []string
+@@ -256,6 +382,23 @@ type rowFile struct {
+ 	Name  string   `yaml:"name"`
+ 	Files Files    `yaml:"files"`
+ 	Gate  gateFile `yaml:"gate"`
++	// Farm is the row's own farm block.
++	Farm *farmFile `yaml:"farm"`
++	// FarmFrom names the row whose farm block the row's runs use.
++	FarmFrom string `yaml:"farm_from"`
++}
++
++// farmFile is a farm block as it is spelled, its kinds still names.
++type farmFile struct {
++	Toolchain      string   `yaml:"toolchain"`
++	Programs       []string `yaml:"programs"`
++	VersionPattern string   `yaml:"version_pattern"`
++	ProgramPath    string   `yaml:"program_path"`
++	RunSettings    []string `yaml:"run_settings"`
++	GoFlags        []string `yaml:"go_flags"`
++	Prebuilds      bool     `yaml:"prebuilds"`
++	SystemPackages []string `yaml:"system_packages"`
++	Dependencies   string   `yaml:"dependencies"`
+ }
+ 
+ // gateFile is a row's gate facts as they are spelled, its kinds still names.
+@@ -266,7 +409,6 @@ type gateFile struct {
+ 	TestUnit            string     `yaml:"test_unit"`
+ 	RedFirst            string     `yaml:"red_first"`
+ 	RedFirstSharedBuild bool       `yaml:"red_first_shared_build"`
+-	FarmLanguage        string     `yaml:"farm_language"`
+ 	BuildCache          string     `yaml:"build_cache"`
+ 	Extras              string     `yaml:"extras"`
+ 	Narrowing           *Narrowing `yaml:"narrowing"`
+@@ -279,6 +421,9 @@ var extensionPattern = regexp.MustCompile(`^\.[a-z0-9]+$`)
+ // Parse reads a table file.
+ // It refuses an unknown key, a row with no name, two rows of one name and a kind its concern does not declare.
+ // It also refuses a source extension two rows share and an extension not of a dot and lowercase letters and digits.
++// It refuses a row with both a farm block and a farm reference, and a farm reference to a row that owns no block.
++// A block must name a program, a version pattern that compiles and a relative program path.
++// Its run settings must be of the form NAME=value, with no placeholder but {home}, {temp}, {root} and {toolchain}.
+ func Parse(data []byte) (Table, error) {
+ 	decoder := yaml.NewDecoder(bytes.NewReader(data))
+ 	decoder.KnownFields(true)
+@@ -311,6 +456,19 @@ func Parse(data []byte) (Table, error) {
+ 		}
+ 		table.rows = append(table.rows, row)
+ 	}
++	// A reference resolves once every row is read, so it may name a row further down the file.
++	for i, spelled := range file.Languages {
++		if spelled.FarmFrom == "" {
++			continue
++		}
++		owner, ok := table.Lookup(spelled.FarmFrom)
++		if !ok || !owner.ownsFarm() {
++			return Table{}, fmt.Errorf("language table: row %q: its farm_from names %q, which is no row with a farm block of its own; "+
++				"want the name of a row that owns a farm block", spelled.Name, spelled.FarmFrom)
++		}
++		table.rows[i].Farm = owner.Farm
++		table.rows[i].Gate.FarmLanguage = owner.Name
++	}
+ 	return table, nil
+ }
+ 
+@@ -347,14 +505,67 @@ func parseRow(spelled rowFile) (Row, error) {
+ 	if err != nil {
+ 		return Row{}, refusal("%w", err)
+ 	}
+-	return Row{
++	row := Row{
+ 		Name:  spelled.Name,
+ 		Files: spelled.Files,
+ 		Gate: Gate{
+ 			Scope: scope, OwnAsDiff: spelled.Gate.OwnAsDiff, CardAsDiff: spelled.Gate.CardAsDiff, TestUnit: spelled.Gate.TestUnit,
+-			RedFirst: redFirst, RedFirstSharedBuild: spelled.Gate.RedFirstSharedBuild, FarmLanguage: spelled.Gate.FarmLanguage, BuildCache: buildCache, Extras: extras,
++			RedFirst: redFirst, RedFirstSharedBuild: spelled.Gate.RedFirstSharedBuild, BuildCache: buildCache, Extras: extras,
+ 			Narrowing: spelled.Gate.Narrowing,
+ 		},
++	}
++	if spelled.Farm == nil {
++		return row, nil
++	}
++	if spelled.FarmFrom != "" {
++		return Row{}, refusal("it has a farm block and names the farm_from %q; want one of the two", spelled.FarmFrom)
++	}
++	farm, err := parseFarm(*spelled.Farm)
++	if err != nil {
++		return Row{}, refusal("%w", err)
++	}
++	row.Farm, row.Gate.FarmLanguage = &farm, spelled.Name
++	return row, nil
++}
++
++// parseFarm checks a row's own farm block and resolves its kind names.
++func parseFarm(spelled farmFile) (Farm, error) {
++	toolchain, err := kindNamed[ToolchainKind]("farm toolchain", toolchainKindNames, spelled.Toolchain)
++	if err != nil {
++		return Farm{}, err
++	}
++	dependencies, err := kindNamed[DependencyKind]("farm dependencies", dependencyKindNames, spelled.Dependencies)
++	if err != nil {
++		return Farm{}, err
++	}
++	if len(spelled.Programs) == 0 || slices.Contains(spelled.Programs, "") {
++		return Farm{}, fmt.Errorf("its farm programs are %q; want at least one program name and no empty one", spelled.Programs)
++	}
++	if spelled.VersionPattern == "" {
++		return Farm{}, fmt.Errorf("its farm version_pattern is empty; want a regular expression of a toolchain version")
++	}
++	versionPattern, err := regexp.Compile(spelled.VersionPattern)
++	if err != nil {
++		return Farm{}, fmt.Errorf("its farm version_pattern %q does not compile (%v); want a regular expression of a toolchain version", spelled.VersionPattern, err)
++	}
++	if !fs.ValidPath(spelled.ProgramPath) || spelled.ProgramPath == "." {
++		return Farm{}, fmt.Errorf("its farm program_path %q; want a slash path inside a distribution", spelled.ProgramPath)
++	}
++	known := []string{homePlaceholder, tempPlaceholder, rootPlaceholder, toolchainPlaceholder}
++	for _, setting := range spelled.RunSettings {
++		if name, _, ok := strings.Cut(setting, "="); !ok || name == "" {
++			return Farm{}, fmt.Errorf("its farm run setting %q; want NAME=value", setting)
++		}
++		for _, placeholder := range placeholderPattern.FindAllString(setting, -1) {
++			if !slices.Contains(known, placeholder) {
++				return Farm{}, fmt.Errorf("its farm run setting %q holds the placeholder %s; want only %s", setting, placeholder, strings.Join(known, ", "))
++			}
++		}
++	}
++	return Farm{
++		Toolchain: toolchain, Programs: spelled.Programs, VersionPattern: versionPattern, ProgramPath: spelled.ProgramPath,
++		RunSettings: spelled.RunSettings, GoFlags: spelled.GoFlags, Prebuilds: spelled.Prebuilds,
++		SystemPackages: spelled.SystemPackages, Dependencies: dependencies,
+ 	}, nil
+ }
+ 
+diff --git a/internal/langtable/langtable_test.go b/internal/langtable/langtable_test.go
+index edec79366..fe109fb06 100644
+--- a/internal/langtable/langtable_test.go
++++ b/internal/langtable/langtable_test.go
+@@ -80,6 +80,91 @@ func TestShipped_FilesFactsFeedTheSitesThatReadEveryRow(t *testing.T) {
+ 	}
+ }
+ 
++// TestShipped_FarmBlocksOfEachFarmLanguage pins the farm languages, the farm language each row's runs use,
++// and the kinds and programs of each farm block.
++func TestShipped_FarmBlocksOfEachFarmLanguage(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	if got, want := langtable.Shipped().FarmLanguages(), []string{"go", "dotnet"}; !cmp.Equal(got, want) {
++		t.Errorf("Shipped().FarmLanguages() = %v; want %v", got, want)
++	}
++	type farmFacts struct {
++		Toolchain    langtable.ToolchainKind
++		Programs     []string
++		Dependencies langtable.DependencyKind
++	}
++	tests := []struct {
++		row  string
++		want farmFacts
++	}{
++		{"go", farmFacts{langtable.ToolchainGoEnv, []string{"go"}, langtable.DependenciesGoSum}},
++		{"none", farmFacts{langtable.ToolchainGoEnv, []string{"go"}, langtable.DependenciesGoSum}},
++		{"dotnet", farmFacts{langtable.ToolchainDotnetSDK, []string{"dotnet"}, langtable.DependenciesNuGetLock}},
++	}
++	for _, tt := range tests {
++		row, _ := langtable.Shipped().Lookup(tt.row)
++		if row.Farm == nil {
++			t.Errorf("Shipped().Lookup(%q).Farm = nil; want a farm block", tt.row)
++			continue
++		}
++		got := farmFacts{row.Farm.Toolchain, row.Farm.Programs, row.Farm.Dependencies}
++		if diff := cmp.Diff(tt.want, got); diff != "" {
++			t.Errorf("Shipped().Lookup(%q).Farm mismatch (-want +got):\n%s", tt.row, diff)
++		}
++	}
++	if row, _ := langtable.Shipped().Lookup("python"); row.Farm != nil {
++		t.Errorf("Shipped().Lookup(\"python\").Farm = %+v; want nil", row.Farm)
++	}
++}
++
++// farmRows are two rows the parser takes: one that owns a farm block, after one that names it.
++const farmRows = `  - name: user
++    files: {source_extensions: [.us]}
++    gate: {scope: whole, red_first: none, build_cache: none, extras: none}
++    farm_from: owner
++  - name: owner
++    files: {source_extensions: [.ow]}
++    gate: {scope: whole, red_first: none, build_cache: none, extras: none}
++    farm:
++      toolchain: dotnet-sdk
++      programs: [tool, helper]
++      version_pattern: '^[0-9]+$'
++      program_path: bin/tool
++      run_settings:
++        - HOME_OF={home}
++        - CACHE={root}/c
++        - TOOL={toolchain}
++        - TMP={temp}/t
++        - FIXED=1
++      dependencies: none
++`
++
++// TestParse_AFarmReferenceTakesTheOwnersBlock pins that a row naming another's farm block runs as that row's language.
++// It also pins that the block's settings fill in each placeholder.
++func TestParse_AFarmReferenceTakesTheOwnersBlock(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	table, err := langtable.Parse([]byte("languages:\n" + farmRows))
++	if err != nil {
++		t.Fatalf("Parse() error = %v; want nil", err)
++	}
++	if got, want := table.FarmLanguages(), []string{"owner"}; !cmp.Equal(got, want) {
++		t.Errorf("FarmLanguages() = %v; want %v", got, want)
++	}
++	if _, ok := table.FarmOf("user"); ok {
++		t.Errorf("FarmOf(\"user\") found a block; want none, since the row owns none")
++	}
++	user, _ := table.Lookup("user")
++	if user.Gate.FarmLanguage != "owner" || user.Farm == nil || user.Farm.ProgramPath != "bin/tool" {
++		t.Fatalf("Lookup(\"user\") farm language = %q, farm = %+v; want owner's block", user.Gate.FarmLanguage, user.Farm)
++	}
++	got := user.Farm.Settings("/h", "/t", "/r", "/bin/tool")
++	want := []string{"HOME_OF=/h", "CACHE=/r/c", "TOOL=/bin/tool", "TMP=/t/t", "FIXED=1"}
++	if diff := cmp.Diff(want, got); diff != "" {
++		t.Errorf("Settings() mismatch (-want +got):\n%s", diff)
++	}
++}
++
+ // validRow is one row the parser takes, which each refusal case breaks in one place.
+ const validRow = `  - name: extra
+     files:
+@@ -118,6 +203,17 @@ func TestParse_RefusesAMalformedTable(t *testing.T) {
+ 		{"AnExtensionWithARegexCharacter", "languages:\n" + strings.Replace(validRow, "source_extensions: [.ex]", "source_extensions: [.e+x]", 1), `extension ".e+x"`},
+ 		{"ARowWithNoName", "languages:\n" + strings.Replace(validRow, "name: extra", "name: \"\"", 1), "a row has no name"},
+ 		{"NoRow", "languages: []\n", "no row"},
++		{"AFarmReferenceToARowWithoutABlock", "languages:\n" + validRow + "    farm_from: extra\n", `its farm_from names "extra", which is no row with a farm block`},
++		{"AFarmReferenceToNoRow", "languages:\n" + validRow + "    farm_from: missing\n", `its farm_from names "missing"`},
++		{"AFarmBlockAndAFarmReference", "languages:\n" + strings.Replace(farmRows, "    farm:\n", "    farm_from: user\n    farm:\n", 1), "has a farm block and names the farm_from"},
++		{"AnUndeclaredToolchainKind", "languages:\n" + strings.Replace(farmRows, "toolchain: dotnet-sdk", "toolchain: cargo", 1), `its farm toolchain kind "cargo"`},
++		{"AnUndeclaredDependencyKind", "languages:\n" + strings.Replace(farmRows, "dependencies: none", "dependencies: cargo-lock", 1), `its farm dependencies kind "cargo-lock"`},
++		{"AFarmBlockWithNoProgram", "languages:\n" + strings.Replace(farmRows, "[tool, helper]", "[]", 1), "want at least one program name"},
++		{"AVersionPatternThatDoesNotCompile", "languages:\n" + strings.Replace(farmRows, "'^[0-9]+$'", "'^[0-9+$'", 1), "does not compile"},
++		{"AnEmptyVersionPattern", "languages:\n" + strings.Replace(farmRows, "'^[0-9]+$'", "''", 1), "version_pattern is empty"},
++		{"AProgramPathOutsideTheDistribution", "languages:\n" + strings.Replace(farmRows, "bin/tool", "../tool", 1), `program_path "../tool"`},
++		{"ARunSettingWithNoName", "languages:\n" + strings.Replace(farmRows, "FIXED=1", "=1", 1), `run setting "=1"`},
++		{"AnUnknownPlaceholder", "languages:\n" + strings.Replace(farmRows, "FIXED=1", "FIXED={cache}", 1), "holds the placeholder {cache}"},
+ 		{"TwoYAMLDocuments", "languages:\n" + validRow + "---\nlanguages:\n" + validRow, "more than one YAML document"},
+ 	}
+ 	for _, tt := range tests {
+diff --git a/internal/langtable/languages.yaml b/internal/langtable/languages.yaml
+index 00778f590..277c80439 100644
+--- a/internal/langtable/languages.yaml
++++ b/internal/langtable/languages.yaml
+@@ -17,12 +17,27 @@ languages:
+       test_unit: ""
+       red_first: go-overlay
+       red_first_shared_build: false
+-      farm_language: go
+       build_cache: go
+       extras: go
+       narrowing:
+         extension: .go
+         fixture_dir: testdata
++    farm:
++      toolchain: go-env
++      programs: [go]
++      # A release as `go env GOVERSION` prints it.
++      version_pattern: '^go[0-9]+(\.[0-9]+){0,2}((rc|beta)[0-9]+)?$'
++      program_path: bin/go
++      # No go env file, of the caller's or of the farm machine, sets a Go setting.
++      # Modules come from the module cache alone, with no checksum database and no other toolchain.
++      # GOTMPDIR stays unset: `t.TempDir` prefers it over TMPDIR,
++      # so a test that points TMPDIR elsewhere would find its temp directories outside it, unlike on a local run.
++      run_settings: [GOENV=off, GOSUMDB=off, GOTOOLCHAIN=local, GOTELEMETRY=off]
++      # Module mode stays read-only, so no run rewrites its tree's go.mod or go.sum.
++      go_flags: [-mod=readonly]
++      prebuilds: true
++      system_packages: []
++      dependencies: go-sum
+ 
+   - name: none
+     files:
+@@ -40,9 +55,9 @@ languages:
+       test_unit: ""
+       red_first: none
+       red_first_shared_build: false
+-      farm_language: go
+       build_cache: none
+       extras: none
++    farm_from: go
+ 
+   - name: dotnet
+     files:
+@@ -60,9 +75,36 @@ languages:
+       test_unit: test class
+       red_first: dotnet-checkout
+       red_first_shared_build: true
+-      farm_language: dotnet
+       build_cache: none
+       extras: none
++    farm:
++      toolchain: dotnet-sdk
++      programs: [dotnet]
++      # A version as `dotnet --version` prints it, a preview's label included.
++      version_pattern: '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'
++      program_path: dotnet
++      # The CLI's home, NuGet's other caches and the SDK's first-run files stay in the run.
++      # No telemetry, notice or developer certificate step runs.
++      # A build node ends with its build, so none outlives a command.
++      run_settings:
++        - DOTNET_CLI_HOME={home}
++        - NUGET_HTTP_CACHE_PATH={temp}/nuget-http
++        - NUGET_PLUGINS_CACHE_PATH={temp}/nuget-plugins
++        - DOTNET_CLI_TELEMETRY_OPTOUT=1
++        - DOTNET_NOLOGO=1
++        - DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
++        - DOTNET_GENERATE_ASPNET_CERTIFICATE=false
++        - DOTNET_ADD_GLOBAL_TOOLS_TO_PATH=false
++        - DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=1
++        - DOTNET_MULTILEVEL_LOOKUP=0
++        - MSBUILDDISABLENODEREUSE=1
++      go_flags: []
++      prebuilds: false
++      # The unwinder a runtime built from source links against, and ICU, which the runtime's globalization loads;
++      # without them `dotnet` fails as it starts.
++      # ICU's own package carries its version in its name, which differs per release; libicu-dev's is the same on each.
++      system_packages: [libunwind8, libicu-dev]
++      dependencies: nuget-lock
+ 
+   - name: python
+     files:
+@@ -80,6 +122,5 @@ languages:
+       test_unit: test file
+       red_first: none
+       red_first_shared_build: false
+-      farm_language: ""
+       build_cache: none
+       extras: none
+diff --git a/internal/testkit/farmkit/farmkit.go b/internal/testkit/farmkit/farmkit.go
+index 028f748f6..12843ede2 100644
+--- a/internal/testkit/farmkit/farmkit.go
++++ b/internal/testkit/farmkit/farmkit.go
+@@ -24,6 +24,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmlisten"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+ )
+ 
+@@ -75,6 +76,7 @@ func ListenerOptions(address string, paths farmlisten.Paths, candidates ...strin
+ 	return farmlisten.Options{
+ 		Addr: address, Token: Token, Paths: paths,
+ 		Provision:  farmlisten.Provision{Toolchain: farmwire.Toolchain{Language: farmwire.LanguageGo}},
++		Languages:  langtable.Shipped(),
+ 		Candidates: func() []string { return candidates },
+ 		Register:   func() error { return nil },
+ 		Timing:     farmwire.DefaultTiming(),
+diff --git a/pattern/PATTERN-language-table.md b/pattern/PATTERN-language-table.md
+index 8965ac418..a4189431d 100644
+--- a/pattern/PATTERN-language-table.md
++++ b/pattern/PATTERN-language-table.md
+@@ -11,6 +11,8 @@ Rule: A choice that differs by a hub's language reads the hub's row, or every ro
+   No decision site reads a package-level table, so a test hands a consumer a table it parsed itself.
+ - A site that reads every row in every hub, such as the shell guard or the landing's fixer cap, is handed the shipped table at its call.
+   A row adds refusals to such a site and never removes one the site holds fixed.
++- The farm server loads no hub config: it runs exactly the rows of its own build's table that own a farm block,
++  through the one load of the shipped table.
+ - `internal/langtable` imports the standard library and `gopkg.in/yaml.v3` alone.
+ 
+ ## Kinds and registries
+@@ -23,5 +25,9 @@ Rule: Code that a row cannot say as data sits behind a kind the row names.
+   - scope kinds: `scopeKinds` in `internal/gatecli`;
+   - red-first kinds: `redFirstKinds` in `internal/gatecli`;
+   - gate extras kinds: `goExtrasByKind` in `internal/gateslot`;
+-  - build cache kinds: `trims` in `internal/buildcache`.
++  - build cache kinds: `trims` in `internal/buildcache`;
++  - farm toolchain kinds: `hubToolchains` in `internal/farmlisten` and `serverToolchains` in `internal/farmserve`;
++  - farm dependency kinds: `dependencyLayouts` in `internal/farmwire`, `hubDependencyKinds` in `internal/farmlisten`
++    and `serverDependencyKinds` in `internal/farmserve`.
++- A farm kind's code spans both ends of a farm run, so it has one registry in each farm package that holds code for it.
+ - A new kind is a new name in `internal/langtable` and a new entry in its concern's registry.
