@@ -1450,3 +1450,4 @@
 {"time":"2026-12-05T17:24:36.687187178Z","id":"31947245da5e1122","machine":"neve","actor":"arbiter","slug":"gateslot-kwinplace-landing-flake","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-05T17:24:36.856480583Z","id":"671068289628c61c","machine":"neve","actor":"operator","handle":"E1","slug":"gateslot-kwinpla-ruling-207d86","kind":"board-write","what":"created E1 gateslot-kwinpla-ruling-207d86 (note)","why":""}
 {"time":"2026-12-05T17:24:36.917160832Z","id":"f4c32430bc8316ec","machine":"neve","actor":"arbiter","slug":"gateslot-kwinplace-landing-flake","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
+{"time":"2026-12-05T17:31:14.617304813Z","id":"d929068508b8bef9","machine":"neve","actor":"operator","handle":"T9","slug":"notebook-strip-outputs","kind":"board-write","what":"removed T9 notebook-strip-outputs","why":""}
