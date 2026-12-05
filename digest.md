@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T20:24:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T20:24:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 raddle-review-seat
+
+- 12-05 20:24 board-write by ly:orch: changed T9 raddle-review-seat: depends_on, handle E2 → T9, kind note → task, status none → draft
+- 12-05 19:20 board-write by ly:orch: changed E2 raddle-review-seat: depends_on
+- 12-05 19:20 board-write by ly:orch: created E2 raddle-review-seat (note)
 
 ## T2 area-switch-ease
 
@@ -351,11 +357,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## R4 antigravity-engine-spike
 
 - 12-05 19:22 board-write by ly:orch: removed R4 antigravity-engine-spike
-
-## E2 raddle-review-seat
-
-- 12-05 19:20 board-write by ly:orch: changed E2 raddle-review-seat: depends_on
-- 12-05 19:20 board-write by ly:orch: created E2 raddle-review-seat (note)
 
 ## langtable-kinds-unreached
 
