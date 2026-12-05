@@ -1,6 +1,6 @@
 # Full autonomy stops too often: concrete rules for what full settles
 
-`full-autonomy-real-rules` · Note · sketch, arbiter, loom, orch, heddle
+`full-autonomy-real-rules` · Task · sketch, arbiter, loom, orch, heddle
 
 Decision record: [Sketch](decision-full-autonomy-real-rules.md)
 

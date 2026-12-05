@@ -1,6 +1,6 @@
 # Stage 2 of the closed area: window, hibernate and deploy as supervisor verbs, and lym ide refused inside
 
-`area-host-exits` · Task · feature, termwindow, hibernate, batten, ide, deploy, reed, claude, shuttle · running · Record-Write
+`area-host-exits` · Task · feature, termwindow, hibernate, batten, ide, deploy, reed, claude, shuttle · running · Darn-Write
 
 Decision record: [Sketch](decision-area-host-exits.md)
 
