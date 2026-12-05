@@ -1,6 +1,6 @@
 # An interrupted compact leaves the orch watcher stuck in compacting
 
-`orch-compact-interrupt-stuck` · Task · bug, orch · starting · Seed-Child
+`orch-compact-interrupt-stuck` · Task · bug, orch · running · Darn-Write
 
 ## Seen (2026-12-05, the prime's orch on Neve)
 
