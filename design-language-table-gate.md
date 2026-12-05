@@ -1,6 +1,6 @@
 # Language table, part 1: the table, and the gate, build cache, shell guard and landing reading it
 
-`language-table-gate` · Task · enhancement, gate, config, landing, process, pattern, heddle, docs · running · Describe
+`language-table-gate` · Task · enhancement, gate, config, landing, process, pattern, heddle, docs · running · PR-Review
 
 Part 1 of 3 of the language table, split from the Sketch `language-as-config` on the operator's word (2026-12-05).
 Parts 2 (farm) and 3 (plan) build on this one.
