@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:33:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:33:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farmserve-update-grant-flake
+
+- 12-05 19:33 landing by ly:DOBBY: farmserve-update-grant-flake: landed as 5c9df50804d4
+- 12-05 19:13 settle by ly:orch: decision add: No test seam: both flakes are races in the tests themselves, because Both tests pass on the merge base as a flake does, so the red-first gate cannot see them fail there on demand; there is no production defect to pin.
+- 12-05 19:04 run-start by ly:DOBBY: started the run's first pass
+- 12-05 19:03 run-start by ly:DOBBY: started the run's first pass
+- 12-05 17:59 board-write by ly:orch: changed T2 farmserve-update-grant-flake: body, because board tidy 20261205T175408Z: a second farmserve landing-gate flake folded in
+- 12-05 16:51 board-write by ly:orch: changed T2 farmserve-update-grant-flake: released, status draft → none
+- 12-05 16:50 board-write by ly:orch: changed T2 farmserve-update-grant-flake: profile none → light, because triage on operator request: B1 alone in the farm group, after language-table-farm which carries farm
+- 12-05 16:50 board-write by ly:orch: changed T2 farmserve-update-grant-flake: depends_on, handle B1 → T2, kind note → task, status none → draft
+- 12-05 16:33 board-write by ly:orch: created B1 farmserve-update-grant-flake (note)
 
 ## T11 area-contract-show
 
@@ -182,17 +194,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:15 board-write by ly:orch: changed E1 rename-jacquard-to-arras: depends_on
 - 12-05 19:07 board-write by ly:orch: changed E1 rename-jacquard-to-arras: triage_skip
 - 12-05 18:21 board-write by ly:orch: created E1 rename-jacquard-to-arras (note)
-
-## farmserve-update-grant-flake
-
-- 12-05 19:13 settle by ly:orch: decision add: No test seam: both flakes are races in the tests themselves, because Both tests pass on the merge base as a flake does, so the red-first gate cannot see them fail there on demand; there is no production defect to pin.
-- 12-05 19:04 run-start by ly:DOBBY: started the run's first pass
-- 12-05 19:03 run-start by ly:DOBBY: started the run's first pass
-- 12-05 17:59 board-write by ly:orch: changed T2 farmserve-update-grant-flake: body, because board tidy 20261205T175408Z: a second farmserve landing-gate flake folded in
-- 12-05 16:51 board-write by ly:orch: changed T2 farmserve-update-grant-flake: released, status draft → none
-- 12-05 16:50 board-write by ly:orch: changed T2 farmserve-update-grant-flake: profile none → light, because triage on operator request: B1 alone in the farm group, after language-table-farm which carries farm
-- 12-05 16:50 board-write by ly:orch: changed T2 farmserve-update-grant-flake: depends_on, handle B1 → T2, kind note → task, status none → draft
-- 12-05 16:33 board-write by ly:orch: created B1 farmserve-update-grant-flake (note)
 
 ## language-table-farm
 

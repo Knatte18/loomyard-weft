@@ -1631,3 +1631,4 @@
 {"time":"2026-12-05T19:33:42.405987611Z","id":"767d80821d8e3dd2","machine":"neve","actor":"ly:DOBBY","slug":"area-enabled-switch","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T19:33:44.218513599Z","id":"a022fdc98f57f806","machine":"neve","actor":"ly:orch","handle":"T10","slug":"area-web-hook-log","kind":"board-write","what":"changed T10 area-web-hook-log: released, status draft → none","why":""}
 {"time":"2026-12-05T19:33:46.22650674Z","id":"11c4bb4b7c28c8a4","machine":"neve","actor":"ly:orch","handle":"T11","slug":"area-contract-show","kind":"board-write","what":"changed T11 area-contract-show: released, status draft → none","why":""}
+{"time":"2026-12-05T19:33:47.616322381Z","id":"6ab6e9ac14b9f3e4","machine":"neve","actor":"ly:DOBBY","slug":"farmserve-update-grant-flake","kind":"landing","what":"farmserve-update-grant-flake: landed as 5c9df50804d4","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
