@@ -1,0 +1,1489 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index ac3ed4cb6..2a5d1e635 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -39,13 +39,13 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/fabriccli/fabric.go":            1128,
+ 	"internal/fabricengine/destroy.go":        2971,
+ 	"internal/fabricengine/pushclassified.go": 1098,
+-	"internal/gatecli/tierrun.go":             1103,
++	"internal/gatecli/tierrun.go":             1089,
+ 	"internal/gateslot/runlog.go":             1038,
+ 	"internal/landingshed/finalize.go":        1716,
+ 	"internal/loomcli/checklist.go":           1032,
+ 	"internal/loomcli/decision.go":            2338,
+ 	"internal/loomcli/landingdeps.go":         1394,
+-	"internal/loomcli/wiring.go":              1674,
++	"internal/loomcli/wiring.go":              1668,
+ 	"internal/orchcli/start.go":               1054,
+ 	"internal/orchengine/watcher.go":          1462,
+ 	"internal/pairteardown/teardown.go":       1109,
+diff --git a/docs/languages.md b/docs/languages.md
+index 2991d8d40..f8a928cf0 100644
+--- a/docs/languages.md
++++ b/docs/languages.md
+@@ -97,13 +97,13 @@ What a row cannot say as data sits behind a kind.
+ `internal/langtable` declares each concern's closed set of kinds,
+ and the package that owns the concern holds one registry of the code behind each, keyed by kind.
+ A test fails on a row's extension or build configuration name spelled as a literal anywhere else,
+-bar the scope kinds' packages, the test kits and lym's own Go tooling.
++bar the scope kinds' packages, the test kits and lym's own Go tooling that runs only on lym's own repository.
+ 
+ | Concern | Kinds | Registry |
+ |---|---|---|
+ | scope | `whole` narrows nothing; `go-packages`, `dotnet-projects` and `python-test-files` narrow to the Go packages, .NET test projects and classes, or pytest test files a change reaches | `scopeKinds` in `internal/gatecli/scopekind.go` |
+ | red-first | `none` leaves the tests unjudged; `go-overlay` runs them under an overlay of the base's production files; `dotnet-checkout` runs them in a checkout of the base | `redFirstKinds` in `internal/gatecli/redfirst.go` |
+-| gate extras | `none` adds no step; `go` adds the guard step, the `//lym:only` markers, the carry-over of a green package entry and the tmux tier's prebuild | `goExtrasByKind` in `internal/gateslot/language.go` |
++| gate extras | `none` adds no step; `go` adds the guard step, the `//lym:only` markers, the comment lint of the row's source files, the carry-over of a green package entry and the tmux tier's prebuild | `goExtrasByKind` in `internal/gateslot/language.go` |
+ | build cache | `none` keeps no cache; `go` trims the go command's build cache | `trims` in `internal/buildcache/buildcache.go` |
+ | farm toolchain | `go-env` reads the toolchain `go env` names and keeps its build cache on the farm; `dotnet-sdk` reads the SDK `dotnet --version` names, sends that one SDK of the distribution and sets `DOTNET_ROOT` from the program a run uses | `hubToolchains` in `internal/farmlisten/language.go`; `serverToolchains` in `internal/farmserve/language.go` |
+ | plan | `none` runs no check of its own; `go` runs the checks that read Go source or the Go toolchain, the method signature check among them; `csharp` rebinds a re-signed C# member to its minted glyph, and a re-sign draws a batch boundary | `planKinds` in `internal/planparser/plankind.go` |
+diff --git a/docs/overview.md b/docs/overview.md
+index 371dedebc..2e8e49b14 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1477,6 +1477,7 @@ User-facing modules each get one `lym <module>` namespace:
+   `lint-comments [--base <commit>]` runs `internal/commentlint` over the worktree:
+   it reports the fixed-column-wrapped breaks and the over-long lines in `//` comment blocks that the working tree creates,
+   uncommitted edits and untracked files included.
++  It reads the source files of a hub whose language row takes Go's gate extras, and none on any other hub.
+   It compares the working tree with HEAD, or with `--base` when given.
+   `lint-pattern [--base <commit>]` runs `internal/patternlint` over the worktree:
+   it compares `PATTERN.md` at HEAD with the working tree's, or at `--base` with HEAD's.
+diff --git a/internal/commentlint/diff.go b/internal/commentlint/diff.go
+index 801fa5cd6..5ab34ec85 100644
+--- a/internal/commentlint/diff.go
++++ b/internal/commentlint/diff.go
+@@ -1,18 +1,20 @@
+-// diff.go lists the `.go` files that differ between the base and the new side, and reads both sides of each.
++// diff.go lists the source files that differ between the base and the new side, and reads both sides of each.
+ 
+ package commentlint
+ 
+ import (
+ 	"fmt"
+ 	"os"
++	"path"
+ 	"path/filepath"
++	"slices"
+ 	"sort"
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ )
+ 
+-// fileChange is one changed `.go` file.
++// fileChange is one changed source file.
+ type fileChange struct {
+ 	// path is the slash-separated path of the new side, relative to the worktree.
+ 	path string
+@@ -20,13 +22,15 @@ type fileChange struct {
+ 	basePath string
+ }
+ 
+-// changedGoFiles lists the `.go` files of worktree that differ from baseRevision, sorted by path.
++// changedSourceFiles lists the files of worktree that differ from baseRevision and whose extension is in extensions.
++// They are sorted by path.
+ // With workingTree it diffs the working tree against baseRevision and adds the untracked files;
+ // otherwise it diffs HEAD against baseRevision.
+ // A deleted file is not listed, and a rename keeps its old path as the base side.
+ // An untracked file that baseRevision holds keeps its own path as the base side.
+ // Only the lines it changed count as new.
+-func changedGoFiles(worktree, baseRevision string, workingTree bool) ([]fileChange, error) {
++func changedSourceFiles(worktree, baseRevision string, workingTree bool, extensions []string) ([]fileChange, error) {
++	isSource := func(name string) bool { return slices.Contains(extensions, path.Ext(name)) }
+ 	diffArgs := []string{"diff", "--name-status", "-z", "--find-renames", baseRevision}
+ 	if !workingTree {
+ 		diffArgs = append(diffArgs, "HEAD")
+@@ -42,31 +46,31 @@ func changedGoFiles(worktree, baseRevision string, workingTree bool) ([]fileChan
+ 		if err != nil {
+ 			return nil, fmt.Errorf("commentlint: list the untracked files: %w", err)
+ 		}
+-		for _, path := range strings.Split(untrackedOutput, "\x00") {
+-			if !strings.HasSuffix(path, ".go") {
++		for _, untracked := range strings.Split(untrackedOutput, "\x00") {
++			if !isSource(untracked) {
+ 				continue
+ 			}
+ 			//gitexec:raw cat-file -e signals a missing path through its exit code, which is the answer sought here
+-			_, _, exitCode, err := gitexec.RunGit([]string{"cat-file", "-e", baseRevision + ":" + path}, worktree)
++			_, _, exitCode, err := gitexec.RunGit([]string{"cat-file", "-e", baseRevision + ":" + untracked}, worktree)
+ 			if err != nil {
+-				return nil, fmt.Errorf("commentlint: look for %s at %s: %w", path, baseRevision, err)
++				return nil, fmt.Errorf("commentlint: look for %s at %s: %w", untracked, baseRevision, err)
+ 			}
+-			change := fileChange{path: path}
++			change := fileChange{path: untracked}
+ 			if exitCode == 0 {
+-				change.basePath = path
++				change.basePath = untracked
+ 			}
+ 			changes = append(changes, change)
+ 		}
+ 	}
+ 
+-	var goChanges []fileChange
++	var sourceChanges []fileChange
+ 	for _, change := range changes {
+-		if strings.HasSuffix(change.path, ".go") {
+-			goChanges = append(goChanges, change)
++		if isSource(change.path) {
++			sourceChanges = append(sourceChanges, change)
+ 		}
+ 	}
+-	sort.Slice(goChanges, func(i, j int) bool { return goChanges[i].path < goChanges[j].path })
+-	return goChanges, nil
++	sort.Slice(sourceChanges, func(i, j int) bool { return sourceChanges[i].path < sourceChanges[j].path })
++	return sourceChanges, nil
+ }
+ 
+ // parseNameStatus reads `git diff --name-status -z` output: a status, then one path, or two for a rename or copy.
+diff --git a/internal/commentlint/doc.go b/internal/commentlint/doc.go
+index a80e3839e..5b0bc45dd 100644
+--- a/internal/commentlint/doc.go
++++ b/internal/commentlint/doc.go
+@@ -3,12 +3,14 @@
+ // and a line's text stays under LineLengthLimit characters.
+ // Each finding names the rule it breaks.
+ //
+-// Lint and LintCommitRange are told the worktree and the base and resolve no cwd.
+-// Lint diffs the working tree against the base, HEAD when the base is empty, untracked `.go` files included,
++// Lint and LintCommitRange are told the worktree, the base and the extensions of the source files to read.
++// They resolve no cwd.
++// They scan a source file's text as Go source, so a caller hands them the extensions of Go source alone.
++// Lint diffs the working tree against the base, HEAD when the base is empty, untracked source files included,
+ // so an uncommitted fix is checked as it stands.
+ // LintCommitRange diffs the base against HEAD and reads no working tree, for a gate that verifies the committed tree.
+ // Both detect renames, so a pure rename adds no line.
+-// A diff with no `.go` file yields no findings.
++// A diff with no source file yields no findings, and so does an empty extension list.
+ //
+ // A break between two consecutive prose lines of a paragraph is checked only when it is new:
+ // the words on its two sides are not adjacent across a line end in the base text.
+diff --git a/internal/commentlint/lint.go b/internal/commentlint/lint.go
+index 3026e7152..7a4f10604 100644
+--- a/internal/commentlint/lint.go
++++ b/internal/commentlint/lint.go
+@@ -59,31 +59,33 @@ func wordSet(words ...string) map[string]bool {
+ 	return set
+ }
+ 
+-// Lint returns the comment line findings of the `.go` files in worktree's working tree that differ from base:
++// Lint returns the comment line findings of the source files in worktree's working tree that differ from base:
+ // the new fixed-column-wrapped breaks in their `//` comment blocks,
+ // and the new or changed comment lines whose text reaches LineLengthLimit.
++// A source file is one whose extension is in extensions, and its text is scanned as Go source.
+ // It reads the working tree, uncommitted edits and untracked files included,
+ // so a fix is checked before it is committed.
+ // An empty base is HEAD.
+ // Findings are ordered by file path, then line.
+-func Lint(worktree, base string) ([]Finding, error) {
++func Lint(worktree, base string, extensions []string) ([]Finding, error) {
+ 	if base == "" {
+ 		base = "HEAD"
+ 	}
+-	return lintChanges(worktree, base, true)
++	return lintChanges(worktree, base, true, extensions)
+ }
+ 
+-// LintCommitRange returns the comment line findings that the commits from base to HEAD create in worktree:
++// LintCommitRange returns the comment line findings that the commits from base to HEAD create in worktree's source files:
+ // the new fixed-column-wrapped breaks and the new or changed comment lines whose text reaches LineLengthLimit.
++// A source file is one whose extension is in extensions, and its text is scanned as Go source.
+ // It reads HEAD, never the working tree, so it checks the committed tree a gate verifies.
+-func LintCommitRange(worktree, base string) ([]Finding, error) {
+-	return lintChanges(worktree, base, false)
++func LintCommitRange(worktree, base string, extensions []string) ([]Finding, error) {
++	return lintChanges(worktree, base, false, extensions)
+ }
+ 
+-// lintChanges returns the findings of every changed `.go` file between baseRevision and the new side:
++// lintChanges returns the findings of every changed source file between baseRevision and the new side:
+ // the working tree with workingTree, and HEAD otherwise.
+-func lintChanges(worktree, baseRevision string, workingTree bool) ([]Finding, error) {
+-	changes, err := changedGoFiles(worktree, baseRevision, workingTree)
++func lintChanges(worktree, baseRevision string, workingTree bool, extensions []string) ([]Finding, error) {
++	changes, err := changedSourceFiles(worktree, baseRevision, workingTree, extensions)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+diff --git a/internal/commentlint/lint_integration_test.go b/internal/commentlint/lint_integration_test.go
+index 32690a25b..da4de3605 100644
+--- a/internal/commentlint/lint_integration_test.go
++++ b/internal/commentlint/lint_integration_test.go
+@@ -18,6 +18,9 @@ const (
+ 	freshWrapped  = "package p\n\n// a fresh comment that wraps in the\n// middle of a sentence.\nfunc Fresh() {}\n"
+ )
+ 
++// goSource are the extensions of the source files the lint reads in a Go repository.
++var goSource = []string{".go"}
++
+ func writeFile(t *testing.T, dir, name, content string) {
+ 	t.Helper()
+ 	if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644); err != nil {
+@@ -55,8 +58,8 @@ func TestLint_OverARepository(t *testing.T) {
+ 	gitkit.Git(t, dir, "mv", "legacy.go", "renamed.go")
+ 	afterRename := commitAll(t, dir, "rename")
+ 	t.Run("a pure rename flags nothing", func(t *testing.T) {
+-		for name, lint := range map[string]func(string, string) ([]Finding, error){"Lint": Lint, "LintCommitRange": LintCommitRange} {
+-			findings, err := lint(dir, base)
++		for name, lint := range map[string]func(string, string, []string) ([]Finding, error){"Lint": Lint, "LintCommitRange": LintCommitRange} {
++			findings, err := lint(dir, base, goSource)
+ 			if err != nil {
+ 				t.Fatalf("%s() error = %v; want nil", name, err)
+ 			}
+@@ -71,7 +74,7 @@ func TestLint_OverARepository(t *testing.T) {
+ 	writeFile(t, dir, "renamed.go", legacyWrapped+"\n// an uncommitted comment that wraps in the\n// middle.\nfunc Edited() {}\n")
+ 	writeFile(t, dir, "untracked.go", freshWrapped)
+ 	t.Run("the commit range form sees committed changes but not uncommitted ones", func(t *testing.T) {
+-		findings, err := LintCommitRange(dir, afterRename)
++		findings, err := LintCommitRange(dir, afterRename, goSource)
+ 		if err != nil {
+ 			t.Fatalf("LintCommitRange() error = %v; want nil", err)
+ 		}
+@@ -80,7 +83,7 @@ func TestLint_OverARepository(t *testing.T) {
+ 		}
+ 	})
+ 	t.Run("the working tree form against HEAD sees an edit and an untracked file but not legacy lines", func(t *testing.T) {
+-		findings, err := Lint(dir, "")
++		findings, err := Lint(dir, "", goSource)
+ 		if err != nil {
+ 			t.Fatalf("Lint() error = %v; want nil", err)
+ 		}
+@@ -89,7 +92,7 @@ func TestLint_OverARepository(t *testing.T) {
+ 		}
+ 	})
+ 	t.Run("the working tree form against a base sees committed and uncommitted changes", func(t *testing.T) {
+-		findings, err := Lint(dir, afterRename)
++		findings, err := Lint(dir, afterRename, goSource)
+ 		if err != nil {
+ 			t.Fatalf("Lint() error = %v; want nil", err)
+ 		}
+@@ -97,6 +100,15 @@ func TestLint_OverARepository(t *testing.T) {
+ 			t.Errorf("Lint() findings = %v; want %v", got, want)
+ 		}
+ 	})
++	t.Run("a file whose extension the lint is not handed is never read", func(t *testing.T) {
++		findings, err := Lint(dir, afterRename, []string{".cs"})
++		if err != nil {
++			t.Fatalf("Lint() error = %v; want nil", err)
++		}
++		if len(findings) != 0 {
++			t.Errorf("Lint() = %+v; want no findings", findings)
++		}
++	})
+ 
+ 	writeFile(t, dir, "indexless.go", legacyWrapped)
+ 	gitkit.Git(t, dir, "add", "indexless.go")
+@@ -105,7 +117,7 @@ func TestLint_OverARepository(t *testing.T) {
+ 	gitkit.Git(t, dir, "rm", "-q", "--cached", "indexless.go")
+ 	gitkit.Git(t, dir, "commit", "-q", "-m", "untrack it")
+ 	t.Run("an untracked file the base holds flags only its new lines", func(t *testing.T) {
+-		findings, err := Lint(dir, withIndexless)
++		findings, err := Lint(dir, withIndexless, goSource)
+ 		if err != nil {
+ 			t.Fatalf("Lint() error = %v; want nil", err)
+ 		}
+diff --git a/internal/failuretrace/trace.go b/internal/failuretrace/trace.go
+index 84d15acd7..0c239017a 100644
+--- a/internal/failuretrace/trace.go
++++ b/internal/failuretrace/trace.go
+@@ -11,6 +11,8 @@ import (
+ 	"slices"
+ 	"sort"
+ 
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/impactset"
+ 	"github.com/Knatte18/loomyard/internal/planglyph"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+ 	"github.com/Knatte18/loomyard/internal/runplan"
+@@ -18,7 +20,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/weaverengine"
+ 	"github.com/Knatte18/loomyard/internal/websterengine"
+ 	"github.com/Knatte18/quarry/quarry"
+-	"golang.org/x/mod/modfile"
+ )
+ 
+ // Input is everything Trace reads.
+@@ -322,10 +323,12 @@ func commitRange(from, to string) verifytree.CommitRange {
+ 
+ // NewTracer returns a function that traces a failed verify log at head over the worktree at worktreeRoot.
+ // Each call parses the plan under anchorPath and reads the active implementer's state over the anchor with no setting.
+-// It also reads the module path from the worktree's go.mod.
++// It also reads the hub's language row from gateConfig,
++// and the module path from the worktree's go.mod when that row narrows by Go packages.
+ // The worktree is the clean tree the verify ran on at head, so a path exists at head when it exists there.
+ // A missing plan or state is an error, and so is a refusal to name the active implementer.
+-func NewTracer(worktreeRoot, anchorPath string) func(log, head string) (verifytree.FailureTrace, error) {
++// A gate config that does not read is an error too.
++func NewTracer(worktreeRoot, anchorPath string, gateConfig func() (gateslot.Config, error)) func(log, head string) (verifytree.FailureTrace, error) {
+ 	return func(log, head string) (verifytree.FailureTrace, error) {
+ 		plan, err := planparser.ParsePlan(planparser.PlanDir(anchorPath))
+ 		if err != nil {
+@@ -335,13 +338,16 @@ func NewTracer(worktreeRoot, anchorPath string) func(log, head string) (verifytr
+ 		if err != nil {
+ 			return verifytree.FailureTrace{}, fmt.Errorf("failuretrace: read the implementer state: %w", err)
+ 		}
+-		goMod, _ := os.ReadFile(filepath.Join(worktreeRoot, "go.mod"))
++		cfg, err := gateConfig()
++		if err != nil {
++			return verifytree.FailureTrace{}, fmt.Errorf("failuretrace: read the gate config: %w", err)
++		}
+ 		return Trace(Input{
+ 			Log:  log,
+ 			Head: head,
+ 			Placement: Placement{
+ 				WorktreeRoot: worktreeRoot,
+-				ModulePath:   modfile.ModulePath(goMod),
++				ModulePath:   impactset.HubModulePath(cfg.Language(), worktreeRoot),
+ 				ExistsAtHead: func(rel string) bool {
+ 					_, statErr := os.Stat(filepath.Join(worktreeRoot, filepath.FromSlash(rel)))
+ 					return statErr == nil
+diff --git a/internal/failuretrace/trace_test.go b/internal/failuretrace/trace_test.go
+index d4b0733a3..c6a8335c7 100644
+--- a/internal/failuretrace/trace_test.go
++++ b/internal/failuretrace/trace_test.go
+@@ -11,6 +11,7 @@ import (
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+ 	"github.com/Knatte18/loomyard/internal/runplan"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -290,7 +291,8 @@ func TestNewTracer(t *testing.T) {
+ 				}
+ 			}
+ 
+-			got, err := NewTracer(anchor, anchor)("x", traceHead)
++			gateConfig := func() (gateslot.Config, error) { return gateslot.Config{}, nil }
++			got, err := NewTracer(anchor, anchor, gateConfig)("x", traceHead)
+ 			if tt.wantError == "" {
+ 				if err != nil {
+ 					t.Fatalf("NewTracer()(log, head) error = %v; want nil", err)
+diff --git a/internal/gatecli/budget.go b/internal/gatecli/budget.go
+index a31ac18a6..0fa296c73 100644
+--- a/internal/gatecli/budget.go
++++ b/internal/gatecli/budget.go
+@@ -335,7 +335,7 @@ func narrowToPackages(run tierRun, root string, packages []string) (tierRun, boo
+ 	modules := runModules(run, root)
+ 	var invocations []invocation
+ 	for _, inv := range run.invocations {
+-		module := modulePathOf(resolveRunDir(root, inv.dir))
++		module := impactset.ModulePath(resolveRunDir(root, inv.dir))
+ 		if module == "" || slices.ContainsFunc(invocations, func(kept invocation) bool { return kept.dir == inv.dir }) {
+ 			continue
+ 		}
+diff --git a/internal/gatecli/copies.go b/internal/gatecli/copies.go
+index 97efe1392..0158f5976 100644
+--- a/internal/gatecli/copies.go
++++ b/internal/gatecli/copies.go
+@@ -178,14 +178,14 @@ func (e *execution) printStartedLines(run tierRun, result tierResult) {
+ // The stray-file failure belongs to the copies together, so a copies run lists it as one more failed run.
+ func (e *execution) addFailedRuns(run tierRun, result tierResult, logPath string) {
+ 	if len(result.copies) == 0 {
+-		e.failed = append(e.failed, tierFailedRun(run, result, logPath, e.request.root))
++		e.failed = append(e.failed, tierFailedRun(run, result, logPath, e.request.root, e.cfg.Language()))
+ 		return
+ 	}
+ 	for i, one := range result.copies {
+ 		if one.record.ExitCode == 0 {
+ 			continue
+ 		}
+-		failed := tierFailedRun(run, one, logPath, e.request.root)
++		failed := tierFailedRun(run, one, logPath, e.request.root, e.cfg.Language())
+ 		failed.label = copyLabel(runLabel(run), i+1)
+ 		e.failed = append(e.failed, failed)
+ 	}
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index ea49ed9b3..b5bdb8c0d 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -628,6 +628,8 @@
+ //
+ // A `--gate` key's `lints` run in order after an uncancelled call's tier, vet and guard runs, untracked files included:
+ // `comments` through `commentlint.Lint`, `pattern` through `patternlint.Lint` and `tiers` through `tierlint.Lint`.
++// `comments` reads the source files of a hub whose language row takes Go's gate extras, and none on any other hub.
++// On any other hub a key listing it prints a line saying it read no file.
+ // `comments` lints from the darn gate's base, the merge base with the merge record's parent tip or the parent branch;
+ // outside a hub or with no parent it lints from HEAD, and a merge base it cannot read prints a line saying so.
+ // Its way forward, and a key's line saying it linted no `comments`, name `lym loom lint-comments` with that base.
+diff --git a/internal/gatecli/failurereport.go b/internal/gatecli/failurereport.go
+index 1cd2d25bb..af4caa3c3 100644
+--- a/internal/gatecli/failurereport.go
++++ b/internal/gatecli/failurereport.go
+@@ -21,6 +21,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/impactset"
+ 	"github.com/Knatte18/loomyard/internal/landingshed"
++	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -91,9 +92,10 @@ type failedRun struct {
+ 
+ // tierFailedRun returns the failed run the report lists for the tier, vet or guard run that ended as result.
+ // logPath is its log, and root is the worktree root its run directory resolves against.
++// language is the hub's row, which decides whether the run directory's go.mod names the run's module.
+ // A farm run that read no test, and gave no failure or output line, lists its log's last error line as its output.
+ // The log is otherwise the only place that shows why the run ended on the farm.
+-func tierFailedRun(run tierRun, result tierResult, logPath, root string) failedRun {
++func tierFailedRun(run tierRun, result tierResult, logPath, root string, language langtable.Row) failedRun {
+ 	outcome := fmt.Sprintf("exit %d", result.record.ExitCode)
+ 	if result.record.TimedOut {
+ 		outcome = "timed out"
+@@ -101,7 +103,7 @@ func tierFailedRun(run tierRun, result tierResult, logPath, root string) failedR
+ 	failed := failedRun{label: runLabel(run), outcome: outcome, log: logPath, host: result.record.Host, failures: result.failures, causes: result.causes, unparsed: result.unparsed}
+ 	if result.record.RunDir != "" {
+ 		if rel, err := filepath.Rel(root, result.record.RunDir); err == nil {
+-			failed.modulePath, failed.moduleDir = modulePathOf(result.record.RunDir), filepath.ToSlash(rel)
++			failed.modulePath, failed.moduleDir = impactset.HubModulePath(language, result.record.RunDir), filepath.ToSlash(rel)
+ 		}
+ 	}
+ 	silent := len(failed.failures) == 0 && len(failed.unparsed) == 0
+@@ -145,9 +147,10 @@ func buildFailedRun(code int, timedOut bool, logPath string, output []byte) fail
+ 
+ // runLints runs the lint steps in names over the worktree at root, in order.
+ // The comments step lints the working tree from commentBase, HEAD when it is empty, and every other step from HEAD.
++// It reads the source files whose extension is in commentExtensions, and none when that list is empty.
+ // It returns the steps that found something or could not run, as failed runs.
+ // A comments step's way forward names the `lym loom lint-comments` call that checks a fix from commentBase.
+-func runLints(root string, names []string, commentBase string) []failedRun {
++func runLints(root string, names []string, commentBase string, commentExtensions []string) []failedRun {
+ 	var failed []failedRun
+ 	for _, name := range names {
+ 		var findings []string
+@@ -155,7 +158,7 @@ func runLints(root string, names []string, commentBase string) []failedRun {
+ 		switch name {
+ 		case gateslot.LintComments:
+ 			var found []commentlint.Finding
+-			found, err = commentlint.Lint(root, commentBase)
++			found, err = commentlint.Lint(root, commentBase, commentExtensions)
+ 			for _, finding := range found {
+ 				findings = append(findings, finding.String())
+ 			}
+@@ -186,10 +189,12 @@ func runLints(root string, names []string, commentBase string) []failedRun {
+ }
+ 
+ // runKeyLints runs the lint steps in names, those of the --gate key of request, over its root.
++// commentExtensions are the extensions of the source files the comments step reads.
+ // It returns the steps that found something or could not run, as failed runs.
+ // For a key that lists no comments step it prints a line to stderr that says so and names the command that checks them.
++// For a key that lists one while commentExtensions is empty it prints a line saying the step read no file.
+ // A merge base that cannot be read is named on stderr too, and comments are then read only against HEAD.
+-func runKeyLints(request testRequest, names []string, location *lymcwd.Location, inHub bool) []failedRun {
++func runKeyLints(request testRequest, names []string, location *lymcwd.Location, inHub bool, commentExtensions []string) []failedRun {
+ 	base, err := commentLintBase(location, inHub)
+ 	if !slices.Contains(names, gateslot.LintComments) {
+ 		check := "lym loom lint-comments"
+@@ -201,10 +206,15 @@ func runKeyLints(request testRequest, names []string, location *lymcwd.Location,
+ 			line += fmt.Sprintf(", which reads only the changes since HEAD, since the merge base with the parent could not be read: %v", err)
+ 		}
+ 		printLine(request.stderr, line)
+-	} else if err != nil {
+-		printLine(request.stderr, fmt.Sprintf("gate test: lint comments lints only the changes since HEAD, since the merge base with the parent could not be read: %v", err))
++	} else {
++		if err != nil {
++			printLine(request.stderr, fmt.Sprintf("gate test: lint comments lints only the changes since HEAD, since the merge base with the parent could not be read: %v", err))
++		}
++		if len(commentExtensions) == 0 {
++			printLine(request.stderr, fmt.Sprintf("gate test: --gate %q lists the comments lint, but the hub's language row takes no Go gate extras, so it read no file", request.gate))
++		}
+ 	}
+-	return runLints(request.root, names, base)
++	return runLints(request.root, names, base, commentExtensions)
+ }
+ 
+ // commentLintBase returns the commit the branch's comments are linted from, so a lint reads every comment it changed.
+diff --git a/internal/gatecli/failurereport_integration_test.go b/internal/gatecli/failurereport_integration_test.go
+index ee86988d2..0127f7750 100644
+--- a/internal/gatecli/failurereport_integration_test.go
++++ b/internal/gatecli/failurereport_integration_test.go
+@@ -45,7 +45,7 @@ func TestFailureReport_ReadsARealRepository(t *testing.T) {
+ 			t.Fatal(err)
+ 		}
+ 
+-		got := runLints(prime, []string{gateslot.LintPattern}, "")
++		got := runLints(prime, []string{gateslot.LintPattern}, "", nil)
+ 		message := fmt.Sprintf("PATTERN.md: overview grew to %d bytes from %d, past the %d-byte headroom line; cut %d bytes", len(head), len(base), pattern.HeadroomBytes, len(head)-max(len(base), pattern.HeadroomBytes))
+ 		want := []failedRun{{
+ 			label: "lint pattern", outcome: "1 finding", wayForward: patternlint.WayForward,
+@@ -98,7 +98,7 @@ func TestFailureReport_ReadsARealRepository(t *testing.T) {
+ 			t.Fatal(err)
+ 		}
+ 
+-		got := runLints(pair, []string{gateslot.LintTiers}, "")
++		got := runLints(pair, []string{gateslot.LintTiers}, "", nil)
+ 		want := []failedRun{{
+ 			label: "lint tiers", outcome: "1 finding", wayForward: tierlint.WayForward,
+ 			failures: []runFailure{{lines: []string{"bare_test.go: TestBare does not open with tiergate.Require(t, N) naming its tier"}}},
+diff --git a/internal/gatecli/failurereport_test.go b/internal/gatecli/failurereport_test.go
+index 24136cbeb..9c2425374 100644
+--- a/internal/gatecli/failurereport_test.go
++++ b/internal/gatecli/failurereport_test.go
+@@ -15,6 +15,7 @@ import (
+ 	"github.com/google/go-cmp/cmp"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -315,6 +316,8 @@ func TestTierFailedRun(t *testing.T) {
+ 		name string
+ 		// module makes the run's directory a Go module at `sub` under the root.
+ 		module bool
++		// dotnet runs the row under the dotnet row; every other row runs under the go row.
++		dotnet bool
+ 		result tierResult
+ 		// want is the failed run without its label and log, which every row shares.
+ 		want failedRun
+@@ -330,6 +333,9 @@ func TestTierFailedRun(t *testing.T) {
+ 				outcome: "exit 1", host: "septim", modulePath: "example.com/m", moduleDir: "sub",
+ 				failures: []runFailure{{pkg: "example.com/m/p", test: "TestA"}}, causes: []string{"cause"}, unparsed: []string{"output"},
+ 			}},
++		{name: "ADotnetRunReadsNoGoMod", module: true, dotnet: true,
++			result: tierResult{record: gateslot.RunRecord{ExitCode: 1}},
++			want:   failedRun{outcome: "exit 1", moduleDir: "sub"}},
+ 		{name: "AFarmRunListsTheLastErrorLine",
+ 			result: tierResult{record: gateslot.RunRecord{ExitCode: 137, Host: "septim"}, log: log},
+ 			want:   failedRun{outcome: "exit 137", host: "septim", unparsed: []string{loadError}}},
+@@ -369,7 +375,12 @@ func TestTierFailedRun(t *testing.T) {
+ 				}
+ 				tt.result.record.RunDir = module
+ 			}
+-			got := tierFailedRun(tierRun{number: 1, vetStep: true}, tt.result, "/logs/vet.log", root)
++			language := "go"
++			if tt.dotnet {
++				language = "dotnet"
++			}
++			row, _ := langtable.Shipped().Lookup(language)
++			got := tierFailedRun(tierRun{number: 1, vetStep: true}, tt.result, "/logs/vet.log", root, row)
+ 			want := tt.want
+ 			want.label, want.log = "vet tier1", "/logs/vet.log"
+ 			if diff := cmp.Diff(want, got, cmp.AllowUnexported(failedRun{}, runFailure{})); diff != "" {
+diff --git a/internal/gatecli/gomodule.go b/internal/gatecli/gomodule.go
+index bc723d1ea..ef7d23fc8 100644
+--- a/internal/gatecli/gomodule.go
++++ b/internal/gatecli/gomodule.go
+@@ -14,6 +14,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/impactset"
+ 	"github.com/Knatte18/loomyard/internal/testreach"
+ )
+ 
+@@ -140,7 +141,7 @@ func goModuleOf(cfg gateslot.Config, root string) (goModule, error) {
+ 		}
+ 		dir := resolveRunDir(root, tier.Dir)
+ 		rel, err := filepath.Rel(root, dir)
+-		modulePath := modulePathOf(dir)
++		modulePath := impactset.ModulePath(dir)
+ 		if modulePath == "" || err != nil || !filepath.IsLocal(rel) {
+ 			return goModule{}, fmt.Errorf("%s holds no go.mod naming a module inside the worktree", dir)
+ 		}
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index c7c84bcd8..7994ecd39 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -100,7 +100,7 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	if request.gate != "" && len(cfg.Tiers) == 0 {
+ 		printLine(request.stderr, fmt.Sprintf("gate test: the hub declares no tier, so --gate %q runs no tier, only its lints; once the repository has tests, declare tier0 with \"lym config gate\" from the prime", request.gate))
+ 		request.root = root
+-		lints := runKeyLints(request, cfg.Gates[request.gate].Lints, location, inHub)
++		lints := runKeyLints(request, cfg.Gates[request.gate].Lints, location, inHub, cfg.CommentLintExtensions())
+ 		if len(lints) == 0 {
+ 			return 0
+ 		}
+@@ -258,7 +258,7 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	}
+ 	// The lint steps run after the tiers, so a call that fails both reports the two in one go.
+ 	if request.gate != "" && runCtx.Err() == nil {
+-		for _, lint := range runKeyLints(request, cfg.Gates[request.gate].Lints, location, inHub) {
++		for _, lint := range runKeyLints(request, cfg.Gates[request.gate].Lints, location, inHub, cfg.CommentLintExtensions()) {
+ 			budget.othersStand = true
+ 			exe.failed = append(exe.failed, lint)
+ 			failed.addLint(lint.label, lint.outcome)
+diff --git a/internal/gatecli/tierrun.go b/internal/gatecli/tierrun.go
+index ce285cbd1..0e98f8405 100644
+--- a/internal/gatecli/tierrun.go
++++ b/internal/gatecli/tierrun.go
+@@ -954,27 +954,13 @@ func testFlagName(arg string) string {
+ 	return name
+ }
+ 
+-// modulePathOf returns the module path that dir's go.mod declares, or "" when dir holds no readable go.mod.
+-func modulePathOf(dir string) string {
+-	data, err := os.ReadFile(filepath.Join(dir, "go.mod"))
+-	if err != nil {
+-		return ""
+-	}
+-	for _, line := range strings.Split(string(data), "\n") {
+-		if fields := strings.Fields(line); len(fields) == 2 && fields[0] == "module" {
+-			return strings.Trim(fields[1], `"`)
+-		}
+-	}
+-	return ""
+-}
+-
+ // runModules returns the modules run's invocations run in: each module path, its go.mod's, mapped to its directory.
+ // root is the worktree root the invocation directories resolve against; a directory with no readable go.mod is left out.
+ func runModules(run tierRun, root string) map[string]string {
+ 	modules := map[string]string{}
+ 	for _, invocation := range run.invocations {
+ 		dir := resolveRunDir(root, invocation.dir)
+-		if path := modulePathOf(dir); path != "" {
++		if path := impactset.ModulePath(dir); path != "" {
+ 			modules[path] = dir
+ 		}
+ 	}
+diff --git a/internal/gateslot/config_test.go b/internal/gateslot/config_test.go
+index a7f9f4fe0..002cfbd7e 100644
+--- a/internal/gateslot/config_test.go
++++ b/internal/gateslot/config_test.go
+@@ -150,9 +150,10 @@ func seedGateConfig(t *testing.T, contents string) string {
+ 	return baseDir
+ }
+ 
+-// TestConfig_LanguageRowReads pins the gate's reads of the hub's row: the red-first kind and the Go extras.
+-// Go runs its changed tests by overlay and takes Go's extras.
+-// A config naming no row of its table gets the zero row.
++// TestConfig_LanguageRowReads pins the gate's reads of the hub's row:
++// the red-first kind, the Go extras and the comment lint extensions.
++// Go runs its changed tests by overlay, takes Go's extras and lints its source files' comments.
++// A row without Go's extras lints no file, and a config naming no row of its table gets the zero row.
+ // The extras registry covers every gate extras kind the table declares.
+ func TestConfig_LanguageRowReads(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -166,9 +167,12 @@ func TestConfig_LanguageRowReads(t *testing.T) {
+ 		scoper       string
+ 		wantRedFirst langtable.RedFirstKind
+ 		wantExtras   bool
++		// wantCommentExtensions are the extensions the comment lint reads.
++		wantCommentExtensions []string
+ 	}{
+-		{"go", langtable.RedFirstGoOverlay, true},
+-		{"no-such-row", langtable.RedFirstNone, false},
++		{"go", langtable.RedFirstGoOverlay, true, []string{".go"}},
++		{"python", langtable.RedFirstNone, false, nil},
++		{"no-such-row", langtable.RedFirstNone, false, nil},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.scoper, func(t *testing.T) {
+@@ -180,6 +184,9 @@ func TestConfig_LanguageRowReads(t *testing.T) {
+ 			if got := cfg.GoExtras(); got != tt.wantExtras {
+ 				t.Errorf("Config{Scoper: %q}.GoExtras() = %t; want %t", tt.scoper, got, tt.wantExtras)
+ 			}
++			if got := cfg.CommentLintExtensions(); !slices.Equal(got, tt.wantCommentExtensions) {
++				t.Errorf("Config{Scoper: %q}.CommentLintExtensions() = %q; want %q", tt.scoper, got, tt.wantCommentExtensions)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/gateslot/language.go b/internal/gateslot/language.go
+index 8665d0095..5f2baba83 100644
+--- a/internal/gateslot/language.go
++++ b/internal/gateslot/language.go
+@@ -23,8 +23,9 @@ func (c Config) RedFirstMode() langtable.RedFirstKind {
+ 	return c.Language().Gate.RedFirst
+ }
+ 
+-// goExtrasByKind holds, for each gate extras kind, whether the gate takes Go's extras:
+-// the guard step, the `//lym:only` markers, the carry-over of a green package entry and the tmux tier's prebuild.
++// goExtrasByKind holds, for each gate extras kind, whether the gate takes Go's extras.
++// They are the guard step, the `//lym:only` markers and the comment lint.
++// They also hold the carry-over of a green package entry and the tmux tier's prebuild.
+ var goExtrasByKind = map[langtable.ExtrasKind]bool{
+ 	langtable.ExtrasNone: false,
+ 	langtable.ExtrasGo:   true,
+@@ -35,6 +36,15 @@ func (c Config) GoExtras() bool {
+ 	return goExtrasByKind[c.Language().Gate.Extras]
+ }
+ 
++// CommentLintExtensions returns the extensions of the source files the comment lint reads: the row's source extensions.
++// A row that takes no Go extras gets none, since the lint scans its files' `//` comments as Go source.
++func (c Config) CommentLintExtensions() []string {
++	if !c.GoExtras() {
++		return nil
++	}
++	return c.Language().Files.SourceExtensions
++}
++
+ // docsDir is the worktree-relative directory of prose that no test reads.
+ const docsDir = "docs/"
+ 
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index 3bfb1e8ff..fa0c2107f 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -29,7 +29,7 @@ tiers: {}
+ # The two harden keys name tier 0, the tier a key may name before the hub declares more, so a hardener run needs no gate write; a hub whose live tests sit in a higher tier may point harden-live at one tier below tier3, since the run's concurrent copies call runs that same key.
+ # The scope card is only for the card and batch keys.
+ # The darn-write key's scope is not card and its tiers all hold {args} in their command, since the darn writer's measuring call passes the words that select one test class there.
+-# A key may also hold lints, the lint steps its call runs after the tiers: comments (fixed-column-wrapped breaks and over-long lines in // comments), pattern (PATTERN.md grown past its headroom line) and tiers (a changed Go test file whose test functions do not each open with tiergate.Require naming one tier for the whole file, or whose build constraint names a tier tag; for a repository whose tests select their tier through tiergate, so no template key lists it). Inside a hub comments lints from the merge base with the parent tip the run's merge record names, else with the pair's parent branch; with no parent, and outside a hub, it lints from HEAD. pattern and tiers lint against HEAD.
++# A key may also hold lints, the lint steps its call runs after the tiers: comments (fixed-column-wrapped breaks and over-long lines in // comments, read in the source files of a hub whose language row takes Go's gate extras and in none on any other hub), pattern (PATTERN.md grown past its headroom line) and tiers (a changed Go test file whose test functions do not each open with tiergate.Require naming one tier for the whole file, or whose build constraint names a tier tag; for a repository whose tests select their tier through tiergate, so no template key lists it). Inside a hub comments lints from the merge base with the parent tip the run's merge record names, else with the pair's parent branch; with no parent, and outside a hub, it lints from HEAD. pattern and tiers lint against HEAD.
+ # The card key alone may also hold fixer, a model-spec such as sonnet[medium]: the cold fixer an agent's red lym gate test --gate card call hands its failures to; "" turns it off.
+ # A key may also hold reuse: false, which keeps its call from skipping a tier an earlier call already passed over the same clean tree; the call still records its own passes for later calls; default true.
+ # No tier list may be empty.
+diff --git a/internal/impactset/doc.go b/internal/impactset/doc.go
+index 044e6ee55..362cfc811 100644
+--- a/internal/impactset/doc.go
++++ b/internal/impactset/doc.go
+@@ -76,6 +76,10 @@
+ // A seam line whose argument is not a single `<unit>#<Type>` token is a SeamMalformed error.
+ // Whether a glyph names a struct is for the caller to judge.
+ //
++// ModulePath reads the module path a directory's go.mod declares.
++// HubModulePath reads it only for a hub whose language row narrows its gate to Go packages.
++// So code that maps Go import paths to directories reads no go.mod on a hub of another language.
++//
+ // A narrower run skips only packages the import graph shows unreachable.
+ // Whole runs catch what the graph cannot see, such as a test reading another package's files.
+ // A binary-driving test can reach a change only through a subcommand its own package does not import.
+diff --git a/internal/impactset/modulepath.go b/internal/impactset/modulepath.go
+new file mode 100644
+index 000000000..bb1e6c3a4
+--- /dev/null
++++ b/internal/impactset/modulepath.go
+@@ -0,0 +1,35 @@
++// modulepath.go reads the module path a directory's go.mod declares, for code that maps Go import paths to directories.
++
++package impactset
++
++import (
++	"os"
++	"path/filepath"
++
++	"golang.org/x/mod/modfile"
++
++	"github.com/Knatte18/loomyard/internal/langtable"
++)
++
++// goModFile is the base name of the file that declares a Go module.
++const goModFile = "go.mod"
++
++// ModulePath returns the module path that dir's go.mod declares.
++// It returns "" when dir holds no readable go.mod or the file declares no module.
++func ModulePath(dir string) string {
++	data, err := os.ReadFile(filepath.Join(dir, goModFile))
++	if err != nil {
++		return ""
++	}
++	return modfile.ModulePath(data)
++}
++
++// HubModulePath returns the module path that dir's go.mod declares when row narrows its gate to Go packages.
++// It returns "" for a row of any other scope kind and reads no file then,
++// so a hub of another language never takes a stray go.mod for its own.
++func HubModulePath(row langtable.Row, dir string) string {
++	if row.Gate.Scope != langtable.ScopeGoPackages {
++		return ""
++	}
++	return ModulePath(dir)
++}
+diff --git a/internal/impactset/modulepath_test.go b/internal/impactset/modulepath_test.go
+new file mode 100644
+index 000000000..ee45a136a
+--- /dev/null
++++ b/internal/impactset/modulepath_test.go
+@@ -0,0 +1,50 @@
++// modulepath_test.go covers the module path read of a directory's go.mod, for each kind of hub row.
++
++package impactset_test
++
++import (
++	"os"
++	"path/filepath"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/impactset"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestHubModulePath(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const goMod = "// header\nmodule example.com/mod\n\ngo 1.22\n"
++	tests := []struct {
++		name  string
++		row   string
++		goMod string
++		want  string
++	}{
++		{"AGoRowReadsTheModulePath", "go", goMod, "example.com/mod"},
++		{"AGoRowWithNoGoModReadsNone", "go", "", ""},
++		{"AGoModThatDeclaresNoModuleReadsNone", "go", "go 1.22\n", ""},
++		{"ADotnetRowReadsNoGoMod", "dotnet", goMod, ""},
++		{"APythonRowReadsNoGoMod", "python", goMod, ""},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			row, ok := langtable.Shipped().Lookup(tt.row)
++			if !ok {
++				t.Fatalf("the shipped table holds no %q row", tt.row)
++			}
++			dir := t.TempDir()
++			if tt.goMod != "" {
++				if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(tt.goMod), 0o644); err != nil {
++					t.Fatal(err)
++				}
++			}
++			if got := impactset.HubModulePath(row, dir); got != tt.want {
++				t.Errorf("HubModulePath(%s row, dir) = %q; want %q", tt.row, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/langtable/langtable.go b/internal/langtable/langtable.go
+index 3f79cc61a..14272bc05 100644
+--- a/internal/langtable/langtable.go
++++ b/internal/langtable/langtable.go
+@@ -66,8 +66,8 @@ type ExtrasKind int
+ const (
+ 	// ExtrasNone adds no step.
+ 	ExtrasNone ExtrasKind = iota
+-	// ExtrasGo adds Go's steps:
+-	// the guard step, the `//lym:only` markers, the carry-over of a green package entry and the tmux tier's prebuild.
++	// ExtrasGo adds Go's steps: the guard step, the `//lym:only` markers and the comment lint.
++	// It also adds the carry-over of a green package entry and the tmux tier's prebuild.
+ 	ExtrasGo
+ )
+ 
+diff --git a/internal/langtable/literalscan_enforcement_test.go b/internal/langtable/literalscan_enforcement_test.go
+index 958629bce..def49a44b 100644
+--- a/internal/langtable/literalscan_enforcement_test.go
++++ b/internal/langtable/literalscan_enforcement_test.go
+@@ -41,16 +41,11 @@ var literalExemptions = []scankit.Entry{
+ 
+ 	{Key: "internal/dotnetimpact/", Why: "implements the dotnet-projects scope kind"},
+ 	{Key: "internal/pythonimpact/", Why: "implements the python-test-files scope kind"},
+-	{Key: "internal/impactset/", Why: "implements the go-packages scope kind"},
++	{Key: "internal/impactset/", Why: "implements the go-packages scope kind, and the go.mod reads of the go kinds and the go-json tier counter"},
+ 
+ 	{Key: "internal/testkit/", Why: "test support"},
+ 
+-	{Key: "internal/commentlint/", Why: "lym's own Go tooling"},
+-	{Key: "internal/testcover/", Why: "lym's own Go tooling"},
+-	{Key: "internal/failuretrace/", Why: "lym's own Go tooling"},
+-	{Key: "internal/weaverengine/verify.go", Why: "the go.mod read of lym's own Go tooling"},
+-	{Key: "internal/websterengine/verifygate.go", Why: "the go.mod read of lym's own Go tooling"},
+-	{Key: "internal/gatecli/tierrun.go#modulePathOf", Why: "the go.mod read of lym's own Go tooling"},
++	{Key: "internal/testcover/", Why: "the per-test coverage of cmd/testtiming, which runs only on lym's own repository"},
+ }
+ 
+ // rowLiterals returns every file-name fact of table's rows a literal may copy:
+diff --git a/internal/loomcli/landingdeps.go b/internal/loomcli/landingdeps.go
+index 738d42123..33b743928 100644
+--- a/internal/loomcli/landingdeps.go
++++ b/internal/loomcli/landingdeps.go
+@@ -85,7 +85,7 @@ func landingDeps(
+ 	// A recipe with no Plan-Write row has no plan, so only a run with one traces a failed verify to its cards.
+ 	var traceFailure func(log, head string) (verifytree.FailureTrace, error)
+ 	if recipeHasEngine(recipe, planWriteEngine) {
+-		traceFailure = failuretrace.NewTracer(l.WorktreePath(), l.AnchorPath())
++		traceFailure = failuretrace.NewTracer(l.WorktreePath(), l.AnchorPath(), geom.GateConfig)
+ 	}
+ 	// Only a pawl run lands a beam, so only its Finalize backstops the landing re-check.
+ 	// The land check covers the members and pairs still working under the beam.
+diff --git a/internal/loomcli/lintcomments.go b/internal/loomcli/lintcomments.go
+index 12ec863f3..8db609ef0 100644
+--- a/internal/loomcli/lintcomments.go
++++ b/internal/loomcli/lintcomments.go
+@@ -21,6 +21,7 @@ func renderCommentFindings(findings []commentlint.Finding) []string {
+ 
+ // lintCommentsCmd builds the `lint-comments` subcommand.
+ // It only reads git and files; a finding fails the gate whose command runs it, never the run.
++// A clean answer from a hub whose row takes no Go gate extras carries a "linted" field saying no file was read.
+ func (c *loomCLI) lintCommentsCmd() *cobra.Command {
+ 	var base string
+ 
+@@ -30,9 +31,11 @@ func (c *loomCLI) lintCommentsCmd() *cobra.Command {
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `lint-comments runs commentlint.Lint over the current worktree -- the check
+ a gate key's comments lint step also runs inside lym gate test -- and reports the result as one JSON
+-envelope. It lints the working tree, uncommitted edits and untracked Go files
+-included, so a fix is checked before it is committed: against HEAD without
+---base, and against that commit with --base. A finding is
++envelope. It lints the working tree, uncommitted edits and untracked source
++files included, so a fix is checked before it is committed: against HEAD without
++--base, and against that commit with --base. It reads the source files of a hub
++whose language takes Go's gate extras, and none on any other hub; a clean
++answer that read no file carries a "linted" field saying so. A finding is
+ a line of a // comment block that a new break leaves ending in the middle of
+ a sentence, or a new or changed line whose text reaches the comment
+ line-length limit; the envelope lists each as file:line: rule: text. It
+@@ -48,7 +51,12 @@ Example:
+ 			}
+ 			out := cmd.OutOrStdout()
+ 
+-			findings, err := commentlint.Lint(c.env.WorktreeRoot, base)
++			extensions, err := c.env.CommentLintExtensions()
++			if err != nil {
++				clihelp.SetExit(cmd.Context(), output.Err(out, "loom: lint comments: read the gate config: "+err.Error()))
++				return nil
++			}
++			findings, err := commentlint.Lint(c.env.WorktreeRoot, base, extensions)
+ 			if err != nil {
+ 				clihelp.SetExit(cmd.Context(), output.Err(out, "loom: lint comments in "+c.env.WorktreeRoot+": "+err.Error()))
+ 				return nil
+@@ -60,9 +68,11 @@ Example:
+ 				return nil
+ 			}
+ 
+-			clihelp.SetExit(cmd.Context(), output.Ok(out, map[string]any{
+-				"worktree": c.env.WorktreeRoot,
+-			}))
++			fields := map[string]any{"worktree": c.env.WorktreeRoot}
++			if len(extensions) == 0 {
++				fields["linted"] = "no file: the hub's language row takes no Go gate extras, or the worktree has no gate config"
++			}
++			clihelp.SetExit(cmd.Context(), output.Ok(out, fields))
+ 			return nil
+ 		},
+ 	}
+diff --git a/internal/loomcli/lintcomments_integration_test.go b/internal/loomcli/lintcomments_integration_test.go
+index 793949e6a..f5b87eeb9 100644
+--- a/internal/loomcli/lintcomments_integration_test.go
++++ b/internal/loomcli/lintcomments_integration_test.go
+@@ -45,7 +45,10 @@ func TestLintCommentsCmd_OverARepository(t *testing.T) {
+ 	gitkit.Git(t, dir, "commit", "-q", "-m", "clean")
+ 	base := gitkit.Git(t, dir, "rev-parse", "HEAD")
+ 
+-	c := &loomCLI{env: shedrecipe.Env{WorktreeRoot: dir}}
++	c := &loomCLI{env: shedrecipe.Env{
++		WorktreeRoot:          dir,
++		CommentLintExtensions: func() ([]string, error) { return []string{".go"}, nil },
++	}}
+ 	lint := func(verb string, args ...string) (int, envelope.Envelope) {
+ 		t.Helper()
+ 		cmd := c.lintCommentsCmd()
+diff --git a/internal/loomcli/roundgate.go b/internal/loomcli/roundgate.go
+index ed84494b6..e843b4b05 100644
+--- a/internal/loomcli/roundgate.go
++++ b/internal/loomcli/roundgate.go
+@@ -1,13 +1,39 @@
+-// roundgate.go builds the told sources of the hub's gate keys.
++// roundgate.go builds the told sources of the hub's gate keys and of the other gate config facts the wiring hands on.
+ // The loom and darn wiring hands them to the verify gate and the landing producers.
+ 
+ package loomcli
+ 
+ import (
++	"errors"
++	"maps"
++	"slices"
++
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ )
+ 
++// gateTierTags returns the sorted tier keys of cfg.
++// They are the build tags the plan gates' `test-tier-unstated` check accepts.
++func gateTierTags(cfg gateslot.Config) []string {
++	return slices.Sorted(maps.Keys(cfg.Tiers))
++}
++
++// commentLintExtensionsSource returns a function that reads the extensions of the source files the comment lint reads.
++// It loads the config over dirs at each call.
++// A hub with no gate config names no language, so it answers none; any other refusal is returned.
++func commentLintExtensionsSource(dirs configengine.Dirs) func() ([]string, error) {
++	return func() ([]string, error) {
++		cfg, err := gateslot.LoadConfig(dirs)
++		if errors.Is(err, gateslot.ErrConfigAbsent) {
++			return nil, nil
++		}
++		if err != nil {
++			return nil, err
++		}
++		return cfg.CommentLintExtensions(), nil
++	}
++}
++
+ // gateCallSource returns a function that reads the call of a gate key.
+ // It loads the config over dirs at each call, so a gate.yaml edit between two calls is seen.
+ // A config or gate-key refusal is returned with its own way forward.
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index 93b06a753..e5fa46de4 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -9,11 +9,9 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"io/fs"
+-	"maps"
+ 	"os"
+ 	"path/filepath"
+ 	"regexp"
+-	"slices"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+@@ -410,6 +408,7 @@ func (c *loomCLI) wireLightweight(location *lymcwd.Location, cwd string) error {
+ 	c.env.AnchorPath = location.AnchorPath()
+ 	c.env.ImplementerSeam = anchorImplementerSeam(location)
+ 	c.env.WorktreeRoot = location.WorktreePath()
++	c.env.CommentLintExtensions = commentLintExtensionsSource(fabricengine.ConfigDirs(location))
+ 	record := runRecordOf(location, c.recipe)
+ 	c.env.DecisionRecordPath = record.path
+ 	// A task run takes its record's PATTERN declarations; a beam's project record declares none of its own.
+@@ -616,12 +615,6 @@ func writeCarryOverLocked(recordPath string, entry discussionparser.CarryOver, c
+ // loomProgram is the program name loom signs its notices to the orch with.
+ const loomProgram = "LOOM"
+ 
+-// gateTierTags returns the sorted tier keys of cfg.
+-// They are the build tags the plan gates' `test-tier-unstated` check accepts.
+-func gateTierTags(cfg gateslot.Config) []string {
+-	return slices.Sorted(maps.Keys(cfg.Tiers))
+-}
+-
+ // wire builds the whole engine stack onto c from location and cwd.
+ // It loads every module config anchored at location.AnchorPath(), then builds the reed engine and shuttle runner.
+ // It also assembles websterengine.RunDeps and the shedrecipe.Env/shedbuild.ShedPaths pair that wraps it.
+@@ -958,8 +951,9 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 		GateFindingsFile: func(row string) string {
+ 			return shedrun.GateFindingsFile(location, c.runID, row)
+ 		},
+-		VerifyDir:     verifytree.Dir(anchorPath),
+-		VerifyCommand: gateCallSource(fabricengine.ConfigDirs(location)),
++		VerifyDir:             verifytree.Dir(anchorPath),
++		VerifyCommand:         gateCallSource(fabricengine.ConfigDirs(location)),
++		CommentLintExtensions: commentLintExtensionsSource(fabricengine.ConfigDirs(location)),
+ 		// VerifyMergeBase and ReviewBase are nil for a standalone run, which records no parent branch.
+ 		VerifyMergeBase: verifyMergeBase,
+ 		ReviewBase:      verifyMergeBase,
+diff --git a/internal/loomshed/verifygate.go b/internal/loomshed/verifygate.go
+index 2f1376dc9..fecb387d7 100644
+--- a/internal/loomshed/verifygate.go
++++ b/internal/loomshed/verifygate.go
+@@ -53,6 +53,8 @@ const failedAloneNote = "The tests that failed the last verify run were run alon
+ // A pass keeps its record entry, so a later arrival on the same tree skips.
+ // hold is the told pause hold of the worktree's scope.
+ // A non-nil hold holds the verify under a pause covering the worktree, and nil holds nothing.
++// commentExtensions is the told reader of the extensions of the source files the comment lint reads, read at each lint.
++// Nil, or an empty answer, lints no comments.
+ // budget is the told time budget, counted from the gate's first arrival; a zero Limit or a nil Notify turns it off.
+ // Once it is spent, Notify gets one line naming the attempt and the failed runs so far, and the attempts go on.
+ // The line goes out at an arrival or while a verify command runs, never after the gate stopped running.
+@@ -100,10 +102,10 @@ const failedAloneNote = "The tests that failed the last verify run were run alon
+ // A headroom finding or a comment lint finding fails with its file and line or its bytes and the way forward.
+ // A notebook finding fails with each notebook and the strip command over the merge base.
+ // Comment lint findings also name the `lym loom lint-comments --base` call that checks a fix from the lint's own base.
+-// A command, merge base or tree scope read error is a returned error.
++// A command, merge base, tree scope or comment extension read error is a returned error.
+ // So is a failure to read git, a lint run error or a cancelled verify.
+ // None is a defect the writer can fix.
+-func NewVerifyGate(worktreeRoot, verifyDir, siteLabel string, command, mergeBase func() (string, error), treeScope func() (string, bool, error), hold *verifytree.PauseHold, budget VerifyBudget) shuttleengine.Gate {
++func NewVerifyGate(worktreeRoot, verifyDir, siteLabel string, command, mergeBase func() (string, error), treeScope func() (string, bool, error), hold *verifytree.PauseHold, commentExtensions func() ([]string, error), budget VerifyBudget) shuttleengine.Gate {
+ 	attempt := 0
+ 	darnForm := treeScope != nil
+ 	paths := verifytree.NewPaths(worktreeRoot, verifyDir)
+@@ -172,8 +174,12 @@ func NewVerifyGate(worktreeRoot, verifyDir, siteLabel string, command, mergeBase
+ 				return shuttleengine.GateResult{Passed: false, Findings: notebookLintFindings(notebookFindings, headroomBase)}, nil
+ 			}
+ 		}
+-		if lintBase != "" {
+-			commentFindings, err := commentlint.LintCommitRange(worktreeRoot, lintBase)
++		if lintBase != "" && commentExtensions != nil {
++			extensions, err := commentExtensions()
++			if err != nil {
++				return shuttleengine.GateResult{}, fmt.Errorf("loomshed: verify gate: read the comment lint's file extensions: %w", err)
++			}
++			commentFindings, err := commentlint.LintCommitRange(worktreeRoot, lintBase, extensions)
+ 			if err != nil {
+ 				return shuttleengine.GateResult{}, fmt.Errorf("loomshed: verify gate: lint the comments: %w", err)
+ 			}
+diff --git a/internal/loomshed/verifygate_budget_integration_test.go b/internal/loomshed/verifygate_budget_integration_test.go
+index 28f2d6aee..a79958dca 100644
+--- a/internal/loomshed/verifygate_budget_integration_test.go
++++ b/internal/loomshed/verifygate_budget_integration_test.go
+@@ -40,7 +40,7 @@ func TestVerifyGate_NoticesTheParentOnceItsBudgetIsSpent(t *testing.T) {
+ 			return func() { cancelled++ }
+ 		},
+ 	}
+-	gate := NewVerifyGate(worktree, verifyDir, "Darn-Write gate", func() (string, error) { return "exit 1", nil }, nil, nil, nil, budget)
++	gate := NewVerifyGate(worktree, verifyDir, "Darn-Write gate", func() (string, error) { return "exit 1", nil }, nil, nil, nil, goComments, budget)
+ 	requireFailure := func(t *testing.T) {
+ 		t.Helper()
+ 		if got, err := gate(); err != nil || got.Passed {
+diff --git a/internal/loomshed/verifygate_crash_integration_test.go b/internal/loomshed/verifygate_crash_integration_test.go
+index 28cb9cca7..849db8f18 100644
+--- a/internal/loomshed/verifygate_crash_integration_test.go
++++ b/internal/loomshed/verifygate_crash_integration_test.go
+@@ -41,7 +41,7 @@ func TestVerifyGate_TerminalOnlyForARunnerCrash(t *testing.T) {
+ 			}
+ 			command := "cat '" + logSource + "'; exit " + tt.exit
+ 
+-			got, err := NewVerifyGate(worktree, verifyDir, "Webster-Burler gate", func() (string, error) { return command, nil }, nil, nil, nil, VerifyBudget{})()
++			got, err := NewVerifyGate(worktree, verifyDir, "Webster-Burler gate", func() (string, error) { return command, nil }, nil, nil, nil, goComments, VerifyBudget{})()
+ 
+ 			if err != nil {
+ 				t.Fatalf("gate() error = %v; want nil", err)
+diff --git a/internal/loomshed/verifygate_integration_test.go b/internal/loomshed/verifygate_integration_test.go
+index aa287fe99..0add26ee2 100644
+--- a/internal/loomshed/verifygate_integration_test.go
++++ b/internal/loomshed/verifygate_integration_test.go
+@@ -21,6 +21,9 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+ 
++// goComments is the comment lint's extension source of a Go hub.
++func goComments() ([]string, error) { return []string{".go"}, nil }
++
+ // verifyLogs returns the per-run verify logs in verifyDir, so a step can tell whether a command ran.
+ func verifyLogs(t *testing.T, verifyDir string) []string {
+ 	t.Helper()
+@@ -51,7 +54,7 @@ func TestVerifyGate_Scenario(t *testing.T) {
+ 	}
+ 	runGate := func(t *testing.T) (passed bool, findings string) {
+ 		t.Helper()
+-		got, err := NewVerifyGate(worktree, verifyDir, "Webster-Burler gate", func() (string, error) { return told, nil }, nil, nil, nil, VerifyBudget{})()
++		got, err := NewVerifyGate(worktree, verifyDir, "Webster-Burler gate", func() (string, error) { return told, nil }, nil, nil, nil, goComments, VerifyBudget{})()
+ 		if err != nil {
+ 			t.Fatalf("gate() error = %v; want nil", err)
+ 		}
+@@ -182,7 +185,7 @@ func (f roundGateFixture) commitFiles(t *testing.T, files map[string]string) str
+ // runGate runs the round form of the gate once, told the fixture's command and the given merge base reader, which may be nil.
+ func (f roundGateFixture) runGate(t *testing.T, mergeBase func() (string, error)) (passed bool, findings string) {
+ 	t.Helper()
+-	got, err := NewVerifyGate(f.worktree, f.verifyDir, "Code-Burler-Fix gate", func() (string, error) { return f.command, nil }, mergeBase, nil, nil, VerifyBudget{})()
++	got, err := NewVerifyGate(f.worktree, f.verifyDir, "Code-Burler-Fix gate", func() (string, error) { return f.command, nil }, mergeBase, nil, nil, goComments, VerifyBudget{})()
+ 	if err != nil {
+ 		t.Fatalf("gate() error = %v; want nil", err)
+ 	}
+@@ -191,7 +194,7 @@ func (f roundGateFixture) runGate(t *testing.T, mergeBase func() (string, error)
+ 
+ // diffGate runs the darn form of the gate once, told the given command source, merge base reader and tree scope reader.
+ func (f roundGateFixture) diffGate(command, mergeBase func() (string, error), treeScope func() (string, bool, error)) (shuttleengine.GateResult, error) {
+-	return NewVerifyGate(f.worktree, f.verifyDir, "Darn-Write gate", command, mergeBase, treeScope, nil, VerifyBudget{})()
++	return NewVerifyGate(f.worktree, f.verifyDir, "Darn-Write gate", command, mergeBase, treeScope, nil, goComments, VerifyBudget{})()
+ }
+ 
+ // TestVerifyGate_RoundScenario drives NewVerifyGate over a repo holding a small Go module and its gate.yaml, through the told command, the lint and the refusals.
+@@ -376,7 +379,7 @@ func TestVerifyGate_RoundScenario(t *testing.T) {
+ 			{"TreeScopeError", toldCommand, baseOf(firstPass.Commit), func() (string, bool, error) { return "", false, errors.New("tree scope unreadable") }, "tree scope unreadable"},
+ 		}
+ 		for _, tt := range tests {
+-			got, err := NewVerifyGate(f.worktree, f.verifyDir, "Darn-Write gate", tt.command, tt.mergeBase, tt.treeScope, nil, VerifyBudget{})()
++			got, err := NewVerifyGate(f.worktree, f.verifyDir, "Darn-Write gate", tt.command, tt.mergeBase, tt.treeScope, nil, goComments, VerifyBudget{})()
+ 			if err == nil || !strings.Contains(err.Error(), tt.want) {
+ 				t.Errorf("%s: gate() error = %v; want it to contain %q", tt.name, err, tt.want)
+ 			}
+diff --git a/internal/loomshed/verifygate_rerun_integration_test.go b/internal/loomshed/verifygate_rerun_integration_test.go
+index 4f997020b..968e47845 100644
+--- a/internal/loomshed/verifygate_rerun_integration_test.go
++++ b/internal/loomshed/verifygate_rerun_integration_test.go
+@@ -64,7 +64,7 @@ func TestVerifyGate_DarnFormRunsTheFailedTestsAloneFirst(t *testing.T) {
+ 		return "echo full >> '" + fullRuns + "'; cat '" + fullReport + "'; exit " + fullExit, true, nil
+ 	}
+ 	told := func() (string, error) { return "lym gate test --wait --gate darn-write --stop-on-fail", nil }
+-	gate := NewVerifyGate(worktree, verifyDir, "Darn-Write gate", told, func() (string, error) { return base, nil }, scoped, nil, VerifyBudget{})
++	gate := NewVerifyGate(worktree, verifyDir, "Darn-Write gate", told, func() (string, error) { return base, nil }, scoped, nil, goComments, VerifyBudget{})
+ 	wantAlone := "gate test --wait --stop-on-fail --tier 1 example.com/m/a -- -run ^(TestA)$"
+ 
+ 	if !t.Run("a failed full run names its failed tests and runs nothing alone", func(t *testing.T) {
+diff --git a/internal/shedrecipe/entries_gate.go b/internal/shedrecipe/entries_gate.go
+index 6341c3497..7abbba12e 100644
+--- a/internal/shedrecipe/entries_gate.go
++++ b/internal/shedrecipe/entries_gate.go
+@@ -302,7 +302,7 @@ func resolvePlainGateClosure(entry, row, gateKey string, index int, name string,
+ 		if env.VerifyTreeScope != nil {
+ 			treeScope = func() (string, bool, error) { return env.VerifyTreeScope(gateKey) }
+ 		}
+-		return loomshed.NewVerifyGate(env.WorktreeRoot, env.VerifyDir, row+" gate", command, env.VerifyMergeBase, treeScope, env.VerifyHold, env.VerifyBudget), nil
++		return loomshed.NewVerifyGate(env.WorktreeRoot, env.VerifyDir, row+" gate", command, env.VerifyMergeBase, treeScope, env.VerifyHold, env.CommentLintExtensions, env.VerifyBudget), nil
+ 	case gateDrift:
+ 		d := env.Drift
+ 		err := requireDriftSeams(entry, driftSeams{
+diff --git a/internal/shedrecipe/recipe.go b/internal/shedrecipe/recipe.go
+index 4150f2dcc..5d1fdc2da 100644
+--- a/internal/shedrecipe/recipe.go
++++ b/internal/shedrecipe/recipe.go
+@@ -127,6 +127,9 @@ type Env struct {
+ 	// VerifyHold is the told pause hold of the worktree's verify sites, read by the gate resolver's "verify" gate.
+ 	// Nil holds nothing.
+ 	VerifyHold *verifytree.PauseHold
++	// CommentLintExtensions is the told reader of the extensions of the source files the comment lint reads.
++	// The "verify" gate reads it at each lint, and nil lints no comments.
++	CommentLintExtensions func() ([]string, error)
+ 	// VerifyBudget is the told time budget of the "verify" gate; its zero value turns the budget off.
+ 	// A darn run tells darn.verify_budget_min and a notice to the run's parent.
+ 	VerifyBudget loomshed.VerifyBudget
+diff --git a/internal/testkit/envkit/envkit.go b/internal/testkit/envkit/envkit.go
+index d982a5e64..30daec325 100644
+--- a/internal/testkit/envkit/envkit.go
++++ b/internal/testkit/envkit/envkit.go
+@@ -454,41 +454,42 @@ func FullEnv(t testing.TB) shedrecipe.Env {
+ 	dir := t.TempDir()
+ 	samplerSessions, samplerLive, samplerRegister, liveStrands := replayedSessions(t, filepath.Join(dir, "sampler"))
+ 	return shedrecipe.Env{
+-		Cwd:                mustMkdir(t, filepath.Join(dir, "cwd")),
+-		AnchorPath:         mustMkdir(t, filepath.Join(dir, "anchor")),
+-		ConfigDirs:         configengine.Dirs{Anchor: filepath.Join(dir, "anchor")},
+-		WorktreeRoot:       mustMkdir(t, filepath.Join(dir, "worktree")),
+-		VerifyDir:          mustMkdir(t, filepath.Join(dir, "verify")),
+-		VerifyCommand:      func(string) (string, error) { return "go test ./...", nil },
+-		VerifyTreeScope:    func(string) (string, bool, error) { return "", false, nil },
+-		VerifyHold:         verifytree.NewPauseHold(pauserecord.Geometry{}, nil),
+-		EntryLabels:        func() ([]string, error) { return nil, nil },
+-		RedFirstCommand:    func(key string) string { return "lym gate red-first --gate " + key },
+-		StatusPath:         filepath.Join(dir, "status.json"),
+-		StatusLockPath:     filepath.Join(dir, "status.json.lock"),
+-		PreflightHarden:    func() error { return nil },
+-		StencilsDir:        mustMkdir(t, filepath.Join(dir, "stencils")),
+-		SpecsDir:           mustMkdir(t, filepath.Join(dir, "specs")),
+-		RunRoot:            mustMkdir(t, filepath.Join(dir, "run-root")),
+-		RunScratchDir:      mustMkdir(t, filepath.Join(dir, "run-scratch")),
+-		GateFindingsFile:   func(row string) string { return filepath.Join(dir, "gate-findings", row+".md") },
+-		DecisionRecordPath: filepath.Join(dir, "decision-record.md"),
+-		AmendmentPath:      filepath.Join(dir, "plan-amendment.yaml"),
+-		HaltConflictDir:    mustMkdir(t, filepath.Join(dir, "halt-conflict")),
+-		PatternRecordPath:  filepath.Join(dir, "decision-record.md"),
+-		RefuseRaw:          []string{"go test"},
+-		SupportLogPath:     filepath.Join(dir, "support-log.md"),
+-		RelevantPath:       filepath.Join(dir, "relevant.md"),
+-		DescriptionPath:    filepath.Join(dir, "description.md"),
+-		DescriptionTerms:   func() ([]*regexp.Regexp, error) { return nil, nil },
+-		Shuttle:            &shedfake.Shuttle{},
+-		Burler:             &shedfake.BurlerHalfRunner{},
+-		Seats:              &shedfake.SeatRunner{},
+-		Models:             modelspec.Registry{"opus": {Engine: "claude", Model: "claude-opus-test"}},
+-		Setting:            TemplateSetting,
+-		SettingKnown:       configreg.CheckSettingKey,
+-		Resume:             "lym loom resume",
+-		ExecutableSetting:  TemplateSetting,
++		Cwd:                   mustMkdir(t, filepath.Join(dir, "cwd")),
++		AnchorPath:            mustMkdir(t, filepath.Join(dir, "anchor")),
++		ConfigDirs:            configengine.Dirs{Anchor: filepath.Join(dir, "anchor")},
++		WorktreeRoot:          mustMkdir(t, filepath.Join(dir, "worktree")),
++		VerifyDir:             mustMkdir(t, filepath.Join(dir, "verify")),
++		VerifyCommand:         func(string) (string, error) { return "go test ./...", nil },
++		CommentLintExtensions: func() ([]string, error) { return []string{".go"}, nil },
++		VerifyTreeScope:       func(string) (string, bool, error) { return "", false, nil },
++		VerifyHold:            verifytree.NewPauseHold(pauserecord.Geometry{}, nil),
++		EntryLabels:           func() ([]string, error) { return nil, nil },
++		RedFirstCommand:       func(key string) string { return "lym gate red-first --gate " + key },
++		StatusPath:            filepath.Join(dir, "status.json"),
++		StatusLockPath:        filepath.Join(dir, "status.json.lock"),
++		PreflightHarden:       func() error { return nil },
++		StencilsDir:           mustMkdir(t, filepath.Join(dir, "stencils")),
++		SpecsDir:              mustMkdir(t, filepath.Join(dir, "specs")),
++		RunRoot:               mustMkdir(t, filepath.Join(dir, "run-root")),
++		RunScratchDir:         mustMkdir(t, filepath.Join(dir, "run-scratch")),
++		GateFindingsFile:      func(row string) string { return filepath.Join(dir, "gate-findings", row+".md") },
++		DecisionRecordPath:    filepath.Join(dir, "decision-record.md"),
++		AmendmentPath:         filepath.Join(dir, "plan-amendment.yaml"),
++		HaltConflictDir:       mustMkdir(t, filepath.Join(dir, "halt-conflict")),
++		PatternRecordPath:     filepath.Join(dir, "decision-record.md"),
++		RefuseRaw:             []string{"go test"},
++		SupportLogPath:        filepath.Join(dir, "support-log.md"),
++		RelevantPath:          filepath.Join(dir, "relevant.md"),
++		DescriptionPath:       filepath.Join(dir, "description.md"),
++		DescriptionTerms:      func() ([]*regexp.Regexp, error) { return nil, nil },
++		Shuttle:               &shedfake.Shuttle{},
++		Burler:                &shedfake.BurlerHalfRunner{},
++		Seats:                 &shedfake.SeatRunner{},
++		Models:                modelspec.Registry{"opus": {Engine: "claude", Model: "claude-opus-test"}},
++		Setting:               TemplateSetting,
++		SettingKnown:          configreg.CheckSettingKey,
++		Resume:                "lym loom resume",
++		ExecutableSetting:     TemplateSetting,
+ 		Segments: map[string]shedrecipe.SegmentSettings{
+ 			"Discussion-Review": fullEnvSegment(3, "motif.yaml"),
+ 			"Plan-Review":       fullEnvSegment(3, "arras.yaml"),
+diff --git a/internal/weaverengine/verify.go b/internal/weaverengine/verify.go
+index 1760d85bb..3b8f0fe8c 100644
+--- a/internal/weaverengine/verify.go
++++ b/internal/weaverengine/verify.go
+@@ -4,7 +4,6 @@
+ package weaverengine
+ 
+ import (
+-	"bufio"
+ 	"context"
+ 	"errors"
+ 	"fmt"
+@@ -21,6 +20,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gatefixer"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/impactset"
+ 	"github.com/Knatte18/loomyard/internal/runplan"
+ 	"github.com/Knatte18/loomyard/internal/segmentcolor"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+@@ -241,6 +241,8 @@ func timedVerify(verify VerifyFunc, clock runplan.Clock, spans *[]shuttleengine.
+ }
+ 
+ // cardHint names the cards whose commits touched a failing package, from the batches' card trails.
++// A failing package maps to a directory through the worktree's go.mod only on a hub whose row narrows by Go packages.
++// An unreadable gate config gives no module path.
+ // A card's changed paths are the paths that differ between its batch's start and HEAD but not between its end and HEAD,
+ // so a path a later batch changed again is not attributed to it.
+ func cardHint(deps RunDeps, st *State, failures []runplan.VerifyFailure) ([]string, error) {
+@@ -277,23 +279,11 @@ func cardHint(deps RunDeps, st *State, failures []runplan.VerifyFailure) ([]stri
+ 		}
+ 		return slices.DeleteFunc(since, func(path string) bool { return slices.Contains(after, path) }), nil
+ 	}
+-	return runplan.CardHint(readModulePath(deps.Geom.WorktreeRoot), failures, shas, labels, changedPaths)
+-}
+-
+-// readModulePath returns the module path go.mod in worktree declares, empty when there is none.
+-func readModulePath(worktree string) string {
+-	f, err := os.Open(filepath.Join(worktree, "go.mod"))
+-	if err != nil {
+-		return ""
+-	}
+-	defer f.Close()
+-	scanner := bufio.NewScanner(f)
+-	for scanner.Scan() {
+-		if rest, ok := strings.CutPrefix(strings.TrimSpace(scanner.Text()), "module "); ok {
+-			return strings.Trim(strings.TrimSpace(rest), `"`)
+-		}
++	modulePath := ""
++	if gateCfg, err := deps.Geom.GateConfig(); err == nil {
++		modulePath = impactset.HubModulePath(gateCfg.Language(), deps.Geom.WorktreeRoot)
+ 	}
+-	return ""
++	return runplan.CardHint(modulePath, failures, shas, labels, changedPaths)
+ }
+ 
+ // fixerStore adapts State.Fixers to gatefixer.Store for the fixer number it holds.
+diff --git a/internal/webstercli/verify_parity_integration_test.go b/internal/webstercli/verify_parity_integration_test.go
+index 1ba7ec3aa..7f2b83f14 100644
+--- a/internal/webstercli/verify_parity_integration_test.go
++++ b/internal/webstercli/verify_parity_integration_test.go
+@@ -99,7 +99,7 @@ func TestGateParity_VerifyGate(t *testing.T) {
+ 			if got, err := finalCall(); err != nil || got != "lym gate test --wait --gate webster" {
+ 				t.Fatalf("webster verify call = (%q, %v); want (%q, nil)", got, err, "lym gate test --wait --gate webster")
+ 			}
+-			burler := gateVerdict(loomshed.NewVerifyGate(geom.WorktreeRoot, geom.VerifyDir, "Webster-Burler gate", finalCall, nil, nil, nil, loomshed.VerifyBudget{})())
++			burler := gateVerdict(loomshed.NewVerifyGate(geom.WorktreeRoot, geom.VerifyDir, "Webster-Burler gate", finalCall, nil, nil, nil, nil, loomshed.VerifyBudget{})())
+ 
+ 			websterFx := prepare()
+ 			wgeom := websterFx.CLI.geom
+diff --git a/internal/websterengine/runlevel_git_test.go b/internal/websterengine/runlevel_git_test.go
+index f1c36183c..0fc7187f6 100644
+--- a/internal/websterengine/runlevel_git_test.go
++++ b/internal/websterengine/runlevel_git_test.go
+@@ -65,7 +65,7 @@ func (s *gateScenario) restart(t *testing.T, verify string) (*runFixture, string
+ 	}
+ 	config, err := yaml.Marshal(map[string]any{
+ 		"slots":  1,
+-		"scoper": "none",
++		"scoper": "go",
+ 		"tiers": map[string]any{
+ 			"tier0": map[string]any{"about": "verify stand-in", "command": verify, "timeout_min": 1, "counter": "go-json"},
+ 		},
+diff --git a/internal/websterengine/verifygate.go b/internal/websterengine/verifygate.go
+index d1d0b4880..f8d5f44e5 100644
+--- a/internal/websterengine/verifygate.go
++++ b/internal/websterengine/verifygate.go
+@@ -5,12 +5,10 @@
+ package websterengine
+ 
+ import (
+-	"bufio"
+ 	"context"
+ 	"errors"
+ 	"fmt"
+ 	"os"
+-	"path/filepath"
+ 	"strings"
+ 	"sync"
+ 	"unicode/utf8"
+@@ -19,6 +17,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/batcher"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/impactset"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/runplan"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+@@ -195,7 +194,8 @@ type verifyGateSeams struct {
+ 	trail func() (shas, labels []string, err error)
+ 	// changedPaths returns the paths one commit changed.
+ 	changedPaths func(sha string) ([]string, error)
+-	// modulePath returns go.mod's module path, empty when the worktree has none.
++	// modulePath returns the module path of the worktree's go.mod on a hub whose row narrows by Go packages.
++	// It is empty on any other hub, when the worktree has no go.mod, or when the gate config does not read.
+ 	modulePath func() string
+ 	// earlierPreFix returns the pre-fix head an earlier run left that this run's fixes still start from, or "".
+ 	earlierPreFix func() (string, error)
+@@ -292,8 +292,14 @@ func NewVerifyGate(geom Geometry, attempts int, batches []batcher.Batch, parentB
+ 			shas, labels := accumulatedCardSHAs(batches, st)
+ 			return shas, labels, nil
+ 		},
+-		changedPaths:  func(sha string) ([]string, error) { return commitChangedPaths(geom.WorktreeRoot, sha) },
+-		modulePath:    func() string { return readModulePath(geom.WorktreeRoot) },
++		changedPaths: func(sha string) ([]string, error) { return commitChangedPaths(geom.WorktreeRoot, sha) },
++		modulePath: func() string {
++			cfg, err := geom.GateConfig()
++			if err != nil {
++				return ""
++			}
++			return impactset.HubModulePath(cfg.Language(), geom.WorktreeRoot)
++		},
+ 		earlierPreFix: func() (string, error) { return earlierPreFixHead(geom, parentBranch) },
+ 		recordPreFix:  func(head string) error { return setPreFixHead(geom, head) },
+ 		recordPass: func(fixedBase, fixedHead string) error {
+@@ -825,20 +831,3 @@ func hangStuckReason(report VerifyGateReport, reentry string) string {
+ func oneLine(s string) string {
+ 	return strings.Join(strings.Fields(s), " ")
+ }
+-
+-// readModulePath returns the module path that go.mod in worktree declares.
+-// It returns empty when there is no go.mod or it declares no module.
+-func readModulePath(worktree string) string {
+-	f, err := os.Open(filepath.Join(worktree, "go.mod"))
+-	if err != nil {
+-		return ""
+-	}
+-	defer f.Close()
+-	scanner := bufio.NewScanner(f)
+-	for scanner.Scan() {
+-		if rest, ok := strings.CutPrefix(strings.TrimSpace(scanner.Text()), "module "); ok {
+-			return strings.Trim(strings.TrimSpace(rest), `"`)
+-		}
+-	}
+-	return ""
+-}
+diff --git a/internal/websterengine/verifygate_test.go b/internal/websterengine/verifygate_test.go
+index b24fc5233..0c3a86116 100644
+--- a/internal/websterengine/verifygate_test.go
++++ b/internal/websterengine/verifygate_test.go
+@@ -1052,20 +1052,6 @@ func TestVerifyGate_ReportKeepsWhatTheFailedArrivalObserved(t *testing.T) {
+ 	}
+ }
+ 
+-func TestReadModulePath(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	dir := t.TempDir()
+-	if got := readModulePath(dir); got != "" {
+-		t.Errorf("readModulePath() with no go.mod = %q; want empty", got)
+-	}
+-	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte("// header\nmodule example.com/mod\n\ngo 1.22\n"), 0o644); err != nil {
+-		t.Fatalf("write go.mod: %v", err)
+-	}
+-	if got := readModulePath(dir); got != testModulePath {
+-		t.Errorf("readModulePath() = %q; want %q", got, testModulePath)
+-	}
+-}
+-
+ // mergeOnlyGit answers the first-parent walk: each commit has one parent unless merges lists its parents,
+ // and every merge is a clean parent merge.
+ type mergeOnlyGit struct {
+diff --git a/pattern/PATTERN-language-table.md b/pattern/PATTERN-language-table.md
+index c9c0c67f7..0ba940af9 100644
+--- a/pattern/PATTERN-language-table.md
++++ b/pattern/PATTERN-language-table.md
+@@ -44,6 +44,6 @@ Rule: A row's file-name facts are spelled only in the table and in the code behi
+   shell guard extension, or build configuration base name or extension, such as `".go"`, `".cs"` or `"go.mod"`.
+ - It matches whole literals only, and it scans no row name.
+ - Its exempt set, each entry listed by path in the test, is each file that holds a registry entry or implements a kind,
+-  the packages that implement a scope kind, `internal/testkit/`, and lym's own Go tooling;
++  the packages that implement a scope kind, `internal/testkit/`, and lym's own Go tooling that runs only on lym's own repository;
+   `internal/langtable` spells its facts only in its YAML file, so it needs no entry.
+ - A site outside the set reads the rows instead, or moves behind a kind a row names.
