@@ -62,20 +62,20 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`closed-area`](design-closed-area.md) · Age 9d · Owner `neve`
 
-### Draft (3)
+### Draft (4)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | `draft` **Each session reads and writes only the folders its role needs** | [`area-session-folders`](design-area-session-folders.md) | darn |  |  |  | 2h<br>0m | cwd, shuttle |
 | T8 | `draft` **Inside an area, three relay starts skip the creel daemon start** | [`area-relay-daemon-start`](design-area-relay-daemon-start.md) | darn · light |  |  |  | 8h<br>7h | slack, creel, orch, dobby |
 | T10 | `draft` **Hooks log every web search and fetch with its session and run** | [`area-web-hook-log`](design-area-web-hook-log.md) | darn |  |  |  | 2h<br>0m | shuttle, claude |
+| T11 | `draft` **An area states its inside folders and outside reach in one plain contract** | [`area-contract-show`](design-area-contract-show.md) | darn |  |  |  | 2h<br>0m | cwd, docs |
 
-### Features (2)
+### Features (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **One per-hub switch, area.enabled, chooses area or no area**<br>• off by default now, on once the area is ready | [`area-enabled-switch`](design-area-enabled-switch.md) |  | 0m<br>0m | config, reed, cwd |
-| F7 |  | **An area states its inside folders and outside reach in one plain contract** | [`area-contract-show`](design-area-contract-show.md) |  | 2h<br>0m | cwd, docs |
 
 ## [P0 Root: entries under no project](project-root.md) (10)
 
