@@ -502,6 +502,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (board tidy 20261205T120105Z)\n\n`lym report landed --slug landlock-trial-binaries --extract .scratch/rec/landlock-trial-binaries` ran at 99% CPU for over two minutes without creating its directory, and was stopped.\nA retry for `old-layout-hub-way-forward`, with the resolved path of `.scratch`, was cut off after 110 seconds with nothing written.\nThe tidy agent read the archive tags in `loomyard-weft` with git instead.\n\n## Idea\n\nFind the loop or the slow walk in `--extract` and make it finish in seconds on a landed slug, with a test over an archive tag.",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-05T12:08:15Z",
       "revised": "2026-12-05T12:08:15Z",
       "released": "2026-12-05T13:52:31Z",
