@@ -1,0 +1,1368 @@
+diff --git a/cmd/lym/areahubrefusal_integration_test.go b/cmd/lym/areahubrefusal_integration_test.go
+index ae6a72397..89ca88655 100644
+--- a/cmd/lym/areahubrefusal_integration_test.go
++++ b/cmd/lym/areahubrefusal_integration_test.go
+@@ -1,4 +1,4 @@
+-// areahubrefusal_integration_test.go drives a built lym over a hub with an area file and no area running.
++// areahubrefusal_integration_test.go drives a built lym over a hub with an area file, its switch on and no area running.
+ // It checks that lym refuses over the hub from outside, wherever the hub comes from, and writes nothing under it.
+ 
+ package main
+@@ -49,6 +49,7 @@ func TestAreaHubRefusal(t *testing.T) {
+ 	if err := areaengine.WriteFile(areaFile, areaengine.File{Shortname: hubforge.TestShortname}); err != nil {
+ 		t.Fatal(err)
+ 	}
++	writeText(t, configengine.ConfigFile(fabriclayout.BoltDir(area.Path), areaengine.ConfigModule), areaengine.EnabledKey+": true\n")
+ 
+ 	run := func(t *testing.T, dir string, args ...string) (string, int) {
+ 		t.Helper()
+diff --git a/cmd/lym/configstrictness_test.go b/cmd/lym/configstrictness_test.go
+index 6e9a4cb73..57693525a 100644
+--- a/cmd/lym/configstrictness_test.go
++++ b/cmd/lym/configstrictness_test.go
+@@ -65,6 +65,7 @@ var configStrictnessDegradingSet = map[string]bool{
+ 	"internal/reportconfig":               true,
+ 	"internal/creelconfig":                true,
+ 	"internal/slackengine":                true,
++	"internal/areaengine":                 true,
+ }
+ 
+ // configStrictnessStrictSet is the pinned set of package directories that call configengine.Load.
+diff --git a/docs/overview.md b/docs/overview.md
+index 422e12cc3..52bb88a24 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -419,7 +419,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/hibernateconfig/     the hub-wide `hibernate.yaml` config: whether the wake from a `lym hibernate request` lifts the hub pause that request added
+ ├── internal/reportconfig/        the hub-wide `report.yaml` config: the run count a cell of `lym report cost` needs before it shows figures, and the days the hub's event record keeps a line
+ ├── internal/hubregistry/         the machine record of hubs and the area registry in the hub directory under the per-user state directory, which map a hub's shortname to its path, creel socket and repository, over `internal/state`, the Bolt shortname record and `internal/areaengine`
+-├── internal/areaengine/          a hub's closed area: its hub key, area file and scope names, the inside test over `/proc`, the Landlock ruleset and the restriction sequence, and the supervisor, its launcher and its client
++├── internal/areaengine/          a hub's closed area: its hub key, area file and scope names, the hub-wide `area.yaml` config with its switch `area.enabled`, the inside test over `/proc`, the Landlock ruleset and the restriction sequence, and the supervisor, its launcher and its client
+ ├── internal/areacli/             the `lym area` commands (`init`, `show`, `start`, `stop` and the hidden `supervise`, `exec`, `boot-session`, `attach-client` and `git-credential`), their hub wiring, the area attach and the refusals over an area hub from outside
+ ├── internal/creelconfig/         the hub-wide `creel.yaml` config: the shortnames of the hubs whose orch this hub obeys
+ ├── internal/creelcli/            the `lym creel` commands (`post`, `inject`, `interrupt`, `forward`, `read`, `inbox`, `log`, `hold`, `release`, `hubs` and the hidden `daemon`, `hook-read` and `hook-wait`), their hub wiring, the delivery adapter over reed and shuttle, and the Go client with its reply probe
+@@ -1067,8 +1067,15 @@ User-facing modules each get one `lym <module>` namespace:
+   (`internal/areacli` + `internal/areaengine`; `lym area init`, `show`, `start`, `stop`, `deploy` and `slack-setup`,
+   and the hidden `lym area supervise`, `exec`, `boot-session`, `attach-client`, `git-credential` and `place-window`).
+   An area needs Linux 7.1 or later, for Landlock ABI 9.
+-  The area is on while the hub's area file, `area-<hub key>.yaml` in the user's lym config directory, exists.
+-  Its keys `read`, `write`, `exec` and `connect` list the paths the area is granted beyond the ones lym derives.
++  The area is on while the hub's area file, `area-<hub key>.yaml` in the user's lym config directory, exists
++  and the hub-wide switch `area.enabled` is on; it is off by default.
++  `lym config area` shows and sets the switch like any hub key, and its write says the change takes effect at the hub's next start:
++  an area that runs stays an area hub until `lym area stop`.
++  On, every verb that boots the hub's tmux server boots it inside the area through the supervisor,
++  and from a host shell the hub starts with `lym area start` and `lym reed attach`;
++  on with no area file, that boot refuses and names `lym area init`.
++  Off, the hub runs with no area, whether or not it has an area file.
++  The area file's keys `read`, `write`, `exec` and `connect` list the paths the area is granted beyond the ones lym derives.
+   `tmux` names the tmux binary, `shortname` and `repository` name the hub,
+   and `deploy` and `deploy_branch` hold its deploy setting and the branch a deploy takes.
+   `window_placement` is `off`, `same` or `next`, `same` when absent, and places the windows the supervisor opens;
+diff --git a/internal/areacli/area_llm_test.go b/internal/areacli/area_llm_test.go
+index d8cd49ec3..cabcccc32 100644
+--- a/internal/areacli/area_llm_test.go
++++ b/internal/areacli/area_llm_test.go
+@@ -98,6 +98,7 @@ func TestAreaEngineSessions(t *testing.T) {
+ 	registry := filepath.Join(rig.userStateDir(), lymdirs.ClaudeRegistryDirName)
+ 	file.Write = append(file.Write, registry)
+ 	rig.writeAreaFile(t, file)
++	rig.enableArea(t)
+ 	t.Cleanup(func() { rig.run(t, prime, "area", "stop") })
+ 	areaDir := areaengine.HubAreaDir(hub)
+ 	for _, name := range []string{"claude", "claude-2"} {
+diff --git a/internal/areacli/area_test.go b/internal/areacli/area_test.go
+index 2b11bae2a..a3eca84ea 100644
+--- a/internal/areacli/area_test.go
++++ b/internal/areacli/area_test.go
+@@ -571,6 +571,7 @@ func TestArea(t *testing.T) {
+ 	// so the area is granted them for the board's fetch and push.
+ 	file.Write = []string{rig.hub.CodeBare, rig.hub.RecordsBare}
+ 	rig.writeAreaFile(t, file)
++	rig.enableArea(t)
+ 	t.Cleanup(func() {
+ 		rig.run(t, prime, "area", "stop")
+ 		rig.other.run(t, otherPrime, "reed", "down")
+@@ -1341,6 +1342,7 @@ func TestArea(t *testing.T) {
+ 		copyBinary(t, rig.probe, second.probe)
+ 		rig.other.mustRun(t, otherPrime, "reed", "down")
+ 		rig.other.mustRun(t, otherPrime, "area", "init")
++		rig.other.enableArea(t)
+ 		t.Cleanup(func() { rig.other.run(t, otherPrime, "area", "stop") })
+ 		rig.other.mustRun(t, otherPrime, "area", "stop")
+ 		rig.other.mustRun(t, otherPrime, "area", "start")
+diff --git a/internal/areacli/cli.go b/internal/areacli/cli.go
+index e5e9825e1..23ed0b93b 100644
+--- a/internal/areacli/cli.go
++++ b/internal/areacli/cli.go
+@@ -5,12 +5,14 @@ package areacli
+ import (
+ 	"context"
+ 	"errors"
++	"fmt"
+ 	"io"
+ 
+ 	"github.com/spf13/cobra"
+ 
+ 	"github.com/Knatte18/loomyard/internal/areaengine"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ )
+@@ -28,7 +30,10 @@ func Command() *cobra.Command {
+ 		Short: "run a hub inside a closed area",
+ 		Long: `area runs a hub's tmux server and every process under it inside one Landlock
+ ruleset, so an agent reaches only the files and sockets the ruleset grants.
+-A hub's area is on while its area file in the user's lym config directory exists.
++A hub's area is on while its area file in the user's lym config directory exists
++and the hub's ` + configengine.KeyName(areaengine.ConfigModule, areaengine.EnabledKey) + ` is on, which
++"lym config ` + areaengine.ConfigModule + ` --set ` + areaengine.EnabledKey + `=true" sets from the prime and which takes effect
++at the hub's next start.
+ init writes the file, show prints the ruleset, start boots the area, stop
+ ends every process of the hub and deploy runs the deploy of a landed commit.`,
+ 		RunE: clihelp.GroupRunE,
+@@ -80,12 +85,19 @@ func outsideAreaHub(ctx context.Context, out io.Writer) (string, bool) {
+ 		return "", false
+ 	}
+ 	if !found {
+-		output.Err(out, "area: no directory at or above "+cwd+" is an area hub; way forward: run it from inside the hub, after `lym area init` there")
++		output.Err(out, noAreaHubRefusal(cwd))
+ 		return "", false
+ 	}
+ 	return hubPath, true
+ }
+ 
++// noAreaHubRefusal is the refusal of a verb run where no directory at or above cwd is an area hub.
++func noAreaHubRefusal(cwd string) string {
++	return fmt.Sprintf("area: no directory at or above %s is an area hub; way forward: run it from inside the hub, "+
++		"after `lym area init` there and `lym config %s --set %s=true` from its prime",
++		cwd, areaengine.ConfigModule, areaengine.EnabledKey)
++}
++
+ // canonicalCwd answers the invocation's working directory with its links resolved.
+ func canonicalCwd(ctx context.Context) (string, error) {
+ 	cwd, err := lymcwd.CwdFrom(ctx)
+diff --git a/internal/areacli/cli_test.go b/internal/areacli/cli_test.go
+index b5a169350..16a4061f1 100644
+--- a/internal/areacli/cli_test.go
++++ b/internal/areacli/cli_test.go
+@@ -11,6 +11,7 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/areaengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+@@ -59,13 +60,25 @@ func newAreaHub(t *testing.T, base string) *areaHub {
+ 	}
+ 	// Go's telemetry would start a process of its own below the fresh config directory.
+ 	writeFile(t, filepath.Join(h.configDir, "go", "telemetry", "mode"), "off")
++	// The empty strand name makes each run the operator's, which a hub-wide config write needs.
+ 	h.env = []string{
+ 		"HOME=" + h.home, "XDG_CONFIG_HOME=" + h.configDir, "XDG_STATE_HOME=" + h.stateDir,
+ 		"TMPDIR=" + temp, "TMUX_TMPDIR=" + tmux, "GOCACHE=" + h.goBuildCache, "GOMODCACHE=" + h.goModCache,
++		agentname.StrandNameEnv + "=",
+ 	}
+ 	return h
+ }
+ 
++// enableArea turns the hub's area.enabled on from the prime.
++// It fails the test unless the write says the switch takes effect at the hub's next start.
++func (h *areaHub) enableArea(t *testing.T) {
++	t.Helper()
++	output := h.mustRun(t, h.hub.PrimeWorktree(), "config", areaengine.ConfigModule, "--set", areaengine.EnabledKey+"=true")
++	if !strings.Contains(output, "takes effect at the hub's next start") {
++		t.Errorf("lym config %s --set %s=true printed %s; want the notice of when it takes effect", areaengine.ConfigModule, areaengine.EnabledKey, output)
++	}
++}
++
+ // run runs the built lym with args in dir under the user's environment.
+ func (h *areaHub) run(t *testing.T, dir string, args ...string) (string, int) {
+ 	t.Helper()
+@@ -191,7 +204,12 @@ func TestAreaCLI(t *testing.T) {
+ 		if !slices.Contains(file.Read, outside) {
+ 			t.Errorf("init wrote read %v; want the local marketplace %s", file.Read, outside)
+ 		}
+-		h.refuses(t, []string{"area", "init"}, "already an area hub", "lym area stop")
++		h.refuses(t, []string{"area", "init"}, "already has the area file", "lym area stop")
++	})
++
++	t.Run("TheAreaIsOnOnceItsSwitchIsOn", func(t *testing.T) {
++		h.refuses(t, []string{"area", "start"}, "is an area hub", "--set "+areaengine.EnabledKey+"=true")
++		h.enableArea(t)
+ 	})
+ 
+ 	t.Run("StartRefusesAHubHoldingAMarketplace", func(t *testing.T) {
+@@ -232,8 +250,10 @@ func TestAreaCLI(t *testing.T) {
+ 		if code == 0 || !strings.Contains(output, "way forward: start the relay through `lym slack start`") {
+ 			t.Errorf("a supervised relay the test started = %d, %s; want a refusal naming the way forward", code, output)
+ 		}
+-		if records, err := os.ReadDir(fabriclayout.RunProcDir(h.hub.Path)); len(records) != 0 || (err != nil && !os.IsNotExist(err)) {
+-			t.Errorf("the refused relay left the run-process records %v, %v; want none", records, err)
++		// The switch write before this step commits through a background push that holds a record of its own while it runs.
++		// The owner directory it leaves stays, so only a record of the relay's role counts.
++		if records := slackRelayRecordFiles(t, fabriclayout.RunProcDir(h.hub.Path)); len(records) != 0 {
++			t.Errorf("the refused relay left the run-process records %v; want none", records)
+ 		}
+ 	})
+ 
+@@ -262,6 +282,36 @@ func TestAreaCLI(t *testing.T) {
+ 	})
+ }
+ 
++// slackRelayRecordFiles returns the paths of the Slack relay's record files under dir.
++// It looks in every owner directory.
++// It reads the files themselves, since a listing drops the record of a process that has ended.
++func slackRelayRecordFiles(t *testing.T, dir string) []string {
++	t.Helper()
++	paths, err := filepath.Glob(filepath.Join(dir, "*", "*.json"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	var relayRecords []string
++	for _, path := range paths {
++		// A record of the background push may end, or be caught mid-write, between the glob and the read.
++		data, err := os.ReadFile(path)
++		if err != nil {
++			if os.IsNotExist(err) {
++				continue
++			}
++			t.Fatal(err)
++		}
++		record, err := runproc.DecodeRecord(data)
++		if err != nil {
++			continue
++		}
++		if record.Role == runproc.RoleSlackRelay {
++			relayRecords = append(relayRecords, path)
++		}
++	}
++	return relayRecords
++}
++
+ // startSleeper starts a process that sleeps in dir, leading its own group, and ends it when the test ends.
+ func startSleeper(t *testing.T, dir string) int {
+ 	t.Helper()
+diff --git a/internal/areacli/doc.go b/internal/areacli/doc.go
+index 2428c95a7..59a8b91b7 100644
+--- a/internal/areacli/doc.go
++++ b/internal/areacli/doc.go
+@@ -3,14 +3,16 @@
+ // Package areacli is the `lym area` command tree: the verbs that set up, show, start and stop a hub's closed area,
+ // and the hidden verbs the area's own processes run.
+ //
++// A hub is an area hub while its area file exists and its area.enabled is on, or a scope of its area holds a process.
+ // Every verb but init takes its hub from the nearest ancestor of the working directory that is an area hub.
+-// It reads nothing under it.
++// It reads nothing under it but that switch, opened with no symbolic link followed.
++// A switch it cannot read counts as on.
+ // init also resolves a hub with no area yet from the working directory.
+ // init, show, start, stop and deploy run from a shell outside every area, and refuse inside one.
+ // An area reaches neither the supervisor's state nor the user bus.
+ //
+-// init writes a hub's area file once, and nothing else.
+-// It refuses an area hub, and a hub that holds a local plugin marketplace.
++// init writes a hub's area file once, and nothing else; it leaves the switch to `lym config`.
++// It refuses an area hub, a hub that already has an area file, and a hub that holds a local plugin marketplace.
+ //
+ // show prints the kernel's Landlock ABI, every rule of the hub's ruleset with its rights and source,
+ // and each recorded hub whose creel socket lies outside the granted creel root.
+diff --git a/internal/areacli/guard.go b/internal/areacli/guard.go
+index 69fab7a4d..e4d5dfb8e 100644
+--- a/internal/areacli/guard.go
++++ b/internal/areacli/guard.go
+@@ -3,7 +3,6 @@
+ package areacli
+ 
+ import (
+-	"errors"
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
+@@ -11,6 +10,7 @@ import (
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/areaengine"
++	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+ )
+ 
+@@ -86,7 +86,8 @@ func LogDirUnderAreaHub(canonicalPath string) (logDir string, under bool, err er
+ }
+ 
+ // GuardPath refuses a path on or under an area hub whose area this process is outside, naming the way forward.
+-// It resolves the links of the part of path that exists, and reads no file under a hub.
++// It resolves the links of the part of path that exists.
++// Under a hub it reads only the area switch of a hub with an area file, following no link.
+ // Off Linux, where no area runs, it refuses nothing.
+ func GuardPath(path string) error {
+ 	if runtime.GOOS != "linux" {
+@@ -104,15 +105,20 @@ func GuardPath(path string) error {
+ }
+ 
+ // HubRefusal is the refusal of lym outside the area of the area hub at hubPath.
+-// Its way forward is the hub's own server, or a stop for a hub whose area file is gone.
++// Its way forward is the hub's own server,
++// or a stop for a hub whose area file is gone or whose area.enabled is off while a process of its area runs.
+ func HubRefusal(hubPath string) error {
+ 	configDir, err := lymConfigDir()
+ 	if err != nil {
+ 		return err
+ 	}
+-	_, err = os.Stat(areaengine.AreaFilePath(configDir, areaengine.HubKey(hubPath)))
+-	if errors.Is(err, os.ErrNotExist) {
+-		return fmt.Errorf("area: a process of the area of %s still runs though its area file is gone, so lym refuses over the hub from outside; %s", hubPath, goneFileWayForward)
++	on, err := areaengine.AreaOn(configDir, hubPath)
++	if err != nil {
++		return err
++	}
++	if !on {
++		return fmt.Errorf("area: a process of the area of %s still runs though its area file is gone or %s is off, so lym refuses over the hub from outside; %s",
++			hubPath, configengine.KeyName(areaengine.ConfigModule, areaengine.EnabledKey), goneFileWayForward)
+ 	}
+ 	return fmt.Errorf("area: %s is an area hub, over which lym refuses from outside its area; %s", hubPath, hubServerWayForward)
+ }
+diff --git a/internal/areacli/hub.go b/internal/areacli/hub.go
+index c194c1c5f..dae037c69 100644
+--- a/internal/areacli/hub.go
++++ b/internal/areacli/hub.go
+@@ -61,8 +61,10 @@ func lymConfigDir() (string, error) {
+ }
+ 
+ // FindAreaHub answers the nearest directory at or above canonicalCwd that is an area hub:
+-// its area file exists, or a scope of its area holds a process.
+-// It reads nothing under the directory, and answers false when no ancestor is one.
++// its area file exists and its area.enabled is on, or a scope of its area holds a process.
++// Under a directory with an area file it reads only that switch, following no symbolic link.
++// A switch it cannot read counts as on.
++// It answers false when no ancestor is an area hub.
+ func FindAreaHub(canonicalCwd string) (hubPath string, found bool, err error) {
+ 	return findAreaHub(canonicalCwd, "")
+ }
+@@ -75,12 +77,11 @@ func findAreaHub(canonicalPath, skipKey string) (string, bool, error) {
+ 	}
+ 	proc := areaengine.HostProc()
+ 	for dir := filepath.Clean(canonicalPath); ; dir = filepath.Dir(dir) {
+-		hubKey := areaengine.HubKey(dir)
+-		isHub, err := proc.IsAreaHub(configDir, hubKey)
++		isHub, err := proc.IsAreaHub(configDir, dir)
+ 		if err != nil {
+ 			return "", false, err
+ 		}
+-		if isHub && hubKey != skipKey {
++		if isHub && areaengine.HubKey(dir) != skipKey {
+ 			return dir, true, nil
+ 		}
+ 		if dir == filepath.Dir(dir) {
+diff --git a/internal/areacli/init.go b/internal/areacli/init.go
+index 187f52126..c8421b745 100644
+--- a/internal/areacli/init.go
++++ b/internal/areacli/init.go
+@@ -15,6 +15,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/areaengine"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubregistry"
+@@ -36,12 +37,13 @@ var systemDirs = []string{"/usr", "/bin", "/lib", "/lib64", "/etc", "/opt"}
+ func initCmd() *cobra.Command {
+ 	return verb(&cobra.Command{
+ 		Use:   "init",
+-		Short: "write the hub's area file, which turns its area on",
++		Short: "write the hub's area file, which its area needs",
+ 		Long: `Writes the area file of the hub the working directory lies in: the hub's
+ shortname and repository, the deploy branch, and the paths an agent may read
+ and execute, each written only when it exists on this machine.
+-It refuses a hub that already has an area, and a hub that holds a local
+-plugin marketplace.`,
++The area is on once the hub's ` + configengine.KeyName(areaengine.ConfigModule, areaengine.EnabledKey) + ` is on too.
++It refuses a hub that already has an area file or an area, and a hub that
++holds a local plugin marketplace.`,
+ 		Args: cobra.NoArgs,
+ 	}, clihelp.AudienceOperator, runInit)
+ }
+@@ -56,7 +58,9 @@ func runInit(ctx context.Context, out io.Writer, _ []string) int {
+ 	if err != nil {
+ 		return output.Err(out, err.Error())
+ 	}
+-	return output.Ok(out, map[string]any{"hub": hubPath, "area_file": path})
++	next := fmt.Sprintf("the area is on once %s is on: run `lym config %s --set %s=true` from the prime, then `lym area start`",
++		configengine.KeyName(areaengine.ConfigModule, areaengine.EnabledKey), areaengine.ConfigModule, areaengine.EnabledKey)
++	return output.Ok(out, map[string]any{"hub": hubPath, "area_file": path, "next": next})
+ }
+ 
+ // hubWithoutArea answers the hub of the invocation's working directory, and refuses one that is already an area hub.
+@@ -83,11 +87,17 @@ func hubWithoutArea(ctx context.Context) (string, error) {
+ }
+ 
+ // writeInitialAreaFile writes the first area file of the hub at hubPath and answers its path.
++// It refuses a hub that already has one, which its switch may hold off.
+ func writeInitialAreaFile(hubPath string) (string, error) {
+ 	p, err := placesOf(hubPath)
+ 	if err != nil {
+ 		return "", err
+ 	}
++	if _, err := os.Stat(p.areaFile()); err == nil {
++		return "", fmt.Errorf("area: the hub %s already has the area file %s; way forward: edit the file by hand, or run `lym area stop` and remove the file, then `lym area init`", hubPath, p.areaFile())
++	} else if !errors.Is(err, os.ErrNotExist) {
++		return "", fmt.Errorf("area: look for the area file %s: %w", p.areaFile(), err)
++	}
+ 	m, err := gatherMachine()
+ 	if err != nil {
+ 		return "", err
+diff --git a/internal/areaengine/area.go b/internal/areaengine/area.go
+index 506220cea..16c7d60bb 100644
+--- a/internal/areaengine/area.go
++++ b/internal/areaengine/area.go
+@@ -56,6 +56,16 @@ func AreaFilePath(lymConfigDir, hubKey string) string {
+ // AreaFile answers the path of the area file of the hub keyed hubKey, under the user's lym config directory.
+ // It fails when that directory does not resolve, naming the environment variables that decide it.
+ func AreaFile(hubKey string) (string, error) {
++	lymConfigDir, err := UserConfigDir()
++	if err != nil {
++		return "", err
++	}
++	return AreaFilePath(lymConfigDir, hubKey), nil
++}
++
++// UserConfigDir answers the user's lym config directory, which holds every area file.
++// It fails when that directory does not resolve, naming the environment variables that decide it.
++func UserConfigDir() (string, error) {
+ 	lymConfigDir, ok, err := standalonestate.AbsoluteUserConfigDir()
+ 	if err != nil {
+ 		return "", fmt.Errorf("area: the user's lym config directory does not resolve: %w", err)
+@@ -63,7 +73,7 @@ func AreaFile(hubKey string) (string, error) {
+ 	if !ok {
+ 		return "", errors.New("area: the user's lym config directory does not resolve; way forward: set HOME or XDG_CONFIG_HOME, or LOCALAPPDATA on Windows")
+ 	}
+-	return AreaFilePath(lymConfigDir, hubKey), nil
++	return lymConfigDir, nil
+ }
+ 
+ // SupervisorScope answers the name of the scope the supervisor of the hub keyed hubKey runs in.
+diff --git a/internal/areaengine/config.go b/internal/areaengine/config.go
+new file mode 100644
+index 000000000..a1b8ae5ff
+--- /dev/null
++++ b/internal/areaengine/config.go
+@@ -0,0 +1,94 @@
++// config.go owns the hub-wide area config module, whose one key area.enabled turns a hub's area on.
++// It also tells whether a hub's area is on, from that switch and the area file.
++
++package areaengine
++
++import (
++	_ "embed"
++	"errors"
++	"fmt"
++	"os"
++
++	"gopkg.in/yaml.v3"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++)
++
++//go:embed template.yaml
++var configTemplate string
++
++// ConfigModule is the name of the hub-wide config module that holds the area's switch.
++const ConfigModule = "area"
++
++// EnabledKey is the key of the switch that turns a hub's area on.
++const EnabledKey = "enabled"
++
++// SwitchNotice is what a write of the area config module tells the operator.
++var SwitchNotice = configengine.KeyName(ConfigModule, EnabledKey) +
++	" takes effect at the hub's next start; way forward: stop the hub and start it again to apply it, with `lym area stop` from a host shell for a hub whose area runs"
++
++// Config is the resolved area config of a hub.
++type Config struct {
++	// Enabled reports whether the hub runs in its closed area.
++	Enabled bool `yaml:"enabled"`
++}
++
++// ConfigTemplate returns the default YAML template of the area config module.
++func ConfigTemplate() string {
++	return configTemplate
++}
++
++// ConfigSpec returns the area module's layered-load spec.
++// The module is hub-wide, and its switch turns the area's guard on or off, so the local layer refuses it.
++func ConfigSpec() configengine.Spec {
++	return configengine.Spec{
++		Name:     ConfigModule,
++		Template: []byte(ConfigTemplate()),
++		HubWide:  true,
++		Categories: map[string]configengine.Category{
++			EnabledKey: configengine.CategoryGuard,
++		},
++	}
++}
++
++// LoadConfig loads the area module's configuration through the hub-wide layer stack under dirs.
++// A hub whose base file is absent resolves the template, whose switch is off.
++func LoadConfig(dirs configengine.Dirs) (Config, error) {
++	resolved, err := configengine.LoadOrTemplate(dirs, ConfigSpec())
++	if err != nil {
++		return Config{}, err
++	}
++	var cfg Config
++	if err := yaml.Unmarshal(resolved, &cfg); err != nil {
++		return Config{}, configengine.MarkInvalid(fmt.Errorf("unmarshal area config: %w", err))
++	}
++	return cfg, nil
++}
++
++// Enabled reports whether area.enabled is on in the hub at hubPath, a canonical path.
++// It reads the hub's board config with no symbolic link followed under hubPath, since agents write that file.
++// It fails everywhere but Linux once the hub holds a board config directory.
++func Enabled(hubPath string) (bool, error) {
++	open := func(path string) (*os.File, error) { return OpenRegularBeneath(hubPath, path) }
++	cfg, err := LoadConfig(configengine.Dirs{Board: fabriclayout.BoltDir(hubPath), OpenLayer: &open})
++	if err != nil {
++		return false, fmt.Errorf("area: read %s of the hub %s: %w; way forward: fix or remove %s from a host shell",
++			configengine.KeyName(ConfigModule, EnabledKey), hubPath, err, configengine.ConfigFile(fabriclayout.BoltDir(hubPath), ConfigModule))
++	}
++	return cfg.Enabled, nil
++}
++
++// AreaOn reports whether the area of the hub at hubPath, a canonical path, is on:
++// its area file exists in lymConfigDir and its area.enabled is on.
++// It reads the switch only when the area file exists.
++func AreaOn(lymConfigDir, hubPath string) (bool, error) {
++	_, err := os.Stat(AreaFilePath(lymConfigDir, HubKey(hubPath)))
++	if errors.Is(err, os.ErrNotExist) {
++		return false, nil
++	}
++	if err != nil {
++		return false, fmt.Errorf("area: look for the area file of the hub %s: %w", hubPath, err)
++	}
++	return Enabled(hubPath)
++}
+diff --git a/internal/areaengine/doc.go b/internal/areaengine/doc.go
+index 07c6c13c1..c5a06a748 100644
+--- a/internal/areaengine/doc.go
++++ b/internal/areaengine/doc.go
+@@ -3,7 +3,11 @@
+ // Package areaengine names a hub's closed area and tells whether a process is inside one.
+ //
+ // A hub's area is keyed by its hub key, the tmux server name reed derives from the hub's canonical path.
+-// The area is on while the hub's area file, `area-<hub key>.yaml` in the user's lym config directory, exists.
++// The hub's area file is `area-<hub key>.yaml` in the user's lym config directory.
++// The area is on while that file exists and the hub's switch area.enabled is on.
++// The switch is the one key of the hub-wide area config module, off in its template.
++// Its one reader from a path, Enabled, opens the hub's board config with no symbolic link followed,
++// so a process outside the area reads nothing else under the hub to tell whether its area is on.
+ // Every scope of an area is named with the hub key.
+ // The supervisor's is `lym-area-<hub key>.scope`.
+ // Each scope made for the area is `lym-area-<hub key>-<kind>-<pid>.scope`, `<kind>` being `pane`, `run` or `attach`.
+@@ -21,7 +25,8 @@
+ // The area file's window_placement sets how the windows of the area's supervisor are placed, same when it is empty.
+ // It names the area's directories:
+ // the state directory, the supervisor's socket, the token file and the hub's area directory.
+-// A hub is an area hub while its area file exists or a scope of its area holds a process.
++// A hub is an area hub while its area is on or a scope of its area holds a process,
++// so a switch turned off, or a file removed, ends an area that runs only once it stops.
+ //
+ // The ruleset is a pure function of the hub's geometry and its area file, which the caller gathers.
+ // The checks that refuse a start, over write grants and over marketplace directories, are pure too.
+@@ -36,7 +41,8 @@
+ // The launcher's standard streams are `/dev/null`, and the attach client's are the operator's terminal.
+ // The filter refuses a foreign ABI and clone3 with ENOSYS, and adds no connect rule.
+ //
+-// OpenBeneath, DialBeneath and ChdirBeneath are the one way a process outside the area touches a path under three roots.
++// A process outside the area touches a path under three roots only through four functions.
++// They are OpenBeneath, OpenRegularBeneath, DialBeneath and ChdirBeneath.
+ // The roots are the hub root, the area root and an area hub's creel socket directory.
+ // Each resolves the path from a descriptor on the root with no symbolic link allowed and no escape from the root.
+ //
+@@ -100,5 +106,6 @@
+ // OpenWorktree and ChdirWorktree open such a worktree outside the area the way the window verb does.
+ //
+ // Bound: the package starts an area only through Supervise.
+-// It reads and writes the area file, the supervisor record and the deploy record, and reads `/proc`.
++// It reads and writes the area file, the supervisor record and the deploy record.
++// It also reads `/proc` and the hub's area config.
+ package areaengine
+diff --git a/internal/areaengine/file.go b/internal/areaengine/file.go
+index b4999433b..1bc4e823b 100644
+--- a/internal/areaengine/file.go
++++ b/internal/areaengine/file.go
+@@ -204,16 +204,14 @@ func HubAreaDir(hubPath string) string {
+ 	return filepath.Join(fabriclayout.HubScratchDir(hubPath), lymdirs.AreaDirName)
+ }
+ 
+-// IsAreaHub reports whether the hub keyed hubKey is an area hub:
+-// its area file exists in lymConfigDir, or a scope of its area holds a process.
+-// A hub whose file was removed while a process of its area lives stays an area hub.
+-func (p Proc) IsAreaHub(lymConfigDir, hubKey string) (bool, error) {
+-	_, err := os.Stat(AreaFilePath(lymConfigDir, hubKey))
+-	if err == nil {
++// IsAreaHub reports whether the hub at hubPath, a canonical path, is an area hub:
++// its area is on, with its area file in lymConfigDir and its area.enabled on, or a scope of its area holds a process.
++// A hub whose file was removed, or whose switch was turned off, while a process of its area lives stays an area hub.
++// A switch that cannot be read counts as on, since processes inside the area write it and could otherwise lift the guard.
++func (p Proc) IsAreaHub(lymConfigDir, hubPath string) (bool, error) {
++	on, err := AreaOn(lymConfigDir, hubPath)
++	if err != nil || on {
+ 		return true, nil
+ 	}
+-	if !errors.Is(err, os.ErrNotExist) {
+-		return false, fmt.Errorf("area: look for the area file of hub %s: %w", hubKey, err)
+-	}
+-	return p.ScopeHoldsProcess(hubKey)
++	return p.ScopeHoldsProcess(HubKey(hubPath))
+ }
+diff --git a/internal/areaengine/inside_test.go b/internal/areaengine/inside_test.go
+index 2f46d2e57..bc10ebc21 100644
+--- a/internal/areaengine/inside_test.go
++++ b/internal/areaengine/inside_test.go
+@@ -6,10 +6,14 @@ package areaengine_test
+ 
+ import (
+ 	"os"
++	"path/filepath"
++	"runtime"
+ 	"strings"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/areaengine"
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/testkit/prockit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -160,33 +164,84 @@ func TestProcScopeHoldsProcess(t *testing.T) {
+ 		})
+ 	}
+ 
++	// The hub of a row with no scope process is a directory of its own, which holds the hub's area switch;
++	// the hub of a row with one is the path the recorded scope's key was made from.
++	const recordedHub = "/home/u/Code/hub"
++	recordedPane := prockit.Recording(t, "cgroup-hubregistry-pane-scope.txt")
+ 	areaHubTests := []struct {
+ 		name     string
+ 		withFile bool
+-		entries  []entry
++		switchOn bool
++		inScope  bool
+ 		want     bool
+ 	}{
+-		{"AreaFileAndNoScopeProcess", true, []entry{{"100", session}}, true},
+-		{"NoFileAndProcessInPaneScope", false, []entry{{"200", paneScope}}, true},
+-		{"NoFileAndNoScopeProcess", false, []entry{{"100", session}}, false},
++		{"AreaFileAndSwitchOn", true, true, false, true},
++		{"AreaFileAndSwitchOff", true, false, false, false},
++		{"SwitchOnAndNoFile", false, true, false, false},
++		{"NoFileAndProcessInPaneScope", false, false, true, true},
++		{"NoFileAndNoScopeProcess", false, false, false, false},
+ 	}
+ 	for _, tt := range areaHubTests {
++		// A hub with an area file has its switch read with no symbolic link followed, which Linux alone offers.
++		if tt.withFile && runtime.GOOS != "linux" {
++			continue
++		}
+ 		t.Run("IsAreaHub_"+tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			root := t.TempDir()
+-			for _, e := range tt.entries {
+-				prockit.WriteEntry(t, root, e.name, filtered, e.cgroup)
++			prockit.WriteEntry(t, root, "100", filtered, session)
++			hub := recordedHub
++			if tt.inScope {
++				prockit.WriteEntry(t, root, "200", filtered, recordedPane)
++			} else {
++				hub = canonicalTempDir(t)
+ 			}
+ 			configDir := t.TempDir()
+ 			if tt.withFile {
+-				if err := os.WriteFile(areaengine.AreaFilePath(configDir, key), []byte("shortname: hub\n"), 0o600); err != nil {
+-					t.Fatal(err)
+-				}
++				writeTestFile(t, areaengine.AreaFilePath(configDir, areaengine.HubKey(hub)), "shortname: hub\n")
++			}
++			if tt.switchOn {
++				writeTestFile(t, configengine.ConfigFile(fabriclayout.BoltDir(hub), areaengine.ConfigModule), areaengine.EnabledKey+": true\n")
+ 			}
+-			got, err := areaengine.Proc{Root: root}.IsAreaHub(configDir, key)
++			got, err := areaengine.Proc{Root: root}.IsAreaHub(configDir, hub)
+ 			if err != nil || got != tt.want {
+-				t.Errorf("IsAreaHub(%q) = %v, %v; want %v, nil", key, got, err, tt.want)
++				t.Errorf("IsAreaHub(%q) = %v, %v; want %v, nil", hub, got, err, tt.want)
+ 			}
+ 		})
+ 	}
++
++	t.Run("IsAreaHub_AreaFileAndUnreadableSwitchCountsAsOn", func(t *testing.T) {
++		t.Parallel()
++		root := t.TempDir()
++		prockit.WriteEntry(t, root, "100", filtered, session)
++		hub := canonicalTempDir(t)
++		configDir := t.TempDir()
++		writeTestFile(t, areaengine.AreaFilePath(configDir, areaengine.HubKey(hub)), "shortname: hub\n")
++		writeTestFile(t, configengine.ConfigFile(fabriclayout.BoltDir(hub), areaengine.ConfigModule), areaengine.EnabledKey+": [\n")
++		got, err := areaengine.Proc{Root: root}.IsAreaHub(configDir, hub)
++		if err != nil || !got {
++			t.Errorf("IsAreaHub(%q) = %v, %v; want true, nil", hub, got, err)
++		}
++	})
++}
++
++// canonicalTempDir returns a new temporary directory with its links resolved.
++func canonicalTempDir(t *testing.T) string {
++	t.Helper()
++	dir, err := filepath.EvalSymlinks(t.TempDir())
++	if err != nil {
++		t.Fatal(err)
++	}
++	return dir
++}
++
++// writeTestFile writes content to path, creating its directory.
++func writeTestFile(t *testing.T, path, content string) {
++	t.Helper()
++	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
++		t.Fatal(err)
++	}
+ }
+diff --git a/internal/areaengine/regularbeneath.go b/internal/areaengine/regularbeneath.go
+new file mode 100644
+index 000000000..8dfebcc97
+--- /dev/null
++++ b/internal/areaengine/regularbeneath.go
+@@ -0,0 +1,36 @@
++// regularbeneath.go opens a regular file under a hub that agents write, following no symbolic link.
++
++package areaengine
++
++import (
++	"fmt"
++	"os"
++	"path/filepath"
++	"syscall"
++)
++
++// OpenRegularBeneath opens the regular file at path, which lies under root, for reading.
++// A symbolic link at root, at path or between them fails the open, and so does a file that is not regular.
++// An absent file is an error matching fs.ErrNotExist.
++// It fails everywhere but Linux.
++func OpenRegularBeneath(root, path string) (*os.File, error) {
++	rel, err := filepath.Rel(root, path)
++	if err != nil {
++		return nil, fmt.Errorf("area: name %s under %s: %w", path, root, err)
++	}
++	// A pipe planted at the path would otherwise hold the open until a writer comes.
++	file, err := OpenBeneath(root, rel, os.O_RDONLY|syscall.O_NONBLOCK, 0)
++	if err != nil {
++		return nil, err
++	}
++	info, err := file.Stat()
++	if err != nil {
++		_ = file.Close()
++		return nil, err
++	}
++	if !info.Mode().IsRegular() {
++		_ = file.Close()
++		return nil, fmt.Errorf("area: %s is no regular file; way forward: remove it", path)
++	}
++	return file, nil
++}
+diff --git a/internal/areaengine/template.yaml b/internal/areaengine/template.yaml
+new file mode 100644
+index 000000000..467ff1408
+--- /dev/null
++++ b/internal/areaengine/template.yaml
+@@ -0,0 +1 @@
++enabled: false  # whether the hub runs in its closed area; on, with the hub's area file, which `lym area init` writes, the hub's tmux server boots only inside the area through its supervisor, after `lym area start` from a host shell; on with no area file, a start outside the area refuses; off, the hub runs with no area; a change takes effect at the hub's next start, so an area that runs stays one until `lym area stop`
+diff --git a/internal/configcli/configcli.go b/internal/configcli/configcli.go
+index 580dbaf25..a9f532683 100644
+--- a/internal/configcli/configcli.go
++++ b/internal/configcli/configcli.go
+@@ -608,8 +608,8 @@ func buildConfigLong() string {
+ 		}
+ 	}
+ 	return "config edits a module's config in _lym/config/ and syncs fabric on\n" +
+-		"success. A hub-wide module (" + strings.Join(hubWide, ", ") + ") is edited instead at the\n" +
+-		"hub's board dir and committed in " + fabriclayout.BoltDirName + ". With no argument it lists the known\n" +
++		"success. A hub-wide module (" + strings.Join(hubWide, ", ") + ") is edited at the\n" +
++		"hub's board dir and committed in " + fabriclayout.BoltDirName + ". With no argument it lists\n" +
+ 		"modules and verbs; with a module\n" +
+ 		"name it edits that module; `lym config menu` is the interactive\n" +
+ 		"picker. The editor is $VISUAL, then $EDITOR, then `code --wait` when code is\n" +
+diff --git a/internal/configcli/hubwide.go b/internal/configcli/hubwide.go
+index 0552e07f8..c31092a44 100644
+--- a/internal/configcli/hubwide.go
++++ b/internal/configcli/hubwide.go
+@@ -433,7 +433,8 @@ func checkHubModule(dirs configDirs, module configreg.Module) error {
+ 
+ // reportHubWrite turns the outcome of a hub-commit round trip into the command's envelope.
+ // writeErr is the write closure's own error, which tells a refused write from a failed commit.
+-func reportHubWrite(out io.Writer, module, path string, commitErr, writeErr error, extra map[string]any) int {
++// A written module with a write notice carries it in the envelope's notice field.
++func reportHubWrite(out io.Writer, module configreg.Module, path string, commitErr, writeErr error, extra map[string]any) int {
+ 	switch {
+ 	case writeErr != nil:
+ 		return output.Err(out, fmt.Sprintf("%v; %s unchanged", writeErr, path))
+@@ -441,9 +442,12 @@ func reportHubWrite(out io.Writer, module, path string, commitErr, writeErr erro
+ 		return output.Err(out, fmt.Sprintf("edited %s but it is uncommitted: %v; the next board sync commits it", path, commitErr))
+ 	}
+ 	fields := map[string]any{
+-		"module":  module,
++		"module":  module.Name,
+ 		"message": fmt.Sprintf("edited and committed %s in %s", path, fabriclayout.BoltDirName),
+ 	}
++	if module.WriteNotice != "" {
++		fields["notice"] = module.WriteNotice
++	}
+ 	for key, value := range extra {
+ 		fields[key] = value
+ 	}
+@@ -490,7 +494,7 @@ func setHubWide(dirs configDirs, out io.Writer, module configreg.Module, write l
+ 	if len(preserved) > 0 {
+ 		extra["preserved"] = preserved
+ 	}
+-	return reportHubWrite(out, module.Name, path, commitErr, writeErr, extra)
++	return reportHubWrite(out, module, path, commitErr, writeErr, extra)
+ }
+ 
+ // editHubWide edits a hub-wide module's file through a staging copy under the worktree's .lym,
+@@ -540,7 +544,7 @@ func editHubWide(dirs configDirs, out io.Writer, module configreg.Module, edit c
+ 	if writeErr == nil {
+ 		dirs.layerEvents(module.Name, configengine.LayerDefault).record(snap, path)
+ 	}
+-	return reportHubWrite(out, module.Name, path, commitErr, writeErr, nil)
++	return reportHubWrite(out, module, path, commitErr, writeErr, nil)
+ }
+ 
+ // copyStagedToHub writes the staged bytes to the hub file when it still holds the bytes the staging copy came from.
+diff --git a/internal/configreg/configreg.go b/internal/configreg/configreg.go
+index 4c3808dbe..92669fe38 100644
+--- a/internal/configreg/configreg.go
++++ b/internal/configreg/configreg.go
+@@ -12,6 +12,7 @@ import (
+ 	"strconv"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentconfig"
++	"github.com/Knatte18/loomyard/internal/areaengine"
+ 	"github.com/Knatte18/loomyard/internal/batcher"
+ 	"github.com/Knatte18/loomyard/internal/battenshed"
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+@@ -103,6 +104,9 @@ type Module struct {
+ 	// LocalDenied are the dotted key paths a local override may not set in a per-worktree module.
+ 	// It is nil for a hub-wide module.
+ 	LocalDenied []string
++	// WriteNotice, when not empty, is what the config verb tells the operator after a write of the module's hub file.
++	// It says such things as when the written value takes effect.
++	WriteNotice string
+ }
+ 
+ // Reinterpretation records one change a binary made to what a value in a module's hub base file means.
+@@ -154,6 +158,7 @@ func checkLoadNamed[T any](load func(configengine.Dirs, string) (T, error), modu
+ func Modules() []Module {
+ 	modules := []Module{
+ 		{Name: agentconfig.ModuleName, Template: agentconfig.ConfigTemplate, OpenMaps: agentconfig.ConfigOpenMaps(), HubWide: true, CheckLoad: checkLoad(agentconfig.Load), Reinterpretations: []Reinterpretation{{ID: agentconfig.BoardPolicySkillReinterpretationID, Rewrite: agentconfig.RenameBoardPolicySkill}}, Spec: agentconfig.ConfigSpec},
++		{Name: areaengine.ConfigModule, Template: areaengine.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(areaengine.LoadConfig), WriteNotice: areaengine.SwitchNotice, Spec: areaengine.ConfigSpec},
+ 		{Name: "batcher", Template: batcher.ConfigTemplate, PerNameMaps: batcher.ConfigPerNameMaps(), CheckLoad: checkLoad(batcher.LoadProfiles), Reinterpretations: []Reinterpretation{{ID: batcher.RetiredActiveReinterpretationID, Rewrite: batcher.RetireActive}}, Spec: batcher.ConfigSpec},
+ 		{Name: "batten", Template: battenshed.ConfigTemplate, CheckValues: battenshed.ValidateLocalValues, CheckLoad: checkLoad(battenshed.LoadConfig), Spec: battenshed.ConfigSpec},
+ 		{Name: beamsetting.Module, Template: dobbyengine.ConfigTemplate, DefaultDenied: dobbyengine.TaskSettingKeys(), CheckValues: dobbyengine.CheckLocalValues, CheckLoad: checkLoad(dobbyengine.LoadConfig), Reinterpretations: []Reinterpretation{{ID: dobbyengine.PerTaskSettingsReinterpretationID, Rewrite: dobbyengine.ReinterpretPerTaskSettings, RunsWithoutFile: true}, {ID: dobbyengine.PullRequestModesReinterpretationID, Rewrite: dobbyengine.ReinterpretPullRequestModes, RunsWithoutFile: true}, {ID: dobbyengine.AutonomyFullReinterpretationID, Rewrite: dobbyengine.ReinterpretAutonomyFull, RunsWithoutFile: true}, {ID: dobbyengine.AutonomyLevelsReinterpretationID, Rewrite: dobbyengine.ReinterpretAutonomyLevels, RunsWithoutFile: true}, {ID: dobbyengine.PullRequestMergeInReinterpretationID, Rewrite: dobbyengine.ReinterpretPullRequestMergeIn, RunsWithoutFile: true}}, Spec: dobbyengine.ConfigSpec},
+diff --git a/internal/configreg/configreg_test.go b/internal/configreg/configreg_test.go
+index 60fec1569..566a9cab6 100644
+--- a/internal/configreg/configreg_test.go
++++ b/internal/configreg/configreg_test.go
+@@ -159,7 +159,7 @@ func TestModules_SeedOnlyAndHubWideFlags(t *testing.T) {
+ 		if m.SeedOnly != wantSeedOnly {
+ 			t.Errorf("Modules(): module %q SeedOnly = %v; want %v", m.Name, m.SeedOnly, wantSeedOnly)
+ 		}
+-		wantHubWide := m.Name == "agents" || m.Name == "fabric" || m.Name == "board" || m.Name == "creel" || m.Name == "gate" || m.Name == "heddle" || m.Name == "hibernate" || m.Name == "ide" || m.Name == "landing" || m.Name == "darn" || m.Name == "desktop" || m.Name == "drift" || m.Name == "env" || m.Name == "hardener" || m.Name == "language" || m.Name == "profiles" || m.Name == "report" || m.Name == "sampler" || m.Name == "slack"
++		wantHubWide := m.Name == "agents" || m.Name == "area" || m.Name == "fabric" || m.Name == "board" || m.Name == "creel" || m.Name == "gate" || m.Name == "heddle" || m.Name == "hibernate" || m.Name == "ide" || m.Name == "landing" || m.Name == "darn" || m.Name == "desktop" || m.Name == "drift" || m.Name == "env" || m.Name == "hardener" || m.Name == "language" || m.Name == "profiles" || m.Name == "report" || m.Name == "sampler" || m.Name == "slack"
+ 		if m.HubWide != wantHubWide {
+ 			t.Errorf("Modules(): module %q HubWide = %v; want %v", m.Name, m.HubWide, wantHubWide)
+ 		}
+diff --git a/internal/creelcli/cli_test.go b/internal/creelcli/cli_test.go
+index 64ca1ec81..2be8427d6 100644
+--- a/internal/creelcli/cli_test.go
++++ b/internal/creelcli/cli_test.go
+@@ -30,6 +30,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/areaengine"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/creelengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+@@ -556,7 +557,8 @@ func TestCreelCLI(t *testing.T) {
+ 
+ 		t.Run("an area hub is listed with the repository its area-registry entry holds", func(t *testing.T) {
+ 			r := newRig(t)
+-			// The registry lists an area hub only while its area file exists, which the verb looks for under XDG_CONFIG_HOME.
++			// The registry lists an area hub only while its area file exists and its switch is on.
++			// The verb looks for the file under XDG_CONFIG_HOME.
+ 			t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+ 			areaHub := filepath.Join(t.TempDir(), "area-hub")
+ 			areaFile, err := areaengine.AreaFile(areaengine.HubKey(areaHub))
+@@ -569,6 +571,14 @@ func TestCreelCLI(t *testing.T) {
+ 			if err := os.WriteFile(areaFile, nil, 0o644); err != nil {
+ 				t.Fatalf("WriteFile(%q) = %v", areaFile, err)
+ 			}
++			// The hub's area is on only while its switch is on too.
++			switchFile := configengine.ConfigFile(fabriclayout.BoltDir(areaHub), areaengine.ConfigModule)
++			if err := os.MkdirAll(filepath.Dir(switchFile), 0o755); err != nil {
++				t.Fatalf("MkdirAll(%q) = %v", filepath.Dir(switchFile), err)
++			}
++			if err := os.WriteFile(switchFile, []byte(areaengine.EnabledKey+": true\n"), 0o644); err != nil {
++				t.Fatalf("WriteFile(%q) = %v", switchFile, err)
++			}
+ 			registry, err := seam.registryDir()
+ 			if err != nil {
+ 				t.Fatalf("registryDir() = %v", err)
+diff --git a/internal/hubgeom/areaboot.go b/internal/hubgeom/areaboot.go
+index 641e0db61..8dee8fb39 100644
+--- a/internal/hubgeom/areaboot.go
++++ b/internal/hubgeom/areaboot.go
+@@ -9,14 +9,16 @@ import (
+ 	"runtime"
+ 
+ 	"github.com/Knatte18/loomyard/internal/areaengine"
++	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/standalonestate"
+ )
+ 
+ // areaBoot answers the server boot reed is told for the hub at hubPath, a canonical path.
+-// It answers nil for a hub with no area, where reed starts tmux itself, and everywhere but Linux.
++// It answers nil for a hub with no area and its switch off, where reed starts tmux itself, and everywhere but Linux.
+ // Inside the hub's own area the boot asks the area's supervisor to start the server.
+ // Outside it, the boot of an area hub only refuses.
+-// It fails when it cannot tell whether the hub is an area hub.
++// So does the boot of a hub whose area.enabled is on while it has no area file.
++// It fails when it cannot tell whether the hub is an area hub, or read its switch.
+ func areaBoot(hubPath string) (func() error, error) {
+ 	inside, outside, err := areaStanding(hubPath)
+ 	switch {
+@@ -27,21 +29,39 @@ func areaBoot(hubPath string) (func() error, error) {
+ 		return func() error { return bootThroughSupervisor(hubKey) }, nil
+ 	case outside:
+ 		return refuseBootOutsideArea, nil
++	case runtime.GOOS != "linux":
++		return nil, nil
++	}
++	enabled, err := areaengine.Enabled(hubPath)
++	if err != nil || !enabled {
++		return nil, err
+ 	}
+-	return nil, nil
++	return refuseBootWithoutAreaFile, nil
+ }
+ 
+ // RefuseSpawnOutsideArea refuses the start of a process of the hub at hubPath, a canonical path.
+-// It refuses only when the hub runs in an area and this process is outside it.
++// It refuses when the hub runs in an area and this process is outside it.
++// It refuses too when the hub's area.enabled is on while it has no area file.
+ // It answers nil inside the hub's own area, for a hub with no area, and everywhere but Linux.
+-// It fails when it cannot tell whether the hub is an area hub.
++// It fails when it cannot tell whether the hub is an area hub, or read its switch.
+ func RefuseSpawnOutsideArea(hubPath string) error {
+-	_, outside, err := areaStanding(hubPath)
+-	if err != nil || !outside {
++	inside, outside, err := areaStanding(hubPath)
++	switch {
++	case err != nil:
++		return err
++	case inside || runtime.GOOS != "linux":
++		return nil
++	case outside:
++		return fmt.Errorf("hubgeom: the hub at %s runs in an area, so no dobby or creel daemon starts for it outside the area; "+
++			"way forward: start them from a pane of the hub's server", hubPath)
++	}
++	enabled, err := areaengine.Enabled(hubPath)
++	if err != nil || !enabled {
+ 		return err
+ 	}
+-	return fmt.Errorf("hubgeom: the hub at %s runs in an area, so no dobby or creel daemon starts for it outside the area; "+
+-		"way forward: start them from a pane of the hub's server", hubPath)
++	return fmt.Errorf("hubgeom: %s is on but the hub at %s has no area file, so no dobby or creel daemon starts for it outside an area; "+
++		"way forward: run `lym area init`, then `lym area start`, from a host shell, or turn it off with `lym config %s --set %s=false` from the prime",
++		configengine.KeyName(areaengine.ConfigModule, areaengine.EnabledKey), hubPath, areaengine.ConfigModule, areaengine.EnabledKey)
+ }
+ 
+ // areaStanding answers where this process stands to the area of the hub at hubPath, a canonical path:
+@@ -68,7 +88,7 @@ func areaStanding(hubPath string) (inside, outside bool, err error) {
+ 	if !ok {
+ 		return false, false, errors.New("hubgeom: the user's lym config directory does not resolve; way forward: set HOME or XDG_CONFIG_HOME")
+ 	}
+-	isAreaHub, err := proc.IsAreaHub(configDir, hubKey)
++	isAreaHub, err := proc.IsAreaHub(configDir, hubPath)
+ 	if err != nil {
+ 		return false, false, fmt.Errorf("hubgeom: tell whether the hub runs in an area: %w", err)
+ 	}
+@@ -81,6 +101,14 @@ func refuseBootOutsideArea() error {
+ 		"way forward: run `lym area start`, then `lym reed attach`, from a host shell")
+ }
+ 
++// refuseBootWithoutAreaFile is the server boot of a hub whose area.enabled is on while it has no area file.
++// The hub asks for an area it cannot have yet, so it starts neither inside one nor outside.
++func refuseBootWithoutAreaFile() error {
++	return fmt.Errorf("reed: %s is on but the hub has no area file, so no tmux server starts for it outside an area; "+
++		"way forward: run `lym area init`, then `lym area start` and `lym reed attach`, from a host shell, or turn it off with `lym config %s --set %s=false` from the prime",
++		configengine.KeyName(areaengine.ConfigModule, areaengine.EnabledKey), areaengine.ConfigModule, areaengine.EnabledKey)
++}
++
+ // bootThroughSupervisor asks the supervisor of the area keyed hubKey to start the area's tmux server, and no session.
+ // It runs inside the area.
+ func bootThroughSupervisor(hubKey string) error {
+diff --git a/internal/hubgeom/areaboot_linux_test.go b/internal/hubgeom/areaboot_linux_test.go
+new file mode 100644
+index 000000000..e679b54d0
+--- /dev/null
++++ b/internal/hubgeom/areaboot_linux_test.go
+@@ -0,0 +1,44 @@
++// areaboot_linux_test.go tests the refusals of a hub whose area.enabled is on while it has no area file.
++// The switch is read with no symbolic link followed, which Linux alone offers.
++
++package hubgeom
++
++import (
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/areaengine"
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestSwitchOnWithoutAreaFileRefusesBootAndSpawn pins the refusals for a hub asking for an area it has no file for.
++// Neither its tmux server nor a dobby or creel daemon starts.
++// Each refusal names `lym area init`.
++// It redirects the user config directory through t.Setenv, which is process-global state, so it does not run in parallel.
++func TestSwitchOnWithoutAreaFileRefusesBootAndSpawn(t *testing.T) {
++	tiergate.Require(t, 0)
++	for _, name := range []string{"HOME", "XDG_CONFIG_HOME", "LOCALAPPDATA"} {
++		t.Setenv(name, t.TempDir())
++	}
++	hub, err := filepath.EvalSymlinks(t.TempDir())
++	if err != nil {
++		t.Fatal(err)
++	}
++	switchFile := configengine.ConfigFile(fabriclayout.BoltDir(hub), areaengine.ConfigModule)
++	mkdir(t, filepath.Dir(switchFile))
++	writeFile(t, switchFile, areaengine.EnabledKey+": true\n")
++
++	boot, err := areaBoot(hub)
++	if err != nil || boot == nil {
++		t.Fatalf("areaBoot(%q) = %v, %v; want a refusing boot", hub, boot != nil, err)
++	}
++	if err := boot(); err == nil || !strings.Contains(err.Error(), "lym area init") {
++		t.Errorf("the boot error = %v; want a refusal naming `lym area init`", err)
++	}
++	if err := RefuseSpawnOutsideArea(hub); err == nil || !strings.Contains(err.Error(), "lym area init") {
++		t.Errorf("RefuseSpawnOutsideArea(%q) = %v; want a refusal naming `lym area init`", hub, err)
++	}
++}
+diff --git a/internal/hubgeom/doc.go b/internal/hubgeom/doc.go
+index c0a92d6c8..311dbbf86 100644
+--- a/internal/hubgeom/doc.go
++++ b/internal/hubgeom/doc.go
+@@ -22,6 +22,8 @@
+ // ReedGeometry tells reed a server boot of its own for a hub that runs in a closed area.
+ // Inside that area the boot asks the area's supervisor for the server alone.
+ // Outside it the boot refuses, since a server started there would run outside the area.
++// A hub runs in its area while its area file exists and its area.enabled is on.
++// The boot also refuses for a hub whose switch is on while it has no area file, naming `lym area init`.
+ // The start of such a hub's dobby or creel daemon from outside the area is refused for the same reason:
+ // DobbyStart's spawn refuses it, and RefuseSpawnOutsideArea is the check a daemon spawn runs.
+ //
+diff --git a/internal/hubgeom/hubgeom.go b/internal/hubgeom/hubgeom.go
+index e10ae5d22..86e4f0d73 100644
+--- a/internal/hubgeom/hubgeom.go
++++ b/internal/hubgeom/hubgeom.go
+@@ -51,6 +51,7 @@ func ReconcileBeforeLoad(l *lymcwd.Location) {
+ // PaneEnv is likewise a lazy closure:
+ // it loads the hub's env config module, with this machine's override, at each strand launch.
+ // BootArea is set when the hub runs in a closed area or this process runs inside that area.
++// It is also set, to a refusal, when the hub's area.enabled is on while it has no area file.
+ // It is an error to fail to tell the prime from a task worktree:
+ // telling a task worktree a prime's geometry would give its strands the prime's names for life.
+ // It is also an error to fail to tell whether the hub runs in an area, since reed would then start tmux outside it.
+diff --git a/internal/hubgeom/hubgeom_test.go b/internal/hubgeom/hubgeom_test.go
+index a8ca2e845..a24239200 100644
+--- a/internal/hubgeom/hubgeom_test.go
++++ b/internal/hubgeom/hubgeom_test.go
+@@ -576,6 +576,9 @@ func TestSlackGeometry(t *testing.T) {
+ 		areaFile := areaengine.AreaFilePath(configDir, hubKey)
+ 		mkdir(t, filepath.Dir(areaFile))
+ 		writeFile(t, areaFile, "")
++		switchFile := configengine.ConfigFile(fabriclayout.BoltDir(areaHub), areaengine.ConfigModule)
++		mkdir(t, filepath.Dir(switchFile))
++		writeFile(t, switchFile, areaengine.EnabledKey+": true\n")
+ 		userStateDir, err := standalonestate.UserStateDir()
+ 		if err != nil {
+ 			t.Fatalf("UserStateDir() = %v", err)
+diff --git a/internal/hubregistry/area_test.go b/internal/hubregistry/area_test.go
+index caeb4d908..18a0b9224 100644
+--- a/internal/hubregistry/area_test.go
++++ b/internal/hubregistry/area_test.go
+@@ -7,12 +7,14 @@ import (
+ 	"errors"
+ 	"os"
+ 	"path/filepath"
++	"runtime"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/areaengine"
++	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubregistry"
+ 	"github.com/Knatte18/loomyard/internal/testkit/prockit"
+@@ -141,17 +143,14 @@ func TestRecordAreaAndAreaHubs(t *testing.T) {
+ }
+ 
+ // TestAreaOff covers the production check that ends a hub's place in the area registry:
+-// an area is off only while its area file is gone.
++// an area is off while its area file is gone or its switch is off, and no process of it runs.
+ // It sets XDG_CONFIG_HOME, which is process-global state, so it does not run in parallel.
+ func TestAreaOff(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 
++	// The recorded scope's key was made from this path.
+ 	const hubPath = "/home/u/Code/hub"
+ 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+-	areaFile, err := areaengine.AreaFile(areaengine.HubKey(hubPath))
+-	if err != nil {
+-		t.Fatalf("AreaFile() error = %v; want nil", err)
+-	}
+ 	proc := areaengine.Proc{Root: t.TempDir()}
+ 
+ 	t.Run("NoAreaFileAndNoProcessInAScopeIsOff", func(t *testing.T) {
+@@ -168,17 +167,33 @@ func TestAreaOff(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("AreaFilePresentIsOn", func(t *testing.T) {
+-		if err := os.MkdirAll(filepath.Dir(areaFile), 0o755); err != nil {
+-			t.Fatalf("MkdirAll() = %v; want nil", err)
+-		}
+-		if err := os.WriteFile(areaFile, nil, 0o644); err != nil {
+-			t.Fatalf("WriteFile(%s) = %v; want nil", areaFile, err)
+-		}
+-		if got, err := hubregistry.AreaOff(proc, hubPath); err != nil || got {
+-			t.Errorf("AreaOff() = %v, %v; want false, nil", got, err)
+-		}
+-	})
++	// The switch is read with no symbolic link followed, which Linux alone offers.
++	if runtime.GOOS == "linux" {
++		t.Run("AreaFileWithTheSwitchOnIsOn", func(t *testing.T) {
++			hub, err := filepath.EvalSymlinks(t.TempDir())
++			if err != nil {
++				t.Fatal(err)
++			}
++			areaFile, err := areaengine.AreaFile(areaengine.HubKey(hub))
++			if err != nil {
++				t.Fatalf("AreaFile() error = %v; want nil", err)
++			}
++			for path, content := range map[string]string{
++				areaFile: "",
++				configengine.ConfigFile(fabriclayout.BoltDir(hub), areaengine.ConfigModule): areaengine.EnabledKey + ": true\n",
++			} {
++				if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++					t.Fatalf("MkdirAll() = %v; want nil", err)
++				}
++				if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++					t.Fatalf("WriteFile(%s) = %v; want nil", path, err)
++				}
++			}
++			if got, err := hubregistry.AreaOff(proc, hub); err != nil || got {
++				t.Errorf("AreaOff() = %v, %v; want false, nil", got, err)
++			}
++		})
++	}
+ }
+ 
+ // TestAreaHubsInLiveLookupAndFind covers that an area hub counts by its registry entry alone.
+diff --git a/internal/hubregistry/doc.go b/internal/hubregistry/doc.go
+index e4073f780..cf349a90e 100644
+--- a/internal/hubregistry/doc.go
++++ b/internal/hubregistry/doc.go
+@@ -14,9 +14,9 @@
+ // A hub the area registry lists is an area hub.
+ // Its entry alone names its shortname, socket path and repository.
+ // Its Bolt shortname record and its prime's origin remote are never read for them.
+-// The entry stays while the hub's area file exists or a scope of its area holds a process;
++// The entry stays while the hub's area file exists and its area.enabled is on, or a scope of its area holds a process;
+ // after that every reader leaves it out and every writer drops it.
+-// Outside an area nothing under an area hub is read:
++// Outside an area nothing under an area hub is read but its area switch, opened with no symbolic link followed:
+ // its machine-record entry is left out of every lookup until the registry lists it, and is kept in the record unread.
+ // Outside an area a hub's Bolt shortname record decides what its machine-record entry still means,
+ // so that record is a cache of paths a lookup always checks against it;
+diff --git a/internal/hubregistry/hubregistry.go b/internal/hubregistry/hubregistry.go
+index 940fe91d9..aecc64661 100644
+--- a/internal/hubregistry/hubregistry.go
++++ b/internal/hubregistry/hubregistry.go
+@@ -89,7 +89,7 @@ type Records struct {
+ 
+ // Open returns the Records of the hub directory under stateDir.
+ // It learns from this process's own `/proc` entries whether it runs inside an area.
+-// It judges an area off from the hub's area file and the processes of its scopes.
++// It judges an area off from the hub's area file, its area.enabled and the processes of its scopes.
+ func Open(stateDir string) (Records, error) {
+ 	proc := areaengine.HostProc()
+ 	_, inside, err := proc.Self()
+@@ -105,8 +105,9 @@ func Open(stateDir string) (Records, error) {
+ 	}}, nil
+ }
+ 
+-// IsAreaHub reports whether the hub at hubPath is an area hub: its area file exists,
+-// or a scope of its area holds a process.
++// IsAreaHub reports whether the hub at hubPath is an area hub:
++// its area file exists and its area.enabled is on, or a scope of its area holds a process.
++// A switch that cannot be read counts as on.
+ // The area registry lists a hub only while that holds.
+ func (r Records) IsAreaHub(hubPath string) (bool, error) {
+ 	off, err := r.AreaOff(hubPath)
+@@ -116,18 +117,14 @@ func (r Records) IsAreaHub(hubPath string) (bool, error) {
+ 	return !off, nil
+ }
+ 
+-// areaOff reports whether the area of the hub at hubPath is off, with no area file, and no scope of it holds a process.
++// areaOff reports whether the area of the hub at hubPath is off and no scope of it holds a process.
+ func areaOff(proc areaengine.Proc, hubPath string) (bool, error) {
+-	hubKey := areaengine.HubKey(hubPath)
+-	file, err := areaengine.AreaFile(hubKey)
++	configDir, err := areaengine.UserConfigDir()
+ 	if err != nil {
+ 		return false, err
+ 	}
+-	if _, err := os.Stat(file); !errors.Is(err, fs.ErrNotExist) {
+-		return false, err
+-	}
+-	held, err := proc.ScopeHoldsProcess(hubKey)
+-	return !held, err
++	isAreaHub, err := proc.IsAreaHub(configDir, hubPath)
++	return !isAreaHub, err
+ }
+ 
+ // Record upserts entry into the machine record.
+diff --git a/internal/slackcli/wiring.go b/internal/slackcli/wiring.go
+index b0a9b2557..4cf15dd70 100644
+--- a/internal/slackcli/wiring.go
++++ b/internal/slackcli/wiring.go
+@@ -290,7 +290,7 @@ func boardTasks(hubPath string, areaHub bool) ([]boardengine.Task, error) {
+ // readBeneath returns the reader of a file under the hub at hubPath that follows no symbolic link.
+ func readBeneath(hubPath string) func(path string) ([]byte, error) {
+ 	return func(path string) ([]byte, error) {
+-		file, err := slackengine.OpenRegularBeneath(hubPath, path)
++		file, err := areaengine.OpenRegularBeneath(hubPath, path)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+@@ -564,7 +564,7 @@ func runRelay(ctx context.Context, hubPath, primeName string, areaSupervised boo
+ func mentionWindow(prime *lymcwd.Location, areaHub bool) (time.Duration, error) {
+ 	dirs := fabricengine.ConfigDirs(prime)
+ 	if areaHub {
+-		open := func(path string) (*os.File, error) { return slackengine.OpenRegularBeneath(prime.HubPath, path) }
++		open := func(path string) (*os.File, error) { return areaengine.OpenRegularBeneath(prime.HubPath, path) }
+ 		dirs.OpenLayer = &open
+ 	}
+ 	config, err := slackengine.LoadConfig(dirs)
+diff --git a/internal/slackengine/beneath.go b/internal/slackengine/beneath.go
+deleted file mode 100644
+index af997df4a..000000000
+--- a/internal/slackengine/beneath.go
++++ /dev/null
+@@ -1,38 +0,0 @@
+-// beneath.go opens a file under a hub that agents write, following no symbolic link.
+-
+-package slackengine
+-
+-import (
+-	"fmt"
+-	"os"
+-	"path/filepath"
+-	"syscall"
+-
+-	"github.com/Knatte18/loomyard/internal/areaengine"
+-)
+-
+-// OpenRegularBeneath opens the regular file at path, which lies under root, for reading.
+-// A symbolic link at root, at path or between them fails the open, and so does a file that is not regular.
+-// An absent file is an error matching fs.ErrNotExist.
+-// It fails everywhere but Linux.
+-func OpenRegularBeneath(root, path string) (*os.File, error) {
+-	rel, err := filepath.Rel(root, path)
+-	if err != nil {
+-		return nil, fmt.Errorf("slack: name %s under %s: %w", path, root, err)
+-	}
+-	// A pipe planted at the path would otherwise hold the open until a writer comes.
+-	file, err := areaengine.OpenBeneath(root, rel, os.O_RDONLY|syscall.O_NONBLOCK, 0)
+-	if err != nil {
+-		return nil, err
+-	}
+-	info, err := file.Stat()
+-	if err != nil {
+-		_ = file.Close()
+-		return nil, err
+-	}
+-	if !info.Mode().IsRegular() {
+-		_ = file.Close()
+-		return nil, fmt.Errorf("slack: %s is no regular file; way forward: remove it", path)
+-	}
+-	return file, nil
+-}
+diff --git a/internal/slackengine/forwarding.go b/internal/slackengine/forwarding.go
+index edc349206..607b4d4b3 100644
+--- a/internal/slackengine/forwarding.go
++++ b/internal/slackengine/forwarding.go
+@@ -13,6 +13,7 @@ import (
+ 	"sort"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/areaengine"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ )
+ 
+@@ -71,7 +72,7 @@ func readForwardingIn(geom Geometry) ([]string, error) {
+ // readForwardingBeneath decodes the forwarding file at path under hubPath; a missing file is the empty record.
+ func readForwardingBeneath(hubPath, path string) (forwardingRecord, error) {
+ 	var record forwardingRecord
+-	file, err := OpenRegularBeneath(hubPath, path)
++	file, err := areaengine.OpenRegularBeneath(hubPath, path)
+ 	if errors.Is(err, fs.ErrNotExist) {
+ 		return record, nil
+ 	}
+diff --git a/pattern/PATTERN-config-layers.md b/pattern/PATTERN-config-layers.md
+index 1e1939959..f72179679 100644
+--- a/pattern/PATTERN-config-layers.md
++++ b/pattern/PATTERN-config-layers.md
+@@ -64,7 +64,10 @@ A key meeting no category is `CategoryNone` and the local layer may hold it.
+ - The git-ignored per-worktree `.env` stays an untracked route for marker-carrying denied keys;
+   the local layer must not widen it.
+ - A hub's area file, `~/.config/lym/area-<hub key>.yaml`, lies outside every layer.
+-  Only `internal/areaengine` reads it, from outside the area, and no hub layer holds an area setting.
++  Only `internal/areaengine` reads it, from outside the area.
++  The one area setting a hub layer holds is the hub-wide `area` module's switch, `area.enabled`,
++  which `internal/areaengine` reads with no symbolic link followed.
++  The area is on only while the area file exists and the switch is on.
+ 
+ ### Template overlay
+ 
+@@ -107,7 +110,7 @@ and the newer binary's next walk adds the key back, since the older one wrote it
+ `internal/configengine` offers `Load` (strict) and `LoadOrTemplate` (degrades to the embedded template);
+ a caller adopts exactly one, except `runprofile` and the per-task lookup.
+ 
+-- Degrading callers: `{shuttleengine, claudeengine, reedengine, websterengine, weaverengine, batcher, orchengine, loggerconfig, battenshed, languageconfig, agentconfig, lenses, desktophook, heddleengine, hibernateconfig, ideconfig, envconfig, reportconfig, creelconfig, slackengine}`.
++- Degrading callers: `{shuttleengine, claudeengine, reedengine, websterengine, weaverengine, batcher, orchengine, loggerconfig, battenshed, languageconfig, agentconfig, lenses, desktophook, heddleengine, hibernateconfig, ideconfig, envconfig, reportconfig, creelconfig, slackengine, areaengine}`.
+ - Strict callers: `{fabricengine, boardengine, loomengine, landingshed, gateslot, hardenshed, configcli, configreg}`.
+   `configcli` loads strictly only to validate a hub-wide module's file before committing it.
+   `configreg` loads strictly only to answer a recipe row's setting.
