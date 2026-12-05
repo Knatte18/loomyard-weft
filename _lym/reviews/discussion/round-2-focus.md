@@ -1,0 +1,14 @@
+---
+round: 2
+exclude_lenses: []
+focus:
+  - "In `_lym/discussion/decision-record.md`, check that D2 defines the source of the narrowed-gate trust, so `gateslot.Config.NarrowingTrusted` (`internal/gateslot/scoper.go`, false for none, dotnet and python) and `internal/landingshed/finalize.go` trust a narrowed gate for the go row only. Settle whether any derivation of the record's fields could trust a dotnet or python change."
+  - "Check that the record reproduces both union sites without widening or narrowing either: the shell guard's refused extensions (`internal/shellguard/rows.go`, `sourceFilePattern`, which refuses by extension including `mod` and `sum`) and the fixer cap's build-config names (`internal/landingshed/fixcap.go`, base names `go.mod`, `go.sum`, `go.work` plus .NET extensions). Settle which row facts each site reads, and where `.fsproj` and `.vbproj` (`internal/gatecli/dotnetscope.go`) land."
+  - "Check that every file reading an extension or build-config name has a stated reading in D5 that fits what the file does today: `internal/landingshed/mergerecord.go` (`computeOverlap`, Go package overlap), `internal/loomshed/citations.go` (checks a decision record with no plan front matter), `internal/loomcli/fmtverb.go` (takes file paths, no plan), and `internal/loomcli/landingdeps.go` (`fixerTestFileMatcher`, `planparser.IsAnyLanguageTestFile`)."
+  - "Check that D6's scan passes on the tree the task leaves: grep `internal/dotnetimpact`, `internal/pythonimpact`, `internal/impactset` and `internal/loomshed/docgo.go` for extension literals, and settle whether D6's exempt rule and Scope cover them. Check what a literal holding an extension inside a longer string, such as a pattern or glob, does under the scan."
+  - "Check D1's Bound and refusals against every guard row data now feeds: what a row can add or remove at the shell guard, the fixer cap and the narrowed-gate trust, what bounds it, and whether an extension spelled with regular-expression characters is refused before it joins the guard's `grep -E` pattern."
+  - "Check D2's farm block against D1's import bound for `internal/langtable` (standard library and YAML only): settle where a row's cache key maps to a `lymdirs` constant, and whether D3's rule that consumers receive the table as a value fits the farm server and the shell guard, which load no hub config."
+  - "Check D5's claims for dotnet and python plans against `checkLanguageRecognized` in `internal/planparser/validate.go`, and the Open risks and Auto-mode assumptions against the board entry's Open list and the current `lym board get` state of every task naming `internal/gateslot`, `internal/gatecli`, `internal/farmwire` or `internal/farmserve`."
+---
+
+All four lenses ran in round 1 and each carries a MEDIUM or worse finding, so none is excluded.
