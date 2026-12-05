@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:22:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:22:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 full-triage-agent
+
+- 12-05 13:22 board-write by ly:orch: changed T7 full-triage-agent: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
+- 12-05 11:21 board-write by ly:orch: changed T7 full-triage-agent: body, because operator decision in chat: triage covers E and F notes, a skip flag on notes, assessing agents may set it
+- 12-05 11:14 board-write by ly:orch: changed T7 full-triage-agent: released, status draft → none, because full autonomy: motif task from note F3, in no project; waits on full-autonomy-real-rules
+- 12-05 11:13 board-write by ly:orch: changed T7 full-triage-agent: handle F3 → T7, kind note → task, status none → draft, because full autonomy: motif task from note F3 that needs a Discussion; waits on full-autonomy-real-rules, whose table it seats in
+- 12-05 11:13 board-write by ly:orch: changed F3 full-triage-agent: recipe none → motif, because full autonomy: the triage agent design (board guard, model choice, batch hand-off) needs a Discussion
+- 12-05 11:13 board-write by ly:orch: changed F3 full-triage-agent: depends_on, because seats in the table that task lands
+- 12-05 11:13 board-write by ly:orch: created F3 full-triage-agent (note), because Split out of full-autonomy-real-rules at its F10 ruling (narrower reading under full autonomy).
 
 ## T12 full-knock-off
 
@@ -320,15 +330,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 10:45 board-write by ly:orch: changed T2 landlock-trial-binaries: handle R1 → T2, kind note → task, status none → draft, because full autonomy: research note with an exact cap (one machine, seven binaries, each run twice)
 - 12-05 10:45 board-write by ly:orch: changed R1 landlock-trial-binaries: project closed-area → none, because full autonomy: the trial binaries run outside lym and need nothing from area-host-exits; out of P7 so they can be released alone
 - 12-05 10:17 board-write by ly:orch: created R1 landlock-trial-binaries (note), because Operator 2026-12-05: full overview of how Landlock behaves, through small test binaries in their own folders, before more area code goes into lym.
-
-## T7 full-triage-agent
-
-- 12-05 11:21 board-write by ly:orch: changed T7 full-triage-agent: body, because operator decision in chat: triage covers E and F notes, a skip flag on notes, assessing agents may set it
-- 12-05 11:14 board-write by ly:orch: changed T7 full-triage-agent: released, status draft → none, because full autonomy: motif task from note F3, in no project; waits on full-autonomy-real-rules
-- 12-05 11:13 board-write by ly:orch: changed T7 full-triage-agent: handle F3 → T7, kind note → task, status none → draft, because full autonomy: motif task from note F3 that needs a Discussion; waits on full-autonomy-real-rules, whose table it seats in
-- 12-05 11:13 board-write by ly:orch: changed F3 full-triage-agent: recipe none → motif, because full autonomy: the triage agent design (board guard, model choice, batch hand-off) needs a Discussion
-- 12-05 11:13 board-write by ly:orch: changed F3 full-triage-agent: depends_on, because seats in the table that task lands
-- 12-05 11:13 board-write by ly:orch: created F3 full-triage-agent (note), because Split out of full-autonomy-real-rules at its F10 ruling (narrower reading under full autonomy).
 
 ## parent-lock-grant-order
 
