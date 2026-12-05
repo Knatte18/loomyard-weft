@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T17:04:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T17:06:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R2 septim-farm-trial
+
+- 12-05 17:06 board-write by ly:orch: changed R2 septim-farm-trial: body, brief, because operator 2026-12-05: option 1, Tailscale on Neve and septim, Neve on a hotspot instead of OSL46
 
 ## area-window-placement-off
 
