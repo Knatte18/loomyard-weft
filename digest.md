@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T16:27:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T16:30:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## pytest-counter
+
+- 12-05 16:30 landing by ly:DOBBY: pytest-counter: landed as 01a05af50dfa
+- 12-05 14:58 board-write by operator: replaced the decision record of T15 pytest-counter
+- 12-05 14:58 settle by ly:orch: decision add: Batch 05 builds card 6's farm side, since card 7's test needs it, because A plan ordering slip; building card 6 early to its own spec costs less than a re-plan.
+- 12-05 14:31 run-start by ly:DOBBY: started the run's first pass
+- 12-05 14:28 run-start by ly:DOBBY: started the run's first pass
+- 12-05 14:27 settle by ly:orch: hold lift
+- 12-05 14:27 board-write by ly:orch: changed T15 pytest-counter: status running · Weave · Weaver → none
+- 12-05 13:28 settle by ly:orch: hold: operator 2026-12-05 stopped the python project until the language-as-config design lands; this run had already started when its task went back to draft, because operator stopped P1 python work until language-as-config lands
+- 12-05 13:13 board-write by ly:orch: changed T15 pytest-counter: status running · Plan-Write → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
+- 12-05 13:11 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:33 board-write by ly:orch: changed T15 pytest-counter: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
 
 ## report-landed-older-slugs-slow
 
@@ -197,19 +211,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:52 board-write by ly:orch: changed T25 finalize-uncommitted-leftover: profile none → solid
 - 12-05 13:52 board-write by ly:orch: changed T25 finalize-uncommitted-leftover: depends_on, handle B3 → T25, kind note → task, status none → draft
 - 12-05 13:30 board-write by ly:orch: created B3 finalize-uncommitted-leftover (note), because lym bug seen while settling a Finalize block at full autonomy
-
-## T15 pytest-counter
-
-- 12-05 14:58 board-write by operator: replaced the decision record of T15 pytest-counter
-- 12-05 14:58 settle by ly:orch: decision add: Batch 05 builds card 6's farm side, since card 7's test needs it, because A plan ordering slip; building card 6 early to its own spec costs less than a re-plan.
-- 12-05 14:31 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:28 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:27 settle by ly:orch: hold lift
-- 12-05 14:27 board-write by ly:orch: changed T15 pytest-counter: status running · Weave · Weaver → none
-- 12-05 13:28 settle by ly:orch: hold: operator 2026-12-05 stopped the python project until the language-as-config design lands; this run had already started when its task went back to draft, because operator stopped P1 python work until language-as-config lands
-- 12-05 13:13 board-write by ly:orch: changed T15 pytest-counter: status running · Plan-Write → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
-- 12-05 13:11 run-start by ly:DOBBY: started the run's first pass
-- 12-05 12:33 board-write by ly:orch: changed T15 pytest-counter: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
 
 ## E1 finalize-uncommi-ruling-80cab0
 
