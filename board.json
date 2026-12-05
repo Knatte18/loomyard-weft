@@ -274,14 +274,15 @@
       "issues": [],
       "recipe": "jacquard",
       "depends_on": [
-        "python-farm-deps"
+        "python-hub-docs",
+        "language-table-plan"
       ],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `python-support`; rewritten against the language table (`language-as-config` D9, 2026-12-05).\n\nTakes: D9 whole, on the plan checks `language-table-plan` moves onto the language table:\ngo.mod takes quarry v0.5.0, which ships the Python alphabet;\nthe python row's plan group in `internal/langtable/languages.yaml` gains its glyph alphabet name as quarry spells it, its test-file patterns and a plan kind `python` (new);\nthe `python` plan kind, declared in `internal/langtable` and registered in the plan kind registry, gives a Python plan its card seeds;\nthe python row's `card_as_diff` turns false, and the `python-test-files` scope kind derives scope card from those seeds with pythonimpact's closure.\nThe table-driven plan checks themselves are language-table-plan's, not this task's.\n\nDelivers: A python plan's cards cite Python code by quarry's glyphs, pass the plan gate, and scope their gate runs by card.\n\nExports: the python row's plan group, the `python` plan kind and its registry entry, the `python-test-files` scope kind's card derivation.\n\nThe part changes these packages:\n\n- go.mod (about 5 changed lines)\n- internal/langtable (about 20 changed lines)\n- the plan kind registry's package, internal/planparser or internal/planglyph as language-table-plan leaves it (about 150 changed lines)\n- internal/gatecli (about 150 changed lines)\n- docs (about 5 changed lines)\n",
       "status": "draft",
       "created": "2026-12-05T12:22:52Z",
-      "revised": "2026-12-05T18:26:32Z",
+      "revised": "2026-12-05T18:26:39Z",
       "released": "2026-12-05T12:24:07Z",
       "profile": "lean",
       "project": "python",
