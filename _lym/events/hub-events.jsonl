@@ -1085,3 +1085,4 @@
 {"time":"2026-12-05T13:03:04.886482354Z","id":"199da6a61a99e69f","machine":"neve","actor":"arbiter","slug":"area-account-dir-trial","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-05T13:03:04.912316855Z","id":"92f84e556b442544","machine":"neve","actor":"parent","slug":"area-account-dir-trial","kind":"settle","what":"driver hand-back at awaiting of Code-Bouncer: the arbiter handed the stop on","why":""}
 {"time":"2026-12-05T13:03:24.719118871Z","id":"3f0db9f96836f954","machine":"neve","actor":"ly:orch","slug":"area-account-dir-trial","kind":"settle","what":"resume","why":"round 2 fixes F1 in scope; F4 settled by keeping f721560"}
+{"time":"2026-12-05T13:06:34.390768001Z","id":"da4ea59257d9b707","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #395","why":""}
