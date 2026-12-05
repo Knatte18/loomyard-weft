@@ -1842,3 +1842,4 @@
 {"time":"2026-12-05T21:10:27.353976593Z","id":"bae452a663311979","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"jacquard.implementer weaver → absent in the worktree layer","why":""}
 {"time":"2026-12-05T21:10:29.184556587Z","id":"76fd6cb4471579aa","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"arras.implementer absent → weaver in the worktree layer","why":""}
 {"time":"2026-12-05T21:10:29.184556588Z","id":"149416d7b6111d61","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"jacquard.implementer weaver → absent in the worktree layer","why":""}
+{"time":"2026-12-05T21:10:32.217332405Z","id":"4c71c208b6e4a5d0","machine":"neve","actor":"ly:DOBBY","slug":"orch-restart-reread-owed","kind":"run-start","what":"started the run's first pass","why":""}
