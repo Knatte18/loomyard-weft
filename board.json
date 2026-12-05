@@ -244,8 +244,7 @@
       "profile": "lean",
       "project": "python",
       "discussed": true,
-      "record_body_sha256": "b4887b3bc6341c743e789eb0cf7d310a7c4c7d86b8420306b7437113e0771d93",
-      "parked": "operator 2026-12-05: waits until lym is language-agnostic enough"
+      "record_body_sha256": "b4887b3bc6341c743e789eb0cf7d310a7c4c7d86b8420306b7437113e0771d93"
     },
     {
       "id": 2346,
