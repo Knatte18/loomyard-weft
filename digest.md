@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:35:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:35:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E4 csharp-seeds-by-plan-kind
 
+- 12-05 19:35 board-write by ly:orch: changed E4 csharp-seeds-by-plan-kind: depends_on
 - 12-05 19:35 board-write by ly:orch: created E4 csharp-seeds-by-plan-kind (note)
 
 ## P7 closed-area

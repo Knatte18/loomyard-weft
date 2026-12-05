@@ -1635,3 +1635,4 @@
 {"time":"2026-12-05T19:33:48.305878422Z","id":"907ab3a5f2e4f80d","machine":"neve","actor":"ly:orch","handle":"T8","slug":"area-relay-daemon-start","kind":"board-write","what":"changed T8 area-relay-daemon-start: released, status draft → none","why":""}
 {"time":"2026-12-05T19:34:00.799331143Z","id":"c6857908f64db62a","machine":"neve","actor":"ly:orch","handle":"P7","slug":"closed-area","kind":"board-write","what":"changed P7 closed-area: body","why":""}
 {"time":"2026-12-05T19:35:07.7512015Z","id":"288bd565cc4de8de","machine":"neve","actor":"ly:orch","handle":"E4","slug":"csharp-seeds-by-plan-kind","kind":"board-write","what":"created E4 csharp-seeds-by-plan-kind (note)","why":""}
+{"time":"2026-12-05T19:35:09.891078379Z","id":"07e773f928098e87","machine":"neve","actor":"ly:orch","handle":"E4","slug":"csharp-seeds-by-plan-kind","kind":"board-write","what":"changed E4 csharp-seeds-by-plan-kind: depends_on","why":""}
