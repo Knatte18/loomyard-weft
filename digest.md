@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:19:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:19:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T5 langtable-kinds-unreached
+## langtable-kinds-unreached
 
+- 12-05 19:19 landing by ly:DOBBY: langtable-kinds-unreached: landed as 296ff95fb974
 - 12-05 19:19 board-write by operator: removed T5 langtable-kinds-unreached
 - 12-05 19:11 settle by ly:orch: decision add: No test seam: the regression test is the existing reachability guard, changed through its allowlist only, because Reachability from a main is observable only through that whole-module guard, so a new test would duplicate it, and editing the guard's body to trip the red-first gate would game it.
 - 12-05 19:08 run-start by ly:DOBBY: started the run's first pass
