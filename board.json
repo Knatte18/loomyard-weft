@@ -805,7 +805,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nPython support took seven tasks across the scoper, the test counter, red-first, the farm toolchain, farm dependencies, plan glyphs and docs.\nGo and C#/.NET are each written into several of these places by hand, so every new language touches all of them.\n\n## Operator decision (2026-12-05)\n\nAdding a language is about one config entry, plus the glyph alphabet quarry supplies for it.\nNo further Python work runs until this design exists.\n\n## Idea\n\nOne language descriptor, data and not code, that every language-aware part of lym reads:\nfile extensions, the test command, the result format (JUnit XML or another named parser), the impact rule the scoper applies,\nhow red-first runs the base's code under the head's tests, the toolchain and dependency spec the farm installs from,\nand the quarry alphabet for plan glyphs.\nGo, C#/.NET and Python become three entries of it; code stays only for what no descriptor field can say, behind one adapter seam.\n\n## Open\n\n- Which parts can be pure data, and which need a small per-language adapter in code.\n- Where the descriptor lives: shipped with lym, in the hub's config, or both with a hub override.\n- How the drafted python tasks are rewritten against it.\n",
-      "status": "running · Raddle-Write",
+      "status": "running · Raddle-File",
       "created": "2026-12-05T13:16:35Z",
       "revised": "2026-12-05T13:55:03Z",
       "released": "2026-12-05T11:14:04Z",
@@ -877,6 +877,44 @@
       "body": "## Seen (operator, 2026-12-05)\n\nTo end a hub the operator typically leaves the orch session with Ctrl+C twice.\nThat ends the orch alone: the tmux server, dobby and every other strand of the hub keep running, and getting the orch going again is awkward.\n\n## Idea\n\nThe orch watcher sees the orch session end and acts on it, one of:\n\n1. Ending the orch ends the whole hub, as `lym area stop` does: tmux server, dobby, runs and every other process.\n2. Ending the orch is refused or undone: lym cannot block Claude Code's own Ctrl+C, so the watcher relaunches the orch at once from its last handoff and tells the operator how to stop the hub.\n\nThe operator chooses which.",
       "created": "2026-12-05T13:36:39Z",
       "revised": "2026-12-05T13:36:39Z"
+    },
+    {
+      "id": 2350,
+      "handle": "T9",
+      "slug": "language-table",
+      "title": "Adding a language is one row of lym's shipped language table",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "gate",
+        "farm",
+        "parsers",
+        "loom",
+        "config",
+        "process",
+        "landing",
+        "webster",
+        "dotnet",
+        "docs",
+        "pattern",
+        "heddle",
+        "stencil"
+      ],
+      "issues": [],
+      "recipe": "jacquard",
+      "depends_on": [
+        "gate-target-list-read-cost"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `language-as-config`.\n\nTakes: The Sketch's decision record whole, every step of D1 to D10. The record's added entry of 2026-12-05 is later than D9 and holds: pytest-counter runs on, its counter joining the tier-level set of D4; pytest-counter and this task both change internal/gateslot, internal/gatecli (farmBar among them), internal/farmwire and internal/farmserve, so the run that lands second merges onto the other's lines in those packages; the plan is written against the tree as it stands when written and leaves pytest-counter's counter, results and JUnit wire lines as they are. The parent is asked to fold that entry into D9 and Open risks; until then this text carries it.\nDelivers: One shipped language table in internal/langtable with the rows go, none, dotnet and python; every gate, farm, plan, landing, shell guard and lym loom fmt site of Scope reading the hub's row, the plan's row, the extension's row or every row, with results unchanged bar plans naming dotnet or python being accepted; one kind registry per concern in its owning package; the tier0 literal scan; docs/languages.md, the overview module line, the glossary line, the plan spec and stencil text; PATTERN-language-table and the widened PATTERN-leaf-packages; the scoper table of internal/gateslot/scoper.go removed.\nExports: internal/langtable's table and row types, its one load of the embedded file and its parser of a file a test hands it; the declared kind names per concern; the registries keyed by kind in gatecli (scope, red-first, gate extras), buildcache, farmlisten and farmserve (toolchain), farmwire, farmlisten and farmserve (dependency), planparser and planglyph (plan kind) and loomcli (formatter kind); the python row that the rewritten python drafts extend.\n\nThe part changes these packages:\n\n- internal/langtable (about 650 changed lines)\n- internal/gateslot (about 300 changed lines)\n- internal/gatecli (about 450 changed lines)\n- internal/buildcache (about 30 changed lines)\n- internal/beamcli (about 10 changed lines)\n- internal/farmwire (about 230 changed lines)\n- internal/farmlisten (about 300 changed lines)\n- internal/farmserve (about 450 changed lines)\n- internal/planparser (about 320 changed lines)\n- internal/planglyph (about 110 changed lines)\n- internal/loomshed (about 60 changed lines)\n- internal/batcher (about 10 changed lines)\n- internal/runplan (about 10 changed lines)\n- internal/loomcli (about 130 changed lines)\n- internal/landingshed (about 60 changed lines)\n- internal/shellguard (about 70 changed lines)\n- internal/heddleengine (about 2 changed lines)\n- docs (about 150 changed lines)\n- contracts (about 30 changed lines)\n- pattern (about 40 changed lines)\n",
+      "status": "draft",
+      "created": "2026-12-05T14:04:49Z",
+      "revised": "2026-12-05T14:04:49Z",
+      "profile": "solid",
+      "project": "python",
+      "discussed": true,
+      "record_body_sha256": "d31c5f59eb421903555b09f5a9aa276675546aedd4a0d9eee2fda59a7a21fbd6"
     }
   ],
   "prime_owner": "neve",

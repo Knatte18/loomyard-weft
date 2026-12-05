@@ -1,6 +1,6 @@
 # Adding a language is one config entry plus quarry's glyph alphabet
 
-`language-as-config` · Task · sketch, gate, farm, parsers, loom, quarry, config · running · Raddle-Write
+`language-as-config` · Task · sketch, gate, farm, parsers, loom, quarry, config · running · Raddle-File
 
 Decision record: [Sketch](decision-language-as-config.md)
 
