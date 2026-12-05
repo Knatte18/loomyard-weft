@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T15:07:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T15:07:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T28 machinecost-landlock-cost
+## machinecost-landlock-cost
 
+- 12-05 15:07 landing by ly:DOBBY: machinecost-landlock-cost: landed as bbf0676138ff
 - 12-05 15:07 board-write by operator: removed T28 machinecost-landlock-cost
 - 12-05 14:50 settle by ly:orch: decision add: The writer runs the 2x3 probes itself, and the report goes under docs/research, because A research task's writer runs its own capped measurement; the research report location follows the research profile's own rule.
 - 12-05 14:44 run-start by ly:DOBBY: started the run's first pass

@@ -1321,3 +1321,4 @@
 {"time":"2026-12-05T15:06:59.002439739Z","id":"9aa418ea4bf33743","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #399","why":""}
 {"time":"2026-12-05T15:07:03.214855208Z","id":"7ac9a74e24db4b6c","machine":"neve","actor":"ly:DOBBY","slug":"farm-rootmode-uidmap-refused","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T15:07:10.366736592Z","id":"2c3e81c0cbe99d18","machine":"neve","actor":"operator","handle":"T28","slug":"machinecost-landlock-cost","kind":"board-write","what":"removed T28 machinecost-landlock-cost","why":""}
+{"time":"2026-12-05T15:07:13.413320958Z","id":"6b4e65e305712a99","machine":"neve","actor":"ly:DOBBY","slug":"machinecost-landlock-cost","kind":"landing","what":"machinecost-landlock-cost: landed as bbf0676138ff","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
