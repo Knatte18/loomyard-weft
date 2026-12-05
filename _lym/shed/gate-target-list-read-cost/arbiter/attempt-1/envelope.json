@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Cause decision, round 1, one decision finding (F1), no BLOCKING finding, live gate not red, no refusal.\nF1 asks whether commit 677b97b22, which allowlists docs/research/platform/account-dir-trials/ in the fslink and lymcwd guard tests, stays on the branch or moves to a task of its own.\nThe split F1 offers has already happened: main's 3229d5a47 landed the same two entries on its own (internal/fslink/linkcalls_enforcement_test.go:29, internal/lymcwd/enforcement_test.go:127 on main).\nKeeping 677b97b22 therefore lands nothing beyond what main already carries and widens no scope. Removing it would turn the branch's guard tests red, since the branch's base 07a2b723b adds the trial binaries without the entries.\nThe two inserts sit on different lines from main's, so a merge yields a duplicate Key in each list rather than a conflict. scankit.Allowlist records hits by Key, so a duplicate passes the stale check; the fslink list already holds a duplicate seccomp-connect-probe key. The duplicate can be tidied at landing or later and blocks nothing.\nF2 and F3 are fixed in 27dd384e8 with a red-checked test row. The judge's verdict was CONVERGED.\nThe scope is closed, so no decision entry was recorded. The ruling is in the accept's --why.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept gate-target-list-read-cost --why \"F1 settled: main's 3229d5a47 already carries the same account-dir-trials allowlist entries in both guard tests, so the split F1 offers has happened and keeping 677b97b22 on this branch lands nothing beyond main; removing it would turn the branch's guard tests red, since its base 07a2b723b lacks the entries. F2 and F3 are fixed in 27dd384e8; no BLOCKING finding, live gate green.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/gate-target-list-read-cost/_lym/shed/gate-target-list-read-cost/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/gate-target-list-read-cost/_lym/shed/gate-target-list-read-cost/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step gate-target-list-read-cost --until-stop --arbiter-attempt 1"
+}
