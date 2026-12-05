@@ -628,6 +628,24 @@
       "body": "## Seen (budget-finding-farm-draining, Code-Review round 2, seen but not raised)\n\nTwo hubs paired with one farm machine under different `gate.farm.slots` values replace each other's farm server on each explicit `lym gate farm start` or `pair`.\n\n## Idea\n\nKeep one server per farm machine whose slot count does not flip between hubs, such as the machine layer's value or the larger one, and say in `pair` output which value holds.",
       "created": "2026-12-05T12:08:15Z",
       "revised": "2026-12-05T12:08:15Z"
+    },
+    {
+      "id": 2330,
+      "handle": "B7",
+      "slug": "report-landed-extract-hangs",
+      "title": "lym report landed --extract spins at full CPU and writes nothing",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "report"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (board tidy 20261205T120105Z)\n\n`lym report landed --slug landlock-trial-binaries --extract .scratch/rec/landlock-trial-binaries` ran at 99% CPU for over two minutes without creating its directory, and was stopped.\nA retry for `old-layout-hub-way-forward`, with the resolved path of `.scratch`, was cut off after 110 seconds with nothing written.\nThe tidy agent read the archive tags in `loomyard-weft` with git instead.\n\n## Idea\n\nFind the loop or the slow walk in `--extract` and make it finish in seconds on a landed slug, with a test over an archive tag.",
+      "created": "2026-12-05T12:08:15Z",
+      "revised": "2026-12-05T12:08:15Z"
     }
   ],
   "prime_owner": "neve",
