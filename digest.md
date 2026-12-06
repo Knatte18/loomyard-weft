@@ -3,6 +3,13 @@
 The important events of the 24 hours up to 2026-12-06T19:02:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## area-claude-first-boot
+
+- 12-06 19:02 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-06 18:09 run-start by ly:DOBBY: started the run's first pass
+- 12-06 18:09 board-write by ly:orch: changed T8 area-claude-first-boot: released, status draft → none
+- 12-06 18:09 board-write by ly:orch: created T8 area-claude-first-boot (task)
+
 ## arbiter-rulings-off-board
 
 - 12-06 18:59 landing by ly:DOBBY: arbiter-rulings-off-board: landed as a35c0681caa8
@@ -80,12 +87,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 17:42 run-start by ly:DOBBY: started the run's first pass
 - 12-06 17:42 board-write by ly:orch: changed T2 overview-weave-batches: released, status draft → none
 - 12-06 17:42 board-write by ly:orch: created T2 overview-weave-batches (task)
-
-## area-claude-first-boot
-
-- 12-06 18:09 run-start by ly:DOBBY: started the run's first pass
-- 12-06 18:09 board-write by ly:orch: changed T8 area-claude-first-boot: released, status draft → none
-- 12-06 18:09 board-write by ly:orch: created T8 area-claude-first-boot (task)
 
 ## autonomy-core
 
