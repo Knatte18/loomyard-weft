@@ -379,7 +379,7 @@ Board verbs give no project membership in a listing: read each entry's `project`
 ## Settling at a review's hard cap under full autonomy
 
 A round at a perch's hard cap can only be accepted, and full autonomy refuses an accept over an open BLOCKING entry.
-Settle it with `env -C <wt> lym config beam --layer local --set autonomy=true`, `lym loom circling accept <slug>`,
+Settle it with `env -C <wt> lym config beam --layer local --set autonomy=halts`, `lym loom circling accept <slug>`,
 `env -C <wt> lym config beam --layer local --unset autonomy`, then `env -C <wt> lym loom resume`.
 To raise the cap instead, `env -C <wt> lym config loom --layer local --set code.hard_max_bounces=<n>`
 (`discussion.` for Discussion), then `circling continue`.

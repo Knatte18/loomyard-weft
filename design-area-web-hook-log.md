@@ -1,6 +1,6 @@
 # Hooks log every web search and fetch with its session and run
 
-`area-web-hook-log` · Task · feature, shuttle, claude · halted · Code-Bouncer
+`area-web-hook-log` · Task · feature, shuttle, claude · running · Describe
 
 ## Seen (operator, 2026-12-05)
 
