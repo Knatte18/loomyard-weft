@@ -1,0 +1,293 @@
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index a0eca0ea2..949f1deea 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -129,7 +129,7 @@ func battenRunsWhere(prime *lymcwd.Location, parents *DobbyParents, slugs []stri
+ // A counted run is a batten run of the prime whose parent worktree is not geom's and that takes a slot:
+ // its entry on the local board at geom.BoardDir is neither done nor gone, it is no pawl run without its landing hold,
+ // and the board reads no other machine as its owner.
+-// A run in state done takes a slot only while its driver lock is held.
++// A run in state done takes a slot only while its driver lock is held, and one in state cancelled takes none.
+ // A parked run takes none while a dependency of its entry is pending.
+ // It takes none either once none is pending, while neither its batten nor its child driver lock is held.
+ // A run whose seed, parent, status, owner or driver lock does not read is left out, with one Warn.
+@@ -169,7 +169,7 @@ func HubSlots(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *DobbyP
+ 	others := 0
+ 	for _, run := range runs {
+ 		entry, onBoard := entryOf[run.slug]
+-		if entryEnded(entry, onBoard) || runTakesNoSlot(entry) {
++		if entryEnded(entry, onBoard) || runTakesNoSlot(entry) || run.status.State == shedengine.StateCancelled {
+ 			continue
+ 		}
+ 		if run.status.State == shedengine.StateDone {
+diff --git a/internal/battencli/hubslots_integration_test.go b/internal/battencli/hubslots_integration_test.go
+index d2779a9cb..f3d4e4805 100644
+--- a/internal/battencli/hubslots_integration_test.go
++++ b/internal/battencli/hubslots_integration_test.go
+@@ -33,8 +33,8 @@ func TestHubSlots(t *testing.T) {
+ 		members string
+ 		// primeLayer, when set, is the prime's own beam.yaml.
+ 		primeLayer string
+-		// done puts the run in state done, and driverHeld holds its driver lock.
+-		done, driverHeld bool
++		// done puts the run in state done, cancelled in state cancelled with its pair kept, and driverHeld holds its driver lock.
++		done, cancelled, driverHeld bool
+ 		// parked commits a park mark in the run's pair, and childDriverHeld holds the pair's driver lock.
+ 		parked, childDriverHeld bool
+ 		want                    dobbyengine.HubSlots
+@@ -75,6 +75,9 @@ func TestHubSlots(t *testing.T) {
+ 		{name: "ADoneRunHoldingItsDriverLockCounts", dobby: "a-beam", done: true, driverHeld: true,
+ 			entries: `{"id":0,"slug":"subject","title":"S","kind":"task","status":"draft"}`,
+ 			want:    dobbyengine.HubSlots{MaxRuns: 8, OtherRuns: 1}},
++		{name: "ACancelledRunWithItsPairKeptIsLeftOut", dobby: "a-beam", cancelled: true,
++			entries: `{"id":0,"slug":"subject","title":"S","kind":"task","status":"draft"}`,
++			want:    dobbyengine.HubSlots{MaxRuns: 8}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -88,6 +91,10 @@ func TestHubSlots(t *testing.T) {
+ 			if tt.done {
+ 				files[shedrun.StatusFile(h.Location, "subject")] = `{"state":"done","current_producer":"Land"}`
+ 			}
++			if tt.cancelled {
++				files[shedrun.StatusFile(h.Location, "subject")] = `{"state":"cancelled","current_producer":"Run-Shed",` +
++					`"cancel":{"remove":false,"finish":{"ended_at":"2026-12-06T09:00:00Z","remove":false}}}`
++			}
+ 			if tt.primeLayer != "" {
+ 				files[configengine.ConfigFile(h.Location.AnchorPath(), "beam")] = tt.primeLayer
+ 			}
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index fac93252f..65fb2dcb3 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -78,6 +78,7 @@
+ //     A run held by an entry carrying a hold reason, the orch's hold, is never resumed this way.
+ //     That includes a hold set and lifted between two ticks, which the pause record's resumed entry shows.
+ //   - A done batten run is driven no further and takes no slot under `beam.max_runs`.
++//     Nor is a cancelled one, whether or not its cancel kept its pair: it is owed no pass and leaves the state record.
+ //   - A continue pass needs the run at Run-Shed with no full pass owed and no lift to answer.
+ //     Every other pass is full.
+ //     The state record keeps a full pass owed until one exits 0.
+@@ -111,7 +112,8 @@
+ //     Its dobby is the one whose beam starts its member tasks, the tasks whose project is that project itself.
+ //     While such a project has no run going, its ready tasks go ahead of the release queue, in queue order;
+ //     once one of them starts, the project's other tasks keep their places in the queue.
+-//     A run going is a listed run of a member task that is not done and whose entry has not ended, or a pass in flight.
++//     A run going is a listed run of a member task that is neither done nor cancelled and whose entry has not ended,
++//     or a pass in flight.
+ //     The lane changes only the order: every cap and hold still applies, and an open front task still goes first.
+ //   - A fast-lane project runs dry when each of its released tasks waits on a dependency, or it has none.
+ //     A run of it going does not hold the notice back, so the orch can propose the next task while the last one runs.
+@@ -738,7 +740,7 @@
+ //     and the tasks waiting with the reason each waits.
+ //     When the hub's slots did not read, each task awaiting a turn waits on that.
+ //     A task starting ahead of its dependencies shows them with PlanAhead, ready or held on the plan-ahead bound.
+-//     It also carries the kept pairs of cancelled runs and the listed runs that are not done.
++//     It also carries the kept pairs of cancelled runs and the listed runs that are neither done nor cancelled.
+ //     Each listed run says whether it asks for a landing notice.
+ //   - The view does not read the task-limit hold, and the dobby log records it.
+ //
+diff --git a/internal/dobbyengine/passes.go b/internal/dobbyengine/passes.go
+index c3b9259f3..ddacfa40a 100644
+--- a/internal/dobbyengine/passes.go
++++ b/internal/dobbyengine/passes.go
+@@ -21,6 +21,9 @@ const (
+ 	runStatePaused = "paused"
+ 	// runStateDone is the batten status state of a run that finished, which dobby drives no further.
+ 	runStateDone = "done"
++	// runStateCancelled is the batten status state of a run whose cancel finished.
++	// Dobby drives it no further, whether or not the cancel kept its pair.
++	runStateCancelled = "cancelled"
+ 	// runStateAwaiting is the batten status state of a run that handed off and waits on an answer.
+ 	runStateAwaiting = "awaiting"
+ 	// runStateFailed and runStateBlocked are the batten status states of a run a failure or a block halted.
+@@ -128,6 +131,12 @@ func drivable(run RunView) bool {
+ 	return run.State == runStateRunning
+ }
+ 
++// drivenNoFurther reports whether batten's state ends run for dobby: done, or cancelled whether or not its pair was kept.
++// Such a run is owed no pass and takes no slot under beam.max_runs.
++func drivenNoFurther(run RunView) bool {
++	return run.State == runStateDone || run.State == runStateCancelled
++}
++
+ // PassExit is how a `lym batten run` pass ended: its exit code and its last error text.
+ type PassExit struct {
+ 	Code  int
+@@ -229,7 +238,7 @@ type passEnd struct {
+ // A run batten does not read running gets the full pass its lifted pause episode owes, as planLiftPass decides.
+ // A listed run whose verdict hands it over while its pair is here owes the catch-up from origin.
+ // Right after the listing, the bolt-hold entries of the runs the catch-up covers are synced with the hold.
+-// A done run is driven no further.
++// A done or cancelled run is driven no further.
+ // Unless a pass of it is in flight, it takes no slot, is planned no pass, and its state entry is dropped.
+ // It leaves d.busy set while any run is in flight or could be given a pass on the next probe tick.
+ func (d *daemon) drivePasses(ctx context.Context, now time.Time) error {
+@@ -246,7 +255,7 @@ func (d *daemon) drivePasses(ctx context.Context, now time.Time) error {
+ 	d.syncBoltHold(ctx)
+ 	runs = slices.DeleteFunc(runs, func(run RunView) bool {
+ 		_, inFlight := d.flights[run.Slug]
+-		return run.State == runStateDone && !inFlight
++		return drivenNoFurther(run) && !inFlight
+ 	})
+ 	d.runs = runs
+ 	if err := d.recordOwed(runs); err != nil {
+@@ -440,7 +449,7 @@ func (d *daemon) heartbeat(now time.Time, runs []RunView) {
+ 	}
+ 	var items []string
+ 	for _, run := range runs {
+-		if _, inFlight := d.flights[run.Slug]; run.State == runStateDone && !inFlight {
++		if _, inFlight := d.flights[run.Slug]; drivenNoFurther(run) && !inFlight {
+ 			continue
+ 		}
+ 		items = append(items, run.Slug+" "+string(run.Run)+" "+run.Producer)
+diff --git a/internal/dobbyengine/starts.go b/internal/dobbyengine/starts.go
+index bdcf68814..bac1bdf4e 100644
+--- a/internal/dobbyengine/starts.go
++++ b/internal/dobbyengine/starts.go
+@@ -310,13 +310,13 @@ func (d *daemon) projectRunGoing(project string, projectOf map[string]string) bo
+ }
+ 
+ // runGoing reports whether slug has a run going under this dobby:
+-// a listed run that is not done and whose board entry has not ended, or a pass in flight.
++// a listed run that is neither done nor cancelled and whose board entry has not ended, or a pass in flight.
+ func (d *daemon) runGoing(slug string) bool {
+ 	if _, flying := d.flights[slug]; flying {
+ 		return true
+ 	}
+ 	return slices.ContainsFunc(d.runs, func(run RunView) bool {
+-		return run.Slug == slug && run.State != runStateDone && !run.EntryEnded
++		return run.Slug == slug && !drivenNoFurther(run) && !run.EntryEnded
+ 	})
+ }
+ 
+@@ -604,10 +604,10 @@ func (d *daemon) planAheadRuns(current State) int {
+ }
+ 
+ // countsAhead reports whether run counts against the plan-ahead bound:
+-// record does not mark it owned elsewhere, its board entry has not ended,
++// record does not mark it owned elsewhere, it is neither done nor cancelled, its board entry has not ended,
+ // and it carries a plan-ahead mark or has a dependency pending.
+ func countsAhead(run RunView, record State) bool {
+-	return !record.Runs[run.Slug].OwnedElsewhere && !run.EntryEnded && (run.AheadMarked || run.DependencyPending)
++	return !record.Runs[run.Slug].OwnedElsewhere && !drivenNoFurther(run) && !run.EntryEnded && (run.AheadMarked || run.DependencyPending)
+ }
+ 
+ // StartAdmission is the answer of Deps.AdmitStart to a start.
+diff --git a/internal/dobbyengine/starts_test.go b/internal/dobbyengine/starts_test.go
+index de76c07b1..088a6e4eb 100644
+--- a/internal/dobbyengine/starts_test.go
++++ b/internal/dobbyengine/starts_test.go
+@@ -492,19 +492,22 @@ func TestStartReady_RefusalsAndBackoff(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("done runs take no slot, get no pass and leave the state record", func(t *testing.T) {
++	t.Run("done and cancelled runs take no slot, get no pass and leave the state record", func(t *testing.T) {
+ 		t.Parallel()
+ 		done := func(slug string) RunView {
+ 			run := runningRun(slug)
+ 			run.State = runStateDone
+ 			return run
+ 		}
+-		h := newPassHarness(t, done("x"), done("y"))
++		kept := runningRun("kept")
++		kept.State, kept.Producer, kept.Run = runStateCancelled, "PR-Review", runfsm.Cancelled
++		kept.PairKept, kept.PairPresent = true, true
++		h := newPassHarness(t, done("x"), done("y"), kept)
+ 		h.fake.maxRuns = 1
+ 		h.fake.tasks = []TaskView{readyTask("a")}
+ 		h.d.owesAll = true
+ 		err := UpdateState(h.d.geom.StatePath, func(s *State) error {
+-			s.Runs = map[string]RunState{"x": {FullPassOwed: true}}
++			s.Runs = map[string]RunState{"x": {FullPassOwed: true}, "kept": {FullPassOwed: true}}
+ 			return nil
+ 		})
+ 		if err != nil {
+@@ -515,7 +518,7 @@ func TestStartReady_RefusalsAndBackoff(t *testing.T) {
+ 			t.Errorf("passes = %+v; want only the first pass of the ready task", got)
+ 		}
+ 		if runs := h.stateRecord().Runs; len(runs) != 0 {
+-			t.Errorf("state runs = %+v; want no entry for a done run", runs)
++			t.Errorf("state runs = %+v; want no entry for a done or cancelled run", runs)
+ 		}
+ 	})
+ 
+diff --git a/internal/dobbyengine/view.go b/internal/dobbyengine/view.go
+index 056263045..872a447dd 100644
+--- a/internal/dobbyengine/view.go
++++ b/internal/dobbyengine/view.go
+@@ -26,7 +26,7 @@ type View struct {
+ 	MaxRuns int `json:"max_runs"`
+ 	// HubMaxRuns is beam.hub_max_runs, the cap on the runs in flight across the hub; nil when the view read no hub cap.
+ 	HubMaxRuns *int `json:"hub_max_runs,omitempty"`
+-	// Runs are the runs the dobby drives that are not done, by slug.
++	// Runs are the runs the dobby drives that are neither done nor cancelled, by slug.
+ 	Runs []ViewRun `json:"runs"`
+ 	// Waiting are the released tasks not yet started, in board order.
+ 	Waiting []WaitingTask `json:"waiting"`
+@@ -141,7 +141,8 @@ type ViewInput struct {
+ }
+ 
+ // BuildView returns the View of the dobby in.
+-// The runs are the listed ones that are not done; a done run takes a slot only while its driver lock is held.
++// The runs are the listed ones that are neither done nor cancelled.
++// A done run takes a slot only while its driver lock is held, and a cancelled one takes none, its pair kept or not.
+ // Each run carries the owed push or the missing code tip its verdict waits on.
+ // The kept pairs are those of the listed cancelled runs whose cancel kept a pair that still stands.
+ // A task waits while it is released to the worktree and not started.
+@@ -162,9 +163,17 @@ func BuildView(in ViewInput) View {
+ 	}
+ 	// A done run whose driver lock is held has a pass in flight, which keeps it in the scheduler's list and so in its slot count.
+ 	// A reader outside the dobby's process cannot tell the dobby's own pass from a hand-run driver, so the count is the closest the held lock gives.
+-	slotRuns := slices.DeleteFunc(slices.Clone(in.Runs), func(run RunView) bool { return run.State == runStateDone && !run.DriverLockHeld })
+-	runs := slices.DeleteFunc(slices.Clone(in.Runs), func(run RunView) bool { return run.State == runStateDone })
+-	slices.SortFunc(runs, func(a, b RunView) int { return strings.Compare(a.Slug, b.Slug) })
++	slotRuns := slices.DeleteFunc(slices.Clone(in.Runs), func(run RunView) bool {
++		return run.State == runStateCancelled || run.State == runStateDone && !run.DriverLockHeld
++	})
++	listed := slices.Clone(in.Runs)
++	slices.SortFunc(listed, func(a, b RunView) int { return strings.Compare(a.Slug, b.Slug) })
++	for _, run := range listed {
++		if keptPair(run) {
++			view.Kept = append(view.Kept, KeptPair{Slug: run.Slug, Since: run.KeptSince})
++		}
++	}
++	runs := slices.DeleteFunc(listed, drivenNoFurther)
+ 	for _, run := range runs {
+ 		rs := in.Record.Runs[run.Slug]
+ 		viewRun := ViewRun{
+@@ -181,9 +190,6 @@ func BuildView(in ViewInput) View {
+ 			viewRun.CodeTipOwed, viewRun.CodeTipMachine = run.Verdict.CodeTip, run.Verdict.CodeTipMachine
+ 		}
+ 		view.Runs = append(view.Runs, viewRun)
+-		if keptPair(run) {
+-			view.Kept = append(view.Kept, KeptPair{Slug: run.Slug, Since: run.KeptSince})
+-		}
+ 	}
+ 
+ 	// The driver locks the run views carry stand in for the dobby's own passes in flight, which no reader outside it sees.
+diff --git a/internal/dobbyengine/view_test.go b/internal/dobbyengine/view_test.go
+index f3e8effdd..1abf40817 100644
+--- a/internal/dobbyengine/view_test.go
++++ b/internal/dobbyengine/view_test.go
+@@ -191,6 +191,19 @@ func TestBuildView(t *testing.T) {
+ 			},
+ 			want: View{Alive: true, MaxRuns: 2, Runs: []ViewRun{{Slug: "r", State: runStateRunning, Producer: producerRunShed}}, Waiting: []WaitingTask{{Slug: "a", AtMaxRuns: true}}},
+ 		},
++		{
++			name: "ACancelledRunIsNotListedAndTakesNoSlotWhileItsKeptPairShows",
++			mutate: func(in *ViewInput) {
++				in.Config.MaxRuns = 1
++				kept := runningRun("kept")
++				kept.State, kept.Producer, kept.Run = runStateCancelled, "PR-Review", runfsm.Cancelled
++				kept.PairKept, kept.PairPresent, kept.KeptSince = true, true, exited
++				in.Runs = []RunView{kept}
++				in.Record.Runs = map[string]RunState{"kept": {FullPassOwed: true}}
++				in.Tasks = []TaskView{readyTask("a")}
++			},
++			want: View{Alive: true, MaxRuns: 1, Runs: []ViewRun{}, Waiting: []WaitingTask{{Slug: "a"}}, Kept: []KeptPair{{Slug: "kept", Since: exited}}},
++		},
+ 		{
+ 			name: "APawlRunWithoutItsHoldTakesNoSlotAndWithItTakesOne",
+ 			mutate: func(in *ViewInput) {
