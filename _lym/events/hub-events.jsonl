@@ -2318,3 +2318,4 @@
 {"time":"2026-12-06T16:49:52.786212549Z","id":"ab4689c5a693b407","machine":"neve","actor":"operator","handle":"T11","slug":"area-boot-on-lyt","kind":"board-write","what":"removed T11 area-boot-on-lyt","why":""}
 {"time":"2026-12-06T16:49:59.607488061Z","id":"a062b8567b2f2b67","machine":"neve","actor":"ly:DOBBY","slug":"area-boot-on-lyt","kind":"landing","what":"area-boot-on-lyt: landed as b3486264d280","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-06T16:53:39.063382887Z","id":"01252cb9c12affcd","machine":"neve","actor":"operator","handle":"T8","slug":"tackler-strand-ends","kind":"board-write","what":"removed T8 tackler-strand-ends","why":""}
+{"time":"2026-12-06T16:53:41.341593367Z","id":"b1d349048acace78","machine":"neve","actor":"ly:DOBBY","slug":"tackler-strand-ends","kind":"landing","what":"tackler-strand-ends: landed as 1c79bd680810","why":"","class":"landing","beam":"loomyard","delivery":"batched"}

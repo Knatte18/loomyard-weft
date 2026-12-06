@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T16:53:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T16:53:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T8 tackler-strand-ends
+## tackler-strand-ends
 
+- 12-06 16:53 landing by ly:DOBBY: tackler-strand-ends: landed as 1c79bd680810
 - 12-06 16:53 board-write by operator: removed T8 tackler-strand-ends
 - 12-06 16:36 run-start by ly:DOBBY: started the run's first pass
 - 12-06 16:36 board-write by ly:orch: changed T8 tackler-strand-ends: released, status draft → none
