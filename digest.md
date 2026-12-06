@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T13:35:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T13:46:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 autonomy-module
+
+- 12-06 13:46 board-write by ly:orch: created T1 autonomy-module (task)
 
 ## raddle-proposal-checks
 
@@ -801,7 +805,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:09 board-write by ly:orch: changed T13 orch-exit-stops-or-relaunches: profile none → solid
 - 12-05 16:09 board-write by ly:orch: changed T13 orch-exit-stops-or-relaunches: handle F3 → T13, kind note → task, status none → draft
 - 12-05 16:09 board-write by ly:orch: changed F3 orch-exit-stops-or-relaunches: body
-- 12-05 13:36 board-write by ly:orch: created F3 orch-exit-stops-or-relaunches (note), because operator request 2026-12-05
 
 ## R2 septim-farm-trial
 
@@ -1058,26 +1061,15 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:52 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-05 13:52 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
 - 12-05 13:52 settle by arbiter: circling continue: Discussion-Bouncer round 2, because Circling on d6-exempt-set-misses-kind-packages (round-2 F2, carrying round-1 F4) is converging: the round-2 fixer placed each file the review named under the kind whose code reaches it (cardtiers.go under go-packages via tagTiers in scope.go; gomodule.go under go-overlay via goModuleOf in redfirst.go; budget.go's owningPackageDir and holdsGoFile as a D5 reading; modulePathOf as Go tooling; the planparser and planglyph files under plan kind go), and D6 now states every literal-holding file is exempt or a D5 reading. Arbiter spot-checked the call sites. BLOCKING F1 is closed by the verifier. Round 2 is below the hard cap; round 3 re-reviews the amended D3, D5 and D6.
-- 12-05 13:41 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-05 13:41 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-05 13:41 settle by arbiter: circling continue: Discussion-Bouncer round 1, because F10 settled by the arbiter decision 'pytest-counter is a running peer; neither run waits on the other' (D4 and D9 settle it). BLOCKING F1 and F2 are open in the ledger, fixed in the record by the round-1 fixer; round 2 re-reviews the amended record.
-- 12-05 13:41 settle by arbiter: decision add: pytest-counter is a running peer; neither run waits on the other, because D4 already settles that a test counter and results format are tier keys no row names, and pytest-counter's plan (cards 01 to 08) adds only tier-keyed counting and language-neutral farm results wire, so the two designs do not conflict and only their edits overlap in shared files, which the later landing's merge resolves. D9 says this run changes no other entry, so it neither holds nor re-orders the running peer; pytest-counter was released before the board entry's operator decision stopped further python work.
 
 ## window-spawns-on-active-desktop
 
 - 12-05 13:58 landing by ly:DOBBY: window-spawns-on-active-desktop: landed as db283643e6e0
 - 12-05 13:58 board-write by operator: removed T14 window-spawns-on-active-desktop
-- 12-05 13:37 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:36 run-start by ly:DOBBY: started the run's first pass
 
 ## full-tackler-arbiter
 
 - 12-05 13:52 landing by ly:DOBBY: full-tackler-arbiter: landed as 56a9546b350a
-
-## webster-card-target-read-cost
-
-- 12-05 13:37 landing by ly:DOBBY: webster-card-target-read-cost: landed as 9bad28ceb9b7
-- 12-05 13:37 board-write by operator: removed T5 webster-card-target-read-cost
 
 ## Events with no entry
 
