@@ -413,9 +413,9 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\nOn the sandbox hub `lyt`, after `area-boot-on-lyt` landed, `lym area start` succeeded and `lym beam start` failed inside the area:\n\n```\nlym beam start: prime: shuttle: prepare run: claudeengine: read the usage record of account 1 in\n/home/knatte/Code/loomyard-LYMHUB/_bolt/.lym/claude: acquire read lock: acquire read lock:\nopen /home/knatte/Code/loomyard-LYMHUB/_bolt/.lym/claude/usage/1.json.lock: permission denied\n```\n\n`claudeengine.(*Claude).recordedHubAccountDirs` (`internal/shuttleengine/claudeengine/machineusage.go`) returns the Claude account directory of every hub in the machine's hub record.\nOutside an area it skips area hubs; inside an area (`records.Inside`) it skips none,\nso an area session reads the older per-hub usage records of every other hub on the machine.\nTaking the read lock creates or opens a `.lock` file there, which the area contract grants no write on, and should not.\n\n## Work\n\nInside an area, read usage only from what the area may reach:\nthe machine-wide account directory and the area hub's own account directory, never another hub's.\nEither skip every other hub's directory inside an area, or read another hub's records without a lock file when that read is allowed; choose the narrower change.\nKeep the outside-area behaviour as it is.\n\nDelivers: `lym beam start` inside an area gets past the account usage read, with no new grant in the area contract.\n",
-      "status": "draft",
       "created": "2026-12-06T17:04:33Z",
       "revised": "2026-12-06T17:04:33Z",
+      "released": "2026-12-06T17:04:34Z",
       "profile": "light",
       "project": "closed-area"
     }
