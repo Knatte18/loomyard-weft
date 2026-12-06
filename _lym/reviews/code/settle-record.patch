@@ -1,0 +1,128 @@
+diff --git a/docs/reference/claude-accounts.md b/docs/reference/claude-accounts.md
+index 9b9056ed7..15d0f0eb5 100644
+--- a/docs/reference/claude-accounts.md
++++ b/docs/reference/claude-accounts.md
+@@ -167,6 +167,7 @@ A smaller key's share counts as it is, since a share of one point is often less
+ A key active long enough whose sessions saw no rise caps the rate the next key gives at one point over its own active time,
+ so a quiet kind is not rated by what a busy one burned at other times.
+ An account with no rate admits up to `claude.pacing.fallback_cap` sessions, 2 by default.
++The cap lifts once the account's five-hour reading has reset since it was taken, since that window then starts afresh at 0 % used.
+ A window whose reading has reset reads fresh, and a window the account never reported never refuses.
+ 
+ Dobby starts a task's run only while an account admits it.
+diff --git a/internal/shuttleengine/claudeengine/accountreserve.go b/internal/shuttleengine/claudeengine/accountreserve.go
+index afff7a2fe..5043493f9 100644
+--- a/internal/shuttleengine/claudeengine/accountreserve.go
++++ b/internal/shuttleengine/claudeengine/accountreserve.go
+@@ -22,6 +22,7 @@ import (
+ // With pacing on, its five-hour window must forecast no more than the five-hour target with the session,
+ // and its seven-day window must be below its limit.
+ // While no rate is measured on it, the fallback cap holds it too.
++// The cap does not hold once its five-hour reading has reset since it was taken.
+ // The judgment and the reservation happen under one hold of the session ledger's lock.
+ // An admitted reservation replaces the worktree's earlier one that no launch took, and records the pick.
+ // Otherwise nothing is written, and the outcome names the account the order takes first with the reason it refuses.
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index 93f1c1d8b..7d57392aa 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -151,6 +151,8 @@
+ // The account's own rate needs only the minimum active time, and its rise under one point counts as one.
+ // A key with the minimum active time and no rise caps the rate taken in its place at one point over its own active time.
+ // An account with no rate admits sessions up to the fallback cap.
++// The cap lifts once the account's five-hour reading has reset since it was taken.
++// That window then starts afresh at 0% used.
+ // A window whose reading has reset reads fresh, and a window an account with readings never reported never binds.
+ // The candidates rank: a blocked account after every other, by its block's end;
+ // then an admitting one first, then the higher weighted total of the named factors, then the lower number.
+diff --git a/internal/shuttleengine/claudeengine/forecast.go b/internal/shuttleengine/claudeengine/forecast.go
+index 6e785d230..d1702dd33 100644
+--- a/internal/shuttleengine/claudeengine/forecast.go
++++ b/internal/shuttleengine/claudeengine/forecast.go
+@@ -220,6 +220,12 @@ func (f accountForecast) blocked(now time.Time) bool {
+ 	return f.usage.BlockedUntil.After(now)
+ }
+ 
++// fiveHourResetSinceRead reports whether the account holds a five-hour reading whose reset has passed at now.
++func (f accountForecast) fiveHourResetSinceRead(now time.Time) bool {
++	reading, read := f.usage.Windows[fiveHourWindow]
++	return read && !time.Unix(reading.ResetsAt, 0).After(now)
++}
++
+ // weekSpent reports whether the account's plan has a seven-day window and that window is at its limit.
+ func (f accountForecast) weekSpent() bool {
+ 	week := f.window(sevenDayWindow)
+@@ -268,8 +274,9 @@ func (f accountForecast) fitRefusal(session activeLaunch, expected time.Duration
+ // The seven-day horizon forecast refuses no session.
+ // A day may spend as much of the week as the five-hour windows let it.
+ // A seven-day window already at its limit does refuse.
+-// An account none of whose keys gives a rate has a further limit.
++// An account none of whose keys gives a rate has a further limit while it holds no five-hour reading whose reset passed.
+ // It admits a session only while its active launches and open reservations number fewer than the fallback cap.
++// A five-hour window that reset since its reading starts afresh at 0% used, so the forecast alone bounds it.
+ func (f accountForecast) refusal(session activeLaunch, pacing pacingSettings, now time.Time) string {
+ 	reason, _ := f.refusalUntil(session, pacing, now)
+ 	return reason
+@@ -302,7 +309,7 @@ func (f accountForecast) refusalUntil(session activeLaunch, pacing pacingSetting
+ 		week := f.window(sevenDayWindow)
+ 		return fmt.Sprintf("%s is at its limit, %s%% used", sevenDayWindow, percentText(week.used)), now.Add(week.resetsIn)
+ 	}
+-	if running := len(f.active) + len(f.reserved); !f.rated && running >= pacing.fallbackCap {
++	if running := len(f.active) + len(f.reserved); !f.rated && !f.fiveHourResetSinceRead(now) && running >= pacing.fallbackCap {
+ 		return fmt.Sprintf("no rate is measured on it yet, and %d sessions run or are reserved on it, the most an account without one takes", running), time.Time{}
+ 	}
+ 	return "", time.Time{}
+diff --git a/internal/shuttleengine/claudeengine/forecast_test.go b/internal/shuttleengine/claudeengine/forecast_test.go
+index 4659f72ed..45393f27c 100644
+--- a/internal/shuttleengine/claudeengine/forecast_test.go
++++ b/internal/shuttleengine/claudeengine/forecast_test.go
+@@ -139,7 +139,7 @@ func TestMeasureRates(t *testing.T) {
+ // The seven-day window refuses no session on its forecast, only once it is at its limit.
+ // A window's forecast reaches the shipped horizon, or its reset when that comes sooner.
+ // The burn counts active launches and open reservations.
+-// An account with no rate takes at most the fallback cap.
++// An account with no rate takes at most the fallback cap, unless its five-hour reading has reset since it was taken.
+ func TestAccountForecast_Refusal(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -217,6 +217,15 @@ func TestAccountForecast_Refusal(t *testing.T) {
+ 			name: "ARiseOfZeroUnderTheMinimumRefusesAThirdSession", usage: windowsRecord(fiveReset, five(10)), samples: noRise, active: 2,
+ 			wantRefusal: "no rate is measured",
+ 		},
++		{name: "AnAccountWithNoReadingAndNoRateRefusesAThirdSession", active: 2, wantRefusal: "no rate is measured"},
++		{
++			name: "AFiveHourReadingWhoseResetPassedLiftsTheCapOfAnAccountWithNoRate",
++			usage: usageRecord{Windows: map[string]usageWindow{
++				fiveHourWindow: {UsedPercentage: 40, ResetsAt: forecastNow.Add(-8 * time.Hour).Unix()},
++				sevenDayWindow: {UsedPercentage: 27, ResetsAt: weekReset.Unix()},
++			}},
++			active: 4, wantForecast: map[string]float64{fiveHourWindow: 0, sevenDayWindow: 27},
++		},
+ 		{name: "AFiveHourForecastAtTheTargetAdmits", usage: windowsRecord(fiveReset, five(95))},
+ 		{name: "NinetySixPercentWithNoRateRefuses", usage: windowsRecord(fiveReset, five(96)), wantRefusal: "five_hour forecasts 96% with the session, over the target of 95%"},
+ 		{name: "PacingOffAdmitsAll", usage: windowsRecord(fiveReset, five(95)), active: 2, pacingOff: true},
+diff --git a/internal/shuttleengine/claudeengine/pacing.go b/internal/shuttleengine/claudeengine/pacing.go
+index 9addf5b81..473162fa9 100644
+--- a/internal/shuttleengine/claudeengine/pacing.go
++++ b/internal/shuttleengine/claudeengine/pacing.go
+@@ -42,6 +42,7 @@ type PacingConfig struct {
+ 	// MinimumActiveTime is the least summed active time of a key's launches within the rate span for the key to give a rate.
+ 	MinimumActiveTime string `yaml:"minimum_active_time"`
+ 	// FallbackCap is the most active launches and open reservations an account with no measured rate admits.
++	// It does not hold an account whose five-hour reading has reset since it was taken.
+ 	FallbackCap int `yaml:"fallback_cap"`
+ 	// Horizon is how far ahead a window's forecast reaches, capped at the window's reset.
+ 	// Shorter than the five-hour window, it front-loads that window:
+diff --git a/internal/shuttleengine/claudeengine/template.yaml b/internal/shuttleengine/claudeengine/template.yaml
+index 4803e2d12..ab99dea79 100644
+--- a/internal/shuttleengine/claudeengine/template.yaml
++++ b/internal/shuttleengine/claudeengine/template.yaml
+@@ -24,7 +24,7 @@ pacing:  # the forecast that orders the auto pick of a Claude account and admits
+   five_hour_target: 95  # the percentage the five-hour window's forecast with one more session may not pass for an account to admit it; close to the limit, and it bounds the forecast over claude.pacing.horizon only, so sessions admitted early keep burning past it and can take the window to its limit before the reset; the seven-day horizon forecast refuses no session, but a seven-day window already at its limit does, and a launch whose expected session time is known is held to the seven-day limit to its end; above 0 and at most 100
+   rate_span: 1h  # how far back the measured rates reach, a Go duration of at most 24h, the age past which the samples are pruned
+   minimum_active_time: 15m  # the least summed active time a rate key's launches need within claude.pacing.rate_span to give a rate, keys tried by kind and model, then kind, then the whole account
+-  fallback_cap: 2  # the most active launches and open reservations an account admits while none of its keys gives a rate; at least 1
++  fallback_cap: 2  # the most active launches and open reservations an account admits while none of its keys gives a rate, lifted once its five-hour reading has reset since it was taken; at least 1
+   horizon: 1h  # how far ahead a window's forecast reaches, capped at the window's reset; short, so each five-hour window is spent from its start, since room left at its reset or when the machine goes off is lost, and its forecast reaches the reset only in its last hour; 5h spreads the burn evenly to the reset
+   weights:  # each pick factor's weight; every factor scores in points an hour, and the pick takes the admitting account with the highest weighted sum
+     weekly_spend: 1  # the weekly headroom the five-hour windows can still reach before the weekly reset, over the hours to that reset; headroom they cannot reach counts as lost
