@@ -1,0 +1,16 @@
+{
+  "slug": "ts-battencli",
+  "handle": "T10",
+  "title": "Fast tests for internal/battencli",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "4c02f204a82d463e0cb64d77c687c869b22c467a",
+  "landing_time": "2026-12-06T15:13:41Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
