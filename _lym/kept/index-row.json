@@ -1,0 +1,18 @@
+{
+  "slug": "arbiter-rulings-off-board",
+  "handle": "T1",
+  "title": "Arbiter rulings stay on the run, never as board notes",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a35c0681caa8ac6dd610bb1434646834e2ff80ef",
+  "landing_time": "2026-12-06T18:58:44Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
