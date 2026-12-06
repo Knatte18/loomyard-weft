@@ -1,0 +1,1159 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 50283fec5..106ece236 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -872,8 +872,13 @@ User-facing modules each get one `lym <module>` namespace:
+   The board status and the batten overview show the run's active implementer beside the row, as `Weave · Weaver` or `Weave · Webster`;
+   the shown implementer is display only, and every decision reads the row alone.
+   Under that row the batten overview lists the implementer's batches, the same way for both:
+-  how many are done and left, then each batch with its cards and whether it is done, running or waits,
+-  with how long it took or has run.
++  how many are done and left with the tokens they used,
++  then each batch with its card count, its cards and whether it is done, running or waits,
++  with how long it took or has run and its tokens.
++  Under each batch come the agents that worked on it, each with its state, time and tokens:
++  Weaver's attempts, and webster's forks and recoveries, with webster's master session on a line of its own.
++  Times come from the implementer's state file.
++  Tokens, fresh beside cache reads, come from the session transcripts, read every 30 seconds.
+   See [webster-spec.md](../contracts/specs/webster-spec.md) and [implementer-spec.md](../contracts/specs/implementer-spec.md), the contract every implementer of that row keeps.
+ - **planparser** — the sole parser of the on-disk flat card-list plan format (`_lym/plan/`, see [loom-plan-spec.md](../contracts/specs/loom-plan-spec.md));
+   no other package reads that tree directly,
+@@ -1973,7 +1978,8 @@ User-facing modules each get one `lym <module>` namespace:
+   It draws the dobby of its own worktree first, alive or not, as the lines `lym beam status` prints.
+   It draws each run it drives once, with its state, stage, time in stage and last pass.
+   Under a run whose child stands at the implementer row it draws how many batches are done and left,
+-  then each batch with its state, its time and its cards.
++  with the tokens they used, then each batch with its state, time, card count, tokens and cards,
++  and under it each agent that worked on it with its state, time and tokens.
+   It draws each released task it has not started with what the task waits on.
+   The stage cell carries the stage's entry number, such as `7. Land`.
+   A child stage under Run-Shed carries one like `6.5 Plan-Write`.
+diff --git a/internal/battencli/cli.go b/internal/battencli/cli.go
+index 6f62d9e80..bd8c9d60f 100644
+--- a/internal/battencli/cli.go
++++ b/internal/battencli/cli.go
+@@ -64,6 +64,8 @@
+ // For a dobby that is not running, it gives `lym beam start` as the way forward.
+ // It then has one line per run it drives that is not done, in slug order.
+ // Each run line carries the run's cells that `DobbyRunCells` reads, then its pass cell.
++// A run whose child stands at the implementer row lists that row's batches under its line (overviewweave.go).
++// Each batch lists its agents with their times and tokens.
+ // The pass cell is a pass in flight while the driver lock is held, else the minutes since the last pass exited.
+ // The line then adds a full pass owed, an owner elsewhere and a failing count, from the dobby's state record.
+ // It also has one line per released task it has not started.
+diff --git a/internal/battencli/overview.go b/internal/battencli/overview.go
+index 0696ef656..5bbca1b46 100644
+--- a/internal/battencli/overview.go
++++ b/internal/battencli/overview.go
+@@ -2,6 +2,7 @@
+ // The window draws the cells of each run a dobby drives:
+ // the dobby's lines (overviewdobby.go), the machine's Claude accounts (overviewaccounts.go),
+ // and the orch lines of the beam and of every beam below it (overvieworch.go).
++// The dobby's lines carry the implementer row's batches and agents (overviewweave.go).
+ 
+ package battencli
+ 
+@@ -33,7 +34,10 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ 	"github.com/Knatte18/loomyard/internal/statuspane"
++	"github.com/Knatte18/loomyard/internal/weaverengine"
++	"github.com/Knatte18/loomyard/internal/websterengine"
+ )
+ 
+ const (
+@@ -54,6 +58,10 @@ const (
+ 	// overviewBatchCountFormat is the first batch line of a run at the implementer row;
+ 	// it takes the done batches, all batches and the batches left.
+ 	overviewBatchCountFormat = "batches: %d of %d done, %d left"
++	// overviewTokensFormat is a known token cell; it takes the fresh tokens and the cache reads.
++	overviewTokensFormat = "%s fresh, %s cached"
++	// overviewAgentIndent sets a batch's agent lines in under the batch's line.
++	overviewAgentIndent = "    "
+ 	// overviewBatchWaits is the state of a batch not begun yet.
+ 	overviewBatchWaits = "waits"
+ 	// overviewBatchAsksParent is the state of a batch that waits on an answer from the run's parent.
+@@ -83,9 +91,9 @@ type overviewRun struct {
+ 	// ChildImplementer is the name of the child's active implementer while the child stands at the implementer row;
+ 	// empty at every other row.
+ 	ChildImplementer string
+-	// ChildBatches is the progress of the active implementer's batches while the child stands at the implementer row;
+-	// empty at every other row and before the implementer records its batches.
+-	ChildBatches []runplan.BatchProgress
++	// ChildWeave is the active implementer's batches and agents while the child stands at the implementer row;
++	// empty at every other row, and its batches empty before the implementer records them.
++	ChildWeave childWeave
+ }
+ 
+ // RunCells is what a dobby's lines draw of one run between its slug and its pass cell.
+@@ -104,8 +112,10 @@ type RunCells struct {
+ 	// the push with its last error, or the tip with the machine that owes it.
+ 	// It is empty when the run waits on neither.
+ 	Owes string
+-	// Batches is drawn under the run while its child stands at the implementer row with batches recorded:
+-	// how many batches are done and left, then one line per batch with its number, state and cards.
++	// Batches is drawn under the run while its child stands at the implementer row with batches recorded.
++	// Its first line says how many batches are done and left, with the tokens they used.
++	// Webster's master session follows.
++	// Then each batch takes a line with its number, state, card count, tokens and cards, followed by its agents.
+ 	// It is empty otherwise.
+ 	Batches []string
+ }
+@@ -133,8 +143,8 @@ func overviewRunCells(run overviewRun, now time.Time) RunCells {
+ 			if childStarted, ok := lastEntryEnd(run.Child.Status); ok {
+ 				stageStarted = childStarted
+ 			}
+-			if len(run.ChildBatches) > 0 {
+-				batches = overviewBatchLines(run.ChildBatches, run.Child.Status.State, now)
++			if len(run.ChildWeave.Batches) > 0 {
++				batches = overviewBatchLines(run.ChildWeave, run.Child.Status.State, now)
+ 			}
+ 		}
+ 	}
+@@ -148,27 +158,131 @@ func overviewRunCells(run overviewRun, now time.Time) RunCells {
+ 	return RunCells{State: state, Stage: stage, InStage: overviewSince(stageStarted, now), Batches: batches}
+ }
+ 
+-// overviewBatchLines draws the batches of the implementer row at now, childState being the shed state of the child's row:
+-// how many are done and left, then one line per batch with its number, its state and its cards.
++// overviewBatchLines draws the batches of the implementer row at now, childState being the shed state of the child's row.
++// The first line says how many are done and left.
++// It adds the tokens the batches and the master session used when any is known.
++// Webster's master session follows on a line of its own.
++// Then each batch takes a line with its number, state, card count, tokens and cards.
++// Each of its agents takes a line under it, and the batch's tokens are its agents' sum.
+ // A batch is left until it is done, so a failed batch awaiting its retry counts as left.
+-func overviewBatchLines(batches []runplan.BatchProgress, childState shedengine.State, now time.Time) []string {
+-	done, stateWidth := 0, 0
+-	states := make([]string, len(batches))
+-	for i, batch := range batches {
++func overviewBatchLines(weave childWeave, childState shedengine.State, now time.Time) []string {
++	done := 0
++	var total weaveTokens
++	var agentRows [][]string
++	if weave.Master != nil {
++		total = total.plus(weave.Master.Tokens)
++		agentRows = append(agentRows, overviewAgentCells(*weave.Master, childState, now))
++	}
++	batchRows := make([][]string, len(weave.Batches))
++	for i, batch := range weave.Batches {
+ 		if batch.Terminal && batch.Status == runplan.DigestStatusDone {
+ 			done++
+ 		}
+-		states[i] = overviewBatchState(batch, childState, now)
+-		stateWidth = max(stateWidth, len([]rune(states[i])))
++		var tokens weaveTokens
++		for _, agent := range weave.Agents[batch.Number] {
++			tokens = tokens.plus(agent.Tokens)
++			agentRows = append(agentRows, overviewAgentCells(agent, childState, now))
++		}
++		total = total.plus(tokens)
++		batchRows[i] = []string{
++			fmt.Sprintf("%02d", batch.Number), overviewBatchState(batch, childState, now),
++			overviewCardCount(len(batch.Cards)), overviewTokenCell(tokens), strings.Join(batch.Cards, ", "),
++		}
++	}
++
++	count := fmt.Sprintf(overviewBatchCountFormat, done, len(weave.Batches), len(weave.Batches)-done)
++	if total.Known {
++		count += "; " + overviewTokenCell(total)
++	}
++	lines := []string{count}
++	batchWidths, agentWidths := columnWidths(batchRows), columnWidths(agentRows)
++	next := 0
++	if weave.Master != nil {
++		lines = append(lines, alignedLine(agentRows[0], agentWidths))
++		next = 1
+ 	}
+-	lines := []string{fmt.Sprintf(overviewBatchCountFormat, done, len(batches), len(batches)-done)}
+-	for i, batch := range batches {
+-		cells := []string{fmt.Sprintf("%02d", batch.Number), padRight(states[i], stateWidth), strings.Join(batch.Cards, ", ")}
+-		lines = append(lines, strings.Join(cells, overviewColumnGap))
++	for i, batch := range weave.Batches {
++		lines = append(lines, alignedLine(batchRows[i], batchWidths))
++		for range weave.Agents[batch.Number] {
++			lines = append(lines, overviewAgentIndent+alignedLine(agentRows[next], agentWidths))
++			next++
++		}
+ 	}
+ 	return lines
+ }
+ 
++// overviewAgentCells words one agent's label, state and tokens at now.
++// childState is the shed state of the child's row.
++// An agent with an outcome shows it with its time from start to its newest activity.
++// One with none shows as running with its time so far while the child's row runs, and as stopped otherwise.
++// A time that cannot be read leaves the duration out.
++func overviewAgentCells(agent weaveAgent, childState shedengine.State, now time.Time) []string {
++	var state string
++	switch {
++	case agent.Outcome != "":
++		state = withBatchDuration(agent.Outcome, agent.Start, agent.Last)
++	case childState != shedengine.StateRunning:
++		state = withBatchDuration(overviewBatchStopped, agent.Start, agent.Last)
++	default:
++		state = withBatchDuration(overviewBatchRunning, agent.Start, now)
++	}
++	return []string{agent.Label, state, overviewTokenCell(agent.Tokens)}
++}
++
++// overviewCardCount words a batch's number of cards.
++func overviewCardCount(cards int) string {
++	if cards == 1 {
++		return "1 card"
++	}
++	return fmt.Sprintf("%d cards", cards)
++}
++
++// overviewTokenCell words tokens as fresh tokens and cache reads, and overviewUnknown when they are unknown.
++func overviewTokenCell(tokens weaveTokens) string {
++	if !tokens.Known {
++		return overviewUnknown
++	}
++	return fmt.Sprintf(overviewTokensFormat, overviewTokenCount(tokens.Fresh), overviewTokenCount(tokens.CacheRead))
++}
++
++// overviewTokenCount renders a token count: the plain number under a thousand, and thousands rounded down with a `k`.
++// From a million on it renders millions to one decimal with an `M`.
++func overviewTokenCount(n int64) string {
++	switch {
++	case n < 1000:
++		return fmt.Sprint(n)
++	case n < 1_000_000:
++		return fmt.Sprintf("%dk", n/1000)
++	}
++	return fmt.Sprintf("%.1fM", float64(n)/1_000_000)
++}
++
++// columnWidths returns the widest cell of each column of rows, in runes.
++func columnWidths(rows [][]string) []int {
++	var widths []int
++	for _, row := range rows {
++		for i, cell := range row {
++			if i == len(widths) {
++				widths = append(widths, 0)
++			}
++			widths[i] = max(widths[i], len([]rune(cell)))
++		}
++	}
++	return widths
++}
++
++// alignedLine joins cells with the column gap, each cell but the last padded to its column's width.
++func alignedLine(cells []string, widths []int) string {
++	padded := make([]string, len(cells))
++	for i, cell := range cells {
++		padded[i] = cell
++		if i < len(cells)-1 {
++			padded[i] = padRight(cell, widths[i])
++		}
++	}
++	return strings.Join(padded, overviewColumnGap)
++}
++
+ // overviewBatchState words the state of batch at now, childState being the shed state of the child's row.
+ // A terminal batch shows its status and how long it took, and a running one how long it has run.
+ // A begun batch that is not terminal shows as stopped while the child's row does not run.
+@@ -289,9 +403,11 @@ type DobbyRunCells struct {
+ 	childStatus func(slug string) (string, error)
+ 	// childPair returns the task worktree location of slug; a test replaces it.
+ 	childPair func(slug string) (*lymcwd.Location, error)
+-	// childImplementer returns the name of the active implementer of the task worktree of slug and its batches' progress;
+-	// a test replaces it.
+-	childImplementer func(slug string) (string, []runplan.BatchProgress)
++	// childImplementer returns the name, batches and agents of the active implementer of the task worktree of slug at now.
++	// A test replaces it.
++	childImplementer func(slug string, now time.Time) (string, childWeave)
++	// sessions reads the agents' tokens and spans from their transcripts; nil leaves the agents out.
++	sessions *weaveSessions
+ 
+ 	battenCaches map[string]*statuspane.StatusCache
+ 	childCaches  map[string]*statuspane.StatusCache
+@@ -358,7 +474,7 @@ func (r *DobbyRunCells) Of(runs []dobbyengine.ViewRun, now time.Time) map[string
+ 	}
+ 	cells := make(map[string]RunCells, len(runs))
+ 	for _, viewRun := range runs {
+-		run := r.poll(viewRun.Slug)
++		run := r.poll(viewRun.Slug, now)
+ 		if entry, covered := record.Covering(viewRun.Slug); covered {
+ 			run.PausedAt = entry.PausedAt
+ 		}
+@@ -397,21 +513,47 @@ func (r *DobbyRunCells) resolveChildStatus(slug string) (string, error) {
+ 	return shedrun.StatusFile(pair, shedrun.SelfRunID), nil
+ }
+ 
+-// resolveChildImplementer returns the name of the active implementer of the task worktree of slug,
+-// and the progress of the batches its state file records.
+-// Both are empty when the worktree does not resolve, and the progress is empty when the state file does not load.
++// resolveChildImplementer returns the name of the active implementer of the task worktree of slug at now.
++// It adds the batches the implementer's state file records, and each batch's agents when r reads sessions.
++// Under Weaver the agents are the batch attempts, and under webster the forks and recoveries with the master session.
++// All are empty when the worktree does not resolve.
++// The batches and agents are empty when the state file does not load.
+ // A seam refusal shows the setting's implementer, with that implementer's batches, and is logged.
+-func (r *DobbyRunCells) resolveChildImplementer(slug string) (string, []runplan.BatchProgress) {
++func (r *DobbyRunCells) resolveChildImplementer(slug string, now time.Time) (string, childWeave) {
+ 	pair, err := r.childPair(slug)
+ 	if err != nil {
+ 		logger.Debug("batten: resolving a task worktree for the overview's implementer failed", "slug", slug, "err", err)
+-		return "", nil
++		return "", childWeave{}
+ 	}
+ 	implementer, runState, fallbackReason := pairImplementer(pair)
+ 	if fallbackReason != "" {
+ 		logger.Debug("batten: the overview shows the setting's implementer, the active one is unreadable", "slug", slug, "reason", fallbackReason)
+ 	}
+-	return implementer.Title(), runplan.Progress(runState)
++	weave := childWeave{Batches: runplan.Progress(runState)}
++	if r.sessions == nil || runState == nil {
++		return implementer.Title(), weave
++	}
++	dirs := []string{pair.WorktreePath()}
++	if anchor := pair.AnchorPath(); anchor != dirs[0] {
++		dirs = append(dirs, anchor)
++	}
++	runDir, scratchDir := weaverengine.RunDirs(implementer, pair.AnchorPath())
++	if implementer == weaverengine.ImplementerWeaver {
++		st, err := weaverengine.LoadState(runDir, scratchDir)
++		if err != nil || st == nil {
++			logger.Debug("batten: reading Weaver's state for the overview's agents failed", "slug", slug, "err", err)
++			return implementer.Title(), weave
++		}
++		weave.Agents = weaverAgents(st.Attempts, r.sessions.read(dirs, weaverLive(st.Attempts), now))
++		return implementer.Title(), weave
++	}
++	st, err := websterengine.LoadState(runDir, scratchDir)
++	if err != nil || st == nil {
++		logger.Debug("batten: reading webster's state for the overview's agents failed", "slug", slug, "err", err)
++		return implementer.Title(), weave
++	}
++	weave.Agents, weave.Master = websterAgents(st, r.sessions.read(dirs, websterLive(st), now))
++	return implementer.Title(), weave
+ }
+ 
+ // resolveChildRecipe returns the recipe the seed of the task worktree of slug names, empty when the seed is absent.
+@@ -433,11 +575,11 @@ func (r *DobbyRunCells) resolveChildRecipe(slug string) (string, error) {
+ 	return seed.Recipe, nil
+ }
+ 
+-// poll builds the overviewRun of slug from its seed and from batten's status.
++// poll builds the overviewRun of slug at now from its seed and from batten's status.
+ // While batten's current producer is `battenrecipe.NameRunShed`, it adds the child's status and recipe,
+-// and the child's implementer and its batches while the child stands at the implementer row.
++// and the child's implementer with its batches and agents while the child stands at the implementer row.
+ // Otherwise it drops the cached child pair and recipe.
+-func (r *DobbyRunCells) poll(slug string) overviewRun {
++func (r *DobbyRunCells) poll(slug string, now time.Time) overviewRun {
+ 	run := overviewRun{Slug: slug}
+ 
+ 	seed, cached := r.seeds[slug]
+@@ -471,7 +613,7 @@ func (r *DobbyRunCells) poll(slug string) overviewRun {
+ 			run.Child = cacheFor(r.childCaches, slug).Poll(path)
+ 		}
+ 		if run.Child.Found && run.Child.Status.CurrentProducer == loomshed.NameWeave {
+-			run.ChildImplementer, run.ChildBatches = r.childImplementer(slug)
++			run.ChildImplementer, run.ChildWeave = r.childImplementer(slug, now)
+ 		}
+ 		recipe, err := r.resolveChildRecipe(slug)
+ 		if err != nil {
+@@ -684,8 +826,12 @@ First comes the worktree's dobby: whether it is alive, its ` + maxRunsName() + `
+ run it drives with its state, stage, time in the stage and last pass, and each
+ released task it has not started with what the task waits on; a run that asks
+ for a landing notice shows ` + dobbyLandNotice + `. A run at the implementer
+-row lists its batches under it: how many are done and left, then each batch
+-with its state, its time and its cards. Below it come the hub's Claude
++row lists its batches under it: how many are done and left with the tokens
++they used, webster's master session with its time and tokens, then each batch
++with its state, its time, its card count, its tokens and its cards, and under
++it each agent that worked on it with its state, time and tokens. Tokens show
++as fresh tokens and cache reads, read from the session transcripts every 30
++seconds. Below it come the hub's Claude
+ accounts registered on this machine, each named by its letters and number, such as
+ A, B [1], with each usage window's use, reset, reading age and forecast, a
+ window the account's plan lacks named absent, a reading older than its window
+@@ -739,6 +885,7 @@ probes locks for an instant, and runs from the prime and from any beam.`,
+ 				logger.Warn("batten: the overview cannot place its worktree's dobby and draws no dobby section", "worktree", worktree, "err", err)
+ 			} else {
+ 				cells := NewDobbyRunCells(prime, pauseGeom.RecordPath)
++				cells.sessions = newWeaveSessions(shuttleengines.RecordReaders(fabricengine.ConfigDirs(prime)))
+ 				source.dobby = func(now time.Time) []string { return overviewDobbyLines(reader, cells, now) }
+ 			}
+ 			pane := statuspane.Pane{
+diff --git a/internal/battencli/overview_test.go b/internal/battencli/overview_test.go
+index b63f3ef58..da09cb0c2 100644
+--- a/internal/battencli/overview_test.go
++++ b/internal/battencli/overview_test.go
+@@ -117,41 +117,65 @@ func TestOverviewRunCells(t *testing.T) {
+ 			want: RunCells{State: "running", Stage: "6.17 Weave · Weaver", InStage: "30m"},
+ 		},
+ 		{
+-			name: "a child at the implementer row lists its batches with their state, time and cards after the count left",
++			name: "a child at the implementer row lists its batches with their state, time, card count, tokens and agents after the count left",
+ 			run: overviewRun{
+ 				StartedAt: minutesAgo(100), Recipe: shedrun.RecipeBatten, ChildRecipe: shedrun.RecipeTapestry, ChildImplementer: "Weaver",
+ 				Batten: foundStatus(shedengine.StateRunning, battenrecipe.NameRunShed, shedengine.HistoryEntry{At: stamp(minutesAgo(90))}),
+ 				Child:  foundStatus(shedengine.StateRunning, "Weave", shedengine.HistoryEntry{At: stamp(minutesAgo(60))}),
+-				ChildBatches: []runplan.BatchProgress{
+-					{Number: 1, Cards: []string{"01-a", "02-b"}, Begun: true, Terminal: true, Status: "done", BegunAt: minutesAgo(50), EndedAt: minutesAgo(36)},
+-					{Number: 3, Cards: []string{"03-c"}, Begun: true, BegunAt: minutesAgo(20)},
+-					{Number: 4, Cards: []string{"04-d"}, Begun: true, Status: "waiting", BegunAt: minutesAgo(10)},
+-					{Number: 5, Cards: []string{"05-e"}},
++				ChildWeave: childWeave{
++					Batches: []runplan.BatchProgress{
++						{Number: 1, Cards: []string{"01-a", "02-b"}, Begun: true, Terminal: true, Status: "done", BegunAt: minutesAgo(50), EndedAt: minutesAgo(36)},
++						{Number: 3, Cards: []string{"03-c"}, Begun: true, BegunAt: minutesAgo(20)},
++						{Number: 4, Cards: []string{"04-d"}, Begun: true, Status: "waiting", BegunAt: minutesAgo(10)},
++						{Number: 5, Cards: []string{"05-e"}},
++					},
++					Agents: map[int][]weaveAgent{
++						1: {
++							{Label: "attempt 1, rung 1", Outcome: "failed", Start: minutesAgo(50), Last: minutesAgo(44), Tokens: weaveTokens{Known: true, Fresh: 120000, CacheRead: 1500000}},
++							{Label: "attempt 2, rung 2", Outcome: "done", Start: minutesAgo(44), Last: minutesAgo(36), Tokens: weaveTokens{Known: true, Fresh: 292500, CacheRead: 2000000}},
++						},
++						3: {{Label: "attempt 1, rung 1", Start: minutesAgo(20), Tokens: weaveTokens{Known: true, Fresh: 80000}}},
++					},
+ 				},
+ 			},
+ 			want: RunCells{State: "running", Stage: "6.17 Weave · Weaver", InStage: "1h00m", Batches: []string{
+-				"batches: 1 of 4 done, 3 left",
+-				"01  done 14m         01-a, 02-b",
+-				"03  running 20m      03-c",
+-				"04  asks the parent  04-d",
+-				"05  waits            05-e",
++				"batches: 1 of 4 done, 3 left; 492k fresh, 3.5M cached",
++				"01  done 14m         2 cards  412k fresh, 3.5M cached  01-a, 02-b",
++				"    attempt 1, rung 1  failed 6m    120k fresh, 1.5M cached",
++				"    attempt 2, rung 2  done 8m      292k fresh, 2.0M cached",
++				"03  running 20m      1 card   80k fresh, 0 cached      03-c",
++				"    attempt 1, rung 1  running 20m  80k fresh, 0 cached",
++				"04  asks the parent  1 card   -                        04-d",
++				"05  waits            1 card   -                        05-e",
+ 			}},
+ 		},
+ 		{
+-			name: "a begun batch of a child row that does not run is stopped, and a failed batch is left",
++			name: "a child row that does not run shows begun batches and open agents stopped, a failed batch left, and webster's master first",
+ 			run: overviewRun{
+ 				StartedAt: minutesAgo(100), Recipe: shedrun.RecipeBatten, ChildRecipe: shedrun.RecipeTapestry, ChildImplementer: "Webster",
+ 				Batten: foundStatus(shedengine.StateRunning, battenrecipe.NameRunShed, shedengine.HistoryEntry{At: stamp(minutesAgo(90))}),
+ 				Child:  foundStatus(shedengine.StateBlocked, "Weave", shedengine.HistoryEntry{At: stamp(minutesAgo(30))}),
+-				ChildBatches: []runplan.BatchProgress{
+-					{Number: 1, Cards: []string{"01-a"}, Begun: true, Terminal: true, Status: "failed", BegunAt: minutesAgo(50)},
+-					{Number: 3, Cards: []string{"03-c"}, Begun: true, BegunAt: minutesAgo(20)},
++				ChildWeave: childWeave{
++					Batches: []runplan.BatchProgress{
++						{Number: 1, Cards: []string{"01-a"}, Begun: true, Terminal: true, Status: "failed", BegunAt: minutesAgo(50)},
++						{Number: 3, Cards: []string{"03-c"}, Begun: true, BegunAt: minutesAgo(20)},
++					},
++					Agents: map[int][]weaveAgent{
++						1: {
++							{Label: "fork 1", Outcome: "failed", Start: minutesAgo(50), Last: minutesAgo(40), Tokens: weaveTokens{Known: true, Fresh: 50000, CacheRead: 400000}},
++							{Label: "recovery 1", Start: minutesAgo(30), Last: minutesAgo(21)},
++						},
++					},
++					Master: &weaveAgent{Label: "master", Start: minutesAgo(90), Last: minutesAgo(25), Tokens: weaveTokens{Known: true, Fresh: 300000, CacheRead: 2000000}},
+ 				},
+ 			},
+ 			want: RunCells{State: "running", Stage: "6.17 Weave · Webster", InStage: "30m", Batches: []string{
+-				"batches: 0 of 2 done, 2 left",
+-				"01  failed   01-a",
+-				"03  stopped  03-c",
++				"batches: 0 of 2 done, 2 left; 350k fresh, 2.4M cached",
++				"master      stopped 1h05m  300k fresh, 2.0M cached",
++				"01  failed   1 card  50k fresh, 400k cached  01-a",
++				"    fork 1      failed 10m     50k fresh, 400k cached",
++				"    recovery 1  stopped 9m     -",
++				"03  stopped  1 card  -                       03-c",
+ 			}},
+ 		},
+ 		{
+diff --git a/internal/battencli/overviewweave.go b/internal/battencli/overviewweave.go
+new file mode 100644
+index 000000000..aaba7bba0
+--- /dev/null
++++ b/internal/battencli/overviewweave.go
+@@ -0,0 +1,449 @@
++// overviewweave.go gathers the agents of the implementer row for the runs overview:
++// which session worked on which batch, how long it ran and the tokens it used.
++// The times come from the implementer's state file, and the tokens and spans come from the session transcripts.
++// A weaveSessions reads those at most once per refresh interval per task worktree.
++
++package battencli
++
++import (
++	"fmt"
++	"maps"
++	"path"
++	"path/filepath"
++	"slices"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/runplan"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/weaverengine"
++	"github.com/Knatte18/loomyard/internal/websterengine"
++)
++
++const (
++	// weaveRefresh is how long the overview draws one read of a task worktree's transcripts before it reads them again.
++	weaveRefresh = 30 * time.Second
++	// weaveMasterLabel names webster's long-lived master session on its own line.
++	weaveMasterLabel = "master"
++	// weaveAttemptFormat labels a Weaver batch attempt; it takes the attempt number and its ladder rung.
++	weaveAttemptFormat = "attempt %d, rung %d"
++	// weaveForkFormat labels a fork of webster's master session that built a batch; it takes the fork's number in the batch.
++	weaveForkFormat = "fork %d"
++	// weaveRecoveryFormat labels a cold recovery session of a webster batch; it takes the recovery's number in the batch.
++	weaveRecoveryFormat = "recovery %d"
++	// websterRecoveryKind is the batch record kind of a batch whose latest attempt is a cold recovery strand.
++	websterRecoveryKind = "recovery"
++)
++
++// weaveTokens is what one or more sessions used: fresh tokens, the input, cache writes and output, and cache reads.
++// The zero value is unknown.
++type weaveTokens struct {
++	Known     bool
++	Fresh     int64
++	CacheRead int64
++}
++
++// plus returns the sum of t and other; an unknown side adds nothing.
++func (t weaveTokens) plus(other weaveTokens) weaveTokens {
++	if !other.Known {
++		return t
++	}
++	return weaveTokens{Known: true, Fresh: t.Fresh + other.Fresh, CacheRead: t.CacheRead + other.CacheRead}
++}
++
++// transcriptFigures is what the overview takes from one transcript: its name, its span and its tokens.
++type transcriptFigures struct {
++	// ID is the transcript's stable name: the session id for a session's own transcript, the file name for a fork's.
++	ID string
++	// Name is the strand name lym last set on the session, empty when none.
++	Name string
++	// Started and Last are the transcript's first and newest recorded times, zero when none reads.
++	Started, Last time.Time
++	Tokens        weaveTokens
++}
++
++// sessionFigures is one session's own transcript and its forks.
++type sessionFigures struct {
++	Main  transcriptFigures
++	Forks []transcriptFigures
++}
++
++// all returns the tokens of the session and every fork.
++func (s sessionFigures) all() weaveTokens {
++	tokens := s.Main.Tokens
++	for _, fork := range s.Forks {
++		tokens = tokens.plus(fork.Tokens)
++	}
++	return tokens
++}
++
++// sessionFiguresOf reads the figures of a session read: the session id is its transcript's name without the extension.
++func sessionFiguresOf(read shuttleengine.SessionRead) sessionFigures {
++	figures := sessionFigures{Main: transcriptFiguresOf(read.Main)}
++	figures.Main.ID = strings.TrimSuffix(read.Main.ID, path.Ext(read.Main.ID))
++	for _, fork := range read.Forks {
++		figures.Forks = append(figures.Forks, transcriptFiguresOf(fork))
++	}
++	return figures
++}
++
++// transcriptFiguresOf sums the usage of every message of read, and spans it from its start to its newest entry.
++// A transcript with no message carrying usage has unknown tokens.
++func transcriptFiguresOf(read shuttleengine.TranscriptRead) transcriptFigures {
++	figures := transcriptFigures{ID: read.ID, Name: read.Name, Started: read.Started, Last: read.Started}
++	for _, entry := range read.Entries {
++		if entry.At.After(figures.Last) {
++			figures.Last = entry.At
++		}
++		if entry.Usage == nil {
++			continue
++		}
++		usage := *entry.Usage
++		figures.Tokens.Known = true
++		figures.Tokens.Fresh += int64(usage.Input + usage.CacheWrite + usage.Output)
++		figures.Tokens.CacheRead += int64(usage.CacheRead)
++	}
++	return figures
++}
++
++// weaveAgent is one agent session of the implementer row.
++type weaveAgent struct {
++	Label string
++	// Outcome is how the agent ended, empty while it has not.
++	Outcome string
++	// Start is when it began, and Last its newest recorded activity; each is zero when unknown.
++	Start, Last time.Time
++	Tokens      weaveTokens
++}
++
++// childWeave is what the overview draws of a child at the implementer row.
++type childWeave struct {
++	// Batches is the progress of the active implementer's batches, empty before it records any.
++	Batches []runplan.BatchProgress
++	// Agents holds each batch's agents by batch number, in the order they began.
++	Agents map[int][]weaveAgent
++	// Master is webster's master session, nil under Weaver and before the session's transcript is found.
++	Master *weaveAgent
++}
++
++// weaverAgents returns the agents of each batch of a Weaver run: one per attempt, in attempt order.
++// A strand name is reused once no strand holds it.
++// An attempt's session is therefore the one with its strand name that started in the attempt's own window.
++// The window runs from the attempt's start up to the start of the next attempt.
++// No session serves two attempts, and an attempt's tokens count its session's forks.
++// An attempt with no session found keeps its start time alone.
++func weaverAgents(attempts []*weaverengine.AttemptState, sessions []sessionFigures) map[int][]weaveAgent {
++	used := make([]bool, len(sessions))
++	agents := map[int][]weaveAgent{}
++	for i, attempt := range attempts {
++		agent := weaveAgent{
++			Label:   fmt.Sprintf(weaveAttemptFormat, attempt.Number, attempt.Rung),
++			Outcome: attempt.Outcome,
++			Start:   parseOverviewStamp(attempt.BeganAt),
++		}
++		var until time.Time
++		if i+1 < len(attempts) {
++			until = parseOverviewStamp(attempts[i+1].BeganAt)
++		}
++		if found := attemptSession(sessions, used, attempt.StrandName, agent.Start, until); found >= 0 {
++			used[found] = true
++			session := sessions[found]
++			agent.Last, agent.Tokens = session.Main.Last, session.all()
++			if agent.Start.IsZero() {
++				agent.Start = session.Main.Started
++			}
++		}
++		agents[attempt.Batch] = append(agents[attempt.Batch], agent)
++	}
++	return agents
++}
++
++// attemptSession returns the index of the earliest-started unused session named name within a window.
++// The window opens at from and, when until is not zero, closes before until.
++// It returns -1 when none fits, and always for an empty name.
++func attemptSession(sessions []sessionFigures, used []bool, name string, from, until time.Time) int {
++	if name == "" {
++		return -1
++	}
++	found := -1
++	for i, session := range sessions {
++		started := session.Main.Started
++		if used[i] || session.Main.Name != name || started.Before(from) || (!until.IsZero() && !started.Before(until)) {
++			continue
++		}
++		if found < 0 || started.Before(sessions[found].Main.Started) {
++			found = i
++		}
++	}
++	return found
++}
++
++// weaverLive returns the strand names of the attempts that have not ended, whose sessions may still be growing.
++func weaverLive(attempts []*weaverengine.AttemptState) []string {
++	var live []string
++	for _, attempt := range attempts {
++		if attempt.Outcome == "" && attempt.StrandName != "" {
++			live = append(live, attempt.StrandName)
++		}
++	}
++	return live
++}
++
++// websterAgents returns the agents of each batch of a webster run and its master session.
++// A batch's forks are the master forks its record attributes to it.
++// A fork no batch holds yet belongs to the current batch.
++// A batch's recoveries are the sessions its record lists.
++// The master's tokens are its own and those of each earlier master of the run.
++// Its forks are left out, since each fork counts under its batch.
++// The master is nil when its session's transcript is not found.
++func websterAgents(st *websterengine.State, sessions []sessionFigures) (map[int][]weaveAgent, *weaveAgent) {
++	byID := map[string]sessionFigures{}
++	for _, session := range sessions {
++		byID[session.Main.ID] = session
++	}
++	agents := map[int][]weaveAgent{}
++	for _, number := range slices.Sorted(maps.Keys(st.Batches)) {
++		batch := st.Batches[number]
++		if batch == nil {
++			continue
++		}
++		if batchAgents := agentsOfBatch(batch, sessions, byID); len(batchAgents) > 0 {
++			agents[number] = batchAgents
++		}
++	}
++
++	master, ok := byID[st.MasterSessionID]
++	if !ok || st.MasterSessionID == "" {
++		return agents, nil
++	}
++	if current := st.Batches[st.CurrentBatch]; current != nil && !current.Terminal {
++		seen := map[string]bool{}
++		for _, transcript := range st.SeenForkTranscripts {
++			seen[filepath.Base(transcript)] = true
++		}
++		number := len(current.ForkTranscripts)
++		for _, fork := range master.Forks {
++			if seen[fork.ID] {
++				continue
++			}
++			number++
++			agents[st.CurrentBatch] = append(agents[st.CurrentBatch], weaveAgent{
++				Label: fmt.Sprintf(weaveForkFormat, number), Start: fork.Started, Last: fork.Last, Tokens: fork.Tokens,
++			})
++		}
++	}
++	return agents, masterAgent(st, master, byID)
++}
++
++// websterLive returns the ids of the sessions that may still be growing: the master and each running recovery.
++func websterLive(st *websterengine.State) []string {
++	live := []string{st.MasterSessionID}
++	for _, batch := range st.Batches {
++		if batch != nil && batch.Kind == websterRecoveryKind && !batch.Terminal && len(batch.RecoverySessions) > 0 {
++			live = append(live, batch.RecoverySessions[len(batch.RecoverySessions)-1])
++		}
++	}
++	return live
++}
++
++// agentsOfBatch returns the agents of batch in the order they began.
++// They are its fork transcripts, each found by file name among the forks of every session, and its recovery sessions.
++// When any agent's start is unknown the batch keeps record order, its forks before its recoveries.
++// The agent that began last carries the batch's terminal status, and runs on while a recovery batch is not terminal.
++// Every other agent has ended.
++func agentsOfBatch(batch *runplan.BatchState, sessions []sessionFigures, byID map[string]sessionFigures) []weaveAgent {
++	var agents []weaveAgent
++	for i, transcript := range batch.ForkTranscripts {
++		agent := weaveAgent{Label: fmt.Sprintf(weaveForkFormat, i+1)}
++		for _, session := range sessions {
++			if fork, ok := forkNamed(session.Forks, filepath.Base(transcript)); ok {
++				agent.Start, agent.Last, agent.Tokens = fork.Started, fork.Last, fork.Tokens
++				break
++			}
++		}
++		agents = append(agents, agent)
++	}
++	for i, id := range batch.RecoverySessions {
++		agent := weaveAgent{Label: fmt.Sprintf(weaveRecoveryFormat, i+1)}
++		if session, ok := byID[id]; ok {
++			agent.Start, agent.Last, agent.Tokens = session.Main.Started, session.Main.Last, session.all()
++		}
++		agents = append(agents, agent)
++	}
++	if len(agents) == 0 {
++		return nil
++	}
++	if !slices.ContainsFunc(agents, func(agent weaveAgent) bool { return agent.Start.IsZero() }) {
++		slices.SortStableFunc(agents, func(a, b weaveAgent) int { return a.Start.Compare(b.Start) })
++	}
++	for i := range agents {
++		agents[i].Outcome = weaveAgentEnded
++	}
++	last := &agents[len(agents)-1]
++	switch {
++	case batch.Terminal:
++		last.Outcome = batch.Status
++	case batch.Kind == websterRecoveryKind:
++		last.Outcome = ""
++	}
++	return agents
++}
++
++// masterAgent returns the master session's line: master's figures plus each earlier master of the run.
++// An earlier master is a session some batch record names as the one that opened it, other than master and a recovery.
++// Each counts its own tokens, and the line starts at the earliest start among them.
++func masterAgent(st *websterengine.State, master sessionFigures, byID map[string]sessionFigures) *weaveAgent {
++	recovery := map[string]bool{}
++	for _, batch := range st.Batches {
++		if batch != nil {
++			for _, id := range batch.RecoverySessions {
++				recovery[id] = true
++			}
++		}
++	}
++	agent := &weaveAgent{Label: weaveMasterLabel, Start: master.Main.Started, Last: master.Main.Last, Tokens: master.Main.Tokens}
++	counted := map[string]bool{}
++	for _, batch := range st.Batches {
++		if batch == nil || batch.SessionID == "" || batch.SessionID == st.MasterSessionID || recovery[batch.SessionID] || counted[batch.SessionID] {
++			continue
++		}
++		earlier, ok := byID[batch.SessionID]
++		if !ok {
++			continue
++		}
++		counted[batch.SessionID] = true
++		agent.Tokens = agent.Tokens.plus(earlier.Main.Tokens)
++		if started := earlier.Main.Started; !started.IsZero() && (agent.Start.IsZero() || started.Before(agent.Start)) {
++			agent.Start = started
++		}
++	}
++	return agent
++}
++
++// forkNamed returns the fork whose file name is name.
++func forkNamed(forks []transcriptFigures, name string) (transcriptFigures, bool) {
++	for _, fork := range forks {
++		if fork.ID == name {
++			return fork, true
++		}
++	}
++	return transcriptFigures{}, false
++}
++
++// weaveAgentEnded is the outcome of an agent that ended with no outcome of its own recorded.
++const weaveAgentEnded = "ended"
++
++// parseOverviewStamp parses an RFC 3339 stamp, and returns the zero time for an empty or malformed one.
++func parseOverviewStamp(stamp string) time.Time {
++	parsed, err := time.Parse(time.RFC3339, stamp)
++	if err != nil {
++		return time.Time{}
++	}
++	return parsed
++}
++
++// weaveSessions reads the session figures recorded under task worktrees, through each engine's transcript reader.
++// It reads a worktree's sessions again only once weaveRefresh has passed.
++// It then parses only new sessions, sessions whose transcript changed and sessions it is told are live.
++// It is not safe for concurrent use.
++type weaveSessions struct {
++	// readers holds each engine's transcript reader by engine name.
++	readers map[string]shuttleengine.TranscriptReader
++	// worktrees holds the last read of each worktree by its directories joined.
++	worktrees map[string]*weaveWorktreeRead
++}
++
++// weaveWorktreeRead is the last read of one worktree's sessions.
++type weaveWorktreeRead struct {
++	at       time.Time
++	sessions []sessionFigures
++	// parsed holds each session's figures by engine and transcript ref, with the modification time and fork count read.
++	parsed map[string]parsedSession
++}
++
++// parsedSession is one session's figures with what its transcript looked like when they were read.
++type parsedSession struct {
++	modified time.Time
++	forks    int
++	figures  sessionFigures
++	// live reports whether that read named the session live, so the next read parses it once more after it stops being live.
++	live bool
++}
++
++// newWeaveSessions returns the reader of the engines' transcripts in reads.
++// An engine without a transcript reader is left out.
++func newWeaveSessions(reads map[string]shuttleengine.RecordReads) *weaveSessions {
++	readers := map[string]shuttleengine.TranscriptReader{}
++	for name, read := range reads {
++		if read.Transcripts != nil {
++			readers[name] = read.Transcripts
++		}
++	}
++	return &weaveSessions{readers: readers, worktrees: map[string]*weaveWorktreeRead{}}
++}
++
++// read returns the figures of every session recorded under dirs, at now.
++// A session live names, by its id or by its strand name, is parsed again at every read.
++// Its forks and subagents grow while its own transcript stays put.
++// A locate or read that fails is logged and leaves that session, or that engine's sessions, out.
++func (s *weaveSessions) read(dirs, live []string, now time.Time) []sessionFigures {
++	key := strings.Join(dirs, "\x00")
++	last := s.worktrees[key]
++	if last != nil && now.Sub(last.at) < weaveRefresh {
++		return last.sessions
++	}
++	next := &weaveWorktreeRead{at: now, parsed: map[string]parsedSession{}}
++	for _, name := range slices.Sorted(maps.Keys(s.readers)) {
++		reader := s.readers[name]
++		for _, dir := range dirs {
++			located, err := reader.LocateSessions(dir)
++			if err != nil {
++				logger.Debug("batten: locating the sessions for the overview failed", "engine", name, "dir", dir, "err", err)
++				continue
++			}
++			for _, session := range located {
++				cacheKey := name + "\x00" + session.Ref
++				if _, done := next.parsed[cacheKey]; done {
++					continue
++				}
++				parsed, ok := s.parse(reader, session, last, cacheKey, live)
++				if !ok {
++					continue
++				}
++				next.parsed[cacheKey] = parsed
++				next.sessions = append(next.sessions, parsed.figures)
++			}
++		}
++	}
++	s.worktrees[key] = next
++	return next.sessions
++}
++
++// parse returns the figures of session.
++// It reuses the last read's when the session's transcript and forks are unchanged, live does not name it,
++// and the last read did not name it either.
++// A read that fails is logged and reports false.
++func (s *weaveSessions) parse(reader shuttleengine.TranscriptReader, session shuttleengine.LocatedSession, last *weaveWorktreeRead, cacheKey string, live []string) (parsedSession, bool) {
++	if last != nil {
++		kept, ok := last.parsed[cacheKey]
++		if ok && !kept.live && kept.modified.Equal(session.Modified) && kept.forks == len(session.Forks) && !isLive(live, kept.figures.Main) {
++			return kept, true
++		}
++	}
++	read, err := reader.ReadSession(session)
++	if err != nil {
++		logger.Debug("batten: reading a session for the overview failed", "session", session.ID, "err", err)
++		return parsedSession{}, false
++	}
++	figures := sessionFiguresOf(read)
++	return parsedSession{modified: session.Modified, forks: len(session.Forks), figures: figures, live: isLive(live, figures.Main)}, true
++}
++
++// isLive reports whether live names the session whose own transcript is main, by its id or its strand name.
++// An empty entry names nothing.
++func isLive(live []string, main transcriptFigures) bool {
++	return slices.ContainsFunc(live, func(name string) bool {
++		return name != "" && (name == main.ID || name == main.Name)
++	})
++}
+diff --git a/internal/battencli/overviewweave_test.go b/internal/battencli/overviewweave_test.go
+new file mode 100644
+index 000000000..7ef9f7b3f
+--- /dev/null
++++ b/internal/battencli/overviewweave_test.go
+@@ -0,0 +1,212 @@
++// overviewweave_test.go pins how the overview attributes sessions to the implementer row's batches and agents.
++// Each implementer's state is written by its own engine and read back before the attribution runs.
++
++package battencli
++
++import (
++	"path/filepath"
++	"testing"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/runplan"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/weaverengine"
++	"github.com/Knatte18/loomyard/internal/websterengine"
++)
++
++// weaveTranscript is a transcript's figures: its span in minutes ago and the tokens it used.
++func weaveTranscript(id, name string, started, last int, fresh, cacheRead int64) transcriptFigures {
++	return transcriptFigures{
++		ID: id, Name: name, Started: minutesAgo(started), Last: minutesAgo(last),
++		Tokens: weaveTokens{Known: true, Fresh: fresh, CacheRead: cacheRead},
++	}
++}
++
++// weaveTokensOf is the known tokens of fresh and cacheRead.
++func weaveTokensOf(fresh, cacheRead int64) weaveTokens {
++	return weaveTokens{Known: true, Fresh: fresh, CacheRead: cacheRead}
++}
++
++// agentsOfRun attributes sessions to the agents of one run, reading the implementer's state back from disk.
++type agentsOfRun func(t *testing.T, sessions []sessionFigures) (map[int][]weaveAgent, *weaveAgent)
++
++// weaverRun returns the attribution of a Weaver run whose state holds attempts.
++func weaverRun(attempts []*weaverengine.AttemptState) agentsOfRun {
++	return func(t *testing.T, sessions []sessionFigures) (map[int][]weaveAgent, *weaveAgent) {
++		t.Helper()
++		dir := t.TempDir()
++		scratch := filepath.Join(dir, "scratch")
++		if err := weaverengine.SaveState(dir, scratch, &weaverengine.State{Attempts: attempts}); err != nil {
++			t.Fatalf("SaveState() error = %v; want nil", err)
++		}
++		loaded, err := weaverengine.LoadState(dir, scratch)
++		if err != nil || loaded == nil {
++			t.Fatalf("LoadState() = %v, %v; want the saved state", loaded, err)
++		}
++		return weaverAgents(loaded.Attempts, sessions), nil
++	}
++}
++
++// websterRun returns the attribution of a webster run whose state is st.
++func websterRun(st *websterengine.State) agentsOfRun {
++	return func(t *testing.T, sessions []sessionFigures) (map[int][]weaveAgent, *weaveAgent) {
++		t.Helper()
++		dir := t.TempDir()
++		scratch := filepath.Join(dir, "scratch")
++		if err := websterengine.SaveState(dir, scratch, st); err != nil {
++			t.Fatalf("SaveState() error = %v; want nil", err)
++		}
++		loaded, err := websterengine.LoadState(dir, scratch)
++		if err != nil || loaded == nil {
++			t.Fatalf("LoadState() = %v, %v; want the saved state", loaded, err)
++		}
++		return websterAgents(loaded, sessions)
++	}
++}
++
++func TestImplementerAgents(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const reusedName = "ly:t:weaver"
++	weaverSessions := []sessionFigures{
++		// Every session below carries one strand name, as reed gives it to each attempt once the last is gone.
++		// This one started before the first attempt and fits no window.
++		{Main: weaveTranscript("s0", reusedName, 70, 66, 7, 0)},
++		{
++			Main:  weaveTranscript("s1", reusedName, 50, 44, 2000, 5000),
++			Forks: []transcriptFigures{weaveTranscript("agent-a.jsonl", "", 46, 45, 100, 100)},
++		},
++		{Main: weaveTranscript("s2", reusedName, 30, 25, 300, 10)},
++		{Main: weaveTranscript("s3", reusedName, 10, 6, 40, 0)},
++		// A session with no strand name matches no attempt, not even an attempt with no strand name.
++		{Main: weaveTranscript("s4", "", 4, 3, 9, 0)},
++	}
++	weaverAttempts := []*weaverengine.AttemptState{
++		{Batch: 1, Number: 1, Rung: 1, BeganAt: stamp(minutesAgo(52)), StrandName: reusedName, Outcome: "failed"},
++		{Batch: 1, Number: 2, Rung: 2, BeganAt: stamp(minutesAgo(40)), StrandName: reusedName, Outcome: "done"},
++		{Batch: 3, Number: 1, Rung: 1, BeganAt: stamp(minutesAgo(20)), StrandName: reusedName, Outcome: "failed"},
++		// No session started in this attempt's window.
++		{Batch: 3, Number: 2, Rung: 1, BeganAt: stamp(minutesAgo(5)), StrandName: reusedName},
++		{Batch: 4, Number: 1, Rung: 1, BeganAt: stamp(minutesAgo(3))},
++	}
++
++	websterSessions := []sessionFigures{
++		{
++			Main: weaveTranscript("m", "", 90, 10, 1000, 0),
++			Forks: []transcriptFigures{
++				weaveTranscript("agent-1.jsonl", "", 80, 70, 500, 0),
++				weaveTranscript("agent-2.jsonl", "", 15, 12, 200, 0),
++				weaveTranscript("agent-3.jsonl", "", 40, 35, 150, 0),
++			},
++		},
++		{
++			Main:  weaveTranscript("old", "", 120, 118, 25, 0),
++			Forks: []transcriptFigures{weaveTranscript("agent-0.jsonl", "", 100, 95, 50, 0)},
++		},
++		{Main: weaveTranscript("r1", "", 60, 55, 300, 0)},
++		{Main: weaveTranscript("r3", "", 70, 65, 80, 0)},
++	}
++	websterState := &websterengine.State{
++		MasterSessionID: "m",
++		CurrentBatch:    3,
++		SeenForkTranscripts: []string{
++			"/projects/x/old/subagents/agent-0.jsonl", "/projects/x/m/subagents/agent-1.jsonl", "/projects/x/m/subagents/agent-3.jsonl",
++		},
++		State: runplan.State{Batches: map[int]*runplan.BatchState{
++			1: {Kind: "fork", Terminal: true, Status: "done", SessionID: "m", ForkTranscripts: []string{"/projects/x/m/subagents/agent-1.jsonl"}},
++			// A batch an earlier master forked, then two recoveries finished.
++			2: {
++				Kind: "recovery", Terminal: true, Status: "done", SessionID: "old",
++				ForkTranscripts: []string{"/projects/x/old/subagents/agent-0.jsonl"}, RecoverySessions: []string{"r1", "r2"},
++			},
++			// The batch in flight holds the master's fork no batch has been given yet.
++			3: {Kind: "fork", SessionID: "m"},
++			// A batch begun again as a fork after a recovery: the later fork finished it.
++			4: {
++				Kind: "fork", Terminal: true, Status: "done", SessionID: "m",
++				ForkTranscripts: []string{"/projects/x/m/subagents/agent-3.jsonl"}, RecoverySessions: []string{"r3"},
++			},
++			// A recovery runs after a fork whose transcript is not found.
++			5: {
++				Kind: "recovery", SessionID: "m",
++				ForkTranscripts: []string{"/projects/x/m/subagents/agent-9.jsonl"}, RecoverySessions: []string{"r1"},
++			},
++		}},
++	}
++	goneMasterState := &websterengine.State{
++		MasterSessionID: "gone",
++		State: runplan.State{Batches: map[int]*runplan.BatchState{
++			1: {Kind: "fork", Terminal: true, Status: "done", ForkTranscripts: []string{"/projects/x/m/subagents/agent-1.jsonl"}},
++		}},
++	}
++
++	tests := []struct {
++		name       string
++		sessions   []sessionFigures
++		run        agentsOfRun
++		wantAgents map[int][]weaveAgent
++		wantMaster *weaveAgent
++	}{
++		{
++			name:     "Weaver attempts that reuse one strand name each take the session that started in their window",
++			sessions: weaverSessions,
++			run:      weaverRun(weaverAttempts),
++			wantAgents: map[int][]weaveAgent{
++				1: {
++					{Label: "attempt 1, rung 1", Outcome: "failed", Start: minutesAgo(52), Last: minutesAgo(44), Tokens: weaveTokensOf(2100, 5100)},
++					{Label: "attempt 2, rung 2", Outcome: "done", Start: minutesAgo(40), Last: minutesAgo(25), Tokens: weaveTokensOf(300, 10)},
++				},
++				3: {
++					{Label: "attempt 1, rung 1", Outcome: "failed", Start: minutesAgo(20), Last: minutesAgo(6), Tokens: weaveTokensOf(40, 0)},
++					{Label: "attempt 2, rung 1", Start: minutesAgo(5)},
++				},
++				4: {{Label: "attempt 1, rung 1", Start: minutesAgo(3)}},
++			},
++		},
++		{
++			name:     "webster batches list forks and recoveries in the order they began, and the master counts its earlier masters",
++			sessions: websterSessions,
++			run:      websterRun(websterState),
++			wantAgents: map[int][]weaveAgent{
++				1: {{Label: "fork 1", Outcome: "done", Start: minutesAgo(80), Last: minutesAgo(70), Tokens: weaveTokensOf(500, 0)}},
++				2: {
++					{Label: "fork 1", Outcome: "ended", Start: minutesAgo(100), Last: minutesAgo(95), Tokens: weaveTokensOf(50, 0)},
++					{Label: "recovery 1", Outcome: "ended", Start: minutesAgo(60), Last: minutesAgo(55), Tokens: weaveTokensOf(300, 0)},
++					{Label: "recovery 2", Outcome: "done"},
++				},
++				3: {{Label: "fork 1", Start: minutesAgo(15), Last: minutesAgo(12), Tokens: weaveTokensOf(200, 0)}},
++				4: {
++					{Label: "recovery 1", Outcome: "ended", Start: minutesAgo(70), Last: minutesAgo(65), Tokens: weaveTokensOf(80, 0)},
++					{Label: "fork 1", Outcome: "done", Start: minutesAgo(40), Last: minutesAgo(35), Tokens: weaveTokensOf(150, 0)},
++				},
++				5: {
++					{Label: "fork 1", Outcome: "ended"},
++					{Label: "recovery 1", Start: minutesAgo(60), Last: minutesAgo(55), Tokens: weaveTokensOf(300, 0)},
++				},
++			},
++			wantMaster: &weaveAgent{Label: "master", Start: minutesAgo(120), Last: minutesAgo(10), Tokens: weaveTokensOf(1025, 0)},
++		},
++		{
++			name:     "webster has no master line when the master's transcript is not found",
++			sessions: websterSessions,
++			run:      websterRun(goneMasterState),
++			wantAgents: map[int][]weaveAgent{
++				1: {{Label: "fork 1", Outcome: "done", Start: minutesAgo(80), Last: minutesAgo(70), Tokens: weaveTokensOf(500, 0)}},
++			},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			agents, master := tt.run(t, tt.sessions)
++			if diff := cmp.Diff(tt.wantAgents, agents); diff != "" {
++				t.Errorf("agents mismatch (-want +got):\n%s", diff)
++			}
++			if diff := cmp.Diff(tt.wantMaster, master); diff != "" {
++				t.Errorf("master mismatch (-want +got):\n%s", diff)
++			}
++		})
++	}
++}
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index 440b018bd..bd7736faa 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -232,7 +232,9 @@
+ // It does so for the prime and each local beam `hubgeom.DobbyStart` lists.
+ // The section shows whether the dobby is alive with its `beam.max_runs` and `beam.hub_max_runs`.
+ // Each run it drives shows its state, stage, time in the stage, last pass and whether it owes a landing notice.
+-// A run at the implementer row shows how many batches are done and left, then each batch's state, time and cards.
++// A run at the implementer row shows how many batches are done and left.
++// It then shows each batch's state, time, card count and cards.
++// Its token cell is unknown, since no transcripts are read.
+ // Each released task the dobby has not started shows what it waits on.
+ // That can be its open dependencies, unless it may start ahead of them.
+ // It can also be another machine's ownership, a pause, a start batten refuses, or a refused start and its retry.
