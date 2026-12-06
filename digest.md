@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T12:48:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T12:48:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 web-log-file-path-dead
+## web-log-file-path-dead
 
+- 12-06 12:48 landing by ly:DOBBY: web-log-file-path-dead: landed as cbd43f89b2e6
 - 12-06 12:48 board-write by operator: removed T1 web-log-file-path-dead
 - 12-06 12:39 settle by ly:orch: decision add: No test seam: dead code removal, because Dead code has no seam a new test could reach; the reachability guard already pins it.
 - 12-06 12:37 run-start by ly:DOBBY: started the run's first pass
