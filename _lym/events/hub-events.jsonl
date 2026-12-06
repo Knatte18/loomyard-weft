@@ -2165,3 +2165,4 @@
 {"time":"2026-12-06T14:34:40.24023923Z","id":"9cea2945f015f881","machine":"neve","actor":"operator","kind":"board-write","what":"changed T17 gate-call-fixed-cost: depends_on; removed T3 area-session-daemon-domain","why":""}
 {"time":"2026-12-06T14:34:57.374146767Z","id":"b0b61c512d1a4cda","machine":"neve","actor":"ly:DOBBY","slug":"area-session-daemon-domain","kind":"landing","what":"area-session-daemon-domain: landed as 94bcd75c9229","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-06T14:37:54.573602484Z","id":"53992ed899822c0d","machine":"neve","actor":"ly:DOBBY","slug":"ts-reed","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-06T14:39:12.310748388Z","id":"e709602fecf2a8c4","machine":"neve","actor":"ly:orch","slug":"ts-loomcli","kind":"settle","what":"decision add: Fix-up gate calls granted","why":"The rewrite must be green before its times mean anything; the calls are bounded."}
