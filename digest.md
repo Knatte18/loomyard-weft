@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T10:48:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T10:49:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-web-hook-log
+
+- 12-06 10:49 run-start by ly:DOBBY: started the run's first pass
+- 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: released, status draft → none
+- 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: depends_on
+- 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: profile none → light
+- 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: handle F5 → T10, kind note → task, status none → draft
+- 12-05 19:32 board-write by ly:orch: changed F5 area-web-hook-log: body, triage_skip
+- 12-05 17:07 board-write by ly:orch: changed F5 area-web-hook-log: triage_skip, because triage line #6049: closed-area design notes stay notes
+- 12-05 16:46 board-write by ly:orch: created F5 area-web-hook-log (note)
 
 ## farm-nonroot-start-probe
 
@@ -482,16 +493,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:50 board-write by ly:orch: changed T2 farmserve-update-grant-flake: profile none → light, because triage on operator request: B1 alone in the farm group, after language-table-farm which carries farm
 - 12-05 16:50 board-write by ly:orch: changed T2 farmserve-update-grant-flake: depends_on, handle B1 → T2, kind note → task, status none → draft
 - 12-05 16:33 board-write by ly:orch: created B1 farmserve-update-grant-flake (note)
-
-## T10 area-web-hook-log
-
-- 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: released, status draft → none
-- 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: depends_on
-- 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: profile none → light
-- 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: handle F5 → T10, kind note → task, status none → draft
-- 12-05 19:32 board-write by ly:orch: changed F5 area-web-hook-log: body, triage_skip
-- 12-05 17:07 board-write by ly:orch: changed F5 area-web-hook-log: triage_skip, because triage line #6049: closed-area design notes stay notes
-- 12-05 16:46 board-write by ly:orch: created F5 area-web-hook-log (note)
 
 ## F6 area-web-per-role
 
@@ -1301,5 +1302,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:56 board-write by operator: changed T8 area-relay-daemon-start: depends_on; changed T7 full-triage-agent: depends_on; created T3 full-wake-flush (task); created T5 full-digest-skip (task); created T6 full-arbiter-rulings (task); created T9 full-tackler-arbiter (task); created T10 full-landing-rerun (task); created T11 full-piecer (task); created T12 full-knock-off (task)
 - 12-05 11:27 board-write by operator: changed T16 area-host-exits: depends_on; removed T2 landlock-trial-binaries
 - 12-05 11:14 board-write by operator: changed T1 budget-finding-farm-draining: depends_on; removed T4 farm-shared-build-store
-- 12-05 10:49 board-write by operator: changed T4 farm-shared-build-store: depends_on; removed T3 card-gate-tier0-only
 
