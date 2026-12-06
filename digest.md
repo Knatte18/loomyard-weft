@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T10:08:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T10:12:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 stale-5h-reading-ruling-8d2b15
+
+- 12-06 10:12 board-write by ly:orch: removed E3 stale-5h-reading-ruling-8d2b15
+- 12-06 09:32 board-write by operator: created E3 stale-5h-reading-ruling-8d2b15 (note)
 
 ## heddle-shipped-tighten
 
@@ -114,10 +119,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:46 board-write by ly:orch: changed E3 language-literal-sweep: profile none → solid
 - 12-05 19:24 board-write by ly:orch: changed E3 language-literal-sweep: depends_on
 - 12-05 19:24 board-write by ly:orch: created E3 language-literal-sweep (note)
-
-## E3 stale-5h-reading-ruling-8d2b15
-
-- 12-06 09:32 board-write by operator: created E3 stale-5h-reading-ruling-8d2b15 (note)
 
 ## orch-restart-reread-owed
 
@@ -866,7 +867,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:30 board-write by ly:orch: changed T28 machinecost-landlock-cost: released, status draft → none
 - 12-05 14:30 board-write by ly:orch: changed T28 machinecost-landlock-cost: body, labels, profile none → research
 - 12-05 14:30 board-write by ly:orch: changed T28 machinecost-landlock-cost: handle E17 → T28, kind note → task, status none → draft
-- 12-05 10:11 board-write by ly:orch: changed E17 machinecost-landlock-cost: body, because Bring the State section up to date: Neve now reports Landlock ABI 11 (kernel 7.3, 2026-12-05); the OSL-1046 half still waits outside lym, so the note stays a note.
 
 ## area-restrict-hygiene
 
@@ -1267,10 +1267,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 10:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-05 10:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 10:33 settle by ly:card-gate-tier0-only:arbiter: circling continue: Code-Bouncer round 1, because The board entry asks the card gate to run the tier1 tests of the packages whose test files the card edits; F6's widening to every eligible tier above tier0 (a tier2 tmux-server run at a card gate) goes past it, so the fixer restricts withEditedTiers' eligible closure to tier1 and updates the header, doc comment, doc.go '# Edited tiers', the test-speed pattern row and the TestWithEditedTiers rows.
-- 12-05 10:11 run-start by ly:DOBBY: started the run's first pass
-- 12-05 10:10 board-write by ly:orch: changed T3 card-gate-tier0-only: released, status draft → none, because full autonomy release of triaged note
-- 12-05 10:09 board-write by ly:orch: changed T3 card-gate-tier0-only: profile none → light, because small gate change
-- 12-05 10:09 board-write by ly:orch: changed T3 card-gate-tier0-only: handle B1 → T3, kind note → task, status none → draft, because full autonomy: dobby triage note buildable on its own
 
 ## area-abi9-proof
 
@@ -1279,17 +1275,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 10:33 settle by ly:orch: circling accept: Code-Bouncer round 1, because No BLOCKING. F1: the fix in slackcli/creelcli/creelengine applies no Landlock and acts only inside an area; the parent decision's package limit was about where Landlock is applied, so it stands. F4: the gap is accepted, since firstRead in slackengine retries until an in-area creel call starts the daemon.
 - 12-05 10:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 10:14 settle by ly:orch: decision add: Landlock only in a child process, because Operator 2026-12-05: Landlock is new on Neve (kernel 7.3) and its behaviour is not yet known; it is to be proven in a closed area with a small binary first, so a wrong ruleset cannot lock down lym.
-- 12-05 10:10 settle by ly:orch: decision add: Proof runs allowed, because Booting the live hub's server inside an area while orch and agents run on it risks the hub; the two package tests prove ABI 9 behaviour.
 
 ## orch-compact-interrupt-stuck
 
 - 12-05 10:35 landing by ly:DOBBY: orch-compact-interrupt-stuck: landed as 1900ea58f1bb
 - 12-05 10:35 board-write by operator: removed T2 orch-compact-interrupt-stuck
-- 12-05 10:11 run-start by ly:DOBBY: started the run's first pass
-- 12-05 10:08 board-write by ly:orch: changed T2 orch-compact-interrupt-stuck: released, status draft → none, because full autonomy: release
-- 12-05 10:08 board-write by ly:orch: changed T2 orch-compact-interrupt-stuck: profile none → light, because full autonomy: darn profile
-- 12-05 10:08 board-write by ly:orch: changed T2 orch-compact-interrupt-stuck: handle B2 → T2, kind note → task, status none → draft, because full autonomy: buildable bug
-- 12-05 10:08 board-write by ly:orch: created B2 orch-compact-interrupt-stuck (note), because seen 2026-12-05: the operator interrupted a compact and the queued refresh never ran
 
 ## Events with no entry
 
