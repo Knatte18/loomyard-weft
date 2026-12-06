@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:19:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:25:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-battencli
+
+- 12-06 14:25 run-start by ly:DOBBY: started the run's first pass
+- 12-06 14:07 board-write by ly:orch: changed T10 ts-battencli: released, status draft → none
+- 12-06 14:06 board-write by ly:orch: created T10 ts-battencli (task)
 
 ## account-reading-self-taken
 
@@ -87,11 +93,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 14:07 board-write by ly:orch: changed T11 ts-beamcli: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: created T11 ts-beamcli (task)
-
-## T10 ts-battencli
-
-- 12-06 14:07 board-write by ly:orch: changed T10 ts-battencli: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T10 ts-battencli (task)
 
 ## T7 ts-gatecli
 
@@ -1044,7 +1045,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 15:19 landing by ly:DOBBY: gate-test-refuses-without-tier0: landed as 22651190087e
 - 12-05 14:57 settle by ly:orch: decision add: Refuse only a hub that declares tiers but no tier0; a zero-tier hub keeps its lints-only path, because Refusing zero-tier hubs would undo a deliberate documented rule and touch many fixtures; the improved refusal text covers the zero-tier case's agents.
 - 12-05 14:55 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:20 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: body, issues, labels; merged B3 fix-step-gate-no-tier0-fallback into gate-test-refuses-without-tier0
 
 ## farm-build-store-timing
 
@@ -1079,11 +1079,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 15:00 landing by ly:DOBBY: beam-start-kills-own-orch: landed as 6b055ee6d682
 - 12-05 14:28 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:24 board-write by ly:orch: changed T14 beam-start-kills-own-orch: released, status draft → none
-- 12-05 14:24 board-write by ly:orch: changed T14 beam-start-kills-own-orch: profile none → solid
-- 12-05 14:24 board-write by ly:orch: changed T14 beam-start-kills-own-orch: handle B3 → T14, kind note → task, status none → draft
-- 12-05 14:24 board-write by ly:orch: changed B3 beam-start-kills-own-orch: body, title
-- 12-05 14:22 board-write by ly:orch: created B3 beam-start-kills-own-orch (note); merged B3 reed-agent-misses-creel-mail into beam-start-kills-own-orch
 
 ## finalize-uncommitted-leftover
 
@@ -1110,19 +1105,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 14:44 landing by ly:DOBBY: research-entry-who-runs-trials: landed as d6e8432b9b81
 - 12-05 14:44 board-write by operator: removed T6 research-entry-who-runs-trials
-- 12-05 14:20 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:20 board-write by ly:orch: changed T6 research-entry-who-runs-trials: released, status draft → none
-- 12-05 14:20 board-write by ly:orch: changed T6 research-entry-who-runs-trials: profile none → light
-- 12-05 14:20 board-write by ly:orch: changed T6 research-entry-who-runs-trials: handle E3 → T6, kind note → task, status none → draft
 
 ## shellguard-rm-rf-vs-rm-r
 
 - 12-05 14:33 landing by ly:DOBBY: shellguard-rm-rf-vs-rm-r: landed as 8406f56d1eb3
-- 12-05 14:22 settle by ly:orch: decision add: No bug fixed, because The writer's reading of internal/shellguard and the claudeengine denies shows no lym fault for a red-first test to reach; the settings file lies outside this repository and is the operator's to change.
-- 12-05 14:20 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:20 board-write by ly:orch: changed T1 shellguard-rm-rf-vs-rm-r: released, status draft → none
-- 12-05 14:20 board-write by ly:orch: changed T1 shellguard-rm-rf-vs-rm-r: profile none → light
-- 12-05 14:20 board-write by ly:orch: changed T1 shellguard-rm-rf-vs-rm-r: handle B4 → T1, kind note → task, status none → draft
 
 ## full-landing-rerun
 
@@ -1134,7 +1120,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:29 board-write by operator: removed T5 report-landed-extract-hangs
 - 12-05 14:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-05 14:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-05 14:24 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: accept the gap. Both slugs the board entry names are indexed and now list in 0.22 s and extract in 0.31 s, down from over two minutes; the tens of seconds an older derived slug still costs in the time join's board parse goes to a follow-up task. F2, F3 and F4 are fixed in fa3a72157 and 65d61e596; no BLOCKING finding is open and the live gate is green.
 
 ## T9 language-table
 
@@ -1143,10 +1128,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E3 report-landed-ex-ruling-d9ca91
 
 - 12-05 14:25 board-write by operator: created E3 report-landed-ex-ruling-d9ca91 (note)
-
-## B3 reed-agent-misses-creel-mail
-
-- 12-05 14:22 board-write by ly:orch: created B3 reed-agent-misses-creel-mail (note)
 
 ## Events with no entry
 
