@@ -2093,3 +2093,4 @@
 {"time":"2026-12-06T14:06:01.347780653Z","id":"5343ed15c6f1d105","machine":"neve","actor":"ly:orch","handle":"B2","slug":"farm-ssh-config-owner","kind":"board-write","what":"created B2 farm-ssh-config-owner (note)","why":""}
 {"time":"2026-12-06T14:06:26.193726652Z","id":"39cdb33643dad849","machine":"neve","actor":"ly:orch","handle":"P3","slug":"test-speed","kind":"board-write","what":"created P3 test-speed (project)","why":""}
 {"time":"2026-12-06T14:06:28.282684661Z","id":"f2b241ad129600aa","machine":"neve","actor":"ly:orch","handle":"T7","slug":"ts-gatecli","kind":"board-write","what":"created T7 ts-gatecli (task)","why":""}
+{"time":"2026-12-06T14:06:30.749331506Z","id":"0bd36350fc2323f8","machine":"neve","actor":"ly:orch","handle":"T8","slug":"ts-loomcli","kind":"board-write","what":"created T8 ts-loomcli (task)","why":""}
