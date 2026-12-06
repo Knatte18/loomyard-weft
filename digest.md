@@ -1,17 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T09:15:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T09:15:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 cancelled-pair-holds-run-place
+
+- 12-06 09:15 board-write by ly:orch: changed T4 cancelled-pair-holds-run-place: released, status draft → none
+- 12-06 09:15 board-write by ly:orch: changed T4 cancelled-pair-holds-run-place: profile none → light
+- 12-06 09:15 board-write by ly:orch: changed T4 cancelled-pair-holds-run-place: handle B2 → T4, kind note → task, status none → draft
 
 ## T6 area-session-fol-ruling-36c58f
 
 - 12-06 09:15 board-write by ly:triage: changed T6 area-session-fol-ruling-36c58f: body, handle E1 → T6, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E3 area-session-fol-ruling-e6dba8 into area-session-fol-ruling-36c58f; merged E4 area-session-fol-ruling-0648bf into area-session-fol-ruling-36c58f, because Notes E1, E3 and E4 are three rulings of run area-session-folders, all doc changes to the area paragraph of docs/overview.md and doc comments of one package; group of two or more becomes one task.
 - 12-06 09:12 board-write by operator: created E1 area-session-fol-ruling-36c58f (note)
-
-## T4 cancelled-pair-holds-run-place
-
-- 12-06 09:15 board-write by ly:orch: changed T4 cancelled-pair-holds-run-place: profile none → light
-- 12-06 09:15 board-write by ly:orch: changed T4 cancelled-pair-holds-run-place: handle B2 → T4, kind note → task, status none → draft
 
 ## stale-5h-reading-caps-account
 
