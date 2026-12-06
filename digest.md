@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T11:34:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T11:38:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-contract-show
+
+- 12-06 11:38 run-start by ly:DOBBY: started the run's first pass
+- 12-06 10:04 board-write by ly:orch: changed T11 area-contract-show: depends_on
+- 12-05 19:33 board-write by ly:orch: changed T11 area-contract-show: released, status draft → none
+- 12-05 19:33 board-write by ly:orch: changed T11 area-contract-show: depends_on
+- 12-05 19:33 board-write by ly:orch: changed T11 area-contract-show: profile none → light
+- 12-05 19:33 board-write by ly:orch: changed T11 area-contract-show: handle F7 → T11, kind note → task, status none → draft
+- 12-05 19:33 board-write by ly:orch: changed F7 area-contract-show: body, triage_skip
+- 12-05 17:07 board-write by ly:orch: changed F7 area-contract-show: triage_skip, because triage line #6049: closed-area design notes stay notes
+- 12-05 16:46 board-write by ly:orch: created F7 area-contract-show (note)
+- 12-05 16:38 board-write by ly:orch: created F3 area-contract-show (note)
 
 ## T9 raddle-stencil-tune
 
@@ -230,18 +243,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 09:37 run-start by ly:DOBBY: started the run's first pass
 - 12-06 09:37 board-write by ly:orch: changed T7 heddle-shipped-tighten: released, status draft → none
 - 12-06 09:37 board-write by ly:orch: created T7 heddle-shipped-tighten (task)
-
-## T11 area-contract-show
-
-- 12-06 10:04 board-write by ly:orch: changed T11 area-contract-show: depends_on
-- 12-05 19:33 board-write by ly:orch: changed T11 area-contract-show: released, status draft → none
-- 12-05 19:33 board-write by ly:orch: changed T11 area-contract-show: depends_on
-- 12-05 19:33 board-write by ly:orch: changed T11 area-contract-show: profile none → light
-- 12-05 19:33 board-write by ly:orch: changed T11 area-contract-show: handle F7 → T11, kind note → task, status none → draft
-- 12-05 19:33 board-write by ly:orch: changed F7 area-contract-show: body, triage_skip
-- 12-05 17:07 board-write by ly:orch: changed F7 area-contract-show: triage_skip, because triage line #6049: closed-area design notes stay notes
-- 12-05 16:46 board-write by ly:orch: created F7 area-contract-show (note)
-- 12-05 16:38 board-write by ly:orch: created F3 area-contract-show (note)
 
 ## cancelled-pair-holds-run-place
 
@@ -1193,10 +1194,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:40 settle by ly:orch: decision add: A stop that waits for a human is a knock-off, replacing severe halt, because Operator in chat, 2026-12-05: a stop needing a human needs its own weaving name; knock-off is the loom motion that stops the loom on its own until the weaver comes.
 - 12-05 11:38 board-write by operator: replaced the decision record of T2 full-autonomy-real-rules
 - 12-05 11:38 settle by ly:orch: decision add: D4: a piecer judges the extra round at the hard cap; the orch decides when it says no, because Operator in chat, 2026-12-05: a cold piecer decides whether the extra round is fine; only when it is not does the orch look, and only the orch's no makes it a stop for a human.
-- 12-05 11:37 board-write by operator: replaced the decision record of T2 full-autonomy-real-rules
-- 12-05 11:37 settle by ly:orch: decision add: D3 stands; every call a cold agent takes names that agent in the event record, because Operator in chat, 2026-12-05: every such call must be recorded, showing that the arbiter took it, so the operator can see who decided what.
-- 12-05 11:35 board-write by operator: replaced the decision record of T2 full-autonomy-real-rules
-- 12-05 11:35 settle by ly:orch: decision add: D1: run notices and chases go to a cold piecer agent, one per stop, before the orch, because Operator in chat, 2026-12-05: most of these stops are quick fixes for a cold agent and need not disturb the orch; a cheap model per stop costs less than an orch wake. The name piecer: in spinning mills, piecers walked the machines joining broken threads while they ran; tackler belongs to shed.
 
 ## old-layout-hub-way-forward
 
