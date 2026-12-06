@@ -1,6 +1,6 @@
 # Inside an area, three relay starts skip the creel daemon start
 
-`area-relay-daemon-start` · Task · enhancement, slack, creel, orch, dobby · running · Describe
+`area-relay-daemon-start` · Task · enhancement, slack, creel, orch, dobby · landing · Finalize
 
 ## Seen (area-abi9-proof review, 2026-12-05)
 
