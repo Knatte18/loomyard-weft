@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:25:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:26:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-battencli
@@ -1118,19 +1118,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 14:29 landing by ly:DOBBY: report-landed-extract-hangs: landed as c5686f971f36
 - 12-05 14:29 board-write by operator: removed T5 report-landed-extract-hangs
-- 12-05 14:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-05 14:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 
 ## T9 language-table
 
 - 12-05 14:27 board-write by ly:orch: changed T9 language-table: depends_on
 
-## E3 report-landed-ex-ruling-d9ca91
-
-- 12-05 14:25 board-write by operator: created E3 report-landed-ex-ruling-d9ca91 (note)
-
 ## Events with no entry
 
+- 12-06 14:26 board-write by operator: changed T17 gate-call-fixed-cost: depends_on; removed T6 farm-start-sends-build
 - 12-06 14:16 board-write by operator: changed T17 gate-call-fixed-cost: depends_on; removed T4 farm-setup-no-logon-task
 - 12-06 14:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `python-gate-plan-ruling-cf51e3`, `python-farm-roundtrip-test`; notes waiting: `orch-resume-carryover`; notes gone: none, because E3 and F2 both need a session where Python is allowed (shuttle.deny_python false), which a darn run cannot have, so each got a triage_skip. B1 is a group of one that is new, not due, so it waits for a later line.
 - 12-06 13:25 board-write by operator: changed T5 python-farm: depends_on; removed T3 python-gate-plans
