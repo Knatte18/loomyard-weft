@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-06T19:40:33.250951163+01:00",
+  "deadline": "2026-12-06T20:10:33.250951163+01:00",
+  "strand_guid": "b1a2cf79a17aa4a4c7964e91a50edd99",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/arbiter-rulings-off-board/_lym/shed/arbiter-rulings-off-board/drive-reports/drive-envelope-20261206-194032-9335.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/arbiter-rulings-off-board/_lym/shed/arbiter-rulings-off-board/drive-reports/drive-report-20261206-194033-63ea.md",
+  "snapshot": {
+    "head": "ec8d3bc3cb775ade57d8cc11c9664a90545e2dd6",
+    "branch": "arbiter-rulings-off-board",
+    "dirty": {}
+  }
+}

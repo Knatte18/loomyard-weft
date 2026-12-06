@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 of Code-Bouncer escalated at cause decision with one decision finding, F12 (LOW), and no BLOCKING finding; the escalation reads live_red false and unreadable false, and the brief names no refusal.\nF12 asks how far the operator decision's last clause reaches: \"The parent orch's own closed-scope calls follow the same route; no `Decision for \u003cslug\u003e:` note is filed by anyone.\"\nThe clause sits in the bullet about the parent's closed-scope calls, and the board entry's Seen section names only the notes filed after a task's scope closed.\nThe pre-record route the diff keeps (orch-role.md:249, read by darn-template-write.md:50 and loom-template-discussion.md:59) serves the time when no decision record exists, so the operator decision's \"on the run itself, in the decision record\" route cannot hold those calls.\nThe broad reading would need a new route for pre-record decisions, which widens the task beyond its goal of arbiter and closed-scope rulings.\nI ruled the narrow reading: the code stays as it is, and the fixer has no work.\nThe fixer fixed F1-F11 and F13-F16, including the three gating MEDIUM findings F1, F4 and F5, and reported green gates on the touched packages.\nWith no fixer work, no open BLOCKING finding and no red gate, I accepted the round below the hard cap.\nA continue would have run a reviewer who cannot see this ruling, and it would raise F12 again.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept arbiter-rulings-off-board --why \"Arbiter ruling on F12 (decision, LOW): the narrow reading stands — the operator decision's 'no Decision for \u003cslug\u003e: note is filed by anyone' covers closed-scope calls; the pre-record Decision-for note route (orch-role.md:249, read by darn-template-write.md:50 and loom-template-discussion.md:59) stays, since no decision record exists then. No fixer work; round 1 holds no BLOCKING finding and no red live gate; the fixer fixed F1-F11 and F13-F16 with green package gates.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/arbiter-rulings-off-board/_lym/shed/arbiter-rulings-off-board/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/arbiter-rulings-off-board/_lym/shed/arbiter-rulings-off-board/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step arbiter-rulings-off-board --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F12",
+      "call": "The narrow reading stands. The operator decision's clause covers closed-scope calls only, so the parent's pre-record decisions, made before any decision record exists, keep their Decision-for board notes, and the code stays as it is."
+    }
+  ]
+}
