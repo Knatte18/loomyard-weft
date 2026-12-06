@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T16:35:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T16:35:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-ssh-config-owner
+
+- 12-06 16:35 landing by ly:DOBBY: farm-ssh-config-owner: landed as bf54a3bdda60
+- 12-06 16:04 run-start by ly:DOBBY: started the run's first pass
+- 12-06 15:20 board-write by ly:orch: changed T18 farm-ssh-config-owner: depends_on
+- 12-06 14:12 board-write by ly:orch: changed T18 farm-ssh-config-owner: project test-speed → none
+- 12-06 14:12 board-write by ly:orch: changed T18 farm-ssh-config-owner: released, status draft → none
+- 12-06 14:12 board-write by ly:orch: changed T18 farm-ssh-config-owner: profile none → light, project none → test-speed
+- 12-06 14:12 board-write by ly:orch: changed T18 farm-ssh-config-owner: handle B2 → T18, kind note → task, status none → draft
+- 12-06 14:12 board-write by ly:orch: changed B2 farm-ssh-config-owner: body
+- 12-06 14:06 board-write by ly:orch: created B2 farm-ssh-config-owner (note)
 
 ## python-real-pytest
 
@@ -72,17 +84,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 16:05 board-write by ly:orch: removed E3 ts-reed-ruling-6fdacb
 - 12-06 15:30 board-write by operator: created E3 ts-reed-ruling-6fdacb (note)
-
-## farm-ssh-config-owner
-
-- 12-06 16:04 run-start by ly:DOBBY: started the run's first pass
-- 12-06 15:20 board-write by ly:orch: changed T18 farm-ssh-config-owner: depends_on
-- 12-06 14:12 board-write by ly:orch: changed T18 farm-ssh-config-owner: project test-speed → none
-- 12-06 14:12 board-write by ly:orch: changed T18 farm-ssh-config-owner: released, status draft → none
-- 12-06 14:12 board-write by ly:orch: changed T18 farm-ssh-config-owner: profile none → light, project none → test-speed
-- 12-06 14:12 board-write by ly:orch: changed T18 farm-ssh-config-owner: handle B2 → T18, kind note → task, status none → draft
-- 12-06 14:12 board-write by ly:orch: changed B2 farm-ssh-config-owner: body
-- 12-06 14:06 board-write by ly:orch: created B2 farm-ssh-config-owner (note)
 
 ## R3 tmux-control-mode-probe
 
