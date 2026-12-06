@@ -86,12 +86,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | R2 |  | **Trial the closed area on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 54m<br>54m | shed, creel, slack, farm |
 
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T11 | **Area hub boots a beam: lym s from host, Claude and ssh grants** | [`area-boot-on-lyt`](design-area-boot-on-lyt.md) |  | 39m<br>39m | cli, reed, claude, git, process, docs |
-
 ## [P0 Root: entries under no project](project-root.md) (5)
 
 Owner `neve`
@@ -100,7 +94,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **A tackler strand ends once its verdict is read** | [`tackler-strand-ends`](design-tackler-strand-ends.md) | darn · light | landing · Finalize | neve | `B [2]` | 12m<br>12m | shed, shuttle, reed |
+| T8 | **A tackler strand ends once its verdict is read** | [`tackler-strand-ends`](design-tackler-strand-ends.md) | darn · light | landing · Finalize | neve | `B [2]` | 13m<br>13m | shed, shuttle, reed |
 
 ### Research (2)
 
@@ -119,4 +113,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) |  | 5h<br>37m | gate, farm, quarry |
+| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) |  | 5h<br>38m | gate, farm, quarry |
