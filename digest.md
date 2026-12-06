@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:24:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:24:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-boardengine
+
+- 12-06 15:24 landing by ly:DOBBY: ts-boardengine: landed as b1feb707ac09
+- 12-06 14:33 run-start by ly:DOBBY: started the run's first pass
+- 12-06 14:27 board-write by ly:orch: changed T12 ts-boardengine: body
+- 12-06 14:07 board-write by ly:orch: changed T12 ts-boardengine: released, status draft → none
+- 12-06 14:06 board-write by ly:orch: created T12 ts-boardengine (task)
 
 ## autonomy-module
 
@@ -185,13 +193,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 13:47 board-write by ly:orch: changed T3 area-session-daemon-domain: released, status draft → none
 - 12-06 13:47 board-write by ly:orch: changed T3 area-session-daemon-domain: labels, profile none → solid
 - 12-06 13:47 board-write by ly:orch: changed T3 area-session-daemon-domain: handle E2 → T3, kind note → task, status none → draft
-
-## ts-boardengine
-
-- 12-06 14:33 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:27 board-write by ly:orch: changed T12 ts-boardengine: body
-- 12-06 14:07 board-write by ly:orch: changed T12 ts-boardengine: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T12 ts-boardengine (task)
 
 ## farm-start-sends-build
 
