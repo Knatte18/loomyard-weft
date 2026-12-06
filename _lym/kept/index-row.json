@@ -1,0 +1,18 @@
+{
+  "slug": "area-claude-first-boot",
+  "handle": "T8",
+  "title": "Area hub first boot: Claude onboarding and login get a way forward",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "2305fcea99f7de82c78a331cdc1efac0032dea29",
+  "landing_time": "2026-12-06T19:16:38Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
