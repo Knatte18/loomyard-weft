@@ -1,6 +1,6 @@
 # A non-root farm server fails its start probe with EPERM
 
-`farm-nonroot-start-probe` · Task · bug, farm · running · Friction-Reflect
+`farm-nonroot-start-probe` · Task · bug, farm · done
 
 ## Seen (2026-12-06, septim)
 
