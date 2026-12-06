@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T13:25:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T13:25:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## python-farm
@@ -1064,9 +1064,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:58 board-write by operator: removed T14 window-spawns-on-active-desktop
 - 12-05 13:37 run-start by ly:DOBBY: started the run's first pass
 - 12-05 13:36 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:25 board-write by ly:orch: changed T14 window-spawns-on-active-desktop: released, status draft → none, because operator 2026-12-05: release the window placement bug
-- 12-05 13:25 board-write by ly:orch: changed T14 window-spawns-on-active-desktop: profile none → solid, because cause unknown across the KWin script, the planner and the launch checks: profile solid
-- 12-05 13:25 board-write by ly:orch: changed T14 window-spawns-on-active-desktop: handle B3 → T14, kind note → task, status none → draft, because operator 2026-12-05: release the window placement bug
 
 ## full-tackler-arbiter
 
@@ -1084,6 +1081,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-06 13:25 board-write by operator: changed T5 python-farm: depends_on; removed T3 python-gate-plans
 - 12-06 12:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `typescript-support`; notes waiting: `area-session-daemon-domain`, `area-switch-ease-ruling-4ae4b2`; notes gone: none, because E2 and E3 touch different packages (hub daemons versus the area config verb), so each is a group of one, and neither is due, so both wait for a later line. F1 is skipped: the operator defers it until Python lands.
 - 12-06 11:56 board-write by operator: changed T3 python-gate-plans: depends_on; removed T1 go-kind-literal-reach
 - 12-06 11:39 board-write by operator: changed R1 codex-web-hook-probe: depends_on; removed T10 area-web-hook-log
