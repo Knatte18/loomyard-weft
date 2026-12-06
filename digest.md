@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T18:27:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T18:27:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 ts-gatecli-nonfarm
+
+- 12-06 18:27 board-write by ly:orch: changed T2 ts-gatecli-nonfarm: released, status draft → none
+- 12-06 18:27 board-write by ly:orch: created T2 ts-gatecli-nonfarm (task)
 
 ## T3 ts-remeasure
 
@@ -9,10 +14,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:23 board-write by ly:orch: changed T3 ts-remeasure: released, status draft → none
 - 12-06 15:23 board-write by ly:orch: changed T3 ts-remeasure: depends_on
 - 12-06 15:23 board-write by ly:orch: created T3 ts-remeasure (task)
-
-## T2 ts-gatecli-nonfarm
-
-- 12-06 18:27 board-write by ly:orch: created T2 ts-gatecli-nonfarm (task)
 
 ## ts-gatecli
 

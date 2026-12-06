@@ -2389,3 +2389,4 @@
 {"time":"2026-12-06T18:27:45.122847528Z","id":"3c3188f0e65dfd0d","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.autonomy changed in the local layer; its value is not recorded","why":""}
 {"time":"2026-12-06T18:27:54.375506496Z","id":"681480108fa16465","machine":"neve","actor":"ly:orch","handle":"T2","slug":"ts-gatecli-nonfarm","kind":"board-write","what":"created T2 ts-gatecli-nonfarm (task)","why":""}
 {"time":"2026-12-06T18:27:58.307542426Z","id":"fbb0212e0b2b7cd1","machine":"neve","actor":"ly:orch","handle":"T3","slug":"ts-remeasure","kind":"board-write","what":"changed T3 ts-remeasure: depends_on","why":""}
+{"time":"2026-12-06T18:27:59.754307636Z","id":"871d1edf5641f4b8","machine":"neve","actor":"ly:orch","handle":"T2","slug":"ts-gatecli-nonfarm","kind":"board-write","what":"changed T2 ts-gatecli-nonfarm: released, status draft → none","why":""}
