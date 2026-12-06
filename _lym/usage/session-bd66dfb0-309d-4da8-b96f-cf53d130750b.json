@@ -1,0 +1,14 @@
+{
+  "session_id": "bd66dfb0-309d-4da8-b96f-cf53d130750b",
+  "row": "Plan-Burler-Review",
+  "role": "plan-burler-review",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 128,
+  "cache_write_tokens": 503744,
+  "cache_read_tokens": 10592398,
+  "output_tokens": 99622,
+  "cost_usd": 7.3308706,
+  "started": "2026-12-06T15:58:37Z",
+  "ended": "2026-12-06T16:09:19Z"
+}
