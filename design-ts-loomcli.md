@@ -1,6 +1,6 @@
 # Fast tests for internal/loomcli
 
-`ts-loomcli` · Task · enhancement, loom · running · Friction-Reflect
+`ts-loomcli` · Task · enhancement, loom · done
 
 ## Package
 
