@@ -1,6 +1,6 @@
 # Fast tests for internal/hubreconcile
 
-`ts-hubreconcile` · Task · enhancement, reconcile · running · Record-Write
+`ts-hubreconcile` · Task · enhancement, reconcile · running · Darn-Write
 
 ## Package
 
