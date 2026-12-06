@@ -44,7 +44,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## [P3 Fast tests: a fabricengine-style rewrite of the slowest packages and a cheaper gate call](project-test-speed.md) (11)
 
-[`test-speed`](design-test-speed.md) · Age 23m · Owner `neve`
+[`test-speed`](design-test-speed.md) · Age 24m · Owner `neve`
 
 ### Running (4)
 
