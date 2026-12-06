@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:27:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:27:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## account-reading-self-taken
+
+- 12-06 14:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-3
+- 12-06 14:27 settle by arbiter: circling continue: Code-Bouncer round 3, its segment's extra round past the hard cap granted, because Arbiter: round 3 at the hard cap; F1 is fixed in d16b37572 and the verifier closed it, leaving F2 alone open. Ruling on F2: choice (b). In selfreading_contract_test.go#TestUsageEndpoint_Contract, for each registered account whose config directory holds credentialsFileName, decode the file and fail with t.Errorf when claudeAiOauth.accessToken is not a non-empty string or claudeAiOauth.expiresAt is not a JSON number, the two fields accountAccessToken reads; skip only when no registered account holds the file; loginWithToken's doc comment then says its file takes the shape that contract test checks. A real credentials file holds a live secret and cannot be recorded, so a contract test holding the fields lym reads is PATTERN-test-stand-ins' own check for a stand-in. One focused test-only fixer change closes it, so the one extra round is granted.
+- 12-06 14:19 settle by ly:orch: resume
+- 12-06 14:19 settle by ly:orch: circling continue: Code-Bouncer round 2, because Parent rulings. F10: choice (b), accept the gap: the hand-written both-windows.json stays as a stand-in marked rebuilt with its source, as the board policy allows until the tier3 contract test records the endpoint again; the fixer only rewrites line 34 to '// 2026-12-06T17:00:00Z and 2026-12-10T08:00:00Z, the rebuilt answer's resets rounded to the second.' F11: choice (a), accept the gap: the hand-written credentials file in loginWithToken is acceptable, since no recording of a real credentials file can be kept without its live secret; the code stays as it is and no further round raises F11 again. The operator prefers accept over narrower test seams.
+- 12-06 14:19 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-06 14:08 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-06 14:08 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-06 14:08 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: keep TestUsageEndpoint_Contract at tier3 (option a) and add one doc-comment sentence saying it takes tier3 because it spends the operator's real Claude login against an undocumented beta endpoint, so running it is the operator's call; tier4 is the GitHub network tier Finalize runs automatically, and an unstable endpoint must not gate landings. Continue so round 2 reviews the round-1 fixes (F1 lock path among them) and the F4 sentence.
+- 12-06 13:47 run-start by ly:DOBBY: started the run's first pass
+- 12-06 13:47 board-write by ly:orch: changed T2 account-reading-self-taken: released, status draft → none
+- 12-06 13:47 board-write by ly:orch: changed T2 account-reading-self-taken: labels, profile none → solid, triage_skip
+- 12-06 13:47 board-write by ly:orch: changed T2 account-reading-self-taken: handle E1 → T2, kind note → task, status none → draft
+- 12-06 09:19 board-write by ly:orch: created E1 account-reading-self-taken (note)
 
 ## T17 gate-call-fixed-cost
 
@@ -21,21 +37,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:27 board-write by ly:orch: changed T15 ts-configsync: body
 - 12-06 14:07 board-write by ly:orch: changed T15 ts-configsync: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: created T15 ts-configsync (task)
-
-## account-reading-self-taken
-
-- 12-06 14:27 settle by arbiter: circling continue: Code-Bouncer round 3, its segment's extra round past the hard cap granted, because Arbiter: round 3 at the hard cap; F1 is fixed in d16b37572 and the verifier closed it, leaving F2 alone open. Ruling on F2: choice (b). In selfreading_contract_test.go#TestUsageEndpoint_Contract, for each registered account whose config directory holds credentialsFileName, decode the file and fail with t.Errorf when claudeAiOauth.accessToken is not a non-empty string or claudeAiOauth.expiresAt is not a JSON number, the two fields accountAccessToken reads; skip only when no registered account holds the file; loginWithToken's doc comment then says its file takes the shape that contract test checks. A real credentials file holds a live secret and cannot be recorded, so a contract test holding the fields lym reads is PATTERN-test-stand-ins' own check for a stand-in. One focused test-only fixer change closes it, so the one extra round is granted.
-- 12-06 14:19 settle by ly:orch: resume
-- 12-06 14:19 settle by ly:orch: circling continue: Code-Bouncer round 2, because Parent rulings. F10: choice (b), accept the gap: the hand-written both-windows.json stays as a stand-in marked rebuilt with its source, as the board policy allows until the tier3 contract test records the endpoint again; the fixer only rewrites line 34 to '// 2026-12-06T17:00:00Z and 2026-12-10T08:00:00Z, the rebuilt answer's resets rounded to the second.' F11: choice (a), accept the gap: the hand-written credentials file in loginWithToken is acceptable, since no recording of a real credentials file can be kept without its live secret; the code stays as it is and no further round raises F11 again. The operator prefers accept over narrower test seams.
-- 12-06 14:19 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-06 14:08 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 14:08 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 14:08 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: keep TestUsageEndpoint_Contract at tier3 (option a) and add one doc-comment sentence saying it takes tier3 because it spends the operator's real Claude login against an undocumented beta endpoint, so running it is the operator's call; tier4 is the GitHub network tier Finalize runs automatically, and an unstable endpoint must not gate landings. Continue so round 2 reviews the round-1 fixes (F1 lock path among them) and the F4 sentence.
-- 12-06 13:47 run-start by ly:DOBBY: started the run's first pass
-- 12-06 13:47 board-write by ly:orch: changed T2 account-reading-self-taken: released, status draft → none
-- 12-06 13:47 board-write by ly:orch: changed T2 account-reading-self-taken: labels, profile none → solid, triage_skip
-- 12-06 13:47 board-write by ly:orch: changed T2 account-reading-self-taken: handle E1 → T2, kind note → task, status none → draft
-- 12-06 09:19 board-write by ly:orch: created E1 account-reading-self-taken (note)
 
 ## T14 ts-hubreconcile
 

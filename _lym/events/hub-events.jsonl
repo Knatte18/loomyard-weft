@@ -2152,3 +2152,4 @@
 {"time":"2026-12-06T14:27:13.411266334Z","id":"6d92a35b729e0020","machine":"neve","actor":"ly:orch","handle":"T15","slug":"ts-configsync","kind":"board-write","what":"changed T15 ts-configsync: body","why":""}
 {"time":"2026-12-06T14:27:15.911022165Z","id":"da1385a69f9fb9cf","machine":"neve","actor":"ly:orch","handle":"T16","slug":"ts-scenario-splits","kind":"board-write","what":"changed T16 ts-scenario-splits: body","why":""}
 {"time":"2026-12-06T14:27:18.089582247Z","id":"09253b673aa44f0c","machine":"neve","actor":"ly:orch","handle":"T17","slug":"gate-call-fixed-cost","kind":"board-write","what":"changed T17 gate-call-fixed-cost: body","why":""}
+{"time":"2026-12-06T14:27:29.843975281Z","id":"12c9d4a6e9b8eacd","machine":"neve","actor":"arbiter","slug":"account-reading-self-taken","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-3","why":""}
