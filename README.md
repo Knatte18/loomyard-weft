@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 16:05 UTC; every age below is as of then.
+Rendered 2026-12-06 16:06 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -46,13 +46,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Arbiter rulings stay on the run, never as board notes**<br>• A closed-scope ruling is recorded on the run; only its follow-up work reaches the board as a note in the task project | [`arbiter-rulings-off-board`](design-arbiter-rulings-off-board.md) | darn · solid | T4 |  |  | 19m<br>19m | arbiter, loom, shed, board |
+| T1 | **Arbiter rulings stay on the run, never as board notes**<br>• A closed-scope ruling is recorded on the run; only its follow-up work reaches the board as a note in the task project | [`arbiter-rulings-off-board`](design-arbiter-rulings-off-board.md) | darn · solid | T4 |  |  | 20m<br>20m | arbiter, loom, shed, board |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Autonomy module executors: ruling-note prune, tidy removals, note bundling and release, held rounds** | [`autonomy-executors`](design-autonomy-executors.md)<br>[Sketch](decision-autonomy-executors.md) | darn · light | T4<br>T1 |  |  | 31m<br>19m | dobby, arbiter, docs, stencil, orch |
+| T5 | **Autonomy module executors: ruling-note prune, tidy removals, note bundling and release, held rounds** | [`autonomy-executors`](design-autonomy-executors.md)<br>[Sketch](decision-autonomy-executors.md) | darn · light | T4<br>T1 |  |  | 31m<br>20m | dobby, arbiter, docs, stencil, orch |
 
 ### Layer C (1)
 
@@ -90,24 +90,24 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | **Trial the closed area on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 10m<br>10m | shed, creel, slack, farm |
+| R2 |  | **Trial the closed area on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 11m<br>11m | shed, creel, slack, farm |
 
 ## [P0 Root: entries under no project](project-root.md) (6)
 
 Owner `neve`
 
-### Running (1)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **Farm-run tests that call ssh fail: root-owned ssh config reads as foreign-owned in the farm user namespace** | [`farm-ssh-config-owner`](design-farm-ssh-config-owner.md) | darn · light | Darn-Write | neve | `B [2]` | 1h<br>44m | farm, gate |
+| T10 | **A resumed orch gets every old operator instruction carried over again** | [`orch-resume-carryover`](design-orch-resume-carryover.md) | darn · light | starting · Worktree-Create | neve |  | 2h<br>2h | shuttle, orch |
+| T18 | **Farm-run tests that call ssh fail: root-owned ssh config reads as foreign-owned in the farm user namespace** | [`farm-ssh-config-owner`](design-farm-ssh-config-owner.md) | darn · light | Darn-Write | neve | `B [2]` | 2h<br>45m | farm, gate |
 
-### Ready (2)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Code-review fix instructions cite per-test times that gate logs and remeasure report do not hold** | [`review-cites-missing-test-times`](design-review-cites-missing-test-times.md) | darn · light |  | 2 |  | 0m<br>0m | burler, gate |
-| T10 | **A resumed orch gets every old operator instruction carried over again** | [`orch-resume-carryover`](design-orch-resume-carryover.md) | darn · light |  | 1 |  | 2h<br>2h | shuttle, orch |
+| T8 | **Code-review fix instructions cite per-test times that gate logs and remeasure report do not hold** | [`review-cites-missing-test-times`](design-review-cites-missing-test-times.md) | darn · light |  | 1 |  | 0m<br>0m | burler, gate |
 
 ### Research (2)
 
@@ -120,4 +120,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) |  | 4h<br>45m | gate, farm, quarry |
+| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) |  | 4h<br>46m | gate, farm, quarry |
