@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T09:42:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T09:42:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T12 heddle-md-entry-once
 
+- 12-06 09:42 board-write by ly:orch: changed T12 heddle-md-entry-once: released, status draft → none
 - 12-06 09:42 board-write by ly:orch: created T12 heddle-md-entry-once (task)
 
 ## T7 heddle-shipped-tighten
