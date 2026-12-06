@@ -2167,3 +2167,4 @@
 {"time":"2026-12-06T14:37:54.573602484Z","id":"53992ed899822c0d","machine":"neve","actor":"ly:DOBBY","slug":"ts-reed","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-06T14:39:12.310748388Z","id":"e709602fecf2a8c4","machine":"neve","actor":"ly:orch","slug":"ts-loomcli","kind":"settle","what":"decision add: Fix-up gate calls granted","why":"The rewrite must be green before its times mean anything; the calls are bounded."}
 {"time":"2026-12-06T14:39:13.602380744Z","id":"623170872edb009f","machine":"neve","actor":"operator","handle":"T2","slug":"account-reading-self-taken","kind":"board-write","what":"removed T2 account-reading-self-taken","why":""}
+{"time":"2026-12-06T14:39:27.179428205Z","id":"bf9a5434f8115199","machine":"neve","actor":"ly:DOBBY","slug":"account-reading-self-taken","kind":"landing","what":"account-reading-self-taken: landed as 2e995d350b5e","why":"","class":"landing","beam":"loomyard","delivery":"batched"}

@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:39:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:39:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 account-reading-self-taken
+## account-reading-self-taken
 
+- 12-06 14:39 landing by ly:DOBBY: account-reading-self-taken: landed as 2e995d350b5e
 - 12-06 14:39 board-write by operator: removed T2 account-reading-self-taken
 - 12-06 14:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 14:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-3
@@ -826,7 +827,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 18:32 board-write by ly:orch: changed P1 python: body
 - 12-05 16:33 board-write by ly:orch: changed P1 python: body
-- 12-05 14:39 board-write by ly:orch: changed P1 python: body
 
 ## configcli-board-set-flake
 
