@@ -1,0 +1,16 @@
+{
+  "slug": "area-session-fol-ruling-36c58f",
+  "handle": "T6",
+  "title": "Decision for area-session-folders: Accept the gap, with no revival-time wrapping. State in docs/overview.md's area paragraph that a strand stored before its hub's area was turned on, or before this change landed, resumes unnarrowed until it is launched afresh.",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "3f15b7ef498d8a6abd37cb77280f172f2d94796a",
+  "landing_time": "2026-12-06T11:20:44Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
