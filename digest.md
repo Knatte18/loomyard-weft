@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T19:59:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T19:59:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-gatecli-farm
@@ -930,6 +930,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-06 19:59 settle by ly:AUTONOMY: dropped ly:ts-gatecli-farm:darn's reply #6393, because its forward has no entry in the relay record
 - 12-06 19:47 settle by ly:AUTONOMY: dropped ly:ts-gatecli-farm:darn's reply #6388, because its forward has no entry in the relay record
 - 12-06 19:46 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-06 19:45 board-write by operator: changed T3 ts-remeasure: depends_on; changed T1 ts-gatecli-farm: depends_on; removed T2 ts-gatecli-nonfarm
