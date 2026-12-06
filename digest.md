@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T17:04:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T17:04:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T8 area-usage-other-hubs
 
+- 12-06 17:04 board-write by ly:orch: changed T8 area-usage-other-hubs: released, status draft → none
 - 12-06 17:04 board-write by ly:orch: created T8 area-usage-other-hubs (task)
 
 ## python-real-pytest
