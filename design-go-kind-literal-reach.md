@@ -1,6 +1,6 @@
 # Go-kind literal exemptions still reached on a non-Go hub
 
-`go-kind-literal-reach` · Task · enhancement, parsers, gate, dotnet · running · Friction-Reflect
+`go-kind-literal-reach` · Task · enhancement, parsers, gate, dotnet · done
 
 ## Seen (darn writer of language-literal-sweep, 2026-12-05)
 
