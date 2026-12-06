@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T09:19:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T09:19:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E1 account-reading-self-taken
+
+- 12-06 09:19 board-write by ly:orch: created E1 account-reading-self-taken (note)
 
 ## stale-5h-reading-caps-account
 
