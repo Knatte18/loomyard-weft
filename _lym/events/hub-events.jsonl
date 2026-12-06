@@ -2038,3 +2038,4 @@
 {"time":"2026-12-06T13:04:41.43081158Z","id":"61695ce783eb14d0","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 5 batched events to the orch: 0e84df911308a58d, 37d1aa70dbb18e65, 39dc75460594bc19, 5470733068e57355, df3d3b6ff42ab96d","why":""}
 {"time":"2026-12-06T13:05:02.933984949Z","id":"b959c223b50ee882","machine":"neve","actor":"ly:orch","handle":"T1","slug":"raddle-proposal-checks","kind":"board-write","what":"created T1 raddle-proposal-checks (task)","why":""}
 {"time":"2026-12-06T13:05:03.975253661Z","id":"d94c670e05da3fc5","machine":"neve","actor":"ly:orch","handle":"T1","slug":"raddle-proposal-checks","kind":"board-write","what":"changed T1 raddle-proposal-checks: released, status draft → none","why":""}
+{"time":"2026-12-06T13:05:04.82636816Z","id":"045528dc348de36e","machine":"neve","actor":"ly:DOBBY","slug":"raddle-proposal-checks","kind":"run-start","what":"started the run's first pass","why":""}
