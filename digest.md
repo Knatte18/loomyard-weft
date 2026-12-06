@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T13:50:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T13:52:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 farm-setup-no-logon-task
 
+- 12-06 13:52 board-write by ly:orch: changed T4 farm-setup-no-logon-task: body
 - 12-06 13:50 board-write by ly:orch: changed T4 farm-setup-no-logon-task: released, status draft → none
 - 12-06 13:50 board-write by ly:orch: created T4 farm-setup-no-logon-task (task)
 
@@ -1010,7 +1011,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 14:50 landing by ly:DOBBY: gate-target-list-read-cost: landed as e9aa47b9bba2
 - 12-05 14:41 settle by ly:orch: resume
-- 12-05 13:51 knock-off by ly:DOBBY: severe halt gate-target-list-read-cost Finalize/20261205T133000.383014017Z-2: blocked at Finalize with settle: orch for 20 minutes; nothing settled it since its chase fell due at 2026-12-05T13:40:51Z; way forward: reply here with how to settle it
 
 ## research-entry-who-runs-trials
 
@@ -1033,7 +1033,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## full-landing-rerun
 
 - 12-05 14:32 landing by ly:DOBBY: full-landing-rerun: landed as 8406f56d1eb3
-- 12-05 13:52 run-start by ly:DOBBY: started the run's first pass
 - 12-05 13:52 run-start by ly:DOBBY: started the run's first pass
 
 ## report-landed-extract-hangs
@@ -1084,7 +1083,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:54 board-write by operator: changed T1 language-as-config: discussed, record_body_sha256
 - 12-05 13:52 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-05 13:52 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
-- 12-05 13:52 settle by arbiter: circling continue: Discussion-Bouncer round 2, because Circling on d6-exempt-set-misses-kind-packages (round-2 F2, carrying round-1 F4) is converging: the round-2 fixer placed each file the review named under the kind whose code reaches it (cardtiers.go under go-packages via tagTiers in scope.go; gomodule.go under go-overlay via goModuleOf in redfirst.go; budget.go's owningPackageDir and holdsGoFile as a D5 reading; modulePathOf as Go tooling; the planparser and planglyph files under plan kind go), and D6 now states every literal-holding file is exempt or a D5 reading. Arbiter spot-checked the call sites. BLOCKING F1 is closed by the verifier. Round 2 is below the hard cap; round 3 re-reviews the amended D3, D5 and D6.
 
 ## window-spawns-on-active-desktop
 
