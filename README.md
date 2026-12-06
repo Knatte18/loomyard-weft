@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 10:24 UTC; every age below is as of then.
+Rendered 2026-12-06 10:25 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -80,9 +80,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **A hub daemon a narrowed area session starts runs in that session's narrow domain** | [`area-session-daemon-domain`](design-area-session-daemon-domain.md) |  | 12h<br>12h |  |
+| E2 |  | **A hub daemon a narrowed area session starts runs in that session's narrow domain** | [`area-session-daemon-domain`](design-area-session-daemon-domain.md) |  | 13h<br>13h |  |
 
-## [P0 Root: entries under no project](project-root.md) (7)
+## [P0 Root: entries under no project](project-root.md) (8)
 
 Owner `neve`
 
@@ -90,8 +90,14 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **HEDDLE.md shows an entry that reaches several files once, naming each file**<br>• an agents-file entry looks duplicated in the overview | [`heddle-md-entry-once`](design-heddle-md-entry-once.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 42m<br>42m | heddle |
+| T12 | **HEDDLE.md shows an entry that reaches several files once, naming each file**<br>• an agents-file entry looks duplicated in the overview | [`heddle-md-entry-once`](design-heddle-md-entry-once.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 43m<br>43m | heddle |
 | T16 | **The orch role reaches half its start bytes: request pointers only where a run sets the key** | [`orch-role-cut-further`](design-orch-role-cut-further.md) | darn · light | Code-Bouncer | neve | `B [2]` | 14h<br>14h | orch, heddle |
+
+### Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T3 | **A non-root farm server fails its start probe with EPERM** | [`farm-nonroot-start-probe`](design-farm-nonroot-start-probe.md) | darn · light |  | 1 |  | 0m<br>0m | farm |
 
 ### Layer A (1)
 
