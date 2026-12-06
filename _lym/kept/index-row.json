@@ -1,0 +1,16 @@
+{
+  "slug": "testonly-stale-shortcut-load",
+  "handle": "T2",
+  "title": "Stale allowlist entry internal/shortcutcli.Load in the test-only-code test",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8928b119882226967f7467e2cbd1a36129b869d4",
+  "landing_time": "2026-12-06T17:25:18Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
