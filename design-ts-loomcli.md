@@ -1,6 +1,6 @@
 # Fast tests for internal/loomcli
 
-`ts-loomcli` · Task · enhancement, loom
+`ts-loomcli` · Task · enhancement, loom · starting · Worktree-Create
 
 ## Package
 
