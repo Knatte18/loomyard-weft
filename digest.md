@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T18:40:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T18:41:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## arbiter-rulings-off-board
 
+- 12-06 18:41 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F12 (decision, LOW): the narrow reading stands — the operator decision's 'no Decision for <slug>: note is filed by anyone' covers closed-scope calls; the pre-record Decision-for note route (orch-role.md:249, read by darn-template-write.md:50 and loom-template-discussion.md:59) stays, since no decision record exists then. No fixer work; round 1 holds no BLOCKING finding and no red live gate; the fixer fixed F1-F11 and F13-F16 with green package gates.
 - 12-06 18:40 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-06 18:01 run-start by ly:DOBBY: started the run's first pass
 - 12-06 15:45 board-write by ly:orch: changed T1 arbiter-rulings-off-board: released, status draft → none
