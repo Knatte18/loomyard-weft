@@ -63,16 +63,10 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **lym takes an account usage reading itself when admission needs a fresh one** | [`account-reading-self-taken`](design-account-reading-self-taken.md) |  | 4h<br>4h | claude |
 | E3 |  | **Decision for python-gate-plans: Accept the gap: no recorded JUnit file covers junitNamesTest's class, parametrized-id and other-module matching in this task, since recording one needs a real pytest run that lym sessions refuse.** | [`python-gate-plan-ruling-cf51e3`](design-python-gate-plan-ruling-cf51e3.md) |  | 25m<br>25m |  |
-| E4 |  | **Decision for raddle-proposal-checks: Keep the cost_line escape in depends-missing (choice one). It lets the stencil's existing leave-the-edge-out allowance reach the check.** | [`raddle-proposal-ruling-56d48b`](design-raddle-proposal-ruling-56d48b.md) |  | 5m<br>5m |  |
+| E4 |  | **Decision for raddle-proposal-checks: Keep the cost_line escape in depends-missing (choice one). It lets the stencil's existing leave-the-edge-out allowance reach the check.** | [`raddle-proposal-ruling-56d48b`](design-raddle-proposal-ruling-56d48b.md) |  | 6m<br>6m |  |
 
 ### Features (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) | T5 |  | 1h<br>1h | gate, farm, quarry |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T1 | **Mechanical checks on a raddle proposal before Raddle-File** | [`raddle-proposal-checks`](design-raddle-proposal-checks.md) |  | 30m<br>30m | loom, board |
