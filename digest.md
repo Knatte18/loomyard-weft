@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T10:13:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T10:21:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E3 stale-5h-reading-ruling-8d2b15
@@ -454,7 +454,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:46 board-write by ly:orch: changed P7 closed-area: body
 - 12-05 16:38 board-write by ly:orch: changed P7 closed-area: body
 - 12-05 16:37 board-write by ly:orch: changed P7 closed-area: body
-- 12-05 10:17 board-write by ly:orch: changed P7 closed-area: body, because Operator decision 2026-12-05: Landlock proven in small standalone binaries outside lym before more area code; replaces the stale Parked section.
 
 ## farmserve-update-grant-flake
 
@@ -830,8 +829,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:34 settle by ly:orch: hold: closed-area's body: a difference the Landlock trial report shows from the decision record goes to the operator first; two results (account links replaceable, open descriptors keep rights) await the operator, because operator rule in project closed-area's body
 - 12-05 11:27 run-start by ly:DOBBY: started the run's first pass
 - 12-05 11:13 board-write by ly:orch: changed T16 area-host-exits: released, status draft → none, because full autonomy: release project closed-area, members T16 area-host-exits (draft task, waits on landlock-trial-binaries) and E1 area-relay-daemon-start (promoted note); E17 stays a note, waits on OSL outside lym
-- 12-05 10:17 board-write by ly:orch: changed T16 area-host-exits: depends_on, because Operator 2026-12-05: no more area code into lym before the Landlock trial binaries give a full overview.
-- 12-05 10:14 board-write by ly:orch: changed T16 area-host-exits: status none → draft, because Operator word in chat 2026-12-05: Landlock is new on Neve; test it in a closed area with a small binary before more area code goes into lym. Back to draft so it does not start when area-abi9-proof lands.
 
 ## gate-test-refuses-without-tier0
 
@@ -1123,7 +1120,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:21 board-write by ly:orch: changed T4 python-support: handle F2 → T4, kind note → task, status none → draft, because full autonomy: motif task from note F2
 - 12-05 11:21 board-write by ly:orch: changed F2 python-support: recipe none → motif, because full autonomy: Python support needs a Discussion (interpreter, runners, scoper depth); only its glyph part waits on quarry, which raddle can split out behind a wait
 - 12-05 10:24 board-write by ly:orch: changed F2 python-support: project none → python, because Put the Python support note into the new python project.
-- 12-05 10:21 board-write by ly:orch: created F2 python-support (note), because Operator 2026-12-05: time to get Python support into lym.
 
 ## B6 farm-hubs-slots-replace-server
 
@@ -1199,7 +1195,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:06 board-write by ly:orch: changed T3 old-layout-hub-way-forward: profile none → solid, because several bugs or lock/landing risk: solid
 - 12-05 11:06 board-write by ly:orch: changed T3 old-layout-hub-way-forward: handle B1 → T3, kind note → task, status none → draft, because full autonomy: dobby triage note buildable on its own
 - 12-05 10:22 board-write by ly:orch: changed B1 old-layout-hub-way-forward: body, because Add the stale profiles.yaml shape seen on the same quarry re-clone.
-- 12-05 10:20 board-write by ly:orch: created B1 old-layout-hub-way-forward (note), because Found starting the quarry hub on 2026-12-05: the error named lym config reconcile, which cannot fix an old-layout hub.
 
 ## E1 area-go-telemetry
 
@@ -1219,7 +1214,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 10:45 board-write by ly:orch: changed T2 landlock-trial-binaries: profile none → research, because research profile: trial whose writer commits a report
 - 12-05 10:45 board-write by ly:orch: changed T2 landlock-trial-binaries: handle R1 → T2, kind note → task, status none → draft, because full autonomy: research note with an exact cap (one machine, seven binaries, each run twice)
 - 12-05 10:45 board-write by ly:orch: changed R1 landlock-trial-binaries: project closed-area → none, because full autonomy: the trial binaries run outside lym and need nothing from area-host-exits; out of P7 so they can be released alone
-- 12-05 10:17 board-write by ly:orch: created R1 landlock-trial-binaries (note), because Operator 2026-12-05: full overview of how Landlock behaves, through small test binaries in their own folders, before more area code goes into lym.
 
 ## parent-lock-grant-order
 
@@ -1257,9 +1251,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 10:51 landing by ly:DOBBY: gocache-trim-auto: landed as 85bfd4c7d176
 - 12-05 10:51 board-write by operator: removed T1 gocache-trim-auto
 - 12-05 10:40 settle by ly:orch: resume, because Landing gate failed only on budget findings that could not be re-judged: the farm listener was draining after the lym binary was replaced, and the farmserve watchdog test was killed on septim. Environmental, not the change; rerun Finalize.
-- 12-05 10:21 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-05 10:21 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-05 10:21 settle by ly:gocache-trim-auto:arbiter: circling continue: Code-Bouncer round 1, because F5 is settled by the board entry's design, which names the prime's dobby trimming once a day and after a landing batch: take option (a), noting in the build cache trim bullets of internal/dobbyengine/doc.go that only landings into the prime mark a trim due and the daily trim covers a beam's landings; option (b) needs a new cross-beam seam and widens the closed scope. Round 1 is below the hard cap, and round 2 re-reviews the F1-F4 fixes.
 
 ## card-gate-tier0-only
 
@@ -1274,7 +1265,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 10:33 settle by ly:orch: resume, because Round 1 accepted with F1 ruled within the decision and F4 accepted as a gap.
 - 12-05 10:33 settle by ly:orch: circling accept: Code-Bouncer round 1, because No BLOCKING. F1: the fix in slackcli/creelcli/creelengine applies no Landlock and acts only inside an area; the parent decision's package limit was about where Landlock is applied, so it stands. F4: the gap is accepted, since firstRead in slackengine retries until an in-area creel call starts the daemon.
 - 12-05 10:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-05 10:14 settle by ly:orch: decision add: Landlock only in a child process, because Operator 2026-12-05: Landlock is new on Neve (kernel 7.3) and its behaviour is not yet known; it is to be proven in a closed area with a small binary first, so a wrong ruleset cannot lock down lym.
 
 ## orch-compact-interrupt-stuck
 
