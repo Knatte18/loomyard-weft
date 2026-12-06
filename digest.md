@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T18:25:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T18:27:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-gatecli
+
+- 12-06 18:27 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-06 17:16 run-start by ly:DOBBY: started the run's first pass
+- 12-06 15:20 board-write by ly:orch: changed T7 ts-gatecli: depends_on
+- 12-06 14:27 board-write by ly:orch: changed T7 ts-gatecli: body
+- 12-06 14:07 board-write by ly:orch: changed T7 ts-gatecli: released, status draft → none
+- 12-06 14:07 board-write by ly:orch: changed T7 ts-gatecli: depends_on
+- 12-06 14:06 board-write by ly:orch: created T7 ts-gatecli (task)
 
 ## darn-write-no-test-tier
 
@@ -94,15 +104,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:20 board-write by ly:orch: changed T2 python-real-pytest: depends_on
 - 12-06 15:20 board-write by ly:orch: changed T2 python-real-pytest: released, status draft → none
 - 12-06 15:20 board-write by ly:orch: created T2 python-real-pytest (task); merged E3 python-gate-plan-ruling-cf51e3 into python-real-pytest; merged F2 python-farm-roundtrip-test into python-real-pytest
-
-## ts-gatecli
-
-- 12-06 17:16 run-start by ly:DOBBY: started the run's first pass
-- 12-06 15:20 board-write by ly:orch: changed T7 ts-gatecli: depends_on
-- 12-06 14:27 board-write by ly:orch: changed T7 ts-gatecli: body
-- 12-06 14:07 board-write by ly:orch: changed T7 ts-gatecli: released, status draft → none
-- 12-06 14:07 board-write by ly:orch: changed T7 ts-gatecli: depends_on
-- 12-06 14:06 board-write by ly:orch: created T7 ts-gatecli (task)
 
 ## E1 area-boot-on-lyt-ruling-d6c452
 
@@ -603,9 +604,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:29 board-write by operator: changed T21 python-plan-glyphs: parked
 - 12-05 19:25 board-write by ly:orch: changed T21 python-plan-glyphs: status none → draft
 - 12-05 19:15 board-write by ly:orch: changed T21 python-plan-glyphs: depends_on
-- 12-05 18:27 board-write by ly:orch: changed T21 python-plan-glyphs: released, status draft → none
-- 12-05 18:26 board-write by ly:orch: changed T21 python-plan-glyphs: depends_on
-- 12-05 18:26 board-write by ly:orch: changed T21 python-plan-glyphs: body, record_body_sha256; replaced the decision record of T21 python-plan-glyphs
 
 ## T20 python-hub-docs
 
@@ -614,8 +612,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 20:10 board-write by operator: changed T20 python-hub-docs: parked
 - 12-05 19:29 board-write by operator: changed T20 python-hub-docs: parked
 - 12-05 19:25 board-write by ly:orch: changed T20 python-hub-docs: status none → draft
-- 12-05 18:27 board-write by ly:orch: changed T20 python-hub-docs: released, status draft → none
-- 12-05 18:26 board-write by ly:orch: changed T20 python-hub-docs: body, record_body_sha256; replaced the decision record of T20 python-hub-docs
 
 ## T19 python-farm-deps
 
@@ -624,8 +620,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 20:10 board-write by operator: changed T19 python-farm-deps: parked
 - 12-05 19:29 board-write by operator: changed T19 python-farm-deps: parked
 - 12-05 19:25 board-write by ly:orch: changed T19 python-farm-deps: status none → draft
-- 12-05 18:27 board-write by ly:orch: changed T19 python-farm-deps: released, status draft → none
-- 12-05 18:26 board-write by ly:orch: changed T19 python-farm-deps: body, record_body_sha256; replaced the decision record of T19 python-farm-deps
 
 ## T18 python-farm-toolchain
 
@@ -635,9 +629,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:29 board-write by operator: changed T18 python-farm-toolchain: parked
 - 12-05 19:25 board-write by ly:orch: changed T18 python-farm-toolchain: status none → draft
 - 12-05 18:32 board-write by ly:orch: changed T18 python-farm-toolchain: depends_on
-- 12-05 18:27 board-write by ly:orch: changed T18 python-farm-toolchain: released, status draft → none
-- 12-05 18:26 board-write by ly:orch: changed T18 python-farm-toolchain: depends_on
-- 12-05 18:26 board-write by ly:orch: changed T18 python-farm-toolchain: body, record_body_sha256; replaced the decision record of T18 python-farm-toolchain
 
 ## T17 python-red-first
 
@@ -649,9 +640,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:29 board-write by operator: changed T17 python-red-first: parked
 - 12-05 19:25 board-write by ly:orch: changed T17 python-red-first: status none → draft
 - 12-05 19:24 board-write by ly:orch: changed T17 python-red-first: depends_on
-- 12-05 18:27 board-write by ly:orch: changed T17 python-red-first: released, status draft → none
-- 12-05 18:26 board-write by ly:orch: changed T17 python-red-first: depends_on
-- 12-05 18:26 board-write by ly:orch: changed T17 python-red-first: body, record_body_sha256; replaced the decision record of T17 python-red-first
 
 ## E4 area-relay-daemo-ruling-737bd2
 
