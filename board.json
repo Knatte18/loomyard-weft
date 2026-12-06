@@ -337,7 +337,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Operator request (2026-12-06)\n\nWhile an arras run is at its Weave row, the runs overview (`lym batten overview`, `internal/battencli/overview.go`) should show much more about the Weaver's work:\n\n- the number of batches;\n- which cards each batch holds, and the number of cards;\n- how long each batch, and each of its agents, has taken;\n- the tokens each batch and agent has used.\n\n## Work\n\nRead what the Weaver and webster already record per batch (`weaverengine`, `websterengine`, `_lym/webster/state.json`) and the usage records lym keeps per session.\nDraw those figures in the run's cell of the overview while Weave runs, and keep the finished batches' figures once they end.\nAdd no new recording where an existing record already holds the figure.\n",
-      "status": "running · Friction-Reflect",
+      "status": "done",
       "created": "2026-12-06T17:42:19Z",
       "revised": "2026-12-06T17:42:19Z",
       "released": "2026-12-06T17:42:20Z",
