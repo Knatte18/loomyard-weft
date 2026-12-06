@@ -139,24 +139,6 @@
       "triage_skip": "triage agent 2026-12-06: the operator wants it later, once Python is done, and it depends on python-farm."
     },
     {
-      "id": 2426,
-      "handle": "E3",
-      "slug": "python-gate-plan-ruling-cf51e3",
-      "title": "Decision for python-gate-plans: Accept the gap: no recorded JUnit file covers junitNamesTest's class, parametrized-id and other-module matching in this task, since recording one needs a real pytest run that lym sessions refuse.",
-      "kind": "note",
-      "labels": [
-        "enhancement"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The arbiter of run python-gate-plans ruled finding F5 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Accept the gap: no recorded JUnit file covers junitNamesTest's class, parametrized-id and other-module matching in this task, since recording one needs a real pytest run that lym sessions refuse.\n\nFollow-up, which the run does not wait on: A later task records, with a real pytest run, a JUnit file of a failed parametrized method of a Test class under an inner rootdir and a same-named test of another module. It adds the files under internal/gatecli/testdata/junit with their lines in sources.txt, plus rows of the call test that read them. This needs shuttle.deny_python set to false for the hub. The existing sources.txt lines also say the four current recordings were rebuilt without a pytest run, so that task should re-record them too.\n",
-      "created": "2026-12-06T13:09:51Z",
-      "revised": "2026-12-06T13:09:51Z",
-      "triage_skip": "triage agent 2026-12-06: needs a real pytest run and shuttle.deny_python false for the hub, which a darn run cannot do."
-    },
-    {
       "id": 2428,
       "handle": "T1",
       "slug": "autonomy-module",
@@ -181,26 +163,6 @@
       "project": "autonomy",
       "discussed": true,
       "record_body_sha256": "db8b2acb39be3e72afb0aa7b26882a28323d9a3ec833c1a7bcc800bd85cb071d"
-    },
-    {
-      "id": 2429,
-      "handle": "F2",
-      "slug": "python-farm-roundtrip-test",
-      "title": "Tier1 farm test for a python hub: uv-managed CPython, a local wheel index and JUnit counts",
-      "kind": "note",
-      "labels": [
-        "feature",
-        "farm",
-        "gate"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (python-farm, 2026-12-06)\n\n`python-farm` built the python farm language without its tier1 round-trip test.\nThat test runs a python hub`s shared_build tier on a test farm with a uv-managed CPython, the gate.build `docs/python-hub.md` documents and a lock of one small wheel, its counts from the returned JUnit file.\nIt needs a uv-managed CPython, pytest and its wheels served from a local index the test runs, and a Python run to check it; this machine has no uv-managed CPython and lym sessions refuse Python (`shuttle.deny_python`).\n\n## Idea\n\nBuild and check the test in a session where Python is allowed, on a machine with a uv-managed CPython.",
-      "created": "2026-12-06T13:49:24Z",
-      "revised": "2026-12-06T13:49:25Z",
-      "triage_skip": "triage agent 2026-12-06: needs a session where Python is allowed on a machine with a uv-managed CPython, and waits on python-farm."
     },
     {
       "id": 2432,
@@ -473,6 +435,28 @@
       "body": "The arbiter of run ts-battencli ruled finding F4 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: In scope: the fixer splits HubSlots' leave-out rules (dobbyreads.go:170-203) into a pure function over the facts already read about each run (entry, state, lock, owner, parked judgment), pins them as tier0 table rows, and moves to tier0 any other hub-backed row whose assertions such a function carries. It runs no measurement call beyond the record's spent grants. The change description keeps its measured figures and states plainly that the 10 s tier1 target is not met.\n\nFollow-up, which the run does not wait on: If the 10 s tier1 target is still unmet after round 2, file a new task for the rest of the fabricengine-style rewrite of internal/battencli's tier1 fixtures, with its own measurement grant.\n",
       "created": "2026-12-06T15:01:54Z",
       "revised": "2026-12-06T15:01:54Z"
+    },
+    {
+      "id": 2448,
+      "handle": "T2",
+      "slug": "python-real-pytest",
+      "title": "Python on the farm and in the gate, checked against real pytest output",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "farm",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Tier1 python farm round-trip test plus real pytest JUnit recordings for junitNamesTest",
+      "body": "## Goal\n\nCover the Python farm path and the gate's JUnit reading with real pytest output, now that `python-farm` has landed and the hub allows Python (`shuttle.deny_python: false`, operator, 2026-12-06).\n\n## What to build\n\n### Tier1 farm round-trip test for a python hub\n\n- `python-farm` built the python farm language without its tier1 round-trip test.\n- The test runs a python hub's `shared_build` tier on a test farm with a uv-managed CPython,\n  the `gate.build` that `docs/python-hub.md` documents, and a lock of one small wheel.\n- It reads its counts from the returned JUnit file.\n- It serves pytest and its wheels from a local index the test runs itself.\n- Where the machine has no uv-managed CPython, the test skips and names what it lacks.\n\n### Real pytest JUnit recordings\n\n- Record, with a real pytest run, a JUnit file of a failed parametrized method of a Test class under an inner rootdir,\n  and a same-named test in another module.\n- Add the files under `internal/gatecli/testdata/junit`, with their lines in `sources.txt`, and add rows to the call test that read them,\n  covering `junitNamesTest`'s class, parametrized-id and other-module matching.\n- `sources.txt` says the four current recordings were rebuilt without a pytest run: record those four again from real pytest runs too.\n\n## Measurement calls (orch, 2026-12-06)\n\nThe writer may run pytest directly to make the recordings, and run the new tier1 test through `lym gate test` up to 4 times, one at a time in the foreground.\n",
+      "created": "2026-12-06T13:09:51Z",
+      "revised": "2026-12-06T15:20:28Z",
+      "released": "2026-12-06T15:20:31Z",
+      "profile": "solid",
+      "project": "python"
     }
   ],
   "prime_owner": "neve",
