@@ -1,19 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T17:16:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T17:17:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## ts-gatecli
-
-- 12-06 17:16 run-start by ly:DOBBY: started the run's first pass
-- 12-06 15:20 board-write by ly:orch: changed T7 ts-gatecli: depends_on
-- 12-06 14:27 board-write by ly:orch: changed T7 ts-gatecli: body
-- 12-06 14:07 board-write by ly:orch: changed T7 ts-gatecli: released, status draft → none
-- 12-06 14:07 board-write by ly:orch: changed T7 ts-gatecli: depends_on
-- 12-06 14:06 board-write by ly:orch: created T7 ts-gatecli (task)
 
 ## python-real-pytest
 
+- 12-06 17:17 landing by ly:DOBBY: python-real-pytest: landed as 3faabea7fbb8
 - 12-06 17:12 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 17:12 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-06 17:12 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1: option (b), accept the farm round-trip test as landed. It passed in gate run 20261206T165349Z, and the diff since c79f57a57 changes only requireManagedPython's skip/fatal branch and an added len(records)==0 guard, paths a passing run never takes. No fixer work: the Describe row rewrites the change description from the diff as it stands and lists F1 as a manual check. F2 (BLOCKING) was closed by 5356f5d66 and confirmed by the verifier; the ledger holds no open BLOCKING entry and the live gate is not red.
@@ -24,6 +16,15 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:20 board-write by ly:orch: changed T2 python-real-pytest: depends_on
 - 12-06 15:20 board-write by ly:orch: changed T2 python-real-pytest: released, status draft → none
 - 12-06 15:20 board-write by ly:orch: created T2 python-real-pytest (task); merged E3 python-gate-plan-ruling-cf51e3 into python-real-pytest; merged F2 python-farm-roundtrip-test into python-real-pytest
+
+## ts-gatecli
+
+- 12-06 17:16 run-start by ly:DOBBY: started the run's first pass
+- 12-06 15:20 board-write by ly:orch: changed T7 ts-gatecli: depends_on
+- 12-06 14:27 board-write by ly:orch: changed T7 ts-gatecli: body
+- 12-06 14:07 board-write by ly:orch: changed T7 ts-gatecli: released, status draft → none
+- 12-06 14:07 board-write by ly:orch: changed T7 ts-gatecli: depends_on
+- 12-06 14:06 board-write by ly:orch: created T7 ts-gatecli (task)
 
 ## E2 python-real-pyte-ruling-fcd189
 
