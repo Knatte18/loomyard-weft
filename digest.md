@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T17:05:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T17:05:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gate-cost-post-landing-measure
@@ -1116,6 +1116,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-06 17:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `python-real-pyte-ruling-cfc173`; notes gone: `gate-cost-post-landing-measure`, because E2 is already a draft task, so it no longer loads as a note. E1 is the only note left, forms a group of one, and is not marked due, so it waits for a later line.
 - 12-06 16:35 board-write by operator: changed T2 python-real-pytest: depends_on; removed T18 farm-ssh-config-owner
 - 12-06 16:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `review-cites-missing-test-times`; notes gone: none, because B1 is a lone note in its group and not marked due, so it waits for a later line; no write was made.
 - 12-06 16:05 board-write by operator: changed T18 farm-ssh-config-owner: depends_on; changed T7 ts-gatecli: depends_on; changed T2 python-real-pytest: depends_on; changed T3 ts-remeasure: depends_on; removed T17 gate-call-fixed-cost; removed T8 planholdwrite-dead-code
