@@ -115,7 +115,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (area-session-folders, 2026-12-05)\n\nInside an area, a task session narrows below the hub's Landlock domain to its pair (`lym area session`).\nEvery process it starts inherits that domain.\nA hub-level daemon a lym verb of that session starts on demand would then serve the whole hub from one pair's folders:\nthe creel daemon, if a session's `lym creel post` finds none running, the farm listener, if a session's gate call starts it, and a background pusher of another target.\nThe creel daemon could then reach neither other pairs nor the hub's tmux socket, so delivery to every pane would fail until the hub restarts.\n`lym loom peers` from a narrowed session also reads no other pair, and reports each as unreadable.\n\n## Idea\n\nStart such daemons through the supervisor's launcher, as the boot verb starts the tmux server, so each runs in the hub's domain whoever asks for it; or have a narrowed session refuse to start one and name the way forward.",
-      "status": "starting · Seed-Child",
+      "status": "starting · Open-IDE",
       "created": "2026-12-05T21:25:10Z",
       "revised": "2026-12-06T13:47:09Z",
       "released": "2026-12-06T13:47:11Z",
@@ -138,7 +138,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (stale-5h-reading-caps-account, 2026-12-06)\n\nlym reads an account's usage only from a running session's status line payload.\nAn account whose sessions have all ended keeps its last reading until a new session runs on it,\nso admission can rest on a reading hours old.\n\n## Idea\n\nlym takes an account's usage reading itself when admission needs a fresh one,\nthrough Claude's account usage endpoint with the account's own login.\nThis is a new external boundary: weigh the endpoint's stability and how the login is reached before building it.\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Open-Window",
       "created": "2026-12-06T09:19:16Z",
       "revised": "2026-12-06T13:47:08Z",
       "released": "2026-12-06T13:47:10Z",
@@ -263,9 +263,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator and orch, 2026-12-06)\n\n- Full autonomy lives mostly in the orch's prompt: `role-autonomy.md` holds instructions that apply only at `full`.\n  An orch started below full never gets them, and an orch raised to full while it runs does not get them injected,\n  so the orch's behaviour at full depends on when it started.\n- In one afternoon at full the orch still took calls that are mechanical or need no orch:\n  removing a ruling note after its run landed, removing a duplicate ruling note, promoting and releasing an upkeep bug note,\n  settling a budget or hard-cap escalation the arbiter may not settle at full (by flipping the worktree's autonomy to `halts` and back),\n  granting a research run's measurement calls, answering a writer's question about how to run its trial,\n  and recording `No test seam` for a dead-code removal.\n  The tidy agent asks the orch to remove notes, since it may not remove one itself.\n\n## Idea (operator, 2026-12-06)\n\n- Full autonomy is a Go module of its own, driven by the dobby, that reads what it needs itself.\n  For each thing to be done it either:\n  1. does it itself when the step is mechanical,\n  2. spawns a dedicated cold agent for it, or\n  3. has the orch do it, by creel mail.\n- The orch then behaves the same at every autonomy level.\n  `role-autonomy.md` goes away.\n  In its place the orch's prompt always carries one short rule:\n  mail from the autonomy module's sender (such as `ly:AUTONOMY`) comes from the autonomy module, and the orch does as it says.\n",
-      "status": "draft",
       "created": "2026-12-06T13:46:22Z",
-      "revised": "2026-12-06T13:46:22Z"
+      "revised": "2026-12-06T13:46:22Z",
+      "released": "2026-12-06T13:47:30Z"
     }
   ],
   "prime_owner": "neve",

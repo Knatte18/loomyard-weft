@@ -1,6 +1,6 @@
 # A hub daemon a narrowed area session starts runs in that session's narrow domain
 
-`area-session-daemon-domain` · Task · enhancement, creel, farm, process · starting · Seed-Child
+`area-session-daemon-domain` · Task · enhancement, creel, farm, process · starting · Open-IDE
 
 ## Seen (area-session-folders, 2026-12-05)
 
