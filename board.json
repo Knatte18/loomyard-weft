@@ -179,13 +179,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "arbiter-rulings-off-board"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `autonomy-module`.\n\nTakes: autonomy-core's module, dispatch and D4 mail. Builds D6 whole (the ruling-note-prune row, the dobby state record's list of counted landings to prune and clearDoneRuns clearing a run only once its landing is counted, the module's prune and duplicate removal), D7 whole (the tidy-remove-note row and the tidy stencil's removal at full), D8 whole (the four row flips and texts, the triage-agent-darn text, triage.go's darn-from-triage checks flipped to lym, the module's bundling sweep line to the triage agent with its skip list, the triage stencil's motif drafts, and the module's release with its mechanical depends_on and project rule), D9 whole (the upkeep fragment files a dead-code note as enhancement) and D10 whole (the held-round-hold row, the hold through lym tender pause --hold, the [operator] held line to SLACK). From D5 it builds one clause: the release reads a draft's status again before it writes and drops a release the board refuses. It rewords role-autonomy.md's Releasing notes pass and escalation lines so the orch does not repeat what the module now does; the file itself goes in autonomy-orch-prompt.\nDelivers: At full, lym prunes landed and duplicate ruling notes, the tidy agent removes done notes itself, notes become released draft tasks without the orch, and a held round is held by lym, never flipped.\nExports: the dobby state record's prune list (read by the module's prune, in this part); stopclass rows ruling-note-prune, tidy-remove-note and held-round-hold (asked by the module and by dobbyengine's tidy start, in this part); the triage agent's sweep line (sent by the module, in this part)\n\nThe part changes these packages:\n\n- internal/autonomyengine (about 900 changed lines)\n- internal/dobbyengine (about 300 changed lines)\n- internal/beamcli (about 120 changed lines)\n- internal/stopclass (about 80 changed lines)\n- docs (about 15 changed lines)\n- contracts/stencils/beam (about 120 changed lines)\n- contracts/orchrole (about 40 changed lines)\n\n## Operator decision (2026-12-06)\n\nArbiter rulings no longer reach the board: `arbiter-rulings-off-board` keeps them on the run.\nSo this part builds none of D6's ruling-note prune: no ruling-note-prune row, no prune list of counted landings for ruling notes and no duplicate removal of them.\n",
-      "status": "starting · Seed-Child",
+      "status": "starting · Seed-IDE",
       "created": "2026-12-06T15:34:44Z",
       "revised": "2026-12-06T15:46:03Z",
       "released": "2026-12-06T15:35:03Z",
@@ -231,31 +229,6 @@
       "project": "autonomy",
       "discussed": true,
       "record_body_sha256": "5117dee28d9c4ab4fa4b5f2ba14a2f0a05713acff2b23d3d3e0c08348f8d7963"
-    },
-    {
-      "id": 2459,
-      "handle": "T1",
-      "slug": "arbiter-rulings-off-board",
-      "title": "Arbiter rulings stay on the run, never as board notes",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "arbiter",
-        "loom",
-        "shed",
-        "board"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "A closed-scope ruling is recorded on the run; only its follow-up work reaches the board as a note in the task project",
-      "body": "## Seen (orch, 2026-12-06)\n\n- Every time the arbiter settles a review escalation after a task's scope closed, it files its ruling as a board note titled `Decision for \u003cslug\u003e: \u003cthe whole ruling\u003e`, with the type label `enhancement` and no project.\n- These notes are no work: each records a call on one running run, and the orch removes it by hand after the run lands.\n  On a busy afternoon five of them stood in P0 at once, each with the whole ruling as its title.\n- The board note is the way forward the closed-scope refusal of `lym loom decision add` names (`internal/loomshed/darnwrite.go`, `internal/orchengine/prompt.go`'s `DecisionNoteTitle`),\n  since the decision record takes no new entry once the scope closed.\n\n## Operator decision (2026-12-06)\n\nArbiter rulings never reach the board. They stay with the run:\n\n- The arbiter records its ruling on the run itself, in the decision record or a ruling section beside it,\n  also after the task's scope closed; the run's agents and reviewers read it there.\n  Its `verdict.yaml` under the run's shed directory already holds the verdict.\n- Only a ruling's follow-up, work the run does not do, reaches the board:\n  as an ordinary note in the task's project, titled by the work, with the module labels of what it changes.\n- The parent orch's own closed-scope calls follow the same route; no `Decision for \u003cslug\u003e:` note is filed by anyone.\n- The run's change description names each ruling it received, so the landing keeps the record.\n",
-      "status": "done",
-      "created": "2026-12-06T15:45:53Z",
-      "revised": "2026-12-06T15:45:55Z",
-      "released": "2026-12-06T15:45:57Z",
-      "profile": "solid",
-      "project": "autonomy"
     },
     {
       "id": 2461,

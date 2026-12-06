@@ -1,10 +1,8 @@
 # Autonomy module executors: ruling-note prune, tidy removals, note bundling and release, held rounds
 
-`autonomy-executors` · Task · feature, dobby, arbiter, docs, stencil, orch · starting · Seed-Child
+`autonomy-executors` · Task · feature, dobby, arbiter, docs, stencil, orch · starting · Seed-IDE
 
 Decision record: [Sketch](decision-autonomy-executors.md)
-
-Depends on: [`arbiter-rulings-off-board`](design-arbiter-rulings-off-board.md)
 
 Filed from the Sketch `autonomy-module`.
 
