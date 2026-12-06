@@ -1,6 +1,6 @@
 # P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside
 
-Rendered 2026-12-06 18:49 UTC; every age below is as of then.
+Rendered 2026-12-06 18:50 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 10d · Owner `neve`
@@ -57,7 +57,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Area hub first boot: Claude onboarding and login get a way forward** | [`area-claude-first-boot`](design-area-claude-first-boot.md) | darn · solid | Describe | neve | `B [2]` | 40m<br>40m | shuttle, claude, docs |
+| T8 | **Area hub first boot: Claude onboarding and login get a way forward** | [`area-claude-first-boot`](design-area-claude-first-boot.md) | darn · solid | PR-Review | neve | `B [2]` | 41m<br>41m | shuttle, claude, docs |
 
 ## Research (1)
 
