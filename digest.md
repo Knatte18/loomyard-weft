@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T17:42:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T17:43:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## overview-weave-batches
 
+- 12-06 17:43 settle by ly:orch: decision add: Webster runs get the same overview, because Operator, 2026-12-06, in chat.
 - 12-06 17:42 run-start by ly:DOBBY: started the run's first pass
 - 12-06 17:42 board-write by ly:orch: changed T2 overview-weave-batches: released, status draft → none
 - 12-06 17:42 board-write by ly:orch: created T2 overview-weave-batches (task)
@@ -1105,10 +1106,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## area-access-probes
 
 - 12-05 17:44 landing by ly:DOBBY: area-access-probes: landed as bbfccc5a610b
-
-## full-knock-off
-
-- 12-05 17:42 landing by ly:DOBBY: full-knock-off: landed as 335cd71f25d8
 
 ## Events with no entry
 
