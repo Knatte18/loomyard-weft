@@ -36,11 +36,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`autonomy`](design-autonomy.md) · Age 1d · Owner `neve`
 
-## [P3 Fast tests: a fabricengine-style rewrite of the slowest packages and a cheaper gate call](project-test-speed.md) (4)
+## [P3 Fast tests: a fabricengine-style rewrite of the slowest packages and a cheaper gate call](project-test-speed.md) (5)
 
 [`test-speed`](design-test-speed.md) · Age 0m · Owner `neve`
 
-### Draft (4)
+### Draft (5)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -48,6 +48,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T8 | `draft` **Fast tests for internal/loomcli** | [`ts-loomcli`](design-ts-loomcli.md) | darn · solid |  |  |  | 0m<br>0m | loom |
 | T9 | `draft` **Fast tests for internal/fabriccli** | [`ts-fabriccli`](design-ts-fabriccli.md) | darn · solid |  |  |  | 0m<br>0m | fabric |
 | T10 | `draft` **Fast tests for internal/battencli** | [`ts-battencli`](design-ts-battencli.md) | darn · solid |  |  |  | 0m<br>0m | batten |
+| T11 | `draft` **Fast tests for internal/beamcli** | [`ts-beamcli`](design-ts-beamcli.md) | darn · light |  |  |  | 0m<br>0m | dobby, cli |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (1)
 
@@ -83,7 +84,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **A resumed orch gets every old operator instruction carried over again** | [`orch-resume-carryover`](design-orch-resume-carryover.md) |  | 6m<br>4m | shuttle, orch |
+| B1 |  | **A resumed orch gets every old operator instruction carried over again** | [`orch-resume-carryover`](design-orch-resume-carryover.md) |  | 6m<br>5m | shuttle, orch |
 | B2 |  | **Farm-run tests that call ssh fail: root-owned ssh config reads as foreign-owned in the farm user namespace** | [`farm-ssh-config-owner`](design-farm-ssh-config-owner.md) |  | 0m<br>0m | farm, gate |
 
 ### Enhancements (1)
