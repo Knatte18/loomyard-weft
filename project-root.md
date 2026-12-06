@@ -10,11 +10,10 @@ Autonomy **full** · Triage cadence _batch_ (default) · Triage types _bug_ (def
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (2)
+## Running (1)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **HEDDLE.md shows an entry that reaches several files once, naming each file**<br>• an agents-file entry looks duplicated in the overview | [`heddle-md-entry-once`](design-heddle-md-entry-once.md) | darn · light | Friction-Reflect | neve | `B [2]` | 56m<br>56m | heddle |
 | T16 | **The orch role reaches half its start bytes: request pointers only where a run sets the key** | [`orch-role-cut-further`](design-orch-role-cut-further.md) | darn · light | Describe | neve | `B [2]` | 14h<br>14h | orch, heddle |
 
 ## Ready (3)
@@ -43,3 +42,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **lym takes an account usage reading itself when admission needs a fresh one** | [`account-reading-self-taken`](design-account-reading-self-taken.md) |  | 1h<br>1h | claude |
 | E4 |  | **Decision for area-relay-daemon-start: Accept the gap. No seam lets a caller's test run as inside an area, every caller passes the required startCreel argument, and TestEnsureRelay's inside-an-area starter rows stand in for the caller-level test.** | [`area-relay-daemo-ruling-737bd2`](design-area-relay-daemo-ruling-737bd2.md) |  | 33m<br>33m |  |
+
+## Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T12 | **HEDDLE.md shows an entry that reaches several files once, naming each file**<br>• an agents-file entry looks duplicated in the overview | [`heddle-md-entry-once`](design-heddle-md-entry-once.md) |  | 56m<br>56m | heddle |
