@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:43:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:46:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-battencli
+
+- 12-06 14:46 settle by ly:orch: decision add: Two more tier1 measurement calls, because The first 8 calls found a serial-phase template build that skewed tier1; the final commit needs a clean measurement.
+- 12-06 14:26 settle by ly:orch: decision add: Before and after measurement calls granted, because The task body asks for before and after times with two runs each; the calls are bounded and stay local so farm load does not skew them.
+- 12-06 14:25 run-start by ly:DOBBY: started the run's first pass
+- 12-06 14:07 board-write by ly:orch: changed T10 ts-battencli: released, status draft → none
+- 12-06 14:06 board-write by ly:orch: created T10 ts-battencli (task)
 
 ## E2 account-reading-ruling-cb4403
 
@@ -119,13 +127,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:07 run-start by ly:DOBBY: started the run's first pass
 - 12-06 14:07 board-write by ly:orch: changed T9 ts-fabriccli: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: created T9 ts-fabriccli (task)
-
-## ts-battencli
-
-- 12-06 14:26 settle by ly:orch: decision add: Before and after measurement calls granted, because The task body asks for before and after times with two runs each; the calls are bounded and stay local so farm load does not skew them.
-- 12-06 14:25 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:07 board-write by ly:orch: changed T10 ts-battencli: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T10 ts-battencli (task)
 
 ## farm-start-sends-build
 
@@ -1066,7 +1067,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 15:07 landing by ly:DOBBY: machinecost-landlock-cost: landed as bbf0676138ff
 - 12-05 15:07 board-write by operator: removed T28 machinecost-landlock-cost
 - 12-05 14:50 settle by ly:orch: decision add: The writer runs the 2x3 probes itself, and the report goes under docs/research, because A research task's writer runs its own capped measurement; the research report location follows the research profile's own rule.
-- 12-05 14:44 run-start by ly:DOBBY: started the run's first pass
 
 ## area-restrict-hygiene
 
@@ -1095,11 +1095,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## gate-target-list-read-cost
 
 - 12-05 14:50 landing by ly:DOBBY: gate-target-list-read-cost: landed as e9aa47b9bba2
-
-## research-entry-who-runs-trials
-
-- 12-05 14:44 landing by ly:DOBBY: research-entry-who-runs-trials: landed as d6e8432b9b81
-- 12-05 14:44 board-write by operator: removed T6 research-entry-who-runs-trials
 
 ## Events with no entry
 
