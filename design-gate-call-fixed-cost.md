@@ -1,6 +1,6 @@
 # Cut the gate call's fixed cost: reuse the lym build on an unchanged tree, one git status, no repeated vet
 
-`gate-call-fixed-cost` · Task · enhancement, gate · draft
+`gate-call-fixed-cost` · Task · enhancement, gate
 
 Depends on: [`python-farm`](design-python-farm.md), [`farm-start-sends-build`](design-farm-start-sends-build.md), [`farm-setup-no-logon-task`](design-farm-setup-no-logon-task.md), [`area-session-daemon-domain`](design-area-session-daemon-domain.md)
 
