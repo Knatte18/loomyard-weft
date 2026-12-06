@@ -1,6 +1,6 @@
 # The answerer: a cold agent that answers a run's question at full, and level drops applied per item
 
-`autonomy-answerer` · Task · feature, dobby, shuttle, process, claude, codex, config, cwd, arbiter, docs, stencil · draft
+`autonomy-answerer` · Task · feature, dobby, shuttle, process, claude, codex, config, cwd, arbiter, docs, stencil
 
 Decision record: [Sketch](decision-autonomy-answerer.md)
 

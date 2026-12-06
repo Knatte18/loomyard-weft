@@ -1,6 +1,6 @@
 # Fast tests for internal/hubreconcile
 
-`ts-hubreconcile` · Task · enhancement, reconcile · running · Describe
+`ts-hubreconcile` · Task · enhancement, reconcile · landing · Finalize
 
 ## Package
 

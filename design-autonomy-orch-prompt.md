@@ -1,6 +1,6 @@
 # One orch prompt at every level: remove role-autonomy.md, docs, glossary and PATTERN
 
-`autonomy-orch-prompt` · Task · enhancement, orch, stencil, dobby, docs, heddle, pattern · draft
+`autonomy-orch-prompt` · Task · enhancement, orch, stencil, dobby, docs, heddle, pattern
 
 Decision record: [Sketch](decision-autonomy-orch-prompt.md)
 
