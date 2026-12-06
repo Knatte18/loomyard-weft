@@ -379,23 +379,6 @@
       "body": "## Seen (orch, 2026-12-06)\n\n- lym drives tmux by single commands, such as `new-window`, `send-keys` and `capture-pane`, and reads panes by asking tmux; it never uses tmux control mode (`tmux -C`/`-CC`).\n- Control mode streams events as they happen: output in a pane, a pane closing, a window change.\n\n## Idea\n\n- Count how often lym asks tmux and reads panes today, such as for idle and stall detection, and what that costs.\n- If the polling is a real cost, try one control-mode client per hub server that hands lym those events instead.\n- Control mode is also the base a graphical front end would draw panes from.\n- On Windows the multiplexer is psmux (`internal/reedengine/doc.go`). Find out whether psmux supports control mode, and how far: a graphical front end that draws panes from control-mode events works on Windows only if it does.\n",
       "created": "2026-12-06T15:58:26Z",
       "revised": "2026-12-06T16:00:37Z"
-    },
-    {
-      "id": 2466,
-      "handle": "E1",
-      "slug": "area-boot-on-lyt-ruling-d6c452",
-      "title": "Decision for area-boot-on-lyt: Keep the narrowing. The area grants no write on ~/.claude, ~/.claude-account\u003cn\u003e or ~/.claude.json, because area sessions keep their Claude config under the hub through accountLaunch, and the area contract refuses write on host-read files outside the hub.",
-      "kind": "note",
-      "labels": [
-        "enhancement"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The arbiter of run area-boot-on-lyt ruled finding F1 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Keep the narrowing. The area grants no write on ~/.claude, ~/.claude-account\u003cn\u003e or ~/.claude.json, because area sessions keep their Claude config under the hub through accountLaunch, and the area contract refuses write on host-read files outside the hub.\n\nFollow-up, which the run does not wait on: The F3 subtest TheShortcutFromAHostShellIsNotRefusedAsAHostVerb in TestArea has not run yet. This kernel has Landlock ABI 3 and the test needs ABI 9. Run lym gate test --tier 2 ./internal/areacli on a host with ABI 9 to confirm that lym s is not refused over an area hub and does not hang at attach.\n",
-      "created": "2026-12-06T16:45:59Z",
-      "revised": "2026-12-06T16:45:59Z"
     }
   ],
   "prime_owner": "neve",
