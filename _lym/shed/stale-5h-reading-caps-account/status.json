@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-06T09:16:40Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/stale-5h-reading-caps-account/_lym/landing/summary.md",
+      "at": "2026-12-06T09:21:05Z",
+      "started_at": "2026-12-06T09:16:40Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-06T09:20:20.565389792Z",
+          "end": "2026-12-06T09:20:20.588264648Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-06T09:20:20.68716124Z",
+          "end": "2026-12-06T09:21:00.625290601Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-06T09:21:00.838256129Z",
+          "end": "2026-12-06T09:21:03.939468974Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-06T09:21:03.9970798Z",
+          "end": "2026-12-06T09:21:04.105702443Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-06T09:21:04.402049821Z",
+          "end": "2026-12-06T09:21:04.402263992Z"
+        }
+      ]
     }
   ],
   "product": {
