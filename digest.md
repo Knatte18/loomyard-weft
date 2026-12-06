@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:27:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:27:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 ts-boardengine
+
+- 12-06 14:27 board-write by ly:orch: changed T12 ts-boardengine: body
+- 12-06 14:07 board-write by ly:orch: changed T12 ts-boardengine: released, status draft → none
+- 12-06 14:06 board-write by ly:orch: created T12 ts-boardengine (task)
 
 ## T11 ts-beamcli
 
@@ -105,11 +111,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 14:07 board-write by ly:orch: changed T13 ts-reed: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: created T13 ts-reed (task)
-
-## T12 ts-boardengine
-
-- 12-06 14:07 board-write by ly:orch: changed T12 ts-boardengine: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T12 ts-boardengine (task)
 
 ## P3 test-speed
 

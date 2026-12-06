@@ -2145,3 +2145,4 @@
 {"time":"2026-12-06T14:26:56.693744903Z","id":"971bab86ca3489f6","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.autonomy changed in the local layer; its value is not recorded","why":""}
 {"time":"2026-12-06T14:27:00.562916101Z","id":"f78416047f329896","machine":"neve","actor":"ly:orch","handle":"T7","slug":"ts-gatecli","kind":"board-write","what":"changed T7 ts-gatecli: body","why":""}
 {"time":"2026-12-06T14:27:03.110705376Z","id":"c793cbd789a4d57f","machine":"neve","actor":"ly:orch","handle":"T11","slug":"ts-beamcli","kind":"board-write","what":"changed T11 ts-beamcli: body","why":""}
+{"time":"2026-12-06T14:27:05.518829725Z","id":"2d5773d2ac341f14","machine":"neve","actor":"ly:orch","handle":"T12","slug":"ts-boardengine","kind":"board-write","what":"changed T12 ts-boardengine: body","why":""}
