@@ -279,7 +279,7 @@
       "id": 2456,
       "handle": "T6",
       "slug": "autonomy-answerer",
-      "title": "The answerer: a cold agent that answers a run's question at full, and level drops applied per item",
+      "title": "The answerer, level drops per item, and one orch prompt at every level",
       "kind": "task",
       "labels": [
         "feature",
@@ -292,7 +292,10 @@
         "cwd",
         "arbiter",
         "docs",
-        "stencil"
+        "stencil",
+        "orch",
+        "heddle",
+        "pattern"
       ],
       "issues": [],
       "recipe": "darn",
@@ -301,14 +304,14 @@
       ],
       "isolated": false,
       "brief": "",
-      "body": "Filed from the Sketch `autonomy-module`.\n\nTakes: autonomy-core's dispatch and D4 relay, and autonomy-executors' rows and executors. Builds D11 whole: the answerer-start row, beam.answerer and beam.answerer_timeout_min as per-worktree keys read through dobbyengine's lookup, the answerer's start through shuttleengine in a pane with its stencil under contracts/stencils/autonomy, its verdict file, deadline and settle on the piecer's model, the relay of an answer and the hand-on through D4, and its launch's shell guard (a new Spec field beside DenyPublish, a shellguard switch and rows, applied by claudeengine and codexengine) with deny rules for any write outside its verdict file. Builds D12 whole: autonomy-core's dispatch already reads the level per item; this part pins the drain at off and relays an answerer's verdict only when answerer-start still gives lym at the level read when the verdict settles. It also carries the table test and the stopclass test, which see every row and item kind only once the earlier parts have landed.\nDelivers: At full a run's question is answered within its own records by a guarded cold agent, or handed to the orch with its reason; a level change applies to the next item and to a verdict settled after it.\nExports: the answerer's Spec guard field and shellguard switch (set by the module's answerer spec, applied by claudeengine and codexengine, in this part); beam.answerer and beam.answerer_timeout_min (read by the module's answerer start, in this part); stopclass's answerer-start row (asked by the module, in this part)\n\nThe part changes these packages:\n\n- internal/autonomyengine (about 600 changed lines)\n- internal/shuttleengine (about 60 changed lines)\n- internal/shellguard (about 120 changed lines)\n- internal/shuttleengine/claudeengine (about 80 changed lines)\n- internal/shuttleengine/codexengine (about 60 changed lines)\n- internal/shuttleparity (about 20 changed lines)\n- internal/dobbyengine (about 80 changed lines)\n- internal/beamsetting (about 20 changed lines)\n- internal/hubgeom (about 10 changed lines)\n- internal/beamcli (about 80 changed lines)\n- internal/stopclass (about 30 changed lines)\n- docs (about 5 changed lines)\n- contracts/stencils (about 10 changed lines)\n- contracts/stencils/autonomy (about 80 changed lines)\n",
+      "body": "Filed from the Sketch `autonomy-module`.\n\n## Operator decision (2026-12-06)\n\nThe parts `autonomy-answerer` and `autonomy-orch-prompt` are merged into this one task, to save one run's fixed cost (D14 in the stored record).\n\n## Work\n\nTakes: autonomy-core's dispatch and D4 relay, and autonomy-executors' rows, executors and the Go and stencil seats of the level-bound rules.\n\n- D11 whole: the answerer, a guarded cold agent that answers a run's question at full within the run's records, or hands it to the orch with its reason.\n- D12 whole: a level change applies to the next item, the drain at off, and an answerer's verdict relayed only when `answerer-start` still gives lym.\n- D5 but its release re-read clause: one orch prompt at every level; `role-autonomy.md`, `role-autonomy-levels.md` and `role-cold-agents.md` removed, their level-free rules moved into `orch-role.md` and their full-stamped triage rules into the triage agent's stencil.\n- D13 whole, both PATTERN changes, and the overview's Autonomy prose.\n\nDelivers: at full a run's question is answered by a guarded cold agent or handed on with its reason;\na level change applies to the next item;\nthe orch's prompt is the same at every level, and the docs, glossaries and PATTERN describe the autonomy module.\n\nThe stored record lists every package and its size, about 1,900 changed lines in all.\n",
       "created": "2026-12-06T15:34:44Z",
-      "revised": "2026-12-06T15:34:44Z",
+      "revised": "2026-12-06T16:49:32Z",
       "released": "2026-12-06T15:35:05Z",
-      "profile": "light",
+      "profile": "solid",
       "project": "autonomy",
       "discussed": true,
-      "record_body_sha256": "f841e4e7c3977b36993a52af906b3a92973763fbdcb342e23fc8a3bd48e17a03"
+      "record_body_sha256": "5117dee28d9c4ab4fa4b5f2ba14a2f0a05713acff2b23d3d3e0c08348f8d7963"
     },
     {
       "id": 2457,
@@ -428,7 +431,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (orch, 2026-12-06, lyt area trial step 2)\n\nThe trial on the sandbox hub `lyt` (`/home/knatte/Code/lym-test-LYMHUB`) cannot start a beam inside its area. Two faults:\n\n1. `lym s` from a host shell in the prime is refused: \"is an area hub, over which lym refuses from outside its area\".\n   `internal/areacli/guard.go` exempts `lym area`, `lym reed attach`, `lym help`, `lym config area` and `lym beam start`, but not `lym s`,\n   although the README names `lym s` as the way to start the prime's dobby and orch and attach.\n   The way forward it names, \"a shell window of the hub's server\", has no verb that opens one from a host shell.\n2. `lym beam start` from the host shell then fails inside the area:\n   - `open ~/.local/state/lym/claude-accounts/ledger.json.lock: permission denied` (take the worktree's account reservation),\n     and the same for `registry.json.lock`;\n   - `git ls-remote origin` fails: `hostkeys_foreach failed for ~/.ssh/known_hosts: Permission denied`, `Host key verification failed`.\n     lyt's origin is `git@github.com:Knatte18/lym-test.git`; the ssh agent socket is `$SSH_AUTH_SOCK` (`/run/user/1000/gcr/ssh` on Neve).\n\n`lym area show` on lyt lists the derived contract.\nIt grants nothing under the Claude config directories (`~/.claude`, `~/.claude-account\u003cn\u003e`, `~/.claude.json`),\nnothing under `~/.local/state/lym/claude-accounts`, read only on `~/.local/state/lym/hubs`,\nand nothing for ssh: no `~/.ssh/known_hosts` read and no connect to the ssh agent's socket.\nSo an agent inside could not log in to Claude, take an account or push to an ssh origin, even past this first refusal.\n\n## Work\n\n- `lym s` over an area hub from a host shell starts the beam inside the area, as `lym beam start` from a host shell does,\n  then attaches as the host form of `lym reed attach` does.\n  The refusal's way forward names the verbs a host shell can run.\n- The derived hub contract grants what lym and the agents' tools need to run a beam and a run:\n  - write on lym's Claude account state (`claude-accounts`) and on each Claude config directory and file lym's accounts use;\n  - read on `~/.ssh/known_hosts` and connect on the ssh agent socket `$SSH_AUTH_SOCK` names, never a read of a private key;\n  - write on any other lym state path a beam start writes outside the hub, found by reading the code paths of `lym beam start`, a run's start and its landing.\n  Each grant is derived, not added through the area file, and `docs/area-contract.md` lists it.\n- A test boots an area on a temp hub and runs a beam start's account reservation and an ssh known_hosts read inside it.\n\nOut of scope: the rest of the lyt trial steps; the orch goes on with them once this lands.\n",
-      "status": "running · Friction-Reflect",
+      "status": "done",
       "created": "2026-12-06T16:09:41Z",
       "revised": "2026-12-06T16:10:33Z",
       "released": "2026-12-06T16:10:35Z",
