@@ -471,6 +471,23 @@
       "body": "The arbiter of run ts-reed ruled finding F4 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Accept internal/reedcli tier2 against the 15 s target as it stands, with no further test cuts. The fixer re-runs the board entry's granted two tier2 runs per package on the final commit (lym gate test --wait --no-carry --host local --tier 2 ./internal/reedcli -- -count=1 -v, and the same for ./internal/reedengine, one at a time in the foreground), replaces the description's tier2 figures that predate the review round with them and their load averages, and states that the reedcli target was accepted on its light-load run because its times follow machine load.\n\nFollow-up, which the run does not wait on: A tier2 timing of internal/reedcli on a quiet machine would confirm the 15 s target outside this run; the run does not wait on it.\n",
       "created": "2026-12-06T15:30:15Z",
       "revised": "2026-12-06T15:30:15Z"
+    },
+    {
+      "id": 2453,
+      "handle": "E4",
+      "slug": "ts-loomcli-ruling-b18aaa",
+      "title": "Decision for ts-loomcli: Accept the measured after-figures (tier1 30.9 s and 49.3 s, tier2 53.2 s and 47.6 s) as the task's result; the missed 15 s tier1 and 30 s tier2 targets are an accepted gap and leave the fixer no work.",
+      "kind": "note",
+      "labels": [
+        "enhancement"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "The arbiter of run ts-loomcli ruled finding F1 of round 2 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Accept the measured after-figures (tier1 30.9 s and 49.3 s, tier2 53.2 s and 47.6 s) as the task's result; the missed 15 s tier1 and 30 s tier2 targets are an accepted gap and leave the fixer no work.\n\nFollow-up, which the run does not wait on: File the remaining internal/loomcli speed work toward 15 s at tier1 and 30 s at tier2 as a board note for a new task. The longest tests are now the sequential flows: TestParentPush_PlainRunsOnThePrime (about 40 s) and the finalize queue flows (21 to 37 s each, one pair and board push per phase), and the parent-push done-write scenarios spend 7 to 9 s in git remote retries. The same task can rule on the reed-session check of TestLoomResumeReconcilesThenRefusesWithoutLiveDriver, which stays loosened at tier1 with no measured cause.\n",
+      "created": "2026-12-06T15:32:06Z",
+      "revised": "2026-12-06T15:32:06Z"
     }
   ],
   "prime_owner": "neve",
