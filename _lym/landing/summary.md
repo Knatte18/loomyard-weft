@@ -1,85 +1,66 @@
-# Read the language row where code runs on any hub's worktree
+# Read go.mod and Go comments only on hubs whose language row says Go
 
-Code that runs on any hub's worktree no longer assumes `go.mod` or `.go` files.
-The literal scan's exemption for "lym's own Go tooling" now covers only code that runs on lym's own repository.
+The tier0 literal scan in `internal/langtable/literalscan_enforcement_test.go` exempted several places as "lym's own Go tooling".
+Several of them run on any hub's worktree, so on a python or C# hub they read a `go.mod`, or linted `.go` files, as a Go assumption the scan let through.
+This change finds where each exemption runs and moves the ones that run on any hub onto the hub's language row.
 
 ## What changes
 
-Each place the scan exempted as "lym's own Go tooling" was checked for where it runs.
-Five of them run on any hub's worktree, so they now read the hub's language row and lose their exemption:
+- The module path read from `go.mod` now goes through `impactset.HubModulePath(row, dir)`.
+  It reads the file only when the row's scope kind is `go-packages`, and answers `""` for any other row.
+  `impactset.ModulePath(dir)` is the unconditional read for code already inside a Go-only path, such as `goModuleOf` and `runModules` in `internal/gatecli`.
+  Both use `modfile.ModulePath` in place of the hand-rolled line scans they replace.
+- The three hand-rolled `go.mod` readers are gone: `readModulePath` in `internal/weaverengine/verify.go`,
+  `readModulePath` in `internal/websterengine/verifygate.go` and `modulePathOf` in `internal/gatecli/tierrun.go`.
+  The weaver card hint, the webster verify gate, the failed-run report in `internal/gatecli` and `failuretrace.NewTracer` take the module path from the row.
+  A gate config that does not read gives no module path in the first three, where the hint and the report degrade to no path,
+  and is an error in `failuretrace.NewTracer`, which now takes a gate-config reader.
+- `internal/commentlint` no longer assumes `.go`.
+  `Lint` and `LintCommitRange` take the extensions of the source files to read, and an empty list reads none.
+  `gateslot.Config.CommentLintExtensions` answers the row's source extensions when the row takes Go's gate extras, and none otherwise.
+  The comment lint is now one of the Go gate extras, so the gate's `comments` lint step, the verify gate of the loom and darn runs and `lym loom lint-comments` all read it from the row.
+  On a hub that takes no Go extras, `lym gate test` prints a line that the `comments` step read no file,
+  and `lint-comments` answers clean with a `linted` field saying so.
+- `docs/languages.md`, `docs/overview.md`, `pattern/PATTERN-language-table.md` and the `ExtrasGo` and `goExtrasByKind` comments state the comment lint as a Go extra.
 
-- The comment lint (`internal/commentlint`) takes the extensions of the source files to read.
-  It scans their text as Go source, so only a hub whose row takes Go's gate extras hands it any.
-  A hub on any other row lints no file.
-  `Lint` and `LintCommitRange` gain an `extensions` parameter.
-  The new `Config.CommentLintExtensions` in `internal/gateslot` returns the row's source extensions for a Go-extras row and none otherwise.
-- The verify gate (`internal/loomshed`) reads those extensions at each lint, through a new `shedrecipe.Env.CommentLintExtensions`.
-  `NewVerifyGate` takes the reader, and a nil reader lints no comments.
-- `lym loom lint-comments` and a `--gate` key's `comments` lint read the same extensions.
-  A clean answer that read no file says so: the command's envelope carries a `linted` field, and the gate prints a line.
-  A hub with no gate config reads none.
-  An unreadable gate config is an error.
-- The module path read for the card hint (`internal/weaverengine/verify.go`) and the verify gate's failure hint (`internal/websterengine/verifygate.go`)
-  goes through `impactset.HubModulePath`.
-  It reads `go.mod` only when the row narrows its gate to Go packages.
-  Both files' own `readModulePath` copies, which read `go.mod` unconditionally, are gone.
-- The failure trace (`internal/failuretrace`) does the same.
-  `NewTracer` takes the gate config source and no longer reads `go.mod` unconditionally.
-- `tierFailedRun` in `internal/gatecli` takes the hub's row and reads the module path through `HubModulePath`.
+## Exemptions that go and stay
 
-`internal/impactset` gains `ModulePath`, which reads a directory's `go.mod`, and `HubModulePath`, which gates that read on the row.
-`modulePathOf` in `internal/gatecli/tierrun.go` is removed.
-Its remaining callers sit on the Go tier path and call `impactset.ModulePath` directly.
+Gone from `literalExemptions`: `internal/commentlint/`, `internal/failuretrace/`, `internal/weaverengine/verify.go`,
+`internal/websterengine/verifygate.go` and `modulePathOf` in `internal/gatecli/tierrun.go`.
+Each ran on any hub's worktree: the implementers' verify runs in every run of every hub, and a failure trace reads whatever a gate run failed on.
 
-The scan's `internal/impactset/` exemption now also covers the `go.mod` reads of the go kinds.
-`docs/languages.md`, `docs/overview.md`, `internal/gateslot/template.yaml` and `pattern/PATTERN-language-table.md` state the narrower exemption and the comment lint's reach.
+Stays:
 
-## Fewer fixture builds in `internal/loomcli`'s smoke tests
+- `internal/testcover/`, now with the reason "the per-test coverage of cmd/testtiming, which runs only on lym's own repository".
+- `internal/impactset/`, whose reason now also covers the `go.mod` reads of the go kinds and the go-json tier counter.
+  The `go.mod` read itself moved here, behind the row check.
 
-The change touches `internal/loomcli`, whose test run sat at its time limit on a loaded machine.
-Two test-only changes cut its fixture work without dropping an assertion:
+The one `go.mod` read left in `internal/gatecli/tierrun.go` is `runModules`, through `impactset.ModulePath`.
+`narrowToPackages` in `internal/gatecli/budget.go` and `goModuleOf` in `internal/gatecli/gomodule.go` read it the same way.
+`goModuleOf` is reached through the red-first table entry `RedFirstGoOverlay`, so only a row that chooses that kind gets there.
+`runModules` and `narrowToPackages` carry no row check:
+they are unconditional reads inside the tier-counting and budget path, which reads a missing `go.mod` as no module.
+Nothing in this change guards them by row, and a reviewer should confirm that is acceptable.
+The other go-kind exemptions (scope, plan and the rest of gate extras) are changed by no code here.
+The scope, red-first and plan kinds' reach was read from their registries and not pinned by a new test.
 
-- `newWiredPairFixture` copies a `hubforge` template built once per test binary,
-  instead of building a hub, seeding its config and pushing a new pair for each test that uses it.
-  The bad-reed-config template shares the same builder.
-- `TestLoomResumeReconcilesTheHubConfigBeforeArming` is now the first step of `TestLoomFailedReedUpRefuses`.
-  The go-driver, llm-driver and wrong-parent seed cases take turns on one pair instead of three, each replacing the seed before it.
-  Their test time went from about 18s to about 6s, since only the first verb on the pair pays the hub reconcile.
+## Test changes
 
-## Exemptions that stay
-
-- `internal/testcover/` stays.
-  Its only caller is `cmd/testtiming`, which measures lym's own per-test coverage and runs only on lym's own repository.
-  Its `Why` now says so.
-- `internal/impactset/` stays, as the package that implements the go-packages scope kind and holds the go kinds' `go.mod` reads.
-- The scope kinds' packages and `internal/testkit/` stay unchanged.
-
-The rest of `internal/gatecli/tierrun.go` holds no other `go.mod` read.
-The remaining `go.mod` reads there (`runModules`, `narrowToPackages`, `goModuleOf`) are reached only by the Go-packages scope and the Go-only tier paths,
-so a python or C# hub never reaches them.
-
-## Design decisions
-
-- The comment lint scans `//` comments, so it is tied to Go's gate extras rather than to a new row field.
-  A python row's comments are not read until a lint for them exists.
-- `HubModulePath` returns `""` for a non-Go row rather than an error, so callers that map import paths to directories degrade to "no module" as they did with no `go.mod`.
-- Where a gate config cannot be read, the card hint and the verify gate's module path fall back to `""`, which only loses the hint.
-  The trace and the comment lint report the error instead.
-- `internal/loomcli`'s run time depends mostly on machine load: the same tree ran in 75s on a quiet machine and 100–160s on a busy one.
-  Further cuts would drop coverage, so the package's time limit in the hub's test config was raised to 150s instead.
+The smoke tests in `internal/loomcli` and `internal/testkit/envkit` now copy the smoke pair from a template.
+The tests that pass the new extension list and gate-config reader are updated to match.
+`internal/impactset/modulepath_test.go` covers the two module path readers.
 
 ## To check by hand
 
-- The `lym loom lint-comments` envelope on a hub with no gate config answers clean with a `linted` note.
-  A reviewer may prefer an error there.
-- A `--gate` key that lists `comments` on a non-Go row prints a "read no file" line, and its comments step reports no finding.
-  Whether that should fail instead is open.
-- The Go kinds' sites (scope, red-first, plan and gate extras) are reached only when that kind is chosen.
-  No test pins that a python or C# hub never reaches the go kinds' `go.mod` reads.
+- Run a verify, a failure trace and `lym loom lint-comments` on a python or C# hub worktree that carries a stray `go.mod`.
+  They should name no Go module and lint no file.
+  No test runs these three on a hub of another language with a stray `go.mod`, and no such hub was run.
+  Tests cover the row check in `internal/impactset/modulepath_test.go` (dotnet and python rows), a dotnet row in `TestTierFailedRun`,
+  and an extension list that excludes the file in the comment lint's integration test.
+  `TestNewTracer` passes an empty config and no other language.
+  The weaver card hint and the webster verify gate have no test with a non-Go row.
 
 ## Merge danger
-
-The change reinterprets no stored config and deletes no data, so a revert undoes it.
 
 **Door:** two-way
 **Blast radius:** gate
