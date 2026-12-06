@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T11:01:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T11:03:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## go-kind-literal-reach
@@ -1220,8 +1220,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## landlock-trial-binaries
 
 - 12-05 11:27 landing by ly:DOBBY: landlock-trial-binaries: landed as 97b5317737cc
-- 12-05 11:02 settle by ly:orch: hold lift, because operator ran run.sh; all 16 data files exist
-- 12-05 11:02 settle by ly:orch: hold: Waits for the operator to run run.sh from a shell outside tmux; resume once the data files exist, because the trial runs need the operator's host shell; hold to stop idle chases
 
 ## parent-lock-grant-order
 
@@ -1244,6 +1242,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-06 11:03 board-write by operator: changed T17 python-red-first: depends_on; changed T1 go-kind-literal-reach: depends_on; removed T14 language-literal-sweep
 - 12-06 10:26 board-write by operator: changed T10 area-web-hook-log: depends_on; changed T11 area-contract-show: depends_on; changed T2 area-switch-ease: depends_on; changed T6 area-session-fol-ruling-36c58f: depends_on; removed T5 area-session-folders
 - 12-06 10:08 board-write by operator: changed T12 heddle-md-entry-once: depends_on; removed T7 heddle-shipped-tighten
 - 12-06 10:04 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `area-session-daemon-domain`, `stale-5h-reading-ruling-8d2b15`; notes gone: none, because Each note is alone in its group (E2 touches session and daemon start-up, E3 the account fallback cap) and neither is marked due, so both wait for a later line; no write was made.
