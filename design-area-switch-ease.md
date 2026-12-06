@@ -1,6 +1,6 @@
 # Choosing area or no area is easy: one start verb, a host-shell switch and a warning
 
-`area-switch-ease` · Task · feature, reed, config · running · Code-Bouncer
+`area-switch-ease` · Task · feature, reed, config · halted · Code-Bouncer
 
 ## Seen (orch, 2026-12-05)
 

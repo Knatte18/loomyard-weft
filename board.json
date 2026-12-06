@@ -321,7 +321,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (orch, 2026-12-05)\n\nThe operator's aim for `area.enabled` is that choosing area or no area is easy.\n`area-enabled-switch`'s Code-Review left three places where it is not:\n\n- With the switch on, `lym beam start` from a host shell refuses and names `lym area start` and `lym reed attach`,\n  so starting an area hub takes other verbs than starting a hub without one.\n- On a stopped area hub with the switch on, the area guard refuses `lym config area` from a host shell.\n  Turning the area off then takes `lym area start`, a write from a pane and `lym area stop`, or removing the area file by hand.\n- A hub that ran with an area file runs with no area from its next start while the switch is off, the default,\n  and nothing tells the operator that the confinement is gone.\n\n## Decision (orch under full autonomy, 2026-12-05)\n\n- `lym beam start` from a host shell over a hub whose switch is on starts the area as `lym area start` does\n  and boots the hub through the supervisor, so one verb starts a hub with or without an area.\n- `lym config area` is exempt from the area guard from a host shell (`IsExemptCommand` in `internal/areacli/guard.go`),\n  so the switch can be flipped while the hub is stopped.\n- When `areaBoot` (`internal/hubgeom/areaboot.go`) finds an area file with the switch off,\n  it logs a warning through `internal/logger` naming the area file and `lym config area --set enabled=true`.\n",
-      "status": "running · Code-Bouncer",
+      "status": "halted · Code-Bouncer",
       "created": "2026-12-05T20:16:42Z",
       "revised": "2026-12-05T20:24:12Z",
       "released": "2026-12-05T20:24:21Z",
