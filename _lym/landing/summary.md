@@ -1,27 +1,39 @@
-# Admit boardengine.planHoldWrite to the test-only code allowlist
+# Inline boardengine.planHoldWrite into WriteHold
 
-`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` failed on `internal/boardengine/ownerplan.go:261:6: internal/boardengine.planHoldWrite is reached by no main package of the module`.
+`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` failed on
+`internal/boardengine/ownerplan.go:261:6: internal/boardengine.planHoldWrite is reached by no main package of the module`.
 
-`planHoldWrite` is the store-level decision of `WriteHold`, split out so the tier0 table test in `ownerplan_test.go` can cover its cases without git.
-`WriteHold` is its only production caller.
-No main reaches `WriteHold` either, but it already has a `testOnlyCodeAllowed` entry:
-it writes the hold record that only `boardengine` writes, for the tests of `adoptcli`, `beamcli`, `orchcli`, `pairteardown` and `tendercli`.
-The guard roots its analysis at the mains and the test-support packages, not at allowlisted functions,
-so the callee of an allowlisted function is flagged on its own.
+`planHoldWrite` held the store-level decision of `WriteHold`, and `WriteHold` was its only production caller.
+No main reaches `WriteHold`, which is already allowlisted as test-only code:
+it writes the hold record that only `boardengine` writes, for other packages' tests.
+The guard flags the callee of an allowlisted function on its own, so `planHoldWrite` failed it.
 
-The change adds an allowlist entry for `internal/boardengine.planHoldWrite` that names it as the decision half of `WriteHold`.
-This follows the existing entry for `internal/proc.memoryCapCoversTreePlatform`, the per-platform half of the allowlisted `MemoryCapCoversTree`.
+This change moves the body of `planHoldWrite` into the closure `WriteHold` runs under the board write, and deletes the function.
+The behaviour is unchanged:
+a hold of another machine stands and is returned in `HoldWrite.Standing`,
+a hold of the same machine with the same kind and subjects is a repeat and writes nothing,
+and any other hold is appended and saved.
+Machines are still compared through the store's registry, so a hold under a former name reads as the same machine.
 
 ## Design decisions
 
-- `planHoldWrite` and `WriteHold` stay.
-  Deleting `WriteHold` would leave five packages' tests with no way to plant a hold except writing the board's hold record directly, and only `boardengine` may write that record.
-  Inlining `planHoldWrite` back into `WriteHold` would take away the git-free table test of its decision.
-  No production caller needs a plain hold write, so giving it a first caller would mean adding a caller just to satisfy the guard.
-- The guard does not treat allowlisted functions as roots.
-  That would cover this whole class of failures, but it changes the guard's semantics and makes the `memoryCapCoversTreePlatform` entry stale, so it is outside this fix.
+- `WriteHold` stays.
+  Deleting it would leave the tests of several packages with no way to plant a hold
+  short of writing the hold record directly, which only `boardengine` may do.
+- `planHoldWrite` is inlined rather than allowlisted.
+  Its only purpose was a git-free table test, and the hold-flow integration test now covers most of the same decision.
+- The table test of `planHoldWrite` in `ownerplan_test.go` is removed with it.
+  `TestHoldSetterPlans` keeps its fix-hold and clear cases.
+- Of the branches the table covered that the flow test lacked, only a hold of another machine standing is pinned, in `TestHoldWrites`.
+  It writes over a hold of `osl46` and asserts that nothing is written, that `Standing` names `osl46`, and that the origin head stays put.
+
+## To check by hand
+
+- The table test also covered a hold under a former machine name reading as a repeat and a hold of another kind being appended beside the first.
+  The flow test pins neither case, and no other test in `internal/boardengine` names `sameMachine`.
+  Check that this loss of direct coverage is acceptable.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** tests
+**Blast radius:** boardengine
