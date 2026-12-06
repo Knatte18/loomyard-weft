@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T18:01:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T18:05:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## autonomy-core
@@ -975,7 +975,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## P7 closed-area
 
 - 12-05 19:34 board-write by ly:orch: changed P7 closed-area: body
-- 12-05 18:04 board-write by ly:orch: changed P7 closed-area: body, because operator 2026-12-05: with or without an area per hub, the choice easy and its build open, in time all of lym inside Landlock
 
 ## farmserve-update-grant-flake
 
@@ -1068,8 +1067,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:12 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
 - 12-05 18:12 settle by arbiter: circling continue: Discussion-Bouncer round 2, because F12 settled by the parent's recorded entry 'Path (c) stands: the arbiter's one-write release is withdrawn' (committed f0a28cfd69): the agent releases nothing and sets no depends_on. F10 lapses with the release; F11's alignment to the withdrawn entry is superseded by the alignment to path (c). The record still reads path (a) in the Goal, D3, D4, D5, Constraints, D8 and the boardengine acceptance rows, so a round over the record realigns it; round 2 is below the hard cap.
 - 12-05 18:12 settle by ly:orch: decision add: Path (c) stands: the arbiter's one-write release is withdrawn, because Two added entries conflict and only the parent withdraws one. Path (c) is the narrower reading at full autonomy, needs no board status signal for a release, and keeps depends_on and release with the orch as the entry's operator decisions (2026-12-05) say.
-- 12-05 18:01 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-05 18:01 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 
 ## language-table-gate
 
@@ -1082,6 +1079,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-06 18:05 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-06 18:01 board-write by operator: changed T5 autonomy-executors: depends_on; changed T1 arbiter-rulings-off-board: depends_on; removed T4 autonomy-core
 - 12-06 17:16 board-write by operator: changed T7 ts-gatecli: depends_on; removed T2 python-real-pytest; removed T8 area-usage-other-hubs; removed T9 gate-cost-post-landing-measure
 - 12-06 17:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `python-real-pyte-ruling-cfc173`; notes gone: `gate-cost-post-landing-measure`, because E2 is already a draft task, so it no longer loads as a note. E1 is the only note left, forms a group of one, and is not marked due, so it waits for a later line.
