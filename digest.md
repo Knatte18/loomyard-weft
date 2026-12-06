@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:05:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:05:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T11 ts-beamcli
+## ts-beamcli
 
+- 12-06 15:05 landing by ly:DOBBY: ts-beamcli: landed as b7fffd2591f0
 - 12-06 15:05 board-write by operator: removed T11 ts-beamcli
 - 12-06 14:52 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 14:52 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
