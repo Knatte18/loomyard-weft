@@ -1,0 +1,16 @@
+{
+  "slug": "test-time-remeasure",
+  "handle": "T4",
+  "title": "Measure every package's test time again, tier2 included, and rank the packages to rewrite",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "cbea167128db8093cb5918a64b568f55d2e3cb0f",
+  "landing_time": "2026-12-06T13:17:36Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
