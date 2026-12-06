@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T10:26:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T10:28:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 test-time-remeasure
+
+- 12-06 10:28 board-write by ly:orch: created T4 test-time-remeasure (task)
 
 ## area-session-folders
 
@@ -1240,9 +1244,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 10:51 settle by ly:orch: decision add: Two farm measurement calls, because Same measurement leave as the earlier task's record; two calls bound the cost and show the gain.
 - 12-05 10:51 settle by ly:orch: decision add: Shared caches for test farms only, because The finding shared-build-store-not-built from gatecli-farm-shared-toolchain meant the test farms, whose own RAM roots make every own-farm test build cold; production already shares the caches, so the narrower reading is the right one under full autonomy.
 - 12-05 10:47 run-start by ly:DOBBY: started the run's first pass
-- 12-05 10:27 board-write by ly:orch: changed T4 farm-shared-build-store: released, status draft → none, because Full autonomy release: note farm-shared-build-store alone (enhancement, farm/gate), not covered by triage; waits on card-gate-tier0-only, which shares the gate label.
-- 12-05 10:27 board-write by ly:orch: changed T4 farm-shared-build-store: profile none → solid, because Full autonomy release: note farm-shared-build-store alone (enhancement, farm/gate), not covered by triage; waits on card-gate-tier0-only, which shares the gate label. Profile solid: a farm-wide change to build caching.
-- 12-05 10:27 board-write by ly:orch: changed T4 farm-shared-build-store: depends_on, handle E1 → T4, kind note → task, status none → draft, because Full autonomy release: note farm-shared-build-store alone (enhancement, farm/gate), not covered by triage; waits on card-gate-tier0-only, which shares the gate label.
 
 ## E2 farm-slots-reach-running-server
 
