@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T16:45:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T16:45:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-boot-on-lyt
 
+- 12-06 16:45 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 16:45 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the narrowing that grants no host Claude config directory. Inside a closed area claudeengine.accountLaunch exports every account's config directory under the hub, and docs/area-contract.md refuses a write grant on a file outside the hub that host programs read or run. The round has no open BLOCKING finding and no red live gate. Its fixer already committed F3 to F6, and F2 used the fallback its own fix allowed.
 - 12-06 16:10 run-start by ly:DOBBY: started the run's first pass
 - 12-06 16:10 board-write by ly:orch: changed T11 area-boot-on-lyt: released, status draft → none
