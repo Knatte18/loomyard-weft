@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T11:12:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T11:12:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-session-fol-ruling-36c58f
+
+- 12-06 11:12 run-start by ly:DOBBY: started the run's first pass
+- 12-06 11:11 run-start by ly:DOBBY: started the run's first pass
+- 12-06 10:04 board-write by ly:orch: changed T6 area-session-fol-ruling-36c58f: released, status draft → none
+- 12-06 10:04 board-write by ly:orch: changed T6 area-session-fol-ruling-36c58f: depends_on
+- 12-06 09:15 board-write by ly:triage: changed T6 area-session-fol-ruling-36c58f: body, handle E1 → T6, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E3 area-session-fol-ruling-e6dba8 into area-session-fol-ruling-36c58f; merged E4 area-session-fol-ruling-0648bf into area-session-fol-ruling-36c58f, because Notes E1, E3 and E4 are three rulings of run area-session-folders, all doc changes to the area paragraph of docs/overview.md and doc comments of one package; group of two or more becomes one task.
+- 12-06 09:12 board-write by operator: created E1 area-session-fol-ruling-36c58f (note)
 
 ## farm-nonroot-start-probe
 
@@ -12,14 +21,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 10:25 board-write by ly:orch: changed T3 farm-nonroot-start-probe: released
 - 12-06 10:25 board-write by ly:orch: changed T3 farm-nonroot-start-probe: released, status draft → none
 - 12-06 10:25 board-write by ly:orch: created T3 farm-nonroot-start-probe (task)
-
-## area-session-fol-ruling-36c58f
-
-- 12-06 11:11 run-start by ly:DOBBY: started the run's first pass
-- 12-06 10:04 board-write by ly:orch: changed T6 area-session-fol-ruling-36c58f: released, status draft → none
-- 12-06 10:04 board-write by ly:orch: changed T6 area-session-fol-ruling-36c58f: depends_on
-- 12-06 09:15 board-write by ly:triage: changed T6 area-session-fol-ruling-36c58f: body, handle E1 → T6, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E3 area-session-fol-ruling-e6dba8 into area-session-fol-ruling-36c58f; merged E4 area-session-fol-ruling-0648bf into area-session-fol-ruling-36c58f, because Notes E1, E3 and E4 are three rulings of run area-session-folders, all doc changes to the area paragraph of docs/overview.md and doc comments of one package; group of two or more becomes one task.
-- 12-06 09:12 board-write by operator: created E1 area-session-fol-ruling-36c58f (note)
 
 ## T21 python-plan-glyphs
 
@@ -1208,8 +1209,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:13 settle by ly:orch: circling continue: Discussion-Bouncer round 1, because F10 settled: triage agent filed as note full-triage-agent; F1-F9 fixes need the second round the judge asked for
 - 12-05 11:13 settle by ly:orch: decision add: F10 (1): D9's triage agent is out of scope, because Full autonomy, narrower reading: the board entry is about stops at full and never names note triage; the operator's creel #5825 asked only to weigh cold agents, not to build one here.
 - 12-05 11:12 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-05 11:12 settle by ly:full-autonomy-real-rules:arbiter: decision add: D5 and D6 stand in place of entry rules 3 and 4, because Creel #5823 makes the entry's rules inputs, not the design. Rule 4's trigger never fires: a busy parent lock is no halt, since internal/parentlock waits for the lock; the archived landing halt (landing-lock-rerun-waste) was a budget-only failure, which D5's re-run covers, so D5 keeps rule 4's aim of a retry before the stop reaches the orch and changes only its trigger. Rule 3's one archived case (farm-dotnet-warm-tree) was a scope choice a fresh writer would ask again, and the driver already sends a blocked writer row to the tackler. Neither ruling widens the task's scope: D6 builds less than rule 3, and D5 builds what rule 4 asks with a trigger that fires.
-- 12-05 11:12 settle by ly:full-autonomy-real-rules:arbiter: decision add: The parent's directions frame the design, because Review finding F10 of Discussion round 1 found the frame recorded only in creel mail; the support log's Turns 1 and 3 already hold both mails, so this entry records them in the decision record.
 
 ## old-layout-hub-way-forward
 
@@ -1232,8 +1231,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 11:18 landing by ly:DOBBY: parent-lock-grant-order: landed as 3bef79e21fd1
 - 12-05 11:18 board-write by operator: removed T6 parent-lock-grant-order
-- 12-05 11:12 settle by ly:orch: resume, because No bug fixed is recorded; the empty change with its stop report is the deliverable
-- 12-05 11:12 settle by tackler: driver spawn at blocked of Darn-Write: tackler spawned, to attempt-1
 
 ## farm-shared-build-store
 
