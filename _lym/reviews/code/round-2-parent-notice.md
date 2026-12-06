@@ -1,0 +1,1 @@
+Review segment of task `ts-gatecli` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/ts-gatecli/_lym/reviews/code/round-2-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept ts-gatecli" or "lym loom circling continue ts-gatecli".
