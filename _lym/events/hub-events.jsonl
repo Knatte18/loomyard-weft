@@ -2009,3 +2009,4 @@
 {"time":"2026-12-06T11:40:49.646147626Z","id":"4e8fcb9c6e0edf5e","machine":"neve","actor":"ly:orch","handle":"T3","slug":"python-gate-plans","kind":"board-write","what":"changed T3 python-gate-plans: released, status draft → none","why":""}
 {"time":"2026-12-06T11:40:51.534562772Z","id":"60c67884d278f495","machine":"neve","actor":"ly:orch","handle":"T5","slug":"python-farm","kind":"board-write","what":"changed T5 python-farm: released, status draft → none","why":""}
 {"time":"2026-12-06T11:40:58.695835427Z","id":"24b5ce1f21b9d725","machine":"neve","actor":"ly:orch","handle":"F1","slug":"typescript-support","kind":"board-write","what":"created F1 typescript-support (note)","why":""}
+{"time":"2026-12-06T11:41:00.814109377Z","id":"a66c8f27aee2d458","machine":"neve","actor":"ly:orch","handle":"F1","slug":"typescript-support","kind":"board-write","what":"changed F1 typescript-support: depends_on","why":""}
