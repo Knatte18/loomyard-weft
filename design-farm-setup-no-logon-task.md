@@ -1,6 +1,6 @@
 # The farm setup script starts nothing at logon and removes the logon tasks earlier setups made
 
-`farm-setup-no-logon-task` · Task · bug, farm, gate, docs · running · Code-Bouncer
+`farm-setup-no-logon-task` · Task · bug, farm, gate, docs · running · Describe
 
 ## Seen (operator, 2026-12-06)
 
