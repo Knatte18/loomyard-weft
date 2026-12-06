@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T18:41:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T18:41:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 arbiter-rulings-ruling-58a2e6
+
+- 12-06 18:41 board-write by operator: created E2 arbiter-rulings-ruling-58a2e6 (note)
 
 ## arbiter-rulings-off-board
 
