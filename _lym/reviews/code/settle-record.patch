@@ -1,0 +1,1198 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index a4c0b3ee1..5477fba6f 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -61,7 +61,7 @@
+ ## Processes and waits
+ 
+ - `PATTERN-child-processes` — Starting or ending a process: logged via `internal/logger`; its starter waits on it, bar a double fork's middle; a run's processes register in and end only via `internal/runproc`, orphans via `EndProcess`; lym named via `selfexec.LymBinary`; only an area supervisor subreaps. — [background](pattern/PATTERN-child-processes.md)
+-- `PATTERN-closed-area` — Running a hub in an area: booted only via its supervisor; one Landlock ruleset per hub is its connect barrier, its socket grants derived by `areaengine` from lym geometry and the area file only it reads; a host exit only as a supervisor verb, never an area's command line.
++- `PATTERN-closed-area` — Running a hub in an area: booted only via its supervisor; one Landlock ruleset per hub is its connect barrier, its socket grants derived by `areaengine` from lym geometry and the area file only it reads; a task session narrows below it to its pair only via `lym area session` and `areaengine`'s session ruleset, never granted the hub's tmux socket; a host exit only as a supervisor verb, never an area's command line.
+ - `PATTERN-daemon-wakeups` — Waiting: an unbounded wait wakes at most once a second and backs off while idle; a wait an agent blocks on takes its cap from the keep-warm resolver. (test) — [background](pattern/PATTERN-daemon-wakeups.md)
+ 
+ ## Testing
+diff --git a/docs/overview.md b/docs/overview.md
+index 371dedebc..529b6f7ba 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -419,8 +419,8 @@ github.com/Knatte18/loomyard/
+ ├── internal/hibernateconfig/     the hub-wide `hibernate.yaml` config: whether the wake from a `lym hibernate request` lifts the hub pause that request added
+ ├── internal/reportconfig/        the hub-wide `report.yaml` config: the run count a cell of `lym report cost` needs before it shows figures, and the days the hub's event record keeps a line
+ ├── internal/hubregistry/         the machine record of hubs and the area registry in the hub directory under the per-user state directory, which map a hub's shortname to its path, creel socket and repository, over `internal/state`, the Bolt shortname record and `internal/areaengine`
+-├── internal/areaengine/          a hub's closed area: its hub key, area file and scope names, the hub-wide `area.yaml` config with its switch `area.enabled`, the inside test over `/proc`, the Landlock ruleset and the restriction sequence, and the supervisor, its launcher and its client
+-├── internal/areacli/             the `lym area` commands (`init`, `show`, `start`, `stop` and the hidden `supervise`, `exec`, `boot-session`, `attach-client` and `git-credential`), their hub wiring, the area attach and the refusals over an area hub from outside
++├── internal/areaengine/          a hub's closed area: its hub key, area file and scope names, the hub-wide `area.yaml` config with its switch `area.enabled`, the inside test over `/proc`, the Landlock ruleset and the restriction sequence, a task session's own ruleset nested below it, and the supervisor, its launcher and its client
++├── internal/areacli/             the `lym area` commands (`init`, `show`, `start`, `stop` and the hidden `supervise`, `exec`, `boot-session`, `attach-client`, `git-credential` and `session`), their hub wiring, the area attach and the refusals over an area hub from outside
+ ├── internal/creelconfig/         the hub-wide `creel.yaml` config: the shortnames of the hubs whose orch this hub obeys
+ ├── internal/creelcli/            the `lym creel` commands (`post`, `inject`, `interrupt`, `forward`, `read`, `inbox`, `log`, `hold`, `release`, `hubs` and the hidden `daemon`, `hook-read` and `hook-wait`), their hub wiring, the delivery adapter over reed and shuttle, and the Go client with its reply probe
+ ├── internal/creelengine/         the per-hub message daemon: the journal-folded pool of mail and queued injects, sender identity, reminders for a strand without hook delivery, the per-strand mail flags, the tool-boundary and Stop claim, the idle waiter and bell, injects, holds, the removed-holder sweep and the socket protocol, over a delivery seam
+@@ -1065,7 +1065,7 @@ User-facing modules each get one `lym <module>` namespace:
+ - **area** — a hub's closed area:
+   one Landlock domain around its tmux server and every process under it, its supervisor outside
+   (`internal/areacli` + `internal/areaengine`; `lym area init`, `show`, `start`, `stop`, `deploy` and `slack-setup`,
+-  and the hidden `lym area supervise`, `exec`, `boot-session`, `attach-client`, `git-credential` and `place-window`).
++  and the hidden `lym area supervise`, `exec`, `boot-session`, `attach-client`, `git-credential`, `place-window` and `session`).
+   An area needs Linux 7.1 or later, for Landlock ABI 9.
+   The area is on while the hub's area file, `area-<hub key>.yaml` in the user's lym config directory, exists
+   and the hub-wide switch `area.enabled` is on; it is off by default.
+@@ -1091,7 +1091,18 @@ User-facing modules each get one `lym <module>` namespace:
+   and starts every process of the area.
+   Before a process restricts itself it closes every descriptor it inherited above standard error,
+   so no descriptor opened outside the area carries its rights in but its standard streams and the launcher's socket to its supervisor.
+-  It serves the verbs `boot`, `attach-scope`, `cap-memory`, `kill-scope`, `slack-relay`, `window`, `hibernate` and `deploy` over its unix socket.
++  It serves the verbs `boot`, `attach-scope`, `cap-memory`, `kill-scope`, `slack-relay`, `window`, `hibernate`, `deploy` and `rules` over its unix socket.
++  Inside an area every agent session starts through the hidden `lym area session`.
++  A session of a task worktree narrows itself below the area's domain before its provider starts:
++  it keeps the area's grants outside the hub, and inside the hub only its pair, the Bolt checkout and their git directories,
++  with a connect grant on the hub's farm directory and a write grant on the area's temp directory, which every session of the area shares.
++  It reaches neither another task's worktree nor the hub's tmux socket, so it starts no pane.
++  The Bolt checkout is granted whole with write, so a narrowed session can still rewrite the hub's config, specs, stencils and board that hub-wide sessions read.
++  A strand launched before its hub's area was on, or by a binary without the session verb, resumes with the area's whole domain until it is launched afresh.
++  A creel or dobby daemon that finds none running is not started from a narrowed session, which would give it the narrowed domain.
++  Every session of the prime keeps the area's whole domain, since it has no task pair to narrow to.
++  So do the orch, a run's driver, tackler and piecer, webster's Merriam and cold recovery sessions, the weaver's batch session
++  and the two gate fixers, since each starts strands through the hub's tmux server.
+   Inside an area, batten's Land row records the landed commit as a pending deploy through the supervisor
+   and posts a notice naming `lym area deploy`, which the operator runs from a host shell.
+   ✅ Implemented. See the `internal/areaengine` and `internal/areacli` package documentation.
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 3a75296f4..768f544e0 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -319,7 +319,7 @@ and leaves the rest of the report as it was.
+ - [account-dir-trial-2026-12.md](platform/account-dir-trial-2026-12.md) — whether a Landlock layout keeps an area agent from changing what its next Claude Code session loads, measured in six real sessions and [a grant set trial](platform/account-dir-trials/) outside lym, with one recommended design.
+   Outcome: open; nothing has yet acted on the study.
+ - [area-access-probes-2026-12.md](platform/area-access-probes-2026-12.md) — whether Landlock's TCP port rule, a filter refusing UDP and raw sockets and one logging CONNECT proxy make the area's only network exit, and whether a session narrows itself to its own worktree inside the hub's domain, tried in [standalone probes](platform/area-access-probes/) on Neve.
+-  Outcome: open; nothing has yet acted on the study, and Multipath TCP passing the port rule is unaddressed.
++  Outcome: open; question 5 is acted on, as `lym area session` nests a task session's domain below the area's, while the network exit is not built and Multipath TCP passing the port rule is unaddressed.
+ 
+ ## quarry — code search
+ 
+diff --git a/docs/research/platform/area-access-probes-2026-12.md b/docs/research/platform/area-access-probes-2026-12.md
+index dcc07edcd..c275e6a7b 100644
+--- a/docs/research/platform/area-access-probes-2026-12.md
++++ b/docs/research/platform/area-access-probes-2026-12.md
+@@ -6,7 +6,8 @@ commit: 1946d5254
+ by: area-access-probes, darn writer on claude-opus-5-5
+ status: open
+ outcome: >-
+-  open; nothing has yet acted on the study, and Multipath TCP passing the port rule is unaddressed.
++  open; question 5 is acted on, as `lym area session` nests a task session's domain below the area's,
++  while the network exit is not built and Multipath TCP passing the port rule is unaddressed.
+ ```
+ 
+ This study tries the mechanisms the closed area's planned network exit and per-session folders rest on,
+diff --git a/internal/areacli/attach.go b/internal/areacli/attach.go
+index b97452b19..253114a52 100644
+--- a/internal/areacli/attach.go
++++ b/internal/areacli/attach.go
+@@ -217,7 +217,7 @@ func exitCodeOf(waitErr error) (int, error) {
+ 		}
+ 		return 1, nil
+ 	default:
+-		return 1, fmt.Errorf("area: wait for the attach client: %w", waitErr)
++		return 1, fmt.Errorf("area: wait for the child process: %w", waitErr)
+ 	}
+ }
+ 
+diff --git a/internal/areacli/cli.go b/internal/areacli/cli.go
+index 23ed0b93b..b837a4a2e 100644
+--- a/internal/areacli/cli.go
++++ b/internal/areacli/cli.go
+@@ -39,7 +39,7 @@ ends every process of the hub and deploy runs the deploy of a landed commit.`,
+ 		RunE: clihelp.GroupRunE,
+ 	}
+ 	parent.AddCommand(initCmd(), showCmd(), startCmd(), stopCmd(), deployCmd(), superviseCmd(), execCmd(), bootSessionCmd(),
+-		attachClientCmd(), gitCredentialCmd(), placeWindowCmd())
++		attachClientCmd(), gitCredentialCmd(), placeWindowCmd(), sessionCmd())
+ 	return parent
+ }
+ 
+diff --git a/internal/areacli/cli_test.go b/internal/areacli/cli_test.go
+index 16a4061f1..c27e8943e 100644
+--- a/internal/areacli/cli_test.go
++++ b/internal/areacli/cli_test.go
+@@ -3,6 +3,7 @@
+ package areacli_test
+ 
+ import (
++	"context"
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
+@@ -12,6 +13,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/areacli"
+ 	"github.com/Knatte18/loomyard/internal/areaengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+@@ -257,6 +259,23 @@ func TestAreaCLI(t *testing.T) {
+ 		}
+ 	})
+ 
++	// A session recorded inside an area and resumed with none runs its line unnarrowed, and the verb answers its exit code.
++	for _, tt := range []struct {
++		name string
++		line string
++		want int
++	}{
++		{"SessionOutsideAnAreaRunsALineThatSucceeds", "true", 0},
++		{"SessionOutsideAnAreaRunsALineThatFails", "exit 3", 3},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			got, err := areacli.RunSession(context.Background(), tt.line)
++			if err != nil || got != tt.want {
++				t.Errorf("RunSession(%q) = %d, %v; want %d, nil", tt.line, got, err, tt.want)
++			}
++		})
++	}
++
+ 	t.Run("StopFollowsNoLinkToARecord", func(t *testing.T) {
+ 		outsideRecords := filepath.Join(h.home, "records")
+ 		pid := startSleeper(t, h.home)
+diff --git a/internal/areacli/doc.go b/internal/areacli/doc.go
+index 59a8b91b7..910534099 100644
+--- a/internal/areacli/doc.go
++++ b/internal/areacli/doc.go
+@@ -61,6 +61,19 @@
+ // No hub config key applies to it, the window command included.
+ // The hibernate function runs `systemctl hibernate` and nothing else.
+ //
++// session runs the provider line a pane starts a session with, as its child, and answers its exit code.
++// Inside an area, a session the strand name the pane exports marks as a task worktree's narrows first.
++// A session whose role keeps the area's domain, such as the orch's or a role that starts strands, does not.
++// It gathers the pair, the Bolt checkout, their git directories and the area's temp directory.
++// Every session of the area shares that temp directory.
++// It asks the supervisor for the area's ruleset.
++// The session's processes carry a variable that makes a hub-wide daemon refuse to start from them.
++// It then nests the session's domain below the area's before the line runs.
++// A step that fails runs no line, so no session starts wider than its role allows.
++// Outside an area the line runs as it is, so a session recorded inside an area resumes after the area is turned off.
++// A strand launched before its hub's area was on, or by a binary without the verb, is stored without the wrap.
++// It resumes with the area's whole domain until it is launched afresh.
++//
+ // git-credential is the git credential helper of an area, and runs only inside one.
+ // It answers git's get for GitHub over HTTPS with the token in the area's token file, and answers nothing else.
+ //
+diff --git a/internal/areacli/export_test.go b/internal/areacli/export_test.go
+index a8d70df94..ecf536737 100644
+--- a/internal/areacli/export_test.go
++++ b/internal/areacli/export_test.go
+@@ -15,3 +15,6 @@ func PlacedWindow(pid int, worktree, title, mode string) placedWindow {
+ 
+ // EnvironmentWithoutHubPaths is environmentWithoutHubPaths, which filters the environment of the deploy command.
+ var EnvironmentWithoutHubPaths = environmentWithoutHubPaths
++
++// RunSession is runSession, the body of the session verb.
++var RunSession = runSession
+diff --git a/internal/areacli/session.go b/internal/areacli/session.go
+new file mode 100644
+index 000000000..a2581a825
+--- /dev/null
++++ b/internal/areacli/session.go
+@@ -0,0 +1,190 @@
++// session.go holds the hidden verb a pane runs ahead of a session's provider line.
++// Inside an area it narrows the session to the folders its role needs before the provider starts.
++
++package areacli
++
++import (
++	"context"
++	"fmt"
++	"io"
++	"os"
++	"os/exec"
++	"os/signal"
++	"path/filepath"
++	"syscall"
++
++	"github.com/spf13/cobra"
++
++	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/areaengine"
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/dotgit"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gatefixer"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/selfexec"
++	"github.com/Knatte18/loomyard/internal/shell"
++	"github.com/Knatte18/loomyard/internal/weaverengine"
++	"github.com/Knatte18/loomyard/internal/websterengine"
++)
++
++// sessionShell is the shell a provider line runs in, whose dialect the line is written in.
++const sessionShell = "/bin/sh"
++
++// sessionCmd returns the hidden `lym area session`.
++func sessionCmd() *cobra.Command {
++	var line string
++	cmd := verb(&cobra.Command{
++		Use:   areaengine.SessionVerb + " --" + areaengine.SessionCommandFlag + " <line>",
++		Short: "run a session's provider line in the session's own domain",
++		Long: `Runs the provider line of a session that a pane starts, and answers its exit
++code. Inside an area, a session of a task worktree first narrows itself below
++the area's domain to its pair, the Bolt checkout, their git directories and the
++area's temp directory, which every session of the area shares. A session of the
++prime, of the orch or of a role that starts strands keeps the area's domain.
++Outside an area the line runs as it is.`,
++		Args: cobra.NoArgs,
++	}, clihelp.AudienceInternal, func(ctx context.Context, out io.Writer, _ []string) int {
++		code, err := runSession(ctx, line)
++		if err != nil {
++			logger.Error("area: the session did not start", "err", err)
++			return output.Err(out, err.Error())
++		}
++		return code
++	})
++	cmd.Flags().StringVar(&line, areaengine.SessionCommandFlag, "", "the provider line, in the pane shell's dialect")
++	_ = cmd.MarkFlagRequired(areaengine.SessionCommandFlag)
++	return cmd
++}
++
++// runSession runs line in sessionShell as this process's child and answers its exit code.
++// Inside an area it first narrows this process to the session's own domain, which the child inherits.
++// The process waits on its child rather than replacing itself, so the pane's foreground process is never a shell.
++// An error says why no line ran.
++func runSession(ctx context.Context, line string) (int, error) {
++	hubKey, inside, err := areaengine.HostProc().Self()
++	if err != nil {
++		return 1, err
++	}
++	narrowed := false
++	if inside {
++		narrowed, err = narrowSession(ctx, hubKey)
++		if err != nil {
++			return 1, err
++		}
++	}
++	// The pane's interrupt and quit keys reach the provider, which handles them; this process outlives them.
++	signal.Notify(make(chan os.Signal, 1), os.Interrupt, syscall.SIGQUIT)
++	cmd := exec.Command(sessionShell, shell.Posix().CommandFlag(), line)
++	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
++	if narrowed {
++		cmd.Env = append(os.Environ(), areaengine.SessionNarrowedEnv+"=1")
++	}
++	logger.Info("area: run a session's provider line", "shell", sessionShell, "narrowed", narrowed)
++	if err := cmd.Start(); err != nil {
++		return 1, fmt.Errorf("area: start %s for the session's provider line: %w", sessionShell, err)
++	}
++	return exitCodeOf(cmd.Wait())
++}
++
++// hubWideRoles are the roles whose sessions keep the hub's whole domain.
++// The orchestrator acts across the hub's worktrees.
++// Every other role here starts strands through the hub's tmux server.
++// A session of the prime keeps the hub's domain too, since it has no task pair to narrow to.
++// A narrowed session is never granted that server's socket.
++// The driver, the tackler and the piecer drive a run or repair its drive.
++// Webster's Merriam and cold recovery sessions and the weaver's batch session reach the card gate's cold fixer.
++// The two fixers start the strand a failed gate asks for.
++var hubWideRoles = []string{
++	agentname.RoleOrch, agentname.RoleDriver, agentname.RoleTackler, agentname.RolePiecer,
++	websterengine.MerriamStrandRole, string(websterengine.RoleRecovery), weaverengine.BatchStrandRole,
++	gatefixer.RoleVerifyFixer, gatefixer.RoleGateFixer,
++}
++
++// narrowSession narrows this process to the domain of the session the pane starts, inside the area keyed hubKey.
++// The strand name the pane's launch line exports decides whether the session narrows.
++// A session that keeps the hub's domain is left as it is.
++// It answers whether it narrowed the process.
++func narrowSession(ctx context.Context, hubKey string) (bool, error) {
++	strand := os.Getenv(agentname.StrandNameEnv)
++	narrows, err := areaengine.NarrowsToPair(strand, hubWideRoles)
++	if err != nil {
++		return false, err
++	}
++	if !narrows {
++		logger.Info("area: the session keeps the hub's domain", "strand", strand)
++		return false, nil
++	}
++	places, err := sessionPlaces(ctx)
++	if err != nil {
++		return false, err
++	}
++	hubRules, err := areaengine.HubRulesFromInside(hubKey)
++	if err != nil {
++		return false, err
++	}
++	rules, err := areaengine.SessionRuleset(hubRules, places)
++	if err != nil {
++		return false, err
++	}
++	logger.Info("area: the session narrows to its pair", "strand", strand, "worktree", places.Worktree)
++	for _, rule := range rules {
++		logger.Debug("area: session Landlock rule", "path", rule.Path, "rights", fmt.Sprintf("%#x", rule.Access))
++	}
++	if err := areaengine.Narrow(rules); err != nil {
++		return false, err
++	}
++	return true, nil
++}
++
++// sessionPlaces gathers the folders of the session whose working directory is the invocation's.
++// The working directory lies in the session's worktree or its records sibling.
++// The git directories are the common ones of the worktree, its records sibling and the Bolt checkout.
++// The farm directory is left empty while it does not exist, since a rule needs an existing path.
++func sessionPlaces(ctx context.Context) (areaengine.SessionPlaces, error) {
++	cwd, err := canonicalCwd(ctx)
++	if err != nil {
++		return areaengine.SessionPlaces{}, err
++	}
++	location, err := lymcwd.ResolveWithin(cwd)
++	if err != nil {
++		return areaengine.SessionPlaces{}, fmt.Errorf("area: the session's directory %s lies in no worktree of a hub: %w; "+
++			"way forward: start the session from a pane of a worktree of the hub", cwd, err)
++	}
++	areaRoot := os.Getenv(tmuxTempDirEnv)
++	if areaRoot == "" {
++		return areaengine.SessionPlaces{}, fmt.Errorf("area: the session's %s is unset, so its area root is unknown; "+
++			"way forward: start the session through a pane of the area's server", tmuxTempDirEnv)
++	}
++	places := areaengine.SessionPlaces{
++		HubRoot:  location.HubPath,
++		Worktree: location.WorktreePath(),
++		Records:  fabricengine.RecordsWorktree(location),
++		Bolt:     fabriclayout.BoltDir(location.HubPath),
++		TempDir:  os.TempDir(),
++		AreaRoot: areaRoot,
++		FarmDir:  ifExists(filepath.Join(fabriclayout.HubScratchDir(location.HubPath), lymdirs.FarmDirName)),
++	}
++	for _, checkout := range []string{places.Worktree, places.Records, places.Bolt} {
++		geometry, err := dotgit.Read(checkout)
++		if err != nil {
++			return areaengine.SessionPlaces{}, fmt.Errorf("area: read the git directory of %s: %w; "+
++				"way forward: repair the checkout, or run the session in the prime", checkout, err)
++		}
++		places.GitCommonDirs = append(places.GitCommonDirs, geometry.CommonDir)
++	}
++	binary, err := selfexec.LymBinary()
++	if err != nil {
++		return areaengine.SessionPlaces{}, fmt.Errorf("area: find the running lym binary: %w", err)
++	}
++	resolved, err := filepath.EvalSymlinks(binary)
++	if err != nil {
++		return areaengine.SessionPlaces{}, fmt.Errorf("area: resolve the lym binary %s: %w", binary, err)
++	}
++	places.LymDir = filepath.Dir(resolved)
++	return places, nil
++}
+diff --git a/internal/areaengine/client.go b/internal/areaengine/client.go
+index 27a51e765..e9d36601d 100644
+--- a/internal/areaengine/client.go
++++ b/internal/areaengine/client.go
+@@ -5,9 +5,12 @@ package areaengine
+ import (
+ 	"bufio"
+ 	"encoding/json"
++	"errors"
+ 	"fmt"
+ 	"net"
+ 	"time"
++
++	"github.com/Knatte18/loomyard/internal/standalonestate"
+ )
+ 
+ // callTimeout bounds one request and its answer, and each side's wait on a connection that sends nothing.
+@@ -111,3 +114,35 @@ func (c *Client) exchange(req Request, deadline time.Time) (Answer, error) {
+ func (c *Client) Close() error {
+ 	return c.conn.Close()
+ }
++
++// HubRulesFromInside asks the supervisor of the area keyed hubKey for the area's Landlock ruleset.
++// It runs inside that area.
++func HubRulesFromInside(hubKey string) ([]Rule, error) {
++	answer, err := callFromInside(hubKey, Request{Verb: VerbRules})
++	if err != nil {
++		return nil, err
++	}
++	return answer.Rules, nil
++}
++
++// callFromInside sends req to the supervisor of the area keyed hubKey over a connection of its own.
++// It answers the supervisor's answer, and fails on a refusal.
++func callFromInside(hubKey string, req Request) (Answer, error) {
++	userStateDir, err := standalonestate.UserStateDir()
++	if err != nil {
++		return Answer{}, fmt.Errorf("area: the per-user lym state directory does not resolve: %w; way forward: set HOME to an absolute path", err)
++	}
++	client, err := DialInside(StateDir(userStateDir, hubKey))
++	if err != nil {
++		return Answer{}, err
++	}
++	defer client.Close()
++	answer, err := client.Call(req)
++	if err != nil {
++		return Answer{}, err
++	}
++	if !answer.OK {
++		return Answer{}, errors.New(answer.Refusal)
++	}
++	return answer, nil
++}
+diff --git a/internal/areaengine/doc.go b/internal/areaengine/doc.go
+index c5a06a748..d2eeda8be 100644
+--- a/internal/areaengine/doc.go
++++ b/internal/areaengine/doc.go
+@@ -41,6 +41,25 @@
+ // The launcher's standard streams are `/dev/null`, and the attach client's are the operator's terminal.
+ // The filter refuses a foreign ABI and clone3 with ENOSYS, and adds no connect rule.
+ //
++// A session inside an area may narrow below the hub's domain to the folders its role needs.
++// NarrowsToPair tells from the session's strand name whether it does.
++// A session of a task worktree narrows to its pair.
++// A session of the prime keeps the hub's domain, since it has no task pair to narrow to.
++// So does a session of a role the caller names hub-wide:
++// the orchestrator, the roles that drive a run or repair its drive, and the roles that start a fixer strand.
++// SessionRuleset is the pure ruleset of a narrowed session.
++// It keeps the area's rules but the hub-wide grant on the hub root and the grant on the area root.
++// It grants the pair's worktrees, the Bolt checkout and their repositories' git directories.
++// It also grants the area's temp directory, which every session of the area shares, connecting in the farm directory,
++// and the lym binary's directory when it lies in the hub.
++// The Bolt checkout is granted whole.
++// So a narrowed session can rewrite the config, specs, stencils and board that hub-wide sessions read.
++// It grants nothing on the hub's tmux socket, which would start a command outside the session's domain.
++// A process of a narrowed session carries SessionNarrowedEnv, so a hub-wide service refuses to start from it.
++// Narrow nests that ruleset below the area's domain, after it closes the inherited descriptors as Restrict does.
++// SessionLaunchLine is the pane line that runs a provider line through the area's session verb, which narrows first.
++// HubRulesFromInside asks the supervisor's rules verb for the area's ruleset.
++//
+ // A process outside the area touches a path under three roots only through four functions.
+ // They are OpenBeneath, OpenRegularBeneath, DialBeneath and ChdirBeneath.
+ // The roots are the hub root, the area root and an area hub's creel socket directory.
+@@ -103,6 +122,7 @@
+ // The deploy verb records a full commit id as the pending deploy in the deploy record of the area state directory.
+ // Only the operator's deploy from a host shell runs it.
+ // OpenWindowFromInside, HibernateFromInside and RecordDeployFromInside are the clients inside the area.
++// The rules verb answers the area's ruleset to any process inside, and does nothing else.
+ // OpenWorktree and ChdirWorktree open such a worktree outside the area the way the window verb does.
+ //
+ // Bound: the package starts an area only through Supervise.
+diff --git a/internal/areaengine/hostexits.go b/internal/areaengine/hostexits.go
+index 8087dd561..341011a24 100644
+--- a/internal/areaengine/hostexits.go
++++ b/internal/areaengine/hostexits.go
+@@ -4,12 +4,10 @@
+ package areaengine
+ 
+ import (
+-	"errors"
+ 	"fmt"
+ 	"path/filepath"
+ 	"strings"
+ 
+-	"github.com/Knatte18/loomyard/internal/standalonestate"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ )
+ 
+@@ -171,21 +169,6 @@ func RecordDeployFromInside(hubKey, commit string) error {
+ // askFromInside sends req to the supervisor of the area keyed hubKey over a connection of its own.
+ // It fails on a refusal.
+ func askFromInside(hubKey string, req Request) error {
+-	userStateDir, err := standalonestate.UserStateDir()
+-	if err != nil {
+-		return fmt.Errorf("area: the per-user lym state directory does not resolve: %w; way forward: set HOME to an absolute path", err)
+-	}
+-	client, err := DialInside(StateDir(userStateDir, hubKey))
+-	if err != nil {
+-		return err
+-	}
+-	defer client.Close()
+-	answer, err := client.Call(req)
+-	if err != nil {
+-		return err
+-	}
+-	if !answer.OK {
+-		return errors.New(answer.Refusal)
+-	}
+-	return nil
++	_, err := callFromInside(hubKey, req)
++	return err
+ }
+diff --git a/internal/areaengine/protocol.go b/internal/areaengine/protocol.go
+index 45f38bfb2..a7536a594 100644
+--- a/internal/areaengine/protocol.go
++++ b/internal/areaengine/protocol.go
+@@ -41,10 +41,12 @@ const (
+ 	VerbHibernate Verb = "hibernate"
+ 	// VerbDeploy asks the supervisor to record a landed commit as the pending deploy.
+ 	VerbDeploy Verb = "deploy"
++	// VerbRules asks for the area's Landlock ruleset, which a session narrows its own domain below.
++	VerbRules Verb = "rules"
+ )
+ 
+ // servedVerbs is every Verb a request may carry.
+-var servedVerbs = []Verb{VerbBoot, VerbAttachScope, VerbCapMemory, VerbKillScope, VerbSlackRelay, VerbWindow, VerbHibernate, VerbDeploy}
++var servedVerbs = []Verb{VerbBoot, VerbAttachScope, VerbCapMemory, VerbKillScope, VerbSlackRelay, VerbWindow, VerbHibernate, VerbDeploy, VerbRules}
+ 
+ // restartWayForward is the way past a supervisor that is gone or answers for another one.
+ const restartWayForward = "way forward: run `lym area stop`, then `lym area start`, from a host shell"
+@@ -87,7 +89,7 @@ type Answer struct {
+ 	Refusal string `json:"refusal,omitempty"`
+ 	// Cgroup is the cgroup path of the scope a request made.
+ 	Cgroup string `json:"cgroup,omitempty"`
+-	// Rules is the Landlock ruleset an attach client restricts itself with.
++	// Rules is the area's Landlock ruleset, which an attach client restricts itself with and a session narrows below.
+ 	Rules []Rule `json:"rules,omitempty"`
+ 	// TmuxSocketDir is the directory of the hub's tmux socket, which an attach client connects in.
+ 	TmuxSocketDir string `json:"tmux_socket_dir,omitempty"`
+diff --git a/internal/areaengine/restrict_linux.go b/internal/areaengine/restrict_linux.go
+index 83104090b..39647b89a 100644
+--- a/internal/areaengine/restrict_linux.go
++++ b/internal/areaengine/restrict_linux.go
+@@ -49,6 +49,28 @@ func LandlockABI() (int, error) {
+ func Restrict(rules []Rule) error {
+ 	runtime.LockOSThread()
+ 	defer runtime.UnlockOSThread()
++	if err := restrictLandlock(rules); err != nil {
++		return err
++	}
++	return installFilter()
++}
++
++// Narrow nests a Landlock domain granting rules below the one the calling process and all its threads run in.
++// The process keeps no access rules leaves out, and no later domain gives it back.
++// It first closes every descriptor the process inherited above standard error,
++// so no descriptor opened under the wider domain carries its rights past the narrowing.
++// It sets no_new_privs and handles the rights and scopes the area's ruleset handles.
++// It installs no seccomp filter, since a process inside an area carries the area's filter already.
++// It fails naming the path of a rule whose path cannot be opened.
++func Narrow(rules []Rule) error {
++	runtime.LockOSThread()
++	defer runtime.UnlockOSThread()
++	return restrictLandlock(rules)
++}
++
++// restrictLandlock closes the inherited descriptors, sets no_new_privs and applies a Landlock ruleset granting rules.
++// The order is fixed, since landlock_restrict_self refuses a thread without no_new_privs.
++func restrictLandlock(rules []Rule) error {
+ 	if err := closeInheritedDescriptors(); err != nil {
+ 		return err
+ 	}
+@@ -69,7 +91,7 @@ func Restrict(rules []Rule) error {
+ 	if _, _, errno := unix.Syscall(unix.SYS_LANDLOCK_RESTRICT_SELF, uintptr(rulesetFD), landlockRestrictSelfTsync, 0); errno != 0 {
+ 		return fmt.Errorf("area: restrict the process with Landlock: %w", errno)
+ 	}
+-	return installFilter()
++	return nil
+ }
+ 
+ // closeInheritedDescriptors closes every open descriptor above standard error that is not close-on-exec.
+diff --git a/internal/areaengine/restrict_linux_test.go b/internal/areaengine/restrict_linux_test.go
+index 75e812d06..bf5536448 100644
+--- a/internal/areaengine/restrict_linux_test.go
++++ b/internal/areaengine/restrict_linux_test.go
+@@ -26,8 +26,86 @@ const writeInheritedChild = "write-inherited"
+ // inheritedFD is the descriptor the child inherits, the first above standard error.
+ const inheritedFD = 3
+ 
++// narrowChild names the child body that restricts itself to a hub, narrows to one worktree and reads in two.
++const narrowChild = "narrow"
++
++// The variables that tell the narrowing child its hub root and its own and sibling worktrees.
++const (
++	narrowHubEnv     = "AREAENGINE_NARROW_HUB"
++	narrowOwnEnv     = "AREAENGINE_NARROW_OWN"
++	narrowSiblingEnv = "AREAENGINE_NARROW_SIBLING"
++)
++
++// narrowedFileName is the file each worktree of the narrowing child holds.
++const narrowedFileName = "f"
++
+ func init() {
+ 	childBodies[writeInheritedChild] = writeThroughInheritedDescriptor
++	childBodies[narrowChild] = readAfterNarrowing
++}
++
++// readAfterNarrowing restricts the process to a domain granting the whole hub and narrows it to its own worktree.
++// It then reads the file of its own worktree and of the sibling.
++// It prints, for each read, `ok` or the name of the errno the read got.
++func readAfterNarrowing() int {
++	hub := os.Getenv(narrowHubEnv)
++	// An area grants read of /proc, which Narrow lists its open descriptors through.
++	hubRules := []areaengine.Rule{
++		{Path: hub, Access: areaengine.HandledAccess &^ areaengine.AccessResolveUnix, Source: areaengine.SourceDerived, Dir: true},
++		{
++			Path: areaengine.HostProcRoot, Access: unix.LANDLOCK_ACCESS_FS_READ_FILE | unix.LANDLOCK_ACCESS_FS_READ_DIR,
++			Source: areaengine.SourceDerived, Dir: true,
++		},
++	}
++	rules, err := areaengine.SessionRuleset(hubRules, areaengine.SessionPlaces{HubRoot: hub, Worktree: os.Getenv(narrowOwnEnv)})
++	if err == nil {
++		err = areaengine.Restrict(hubRules)
++	}
++	if err == nil {
++		err = areaengine.Narrow(rules)
++	}
++	if err != nil {
++		fmt.Println(err)
++		return 1
++	}
++	for _, worktree := range []string{os.Getenv(narrowOwnEnv), os.Getenv(narrowSiblingEnv)} {
++		_, err := os.ReadFile(filepath.Join(worktree, narrowedFileName))
++		var errno syscall.Errno
++		switch {
++		case err == nil:
++			fmt.Println("ok")
++		case errors.As(err, &errno):
++			fmt.Println(unix.ErrnoName(errno))
++		default:
++			fmt.Println(err)
++		}
++	}
++	return 0
++}
++
++// narrowKeepsOnlyTheSessionsFolders runs the narrowing child and checks the reads it reports.
++func narrowKeepsOnlyTheSessionsFolders(t *testing.T) {
++	hub := t.TempDir()
++	own, sibling := filepath.Join(hub, "own"), filepath.Join(hub, "sibling")
++	for _, worktree := range []string{own, sibling} {
++		if err := os.Mkdir(worktree, 0o700); err != nil {
++			t.Fatal(err)
++		}
++		writeFile(t, filepath.Join(worktree, narrowedFileName), "held")
++	}
++	self, err := os.Executable()
++	if err != nil {
++		t.Fatal(err)
++	}
++	child := exec.Command(self)
++	child.Env = append(os.Environ(), childEnv+"="+narrowChild, narrowHubEnv+"="+hub, narrowOwnEnv+"="+own, narrowSiblingEnv+"="+sibling)
++	output, err := child.Output()
++	if err != nil {
++		t.Fatalf("the child: %v: %s", err, output)
++	}
++	if got := strings.Fields(string(output)); len(got) != 2 || got[0] != "ok" || got[1] != "EACCES" {
++		t.Errorf("the reads of the own and the sibling worktree after Narrow answered %q; want [ok EACCES]", got)
++	}
+ }
+ 
+ // writeThroughInheritedDescriptor restricts the process with no rule granted and writes through inheritedFD.
+@@ -50,12 +128,26 @@ func writeThroughInheritedDescriptor() int {
+ 	return 0
+ }
+ 
+-func TestRestrictLeavesNoInheritedDescriptorWritable(t *testing.T) {
++// TestRestriction covers a child process restricted to an area's domain:
++// a descriptor it inherited is closed, and a narrowed session reads only its own folders.
++func TestRestriction(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 	if abi, err := areaengine.LandlockABI(); areaengine.CheckKernel(abi, err) != nil {
+ 		t.Skipf("the restriction needs Landlock ABI 9, and this kernel answers ABI %d (%v)", abi, err)
+ 	}
++	t.Run("RestrictLeavesNoInheritedDescriptorWritable", func(t *testing.T) {
++		t.Parallel()
++		restrictLeavesNoInheritedDescriptorWritable(t)
++	})
++	t.Run("NarrowKeepsOnlyTheSessionsFolders", func(t *testing.T) {
++		t.Parallel()
++		narrowKeepsOnlyTheSessionsFolders(t)
++	})
++}
++
++// restrictLeavesNoInheritedDescriptorWritable runs the child that writes through its inherited descriptor.
++func restrictLeavesNoInheritedDescriptorWritable(t *testing.T) {
+ 	held, err := os.OpenFile(filepath.Join(t.TempDir(), "held"), os.O_WRONLY|os.O_CREATE, 0o600)
+ 	if err != nil {
+ 		t.Fatal(err)
+diff --git a/internal/areaengine/restrict_other.go b/internal/areaengine/restrict_other.go
+index 0adf83edd..0fa2432f9 100644
+--- a/internal/areaengine/restrict_other.go
++++ b/internal/areaengine/restrict_other.go
+@@ -15,3 +15,8 @@ func LandlockABI() (int, error) {
+ func Restrict(rules []Rule) error {
+ 	return errors.ErrUnsupported
+ }
++
++// Narrow refuses with errors.ErrUnsupported, since no area runs on this platform.
++func Narrow(rules []Rule) error {
++	return errors.ErrUnsupported
++}
+diff --git a/internal/areaengine/session.go b/internal/areaengine/session.go
+new file mode 100644
+index 000000000..8bae464e4
+--- /dev/null
++++ b/internal/areaengine/session.go
+@@ -0,0 +1,140 @@
++// session.go is the pure core of a session's own Landlock domain, nested below its hub's:
++// which sessions narrow, the folders a narrowed session keeps, the ruleset that grants them,
++// and the pane line that has a session narrow itself before its provider starts.
++
++package areaengine
++
++import (
++	"fmt"
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/shell"
++)
++
++// The hidden verb a pane runs ahead of a session's provider line, and the flag that carries the line.
++const (
++	// SessionVerb is the name of the verb under the area group.
++	SessionVerb = "session"
++	// SessionCommandFlag names the flag whose value is the provider line the verb runs.
++	SessionCommandFlag = "command"
++)
++
++// SessionNarrowedEnv is the environment key a narrowed session's processes carry, set to "1".
++// A process that must start a hub-wide service reads it and refuses, since the service would inherit the narrowed domain.
++const SessionNarrowedEnv = "LYM_AREA_NARROWED"
++
++// NarrowsToPair reports whether the session whose strand is named strandName narrows its domain to its pair.
++// A session of a task worktree, whose name carries the task's slug, narrows.
++// A session of the prime, whose name carries no slug, keeps the hub's domain, since it has no task pair to narrow to.
++// So does a session whose role, or a numbered form of it, is one of hubWideRoles.
++// hubWideRoles are the roles whose sessions act across the hub's worktrees.
++// They also include the roles that start strands through the hub's tmux server.
++// A narrowed session is never granted that server's socket.
++// It fails for a name that does not parse, naming the way forward, so no session starts on a guess.
++func NarrowsToPair(strandName string, hubWideRoles []string) (bool, error) {
++	name, err := agentname.Parse(strandName)
++	if err != nil {
++		return false, fmt.Errorf("area: the session's strand name %q does not parse: %w; "+
++			"way forward: start the session through lym, which names its strand", strandName, err)
++	}
++	if name.Slug == "" {
++		return false, nil
++	}
++	for _, role := range hubWideRoles {
++		if agentname.MatchesRole(name.Role, role) {
++			return false, nil
++		}
++	}
++	return true, nil
++}
++
++// SessionPlaces carries the paths a narrowed session's domain is made of, each told by the caller that gathered them.
++// A path left empty gets no rule.
++type SessionPlaces struct {
++	// HubRoot is the hub's root directory, whose hub-wide grant the session's domain leaves out.
++	HubRoot string
++	// Worktree is the session's own worktree.
++	Worktree string
++	// Records is the records worktree of the session's pair.
++	Records string
++	// Bolt is the hub's Bolt checkout: the board, the specs, the hub's config and its machine-local state.
++	// It is granted whole with write, so a narrowed session can rewrite what hub-wide sessions load from it.
++	Bolt string
++	// AreaRoot is the area's temp root, whose grant the session's domain leaves out.
++	// It holds the hub's tmux socket directory and the temp files of every session.
++	AreaRoot string
++	// TempDir is the area's temp directory, the TMPDIR the area sets, which lies under AreaRoot.
++	// Every session of the area shares it, so a narrowed session can read and write the others' temp files.
++	TempDir string
++	// GitCommonDirs are the git directories of the pair's and the Bolt checkout's repositories.
++	// They hold the objects and refs.
++	GitCommonDirs []string
++	// FarmDir is the hub's farm directory, which holds the socket gate calls reach the farm through.
++	FarmDir string
++	// LymDir is the directory of the lym binary the session runs.
++	LymDir string
++}
++
++// SessionRuleset answers the Landlock rules of a session narrowed to its pair.
++// The session's domain nests below the area whose rules are hubRules.
++// It keeps every rule of hubRules but the hub-wide grant on the hub root and the grant on the area root.
++// So the session keeps the area's grants outside the hub, its socket grants among them.
++// In place of the area root it grants every right but connecting on the area's temp directory.
++// Every session of the area shares that directory.
++// Inside the hub it grants every right but connecting to a socket on the pair's worktrees and the Bolt checkout.
++// It grants the same on the git directories of their repositories.
++// It grants connecting in the farm directory, since the farm's listener may run in another session's domain.
++// It grants reading and executing the directory of the lym binary when that directory lies in the hub.
++// It grants nothing on the hub's tmux socket, through which a command would start outside the session's domain.
++// It fails when hubRules holds no rule on the hub root, since the session could then not narrow at all.
++func SessionRuleset(hubRules []Rule, places SessionPlaces) ([]Rule, error) {
++	builder := rulesBuilder{}
++	found, foundAreaRoot := false, false
++	for _, rule := range hubRules {
++		if rule.Path == places.HubRoot {
++			found = true
++			continue
++		}
++		if places.AreaRoot != "" && rule.Path == places.AreaRoot {
++			foundAreaRoot = true
++			continue
++		}
++		builder.rules = append(builder.rules, rule)
++	}
++	if !found {
++		return nil, fmt.Errorf("area: the area's ruleset grants nothing on the hub root %s, so the session cannot narrow below it; %s",
++			places.HubRoot, restartWayForward)
++	}
++	if places.AreaRoot != "" && !foundAreaRoot {
++		return nil, fmt.Errorf("area: the area's ruleset grants nothing on the area root %s, so the session would keep write on its tmux socket; %s",
++			places.AreaRoot, restartWayForward)
++	}
++	writable := HandledAccess &^ AccessResolveUnix
++	var folders []string
++	for _, folder := range slices.Concat([]string{places.Worktree, places.Records, places.Bolt}, places.GitCommonDirs) {
++		if !slices.Contains(folders, folder) {
++			folders = append(folders, folder)
++		}
++	}
++	for _, folder := range folders {
++		builder.add(folder, writable, SourceDerived, true)
++	}
++	builder.add(places.TempDir, writable, SourceDerived, true)
++	builder.add(places.FarmDir, AccessResolveUnix, SourceDerived, true)
++	if places.LymDir != "" && within(places.LymDir, places.HubRoot) {
++		builder.add(places.LymDir, accessReadExec, SourceDerived, true)
++	}
++	return builder.rules, nil
++}
++
++// SessionLaunchLine answers the pane line, in sh's dialect, that runs line through the session verb.
++// The verb belongs to the lym binary at lymBinary.
++// line is a session's provider line, and the verb narrows the session before the provider starts.
++// An empty line, and one that only exits the shell, is answered as it is, since it starts no provider.
++func SessionLaunchLine(sh shell.Shell, lymBinary, line string) string {
++	if line == "" || line == sh.Exit() {
++		return line
++	}
++	return sh.Invoke(lymBinary) + " " + areaCommand + " " + SessionVerb + " --" + SessionCommandFlag + " " + sh.Quote(line)
++}
+diff --git a/internal/areaengine/session_test.go b/internal/areaengine/session_test.go
+new file mode 100644
+index 000000000..03b6308b1
+--- /dev/null
++++ b/internal/areaengine/session_test.go
+@@ -0,0 +1,165 @@
++// session_test.go covers which sessions narrow, the ruleset of a narrowed session and the pane line that narrows it.
++
++package areaengine_test
++
++import (
++	"strings"
++	"testing"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/areaengine"
++	"github.com/Knatte18/loomyard/internal/shell"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestSessionDomain covers NarrowsToPair, SessionRuleset and SessionLaunchLine.
++func TestSessionDomain(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	narrows := []struct {
++		name   string
++		strand string
++		want   bool
++	}{
++		{"TaskWriterNarrows", "lym:feat:darn", true},
++		{"TaskNumberedWriterNarrows", "lym:feat:darn-2", true},
++		{"TaskRoleNamedLikeDriverNarrows", "lym:feat:drivers", true},
++		{"PrimeSessionKeepsHub", "lym:intake", false},
++		{"PrimeOrchKeepsHub", "lym:orch", false},
++		{"BeamOrchKeepsHub", "lym:beam:orch", false},
++		{"TaskDriverKeepsHub", "lym:feat:driver", false},
++		{"TaskNumberedDriverKeepsHub", "lym:feat:driver-2", false},
++		{"TaskTacklerKeepsHub", "lym:feat:tackler", false},
++		{"TaskPiecerKeepsHub", "lym:feat:piecer", false},
++		{"TaskWebsterKeepsHub", "lym:feat:webster", false},
++		{"TaskWeaverKeepsHub", "lym:feat:weaver", false},
++	}
++	hubWideRoles := []string{"orch", "driver", "tackler", "piecer", "webster", "weaver"}
++	for _, tt := range narrows {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, err := areaengine.NarrowsToPair(tt.strand, hubWideRoles)
++			if err != nil || got != tt.want {
++				t.Errorf("NarrowsToPair(%q) = %v, %v; want %v, nil", tt.strand, got, err, tt.want)
++			}
++		})
++	}
++
++	for _, strand := range []string{"", "lym"} {
++		t.Run("UnparsableName_"+strand, func(t *testing.T) {
++			t.Parallel()
++			if _, err := areaengine.NarrowsToPair(strand, hubWideRoles); err == nil || !strings.Contains(err.Error(), "way forward") {
++				t.Errorf("NarrowsToPair(%q) error = %v; want a refusal naming the way forward", strand, err)
++			}
++		})
++	}
++
++	// The rights, as the kernel header numbers them.
++	const (
++		read     = 1<<2 | 1<<3
++		readExec = read | 1<<0
++		writable = 1<<16 - 1
++		connect  = 1 << 16
++	)
++	rule := func(path string, access uint64) areaengine.Rule {
++		return areaengine.Rule{Path: path, Access: access, Source: "derived", Dir: true}
++	}
++	hubRules := []areaengine.Rule{
++		rule("/proc", read),
++		rule("/home/u/Code/hub", writable),
++		rule("/tmp/lyma-1000-ab", writable),
++		rule("/tmp/lym-1000/creel", connect),
++	}
++	places := func() areaengine.SessionPlaces {
++		return areaengine.SessionPlaces{
++			HubRoot:  "/home/u/Code/hub",
++			Worktree: "/home/u/Code/hub/feat",
++			Records:  "/home/u/Code/hub/feat-records",
++			Bolt:     "/home/u/Code/hub/board",
++			AreaRoot: "/tmp/lyma-1000-ab",
++			TempDir:  "/tmp/lyma-1000-ab/run",
++			GitCommonDirs: []string{
++				"/home/u/Code/hub/main/.git", "/home/u/Code/hub/main-records/.git", "/home/u/Code/hub/main-records/.git",
++			},
++			FarmDir: "/home/u/Code/hub/board/.lym/farm",
++			LymDir:  "/home/u/Code/hub/main/bin",
++		}
++	}
++
++	t.Run("RulesetGrantsThePairInPlaceOfTheHub", func(t *testing.T) {
++		t.Parallel()
++		want := []areaengine.Rule{
++			rule("/proc", read),
++			rule("/tmp/lym-1000/creel", connect),
++			rule("/home/u/Code/hub/feat", writable),
++			rule("/home/u/Code/hub/feat-records", writable),
++			rule("/home/u/Code/hub/board", writable),
++			rule("/home/u/Code/hub/main/.git", writable),
++			rule("/home/u/Code/hub/main-records/.git", writable),
++			rule("/tmp/lyma-1000-ab/run", writable),
++			rule("/home/u/Code/hub/board/.lym/farm", connect),
++			rule("/home/u/Code/hub/main/bin", readExec),
++		}
++		got, err := areaengine.SessionRuleset(hubRules, places())
++		if err != nil {
++			t.Fatalf("SessionRuleset() error = %v; want nil", err)
++		}
++		if diff := cmp.Diff(want, got); diff != "" {
++			t.Errorf("SessionRuleset() mismatch (-want +got):\n%s", diff)
++		}
++	})
++
++	t.Run("LymOutsideHubAndNoFarmDirectoryGetNoRule", func(t *testing.T) {
++		t.Parallel()
++		outside := places()
++		outside.LymDir = "/opt/lym/bin"
++		outside.FarmDir = ""
++		got, err := areaengine.SessionRuleset(hubRules, outside)
++		if err != nil {
++			t.Fatalf("SessionRuleset() error = %v; want nil", err)
++		}
++		for _, rule := range got {
++			if rule.Path == "/opt/lym/bin" || rule.Path == "" {
++				t.Errorf("SessionRuleset() holds the rule %+v; want none for the lym outside the hub or an empty path", rule)
++			}
++		}
++	})
++
++	t.Run("RulesetWithNoHubRootRuleIsRefused", func(t *testing.T) {
++		t.Parallel()
++		_, err := areaengine.SessionRuleset([]areaengine.Rule{rule("/proc", read)}, places())
++		if err == nil || !strings.Contains(err.Error(), "/home/u/Code/hub") || !strings.Contains(err.Error(), "lym area stop") {
++			t.Errorf("SessionRuleset() error = %v; want a refusal naming the hub root and `lym area stop`", err)
++		}
++	})
++
++	t.Run("RulesetWithNoAreaRootRuleIsRefused", func(t *testing.T) {
++		t.Parallel()
++		noAreaRoot := []areaengine.Rule{rule("/proc", read), rule("/home/u/Code/hub", writable)}
++		_, err := areaengine.SessionRuleset(noAreaRoot, places())
++		if err == nil || !strings.Contains(err.Error(), "/tmp/lyma-1000-ab") || !strings.Contains(err.Error(), "lym area stop") {
++			t.Errorf("SessionRuleset() error = %v; want a refusal naming the area root and `lym area stop`", err)
++		}
++	})
++
++	sh := shell.Posix()
++	lines := []struct {
++		name string
++		line string
++		want string
++	}{
++		{"ProviderLineRunsThroughTheVerb", `claude --name 'it'`, `'/opt/lym/bin/lym' area session --command 'claude --name '\''it'\'''`},
++		{"EmptyLineStays", "", ""},
++		{"ExitLineStays", sh.Exit(), sh.Exit()},
++	}
++	for _, tt := range lines {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := areaengine.SessionLaunchLine(sh, "/opt/lym/bin/lym", tt.line); got != tt.want {
++				t.Errorf("SessionLaunchLine(%q) = %q; want %q", tt.line, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/areaengine/supervisor.go b/internal/areaengine/supervisor.go
+index 77c6891c4..ab0e6be2f 100644
+--- a/internal/areaengine/supervisor.go
++++ b/internal/areaengine/supervisor.go
+@@ -138,6 +138,8 @@ func (s *supervisor) handle(peer Peer, req Request) Answer {
+ 		return s.hibernate(peer, req)
+ 	case VerbDeploy:
+ 		return s.recordDeploy(peer, req)
++	case VerbRules:
++		return Answer{OK: true, Rules: s.cfg.Rules}
+ 	default:
+ 		return refusal(fmt.Sprintf("area: this supervisor does not serve the verb %q; %s, so the supervisor runs the installed binary",
+ 			req.Verb, restartWayForward))
+diff --git a/internal/hubgeom/areaboot.go b/internal/hubgeom/areaboot.go
+index 8dee8fb39..26cd37969 100644
+--- a/internal/hubgeom/areaboot.go
++++ b/internal/hubgeom/areaboot.go
+@@ -6,6 +6,7 @@ package hubgeom
+ import (
+ 	"errors"
+ 	"fmt"
++	"os"
+ 	"runtime"
+ 
+ 	"github.com/Knatte18/loomyard/internal/areaengine"
+@@ -40,11 +41,16 @@ func areaBoot(hubPath string) (func() error, error) {
+ }
+ 
+ // RefuseSpawnOutsideArea refuses the start of a process of the hub at hubPath, a canonical path.
++// It refuses when this process is a session narrowed to its own folders, since the process would inherit that domain.
+ // It refuses when the hub runs in an area and this process is outside it.
+ // It refuses too when the hub's area.enabled is on while it has no area file.
+ // It answers nil inside the hub's own area, for a hub with no area, and everywhere but Linux.
+ // It fails when it cannot tell whether the hub is an area hub, or read its switch.
+ func RefuseSpawnOutsideArea(hubPath string) error {
++	if os.Getenv(areaengine.SessionNarrowedEnv) != "" {
++		return errors.New("hubgeom: a session narrowed to its own folders would start a hub-wide daemon that inherits its domain " +
++			"and cannot reach the hub's tmux socket; way forward: start the daemon from a session that keeps the area's domain")
++	}
+ 	inside, outside, err := areaStanding(hubPath)
+ 	switch {
+ 	case err != nil:
+diff --git a/internal/shuttleengine/accountrelaunch.go b/internal/shuttleengine/accountrelaunch.go
+index a12714624..33deac33f 100644
+--- a/internal/shuttleengine/accountrelaunch.go
++++ b/internal/shuttleengine/accountrelaunch.go
+@@ -264,6 +264,10 @@ func (run *Run) relaunchUnderAccount(launch relaunchLaunch, startPath bool) (Res
+ 	if err != nil {
+ 		return run.endFailedRelaunch(fmt.Errorf("prepare the relaunched session: %w", err), startPath)
+ 	}
++	launched, err = inAreaSession(launched)
++	if err != nil {
++		return run.endFailedRelaunch(err, startPath)
++	}
+ 	launched = withSessionEnd(spec, run.runDir, launched)
+ 
+ 	eventsOffset := eventsSize(run.state.EventsPath)
+diff --git a/internal/shuttleengine/areasession.go b/internal/shuttleengine/areasession.go
+new file mode 100644
+index 000000000..0352f342d
+--- /dev/null
++++ b/internal/shuttleengine/areasession.go
+@@ -0,0 +1,37 @@
++// areasession.go runs a session started inside a closed area through the area's session verb.
++// The verb narrows the session to the folders its role needs before the provider starts.
++
++package shuttleengine
++
++import (
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/areaengine"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/selfexec"
++	"github.com/Knatte18/loomyard/internal/shell"
++)
++
++// inAreaSession returns launch with both provider lines run through the area's session verb of this lym binary.
++// It does so when this process runs inside an area or cannot tell whether it does.
++// When the inside test fails, the session verb fails the same way and starts no provider,
++// so no session starts wider than its role allows.
++// Outside an area launch is returned as it is, and every engine's lines take the same path.
++// It fails when the running lym binary cannot be found.
++func inAreaSession(launch Launch) (Launch, error) {
++	_, inside, err := areaengine.HostProc().Self()
++	if err != nil {
++		logger.Warn("shuttle: cannot tell whether this process runs inside an area, so the session starts through the area's session verb", "err", err)
++	}
++	if !inside && err == nil {
++		return launch, nil
++	}
++	lymBinary, err := selfexec.LymBinary()
++	if err != nil {
++		return Launch{}, fmt.Errorf("shuttle: find the running lym binary for the area's session verb: %w", err)
++	}
++	sh := shell.ForGOOS()
++	launch.Cmd = areaengine.SessionLaunchLine(sh, lymBinary, launch.Cmd)
++	launch.ResumeCmd = areaengine.SessionLaunchLine(sh, lymBinary, launch.ResumeCmd)
++	return launch, nil
++}
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 7974937df..7bfdf4718 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -191,6 +191,12 @@
+ // A gated run's strand carries none, since its outputs existing does not mean its gate passed.
+ // An opened session and a run whose Spec sets EndsWithSession carry the exit marker their pane line writes.
+ //
++// # Sessions inside a closed area
++//
++// Inside a closed area every launch, relaunch and opened session runs its provider lines through the area's session verb.
++// That verb narrows a task worktree's session to its pair before the provider starts, whichever engine runs it.
++// Outside an area the lines are typed as the engine prepared them.
++//
+ // # Skill loading
+ //
+ // Spec.Skills names provider-neutral skills.
+diff --git a/internal/shuttleengine/open.go b/internal/shuttleengine/open.go
+index 6076087b6..e73e0847b 100644
+--- a/internal/shuttleengine/open.go
++++ b/internal/shuttleengine/open.go
+@@ -144,6 +144,10 @@ func (r *Runner) Open(spec OpenSpec) (OpenResult, error) {
+ 	if err != nil {
+ 		return OpenResult{}, err
+ 	}
++	launch, err = inAreaSession(launch)
++	if err != nil {
++		return OpenResult{}, err
++	}
+ 
+ 	marker := openMarkerPath(r.anchorPath, token)
+ 	if err := os.MkdirAll(filepath.Dir(marker), 0o755); err != nil {
+diff --git a/internal/shuttleengine/relaunch.go b/internal/shuttleengine/relaunch.go
+index e33f11f96..b8bf8ec4d 100644
+--- a/internal/shuttleengine/relaunch.go
++++ b/internal/shuttleengine/relaunch.go
+@@ -63,6 +63,10 @@ func (run *Run) relaunchForReprompt(text string) (result Result, finished bool,
+ 	if err != nil {
+ 		return Result{}, false, fmt.Errorf("prepare the resumed session: %w", err)
+ 	}
++	launch, err = inAreaSession(launch)
++	if err != nil {
++		return Result{}, false, err
++	}
+ 	// A gated run's outputs existing does not mean the gate passed, so the strand carries no done-when list.
+ 	strand, err := runner.reed.AddStrand(strandAddSpec(spec, run.engineName, launch, nil))
+ 	if err != nil {
+diff --git a/internal/shuttleengine/run.go b/internal/shuttleengine/run.go
+index 24fb76db4..45d566820 100644
+--- a/internal/shuttleengine/run.go
++++ b/internal/shuttleengine/run.go
+@@ -726,6 +726,11 @@ func (r *Runner) launch(spec Spec, gate GateSpec, engine Engine, engineName, res
+ 		_ = os.RemoveAll(runDir)
+ 		return nil, Result{}, fmt.Errorf("shuttle: prepare run: %w", err)
+ 	}
++	launch, err = inAreaSession(launch)
++	if err != nil {
++		_ = os.RemoveAll(runDir)
++		return nil, Result{}, err
++	}
+ 	launch = withSessionEnd(spec, runDir, launch)
+ 
+ 	if err := recordEngineRun(root, engineName); err != nil {
