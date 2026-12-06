@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-06T18:03:29.055590214+01:00",
+  "deadline": "2026-12-06T18:33:29.055590214+01:00",
+  "strand_guid": "262ed1bb10830d4830e2c69fc1290e2c",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/python-real-pytest/_lym/shed/python-real-pytest/drive-reports/drive-envelope-20261206-180328-2281.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/python-real-pytest/_lym/shed/python-real-pytest/drive-reports/drive-report-20261206-180328-29f3.md",
+  "snapshot": {
+    "head": "b7a043c3325ab6a9ec4ec319f418ab9c055cfc9b",
+    "branch": "python-real-pytest",
+    "dirty": {}
+  }
+}

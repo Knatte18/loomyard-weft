@@ -1,0 +1,21 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated at cause decision over one decision finding, F2 (the tier1 farm\nround-trip test has not passed in its committed form after the orch's 4-run\nmeasurement cap was spent). Neither the board entry nor the empty decision record\ngrants a run past that cap, so I ruled F2 as an accepted gap: the test lands with the\nsummary's Verification section stating it has not run since its last fixes. Its last\nrun passed every assertion except the command comparison, which commit c79f57a57\nremoves, and F3/F4 (b7a043c33) only touch branches a passing run never takes. The\nruling leaves the fixer no work. The ledger still holds F1 open as BLOCKING. The round's\nfixer already fixed it in 3cae73a33 by recording the files again from a real pytest\nrun, and fixed F3 and F4 in b7a043c33. An accept would be held at full, so I recorded a\nbare continue below the hard cap, and round 2's reviewers check those fixes.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue python-real-pytest --why \"Arbiter ruling F2: accept the gap — the farm round-trip test lands with its unrun state stated in the summary's Verification section, inside the orch's 4-run measurement cap; no fixer work. Continue rather than accept: the ledger still holds F1 open as BLOCKING (fixed in 3cae73a33, F3/F4 fixed in b7a043c33), so round 2 reviews those fixes; an accept would be held at full.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/python-real-pytest/_lym/shed/python-real-pytest/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/python-real-pytest/_lym/shed/python-real-pytest/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step python-real-pytest --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "Accept the gap — the farm round-trip test lands unrun in its committed form, inside the orch's 4-run cap, with the summary's Verification section saying so; no fixer work.",
+      "follow_up": "The orch may grant one foreground run of `lym gate test --tier 1 ./internal/gatecli -- -run TestFarmRunOfAPythonFixtureReadsTheJUnitFileTheFarmReturns` to see the round-trip green after landing."
+    }
+  ]
+}
