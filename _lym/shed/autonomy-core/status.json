@@ -1,11 +1,11 @@
 {
-  "current_producer": "Drift-Await",
+  "current_producer": "Drift-Expect",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Drift-Await",
-    "last": "Dependency-Await → done",
+    "now": "Drift-Expect",
+    "last": "Drift-Await → skipped",
     "wait": ""
   },
   "history": [
@@ -199,6 +199,13 @@
       "output": "",
       "at": "2026-12-06T16:31:33Z",
       "started_at": "2026-12-06T16:31:18Z"
+    },
+    {
+      "producer": "Drift-Await",
+      "outcome": "skipped",
+      "output": "",
+      "at": "2026-12-06T16:31:34Z",
+      "reason": "drift.enabled = false"
     }
   ],
   "product": {
