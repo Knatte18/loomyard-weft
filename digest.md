@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:04:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:05:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## B1 orch-resume-carryover
@@ -1065,11 +1065,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 14:15 landing by ly:DOBBY: config-set-empty-string-quotes: landed as 94961d2fd4a4
 - 12-05 14:15 board-write by operator: removed T6 config-set-empty-string-quotes
-
-## language-as-config
-
-- 12-05 14:04 landing by ly:DOBBY: language-as-config: landed, commit unknown
-- 12-05 14:04 board-write by operator: removed T1 language-as-config
 
 ## Events with no entry
 
