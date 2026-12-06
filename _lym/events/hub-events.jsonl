@@ -2435,3 +2435,4 @@
 {"time":"2026-12-06T19:44:03.353573526Z","id":"c2a0538470e002bf","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-06T19:44:09.47057303Z","id":"678cc1b3f1974122","machine":"neve","actor":"ly:orch","handle":"T1","slug":"ts-gatecli-farm","kind":"board-write","what":"created T1 ts-gatecli-farm (task)","why":""}
 {"time":"2026-12-06T19:44:11.911489503Z","id":"c2a6b4142252c6d9","machine":"neve","actor":"ly:orch","handle":"T1","slug":"ts-gatecli-farm","kind":"board-write","what":"changed T1 ts-gatecli-farm: released, status draft → none","why":""}
+{"time":"2026-12-06T19:44:15.455806324Z","id":"1471999c2613f30a","machine":"neve","actor":"ly:orch","handle":"T3","slug":"ts-remeasure","kind":"board-write","what":"changed T3 ts-remeasure: depends_on","why":""}
