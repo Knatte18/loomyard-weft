@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T16:49:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T16:53:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 tackler-strand-ends
+
+- 12-06 16:53 board-write by operator: removed T8 tackler-strand-ends
+- 12-06 16:36 run-start by ly:DOBBY: started the run's first pass
+- 12-06 16:36 board-write by ly:orch: changed T8 tackler-strand-ends: released, status draft → none
+- 12-06 16:36 board-write by ly:orch: created T8 tackler-strand-ends (task)
 
 ## area-boot-on-lyt
 
@@ -40,12 +47,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 16:05 board-write by ly:orch: changed T10 orch-resume-carryover: handle B1 → T10, kind note → task, status none → draft
 - 12-06 14:01 board-write by ly:orch: changed B1 orch-resume-carryover: body
 - 12-06 14:00 board-write by ly:orch: created B1 orch-resume-carryover (note)
-
-## tackler-strand-ends
-
-- 12-06 16:36 run-start by ly:DOBBY: started the run's first pass
-- 12-06 16:36 board-write by ly:orch: changed T8 tackler-strand-ends: released, status draft → none
-- 12-06 16:36 board-write by ly:orch: created T8 tackler-strand-ends (task)
 
 ## farm-ssh-config-owner
 
@@ -940,9 +941,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:04 run-start by ly:DOBBY: started the run's first pass
 - 12-05 19:03 run-start by ly:DOBBY: started the run's first pass
 - 12-05 17:59 board-write by ly:orch: changed T2 farmserve-update-grant-flake: body, because board tidy 20261205T175408Z: a second farmserve landing-gate flake folded in
-- 12-05 16:51 board-write by ly:orch: changed T2 farmserve-update-grant-flake: released, status draft → none
-- 12-05 16:50 board-write by ly:orch: changed T2 farmserve-update-grant-flake: profile none → light, because triage on operator request: B1 alone in the farm group, after language-table-farm which carries farm
-- 12-05 16:50 board-write by ly:orch: changed T2 farmserve-update-grant-flake: depends_on, handle B1 → T2, kind note → task, status none → draft
 
 ## F6 area-web-per-role
 
@@ -1004,9 +1002,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 18:37 landing by ly:DOBBY: spawn-fits-window: landed as f37ab6ea3188
 - 12-05 17:57 run-start by ly:DOBBY: started the run's first pass
-- 12-05 16:51 board-write by ly:orch: changed T11 spawn-fits-window: released, status draft → none
-- 12-05 16:51 board-write by ly:orch: changed T11 spawn-fits-window: profile none → solid, because operator go-ahead 2026-12-05: F2 to be built now; after the running shuttle tasks
-- 12-05 16:50 board-write by ly:orch: changed T11 spawn-fits-window: depends_on, handle F2 → T11, kind note → task, status none → draft
 
 ## P1 python
 
@@ -1020,9 +1015,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:24 settle by ly:orch: decision add: Close as overtaken by bbfccc5a6, because Every archived failure is the digest.md assertion that landed work already fixed; the cause is the digest header's per-second time, not a race, so nothing is left to change.
 - 12-05 18:21 run-start by ly:DOBBY: started the run's first pass
 - 12-05 17:59 board-write by ly:orch: changed T3 configcli-board-set-flake: body, because board tidy 20261205T175408Z: the fabric --set case of the same test folded in
-- 12-05 16:51 board-write by ly:orch: changed T3 configcli-board-set-flake: released, status draft → none
-- 12-05 16:50 board-write by ly:orch: changed T3 configcli-board-set-flake: profile none → light, because triage on operator request: B2 alone in the config group, after language-table-gate which carries config
-- 12-05 16:50 board-write by ly:orch: changed T3 configcli-board-set-flake: depends_on, handle B2 → T3, kind note → task, status none → draft
 
 ## full-triage-agent
 
