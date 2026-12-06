@@ -1,0 +1,72 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index cc0ca1f13..1bbce1fb1 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1098,9 +1098,11 @@ User-facing modules each get one `lym <module>` namespace:
+   with a connect grant on the hub's farm directory and a write grant on the area's temp directory, which every session of the area shares.
+   It reaches neither another task's worktree nor the hub's tmux socket, so it starts no pane.
+   The Bolt checkout is granted whole with write, so a narrowed session can still rewrite the hub's config, specs, stencils and board that hub-wide sessions read.
+-  A strand launched before its hub's area was on, or by a binary without the session verb, resumes with the area's whole domain until it is launched afresh.
++  A strand stored before its hub's area was turned on, or by a binary without the session verb, resumes unnarrowed:
++  it keeps the area's whole domain until it is launched afresh.
+   A creel or dobby daemon that finds none running is not started from a narrowed session, which would give it the narrowed domain.
+-  Every session of the prime keeps the area's whole domain, since it has no task pair to narrow to.
++  Every session of the prime keeps the area's whole domain:
++  its verbs create, start, land and remove the hub's task worktrees and act across them, so they need the hub's domain.
+   So do the orch, a run's driver, tackler and piecer, webster's Merriam and cold recovery sessions, the weaver's batch session
+   and the two gate fixers, since each starts strands through the hub's tmux server.
+   Inside an area, batten's Land row records the landed commit as a pending deploy through the supervisor
+diff --git a/internal/areacli/session.go b/internal/areacli/session.go
+index a2581a825..bb18c6e6e 100644
+--- a/internal/areacli/session.go
++++ b/internal/areacli/session.go
+@@ -94,7 +94,8 @@ func runSession(ctx context.Context, line string) (int, error) {
+ // hubWideRoles are the roles whose sessions keep the hub's whole domain.
+ // The orchestrator acts across the hub's worktrees.
+ // Every other role here starts strands through the hub's tmux server.
+-// A session of the prime keeps the hub's domain too, since it has no task pair to narrow to.
++// A session of the prime keeps the hub's domain too.
++// Its verbs create, start, land and remove the hub's task worktrees and act across them.
+ // A narrowed session is never granted that server's socket.
+ // The driver, the tackler and the piecer drive a run or repair its drive.
+ // Webster's Merriam and cold recovery sessions and the weaver's batch session reach the card gate's cold fixer.
+diff --git a/internal/areaengine/doc.go b/internal/areaengine/doc.go
+index d2eeda8be..3836a6215 100644
+--- a/internal/areaengine/doc.go
++++ b/internal/areaengine/doc.go
+@@ -44,7 +44,8 @@
+ // A session inside an area may narrow below the hub's domain to the folders its role needs.
+ // NarrowsToPair tells from the session's strand name whether it does.
+ // A session of a task worktree narrows to its pair.
+-// A session of the prime keeps the hub's domain, since it has no task pair to narrow to.
++// A session of the prime keeps the hub's domain.
++// Its verbs create, start, land and remove the hub's task worktrees and act across them, so they need it.
+ // So does a session of a role the caller names hub-wide:
+ // the orchestrator, the roles that drive a run or repair its drive, and the roles that start a fixer strand.
+ // SessionRuleset is the pure ruleset of a narrowed session.
+diff --git a/internal/areaengine/session.go b/internal/areaengine/session.go
+index 8bae464e4..787474faa 100644
+--- a/internal/areaengine/session.go
++++ b/internal/areaengine/session.go
+@@ -26,7 +26,8 @@ const SessionNarrowedEnv = "LYM_AREA_NARROWED"
+ 
+ // NarrowsToPair reports whether the session whose strand is named strandName narrows its domain to its pair.
+ // A session of a task worktree, whose name carries the task's slug, narrows.
+-// A session of the prime, whose name carries no slug, keeps the hub's domain, since it has no task pair to narrow to.
++// A session of the prime, whose name carries no slug, keeps the hub's domain.
++// Its verbs create, start, land and remove the hub's task worktrees and act across them, so they need the hub's domain.
+ // So does a session whose role, or a numbered form of it, is one of hubWideRoles.
+ // hubWideRoles are the roles whose sessions act across the hub's worktrees.
+ // They also include the roles that start strands through the hub's tmux server.
+@@ -58,8 +59,9 @@ type SessionPlaces struct {
+ 	Worktree string
+ 	// Records is the records worktree of the session's pair.
+ 	Records string
+-	// Bolt is the hub's Bolt checkout: the board, the specs, the hub's config and its machine-local state.
+-	// It is granted whole with write, so a narrowed session can rewrite what hub-wide sessions load from it.
++	// Bolt is the hub's Bolt checkout: the board, the specs, the stencils, the hub's config and its machine-local state.
++	// It is granted whole with write.
++	// A narrowed session can still rewrite the config, stencils, specs and board that hub-wide sessions read from it.
+ 	Bolt string
+ 	// AreaRoot is the area's temp root, whose grant the session's domain leaves out.
+ 	// It holds the hub's tmux socket directory and the temp files of every session.
