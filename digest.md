@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:01:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:04:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## B1 orch-resume-carryover
@@ -1052,7 +1052,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T9 language-table
 
 - 12-05 14:27 board-write by ly:orch: changed T9 language-table: depends_on
-- 12-05 14:04 board-write by operator: created T9 language-table (task)
 
 ## E3 report-landed-ex-ruling-d9ca91
 
@@ -1071,7 +1070,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 14:04 landing by ly:DOBBY: language-as-config: landed, commit unknown
 - 12-05 14:04 board-write by operator: removed T1 language-as-config
-- 12-05 14:04 board-write by operator: changed T1 language-as-config: status running · Raddle-File → done
 
 ## Events with no entry
 
