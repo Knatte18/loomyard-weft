@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "3c76dda55c6a35fc883d58602a644d48529c6e69",
+  "added_decisions": [
+    {
+      "title": "beam start from a host shell runs inside the area through a supervisor verb",
+      "digest": "9ddc6509d52f781bc09a6f63ebf6c413707b95489c87396405b5d311af7d8d59"
+    }
+  ]
+}
