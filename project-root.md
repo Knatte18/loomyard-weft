@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-06 14:27 UTC; every age below is as of then.
+Rendered 2026-12-06 14:28 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Full autonomy as a dobby-driven module that acts, spawns cold agents or mails the orch** | [`autonomy-module`](design-autonomy-module.md) | motif | Discussion-Burler-Fix | neve | `B [2]` | 41m<br>41m | dobby, orch, arbiter, creel |
+| T1 | **Full autonomy as a dobby-driven module that acts, spawns cold agents or mails the orch** | [`autonomy-module`](design-autonomy-module.md) | motif | Discussion-Bouncer | neve | `B [2]` | 41m<br>41m | dobby, orch, arbiter, creel |
 | T2 | **lym takes an account usage reading itself when admission needs a fresh one** | [`account-reading-self-taken`](design-account-reading-self-taken.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 5h<br>40m | claude, shuttle |
 
 ## Ready (1)
@@ -34,7 +34,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **A resumed orch gets every old operator instruction carried over again** | [`orch-resume-carryover`](design-orch-resume-carryover.md) |  | 27m<br>25m | shuttle, orch |
+| B1 |  | **A resumed orch gets every old operator instruction carried over again** | [`orch-resume-carryover`](design-orch-resume-carryover.md) |  | 27m<br>26m | shuttle, orch |
 
 ## Enhancements (3)
 
