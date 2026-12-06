@@ -1,0 +1,17 @@
+verdict: resume
+reason: |-
+  Round 1 escalated with cause decision, below the hard cap, on decision finding F7 (the 15 s tier1 and 30 s tier2 targets are missed).
+  The round's fixer has already committed fixes for every other finding: F1's dedicated refusal test is deleted (285c5da7a), and F4 and F6 are fixed (99e91e615, 542dd6fdd).
+  The ledger still lists BLOCKING F1 as open, so at full autonomy an accept would be held. A continue lets round 2's fresh reviewers check the fixes. Its focus file already targets F1, F4, F6 and the coverage findings.
+  F7 is ruled as an accepted gap: the summary records the measured figures and says plainly that the targets are missed.
+  The goal's How section asks for decisions moved to tier0, few broad flows over shared hubs, kept coverage and before and after measurements, and the change delivers those.
+  Reaching 15 s and 30 s would need more speed work than one fixer round can do, and that belongs to a new task. The ruling leaves the fixer no work, so F7 gets no --in-scope.
+verbs:
+  - |-
+    lym loom circling continue ts-loomcli --why "Round 1's fixer committed fixes for F1-F6 and F8-F19 (F1's dedicated test deleted in 285c5da7a), and the ledger still holds BLOCKING F1 open, so round 2 re-reviews them. Arbiter ruling on decision finding F7: the measured after-figures are accepted as the task's result; the missed 15 s tier1 and 30 s tier2 targets are a gap left to a new task, so F7 leaves the fixer no work."
+rulings:
+  - finding: F7
+    call: |-
+      Accept the measured after-figures (tier1 30.9 s and 49.3 s, tier2 53.2 s and 47.6 s) as the task's result. The missed 15 s tier1 and 30 s tier2 targets are an accepted gap and leave the fixer no work.
+    follow_up: |-
+      File the remaining internal/loomcli tier1 and tier2 speed work toward 15 s and 30 s as a board note for a new task. Tier1 still copies one hub per flow, and the sequential flows are now the longest tests.
