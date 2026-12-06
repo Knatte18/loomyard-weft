@@ -1,0 +1,16 @@
+{
+  "slug": "web-log-file-path-dead",
+  "handle": "T1",
+  "title": "Remove or call hubevents.WebLogFilePath: no main reaches it",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "cbd43f89b2e6e91ba8d571393fbfd54f0df5070d",
+  "landing_time": "2026-12-06T12:47:54Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
