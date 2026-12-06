@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T13:05:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T13:05:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 raddle-proposal-checks
 
+- 12-06 13:05 board-write by ly:orch: changed T1 raddle-proposal-checks: released, status draft → none
 - 12-06 13:05 board-write by ly:orch: created T1 raddle-proposal-checks (task)
 
 ## area-contract-show
