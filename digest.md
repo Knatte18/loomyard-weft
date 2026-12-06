@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T16:06:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T16:07:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 typescript-support
+
+- 12-06 16:07 board-write by ly:orch: changed F1 typescript-support: body
+- 12-06 12:04 board-write by ly:triage: changed F1 typescript-support: triage_skip, because Note F1 is not for now: the operator defers it until Python lands (triage rule: skip a note not for now).
+- 12-06 11:41 board-write by ly:orch: changed F1 typescript-support: depends_on
+- 12-06 11:40 board-write by ly:orch: created F1 typescript-support (note)
 
 ## review-cites-missing-test-times
 
@@ -433,12 +440,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 10:54 run-start by ly:DOBBY: started the run's first pass
 - 12-05 20:24 board-write by ly:orch: changed T2 area-switch-ease: released, status draft → none
 - 12-05 20:24 board-write by ly:orch: created T2 area-switch-ease (task); merged F1 beam-start-boots-area into area-switch-ease; merged E7 area-config-from-host into area-switch-ease; merged E12 area-enabled-swi-ruling-e75a71 into area-switch-ease
-
-## F1 typescript-support
-
-- 12-06 12:04 board-write by ly:triage: changed F1 typescript-support: triage_skip, because Note F1 is not for now: the operator defers it until Python lands (triage rule: skip a note not for now).
-- 12-06 11:41 board-write by ly:orch: changed F1 typescript-support: depends_on
-- 12-06 11:40 board-write by ly:orch: created F1 typescript-support (note)
 
 ## go-kind-literal-reach
 
@@ -1076,9 +1077,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 17:35 landing by ly:DOBBY: piecer-context-cap: landed as a90c39829ad6
 - 12-05 16:09 settle by ly:orch: decision add: Wait for full-piecer, then build the whole entry, because The two halves land as one change; full-piecer lands within the hour.
 - 12-05 16:07 run-start by ly:DOBBY: started the run's first pass
-- 12-05 16:07 board-write by ly:orch: changed T6 piecer-context-cap: released, status draft → none
-- 12-05 16:07 board-write by ly:orch: changed T6 piecer-context-cap: profile none → light
-- 12-05 16:07 board-write by ly:orch: changed T6 piecer-context-cap: handle E2 → T6, kind note → task, status none → draft
 
 ## E1 gateslot-kwinpla-ruling-207d86
 
@@ -1091,9 +1089,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 17:31 board-write by operator: removed T9 notebook-strip-outputs
 - 12-05 16:26 run-start by ly:DOBBY: started the run's first pass
 - 12-05 16:07 board-write by ly:orch: changed T9 notebook-strip-outputs: released, status draft → none
-- 12-05 16:07 board-write by ly:orch: changed T9 notebook-strip-outputs: depends_on
-- 12-05 16:07 board-write by ly:orch: changed T9 notebook-strip-outputs: profile none → solid
-- 12-05 16:07 board-write by ly:orch: changed T9 notebook-strip-outputs: handle F4 → T9, kind note → task, status none → draft
 
 ## orch-exit-stops-or-relaunches
 
@@ -1111,8 +1106,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 17:04 board-write by operator: removed T10 area-window-placement-off
 - 12-05 16:07 run-start by ly:DOBBY: started the run's first pass
 - 12-05 16:07 board-write by ly:orch: changed T10 area-window-placement-off: released, status draft → none
-- 12-05 16:07 board-write by ly:orch: changed T10 area-window-placement-off: profile none → light
-- 12-05 16:07 board-write by ly:orch: changed T10 area-window-placement-off: handle B1 → T10, kind note → task, status none → draft
 
 ## areacli-testarea-landing-flake
 
