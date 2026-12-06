@@ -1,0 +1,32 @@
+{
+  "session_id": "6ab66c84-2630-41a2-9fb6-96f7009d764b",
+  "row": "Darn-Write",
+  "role": "darn",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 288,
+  "cache_write_tokens": 932749,
+  "cache_read_tokens": 17390297,
+  "output_tokens": 123063,
+  "cost_usd": 10.066746399999998,
+  "started": "2026-12-06T11:22:11Z",
+  "ended": "2026-12-06T13:10:10Z",
+  "models": [
+    {
+      "model": "claude-opus-5-5",
+      "input_tokens": 214,
+      "cache_write_tokens": 777207,
+      "cache_read_tokens": 14462503,
+      "output_tokens": 84885,
+      "cost_usd": 8.477091599999998
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 74,
+      "cache_write_tokens": 155542,
+      "cache_read_tokens": 2927794,
+      "output_tokens": 38178,
+      "cost_usd": 1.5896548
+    }
+  ]
+}
