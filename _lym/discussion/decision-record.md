@@ -24,6 +24,12 @@ do the same here, as `docs/research/speed/test-time-remeasure-2026-12-06/report.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-06): Before and after measurement calls granted
+
+Decision: The writer may run 8 measurement calls, one at a time in the foreground, all with --host local: 2x tier1 and 2x tier0 of ./internal/fabriccli with -count=1 -v on the unchanged tip before any edit, and the same 4 on the final commit.
+
+Rationale: The task body asks for before and after times with two runs each; the calls are bounded and stay local so farm load does not skew them.
+
 ## Constraints
 
 ## Auto-mode assumptions
