@@ -2256,3 +2256,4 @@
 {"time":"2026-12-06T15:50:03.95199503Z","id":"349ae3e6377ac0bf","machine":"neve","actor":"ly:board-tidy","handle":"E6","slug":"planholdwrite-dead-code","kind":"board-write","what":"created E6 planholdwrite-dead-code (note)","why":""}
 {"time":"2026-12-06T15:50:05.914045305Z","id":"58d4391f139dc99f","machine":"neve","actor":"ly:DOBBY","slug":"ts-loomcli","kind":"landing","what":"ts-loomcli: landed as 7a25dac71516","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-06T15:50:25.672496494Z","id":"c6522daa6f85833c","machine":"neve","actor":"ly:orch","handle":"E1","slug":"ts-loomcli-ruling-aea04b","kind":"board-write","what":"removed E1 ts-loomcli-ruling-aea04b","why":""}
+{"time":"2026-12-06T15:50:26.718879138Z","id":"17134f6d535efc52","machine":"neve","actor":"ly:orch","handle":"E2","slug":"ts-hubreconcile-ruling-4da8d0","kind":"board-write","what":"removed E2 ts-hubreconcile-ruling-4da8d0","why":""}

@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:50:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:50:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 ts-hubreconcile-ruling-4da8d0
+
+- 12-06 15:50 board-write by ly:orch: removed E2 ts-hubreconcile-ruling-4da8d0
+- 12-06 15:25 board-write by operator: created E2 ts-hubreconcile-ruling-4da8d0 (note)
 
 ## E1 ts-loomcli-ruling-aea04b
 
@@ -130,10 +135,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 15:29 board-write by ly:orch: removed R2 septim-farm-trial
 - 12-05 17:06 board-write by ly:orch: changed R2 septim-farm-trial: body, brief, because operator 2026-12-05: option 1, Tailscale on Neve and septim, Neve on a hotspot instead of OSL46
-
-## E2 ts-hubreconcile-ruling-4da8d0
-
-- 12-06 15:25 board-write by operator: created E2 ts-hubreconcile-ruling-4da8d0 (note)
 
 ## ts-boardengine
 
