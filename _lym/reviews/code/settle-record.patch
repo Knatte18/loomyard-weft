@@ -1,0 +1,59 @@
+diff --git a/internal/hubevents/event.go b/internal/hubevents/event.go
+index 376e4f236..1b7a7a861 100644
+--- a/internal/hubevents/event.go
++++ b/internal/hubevents/event.go
+@@ -122,11 +122,6 @@ func FilePath(boltDir string) string {
+ // WebLogFileRel is the web log's path relative to the Bolt checkout, as a slash path.
+ const WebLogFileRel = lymdirs.LymDirName + "/" + lymdirs.HubEventsDirName + "/" + lymdirs.HubWebLogFileName
+ 
+-// WebLogFilePath returns the web log's absolute path in the Bolt checkout at boltDir.
+-func WebLogFilePath(boltDir string) string {
+-	return filepath.Join(boltDir, filepath.FromSlash(WebLogFileRel))
+-}
+-
+ // ActorFromEnv returns the actor of an event this process makes for its session:
+ // the strand name the session carries in its environment, or ActorOperator when it carries none.
+ func ActorFromEnv() string {
+diff --git a/internal/hubevents/hubevents_test.go b/internal/hubevents/hubevents_test.go
+index b36d585e0..dc5aa26a4 100644
+--- a/internal/hubevents/hubevents_test.go
++++ b/internal/hubevents/hubevents_test.go
+@@ -43,7 +43,7 @@ func eventLine(id string, at time.Time, kind string) string {
+ // readWebLog returns the lines of the web log in boltDir, in file order.
+ func readWebLog(t *testing.T, boltDir string) []hubevents.Event {
+ 	t.Helper()
+-	data, err := os.ReadFile(hubevents.WebLogFilePath(boltDir))
++	data, err := os.ReadFile(filepath.Join(boltDir, filepath.FromSlash(hubevents.WebLogFileRel)))
+ 	if err != nil {
+ 		t.Fatalf("ReadFile(web log) = %v; want nil", err)
+ 	}
+@@ -267,7 +267,7 @@ func TestReplayerMergesByLineID(t *testing.T) {
+ 	dir := t.TempDir()
+ 	seedRecord(t, dir, pruned, eventLine("origin-1", at(10), hubevents.KindBoardWrite), shared, eventLine("origin-3", at(30), hubevents.KindBoardWrite))
+ 	webShared := eventLine("web-shared", at(5), hubevents.KindWebSearch)
+-	webPath := hubevents.WebLogFilePath(dir)
++	webPath := filepath.Join(dir, filepath.FromSlash(hubevents.WebLogFileRel))
+ 	if err := os.MkdirAll(filepath.Dir(webPath), 0o755); err != nil {
+ 		t.Fatalf("MkdirAll(%q) = %v; want nil", filepath.Dir(webPath), err)
+ 	}
+diff --git a/internal/shuttlecli/hookweb_test.go b/internal/shuttlecli/hookweb_test.go
+index 7dd5ce6d7..162690f20 100644
+--- a/internal/shuttlecli/hookweb_test.go
++++ b/internal/shuttlecli/hookweb_test.go
+@@ -7,6 +7,7 @@ import (
+ 	"bytes"
+ 	"encoding/json"
+ 	"os"
++	"path/filepath"
+ 	"strings"
+ 	"testing"
+ 
+@@ -43,7 +44,7 @@ func TestHookWebVerb_LogsEachWebLookupInTheHubsWebLog(t *testing.T) {
+ 		}
+ 	}
+ 
+-	data, err := os.ReadFile(hubevents.WebLogFilePath(hub.BoardDir()))
++	data, err := os.ReadFile(filepath.Join(hub.BoardDir(), filepath.FromSlash(hubevents.WebLogFileRel)))
+ 	if err != nil {
+ 		t.Fatalf("read the web log: %v", err)
+ 	}
