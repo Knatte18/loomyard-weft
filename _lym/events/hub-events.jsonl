@@ -1897,3 +1897,4 @@
 {"time":"2026-12-06T09:28:28.337161593Z","id":"0e0aff2ee82b7c3a","machine":"neve","actor":"ly:DOBBY","slug":"area-relay-daemon-start","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-06T09:28:29.182004984Z","id":"eea57fd09a4871aa","machine":"neve","actor":"ly:DOBBY","slug":"orch-role-cut-further","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-06T09:29:00.801960515Z","id":"ad376d4ebc698aa7","machine":"neve","actor":"operator","kind":"board-write","what":"changed T8 area-relay-daemon-start: depends_on; changed T16 orch-role-cut-further: depends_on; removed T7 orch-restart-reread-owed","why":""}
+{"time":"2026-12-06T09:29:07.352016234Z","id":"49d0cff51b01d346","machine":"neve","actor":"ly:DOBBY","slug":"orch-restart-reread-owed","kind":"landing","what":"orch-restart-reread-owed: landed as 0acc342e714d","why":"","class":"landing","beam":"loomyard","delivery":"batched"}

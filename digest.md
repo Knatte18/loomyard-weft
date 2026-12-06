@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T09:29:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T09:29:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## orch-restart-reread-owed
+
+- 12-06 09:29 landing by ly:DOBBY: orch-restart-reread-owed: landed as 0acc342e714d
+- 12-05 21:10 run-start by ly:DOBBY: started the run's first pass
+- 12-05 21:09 run-start by ly:DOBBY: started the run's first pass
+- 12-05 20:28 board-write by ly:orch: changed T7 orch-restart-reread-owed: body
+- 12-05 19:51 board-write by ly:orch: changed T7 orch-restart-reread-owed: depends_on
+- 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: released, status draft → none
+- 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: profile none → light
+- 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: depends_on, handle B3 → T7, kind note → task, status none → draft
+- 12-05 18:32 board-write by ly:orch: created B3 orch-restart-reread-owed (note)
 
 ## orch-role-cut-further
 
@@ -161,17 +173,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 21:11 board-write by ly:orch: removed E1 area-enabled-swi-ruling-4737cf
 - 12-05 20:23 board-write by ly:triage: changed E1 area-enabled-swi-ruling-4737cf: triage_skip, because triage agent: note area-enabled-swi-ruling-4737cf is an arbiter ruling record with nothing of its own for a darn run; skip rule for a note that is not for now or needs the operator
 - 12-05 20:16 board-write by operator: created E1 area-enabled-swi-ruling-4737cf (note)
-
-## orch-restart-reread-owed
-
-- 12-05 21:10 run-start by ly:DOBBY: started the run's first pass
-- 12-05 21:09 run-start by ly:DOBBY: started the run's first pass
-- 12-05 20:28 board-write by ly:orch: changed T7 orch-restart-reread-owed: body
-- 12-05 19:51 board-write by ly:orch: changed T7 orch-restart-reread-owed: depends_on
-- 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: released, status draft → none
-- 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: profile none → light
-- 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: depends_on, handle B3 → T7, kind note → task, status none → draft
-- 12-05 18:32 board-write by ly:orch: created B3 orch-restart-reread-owed (note)
 
 ## rename-jacquard-to-arras
 
