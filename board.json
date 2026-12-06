@@ -471,7 +471,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #408](https://github.com/Knatte18/loomyard/issues/408).\n\nA burler fixing a round-1 code review was told, for finding F8, to use a per-test time for each own-hub case the change removed.\nNo gate log or remeasure report held such a time for most of those cases.\nThe agent could name a measured cause for one check only and deferred the rest in its report.\n\nThis is abnormal: the review instructions cite data the gate and remeasure outputs do not produce, so the fixer cannot follow them.\nEither the gate log or the remeasure report should record per-test times, or the review finding should stop citing them.\n\nProvenance: task ts-loomcli; note burler-code-r1.md.",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-06T16:05:20Z",
       "revised": "2026-12-06T16:05:20Z",
       "released": "2026-12-06T16:05:47Z",
