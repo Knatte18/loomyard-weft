@@ -29,6 +29,12 @@ Decision: The writer may run 8 measurement calls, one at a time in the foregroun
 
 Rationale: The task body asks for before and after times with two runs each; the calls are bounded and stay local so farm load does not skew them.
 
+### Added after Discussion (parent, 2026-12-06): Two more tier1 measurement calls
+
+Decision: Grant 2 more calls on the final commit, each 'lym gate test --wait --no-carry --host local --tier 1 ./internal/battencli -- -count=1 -v', one at a time in the foreground, plus 1 spare tier1 call only if one fails and needs a fix and re-run.
+
+Rationale: The first 8 calls found a serial-phase template build that skewed tier1; the final commit needs a clean measurement.
+
 ## Constraints
 
 ## Auto-mode assumptions
