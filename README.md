@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 19:29 UTC; every age below is as of then.
+Rendered 2026-12-06 19:38 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -40,13 +40,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Autonomy module executors: ruling-note prune, tidy removals, note bundling and release, held rounds** | [`autonomy-executors`](design-autonomy-executors.md)<br>[Sketch](decision-autonomy-executors.md) | darn · light | Darn-Write | neve | `B [2]` | 3h<br>3h | dobby, arbiter, docs, stencil, orch |
+| T5 | **Autonomy module executors: ruling-note prune, tidy removals, note bundling and release, held rounds** | [`autonomy-executors`](design-autonomy-executors.md)<br>[Sketch](decision-autonomy-executors.md) | darn · light | Darn-Write | neve | `B [2]` | 4h<br>3h | dobby, arbiter, docs, stencil, orch |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **The answerer, level drops per item, and one orch prompt at every level** | [`autonomy-answerer`](design-autonomy-answerer.md)<br>[Sketch](decision-autonomy-answerer.md) | darn · solid | T5 |  |  | 3h<br>2h | dobby, shuttle, process, claude, codex, config, cwd, arbiter, docs, stencil, orch, heddle, pattern |
+| T6 | **The answerer, level drops per item, and one orch prompt at every level** | [`autonomy-answerer`](design-autonomy-answerer.md)<br>[Sketch](decision-autonomy-answerer.md) | darn · solid | T5 |  |  | 4h<br>2h | dobby, shuttle, process, claude, codex, config, cwd, arbiter, docs, stencil, orch, heddle, pattern |
 
 ## [P3 Fast tests: a fabricengine-style rewrite of the slowest packages and a cheaper gate call](project-test-speed.md) (2)
 
@@ -56,7 +56,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Fast tests for the non-farm decisions of internal/gatecli**<br>• Second half of ts-gatecli: non-farm decisions to I/O-free tier0 rows, corrupt-token refusals back | [`ts-gatecli-nonfarm`](design-ts-gatecli-nonfarm.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 1h<br>1h | gate, testkit |
+| T2 | **Fast tests for the non-farm decisions of internal/gatecli**<br>• Second half of ts-gatecli: non-farm decisions to I/O-free tier0 rows, corrupt-token refusals back | [`ts-gatecli-nonfarm`](design-ts-gatecli-nonfarm.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 1h<br>1h | gate, testkit |
 
 ### Layer A (1)
 
@@ -89,7 +89,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Decision for arbiter-rulings-off-board: The narrow reading stands. The operator decision's clause covers closed-scope calls only, so the parent's pre-record decisions, made before any decision record exists, keep their Decision-for board notes, and the code stays as it is.** | [`arbiter-rulings-ruling-58a2e6`](design-arbiter-rulings-ruling-58a2e6.md) |  | 47m<br>47m |  |
+| E2 |  | **Decision for arbiter-rulings-off-board: The narrow reading stands. The operator decision's clause covers closed-scope calls only, so the parent's pre-record decisions, made before any decision record exists, keep their Decision-for board notes, and the code stays as it is.** | [`arbiter-rulings-ruling-58a2e6`](design-arbiter-rulings-ruling-58a2e6.md) |  | 57m<br>57m |  |
 
 ### Features (1)
 
