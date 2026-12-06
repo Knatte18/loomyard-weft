@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T18:16:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T18:25:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 darn-write-no-test-tier
+
+- 12-06 18:25 board-write by operator: removed T4 darn-write-no-test-tier
+- 12-06 18:06 run-start by ly:DOBBY: started the run's first pass
+- 12-06 18:06 board-write by ly:orch: changed T4 darn-write-no-test-tier: released, status draft → none
+- 12-06 18:06 board-write by ly:orch: changed T4 darn-write-no-test-tier: labels, profile none → light
+- 12-06 18:06 board-write by ly:orch: changed T4 darn-write-no-test-tier: handle B1 → T4, kind note → task, status none → draft
 
 ## overview-weave-batches
 
@@ -17,13 +25,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 18:09 run-start by ly:DOBBY: started the run's first pass
 - 12-06 18:09 board-write by ly:orch: changed T8 area-claude-first-boot: released, status draft → none
 - 12-06 18:09 board-write by ly:orch: created T8 area-claude-first-boot (task)
-
-## darn-write-no-test-tier
-
-- 12-06 18:06 run-start by ly:DOBBY: started the run's first pass
-- 12-06 18:06 board-write by ly:orch: changed T4 darn-write-no-test-tier: released, status draft → none
-- 12-06 18:06 board-write by ly:orch: changed T4 darn-write-no-test-tier: labels, profile none → light
-- 12-06 18:06 board-write by ly:orch: changed T4 darn-write-no-test-tier: handle B1 → T4, kind note → task, status none → draft
 
 ## autonomy-core
 
@@ -851,7 +852,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:51 board-write by ly:orch: changed E1 rename-jacquard-to-arras: body
 - 12-05 19:15 board-write by ly:orch: changed E1 rename-jacquard-to-arras: depends_on
 - 12-05 19:07 board-write by ly:orch: changed E1 rename-jacquard-to-arras: triage_skip
-- 12-05 18:21 board-write by ly:orch: created E1 rename-jacquard-to-arras (note)
 
 ## area-enabled-switch
 
@@ -1033,7 +1033,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## language-table-farm
 
 - 12-05 19:04 landing by ly:DOBBY: language-table-farm: landed as 83bdab2c191a
-- 12-05 18:21 run-start by ly:DOBBY: started the run's first pass
 
 ## triage-strand-guard
 
@@ -1064,24 +1063,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 18:31 landing by ly:DOBBY: configcli-board-set-flake: landed as 396fd1e3e54e
 - 12-05 18:31 board-write by operator: removed T3 configcli-board-set-flake
-- 12-05 18:25 settle by ly:orch: decision add: No bug fixed: overtaken by bbfccc5a6, no code or test change, because Under the close-as-overtaken call the diff changes no code.
-- 12-05 18:24 settle by ly:orch: decision add: Close as overtaken by bbfccc5a6, because Every archived failure is the digest.md assertion that landed work already fixed; the cause is the digest header's per-second time, not a race, so nothing is left to change.
-- 12-05 18:21 run-start by ly:DOBBY: started the run's first pass
 
 ## full-triage-agent
 
 - 12-05 18:29 landing by ly:DOBBY: full-triage-agent: landed, commit unknown
 - 12-05 18:29 board-write by operator: removed T4 full-triage-agent
 - 12-05 18:28 board-write by operator: changed T4 full-triage-agent: status running · Raddle-File → done
-- 12-05 18:21 run-start by ly:DOBBY: started the run's first pass
-- 12-05 18:21 board-write by ly:orch: changed T4 full-triage-agent: handle S1 → T4, kind note → task, recipe none → raddle, released
-- 12-05 18:18 landing by ly:DOBBY: full-triage-agent: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get full-triage-agent shows it
-- 12-05 18:17 board-write by operator: changed S1 full-triage-agent: handle T7 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-05 18:17 board-write by operator: changed T7 full-triage-agent: discussed, record_body_sha256
-
-## language-table-gate
-
-- 12-05 18:22 landing by ly:DOBBY: language-table-gate: landed as 396fd1e3e54e
 
 ## Events with no entry
 
@@ -1138,5 +1125,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:57 board-write by operator: changed T6 triage-agent-dobby: depends_on; removed T5 triage-strand-guard
 - 12-05 18:37 board-write by operator: changed T6 triage-agent-dobby: depends_on; removed T11 spawn-fits-window
 - 12-05 18:28 board-write by operator: changed T1 orch-role-render-active: depends_on; created T5 triage-strand-guard (task); created T6 triage-agent-dobby (task)
-- 12-05 18:22 board-write by operator: changed T26 language-table-farm: depends_on; changed T15 farm-ssh-without-root: depends_on; changed T3 configcli-board-set-flake: depends_on; removed T5 language-table-gate
 
