@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T12:58:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T12:58:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T11 area-contract-show
+## area-contract-show
 
+- 12-06 12:58 landing by ly:DOBBY: area-contract-show: landed as 0f974e236333
 - 12-06 12:58 board-write by operator: removed T11 area-contract-show
 - 12-06 11:38 run-start by ly:DOBBY: started the run's first pass
 - 12-06 10:04 board-write by ly:orch: changed T11 area-contract-show: depends_on
