@@ -1,0 +1,17 @@
+{
+  "slug": "area-session-daemon-domain",
+  "handle": "T3",
+  "title": "A hub daemon a narrowed area session starts runs in that session's narrow domain",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "94bcd75c92293ade97841263bfef68055d2edb76",
+  "landing_time": "2026-12-06T14:33:17Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
