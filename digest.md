@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:29:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:30:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-reed
 
+- 12-06 15:30 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 15:29 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: accept internal/reedcli tier2 against the board entry's 15 s target as it stands, with no further test cuts, since its light-load run took 7.4 s and its loaded runs (21 s at load 32-42) follow machine load and still beat the before figures taken at half that load. Fixer work: on the final commit, re-run the two tier2 runs per package that the board entry's measurement calls grant, one at a time in the foreground (lym gate test --wait --no-carry --host local --tier 2 ./internal/reedcli -- -count=1 -v, and the same for ./internal/reedengine), replace the change description's tier2 figures that predate the review round with them and their load averages, and state there that the 15 s target was accepted for reedcli on its light-load run because its times follow machine load. F1 and F2 were fixed by round 1's fixer; round 2 re-reviews them.
 - 12-06 14:37 run-start by ly:DOBBY: started the run's first pass
 - 12-06 14:27 board-write by ly:orch: changed T13 ts-reed: body
