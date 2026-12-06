@@ -1,6 +1,6 @@
 # Each session reads and writes only the folders its role needs
 
-`area-session-folders` · Task · feature, cwd, shuttle · running · Describe
+`area-session-folders` · Task · feature, cwd, shuttle · landing · Finalize
 
 ## Seen (operator, 2026-12-05)
 
