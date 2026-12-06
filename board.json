@@ -340,10 +340,10 @@
     },
     {
       "id": 2433,
-      "handle": "B2",
+      "handle": "T18",
       "slug": "farm-ssh-config-owner",
       "title": "Farm-run tests that call ssh fail: root-owned ssh config reads as foreign-owned in the farm user namespace",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "farm",
@@ -354,8 +354,11 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (orch, 2026-12-06)\n\n- On the farm septim, `TestFarmPair` (`internal/gatecli/pair_integration_linux_test.go`) fails: `ssh -G` exits 255 with\n  `Bad owner or permissions on /etc/ssh/ssh_config.d/20-systemd-ssh-proxy.conf`.\n  The same test passes with `--host local`.\n- On septim that file is a symlink owned by root to `/usr/lib/systemd/ssh_config.d/20-systemd-ssh-proxy.conf`, root-owned, mode 0644: nothing is wrong with it.\n- The farm runs tests as `lymfarm-run` inside a user namespace (`/etc/subuid` maps 100000:65536).\n  Inside that namespace root-owned files read as owned by the overflow uid, so ssh's owner check on its system config fails.\n\n## Idea\n\n- Tests that run `ssh` or `ssh -G` pass `-F none` or their own config file, so the system config is never read; or the farm's namespace maps host root.\n- Any repository whose farm-run tests call ssh meets the same, so a fix in the farm sandbox is worth weighing against one per test.\n\n## Where (orch, 2026-12-06)\n\n- The call is production code: `internal/gatecli/farmssh.go` runs `ssh -G -- \u003cdestination\u003e` to read the resolved login, and `-G` reads the system config.\n  A test-side `-F none` would change what the verb checks, so the fix more likely belongs in the farm sandbox's user namespace.\n- Until it is fixed every run whose gate covers `internal/gatecli` fails its farm verify on `TestFarmPair` and passes with `--host local`;\n  a local override of `gate.farm.enabled` or `gate.tiers` in a task worktree is refused.",
+      "status": "draft",
       "created": "2026-12-06T14:06:01Z",
-      "revised": "2026-12-06T14:12:14Z"
+      "revised": "2026-12-06T14:12:23Z",
+      "profile": "light",
+      "project": "test-speed"
     },
     {
       "id": 2434,
