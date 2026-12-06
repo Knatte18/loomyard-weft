@@ -1,6 +1,6 @@
 # Area hub first boot: Claude onboarding and login get a way forward
 
-`area-claude-first-boot` · Task · bug, shuttle, claude, docs · running · Friction-Reflect
+`area-claude-first-boot` · Task · bug, shuttle, claude, docs · done
 
 ## What was seen
 
