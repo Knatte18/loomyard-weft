@@ -1,6 +1,6 @@
 # Remove or call hubevents.WebLogFilePath: no main reaches it
 
-`web-log-file-path-dead` · Task · bug, logger
+`web-log-file-path-dead` · Task · bug, logger · starting · Worktree-Create
 
 `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (cmd/lym/testonlycode_linux_test.go:98) names dead code:
 
