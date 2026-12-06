@@ -309,7 +309,7 @@
       "isolated": false,
       "brief": "The farm integration tests dominate gatecli test time; share rigs, move decisions to farmcore, measure",
       "body": "## What was seen\n\nAfter `ts-gatecli` moved the farm decisions into `internal/farmcore` and `ts-gatecli-nonfarm` did the same for the rest,\n`internal/gatecli` still takes about 64-103 s at tier2, against targets of 20 s at tier1 and 30 s at tier2.\nThe farm integration tests (`farm*_integration_linux_test.go`) take most of that time:\nthey start live farms, build lym, and run real tier runs, the .NET and Python ones included.\n\n## Work\n\n- Find where the farm integration tests spend their time: per test, rig setup against the run itself.\n- Cut it: share one live farm and one built lym across the tests where the rig allows,\n  move any decision still asserted through a live farm into `farmcore` tier0 rows,\n  and keep only a few broad tests for what a live farm alone shows.\n- Measure on the final commit with `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./internal/gatecli -- -count=1 -v`,\n  two runs per tier, against the base, and give both in the change description.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-06T19:44:09Z",
       "revised": "2026-12-06T19:44:09Z",
       "released": "2026-12-06T19:44:11Z",
