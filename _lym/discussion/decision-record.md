@@ -35,6 +35,12 @@ None; the run waits until a running session on the account ends.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-06): A reset five-hour window lifts the fallback cap; lym takes no reading itself
+
+Decision: An account with no measured rate is held to claude.pacing.fallback_cap only while its five-hour window holds a live reading, its reset still ahead. Once that window's reset has passed since its reading, the account admits by the forecast and the seven-day limit alone, up to beam.max_runs. An account with no reading at all keeps the cap. Taking a usage reading from lym itself is out of this task and goes to a board note.
+
+Rationale: The forecast already reads a reset window as 0% used with its whole length left, so the cap guards nothing once the window has reset. A reading taken by lym needs a new call to Claude's usage endpoint with the account's login, a new external boundary that this bug fix does not need once (a) holds.
+
 ## Constraints
 
 ## Auto-mode assumptions
