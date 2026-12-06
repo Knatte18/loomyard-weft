@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T11:08:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T11:08:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T17 python-red-first
+
+- 12-06 11:08 board-write by ly:orch: changed T17 python-red-first: released, status draft → none
+- 12-06 11:08 board-write by ly:orch: changed T17 python-red-first: body, labels
+- 12-06 10:04 board-write by ly:orch: changed T17 python-red-first: depends_on
+- 12-05 20:10 board-write by operator: changed T17 python-red-first: parked
+- 12-05 19:41 board-write by ly:orch: changed T17 python-red-first: depends_on
+- 12-05 19:29 board-write by operator: changed T17 python-red-first: parked
+- 12-05 19:25 board-write by ly:orch: changed T17 python-red-first: status none → draft
+- 12-05 19:24 board-write by ly:orch: changed T17 python-red-first: depends_on
+- 12-05 18:27 board-write by ly:orch: changed T17 python-red-first: released, status draft → none
+- 12-05 18:26 board-write by ly:orch: changed T17 python-red-first: depends_on
+- 12-05 18:26 board-write by ly:orch: changed T17 python-red-first: body, record_body_sha256; replaced the decision record of T17 python-red-first
+- 12-05 13:13 board-write by ly:orch: changed T17 python-red-first: status none → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
+- 12-05 12:33 board-write by ly:orch: changed T17 python-red-first: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
 
 ## T21 python-plan-glyphs
 
@@ -50,21 +66,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:26 board-write by ly:orch: changed T18 python-farm-toolchain: body, record_body_sha256; replaced the decision record of T18 python-farm-toolchain
 - 12-05 13:13 board-write by ly:orch: changed T18 python-farm-toolchain: status none → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
 - 12-05 12:33 board-write by ly:orch: changed T18 python-farm-toolchain: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
-
-## T17 python-red-first
-
-- 12-06 11:08 board-write by ly:orch: changed T17 python-red-first: body, labels
-- 12-06 10:04 board-write by ly:orch: changed T17 python-red-first: depends_on
-- 12-05 20:10 board-write by operator: changed T17 python-red-first: parked
-- 12-05 19:41 board-write by ly:orch: changed T17 python-red-first: depends_on
-- 12-05 19:29 board-write by operator: changed T17 python-red-first: parked
-- 12-05 19:25 board-write by ly:orch: changed T17 python-red-first: status none → draft
-- 12-05 19:24 board-write by ly:orch: changed T17 python-red-first: depends_on
-- 12-05 18:27 board-write by ly:orch: changed T17 python-red-first: released, status draft → none
-- 12-05 18:26 board-write by ly:orch: changed T17 python-red-first: depends_on
-- 12-05 18:26 board-write by ly:orch: changed T17 python-red-first: body, record_body_sha256; replaced the decision record of T17 python-red-first
-- 12-05 13:13 board-write by ly:orch: changed T17 python-red-first: status none → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
-- 12-05 12:33 board-write by ly:orch: changed T17 python-red-first: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
 
 ## E4 area-relay-daemo-ruling-737bd2
 
