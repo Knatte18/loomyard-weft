@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:23:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:23:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 ts-remeasure
 
+- 12-06 15:23 board-write by ly:orch: changed T3 ts-remeasure: depends_on
 - 12-06 15:23 board-write by ly:orch: created T3 ts-remeasure (task)
 
 ## ts-loomcli
