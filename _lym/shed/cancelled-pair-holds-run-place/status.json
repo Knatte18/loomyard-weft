@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-06T09:16:29Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/cancelled-pair-holds-run-place/_lym/landing/summary.md",
+      "at": "2026-12-06T09:21:23Z",
+      "started_at": "2026-12-06T09:16:29Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-06T09:19:56.053347102Z",
+          "end": "2026-12-06T09:19:56.139158828Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-06T09:19:56.429678764Z",
+          "end": "2026-12-06T09:20:59.10882752Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-06T09:20:59.337999264Z",
+          "end": "2026-12-06T09:21:21.386063392Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-06T09:21:21.746852728Z",
+          "end": "2026-12-06T09:21:21.948284553Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-06T09:21:22.226786137Z",
+          "end": "2026-12-06T09:21:22.226980089Z"
+        }
+      ]
     }
   ],
   "product": {
