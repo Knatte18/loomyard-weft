@@ -1,0 +1,17 @@
+{
+  "slug": "farm-dotnet-shm-skip",
+  "handle": "T4",
+  "title": "The farm skips the dotnet packages test when dotnet errors on its shared-memory folder",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "60e98a509eb01549ab831639358c763d0ab463b7",
+  "landing_time": "2026-12-06T09:06:28Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
