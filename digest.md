@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T09:45:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T09:54:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## language-literal-sweep
@@ -1282,6 +1282,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-06 09:54 board-write by operator: removed T3 stale-5h-reading-caps-account; removed T4 cancelled-pair-holds-run-place
 - 12-06 09:29 board-write by operator: changed T8 area-relay-daemon-start: depends_on; changed T16 orch-role-cut-further: depends_on; removed T7 orch-restart-reread-owed
 - 12-06 09:15 settle by ly:triage: the triage agent settled its line: tasks made: `area-session-fol-ruling-36c58f` (`area-session-fol-ruling-36c58f`, `area-session-fol-ruling-e6dba8`, `area-session-fol-ruling-0648bf`); notes skipped: none; notes waiting: `area-session-daemon-domain`; notes gone: none, because The three area-session-folders rulings (E1, E3, E4) are doc changes in one area, so I merged them into one draft darn task, profile solid. E2 is a design idea of its own, alone in its group and not due, so it waits for a later line.
 - 12-06 09:07 board-write by operator: changed T18 python-farm-toolchain: depends_on; removed T4 farm-dotnet-shm-skip

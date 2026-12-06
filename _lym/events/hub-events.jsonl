@@ -1915,3 +1915,4 @@
 {"time":"2026-12-06T09:45:37.745310485Z","id":"5eb9832ed99ad279","machine":"neve","actor":"ly:orch","slug":"language-literal-sweep","kind":"settle","what":"goto Darn-Write","why":""}
 {"time":"2026-12-06T09:45:55.75715427Z","id":"d6aaaa0f01919960","machine":"neve","actor":"ly:orch","slug":"language-literal-sweep","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-06T09:45:56.428755132Z","id":"0e9a7a61c521975f","machine":"neve","actor":"go-rule","slug":"language-literal-sweep","kind":"settle","what":"driver opened at paused of Darn-Write: a stop an earlier driver left unrecorded","why":""}
+{"time":"2026-12-06T09:54:29.942308458Z","id":"fb6583610cd157c0","machine":"neve","actor":"operator","kind":"board-write","what":"removed T3 stale-5h-reading-caps-account; removed T4 cancelled-pair-holds-run-place","why":""}
