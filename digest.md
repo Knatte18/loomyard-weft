@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:54:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:54:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T9 ts-fabriccli
+## ts-fabriccli
 
+- 12-06 14:54 landing by ly:DOBBY: ts-fabriccli: landed as 12bd72102690
 - 12-06 14:54 board-write by operator: removed T9 ts-fabriccli
 - 12-06 14:26 settle by ly:orch: decision add: Correctness passes granted, because The rewrite must be green before its times mean anything; the calls are bounded.
 - 12-06 14:09 settle by ly:orch: decision add: Before and after measurement calls granted, because The task body asks for before and after times with two runs each; the calls are bounded and stay local so farm load does not skew them.

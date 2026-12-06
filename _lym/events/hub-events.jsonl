@@ -2178,3 +2178,4 @@
 {"time":"2026-12-06T14:52:16.62026411Z","id":"a45a996b26937f71","machine":"neve","actor":"arbiter","slug":"ts-beamcli","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-06T14:53:34.11289894Z","id":"887c12c117342778","machine":"neve","actor":"ly:DOBBY","slug":"ts-hubreconcile","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-06T14:54:26.155648236Z","id":"891207453086713e","machine":"neve","actor":"operator","handle":"T9","slug":"ts-fabriccli","kind":"board-write","what":"removed T9 ts-fabriccli","why":""}
+{"time":"2026-12-06T14:54:29.40447105Z","id":"e8decef12f0ee1c9","machine":"neve","actor":"ly:DOBBY","slug":"ts-fabriccli","kind":"landing","what":"ts-fabriccli: landed as 12bd72102690","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
