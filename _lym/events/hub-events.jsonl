@@ -2341,3 +2341,4 @@
 {"time":"2026-12-06T17:12:52.67501313Z","id":"cb8c91cc5ec17e6c","machine":"neve","actor":"arbiter","slug":"python-real-pytest","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2","why":""}
 {"time":"2026-12-06T17:12:52.959456447Z","id":"87140b3bf78dd6f7","machine":"neve","actor":"operator","handle":"E2","slug":"python-real-pyte-ruling-fcd189","kind":"board-write","what":"created E2 python-real-pyte-ruling-fcd189 (note)","why":""}
 {"time":"2026-12-06T17:12:53.086085621Z","id":"a049f222eb031efb","machine":"neve","actor":"arbiter","slug":"python-real-pytest","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
+{"time":"2026-12-06T17:16:31.09284631Z","id":"64adb45d6946f2ff","machine":"neve","actor":"ly:DOBBY","slug":"ts-gatecli","kind":"run-start","what":"started the run's first pass","why":""}

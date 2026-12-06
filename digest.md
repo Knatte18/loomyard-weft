@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T17:12:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T17:16:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-gatecli
+
+- 12-06 17:16 run-start by ly:DOBBY: started the run's first pass
+- 12-06 15:20 board-write by ly:orch: changed T7 ts-gatecli: depends_on
+- 12-06 14:27 board-write by ly:orch: changed T7 ts-gatecli: body
+- 12-06 14:07 board-write by ly:orch: changed T7 ts-gatecli: released, status draft → none
+- 12-06 14:07 board-write by ly:orch: changed T7 ts-gatecli: depends_on
+- 12-06 14:06 board-write by ly:orch: created T7 ts-gatecli (task)
 
 ## python-real-pytest
 
@@ -280,14 +289,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:23 board-write by ly:orch: changed T3 ts-remeasure: released, status draft → none
 - 12-06 15:23 board-write by ly:orch: changed T3 ts-remeasure: depends_on
 - 12-06 15:23 board-write by ly:orch: created T3 ts-remeasure (task)
-
-## T7 ts-gatecli
-
-- 12-06 15:20 board-write by ly:orch: changed T7 ts-gatecli: depends_on
-- 12-06 14:27 board-write by ly:orch: changed T7 ts-gatecli: body
-- 12-06 14:07 board-write by ly:orch: changed T7 ts-gatecli: released, status draft → none
-- 12-06 14:07 board-write by ly:orch: changed T7 ts-gatecli: depends_on
-- 12-06 14:06 board-write by ly:orch: created T7 ts-gatecli (task)
 
 ## E2 ts-battencli-ruling-294d31
 
