@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T11:23:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T11:23:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-switch-ease
 
+- 12-06 11:23 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 11:23 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: option (a). The board entry exempts lym config area from the guard so the switch can be flipped while the hub is stopped; that decision reaches the switch flip only, not host-side git in the agent-written Bolt checkout, which the guard exists to close. The fixer narrows the host-shell exemption to a plain --set enabled=true|false (no --layer, --unset, --print, --resolved, editor or reconcile), writes the area module's board file without following links under the hub and runs no git commit or push from outside the area, leaving the commit to the next board sync, and refuses every other form of lym config area from a host shell over an area hub.
 - 12-06 11:01 settle by ly:orch: decision add: beam start from a host shell runs inside the area through a supervisor verb, because One verb starts a hub with or without an area only if the host shell shows the same outcome either way; the smaller form leaves the result in a log and the orch pane, which an operator at a host shell does not see.
 - 12-06 10:54 run-start by ly:DOBBY: started the run's first pass
