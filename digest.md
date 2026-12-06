@@ -1,19 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T18:25:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T18:25:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E1 python-glyph-chain-test
+## darn-write-no-test-tier
 
-- 12-06 18:25 board-write by ly:orch: created E1 python-glyph-chain-test (note)
-
-## T4 darn-write-no-test-tier
-
+- 12-06 18:25 landing by ly:DOBBY: darn-write-no-test-tier: landed as 2a00aa921583
 - 12-06 18:25 board-write by operator: removed T4 darn-write-no-test-tier
 - 12-06 18:06 run-start by ly:DOBBY: started the run's first pass
 - 12-06 18:06 board-write by ly:orch: changed T4 darn-write-no-test-tier: released, status draft → none
 - 12-06 18:06 board-write by ly:orch: changed T4 darn-write-no-test-tier: labels, profile none → light
 - 12-06 18:06 board-write by ly:orch: changed T4 darn-write-no-test-tier: handle B1 → T4, kind note → task, status none → draft
+
+## E1 python-glyph-chain-test
+
+- 12-06 18:25 board-write by ly:orch: created E1 python-glyph-chain-test (note)
 
 ## overview-weave-batches
 
