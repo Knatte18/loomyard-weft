@@ -21,6 +21,12 @@ Add no new recording where an existing record already holds the figure.
 
 ## Decisions
 
+### Added after Discussion (operator, 2026-12-06): Webster runs get the same overview
+
+Decision: When a webster run is at its Weave row, the runs overview shows the same kind of figures as for the Weaver, drawn much alike: its batches, the cards of each batch and their number, the time and tokens of each batch and agent, and Merriam, webster's long-lived master session, with its own time and tokens.
+
+Rationale: Operator, 2026-12-06, in chat.
+
 ## Constraints
 
 ## Auto-mode assumptions
