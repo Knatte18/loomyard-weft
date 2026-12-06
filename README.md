@@ -89,7 +89,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **A non-root farm server fails its start probe with EPERM** | [`farm-nonroot-start-probe`](design-farm-nonroot-start-probe.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 28m<br>28m | farm |
+| T3 | **A non-root farm server fails its start probe with EPERM** | [`farm-nonroot-start-probe`](design-farm-nonroot-start-probe.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 29m<br>29m | farm |
 
 ### Ready (2)
 
