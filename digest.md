@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T12:36:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T12:37:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## web-log-file-path-dead
+
+- 12-06 12:37 run-start by ly:DOBBY: started the run's first pass
+- 12-06 12:36 run-start by ly:DOBBY: started the run's first pass
+- 12-06 12:20 board-write by ly:orch: changed T1 web-log-file-path-dead: released, status draft → none
+- 12-06 12:19 board-write by ly:orch: changed T1 web-log-file-path-dead: profile none → speed
+- 12-06 12:19 board-write by ly:orch: changed T1 web-log-file-path-dead: handle B1 → T1, kind note → task, status none → draft
 
 ## raddle-stencil-tune
 
@@ -12,13 +20,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 11:33 board-write by ly:orch: changed T9 raddle-stencil-tune: released, status draft → none
 - 12-06 11:33 board-write by ly:orch: changed T9 raddle-stencil-tune: body, labels, profile light → research, run_settings
 - 12-05 21:21 board-write by ly:orch: renamed raddle-review-seat to raddle-stencil-tune
-
-## web-log-file-path-dead
-
-- 12-06 12:36 run-start by ly:DOBBY: started the run's first pass
-- 12-06 12:20 board-write by ly:orch: changed T1 web-log-file-path-dead: released, status draft → none
-- 12-06 12:19 board-write by ly:orch: changed T1 web-log-file-path-dead: profile none → speed
-- 12-06 12:19 board-write by ly:orch: changed T1 web-log-file-path-dead: handle B1 → T1, kind note → task, status none → draft
 
 ## E3 area-switch-ease-ruling-4ae4b2
 
