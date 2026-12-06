@@ -1,0 +1,16 @@
+{
+  "slug": "area-usage-other-hubs",
+  "handle": "T8",
+  "title": "Inside an area, read no Claude usage records of other hubs",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ee02d3bfc81fee2f00ce11b5a74eac5f1994c7fd",
+  "landing_time": "2026-12-06T17:14:19Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
