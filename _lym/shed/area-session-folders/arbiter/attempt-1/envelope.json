@@ -1,0 +1,31 @@
+{
+  "verdict": "resume",
+  "reason": "Review escalation at round 1, cause decision, no refusal named. The task's scope is closed, rulings are open at full, and round 1 is below the hard cap.\nThe ledger still holds F1 and F2 as open BLOCKING entries, so an accept is held at full. The fixer's commits address both, and the next round's reviewers check them.\nThe three decision findings F5, F6 and F7 each offer two sound fixes, and neither the board entry nor the decision record picks one (the support log holds no interview).\nFor each I ruled the documented-gap option, which keeps the task within the entry's goal and leaves the fixer only doc and doc-comment work.\nThen I continued with all three ruled in scope.\nF5: revival-time wrapping would need reed to store the provider line apart from the session-end tail, which is new design beyond the entry.\nF6: prime sessions create, land and remove the hub's task worktrees, so they need the hub's domain.\nF7: task sessions write the board, the Bolt git directory, logs, run-process records and gate slots inside the Bolt checkout, so a read-only grant needs a full list of write paths first.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue area-session-folders --in-scope F5 --in-scope F6 --in-scope F7 --why \"Arbiter rulings at decision escalation, round 1 (below hard cap; F1/F2 BLOCKING still open in the ledger, so no accept). F5: accept the gap; document in docs/overview.md's area paragraph that a strand stored before its hub's area was on, or before this change, resumes unnarrowed until launched afresh; no revival-time wrapping. F6: keep every prime session hub-wide; name the reason in NarrowsToPair's doc comment and docs/overview.md: a prime session's verbs create, start, land and remove the hub's task worktrees and act across them, so they need the hub's domain; narrowing single prime roles is a later task. F7: keep the whole-Bolt-checkout write grant, since task sessions write the board, Bolt's git directory, logs, run-process records and gate slots there; state in SessionPlaces.Bolt's doc and docs/overview.md that a narrowed session can still rewrite what hub-wide sessions read from the Bolt checkout; a read-only Bolt grant with named write subpaths is a later task.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/area-session-folders/_lym/shed/area-session-folders/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/area-session-folders/_lym/shed/area-session-folders/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step area-session-folders --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F5",
+      "call": "Accept the gap, with no revival-time wrapping. State in docs/overview.md's area paragraph that a strand stored before its hub's area was turned on, or before this change landed, resumes unnarrowed until it is launched afresh.",
+      "follow_up": "A later task may build revival-time wrapping by storing the provider line apart from the session-end tail and wrapping only the provider part in the revival filter."
+    },
+    {
+      "finding": "F6",
+      "call": "Keep every prime session hub-wide. Name the reason in NarrowsToPair's doc comment and in docs/overview.md - a prime session's verbs create, start, land and remove the hub's task worktrees and act across them, so they need the hub's domain.",
+      "follow_up": "A later task may narrow prime roles that start no strand and touch no other worktree, such as intake and triage."
+    },
+    {
+      "finding": "F7",
+      "call": "Keep the whole-Bolt-checkout grant with write. State in SessionPlaces.Bolt's doc comment and in docs/overview.md that a narrowed session can still rewrite the config, stencils, specs and board that hub-wide sessions read from the Bolt checkout.",
+      "follow_up": "A later task may grant the Bolt checkout read and execute only, with write on just the subpaths task sessions write, each found through fabriclayout and lymdirs."
+    }
+  ]
+}
