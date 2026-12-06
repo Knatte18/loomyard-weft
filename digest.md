@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T10:54:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T10:54:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 area-relay-daemon-start
+
+- 12-06 10:54 board-write by operator: removed T8 area-relay-daemon-start
+- 12-06 10:04 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-06 10:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-06 10:04 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1 (relay-caller-level-test-missing): accept the gap. No seam lets a test in orchcli, fabriccli or beamcli run relayStarter, StartRelay or ensureSlackRelay as inside an area (productionStarter's inside answer is areaengine's real host check), the daemon start is a required argument every caller passes, and TestEnsureRelay's inside-an-area starter rows stand in for the caller test. No BLOCKING finding is open; F2 was fixed by the round's fixer.
+- 12-06 09:28 run-start by ly:DOBBY: started the run's first pass
+- 12-05 19:33 board-write by ly:orch: changed T8 area-relay-daemon-start: released, status draft → none
+- 12-05 19:33 board-write by ly:orch: changed T8 area-relay-daemon-start: depends_on
+- 12-05 16:46 board-write by ly:orch: changed T8 area-relay-daemon-start: status none → draft
+- 12-05 11:14 board-write by ly:orch: changed T8 area-relay-daemon-start: released, status draft → none, because full autonomy: release closed-area draft member area-relay-daemon-start (from note E1)
+- 12-05 11:14 board-write by ly:orch: changed T8 area-relay-daemon-start: profile none → light, because small single-fix enhancement
+- 12-05 11:14 board-write by ly:orch: changed T8 area-relay-daemon-start: depends_on, handle E1 → T8, kind note → task, status none → draft, because full autonomy: enhancement note E1 builds on its own; waits on full-autonomy-real-rules for the shared orch label
 
 ## area-switch-ease
 
@@ -82,19 +96,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 09:37 run-start by ly:DOBBY: started the run's first pass
 - 12-06 09:37 board-write by ly:orch: changed T7 heddle-shipped-tighten: released, status draft → none
 - 12-06 09:37 board-write by ly:orch: created T7 heddle-shipped-tighten (task)
-
-## area-relay-daemon-start
-
-- 12-06 10:04 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 10:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 10:04 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1 (relay-caller-level-test-missing): accept the gap. No seam lets a test in orchcli, fabriccli or beamcli run relayStarter, StartRelay or ensureSlackRelay as inside an area (productionStarter's inside answer is areaengine's real host check), the daemon start is a required argument every caller passes, and TestEnsureRelay's inside-an-area starter rows stand in for the caller test. No BLOCKING finding is open; F2 was fixed by the round's fixer.
-- 12-06 09:28 run-start by ly:DOBBY: started the run's first pass
-- 12-05 19:33 board-write by ly:orch: changed T8 area-relay-daemon-start: released, status draft → none
-- 12-05 19:33 board-write by ly:orch: changed T8 area-relay-daemon-start: depends_on
-- 12-05 16:46 board-write by ly:orch: changed T8 area-relay-daemon-start: status none → draft
-- 12-05 11:14 board-write by ly:orch: changed T8 area-relay-daemon-start: released, status draft → none, because full autonomy: release closed-area draft member area-relay-daemon-start (from note E1)
-- 12-05 11:14 board-write by ly:orch: changed T8 area-relay-daemon-start: profile none → light, because small single-fix enhancement
-- 12-05 11:14 board-write by ly:orch: changed T8 area-relay-daemon-start: depends_on, handle E1 → T8, kind note → task, status none → draft, because full autonomy: enhancement note E1 builds on its own; waits on full-autonomy-real-rules for the shared orch label
 
 ## E4 area-relay-daemo-ruling-737bd2
 
