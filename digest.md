@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:26:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:26:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-battencli
+
+- 12-06 14:26 settle by ly:orch: decision add: Before and after measurement calls granted, because The task body asks for before and after times with two runs each; the calls are bounded and stay local so farm load does not skew them.
+- 12-06 14:25 run-start by ly:DOBBY: started the run's first pass
+- 12-06 14:07 board-write by ly:orch: changed T10 ts-battencli: released, status draft → none
+- 12-06 14:06 board-write by ly:orch: created T10 ts-battencli (task)
 
 ## farm-start-sends-build
 
@@ -9,12 +16,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 13:55 run-start by ly:DOBBY: started the run's first pass
 - 12-06 13:55 board-write by ly:orch: changed T6 farm-start-sends-build: released, status draft → none
 - 12-06 13:55 board-write by ly:orch: created T6 farm-start-sends-build (task)
-
-## ts-battencli
-
-- 12-06 14:25 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:07 board-write by ly:orch: changed T10 ts-battencli: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T10 ts-battencli (task)
 
 ## account-reading-self-taken
 
