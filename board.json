@@ -452,7 +452,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (orch, 2026-12-06)\n\nA tackler strand, `ly:tackler` in the prime's session, stayed open and idle after it had written its verdict\n(\"resume to Worktree-Create\") and ended its turn.\nThe run it settled had moved on; the pane stood until the orch removed it with `lym reed remove --name ly:tackler`.\nA creel post to it woke it for a fresh turn, in which it only restated its verdict.\n\n`internal/sheddriver/tackler.go`'s `concludeWait` stops the strand only on the failure paths\n(`stopRunAndHandBack`: died, timeout, API error, no verdict).\nOn a finished run with a verdict, nothing ends the strand.\n\n## Idea\n\nOnce the tackler's verdict is read, end and remove its strand, as the failure paths already stop it.\nA test: a tackler call whose run finishes with a verdict leaves no live strand behind.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-06T16:36:45Z",
       "revised": "2026-12-06T16:36:45Z",
       "released": "2026-12-06T16:36:46Z",
