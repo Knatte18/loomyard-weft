@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Fix",
+  "current_producer": "Code-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Fix",
-    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
+    "now": "Code-Bouncer",
+    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
     "wait": ""
   },
   "history": [
@@ -122,6 +122,60 @@
       ],
       "budget_exempt": true,
       "routed_to": "Code-Burler-Fix"
+    },
+    {
+      "producer": "Code-Burler-Fix",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/ts-battencli/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-06T14:59:51Z",
+      "started_at": "2026-12-06T14:55:10Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-06T14:59:12.904834624Z",
+          "end": "2026-12-06T14:59:12.934096635Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-06T14:59:48.510757462Z",
+          "end": "2026-12-06T14:59:48.594710975Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-06T14:59:13.451341792Z",
+          "end": "2026-12-06T14:59:40.587946511Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-06T14:59:48.73926801Z",
+          "end": "2026-12-06T14:59:49.610662127Z"
+        },
+        {
+          "gate": "fixer-report",
+          "kind": "gate",
+          "start": "2026-12-06T14:59:40.967299009Z",
+          "end": "2026-12-06T14:59:40.96796811Z"
+        },
+        {
+          "gate": "fixer-report",
+          "kind": "rework",
+          "start": "2026-12-06T14:59:41.788028374Z",
+          "end": "2026-12-06T14:59:47.796801572Z"
+        },
+        {
+          "gate": "fixer-report",
+          "kind": "gate",
+          "start": "2026-12-06T14:59:50.233997212Z",
+          "end": "2026-12-06T14:59:50.23465915Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Bouncer"
     }
   ],
   "product": {

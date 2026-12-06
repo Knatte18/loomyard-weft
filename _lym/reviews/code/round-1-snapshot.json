@@ -11,5 +11,6 @@
       "title": "Two more tier1 measurement calls",
       "digest": "1ff91e275c81b44523222c1873dcde9ca778f6d4fec75ceb1dc6c8bd2db6058c"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
