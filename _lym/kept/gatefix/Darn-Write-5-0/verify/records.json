@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "b973480d4ff30a79b6cefb9fa8deca4f",
+    "sessionId": "c04ad71f-1378-449f-bbb2-de72d4b679c8",
+    "engine": "claude",
+    "spawnedAt": "2026-12-06T16:51:58Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/python-real-pytest/.lym/shuttle/d6d9a6e5ed2a071693c29d2908baf01d",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/python-real-pytest/.lym/shuttle/d6d9a6e5ed2a071693c29d2908baf01d/events.jsonl",
+    "eventsOffset": 2095,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/python-real-pytest/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/python-real-pytest/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-06T16:54:05Z",
+    "verdict": "passed"
+  }
+]
