@@ -1,6 +1,6 @@
 # Fast tier0 tests for internal/configsync
 
-`ts-configsync` · Task · enhancement, config · landing · Finalize
+`ts-configsync` · Task · enhancement, config · running · Friction-Reflect
 
 ## Package
 
