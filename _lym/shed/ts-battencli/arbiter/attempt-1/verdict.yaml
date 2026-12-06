@@ -1,0 +1,14 @@
+verdict: resume
+reason: |-
+  Round 1 escalated with cause decision on F4, the unmet speed goal. The round's other findings (BLOCKING F1, MEDIUM F2 and F3, LOW F5) were all fixed in round 1's commits d77b11053, 77e7e390a, a065b550c and 6cfb53ac5, but F1 stays open on the ledger until round 2 reviews it, so an accept would be held at full autonomy.
+  The board entry's How asks that the package's decisions move into code that does no I/O and be tested as tier0 table rows. The diff moved only statusRunView, and HubSlots' leave-out rules stay inside the function that does the I/O. So the second option in F4's fix is work the record already asks for: I ruled it in scope and continued below the hard cap.
+  I recorded no decision, since the task's scope is closed. The record's measurement grants (8 calls, plus 2, plus 1 spare) are all spent, so the ruling asks for no new measurement call.
+verbs:
+  - |-
+    lym loom circling continue ts-battencli --in-scope F4 --why "Arbiter ruling on decision finding F4: ..."
+rulings:
+  - finding: F4
+    call: |-
+      In scope: the fixer splits HubSlots' leave-out rules (dobbyreads.go:170-203) into a pure function over the facts already read about each run (entry, state, lock, owner, parked judgment), pins them as tier0 table rows, and moves to tier0 any other hub-backed row whose assertions such a function carries. It runs no measurement call beyond the record's spent grants. The change description keeps its measured figures and states plainly that the 10 s tier1 target is not met.
+    follow_up: |-
+      If the 10 s tier1 target is still unmet after round 2, file a new task for the rest of the fabricengine-style rewrite of internal/battencli's tier1 fixtures, with its own measurement grant.
