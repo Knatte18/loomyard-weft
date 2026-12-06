@@ -3,12 +3,9 @@
 The important events of the 24 hours up to 2026-12-06T15:01:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E2 ts-battencli-ruling-294d31
-
-- 12-06 15:01 board-write by operator: created E2 ts-battencli-ruling-294d31 (note)
-
 ## ts-battencli
 
+- 12-06 15:01 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 15:01 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 15:01 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on decision finding F4: the board entry's How asks that the package's decisions move into code that does no I/O and be tested as tier0 rows, so F4's second option is work the record already asks for and is ruled in scope. The fixer splits HubSlots' leave-out rules (dobbyreads.go:170-203) into a pure function over the read run, entry, owner and lock facts, pins them as tier0 table rows, and moves any other hub-backed row whose assertions such a function carries to tier0; it runs no measurement call beyond the record's grants, and the change description keeps its measured figures and says the 10 s target is not met. F1, F2, F3 and F5 were fixed in round 1 and go to round 2's review.
 - 12-06 14:46 settle by ly:orch: decision add: Two more tier1 measurement calls, because The first 8 calls found a serial-phase template build that skewed tier1; the final commit needs a clean measurement.
@@ -16,6 +13,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:25 run-start by ly:DOBBY: started the run's first pass
 - 12-06 14:07 board-write by ly:orch: changed T10 ts-battencli: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: created T10 ts-battencli (task)
+
+## E2 ts-battencli-ruling-294d31
+
+- 12-06 15:01 board-write by operator: created E2 ts-battencli-ruling-294d31 (note)
 
 ## ts-fabriccli
 
