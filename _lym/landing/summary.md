@@ -1,62 +1,59 @@
-# Orch role: request pointers by released tasks, rare sections on demand
+# Orch role: request pointers only where a run sets the key
 
-An orch reads `orch-role.md` whole at every start and context cycle, and `role-autonomy.md` beside it at `halts` or `full`.
-The four request pointers rendered on every hub, because any task may set a request key per run.
-Several large sections served events an orch at start rarely meets.
+The orch role is read in full at every session start, so its size is paid by every orch.
+This change cuts what an orch reads at start in two ways.
 
 ## What changes
 
-- **Request pointers follow the released tasks.**
-  `orchcli.roleRequests` now turns a request mail on when its key is on in the orch worktree's resolved config,
-  or when a released task whose parent beam is the orch's worktree turns it on.
-  A released task is a task past draft that is neither done nor abandoned.
-  The task's own `run_settings` win over those of its run profile: the one it names, else its recipe's default profile, with a recipe-less task running `board.default_recipe`.
-  The old key names in both are moved to their current names first, as the seeding step does.
-  A board, run profile or task setting that fails to read turns every request on, so a failed read never drops a pointer.
-- **A line for a mail from a later release.**
-  The role renders on a launch or a context cycle, so a task released after the render can send a mail the role has no pointer for.
-  While any pointer is left out, the new `request_unpointed` condition renders one line:
-  such a mail comes from a run released after the render, and the session reads the `role-*.md` file whose opening lines name it.
-- **Rarer sections move to on-demand files.**
-  - `role-run-calls.md`: Escalations from a child, Questions from a run's agents, Fixing a run, and the role limits table.
-  - `role-findings.md`: Where a finding goes, and the mechanics of changing the orch rules.
-    The role keeps that orch rules add to it and never override it.
-  - `role-chases.md`: the Chases section of `role-autonomy.md`.
-  - `role-cold-agents.md`: what the piecer and the triage agent settle and how their hand-ons arrive, from `role-autonomy.md`.
-    The seat table stays in `role-autonomy.md`.
-  - `role-beams.md` takes A drained beam from `role-autonomy.md`.
+- The role renders a request pointer (discussion-review, code-review, drift-judge, row reached) only when the mail can reach this orch.
+  A mail can when its key is on in the orch worktree's resolved config,
+  or when the run settings of a released task whose parent beam is this worktree turn it on.
+  Before, every pointer rendered wherever a task's run settings could set the key.
+- While any request has no pointer, the role carries one line (condition `request_unpointed`):
+  a request mail that no line names comes from a run released after the render, so read the `role-*.md` file whose opening lines name it.
+- Sections an orch at start rarely needs moved from `orch-role.md` into on-demand files, each named by a pointer in the role:
+  `role-run-calls.md` (settling an escalation, answering a run agent, changing a run's course),
+  `role-chases.md`, `role-cold-agents.md` and `role-findings.md`.
+  Parts of `role-autonomy.md` and `role-beams.md` moved or were trimmed too, and `role-intake.md` and `role-triage.md` got small edits.
+  The standing prohibitions (no test suite run by the orch, no edits in a task pair's worktrees, the gate rule copied into a non-fork agent's brief)
+  stay in the role's working rules.
+- Moved cross-references name the file they now point into.
 
-  The role names each new file in its list, with the event that calls it in.
-  The intake pointer now says the orch never starts intake on its own, which the moved finding section said before.
-  `role-intake.md` names `role-findings.md` for a lym bug.
-- `TestReleasedRunSettings_TurnARequestOnOnlyForAReleasedTaskOfTheOrchsBeam` covers the task states, the beam filter, profiles and the own-over-profile order.
-  `TestRenderRoleFile_RendersWhatTheWorktreeHasActive` also checks that the line for a mail with no pointer renders exactly when a request is off.
-
-Raw file sizes, from the embedded sources:
-
-| File | Before | After |
-|---|---|---|
-| `orch-role.md` | 37,027 bytes | 23,825 bytes |
-| `role-autonomy.md` | 20,662 bytes | 16,630 bytes |
+The embedded source `orch-role.md` goes from 37,027 to 24,279 bytes.
+A render is smaller still on a hub whose config and released tasks set few request keys.
+The figures are of the embedded sources, not of a render on a particular hub.
 
 ## Design decisions
 
-- The released tasks are read from the board and the run profiles directly, not through the per-task beam setting lookup.
-  That lookup's chain serves the `beam` keys; a request key reaches a run only through its own `run_settings` and run profile, which the seeding step lays over the worktree's config.
-- The fallback line names no file.
-  Naming the four files there would bring back the bytes the conditional pointers save.
-- Moved text is moved word for word, bar the cross-references, which now name the file a section lives in.
+- `internal/orchcli/rolerequests.go` replaces the "any task may set it" test with a read of the board and the run profiles.
+  A released task is one past draft that is neither done nor abandoned, and it counts only when its parent beam is the orch's worktree.
+  The prime's orch sees tasks whose parent is the prime.
+- A task's own run settings win over its run profile's, as at run time.
+  A recipe-less task takes the recipe `board.default_recipe` names, and the old key names are moved to the current ones before the lookup.
+- A task with a status already has a pair, so its parent comes from the pair's origin record (`hubgeom.ParentOf`).
+  A task with no status yet takes its parent from the board's project links (`boardengine.ParentBeam`).
+- The request keys are read from the worktree's config without its local override layer,
+  since a task's pair never inherits that layer: a local `false` over a tracked `true` must not drop a pointer a run's mail still needs.
+- Any read failure (key, board, profiles, a profile that does not resolve, a parent that does not read) turns every request on,
+  so a failed read never drops a pointer the orch may need.
+- `boardengine.StatusAbandoned` is declared once beside `StatusDraft`, and `siblings.go` uses it in place of the literal.
+- The role's `request_unpointed` condition is filled by `RenderRoleFile` in `internal/orchengine/prompt.go`.
 
 ## To check by hand
 
-- The aim of about half the start bytes, measured from 44,672 and 22,472 bytes, is not met.
-  Rendered sizes were not measured; the raw sources fell by 17,234 bytes together.
-  Releasing notes and Knock-offs, the largest sections left in `role-autonomy.md`, are read on every turn at `full`, so they stayed.
-- Confirm the event lines in the role's file list call each moved section in when it is needed,
-  above all `role-run-calls.md` before any escalation is settled or a run's course is changed.
-- A request mail from a task released after the last render relies on the fallback line until the next context cycle re-renders the role.
+- Standing prohibitions behind a pointer: the review flagged that rules which hold at all times could sit in an on-demand file.
+  The prohibitions named above moved back into the role's working rules; check that no other rule in `role-run-calls.md`
+  or the other new on-demand files is a standing prohibition an orch needs before its first trigger.
+- Render the role on a hub where no request key is set and on one where a released task sets `loom.code.review_ask_parent`,
+  and confirm the code-review pointer and the `request_unpointed` line appear only where expected.
+- No regression comparison was run for this change.
 
 ## Merge danger
 
-**Door:** two-way
-**Blast radius:** orchrole
+**Door:** two-way.
+The role text and the on-demand file set are embedded in the binary and rendered fresh each time, so a revert restores the old role with no data to migrate.
+
+**Blast radius:** low.
+Code changes reach only the role render and a read-only scan of the board and run profiles;
+a failed scan renders every pointer, as before.
+The risk is textual: a rule moved to an on-demand file that an orch does not read in time.
