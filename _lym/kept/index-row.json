@@ -1,0 +1,18 @@
+{
+  "slug": "ts-fabriccli",
+  "handle": "T9",
+  "title": "Fast tests for internal/fabriccli",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "12bd721026901b5d7f10be9de0aed1978a9fd6d5",
+  "landing_time": "2026-12-06T14:53:16Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
