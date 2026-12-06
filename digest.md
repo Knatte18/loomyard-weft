@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T09:15:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T09:15:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 stale-5h-reading-caps-account
+
+- 12-06 09:15 board-write by ly:orch: changed T3 stale-5h-reading-caps-account: released
+- 12-06 09:15 run-start by ly:DOBBY: started the run's first pass
+- 12-06 09:15 board-write by ly:orch: changed T3 stale-5h-reading-caps-account: released, status draft → none
+- 12-06 09:15 board-write by ly:orch: changed T3 stale-5h-reading-caps-account: profile none → light
+- 12-06 09:15 board-write by ly:orch: changed T3 stale-5h-reading-caps-account: handle B1 → T3, kind note → task, status none → draft
 
 ## T4 cancelled-pair-holds-run-place
 
@@ -13,13 +21,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 09:15 board-write by ly:triage: changed T6 area-session-fol-ruling-36c58f: body, handle E1 → T6, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E3 area-session-fol-ruling-e6dba8 into area-session-fol-ruling-36c58f; merged E4 area-session-fol-ruling-0648bf into area-session-fol-ruling-36c58f, because Notes E1, E3 and E4 are three rulings of run area-session-folders, all doc changes to the area paragraph of docs/overview.md and doc comments of one package; group of two or more becomes one task.
 - 12-06 09:12 board-write by operator: created E1 area-session-fol-ruling-36c58f (note)
-
-## stale-5h-reading-caps-account
-
-- 12-06 09:15 run-start by ly:DOBBY: started the run's first pass
-- 12-06 09:15 board-write by ly:orch: changed T3 stale-5h-reading-caps-account: released, status draft → none
-- 12-06 09:15 board-write by ly:orch: changed T3 stale-5h-reading-caps-account: profile none → light
-- 12-06 09:15 board-write by ly:orch: changed T3 stale-5h-reading-caps-account: handle B1 → T3, kind note → task, status none → draft
 
 ## area-session-folders
 
