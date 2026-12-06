@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T13:55:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T13:55:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 farm-start-sends-build
+
+- 12-06 13:55 board-write by ly:orch: created T6 farm-start-sends-build (task)
 
 ## farm-setup-no-logon-task
 
