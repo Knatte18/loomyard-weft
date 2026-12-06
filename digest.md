@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T11:08:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T11:09:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T19 python-farm-deps
+
+- 12-06 11:09 board-write by ly:orch: changed T19 python-farm-deps: released, status draft → none
+- 12-06 11:08 board-write by ly:orch: changed T19 python-farm-deps: body
+- 12-05 20:10 board-write by operator: changed T19 python-farm-deps: parked
+- 12-05 19:29 board-write by operator: changed T19 python-farm-deps: parked
+- 12-05 19:25 board-write by ly:orch: changed T19 python-farm-deps: status none → draft
+- 12-05 18:27 board-write by ly:orch: changed T19 python-farm-deps: released, status draft → none
+- 12-05 18:26 board-write by ly:orch: changed T19 python-farm-deps: body, record_body_sha256; replaced the decision record of T19 python-farm-deps
+- 12-05 13:13 board-write by ly:orch: changed T19 python-farm-deps: status none → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
+- 12-05 12:33 board-write by ly:orch: changed T19 python-farm-deps: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
 
 ## T18 python-farm-toolchain
 
@@ -56,17 +68,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:27 board-write by ly:orch: changed T20 python-hub-docs: released, status draft → none
 - 12-05 18:26 board-write by ly:orch: changed T20 python-hub-docs: body, record_body_sha256; replaced the decision record of T20 python-hub-docs
 - 12-05 13:13 board-write by ly:orch: changed T20 python-hub-docs: status none → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
-
-## T19 python-farm-deps
-
-- 12-06 11:08 board-write by ly:orch: changed T19 python-farm-deps: body
-- 12-05 20:10 board-write by operator: changed T19 python-farm-deps: parked
-- 12-05 19:29 board-write by operator: changed T19 python-farm-deps: parked
-- 12-05 19:25 board-write by ly:orch: changed T19 python-farm-deps: status none → draft
-- 12-05 18:27 board-write by ly:orch: changed T19 python-farm-deps: released, status draft → none
-- 12-05 18:26 board-write by ly:orch: changed T19 python-farm-deps: body, record_body_sha256; replaced the decision record of T19 python-farm-deps
-- 12-05 13:13 board-write by ly:orch: changed T19 python-farm-deps: status none → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
-- 12-05 12:33 board-write by ly:orch: changed T19 python-farm-deps: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
 
 ## E4 area-relay-daemo-ruling-737bd2
 

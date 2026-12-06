@@ -1972,3 +1972,4 @@
 {"time":"2026-12-06T11:08:52.586319444Z","id":"f0d092ff5b9122d0","machine":"neve","actor":"ly:orch","handle":"T21","slug":"python-plan-glyphs","kind":"board-write","what":"changed T21 python-plan-glyphs: body, labels","why":""}
 {"time":"2026-12-06T11:08:55.610312906Z","id":"11c76760f038b926","machine":"neve","actor":"ly:orch","handle":"T17","slug":"python-red-first","kind":"board-write","what":"changed T17 python-red-first: released, status draft → none","why":""}
 {"time":"2026-12-06T11:08:58.022981482Z","id":"e8b4d2127dbe7f4a","machine":"neve","actor":"ly:orch","handle":"T18","slug":"python-farm-toolchain","kind":"board-write","what":"changed T18 python-farm-toolchain: released, status draft → none","why":""}
+{"time":"2026-12-06T11:09:00.493514223Z","id":"960f6ab45b49cc4b","machine":"neve","actor":"ly:orch","handle":"T19","slug":"python-farm-deps","kind":"board-write","what":"changed T19 python-farm-deps: released, status draft → none","why":""}
