@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:20:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:20:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E1 ts-beamcli-ruling-8ce21e
+
+- 12-06 15:20 board-write by ly:orch: removed E1 ts-beamcli-ruling-8ce21e
+- 12-06 14:52 board-write by operator: created E1 ts-beamcli-ruling-8ce21e (note)
 
 ## T2 python-real-pytest
 
@@ -83,10 +88,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:27 board-write by ly:orch: changed T14 ts-hubreconcile: body
 - 12-06 14:07 board-write by ly:orch: changed T14 ts-hubreconcile: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: created T14 ts-hubreconcile (task)
-
-## E1 ts-beamcli-ruling-8ce21e
-
-- 12-06 14:52 board-write by operator: created E1 ts-beamcli-ruling-8ce21e (note)
 
 ## E2 account-reading-ruling-cb4403
 
