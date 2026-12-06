@@ -26,12 +26,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`python`](design-python.md) · Age 1d · Owner `neve`
 
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T5 | **Python on the farm: the uv-python toolchain, uv.lock wheel sends, and docs/python-hub.md** | [`python-farm`](design-python-farm.md) |  | 1d<br>3h | farm, gate, docs |
-
 ## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (1)
 
 [`autonomy`](design-autonomy.md) · Age 1d · Owner `neve`
@@ -63,12 +57,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **Fast tests for internal/gatecli** | [`ts-gatecli`](design-ts-gatecli.md) | darn · solid | T17 |  |  | 1h<br>50m | gate, farm |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T10 | **Fast tests for internal/battencli** | [`ts-battencli`](design-ts-battencli.md) |  | 1h<br>1h | batten |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (0)
 

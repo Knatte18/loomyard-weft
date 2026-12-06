@@ -2,8 +2,6 @@
 
 `gate-call-fixed-cost` · Task · enhancement, gate · starting · Open-Window
 
-Depends on: [`python-farm`](design-python-farm.md)
-
 ## The cut
 
 `docs/research/speed/test-time-remeasure-2026-12-06/report.md`, section "What in the gate's fixed cost could be cut":

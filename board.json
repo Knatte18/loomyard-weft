@@ -118,30 +118,6 @@
       "revised": "2026-12-06T11:19:01Z"
     },
     {
-      "id": 2423,
-      "handle": "T5",
-      "slug": "python-farm",
-      "title": "Python on the farm: the uv-python toolchain, uv.lock wheel sends, and docs/python-hub.md",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "farm",
-        "gate",
-        "docs"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `python-support`; rewritten against the language table (`language-as-config` D9, 2026-12-05).\nMerged on 2026-12-06 (operator) from `python-farm-toolchain`, `python-farm-deps` and `python-hub-docs`:\none run for the farm side of Python and the python hub's docs.\n\nTakes: D6, D7 and D8 whole, and D5's documented setup.\n\n## Toolchain\n\n- The python row of `internal/langtable/languages.yaml` gains a `farm` block of its own, written as data:\n  the programs `python3` and `uv`, a `version_pattern` accepting `\u003cCPython\u003e+uv\u003cuv\u003e`, its `program_path`,\n  and the dependency kind `uv-lock`.\n  Its `run_settings` hold `UV_OFFLINE=1`, `UV_PYTHON` through the `{toolchain}` placeholder\n  and `UV_CACHE_DIR` inside the run's `{temp}`.\n  The kind's server registry entry derives at run time only a setting no placeholder can state.\n  Any OS package the CPython loads goes in the block's `system_packages`,\n  which the farm user's setup script installs, since the farm installs none itself.\n- A toolchain kind `uv-python` (new), named in `toolchainKindNames` in `internal/langtable/langtable.go`,\n  registered in `hubToolchains` (`internal/farmlisten/language.go`)\n  and `serverToolchains` (`internal/farmserve/language.go`), with its line in `docs/languages.md`'s kinds table.\n  The hub side resolves `uv python find` through `uv python dir` to the uv-managed install;\n  the `hubToolchain` interface gains the extra files a kind carries from outside its distribution's root,\n  so the caller's `uv` travels into the distribution's `bin`.\n- For every language: `farmlisten.State` (`internal/farmlisten/state.go`) gains the toolchains the listener provisions\n  and those the farm's `farmwire.Hello` reports holding, rewritten on each hello.\n  A farm attempt whose worktree toolchain is none of them runs on this machine before it sends,\n  naming both versions and the way forward, or the missing `.venv` when the anchor provisions none.\n- `listenerDrainCause` (`internal/gatecli/farm.go`) drains the listener when the anchor worktree's toolchain,\n  read through `farmlisten.CallerToolchain`, resolves to another version than the one it provisions.\n\n## Wheel dependencies\n\n- A dependency kind `uv-lock` (new) joins `dependencyKindNames` in `internal/langtable/langtable.go`,\n  with its line in `docs/languages.md`'s kinds table.\n  It is registered in each farm registry:\n  its held-file layout in `dependencyLayouts` (`internal/farmwire/dependency.go`),\n  its uv.lock reader, wheel fetch and wheel filter in `hubDependencyKinds` (`internal/farmlisten/language.go`),\n  and its cache walker in `serverDependencyKinds` (`internal/farmserve/language.go`).\n- A TOML library in go.mod, the uv.lock reader of version 1,\n  and marker evaluation for Linux, the hub's architecture and the toolchain's CPython.\n- Registry dependencies reachable over true edges.\n- The farm's flat wheel directory, with one marker file per held name and version written after its wheels,\n  and `UV_FIND_LINKS` at that directory in the python row's `run_settings` through the `{root}` placeholder.\n- Wheel fetch from the lock's URLs checked against sha256, and the three-tag wheel filter.\n- `farmBar` (`internal/gatecli/farmroute.go`) keeps python tiers local, naming the reason,\n  for a git source, an unsendable dependency, a lock version other than 1 or no readable uv.lock.\n- The tier1 farm test runs the gate.build command `docs/python-hub.md` holds,\n  and its counts come from the JUnit file the farm returns.\n\n## docs/python-hub.md\n\n`docs/python-hub.md` (new) lets an operator set up a python hub, its gate, red-first and farm:\n\n- One `.venv` per worktree made by gate.build with `uv venv --relocatable` and the lock's export without the project,\n  and pytest's `pythonpath`; the gate.build section holds the build command D7 names.\n- Tiers running `.venv/bin/python -m pytest` with `counter: pytest`, `results: junit` and `shared_build: true`,\n  pytest as the one runner.\n- The farm on a python hub, set up as `docs/gate-farm.md` describes, with the farm user `lymfarm`:\n  the uv-managed CPython, the anchor worktree's `.venv`, `uv.lock`, the glibc bound, the JUnit file's 32 MiB bound,\n  and what keeps a run local.\n- `docs/gate-farm.md`'s python language, toolchain, wheel dependencies and what keeps a run local.\n- The language table's python row named wherever the docs describe python's settings,\n  and a line in `docs/languages.md` pointing to `docs/python-hub.md`.\n\n## Delivers\n\n- python is a farm language, which `gate.farm.toolchains` may name;\n  any language's worktree toolchain that the farm neither holds nor is provisioned\n  runs on this machine with a named way forward;\n  a rebuilt anchor toolchain drains the listener.\n- A python hub's tiers run on the farm with its toolchain and wheels sent, offline,\n  and stay on this machine with a named reason when the lock cannot be sent.\n- An operator can set up a python hub from `docs/python-hub.md`.\n\nExports: the python row's farm block, the `uv-python` toolchain kind and its registry entries,\nthe provisioned-toolchain fields of `farmlisten.State`;\nthe `uv-lock` dependency kind, with its uv.lock reader and wheel filter in farmlisten,\nits held-file layout in farmwire and its cache walker in farmserve;\n`docs/python-hub.md`.\n\nThe task changes these packages:\n\n- go.mod (about 5 changed lines)\n- internal/langtable (about 55 changed lines)\n- internal/farmwire (about 90 changed lines)\n- internal/farmlisten (about 1350 changed lines)\n- internal/farmserve (about 300 changed lines)\n- internal/gatecli (about 800 changed lines)\n- docs (about 360 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-05T12:22:52Z",
-      "revised": "2026-12-06T11:40:47Z",
-      "released": "2026-12-06T11:40:51Z",
-      "profile": "solid",
-      "project": "python"
-    },
-    {
       "id": 2424,
       "handle": "F1",
       "slug": "typescript-support",
@@ -154,9 +130,7 @@
         "quarry"
       ],
       "issues": [],
-      "depends_on": [
-        "python-farm"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator, 2026-12-06)\n\nThe operator wants to try TypeScript as a lym language later, once Python is done.\nThe language table makes a language one row when its kinds already exist; each new kind (red-first, toolchain, dependency, plan) is code.\n\n## Idea\n\nOnce Python lands, list which of TypeScript`s kinds lym already has and which are new (a Node toolchain, a lockfile dependency kind, a test runner and its counter, a quarry glyph alphabet), and size the work from that.",
@@ -220,9 +194,7 @@
         "gate"
       ],
       "issues": [],
-      "depends_on": [
-        "python-farm"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (python-farm, 2026-12-06)\n\n`python-farm` built the python farm language without its tier1 round-trip test.\nThat test runs a python hub`s shared_build tier on a test farm with a uv-managed CPython, the gate.build `docs/python-hub.md` documents and a lock of one small wheel, its counts from the returned JUnit file.\nIt needs a uv-managed CPython, pytest and its wheels served from a local index the test runs, and a Python run to check it; this machine has no uv-managed CPython and lym sessions refuse Python (`shuttle.deny_python`).\n\n## Idea\n\nBuild and check the test in a session where Python is allowed, on a machine with a uv-managed CPython.",
@@ -332,28 +304,6 @@
       "created": "2026-12-06T14:06:30Z",
       "revised": "2026-12-06T14:06:30Z",
       "released": "2026-12-06T14:07:04Z",
-      "profile": "solid",
-      "project": "test-speed"
-    },
-    {
-      "id": 2438,
-      "handle": "T10",
-      "slug": "ts-battencli",
-      "title": "Fast tests for internal/battencli",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "batten"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Package\n\n`internal/battencli`: tier1 29-39 s; target 10 s. 210 tests, 222 builder calls; many tests each copy a hub, with no single slow test.\n\n## Aim\n\nThe operator wants fast tests: a task's gate of two minutes is far too slow (operator, 2026-12-05).\n`internal/fabricengine` went from about 2 min to under 20 s at tier1 by the rewrite in `docs/research/speed/fabric-engine-redesign-2026-12.md`;\ndo the same here, as `docs/research/speed/test-time-remeasure-2026-12-06/report.md` ranks it in its section \"Packages worth a fabricengine-style rewrite\".\n\n## How\n\n- Move the package's decisions into code that does no I/O and test them as table rows at tier0.\n- Keep few broad tests over one shared rig for what only a live rig shows; the operator wants few broad tests, never every corner one by one.\n- Keep every behaviour the old tests pinned covered, at the cheapest tier that can show it.\n- Measure before and after with `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./\u003cpkg\u003e -- -count=1 -v`, two runs each, and give both in the change description.",
-      "status": "done",
-      "created": "2026-12-06T14:06:35Z",
-      "revised": "2026-12-06T14:06:35Z",
-      "released": "2026-12-06T14:07:09Z",
       "profile": "solid",
       "project": "test-speed"
     },
@@ -479,9 +429,7 @@
         "gate"
       ],
       "issues": [],
-      "depends_on": [
-        "python-farm"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## The cut\n\n`docs/research/speed/test-time-remeasure-2026-12-06/report.md`, section \"What in the gate's fixed cost could be cut\":\n\n1. The `lym` build, about 3.1 s on every tier1 and tier2 call over a package whose tests use the binary: the stored binary is keyed by its content hash, so `go build` and its link run on every call. Key it by the source it was built from, so an unchanged tree skips the build.\n2. The two `git status` runs, 0.7-0.8 s of every call, about 45 percent of a call with no test: read once before the run, or not at all on a call that carries no pass.\n3. `go vet` at tier2 (0.24-0.76 s) when a tier1 call over the same tree already vetted the same packages.\n\nSlot waits cost more than all fixed steps together (46 of 387 calls waited, 2,485 s); that is the farm's and the scheduler's, outside this task.\n\nMeasure a call with no test before and after, two runs each, and give both in the change description.\n\n## Measurement calls (orch, 2026-12-06)\n\nGranted without asking: one at a time in the foreground, all with `--host local` and `-count=1`, over this task's packages:\ntwo runs per tier the package has on the base before any edit, a correctness pass per tier after the rewrite with at most 3 fix rounds re-running only the failing tier, and two runs per tier on the final commit.",
