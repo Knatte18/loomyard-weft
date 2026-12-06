@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T16:10:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T16:10:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T11 area-boot-on-lyt
+## area-boot-on-lyt
 
+- 12-06 16:10 run-start by ly:DOBBY: started the run's first pass
 - 12-06 16:10 board-write by ly:orch: changed T11 area-boot-on-lyt: released, status draft → none
 - 12-06 16:10 board-write by ly:orch: created T11 area-boot-on-lyt (task); merged B1 area-lym-s-from-host into area-boot-on-lyt
 

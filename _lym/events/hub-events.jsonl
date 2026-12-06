@@ -2295,3 +2295,4 @@
 {"time":"2026-12-06T16:09:41.713046664Z","id":"acf194ea7d69d271","machine":"neve","actor":"ly:orch","handle":"B1","slug":"area-lym-s-from-host","kind":"board-write","what":"created B1 area-lym-s-from-host (note)","why":""}
 {"time":"2026-12-06T16:10:34.025688698Z","id":"aea3740a5237fd28","machine":"neve","actor":"ly:orch","handle":"T11","slug":"area-boot-on-lyt","kind":"board-write","what":"created T11 area-boot-on-lyt (task); merged B1 area-lym-s-from-host into area-boot-on-lyt","why":""}
 {"time":"2026-12-06T16:10:35.169262351Z","id":"6fb82132b0d79f6b","machine":"neve","actor":"ly:orch","handle":"T11","slug":"area-boot-on-lyt","kind":"board-write","what":"changed T11 area-boot-on-lyt: released, status draft → none","why":""}
+{"time":"2026-12-06T16:10:36.794620512Z","id":"89f727fa74ba0f97","machine":"neve","actor":"ly:DOBBY","slug":"area-boot-on-lyt","kind":"run-start","what":"started the run's first pass","why":""}
