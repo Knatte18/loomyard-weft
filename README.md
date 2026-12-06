@@ -40,7 +40,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`test-speed`](design-test-speed.md) · Age 0m · Owner `neve`
 
-### Ready (4)
+### Ready (5)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -48,6 +48,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T9 | **Fast tests for internal/fabriccli** | [`ts-fabriccli`](design-ts-fabriccli.md) | darn · solid |  | 2 |  | 0m<br>0m | fabric |
 | T10 | **Fast tests for internal/battencli** | [`ts-battencli`](design-ts-battencli.md) | darn · solid |  | 3 |  | 0m<br>0m | batten |
 | T11 | **Fast tests for internal/beamcli** | [`ts-beamcli`](design-ts-beamcli.md) | darn · light |  | 4 |  | 0m<br>0m | dobby, cli |
+| T12 | **Fast tests for internal/boardengine** | [`ts-boardengine`](design-ts-boardengine.md) | darn · light |  | 5 |  | 0m<br>0m | board |
 
 ### Layer A (1)
 
@@ -55,11 +56,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **Fast tests for internal/gatecli** | [`ts-gatecli`](design-ts-gatecli.md) | darn · solid | T17 |  |  | 0m<br>0m | gate, farm |
 
-### Draft (6)
+### Draft (5)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | `draft` **Fast tests for internal/boardengine** | [`ts-boardengine`](design-ts-boardengine.md) | darn · light |  |  |  | 0m<br>0m | board |
 | T13 | `draft` **Fast tests for internal/reedengine and internal/reedcli** | [`ts-reed`](design-ts-reed.md) | darn · solid |  |  |  | 0m<br>0m | reed |
 | T14 | `draft` **Fast tests for internal/hubreconcile** | [`ts-hubreconcile`](design-ts-hubreconcile.md) | darn · light |  |  |  | 0m<br>0m | reconcile |
 | T15 | `draft` **Fast tier0 tests for internal/configsync** | [`ts-configsync`](design-ts-configsync.md) | darn · light |  |  |  | 0m<br>0m | config |
@@ -86,7 +86,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Full autonomy as a dobby-driven module that acts, spawns cold agents or mails the orch** | [`autonomy-module`](design-autonomy-module.md) | motif | Discussion-Burler-Review | neve | `B [2]` | 20m<br>20m | dobby, orch, arbiter, creel |
 | T2 | **lym takes an account usage reading itself when admission needs a fresh one** | [`account-reading-self-taken`](design-account-reading-self-taken.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 4h<br>20m | claude, shuttle |
-| T4 | **The farm setup script starts nothing at logon and removes the logon tasks earlier setups made** | [`farm-setup-no-logon-task`](design-farm-setup-no-logon-task.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 16m<br>14m | farm, gate, docs |
+| T4 | **The farm setup script starts nothing at logon and removes the logon tasks earlier setups made** | [`farm-setup-no-logon-task`](design-farm-setup-no-logon-task.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 16m<br>15m | farm, gate, docs |
 | T6 | **Farm start sends the caller build to a farm whose installed build fails its probe, and the hub prunes old farm builds** | [`farm-start-sends-build`](design-farm-start-sends-build.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 11m<br>11m | farm, gate |
 
 ### Research (2)

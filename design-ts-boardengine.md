@@ -1,6 +1,6 @@
 # Fast tests for internal/boardengine
 
-`ts-boardengine` · Task · enhancement, board · draft
+`ts-boardengine` · Task · enhancement, board
 
 ## Package
 
