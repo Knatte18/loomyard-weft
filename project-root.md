@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-06 12:40 UTC; every age below is as of then.
+Rendered 2026-12-06 12:47 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Remove or call hubevents.WebLogFilePath: no main reaches it** | [`web-log-file-path-dead`](design-web-log-file-path-dead.md) | darn · speed | landing · Finalize | neve | `B [2]` | 21m<br>21m | logger |
+| T1 | **Remove or call hubevents.WebLogFilePath: no main reaches it** | [`web-log-file-path-dead`](design-web-log-file-path-dead.md) | darn · speed | Friction-Reflect | neve | `B [2]` | 28m<br>28m | logger |
 | T4 | **Measure every package's test time again, tier2 included, and rank the packages to rewrite** | [`test-time-remeasure`](design-test-time-remeasure.md) | darn · research | Darn-Write | neve | `B [2]` | 2h<br>2h | gate, testkit |
 
 ## Research (2)
@@ -34,4 +34,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) | T5 |  | 59m<br>59m | gate, farm, quarry |
+| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) | T5 |  | 1h<br>1h | gate, farm, quarry |
