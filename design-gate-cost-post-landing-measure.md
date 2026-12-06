@@ -1,6 +1,6 @@
 # Entry measuring the gate's own cost cannot take its after figures in-run
 
-`gate-cost-post-landing-measure` · Note · enhancement, darn, gate
+`gate-cost-post-landing-measure` · Task · enhancement, darn, gate · draft
 
 Imported from [issue #409](https://github.com/Knatte18/loomyard/issues/409).
 
