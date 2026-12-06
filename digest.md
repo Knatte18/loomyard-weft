@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:17:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:18:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## python-farm
+
+- 12-06 15:18 landing by ly:DOBBY: python-farm: landed as 985b02190ad1
+- 12-06 13:49 settle by ly:orch: decision add: Python farm round-trip test deferred to a note, because This machine has no uv-managed CPython, the test needs a local wheel index, and shuttle.deny_python refuses every Python run here, so the test would skip everywhere and could never be checked.
+- 12-06 13:25 run-start by ly:DOBBY: started the run's first pass
+- 12-06 11:40 board-write by ly:orch: changed T5 python-farm: released, status draft → none
+- 12-06 11:40 board-write by ly:orch: changed T5 python-farm: depends_on
+- 12-06 11:40 board-write by ly:orch: created T5 python-farm (task); merged T18 python-farm-toolchain into python-farm; merged T19 python-farm-deps into python-farm; merged T20 python-hub-docs into python-farm
 
 ## ts-battencli
 
@@ -199,14 +208,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 14:00 board-write by ly:orch: removed E4 raddle-proposal-ruling-56d48b
 - 12-06 13:29 board-write by operator: created E4 raddle-proposal-ruling-56d48b (note)
-
-## python-farm
-
-- 12-06 13:49 settle by ly:orch: decision add: Python farm round-trip test deferred to a note, because This machine has no uv-managed CPython, the test needs a local wheel index, and shuttle.deny_python refuses every Python run here, so the test would skip everywhere and could never be checked.
-- 12-06 13:25 run-start by ly:DOBBY: started the run's first pass
-- 12-06 11:40 board-write by ly:orch: changed T5 python-farm: released, status draft → none
-- 12-06 11:40 board-write by ly:orch: changed T5 python-farm: depends_on
-- 12-06 11:40 board-write by ly:orch: created T5 python-farm (task); merged T18 python-farm-toolchain into python-farm; merged T19 python-farm-deps into python-farm; merged T20 python-hub-docs into python-farm
 
 ## raddle-proposal-checks
 
@@ -1043,7 +1044,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 15:44 landing by ly:DOBBY: describe-undo-gate-test: landed as 1ea65bffea81
 - 12-05 15:44 board-write by operator: removed T6 describe-undo-gate-test
-- 12-05 15:18 run-start by ly:DOBBY: started the run's first pass
 
 ## E3 full-piecer-ruling-3cea67
 
