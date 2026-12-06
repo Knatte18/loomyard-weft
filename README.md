@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 15:42 UTC; every age below is as of then.
+Rendered 2026-12-06 15:43 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -30,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Python on the farm and in the gate, checked against real pytest output**<br>• Tier1 python farm round-trip test plus real pytest JUnit recordings for junitNamesTest | [`python-real-pytest`](design-python-real-pytest.md) | darn · solid | T17<br>T18 |  |  | 2h<br>21m | farm, gate |
+| T2 | **Python on the farm and in the gate, checked against real pytest output**<br>• Tier1 python farm round-trip test plus real pytest JUnit recordings for junitNamesTest | [`python-real-pytest`](design-python-real-pytest.md) | darn · solid | T17<br>T18 |  |  | 2h<br>22m | farm, gate |
 
 ## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (4)
 
@@ -40,25 +40,25 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Autonomy module core: dispatch, run-post reroute, mail to the orch and reply relay** | [`autonomy-core`](design-autonomy-core.md)<br>[Sketch](decision-autonomy-core.md) | arras · solid | Plan-Write | neve | `B [2]` | 7m<br>7m | dobby, creel, orch, arbiter, burler, loom, webster, reed, docs, stencil |
+| T4 | **Autonomy module core: dispatch, run-post reroute, mail to the orch and reply relay** | [`autonomy-core`](design-autonomy-core.md)<br>[Sketch](decision-autonomy-core.md) | arras · solid | Plan-Write | neve | `B [2]` | 8m<br>8m | dobby, creel, orch, arbiter, burler, loom, webster, reed, docs, stencil |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Autonomy module executors: ruling-note prune, tidy removals, note bundling and release, held rounds** | [`autonomy-executors`](design-autonomy-executors.md)<br>[Sketch](decision-autonomy-executors.md) | darn · light | T4 |  |  | 7m<br>7m | dobby, arbiter, docs, stencil, orch |
+| T5 | **Autonomy module executors: ruling-note prune, tidy removals, note bundling and release, held rounds** | [`autonomy-executors`](design-autonomy-executors.md)<br>[Sketch](decision-autonomy-executors.md) | darn · light | T4 |  |  | 8m<br>8m | dobby, arbiter, docs, stencil, orch |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **The answerer: a cold agent that answers a run's question at full, and level drops applied per item** | [`autonomy-answerer`](design-autonomy-answerer.md)<br>[Sketch](decision-autonomy-answerer.md) | darn · light | T5 |  |  | 7m<br>7m | dobby, shuttle, process, claude, codex, config, cwd, arbiter, docs, stencil |
+| T6 | **The answerer: a cold agent that answers a run's question at full, and level drops applied per item** | [`autonomy-answerer`](design-autonomy-answerer.md)<br>[Sketch](decision-autonomy-answerer.md) | darn · light | T5 |  |  | 8m<br>8m | dobby, shuttle, process, claude, codex, config, cwd, arbiter, docs, stencil |
 
 ### Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **One orch prompt at every level: remove role-autonomy.md, docs, glossary and PATTERN** | [`autonomy-orch-prompt`](design-autonomy-orch-prompt.md)<br>[Sketch](decision-autonomy-orch-prompt.md) | darn · light | T6 |  |  | 7m<br>7m | orch, stencil, dobby, docs, heddle, pattern |
+| T9 | **One orch prompt at every level: remove role-autonomy.md, docs, glossary and PATTERN** | [`autonomy-orch-prompt`](design-autonomy-orch-prompt.md)<br>[Sketch](decision-autonomy-orch-prompt.md) | darn · light | T6 |  |  | 8m<br>8m | orch, stencil, dobby, docs, heddle, pattern |
 
 ## [P3 Fast tests: a fabricengine-style rewrite of the slowest packages and a cheaper gate call](project-test-speed.md) (6)
 
@@ -71,19 +71,19 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T8 | **Fast tests for internal/loomcli** | [`ts-loomcli`](design-ts-loomcli.md) | darn · solid | landing · Finalize | neve | `B [2]` | 1h<br>1h | loom |
 | T13 | **Fast tests for internal/reedengine and internal/reedcli** | [`ts-reed`](design-ts-reed.md) | darn · solid | landing · Finalize | neve | `B [2]` | 1h<br>1h | reed |
 | T16 | **Split the long single scenario tests of pairteardown and boardcli** | [`ts-scenario-splits`](design-ts-scenario-splits.md) | darn · light | landing · Finalize | neve | `B [2]` | 1h<br>1h | cleanup, board |
-| T17 | **Cut the gate call's fixed cost: reuse the lym build on an unchanged tree, one git status, no repeated vet** | [`gate-call-fixed-cost`](design-gate-call-fixed-cost.md) | darn · solid | Darn-Write | neve | `B [2]` | 1h<br>1h | gate |
+| T17 | **Cut the gate call's fixed cost: reuse the lym build on an unchanged tree, one git status, no repeated vet** | [`gate-call-fixed-cost`](design-gate-call-fixed-cost.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 1h<br>1h | gate |
 
 ### Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Fast tests for internal/gatecli** | [`ts-gatecli`](design-ts-gatecli.md) | darn · solid | T17<br>T2 |  |  | 1h<br>21m | gate, farm |
+| T7 | **Fast tests for internal/gatecli** | [`ts-gatecli`](design-ts-gatecli.md) | darn · solid | T17<br>T2 |  |  | 1h<br>22m | gate, farm |
 
 ### Layer D (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Measure the test-speed gains again, before and after side by side**<br>• Paired before/after gate calls per P3 package with load recorded, to decide follow-ups | [`ts-remeasure`](design-ts-remeasure.md) | darn · research | T7<br>T8<br>T13<br>T16<br>T17 |  |  | 19m<br>19m | gate, testkit |
+| T3 | **Measure the test-speed gains again, before and after side by side**<br>• Paired before/after gate calls per P3 package with load recorded, to decide follow-ups | [`ts-remeasure`](design-ts-remeasure.md) | darn · research | T7<br>T8<br>T13<br>T16<br>T17 |  |  | 20m<br>20m | gate, testkit |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (0)
 
@@ -97,7 +97,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **Farm-run tests that call ssh fail: root-owned ssh config reads as foreign-owned in the farm user namespace** | [`farm-ssh-config-owner`](design-farm-ssh-config-owner.md) | darn · light | T17 |  |  | 1h<br>21m | farm, gate |
+| T18 | **Farm-run tests that call ssh fail: root-owned ssh config reads as foreign-owned in the farm user namespace** | [`farm-ssh-config-owner`](design-farm-ssh-config-owner.md) | darn · light | T17 |  |  | 1h<br>22m | farm, gate |
 
 ### Research (1)
 
@@ -115,14 +115,14 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Decision for ts-loomcli: Accept the measured after-figures (tier1 30.9 s and 49.3 s, tier2 53.2 s and 47.6 s) as the task's result. The missed 15 s tier1 and 30 s tier2 targets are an accepted gap and leave the fixer no work.** | [`ts-loomcli-ruling-aea04b`](design-ts-loomcli-ruling-aea04b.md) |  | 20m<br>20m |  |
-| E2 |  | **Decision for ts-hubreconcile: Accept the missed 5 s tier1 target and make no further speed cut in this task; the fixer runs `lym gate test --wait --no-carry --host local --tier <n> ./internal/hubreconcile -- -count=1 -v` twice for tier 0 and twice for tier 1 on the final commit, one at a time in the foreground, replaces the change description's After rows and the Slowest tier1 test row with those runs, and keeps the note that the 5 s target is not met and what its floor is.** | [`ts-hubreconcile-ruling-4da8d0`](design-ts-hubreconcile-ruling-4da8d0.md) |  | 16m<br>16m |  |
-| E3 |  | **Decision for ts-reed: Accept internal/reedcli tier2 against the 15 s target as it stands, with no further test cuts. The fixer re-runs the board entry's granted two tier2 runs per package on the final commit (lym gate test --wait --no-carry --host local --tier 2 ./internal/reedcli -- -count=1 -v, and the same for ./internal/reedengine, one at a time in the foreground), replaces the description's tier2 figures that predate the review round with them and their load averages, and states that the reedcli target was accepted on its light-load run because its times follow machine load.** | [`ts-reed-ruling-6fdacb`](design-ts-reed-ruling-6fdacb.md) |  | 12m<br>12m |  |
-| E4 |  | **Decision for ts-loomcli: Accept the measured after-figures (tier1 30.9 s and 49.3 s, tier2 53.2 s and 47.6 s) as the task's result; the missed 15 s tier1 and 30 s tier2 targets are an accepted gap and leave the fixer no work.** | [`ts-loomcli-ruling-b18aaa`](design-ts-loomcli-ruling-b18aaa.md) |  | 10m<br>10m |  |
-| E5 |  | **Decision for ts-scenario-splits: Keep the three per-test hubs and tmux servers in internal/pairteardown's tier2 tests; "one shared rig" is read as one rig shared by each broad test's steps, and the parallelism serves the speed aim.** | [`ts-scenario-spli-ruling-06ae53`](design-ts-scenario-spli-ruling-06ae53.md) |  | 6m<br>6m |  |
+| E1 |  | **Decision for ts-loomcli: Accept the measured after-figures (tier1 30.9 s and 49.3 s, tier2 53.2 s and 47.6 s) as the task's result. The missed 15 s tier1 and 30 s tier2 targets are an accepted gap and leave the fixer no work.** | [`ts-loomcli-ruling-aea04b`](design-ts-loomcli-ruling-aea04b.md) |  | 22m<br>22m |  |
+| E2 |  | **Decision for ts-hubreconcile: Accept the missed 5 s tier1 target and make no further speed cut in this task; the fixer runs `lym gate test --wait --no-carry --host local --tier <n> ./internal/hubreconcile -- -count=1 -v` twice for tier 0 and twice for tier 1 on the final commit, one at a time in the foreground, replaces the change description's After rows and the Slowest tier1 test row with those runs, and keeps the note that the 5 s target is not met and what its floor is.** | [`ts-hubreconcile-ruling-4da8d0`](design-ts-hubreconcile-ruling-4da8d0.md) |  | 18m<br>18m |  |
+| E3 |  | **Decision for ts-reed: Accept internal/reedcli tier2 against the 15 s target as it stands, with no further test cuts. The fixer re-runs the board entry's granted two tier2 runs per package on the final commit (lym gate test --wait --no-carry --host local --tier 2 ./internal/reedcli -- -count=1 -v, and the same for ./internal/reedengine, one at a time in the foreground), replaces the description's tier2 figures that predate the review round with them and their load averages, and states that the reedcli target was accepted on its light-load run because its times follow machine load.** | [`ts-reed-ruling-6fdacb`](design-ts-reed-ruling-6fdacb.md) |  | 13m<br>13m |  |
+| E4 |  | **Decision for ts-loomcli: Accept the measured after-figures (tier1 30.9 s and 49.3 s, tier2 53.2 s and 47.6 s) as the task's result; the missed 15 s tier1 and 30 s tier2 targets are an accepted gap and leave the fixer no work.** | [`ts-loomcli-ruling-b18aaa`](design-ts-loomcli-ruling-b18aaa.md) |  | 11m<br>11m |  |
+| E5 |  | **Decision for ts-scenario-splits: Keep the three per-test hubs and tmux servers in internal/pairteardown's tier2 tests; "one shared rig" is read as one rig shared by each broad test's steps, and the parallelism serves the speed aim.** | [`ts-scenario-spli-ruling-06ae53`](design-ts-scenario-spli-ruling-06ae53.md) |  | 7m<br>7m |  |
 
 ### Features (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) |  | 4h<br>22m | gate, farm, quarry |
+| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) |  | 4h<br>23m | gate, farm, quarry |
