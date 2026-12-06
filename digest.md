@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:33:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:34:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-configsync
@@ -1091,6 +1091,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-06 15:34 board-write by operator: created T4 autonomy-core (task); created T5 autonomy-executors (task); created T6 autonomy-answerer (task); created T9 autonomy-orch-prompt (task)
 - 12-06 15:33 board-write by operator: changed T3 ts-remeasure: depends_on; removed T15 ts-configsync
 - 12-06 15:24 board-write by operator: changed T3 ts-remeasure: depends_on; removed T12 ts-boardengine
 - 12-06 15:17 board-write by operator: changed F1 typescript-support: depends_on; changed F2 python-farm-roundtrip-test: depends_on; changed T17 gate-call-fixed-cost: depends_on; removed T5 python-farm; removed T10 ts-battencli
