@@ -14,8 +14,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Fast tests for internal/loomcli** | [`ts-loomcli`](design-ts-loomcli.md) | darn · solid | Describe | neve | `B [2]` | 1h<br>1h | loom |
-| T13 | **Fast tests for internal/reedengine and internal/reedcli** | [`ts-reed`](design-ts-reed.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 1h<br>1h | reed |
+| T8 | **Fast tests for internal/loomcli** | [`ts-loomcli`](design-ts-loomcli.md) | darn · solid | PR-Review | neve | `B [2]` | 1h<br>1h | loom |
+| T13 | **Fast tests for internal/reedengine and internal/reedcli** | [`ts-reed`](design-ts-reed.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 1h<br>1h | reed |
 | T14 | **Fast tests for internal/hubreconcile** | [`ts-hubreconcile`](design-ts-hubreconcile.md) | darn · light | Describe | neve | `B [2]` | 1h<br>1h | reconcile |
 | T16 | **Split the long single scenario tests of pairteardown and boardcli** | [`ts-scenario-splits`](design-ts-scenario-splits.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 1h<br>1h | cleanup, board |
 | T17 | **Cut the gate call's fixed cost: reuse the lym build on an unchanged tree, one git status, no repeated vet** | [`gate-call-fixed-cost`](design-gate-call-fixed-cost.md) | darn · solid | Darn-Write | neve | `B [2]` | 1h<br>1h | gate |

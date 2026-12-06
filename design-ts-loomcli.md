@@ -1,6 +1,6 @@
 # Fast tests for internal/loomcli
 
-`ts-loomcli` · Task · enhancement, loom · running · Describe
+`ts-loomcli` · Task · enhancement, loom · running · PR-Review
 
 ## Package
 
