@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T10:54:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T10:54:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T8 area-relay-daemon-start
+## area-relay-daemon-start
 
+- 12-06 10:54 landing by ly:DOBBY: area-relay-daemon-start: landed as fcdb040cce34
 - 12-06 10:54 board-write by operator: removed T8 area-relay-daemon-start
 - 12-06 10:04 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 10:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
