@@ -39,24 +39,6 @@
       "record_body_sha256": "d56c4e47a63fea2bd522bf1b182233eb085f5177ce1406ff4494c57869eade89"
     },
     {
-      "id": 2207,
-      "handle": "R2",
-      "slug": "septim-farm-trial",
-      "title": "Trial: farm run time over the guest network against the home LAN",
-      "kind": "note",
-      "labels": [
-        "research",
-        "farm"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Two tier runs on the Septim farm from Neve over Tailscale, home Wi-Fi and phone hotspot, comparing transfer and wall time",
-      "body": "## Seen (2026-12-03)\n\n`farm-over-private-net` built the private-network listener (`lym gate farm pair --listen`) and the per-hub tree store,\nso a farm run sends a pack of missing tree objects plus the changed files.\nIts measurement was dropped from the run, since it needs a caller away from the home LAN.\n\n## Setup (operator, 2026-12-05)\n\nNeve and septim's Windows host join one Tailscale tailnet, and the hub pairs the farm over the tailnet addresses (`docs/gate-farm.md`).\nOSL46 takes no part.\n\n## Idea\n\nRun one tier of one package, tier1 of `./internal/reedengine`, on the farm twice from Neve:\nonce with Neve on the home Wi-Fi, once with Neve on the operator's phone as a mobile hotspot, both over the tailnet.\nRead `TransferSec` and `WallSec` from each run record and compare.\n",
-      "created": "2026-12-03T10:02:39Z",
-      "revised": "2026-12-05T17:06:32Z"
-    },
-    {
       "id": 2307,
       "handle": "P1",
       "slug": "python",
