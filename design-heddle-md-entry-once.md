@@ -1,6 +1,6 @@
 # HEDDLE.md shows an entry that reaches several files once, naming each file
 
-`heddle-md-entry-once` · Task · enhancement, heddle
+`heddle-md-entry-once` · Task · enhancement, heddle · starting · Worktree-Create
 
 Depends on: [`heddle-shipped-tighten`](design-heddle-shipped-tighten.md)
 
