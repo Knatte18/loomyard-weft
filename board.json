@@ -94,7 +94,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (area-abi9-proof review, 2026-12-05)\n\nInside an area, `lym slack start` and `lym slack away` now start the hub's creel daemon before they ask the supervisor for the relay (`startCreelForAreaRelay` in `internal/slackcli/wiring.go`).\nThree other relay starts skip that step:\norch start's `relayStarter` (`internal/orchcli/start.go`), the anchor change's `StartRelay` (`internal/fabriccli/anchordeps.go`) and the dobby tick's `EnsureRelayWhileAway` (`internal/beamcli/dobbydeps.go`).\nTheir relay's first read waits until some other in-area creel call starts the daemon; `firstRead` in `internal/slackengine/relay.go` retries meanwhile.\nNo run has shown a fault on these paths.\n\n## Idea\n\nGive the three callers the same daemon start, `creelcli.StartHubDaemon` when the process runs inside an area, with a test that starts the relay through one of them on a hub whose daemon is down.\n",
-      "status": "halted · Code-Bouncer",
+      "status": "running · Describe",
       "created": "2026-12-05T10:33:35Z",
       "revised": "2026-12-05T19:33:38Z",
       "released": "2026-12-05T19:33:48Z",
@@ -114,14 +114,15 @@
       "issues": [],
       "recipe": "arras",
       "depends_on": [
-        "language-literal-sweep"
+        "language-literal-sweep",
+        "go-kind-literal-reach"
       ],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `python-support`; rewritten against the language table (`language-as-config` D9, 2026-12-05).\n\nTakes: D4 whole: a red-first kind `python-checkout` (new) declared in `internal/langtable`, registered in gatecli's `redFirstKinds` and named in the python row of `internal/langtable/languages.yaml`, with `docs/languages.md`'s kinds table;\ntest-side directories and the kept files, the worktree's `.venv` linked into the checkout through fslink, no shared build in red-first,\npythonimpact's changed-test names and node ids, a JUnit file per invocation kept after counting, and the python judge's verdicts read from that file at any exit code.\nD5's steps for a gate run: lym finds and runs no interpreter, and red-first reaches the `.venv` through its link; the documented setup is python-hub-docs' part of D5.\n\nDelivers: lym gate red-first judges a bug run on a python hub red or green from the base's code under the head's changed tests.\n\nExports: `pythonimpact.ChangedTests`, `langtable.RedFirstPythonCheckout` and its `redFirstKinds` entry in gatecli (`redfirstpython.go` beside `redfirstdotnet.go`).\n\nThe part changes these packages:\n\n- internal/pythonimpact (about 450 changed lines)\n- internal/gatecli (about 650 changed lines)\n- internal/langtable (about 15 changed lines)\n- docs (about 5 changed lines)\n",
       "status": "draft",
       "created": "2026-12-05T12:22:52Z",
-      "revised": "2026-12-05T19:41:07Z",
+      "revised": "2026-12-06T10:04:35Z",
       "released": "2026-12-05T18:27:03Z",
       "profile": "lean",
       "project": "python",
@@ -325,13 +326,14 @@
       ],
       "issues": [],
       "depends_on": [
-        "area-session-folders"
+        "area-session-folders",
+        "area-session-fol-ruling-36c58f"
       ],
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator, 2026-12-05)\n\nTo pitch the closed area to people outside lym, its interface must be extremely clear:\nwhat a lym process can do inside, a given set of folders,\nand, strictly but plainly, what it can reach outside.\nToday that contract is spread over the `closed-area` record's D1 to D17 and the area's ruleset file.\n\n## Idea\n\nOne contract, printed by one verb such as `lym area show`, lists for a hub and for one session:\n\n- **Inside:** each folder the process may read, and each it may write, per session as `area-session-folders` narrows it.\n- **Outside:** each host exit by name, each socket it may connect to, and the network, which stays open.\n\nThe list is read from the ruleset the area enforces, never written by hand beside it,\nand a doc page states it for a reader who has never used lym.\n",
       "created": "2026-12-05T16:46:05Z",
-      "revised": "2026-12-05T19:33:36Z",
+      "revised": "2026-12-06T10:04:37Z",
       "released": "2026-12-05T19:33:46Z",
       "profile": "light",
       "project": "closed-area"
@@ -447,13 +449,15 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [],
+      "depends_on": [
+        "language-literal-sweep"
+      ],
       "isolated": false,
       "brief": "four exempt go-kind sites run without their kind chosen",
       "body": "## Seen (darn writer of language-literal-sweep, 2026-12-05)\n\nThe literal scan exempts these as code behind a go kind, but each is reached on a python or dotnet hub without the kind chosen:\n\n- `planparser.CheckExportName` (`internal/planparser/exportname.go`) builds an empty plan, which names the absent plan language `go`, so the parts check judges a `.go` unit on every hub (`internal/partsparser/check.go`).\n- `unitDir` in `internal/planparser/targetdirs.go` sets `NamesGo` from a `.go` extension for every plan language; `CardTargetDirs` reaches it from `internal/batcher/dag.go` and `internal/batcher/estimate.go`.\n- `classifyAmbiguity` in `internal/planglyph/buildenv.go` checks `.go` files from `create.go`, `handle.go`, `donecheck.go`, `resolve.go` and `plangate.go`'s `partitionedAnswers`, ahead of any plan-kind check. It falls back to not-partitioned for a non-Go file, so a csharp plan sees no wrong answer, only a Go literal outside its kind.\n- `impactset.HoldsTierTest` and `impactset.TestsUseLymBinary` read `_test.go` files from `internal/gatecli/tierrun.go` and `farmattempt.go` whenever a tier command holds `{test_targets}` or sets `PrebuiltLym`, a config choice rather than the go-packages kind.\n\nEach should read its language through the plan's or the hub's row, or sit behind the kind it is exempt for.\n\n## Ruling that deferred this\n\nThe arbiter of run language-literal-sweep ruled finding F2 of round 1 at Code-Bouncer:\nthe goal's go-kind bullet ends at the check and its report in the change description, and the four sites reached outside their kind stay exempt in that change.\nThis task is the follow-up the run did not wait on.\n",
-      "status": "draft",
       "created": "2026-12-05T21:24:27Z",
-      "revised": "2026-12-06T09:03:59Z",
+      "revised": "2026-12-06T10:04:23Z",
+      "released": "2026-12-06T10:04:39Z",
       "profile": "solid",
       "project": "python"
     },
@@ -487,13 +491,15 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [],
+      "depends_on": [
+        "area-session-folders"
+      ],
       "isolated": false,
       "brief": "",
       "body": "Three rulings of run `area-session-folders` (round 1, findings F5, F6 and F7), each a documentation change to the area paragraph of `docs/overview.md` and to a doc comment.\n\n## F5: strands stored before the area was on\n\nAccept the gap, with no revival-time wrapping.\nState in `docs/overview.md`'s area paragraph that a strand stored before its hub's area was turned on, or before this change landed,\nresumes unnarrowed until it is launched afresh.\n\nFollow-up, not part of this task: a later task may build revival-time wrapping\nby storing the provider line apart from the session-end tail and wrapping only the provider part in the revival filter.\n\n## F6: prime sessions stay hub-wide\n\nKeep every prime session hub-wide.\nName the reason in `NarrowsToPair`'s doc comment and in `docs/overview.md`:\na prime session's verbs create, start, land and remove the hub's task worktrees and act across them, so they need the hub's domain.\n\nFollow-up, not part of this task: a later task may narrow prime roles that start no strand and touch no other worktree, such as intake and triage.\n\n## F7: the Bolt checkout grant\n\nKeep the whole-Bolt-checkout grant with write.\nState in `SessionPlaces.Bolt`'s doc comment and in `docs/overview.md`\nthat a narrowed session can still rewrite the config, stencils, specs and board that hub-wide sessions read from the Bolt checkout.\n\nFollow-up, not part of this task: a later task may grant the Bolt checkout read and execute only,\nwith write on just the subpaths task sessions write, each found through `fabriclayout` and `lymdirs`.\n",
-      "status": "draft",
       "created": "2026-12-06T09:12:05Z",
-      "revised": "2026-12-06T09:15:37Z",
+      "revised": "2026-12-06T10:04:25Z",
+      "released": "2026-12-06T10:04:41Z",
       "profile": "solid"
     },
     {
@@ -580,6 +586,23 @@
       "revised": "2026-12-06T09:42:14Z",
       "released": "2026-12-06T09:42:09Z",
       "profile": "light"
+    },
+    {
+      "id": 2417,
+      "handle": "E4",
+      "slug": "area-relay-daemo-ruling-737bd2",
+      "title": "Decision for area-relay-daemon-start: Accept the gap. No seam lets a caller's test run as inside an area, every caller passes the required startCreel argument, and TestEnsureRelay's inside-an-area starter rows stand in for the caller-level test.",
+      "kind": "note",
+      "labels": [
+        "enhancement"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "The arbiter of run area-relay-daemon-start ruled finding F1 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Accept the gap. No seam lets a caller's test run as inside an area, every caller passes the required startCreel argument, and TestEnsureRelay's inside-an-area starter rows stand in for the caller-level test.\n",
+      "created": "2026-12-06T10:04:55Z",
+      "revised": "2026-12-06T10:04:55Z"
     }
   ],
   "prime_owner": "neve",
