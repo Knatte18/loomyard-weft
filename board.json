@@ -267,29 +267,6 @@
       "revised": "2026-12-05T13:22:33Z"
     },
     {
-      "id": 2370,
-      "handle": "T5",
-      "slug": "area-session-folders",
-      "title": "Each session reads and writes only the folders its role needs",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "cwd",
-        "shuttle"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (operator, 2026-12-05)\n\nIn time every lym session runs inside Landlock.\nThe point is the filesystem: an agent reaches, for reading as well as writing, only the folders it is allowed, such as its own repository.\nThe `closed-area` record has one domain per hub (D1), so every agent of a hub can read every worktree of that hub.\n\n## Decision (operator, 2026-12-05)\n\nEach session gets only the folders its role needs, in a domain nested below the hub's.\n\n## Design\n\nNarrow each session below the hub's domain to the folders its role needs:\nits own pair, the Bolt checkout parts it reads, its account directory, and the toolchains.\nThe design names each folder per role, and how a narrower domain per session sits with D1's one domain per hub.\nA hub without an area runs as it does today.\n\n## Probed (area-access-probes, 2026-12-05)\n\n`docs/research/platform/area-access-probes-2026-12.md`, question 5, shows on Neve that a process in a hub-wide domain\ncan nest a domain granting only its own worktree, with no privilege beyond `no_new_privs`.\nIt can then neither read nor write a sibling worktree nor list the hub root,\nthe hub-wide process beside it keeps its access, its children inherit the narrowing, and no later domain widens it.\nNot tried: what a session's domain must also grant (the git directory under the prime's `.git`, the account directory,\nthe Bolt checkout parts it reads, the toolchains, and the module and build caches); the run finds each and names it.\n",
-      "status": "done",
-      "created": "2026-12-05T16:46:01Z",
-      "revised": "2026-12-05T19:51:34Z",
-      "released": "2026-12-05T19:33:41Z",
-      "profile": "solid",
-      "project": "closed-area"
-    },
-    {
       "id": 2372,
       "handle": "T10",
       "slug": "area-web-hook-log",
@@ -301,9 +278,7 @@
         "claude"
       ],
       "issues": [],
-      "depends_on": [
-        "area-session-folders"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator, 2026-12-05)\n\nEverything an agent searches for and fetches on the web is to be logged: what was searched, which page, by which session and run.\nClaude's WebSearch runs on Anthropic's side, which is fine: the network stays open and no proxy is built (operator, 2026-12-05).\n\n## Idea\n\nA tool hook logs each WebSearch query and each WebFetch URL with its session and run before the tool runs, at no cost in tokens,\nand the log sits beside the event record.\nA hook is a log, never a barrier.\n\n## Probed (area-access-probes, 2026-12-05)\n\nRead in Claude Code's docs, not tested (`docs/research/platform/area-access-probes-2026-12.md`, question 4):\na PreToolUse hook receives WebSearch's `query` and WebFetch's `url`.\nThe field tables were read through a summary of the hooks page, not verbatim, so the run confirms the fields first.\n",
@@ -326,7 +301,6 @@
       ],
       "issues": [],
       "depends_on": [
-        "area-session-folders",
         "area-session-fol-ruling-36c58f"
       ],
       "isolated": false,
@@ -423,9 +397,7 @@
         "config"
       ],
       "issues": [],
-      "depends_on": [
-        "area-session-folders"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (orch, 2026-12-05)\n\nThe operator's aim for `area.enabled` is that choosing area or no area is easy.\n`area-enabled-switch`'s Code-Review left three places where it is not:\n\n- With the switch on, `lym beam start` from a host shell refuses and names `lym area start` and `lym reed attach`,\n  so starting an area hub takes other verbs than starting a hub without one.\n- On a stopped area hub with the switch on, the area guard refuses `lym config area` from a host shell.\n  Turning the area off then takes `lym area start`, a write from a pane and `lym area stop`, or removing the area file by hand.\n- A hub that ran with an area file runs with no area from its next start while the switch is off, the default,\n  and nothing tells the operator that the confinement is gone.\n\n## Decision (orch under full autonomy, 2026-12-05)\n\n- `lym beam start` from a host shell over a hub whose switch is on starts the area as `lym area start` does\n  and boots the hub through the supervisor, so one verb starts a hub with or without an area.\n- `lym config area` is exempt from the area guard from a host shell (`IsExemptCommand` in `internal/areacli/guard.go`),\n  so the switch can be flipped while the hub is stopped.\n- When `areaBoot` (`internal/hubgeom/areaboot.go`) finds an area file with the switch off,\n  it logs a warning through `internal/logger` naming the area file and `lym config area --set enabled=true`.\n",
@@ -491,9 +463,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "area-session-folders"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Three rulings of run `area-session-folders` (round 1, findings F5, F6 and F7), each a documentation change to the area paragraph of `docs/overview.md` and to a doc comment.\n\n## F5: strands stored before the area was on\n\nAccept the gap, with no revival-time wrapping.\nState in `docs/overview.md`'s area paragraph that a strand stored before its hub's area was turned on, or before this change landed,\nresumes unnarrowed until it is launched afresh.\n\nFollow-up, not part of this task: a later task may build revival-time wrapping\nby storing the provider line apart from the session-end tail and wrapping only the provider part in the revival filter.\n\n## F6: prime sessions stay hub-wide\n\nKeep every prime session hub-wide.\nName the reason in `NarrowsToPair`'s doc comment and in `docs/overview.md`:\na prime session's verbs create, start, land and remove the hub's task worktrees and act across them, so they need the hub's domain.\n\nFollow-up, not part of this task: a later task may narrow prime roles that start no strand and touch no other worktree, such as intake and triage.\n\n## F7: the Bolt checkout grant\n\nKeep the whole-Bolt-checkout grant with write.\nState in `SessionPlaces.Bolt`'s doc comment and in `docs/overview.md`\nthat a narrowed session can still rewrite the config, stencils, specs and board that hub-wide sessions read from the Bolt checkout.\n\nFollow-up, not part of this task: a later task may grant the Bolt checkout read and execute only,\nwith write on just the subpaths task sessions write, each found through `fabriclayout` and `lymdirs`.\n",

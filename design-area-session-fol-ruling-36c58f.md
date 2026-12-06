@@ -2,8 +2,6 @@
 
 `area-session-fol-ruling-36c58f` · Task · enhancement, docs
 
-Depends on: [`area-session-folders`](design-area-session-folders.md)
-
 Three rulings of run `area-session-folders` (round 1, findings F5, F6 and F7), each a documentation change to the area paragraph of `docs/overview.md` and to a doc comment.
 
 ## F5: strands stored before the area was on

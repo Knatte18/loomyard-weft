@@ -2,8 +2,6 @@
 
 `area-switch-ease` · Task · feature, reed, config
 
-Depends on: [`area-session-folders`](design-area-session-folders.md)
-
 ## Seen (orch, 2026-12-05)
 
 The operator's aim for `area.enabled` is that choosing area or no area is easy.
