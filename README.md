@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 15:18 UTC; every age below is as of then.
+Rendered 2026-12-06 15:19 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -45,18 +45,18 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **Fast tests for internal/loomcli** | [`ts-loomcli`](design-ts-loomcli.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 1h<br>1h | loom |
-| T12 | **Fast tests for internal/boardengine** | [`ts-boardengine`](design-ts-boardengine.md) | darn · light | Code-Bouncer | neve | `B [2]` | 1h<br>51m | board |
+| T12 | **Fast tests for internal/boardengine** | [`ts-boardengine`](design-ts-boardengine.md) | darn · light | Describe | neve | `B [2]` | 1h<br>51m | board |
 | T13 | **Fast tests for internal/reedengine and internal/reedcli** | [`ts-reed`](design-ts-reed.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 1h<br>51m | reed |
-| T14 | **Fast tests for internal/hubreconcile** | [`ts-hubreconcile`](design-ts-hubreconcile.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 1h<br>51m | reconcile |
+| T14 | **Fast tests for internal/hubreconcile** | [`ts-hubreconcile`](design-ts-hubreconcile.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 1h<br>51m | reconcile |
 | T15 | **Fast tier0 tests for internal/configsync** | [`ts-configsync`](design-ts-configsync.md) | darn · light | Darn-Write | neve | `B [2]` | 1h<br>51m | config |
 | T16 | **Split the long single scenario tests of pairteardown and boardcli** | [`ts-scenario-splits`](design-ts-scenario-splits.md) | darn · light | Darn-Write | neve | `B [2]` | 1h<br>51m | cleanup, board |
-| T17 | **Cut the gate call's fixed cost: reuse the lym build on an unchanged tree, one git status, no repeated vet** | [`gate-call-fixed-cost`](design-gate-call-fixed-cost.md) | darn · solid | Darn-Write | neve |  | 1h<br>50m | gate |
+| T17 | **Cut the gate call's fixed cost: reuse the lym build on an unchanged tree, one git status, no repeated vet** | [`gate-call-fixed-cost`](design-gate-call-fixed-cost.md) | darn · solid | Darn-Write | neve | `B [2]` | 1h<br>51m | gate |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Fast tests for internal/gatecli** | [`ts-gatecli`](design-ts-gatecli.md) | darn · solid | T17 |  |  | 1h<br>51m | gate, farm |
+| T7 | **Fast tests for internal/gatecli** | [`ts-gatecli`](design-ts-gatecli.md) | darn · solid | T17 |  |  | 1h<br>52m | gate, farm |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (0)
 
@@ -76,7 +76,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Probe a Codex session web call before a Codex web hook** | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  | 3h<br>3h | codex, claude |
+| R1 |  | **Probe a Codex session web call before a Codex web hook** | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  | 4h<br>4h | codex, claude |
 | R2 |  | **Trial: farm run time over the guest network against the home LAN**<br>• Two tier runs on the Septim farm from Neve over Tailscale, home Wi-Fi and phone hotspot, comparing transfer and wall time | [`septim-farm-trial`](design-septim-farm-trial.md) |  | 3d<br>22h | farm |
 
 ### Bugs (1)
@@ -90,7 +90,7 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Decision for ts-beamcli: In scope. The board entry's first How point asks for it, so the fixer builds it. The fixer names each decision the remaining tier1 tests drive that no tier0 row covers. Each one either moves into an I/O-free function in internal/beamcli, with rows in that package's tier0 table test, or the summary names why it needs a live rig. The summary's "tier0 layer was left as it is" bullet is replaced to match.** | [`ts-beamcli-ruling-8ce21e`](design-ts-beamcli-ruling-8ce21e.md) |  | 26m<br>26m |  |
-| E2 |  | **Decision for ts-battencli: In scope: the fixer splits HubSlots' leave-out rules (dobbyreads.go:170-203) into a pure function over the facts already read about each run (entry, state, lock, owner, parked judgment), pins them as tier0 table rows, and moves to tier0 any other hub-backed row whose assertions such a function carries. It runs no measurement call beyond the record's spent grants. The change description keeps its measured figures and states plainly that the 10 s tier1 target is not met.** | [`ts-battencli-ruling-294d31`](design-ts-battencli-ruling-294d31.md) |  | 16m<br>16m |  |
+| E2 |  | **Decision for ts-battencli: In scope: the fixer splits HubSlots' leave-out rules (dobbyreads.go:170-203) into a pure function over the facts already read about each run (entry, state, lock, owner, parked judgment), pins them as tier0 table rows, and moves to tier0 any other hub-backed row whose assertions such a function carries. It runs no measurement call beyond the record's spent grants. The change description keeps its measured figures and states plainly that the 10 s tier1 target is not met.** | [`ts-battencli-ruling-294d31`](design-ts-battencli-ruling-294d31.md) |  | 17m<br>17m |  |
 | E3 |  | **Decision for python-gate-plans: Accept the gap: no recorded JUnit file covers junitNamesTest's class, parametrized-id and other-module matching in this task, since recording one needs a real pytest run that lym sessions refuse.** | [`python-gate-plan-ruling-cf51e3`](design-python-gate-plan-ruling-cf51e3.md) |  | 2h<br>2h |  |
 
 ### Features (2)
