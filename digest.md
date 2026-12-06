@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T13:52:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T13:55:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 farm-setup-no-logon-task
@@ -945,9 +945,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:57 settle by ly:orch: decision add: Refuse only a hub that declares tiers but no tier0; a zero-tier hub keeps its lints-only path, because Refusing zero-tier hubs would undo a deliberate documented rule and touch many fixtures; the improved refusal text covers the zero-tier case's agents.
 - 12-05 14:55 run-start by ly:DOBBY: started the run's first pass
 - 12-05 14:20 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: body, issues, labels; merged B3 fix-step-gate-no-tier0-fallback into gate-test-refuses-without-tier0
-- 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: released, status draft → none
-- 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: profile none → light
-- 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: depends_on, handle B9 → T24, kind note → task, status none → draft
 
 ## farm-build-store-timing
 
@@ -995,9 +992,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:51 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 14:51 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: keep the diff's undo route. The board title names the defect as no role being able to commit or drop the leftover, and the Idea's first route is the row that made the edit settling it before it ends under its gate; Describe never commits because its commit would land after Code-Review unreviewed, so undoing the edit and naming the defect in the description keeps the task within the entry's goal. F1 and F3 were fixed by the round-1 fixer (NewUndoCleanGate with TestUndoCleanGate; test folded into TestDarnVerifyBudget); no BLOCKING finding is open and the live gate is green.
 - 12-05 14:31 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:52 board-write by ly:orch: changed T25 finalize-uncommitted-leftover: released, status draft → none
-- 12-05 13:52 board-write by ly:orch: changed T25 finalize-uncommitted-leftover: profile none → solid
-- 12-05 13:52 board-write by ly:orch: changed T25 finalize-uncommitted-leftover: depends_on, handle B3 → T25, kind note → task, status none → draft
 
 ## E1 finalize-uncommi-ruling-80cab0
 
@@ -1033,7 +1027,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## full-landing-rerun
 
 - 12-05 14:32 landing by ly:DOBBY: full-landing-rerun: landed as 8406f56d1eb3
-- 12-05 13:52 run-start by ly:DOBBY: started the run's first pass
 
 ## report-landed-extract-hangs
 
@@ -1042,10 +1035,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-05 14:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 14:24 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: accept the gap. Both slugs the board entry names are indexed and now list in 0.22 s and extract in 0.31 s, down from over two minutes; the tens of seconds an older derived slug still costs in the time join's board parse goes to a follow-up task. F2, F3 and F4 are fixed in fa3a72157 and 65d61e596; no BLOCKING finding is open and the live gate is green.
-- 12-05 13:54 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:52 board-write by ly:orch: changed T5 report-landed-extract-hangs: released, status draft → none
-- 12-05 13:52 board-write by ly:orch: changed T5 report-landed-extract-hangs: profile none → light
-- 12-05 13:52 board-write by ly:orch: changed T5 report-landed-extract-hangs: handle B7 → T5, kind note → task, status none → draft
 
 ## T9 language-table
 
@@ -1065,9 +1054,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:15 landing by ly:DOBBY: config-set-empty-string-quotes: landed as 94961d2fd4a4
 - 12-05 14:15 board-write by operator: removed T6 config-set-empty-string-quotes
 - 12-05 13:58 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:52 board-write by ly:orch: changed T6 config-set-empty-string-quotes: released, status draft → none
-- 12-05 13:52 board-write by ly:orch: changed T6 config-set-empty-string-quotes: profile none → light
-- 12-05 13:52 board-write by ly:orch: changed T6 config-set-empty-string-quotes: handle B8 → T6, kind note → task, status none → draft
 
 ## language-as-config
 
@@ -1076,22 +1062,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:04 board-write by operator: changed T1 language-as-config: status running · Raddle-File → done
 - 12-05 13:58 run-start by ly:DOBBY: started the run's first pass
 - 12-05 13:58 board-write by ly:orch: changed T1 language-as-config: released
-- 12-05 13:55 board-write by ly:orch: changed T1 language-as-config: handle S1 → T1, kind note → task, recipe none → raddle, released, because operator 2026-12-05: the language-as-config design goes in project python and is split before any more python work
-- 12-05 13:55 board-write by ly:orch: changed S1 language-as-config: project none → python
-- 12-05 13:54 landing by ly:DOBBY: language-as-config: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get language-as-config shows it
-- 12-05 13:54 board-write by operator: changed S1 language-as-config: handle T1 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-05 13:54 board-write by operator: changed T1 language-as-config: discussed, record_body_sha256
-- 12-05 13:52 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-05 13:52 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
 
 ## window-spawns-on-active-desktop
 
 - 12-05 13:58 landing by ly:DOBBY: window-spawns-on-active-desktop: landed as db283643e6e0
 - 12-05 13:58 board-write by operator: removed T14 window-spawns-on-active-desktop
-
-## full-tackler-arbiter
-
-- 12-05 13:52 landing by ly:DOBBY: full-tackler-arbiter: landed as 56a9546b350a
 
 ## Events with no entry
 
@@ -1141,5 +1116,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:59 board-write by operator: changed T21 python-plan-glyphs: depends_on; removed E2 quarry-v050-tagged; removed T25 finalize-uncommitted-leftover; removed T14 beam-start-kills-own-orch
 - 12-05 14:49 board-write by operator: changed T22 areacli-testarea-landing-flake: depends_on; changed T23 gateslot-kwinplace-landing-flake: depends_on; changed T13 farm-build-store-timing: depends_on; changed T3 farm-rerun-void-skips-build: depends_on; changed T24 gate-test-refuses-without-tier0: depends_on; changed T5 language-table-gate: depends_on; removed T2 gate-target-list-read-cost
 - 12-05 14:32 board-write by operator: changed T12 full-knock-off: depends_on; changed T25 finalize-uncommitted-leftover: depends_on; removed T10 full-landing-rerun; removed T1 shellguard-rm-rf-vs-rm-r
-- 12-05 13:52 board-write by operator: changed T10 full-landing-rerun: depends_on; changed T11 full-piecer: depends_on; changed T25 finalize-uncommitted-leftover: depends_on; removed T9 full-tackler-arbiter
 
