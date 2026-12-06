@@ -1,6 +1,6 @@
 # Go-kind literal exemptions still reached on a non-Go hub
 
-`go-kind-literal-reach` · Task · enhancement, parsers, gate, dotnet · starting · Worktree-Create
+`go-kind-literal-reach` · Task · enhancement, parsers, gate, dotnet · starting · Seed-Child
 
 Depends on: [`language-literal-sweep`](design-language-literal-sweep.md)
 
