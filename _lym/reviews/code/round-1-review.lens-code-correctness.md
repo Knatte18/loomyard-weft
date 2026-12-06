@@ -3,43 +3,50 @@ lens: code-correctness
 outcome: reported
 ```
 
-Task: the code-correctness lens. I ran each function and branch the diff adds or changes on a concrete input.
+Lens: code-correctness. For each function and branch the diff adds or changes, I ran one concrete case through the code.
 
-**Per function or branch: the case I ran, and the result**
-
-- **`hubgeom.NarrowedSession`, no `LYM_AREA_NARROWED`:** answers `("", false)`. Correct.
-- **`NarrowedSession`, mark set, strand `ly:pair-slug:darn`:** `agentname.Parse` takes its 3-part branch, Slug is `pair-slug`, so it answers `("pair-slug", true)`. Correct.
-- **`NarrowedSession`, mark set, strand `no-name`:** Parse returns an error, so it answers `("", true)`. Correct. In practice this case cannot happen: `areaengine.NarrowsToPair` already refuses a name that does not parse before any session narrows.
-- **`NarrowedSession`, mark set, strand `ly:orch`:** 2-part name, so it answers `("", true)`. Correct as written, and in practice this case cannot happen either: an orch or prime session never narrows.
-- **`RefuseHubDaemonFromNarrowedSession`:** answers nil when not narrowed. When narrowed it answers an error naming the daemon and a way forward. Correct.
-- **`RefuseSpawnOutsideArea` through creel `spawnDaemon` and dobby `Spawn`:** the narrowed refusal still runs first. creel wraps it as `creel: hubgeom: …hub-wide daemon…; way forward: …`, and nothing starts. Correct.
-- **`startFarmListener`, narrowed:** it refuses before `MkdirAll` and before taking the lock, so no state is left behind. Correct.
-- **`ensureFarmListener`, narrowed, listener live:** `readListener` reads under `Bolt/.lym/farm`. That directory is readable, because the narrowed ruleset grants the whole Bolt checkout (`areaengine/session.go:117`). It answers nil and nothing is refused. Correct.
-- **Same call, narrowed, no listener live:** refused. In `run.go:211-212` this prints "cannot start the farm listener, so the tiers run on this machine: …" and the tiers fall back to this machine. Correct.
-- **Same refusal in `lym gate farm pair` (`pair.go:261-262`):** the message carries two ways forward, and the last one is wrong. See finding 1.
-- **Same refusal in `lym gate farm start` (`farmssh.go:327-328`, through `farmssh.go:463`):** same two-ways-forward problem. See finding 1.
-- **`starter.start`, narrowed with slug `pair-slug`, own pair target (Slug `pair-slug`, Pair true):** the check passes and the normal start conditions are read. Correct.
-- **`starter.start`, narrowed, another pair, or board / landing / prime:** answers `false, nil` before any read. With ifAhead set, no ledger entry is written; the dobby's tick recomputes whether the target is ahead and writes the entry. Correct.
-- **`starter.start`, narrowed with empty slug, pair target with Slug `x`:** `x != ""`, so nothing starts. Correct.
-- **Own pair's pusher started from a narrowed session:** its lock (`Bolt/.lym/pusher`), its runproc dir (`Bolt/.lym/runproc`) and its records worktree all lie in the narrowed grant. Correct.
-- **`hubPeersDeps.readPeer`, narrowed:** each peer gets a single `unreadable` entry and no other fields. The `rows` dependency ignores its own errors, and `parentCommits` reads only the caller's own pair. Correct.
-- **`hubPeersDeps.readRecord`, narrowed:** answers the error. `peers show` refuses with "read the &lt;record&gt; of "&lt;slug&gt;": pair: this session is narrowed…; way forward: ask a session…; way forward: "lym loom peers" lists the in-flight peers". It is correct, but carries two ways forward. See finding 2.
+**Cases run**
+- `hubgeom.NarrowedSession`:
+  - No narrowed mark answers `("", false)`. Correct.
+  - Mark `1` with strand `ly:pair-slug:darn` answers `("pair-slug", true)`. Correct.
+  - Mark set with the strand unset or unparsable: `agentname.Parse` fails and the function answers `("", true)`. Correct as documented.
+  - Mark set with a two-segment strand such as `ly:orch` answers `("", true)`. Correct: `hubWideRoles` never narrows such a session, so this case does not occur.
+- `hubgeom.RefuseHubDaemonFromNarrowedSession`: not narrowed answers nil; narrowed answers an error that names the daemon and a way forward. Correct.
+- `hubgeom.RefuseSpawnOutsideArea`: a narrowed session is refused before any area read; otherwise the flow is unchanged. The creel spawn wraps the refusal as `creel: hubgeom: …`. Correct.
+- `gatecli.startFarmListener`: a narrowed session is refused before `MkdirAll` and before the start lock, so nothing is written.
+  - The `run.go:211` caller prints the cause and runs the tiers locally. Correct.
+  - The `startFarmOverSSH` caller appends `way forward: re-run the same command`, which would mislead. It cannot be reached, because `runFarmStart` refuses first. No finding.
+- `gatecli.runFarmPair`: a narrowed session is refused before resolving the working directory, before any config read and before any write. Correct.
+- `gatecli.runFarmStart`: a narrowed session is refused after the config read, whether or not a listener is live. **Finding 2.**
+- `runpusher.starter.start`:
+  - Narrowed with slug `pair-slug`: the own pair proceeds; another pair, the board, the prime and the landing target answer `(false, nil)` without reading anything. Correct as documented.
+  - Narrowed with an empty slug: no target starts, not even the own pair. This matches the summary's stated intent.
+  - Not narrowed: the flow is unchanged.
+- `tendercli` `PushPair` and `PushPrimeRecords`: a narrowed session returns `ErrSpawnSkipped` for another pair and for the prime records. Correct in isolation, but the step before it in the lift runs first. **Finding 1.**
+- `tenderengine.recordSpawn`: `ErrSpawnSkipped` records nothing, nil records the spawn, any other error records a failure. Correct.
+- `loomcli` `readPeer`, narrowed: answers one `unreadable` reason and leaves the other fields empty. The list verb fills the empty slices. Correct.
+- `loomcli` `readRecord`, narrowed: answers `errPeersNarrowed`, and `peersShowVerb` refuses with that reason and its single way forward. Correct.
+- `loomcli` `rows`, narrowed: the stat or resolve of another pair fails silently and the peer is treated as nil, so the board recipe is used. No raw error appears. Correct.
+- `loomcli` `parentCommits`: reads only the caller's own pair. Correct.
 
 **Findings**
 
-1. LOW, class `design`, `internal/gatecli/pair.go:261-262` and `internal/gatecli/farmssh.go:327-328`.
-   - **Summary:** in `lym gate farm pair` and `lym gate farm start`, the narrowed refusal from `startFarmListener` is wrapped as `start the farm listener: %v; way forward: re-run the same command`. The printed message therefore ends with a second way forward telling the user to re-run the same command, which would be refused again the same way. That contradicts the refusal's own way forward ("start it from a session that keeps the area's domain").
-   - **Context:** the change description claims these two verbs "refuse with the way forward".
-   - **Evidence:** `pair.go:262`, `farmssh.go:328`, and `hubgeom/areaboot.go` `RefuseHubDaemonFromNarrowedSession`.
-2. NIT, class `consistency`, `internal/loomcli/peers.go`, the show verb's `refuse` at line 212 together with `peersNarrowedReason`.
-   - **Summary:** `peers show` from a narrowed session prints two ways forward. The second one, "lym loom peers lists the in-flight peers", points at a verb that, from this session, lists every peer only as unreadable.
-   - **Evidence:** `peers.go:210-213` and `peers.go:56-58`.
+1. **MEDIUM, design. `internal/tendercli/deps.go:141-150` together with `internal/tenderengine/resume.go` `pairsToPush`.** A lift from a narrowed session still lists every other pair as a spawn failure.
+   - `pairsToPush` calls `deps.PushOwed(slug)` for each uncovered pair before `PushPair` is ever reached.
+   - `PushOwed` is `fabricengine.RunCommitsAhead(pairLocations[slug])` (`internal/fabricengine/snapshotpushowed.go:139`). It reads the other pair's worktree and git state, which the narrowed domain does not grant.
+   - The read fails, and each other pair goes into `SpawnFailed` as "reading what the pair owes failed: …". That is exactly the result the `ErrSpawnSkipped` change was meant to prevent.
+   - Fix: apply the narrowed skip before the owed read, in `PushOwed` or in `pairsToPush`'s candidate list.
 
-Throwaway repositories created: none.
+2. **MEDIUM, design. `internal/gatecli/farmssh.go:447`.** `runFarmStart` refuses every narrowed session, even when the listener is live and no listener start is needed.
+   - From a narrowed session's gate call with a live listener and no farm connected, `farmStartDue` holds. `startFarmInBackground` (`farmssh.go:504-550`) then touches the start stamp and spawns a detached `lym gate farm start`.
+   - The child inherits `LYM_AREA_NARROWED` and refuses at line 447.
+   - The farm's server is never started over SSH, and the fresh stamp suppresses every other gate call's background start, the prime's included, for `farmStartRetry`.
+   - Before this change, that SSH start ran, and it starts no hub daemon while the listener is live. `startFarmListener` already refuses the listener start on its own.
+   - Fix: drop the unconditional refusal in `runFarmStart` and leave the refusal to `startFarmListener`, or skip `startFarmInBackground` in a narrowed session before it writes the stamp.
+   - Caveat: this assumes the narrowed domain can write the hub scratch directory where the farm files live (`gatecli/farm.go:322`, `HubScratchDir`). If it cannot, the stamp write fails and the start is only logged.
 
-Tool calls:
-1. One Bash call that read four things my context lacked:
-   - `pair.go:255-270`, how `lym gate farm pair` wraps a listener start error;
-   - the callers of `startFarmOverSSH` and `startFarmInBackground`, the farm start paths beyond `ensureFarmListener`;
-   - `farmPaths` and `readListener`, to tell whether a narrowed session can read the listener's record;
-   - the `FarmDir` grant and the 3-part branch of `agentname.Parse`, which the slug derivation relies on.
+**Tool calls**
+- Read `farmssh.go` lines 480–560 and `farmStartDue`. My context held only the start of `startFarmInBackground`, and I needed what it spawns and how it throttles.
+- Read `gatecli/farm.go` `farmPaths` and `fabricengine/snapshotpushowed.go` `RunCommitsAhead`. I needed where the farm stamp lives and what the lift's owed read touches; neither was in the manifest.
+
+I created no throwaway repositories.

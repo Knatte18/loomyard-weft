@@ -3,27 +3,26 @@ lens: code-tests
 outcome: reported
 ```
 
-Lens code-tests: for each critical behaviour the diff adds, I looked for the test that would fail if it broke.
+Task: code-tests lens. I listed each critical behaviour the diff adds or fixes and the test that pins it, and checked the new tests for redundancy and weak assertions.
 
-**Per critical behaviour, the test that pins it:**
-- **Creel and dobby refusal from a narrowed session** (`RefuseSpawnOutsideArea` calls `RefuseHubDaemonFromNarrowedSession` first): no test. `TestNarrowedSession` (`internal/hubgeom/areaboot_test.go:17`) tests the refusal function directly, but no test sets `LYM_AREA_NARROWED` and calls `RefuseSpawnOutsideArea`. At the review base no test reached the inline check either. This guards something critical: a creel daemon started in a narrowed domain breaks delivery to every pane until the hub restarts.
-- **`NarrowedSession` result and the refusal's yes/no** (no mark, a task session, a name that does not parse): `TestNarrowedSession`, three rows. The expected values are literals, so the test is not tautological.
-- **Pusher start from a narrowed session** (own pair only; never another pair, the board or the prime): `TestStart` rows `ANarrowedSessionStartsItsOwnPair`, `...ReadsNothingForAnotherPair`, `...ReadsNothingForTheBoard` (ifAhead, so the ledger write is skipped too) and `...ReadsNothingForThePrime` (`internal/runpusher/start_test.go:142-157`). Covered. A pusher started for another target would hold its lock and push nothing, which is critical, and these rows pin it.
-- **Farm listener refusal in `startFarmListener`** and its fallback to local tiers (`run.go:211`): no test. This is one refusal with no data-loss or record-corruption break (the gate call runs its tiers locally either way), so it is not critical under the rubric. No finding.
-- **Narrowed branches in peers `readPeer` and `readRecord`**: no test (`TestHubPeersDeps_OverRealHub` sets no narrowed env). The verb is a read-only report, so this is not critical. No finding.
+**Critical behaviours and the tests that pin them**
 
-**Redundancy:** none. Each new case is a row in the existing broad `TestStart` table. `TestNarrowedSession` is one table test covering a behaviour no existing test covers; `TestSwitchOnWithoutAreaFileRefusesBootAndSpawn` pins the missing-area-file refusal, which is a different behaviour.
+1. A narrowed session's pusher start (`runpusher.starter.start`) skips other pairs, the board and the prime, and still starts its own pair's pusher. Pinned by the new `TestStart` rows in `internal/runpusher/start_test.go`: `ANarrowedSessionStartsItsOwnPair`, `...ReadsNothingForAnotherPair`, `...ForTheBoard` and `...ForThePrime`. No row covers the landing target, but it takes the same `!t.Pair` branch, so that is no finding.
+2. `NarrowedSession` and `RefuseHubDaemonFromNarrowedSession` are pinned by `TestNarrowedSession` (`internal/hubgeom/areaboot_test.go`) for three cases: no mark, a parsed strand and an unparsed strand.
+3. `RefuseSpawnOutsideArea` still refuses a narrowed session first, which is the creel and dobby guard. `TestNarrowedSession` covers it with a weak assertion (finding 2). The base had no test of this refusal.
+4. `recordSpawn` drops `ErrSpawnSkipped`. Pinned by the new `TestResume` case "a push the seam skips on purpose…" (`internal/tenderengine/resume_test.go`), which checks against an independent literal.
+5. The tendercli `PushPair` and `PushPrimeRecords` narrowed skip (`internal/tendercli/deps.go:143-155`). No test (finding 1).
+6. The farm listener refusal in `startFarmListener`, `runFarmPair` and `runFarmStart`, and the gate call falling back to local tiers. No test. This is a refusal wired to the tested shared check, and a break fails a gate run rather than landing wrong code, so it is no finding.
+7. The `lym loom peers` and `peers show` narrowed branches. No test. These are a listing reason and a refusal, not critical, so no finding.
 
-**Findings:**
-1. **MEDIUM, design.** Location: `internal/hubgeom/areaboot.go:84-87` (`RefuseSpawnOutsideArea`). No test would catch a lost wiring of the narrowed-session refusal into `RefuseSpawnOutsideArea`, the check that keeps creel and dobby daemons from starting in one pair's domain. Evidence:
-   - `internal/hubgeom/areaboot_test.go:17-47` calls only `NarrowedSession` and `RefuseHubDaemonFromNarrowedSession`.
-   - `internal/hubgeom/areaboot_linux_test.go` calls `RefuseSpawnOutsideArea` only with no narrowed mark.
-   - A grep of `*_test.go` for `SessionNarrowedEnv` / `LYM_AREA_NARROWED` matches only the two new test files.
+**Findings**
 
-   Fix: add to `TestNarrowedSession` an assertion that `RefuseSpawnOutsideArea(t.TempDir())` refuses exactly when `wantNarrowed`. This needs no hub fixture, because the narrowed check runs before any area read.
+1. **MEDIUM, design.** `internal/tendercli/deps.go:142-156`: the lift's narrowed-session skip of another pair's push and of the prime records push has no test that would catch its break. A narrowed session's lift would then spawn another target's pusher in the narrowed domain. That pusher takes the target's lock and cannot push, so the target's commits stay off origin. The analogous `runpusher` guard is pinned by the `TestStart` rows, but these closures go through `fabricengine.SpawnPairPush` and `SpawnStatusPush` directly, and no test in `internal/tendercli` (searched for `PushPair` and `PushPrimeRecords`) or `internal/tenderengine` drives them with the narrowed variable set.
+2. **LOW, design.** `internal/hubgeom/areaboot_test.go:47-51`: the `RefuseSpawnOutsideArea` assertion checks only that the error contains `way forward:`. Without the narrowed check, `RefuseSpawnOutsideArea(t.TempDir())` falls through to `areaStanding`. In a hermetic environment without HOME or XDG_CONFIG_HOME, that returns "…way forward: set HOME or XDG_CONFIG_HOME" (`areaboot.go`, `areaStanding`), so the test could pass with the narrowed-first refusal removed. Fix: assert the narrowed wording, for example that the message contains "narrowed to its own pair", or compare it to `RefuseHubDaemonFromNarrowedSession("hub-wide daemon")`'s text.
+3. **NIT, consistency.** `internal/runpusher/start_test.go`, the rows `ANarrowedSessionReadsNothingForThePrime` and `ANarrowedSessionReadsNothingForTheBoard`: both pin the same `!t.Pair` branch. The board row also covers `ifAhead`, with no ledger read or write, so the prime row adds nothing. Drop the prime row.
+4. **NIT, consistency.** `internal/hubgeom/areaboot_test.go:3`: the test is in `package hubgeom` but reaches only exported symbols. The external `hubgeom_test` package is the convention when the public surface suffices.
 
-**Tool calls:**
-1. Grepped the test files for the narrowed env, the peers reason and the farm listener starters, to find tests outside the manifest that reach the new branches.
-2. Grepped the base commit's tests for the narrowed env and read the head of `peers_integration_test.go`, to check whether the refusal had a test before and whether the peers integration test reaches the narrowed branch.
+Tool calls:
+1. `start_test.go` target slugs, base-commit tests naming the narrowed variable, and tendercli tests of `PushPair`/`PushPrimeRecords`. My context lacked the fixture's slug, whether the base had a narrowed test, and whether tendercli has one.
 
 I created no throwaway repositories.
