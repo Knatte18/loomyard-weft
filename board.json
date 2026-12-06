@@ -372,7 +372,7 @@
       "isolated": false,
       "brief": "TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain fails: allowlist entry internal/shortcutcli.Load matches nothing",
       "body": "## Seen (tidy, 2026-12-06)\n\n`lym gate test --gate upkeep` fails in guard tier1:\n\n```\ngithub.com/Knatte18/loomyard/cmd/lym TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain:\n  cmd/lym/testonlycode_linux_test.go:100: stale allowlist entry \"internal/shortcutcli.Load\" matched nothing; remove it\n```\n\nLikely cause: `area-boot-on-lyt` (b3486264d) changed `shortcutcli.Mount` to take a predicate, so `Load` is now reached from a main or is gone.\nThe fix is to remove the entry from the allowlist in `cmd/lym/testonlycode_linux_test.go`.\n",
-      "status": "starting · Seed-Child",
+      "status": "starting · Seed-IDE",
       "created": "2026-12-06T17:18:44Z",
       "revised": "2026-12-06T17:18:44Z",
       "released": "2026-12-06T17:19:06Z",
