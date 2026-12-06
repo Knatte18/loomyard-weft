@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "f9e47e0ab93658b5a03edfd6eac30122ee9a94b2",
+  "added_decisions": [
+    {
+      "title": "A reset five-hour window lifts the fallback cap; lym takes no reading itself",
+      "digest": "f89a3013c6fe0ce9f61496b1a953b6c925e0371b1b48944a563310d0e7f2a83b"
+    }
+  ]
+}
