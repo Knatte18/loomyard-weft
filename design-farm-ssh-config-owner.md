@@ -2,6 +2,8 @@
 
 `farm-ssh-config-owner` · Task · bug, farm, gate
 
+Depends on: [`gate-call-fixed-cost`](design-gate-call-fixed-cost.md)
+
 ## Seen (orch, 2026-12-06)
 
 - On the farm septim, `TestFarmPair` (`internal/gatecli/pair_integration_linux_test.go`) fails: `ssh -G` exits 255 with
