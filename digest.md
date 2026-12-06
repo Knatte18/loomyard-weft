@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:33:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:34:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-boardengine
@@ -1107,6 +1107,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-06 14:34 board-write by operator: changed T17 gate-call-fixed-cost: depends_on; removed T3 area-session-daemon-domain
 - 12-06 14:26 board-write by operator: changed T17 gate-call-fixed-cost: depends_on; removed T6 farm-start-sends-build
 - 12-06 14:16 board-write by operator: changed T17 gate-call-fixed-cost: depends_on; removed T4 farm-setup-no-logon-task
 - 12-06 14:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `python-gate-plan-ruling-cf51e3`, `python-farm-roundtrip-test`; notes waiting: `orch-resume-carryover`; notes gone: none, because E3 and F2 both need a session where Python is allowed (shuttle.deny_python false), which a darn run cannot have, so each got a triage_skip. B1 is a group of one that is new, not due, so it waits for a later line.
