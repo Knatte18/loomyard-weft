@@ -1,0 +1,17 @@
+{
+  "slug": "ts-loomcli",
+  "handle": "T8",
+  "title": "Fast tests for internal/loomcli",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "7a25dac7151686e8b597ca6cea19620307b3f7be",
+  "landing_time": "2026-12-06T15:49:27Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
