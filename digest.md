@@ -1,17 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T16:49:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T16:49:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 autonomy-answerer
+
+- 12-06 16:49 board-write by ly:orch: merged E2 autonomy-orch-prompt into autonomy-answerer
+- 12-06 16:49 board-write by ly:orch: changed T6 autonomy-answerer: body, labels, profile light → solid, record_body_sha256, title; replaced the decision record of T6 autonomy-answerer
+- 12-06 15:35 board-write by ly:orch: changed T6 autonomy-answerer: released, status draft → none
 
 ## E2 autonomy-orch-prompt
 
 - 12-06 16:49 board-write by ly:orch: changed E2 autonomy-orch-prompt: handle T9 → E2, kind task → note
 - 12-06 15:35 board-write by ly:orch: changed T9 autonomy-orch-prompt: released, status draft → none
-
-## T6 autonomy-answerer
-
-- 12-06 16:49 board-write by ly:orch: changed T6 autonomy-answerer: body, labels, profile light → solid, record_body_sha256, title; replaced the decision record of T6 autonomy-answerer
-- 12-06 15:35 board-write by ly:orch: changed T6 autonomy-answerer: released, status draft → none
 
 ## area-boot-on-lyt
 
