@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated at cause decision on one finding, F4: which tier TestUsageEndpoint_Contract takes.\nThe board entry and the decision record do not settle it, the task's scope is closed, and rulings are open at full,\nso I ruled it. The round holds no BLOCKING finding and no refusal; it is round 1, below the hard cap.\nRuling: keep tier3 (option a). PATTERN-test-speed makes tier4 the network-and-GitHub tier that Finalize runs\nautomatically over every landing reaching the package. This test instead spends the operator's real Claude login\nagainst an undocumented beta endpoint, whose stability the board entry asks to weigh. Running it at every landing\nthat reaches claudeengine would send the token routinely and let an endpoint outage or change block landings.\nLike a tier3 session, running it is the operator's call. The file header already says it is run by hand; the fixer\nadds one sentence to the test's doc comment saying why it takes tier3.\nThe judge's verdict was CONTINUE, and the round-1 fixer's fixes (F1's lock path above all) have not been reviewed yet,\nso a continue with F4 in scope is right rather than an accept.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue account-reading-self-taken --in-scope F4 --why \"Arbiter ruling on F4: keep TestUsageEndpoint_Contract at tier3 (option a) and add one doc-comment sentence saying it takes tier3 because it spends the operator's real Claude login against an undocumented beta endpoint, so running it is the operator's call; tier4 is the GitHub network tier Finalize runs automatically, and an unstable endpoint must not gate landings. Continue so round 2 reviews the round-1 fixes (F1 lock path among them) and the F4 sentence.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/account-reading-self-taken/_lym/shed/account-reading-self-taken/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/account-reading-self-taken/_lym/shed/account-reading-self-taken/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step account-reading-self-taken --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F4",
+      "call": "Keep TestUsageEndpoint_Contract at tier3 and add one sentence to its doc comment saying it takes tier3 because it spends a real Claude login against an undocumented endpoint, so running it is the operator's call, like a desktop session."
+    }
+  ]
+}
