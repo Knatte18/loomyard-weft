@@ -290,7 +290,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (orch, 2026-12-06)\n\n- On septim, `lym gate farm start` kept starting the installed `/var/lib/lymfarm/lymfarm` of 2026-12-05 21:25 (build 4d34a72b),\n  whose start probe fails as the farm user with `fork/exec ... operation not permitted`.\n  The hub's newest build (88a6a4cf, 2026-12-06 14:54) passed `--probe` there as the farm user, exit 0.\n  The farm takes a new build only through the update path of a server that has dialled, and a server whose probe fails never dials,\n  so a fixed build never reached the farm until the orch copied it in by hand; the farm then connected with 3 slots.\n- `_bolt/.lym/farm/lymfarm-bin/` holds every farm build the hub ever made, about 150 files of 11 MB each (1.7 GB), never pruned.\n\n## Decision (orch under full autonomy, 2026-12-06)\n\n- `lym gate farm start` sends the caller's farm build to the farm machine before it starts the server,\n  when the installed build differs and is not one the farm refused for this caller's build,\n  so a farm whose installed build fails its probe takes a fixed build without a hand step.\n- The hub keeps only the farm builds still in use (the current one and any a connected farm runs) and removes the rest.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-06T13:55:17Z",
       "revised": "2026-12-06T13:55:17Z",
       "released": "2026-12-06T13:55:18Z",
