@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T16:05:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T16:05:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 review-cites-missing-test-times
+
+- 12-06 16:05 board-write by ly:orch: changed T8 review-cites-missing-test-times: handle B1 → T8, kind note → task, status none → draft
+- 12-06 16:05 board-write by ly:orch: changed B1 review-cites-missing-test-times: profile none → light
 
 ## orch-resume-carryover
 
@@ -20,10 +25,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:50 board-write by ly:orch: changed T8 planholdwrite-dead-code: released, status draft → none
 - 12-06 15:50 board-write by ly:orch: changed T8 planholdwrite-dead-code: profile none → light
 - 12-06 15:50 board-write by ly:orch: changed T8 planholdwrite-dead-code: handle E6 → T8, kind note → task, status none → draft
-
-## B1 review-cites-missing-test-times
-
-- 12-06 16:05 board-write by ly:orch: changed B1 review-cites-missing-test-times: profile none → light
 
 ## E3 ts-reed-ruling-6fdacb
 
