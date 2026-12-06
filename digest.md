@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:50:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:50:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-loomcli
+
+- 12-06 15:50 landing by ly:DOBBY: ts-loomcli: landed as 7a25dac71516
+- 12-06 15:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-06 15:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-06 15:31 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 converged with no BLOCKING finding and a green live gate. Arbiter ruling on decision finding F1 (carries round 1's F7): the measured after-figures (tier1 30.9 s and 49.3 s, tier2 53.2 s and 47.6 s, against 47.9-110.1 s and 78.2-140.0 s before) are accepted as the task's result; the missed 15 s tier1 and 30 s tier2 targets are a gap left to a new task, so F1 leaves the fixer no work. F2 (consistency, MEDIUM, non-gating) was fixed in 2e93675d7 except the reed-session loosened check, which passes as unconverged.
+- 12-06 15:21 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-06 15:21 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-06 15:21 settle by arbiter: circling continue: Code-Bouncer round 1, because Round 1's fixer committed fixes for F1-F6 and F8-F19 (F1's dedicated test deleted in 285c5da7a), and the ledger still holds BLOCKING F1 open, so round 2 re-reviews them. Arbiter ruling on decision finding F7: the measured after-figures are accepted as the task's result; the missed 15 s tier1 and 30 s tier2 targets are a gap left to a new task, so F7 leaves the fixer no work.
+- 12-06 14:39 settle by ly:orch: decision add: Fix-up gate calls granted, because The rewrite must be green before its times mean anything; the calls are bounded.
+- 12-06 14:10 settle by ly:orch: decision add: Before and after measurement calls granted, because The task body asks for before and after times with two runs each; the calls are bounded and stay local so farm load does not skew them.
+- 12-06 14:07 run-start by ly:DOBBY: started the run's first pass
+- 12-06 14:07 board-write by ly:orch: changed T8 ts-loomcli: released, status draft → none
+- 12-06 14:06 board-write by ly:orch: created T8 ts-loomcli (task)
 
 ## ts-scenario-splits
 
@@ -87,20 +102,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:27 board-write by ly:orch: changed T15 ts-configsync: body
 - 12-06 14:07 board-write by ly:orch: changed T15 ts-configsync: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: created T15 ts-configsync (task)
-
-## ts-loomcli
-
-- 12-06 15:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 15:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-06 15:31 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 converged with no BLOCKING finding and a green live gate. Arbiter ruling on decision finding F1 (carries round 1's F7): the measured after-figures (tier1 30.9 s and 49.3 s, tier2 53.2 s and 47.6 s, against 47.9-110.1 s and 78.2-140.0 s before) are accepted as the task's result; the missed 15 s tier1 and 30 s tier2 targets are a gap left to a new task, so F1 leaves the fixer no work. F2 (consistency, MEDIUM, non-gating) was fixed in 2e93675d7 except the reed-session loosened check, which passes as unconverged.
-- 12-06 15:21 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 15:21 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 15:21 settle by arbiter: circling continue: Code-Bouncer round 1, because Round 1's fixer committed fixes for F1-F6 and F8-F19 (F1's dedicated test deleted in 285c5da7a), and the ledger still holds BLOCKING F1 open, so round 2 re-reviews them. Arbiter ruling on decision finding F7: the measured after-figures are accepted as the task's result; the missed 15 s tier1 and 30 s tier2 targets are a gap left to a new task, so F7 leaves the fixer no work.
-- 12-06 14:39 settle by ly:orch: decision add: Fix-up gate calls granted, because The rewrite must be green before its times mean anything; the calls are bounded.
-- 12-06 14:10 settle by ly:orch: decision add: Before and after measurement calls granted, because The task body asks for before and after times with two runs each; the calls are bounded and stay local so farm load does not skew them.
-- 12-06 14:07 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:07 board-write by ly:orch: changed T8 ts-loomcli: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T8 ts-loomcli (task)
 
 ## E4 ts-loomcli-ruling-b18aaa
 

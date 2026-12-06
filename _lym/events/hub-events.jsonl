@@ -2254,3 +2254,4 @@
 {"time":"2026-12-06T15:47:37.240715882Z","id":"4066bf86d6ff94a3","machine":"neve","actor":"ly:DOBBY","slug":"ts-scenario-splits","kind":"landing","what":"ts-scenario-splits: landed as 2aa18c23a978","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-06T15:50:01.786350551Z","id":"59d17666fe9c82c6","machine":"neve","actor":"operator","kind":"board-write","what":"changed T3 ts-remeasure: depends_on; removed T8 ts-loomcli","why":""}
 {"time":"2026-12-06T15:50:03.95199503Z","id":"349ae3e6377ac0bf","machine":"neve","actor":"ly:board-tidy","handle":"E6","slug":"planholdwrite-dead-code","kind":"board-write","what":"created E6 planholdwrite-dead-code (note)","why":""}
+{"time":"2026-12-06T15:50:05.914045305Z","id":"58d4391f139dc99f","machine":"neve","actor":"ly:DOBBY","slug":"ts-loomcli","kind":"landing","what":"ts-loomcli: landed as 7a25dac71516","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
