@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T18:41:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T18:44:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-gatecli-nonfarm
+
+- 12-06 18:44 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-06 18:34 run-start by ly:DOBBY: started the run's first pass
+- 12-06 18:27 board-write by ly:orch: changed T2 ts-gatecli-nonfarm: released, status draft → none
+- 12-06 18:27 board-write by ly:orch: created T2 ts-gatecli-nonfarm (task)
 
 ## arbiter-rulings-off-board
 
@@ -33,12 +40,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:07 board-write by ly:orch: changed T7 ts-gatecli: released, status draft → none
 - 12-06 14:07 board-write by ly:orch: changed T7 ts-gatecli: depends_on
 - 12-06 14:06 board-write by ly:orch: created T7 ts-gatecli (task)
-
-## ts-gatecli-nonfarm
-
-- 12-06 18:34 run-start by ly:DOBBY: started the run's first pass
-- 12-06 18:27 board-write by ly:orch: changed T2 ts-gatecli-nonfarm: released, status draft → none
-- 12-06 18:27 board-write by ly:orch: created T2 ts-gatecli-nonfarm (task)
 
 ## T3 ts-remeasure
 
@@ -1040,11 +1041,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## triage-strand-guard
 
 - 12-05 18:57 landing by ly:DOBBY: triage-strand-guard: landed as 45541eb6a845
-
-## tmuxrec-session-ends-flake
-
-- 12-05 18:42 landing by ly:DOBBY: tmuxrec-session-ends-flake: landed as 37e8864aa524
-- 12-05 18:42 board-write by operator: removed T3 tmuxrec-session-ends-flake
 
 ## Events with no entry
 
