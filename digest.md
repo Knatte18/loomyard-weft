@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:42:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:43:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E1 account-reading-ruling-bc55c7
+
+- 12-06 14:43 board-write by ly:orch: removed E1 account-reading-ruling-bc55c7
+- 12-06 14:08 board-write by operator: created E1 account-reading-ruling-bc55c7 (note)
 
 ## account-reading-self-taken
 
@@ -144,10 +149,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:12 board-write by ly:orch: changed T18 farm-ssh-config-owner: handle B2 → T18, kind note → task, status none → draft
 - 12-06 14:12 board-write by ly:orch: changed B2 farm-ssh-config-owner: body
 - 12-06 14:06 board-write by ly:orch: created B2 farm-ssh-config-owner (note)
-
-## E1 account-reading-ruling-bc55c7
-
-- 12-06 14:08 board-write by operator: created E1 account-reading-ruling-bc55c7 (note)
 
 ## P3 test-speed
 
