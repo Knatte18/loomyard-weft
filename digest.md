@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T17:05:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T17:05:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T9 gate-cost-post-landing-measure
 
+- 12-06 17:05 board-write by ly:orch: changed T9 gate-cost-post-landing-measure: released, status draft → none
 - 12-06 17:05 board-write by ly:orch: changed T9 gate-cost-post-landing-measure: labels, profile none → light
 - 12-06 17:05 board-write by ly:orch: changed T9 gate-cost-post-landing-measure: handle E2 → T9, kind note → task, status none → draft
 
