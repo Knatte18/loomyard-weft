@@ -90,7 +90,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **HEDDLE.md shows an entry that reaches several files once, naming each file**<br>• an agents-file entry looks duplicated in the overview | [`heddle-md-entry-once`](design-heddle-md-entry-once.md) | darn · light | starting · Open-Window | neve |  | 26m<br>26m | heddle |
+| T12 | **HEDDLE.md shows an entry that reaches several files once, naming each file**<br>• an agents-file entry looks duplicated in the overview | [`heddle-md-entry-once`](design-heddle-md-entry-once.md) | darn · light | starting · Open-IDE | neve |  | 26m<br>26m | heddle |
 | T16 | **The orch role reaches half its start bytes: request pointers only where a run sets the key** | [`orch-role-cut-further`](design-orch-role-cut-further.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 13h<br>13h | orch, heddle |
 
 ### Layer A (1)
