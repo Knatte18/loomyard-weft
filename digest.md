@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T17:19:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T17:19:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 testonly-stale-shortcut-load
+## testonly-stale-shortcut-load
 
+- 12-06 17:19 run-start by ly:DOBBY: started the run's first pass
 - 12-06 17:19 board-write by ly:orch: changed T2 testonly-stale-shortcut-load: released, status draft → none
 - 12-06 17:19 board-write by ly:orch: changed T2 testonly-stale-shortcut-load: profile none → speed
 - 12-06 17:19 board-write by ly:orch: changed T2 testonly-stale-shortcut-load: handle B1 → T2, kind note → task, status none → draft
