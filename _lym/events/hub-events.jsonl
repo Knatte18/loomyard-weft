@@ -2324,3 +2324,4 @@
 {"time":"2026-12-06T17:04:19.471460781Z","id":"e6c21ee09b85fd5f","machine":"neve","actor":"arbiter","slug":"python-real-pytest","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-06T17:04:19.571924546Z","id":"cf122f3195f1fb72","machine":"neve","actor":"operator","handle":"E1","slug":"python-real-pyte-ruling-cfc173","kind":"board-write","what":"created E1 python-real-pyte-ruling-cfc173 (note)","why":""}
 {"time":"2026-12-06T17:04:19.634449992Z","id":"d9b1979c6718b7d5","machine":"neve","actor":"arbiter","slug":"python-real-pytest","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
+{"time":"2026-12-06T17:04:33.088609001Z","id":"168272eba105f9c5","machine":"neve","actor":"ly:orch","handle":"T8","slug":"area-usage-other-hubs","kind":"board-write","what":"created T8 area-usage-other-hubs (task)","why":""}

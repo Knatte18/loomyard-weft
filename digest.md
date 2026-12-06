@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T17:04:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T17:04:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 area-usage-other-hubs
+
+- 12-06 17:04 board-write by ly:orch: created T8 area-usage-other-hubs (task)
 
 ## python-real-pytest
 
@@ -1100,10 +1104,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## orch-exit-stops-or-relaunches
 
 - 12-05 17:11 landing by ly:DOBBY: orch-exit-stops-or-relaunches: landed as bb45fc229a30
-
-## area-window-placement-off
-
-- 12-05 17:04 landing by ly:DOBBY: area-window-placement-off: landed as 0dc6d51c8590
 
 ## Events with no entry
 
