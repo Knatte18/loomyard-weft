@@ -1,6 +1,6 @@
 # Runs overview shows the Weaver batches: cards, time and tokens
 
-`overview-weave-batches` · Task · enhancement, batten, weaver, webster · running · Darn-Write
+`overview-weave-batches` · Task · enhancement, batten, weaver, webster · running · Code-Bouncer
 
 ## Operator request (2026-12-06)
 
