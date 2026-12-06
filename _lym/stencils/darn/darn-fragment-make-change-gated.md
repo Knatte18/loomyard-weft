@@ -7,7 +7,7 @@
      fills the {{.subagent_model}} marker its Claude engine block declares from loom.subagent_model,
      fills the {{.measure_call}} marker with the measuring call the hub's gate config can run,
      then fills the result whole into darn-template-write's make_change marker.
-lym-stencil: sha256=e18fd8c5f79e645f71391bf1af22e7e611408e8110d614a330a73d829f7cfeb4 build=3229d5a47bd513b0d434e5c7fdc8aaadc69a2035 time=2026-12-05T13:27:01Z -->
+lym-stencil: sha256=bafa4b801800f8c60ff4cb553e7de5f3a086eb839c2219db4b8ca4a257da0bda build=ca6711c31d5f366efad091bee27bd1e8fedaaab9 time=2026-12-06T17:14:19Z -->
 
 1. When the task starts from a reported test failure, run that test once on your base yourself,
    before you diagnose it or make any edit:
@@ -52,7 +52,13 @@ lym-stencil: sha256=e18fd8c5f79e645f71391bf1af22e7e611408e8110d614a330a73d829f7c
    When that run still runs no test, or the tier's command holds no `{args}`, name the tests to your parent.
    The measurement calls of an entry whose deliverable is itself gate measurements, such as test times per package,
    fall outside these rules.
-   Before any of them, ask your parent with `lym creel post --parent --expect-reply "<text>"`,
+   When the change alters the code of the verb it measures, such as `lym gate test` itself,
+   plan no after figures in the run: the installed `lym` still runs the old code,
+   and a branch build run against the live hub would become the hub's config writer.
+   Plan the before figures alone, say so in your post to your parent,
+   file the after measurement as a note that depends on this task, to run once the landed `lym` is installed,
+   and name that note in the change description's design decisions.
+   Before any measurement call, ask your parent with `lym creel post --parent --expect-reply "<text>"`,
    naming every call you plan and their count, then end your turn to wait.
    A measurement of an older commit never detaches HEAD in your worktree: ask your parent for a checkout of that commit outside it.
    Run only the calls your parent's answer allows, within the limits it sets, one at a time in the foreground.

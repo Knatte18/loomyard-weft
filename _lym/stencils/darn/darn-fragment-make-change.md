@@ -5,7 +5,7 @@
      internal/darnengine's DarnTable reads it for the writer's engine,
      fills the {{.subagent_model}} marker its Claude engine block declares from loom.subagent_model,
      then fills the result whole into darn-template-write's make_change marker.
-lym-stencil: sha256=69d8fe1177e462b7c418fcba738458ecabde11c51398da65620baae32cc1f6fb build=3229d5a47bd513b0d434e5c7fdc8aaadc69a2035 time=2026-12-05T13:27:01Z -->
+lym-stencil: sha256=34e4b797dfbaa36f361dee3cf2f1e8881d82855c43cc7ac6b9330e71a9238c5a build=ca6711c31d5f366efad091bee27bd1e8fedaaab9 time=2026-12-06T17:14:19Z -->
 
 1. Edit the repository to make the change.
    Follow the existing patterns, and the PATTERN entries in this prompt.
@@ -25,7 +25,13 @@ lym-stencil: sha256=69d8fe1177e462b7c418fcba738458ecabde11c51398da65620baae32cc1
    such a process outlives your command and runs outside every memory cap lym sets.
    The measurement calls of an entry whose deliverable is itself gate measurements, such as test times per package,
    fall outside these rules.
-   Before any of them, ask your parent with `lym creel post --parent --expect-reply "<text>"`,
+   When the change alters the code of the verb it measures, such as `lym gate test` itself,
+   plan no after figures in the run: the installed `lym` still runs the old code,
+   and a branch build run against the live hub would become the hub's config writer.
+   Plan the before figures alone, say so in your post to your parent,
+   file the after measurement as a note that depends on this task, to run once the landed `lym` is installed,
+   and name that note in the change description's design decisions.
+   Before any measurement call, ask your parent with `lym creel post --parent --expect-reply "<text>"`,
    naming every call you plan and their count, then end your turn to wait.
    A measurement of an older commit never detaches HEAD in your worktree: ask your parent for a checkout of that commit outside it.
    Run only the calls your parent's answer allows, within the limits it sets, one at a time in the foreground.
