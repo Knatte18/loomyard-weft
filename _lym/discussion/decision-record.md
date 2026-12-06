@@ -35,6 +35,12 @@ The fallback without a user namespace then fails too, since a non-root server ho
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-06): No test seam
+
+Decision: The failure does not reproduce on this host, so no test fails before the fix. Ship the change that makes the start probe report the nested attempt's error beside the fallback's, so the next failure on septim names its cause. Keep the TestStartProbes row as a passing guard. No other fix in this run.
+
+Rationale: septim is offline, so its facts cannot be read now; the entry's guessed cause does not hold, and the real cause needs the lost first error.
+
 ## Constraints
 
 ## Auto-mode assumptions
