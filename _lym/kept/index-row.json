@@ -1,0 +1,16 @@
+{
+  "slug": "ts-scenario-splits",
+  "handle": "T16",
+  "title": "Split the long single scenario tests of pairteardown and boardcli",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "2aa18c23a9783554da4189e28fcf8d29587203ab",
+  "landing_time": "2026-12-06T15:47:10Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
