@@ -3,12 +3,9 @@
 The important events of the 24 hours up to 2026-12-06T14:27:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E2 account-reading-ruling-cb4403
-
-- 12-06 14:27 board-write by operator: created E2 account-reading-ruling-cb4403 (note)
-
 ## account-reading-self-taken
 
+- 12-06 14:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 14:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-3
 - 12-06 14:27 settle by arbiter: circling continue: Code-Bouncer round 3, its segment's extra round past the hard cap granted, because Arbiter: round 3 at the hard cap; F1 is fixed in d16b37572 and the verifier closed it, leaving F2 alone open. Ruling on F2: choice (b). In selfreading_contract_test.go#TestUsageEndpoint_Contract, for each registered account whose config directory holds credentialsFileName, decode the file and fail with t.Errorf when claudeAiOauth.accessToken is not a non-empty string or claudeAiOauth.expiresAt is not a JSON number, the two fields accountAccessToken reads; skip only when no registered account holds the file; loginWithToken's doc comment then says its file takes the shape that contract test checks. A real credentials file holds a live secret and cannot be recorded, so a contract test holding the fields lym reads is PATTERN-test-stand-ins' own check for a stand-in. One focused test-only fixer change closes it, so the one extra round is granted.
 - 12-06 14:19 settle by ly:orch: resume
@@ -22,6 +19,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 13:47 board-write by ly:orch: changed T2 account-reading-self-taken: labels, profile none → solid, triage_skip
 - 12-06 13:47 board-write by ly:orch: changed T2 account-reading-self-taken: handle E1 → T2, kind note → task, status none → draft
 - 12-06 09:19 board-write by ly:orch: created E1 account-reading-self-taken (note)
+
+## E2 account-reading-ruling-cb4403
+
+- 12-06 14:27 board-write by operator: created E2 account-reading-ruling-cb4403 (note)
 
 ## T17 gate-call-fixed-cost
 
