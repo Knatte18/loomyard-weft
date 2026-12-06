@@ -1,0 +1,8 @@
+{
+  "recipe": "arras",
+  "driver": "go",
+  "params": {
+    "parent": "main"
+  },
+  "started_at": "2026-12-06T15:35:35Z"
+}
