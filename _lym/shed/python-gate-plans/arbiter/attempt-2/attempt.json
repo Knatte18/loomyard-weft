@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 15,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-06T14:18:50.438846382+01:00",
+  "deadline": "2026-12-06T14:48:50.438846382+01:00",
+  "strand_guid": "2a798a54f32b014a6d9d7da082939ea4",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/python-gate-plans/_lym/shed/python-gate-plans/drive-reports/drive-envelope-20261206-141850-44fc.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/python-gate-plans/_lym/shed/python-gate-plans/drive-reports/drive-report-20261206-141850-2da8.md",
+  "snapshot": {
+    "head": "5d5382a6ada052ba841bf37654cef5389826daf9",
+    "branch": "python-gate-plans",
+    "dirty": {}
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "verdict": "resume",
+  "reason": "Round 2 escalated at cause decision for its one decision finding, F2. It is the gap round 1 carried as F5: no recorded JUnit file pins junitNamesTest's class, parametrized-id and other-module matching. The board entry and the decision record do not settle it, since the record's Decisions section is empty and the entry asks only that the python judge read its verdicts through readJUnitResults. Recording a real pytest JUnit file needs python, which lym sessions refuse, so no run agent can take that choice. I ruled to accept the gap, as attempt 1 did for F5. That keeps the task within the entry's goal and leaves no fixer work.\nThe round's one BLOCKING finding, F1, said internal/gatecli/doc.go was past the 1000-line cap. Commits 7757b4048 and 5d5382a6a fixed it. The round-2 verification closed it, and the ledger marks it resolved. wc -l now reads 999, and the escalation reads live_red false. With no open BLOCKING entry, a green gate and no fixer work left, I recorded an accept. A continue would only re-raise F2.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept python-gate-plans --why \"Arbiter ruling F2: accept the gap; junitNamesTest's class, parametrized-id and other-module matching stay without a recorded JUnit file, since recording one needs a real pytest run no run agent can make (same ruling as round 1's F5). BLOCKING F1 is fixed by 7757b4048 and 5d5382a6a: internal/gatecli/doc.go is 999 lines, no ratchet entry, and the verifier closed it; no BLOCKING entry is open and the live gate is green.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/python-gate-plans/_lym/shed/python-gate-plans/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/python-gate-plans/_lym/shed/python-gate-plans/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step python-gate-plans --until-stop --arbiter-attempt 2",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "Accept the gap: no recorded JUnit file covers junitNamesTest's class, parametrized-id and other-module matching in this task, since recording one needs a real pytest run that lym sessions refuse.",
+      "follow_up": "A later task, with shuttle.deny_python set to false for the hub, records with a real pytest run a JUnit file of a failed parametrized method of a Test class under an inner rootdir and of a same-named test in another module. It adds them under internal/gatecli/testdata/junit with their lines in sources.txt, and adds rows to TestPythonRedFirstCallRun_RunsTheChangedTestsInACheckoutOfTheBase that read them."
+    }
+  ]
+}
