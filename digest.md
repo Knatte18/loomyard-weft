@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T17:05:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T17:12:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## python-real-pytest
+
+- 12-06 17:12 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1: option (b), accept the farm round-trip test as landed. It passed in gate run 20261206T165349Z, and the diff since c79f57a57 changes only requireManagedPython's skip/fatal branch and an added len(records)==0 guard, paths a passing run never takes. No fixer work: the Describe row rewrites the change description from the diff as it stands and lists F1 as a manual check. F2 (BLOCKING) was closed by 5356f5d66 and confirmed by the verifier; the ledger holds no open BLOCKING entry and the live gate is not red.
+- 12-06 17:04 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-06 17:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-06 17:04 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: accept the gap — the farm round-trip test lands with its unrun state stated in the summary's Verification section, inside the orch's 4-run measurement cap; no fixer work. Continue rather than accept: the ledger still holds F1 open as BLOCKING (fixed in 3cae73a33, F3/F4 fixed in b7a043c33), so round 2 reviews those fixes; an accept would be held at full.
+- 12-06 16:35 run-start by ly:DOBBY: started the run's first pass
+- 12-06 15:20 board-write by ly:orch: changed T2 python-real-pytest: depends_on
+- 12-06 15:20 board-write by ly:orch: changed T2 python-real-pytest: released, status draft → none
+- 12-06 15:20 board-write by ly:orch: created T2 python-real-pytest (task); merged E3 python-gate-plan-ruling-cf51e3 into python-real-pytest; merged F2 python-farm-roundtrip-test into python-real-pytest
 
 ## gate-cost-post-landing-measure
 
@@ -15,16 +26,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 17:04 run-start by ly:DOBBY: started the run's first pass
 - 12-06 17:04 board-write by ly:orch: changed T8 area-usage-other-hubs: released, status draft → none
 - 12-06 17:04 board-write by ly:orch: created T8 area-usage-other-hubs (task)
-
-## python-real-pytest
-
-- 12-06 17:04 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 17:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 17:04 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: accept the gap — the farm round-trip test lands with its unrun state stated in the summary's Verification section, inside the orch's 4-run measurement cap; no fixer work. Continue rather than accept: the ledger still holds F1 open as BLOCKING (fixed in 3cae73a33, F3/F4 fixed in b7a043c33), so round 2 reviews those fixes; an accept would be held at full.
-- 12-06 16:35 run-start by ly:DOBBY: started the run's first pass
-- 12-06 15:20 board-write by ly:orch: changed T2 python-real-pytest: depends_on
-- 12-06 15:20 board-write by ly:orch: changed T2 python-real-pytest: released, status draft → none
-- 12-06 15:20 board-write by ly:orch: created T2 python-real-pytest (task); merged E3 python-gate-plan-ruling-cf51e3 into python-real-pytest; merged F2 python-farm-roundtrip-test into python-real-pytest
 
 ## E1 python-real-pyte-ruling-cfc173
 
@@ -259,7 +260,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## R2 septim-farm-trial
 
 - 12-06 15:29 board-write by ly:orch: removed R2 septim-farm-trial
-- 12-05 17:06 board-write by ly:orch: changed R2 septim-farm-trial: body, brief, because operator 2026-12-05: option 1, Tailscale on Neve and septim, Neve on a hotspot instead of OSL46
 
 ## ts-boardengine
 
@@ -458,7 +458,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:33 board-write by ly:orch: changed T11 area-contract-show: profile none → light
 - 12-05 19:33 board-write by ly:orch: changed T11 area-contract-show: handle F7 → T11, kind note → task, status none → draft
 - 12-05 19:33 board-write by ly:orch: changed F7 area-contract-show: body, triage_skip
-- 12-05 17:07 board-write by ly:orch: changed F7 area-contract-show: triage_skip, because triage line #6049: closed-area design notes stay notes
 
 ## web-log-file-path-dead
 
@@ -518,7 +517,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: profile none → light
 - 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: handle F5 → T10, kind note → task, status none → draft
 - 12-05 19:32 board-write by ly:orch: changed F5 area-web-hook-log: body, triage_skip
-- 12-05 17:07 board-write by ly:orch: changed F5 area-web-hook-log: triage_skip, because triage line #6049: closed-area design notes stay notes
 
 ## area-session-fol-ruling-36c58f
 
@@ -672,7 +670,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:33 board-write by ly:orch: changed T5 area-session-folders: profile none → solid
 - 12-05 19:33 board-write by ly:orch: changed T5 area-session-folders: handle F3 → T5, kind note → task, status none → draft
 - 12-05 19:32 board-write by ly:orch: changed F3 area-session-folders: body, triage_skip
-- 12-05 17:07 board-write by ly:orch: changed F3 area-session-folders: triage_skip, because triage line #6049: closed-area design notes stay notes
 
 ## E3 stale-5h-reading-ruling-8d2b15
 
@@ -963,12 +960,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F6 area-web-per-role
 
 - 12-05 19:33 board-write by ly:orch: removed F6 area-web-per-role
-- 12-05 17:07 board-write by ly:orch: changed F6 area-web-per-role: triage_skip, because triage line #6049: closed-area design notes stay notes
 
 ## F4 area-net-proxy-exit
 
 - 12-05 19:33 board-write by ly:orch: removed F4 area-net-proxy-exit
-- 12-05 17:07 board-write by ly:orch: changed F4 area-net-proxy-exit: triage_skip, because triage line #6049: closed-area design notes stay notes
 
 ## glossary-trim
 
@@ -1072,7 +1067,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## orch-resume-skips-role-inject
 
 - 12-05 17:57 landing by ly:DOBBY: orch-resume-skips-role-inject: landed as 0312ee037d08
-- 12-05 17:11 run-start by ly:DOBBY: started the run's first pass
 
 ## slack-action-lines-only
 
@@ -1109,10 +1103,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 17:31 landing by ly:DOBBY: notebook-strip-outputs: landed as 145d32bb81c9
 - 12-05 17:31 board-write by operator: removed T9 notebook-strip-outputs
-
-## orch-exit-stops-or-relaunches
-
-- 12-05 17:11 landing by ly:DOBBY: orch-exit-stops-or-relaunches: landed as bb45fc229a30
 
 ## Events with no entry
 
@@ -1168,5 +1158,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 17:54 board-write by operator: changed T1 orch-role-render-active: depends_on; removed T4 slack-action-lines-only
 - 12-05 17:42 board-write by operator: changed T8 area-relay-daemon-start: depends_on; changed T7 full-triage-agent: depends_on; changed T4 slack-action-lines-only: depends_on; removed T12 full-knock-off; removed T1 area-access-probes
 - 12-05 17:35 board-write by operator: changed T11 spawn-fits-window: depends_on; changed T5 language-table-gate: depends_on; changed T15 farm-ssh-without-root: depends_on; removed T23 gateslot-kwinplace-landing-flake; removed T6 piecer-context-cap
-- 12-05 17:11 board-write by operator: changed T14 orch-resume-skips-role-inject: depends_on; removed T13 orch-exit-stops-or-relaunches
 
