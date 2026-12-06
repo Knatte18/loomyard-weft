@@ -58,3 +58,19 @@ Reads:
 - `internal/creelengine/server.go` lines 383-460: daemon.dispatch, where VerbMarkHeld is served.
 - `internal/creelengine/deliver_test.go` lines 27-66: start, sweepStep and sweepLast, the fake-clock helpers for sweep tests.
 - `internal/creelcli/daemon.go` lines 75-120: serveDaemon and the new daemonOptions.
+
+## Batch 06-run-post-reroute-callers, attempt 1
+
+`parentReceiver` moved out of `internal/creelcli/cli.go` into the new `internal/creelcli/parentreceiver.go`, so cli.go shrank under the cap.
+`orchcli.postNotice` resolves the orch first, applies `orchroute.RunPostReceiver`, then hands the resolved receiver to `notifyPrime` unchanged; `PostAsProgram` applies the rule the same way.
+`startHubOrchDaemon` and `startCreelDaemon` in `internal/orchcli/pushnotifier_integration_test.go` take extra live strand names, for a test that needs a beam orch live beside the prime's.
+A program client in a creel test is refused when the process is listed as a non-orch pane: list the process as the orch's pane for the module client's reads, and as the worker's pane for the post and the probe.
+`adoptcli.runOfSubject` maps a check subject to its run slug, empty for the board's root subject.
+The comment linter rejects a sentence wrapped over two comment lines; write one sentence per line.
+
+Reads:
+- `internal/orchcli/notify.go`: the Notify functions, PostAsProgram and postNotice, where the run rule applies
+- `internal/orchroute/runpost.go` lines 21-55: Receiver and RunPostReceiver
+- `internal/creelcli/cli.go` lines 351-490: postCmd, whose --parent branch sets the request's Fallback
+- `internal/creelcli/cli_test.go` lines 813-853: the post --parent subtest of TestCreelCLI, the model for the module subtest
+- `internal/orchcli/notifyhalt_integration_test.go`: TestNotifyHalt_CarriesTheRunsAutonomy with its beam-orch and module case

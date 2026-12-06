@@ -210,7 +210,7 @@
         "06-run-post-reroute-callers"
       ],
       "profile": "dag",
-      "estimate": 170704,
+      "estimate": 170716,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -226,7 +226,7 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 39124,
+        "read_union": 39136,
         "cards": [
           {
             "card": 6,
@@ -234,7 +234,7 @@
             "reads": {
               "file:internal/adoptcli/doc.go": 912,
               "file:internal/burlercli/doc.go": 240,
-              "file:internal/creelcli/doc.go": 1092,
+              "file:internal/creelcli/doc.go": 1104,
               "file:internal/loomcli/doc.go": 4848,
               "file:internal/orchcli/doc.go": 1776,
               "file:internal/reedcli/doc.go": 576,
@@ -503,6 +503,34 @@
       "cardShas": [
         "2bd2a253ccd577c9497002bb6df3e415c08d0e6b"
       ]
+    },
+    "6": {
+      "slug": "run-post-reroute-callers",
+      "cards": [
+        "06-run-post-reroute-callers"
+      ],
+      "cardHashes": {
+        "06-run-post-reroute-callers": "ad8bd01f07fedf72b00ab6c6d56bf76fb529b429fa766c4bc74527683dc6b65c"
+      },
+      "startSha": "2bd2a253ccd577c9497002bb6df3e415c08d0e6b",
+      "kind": "strand",
+      "spawnedAt": "2026-12-06T16:52:53Z",
+      "begunAt": "2026-12-06T16:52:53Z",
+      "endedAt": "2026-12-06T16:58:45Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "06-run-post-reroute-callers",
+        "status": "done",
+        "head_sha": "7bc62c96f7905b04110a7f3aa36590e18fe6c073",
+        "deviations": [
+          "internal/adoptcli/check.go",
+          "internal/orchcli/pushnotifier_integration_test.go"
+        ]
+      },
+      "cardShas": [
+        "7bc62c96f7905b04110a7f3aa36590e18fe6c073"
+      ]
     }
   },
   "attempts": [
@@ -545,13 +573,24 @@
       "strandName": "ly:autonomy-core:weaver",
       "outcome": "done",
       "beganAt": "2026-12-06T16:45:55Z"
+    },
+    {
+      "batch": 6,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-core/_lym/weaver/reports/06-run-post-reroute-callers-a1.yaml",
+      "strandGuid": "3f23a91050898f9797ead1ff56e17e06",
+      "strandName": "ly:autonomy-core:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-06T16:52:53Z"
     }
   ],
   "batchEnds": {
     "1": "303b2bba98685fb13bcafd0e0e86c0ff0b7c669b",
     "2": "17ced3efa5d128885f104f6d309e68e6d530dcc3",
     "3": "c44b1de208dc7d7e5a02b1ec61db0da8cc927c6b",
-    "4": "2bd2a253ccd577c9497002bb6df3e415c08d0e6b"
+    "4": "2bd2a253ccd577c9497002bb6df3e415c08d0e6b",
+    "6": "7bc62c96f7905b04110a7f3aa36590e18fe6c073"
   },
-  "lastEnd": "2bd2a253ccd577c9497002bb6df3e415c08d0e6b"
+  "lastEnd": "7bc62c96f7905b04110a7f3aa36590e18fe6c073"
 }
