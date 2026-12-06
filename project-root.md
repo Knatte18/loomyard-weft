@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-05 21:45 UTC; every age below is as of then.
+Rendered 2026-12-06 20:12 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -10,33 +10,21 @@ Autonomy **full** · Triage cadence _batch_ (default) · Triage types _bug_ (def
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (2)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **The farm skips the dotnet packages test when dotnet errors on its shared-memory folder**<br>• dotnet nuget locals fails with ENOENT on the farm, and the test skips instead of failing | [`farm-dotnet-shm-skip`](design-farm-dotnet-shm-skip.md) | darn · light | landing · Finalize | neve | `B [2]` | 3h<br>1h | farm, dotnet |
-| T7 | **A lost restart line can drop an orch role change**<br>• the reread notice lives only in file times against LaunchedAt; keep it owed until handed | [`orch-restart-reread-owed`](design-orch-restart-reread-owed.md) | darn · light | landing · Finalize | neve | `B [2]` | 3h<br>1h | orch |
-
-## Layer A (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T16 | **The orch role reaches half its start bytes: request pointers only where a run sets the key** | [`orch-role-cut-further`](design-orch-role-cut-further.md) | darn · light | T7 |  |  | 1h<br>1h | orch, heddle |
-
-## Draft (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | `draft` **Tune the raddle stencil from the splits raddle has made**<br>• raddle is not good enough alone; tune its stencil first, the review seat waits | [`raddle-stencil-tune`](design-raddle-stencil-tune.md) | darn · light |  |  |  | 2h<br>23m | loom, stencil |
-
-## Research (1)
+## Research (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | **Trial: farm run time over the guest network against the home LAN**<br>• Two tier runs on the Septim farm from Neve over Tailscale, home Wi-Fi and phone hotspot, comparing transfer and wall time | [`septim-farm-trial`](design-septim-farm-trial.md) |  | 2d<br>4h | farm |
+| R1 |  | **Probe a Codex session web call before a Codex web hook** | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  | 8h<br>8h | codex, claude |
+| R3 |  | **Measure lym's tmux polling against tmux control mode events**<br>• How often lym asks tmux and reads panes, and whether a control-mode client would replace it | [`tmux-control-mode-probe`](design-tmux-control-mode-probe.md) |  | 4h<br>4h | reed, process |
 
-## Enhancements (1)
+## Bugs (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Decision for language-literal-sweep: Accept the deferral: the goal's go-kind bullet ends at the check and its report in the change description, and the four sites reached outside their kind stay exempt in this change.** | [`language-literal-ruling-939346`](design-language-literal-ruling-939346.md) |  | 2m<br>2m |  |
+| B1 |  | **A .NET test run on a test farm crashes the CLR now and then**<br>• Internal CLR error 0x80131506, exit 134, on a warm second farm run of the C# fixture | [`farm-dotnet-clr-crash`](design-farm-dotnet-clr-crash.md) |  | 7m<br>7m | farm, dotnet |
+
+## Features (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) |  | 8h<br>4h | gate, farm, quarry |

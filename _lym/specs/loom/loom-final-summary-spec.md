@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=8e02b99f6b829c8bbe1c7479d568aeeae629972b2a55f2273a1a128a43282f5d build=d51900fb264f4423409439bc74805c8a92b0ab77 time=2026-11-27T09:14:38Z -->
+<!-- lym-stencil: sha256=b7b950620599b4b2847aa42103d96ba060e5bd72070bfe9497f1ceb1e6aa4457 build=a35c0681caa8ac6dd610bb1434646834e2ff80ef time=2026-12-06T18:58:44Z -->
 
 # Final-summary spec — the producer-agnostic final-summary artifact
 
@@ -54,7 +54,7 @@ a door other than those two words, and a blast radius other than one word.
 
 The same checks refuse each line of the artifact that a `landing.describe_forbidden_terms` pattern matches, naming the line's number and the matched text.
 The patterns name the tooling that wrote the change, which a reader of the repository never sees.
-The credit block and the regression check are appended after the artifact, so the check never reads them.
+The credit block, the regression check and the rulings are appended after the artifact, so the check never reads them.
 A hub whose repository owns those names sets the key to `[]`.
 Neither `Publish` nor `Finalize` runs this check.
 
@@ -81,7 +81,10 @@ Both consumers append the task's regression check, when the task has one, after 
 It is a `## Regression check` section that `internal/driftengine` renders from the task's Drift records.
 The artifact never holds that section itself,
 so it reaches the pull request and the landing commit whichever producer wrote the artifact last.
-`Finalize` also appends, after the regression check, a `## Flaky test failures` section to its landing commit and its GitHub merge.
+After the regression check both consumers append the run's rulings, when it received any:
+a `## Rulings` section listing each ruling block of the decision record's `## Rulings` section, which `internal/loomcli` renders.
+The landing so keeps every call made on the run once its scope closed.
+`Finalize` also appends, after those sections, a `## Flaky test failures` section to its landing commit and its GitHub merge.
 It lists each failure of its landing gate that passed when run once more on the same head, and it is absent when there was none.
 
 `Finalize`'s read is unconditional: a missing or malformed artifact there is a hard error.

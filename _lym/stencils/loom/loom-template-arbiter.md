@@ -25,7 +25,7 @@
      loom-fragment-arbiter-no-fix otherwise.
      The body is recipe-blind: it names no recipe and no row;
      they arrive only through the stop envelope and the files it points at.
-lym-stencil: sha256=52c2017139d8d4dbb8e2e9726b470977897ed1b5b88cbc5f850d80a2de91dbb2 build=56a9546b350a3c0441525f1f019eabe809214de9 time=2026-12-05T13:51:59Z -->
+lym-stencil: sha256=4f7f72a465389cf36617f279e510cfca592217b979ff45ab65bdf9d4fd38c6b9 build=a35c0681caa8ac6dd610bb1434646834e2ff80ef time=2026-12-06T18:58:44Z -->
 
 # Arbiter for run `{{.run_id}}`
 
@@ -110,13 +110,15 @@ Where they are open and the task's scope is closed, you rule at a `decision` esc
 every decision finding the board entry and the decision record do not settle, in place of handing it on.
 You rule only where your ruling keeps the task within the board entry's goal: keep or revert a change in the diff, accept a gap, or read how far a record decision reaches.
 List each ruling under the verdict's `rulings` key, with the finding's id and your call in one line.
-lym files a board note titled `Decision for {{.slug}}: <call>` for each ruling, naming you as the one who ruled; it records no decision and changes no board entry.
-Name under the ruling's `follow_up` any outside action independent of the ruling, such as a hub-wide key a later task sets: the note carries it, and the run waits on no such action.
+lym records each ruling on the run, in the `## Rulings` section of the decision record, naming you as the one who ruled; it records no decision, changes no scope and files no ruling on the board.
+The run's agents and reviewers read the ruling there, and the landing message lists it.
+Where a ruling leaves work outside the run, such as a hub-wide key a later task sets, name it under the ruling's `follow_up`:
+lym files that work as a board note in the task's project, titled by the work and carrying the module labels you name, and the run waits on no such work.
 Then close the segment with the verb below, naming your rulings in its `--why`:
 
 - Below the hard cap, when a ruling leaves the fixer work: `lym loom circling continue {{.slug}} --in-scope <finding-id>`, the flag once per such finding.
 - Below the hard cap, when the rulings leave no fixer work and the round has no open BLOCKING finding and a green gate: `lym loom circling accept {{.slug}}`.
-  A continue would re-run the round, whose reviewer reads no `Decision for` note and raises the same finding again.
+  A continue would spend a review round on fixer work the rulings leave none of.
 - At the hard cap: `lym loom circling accept {{.slug}}`, and a ruling that leaves fixer work names that work in its `follow_up`.
 
 Then write a `resume` verdict.
@@ -236,6 +238,8 @@ Write `{{.verdict_path}}` last, as YAML with these keys:
 - `question`: required on a `hand-on`; the question for the driver's stop report, addressed to the run's parent, never to an operator.
 - `rulings`: only on a `resume` whose rulings are open, as `## Your rulings` says;
   a list whose items each carry `finding`, the finding's id, `call`, your ruling, and an optional `follow_up`.
+  A `follow_up` carries `title`, the work in a few words, `body`, what the work is and why the ruling leaves it,
+  and `labels`, the board's module labels of what the work changes, never a type label.
 
 Write `reason`, `question` and each `verbs` item as a literal block scalar, so a `: ` or ` #` inside a sentence or command keeps its meaning:
 
