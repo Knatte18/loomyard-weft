@@ -2386,3 +2386,4 @@
 {"time":"2026-12-06T18:25:58.949977241Z","id":"b1cdd2f2bf0ec663","machine":"neve","actor":"ly:DOBBY","slug":"darn-write-no-test-tier","kind":"landing","what":"darn-write-no-test-tier: landed as 2a00aa921583","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-06T18:27:25.494125823Z","id":"b565979259bb0e7e","machine":"neve","actor":"ly:AUTONOMY","slug":"ts-gatecli","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-06T18:27:43.870213426Z","id":"b301a3131342fa8c","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.autonomy changed in the local layer; its value is not recorded","why":""}
+{"time":"2026-12-06T18:27:45.122847528Z","id":"3c3188f0e65dfd0d","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.autonomy changed in the local layer; its value is not recorded","why":""}
