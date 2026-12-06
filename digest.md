@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T10:38:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T10:40:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 heddle-md-entry-once
+
+- 12-06 10:40 board-write by operator: removed T12 heddle-md-entry-once
+- 12-06 10:08 run-start by ly:DOBBY: started the run's first pass
+- 12-06 09:42 board-write by ly:orch: changed T12 heddle-md-entry-once: depends_on
+- 12-06 09:42 board-write by ly:orch: changed T12 heddle-md-entry-once: released, status draft → none
+- 12-06 09:42 board-write by ly:orch: created T12 heddle-md-entry-once (task)
 
 ## farm-nonroot-start-probe
 
@@ -44,13 +52,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 09:37 run-start by ly:DOBBY: started the run's first pass
 - 12-06 09:37 board-write by ly:orch: changed T7 heddle-shipped-tighten: released, status draft → none
 - 12-06 09:37 board-write by ly:orch: created T7 heddle-shipped-tighten (task)
-
-## heddle-md-entry-once
-
-- 12-06 10:08 run-start by ly:DOBBY: started the run's first pass
-- 12-06 09:42 board-write by ly:orch: changed T12 heddle-md-entry-once: depends_on
-- 12-06 09:42 board-write by ly:orch: changed T12 heddle-md-entry-once: released, status draft → none
-- 12-06 09:42 board-write by ly:orch: created T12 heddle-md-entry-once (task)
 
 ## area-relay-daemon-start
 
@@ -1194,7 +1195,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 10:46 board-write by ly:orch: changed T5 full-autonomy-real-rules: recipe none → motif, because design of the full-autonomy rules needs a Discussion
 - 12-05 10:46 board-write by ly:orch: changed T5 full-autonomy-real-rules: handle E2 → T5, kind note → task, status none → draft, because full autonomy: a note that needs a Discussion becomes a motif task
 - 12-05 10:45 board-write by ly:orch: changed E2 full-autonomy-real-rules: body, because operator 2026-12-05: the orch asking about its own calls is the weakness of full
-- 12-05 10:40 board-write by ly:orch: changed E2 full-autonomy-real-rules: body, because correction: the arbiter already settles some rounds itself (gocache-trim-auto, card-gate-tier0-only)
 
 ## old-layout-hub-way-forward
 
