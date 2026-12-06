@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-06T14:25:50Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/ts-battencli/_lym/landing/summary.md",
+      "at": "2026-12-06T14:48:49Z",
+      "started_at": "2026-12-06T14:25:50Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-06T14:48:09.98889044Z",
+          "end": "2026-12-06T14:48:10.020011223Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-06T14:48:10.355331122Z",
+          "end": "2026-12-06T14:48:48.251837847Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-06T14:48:48.571970762Z",
+          "end": "2026-12-06T14:48:48.575127366Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-06T14:48:48.633364163Z",
+          "end": "2026-12-06T14:48:48.743416858Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-06T14:48:48.788569815Z",
+          "end": "2026-12-06T14:48:48.788732419Z"
+        }
+      ]
     }
   ],
   "product": {
