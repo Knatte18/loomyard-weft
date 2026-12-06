@@ -2209,3 +2209,4 @@
 {"time":"2026-12-06T15:23:18.001685435Z","id":"dae282328dd3f064","machine":"neve","actor":"ly:orch","handle":"T3","slug":"ts-remeasure","kind":"board-write","what":"created T3 ts-remeasure (task)","why":""}
 {"time":"2026-12-06T15:23:20.205895633Z","id":"5ba85a1d4d41220f","machine":"neve","actor":"ly:orch","handle":"T3","slug":"ts-remeasure","kind":"board-write","what":"changed T3 ts-remeasure: depends_on","why":""}
 {"time":"2026-12-06T15:23:22.072402718Z","id":"94238576ed295553","machine":"neve","actor":"ly:orch","handle":"T3","slug":"ts-remeasure","kind":"board-write","what":"changed T3 ts-remeasure: released, status draft → none","why":""}
+{"time":"2026-12-06T15:24:25.465225265Z","id":"7717dcedd0de9905","machine":"neve","actor":"ly:DOBBY","slug":"autonomy-module","kind":"run-start","what":"started the run's first pass","why":""}
