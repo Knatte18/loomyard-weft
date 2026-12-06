@@ -1,6 +1,6 @@
 # Entry measuring the gate's own cost cannot take its after figures in-run
 
-`gate-cost-post-landing-measure` · Task · enhancement, gate, stencil
+`gate-cost-post-landing-measure` · Task · enhancement, gate, stencil · starting · Worktree-Create
 
 Imported from [issue #409](https://github.com/Knatte18/loomyard/issues/409).
 
