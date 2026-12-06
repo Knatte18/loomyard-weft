@@ -5,7 +5,7 @@
      internal/darnengine's DarnTable reads it for the writer's engine,
      fills the {{.subagent_model}} marker its Claude engine block declares from loom.subagent_model,
      then fills the result whole into darn-template-write's make_change marker.
-lym-stencil: sha256=34e4b797dfbaa36f361dee3cf2f1e8881d82855c43cc7ac6b9330e71a9238c5a build=ca6711c31d5f366efad091bee27bd1e8fedaaab9 time=2026-12-06T17:14:19Z -->
+lym-stencil: sha256=1f2a2354f95ed2e59466c49712faf0480dbf218060067850e16c93d8feb5ed65 build=a35c0681caa8ac6dd610bb1434646834e2ff80ef time=2026-12-06T18:58:44Z -->
 
 1. Edit the repository to make the change.
    Follow the existing patterns, and the PATTERN entries in this prompt.
@@ -43,17 +43,17 @@ lym-stencil: sha256=34e4b797dfbaa36f361dee3cf2f1e8881d82855c43cc7ac6b9330e71a923
    run only the calls an `Added after Discussion` entry of the record allows,
    within its limits, one at a time in the foreground.
    With no such entry, on a task a Code-Review round has run on,
-   a `Decision for <slug>:` board note, `<slug>` being this task's, that says the scope is closed
+   a parent's ruling in the decision record's `## Rulings` section that says the scope is closed
    and files the measurements for a new task settles the point
-   (a note whose body opens `The arbiter of run` records an arbiter's ruling for one review segment and never does):
+   (an arbiter's ruling there records how one review segment closed and never does):
    run none of them, do not stop, make what the record asks without them,
-   and name the note in the change description's design decisions.
-   With no such entry or note, run none of them and stop.
+   and name the ruling in the change description's design decisions.
+   With no such entry or ruling, run none of them and stop.
    Write the change description, your one output file, as a stop report in the final-summary spec's form,
    naming the measurements the entry asks for and their scope, never as gate or tier calls,
    and as the way forward `lym loom decision add` with an entry naming the calls it allows and their limits,
    then `lym loom resume`, after which the resumed writer runs them under that entry;
-   on a task a Code-Review round has run on, name instead a board note titled `Decision for <slug>: <call>`
+   on a task a Code-Review round has run on, name instead a ruling recorded with `lym loom decision rule`
    that says the scope is closed and files the measurements for a new task, then `lym loom resume`.
    Then create the stop marker Step 3 names, and end your turn with no further commit.
 4. Update, in the same commits as the code, the docs the change makes stale: the package doc of each package whose behavior changes, `doc.go` for a Go package;

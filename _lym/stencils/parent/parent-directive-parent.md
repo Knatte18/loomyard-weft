@@ -4,7 +4,7 @@
      Its markers are the parent name and the operator-ban line,
      which Directive fills from parent-directive-operator-ban and leaves empty for an interactive role.
      The decision-notice lines quote the openings internal/loomcli's add and replace notices start with; a loomcli test pins them together.
-lym-stencil: sha256=eef83001b3f704737ff8b8b06f578032921f924cc1e6e27c69bd229c742ef1fd build=039e596dafa9a5e45ab12174d90d5d1baf4fea93 time=2026-12-02T12:11:52Z -->
+lym-stencil: sha256=b684c8f2ad0fe266836aff7cc2a6d8cd27708d74c2a58a2b2719459174a581e4 build=a35c0681caa8ac6dd610bb1434646834e2ff80ef time=2026-12-06T18:58:44Z -->
 
 ## Your parent
 
@@ -35,5 +35,6 @@ When you are the parent of a run yourself, keep its decision record current this
   a call that carried `Drops Create:` lines passes the same targets again with `--drops-create`;
   once the run's scope is closed no call is recorded again, so file what that send-back would miss as a board note;
 - record every call before the run's first Code-Review round, where its scope closes and both verbs refuse until Finalize:
-  a call that comes later is a board note for a new task, and a Code-Review decision finding the record already asks for is ruled in scope with `lym loom circling continue --in-scope`.
+  a call on how the run goes on that comes later is a ruling, recorded with `lym loom decision rule`, and work it leaves outside the run a board note in the task's project;
+  a Code-Review decision finding the record already asks for is ruled in scope with `lym loom circling continue --in-scope`.
   The one record still taken then is a `bug` entry's, titled `No test seam` or `No bug fixed` and changing nothing else.
