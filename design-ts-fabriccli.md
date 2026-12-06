@@ -1,6 +1,6 @@
 # Fast tests for internal/fabriccli
 
-`ts-fabriccli` · Task · enhancement, fabric · landing · Finalize
+`ts-fabriccli` · Task · enhancement, fabric · running · Friction-Reflect
 
 ## Package
 
