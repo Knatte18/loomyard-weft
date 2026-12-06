@@ -1,6 +1,6 @@
 # The heddle text lym ships says each rule in as few words as it needs
 
-`heddle-shipped-tighten` · Task · enhancement, heddle, docs · landing · Finalize
+`heddle-shipped-tighten` · Task · enhancement, heddle, docs · running · Friction-Reflect
 
 ## Seen (operator, 2026-12-06)
 
