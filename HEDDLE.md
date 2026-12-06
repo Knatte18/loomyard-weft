@@ -485,16 +485,6 @@ A project whose `lane` field is `fast` always has one run going or a task first 
 The dobby says when one runs dry; then propose its next task to the operator.
 Set or clear the lane with `lym board upsert '{"slug":"<project>","lane":"fast"}'` only on the operator's word.
 
-## Accounts
-
-Every account's quota is to be used before its window resets: quota left at a reset is waste.
-Spend first the account whose weekly window resets first, and pace sessions so a five-hour window ends near 80–90% at its reset,
-never at its limit (operator, 2026-12-02).
-Until `account-pick-admission` lands and lym forecasts this itself, steer it by hand:
-read `lym claude account show` about every hour,
-and move sessions with `beam.max_runs`, the prime's `beam.account`, and `lym claude account set <n>` in a task worktree.
-A pin takes effect at the worktree's next launch, so pin worktrees that are starting or about to start an agent.
-
 ## Board reads
 
 Board verbs give no project membership in a listing: read each entry's `project` with `lym board get`, never grep JSON for it.
