@@ -23,6 +23,12 @@ two runs per tier the package has on the base before any edit, a correctness pas
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-06): Drop item 3, the repeated go vet
+
+Decision: Item 3 is dropped from this task and filed nowhere: the gate keeps running the go vet at the head of each tier's command.
+
+Rationale: go vet caches its results, so a repeat costs only 0.14-0.29 s on internal/gatecli; a new per-tier config key and a reinterpretation of every hub's commands costs far more than it saves.
+
 ## Constraints
 
 ## Auto-mode assumptions
