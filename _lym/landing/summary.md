@@ -1,63 +1,60 @@
-# Take a stale account's usage reading from Claude's usage endpoint
+# claudeengine: take a stale account's usage reading from the endpoint
 
-An account's usage reading came only from a running session's status line.
+An account's usage was read only from a running session's status line.
 An account whose sessions had all ended kept its last reading until a new session ran on it,
-so admitting a session or picking an account could rest on a reading hours old.
+so an admission, a pick or an account view could rest on a reading hours old.
 
-The Claude engine now takes that reading itself when the stored one is stale.
-It sends a request to Claude's account usage endpoint, `GET https://api.anthropic.com/api/oauth/usage`, with the account's own login.
-
-## What changes
-
-- **When.** Every account judgment (`judgeAccounts`, behind admission, the pick order, launch and switch picks and the account views) first refreshes the stale accounts.
-  `ReserveAccount` and `ReserveLaunchRoom` refresh their candidates before they take the session ledger's lock,
-  so no request runs while the lock is held.
-  A reading is stale when none of its windows was read in the last ten minutes.
-  A running session's status line reads its account every minute, so an account with a session never goes stale.
-- **Login.** The access token comes from `claudeAiOauth.accessToken` in the account's `.credentials.json`,
-  in its own config directory, so an account inside a closed area uses that area's login.
-  A token due to expire within a minute is skipped, and lym never renews one.
-  Renewing would replace the login's refresh token, which could log out the sessions that hold it.
-  A darwin login lives in the keychain, so no reading is taken there.
-  No error or log line holds the token or the file's content.
-- **Once per span, machine-wide.** Before a request, the try is stamped as `self_read_at` in the account's machine-wide usage record, under that record's lock.
-  Every hub on the machine then skips that account for the span, whether the request succeeds or fails.
-- **Failures.** A request that fails, times out after five seconds, gets a status other than 200 or an answer that does not decode is logged.
-  The stored reading then stands, and the judgment goes on as before.
-- **Reading.** `five_hour` and `seven_day` are read from their `utilization` and `resets_at`.
-  A window the endpoint answers as null, as it answers one not yet started, is left out.
-  Each window goes through the same checks the status line's readings get, now one helper, `readWindow`,
-  and merges into the stored record by the existing rules.
+Now, before each of those judgments, `claudeengine` takes a reading itself for every candidate account whose stored reading is stale.
+The reading comes from `GET https://api.anthropic.com/api/oauth/usage`, with the access token in the account's own `.credentials.json`.
+It covers `ReserveAccount`, `ReserveLaunchRoom`, the row settlement (`writeSettledRow`), `launchConfigDir` and `judgeAccounts`.
+The new code is in `selfreading.go`; `docs/reference/claude-accounts.md` and `doc.go` describe the behaviour.
 
 ## Design decisions
 
-- **Weighing the endpoint.** The endpoint is undocumented.
-  It is the one Claude Code's own usage view reads, and it needs the `oauth-2025-04-20` beta header.
-  The self-taken reading only adds to the status line's readings, and every failure leaves the stored reading as it stands.
-  If the endpoint changes, readings go stale as they did before this change, and nothing breaks.
-- **No setting to switch it off.** A failure costs at most one logged request per account every ten minutes,
-  so a key would add config surface and nothing more.
-- **No sample written.** A self-taken reading appends no sample to the account's sample log.
-  Rates are measured only from sample pairs that hold an active launch, and a stale account has none.
-- **Recordings.** `testdata/usageendpoint/five-hour-not-started.json` is one live answer, taken on 2026-12-06 and cut to its windows' percentages and reset time.
-  It showed that a window not yet started comes back as `null`.
-  `both-windows.json` is rebuilt in the live window's form, since no account had a started five-hour window when the live answer was taken.
-  `source.yaml` beside them gives the source of each.
+- **Stale** means no window of the account's machine-wide usage record was read in the last ten minutes,
+  and no hub tried a reading in them.
+  A running session's status line reads each minute, so only an account with no session goes stale.
+- **At most one try per account per ten minutes across the machine's hubs.**
+  The try is stamped in the new `SelfReadAt` field of the usage record under the record's lock, before the request goes out.
+  A failed try is therefore not retried within the span, and a record a status line or another hub refreshed meanwhile is left alone.
+- **The token is never renewed.**
+  A renewal would rotate the login's refresh token under the sessions that hold it.
+  A token within a minute of its expiry is skipped, and a login with no recorded expiry is used unchecked.
+  On darwin the login is in the keychain, which lym does not read, so such an account gives no token.
+- **Every failure leaves the stored reading standing.**
+  A missing or unreadable login, a refused or timed-out request (five seconds), a status other than 200,
+  and an undecodable answer are logged, and the judgment goes on from the stored record.
+  The answer is capped at 64 KiB, and no error carries the credentials file's content.
+- **Requests run at once, outside the locks.**
+  The candidates' requests are sent in parallel.
+  A reservation takes its readings before it holds the session ledger's lock, and the row settlement before the account file's lock.
+  `pickRow` judges from the stored readings alone (`judgeStoredAccounts`), so no request runs under a lock.
+- **The status line's range checks are shared.**
+  `readWindow` now holds the check that a percentage is within 0 to 100 and a reset is no further ahead than the window's length;
+  `parseStatusLine` and the new `parseUsageAnswer` both use it.
+  A window the endpoint holds as null, as a five-hour window not yet started, is dropped like one that lacks a value.
+- **A new external boundary.**
+  The endpoint and the credentials file's `claudeAiOauth` shape are Claude Code internals with no stability promise.
+  The recorded answer under `testdata/usageendpoint` and the contract test pin the fields lym reads.
+  The `usageEndpoint` field on `Claude` replaces the URL for tests.
 
-## Tests
+## To check by hand
 
-- `TestParseUsageAnswer_RecordedAnswers` runs the reader over every recorded answer, and fails when a recording joins without a row.
-- `TestClaude_SelfTakenReading` drives `ReserveAccount` and `AdmitAccount` against a local endpoint that serves a recording.
-  It covers a stale reading taken afresh with the right headers, and no request for a fresh reading, a try made within the span,
-  a token about to expire or a login with no token.
-  It also covers an unreachable endpoint, which leaves the reading and stamps the try.
-- `TestUsageEndpoint_Contract`, run by hand, sends one request to the real endpoint with a logged-in account of the machine.
-  It compares the read fields of each window with the recordings.
-  It ran once against the live endpoint before the recordings were replaced, and failed on the rebuilt not-started answer.
-  That failure is what replaced it with the live one.
-  It has not been run again since the fix.
+- `TestUsageEndpoint_Contract` is run by hand only, since it spends a real Claude login.
+  It ran once against the live endpoint to record `testdata/usageendpoint/five-hour-not-started.json`.
+  No run has compared a later live answer with that recording.
+  Run it on a machine with a registered account whose login holds an unexpired access token.
+  It compares the live answer with the recorded one, and checks each registered login's credentials file for the shape lym reads.
+- Confirm on a real stale account that an admission takes a fresh reading.
+  No such run was made.
 
 ## Merge danger
 
 **Door:** two-way
 **Blast radius:** claudeengine
+
+A revert undoes the change: the new `SelfReadAt` field is ignored by a binary that does not know it.
+Every Claude launch that reserves an account or room, and every account view, now makes a network call when a reading is stale.
+A hung request delays the judgment by at most five seconds, as the requests run in parallel.
+A change in the endpoint or the credentials shape fails no launch; it returns the stale-reading behaviour, and only the log shows it.
+The access token is sent only to the usage endpoint.
