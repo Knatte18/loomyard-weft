@@ -1,0 +1,16 @@
+{
+  "slug": "gate-call-fixed-cost",
+  "handle": "T17",
+  "title": "Cut the gate call's fixed cost: reuse the lym build on an unchanged tree, one git status, no repeated vet",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "066ab848e580005b1488905e77a04652f00365f4",
+  "landing_time": "2026-12-06T16:02:14Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
