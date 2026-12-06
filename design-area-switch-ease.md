@@ -1,6 +1,6 @@
 # Choosing area or no area is easy: one start verb, a host-shell switch and a warning
 
-`area-switch-ease` · Task · feature, reed, config · starting · Seed-IDE
+`area-switch-ease` · Task · feature, reed, config · starting · Open-IDE
 
 ## Seen (orch, 2026-12-05)
 
