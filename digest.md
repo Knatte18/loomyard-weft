@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T19:45:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T19:45:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-gatecli-farm
@@ -954,6 +954,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-06 19:45 board-write by operator: changed T3 ts-remeasure: depends_on; changed T1 ts-gatecli-farm: depends_on; removed T2 ts-gatecli-nonfarm
 - 12-06 19:44 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-06 19:19 settle by ly:AUTONOMY: dropped ly:ts-gatecli-nonfarm:darn's reply #6381, because its forward has no entry in the relay record
 - 12-06 19:06 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `python-glyph-chain-test`, `arbiter-rulings-ruling-58a2e6`; notes waiting: none; notes gone: none, because The two notes touch different packages, so neither formed a group, and neither was due. Both got `triage_skip`: E1 waits for the pyt Python trial report, and E2 records a ruling that leaves the code unchanged.
