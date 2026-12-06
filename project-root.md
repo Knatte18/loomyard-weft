@@ -22,9 +22,3 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) |  | 6h<br>2h | gate, farm, quarry |
-
-## Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T4 | **Writer prompt allows one gate test run, but a hub with no declared test tier runs nothing and the prompt gives no fallback** | [`darn-write-no-test-tier`](design-darn-write-no-test-tier.md) |  | 20m<br>19m | gate, stencil |

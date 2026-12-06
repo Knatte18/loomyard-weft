@@ -321,30 +321,6 @@
       "revised": "2026-12-06T16:00:37Z"
     },
     {
-      "id": 2464,
-      "handle": "T4",
-      "slug": "darn-write-no-test-tier",
-      "title": "Writer prompt allows one gate test run, but a hub with no declared test tier runs nothing and the prompt gives no fallback",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "gate",
-        "stencil"
-      ],
-      "issues": [
-        411
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #411](https://github.com/Knatte18/loomyard/issues/411).\n\nThe darn-write agent's prompt permits one test run to learn how an external tool behaves, through `lym gate test --gate darn-write`.\nOn a hub that declares no test tier, that call ran nothing and only reported that it ran no tier.\nThe writer then shipped fixture-test expectations (spans and kinds for a new tree-sitter grammar) that were never run, derived only from reading the grammar's `grammar.json`, `node-types.json` and test corpus.\n\nThis is abnormal: the prompt promises a sanctioned test run, and on a tier-less hub the promise cannot be kept.\nThe instructions say nothing about what the writer does then, so it has no sanctioned way to run even one test.\n\nWhat to do: either have the writer prompt omit or reword the one-run allowance when the hub declares no test tier, or tell the writer what to do in that case (for example, name a fallback tier or state that the run is unavailable).\nOptionally, have `lym gate test --gate darn-write` refuse with a message naming the missing tier declaration instead of reporting a successful empty run.\n\nProvenance: task slug `ts-extract`; note file Darn-Write.md.",
-      "status": "done",
-      "created": "2026-12-06T18:05:28Z",
-      "revised": "2026-12-06T18:06:13Z",
-      "released": "2026-12-06T18:06:14Z",
-      "profile": "light"
-    },
-    {
       "id": 2465,
       "handle": "T8",
       "slug": "area-claude-first-boot",
@@ -367,6 +343,26 @@
       "released": "2026-12-06T18:09:10Z",
       "profile": "solid",
       "project": "closed-area"
+    },
+    {
+      "id": 2466,
+      "handle": "E1",
+      "slug": "python-glyph-chain-test",
+      "title": "Glyph chain test for Python plans in planglyph",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "quarry",
+        "parsers"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "One broad TestGlyphChain_Python like the CSharp one; waits for the pyt trial report",
+      "body": "## What was seen\n\n`internal/planparser` tests how Python glyphs parse and seed (`TestCardPythonSeeds`, `TestPlanGlyphLanguage`),\nbut `internal/planglyph` has no Python case for the glyph chain:\nquarry resolve, the plan gate, the done checks, drift and the scope guard.\nGo and C# each have a chain test, `TestGlyphChain_CSharp` among them.\n\n## Work\n\n- Add one broad `TestGlyphChain_Python`, built like `TestGlyphChain_CSharp`, on a small Python fixture under `internal/planglyph/testdata`.\n  It covers module and member glyphs, file glyphs, a handle and a rename through the same chain.\n- One broad test, never one test per corner.\n- Wait for the Python trial on the sandbox hub `pyt` to report:\n  fold every glyph-chain fault it finds into this test's cases.\n",
+      "created": "2026-12-06T18:25:55Z",
+      "revised": "2026-12-06T18:25:55Z",
+      "project": "python"
     }
   ],
   "prime_owner": "neve",
