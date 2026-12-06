@@ -122,10 +122,10 @@
     },
     {
       "id": 2432,
-      "handle": "B1",
+      "handle": "T10",
       "slug": "orch-resume-carryover",
       "title": "A resumed orch gets every old operator instruction carried over again",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "shuttle",
@@ -137,7 +137,9 @@
       "brief": "",
       "body": "## Seen (orch, 2026-12-06)\n\n- The operator asked the orch to restart itself and continue its session.\n  The orch ran `lym orch stop` then `lym beam start` from a detached process; the start relaunched it with `prompt_source: resume`, same session id.\n- The resume prompt carried over 199 \"operator instructions\" under \"the session this one replaces ended before it finished\".\n  They were every message the operator had typed into that session over two days, all already handled,\n  and the resumed session already held them in its context.\n\n## Cause\n\n- `lym orch stop` marks the orch's run stopped, which `unfinished` in `internal/shuttleengine/carryover.go` counts as unfinished,\n  so the next start of the role carries over every operator instruction of that run since its prompt.\n- In `internal/shuttleengine/run.go` the carry-over is skipped only when shuttle's own `resumeInterrupted` resumes the session.\n  The orch start (`internal/orchcli/start.go`) sets `ResumeSessionID` on its spec itself, so `resumeInterrupted` declines,\n  the start takes `freshSpec` with the carry-over block appended, and still resumes the same session.\n  The PR-Review session (`internal/landingshed/prsession.go`) and the sampler session (`internal/loomshed/samplersession.go`) set `ResumeSessionID` the same way.\n\n## Idea\n\n- A start whose spec resumes a session, whoever set `ResumeSessionID`, carries over no operator instructions: the session already has them.\n",
       "created": "2026-12-06T14:00:21Z",
-      "revised": "2026-12-06T14:01:36Z"
+      "revised": "2026-12-06T14:01:36Z",
+      "released": "2026-12-06T16:05:10Z",
+      "profile": "light"
     },
     {
       "id": 2433,
@@ -157,7 +159,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (orch, 2026-12-06)\n\n- On the farm septim, `TestFarmPair` (`internal/gatecli/pair_integration_linux_test.go`) fails: `ssh -G` exits 255 with\n  `Bad owner or permissions on /etc/ssh/ssh_config.d/20-systemd-ssh-proxy.conf`.\n  The same test passes with `--host local`.\n- On septim that file is a symlink owned by root to `/usr/lib/systemd/ssh_config.d/20-systemd-ssh-proxy.conf`, root-owned, mode 0644: nothing is wrong with it.\n- The farm runs tests as `lymfarm-run` inside a user namespace (`/etc/subuid` maps 100000:65536).\n  Inside that namespace root-owned files read as owned by the overflow uid, so ssh's owner check on its system config fails.\n\n## Idea\n\n- Tests that run `ssh` or `ssh -G` pass `-F none` or their own config file, so the system config is never read; or the farm's namespace maps host root.\n- Any repository whose farm-run tests call ssh meets the same, so a fix in the farm sandbox is worth weighing against one per test.\n\n## Where (orch, 2026-12-06)\n\n- The call is production code: `internal/gatecli/farmssh.go` runs `ssh -G -- \u003cdestination\u003e` to read the resolved login, and `-G` reads the system config.\n  A test-side `-F none` would change what the verb checks, so the fix more likely belongs in the farm sandbox's user namespace.\n- Until it is fixed every run whose gate covers `internal/gatecli` fails its farm verify on `TestFarmPair` and passes with `--host local`;\n  a local override of `gate.farm.enabled` or `gate.tiers` in a task worktree is refused.",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Open-Window",
       "created": "2026-12-06T14:06:01Z",
       "revised": "2026-12-06T15:20:58Z",
       "released": "2026-12-06T14:12:25Z",
@@ -278,23 +280,6 @@
       "released": "2026-12-06T15:23:22Z",
       "profile": "research",
       "project": "test-speed"
-    },
-    {
-      "id": 2452,
-      "handle": "E3",
-      "slug": "ts-reed-ruling-6fdacb",
-      "title": "Decision for ts-reed: Accept internal/reedcli tier2 against the 15 s target as it stands, with no further test cuts. The fixer re-runs the board entry's granted two tier2 runs per package on the final commit (lym gate test --wait --no-carry --host local --tier 2 ./internal/reedcli -- -count=1 -v, and the same for ./internal/reedengine, one at a time in the foreground), replaces the description's tier2 figures that predate the review round with them and their load averages, and states that the reedcli target was accepted on its light-load run because its times follow machine load.",
-      "kind": "note",
-      "labels": [
-        "enhancement"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The arbiter of run ts-reed ruled finding F4 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Accept internal/reedcli tier2 against the 15 s target as it stands, with no further test cuts. The fixer re-runs the board entry's granted two tier2 runs per package on the final commit (lym gate test --wait --no-carry --host local --tier 2 ./internal/reedcli -- -count=1 -v, and the same for ./internal/reedengine, one at a time in the foreground), replaces the description's tier2 figures that predate the review round with them and their load averages, and states that the reedcli target was accepted on its light-load run because its times follow machine load.\n\nFollow-up, which the run does not wait on: A tier2 timing of internal/reedcli on a quiet machine would confirm the 15 s target outside this run; the run does not wait on it.\n",
-      "created": "2026-12-06T15:30:15Z",
-      "revised": "2026-12-06T15:30:15Z"
     },
     {
       "id": 2454,
@@ -515,6 +500,27 @@
       "body": "## Seen (orch, 2026-12-06)\n\n- lym drives tmux by single commands, such as `new-window`, `send-keys` and `capture-pane`, and reads panes by asking tmux; it never uses tmux control mode (`tmux -C`/`-CC`).\n- Control mode streams events as they happen: output in a pane, a pane closing, a window change.\n\n## Idea\n\n- Count how often lym asks tmux and reads panes today, such as for idle and stall detection, and what that costs.\n- If the polling is a real cost, try one control-mode client per hub server that hands lym those events instead.\n- Control mode is also the base a graphical front end would draw panes from.\n- On Windows the multiplexer is psmux (`internal/reedengine/doc.go`). Find out whether psmux supports control mode, and how far: a graphical front end that draws panes from control-mode events works on Windows only if it does.\n",
       "created": "2026-12-06T15:58:26Z",
       "revised": "2026-12-06T16:00:37Z"
+    },
+    {
+      "id": 2463,
+      "handle": "B1",
+      "slug": "review-cites-missing-test-times",
+      "title": "Code-review fix instructions cite per-test times that gate logs and remeasure report do not hold",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "burler",
+        "gate"
+      ],
+      "issues": [
+        408
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #408](https://github.com/Knatte18/loomyard/issues/408).\n\nA burler fixing a round-1 code review was told, for finding F8, to use a per-test time for each own-hub case the change removed.\nNo gate log or remeasure report held such a time for most of those cases.\nThe agent could name a measured cause for one check only and deferred the rest in its report.\n\nThis is abnormal: the review instructions cite data the gate and remeasure outputs do not produce, so the fixer cannot follow them.\nEither the gate log or the remeasure report should record per-test times, or the review finding should stop citing them.\n\nProvenance: task ts-loomcli; note burler-code-r1.md.",
+      "created": "2026-12-06T16:05:20Z",
+      "revised": "2026-12-06T16:05:20Z"
     }
   ],
   "prime_owner": "neve",
