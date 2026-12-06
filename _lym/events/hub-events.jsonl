@@ -2250,3 +2250,4 @@
 {"time":"2026-12-06T15:46:02.380946586Z","id":"a0a04e6391d3029a","machine":"neve","actor":"ly:orch","handle":"T5","slug":"autonomy-executors","kind":"board-write","what":"changed T5 autonomy-executors: body","why":""}
 {"time":"2026-12-06T15:46:03.514162208Z","id":"0bf655bf8f9ab761","machine":"neve","actor":"ly:orch","handle":"T5","slug":"autonomy-executors","kind":"board-write","what":"changed T5 autonomy-executors: depends_on","why":""}
 {"time":"2026-12-06T15:46:29.443979607Z","id":"1c9a88a68769a230","machine":"neve","actor":"ly:orch","handle":"T5","slug":"autonomy-executors","kind":"board-write","what":"changed T5 autonomy-executors: record_body_sha256; replaced the decision record of T5 autonomy-executors","why":""}
+{"time":"2026-12-06T15:47:29.641145908Z","id":"added28d10d22b54","machine":"neve","actor":"operator","kind":"board-write","what":"changed T3 ts-remeasure: depends_on; removed T16 ts-scenario-splits","why":""}
