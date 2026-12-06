@@ -1,6 +1,6 @@
 # Stale allowlist entry internal/shortcutcli.Load in the test-only-code test
 
-`testonly-stale-shortcut-load` · Task · bug, shortcut, gate
+`testonly-stale-shortcut-load` · Task · bug, shortcut, gate · starting · Worktree-Create
 
 ## Seen (tidy, 2026-12-06)
 
