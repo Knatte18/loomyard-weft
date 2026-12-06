@@ -2306,3 +2306,4 @@
 {"time":"2026-12-06T16:36:45.768643835Z","id":"6d2c1ae086bfc83d","machine":"neve","actor":"ly:orch","handle":"T8","slug":"tackler-strand-ends","kind":"board-write","what":"created T8 tackler-strand-ends (task)","why":""}
 {"time":"2026-12-06T16:36:46.833429775Z","id":"474e1963c9d4c897","machine":"neve","actor":"ly:orch","handle":"T8","slug":"tackler-strand-ends","kind":"board-write","what":"changed T8 tackler-strand-ends: released, status draft → none","why":""}
 {"time":"2026-12-06T16:36:47.211284535Z","id":"7816e4a693ca2e0b","machine":"neve","actor":"ly:DOBBY","slug":"tackler-strand-ends","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-06T16:37:32.749239576Z","id":"0976f814e44b5fdc","machine":"neve","actor":"operator","handle":"T10","slug":"orch-resume-carryover","kind":"board-write","what":"removed T10 orch-resume-carryover","why":""}

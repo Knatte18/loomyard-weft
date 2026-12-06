@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T16:36:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T16:37:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 orch-resume-carryover
+
+- 12-06 16:37 board-write by operator: removed T10 orch-resume-carryover
+- 12-06 16:05 run-start by ly:DOBBY: started the run's first pass
+- 12-06 16:05 run-start by ly:DOBBY: started the run's first pass
+- 12-06 16:05 board-write by ly:orch: changed T10 orch-resume-carryover: released, status draft → none
+- 12-06 16:05 board-write by ly:orch: changed T10 orch-resume-carryover: profile none → light
+- 12-06 16:05 board-write by ly:orch: changed T10 orch-resume-carryover: handle B1 → T10, kind note → task, status none → draft
+- 12-06 14:01 board-write by ly:orch: changed B1 orch-resume-carryover: body
+- 12-06 14:00 board-write by ly:orch: created B1 orch-resume-carryover (note)
 
 ## tackler-strand-ends
 
@@ -67,16 +78,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:07 board-write by ly:orch: changed T17 gate-call-fixed-cost: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: changed T17 gate-call-fixed-cost: depends_on
 - 12-06 14:06 board-write by ly:orch: created T17 gate-call-fixed-cost (task)
-
-## orch-resume-carryover
-
-- 12-06 16:05 run-start by ly:DOBBY: started the run's first pass
-- 12-06 16:05 run-start by ly:DOBBY: started the run's first pass
-- 12-06 16:05 board-write by ly:orch: changed T10 orch-resume-carryover: released, status draft → none
-- 12-06 16:05 board-write by ly:orch: changed T10 orch-resume-carryover: profile none → light
-- 12-06 16:05 board-write by ly:orch: changed T10 orch-resume-carryover: handle B1 → T10, kind note → task, status none → draft
-- 12-06 14:01 board-write by ly:orch: changed B1 orch-resume-carryover: body
-- 12-06 14:00 board-write by ly:orch: created B1 orch-resume-carryover (note)
 
 ## planholdwrite-dead-code
 
@@ -925,7 +926,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 17:59 board-write by ly:orch: changed P7 closed-area: body, because board tidy 20261205T175408Z: area-access-probes landed; body no longer words it as the run to come
 - 12-05 16:46 board-write by ly:orch: changed P7 closed-area: body
 - 12-05 16:38 board-write by ly:orch: changed P7 closed-area: body
-- 12-05 16:37 board-write by ly:orch: changed P7 closed-area: body
 
 ## farmserve-update-grant-flake
 
