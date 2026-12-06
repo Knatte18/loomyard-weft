@@ -1,0 +1,14 @@
+# TypeScript support in lym through the language table
+
+`typescript-support` · Note · feature, gate, farm, quarry
+
+Depends on: [`python-farm`](design-python-farm.md)
+
+## Seen (operator, 2026-12-06)
+
+The operator wants to try TypeScript as a lym language later, once Python is done.
+The language table makes a language one row when its kinds already exist; each new kind (red-first, toolchain, dependency, plan) is code.
+
+## Idea
+
+Once Python lands, list which of TypeScript`s kinds lym already has and which are new (a Node toolchain, a lockfile dependency kind, a test runner and its counter, a quarry glyph alphabet), and size the work from that.
