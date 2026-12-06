@@ -335,7 +335,8 @@
       "brief": "",
       "body": "## Seen (operator, 2026-12-06)\n\nThe operator wants to try TypeScript as a lym language later, once Python is done.\nThe language table makes a language one row when its kinds already exist; each new kind (red-first, toolchain, dependency, plan) is code.\n\n## Idea\n\nOnce Python lands, list which of TypeScript`s kinds lym already has and which are new (a Node toolchain, a lockfile dependency kind, a test runner and its counter, a quarry glyph alphabet), and size the work from that.",
       "created": "2026-12-06T11:40:58Z",
-      "revised": "2026-12-06T11:41:00Z"
+      "revised": "2026-12-06T11:41:00Z",
+      "triage_skip": "triage agent 2026-12-06: the operator wants it later, once Python is done, and it depends on python-farm."
     }
   ],
   "prime_owner": "neve",

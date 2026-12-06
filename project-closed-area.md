@@ -1,9 +1,9 @@
 # P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside
 
-Rendered 2026-12-06 11:56 UTC; every age below is as of then.
+Rendered 2026-12-06 12:04 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`closed-area`](design-closed-area.md) · Age 9d · Owner `neve`
+[`closed-area`](design-closed-area.md) · Age 10d · Owner `neve`
 
 Groups the parts of the closed area: area-creel-identity, area-seccomp-core and area-host-exits.
 
@@ -58,7 +58,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Choosing area or no area is easy: one start verb, a host-shell switch and a warning** | [`area-switch-ease`](design-area-switch-ease.md) | darn · solid | landing · Finalize | neve | `B [2]` | 15h<br>15h | reed, config |
-| T11 | **An area states its inside folders and outside reach in one plain contract** | [`area-contract-show`](design-area-contract-show.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 19h<br>1h | cwd, docs |
+| T11 | **An area states its inside folders and outside reach in one plain contract** | [`area-contract-show`](design-area-contract-show.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 19h<br>2h | cwd, docs |
 
 ## Enhancements (1)
 
