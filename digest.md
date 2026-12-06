@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:20:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:20:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 ts-battencli-ruling-294d31
+
+- 12-06 15:20 board-write by ly:orch: removed E2 ts-battencli-ruling-294d31
+- 12-06 15:01 board-write by operator: created E2 ts-battencli-ruling-294d31 (note)
 
 ## E1 ts-beamcli-ruling-8ce21e
 
@@ -67,10 +72,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:27 board-write by ly:orch: changed T15 ts-configsync: body
 - 12-06 14:07 board-write by ly:orch: changed T15 ts-configsync: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: created T15 ts-configsync (task)
-
-## E2 ts-battencli-ruling-294d31
-
-- 12-06 15:01 board-write by operator: created E2 ts-battencli-ruling-294d31 (note)
 
 ## ts-fabriccli
 
