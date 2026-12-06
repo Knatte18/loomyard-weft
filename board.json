@@ -532,40 +532,6 @@
       "released": "2026-12-06T14:07:25Z",
       "profile": "solid",
       "project": "test-speed"
-    },
-    {
-      "id": 2446,
-      "handle": "E1",
-      "slug": "account-reading-ruling-bc55c7",
-      "title": "Decision for account-reading-self-taken: Keep TestUsageEndpoint_Contract at tier3 and add one sentence to its doc comment saying it takes tier3 because it spends a real Claude login against an undocumented endpoint, so running it is the operator's call, like a desktop session.",
-      "kind": "note",
-      "labels": [
-        "enhancement"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The arbiter of run account-reading-self-taken ruled finding F4 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Keep TestUsageEndpoint_Contract at tier3 and add one sentence to its doc comment saying it takes tier3 because it spends a real Claude login against an undocumented endpoint, so running it is the operator's call, like a desktop session.\n",
-      "created": "2026-12-06T14:08:24Z",
-      "revised": "2026-12-06T14:08:24Z"
-    },
-    {
-      "id": 2447,
-      "handle": "E2",
-      "slug": "account-reading-ruling-cb4403",
-      "title": "Decision for account-reading-self-taken: Choice (b): TestUsageEndpoint_Contract decodes each registered account's real credentials file and fails when claudeAiOauth.accessToken is not a non-empty string or claudeAiOauth.expiresAt is not a JSON number, skipping only when no account holds the file; loginWithToken's doc comment says its file takes the shape that test checks.",
-      "kind": "note",
-      "labels": [
-        "enhancement"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The arbiter of run account-reading-self-taken ruled finding F2 of round 3 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Choice (b): TestUsageEndpoint_Contract decodes each registered account's real credentials file and fails when claudeAiOauth.accessToken is not a non-empty string or claudeAiOauth.expiresAt is not a JSON number, skipping only when no account holds the file; loginWithToken's doc comment says its file takes the shape that test checks.\n\nFollow-up, which the run does not wait on: The check runs only in the tier3 contract test, which the operator runs by hand, so a drift in the credentials file's shape shows at the next such run.\n",
-      "created": "2026-12-06T14:27:29Z",
-      "revised": "2026-12-06T14:27:29Z"
     }
   ],
   "prime_owner": "neve",
