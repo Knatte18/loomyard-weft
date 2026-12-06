@@ -2275,3 +2275,4 @@
 {"time":"2026-12-06T16:05:07.197718594Z","id":"fabf01b68015dc6c","machine":"neve","actor":"ly:orch","handle":"E3","slug":"ts-reed-ruling-6fdacb","kind":"board-write","what":"removed E3 ts-reed-ruling-6fdacb","why":""}
 {"time":"2026-12-06T16:05:07.734746636Z","id":"dc371e8fe2c35c1d","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #408","why":""}
 {"time":"2026-12-06T16:05:08.133298121Z","id":"d3375c26cdb536af","machine":"neve","actor":"ly:orch","handle":"T10","slug":"orch-resume-carryover","kind":"board-write","what":"changed T10 orch-resume-carryover: handle B1 → T10, kind note → task, status none → draft","why":""}
+{"time":"2026-12-06T16:05:09.281522064Z","id":"598343eb7f8c8971","machine":"neve","actor":"ly:orch","handle":"T10","slug":"orch-resume-carryover","kind":"board-write","what":"changed T10 orch-resume-carryover: profile none → light","why":""}
