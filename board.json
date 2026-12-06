@@ -275,29 +275,6 @@
       "triage_skip": "triage agent 2026-12-06: needs a session where Python is allowed on a machine with a uv-managed CPython, and waits on python-farm."
     },
     {
-      "id": 2430,
-      "handle": "T4",
-      "slug": "farm-setup-no-logon-task",
-      "title": "The farm setup script starts nothing at logon and removes the logon tasks earlier setups made",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "farm",
-        "gate",
-        "docs"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (operator, 2026-12-06)\n\nOn the farm machine septim, two scheduled tasks lym's farm setup made start at every logon:\n`lymfarm SSH`, which step 9 of the setup script `lym gate farm pair` writes (`farmSetupTitle` in `internal/gatecli/farmssh.go`) registers,\nand `Neve SSH to WSL`, which no lym code names: an earlier setup by hand made it, and the operator removed both by hand on 2026-12-06.\nThe operator never agreed that the farm starts at logon, and does not want the farm up all the time.\n\n## Decision (operator, 2026-12-06)\n\n- The farm starts only when the operator runs the setup script by hand. Nothing lym writes starts it at boot or logon.\n- There is one script, the one `lym gate farm pair` writes. It registers no scheduled task, and drops the \"run again at every logon\" step and its lines in the script's header.\n- Each run of the script unregisters every scheduled task an earlier lym farm setup registered,\n  `lymfarm SSH` and any task whose action runs a `lymfarm-setup.cmd`, and says which it removed.\n- `docs/gate-farm.md` says the farm runs only while the script's keeper window is open, and that a reboot leaves it down until the script runs again.\n",
-      "status": "done",
-      "created": "2026-12-06T13:50:26Z",
-      "revised": "2026-12-06T13:52:13Z",
-      "released": "2026-12-06T13:50:27Z",
-      "profile": "light"
-    },
-    {
       "id": 2431,
       "handle": "T6",
       "slug": "farm-start-sends-build",
@@ -609,7 +586,6 @@
       "depends_on": [
         "python-farm",
         "farm-start-sends-build",
-        "farm-setup-no-logon-task",
         "area-session-daemon-domain"
       ],
       "isolated": false,
