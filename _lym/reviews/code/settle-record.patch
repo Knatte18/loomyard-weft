@@ -1,0 +1,1099 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index b08ee3ed3..89d767cab 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -450,7 +450,7 @@ and leaves the rest of the report as it was.
+ - [fabric-engine-redesign-2026-12](speed/fabric-engine-redesign-2026-12.md) — fabric's lines, the engine's tests and time, and the git processes of each verb call before and after the engine redesign, against their targets.
+   Outcome: open; both line targets and the 40 percent cut in git processes were missed, and nothing has yet acted on them.
+ - [test-time-remeasure-2026-12-06](speed/test-time-remeasure-2026-12-06/report.md) — test and wall time of every package's tier0, tier1 and tier2 tests with their test and builder counts, the gate's fixed cost by step, why folding gatecli's and loomcli's tests showed no gain, and the packages worth a rewrite.
+-  Outcome: open; `internal/fabriccli`'s tier1 scenarios were cut (`ts-fabriccli`); `internal/beamcli`'s tier1 serial phase was cut by running its slowest serial tests in parallel and folding tests that each built a hub into subtests over shared rigs, but its tier1 total moved within the spread of a shared host and the full rewrite the study proposes is not built; no other ranked package has been acted on yet.
++  Outcome: open; of the gate's fixed cost, an unchanged tree now reuses the stored `lym` build and a call that runs on this machine reads `git status` once, while the repeated `go vet` stays, as its own cache keeps a repeat cheap; `internal/fabriccli`'s tier1 scenarios were cut (`ts-fabriccli`); `internal/beamcli`'s tier1 serial phase was cut by running its slowest serial tests in parallel and folding tests that each built a hub into subtests over shared rigs, but its tier1 total moved within the spread of a shared host and the full rewrite the study proposes is not built; no other ranked package has been acted on yet.
+ 
+ ## survey — ideas from outside projects
+ 
+diff --git a/docs/research/speed/test-time-remeasure-2026-12-06/report.md b/docs/research/speed/test-time-remeasure-2026-12-06/report.md
+index 7f7c30014..06fa0c4cc 100644
+--- a/docs/research/speed/test-time-remeasure-2026-12-06/report.md
++++ b/docs/research/speed/test-time-remeasure-2026-12-06/report.md
+@@ -6,7 +6,9 @@ commit: 9a0861673
+ by: test-time-remeasure, darn writer on claude-opus-5-5
+ status: open
+ outcome: >-
+-  open; `internal/fabriccli`'s tier1 scenarios were cut and its verb decisions tested at tier0 (`ts-fabriccli`);
++  open; of the gate's fixed cost, an unchanged tree now reuses the stored `lym` build and a call that runs on this machine reads `git status` once,
++  while the repeated `go vet` stays, as its own cache keeps a repeat cheap;
++  `internal/fabriccli`'s tier1 scenarios were cut and its verb decisions tested at tier0 (`ts-fabriccli`);
+   `internal/beamcli`'s tier1 serial phase was cut by running its slowest serial tests in parallel and folding tests that each built a hub into subtests over shared rigs,
+   but its tier1 total moved within the spread of a shared host and the full rewrite the study proposes is not built;
+   no other ranked package has been acted on yet.
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index ca0a34460..7b3dfa89f 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -122,7 +122,7 @@ Examples:
+ 				farmGrace: defaultFarmGrace, farmSetup: defaultFarmSetup, slotPoll: seams.slotPoll,
+ 				stderr: cmd.ErrOrStderr(), dir: dir, tags: tags, gate: gate, tiers: tiers, cards: cards, mainPackages: mainPackages, base: base, all: all, guards: guards, targets: args,
+ 				upto: upto, uptoGiven: cmd.Flags().Changed("upto"), stopOnFail: stopOnFail, copies: copies, noCarry: noCarry, diff: diff, tier0Base: tier0Base, host: host,
+-				phase: phaseFrom(cmd.Context()), runAgent: os.Getenv(agentname.StrandNameEnv) != "",
++				phase: phaseFrom(cmd.Context()), frontTree: frontTreeFrom(cmd.Context()), runAgent: os.Getenv(agentname.StrandNameEnv) != "",
+ 			}
+ 			if dash := cmd.ArgsLenAtDash(); dash >= 0 {
+ 				request.targets, request.args = args[:dash], args[dash:]
+@@ -257,6 +257,9 @@ type testRequest struct {
+ 	root string
+ 	// prebuiltStore is the hub's store of prebuilt `lym` binaries; empty outside a hub.
+ 	prebuiltStore string
++	// lymStamp names the VCS identity a `lym` built from root carries, as gaterun.BuildStamp renders it.
++	// It is empty when the call did not read the tree it starts on, so every prebuild builds.
++	lymStamp string
+ 	// tierTestsUnread is set when the scope kind of the hub's language row reads no Go test files of a tier run's targets.
+ 	// Its {test_targets} then takes every target, and a tier asking for a prebuilt `lym` always builds it.
+ 	tierTestsUnread bool
+@@ -279,6 +282,8 @@ type testRequest struct {
+ 	observer TierObserver
+ 	// phase, when set, hears where the call stands as each tier waits for slots and runs; only a detached runner sets it.
+ 	phase func(runPhase)
++	// frontTree is the tree identity the front of a detached run read before it started the runner; nil for any other call.
++	frontTree *treeRecord
+ 	// processCapFor runs the process cap over a tier run's marker; nil means the production cap.
+ 	// A test replaces it so the cap trips without a runaway.
+ 	processCapFor func(ctx context.Context, marker string) string
+diff --git a/internal/gatecli/copies.go b/internal/gatecli/copies.go
+index 5e3fc6024..f43741baa 100644
+--- a/internal/gatecli/copies.go
++++ b/internal/gatecli/copies.go
+@@ -65,7 +65,7 @@ func (l *lockedWriter) Write(p []byte) (int, error) {
+ func runTierCopies(ctx context.Context, run tierRun, env []string, request testRequest) tierResult {
+ 	if len(run.invocations) > 0 && needsPrebuiltLym(run, request) {
+ 		prebuildCtx, cancel := withTimeoutMin(ctx, time.Duration(run.tier.TimeoutMin)*request.timeoutUnit, elapsedSinceNow(), time.After)
+-		bin, cleanup, err := gaterun.PrebuildLym(prebuildCtx, request.goBinary, request.root, run.tier.Parallel, request.prebuiltStore, request.pipeWaitDelay, nil, nil)
++		bin, cleanup, err := gaterun.PrebuildLym(prebuildCtx, lymBuild(run, request))
+ 		cancel()
+ 		if err != nil {
+ 			if ctx.Err() != nil {
+diff --git a/internal/gatecli/detachfixer.go b/internal/gatecli/detachfixer.go
+index 14516ae77..33c8819f4 100644
+--- a/internal/gatecli/detachfixer.go
++++ b/internal/gatecli/detachfixer.go
+@@ -7,6 +7,7 @@ package gatecli
+ import (
+ 	"context"
+ 	"encoding/json"
++	"errors"
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
+@@ -326,6 +327,7 @@ func (d detachRun) endUnfixed(first detachExit, what string, cause error) detach
+ 
+ // rewriteTreeIdentity writes identity as the run's tree record,
+ // so a front joins the re-run over the tree the fixer left.
++// A failed write removes the old identity, so the re-run reads the worktree itself.
+ func (d detachRun) rewriteTreeIdentity(identity treeRecord) {
+ 	data, err := json.Marshal(identity)
+ 	if err == nil {
+@@ -333,6 +335,9 @@ func (d detachRun) rewriteTreeIdentity(identity treeRecord) {
+ 	}
+ 	if err != nil {
+ 		logger.Warn("gate run-detached: could not rewrite the tree identity", "dir", d.dir, "cause", err)
++		if removeErr := os.Remove(d.path(treeFile)); removeErr != nil && !errors.Is(removeErr, os.ErrNotExist) {
++			logger.Warn("gate run-detached: could not remove the old tree identity", "dir", d.dir, "cause", removeErr)
++		}
+ 	}
+ }
+ 
+diff --git a/internal/gatecli/detachrun.go b/internal/gatecli/detachrun.go
+index 76bfa80aa..c2b132a60 100644
+--- a/internal/gatecli/detachrun.go
++++ b/internal/gatecli/detachrun.go
+@@ -265,6 +265,23 @@ func phaseFrom(ctx context.Context) func(runPhase) {
+ 	return hook
+ }
+ 
++// frontTreeKey keys, in a context, the tree identity the front of a detached run read.
++type frontTreeKey struct{}
++
++// withFrontTree returns ctx carrying identity, the tree identity the front read before it started the runner.
++func withFrontTree(ctx context.Context, identity treeRecord) context.Context {
++	return context.WithValue(ctx, frontTreeKey{}, identity)
++}
++
++// frontTreeFrom returns the tree identity ctx carries, nil outside a runner and for a run whose identity was not read.
++func frontTreeFrom(ctx context.Context) *treeRecord {
++	identity, found := ctx.Value(frontTreeKey{}).(treeRecord)
++	if !found {
++		return nil
++	}
++	return &identity
++}
++
+ // runnerCmd builds the hidden `lym gate run-detached <run-dir>` verb.
+ // The verb runs a front's request in this process and keeps its state in the run directory.
+ // It takes gateTree, which builds the fresh gate command tree the call runs in.
+@@ -351,6 +368,7 @@ func (d detachRun) readRequest() (detachRequest, error) {
+ 
+ // runRequest runs request and returns how it ended, with its output in the run's files.
+ // A `test` request runs through a fresh gate tree, and a `card-verify` request through the card runner.
++// A `test` request gets the run's tree identity, so its call takes the dirty paths the front read.
+ // A terminating signal cancels the call's context and ends it as {128 + signal, abandoned}.
+ // A lease that has passed cancels it too and ends it as {1, abandoned}, with an abandoned line appended to stderr.
+ // It reads the lease once per leaseRead.
+@@ -380,11 +398,15 @@ func (d detachRun) runRequest(ctx context.Context, request detachRequest, gateTr
+ 	if request.Verb == verbCardVerify {
+ 		code = d.runCard(runCtx, request, stdout, stderr)
+ 	} else {
++		testCtx := runCtx
++		if identity, found := readRunFile[treeRecord](d.path(treeFile)); found {
++			testCtx = withFrontTree(runCtx, identity)
++		}
+ 		tree := gateTree()
+ 		tree.SetOut(stdout)
+ 		tree.SetErr(stderr)
+ 		tree.SetArgs(append([]string{verbTest, "--wait"}, request.Args...))
+-		code = clihelp.RunRootCtx(runCtx, tree, stdout)
++		code = clihelp.RunRootCtx(testCtx, tree, stdout)
+ 	}
+ 
+ 	// A lease that passes after the call returned abandons nothing, so only a cancel seen before cancelCall counts.
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 79f16c49e..e204ac953 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -127,7 +127,7 @@
+ // A tier run first prints and logs one line naming each `env` variable the session sets to another value.
+ // It names the tier's value only, never the session's, which may be a secret.
+ // A tier with `prebuilt_lym` first builds `lym` inside its slots and timeout, where the worktree root holds `cmd/lym`.
+-// The build and the store of its binary live in `internal/gaterun`.
++// The build, and the store that hands back an earlier build of unchanged source, live in `internal/gaterun`.
+ // The verb then exports `gateslot.PrebuiltLymEnv`.
+ // It builds only when a test it runs may use the binary.
+ // A command that takes no targets runs whole, so it always builds.
+@@ -495,7 +495,7 @@
+ // It adds the hub's `gate.inert_paths` when non-empty.
+ // A changed command, env, targets, counter, filter, build or inert list therefore never carries.
+ //
+-// A dirty worktree, judged by `verifytree.DirtyPaths`, neither reads nor writes the record.
++// A dirty worktree, judged by `verifytree.DirtyPaths` once per call, neither reads nor writes the record.
+ // On a clean worktree each listed tier subtracts what the record holds green for the current tree:
+ // a whole entry covers every target, and under the `go` scoper a package entry covers its packages.
+ // Under every other scoper only a whole entry carries.
+@@ -512,7 +512,7 @@
+ // Nor is any tier of a `--gate` call whose key sets `gate.gates.<key>.reuse` to false;
+ // that call still writes its passes, so a later call of another key can carry them.
+ //
+-// A pass is recorded only when HEAD's tree is unchanged and the worktree still clean at that point.
++// A pass is recorded only when HEAD's tree is still the one the call started on.
+ // A pass in which a test skipped for a program not on its host's PATH is not recorded,
+ // and a line after its summary line names the first such test and the way to run it.
+ // Nor is a pass whose package budget re-run neither machine could run, so a later call measures the package again.
+@@ -525,6 +525,7 @@
+ // Bound: a carried tier trusts a pass over the same tree, tier declaration and args on any worktree of the hub,
+ // so a flaky test that passed once is not rerun.
+ // A Go toolchain change, inherited environment variables outside the tier's `env` and ignored files are outside it.
++// An uncommitted edit made during a run is outside it too, since the worktree is not read again after the call starts.
+ // The record never leaves the machine, so an adopted run tests afresh.
+ // A forged or hand-edited whole entry carries every later gate on that tree.
+ // That is accepted: a session that can write the worktree can change the code and tests under review.
+diff --git a/internal/gatecli/farmroute_integration_linux_test.go b/internal/gatecli/farmroute_integration_linux_test.go
+index 87e92ac5f..52daf8d4b 100644
+--- a/internal/gatecli/farmroute_integration_linux_test.go
++++ b/internal/gatecli/farmroute_integration_linux_test.go
+@@ -357,7 +357,11 @@ func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
+ 		clean := t.TempDir()
+ 		gitkit.Git(t, clean, "init", "-q")
+ 		gitkit.CommitFile(t, clean, "a.txt", "one\n", "first")
+-		exe.green = openGreen(greenDir, "", clean, "go", exe.cfg, "")
++		start, read := readStartTree(clean, nil)
++		if !read {
++			t.Fatal("readStartTree(clean repository) = not read; want the clean tree read")
++		}
++		exe.green = openGreen(greenDir, "", start, "go", exe.cfg, "")
+ 	}
+ 	if tt.build != nil {
+ 		exe.cfg.Build = gateslot.BuildStep{Command: tt.build(r.prime), TimeoutMin: 1}
+diff --git a/internal/gatecli/green.go b/internal/gatecli/green.go
+index 480da953b..d0f3dde96 100644
+--- a/internal/gatecli/green.go
++++ b/internal/gatecli/green.go
+@@ -32,7 +32,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/state"
+-	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+ 
+ // greenFileName is the green record's file name in the worktree's gate directory.
+@@ -407,27 +406,16 @@ func (g *greenRun) reuses(run tierRun) bool {
+ 	return !g.noReuse && !run.tier.NoCarry && !run.tier.Manual && run.number != gateslot.BilledTier
+ }
+ 
+-// openGreen reads the green record for a call at root when the worktree is clean.
+-// The record is the worktree's own in gateDir, joined by the hub record's entries for HEAD's tree in hubGateDir.
++// openGreen reads the green record for a call that starts on start when its worktree is clean.
++// The record is the worktree's own in gateDir, joined by the hub record's entries for start's tree in hubGateDir.
+ // An empty hubGateDir, for a call outside a hub, reads and writes no hub record.
+-// It returns nil when the worktree is dirty or a status or HEAD read fails, so the call runs every tier.
+-// A failed read is logged.
++// It returns nil when the worktree is dirty, so the call runs every tier.
+ // gate is the call's gate key, empty for a call with manual flags.
+ // A key that sets `gate.gates.<key>.reuse` to false carries nothing.
+ // Finalize's gate key carries only a pass of the exact tree.
+-func openGreen(gateDir, hubGateDir, root, goBinary string, cfg gateslot.Config, gate string) *greenRun {
+-	dirty, err := verifytree.DirtyPaths(root)
+-	if err != nil {
+-		logger.Warn("gate test: could not check the worktree for the green record; running every tier", "cause", err)
+-		return nil
+-	}
+-	if len(dirty) > 0 {
+-		logger.Info("gate test: the worktree is dirty, so the green record is neither read nor written", "paths", len(dirty))
+-		return nil
+-	}
+-	tree, commit, err := headIdentity(root)
+-	if err != nil {
+-		logger.Warn("gate test: could not read HEAD for the green record; running every tier", "cause", err)
++func openGreen(gateDir, hubGateDir string, start startTree, goBinary string, cfg gateslot.Config, gate string) *greenRun {
++	if len(start.dirty) > 0 {
++		logger.Info("gate test: the worktree is dirty, so the green record is neither read nor written", "paths", len(start.dirty))
+ 		return nil
+ 	}
+ 	recordPath := filepath.Join(gateDir, greenFileName)
+@@ -435,11 +423,11 @@ func openGreen(gateDir, hubGateDir, root, goBinary string, cfg gateslot.Config,
+ 	var hubPath string
+ 	if hubGateDir != "" {
+ 		hubPath = filepath.Join(hubGateDir, hubGreenFileName)
+-		record.Entries = append(record.Entries, readGreen(hubPath).onTree(tree)...)
++		record.Entries = append(record.Entries, readGreen(hubPath).onTree(start.tree)...)
+ 	}
+ 	noReuse := gate != "" && !cfg.Gates[gate].Reuses()
+ 	return &greenRun{
+-		path: recordPath, hubPath: hubPath, root: root, tree: tree, commit: commit, record: record, scoperGo: cfg.GoExtras(), goBinary: goBinary, cfg: cfg,
++		path: recordPath, hubPath: hubPath, root: start.root, tree: start.tree, commit: start.commit, record: record, scoperGo: cfg.GoExtras(), goBinary: goBinary, cfg: cfg,
+ 		noReuse: noReuse, exactTreeOnly: gate == gateslot.FinalizeGateKey,
+ 	}
+ }
+@@ -620,13 +608,10 @@ func subtractPackages(listed, green []string) []string {
+ 	return slices.DeleteFunc(slices.Clone(listed), func(pkg string) bool { return slices.Contains(green, pkg) })
+ }
+ 
+-// stillGreen reports whether the worktree is still clean and HEAD's tree is still the one the call started on.
++// stillOnTree reports whether HEAD's tree is still the one the call started on.
+ // A pass needs this before it is recorded.
+-func (g *greenRun) stillGreen() bool {
+-	dirty, err := verifytree.DirtyPaths(g.root)
+-	if err != nil || len(dirty) > 0 {
+-		return false
+-	}
++// Bound: the worktree is not read again, so an uncommitted edit made during the run is not seen.
++func (g *greenRun) stillOnTree() bool {
+ 	tree, _, err := headIdentity(g.root)
+ 	return err == nil && tree == g.tree
+ }
+@@ -643,7 +628,7 @@ func (g *greenRun) stillGreen() bool {
+ // A tier with carry: false records nothing.
+ // A failed write is logged and decides nothing.
+ func (g *greenRun) recordPass(ctx context.Context, run tierRun, ran []invocation, plan greenPlan, env []string, log string, now time.Time) {
+-	if !g.stillGreen() {
++	if !g.stillOnTree() {
+ 		logger.Info("gate test: the tree changed during the run, so the pass is not recorded", "tier", tierName(run.number))
+ 		return
+ 	}
+diff --git a/internal/gatecli/green_integration_test.go b/internal/gatecli/green_integration_test.go
+index 6d3eef255..653ff70a6 100644
+--- a/internal/gatecli/green_integration_test.go
++++ b/internal/gatecli/green_integration_test.go
+@@ -1,12 +1,14 @@
+-// green_integration_test.go covers the green-record rules that need a real git repository:
+-// a pass is recorded only while the tree it ran on is still HEAD's,
+-// and a pass the hub record holds carries in another worktree on the same tree.
++// green_integration_test.go covers the green-record rules that need a real git repository.
++// A pass is recorded only while the tree it ran on is still HEAD's.
++// A pass the hub record holds carries in another worktree on the same tree.
++// A detached runner takes the dirty paths its front read while HEAD's tree matches them.
+ 
+ package gatecli
+ 
+ import (
+ 	"context"
+ 	"path/filepath"
++	"slices"
+ 	"testing"
+ 	"time"
+ 
+@@ -39,7 +41,11 @@ func TestGreenRunRecordPass(t *testing.T) {
+ 		other := t.TempDir()
+ 		gitkit.Git(t, other, "init", "-q")
+ 		gitkit.CommitFile(t, other, "a.txt", "one\n", "the same content in another repository")
+-		second := openGreen(t.TempDir(), hubDir, other, "go", gateslot.Config{}, gateslot.FinalizeGateKey)
++		start, read := readStartTree(other, nil)
++		if !read {
++			t.Fatal("readStartTree(other worktree) = not read; want the clean tree read")
++		}
++		second := openGreen(t.TempDir(), hubDir, start, "go", gateslot.Config{}, gateslot.FinalizeGateKey)
+ 		if second == nil || second.tree != tree {
+ 			t.Fatalf("openGreen(other worktree) = %+v; want a clean call on tree %s", second, tree)
+ 		}
+@@ -47,11 +53,24 @@ func TestGreenRunRecordPass(t *testing.T) {
+ 		if whole, _ := second.record.covered(fingerprint, tree, ".", nil, nil, true); whole == nil {
+ 			t.Errorf("covered(exact tree) in the other worktree over %+v = no whole entry; want the first worktree's pass", second.record.Entries)
+ 		}
+-		if alone := openGreen(t.TempDir(), "", other, "go", gateslot.Config{}, ""); len(alone.record.Entries) != 0 {
++		if alone := openGreen(t.TempDir(), "", start, "go", gateslot.Config{}, ""); len(alone.record.Entries) != 0 {
+ 			t.Errorf("openGreen(outside a hub) entries = %+v; want none", alone.record.Entries)
+ 		}
+ 	})
+ 
++	// root is clean, so a dirty path the start tree holds can only come from the front's identity.
++	t.Run("a front's identity of HEAD's tree gives the dirty paths, and one of another tree leaves them to git status", func(t *testing.T) {
++		recorded := []string{"recorded.go"}
++		start, read := readStartTree(root, &treeRecord{Tree: tree, Dirty: recorded})
++		if !read || start.tree != tree || start.commit != commit || !slices.Equal(start.dirty, recorded) {
++			t.Errorf("readStartTree(front identity of HEAD's tree) = (%+v, %t); want tree %s, commit %s and dirty %q", start, read, tree, commit, recorded)
++		}
++		start, read = readStartTree(root, &treeRecord{Tree: "another tree", Dirty: recorded})
++		if !read || len(start.dirty) != 0 {
++			t.Errorf("readStartTree(front identity of another tree) = (%+v, %t); want the clean worktree read", start, read)
++		}
++	})
++
+ 	// The rows run one after another over the one repository: the last commits a change, which moves HEAD for good.
+ 	tests := []struct {
+ 		name string
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 0aec20842..b75abefee 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -127,7 +127,13 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	// A plain worktree's call therefore neither reads nor writes either.
+ 	var green *greenRun
+ 	if plainRoot == "" {
+-		green = openGreen(gateslot.WaitDir(location.AnchorPath()), hubGateDirOf(location, inHub), request.root, request.goBinary, cfg, request.gate)
++		if start, read := readStartTree(request.root, request.frontTree); read {
++			green = openGreen(gateslot.WaitDir(location.AnchorPath()), hubGateDirOf(location, inHub), start, request.goBinary, cfg, request.gate)
++			// A checkout root builds another tree's code, whose stamp the worktree's tree does not give.
++			if request.checkoutRoot == "" {
++				request.lymStamp = start.lymStamp()
++			}
++		}
+ 	}
+ 	if request.checkoutRoot != "" {
+ 		request.root = request.checkoutRoot
+diff --git a/internal/gatecli/starttree.go b/internal/gatecli/starttree.go
+new file mode 100644
+index 000000000..281ac1f5a
+--- /dev/null
++++ b/internal/gatecli/starttree.go
+@@ -0,0 +1,55 @@
++// starttree.go reads the tree a `lym gate test` call starts on, once per call:
++// HEAD's tree and commit and the worktree's dirty paths, which the green record and the `lym` prebuild read.
++
++package gatecli
++
++import (
++	"github.com/Knatte18/loomyard/internal/gaterun"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/verifytree"
++)
++
++// startTree is the tree a call starts on, read once before its first tier.
++type startTree struct {
++	// root is the worktree root it was read at.
++	root string
++	// tree and commit are HEAD's tree and commit.
++	tree, commit string
++	// dirty are the paths `git status` reports, empty for a clean worktree.
++	dirty []string
++}
++
++// readStartTree reads the tree a call at root starts on.
++// frontTree is the identity the front of a detached run read before it started the runner, nil for any other call.
++// When its tree is HEAD's tree it gives the dirty paths, so the call runs no `git status` of its own.
++// The boolean is false when HEAD or the dirty paths cannot be read; the failure is logged.
++func readStartTree(root string, frontTree *treeRecord) (startTree, bool) {
++	tree, commit, err := headIdentity(root)
++	if err != nil {
++		logger.Warn("gate test: could not read HEAD, so the call keeps no green record and builds lym afresh", "cause", err)
++		return startTree{}, false
++	}
++	if frontTree != nil && frontTree.Tree == tree {
++		return startTree{root: root, tree: tree, commit: commit, dirty: frontTree.Dirty}, true
++	}
++	dirty, err := verifytree.DirtyPaths(root)
++	if err != nil {
++		logger.Warn("gate test: could not check the worktree for changes, so the call keeps no green record and builds lym afresh", "cause", err)
++		return startTree{}, false
++	}
++	return startTree{root: root, tree: tree, commit: commit, dirty: dirty}, true
++}
++
++// lymStamp returns the VCS identity a `lym` built from the tree carries, as gaterun.BuildStamp renders it:
++// HEAD's commit, and whether `git status` reports a change, as the Go toolchain stamps them.
++func (s startTree) lymStamp() string {
++	return gaterun.BuildStamp(s.commit, len(s.dirty) > 0)
++}
++
++// lymBuild returns the build of `lym` a tier run of run makes for request, kept in the hub's store.
++func lymBuild(run tierRun, request testRequest) gaterun.LymBuild {
++	return gaterun.LymBuild{
++		GoBinary: request.goBinary, Root: request.root, Parallel: run.tier.Parallel, StoreDir: request.prebuiltStore,
++		PipeWait: request.pipeWaitDelay, Stamp: request.lymStamp,
++	}
++}
+diff --git a/internal/gatecli/test_integration_test.go b/internal/gatecli/test_integration_test.go
+index 853f3f223..2d78e97fa 100644
+--- a/internal/gatecli/test_integration_test.go
++++ b/internal/gatecli/test_integration_test.go
+@@ -1475,7 +1475,10 @@ func TestGateTest_SingleTierRunsUnderItsEnvFlagsAndPrebuild(t *testing.T) {
+ 		buildAndExport := func(t *testing.T, content string) (bin, exported string) {
+ 			t.Helper()
+ 			g := passGate(t, gateRun{cwd: f.prime, args: []string{"test", "--tier", "3", "./pkg"}, env: []string{helperBuildContentEnv + "=" + content}})
+-			records := g.records(t)
++			// The stand-in prints no go env, so the source key cannot be read and every call builds.
++			records := slices.DeleteFunc(g.records(t), func(record standInRecord) bool {
++				return len(record.Args) > 0 && record.Args[0] == "env"
++			})
+ 			if len(records) != 2 || !records[0].Build || len(records[0].Args) != 9 || records[1].Build {
+ 				t.Fatalf("records = %+v; want one build invocation, then the tier invocation", records)
+ 			}
+diff --git a/internal/gatecli/tierrun.go b/internal/gatecli/tierrun.go
+index 0bc91a100..00174dcbd 100644
+--- a/internal/gatecli/tierrun.go
++++ b/internal/gatecli/tierrun.go
+@@ -743,7 +743,7 @@ func runInvocations(ctx context.Context, run tierRun, counter counter, env []str
+ 		return 0, nil, gaterun.Stops{}, refusal
+ 	}
+ 	if needsPrebuiltLym(run, request) {
+-		bin, cleanup, err := gaterun.PrebuildLym(ctx, request.goBinary, request.root, run.tier.Parallel, request.prebuiltStore, request.pipeWaitDelay, nil, nil)
++		bin, cleanup, err := gaterun.PrebuildLym(ctx, lymBuild(run, request))
+ 		if err != nil {
+ 			if ctx.Err() != nil {
+ 				return 1, nil, gaterun.Stops{}, ""
+diff --git a/internal/gaterun/attempt.go b/internal/gaterun/attempt.go
+index 48bf5d467..3c2f88321 100644
+--- a/internal/gaterun/attempt.go
++++ b/internal/gaterun/attempt.go
+@@ -102,7 +102,10 @@ func RunAttempt(ctx context.Context, attempt Attempt, output io.Writer) AttemptR
+ 			spawnTier = attempt.Tier
+ 		}
+ 		started := time.Now()
+-		bin, cleanup, err := prebuildLym(bounded, attempt.GoBinary, attempt.BuildRoot, attempt.Parallel, attempt.StoreDir, attempt.Guards.PipeWaitDelay, buildEnv, attempt.BuildFlags, spawnTier)
++		bin, cleanup, err := prebuildLym(bounded, LymBuild{
++			GoBinary: attempt.GoBinary, Root: attempt.BuildRoot, Parallel: attempt.Parallel, StoreDir: attempt.StoreDir,
++			PipeWait: attempt.Guards.PipeWaitDelay, Env: buildEnv, Flags: attempt.BuildFlags,
++		}, spawnTier)
+ 		result.PrebuildSeconds = time.Since(started).Seconds()
+ 		if err != nil {
+ 			if bounded.Err() != nil {
+diff --git a/internal/gaterun/doc.go b/internal/gaterun/doc.go
+index bad59b20c..88c0ebba2 100644
+--- a/internal/gaterun/doc.go
++++ b/internal/gaterun/doc.go
+@@ -8,7 +8,13 @@
+ // PrebuildLym builds `cmd/lym` from the worktree root it is told, at low CPU priority.
+ // With a store directory it keeps the binary there under a name from its content hash.
+ // Two builds of an unchanged tree then give one path, so go test keeps a re-run cached.
++// Told the VCS stamp the build carries, the store also indexes the binary by a key of the build's source.
++// The key hashes the stamp, the build flags, the `go env` the build sees and each module's go.mod.
++// It also hashes every file the build compiles or embeds outside the standard library, which `go list -deps` names.
++// A later build of a source key the store indexes runs no `go build`, which spares its link on an unchanged tree.
++// A key that cannot be read, such as one whose `go list` fails, leaves the build to run.
+ // It prunes the entries whose last use is long past.
++// Bound: an input the key does not read, such as the C compiler of a cgo package, can change unseen.
+ //
+ // # Stray files
+ //
+diff --git a/internal/gaterun/prebuild.go b/internal/gaterun/prebuild.go
+index 55cc894b8..488700116 100644
+--- a/internal/gaterun/prebuild.go
++++ b/internal/gaterun/prebuild.go
+@@ -1,7 +1,7 @@
+ // prebuild.go builds `lym` once for a tagged `lym gate test` run whose tests may use it.
+ // Every package of that run shares the one binary.
+ // Every package reaches it through gateslot.PrebuiltLymEnv.
+-// Inside a hub, the binary is kept in the hub's content-addressed store.
++// Inside a hub, the binary is kept in the hub's content-addressed store, which also indexes it by its source.
+ 
+ package gaterun
+ 
+@@ -32,29 +32,58 @@ const prebuiltRetention = 2 * time.Hour
+ // prebuiltNamePrefix starts every stored binary's name, followed by the leading hex digits of its SHA-256.
+ const prebuiltNamePrefix = "lym-"
+ 
+-// PrebuildLym builds `<root>/cmd/lym` with goBinary into a fresh directory in the process run directory.
++// LymBuild is one build of `<Root>/cmd/lym`: the go command, the flags and environment it runs with,
++// and the store that keeps the binary.
++type LymBuild struct {
++	// GoBinary is the go command the build runs.
++	GoBinary string
++	// Root is the directory whose `cmd/lym` is built.
++	Root string
++	// Parallel is the build's `-p` value.
++	Parallel int
++	// StoreDir keeps the binary under a name from its content; empty keeps it only for the caller.
++	StoreDir string
++	// PipeWait bounds how long the build's output is still read once the build ended or was killed.
++	PipeWait time.Duration
++	// Env is the build's whole environment; nil leaves it the process's.
++	Env []string
++	// Flags are further flags of `go build`, put after `-trimpath`.
++	Flags []string
++	// Stamp names the VCS identity the build stamps into the binary, as BuildStamp renders it.
++	// Empty means the identity is unknown, so the build always runs.
++	Stamp string
++}
++
++// PrebuildLym builds `<root>/cmd/lym` as build describes, into a fresh directory in the process run directory.
+ // The build runs at a low CPU priority, under the run's `-p` cap and with `-trimpath`,
+ // and it returns the binary path and a cleanup that removes what the run does not keep.
+-// With storeDir non-empty, the binary is published into storeDir under a name derived from its content,
++// With a store directory, the binary is published into it under a name derived from its content,
+ // and that path is returned, so two runs on an unchanged tree export the same path and go test's cache keys stay stable.
+ // The build directory is then removed at once, and the store keeps the binary for later runs.
+-// With storeDir empty the returned path is the build directory's, which the cleanup removes.
++// With a store directory and a stamp, the store also indexes the binary by the key of its source.
++// A later call whose source key the store indexes gets the stored binary and runs no `go build`.
++// A build whose source changed while it ran is not indexed.
++// Without a store directory the returned path is the build directory's, which the cleanup removes.
+ // A root without `cmd/lym` builds nothing and returns an empty path and a cleanup that does nothing.
+ // A build failure returns an error carrying the build's output.
+ // A cancelled ctx kills the build's whole process group.
+-// Once the build ended or was killed, its output is still read for at most pipeWait.
+-// A non-nil env is the build's whole environment; nil leaves it the process's.
+-// buildFlags are further flags of `go build`, put after `-trimpath`.
+-func PrebuildLym(ctx context.Context, goBinary, root string, parallel int, storeDir string, pipeWait time.Duration, env []string, buildFlags []string) (bin string, cleanup func(), err error) {
+-	return prebuildLym(ctx, goBinary, root, parallel, storeDir, pipeWait, env, buildFlags, "")
++func PrebuildLym(ctx context.Context, build LymBuild) (bin string, cleanup func(), err error) {
++	return prebuildLym(ctx, build, "")
+ }
+ 
+-// prebuildLym is PrebuildLym whose spawn line names spawnTier alone when spawnTier is not empty.
+-// The line then holds no binary, path or argument.
+-func prebuildLym(ctx context.Context, goBinary, root string, parallel int, storeDir string, pipeWait time.Duration, env []string, buildFlags []string, spawnTier string) (bin string, cleanup func(), err error) {
+-	if info, statErr := os.Stat(filepath.Join(root, "cmd", "lym")); statErr != nil || !info.IsDir() {
++// prebuildLym is PrebuildLym whose log lines name spawnTier alone when spawnTier is not empty.
++// The lines then hold no binary, path or argument.
++func prebuildLym(ctx context.Context, build LymBuild, spawnTier string) (bin string, cleanup func(), err error) {
++	if info, statErr := os.Stat(filepath.Join(build.Root, "cmd", "lym")); statErr != nil || !info.IsDir() {
+ 		return "", func() {}, nil
+ 	}
++	sourceKey := build.sourceKey(ctx, spawnTier)
++	if sourceKey != "" {
++		if stored, found := storedBySource(build.StoreDir, sourceKey, time.Now()); found {
++			logger.Info("gate test: reused the stored build of lym, whose source is unchanged")
++			return stored, func() {}, nil
++		}
++	}
+ 	dir, err := lymtemp.MkdirTemp("lym-prebuilt-")
+ 	if err != nil {
+ 		return "", nil, fmt.Errorf("create the prebuilt lym directory: %w", err)
+@@ -62,17 +91,17 @@ func prebuildLym(ctx context.Context, goBinary, root string, parallel int, store
+ 	cleanup = func() { os.RemoveAll(dir) }
+ 
+ 	bin = filepath.Join(dir, "lym")
+-	args := append([]string{"build", "-C", root, "-p", strconv.Itoa(parallel), "-trimpath"}, buildFlags...)
+-	cmd := exec.CommandContext(ctx, goBinary, append(args, "-o", bin, "./cmd/lym")...)
++	args := append([]string{"build", "-C", build.Root, "-p", strconv.Itoa(build.Parallel), "-trimpath"}, build.Flags...)
++	cmd := exec.CommandContext(ctx, build.GoBinary, append(args, "-o", bin, "./cmd/lym")...)
+ 	proc.ConfigureGroupKill(cmd, func(pid int, groupErr error) {
+ 		logger.Info("gate test: killed the process group of the go build of lym", "pid", pid, "error", groupErr)
+ 	})
+-	cmd.WaitDelay = pipeWait
+-	cmd.Env = env
++	cmd.WaitDelay = build.PipeWait
++	cmd.Env = build.Env
+ 	if spawnTier != "" {
+ 		logger.Info("gate test: spawning go build of lym", "tier", spawnTier)
+ 	} else {
+-		logger.Info("gate test: spawning go build of lym", "binary", goBinary, "args", strings.Join(cmd.Args[1:], " "))
++		logger.Info("gate test: spawning go build of lym", "binary", build.GoBinary, "args", strings.Join(cmd.Args[1:], " "))
+ 	}
+ 	var out bytes.Buffer
+ 	cmd.Stdout, cmd.Stderr = &out, &out
+@@ -83,19 +112,89 @@ func prebuildLym(ctx context.Context, goBinary, root string, parallel int, store
+ 	logger.Info("gate test: go build of lym ended", "error", buildErr)
+ 	if buildErr != nil {
+ 		cleanup()
+-		return "", nil, fmt.Errorf("%s build -C %s ./cmd/lym: %w\n%s", goBinary, root, buildErr, out.Bytes())
++		return "", nil, fmt.Errorf("%s build -C %s ./cmd/lym: %w\n%s", build.GoBinary, build.Root, buildErr, out.Bytes())
+ 	}
+-	if storeDir == "" {
++	if build.StoreDir == "" {
+ 		return bin, cleanup, nil
+ 	}
+-	stored, err := storePrebuilt(bin, storeDir, time.Now())
++	stored, err := storePrebuilt(bin, build.StoreDir, time.Now())
+ 	cleanup()
+ 	if err != nil {
+-		return "", nil, fmt.Errorf("keep the prebuilt lym in %s: %w", storeDir, err)
++		return "", nil, fmt.Errorf("keep the prebuilt lym in %s: %w", build.StoreDir, err)
++	}
++	if sourceKey != "" {
++		// The key was read before go build read the files, so an edit made while it ran leaves a binary of the new content.
++		if build.sourceKey(ctx, spawnTier) != sourceKey {
++			logger.Info("gate test: the source of lym changed during the build, so the build is not indexed")
++		} else if err := indexSource(build.StoreDir, sourceKey, filepath.Base(stored)); err != nil {
++			logger.Warn("gate test: could not index the prebuilt lym by its source", "cause", err)
++		}
+ 	}
+ 	return stored, func() {}, nil
+ }
+ 
++// sourceKey returns the key of build's source, or "" when build has no store or stamp, or its key cannot be read.
++// A key that cannot be read is logged, without its cause when spawnTier is set, since that cause may name a path.
++func (build LymBuild) sourceKey(ctx context.Context, spawnTier string) string {
++	if build.StoreDir == "" || build.Stamp == "" {
++		return ""
++	}
++	key, err := lymSourceKey(ctx, build)
++	switch {
++	case err == nil:
++		return key
++	case spawnTier != "":
++		logger.Info("gate test: could not key the lym build by its source, so it builds", "tier", spawnTier)
++	default:
++		logger.Info("gate test: could not key the lym build by its source, so it builds", "cause", err)
++	}
++	return ""
++}
++
++// sourceIndexPath returns the path of the entry of storeDir that indexes the build of the source key.
++func sourceIndexPath(storeDir, key string) string {
++	return filepath.Join(storeDir, sourceIndexPrefix+key[:16])
++}
++
++// storedBySource returns the binary that storeDir's index entry for the source key names, and whether there is one.
++// It refreshes the last use of the index entry and of the binary,
++// so a prune spares both while builds of that source go on.
++// An index entry that is missing or unreadable reports false.
++// So does one that names no binary entry, or whose binary a prune removed.
++func storedBySource(storeDir, key string, now time.Time) (string, bool) {
++	index := sourceIndexPath(storeDir, key)
++	content, err := os.ReadFile(index)
++	name := string(content)
++	if err != nil || !strings.HasPrefix(name, prebuiltNamePrefix) || filepath.Base(name) != name {
++		return "", false
++	}
++	stored := filepath.Join(storeDir, name)
++	if refreshed, err := refreshStored(stored, now); err != nil || !refreshed {
++		return "", false
++	}
++	if _, err := refreshStored(index, now); err != nil {
++		logger.Warn("gate test: could not mark the last use of a prebuilt lym's source index", "path", index, "cause", err)
++	}
++	return stored, true
++}
++
++// indexSource records in storeDir that the build of the source key is the binary entry named entry.
++// The index entry is written under a staging name unique to this process and renamed into place,
++// so a concurrent reader never reads half of it.
++func indexSource(storeDir, key, entry string) error {
++	index := sourceIndexPath(storeDir, key)
++	staging := index + ".partial-" + strconv.Itoa(os.Getpid())
++	if err := os.WriteFile(staging, []byte(entry), 0o644); err != nil {
++		os.Remove(staging)
++		return err
++	}
++	if err := os.Rename(staging, index); err != nil {
++		os.Remove(staging)
++		return err
++	}
++	return nil
++}
++
+ // storePrebuilt publishes the binary at bin into storeDir under `lym-` plus the first 16 hex digits of its SHA-256.
+ // It returns the stored path.
+ // A binary already stored under that name is kept and its modification time set to now, which marks its last use.
+diff --git a/internal/gaterun/prebuild_integration_test.go b/internal/gaterun/prebuild_integration_test.go
+new file mode 100644
+index 000000000..606d29835
+--- /dev/null
++++ b/internal/gaterun/prebuild_integration_test.go
+@@ -0,0 +1,111 @@
++//go:build !windows
++
++// prebuild_integration_test.go drives PrebuildLym with real go runs over a module of its own.
++// A wrapper logs each go subcommand and passes it on, so the test shows which changes make the store build again.
++
++package gaterun
++
++import (
++	"context"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestPrebuildLymKeyedBySource(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	goBinary, err := exec.LookPath("go")
++	if err != nil {
++		t.Fatal(err)
++	}
++	// writeFiles writes each file of files, keyed by its path relative to root.
++	writeFiles := func(t *testing.T, root string, files map[string]string) {
++		t.Helper()
++		for name, content := range files {
++			path := filepath.Join(root, filepath.FromSlash(name))
++			if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++				t.Fatal(err)
++			}
++			if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++				t.Fatal(err)
++			}
++		}
++	}
++
++	const mainSource = "package main\n\nimport (\n\t_ \"embed\"\n\t\"fmt\"\n)\n\n//go:embed stamp.txt\nvar stamp string\n\nfunc main() { fmt.Print(stamp) }\n"
++	const firstStamp = "abc123 modified=false"
++	tests := []struct {
++		name string
++		// changed are the files written between the two prebuilds, keyed by their path relative to the module root.
++		changed map[string]string
++		// stamp is the second prebuild's stamp.
++		stamp string
++		// wantBuild reports whether the second prebuild runs go build.
++		wantBuild bool
++		// editsDuringFirstBuild makes the wrapper append a declaration to the compiled file as the first build starts.
++		editsDuringFirstBuild bool
++	}{
++		{name: "UnchangedSourceReusesTheBuild", stamp: firstStamp},
++		{name: "EditedTestFileReusesTheBuild", changed: map[string]string{"cmd/lym/main_test.go": "package main\n"}, stamp: firstStamp},
++		{name: "EditedSourceBuildsAgain", changed: map[string]string{"cmd/lym/main.go": mainSource + "\nvar unused int\n"}, stamp: firstStamp, wantBuild: true},
++		{name: "EditedEmbeddedFileBuildsAgain", changed: map[string]string{"cmd/lym/stamp.txt": "two"}, stamp: firstStamp, wantBuild: true},
++		{name: "OtherStampBuildsAgain", stamp: "def456 modified=true", wantBuild: true},
++		{name: "UnknownStampBuildsAgain", wantBuild: true},
++		// The edit is undone before the second prebuild, which then has the first key's source again.
++		{name: "SourceEditedDuringTheBuildIsNotIndexed", editsDuringFirstBuild: true, changed: map[string]string{"cmd/lym/main.go": mainSource}, stamp: firstStamp, wantBuild: true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			root := t.TempDir()
++			writeFiles(t, root, map[string]string{"go.mod": "module prebuildfixture\n\ngo 1.22\n", "cmd/lym/main.go": mainSource, "cmd/lym/stamp.txt": "one"})
++			calls := filepath.Join(t.TempDir(), "calls")
++			wrapper := filepath.Join(t.TempDir(), "go")
++			script := "#!/bin/sh\necho \"$1\" >> '" + calls + "'\n"
++			if tt.editsDuringFirstBuild {
++				marker := filepath.Join(t.TempDir(), "edited")
++				script += "if [ \"$1\" = build ] && [ ! -e '" + marker + "' ]; then\n" +
++					"touch '" + marker + "'\nprintf '\\nvar unused int\\n' >> '" + filepath.Join(root, "cmd", "lym", "main.go") + "'\nfi\n"
++			}
++			script += "exec '" + goBinary + "' \"$@\"\n"
++			if err := os.WriteFile(wrapper, []byte(script), 0o755); err != nil {
++				t.Fatal(err)
++			}
++			build := LymBuild{GoBinary: wrapper, Root: root, Parallel: 1, StoreDir: filepath.Join(t.TempDir(), "store"), PipeWait: DefaultPipeWaitDelay, Stamp: firstStamp}
++
++			first, _, err := PrebuildLym(context.Background(), build)
++			if err != nil {
++				t.Fatalf("PrebuildLym() first error = %v", err)
++			}
++			writeFiles(t, root, tt.changed)
++			if err := os.Remove(calls); err != nil {
++				t.Fatal(err)
++			}
++			build.Stamp = tt.stamp
++			second, _, err := PrebuildLym(context.Background(), build)
++			if err != nil {
++				t.Fatalf("PrebuildLym() second error = %v", err)
++			}
++
++			logged, err := os.ReadFile(calls)
++			if err != nil && !os.IsNotExist(err) {
++				t.Fatal(err)
++			}
++			subcommands := strings.Fields(string(logged))
++			if built := slices.Contains(subcommands, "build"); built != tt.wantBuild {
++				t.Errorf("second PrebuildLym() ran go %q; want a go build %t", subcommands, tt.wantBuild)
++			}
++			if !tt.wantBuild && second != first {
++				t.Errorf("second PrebuildLym() = %q; want the first build's %q", second, first)
++			}
++		})
++	}
++}
+diff --git a/internal/gaterun/prebuild_test.go b/internal/gaterun/prebuild_test.go
+index 547aacf80..4f005c2a8 100644
+--- a/internal/gaterun/prebuild_test.go
++++ b/internal/gaterun/prebuild_test.go
+@@ -1,6 +1,7 @@
+ // prebuild_test.go covers the prebuilt lym store over plain files.
+ // It tests the content-derived name, reuse of a stored binary, refreshing a missing entry and pruning by last use.
+ // It also tests a destination another run published first and a store that cannot be created.
++// It tests the lookup of a binary through its source index entry too.
+ 
+ package gaterun
+ 
+@@ -157,6 +158,57 @@ func TestStorePrebuilt(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("StoredBySource", func(t *testing.T) {
++		t.Parallel()
++
++		const key = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
++		tests := []struct {
++			name string
++			// index is the content of the key's index entry; empty writes none.
++			index string
++			// binaryStored writes the binary entry contentName before the call.
++			binaryStored bool
++			want         bool
++		}{
++			{name: "IndexNamesAStoredBinary", index: contentName, binaryStored: true, want: true},
++			{name: "NoIndexEntry", binaryStored: true},
++			{name: "IndexNamesAPrunedBinary", index: contentName},
++			{name: "IndexNamesNoBinaryEntry", index: "../" + contentName, binaryStored: true},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++
++				storeDir := t.TempDir()
++				if tt.binaryStored {
++					writeAged(t, filepath.Join(storeDir, contentName), builtContent, time.Hour)
++				}
++				if tt.index != "" {
++					if err := indexSource(storeDir, key, tt.index); err != nil {
++						t.Fatalf("indexSource() error = %v", err)
++					}
++				}
++
++				stored, found := storedBySource(storeDir, key, now)
++				if found != tt.want {
++					t.Fatalf("storedBySource() = (%q, %t); want found %t", stored, found, tt.want)
++				}
++				if !tt.want {
++					return
++				}
++				if want := filepath.Join(storeDir, contentName); stored != want {
++					t.Errorf("storedBySource() = %q; want %q", stored, want)
++				}
++				// The lookup marks the last use of the binary and of its index entry, so a prune spares both.
++				for _, path := range []string{stored, sourceIndexPath(storeDir, key)} {
++					if info, err := os.Stat(path); err != nil || !info.ModTime().Equal(now) {
++						t.Errorf("stat %s = (%v, %v); want the mod time %v", path, info, err, now)
++					}
++				}
++			})
++		}
++	})
++
+ 	t.Run("CopyIntoPlaceFailsOnAMissingSource", func(t *testing.T) {
+ 		t.Parallel()
+ 
+diff --git a/internal/gaterun/sourcekey.go b/internal/gaterun/sourcekey.go
+new file mode 100644
+index 000000000..d0c414537
+--- /dev/null
++++ b/internal/gaterun/sourcekey.go
+@@ -0,0 +1,167 @@
++// sourcekey.go keys a build of `cmd/lym` by the source and settings it is built from,
++// so the store hands back an earlier build of the same source without a `go build`.
++
++package gaterun
++
++import (
++	"bytes"
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"hash"
++	"io"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"slices"
++	"strconv"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/proc"
++)
++
++// sourceIndexPrefix starts the name of a store entry that names the binary built from one source key.
++// The first 16 hex digits of the key follow it.
++const sourceIndexPrefix = "source-"
++
++// unstableGoEnv is the `go env` entry the source key leaves out: go renders it from a fresh temp directory at every run.
++const unstableGoEnv = "GOGCCFLAGS"
++
++// listedFields are the `go list -json` fields the source key reads.
++const listedFields = "ImportPath,Dir,Standard,Module,GoFiles,CgoFiles,CFiles,CXXFiles,MFiles,HFiles,FFiles,SFiles,SwigFiles,SwigCXXFiles,SysoFiles,EmbedFiles"
++
++// listedPackage is one package `go list -deps -json` prints, with the fields the source key reads.
++type listedPackage struct {
++	ImportPath string
++	Dir        string
++	Standard   bool
++	Module     *struct {
++		Path    string
++		Version string
++		GoMod   string
++	}
++	GoFiles, CgoFiles, CFiles, CXXFiles, MFiles, HFiles, FFiles, SFiles []string
++	SwigFiles, SwigCXXFiles, SysoFiles, EmbedFiles                      []string
++}
++
++// BuildStamp renders the VCS identity a build of `lym` carries, its revision and modified flag, as a LymBuild's Stamp.
++// An empty revision is an unknown identity and renders empty.
++func BuildStamp(revision string, modified bool) string {
++	if revision == "" {
++		return ""
++	}
++	return revision + " modified=" + strconv.FormatBool(modified)
++}
++
++// lymSourceKey returns the hex SHA-256 that names the build of `<root>/cmd/lym` that build describes.
++// It hashes the build's stamp and flags, the `go env` the build sees but for unstableGoEnv,
++// and each package the build compiles outside the standard library:
++// its import path, its module's path and version, and the name and content of each file it compiles or embeds.
++// Each module's go.mod joins once.
++// The `go env` output names the toolchain's version and target, so another toolchain gives another key.
++// It returns the error of a `go` run that fails and of a listed file that cannot be read.
++func lymSourceKey(ctx context.Context, build LymBuild) (string, error) {
++	sum := sha256.New()
++	field := func(value string) {
++		sum.Write([]byte(value))
++		sum.Write([]byte{0})
++	}
++	field(build.Stamp)
++	for _, flag := range build.Flags {
++		field(flag)
++	}
++	goEnvJSON, err := goOutput(ctx, build, "env", "-json")
++	if err != nil {
++		return "", err
++	}
++	var goEnv map[string]string
++	if err := json.Unmarshal(goEnvJSON, &goEnv); err != nil {
++		return "", fmt.Errorf("read the go env of lym's build: %w", err)
++	}
++	delete(goEnv, unstableGoEnv)
++	// A map encodes with its keys sorted, so equal environments hash alike.
++	stableEnv, err := json.Marshal(goEnv)
++	if err != nil {
++		return "", err
++	}
++	sum.Write(stableEnv)
++	listing, err := goOutput(ctx, build, slices.Concat([]string{"list", "-deps", "-trimpath"}, build.Flags, []string{"-json=" + listedFields, "./cmd/lym"})...)
++	if err != nil {
++		return "", err
++	}
++	modules := map[string]bool{}
++	decoder := json.NewDecoder(bytes.NewReader(listing))
++	for decoder.More() {
++		var pkg listedPackage
++		if err := decoder.Decode(&pkg); err != nil {
++			return "", fmt.Errorf("read the go list of lym's packages: %w", err)
++		}
++		if pkg.Standard {
++			continue
++		}
++		field(pkg.ImportPath)
++		if pkg.Module != nil {
++			field(pkg.Module.Path)
++			field(pkg.Module.Version)
++			if pkg.Module.GoMod != "" && !modules[pkg.Module.GoMod] {
++				modules[pkg.Module.GoMod] = true
++				if err := hashFile(sum, pkg.Module.GoMod); err != nil {
++					return "", err
++				}
++			}
++		}
++		files := slices.Concat(pkg.GoFiles, pkg.CgoFiles, pkg.CFiles, pkg.CXXFiles, pkg.MFiles, pkg.HFiles, pkg.FFiles, pkg.SFiles,
++			pkg.SwigFiles, pkg.SwigCXXFiles, pkg.SysoFiles, pkg.EmbedFiles)
++		for _, name := range files {
++			field(name)
++			if err := hashFile(sum, filepath.Join(pkg.Dir, name)); err != nil {
++				return "", err
++			}
++		}
++	}
++	return hex.EncodeToString(sum.Sum(nil)), nil
++}
++
++// hashFile writes the SHA-256 of the content of the file at path to sum.
++func hashFile(sum hash.Hash, path string) error {
++	file, err := os.Open(path)
++	if err != nil {
++		return err
++	}
++	defer file.Close()
++	content := sha256.New()
++	if _, err := io.Copy(content, file); err != nil {
++		return err
++	}
++	sum.Write(content.Sum(nil))
++	return nil
++}
++
++// goOutput runs build's go command with args in build's root and environment, at low CPU priority.
++// It returns the command's stdout.
++// A run that fails returns an error carrying its stderr.
++// The log lines name the subcommand alone, never a path.
++func goOutput(ctx context.Context, build LymBuild, args ...string) ([]byte, error) {
++	cmd := exec.CommandContext(ctx, build.GoBinary, args...)
++	cmd.Dir = build.Root
++	cmd.Env = build.Env
++	cmd.WaitDelay = build.PipeWait
++	proc.ConfigureGroupKill(cmd, func(pid int, groupErr error) {
++		logger.Info("gate test: killed the process group of a go run keying lym's source", "pid", pid, "error", groupErr)
++	})
++	var stdout, stderr bytes.Buffer
++	cmd.Stdout, cmd.Stderr = &stdout, &stderr
++	logger.Info("gate test: spawning go to key lym's source", "subcommand", args[0])
++	err := RunAtLowPriority(cmd)
++	if errors.Is(err, exec.ErrWaitDelay) {
++		err = nil
++	}
++	logger.Info("gate test: go run keying lym's source ended", "subcommand", args[0], "error", err)
++	if err != nil {
++		return nil, fmt.Errorf("go %s: %w: %s", args[0], err, bytes.TrimSpace(stderr.Bytes()))
++	}
++	return stdout.Bytes(), nil
++}
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index 45acd6c7c..142ca4b1c 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -105,6 +105,7 @@
+ // Pool.PrebuiltDir is `<Dir>/prebuilt`.
+ // A tagged gate run keeps the `lym` it built there under a name derived from the binary's content,
+ // so PrebuiltLymEnv holds the same value for every run on an unchanged tree.
++// The store also holds an index entry per source key that names the binary built from that source.
+ // The gate run that writes the store also prunes it.
+ //
+ // # Config
+diff --git a/internal/gateslot/pool.go b/internal/gateslot/pool.go
+index ebe38cacf..9ea77c7df 100644
+--- a/internal/gateslot/pool.go
++++ b/internal/gateslot/pool.go
+@@ -138,6 +138,7 @@ func Dir(boardDir string) string {
+ 
+ // PrebuiltDir returns the hub's store of prebuilt `lym` binaries, a directory inside the pool's slot directory.
+ // A tagged gate run keeps its build there under a name derived from the binary's content, so an unchanged tree hands every run the same path.
++// The store also holds an index entry per source key that names the binary built from that source.
+ func (p *Pool) PrebuiltDir() string {
+ 	return filepath.Join(p.Dir, prebuiltDirName)
+ }
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index c42a10c44..8c0ce6911 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -399,6 +399,7 @@ const FarmRunBuildName = "build"
+ const FarmRunBuildIncomingName = "build-incoming"
+ 
+ // FarmPrebuiltDirName is the directory under the farm's RAM root that keeps prebuilt `lym` binaries by content hash.
++// It also holds an index entry per source key that names the binary built from that source.
+ const FarmPrebuiltDirName = "prebuilt"
+ 
+ // FarmGoCacheDirName is the directory under the farm's RAM root that holds the Go build cache every run shares.
