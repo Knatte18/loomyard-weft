@@ -2392,3 +2392,4 @@
 {"time":"2026-12-06T18:27:59.754307636Z","id":"871d1edf5641f4b8","machine":"neve","actor":"ly:orch","handle":"T2","slug":"ts-gatecli-nonfarm","kind":"board-write","what":"changed T2 ts-gatecli-nonfarm: released, status draft → none","why":""}
 {"time":"2026-12-06T18:28:09.884162614Z","id":"9ef832ed9c02fdc3","machine":"neve","actor":"arbiter","slug":"ts-gatecli","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-06T18:28:09.95551698Z","id":"e667f50789740aaf","machine":"neve","actor":"parent","slug":"ts-gatecli","kind":"settle","what":"driver hand-back at awaiting of Code-Bouncer: the arbiter handed the stop on","why":""}
+{"time":"2026-12-06T18:28:14.485163386Z","id":"530ad0484037b800","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.autonomy changed in the local layer; its value is not recorded","why":""}
