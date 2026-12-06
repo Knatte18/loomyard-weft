@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T10:04:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T10:08:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## heddle-md-entry-once
+
+- 12-06 10:08 run-start by ly:DOBBY: started the run's first pass
+- 12-06 09:42 board-write by ly:orch: changed T12 heddle-md-entry-once: depends_on
+- 12-06 09:42 board-write by ly:orch: changed T12 heddle-md-entry-once: released, status draft → none
+- 12-06 09:42 board-write by ly:orch: created T12 heddle-md-entry-once (task)
 
 ## area-relay-daemon-start
 
@@ -99,12 +106,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:46 board-write by ly:orch: changed E3 language-literal-sweep: profile none → solid
 - 12-05 19:24 board-write by ly:orch: changed E3 language-literal-sweep: depends_on
 - 12-05 19:24 board-write by ly:orch: created E3 language-literal-sweep (note)
-
-## T12 heddle-md-entry-once
-
-- 12-06 09:42 board-write by ly:orch: changed T12 heddle-md-entry-once: depends_on
-- 12-06 09:42 board-write by ly:orch: changed T12 heddle-md-entry-once: released, status draft → none
-- 12-06 09:42 board-write by ly:orch: created T12 heddle-md-entry-once (task)
 
 ## T7 heddle-shipped-tighten
 
@@ -829,7 +830,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:13 board-write by ly:orch: changed T16 area-host-exits: released, status draft → none, because full autonomy: release project closed-area, members T16 area-host-exits (draft task, waits on landlock-trial-binaries) and E1 area-relay-daemon-start (promoted note); E17 stays a note, waits on OSL outside lym
 - 12-05 10:17 board-write by ly:orch: changed T16 area-host-exits: depends_on, because Operator 2026-12-05: no more area code into lym before the Landlock trial binaries give a full overview.
 - 12-05 10:14 board-write by ly:orch: changed T16 area-host-exits: status none → draft, because Operator word in chat 2026-12-05: Landlock is new on Neve; test it in a closed area with a small binary before more area code goes into lym. Back to draft so it does not start when area-abi9-proof lands.
-- 12-05 10:06 board-write by ly:orch: changed T16 area-host-exits: released, status draft → none, because full autonomy: releases after area-abi9-proof, which it depends on
 
 ## gate-test-refuses-without-tier0
 
@@ -1259,9 +1259,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 10:21 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-05 10:21 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 10:21 settle by ly:gocache-trim-auto:arbiter: circling continue: Code-Bouncer round 1, because F5 is settled by the board entry's design, which names the prime's dobby trimming once a day and after a landing batch: take option (a), noting in the build cache trim bullets of internal/dobbyengine/doc.go that only landings into the prime mark a trim due and the daily trim covers a beam's landings; option (b) needs a new cross-beam seam and widens the closed scope. Round 1 is below the hard cap, and round 2 re-reviews the F1-F4 fixes.
-- 12-05 10:06 run-start by ly:DOBBY: started the run's first pass
-- 12-05 10:06 board-write by ly:orch: changed T1 gocache-trim-auto: released, status draft → none, because full autonomy: release
-- 12-05 10:06 board-write by ly:orch: created T1 gocache-trim-auto (task), because operator agreed 2026-12-05 after the Go cache reached 306 GB; full autonomy releases
 
 ## card-gate-tier0-only
 
@@ -1282,8 +1279,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 10:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 10:14 settle by ly:orch: decision add: Landlock only in a child process, because Operator 2026-12-05: Landlock is new on Neve (kernel 7.3) and its behaviour is not yet known; it is to be proven in a closed area with a small binary first, so a wrong ruleset cannot lock down lym.
 - 12-05 10:10 settle by ly:orch: decision add: Proof runs allowed, because Booting the live hub's server inside an area while orch and agents run on it risks the hub; the two package tests prove ABI 9 behaviour.
-- 12-05 10:06 run-start by ly:DOBBY: started the run's first pass
-- 12-05 10:06 board-write by ly:orch: changed T11 area-abi9-proof: released, status draft → none, because Neve now runs 7.3.0-1007-oem with Landlock ABI 11 (operator upgraded 2026-12-05); the kernel wait is over
 
 ## orch-compact-interrupt-stuck
 

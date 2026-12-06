@@ -1931,3 +1931,4 @@
 {"time":"2026-12-06T10:04:55.481084849Z","id":"62c21216cbc97d55","machine":"neve","actor":"arbiter","slug":"area-relay-daemon-start","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-06T10:04:55.671269226Z","id":"17b42e453b25bced","machine":"neve","actor":"operator","handle":"E4","slug":"area-relay-daemo-ruling-737bd2","kind":"board-write","what":"created E4 area-relay-daemo-ruling-737bd2 (note)","why":""}
 {"time":"2026-12-06T10:04:55.78253625Z","id":"c750b384f7200b49","machine":"neve","actor":"arbiter","slug":"area-relay-daemon-start","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
+{"time":"2026-12-06T10:08:03.853074438Z","id":"26581a9e87dd0400","machine":"neve","actor":"ly:DOBBY","slug":"heddle-md-entry-once","kind":"run-start","what":"started the run's first pass","why":""}
