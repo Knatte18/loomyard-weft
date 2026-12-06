@@ -13,5 +13,6 @@
       "title": "autonomyengine module test at tier0",
       "digest": "1a820123a406b1384c39941ea53832e5918d40dceac72aa640e913b7ff33161e"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
