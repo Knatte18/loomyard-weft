@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T18:34:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T18:40:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## arbiter-rulings-off-board
+
+- 12-06 18:40 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-06 18:01 run-start by ly:DOBBY: started the run's first pass
+- 12-06 15:45 board-write by ly:orch: changed T1 arbiter-rulings-off-board: released, status draft → none
+- 12-06 15:45 board-write by ly:orch: changed T1 arbiter-rulings-off-board: depends_on
+- 12-06 15:45 board-write by ly:orch: created T1 arbiter-rulings-off-board (task)
 
 ## ts-gatecli
 
@@ -67,13 +75,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:56 settle by ly:orch: decision add: D1 dobby acceptance test lives in beamcli; autonomyengine module test at tier0, because The hand-off is wired in beamcli's unexported hubDobbyDepsStarting, and dobbyengine cannot import autonomyengine.; It spawns nothing, and PATTERN-test-speed puts a test at the lowest tier that fits.
 - 12-06 15:35 run-start by ly:DOBBY: started the run's first pass
 - 12-06 15:35 board-write by ly:orch: changed T4 autonomy-core: released, status draft → none
-
-## arbiter-rulings-off-board
-
-- 12-06 18:01 run-start by ly:DOBBY: started the run's first pass
-- 12-06 15:45 board-write by ly:orch: changed T1 arbiter-rulings-off-board: released, status draft → none
-- 12-06 15:45 board-write by ly:orch: changed T1 arbiter-rulings-off-board: depends_on
-- 12-06 15:45 board-write by ly:orch: created T1 arbiter-rulings-off-board (task)
 
 ## testonly-stale-shortcut-load
 
@@ -1038,10 +1039,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:42 landing by ly:DOBBY: tmuxrec-session-ends-flake: landed as 37e8864aa524
 - 12-05 18:42 board-write by operator: removed T3 tmuxrec-session-ends-flake
 
-## spawn-fits-window
-
-- 12-05 18:37 landing by ly:DOBBY: spawn-fits-window: landed as f37ab6ea3188
-
 ## Events with no entry
 
 - 12-06 18:34 board-write by operator: changed T3 ts-remeasure: depends_on; changed T2 ts-gatecli-nonfarm: depends_on; removed T7 ts-gatecli
@@ -1096,5 +1093,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:27 board-write by operator: changed T15 farm-ssh-without-root: depends_on; removed T2 farmserve-update-grant-flake; removed T3 glossary-trim
 - 12-05 19:04 board-write by operator: changed T27 language-table-plan: depends_on; changed T15 farm-ssh-without-root: depends_on; changed T2 farmserve-update-grant-flake: depends_on; removed T26 language-table-farm
 - 12-05 18:57 board-write by operator: changed T6 triage-agent-dobby: depends_on; removed T5 triage-strand-guard
-- 12-05 18:37 board-write by operator: changed T6 triage-agent-dobby: depends_on; removed T11 spawn-fits-window
 
