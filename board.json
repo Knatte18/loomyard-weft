@@ -500,61 +500,31 @@
     },
     {
       "id": 2408,
-      "handle": "E1",
+      "handle": "T6",
       "slug": "area-session-fol-ruling-36c58f",
       "title": "Decision for area-session-folders: Accept the gap, with no revival-time wrapping. State in docs/overview.md's area paragraph that a strand stored before its hub's area was turned on, or before this change landed, resumes unnarrowed until it is launched afresh.",
-      "kind": "note",
+      "kind": "task",
       "labels": [
-        "enhancement"
+        "enhancement",
+        "docs"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "The arbiter of run area-session-folders ruled finding F5 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Accept the gap, with no revival-time wrapping. State in docs/overview.md's area paragraph that a strand stored before its hub's area was turned on, or before this change landed, resumes unnarrowed until it is launched afresh.\n\nFollow-up, which the run does not wait on: A later task may build revival-time wrapping by storing the provider line apart from the session-end tail and wrapping only the provider part in the revival filter.\n",
+      "body": "Three rulings of run `area-session-folders` (round 1, findings F5, F6 and F7), each a documentation change to the area paragraph of `docs/overview.md` and to a doc comment.\n\n## F5: strands stored before the area was on\n\nAccept the gap, with no revival-time wrapping.\nState in `docs/overview.md`'s area paragraph that a strand stored before its hub's area was turned on, or before this change landed,\nresumes unnarrowed until it is launched afresh.\n\nFollow-up, not part of this task: a later task may build revival-time wrapping\nby storing the provider line apart from the session-end tail and wrapping only the provider part in the revival filter.\n\n## F6: prime sessions stay hub-wide\n\nKeep every prime session hub-wide.\nName the reason in `NarrowsToPair`'s doc comment and in `docs/overview.md`:\na prime session's verbs create, start, land and remove the hub's task worktrees and act across them, so they need the hub's domain.\n\nFollow-up, not part of this task: a later task may narrow prime roles that start no strand and touch no other worktree, such as intake and triage.\n\n## F7: the Bolt checkout grant\n\nKeep the whole-Bolt-checkout grant with write.\nState in `SessionPlaces.Bolt`'s doc comment and in `docs/overview.md`\nthat a narrowed session can still rewrite the config, stencils, specs and board that hub-wide sessions read from the Bolt checkout.\n\nFollow-up, not part of this task: a later task may grant the Bolt checkout read and execute only,\nwith write on just the subpaths task sessions write, each found through `fabriclayout` and `lymdirs`.\n",
+      "status": "draft",
       "created": "2026-12-06T09:12:05Z",
-      "revised": "2026-12-06T09:12:05Z"
-    },
-    {
-      "id": 2409,
-      "handle": "E3",
-      "slug": "area-session-fol-ruling-e6dba8",
-      "title": "Decision for area-session-folders: Keep every prime session hub-wide. Name the reason in NarrowsToPair's doc comment and in docs/overview.md - a prime session's verbs create, start, land and remove the hub's task worktrees and act across them, so they need the hub's domain.",
-      "kind": "note",
-      "labels": [
-        "enhancement"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The arbiter of run area-session-folders ruled finding F6 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Keep every prime session hub-wide. Name the reason in NarrowsToPair's doc comment and in docs/overview.md - a prime session's verbs create, start, land and remove the hub's task worktrees and act across them, so they need the hub's domain.\n\nFollow-up, which the run does not wait on: A later task may narrow prime roles that start no strand and touch no other worktree, such as intake and triage.\n",
-      "created": "2026-12-06T09:12:05Z",
-      "revised": "2026-12-06T09:12:05Z"
-    },
-    {
-      "id": 2410,
-      "handle": "E4",
-      "slug": "area-session-fol-ruling-0648bf",
-      "title": "Decision for area-session-folders: Keep the whole-Bolt-checkout grant with write. State in SessionPlaces.Bolt's doc comment and in docs/overview.md that a narrowed session can still rewrite the config, stencils, specs and board that hub-wide sessions read from the Bolt checkout.",
-      "kind": "note",
-      "labels": [
-        "enhancement"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The arbiter of run area-session-folders ruled finding F7 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Keep the whole-Bolt-checkout grant with write. State in SessionPlaces.Bolt's doc comment and in docs/overview.md that a narrowed session can still rewrite the config, stencils, specs and board that hub-wide sessions read from the Bolt checkout.\n\nFollow-up, which the run does not wait on: A later task may grant the Bolt checkout read and execute only, with write on just the subpaths task sessions write, each found through fabriclayout and lymdirs.\n",
-      "created": "2026-12-06T09:12:05Z",
-      "revised": "2026-12-06T09:12:05Z"
+      "revised": "2026-12-06T09:15:37Z",
+      "profile": "solid"
     },
     {
       "id": 2411,
-      "handle": "B1",
+      "handle": "T3",
       "slug": "stale-5h-reading-caps-account",
       "title": "A stale 5-hour reading after its window reset caps an account at two sessions",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "claude",
@@ -569,14 +539,16 @@
       "body": "Imported from [issue #403](https://github.com/Knatte18/loomyard/issues/403).\n\n## Seen\n\nA hub on one account ran two task runs, and a third released task did not start.\n`lym beam status` showed it as `waits on account room on A [1]`, and the account lines read:\n\n```\nA [1]  5h  0% · read 13h 39m ago · stale · forecast 0% · resets in 0m\n       7d  27% · read 0m ago · forecast 27%\nnext auto: A [1]: no account with a login admits the session, and it ranks first of them though no rate is measured on it yet,\n  and 2 sessions run or are reserved on it, the most an account without one takes\n```\n\nThe 5-hour window's reading was taken before its reset, so it is stale, and the account is treated as having no measured rate.\nAn account without a measured rate takes at most two sessions.\nThe weekly window was read the same minute at 27 %, and the account was far from either limit.\nNothing refreshes the stale 5-hour reading while the two running sessions work, so the third run waits until one of them ends.\n\n## Expected\n\nA 5-hour reading whose window has reset since it was taken reads as 0 % used, not as an unknown rate.\nAn account whose weekly window was read fresh, and whose 5-hour window has reset, admits sessions up to its normal bound.\nWhen lym does need a fresh reading before it admits a session, it takes that reading itself, rather than waiting for a running session to end.\n\n## Workaround\n\nNone; the run waits until a running session on the account ends.",
       "created": "2026-12-06T09:14:46Z",
       "revised": "2026-12-06T09:14:46Z",
+      "released": "2026-12-05T19:33:43Z",
+      "profile": "light",
       "outsider_text": true
     },
     {
       "id": 2412,
-      "handle": "B2",
+      "handle": "T4",
       "slug": "cancelled-pair-holds-run-place",
       "title": "A cancelled run with a kept pair still holds a beam.max_runs place",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "dobby",
@@ -589,8 +561,11 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #402](https://github.com/Knatte18/loomyard/issues/402).\n\n## Seen\n\nA run cancelled with `lym batten cancel \u003cslug\u003e` without `--remove` keeps its pair, as intended.\nFourteen hours later, `lym beam status` still lists it among the dobby's runs as `running  6.11 PR-Review ... full pass owed`,\nbeside the line `kept pair, cancelled ...; way forward: lym fabric remove \u003cslug\u003e`.\nThe run counts toward `beam.max_runs`: with two live runs and the cancelled one, a third released task shows `waits on beam.max_runs 3` and does not start.\n\n## Expected\n\nA cancelled run holds no run place and is not listed as running, whether or not its pair is kept.\nThe dobby owes it no pass.\n\n## Workaround\n\nRemove the kept pair with `lym fabric remove \u003cslug\u003e`, which frees the place.",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-06T09:14:55Z",
       "revised": "2026-12-06T09:14:55Z",
+      "released": "2026-12-06T09:15:38Z",
+      "profile": "light",
       "outsider_text": true
     }
   ],
