@@ -1,0 +1,112 @@
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index dabe312c8..95a1ac52b 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -91,6 +91,7 @@
+ // It looks in the `usage/<n>.json` an older build kept in the account directory of each hub.
+ // Those hubs are the ones the machine's hub record names.
+ // Outside an area, no account directory under an area hub is read.
++// Inside an area, only the told worktree's own account directory is, since the area grants no write on another hub's.
+ // After that the per-hub readings stay unread, but a per-hub block still counts:
+ // an account's block reads as the latest of the machine-wide one and every such hub's.
+ // A row or a usage record that names the legacy value `default` reads as none.
+diff --git a/internal/shuttleengine/claudeengine/machineusage.go b/internal/shuttleengine/claudeengine/machineusage.go
+index 98848d85a..94896c157 100644
+--- a/internal/shuttleengine/claudeengine/machineusage.go
++++ b/internal/shuttleengine/claudeengine/machineusage.go
+@@ -1,6 +1,6 @@
+ // machineusage.go reads the machine-wide usage records the account picks judge.
+ // A record with no reading takes the newest reading of the per-hub records an older build wrote, once,
+-// and every hub's per-hub block still counts beside the machine-wide one.
++// and every hub's per-hub block still counts beside the machine-wide one, inside an area only the own hub's.
+ 
+ package claudeengine
+ 
+@@ -14,7 +14,8 @@ import (
+ 
+ // accountUsage returns the machine-wide usage record of each account accounts holds, keyed by the account's id.
+ // An account whose machine-wide record holds no reading and has never taken one first takes the newest per-hub reading.
+-// It is judged by its read time, across every hub the machine's hub record names.
++// It is judged by its read time, across every hub the machine's hub record names;
++// inside an area, only the told worktree's own hub counts.
+ // After that the per-hub readings stay unread.
+ // Each record's block reads as the latest of its own and every such hub's per-hub block.
+ // An account with no record maps to the zero usageRecord.
+@@ -101,6 +102,7 @@ func newestHubReading(id string, hubDirs []string) (map[string]usageWindow, erro
+ 
+ // knownHubAccountDirs returns the Claude account directory of every hub the machine's hub record names,
+ // and the told worktree's own account directory, each once.
++// Inside an area it returns only the told worktree's own.
+ func (c *Claude) knownHubAccountDirs() ([]string, error) {
+ 	dirs, err := c.recordedHubAccountDirs()
+ 	if err != nil {
+@@ -114,8 +116,14 @@ func (c *Claude) knownHubAccountDirs() ([]string, error) {
+ 
+ // recordedHubAccountDirs returns the Claude account directory of every hub that the machine's hub record names.
+ // That record sits under the per-user lym state directory.
+-// Outside an area it leaves out every area hub, whose files its agents write.
++// It leaves out every area hub, whose files its agents write.
++// Inside an area it returns none:
++// the area grants no write on another hub's files, and reading a usage record takes a lock file beside it.
+ func (c *Claude) recordedHubAccountDirs() ([]string, error) {
++	_, inside, err := c.areaConfigDir(defaultAreaAccount)
++	if err != nil || inside {
++		return nil, err
++	}
+ 	stateDir, err := c.userStateDir()
+ 	if err != nil {
+ 		return nil, err
+@@ -130,14 +138,12 @@ func (c *Claude) recordedHubAccountDirs() ([]string, error) {
+ 	}
+ 	dirs := make([]string, 0, len(hubs))
+ 	for _, hub := range hubs {
+-		if !records.Inside {
+-			area, err := records.IsAreaHub(hub.HubPath)
+-			if err != nil {
+-				return nil, fmt.Errorf("claudeengine: tell whether %s is an area hub: %w", hub.HubPath, err)
+-			}
+-			if area {
+-				continue
+-			}
++		area, err := records.IsAreaHub(hub.HubPath)
++		if err != nil {
++			return nil, fmt.Errorf("claudeengine: tell whether %s is an area hub: %w", hub.HubPath, err)
++		}
++		if area {
++			continue
+ 		}
+ 		dirs = append(dirs, fabriclayout.ClaudeAccountsDir(hub.HubPath))
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/machineusage_test.go b/internal/shuttleengine/claudeengine/machineusage_test.go
+index b1f74ae9a..21c8e6251 100644
+--- a/internal/shuttleengine/claudeengine/machineusage_test.go
++++ b/internal/shuttleengine/claudeengine/machineusage_test.go
+@@ -135,6 +135,28 @@ func TestClaude_UsageIsMachineWide(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("InsideAnAreaOnlyTheOwnHubsPerHubRecordIsRead", func(t *testing.T) {
++		t.Parallel()
++
++		engine, ownAccountDir := verbsEngine(t, "", shuttleengine.Worktree{Name: "t", Kind: shuttleengine.WorktreeTask}, now, registeredOneTwo...)
++		engine.areaDir = func(name string) (string, bool, error) { return filepath.Join(engine.home, name), true, nil }
++		otherHub := recordHubs(t, engine, "other")[0]
++		blockedUntil := now.Add(time.Hour)
++		seedHubRecord(t, otherHub, "1", usageRecord{BlockedUntil: blockedUntil})
++		seedHubRecord(t, ownAccountDir, "2", usageRecord{BlockedUntil: blockedUntil})
++
++		usage, err := engine.accountUsage([]numberedAccount{{number: 1}, {number: 2}})
++		if err != nil {
++			t.Fatalf("accountUsage() error: %v", err)
++		}
++		if got := usage["1"].BlockedUntil; !got.IsZero() {
++			t.Errorf("account 1 blocked until %v; want no block, since the other hub's record stays unread", got)
++		}
++		if got := usage["2"].BlockedUntil; !got.Equal(blockedUntil) {
++			t.Errorf("account 2 blocked until %v; want %v from the own hub's record", got, blockedUntil)
++		}
++	})
++
+ 	t.Run("TheFirstReadTakesTheNewestPerHubReadingOnce", func(t *testing.T) {
+ 		t.Parallel()
+ 
