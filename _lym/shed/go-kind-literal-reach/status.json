@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Review",
+  "current_producer": "Code-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Review",
-    "last": "Code-Bouncer → bounced to Code-Burler-Review",
+    "now": "Code-Burler-Fix",
+    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -160,6 +160,30 @@
       "at": "2026-12-06T11:27:02Z",
       "started_at": "2026-12-06T11:26:36Z",
       "routed_to": "Code-Burler-Review"
+    },
+    {
+      "producer": "Code-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/go-kind-literal-reach/_lym/reviews/code/round-2-review.md",
+      "at": "2026-12-06T11:29:43Z",
+      "started_at": "2026-12-06T11:27:04Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-06T11:29:42.503257759Z",
+          "end": "2026-12-06T11:29:42.503706719Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-06T11:29:42.667592163Z",
+          "end": "2026-12-06T11:29:42.667956956Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Burler-Fix"
     }
   ],
   "product": {
