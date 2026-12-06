@@ -1,0 +1,16 @@
+{
+  "slug": "raddle-stencil-tune",
+  "handle": "T9",
+  "title": "Tune the raddle stencil from the splits raddle has made",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "4acf814cfe44cf1a73f9773b3df0d39bd99be61b",
+  "landing_time": "2026-12-06T12:36:25Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
