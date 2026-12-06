@@ -15,3 +15,10 @@
 
 - Tests that run `ssh` or `ssh -G` pass `-F none` or their own config file, so the system config is never read; or the farm's namespace maps host root.
 - Any repository whose farm-run tests call ssh meets the same, so a fix in the farm sandbox is worth weighing against one per test.
+
+## Where (orch, 2026-12-06)
+
+- The call is production code: `internal/gatecli/farmssh.go` runs `ssh -G -- <destination>` to read the resolved login, and `-G` reads the system config.
+  A test-side `-F none` would change what the verb checks, so the fix more likely belongs in the farm sandbox's user namespace.
+- Until it is fixed every run whose gate covers `internal/gatecli` fails its farm verify on `TestFarmPair` and passes with `--host local`;
+  a local override of `gate.farm.enabled` or `gate.tiers` in a task worktree is refused.
