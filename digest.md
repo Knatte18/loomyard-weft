@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T16:19:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T16:19:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T8 review-cites-missing-test-times
+## review-cites-missing-test-times
 
+- 12-06 16:19 landing by ly:DOBBY: review-cites-missing-test-times: landed as 3f9ec1bf9ad2
 - 12-06 16:19 board-write by operator: removed T8 review-cites-missing-test-times
 - 12-06 16:11 settle by ly:orch: decision add: No test seam: the fix is rubric prose only, because A removed case's per-test time exists only in a run of the review base, which the fixer never runs; a test asserting rubric prose would itself be a test-economy finding under that rubric.
 - 12-06 16:06 run-start by ly:DOBBY: started the run's first pass
