@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T16:11:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T16:19:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 review-cites-missing-test-times
+
+- 12-06 16:19 board-write by operator: removed T8 review-cites-missing-test-times
+- 12-06 16:11 settle by ly:orch: decision add: No test seam: the fix is rubric prose only, because A removed case's per-test time exists only in a run of the review base, which the fixer never runs; a test asserting rubric prose would itself be a test-economy finding under that rubric.
+- 12-06 16:06 run-start by ly:DOBBY: started the run's first pass
+- 12-06 16:05 run-start by ly:DOBBY: started the run's first pass
+- 12-06 16:05 board-write by ly:orch: changed T8 review-cites-missing-test-times: released, status draft → none
+- 12-06 16:05 board-write by ly:orch: changed T8 review-cites-missing-test-times: handle B1 → T8, kind note → task, status none → draft
+- 12-06 16:05 board-write by ly:orch: changed B1 review-cites-missing-test-times: profile none → light
 
 ## F1 typescript-support
 
@@ -10,15 +20,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 12:04 board-write by ly:triage: changed F1 typescript-support: triage_skip, because Note F1 is not for now: the operator defers it until Python lands (triage rule: skip a note not for now).
 - 12-06 11:41 board-write by ly:orch: changed F1 typescript-support: depends_on
 - 12-06 11:40 board-write by ly:orch: created F1 typescript-support (note)
-
-## review-cites-missing-test-times
-
-- 12-06 16:11 settle by ly:orch: decision add: No test seam: the fix is rubric prose only, because A removed case's per-test time exists only in a run of the review base, which the fixer never runs; a test asserting rubric prose would itself be a test-economy finding under that rubric.
-- 12-06 16:06 run-start by ly:DOBBY: started the run's first pass
-- 12-06 16:05 run-start by ly:DOBBY: started the run's first pass
-- 12-06 16:05 board-write by ly:orch: changed T8 review-cites-missing-test-times: released, status draft → none
-- 12-06 16:05 board-write by ly:orch: changed T8 review-cites-missing-test-times: handle B1 → T8, kind note → task, status none → draft
-- 12-06 16:05 board-write by ly:orch: changed B1 review-cites-missing-test-times: profile none → light
 
 ## area-boot-on-lyt
 
@@ -1052,10 +1053,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 17:57 landing by ly:DOBBY: orch-resume-skips-role-inject: landed as 0312ee037d08
 - 12-05 17:11 run-start by ly:DOBBY: started the run's first pass
-- 12-05 16:14 board-write by ly:orch: changed T14 orch-resume-skips-role-inject: released, status draft → none
-- 12-05 16:14 board-write by ly:orch: changed T14 orch-resume-skips-role-inject: profile none → light
-- 12-05 16:13 board-write by ly:orch: changed T14 orch-resume-skips-role-inject: depends_on, handle E2 → T14, kind note → task, status none → draft
-- 12-05 16:13 board-write by ly:orch: created E2 orch-resume-skips-role-inject (note)
 
 ## slack-action-lines-only
 
@@ -1112,7 +1109,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 17:01 landing by ly:DOBBY: areacli-testarea-landing-flake: landed as 9f88558b2ba2
 - 12-05 16:34 settle by ly:orch: decision add: No test seam: the TestArea hangup race is a scheduling race inside the test, because The child dies of the pane's hangup only when it has not yet passed setsid(), which depends on scheduling; the writer reproduced it on base in local tier2 runs.
-- 12-05 16:18 run-start by ly:DOBBY: started the run's first pass
 
 ## F1 farm-wake-on-lan
 
