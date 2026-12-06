@@ -1,0 +1,16 @@
+{
+  "slug": "account-reading-self-taken",
+  "handle": "T2",
+  "title": "lym takes an account usage reading itself when admission needs a fresh one",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "2e995d350b5eb594163f7d24daa383b26a68ce69",
+  "landing_time": "2026-12-06T14:37:45Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
