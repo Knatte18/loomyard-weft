@@ -1,6 +1,6 @@
 # Fast tier0 tests for internal/configsync
 
-`ts-configsync` · Task · enhancement, config
+`ts-configsync` · Task · enhancement, config · starting · Worktree-Create
 
 ## Package
 
