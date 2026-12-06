@@ -1,0 +1,16 @@
+{
+  "slug": "ts-gatecli-nonfarm",
+  "handle": "T2",
+  "title": "Fast tests for the non-farm decisions of internal/gatecli",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e7e532502d5b515d8223064462a53456aa1170fa",
+  "landing_time": "2026-12-06T19:45:13Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
