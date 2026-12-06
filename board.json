@@ -568,6 +568,25 @@
       "released": "2026-12-06T09:15:38Z",
       "profile": "light",
       "outsider_text": true
+    },
+    {
+      "id": 2413,
+      "handle": "E1",
+      "slug": "account-reading-self-taken",
+      "title": "lym takes an account usage reading itself when admission needs a fresh one",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "claude"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (stale-5h-reading-caps-account, 2026-12-06)\n\nlym reads an account's usage only from a running session's status line payload.\nAn account whose sessions have all ended keeps its last reading until a new session runs on it,\nso admission can rest on a reading hours old.\n\n## Idea\n\nlym takes an account's usage reading itself when admission needs a fresh one,\nthrough Claude's account usage endpoint with the account's own login.\nThis is a new external boundary: weigh the endpoint's stability and how the login is reached before building it.\n",
+      "created": "2026-12-06T09:19:16Z",
+      "revised": "2026-12-06T09:19:16Z",
+      "triage_skip": "needs an operator call on a new external boundary: Claude usage endpoint with the account login"
     }
   ],
   "prime_owner": "neve",
