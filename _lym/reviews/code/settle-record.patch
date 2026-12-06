@@ -1,0 +1,599 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index 2d3277533..b0c374e1f 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -61,7 +61,7 @@
+ ## Processes and waits
+ 
+ - `PATTERN-child-processes` — Starting or ending a process: logged via `internal/logger`; its starter waits on it, bar a double fork's middle; a run's processes register in and end only via `internal/runproc`, orphans via `EndProcess`; lym named via `selfexec.LymBinary`; only an area supervisor subreaps. — [background](pattern/PATTERN-child-processes.md)
+-- `PATTERN-closed-area` — Running a hub in an area: supervisor-booted; one Landlock ruleset per hub bars connects, grants set by `areaengine` from lym geometry and the area file; a task session narrows to its pair only via `lym area session`, minus the hub's tmux socket; host exits are supervisor verbs.
++- `PATTERN-closed-area` — Running a hub in an area: supervisor-booted; one Landlock ruleset per hub bars connects, grants set by `areaengine` from lym geometry and the area file; a task session narrows to its pair only via `lym area session`, minus the hub's tmux socket, and starts no hub-wide daemon that needs more than its pair and the Bolt checkout; host exits are supervisor verbs.
+ - `PATTERN-daemon-wakeups` — Waiting: an unbounded wait wakes at most once a second and backs off while idle; a wait an agent blocks on takes its cap from the keep-warm resolver. (test) — [background](pattern/PATTERN-daemon-wakeups.md)
+ 
+ ## Testing
+diff --git a/docs/overview.md b/docs/overview.md
+index e619dc8d1..9fbded9b5 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1111,7 +1111,8 @@ User-facing modules each get one `lym <module>` namespace:
+   The Bolt checkout is granted whole with write, so a narrowed session can still rewrite the hub's config, specs, stencils and board that hub-wide sessions read.
+   A strand stored before its hub's area was turned on, or by a binary without the session verb, resumes unnarrowed:
+   it keeps the area's whole domain until it is launched afresh.
+-  A creel or dobby daemon that finds none running is not started from a narrowed session, which would give it the narrowed domain.
++  A narrowed session starts no hub-wide daemon, which would get the narrowed domain:
++  a creel, dobby or farm listener start refuses, and of the background pushers it starts only its own pair's and the board's, leaving the rest to the dobby's tick.
+   Every session of the prime keeps the area's whole domain:
+   its verbs create, start, land and remove the hub's task worktrees and act across them, so they need the hub's domain.
+   So do the orch, a run's driver, tackler and piecer, webster's Merriam and cold recovery sessions, the weaver's batch session
+diff --git a/internal/gatecli/farmssh.go b/internal/gatecli/farmssh.go
+index a2df13c77..5b9ba6e33 100644
+--- a/internal/gatecli/farmssh.go
++++ b/internal/gatecli/farmssh.go
+@@ -29,6 +29,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/farmlisten"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -443,6 +444,14 @@ func runFarmStart(ctx context.Context, out io.Writer) int {
+ 		return refuse("%s or %s is empty; way forward: run `lym gate farm pair --ssh ssh://%s@<farm machine>:2222` from the prime",
+ 			keyName(gateslot.FarmListenKey), keyName(gateslot.FarmSSHKey), lymdirs.FarmUserName)
+ 	}
++	// A live listener needs no start, so a narrowed session may still start the farm's server over SSH.
++	if _, live, err := readListener(farmPaths(location)); err != nil {
++		return refuse("read the farm listener's state: %v; way forward: re-run the same command", err)
++	} else if !live {
++		if err := hubgeom.RefuseHubDaemonFromNarrowedSession("farm listener"); err != nil {
++			return refuse("%v", err)
++		}
++	}
+ 
+ 	farmDir := filepath.Dir(farmPaths(location).Lock)
+ 	if err := os.MkdirAll(farmDir, 0o700); err != nil {
+diff --git a/internal/gatecli/pair.go b/internal/gatecli/pair.go
+index 5eb3f6bf3..939c532fd 100644
+--- a/internal/gatecli/pair.go
++++ b/internal/gatecli/pair.go
+@@ -35,6 +35,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fsx"
+ 	"github.com/Knatte18/loomyard/internal/gaterun"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -148,6 +149,9 @@ func runFarmPair(ctx context.Context, out io.Writer, destination, listenHost str
+ 	refuse := func(format string, args ...any) int {
+ 		return output.Err(out, "gate farm pair: "+fmt.Sprintf(format, args...))
+ 	}
++	if err := hubgeom.RefuseHubDaemonFromNarrowedSession("farm listener"); err != nil {
++		return refuse("%v", err)
++	}
+ 
+ 	if seams.dir == "" {
+ 		cwd, err := lymcwd.CwdFrom(ctx)
+@@ -413,7 +417,11 @@ func writeMachineKey(dirs configengine.Dirs, key, value string) error {
+ // A listener live on another address or token is ended first when it records no active run.
+ // One with an active run is instead waited for until it has drained, so no run in flight is cut.
+ // It fails when the started listener cannot bind, exits or records nothing within bound.
++// It refuses in an area session narrowed to one pair, from whose domain the listener could serve no other pair.
+ func startFarmListener(location *lymcwd.Location, bound time.Duration) error {
++	if err := hubgeom.RefuseHubDaemonFromNarrowedSession("farm listener"); err != nil {
++		return err
++	}
+ 	paths := farmPaths(location)
+ 	farmDir := filepath.Dir(paths.Lock)
+ 	if err := os.MkdirAll(farmDir, 0o700); err != nil {
+diff --git a/internal/gatecli/pair_integration_linux_test.go b/internal/gatecli/pair_integration_linux_test.go
+index 71ba7684e..505e88263 100644
+--- a/internal/gatecli/pair_integration_linux_test.go
++++ b/internal/gatecli/pair_integration_linux_test.go
+@@ -473,7 +473,8 @@ func TestFarmPair(t *testing.T) {
+ 	// The envelope escapes the angle brackets of the destination's placeholder, so the text before it is matched.
+ 	requireRefusal(t, lym, prime, "pair", "gate.farm.ssh is empty; way forward: run `lym gate farm pair --ssh ssh://lymfarm@")
+ 	// A destination that logs in as root is refused before pair writes anything, whatever the operator's ssh config says.
+-	rootOut, rootCode, rootErr := lymbin.Run(lym, prime, time.Minute, "gate", "farm", "pair", "--ssh", "ssh://root@127.0.0.1:1")
++	_, rootPathEntry := isolatedSSH(t)
++	rootOut, rootCode, rootErr := lymbin.RunWithEnv(lym, prime, []string{rootPathEntry}, time.Minute, "gate", "farm", "pair", "--ssh", "ssh://root@127.0.0.1:1")
+ 	if rootErr != nil {
+ 		t.Fatal(rootErr)
+ 	}
+diff --git a/internal/hubgeom/areaboot.go b/internal/hubgeom/areaboot.go
+index cecf578ab..5ed1bd6c9 100644
+--- a/internal/hubgeom/areaboot.go
++++ b/internal/hubgeom/areaboot.go
+@@ -1,5 +1,6 @@
+ // areaboot.go tells reed how the tmux server of a hub that runs in a closed area is started.
+-// It also refuses the start of such a hub's processes from outside its area.
++// It also refuses the start of such a hub's processes from outside its area,
++// and the start of a hub-wide daemon from a session narrowed to one pair.
+ 
+ package hubgeom
+ 
+@@ -10,6 +11,7 @@ import (
+ 	"runtime"
+ 	"sync"
+ 
++	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/areaengine"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+@@ -80,9 +82,8 @@ func warnUnusedAreaFile(hubPath string) {
+ // It answers nil inside the hub's own area, for a hub with no area, and everywhere but Linux.
+ // It fails when it cannot tell whether the hub is an area hub, or read its switch.
+ func RefuseSpawnOutsideArea(hubPath string) error {
+-	if os.Getenv(areaengine.SessionNarrowedEnv) != "" {
+-		return errors.New("hubgeom: a session narrowed to its own folders would start a hub-wide daemon that inherits its domain " +
+-			"and cannot reach the hub's tmux socket; way forward: start the daemon from a session that keeps the area's domain")
++	if err := RefuseHubDaemonFromNarrowedSession("hub-wide daemon"); err != nil {
++		return err
+ 	}
+ 	inside, outside, err := areaStanding(hubPath)
+ 	switch {
+@@ -103,6 +104,32 @@ func RefuseSpawnOutsideArea(hubPath string) error {
+ 		configengine.KeyName(areaengine.ConfigModule, areaengine.EnabledKey), hubPath, areaengine.ConfigModule, areaengine.EnabledKey)
+ }
+ 
++// NarrowedSession reports whether this process belongs to an area session narrowed to one task pair.
++// Every process such a session starts inherits its domain.
++// That domain reaches neither the hub's other pairs nor its tmux socket.
++// It answers the slug of the pair, read from the session's strand name, empty when that name does not parse.
++func NarrowedSession() (slug string, narrowed bool) {
++	if os.Getenv(areaengine.SessionNarrowedEnv) == "" {
++		return "", false
++	}
++	name, err := agentname.Parse(os.Getenv(agentname.StrandNameEnv))
++	if err != nil {
++		return "", true
++	}
++	return name.Slug, true
++}
++
++// RefuseHubDaemonFromNarrowedSession refuses the start of the hub-wide daemon named daemon from a narrowed session.
++// The daemon would serve the whole hub from the session's domain, so it answers nil only outside such a session.
++func RefuseHubDaemonFromNarrowedSession(daemon string) error {
++	if _, narrowed := NarrowedSession(); !narrowed {
++		return nil
++	}
++	return fmt.Errorf("hubgeom: this session is narrowed to its own pair, so a %s it started would inherit that domain "+
++		"and reach neither the hub's other pairs nor its tmux socket; "+
++		"way forward: start it from a session that keeps the area's domain, such as the prime's or the orch's", daemon)
++}
++
+ // areaStanding answers where this process stands to the area of the hub at hubPath, a canonical path:
+ // inside that area, or outside the area of a hub that runs in one.
+ // Both are false for a hub with no area, and everywhere but Linux.
+diff --git a/internal/hubgeom/areaboot_test.go b/internal/hubgeom/areaboot_test.go
+new file mode 100644
+index 000000000..d616a6768
+--- /dev/null
++++ b/internal/hubgeom/areaboot_test.go
+@@ -0,0 +1,55 @@
++// areaboot_test.go tests how a process tells it belongs to a session narrowed to one pair, and the refusal that follows.
++
++package hubgeom
++
++import (
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/areaengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestNarrowedSession pins which processes count as a narrowed session, the pair slug each answers,
++// and that the hub-daemon refusal holds exactly for them, naming its way forward.
++// It sets the session's variables through t.Setenv, which is process-global state, so it does not run in parallel.
++func TestNarrowedSession(t *testing.T) {
++	tiergate.Require(t, 0)
++	tests := []struct {
++		name         string
++		narrowedEnv  string
++		strand       string
++		wantSlug     string
++		wantNarrowed bool
++	}{
++		{name: "NoMark", strand: "ly:pair-slug:darn"},
++		{name: "ATaskSession", narrowedEnv: "1", strand: "ly:pair-slug:darn", wantSlug: "pair-slug", wantNarrowed: true},
++		{name: "AStrandNameThatDoesNotParse", narrowedEnv: "1", strand: "no-name", wantNarrowed: true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Setenv(areaengine.SessionNarrowedEnv, tt.narrowedEnv)
++			t.Setenv(agentname.StrandNameEnv, tt.strand)
++
++			slug, narrowed := NarrowedSession()
++			if slug != tt.wantSlug || narrowed != tt.wantNarrowed {
++				t.Errorf("NarrowedSession() = %q, %v; want %q, %v", slug, narrowed, tt.wantSlug, tt.wantNarrowed)
++			}
++			err := RefuseHubDaemonFromNarrowedSession("farm listener")
++			if (err != nil) != tt.wantNarrowed {
++				t.Fatalf("RefuseHubDaemonFromNarrowedSession() = %v; want a refusal %v", err, tt.wantNarrowed)
++			}
++			if err != nil && (!strings.Contains(err.Error(), "farm listener") || !strings.Contains(err.Error(), "way forward:")) {
++				t.Errorf("RefuseHubDaemonFromNarrowedSession() = %v; want the daemon and a way forward named", err)
++			}
++			// The narrowed check runs before any area read, so a narrowed session needs no hub fixture.
++			if tt.wantNarrowed {
++				spawnErr := RefuseSpawnOutsideArea(t.TempDir())
++				if spawnErr == nil || !strings.Contains(spawnErr.Error(), "way forward:") {
++					t.Errorf("RefuseSpawnOutsideArea() = %v; want a refusal naming a way forward", spawnErr)
++				}
++			}
++		})
++	}
++}
+diff --git a/internal/hubgeom/doc.go b/internal/hubgeom/doc.go
+index 1791cbb96..36d466bdc 100644
+--- a/internal/hubgeom/doc.go
++++ b/internal/hubgeom/doc.go
+@@ -27,6 +27,9 @@
+ // A hub whose switch is off while it has an area file runs with no area, and ReedGeometry logs a warning naming the file.
+ // The start of such a hub's dobby or creel daemon from outside the area is refused for the same reason:
+ // DobbyStart's spawn refuses it, and RefuseSpawnOutsideArea is the check a daemon spawn runs.
++// A session inside an area may narrow below the hub's domain to its own pair, and NarrowedSession tells whether it did.
++// A hub-wide daemon started from it would serve the whole hub from that narrow domain.
++// RefuseHubDaemonFromNarrowedSession refuses such a start, and RefuseSpawnOutsideArea runs that check first.
+ //
+ // The Slack tellers place the files of a hub that runs in a closed area in its area state directory.
+ // The forwarding file is the one exception, and stays in the hub.
+diff --git a/internal/loomcli/peers.go b/internal/loomcli/peers.go
+index 6374d6e79..0ebd3f22c 100644
+--- a/internal/loomcli/peers.go
++++ b/internal/loomcli/peers.go
+@@ -10,6 +10,7 @@
+ // It also reports whether the peer holds a decision record and a plan.
+ // A peer whose pair, origin record, branch or records cannot be read is still listed.
+ // Its reason goes in `unreadable`.
++// An area session narrowed to its own pair reads no other pair, and says so as each peer's one reason.
+ // From a task pair the list also carries the commits on the pair's parent branch since the pair forked.
+ //
+ // The verbs read only the board, the peers' records and git history through `internal/fabricengine`, and write nothing.
+@@ -33,6 +34,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomrecipe"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -51,6 +53,13 @@ const (
+ 	peersWayList = `"lym loom peers" lists the in-flight peers`
+ )
+ 
++// peersNarrowedReason is why a session narrowed to its own pair reads nothing of a peer, with the way forward.
++const peersNarrowedReason = "pair: this session is narrowed to its own pair, so it reads no other; " +
++	"way forward: ask a session that keeps the area's domain, such as the orch's"
++
++// errPeersNarrowed is the error a narrowed session's record read returns, carrying peersNarrowedReason.
++var errPeersNarrowed = errors.New(peersNarrowedReason)
++
+ // peersNoBoardMessage is the refusal of both verbs in a hub with no board directory.
+ const peersNoBoardMessage = "loom: peers: this hub has no board, so no run is in flight beside this one; way forward: nothing to compare, and a standalone run's review stays with its parent"
+ 
+@@ -202,6 +211,10 @@ func peersShowVerb(out io.Writer, deps peersDeps, slug, record string) int {
+ 	}
+ 
+ 	content, found, err := deps.readRecord(slug, record)
++	if errors.Is(err, errPeersNarrowed) {
++		// The reason carries its own way forward, and the list verb reads no peer from this session either.
++		return refuse("read the %s of %q: %s", record, slug, err)
++	}
+ 	if err != nil {
+ 		return refuse("read the %s of %q: %s; way forward: %s", record, slug, err, peersWayList)
+ 	}
+@@ -269,6 +282,7 @@ func peerRecipe(peer *lymcwd.Location, task boardengine.Task) string {
+ 
+ // hubPeersDeps returns the peers group's data sources for the hub at location.
+ // They read the hub's board, the pairs' origin records, git history and run records.
++// In an area session narrowed to its own pair they read no peer, whose folders lie outside the session's domain.
+ func hubPeersDeps(location *lymcwd.Location) peersDeps {
+ 	return peersDeps{
+ 		rows: func(task boardengine.Task) []string {
+@@ -303,6 +317,9 @@ func hubPeersDeps(location *lymcwd.Location) peersDeps {
+ 		},
+ 		caller: func() (string, error) { return callerSlug(location) },
+ 		readPeer: func(slug string) peerLine {
++			if _, narrowed := hubgeom.NarrowedSession(); narrowed {
++				return peerLine{Unreadable: []string{peersNarrowedReason}}
++			}
+ 			return readPeerLine(location, slug)
+ 		},
+ 		parentCommits: func() ([]string, error) {
+@@ -325,6 +342,9 @@ func hubPeersDeps(location *lymcwd.Location) peersDeps {
+ 			return pair.CommitLog(base, parent)
+ 		},
+ 		readRecord: func(slug, record string) (string, bool, error) {
++			if _, narrowed := hubgeom.NarrowedSession(); narrowed {
++				return "", false, errPeersNarrowed
++			}
+ 			peer, err := lymcwd.ResolveWorktree(fabricengine.WorktreePath(location, slug))
+ 			if err != nil {
+ 				return "", false, err
+diff --git a/internal/runpusher/doc.go b/internal/runpusher/doc.go
+index 3b9a23fec..a9ed64070 100644
+--- a/internal/runpusher/doc.go
++++ b/internal/runpusher/doc.go
+@@ -23,6 +23,10 @@
+ // and every target is ahead while its entry holds a landing.
+ // The landing target is also ahead while the prime's code branch carries an unsettled landing commit.
+ // PruneLedger drops the entries of worktrees that no longer stand.
++// A process of an area session narrowed to one pair starts only that pair's pusher and the board's.
++// A pusher it started for another target would serve it from the session's domain, which reaches no other pair;
++// the board's pusher needs only the Bolt checkout, which the domain grants.
++// The dobby's tick starts those pushers instead.
+ // A process with FABRIC_SKIP_GIT or FABRIC_SKIP_PUSH set starts none.
+ // The spawn is detached and runs in the hub's Bolt directory.
+ // It is registered under the hub's owner with the push role, so a run's teardown, cancel or hand-over never ends it.
+diff --git a/internal/runpusher/start.go b/internal/runpusher/start.go
+index 4087bb86c..ebaf23060 100644
+--- a/internal/runpusher/start.go
++++ b/internal/runpusher/start.go
+@@ -42,6 +42,8 @@ type spawnRequest struct {
+ type starter struct {
+ 	// skipped reports whether git or pushes are off for this process.
+ 	skipped func() bool
++	// session answers the slug of the pair this process's area session is narrowed to, and whether it is narrowed.
++	session func() (slug string, narrowed bool)
+ 	// pairGone reports whether the pair t names no longer stands.
+ 	pairGone func(t Target) (bool, error)
+ 	// lockFree reports whether nobody holds the pusher lock at path.
+@@ -62,6 +64,8 @@ type starter struct {
+ // The conditions are a free pusher lock and no refused push of the target's branch.
+ // A pair also needs no pause covering its run and no hand-over mark naming it.
+ // A process with FABRIC_SKIP_GIT or FABRIC_SKIP_PUSH set starts none.
++// A process of an area session narrowed to one pair starts only that pair's pusher and the board's.
++// Its domain reaches no other target, and the dobby's next tick starts the others.
+ // A pair whose worktree no longer stands starts none and reads no other condition.
+ // A worktree stands while it holds its `.git` entry.
+ // Two racing starts may both spawn: the loser exits at the lock.
+@@ -94,6 +98,7 @@ func newStarter() starter {
+ 			options := fabricengine.EnvSyncOptions()
+ 			return options.SkipGit || options.SkipPush
+ 		},
++		session:  hubgeom.NarrowedSession,
+ 		pairGone: func(t Target) (bool, error) { return worktreeGone(t.Location.WorktreePath()) },
+ 		lockFree: func(path string) (bool, error) {
+ 			release, acquired, err := tryLock(path)
+@@ -116,6 +121,9 @@ func (s starter) start(t Target, ifAhead bool) (bool, error) {
+ 	if s.skipped() {
+ 		return false, nil
+ 	}
++	if slug, narrowed := s.session(); narrowed && t.Kind != KindBoard && (!t.Pair || t.Slug != slug) {
++		return false, nil
++	}
+ 	if t.Pair {
+ 		gone, err := s.pairGone(t)
+ 		if err != nil || gone {
+diff --git a/internal/runpusher/start_test.go b/internal/runpusher/start_test.go
+index 6a12ce272..7c0ed06f4 100644
+--- a/internal/runpusher/start_test.go
++++ b/internal/runpusher/start_test.go
+@@ -27,6 +27,9 @@ type startFake struct {
+ 	paused   bool
+ 	marked   bool
+ 	ahead    bool
++	// narrowed and sessionSlug are the area session this process belongs to.
++	narrowed    bool
++	sessionSlug string
+ 	// failing names the read that fails: gone, lock, stands, paused, marked, ahead or spawn.
+ 	failing string
+ 	reads   []string
+@@ -46,6 +49,7 @@ func (f *startFake) starter() starter {
+ 	}
+ 	return starter{
+ 		skipped: func() bool { return f.skipped },
++		session: func() (string, bool) { return f.sessionSlug, f.narrowed },
+ 		pairGone: func(Target) (bool, error) {
+ 			if f.failing == "gone" {
+ 				return false, errFakeRead
+@@ -135,6 +139,22 @@ func TestStart(t *testing.T) {
+ 		{name: "PauseAndMarkDoNotApplyToTheBoard", target: "board", wantSpawn: true, setup: func(f *startFake) { f.paused, f.marked = true, true }},
+ 		{name: "PauseAndMarkDoNotApplyToTheLandingTarget", target: "landing", wantSpawn: true, setup: func(f *startFake) { f.paused, f.marked = true, true }},
+ 		{name: "GitOrPushesOffReadsNothing", target: "pair", setup: func(f *startFake) { f.skipped = true }, wantNoReads: true},
++		{
++			name: "ANarrowedSessionStartsItsOwnPair", target: "pair", wantSpawn: true,
++			setup: func(f *startFake) { f.narrowed, f.sessionSlug = true, "pair-slug" },
++		},
++		{
++			name: "ANarrowedSessionReadsNothingForAnotherPair", target: "pair", wantNoReads: true,
++			setup: func(f *startFake) { f.narrowed, f.sessionSlug = true, "other-slug" },
++		},
++		{
++			name: "ANarrowedSessionStartsTheBoard", target: "board", wantSpawn: true,
++			setup: func(f *startFake) { f.narrowed, f.sessionSlug = true, "pair-slug" },
++		},
++		{
++			name: "ANarrowedSessionReadsNothingForThePrime", target: "prime", wantNoReads: true,
++			setup: func(f *startFake) { f.narrowed, f.sessionSlug = true, "pair-slug" },
++		},
+ 		{name: "AGonePairReadsNothingElse", target: "pair", setup: func(f *startFake) { f.gone = true }, wantNoReads: true},
+ 		{
+ 			name: "IfAheadWithAGonePairWritesNothing", target: "pair", ifAhead: true,
+diff --git a/internal/tendercli/cli_test.go b/internal/tendercli/cli_test.go
+index 862b812ca..823c82ec7 100644
+--- a/internal/tendercli/cli_test.go
++++ b/internal/tendercli/cli_test.go
+@@ -9,6 +9,7 @@ package tendercli
+ 
+ import (
+ 	"bytes"
++	"errors"
+ 	"os"
+ 	"path/filepath"
+ 	"strings"
+@@ -18,6 +19,7 @@ import (
+ 	"github.com/spf13/cobra"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/areaengine"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+@@ -29,6 +31,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/tenderengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/envelope"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -635,3 +638,39 @@ func TestNewShuttlePair_TellsTheHubsPauseGeometry(t *testing.T) {
+ 		t.Errorf("runner PauseGeometry() = %+v; want %+v, the hub's record path with no slug", got, want)
+ 	}
+ }
++
++// TestHubDeps_ANarrowedSessionLeavesOtherTargetsToTheTick covers a session narrowed to another pair.
++// It reads no owed state of this pair and starts neither its pusher nor the prime's.
++// It sets the narrowed-session variables through t.Setenv, so it does not run in parallel.
++func TestHubDeps_ANarrowedSessionLeavesOtherTargetsToTheTick(t *testing.T) {
++	tiergate.Require(t, 1)
++	h := newHub(t)
++	location, err := lymcwd.ResolveWorktree(h.PairCodeWorktree(pairSlug))
++	if err != nil {
++		t.Fatal(err)
++	}
++	// The pair holds a commit origin lacks, so an owed read that is not skipped answers true.
++	if err := os.WriteFile(filepath.Join(location.WorktreePath(), "owed.txt"), []byte("owed\n"), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	gitkit.Git(t, location.WorktreePath(), "add", "owed.txt")
++	gitkit.Git(t, location.WorktreePath(), "commit", "-m", "owed")
++	t.Setenv(areaengine.SessionNarrowedEnv, "1")
++	t.Setenv(agentname.StrandNameEnv, "ly:other-pair:darn")
++
++	deps, _, err := HubDeps(location, "ly:other-pair:darn")
++	if err != nil {
++		t.Fatalf("HubDeps() = %v; want nil", err)
++	}
++
++	owed, err := deps.PushOwed(pairSlug)
++	if owed || err != nil {
++		t.Errorf("PushOwed(%q) = %v, %v; want false, nil", pairSlug, owed, err)
++	}
++	if err := deps.PushPair(pairSlug); !errors.Is(err, tenderengine.ErrSpawnSkipped) {
++		t.Errorf("PushPair(%q) = %v; want ErrSpawnSkipped", pairSlug, err)
++	}
++	if err := deps.PushPrimeRecords(); !errors.Is(err, tenderengine.ErrSpawnSkipped) {
++		t.Errorf("PushPrimeRecords() = %v; want ErrSpawnSkipped", err)
++	}
++}
+diff --git a/internal/tendercli/deps.go b/internal/tendercli/deps.go
+index 7d34c9ffb..ea704266d 100644
+--- a/internal/tendercli/deps.go
++++ b/internal/tendercli/deps.go
+@@ -137,14 +137,28 @@ func HubDeps(location *lymcwd.Location, strand string) (tenderengine.Deps, []str
+ 			})
+ 		},
+ 		BoltHold: func() (tenderengine.BoltHoldState, error) { return boltHoldState(location.HubPath) },
++		// A narrowed session's domain reaches its own pair and the board, so it starts no other pair's or the prime's pusher.
++		// The dobby's tick starts the rest, and a lift's report lists a skipped push as neither spawned nor failed.
++		// Another pair's owed read is skipped too, since it reads git state outside the domain.
+ 		PushPair: func(slug string) error {
++			if own, narrowed := hubgeom.NarrowedSession(); narrowed && slug != own {
++				return tenderengine.ErrSpawnSkipped
++			}
+ 			return fabricengine.SpawnPairPush(pairLocations[slug])
+ 		},
+-		PushOwed: func(slug string) (bool, error) { return fabricengine.RunCommitsAhead(pairLocations[slug]) },
++		PushOwed: func(slug string) (bool, error) {
++			if own, narrowed := hubgeom.NarrowedSession(); narrowed && slug != own {
++				return false, nil
++			}
++			return fabricengine.RunCommitsAhead(pairLocations[slug])
++		},
+ 		PushPrimeRecords: func() error {
+ 			if prime == nil {
+ 				return nil
+ 			}
++			if _, narrowed := hubgeom.NarrowedSession(); narrowed {
++				return tenderengine.ErrSpawnSkipped
++			}
+ 			_, err := fabricengine.SpawnStatusPush(prime, "")
+ 			return err
+ 		},
+diff --git a/internal/tenderengine/report.go b/internal/tenderengine/report.go
+index 2ab43de2d..c45596261 100644
+--- a/internal/tenderengine/report.go
++++ b/internal/tenderengine/report.go
+@@ -109,11 +109,13 @@ type Deps struct {
+ 	// BoltHold reads the adopt hold the local Bolt records, which a resume judges; nil reads no hold.
+ 	BoltHold func() (BoltHoldState, error)
+ 	// PushPair spawns the detached push of the pair slug names; nil spawns none.
++	// It returns ErrSpawnSkipped when it starts none on purpose.
+ 	PushPair func(slug string) error
+ 	// PushOwed reports whether the pair slug names holds commits origin lacks, which a lift then has pushed.
+ 	// A nil PushOwed reads every pair as owed.
+ 	PushOwed func(slug string) (bool, error)
+ 	// PushPrimeRecords spawns the detached push of the prime's records; nil spawns none.
++	// It returns ErrSpawnSkipped when it starts none on purpose.
+ 	PushPrimeRecords func() error
+ 	// SyncBoardIfOwed spawns the board sync when the board holds changes a deferred sync left; nil spawns none.
+ 	SyncBoardIfOwed func() error
+diff --git a/internal/tenderengine/resume.go b/internal/tenderengine/resume.go
+index 3123ce329..df4b7f486 100644
+--- a/internal/tenderengine/resume.go
++++ b/internal/tenderengine/resume.go
+@@ -268,7 +268,7 @@ func liftEntries(deps Deps, pick func(record *pauserecord.Record) ([]pauserecord
+ // It is pushed only when no other machine owns it, it holds commits origin lacks, and the hub still holds it;
+ // a pair that is gone had its owed push go with it.
+ // An owners reading that fails spawns no pair push, since an owner it cannot read may be another machine.
+-// A seam error is recorded under SpawnFailed and never fails the lift.
++// A seam error is recorded under SpawnFailed and never fails the lift, bar ErrSpawnSkipped, which records nothing.
+ func spawnOwed(deps Deps, record pauserecord.Record, lifted []pauserecord.Entry, report *ResumeReport) {
+ 	var slugs []string
+ 	if deps.PushPair != nil {
+@@ -324,8 +324,16 @@ func pairsToPush(deps Deps, record pauserecord.Record, lifted []pauserecord.Entr
+ 	return slugs
+ }
+ 
++// ErrSpawnSkipped is what a push seam returns when it starts no pusher on purpose, leaving the push to a later tick.
++// A lift lists such a spawn neither as spawned nor as failed.
++var ErrSpawnSkipped = errors.New("tenderengine: the push is left to a later tick")
++
+ // recordSpawn adds name to report.Spawned when err is nil, and otherwise a note carrying err under report.SpawnFailed.
++// An err that is ErrSpawnSkipped records nothing.
+ func recordSpawn(report *ResumeReport, name, slug string, err error) {
++	if errors.Is(err, ErrSpawnSkipped) {
++		return
++	}
+ 	if err != nil {
+ 		report.SpawnFailed = append(report.SpawnFailed, SessionNote{Strand: name, Slug: slug, Reason: err.Error()})
+ 		return
+diff --git a/internal/tenderengine/resume_test.go b/internal/tenderengine/resume_test.go
+index 7a8bcad96..b2ac91981 100644
+--- a/internal/tenderengine/resume_test.go
++++ b/internal/tenderengine/resume_test.go
+@@ -415,6 +415,17 @@ func TestResume(t *testing.T) {
+ 				t.Errorf("report %+v, err %v; want the push failure under spawn_failed and p1 resumed", report, err)
+ 			}
+ 		}},
++		{"a push the seam skips on purpose is listed neither as spawned nor as failed", func(t *testing.T) {
++			e := newEnv(t, newPair("p1"))
++			e.pushPairErr = ErrSpawnSkipped
++			e.seedLive(pauserecord.Entry{Scope: "p1", PausedAt: e.clock.Now(), GraceEnd: e.clock.Now(), Caller: "EXTERNAL"})
++
++			report, err := e.resume("p1")
++
++			if err != nil || !reflect.DeepEqual(report.Spawned, []string{"prime-records", "board-sync"}) || len(report.SpawnFailed) != 0 {
++				t.Errorf("report %+v, err %v; want the skipped pair push in neither list", report, err)
++			}
++		}},
+ 		{"an owners error spawns no pair push and is listed under spawn_failed", func(t *testing.T) {
+ 			e := newEnv(t, newPair("p1"))
+ 			e.ownersErr = errors.New("board unreadable")
+diff --git a/pattern/PATTERN-pair-remote.md b/pattern/PATTERN-pair-remote.md
+index 804b8724b..9001b8206 100644
+--- a/pattern/PATTERN-pair-remote.md
++++ b/pattern/PATTERN-pair-remote.md
+@@ -22,6 +22,7 @@ Go pushes a run's records side, and in a task pair the code branch goes after it
+   A pair is owed while either of its branches is ahead of origin, whatever made the commits.
+ - Every detached push spawn starts the pusher of its target, or leaves the commit to the one running.
+   No spawn pushes in its own process.
++  A start from an area session narrowed to one pair starts only that pair's pusher and the board's, and leaves every other target to the dobby's next tick.
+ - A pusher pushes its target at most once per interval in force.
+   The interval starts at `fabric.push_interval_s`, doubles on a failed push up to `fabric.push_ceiling_s`,
+   and returns to the start once a push lands.
