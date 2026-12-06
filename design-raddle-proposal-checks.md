@@ -1,6 +1,6 @@
 # Mechanical checks on a raddle proposal before Raddle-File
 
-`raddle-proposal-checks` · Task · enhancement, loom, board · running · Code-Bouncer
+`raddle-proposal-checks` · Task · enhancement, loom, board · running · Code-Burler-Review
 
 ## Seen (orch, 2026-12-06)
 
