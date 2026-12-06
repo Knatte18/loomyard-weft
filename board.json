@@ -138,7 +138,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (stale-5h-reading-caps-account, 2026-12-06)\n\nlym reads an account's usage only from a running session's status line payload.\nAn account whose sessions have all ended keeps its last reading until a new session runs on it,\nso admission can rest on a reading hours old.\n\n## Idea\n\nlym takes an account's usage reading itself when admission needs a fresh one,\nthrough Claude's account usage endpoint with the account's own login.\nThis is a new external boundary: weigh the endpoint's stability and how the login is reached before building it.\n",
-      "status": "running · Code-Bouncer",
+      "status": "halted · Code-Bouncer",
       "created": "2026-12-06T09:19:16Z",
       "revised": "2026-12-06T13:47:08Z",
       "released": "2026-12-06T13:47:10Z",
@@ -275,28 +275,6 @@
       "triage_skip": "triage agent 2026-12-06: needs a session where Python is allowed on a machine with a uv-managed CPython, and waits on python-farm."
     },
     {
-      "id": 2431,
-      "handle": "T6",
-      "slug": "farm-start-sends-build",
-      "title": "Farm start sends the caller build to a farm whose installed build fails its probe, and the hub prunes old farm builds",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "farm",
-        "gate"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (orch, 2026-12-06)\n\n- On septim, `lym gate farm start` kept starting the installed `/var/lib/lymfarm/lymfarm` of 2026-12-05 21:25 (build 4d34a72b),\n  whose start probe fails as the farm user with `fork/exec ... operation not permitted`.\n  The hub's newest build (88a6a4cf, 2026-12-06 14:54) passed `--probe` there as the farm user, exit 0.\n  The farm takes a new build only through the update path of a server that has dialled, and a server whose probe fails never dials,\n  so a fixed build never reached the farm until the orch copied it in by hand; the farm then connected with 3 slots.\n- `_bolt/.lym/farm/lymfarm-bin/` holds every farm build the hub ever made, about 150 files of 11 MB each (1.7 GB), never pruned.\n\n## Decision (orch under full autonomy, 2026-12-06)\n\n- `lym gate farm start` sends the caller's farm build to the farm machine before it starts the server,\n  when the installed build differs and is not one the farm refused for this caller's build,\n  so a farm whose installed build fails its probe takes a fixed build without a hand step.\n- The hub keeps only the farm builds still in use (the current one and any a connected farm runs) and removes the rest.\n",
-      "status": "done",
-      "created": "2026-12-06T13:55:17Z",
-      "revised": "2026-12-06T13:55:17Z",
-      "released": "2026-12-06T13:55:18Z",
-      "profile": "light"
-    },
-    {
       "id": 2432,
       "handle": "B1",
       "slug": "orch-resume-carryover",
@@ -372,9 +350,9 @@
       ],
       "isolated": false,
       "brief": "",
-      "body": "## Package\n\n`internal/gatecli`: tier1 50-127 s, tier2 101-144 s; target 20 s tier1, 30 s tier2. 196 tests, 76 builder calls.\nFarm decisions go in a package that does no I/O, tested as table rows at tier0, and one live farm is shared by the tests that need it.\n\n## Aim\n\nThe operator wants fast tests: a task's gate of two minutes is far too slow (operator, 2026-12-05).\n`internal/fabricengine` went from about 2 min to under 20 s at tier1 by the rewrite in `docs/research/speed/fabric-engine-redesign-2026-12.md`;\ndo the same here, as `docs/research/speed/test-time-remeasure-2026-12-06/report.md` ranks it in its section \"Packages worth a fabricengine-style rewrite\".\n\n## How\n\n- Move the package's decisions into code that does no I/O and test them as table rows at tier0.\n- Keep few broad tests over one shared rig for what only a live rig shows; the operator wants few broad tests, never every corner one by one.\n- Keep every behaviour the old tests pinned covered, at the cheapest tier that can show it.\n- Measure before and after with `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./\u003cpkg\u003e -- -count=1 -v`, two runs each, and give both in the change description.",
+      "body": "## Package\n\n`internal/gatecli`: tier1 50-127 s, tier2 101-144 s; target 20 s tier1, 30 s tier2. 196 tests, 76 builder calls.\nFarm decisions go in a package that does no I/O, tested as table rows at tier0, and one live farm is shared by the tests that need it.\n\n## Aim\n\nThe operator wants fast tests: a task's gate of two minutes is far too slow (operator, 2026-12-05).\n`internal/fabricengine` went from about 2 min to under 20 s at tier1 by the rewrite in `docs/research/speed/fabric-engine-redesign-2026-12.md`;\ndo the same here, as `docs/research/speed/test-time-remeasure-2026-12-06/report.md` ranks it in its section \"Packages worth a fabricengine-style rewrite\".\n\n## How\n\n- Move the package's decisions into code that does no I/O and test them as table rows at tier0.\n- Keep few broad tests over one shared rig for what only a live rig shows; the operator wants few broad tests, never every corner one by one.\n- Keep every behaviour the old tests pinned covered, at the cheapest tier that can show it.\n- Measure before and after with `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./\u003cpkg\u003e -- -count=1 -v`, two runs each, and give both in the change description.\n\n## Measurement calls (orch, 2026-12-06)\n\nGranted without asking: one at a time in the foreground, all with `--host local` and `-count=1`, over this task's packages:\ntwo runs per tier the package has on the base before any edit, a correctness pass per tier after the rewrite with at most 3 fix rounds re-running only the failing tier, and two runs per tier on the final commit.",
       "created": "2026-12-06T14:06:28Z",
-      "revised": "2026-12-06T14:06:59Z",
+      "revised": "2026-12-06T14:27:00Z",
       "released": "2026-12-06T14:07:02Z",
       "profile": "solid",
       "project": "test-speed"
@@ -460,9 +438,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Package\n\n`internal/beamcli`: tier1 22-32 s; target 10 s. 82 tests, 105 builder calls; many tests each copy a hub.\n\n## Aim\n\nThe operator wants fast tests: a task's gate of two minutes is far too slow (operator, 2026-12-05).\n`internal/fabricengine` went from about 2 min to under 20 s at tier1 by the rewrite in `docs/research/speed/fabric-engine-redesign-2026-12.md`;\ndo the same here, as `docs/research/speed/test-time-remeasure-2026-12-06/report.md` ranks it in its section \"Packages worth a fabricengine-style rewrite\".\n\n## How\n\n- Move the package's decisions into code that does no I/O and test them as table rows at tier0.\n- Keep few broad tests over one shared rig for what only a live rig shows; the operator wants few broad tests, never every corner one by one.\n- Keep every behaviour the old tests pinned covered, at the cheapest tier that can show it.\n- Measure before and after with `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./\u003cpkg\u003e -- -count=1 -v`, two runs each, and give both in the change description.",
+      "body": "## Package\n\n`internal/beamcli`: tier1 22-32 s; target 10 s. 82 tests, 105 builder calls; many tests each copy a hub.\n\n## Aim\n\nThe operator wants fast tests: a task's gate of two minutes is far too slow (operator, 2026-12-05).\n`internal/fabricengine` went from about 2 min to under 20 s at tier1 by the rewrite in `docs/research/speed/fabric-engine-redesign-2026-12.md`;\ndo the same here, as `docs/research/speed/test-time-remeasure-2026-12-06/report.md` ranks it in its section \"Packages worth a fabricengine-style rewrite\".\n\n## How\n\n- Move the package's decisions into code that does no I/O and test them as table rows at tier0.\n- Keep few broad tests over one shared rig for what only a live rig shows; the operator wants few broad tests, never every corner one by one.\n- Keep every behaviour the old tests pinned covered, at the cheapest tier that can show it.\n- Measure before and after with `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./\u003cpkg\u003e -- -count=1 -v`, two runs each, and give both in the change description.\n\n## Measurement calls (orch, 2026-12-06)\n\nGranted without asking: one at a time in the foreground, all with `--host local` and `-count=1`, over this task's packages:\ntwo runs per tier the package has on the base before any edit, a correctness pass per tier after the rewrite with at most 3 fix rounds re-running only the failing tier, and two runs per tier on the final commit.",
       "created": "2026-12-06T14:06:37Z",
-      "revised": "2026-12-06T14:06:37Z",
+      "revised": "2026-12-06T14:27:03Z",
       "released": "2026-12-06T14:07:12Z",
       "profile": "light",
       "project": "test-speed"
@@ -481,9 +459,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Package\n\n`internal/boardengine`: tier1 22 s; target 8 s. 158 tests, 222 builder calls; `TestBoltReplayByEntry` and `TestWriteAdopt` are the longest.\n\n## Aim\n\nThe operator wants fast tests: a task's gate of two minutes is far too slow (operator, 2026-12-05).\n`internal/fabricengine` went from about 2 min to under 20 s at tier1 by the rewrite in `docs/research/speed/fabric-engine-redesign-2026-12.md`;\ndo the same here, as `docs/research/speed/test-time-remeasure-2026-12-06/report.md` ranks it in its section \"Packages worth a fabricengine-style rewrite\".\n\n## How\n\n- Move the package's decisions into code that does no I/O and test them as table rows at tier0.\n- Keep few broad tests over one shared rig for what only a live rig shows; the operator wants few broad tests, never every corner one by one.\n- Keep every behaviour the old tests pinned covered, at the cheapest tier that can show it.\n- Measure before and after with `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./\u003cpkg\u003e -- -count=1 -v`, two runs each, and give both in the change description.",
+      "body": "## Package\n\n`internal/boardengine`: tier1 22 s; target 8 s. 158 tests, 222 builder calls; `TestBoltReplayByEntry` and `TestWriteAdopt` are the longest.\n\n## Aim\n\nThe operator wants fast tests: a task's gate of two minutes is far too slow (operator, 2026-12-05).\n`internal/fabricengine` went from about 2 min to under 20 s at tier1 by the rewrite in `docs/research/speed/fabric-engine-redesign-2026-12.md`;\ndo the same here, as `docs/research/speed/test-time-remeasure-2026-12-06/report.md` ranks it in its section \"Packages worth a fabricengine-style rewrite\".\n\n## How\n\n- Move the package's decisions into code that does no I/O and test them as table rows at tier0.\n- Keep few broad tests over one shared rig for what only a live rig shows; the operator wants few broad tests, never every corner one by one.\n- Keep every behaviour the old tests pinned covered, at the cheapest tier that can show it.\n- Measure before and after with `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./\u003cpkg\u003e -- -count=1 -v`, two runs each, and give both in the change description.\n\n## Measurement calls (orch, 2026-12-06)\n\nGranted without asking: one at a time in the foreground, all with `--host local` and `-count=1`, over this task's packages:\ntwo runs per tier the package has on the base before any edit, a correctness pass per tier after the rewrite with at most 3 fix rounds re-running only the failing tier, and two runs per tier on the final commit.",
       "created": "2026-12-06T14:06:40Z",
-      "revised": "2026-12-06T14:06:40Z",
+      "revised": "2026-12-06T14:27:05Z",
       "released": "2026-12-06T14:07:14Z",
       "profile": "light",
       "project": "test-speed"
@@ -502,9 +480,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Package\n\n`internal/reedengine` (tier2 32-45 s) and `internal/reedcli` (tier2 37-41 s); target 15 s each.\nReal tmux tests of 15-22 s each: `TestOwnWindow_RealTmux`, `TestWindowOrder_RealTmux`, `TestWatchdogDaemon`, `TestSmokeLifecycle`.\nKeep one tmux test per behaviour tmux alone can show, and test the window decisions without tmux.\n\n## Aim\n\nThe operator wants fast tests: a task's gate of two minutes is far too slow (operator, 2026-12-05).\n`internal/fabricengine` went from about 2 min to under 20 s at tier1 by the rewrite in `docs/research/speed/fabric-engine-redesign-2026-12.md`;\ndo the same here, as `docs/research/speed/test-time-remeasure-2026-12-06/report.md` ranks it in its section \"Packages worth a fabricengine-style rewrite\".\n\n## How\n\n- Move the package's decisions into code that does no I/O and test them as table rows at tier0.\n- Keep few broad tests over one shared rig for what only a live rig shows; the operator wants few broad tests, never every corner one by one.\n- Keep every behaviour the old tests pinned covered, at the cheapest tier that can show it.\n- Measure before and after with `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./\u003cpkg\u003e -- -count=1 -v`, two runs each, and give both in the change description.",
+      "body": "## Package\n\n`internal/reedengine` (tier2 32-45 s) and `internal/reedcli` (tier2 37-41 s); target 15 s each.\nReal tmux tests of 15-22 s each: `TestOwnWindow_RealTmux`, `TestWindowOrder_RealTmux`, `TestWatchdogDaemon`, `TestSmokeLifecycle`.\nKeep one tmux test per behaviour tmux alone can show, and test the window decisions without tmux.\n\n## Aim\n\nThe operator wants fast tests: a task's gate of two minutes is far too slow (operator, 2026-12-05).\n`internal/fabricengine` went from about 2 min to under 20 s at tier1 by the rewrite in `docs/research/speed/fabric-engine-redesign-2026-12.md`;\ndo the same here, as `docs/research/speed/test-time-remeasure-2026-12-06/report.md` ranks it in its section \"Packages worth a fabricengine-style rewrite\".\n\n## How\n\n- Move the package's decisions into code that does no I/O and test them as table rows at tier0.\n- Keep few broad tests over one shared rig for what only a live rig shows; the operator wants few broad tests, never every corner one by one.\n- Keep every behaviour the old tests pinned covered, at the cheapest tier that can show it.\n- Measure before and after with `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./\u003cpkg\u003e -- -count=1 -v`, two runs each, and give both in the change description.\n\n## Measurement calls (orch, 2026-12-06)\n\nGranted without asking: one at a time in the foreground, all with `--host local` and `-count=1`, over this task's packages:\ntwo runs per tier the package has on the base before any edit, a correctness pass per tier after the rewrite with at most 3 fix rounds re-running only the failing tier, and two runs per tier on the final commit.",
       "created": "2026-12-06T14:06:42Z",
-      "revised": "2026-12-06T14:06:42Z",
+      "revised": "2026-12-06T14:27:08Z",
       "released": "2026-12-06T14:07:17Z",
       "profile": "solid",
       "project": "test-speed"
@@ -523,9 +501,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Package\n\n`internal/hubreconcile`: tier1 12 s; target 5 s. 23 tests, 114 builder calls; three `TestEnsure_*` tests take 9-10 s each.\n\n## Aim\n\nThe operator wants fast tests: a task's gate of two minutes is far too slow (operator, 2026-12-05).\n`internal/fabricengine` went from about 2 min to under 20 s at tier1 by the rewrite in `docs/research/speed/fabric-engine-redesign-2026-12.md`;\ndo the same here, as `docs/research/speed/test-time-remeasure-2026-12-06/report.md` ranks it in its section \"Packages worth a fabricengine-style rewrite\".\n\n## How\n\n- Move the package's decisions into code that does no I/O and test them as table rows at tier0.\n- Keep few broad tests over one shared rig for what only a live rig shows; the operator wants few broad tests, never every corner one by one.\n- Keep every behaviour the old tests pinned covered, at the cheapest tier that can show it.\n- Measure before and after with `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./\u003cpkg\u003e -- -count=1 -v`, two runs each, and give both in the change description.",
+      "body": "## Package\n\n`internal/hubreconcile`: tier1 12 s; target 5 s. 23 tests, 114 builder calls; three `TestEnsure_*` tests take 9-10 s each.\n\n## Aim\n\nThe operator wants fast tests: a task's gate of two minutes is far too slow (operator, 2026-12-05).\n`internal/fabricengine` went from about 2 min to under 20 s at tier1 by the rewrite in `docs/research/speed/fabric-engine-redesign-2026-12.md`;\ndo the same here, as `docs/research/speed/test-time-remeasure-2026-12-06/report.md` ranks it in its section \"Packages worth a fabricengine-style rewrite\".\n\n## How\n\n- Move the package's decisions into code that does no I/O and test them as table rows at tier0.\n- Keep few broad tests over one shared rig for what only a live rig shows; the operator wants few broad tests, never every corner one by one.\n- Keep every behaviour the old tests pinned covered, at the cheapest tier that can show it.\n- Measure before and after with `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./\u003cpkg\u003e -- -count=1 -v`, two runs each, and give both in the change description.\n\n## Measurement calls (orch, 2026-12-06)\n\nGranted without asking: one at a time in the foreground, all with `--host local` and `-count=1`, over this task's packages:\ntwo runs per tier the package has on the base before any edit, a correctness pass per tier after the rewrite with at most 3 fix rounds re-running only the failing tier, and two runs per tier on the final commit.",
       "created": "2026-12-06T14:06:44Z",
-      "revised": "2026-12-06T14:06:44Z",
+      "revised": "2026-12-06T14:27:11Z",
       "released": "2026-12-06T14:07:19Z",
       "profile": "light",
       "project": "test-speed"
@@ -544,9 +522,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Package\n\n`internal/configsync`: the slowest tier0 package, 13 s over 13 tests; target 2 s. Tier0 tests should run in milliseconds; its `TestReconcileHubWideAt_*` tests take 2-4 s each.\n\n## Aim\n\nThe operator wants fast tests: a task's gate of two minutes is far too slow (operator, 2026-12-05).\n`internal/fabricengine` went from about 2 min to under 20 s at tier1 by the rewrite in `docs/research/speed/fabric-engine-redesign-2026-12.md`;\ndo the same here, as `docs/research/speed/test-time-remeasure-2026-12-06/report.md` ranks it in its section \"Packages worth a fabricengine-style rewrite\".\n\n## How\n\n- Move the package's decisions into code that does no I/O and test them as table rows at tier0.\n- Keep few broad tests over one shared rig for what only a live rig shows; the operator wants few broad tests, never every corner one by one.\n- Keep every behaviour the old tests pinned covered, at the cheapest tier that can show it.\n- Measure before and after with `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./\u003cpkg\u003e -- -count=1 -v`, two runs each, and give both in the change description.",
+      "body": "## Package\n\n`internal/configsync`: the slowest tier0 package, 13 s over 13 tests; target 2 s. Tier0 tests should run in milliseconds; its `TestReconcileHubWideAt_*` tests take 2-4 s each.\n\n## Aim\n\nThe operator wants fast tests: a task's gate of two minutes is far too slow (operator, 2026-12-05).\n`internal/fabricengine` went from about 2 min to under 20 s at tier1 by the rewrite in `docs/research/speed/fabric-engine-redesign-2026-12.md`;\ndo the same here, as `docs/research/speed/test-time-remeasure-2026-12-06/report.md` ranks it in its section \"Packages worth a fabricengine-style rewrite\".\n\n## How\n\n- Move the package's decisions into code that does no I/O and test them as table rows at tier0.\n- Keep few broad tests over one shared rig for what only a live rig shows; the operator wants few broad tests, never every corner one by one.\n- Keep every behaviour the old tests pinned covered, at the cheapest tier that can show it.\n- Measure before and after with `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./\u003cpkg\u003e -- -count=1 -v`, two runs each, and give both in the change description.\n\n## Measurement calls (orch, 2026-12-06)\n\nGranted without asking: one at a time in the foreground, all with `--host local` and `-count=1`, over this task's packages:\ntwo runs per tier the package has on the base before any edit, a correctness pass per tier after the rewrite with at most 3 fix rounds re-running only the failing tier, and two runs per tier on the final commit.",
       "created": "2026-12-06T14:06:46Z",
-      "revised": "2026-12-06T14:06:46Z",
+      "revised": "2026-12-06T14:27:13Z",
       "released": "2026-12-06T14:07:21Z",
       "profile": "light",
       "project": "test-speed"
@@ -566,9 +544,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Package\n\n`internal/pairteardown`: `TestRun_TeardownScenario` (20 s of 24-28 s tier2). `internal/boardcli`: `TestBoardServeScenario` (11 s of 13 s tier1).\nSplit each into the few broad tests its behaviours need, and move what needs no live rig to tier0.\n\n## Aim\n\nThe operator wants fast tests: a task's gate of two minutes is far too slow (operator, 2026-12-05).\n`internal/fabricengine` went from about 2 min to under 20 s at tier1 by the rewrite in `docs/research/speed/fabric-engine-redesign-2026-12.md`;\ndo the same here, as `docs/research/speed/test-time-remeasure-2026-12-06/report.md` ranks it in its section \"Packages worth a fabricengine-style rewrite\".\n\n## How\n\n- Move the package's decisions into code that does no I/O and test them as table rows at tier0.\n- Keep few broad tests over one shared rig for what only a live rig shows; the operator wants few broad tests, never every corner one by one.\n- Keep every behaviour the old tests pinned covered, at the cheapest tier that can show it.\n- Measure before and after with `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./\u003cpkg\u003e -- -count=1 -v`, two runs each, and give both in the change description.",
+      "body": "## Package\n\n`internal/pairteardown`: `TestRun_TeardownScenario` (20 s of 24-28 s tier2). `internal/boardcli`: `TestBoardServeScenario` (11 s of 13 s tier1).\nSplit each into the few broad tests its behaviours need, and move what needs no live rig to tier0.\n\n## Aim\n\nThe operator wants fast tests: a task's gate of two minutes is far too slow (operator, 2026-12-05).\n`internal/fabricengine` went from about 2 min to under 20 s at tier1 by the rewrite in `docs/research/speed/fabric-engine-redesign-2026-12.md`;\ndo the same here, as `docs/research/speed/test-time-remeasure-2026-12-06/report.md` ranks it in its section \"Packages worth a fabricengine-style rewrite\".\n\n## How\n\n- Move the package's decisions into code that does no I/O and test them as table rows at tier0.\n- Keep few broad tests over one shared rig for what only a live rig shows; the operator wants few broad tests, never every corner one by one.\n- Keep every behaviour the old tests pinned covered, at the cheapest tier that can show it.\n- Measure before and after with `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./\u003cpkg\u003e -- -count=1 -v`, two runs each, and give both in the change description.\n\n## Measurement calls (orch, 2026-12-06)\n\nGranted without asking: one at a time in the foreground, all with `--host local` and `-count=1`, over this task's packages:\ntwo runs per tier the package has on the base before any edit, a correctness pass per tier after the rewrite with at most 3 fix rounds re-running only the failing tier, and two runs per tier on the final commit.",
       "created": "2026-12-06T14:06:48Z",
-      "revised": "2026-12-06T14:06:48Z",
+      "revised": "2026-12-06T14:27:15Z",
       "released": "2026-12-06T14:07:24Z",
       "profile": "light",
       "project": "test-speed"
@@ -586,14 +564,13 @@
       "issues": [],
       "depends_on": [
         "python-farm",
-        "farm-start-sends-build",
         "area-session-daemon-domain"
       ],
       "isolated": false,
       "brief": "",
-      "body": "## The cut\n\n`docs/research/speed/test-time-remeasure-2026-12-06/report.md`, section \"What in the gate's fixed cost could be cut\":\n\n1. The `lym` build, about 3.1 s on every tier1 and tier2 call over a package whose tests use the binary: the stored binary is keyed by its content hash, so `go build` and its link run on every call. Key it by the source it was built from, so an unchanged tree skips the build.\n2. The two `git status` runs, 0.7-0.8 s of every call, about 45 percent of a call with no test: read once before the run, or not at all on a call that carries no pass.\n3. `go vet` at tier2 (0.24-0.76 s) when a tier1 call over the same tree already vetted the same packages.\n\nSlot waits cost more than all fixed steps together (46 of 387 calls waited, 2,485 s); that is the farm's and the scheduler's, outside this task.\n\nMeasure a call with no test before and after, two runs each, and give both in the change description.",
+      "body": "## The cut\n\n`docs/research/speed/test-time-remeasure-2026-12-06/report.md`, section \"What in the gate's fixed cost could be cut\":\n\n1. The `lym` build, about 3.1 s on every tier1 and tier2 call over a package whose tests use the binary: the stored binary is keyed by its content hash, so `go build` and its link run on every call. Key it by the source it was built from, so an unchanged tree skips the build.\n2. The two `git status` runs, 0.7-0.8 s of every call, about 45 percent of a call with no test: read once before the run, or not at all on a call that carries no pass.\n3. `go vet` at tier2 (0.24-0.76 s) when a tier1 call over the same tree already vetted the same packages.\n\nSlot waits cost more than all fixed steps together (46 of 387 calls waited, 2,485 s); that is the farm's and the scheduler's, outside this task.\n\nMeasure a call with no test before and after, two runs each, and give both in the change description.\n\n## Measurement calls (orch, 2026-12-06)\n\nGranted without asking: one at a time in the foreground, all with `--host local` and `-count=1`, over this task's packages:\ntwo runs per tier the package has on the base before any edit, a correctness pass per tier after the rewrite with at most 3 fix rounds re-running only the failing tier, and two runs per tier on the final commit.",
       "created": "2026-12-06T14:06:50Z",
-      "revised": "2026-12-06T14:06:57Z",
+      "revised": "2026-12-06T14:27:18Z",
       "released": "2026-12-06T14:07:25Z",
       "profile": "solid",
       "project": "test-speed"
@@ -614,6 +591,23 @@
       "body": "The arbiter of run account-reading-self-taken ruled finding F4 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Keep TestUsageEndpoint_Contract at tier3 and add one sentence to its doc comment saying it takes tier3 because it spends a real Claude login against an undocumented endpoint, so running it is the operator's call, like a desktop session.\n",
       "created": "2026-12-06T14:08:24Z",
       "revised": "2026-12-06T14:08:24Z"
+    },
+    {
+      "id": 2447,
+      "handle": "E2",
+      "slug": "account-reading-ruling-cb4403",
+      "title": "Decision for account-reading-self-taken: Choice (b): TestUsageEndpoint_Contract decodes each registered account's real credentials file and fails when claudeAiOauth.accessToken is not a non-empty string or claudeAiOauth.expiresAt is not a JSON number, skipping only when no account holds the file; loginWithToken's doc comment says its file takes the shape that test checks.",
+      "kind": "note",
+      "labels": [
+        "enhancement"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "The arbiter of run account-reading-self-taken ruled finding F2 of round 3 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Choice (b): TestUsageEndpoint_Contract decodes each registered account's real credentials file and fails when claudeAiOauth.accessToken is not a non-empty string or claudeAiOauth.expiresAt is not a JSON number, skipping only when no account holds the file; loginWithToken's doc comment says its file takes the shape that test checks.\n\nFollow-up, which the run does not wait on: The check runs only in the tier3 contract test, which the operator runs by hand, so a drift in the credentials file's shape shows at the next such run.\n",
+      "created": "2026-12-06T14:27:29Z",
+      "revised": "2026-12-06T14:27:29Z"
     }
   ],
   "prime_owner": "neve",
