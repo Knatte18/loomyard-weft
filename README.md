@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 09:12 UTC; every age below is as of then.
+Rendered 2026-12-06 09:14 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -36,7 +36,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **Go-kind literal exemptions still reached on a non-Go hub**<br>• four exempt go-kind sites run without their kind chosen | [`go-kind-literal-reach`](design-go-kind-literal-reach.md) | darn · solid |  |  |  | 11h<br>8m | parsers, gate, dotnet |
+| T1 | `draft` **Go-kind literal exemptions still reached on a non-Go hub**<br>• four exempt go-kind sites run without their kind chosen | [`go-kind-literal-reach`](design-go-kind-literal-reach.md) | darn · solid |  |  |  | 11h<br>10m | parsers, gate, dotnet |
 | T17 | `draft` **Red-first for the python scoper: the base's code under the head's tests, judged from the JUnit file** | [`python-red-first`](design-python-red-first.md)<br>[Sketch](decision-python-red-first.md) | arras · lean | T14 |  |  | 20h<br>13h | gate |
 | T18 | `draft` **The python farm toolchain, and a local run for any worktree toolchain the farm does not hold** | [`python-farm-toolchain`](design-python-farm-toolchain.md)<br>[Sketch](decision-python-farm-toolchain.md) | arras · lean | T17 |  |  | 20h<br>14h | farm, gate |
 | T19 | `draft` **A python hub's farm runs: uv.lock dependencies, wheel sends and the python farm language** | [`python-farm-deps`](design-python-farm-deps.md)<br>[Sketch](decision-python-farm-deps.md) | arras · lean | T18 |  |  | 20h<br>14h | farm, gate, docs |
@@ -72,7 +72,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | E2 |  | **A hub daemon a narrowed area session starts runs in that session's narrow domain** | [`area-session-daemon-domain`](design-area-session-daemon-domain.md) |  | 11h<br>11h |  |
 
-## [P0 Root: entries under no project](project-root.md) (7)
+## [P0 Root: entries under no project](project-root.md) (8)
 
 Owner `neve`
 
@@ -100,10 +100,16 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | R2 |  | **Trial: farm run time over the guest network against the home LAN**<br>• Two tier runs on the Septim farm from Neve over Tailscale, home Wi-Fi and phone hotspot, comparing transfer and wall time | [`septim-farm-trial`](design-septim-farm-trial.md) |  | 2d<br>16h | farm |
 
+### Bugs (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| B1 |  | **A stale 5-hour reading after its window reset caps an account at two sessions** | [`stale-5h-reading-caps-account`](design-stale-5h-reading-caps-account.md) |  | 0m<br>0m | claude, batten |
+
 ### Enhancements (3)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Decision for area-session-folders: Accept the gap, with no revival-time wrapping. State in docs/overview.md's area paragraph that a strand stored before its hub's area was turned on, or before this change landed, resumes unnarrowed until it is launched afresh.** | [`area-session-fol-ruling-36c58f`](design-area-session-fol-ruling-36c58f.md) |  | 0m<br>0m |  |
-| E3 |  | **Decision for area-session-folders: Keep every prime session hub-wide. Name the reason in NarrowsToPair's doc comment and in docs/overview.md - a prime session's verbs create, start, land and remove the hub's task worktrees and act across them, so they need the hub's domain.** | [`area-session-fol-ruling-e6dba8`](design-area-session-fol-ruling-e6dba8.md) |  | 0m<br>0m |  |
-| E4 |  | **Decision for area-session-folders: Keep the whole-Bolt-checkout grant with write. State in SessionPlaces.Bolt's doc comment and in docs/overview.md that a narrowed session can still rewrite the config, stencils, specs and board that hub-wide sessions read from the Bolt checkout.** | [`area-session-fol-ruling-0648bf`](design-area-session-fol-ruling-0648bf.md) |  | 0m<br>0m |  |
+| E1 |  | **Decision for area-session-folders: Accept the gap, with no revival-time wrapping. State in docs/overview.md's area paragraph that a strand stored before its hub's area was turned on, or before this change landed, resumes unnarrowed until it is launched afresh.** | [`area-session-fol-ruling-36c58f`](design-area-session-fol-ruling-36c58f.md) |  | 2m<br>2m |  |
+| E3 |  | **Decision for area-session-folders: Keep every prime session hub-wide. Name the reason in NarrowsToPair's doc comment and in docs/overview.md - a prime session's verbs create, start, land and remove the hub's task worktrees and act across them, so they need the hub's domain.** | [`area-session-fol-ruling-e6dba8`](design-area-session-fol-ruling-e6dba8.md) |  | 2m<br>2m |  |
+| E4 |  | **Decision for area-session-folders: Keep the whole-Bolt-checkout grant with write. State in SessionPlaces.Bolt's doc comment and in docs/overview.md that a narrowed session can still rewrite the config, stencils, specs and board that hub-wide sessions read from the Bolt checkout.** | [`area-session-fol-ruling-0648bf`](design-area-session-fol-ruling-0648bf.md) |  | 2m<br>2m |  |
