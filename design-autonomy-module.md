@@ -1,6 +1,6 @@
 # Full autonomy as a dobby-driven module that acts, spawns cold agents or mails the orch
 
-`autonomy-module` · Note · sketch, dobby, orch, arbiter, creel
+`autonomy-module` · Task · sketch, dobby, orch, arbiter, creel
 
 Decision record: [Sketch](decision-autonomy-module.md)
 
