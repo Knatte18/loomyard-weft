@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T16:05:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T16:05:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T10 orch-resume-carryover
+## orch-resume-carryover
 
+- 12-06 16:05 run-start by ly:DOBBY: started the run's first pass
 - 12-06 16:05 board-write by ly:orch: changed T10 orch-resume-carryover: released, status draft → none
 - 12-06 16:05 board-write by ly:orch: changed T10 orch-resume-carryover: profile none → light
 - 12-06 16:05 board-write by ly:orch: changed T10 orch-resume-carryover: handle B1 → T10, kind note → task, status none → draft

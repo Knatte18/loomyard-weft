@@ -2277,3 +2277,4 @@
 {"time":"2026-12-06T16:05:08.133298121Z","id":"d3375c26cdb536af","machine":"neve","actor":"ly:orch","handle":"T10","slug":"orch-resume-carryover","kind":"board-write","what":"changed T10 orch-resume-carryover: handle B1 → T10, kind note → task, status none → draft","why":""}
 {"time":"2026-12-06T16:05:09.281522064Z","id":"598343eb7f8c8971","machine":"neve","actor":"ly:orch","handle":"T10","slug":"orch-resume-carryover","kind":"board-write","what":"changed T10 orch-resume-carryover: profile none → light","why":""}
 {"time":"2026-12-06T16:05:10.815438291Z","id":"07b4e4d7422c7ed1","machine":"neve","actor":"ly:orch","handle":"T10","slug":"orch-resume-carryover","kind":"board-write","what":"changed T10 orch-resume-carryover: released, status draft → none","why":""}
+{"time":"2026-12-06T16:05:14.376939921Z","id":"6e7cf54bbd888c64","machine":"neve","actor":"ly:DOBBY","slug":"orch-resume-carryover","kind":"run-start","what":"started the run's first pass","why":""}
