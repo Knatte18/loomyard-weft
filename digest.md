@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T12:19:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T12:19:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 web-log-file-path-dead
+
+- 12-06 12:19 board-write by ly:orch: changed T1 web-log-file-path-dead: handle B1 → T1, kind note → task, status none → draft
 
 ## area-switch-ease
 
