@@ -1,6 +1,6 @@
 # Python on the farm: the uv-python toolchain, uv.lock wheel sends, and docs/python-hub.md
 
-`python-farm` · Task · feature, farm, gate, docs · draft
+`python-farm` · Task · feature, farm, gate, docs
 
 Depends on: [`python-gate-plans`](design-python-gate-plans.md)
 
