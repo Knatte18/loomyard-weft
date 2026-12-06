@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:26:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:26:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-start-sends-build
+
+- 12-06 14:26 landing by ly:DOBBY: farm-start-sends-build: landed as 281edd55b098
+- 12-06 13:55 run-start by ly:DOBBY: started the run's first pass
+- 12-06 13:55 board-write by ly:orch: changed T6 farm-start-sends-build: released, status draft → none
+- 12-06 13:55 board-write by ly:orch: created T6 farm-start-sends-build (task)
 
 ## ts-battencli
 
@@ -124,12 +131,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 14:00 board-write by ly:orch: removed E4 raddle-proposal-ruling-56d48b
 - 12-06 13:29 board-write by operator: created E4 raddle-proposal-ruling-56d48b (note)
-
-## farm-start-sends-build
-
-- 12-06 13:55 run-start by ly:DOBBY: started the run's first pass
-- 12-06 13:55 board-write by ly:orch: changed T6 farm-start-sends-build: released, status draft → none
-- 12-06 13:55 board-write by ly:orch: created T6 farm-start-sends-build (task)
 
 ## python-farm
 
