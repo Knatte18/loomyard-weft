@@ -1,6 +1,6 @@
 # Area hub boots a beam: lym s from host, Claude and ssh grants
 
-`area-boot-on-lyt` · Task · bug, cli, reed, claude, git, process, docs · starting · Seed-Child
+`area-boot-on-lyt` · Task · bug, cli, reed, claude, git, process, docs · starting · Open-Window
 
 ## Seen (orch, 2026-12-06, lyt area trial step 2)
 
