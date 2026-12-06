@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T13:19:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T13:25:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## python-farm
+
+- 12-06 13:25 run-start by ly:DOBBY: started the run's first pass
+- 12-06 11:40 board-write by ly:orch: changed T5 python-farm: released, status draft → none
+- 12-06 11:40 board-write by ly:orch: changed T5 python-farm: depends_on
+- 12-06 11:40 board-write by ly:orch: created T5 python-farm (task); merged T18 python-farm-toolchain into python-farm; merged T19 python-farm-deps into python-farm; merged T20 python-hub-docs into python-farm
 
 ## python-gate-plans
 
@@ -105,12 +112,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 10:04 board-write by ly:orch: changed T1 go-kind-literal-reach: released, status draft → none
 - 12-06 10:04 board-write by ly:orch: changed T1 go-kind-literal-reach: depends_on
 - 12-06 09:03 board-write by ly:triage: changed T1 go-kind-literal-reach: body, handle E1 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E3 language-literal-ruling-939346 into go-kind-literal-reach, because E1 and E3 form one group (same work, E3 is the ruling deferring E1); merged by the triage rule that a group of two or more notes becomes one task.
-
-## T5 python-farm
-
-- 12-06 11:40 board-write by ly:orch: changed T5 python-farm: released, status draft → none
-- 12-06 11:40 board-write by ly:orch: changed T5 python-farm: depends_on
-- 12-06 11:40 board-write by ly:orch: created T5 python-farm (task); merged T18 python-farm-toolchain into python-farm; merged T19 python-farm-deps into python-farm; merged T20 python-hub-docs into python-farm
 
 ## area-web-hook-log
 
@@ -696,7 +697,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:01 settle by arbiter: decision add: The orch keeps depends_on; the triage agent releases only a task that needs none, because The entry's dated operator decision names overlap and depends_on as the orch's, so the agent setting them under the orch's later override contradicts it; the Idea, which is not an operator decision but is the entry's design, has the agent release. Releasing only tasks the depends_on rule leaves empty keeps both: the agent makes no depends_on call, the orch's existing pass releases every draft task with its depends_on, and a line of independent notes still settles without waking the orch. This narrows D4 and widens nothing.
 - 12-05 18:01 settle by ly:orch: decision add: The triage agent leaves its tasks draft; the orch sets depends_on and releases; A create write refuses a removed note carrying outsider_text, because The entry's operator decisions (2026-12-05) keep overlap and depends_on with the orch, and F1 shows the board drafts a task made from a note even when the same write sets a null status, so the agent cannot release without a board change. Path (c) needs no board change and is the narrower reading at full autonomy.; Store.MergeTasks carries a removed entry's outsider_text onto the kept entry, so checking the kept note alone lets an outsider-marked task through. The fix keeps the guard whole within the entry's scope.
 - 12-05 17:39 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:22 board-write by ly:orch: changed T7 full-triage-agent: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
 
 ## language-table-gate
 
@@ -730,7 +730,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 17:54 landing by ly:DOBBY: slack-action-lines-only: landed as 8a28b6c4bb13
 - 12-05 17:39 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:22 board-write by ly:orch: changed T4 slack-action-lines-only: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
 
 ## gateslot-kwinplace-landing-flake
 
@@ -753,7 +752,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 17:42 landing by ly:DOBBY: full-knock-off: landed as 335cd71f25d8
 - 12-05 16:45 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:22 board-write by ly:orch: changed T12 full-knock-off: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
 
 ## piecer-context-cap
 
@@ -837,7 +835,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:33 board-write by ly:orch: changed T11 full-piecer: record_body_sha256; replaced the decision record of T11 full-piecer
 - 12-05 14:32 board-write by ly:orch: changed T11 full-piecer: released, status draft → none
 - 12-05 14:32 board-write by ly:orch: changed T11 full-piecer: body
-- 12-05 13:22 board-write by ly:orch: changed T11 full-piecer: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
 
 ## F4 area-net-gateway
 
@@ -1006,7 +1003,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:32 landing by ly:DOBBY: full-landing-rerun: landed as 8406f56d1eb3
 - 12-05 13:52 run-start by ly:DOBBY: started the run's first pass
 - 12-05 13:52 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:22 board-write by ly:orch: changed T10 full-landing-rerun: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
 
 ## report-landed-extract-hangs
 
@@ -1071,31 +1067,20 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:25 board-write by ly:orch: changed T14 window-spawns-on-active-desktop: released, status draft → none, because operator 2026-12-05: release the window placement bug
 - 12-05 13:25 board-write by ly:orch: changed T14 window-spawns-on-active-desktop: profile none → solid, because cause unknown across the KWin script, the planner and the launch checks: profile solid
 - 12-05 13:25 board-write by ly:orch: changed T14 window-spawns-on-active-desktop: handle B3 → T14, kind note → task, status none → draft, because operator 2026-12-05: release the window placement bug
-- 12-05 13:24 board-write by ly:orch: created B3 window-spawns-on-active-desktop (note), because operator report 2026-12-05: windows spawn on the active desktop
 
 ## full-tackler-arbiter
 
 - 12-05 13:52 landing by ly:DOBBY: full-tackler-arbiter: landed as 56a9546b350a
 - 12-05 13:27 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:22 board-write by ly:orch: changed T9 full-tackler-arbiter: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
 
 ## webster-card-target-read-cost
 
 - 12-05 13:37 landing by ly:DOBBY: webster-card-target-read-cost: landed as 9bad28ceb9b7
 - 12-05 13:37 board-write by operator: removed T5 webster-card-target-read-cost
-- 12-05 13:23 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:23 board-write by ly:orch: changed T5 webster-card-target-read-cost: released, status draft → none, because operator 2026-12-05: release E3
-- 12-05 13:23 board-write by ly:orch: changed T5 webster-card-target-read-cost: profile none → light, because one stencil rule change: profile light
-- 12-05 13:23 board-write by ly:orch: changed T5 webster-card-target-read-cost: handle E3 → T5, kind note → task, status none → draft, because operator 2026-12-05: release E3
-- 12-05 13:23 board-write by ly:orch: changed E3 webster-card-target-read-cost: body, labels, title, because operator asked whether E3 is about webster, which the hub no longer uses: weaver holds the same rule, so the note now names weaver first
 
 ## full-arbiter-rulings
 
 - 12-05 13:28 landing by ly:DOBBY: full-arbiter-rulings: landed as 3229d5a47bd5
-
-## P2 autonomy
-
-- 12-05 13:22 board-write by ly:orch: created P2 autonomy (project), because operator 2026-12-05: group the root's autonomy work in one project
 
 ## Events with no entry
 

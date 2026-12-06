@@ -2049,3 +2049,4 @@
 {"time":"2026-12-06T13:19:30.231477929Z","id":"a16dfe3a4c8fe85a","machine":"neve","actor":"arbiter","slug":"python-gate-plans","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2","why":""}
 {"time":"2026-12-06T13:19:30.320804736Z","id":"289b1f34400db532","machine":"neve","actor":"operator","handle":"E4","slug":"python-gate-plan-ruling-eeb86c","kind":"board-write","what":"created E4 python-gate-plan-ruling-eeb86c (note)","why":""}
 {"time":"2026-12-06T13:19:30.378130808Z","id":"c7527c86811d05b7","machine":"neve","actor":"arbiter","slug":"python-gate-plans","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
+{"time":"2026-12-06T13:25:36.462482139Z","id":"b9d741b1821ce0d7","machine":"neve","actor":"ly:DOBBY","slug":"python-farm","kind":"run-start","what":"started the run's first pass","why":""}
