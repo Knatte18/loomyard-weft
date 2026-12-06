@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T09:54:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T09:55:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## cancelled-pair-holds-run-place
+
+- 12-06 09:55 landing by ly:DOBBY: cancelled-pair-holds-run-place: landed as abf85362cff2
+- 12-06 09:15 run-start by ly:DOBBY: started the run's first pass
+- 12-06 09:15 board-write by ly:orch: changed T4 cancelled-pair-holds-run-place: released, status draft → none
+- 12-06 09:15 board-write by ly:orch: changed T4 cancelled-pair-holds-run-place: profile none → light
+- 12-06 09:15 board-write by ly:orch: changed T4 cancelled-pair-holds-run-place: handle B2 → T4, kind note → task, status none → draft
 
 ## stale-5h-reading-caps-account
 
@@ -87,13 +95,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E1 account-reading-self-taken
 
 - 12-06 09:19 board-write by ly:orch: created E1 account-reading-self-taken (note)
-
-## cancelled-pair-holds-run-place
-
-- 12-06 09:15 run-start by ly:DOBBY: started the run's first pass
-- 12-06 09:15 board-write by ly:orch: changed T4 cancelled-pair-holds-run-place: released, status draft → none
-- 12-06 09:15 board-write by ly:orch: changed T4 cancelled-pair-holds-run-place: profile none → light
-- 12-06 09:15 board-write by ly:orch: changed T4 cancelled-pair-holds-run-place: handle B2 → T4, kind note → task, status none → draft
 
 ## T6 area-session-fol-ruling-36c58f
 
