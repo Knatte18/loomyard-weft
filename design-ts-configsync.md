@@ -1,6 +1,6 @@
 # Fast tier0 tests for internal/configsync
 
-`ts-configsync` · Task · enhancement, config · starting · Seed-Child
+`ts-configsync` · Task · enhancement, config · starting · Open-Window
 
 ## Package
 
