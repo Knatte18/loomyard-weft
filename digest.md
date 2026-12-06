@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T11:39:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T11:39:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-web-hook-log
+
+- 12-06 11:39 landing by ly:DOBBY: area-web-hook-log: landed as fefb80ffb66d
+- 12-06 11:19 settle by ly:orch: resume
+- 12-06 11:18 settle by ly:orch: circling accept: Code-Bouncer round 1
+- 12-06 11:18 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-06 10:49 run-start by ly:DOBBY: started the run's first pass
+- 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: released, status draft → none
+- 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: depends_on
+- 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: profile none → light
+- 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: handle F5 → T10, kind note → task, status none → draft
+- 12-05 19:32 board-write by ly:orch: changed F5 area-web-hook-log: body, triage_skip
+- 12-05 17:07 board-write by ly:orch: changed F5 area-web-hook-log: triage_skip, because triage line #6049: closed-area design notes stay notes
+- 12-05 16:46 board-write by ly:orch: created F5 area-web-hook-log (note)
 
 ## area-contract-show
 
@@ -53,20 +68,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 10:29 board-write by ly:orch: changed T4 test-time-remeasure: body
 - 12-06 10:28 board-write by ly:orch: changed T4 test-time-remeasure: released, status draft → none
 - 12-06 10:28 board-write by ly:orch: created T4 test-time-remeasure (task)
-
-## area-web-hook-log
-
-- 12-06 11:19 settle by ly:orch: resume
-- 12-06 11:18 settle by ly:orch: circling accept: Code-Bouncer round 1
-- 12-06 11:18 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 10:49 run-start by ly:DOBBY: started the run's first pass
-- 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: released, status draft → none
-- 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: depends_on
-- 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: profile none → light
-- 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: handle F5 → T10, kind note → task, status none → draft
-- 12-05 19:32 board-write by ly:orch: changed F5 area-web-hook-log: body, triage_skip
-- 12-05 17:07 board-write by ly:orch: changed F5 area-web-hook-log: triage_skip, because triage line #6049: closed-area design notes stay notes
-- 12-05 16:46 board-write by ly:orch: created F5 area-web-hook-log (note)
 
 ## R1 codex-web-hook-probe
 
