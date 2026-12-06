@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## area-web-hook-log
 
+- 12-06 11:18 settle by ly:orch: circling accept: Code-Bouncer round 1
 - 12-06 11:18 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 10:49 run-start by ly:DOBBY: started the run's first pass
 - 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: released, status draft → none
