@@ -2208,3 +2208,4 @@
 {"time":"2026-12-06T15:21:30.327773461Z","id":"c4632cc8a10a1326","machine":"neve","actor":"arbiter","slug":"ts-loomcli","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-06T15:23:18.001685435Z","id":"dae282328dd3f064","machine":"neve","actor":"ly:orch","handle":"T3","slug":"ts-remeasure","kind":"board-write","what":"created T3 ts-remeasure (task)","why":""}
 {"time":"2026-12-06T15:23:20.205895633Z","id":"5ba85a1d4d41220f","machine":"neve","actor":"ly:orch","handle":"T3","slug":"ts-remeasure","kind":"board-write","what":"changed T3 ts-remeasure: depends_on","why":""}
+{"time":"2026-12-06T15:23:22.072402718Z","id":"94238576ed295553","machine":"neve","actor":"ly:orch","handle":"T3","slug":"ts-remeasure","kind":"board-write","what":"changed T3 ts-remeasure: released, status draft → none","why":""}
