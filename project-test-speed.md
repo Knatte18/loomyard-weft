@@ -1,6 +1,6 @@
 # P3 Fast tests: a fabricengine-style rewrite of the slowest packages and a cheaper gate call
 
-Rendered 2026-12-06 14:32 UTC; every age below is as of then.
+Rendered 2026-12-06 14:33 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`test-speed`](design-test-speed.md) · Age 26m · Owner `neve`
@@ -17,26 +17,26 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T8 | **Fast tests for internal/loomcli** | [`ts-loomcli`](design-ts-loomcli.md) | darn · solid | Darn-Write | neve | `B [2]` | 26m<br>26m | loom |
 | T9 | **Fast tests for internal/fabriccli** | [`ts-fabriccli`](design-ts-fabriccli.md) | darn · solid | Darn-Write | neve | `B [2]` | 26m<br>26m | fabric |
 | T10 | **Fast tests for internal/battencli** | [`ts-battencli`](design-ts-battencli.md) | darn · solid | Darn-Write | neve | `B [2]` | 26m<br>26m | batten |
-| T11 | **Fast tests for internal/beamcli** | [`ts-beamcli`](design-ts-beamcli.md) | darn · light | Darn-Write | neve | `B [2]` | 26m<br>5m | dobby, cli |
+| T11 | **Fast tests for internal/beamcli** | [`ts-beamcli`](design-ts-beamcli.md) | darn · light | Darn-Write | neve | `B [2]` | 26m<br>6m | dobby, cli |
 
 ## Ready (5)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Fast tests for internal/boardengine** | [`ts-boardengine`](design-ts-boardengine.md) | darn · light |  | 1 |  | 26m<br>5m | board |
-| T13 | **Fast tests for internal/reedengine and internal/reedcli** | [`ts-reed`](design-ts-reed.md) | darn · solid |  | 2 |  | 26m<br>5m | reed |
-| T14 | **Fast tests for internal/hubreconcile** | [`ts-hubreconcile`](design-ts-hubreconcile.md) | darn · light |  | 3 |  | 26m<br>5m | reconcile |
-| T15 | **Fast tier0 tests for internal/configsync** | [`ts-configsync`](design-ts-configsync.md) | darn · light |  | 4 |  | 26m<br>5m | config |
-| T16 | **Split the long single scenario tests of pairteardown and boardcli** | [`ts-scenario-splits`](design-ts-scenario-splits.md) | darn · light |  | 5 |  | 26m<br>5m | cleanup, board |
+| T12 | **Fast tests for internal/boardengine** | [`ts-boardengine`](design-ts-boardengine.md) | darn · light |  | 1 |  | 26m<br>6m | board |
+| T13 | **Fast tests for internal/reedengine and internal/reedcli** | [`ts-reed`](design-ts-reed.md) | darn · solid |  | 2 |  | 26m<br>6m | reed |
+| T14 | **Fast tests for internal/hubreconcile** | [`ts-hubreconcile`](design-ts-hubreconcile.md) | darn · light |  | 3 |  | 26m<br>6m | reconcile |
+| T15 | **Fast tier0 tests for internal/configsync** | [`ts-configsync`](design-ts-configsync.md) | darn · light |  | 4 |  | 26m<br>6m | config |
+| T16 | **Split the long single scenario tests of pairteardown and boardcli** | [`ts-scenario-splits`](design-ts-scenario-splits.md) | darn · light |  | 5 |  | 26m<br>6m | cleanup, board |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T17 | **Cut the gate call's fixed cost: reuse the lym build on an unchanged tree, one git status, no repeated vet** | [`gate-call-fixed-cost`](design-gate-call-fixed-cost.md) | darn · solid | T5<br>T3 |  |  | 26m<br>5m | gate |
+| T17 | **Cut the gate call's fixed cost: reuse the lym build on an unchanged tree, one git status, no repeated vet** | [`gate-call-fixed-cost`](design-gate-call-fixed-cost.md) | darn · solid | T5<br>T3 |  |  | 26m<br>6m | gate |
 
 ## Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Fast tests for internal/gatecli** | [`ts-gatecli`](design-ts-gatecli.md) | darn · solid | T17 |  |  | 26m<br>5m | gate, farm |
+| T7 | **Fast tests for internal/gatecli** | [`ts-gatecli`](design-ts-gatecli.md) | darn · solid | T17 |  |  | 26m<br>6m | gate, farm |
