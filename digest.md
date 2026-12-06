@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:20:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:21:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-loomcli
+
+- 12-06 15:21 settle by arbiter: circling continue: Code-Bouncer round 1, because Round 1's fixer committed fixes for F1-F6 and F8-F19 (F1's dedicated test deleted in 285c5da7a), and the ledger still holds BLOCKING F1 open, so round 2 re-reviews them. Arbiter ruling on decision finding F7: the measured after-figures are accepted as the task's result; the missed 15 s tier1 and 30 s tier2 targets are a gap left to a new task, so F7 leaves the fixer no work.
+- 12-06 14:39 settle by ly:orch: decision add: Fix-up gate calls granted, because The rewrite must be green before its times mean anything; the calls are bounded.
+- 12-06 14:10 settle by ly:orch: decision add: Before and after measurement calls granted, because The task body asks for before and after times with two runs each; the calls are bounded and stay local so farm load does not skew them.
+- 12-06 14:07 run-start by ly:DOBBY: started the run's first pass
+- 12-06 14:07 board-write by ly:orch: changed T8 ts-loomcli: released, status draft → none
+- 12-06 14:06 board-write by ly:orch: created T8 ts-loomcli (task)
 
 ## T18 farm-ssh-config-owner
 
@@ -137,14 +146,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 13:47 board-write by ly:orch: changed T2 account-reading-self-taken: labels, profile none → solid, triage_skip
 - 12-06 13:47 board-write by ly:orch: changed T2 account-reading-self-taken: handle E1 → T2, kind note → task, status none → draft
 - 12-06 09:19 board-write by ly:orch: created E1 account-reading-self-taken (note)
-
-## ts-loomcli
-
-- 12-06 14:39 settle by ly:orch: decision add: Fix-up gate calls granted, because The rewrite must be green before its times mean anything; the calls are bounded.
-- 12-06 14:10 settle by ly:orch: decision add: Before and after measurement calls granted, because The task body asks for before and after times with two runs each; the calls are bounded and stay local so farm load does not skew them.
-- 12-06 14:07 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:07 board-write by ly:orch: changed T8 ts-loomcli: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T8 ts-loomcli (task)
 
 ## ts-reed
 
