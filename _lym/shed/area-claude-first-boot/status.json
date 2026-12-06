@@ -1,12 +1,12 @@
 {
   "current_producer": "Finalize",
-  "state": "running",
-  "error": "",
+  "state": "failed",
+  "error": "landingshed: Finalize: run the fix review session: seatengine: seat \"fix-reviewer\": parentdirective: stencilstore: stencil \"parent-directive-parent\" was written by lym build a35c0681caa8ac6dd610bb1434646834e2ff80ef, which is newer than the running build 84d4f84c1088ea850f4bdd9946ee649ddc6ccfa1, and this process may not render it; way forward: restart the run's driver on the current lym binary, and update that binary first if it is older than the board",
   "pause_requested": false,
   "activity": {
     "now": "Finalize",
     "last": "PR-Review → done",
-    "wait": ""
+    "wait": "landingshed: Finalize: run the fix review session: seatengine: seat \"fix-reviewer\": parentdirective: stencilstore: stencil \"parent-directive-parent\" was written by lym build a35c0681caa8ac6dd610bb1434646834e2ff80ef, which is newer than the running build 84d4f84c1088ea850f4bdd9946ee649ddc6ccfa1, and this process may not render it; way forward: restart the run's driver on the current lym binary, and update that binary first if it is older than the board"
   },
   "history": [
     {
