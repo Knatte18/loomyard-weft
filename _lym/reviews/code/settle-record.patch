@@ -1,0 +1,302 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index 61ba79632..d68c43eb3 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -68,5 +68,5 @@
+ 
+ - `PATTERN-test-speed` — Writing or running a test: via `lym gate test` by key; one `tiergate.Require` tier, lowest that fits; few broad tests, none redundant, a case's own only if it broke before or is critical; a package within the gate's time budget; markers per the background. (test) — [background](pattern/PATTERN-test-speed.md)
+ - `PATTERN-test-stand-ins` — A stand-in: never for a repository module's state, records, config or output; drive that module or move the test there. Outside: below the one module reaching it, one per boundary, only recordings, held by a contract test; a rebuilt one stays marked; no note asks to re-record it. — [background](pattern/PATTERN-test-stand-ins.md)
+-- `PATTERN-test-isolation` — Testing package: hermetic git and `tmuxkit.Main`; shared support in one `internal/testkit/<kit>/`; a read-only or unreadable directory via `permkit.Chmod`; hub fixtures via `hubforge`; a farm server started only through `lymbin.StartFarm`. (test) — [background](pattern/PATTERN-test-isolation.md)
++- `PATTERN-test-isolation` — Testing package: hermetic git and `tmuxkit.Main`; shared support in one `internal/testkit/<kit>/`; a read-only or unreadable directory via `permkit.Chmod`; hub fixtures via `hubforge`; a farm server started only through `lymbin.StartFarm` or `lymbin.StartUnprivilegedFarm`. (test) — [background](pattern/PATTERN-test-isolation.md)
+ - `PATTERN-test-only-code` — Writing a function only tests call: it lives in a `_test.go` file or a test-support package (`internal/testkit`, `gitkit`, `hubforge`), never a production file; every other function is reachable from a `main` package. (test) — [background](pattern/PATTERN-test-only-code.md)
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index aeeb6ad93..c68d692e0 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -268,6 +268,7 @@
+ // A step that fails ends the runner before any command.
+ // When the kernel refuses the runner a user namespace of its own, its namespaces sit in the server's.
+ // Only a server that holds the capabilities can make them there, as a test's server does.
++// A start that fails there too reports both starts' errors.
+ // In the test-only mode each read-only path the test names is first bound onto itself, standing in for a disk mount.
+ // The commands' process reads one run request from its input and runs the request's commands in the run's tree.
+ // The commands run under the guards and the timeout the request sends, with its grace added.
+diff --git a/internal/farmserve/export_test.go b/internal/farmserve/export_test.go
+index 1c3f951db..ab4b6ace3 100644
+--- a/internal/farmserve/export_test.go
++++ b/internal/farmserve/export_test.go
+@@ -1,5 +1,5 @@
+ // export_test.go exposes to the external tests the provisioning rule and its bounds.
+-// It also exposes the reader of the dpkg status.
++// It also exposes the reader of the dpkg status, and how a runner's start falls back between user namespaces.
+ 
+ package farmserve
+ 
+@@ -11,6 +11,10 @@ var (
+ 	ReadInstalledPackages = readInstalledPackages
+ )
+ 
++// StartInNamespaces calls start as a runner's launch does.
++// It starts in a user namespace of its own first, and on a refusal in the server's.
++func StartInNamespaces(start func(nested bool) error) error { return launch{}.startInNamespaces(start) }
++
+ // ValidGoVersion reports whether version is a Go release the server keeps a distribution of.
+ func ValidGoVersion(version string) bool {
+ 	lang, _ := languageOf(farmwire.LanguageGo)
+diff --git a/internal/farmserve/launch.go b/internal/farmserve/launch.go
+index 0eae0ef0c..d7ee8f1ef 100644
+--- a/internal/farmserve/launch.go
++++ b/internal/farmserve/launch.go
+@@ -117,13 +117,17 @@ func (l launch) probeArgs() []string {
+ // That user namespace is what lets a server without root make them.
+ // When the kernel refuses that process a user namespace of its own, start is called again with nested unset,
+ // so the namespaces sit in the server's user namespace, which succeeds only where the server holds the capabilities.
++// When that start fails too, the error names both starts' errors and wraps each, so neither cause is lost.
+ func (l launch) startInNamespaces(start func(nested bool) error) error {
+-	err := start(true)
+-	if err != nil && refusesUserNamespace(err) {
+-		logger.Warn("farmserve: a runner's own user namespace was refused, so its namespaces sit in the server's", "err", err)
+-		err = start(false)
++	nestedErr := start(true)
++	if nestedErr == nil || !refusesUserNamespace(nestedErr) {
++		return nestedErr
+ 	}
+-	return err
++	logger.Warn("farmserve: a runner's own user namespace was refused, so its namespaces sit in the server's", "err", nestedErr)
++	if err := start(false); err != nil {
++		return fmt.Errorf("in a user namespace of its own: %w; in the server's user namespace: %w", nestedErr, err)
++	}
++	return nil
+ }
+ 
+ // modeArgs returns the mode word and the flags of the runner mode, which name the mount steps.
+diff --git a/internal/farmserve/launch_test.go b/internal/farmserve/launch_test.go
+new file mode 100644
+index 000000000..8556e806f
+--- /dev/null
++++ b/internal/farmserve/launch_test.go
+@@ -0,0 +1,73 @@
++// launch_test.go covers how a runner's start falls back from a user namespace of its own to the server's.
++
++package farmserve_test
++
++import (
++	"errors"
++	"fmt"
++	"reflect"
++	"syscall"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/farmserve"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestStartInNamespaces(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	nestedErr := fmt.Errorf("fork/exec runner: %w", syscall.EPERM)
++	serverErr := fmt.Errorf("fork/exec runner: %w", syscall.EACCES)
++	tests := []struct {
++		name string
++		// nested and server are what the start in each user namespace returns.
++		nested, server error
++		// wantCalls are the nested values start is called with, in order.
++		wantCalls []bool
++		// wantErr is the returned error's text; empty for no error.
++		wantErr string
++		// wantWrapped are the errors the returned error wraps.
++		wantWrapped []error
++	}{
++		{"ANestedStartThatStartsIsTheOnlyStart", nil, serverErr, []bool{true}, "", nil},
++		{
++			"ANestedStartThatFailsForAnotherCauseIsNotRetried",
++			fmt.Errorf("fork/exec runner: %w", syscall.ENOENT), serverErr, []bool{true},
++			"fork/exec runner: no such file or directory", []error{syscall.ENOENT},
++		},
++		{"ARefusedNestedStartFallsBackToTheServers", nestedErr, nil, []bool{true, false}, "", nil},
++		{
++			"AFailedFallbackNamesBothErrors",
++			nestedErr, serverErr, []bool{true, false},
++			"in a user namespace of its own: fork/exec runner: operation not permitted; " +
++				"in the server's user namespace: fork/exec runner: permission denied",
++			[]error{nestedErr, serverErr},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			var calls []bool
++
++			err := farmserve.StartInNamespaces(func(nested bool) error {
++				calls = append(calls, nested)
++				if nested {
++					return tt.nested
++				}
++				return tt.server
++			})
++
++			if !reflect.DeepEqual(calls, tt.wantCalls) {
++				t.Errorf("start calls = %v; want %v", calls, tt.wantCalls)
++			}
++			if got := fmt.Sprint(err); (err == nil) != (tt.wantErr == "") || (err != nil && got != tt.wantErr) {
++				t.Errorf("StartInNamespaces() error = %v; want %q", err, tt.wantErr)
++			}
++			for _, wrapped := range tt.wantWrapped {
++				if !errors.Is(err, wrapped) {
++					t.Errorf("StartInNamespaces() error = %v; want it to wrap %v", err, wrapped)
++				}
++			}
++		})
++	}
++}
+diff --git a/internal/farmserve/probe_integration_linux_test.go b/internal/farmserve/probe_integration_linux_test.go
+index 6319b8905..4b54eba1d 100644
+--- a/internal/farmserve/probe_integration_linux_test.go
++++ b/internal/farmserve/probe_integration_linux_test.go
+@@ -96,41 +96,53 @@ func TestStartProbes(t *testing.T) {
+ 		flags []string
+ 		// wantCause is part of the line naming why the machine is refused; empty for a machine that passes.
+ 		wantCause string
++		// unprivileged runs the probe as the test's own user with no capability, as a farm machine runs it.
++		unprivileged bool
+ 	}{
+-		{"SeptimsSetupPasses", farmkit.ProbeFlags(t), ""},
++		{"SeptimsSetupPasses", farmkit.ProbeFlags(t), "", false},
++		{name: "SeptimsSetupPassesForAServerWithNoCapability", flags: farmkit.ProbeFlags(t), unprivileged: true},
+ 		{
+ 			"AListedSwapRefuses",
+ 			append(farmkit.ProbeFlags(t), "-test-swaps", recordings.NeveSwaps),
+ 			"lists the swap /swapfile",
++			false,
+ 		},
+ 		{
+ 			"AMissingWSLSettingsFileRefuses",
+ 			append(farmkit.ProbeFlags(t), "-test-wsl-conf", filepath.Join(t.TempDir(), "wsl.conf")),
+ 			"lacks [interop] enabled=false",
++			false,
+ 		},
+ 		{
+ 			"AClosedPortConnectThatHangsRefuses",
+ 			append(farmkit.ProbeFlags(t), "-test-closed-port", hangingAddress(t), "-test-refuse-within", "100ms"),
+ 			"was not refused within 100ms",
++			false,
+ 		},
+ 		{
+ 			"AClosedPortThatAcceptsRefuses",
+ 			append(farmkit.ProbeFlags(t), "-test-closed-port", listeningAddress(t)),
+ 			"was accepted",
++			false,
+ 		},
+ 		{
+ 			"ANamespaceStepThatFailsRefuses",
+ 			append(farmkit.ProbeFlags(t), "-test-read-only", filepath.Join(t.TempDir(), "missing")),
+ 			"a runner's namespaces, mount steps or seccomp filter failed",
++			false,
+ 		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			testFlags := append([]string{"-test-root", t.TempDir()}, tt.flags...)
++			start := lymbin.StartFarm
++			if tt.unprivileged {
++				start = lymbin.StartUnprivilegedFarm
++			}
+ 			var probeOutput bytes.Buffer
+ 			// The shell sends the probe mode's standard output to its standard error, which the buffer takes.
+-			probe := lymbin.StartFarm(t,
++			probe := start(t,
+ 				append([]string{"bash", "-c", `exec "$@" >&2`, "bash", binary, "--probe"}, testFlags...), nil, &probeOutput)
+ 			code := farmExit(t, probe)
+ 
+diff --git a/internal/testkit/lymbin/farm_linux.go b/internal/testkit/lymbin/farm_linux.go
+index c39cf1cc7..a0f435c79 100644
+--- a/internal/testkit/lymbin/farm_linux.go
++++ b/internal/testkit/lymbin/farm_linux.go
+@@ -1,4 +1,5 @@
+ // farm_linux.go starts a farm server, or its start script, in a user and mount namespace mapped to the test's uid.
++// It also starts one as the test's own user with no capability.
+ 
+ package lymbin
+ 
+@@ -29,20 +30,40 @@ const farmPipeWaitDelay = 10 * time.Second
+ // The test may wait on the returned command; cleanup ends a process it did not wait on and checks that it exited.
+ func StartFarm(tb testing.TB, argv []string, stdin []byte, stderr io.Writer) *exec.Cmd {
+ 	tb.Helper()
+-	cmd := exec.Command(argv[0], argv[1:]...)
+-	cmd.Stdin = bytes.NewReader(stdin)
+-	cmd.Stderr = stderr
+-	cmd.WaitDelay = farmPipeWaitDelay
+-	cmd.SysProcAttr = &syscall.SysProcAttr{
++	return startFarmProcess(tb, argv, stdin, stderr, &syscall.SysProcAttr{
+ 		Setsid:      true,
+ 		Cloneflags:  syscall.CLONE_NEWUSER | syscall.CLONE_NEWNS,
+ 		UidMappings: []syscall.SysProcIDMap{{ContainerID: os.Getuid(), HostID: os.Getuid(), Size: 1}},
+ 		GidMappings: []syscall.SysProcIDMap{{ContainerID: os.Getgid(), HostID: os.Getgid(), Size: 1}},
+ 		// A non-zero uid loses every other capability at its first exec.
+ 		AmbientCaps: []uintptr{unix.CAP_SYS_ADMIN, unix.CAP_NET_ADMIN, unix.CAP_SYS_RESOURCE},
+-	}
++	})
++}
++
++// StartUnprivilegedFarm starts argv, a built farm server or its start script, with stdin fed to it.
++// Its stderr goes to stderr.
++// The process runs in a new session, so it has no controlling terminal.
++// It runs as the test's own user in the test's namespaces and holds no capability.
++// That is how a farm machine's unprivileged farm user starts its server.
++// The test may wait on the returned command; cleanup ends a process it did not wait on and checks that it exited.
++func StartUnprivilegedFarm(tb testing.TB, argv []string, stdin []byte, stderr io.Writer) *exec.Cmd {
++	tb.Helper()
++	return startFarmProcess(tb, argv, stdin, stderr, &syscall.SysProcAttr{Setsid: true})
++}
++
++// startFarmProcess starts argv with attributes, stdin fed to it and its stderr in stderr, and ends it at cleanup.
++func startFarmProcess(tb testing.TB, argv []string, stdin []byte, stderr io.Writer, attributes *syscall.SysProcAttr) *exec.Cmd {
++	tb.Helper()
++	cmd := exec.Command(argv[0], argv[1:]...)
++	cmd.Stdin = bytes.NewReader(stdin)
++	cmd.Stderr = stderr
++	cmd.WaitDelay = farmPipeWaitDelay
++	cmd.SysProcAttr = attributes
+ 	if err := cmd.Start(); err != nil {
+-		tb.Fatalf("lymbin: start %v; the test needs a host that allows an unprivileged user namespace: %v", argv, err)
++		if attributes.Cloneflags&syscall.CLONE_NEWUSER != 0 {
++			tb.Fatalf("lymbin: start %v; the test needs a host that allows an unprivileged user namespace: %v", argv, err)
++		}
++		tb.Fatalf("lymbin: start %v: %v", argv, err)
+ 	}
+ 	logger.Info("lymbin: started a farm process", "argv", argv, "pid", cmd.Process.Pid)
+ 	endFarmOnCleanup(tb, cmd)
+diff --git a/internal/testkit/lymbin/lymbin.go b/internal/testkit/lymbin/lymbin.go
+index 2b8ad676f..73f9554f4 100644
+--- a/internal/testkit/lymbin/lymbin.go
++++ b/internal/testkit/lymbin/lymbin.go
+@@ -3,7 +3,8 @@
+ //
+ // It is exempt from the Testkit Invariant's spawn-import rule, within this bound:
+ // the `go build` of ./cmd/lym and of ./cmd/lymfarm, the built `lym` run under group kill,
+-// and the start of a built `lymfarm` or its start script in an unprivileged user and mount namespace, ended at cleanup.
++// and the start of a built `lymfarm` or its start script, ended at cleanup:
++// in an unprivileged user and mount namespace, or as the test's own user with no capability.
+ // A test binary builds `lym` at most once.
+ // Without ldflags it skips the build when `gateslot.PrebuiltLymEnv` names a gate-run binary built from the same tree.
+ // Only tagged test files may call it; Test Tier Purity bans the `lymbin.` token elsewhere.
+diff --git a/pattern/PATTERN-test-isolation.md b/pattern/PATTERN-test-isolation.md
+index e690cd9ce..ffd16c736 100644
+--- a/pattern/PATTERN-test-isolation.md
++++ b/pattern/PATTERN-test-isolation.md
+@@ -189,11 +189,12 @@ The kits that hold one, such as `shedfake`, predate it and last until a sweep re
+   None imports `internal/hubforge`, `internal/testkit/lymbin`, `internal/testkit/tmuxkit` or `internal/testkit/llmkit`.
+   - `internal/testkit/lymbin` is exempt from the `os/exec` ban alone.
+     The exemption covers `go build` of `./cmd/lym` and of `./cmd/lymfarm`, running the built `lym` under group kill,
+-    and starting a built `lymfarm` or its start script in an unprivileged user and mount namespace, ended at cleanup.
++    and starting a built `lymfarm` or its start script, ended at cleanup:
++    in an unprivileged user and mount namespace, or as the test's own user with no capability.
+     It builds `lym` at most once per test binary and per ldflags, or returns the binary `gateslot.PrebuiltLymEnv` names.
+     It builds `lymfarm` at most once per test binary.
+     A gate run builds the `lym` binary once for every package of a tagged run.
+-    A test starts a farm server or its start script only through `lymbin.StartFarm`.
++    A test starts a farm server or its start script only through `lymbin.StartFarm` or `lymbin.StartUnprivilegedFarm`.
+     A `farmserve` test may start the runner mode `lymfarm run` from `lymbin.BuildFarm` itself,
+     or through the `runSession` under test, and ends it at cleanup.
+     Banning its import keeps the kit-on-kit exemption from handing another kit a transitive `go build`.
