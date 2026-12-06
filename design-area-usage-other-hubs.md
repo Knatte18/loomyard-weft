@@ -1,6 +1,6 @@
 # Inside an area, read no Claude usage records of other hubs
 
-`area-usage-other-hubs` · Task · bug, shuttle, claude · starting · Open-Window
+`area-usage-other-hubs` · Task · bug, shuttle, claude · starting · Open-IDE
 
 ## What was seen
 
