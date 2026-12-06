@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=f31a16c796d543ba364ecfd9f38324b3902352e36324be836eb35910e4b579c1 build=92a35f33aeae249de04434bdb9407a8a99f1601c time=2026-12-05T21:09:27Z -->
+<!-- lym-stencil: sha256=1bfef00ad36c3d30cde9d4a49ab8b8319cd6710e4670e5e0d875aa545cff775d build=5f75979850e103edc14db76dc45e64cb9f7695a0 time=2026-12-06T11:55:26Z -->
 
 # Loom parts-spec — the task split into parts
 
@@ -99,7 +99,7 @@ Each finding names the part, or the shared spot's path, and ends in its way forw
 | `export-claimed-twice` | a ref two parts, two spots, or a part and a spot both export | keep it on one of them |
 | `spot-in-area` | a spot path a part's `Area` lists as a file entry of its own; a spot inside a package directory an area names passes | drop it from the area |
 | `export-existing` | a part's or spot's export that is no `plan:` handle and names a member (it holds `#`) or a path the worktree already holds | spell a new member as a `plan:` handle, and drop an existing member or file, saying in `Delivers` when the cards re-sign or delete it |
-| `handle-malformed` | a `plan:` export with no unit, or with a file as its unit, judged as a part's Create declaration under the plan format's default language | spell it `plan:<package directory>#<Name>` |
+| `handle-malformed` | a `plan:` export with no unit, or, under a plan language of the go plan kind, with a Go file as its unit, judged as a part's Create declaration under the plan language the hub's language row names, or the plan format's absent language when the hub has no gate config | spell it `plan:<package directory>#<Name>` |
 | `fabric-vocabulary-name` | a `plan:` export whose member `loom-plan-checks-spec.md`'s check of that name refuses | rename the member |
 | `decision-unnamed` | a decision id of the record no part or spot names | name it in the part or spot that carries it |
 | `decision-unknown` | a named id the record does not hold | drop or correct it |
