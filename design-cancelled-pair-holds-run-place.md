@@ -1,6 +1,6 @@
 # A cancelled run with a kept pair still holds a beam.max_runs place
 
-`cancelled-pair-holds-run-place` · Task · bug, dobby, batten · running · Code-Bouncer
+`cancelled-pair-holds-run-place` · Task · bug, dobby, batten · running · Describe
 
 Imported from [issue #402](https://github.com/Knatte18/loomyard/issues/402).
 
