@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 20:07 UTC; every age below is as of then.
+Rendered 2026-12-06 20:12 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -56,13 +56,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Fast tests for the farm integration tests of internal/gatecli**<br>• The farm integration tests dominate gatecli test time; share rigs, move decisions to farmcore, measure | [`ts-gatecli-farm`](design-ts-gatecli-farm.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 23m<br>23m | gate, farm, testkit |
+| T1 | **Fast tests for the farm integration tests of internal/gatecli**<br>• The farm integration tests dominate gatecli test time; share rigs, move decisions to farmcore, measure | [`ts-gatecli-farm`](design-ts-gatecli-farm.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 28m<br>28m | gate, farm, testkit |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Measure the test-speed gains again, before and after side by side**<br>• Paired before/after gate calls per P3 package with load recorded, to decide follow-ups | [`ts-remeasure`](design-ts-remeasure.md) | darn · research | T1 |  |  | 4h<br>23m | gate, testkit |
+| T3 | **Measure the test-speed gains again, before and after side by side**<br>• Paired before/after gate calls per P3 package with load recorded, to decide follow-ups | [`ts-remeasure`](design-ts-remeasure.md) | darn · research | T1 |  |  | 4h<br>28m | gate, testkit |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (1)
 
@@ -89,10 +89,10 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **A .NET test run on a test farm crashes the CLR now and then**<br>• Internal CLR error 0x80131506, exit 134, on a warm second farm run of the C# fixture | [`farm-dotnet-clr-crash`](design-farm-dotnet-clr-crash.md) |  | 2m<br>2m | farm, dotnet |
+| B1 |  | **A .NET test run on a test farm crashes the CLR now and then**<br>• Internal CLR error 0x80131506, exit 134, on a warm second farm run of the C# fixture | [`farm-dotnet-clr-crash`](design-farm-dotnet-clr-crash.md) |  | 7m<br>7m | farm, dotnet |
 
 ### Features (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) |  | 8h<br>3h | gate, farm, quarry |
+| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) |  | 8h<br>4h | gate, farm, quarry |
