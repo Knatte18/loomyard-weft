@@ -30,6 +30,12 @@ Decision: The writer may run 10 measurement calls, one at a time in the foregrou
 
 Rationale: The task body asks for before and after times with two runs each; the calls are bounded and stay local so farm load does not skew them.
 
+### Added after Discussion (parent, 2026-12-06): Fix-up gate calls granted
+
+Decision: Before the after-measurements the writer may run tier1 of ./internal/loomcli ./internal/landingshed ./internal/runpusher ./internal/loomcore and tier2 of ./internal/loomcli, with --host local, one at a time in the foreground, at most 8 calls in all.
+
+Rationale: The rewrite must be green before its times mean anything; the calls are bounded.
+
 ## Constraints
 
 ## Auto-mode assumptions
