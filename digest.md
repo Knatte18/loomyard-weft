@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T19:47:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T19:58:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-gatecli-farm
 
+- 12-06 19:58 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-06 19:47 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6383 to ly:ts-gatecli-farm:darn, because the orch answered the forward of the question
 - 12-06 19:46 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-06 19:45 run-start by ly:DOBBY: started the run's first pass
@@ -683,7 +684,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 21:09 run-start by ly:DOBBY: started the run's first pass
 - 12-05 20:10 board-write by ly:orch: changed T14 language-literal-sweep: run_settings
 - 12-05 20:08 board-write by ly:orch: changed T14 language-literal-sweep: body, labels, title
-- 12-05 19:51 board-write by ly:orch: changed T14 language-literal-sweep: depends_on
 
 ## area-relay-daemon-start
 
@@ -721,7 +721,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 09:12 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 09:11 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at decision escalation, round 1 (below hard cap; F1/F2 BLOCKING still open in the ledger, so no accept). F5: accept the gap; document in docs/overview.md's area paragraph that a strand stored before its hub's area was on, or before this change, resumes unnarrowed until launched afresh; no revival-time wrapping. F6: keep every prime session hub-wide; name the reason in NarrowsToPair's doc comment and docs/overview.md: a prime session's verbs create, start, land and remove the hub's task worktrees and act across them, so they need the hub's domain; narrowing single prime roles is a later task. F7: keep the whole-Bolt-checkout write grant, since task sessions write the board, Bolt's git directory, logs, run-process records and gate slots there; state in SessionPlaces.Bolt's doc and docs/overview.md that a narrowed session can still rewrite what hub-wide sessions read from the Bolt checkout; a read-only Bolt grant with named write subpaths is a later task.
 - 12-05 21:09 run-start by ly:DOBBY: started the run's first pass
-- 12-05 19:51 board-write by ly:orch: changed T5 area-session-folders: depends_on
 
 ## E3 stale-5h-reading-ruling-8d2b15
 
@@ -764,7 +763,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 21:10 run-start by ly:DOBBY: started the run's first pass
 - 12-05 21:09 run-start by ly:DOBBY: started the run's first pass
 - 12-05 20:28 board-write by ly:orch: changed T7 orch-restart-reread-owed: body
-- 12-05 19:51 board-write by ly:orch: changed T7 orch-restart-reread-owed: depends_on
 
 ## E4 area-session-fol-ruling-0648bf
 
@@ -778,7 +776,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 09:07 landing by ly:DOBBY: farm-dotnet-shm-skip: landed as 60e98a509eb0
 - 12-05 21:09 run-start by ly:DOBBY: started the run's first pass
-- 12-05 19:51 board-write by ly:orch: changed T4 farm-dotnet-shm-skip: depends_on
 
 ## gate-pass-reuse
 
@@ -840,10 +837,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 20:33 run-start by ly:DOBBY: started the run's first pass
 - 12-05 20:28 board-write by ly:orch: changed T6 rename-jacquard-to-arras: body
 - 12-05 20:11 board-write by ly:orch: changed T6 rename-jacquard-to-arras: depends_on
-- 12-05 19:51 board-write by ly:orch: changed T6 rename-jacquard-to-arras: released, status draft → none
-- 12-05 19:51 board-write by ly:orch: changed T6 rename-jacquard-to-arras: profile none → speed, triage_skip
-- 12-05 19:51 board-write by ly:orch: changed T6 rename-jacquard-to-arras: depends_on, handle E1 → T6, kind note → task, status none → draft
-- 12-05 19:51 board-write by ly:orch: changed E1 rename-jacquard-to-arras: body
 
 ## area-enabled-switch
 
@@ -898,7 +891,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 20:17 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-05 20:17 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 20:16 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F6 (decision): accept the reached role size as the board entry's own per-task pointer rule makes it; the half-the-bytes figure is an aim, and further cuts go to a new task. F6 leaves no fixer work. Continue because the round's BLOCKING F1, F2 and gating design F3, F4, F5 were fixed in commits after the review and need a fresh round to verify them; an accept now would be held over the open BLOCKING ledger entries.
-- 12-05 19:49 run-start by ly:DOBBY: started the run's first pass
 
 ## readme-shows-parked
 
@@ -906,7 +898,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 20:11 board-write by ly:orch: changed T3 readme-shows-parked: released
 - 12-05 20:11 run-start by ly:DOBBY: started the run's first pass
 - 12-05 20:11 board-write by ly:orch: changed T3 readme-shows-parked: depends_on
-- 12-05 19:51 board-write by ly:orch: changed T3 readme-shows-parked: depends_on
 
 ## E12 area-enabled-swi-ruling-e75a71
 
@@ -935,10 +926,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## orch-can-park
 
 - 12-05 20:00 landing by ly:DOBBY: orch-can-park: landed as 55a5a93f2dc2
-
-## triage-agent-dobby
-
-- 12-05 19:50 landing by ly:DOBBY: triage-agent-dobby: landed as bca1e64bf34a
 
 ## Events with no entry
 
@@ -1000,5 +987,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 20:07 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `raddle-review-seat`, `gate-pass-reuse`; notes gone: none, because raddle-review-seat (loom raddle recipe) and gate-pass-reuse (gate) fall in different groups of one note each, and neither is marked due, so both wait for a later line and no board write was made.
 - 12-05 20:07 board-write by operator: changed T17 python-red-first: depends_on; changed T6 rename-jacquard-to-arras: depends_on; changed T14 language-literal-sweep: depends_on; removed T13 csharp-seeds-by-plan-kind
 - 12-05 20:00 board-write by operator: changed T6 rename-jacquard-to-arras: depends_on; changed T3 readme-shows-parked: depends_on; removed T2 orch-can-park
-- 12-05 19:50 board-write by operator: changed T1 orch-role-render-active: depends_on; removed T6 triage-agent-dobby
 
