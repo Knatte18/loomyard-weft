@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:30:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:30:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## S1 autonomy-module
+
+- 12-06 14:30 board-write by ly:orch: changed S1 autonomy-module: project none → autonomy
+- 12-06 14:30 landing by ly:DOBBY: autonomy-module: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get autonomy-module shows it
+- 12-06 14:29 board-write by operator: changed S1 autonomy-module: handle T1 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-06 14:29 board-write by operator: changed T1 autonomy-module: discussed, record_body_sha256
+- 12-06 13:47 run-start by ly:DOBBY: started the run's first pass
+- 12-06 13:47 board-write by ly:orch: changed T1 autonomy-module: released, status draft → none
+- 12-06 13:46 board-write by ly:orch: created T1 autonomy-module (task)
 
 ## ts-beamcli
 
@@ -9,15 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:27 board-write by ly:orch: changed T11 ts-beamcli: body
 - 12-06 14:07 board-write by ly:orch: changed T11 ts-beamcli: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: created T11 ts-beamcli (task)
-
-## autonomy-module
-
-- 12-06 14:30 landing by ly:DOBBY: autonomy-module: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get autonomy-module shows it
-- 12-06 14:29 board-write by operator: changed S1 autonomy-module: handle T1 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-06 14:29 board-write by operator: changed T1 autonomy-module: discussed, record_body_sha256
-- 12-06 13:47 run-start by ly:DOBBY: started the run's first pass
-- 12-06 13:47 board-write by ly:orch: changed T1 autonomy-module: released, status draft → none
-- 12-06 13:46 board-write by ly:orch: created T1 autonomy-module (task)
 
 ## account-reading-self-taken
 
@@ -861,7 +862,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 18:22 landing by ly:DOBBY: language-table-gate: landed as 396fd1e3e54e
 - 12-05 17:34 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:30 board-write by ly:orch: changed T5 language-table-gate: released, status draft → none
 
 ## termwindow-attachline-flake
 
