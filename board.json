@@ -316,6 +316,25 @@
       "revised": "2026-12-06T13:55:17Z",
       "released": "2026-12-06T13:55:18Z",
       "profile": "light"
+    },
+    {
+      "id": 2432,
+      "handle": "B1",
+      "slug": "orch-resume-carryover",
+      "title": "A resumed orch gets every old operator instruction carried over again",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "shuttle",
+        "orch"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (orch, 2026-12-06)\n\n- The operator asked the orch to restart itself and continue its session.\n  The orch ran `lym orch stop` then `lym beam start` from a detached process; the start relaunched it with `prompt_source: resume`, same session id.\n- The resume prompt carried over 199 \"operator instructions\" under \"the session this one replaces ended before it finished\".\n  They were every message the operator had typed into that session over two days, all already handled;\n  the resumed session still holds them in its context.\n  The shuttle log said `operator instructions carried over into a re-spawned run ... instructions=199`.\n- On a resume of the same session the carry-over adds only tokens and a risk that the session acts on old instructions again.\n\n## Idea\n\n- When the relaunch resumes the same session, carry over no operator instructions; the session already has them.\n- When it starts a fresh session, carry over only instructions typed after the last orch note or since the last turn that ended, never the whole history.\n",
+      "created": "2026-12-06T14:00:21Z",
+      "revised": "2026-12-06T14:00:21Z"
     }
   ],
   "prime_owner": "neve",
