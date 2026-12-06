@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:39:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:42:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## account-reading-self-taken
@@ -1008,11 +1008,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 16:27 landing by ly:DOBBY: report-landed-older-slugs-slow: landed as 396162881afc
 - 12-05 15:01 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:39 board-write by ly:orch: changed T1 report-landed-older-slugs-slow: released, status draft → none
-- 12-05 14:39 board-write by ly:orch: changed T1 report-landed-older-slugs-slow: profile none → light
-- 12-05 14:39 board-write by ly:orch: changed T1 report-landed-older-slugs-slow: handle E3 → T1, kind note → task, status none → draft
-- 12-05 14:39 board-write by ly:orch: changed E3 report-landed-older-slugs-slow: body, labels, title
-- 12-05 14:39 board-write by ly:orch: renamed report-landed-ex-ruling-d9ca91 to report-landed-older-slugs-slow
 
 ## farm-rerun-void-skips-build
 
@@ -1047,9 +1042,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## area-host-exits
 
 - 12-05 15:32 landing by ly:DOBBY: area-host-exits: landed as 9f648015668c
-- 12-05 14:42 settle by ly:orch: hold lift
-- 12-05 14:42 board-write by operator: changed T16 area-host-exits: record_body_sha256; replaced the decision record of T16 area-host-exits
-- 12-05 14:42 settle by ly:orch: decision add: Account links an agent can replace stay inside the area, because Operator go-ahead (2026-12-05, 'fiks det') on the recommended ruling; the open-descriptor result is handled by area-restrict-hygiene.
 
 ## gate-test-refuses-without-tier0
 
@@ -1101,7 +1093,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## gate-target-list-read-cost
 
 - 12-05 14:50 landing by ly:DOBBY: gate-target-list-read-cost: landed as e9aa47b9bba2
-- 12-05 14:41 settle by ly:orch: resume
 
 ## research-entry-who-runs-trials
 
