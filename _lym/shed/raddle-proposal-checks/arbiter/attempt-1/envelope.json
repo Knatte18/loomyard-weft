@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Decision escalation at round 1, below the hard cap, with no refusal named, no BLOCKING finding, live_red false, and every input readable.\nThe only decision finding is F1, the cost_line escape in depends-missing. The decision record holds no decisions, and the board entry neither states nor forbids the escape, so I ruled on it.\nBefore this task, the stencil already let the writer leave an edge out in two cases: the overlap is a few lines that merge by hand, or the other task removes what the part builds on. It also already records a no-edge overlap in the part's cost_line.\nOnce depends-missing refuses every missing edge, the escape is the only way that existing allowance stays reachable. Dropping the escape would remove a stencil rule the board entry never asked to change.\nThe writer must name the slug on purpose, so the escape does not reopen the forgotten-edge faults the board entry targets. Keeping it holds the task within the board entry's goal.\nThe ruling leaves no fixer work. The round's fixer fixed F2-F7 and the gate passed after its last change, so per the rulings rule I closed the segment with accept: a continue would only re-raise F1.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept raddle-proposal-checks --why \"Arbiter ruling F1: keep the cost_line escape in depends-missing; it is how the stencil's existing allowance to leave an edge out (few lines that merge by hand, or the other task removes what the part builds on) stays reachable once the check refuses a missing edge, and the stencil already records a no-edge overlap in the part's cost_line. No fixer work; no BLOCKING finding; live gate green; F2-F7 fixed by the round's fixer.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/raddle-proposal-checks/_lym/shed/raddle-proposal-checks/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/raddle-proposal-checks/_lym/shed/raddle-proposal-checks/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step raddle-proposal-checks --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Keep the cost_line escape in depends-missing (choice one). It lets the stencil's existing leave-the-edge-out allowance reach the check."
+    }
+  ]
+}
