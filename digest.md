@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T09:28:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T09:28:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## orch-role-cut-further
+
+- 12-06 09:28 run-start by ly:DOBBY: started the run's first pass
+- 12-05 20:24 board-write by ly:orch: changed T16 orch-role-cut-further: released, status draft → none
+- 12-05 20:24 board-write by ly:orch: changed T16 orch-role-cut-further: profile none → light
+- 12-05 20:24 board-write by ly:orch: changed T16 orch-role-cut-further: depends_on, handle E9 → T16, kind note → task, status none → draft
+- 12-05 20:19 board-write by ly:orch: changed E9 orch-role-cut-further: depends_on
+- 12-05 20:19 board-write by ly:orch: created E9 orch-role-cut-further (note)
 
 ## area-relay-daemon-start
 
@@ -256,14 +265,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:29 board-write by ly:orch: changed T3 readme-shows-parked: released, status draft → none
 - 12-05 19:29 board-write by ly:orch: changed T3 readme-shows-parked: depends_on
 - 12-05 19:29 board-write by ly:orch: created T3 readme-shows-parked (task)
-
-## T16 orch-role-cut-further
-
-- 12-05 20:24 board-write by ly:orch: changed T16 orch-role-cut-further: released, status draft → none
-- 12-05 20:24 board-write by ly:orch: changed T16 orch-role-cut-further: profile none → light
-- 12-05 20:24 board-write by ly:orch: changed T16 orch-role-cut-further: depends_on, handle E9 → T16, kind note → task, status none → draft
-- 12-05 20:19 board-write by ly:orch: changed E9 orch-role-cut-further: depends_on
-- 12-05 20:19 board-write by ly:orch: created E9 orch-role-cut-further (note)
 
 ## T2 area-switch-ease
 
