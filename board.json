@@ -548,6 +548,27 @@
       "revised": "2026-12-06T10:25:15Z",
       "released": "2026-12-05T19:33:43Z",
       "profile": "light"
+    },
+    {
+      "id": 2419,
+      "handle": "T4",
+      "slug": "test-time-remeasure",
+      "title": "Measure every package's test time again, tier2 included, and rank the packages to rewrite",
+      "kind": "task",
+      "labels": [
+        "research",
+        "gate",
+        "testkit"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (operator, 2026-12-06)\n\nThe gate is still far too slow: a landing gate of two minutes or more is common.\n`internal/fabricengine` went from about two minutes to 9 s by replacing its narrow tests with a few broad flow tests\nand cutting its fixture builder calls (`docs/research/speed/fabric-engine-redesign-2026-12.md`):\n466 top-level tests became 24, and 2,001 fixture builder calls became 64.\nThe operator wants the same done to every slow package, and first a fresh measure of where test time goes.\nThe last measure, `docs/research/speed/test-time-measure-2026-11-27/`, is out of date and left tier2 out.\n\n## Decision (operator, 2026-12-06)\n\nMeasure test time again, by the method of `test-time-measure-2026-11-27`, with tier2 added, and commit a report under `docs/research/speed/`.\n\n- One call per package and tier, tier0, tier1 and tier2, for every package under `internal/`, `cmd/` and `tools/` that holds tests of that tier:\n  `lym gate test --wait --no-carry --tier \u003cn\u003e ./\u003cpkg\u003e -- -count=1 -v`.\n- The ten packages with the largest summed wall time run a second time, all three tiers.\n  No other repeat.\n- Per package and tier: test time, wall time, slot wait, build share and the three slowest top-level tests, as the earlier report gives them.\n- Per package also: its top-level test count and its fixture builder calls, counted as the fabric report counted them,\n  so each package can be set against `internal/fabricengine`'s figures.\n- The gate's own fixed cost of a call, the part no cut inside a package removes (build, vet, the `lym` binary, the link), measured on its own,\n  with where that time goes.\n- The 1-minute load average at the start of each call, since other runs share the machine.\n- The report ends with a ranked list of the packages worth a fabricengine-style rewrite, each with its time now and a target,\n  and a separate list of what in the gate's fixed cost could be cut.\n- No code changes.\n",
+      "created": "2026-12-06T10:28:38Z",
+      "revised": "2026-12-06T10:28:38Z",
+      "released": "2026-12-06T10:28:40Z",
+      "profile": "research"
     }
   ],
   "prime_owner": "neve",
