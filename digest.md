@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T10:40:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T10:48:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-nonroot-start-probe
+
+- 12-06 10:48 settle by ly:orch: decision add: No test seam, because septim is offline, so its facts cannot be read now; the entry's guessed cause does not hold, and the real cause needs the lost first error.
+- 12-06 10:38 run-start by ly:DOBBY: started the run's first pass
+- 12-06 10:25 board-write by ly:orch: changed T3 farm-nonroot-start-probe: released
+- 12-06 10:25 board-write by ly:orch: changed T3 farm-nonroot-start-probe: released, status draft → none
+- 12-06 10:25 board-write by ly:orch: created T3 farm-nonroot-start-probe (task)
 
 ## heddle-md-entry-once
 
@@ -11,13 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 09:42 board-write by ly:orch: changed T12 heddle-md-entry-once: depends_on
 - 12-06 09:42 board-write by ly:orch: changed T12 heddle-md-entry-once: released, status draft → none
 - 12-06 09:42 board-write by ly:orch: created T12 heddle-md-entry-once (task)
-
-## farm-nonroot-start-probe
-
-- 12-06 10:38 run-start by ly:DOBBY: started the run's first pass
-- 12-06 10:25 board-write by ly:orch: changed T3 farm-nonroot-start-probe: released
-- 12-06 10:25 board-write by ly:orch: changed T3 farm-nonroot-start-probe: released, status draft → none
-- 12-06 10:25 board-write by ly:orch: created T3 farm-nonroot-start-probe (task)
 
 ## T4 test-time-remeasure
 
@@ -1150,7 +1151,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:06 board-write by ly:orch: changed T1 budget-finding-farm-draining: profile none → solid, because several bugs or lock/landing risk: solid
 - 12-05 11:06 board-write by ly:orch: changed T1 budget-finding-farm-draining: handle B4 → T1, kind note → task, status none → draft, because full autonomy: dobby triage note buildable on its own
 - 12-05 11:06 board-write by ly:orch: changed B4 budget-finding-farm-draining: body, labels, title; merged E2 farm-slots-reach-running-server into budget-finding-farm-draining, because full autonomy, dobby triage: bundle B4 and E2 (farm, gate) into one darn task
-- 12-05 10:40 board-write by ly:orch: created B4 budget-finding-farm-draining (note), because gocache-trim-auto Finalize halt 2026-12-05, settled by orch resume
 
 ## full-autonomy-real-rules
 
@@ -1191,11 +1191,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:12 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 - 12-05 11:12 settle by ly:full-autonomy-real-rules:arbiter: decision add: D5 and D6 stand in place of entry rules 3 and 4, because Creel #5823 makes the entry's rules inputs, not the design. Rule 4's trigger never fires: a busy parent lock is no halt, since internal/parentlock waits for the lock; the archived landing halt (landing-lock-rerun-waste) was a budget-only failure, which D5's re-run covers, so D5 keeps rule 4's aim of a retry before the stop reaches the orch and changes only its trigger. Rule 3's one archived case (farm-dotnet-warm-tree) was a scope choice a fresh writer would ask again, and the driver already sends a blocked writer row to the tackler. Neither ruling widens the task's scope: D6 builds less than rule 3, and D5 builds what rule 4 asks with a trigger that fires.
 - 12-05 11:12 settle by ly:full-autonomy-real-rules:arbiter: decision add: The parent's directions frame the design, because Review finding F10 of Discussion round 1 found the frame recorded only in creel mail; the support log's Turns 1 and 3 already hold both mails, so this entry records them in the decision record.
-- 12-05 10:46 run-start by ly:DOBBY: started the run's first pass
-- 12-05 10:46 board-write by ly:orch: changed T5 full-autonomy-real-rules: released, status draft → none, because full autonomy: release the motif task from note E2
-- 12-05 10:46 board-write by ly:orch: changed T5 full-autonomy-real-rules: recipe none → motif, because design of the full-autonomy rules needs a Discussion
-- 12-05 10:46 board-write by ly:orch: changed T5 full-autonomy-real-rules: handle E2 → T5, kind note → task, status none → draft, because full autonomy: a note that needs a Discussion becomes a motif task
-- 12-05 10:45 board-write by ly:orch: changed E2 full-autonomy-real-rules: body, because operator 2026-12-05: the orch asking about its own calls is the weakness of full
 
 ## old-layout-hub-way-forward
 
@@ -1219,11 +1214,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:27 landing by ly:DOBBY: landlock-trial-binaries: landed as 97b5317737cc
 - 12-05 11:02 settle by ly:orch: hold lift, because operator ran run.sh; all 16 data files exist
 - 12-05 11:02 settle by ly:orch: hold: Waits for the operator to run run.sh from a shell outside tmux; resume once the data files exist, because the trial runs need the operator's host shell; hold to stop idle chases
-- 12-05 10:45 run-start by ly:DOBBY: started the run's first pass
-- 12-05 10:45 board-write by ly:orch: changed T2 landlock-trial-binaries: released, status draft → none, because full autonomy: release a capped research task that waits on nothing outside lym
-- 12-05 10:45 board-write by ly:orch: changed T2 landlock-trial-binaries: profile none → research, because research profile: trial whose writer commits a report
-- 12-05 10:45 board-write by ly:orch: changed T2 landlock-trial-binaries: handle R1 → T2, kind note → task, status none → draft, because full autonomy: research note with an exact cap (one machine, seven binaries, each run twice)
-- 12-05 10:45 board-write by ly:orch: changed R1 landlock-trial-binaries: project closed-area → none, because full autonomy: the trial binaries run outside lym and need nothing from area-host-exits; out of P7 so they can be released alone
 
 ## parent-lock-grant-order
 
@@ -1245,7 +1235,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:09 settle by ly:farm-shared-build-store:arbiter: circling accept: Code-Bouncer round 1
 - 12-05 10:51 settle by ly:orch: decision add: Two farm measurement calls, because Same measurement leave as the earlier task's record; two calls bound the cost and show the gain.
 - 12-05 10:51 settle by ly:orch: decision add: Shared caches for test farms only, because The finding shared-build-store-not-built from gatecli-farm-shared-toolchain meant the test farms, whose own RAM roots make every own-farm test build cold; production already shares the caches, so the narrower reading is the right one under full autonomy.
-- 12-05 10:47 run-start by ly:DOBBY: started the run's first pass
 
 ## E2 farm-slots-reach-running-server
 
@@ -1255,15 +1244,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 10:51 landing by ly:DOBBY: gocache-trim-auto: landed as 85bfd4c7d176
 - 12-05 10:51 board-write by operator: removed T1 gocache-trim-auto
-- 12-05 10:40 settle by ly:orch: resume, because Landing gate failed only on budget findings that could not be re-judged: the farm listener was draining after the lym binary was replaced, and the farmserve watchdog test was killed on septim. Environmental, not the change; rerun Finalize.
 
 ## card-gate-tier0-only
 
 - 12-05 10:49 landing by ly:DOBBY: card-gate-tier0-only: landed as baec05fb562c
-
-## area-abi9-proof
-
-- 12-05 10:41 landing by ly:DOBBY: area-abi9-proof: landed as 6c352c9ffa08
 
 ## Events with no entry
 
@@ -1318,5 +1302,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:27 board-write by operator: changed T16 area-host-exits: depends_on; removed T2 landlock-trial-binaries
 - 12-05 11:14 board-write by operator: changed T1 budget-finding-farm-draining: depends_on; removed T4 farm-shared-build-store
 - 12-05 10:49 board-write by operator: changed T4 farm-shared-build-store: depends_on; removed T3 card-gate-tier0-only
-- 12-05 10:41 board-write by operator: changed T16 area-host-exits: depends_on; removed T11 area-abi9-proof
 
