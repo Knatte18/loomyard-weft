@@ -1,15 +1,15 @@
 {
   "subject": {
     "kind": "code",
-    "merge_base": "92a35f33aeae249de04434bdb9407a8a99f1601c",
-    "head": "f349e2738e3020b61a93b00ae26dcdb15d6ce6a1",
-    "full_hash": "ec6fa55dd98587c5a6747c323c29bee16bdc8f248d4fa972d6caf6fc6d005ea6",
-    "patch_id": "e6eca2321fe3ae3755292263f78a73e488026273"
+    "merge_base": "0acc342e714d4064f96fa69d91d359b3af5b2c6a",
+    "head": "c395508e6f7ff4539ec7603724109ea947da0fda",
+    "full_hash": "a0767ab0a69a0d0a808334093ae887701fe8988601ea21860602a9e64d7998b2",
+    "patch_id": "a6ad36630067b85bb0ce8e774efe68fa7384fc2f"
   },
-  "base": "92a35f33aeae249de04434bdb9407a8a99f1601c",
-  "generation": 1,
+  "base": "0acc342e714d4064f96fa69d91d359b3af5b2c6a",
+  "generation": 2,
   "round": 1,
-  "settled_at": "2026-12-05T21:43:22Z",
-  "round_started_at": "2026-12-05T21:30:30Z",
+  "settled_at": "2026-12-06T10:33:12Z",
+  "round_started_at": "2026-12-06T10:15:32Z",
   "settled": true
 }
