@@ -227,6 +227,19 @@ Rationale: It spawns nothing, and PATTERN-test-speed puts a test at the lowest t
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - carried-fallback-markedat-untested (class design, severity MEDIUM, open in rounds 1)
+  - dobby-line-loses-topic (class design, severity MEDIUM, open in rounds 1)
+  - dropped-beam-no-relay-check (class design, severity MEDIUM, open in rounds 1)
+  - failed-first-run-listing-settles-forwards (class design, severity MEDIUM, open in rounds 1)
+  - failing-message-blocks-mailbox (class design, severity MEDIUM, open in rounds 1)
+  - forward-missing-run-tag (class design, severity MEDIUM, open in rounds 1)
+  - kind-rules-contradict-operator-held-frames (class consistency, severity MEDIUM, open in rounds 1)
+  - run-notice-rules-name-stripped-level (class consistency, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - Test, tier1, `internal/orchroute`: one broad table of a run's posts covers the routing.
