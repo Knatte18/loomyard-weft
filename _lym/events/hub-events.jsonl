@@ -2379,3 +2379,4 @@
 {"time":"2026-12-06T18:09:10.159325061Z","id":"45140920da7d8c43","machine":"neve","actor":"ly:orch","handle":"T8","slug":"area-claude-first-boot","kind":"board-write","what":"changed T8 area-claude-first-boot: released, status draft → none","why":""}
 {"time":"2026-12-06T18:09:11.802351163Z","id":"8adcfc8c4c386344","machine":"neve","actor":"ly:DOBBY","slug":"area-claude-first-boot","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-06T18:15:07.31705714Z","id":"4e89c7cc2a51bc0d","machine":"neve","actor":"operator","handle":"T2","slug":"overview-weave-batches","kind":"board-write","what":"removed T2 overview-weave-batches","why":""}
+{"time":"2026-12-06T18:15:16.246608003Z","id":"a0dfe3cf005911f4","machine":"neve","actor":"ly:DOBBY","slug":"overview-weave-batches","kind":"landing","what":"overview-weave-batches: landed as 33a4c0623bd9","why":"","class":"landing","beam":"loomyard","delivery":"batched"}

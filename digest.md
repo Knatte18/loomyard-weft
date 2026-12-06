@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T18:15:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T18:15:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 overview-weave-batches
+## overview-weave-batches
 
+- 12-06 18:15 landing by ly:DOBBY: overview-weave-batches: landed as 33a4c0623bd9
 - 12-06 18:15 board-write by operator: removed T2 overview-weave-batches
 - 12-06 17:43 settle by ly:orch: decision add: Webster runs get the same overview, because Operator, 2026-12-06, in chat.
 - 12-06 17:42 run-start by ly:DOBBY: started the run's first pass
