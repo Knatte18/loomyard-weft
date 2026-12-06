@@ -1,6 +1,6 @@
 # Fast tests for internal/gatecli
 
-`ts-gatecli` · Task · enhancement, gate, farm
+`ts-gatecli` · Task · enhancement, gate, farm · starting · Worktree-Create
 
 Depends on: [`python-real-pytest`](design-python-real-pytest.md)
 
