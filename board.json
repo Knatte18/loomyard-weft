@@ -172,31 +172,6 @@
       "project": "closed-area"
     },
     {
-      "id": 2406,
-      "handle": "T1",
-      "slug": "go-kind-literal-reach",
-      "title": "Go-kind literal exemptions still reached on a non-Go hub",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "parsers",
-        "gate",
-        "dotnet"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "four exempt go-kind sites run without their kind chosen",
-      "body": "## Seen (darn writer of language-literal-sweep, 2026-12-05)\n\nThe literal scan exempts these as code behind a go kind, but each is reached on a python or dotnet hub without the kind chosen:\n\n- `planparser.CheckExportName` (`internal/planparser/exportname.go`) builds an empty plan, which names the absent plan language `go`, so the parts check judges a `.go` unit on every hub (`internal/partsparser/check.go`).\n- `unitDir` in `internal/planparser/targetdirs.go` sets `NamesGo` from a `.go` extension for every plan language; `CardTargetDirs` reaches it from `internal/batcher/dag.go` and `internal/batcher/estimate.go`.\n- `classifyAmbiguity` in `internal/planglyph/buildenv.go` checks `.go` files from `create.go`, `handle.go`, `donecheck.go`, `resolve.go` and `plangate.go`'s `partitionedAnswers`, ahead of any plan-kind check. It falls back to not-partitioned for a non-Go file, so a csharp plan sees no wrong answer, only a Go literal outside its kind.\n- `impactset.HoldsTierTest` and `impactset.TestsUseLymBinary` read `_test.go` files from `internal/gatecli/tierrun.go` and `farmattempt.go` whenever a tier command holds `{test_targets}` or sets `PrebuiltLym`, a config choice rather than the go-packages kind.\n\nEach should read its language through the plan's or the hub's row, or sit behind the kind it is exempt for.\n\n## Ruling that deferred this\n\nThe arbiter of run language-literal-sweep ruled finding F2 of round 1 at Code-Bouncer:\nthe goal's go-kind bullet ends at the check and its report in the change description, and the four sites reached outside their kind stay exempt in that change.\nThis task is the follow-up the run did not wait on.\n",
-      "status": "done",
-      "created": "2026-12-05T21:24:27Z",
-      "revised": "2026-12-06T10:04:23Z",
-      "released": "2026-12-06T10:04:39Z",
-      "profile": "solid",
-      "project": "python"
-    },
-    {
       "id": 2407,
       "handle": "E2",
       "slug": "area-session-daemon-domain",
@@ -305,9 +280,7 @@
         "docs"
       ],
       "issues": [],
-      "depends_on": [
-        "go-kind-literal-reach"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `python-support`; rewritten against the language table (`language-as-config` D9, 2026-12-05).\nMerged on 2026-12-06 (operator) from `python-red-first` and `python-plan-glyphs`: one run for the gate and plan side of Python.\n\nTakes: D4 whole, D5's steps for a gate run, and D9 whole, on the plan checks that already read the language table's rows.\n\n## Red-first\n\n- A red-first kind `python-checkout` (new), declared as `langtable.RedFirstPythonCheckout`\n  with its name in `redFirstKindNames` in `internal/langtable/langtable.go`.\n  It is registered in `redFirstKinds` in `internal/gatecli/redfirst.go`,\n  and the python row of `internal/langtable/languages.yaml` names it in `red_first` in place of `none`.\n  `docs/languages.md`'s kinds table gains its red-first line.\n- It runs as `dotnet-checkout` does in `internal/gatecli/redfirstdotnet.go`:\n  it exports the merge base's tree, keeps the head's text of the test-side directories and the kept files,\n  and runs only the changed tests, once.\n- The worktree's `.venv` is linked into the checkout through `internal/fslink`.\n  Red-first runs no shared build, as the python row's `red_first_shared_build: false` says.\n- `internal/pythonimpact` names the changed tests and their node ids,\n  and the tier's `{targets}` renders those node ids.\n- Each tier run of red-first sets `tierRun.junitFile` (`internal/gatecli/tiers.go`)\n  to a file of its own in red-first's temporary directory, outside the checkout,\n  and the gate keeps that file after counting.\n  The python judge reads its verdicts from that file through `readJUnitResults` (`internal/gatecli/junit.go`),\n  at any exit code, since the call's exit reads pytest's exit 5 as 0.\n- lym finds and runs no interpreter, and red-first reaches the `.venv` through its link.\n  The documented setup is `docs/python-hub.md`'s, outside this task.\n\n## Plan glyphs\n\n- go.mod takes quarry v0.5.0, which ships the Python alphabet, in place of v0.4.0.\n- The python row of `internal/langtable/languages.yaml` gains a `plan` group:\n  its `glyph_alphabet` as quarry spells it, its `test_files` patterns,\n  a plan kind `python` (new) and the formatter `none`.\n  With the alphabet named, a python plan's glyph checks run,\n  `.py` files count as Python evidence in the language-mismatch check,\n  and the citation check tests `.py` paths and Python glyphs.\n- The `python` plan kind joins `planKindNames` in `internal/langtable/langtable.go`\n  and `planKinds` in `internal/planparser/plankind.go`, with its line in `docs/languages.md`'s kinds table.\n  Its `planKind` entry turns on Python card seeds, as `seedsCSharp` does C# seeds through `CardCSharpSeeds`,\n  and turns on no Go toolchain check.\n- The python row's `card_as_diff` turns false,\n  so `--card` no longer runs as the diff scope (`internal/gatecli/scope.go`).\n  `pythonScope` (`internal/gatecli/pythonscope.go`) derives scope card from those seeds\n  with `internal/pythonimpact`'s import closure.\n  On a plan whose kind seeds no Python, it falls back to whole and says so, as `deriveDotnetScope` does.\n\n## Delivers\n\n- lym gate red-first judges a bug run on a python hub red or green,\n  from the base's code under the head's changed tests.\n- A python plan's cards cite Python code by quarry's glyphs, pass the plan gate,\n  and scope their gate runs by card.\n\nExports: `pythonimpact.ChangedTests`, `langtable.RedFirstPythonCheckout` and its `redFirstKinds` entry in gatecli\n(`redfirstpython.go` beside `redfirstdotnet.go`);\nthe python row's plan group, the `python` plan kind and its `planKinds` entry,\nthe python-test-files scope kind's card derivation.\n\nThe task changes these packages:\n\n- go.mod (about 5 changed lines)\n- internal/pythonimpact (about 490 changed lines)\n- internal/gatecli (about 750 changed lines)\n- internal/langtable (about 35 changed lines)\n- internal/planparser (about 150 changed lines)\n- docs (about 10 changed lines)\n",
