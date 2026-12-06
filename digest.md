@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T19:47:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T19:47:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-gatecli-farm
@@ -684,7 +684,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 20:10 board-write by ly:orch: changed T14 language-literal-sweep: run_settings
 - 12-05 20:08 board-write by ly:orch: changed T14 language-literal-sweep: body, labels, title
 - 12-05 19:51 board-write by ly:orch: changed T14 language-literal-sweep: depends_on
-- 12-05 19:47 board-write by ly:orch: changed T14 language-literal-sweep: released, status draft → none
 
 ## area-relay-daemon-start
 
@@ -932,8 +931,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## csharp-seeds-by-plan-kind
 
 - 12-05 20:07 landing by ly:DOBBY: csharp-seeds-by-plan-kind: landed as 7e73b20f1481
-- 12-05 19:47 run-start by ly:DOBBY: started the run's first pass
-- 12-05 19:47 board-write by ly:orch: changed T13 csharp-seeds-by-plan-kind: released, status draft → none
 
 ## orch-can-park
 
@@ -943,12 +940,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 19:50 landing by ly:DOBBY: triage-agent-dobby: landed as bca1e64bf34a
 
-## E5 language-table-p-ruling-ec18bf
-
-- 12-05 19:47 board-write by ly:orch: removed E5 language-table-p-ruling-ec18bf
-
 ## Events with no entry
 
+- 12-06 19:47 settle by ly:AUTONOMY: dropped ly:ts-gatecli-farm:darn's reply #6388, because its forward has no entry in the relay record
 - 12-06 19:46 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-06 19:45 board-write by operator: changed T3 ts-remeasure: depends_on; changed T1 ts-gatecli-farm: depends_on; removed T2 ts-gatecli-nonfarm
 - 12-06 19:44 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
