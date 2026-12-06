@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:30:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:33:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-boardengine
+
+- 12-06 14:33 run-start by ly:DOBBY: started the run's first pass
+- 12-06 14:27 board-write by ly:orch: changed T12 ts-boardengine: body
+- 12-06 14:07 board-write by ly:orch: changed T12 ts-boardengine: released, status draft → none
+- 12-06 14:06 board-write by ly:orch: created T12 ts-boardengine (task)
 
 ## T1 autonomy-module
 
@@ -72,12 +79,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:27 board-write by ly:orch: changed T13 ts-reed: body
 - 12-06 14:07 board-write by ly:orch: changed T13 ts-reed: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: created T13 ts-reed (task)
-
-## T12 ts-boardengine
-
-- 12-06 14:27 board-write by ly:orch: changed T12 ts-boardengine: body
-- 12-06 14:07 board-write by ly:orch: changed T12 ts-boardengine: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T12 ts-boardengine (task)
 
 ## T7 ts-gatecli
 
@@ -729,7 +730,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:35 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 19:35 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1: CardCSharpSeeds stays ungated by plan kind; its one caller is the dotnet-projects scope kind (internal/gatecli/scopekind.go:91) and it already reads the plan's row through ParseRef, while gating it would change a go or none plan's seeds on a dotnet hub against the goal's unchanged behaviour. No fixer work, no open BLOCKING finding, live gate not red.
 - 12-05 19:03 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:30 board-write by ly:orch: changed T27 language-table-plan: released, status draft → none
 
 ## P7 closed-area
 
@@ -792,7 +792,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 19:04 landing by ly:DOBBY: language-table-farm: landed as 83bdab2c191a
 - 12-05 18:21 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:30 board-write by ly:orch: changed T26 language-table-farm: released, status draft → none
 
 ## triage-strand-guard
 
@@ -987,9 +986,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 15:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 15:33 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F8: the decision record's 'default Haiku 5.5 kept under 100k context' is met by the haiku default, the cold one-stop prompt, the stencil's read-at-most-a-few-files limit and beam.piecer_timeout_min; no context cap is built, since no model-spec parameter offers one and building it widens the task's scope. No fixer work is left: F1-F7 and F9 were fixed this round with a green gate, and no BLOCKING finding is open.
 - 12-05 14:58 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:33 board-write by ly:orch: changed T11 full-piecer: record_body_sha256; replaced the decision record of T11 full-piecer
-- 12-05 14:32 board-write by ly:orch: changed T11 full-piecer: released, status draft → none
-- 12-05 14:32 board-write by ly:orch: changed T11 full-piecer: body
 
 ## F4 area-net-gateway
 
@@ -1003,7 +999,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:30 landing by ly:DOBBY: pytest-counter: landed as 01a05af50dfa
 - 12-05 14:58 board-write by operator: replaced the decision record of T15 pytest-counter
 - 12-05 14:58 settle by ly:orch: decision add: Batch 05 builds card 6's farm side, since card 7's test needs it, because A plan ordering slip; building card 6 early to its own spec costs less than a re-plan.
-- 12-05 14:31 run-start by ly:DOBBY: started the run's first pass
 
 ## report-landed-older-slugs-slow
 
@@ -1074,18 +1069,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 15:07 board-write by operator: removed T28 machinecost-landlock-cost
 - 12-05 14:50 settle by ly:orch: decision add: The writer runs the 2x3 probes itself, and the report goes under docs/research, because A research task's writer runs its own capped measurement; the research report location follows the research profile's own rule.
 - 12-05 14:44 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:30 board-write by ly:orch: changed T28 machinecost-landlock-cost: released, status draft → none
-- 12-05 14:30 board-write by ly:orch: changed T28 machinecost-landlock-cost: body, labels, profile none → research
-- 12-05 14:30 board-write by ly:orch: changed T28 machinecost-landlock-cost: handle E17 → T28, kind note → task, status none → draft
 
 ## area-restrict-hygiene
 
 - 12-05 15:02 landing by ly:DOBBY: area-restrict-hygiene: landed as f5da785ec7dd
 - 12-05 15:01 board-write by operator: removed T9 area-restrict-hygiene
 - 12-05 14:36 settle by ly:orch: decision add: Drop the Go telemetry half, because The writer found that cmd/go reads the telemetry mode only from its mode file; TEST_TELEMETRY_DIR leans on a test hook and 'go telemetry off' rewrites the operator's host file, so neither fits.
-- 12-05 14:32 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:30 board-write by ly:orch: changed T9 area-restrict-hygiene: released, status draft → none
-- 12-05 14:30 board-write by ly:orch: created T9 area-restrict-hygiene (task); merged B1 area-open-fds-at-restrict into area-restrict-hygiene; merged E1 area-go-telemetry into area-restrict-hygiene
 
 ## beam-start-kills-own-orch
 
@@ -1097,7 +1086,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:51 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-05 14:51 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 14:51 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: keep the diff's undo route. The board title names the defect as no role being able to commit or drop the leftover, and the Idea's first route is the row that made the edit settling it before it ends under its gate; Describe never commits because its commit would land after Code-Review unreviewed, so undoing the edit and naming the defect in the description keeps the task within the entry's goal. F1 and F3 were fixed by the round-1 fixer (NewUndoCleanGate with TestUndoCleanGate; test folded into TestDarnVerifyBudget); no BLOCKING finding is open and the live gate is green.
-- 12-05 14:31 run-start by ly:DOBBY: started the run's first pass
 
 ## E1 finalize-uncommi-ruling-80cab0
 
@@ -1116,14 +1104,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 14:44 landing by ly:DOBBY: research-entry-who-runs-trials: landed as d6e8432b9b81
 - 12-05 14:44 board-write by operator: removed T6 research-entry-who-runs-trials
-
-## shellguard-rm-rf-vs-rm-r
-
-- 12-05 14:33 landing by ly:DOBBY: shellguard-rm-rf-vs-rm-r: landed as 8406f56d1eb3
-
-## full-landing-rerun
-
-- 12-05 14:32 landing by ly:DOBBY: full-landing-rerun: landed as 8406f56d1eb3
 
 ## Events with no entry
 
@@ -1175,5 +1155,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 15:13 board-write by operator: changed T22 areacli-testarea-landing-flake: depends_on; changed T23 gateslot-kwinplace-landing-flake: depends_on; changed T3 farm-rerun-void-skips-build: depends_on; removed T13 farm-build-store-timing
 - 12-05 14:59 board-write by operator: changed T21 python-plan-glyphs: depends_on; removed E2 quarry-v050-tagged; removed T25 finalize-uncommitted-leftover; removed T14 beam-start-kills-own-orch
 - 12-05 14:49 board-write by operator: changed T22 areacli-testarea-landing-flake: depends_on; changed T23 gateslot-kwinplace-landing-flake: depends_on; changed T13 farm-build-store-timing: depends_on; changed T3 farm-rerun-void-skips-build: depends_on; changed T24 gate-test-refuses-without-tier0: depends_on; changed T5 language-table-gate: depends_on; removed T2 gate-target-list-read-cost
-- 12-05 14:32 board-write by operator: changed T12 full-knock-off: depends_on; changed T25 finalize-uncommitted-leftover: depends_on; removed T10 full-landing-rerun; removed T1 shellguard-rm-rf-vs-rm-r
 

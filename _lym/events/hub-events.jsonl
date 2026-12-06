@@ -2161,3 +2161,4 @@
 {"time":"2026-12-06T14:30:10.740255397Z","id":"d30a8933c696d765","machine":"neve","actor":"ly:DOBBY","slug":"ts-beamcli","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-06T14:30:14.173988819Z","id":"014f7aab382808f3","machine":"neve","actor":"ly:orch","handle":"S1","slug":"autonomy-module","kind":"board-write","what":"changed S1 autonomy-module: project none → autonomy","why":""}
 {"time":"2026-12-06T14:30:15.477919765Z","id":"e41c65e48bbe7714","machine":"neve","actor":"ly:orch","handle":"T1","slug":"autonomy-module","kind":"board-write","what":"changed T1 autonomy-module: handle S1 → T1, kind note → task, recipe none → raddle, released","why":""}
+{"time":"2026-12-06T14:33:32.817703569Z","id":"91fa167f9209bafe","machine":"neve","actor":"ly:DOBBY","slug":"ts-boardengine","kind":"run-start","what":"started the run's first pass","why":""}
