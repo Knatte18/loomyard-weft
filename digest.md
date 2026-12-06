@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T13:29:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T13:29:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 python-gate-plan-ruling-eeb86c
+
+- 12-06 13:29 board-write by ly:orch: removed E4 python-gate-plan-ruling-eeb86c
+- 12-06 13:19 board-write by operator: created E4 python-gate-plan-ruling-eeb86c (note)
 
 ## raddle-proposal-checks
 
@@ -30,10 +35,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 11:40 board-write by ly:orch: changed T5 python-farm: released, status draft → none
 - 12-06 11:40 board-write by ly:orch: changed T5 python-farm: depends_on
 - 12-06 11:40 board-write by ly:orch: created T5 python-farm (task); merged T18 python-farm-toolchain into python-farm; merged T19 python-farm-deps into python-farm; merged T20 python-hub-docs into python-farm
-
-## E4 python-gate-plan-ruling-eeb86c
-
-- 12-06 13:19 board-write by operator: created E4 python-gate-plan-ruling-eeb86c (note)
 
 ## test-time-remeasure
 
