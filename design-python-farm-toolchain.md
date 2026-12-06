@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-python-farm-toolchain.md)
 
-Depends on: [`python-red-first`](design-python-red-first.md), [`farm-dotnet-shm-skip`](design-farm-dotnet-shm-skip.md)
+Depends on: [`python-red-first`](design-python-red-first.md)
 
 Filed from the Sketch `python-support`; rewritten against the language table (`language-as-config` D9, 2026-12-05).
 
