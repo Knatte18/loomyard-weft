@@ -2329,3 +2329,4 @@
 {"time":"2026-12-06T17:04:35.491813728Z","id":"8a223cc500212fb8","machine":"neve","actor":"ly:DOBBY","slug":"area-usage-other-hubs","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-06T17:05:03.465382107Z","id":"f4e640ee8429f84a","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 8 batched events to the orch: 93c0566314e2fab1, 8b98064aaa8b278c, dc606ff0f4dc3271, 2ff7bef4752d10f0, 7e0a6cdaa83154db, 35f14a9bf28dc6b1, a062b8567b2f2b67, b1d349048acace78","why":""}
 {"time":"2026-12-06T17:05:09.952252064Z","id":"36c091fc67e7fff0","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #409","why":""}
+{"time":"2026-12-06T17:05:20.322579088Z","id":"18e805f22ccc6513","machine":"neve","actor":"ly:intake","handle":"E2","slug":"gate-cost-post-landing-measure","kind":"intake-import","what":"imported issue #409 as note E2 gate-cost-post-landing-measure","why":""}
