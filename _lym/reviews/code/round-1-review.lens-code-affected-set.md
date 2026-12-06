@@ -1,0 +1,31 @@
+```yaml
+lens: code-affected-set
+outcome: reported
+```
+
+**Per change: the affected set, covered or not**
+
+- **`refreshStaleReadings` added to `judgeAccounts`, `ReserveAccount`, `ReserveLaunchRoom`** — callers of `judgeAccounts`: `AdmitAccount`/`AccountOrder` (accountadmit.go:32,49), `unboundAccount` (accountenv.go:217), `pickRow` (accountrow.go:241), `SwitchAccount` (accountswitch.go:86, outside its account-file lock), accountverbs.go:112/172/286 views — covered. But `pickRow` is reached from `writeSettledRow` inside `updateAccountFile`'s closure (accountrow.go:119 → `decideRow` → `resolveSetting`:201 → `pickRow`), so a network request runs under the hub's account-file lock — NOT covered (F2). Docs: doc.go, doc comments of `ReserveAccount`/`ReserveLaunchRoom`/`judgeAccounts` — covered; commit message — covered. User reference doc `docs/reference/claude-accounts.md` still names the status line as the sole source of a reading (lines 333-334) — NOT covered (F3).
+- **New `usageRecord.SelfReadAt` (`self_read_at`)** — readers/writers: `readCacheRecord`, `updateCacheRecord`, `mergeUsage` (keeps stored field), `takeHubReading`, `recordBlocked` (keep it), rewrite via `internal/state` — covered. Existing tests comparing whole `usageRecord` values never set it, so they stay valid — covered.
+- **`readWindow` extracted from `parseStatusLine`** — `parseStatusLine` callers and its tests unchanged — covered. Doc comments of `statusLineWindowLengths` and `accountWindows` (accountverbs.go:17-25) still say "a status line reports" though they now also serve the endpoint's windows (`readWindow`, and the contract test's `accountWindows` loop) — NOT covered (F4).
+- **New `Claude.usageEndpoint` seam** — only tests set it — covered.
+- **New credentials-file read of `claudeAiOauth`** — existing tests write `{}`/empty credentials, so they get no token and send no request (accountrow_test.go:53, accountpick_test.go:29, accountenv_test.go:195, command_test.go:604) — covered.
+- **New recordings `testdata/usageendpoint` + `source.yaml`** — PATTERN-test-stand-ins: tier0 reader over every recording present; contract test present; source names no version of the outside thing — NOT covered (F1). Contract test tier vs PATTERN-test-speed — see F5.
+- **Commit messages / trailers** — no `Pattern-Departure`, `Loosened-Check` or `Root-Cause` trailers; no PATTERN change declared, none needed to land.
+- **PATTERN-hub-events "web lookup"** — its web log covers web calls an agent asks its provider for (pattern/PATTERN-hub-events.md:14-18), not lym's own HTTP request; not applicable.
+
+**Findings**
+
+- F1 — BLOCKING, consistency — `internal/shuttleengine/claudeengine/testdata/usageendpoint/source.yaml:7-19`: the recordings' source names no version of the outside thing; PATTERN-test-stand-ins requires "the date and the version of the outside thing" (pattern/PATTERN-test-stand-ins.md:60), and the model corpus it cites carries `claude_code_version` (testdata/corpus/fork-killed-api-error/case.yaml:7). Fix: add the version (e.g. the Claude Code version whose usage view reads the endpoint at recording time, and the beta flag) to each recording's entry.
+- F2 — MEDIUM, design — `internal/shuttleengine/claudeengine/pickorder.go:299`: `judgeAccounts` now does network requests (up to `selfReadingTimeout`, 5s), and `writeSettledRow` calls it inside `updateAccountFile`'s closure via `decideRow` → `resolveSetting` → `pickRow` (accountrow.go:119, 201, 241), so a launch's row settling holds the hub's account-file lock across the endpoint request, blocking every other row write/drop in the hub (`DropAccount` accountkeeper.go:84, `restoreRow` accountrow.go:146). The diff kept requests outside the ledger lock but missed this lock. Fix: refresh the candidates before `updateAccountFile` in `writeSettledRow` (or make `pickRow` judge without refreshing).
+- F3 — MEDIUM, consistency — `docs/reference/claude-accounts.md:333-334`: the user reference still says the status line is how an account's usage is recorded and never tells the operator that lym itself now sends the account's OAuth access token to Anthropic's usage endpoint when a reading is stale — a new outward request with the operator's credentials the operator-facing doc should name. Fix: add a bullet naming the self-taken reading (when, token source, no renewal, darwin keychain limitation).
+- F4 — LOW, consistency — `internal/shuttleengine/claudeengine/accountverbs.go:17-25`: doc comments of `accountWindows` ("the usage windows a status line reports") and `statusLineWindowLengths` ("each usage window a status line reports") now also govern the endpoint's windows (`readWindow` uses `statusLineWindowLengths` for endpoint answers, selfreading.go:358; contract test loops `accountWindows`, selfreading_contract_test.go:400). Fix: reword both comments (and consider renaming `statusLineWindowLengths` to a source-neutral name).
+- F5 — MEDIUM, consistency — `internal/shuttleengine/claudeengine/selfreading_contract_test.go:419`: `TestUsageEndpoint_Contract` uses `tiergate.Require(t, 3)`, but it needs the network and a logged-in account, not an LLM session; PATTERN-test-speed defines `tier3` as "a real LLM session or a real desktop session" and `tier4` as the network tier (pattern/PATTERN-test-speed.md table), and PATTERN-test-stand-ins says a contract test "lives in the tier that needs the real thing". Fix: either move it to the tier the table names for network-only tests or state in its doc comment the reason `tier3` fits (by-hand only since it spends the operator's login); the handler should judge whether a logged-in account counts as a "real desktop session".
+
+No throwaway repositories created.
+
+Tool calls:
+1. Grep for tests writing credentials files, web-log rule, sole-parsers background, and docs mentioning status line — context lacked whether existing tests could now reach the network, and which docs/rules describe readings.
+2. Read docs/reference/claude-accounts.md usage lines, PATTERN-hub-events web-log section, source.yaml — manifest held none of the user doc or the web-log definition.
+3. Read docs/reference/claude-accounts.md reading section (305-345) and listed testdata — needed exact doc text and model corpus location.
+4. Read model corpus case.yaml — needed the model recording's source form (version field).
