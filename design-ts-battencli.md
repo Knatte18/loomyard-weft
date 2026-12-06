@@ -1,6 +1,6 @@
 # Fast tests for internal/battencli
 
-`ts-battencli` · Task · enhancement, batten · draft
+`ts-battencli` · Task · enhancement, batten
 
 ## Package
 
