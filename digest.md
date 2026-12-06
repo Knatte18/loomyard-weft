@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T16:10:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T16:11:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## review-cites-missing-test-times
+
+- 12-06 16:11 settle by ly:orch: decision add: No test seam: the fix is rubric prose only, because A removed case's per-test time exists only in a run of the review base, which the fixer never runs; a test asserting rubric prose would itself be a test-economy finding under that rubric.
+- 12-06 16:06 run-start by ly:DOBBY: started the run's first pass
+- 12-06 16:05 run-start by ly:DOBBY: started the run's first pass
+- 12-06 16:05 board-write by ly:orch: changed T8 review-cites-missing-test-times: released, status draft → none
+- 12-06 16:05 board-write by ly:orch: changed T8 review-cites-missing-test-times: handle B1 → T8, kind note → task, status none → draft
+- 12-06 16:05 board-write by ly:orch: changed B1 review-cites-missing-test-times: profile none → light
 
 ## area-boot-on-lyt
 
@@ -19,14 +28,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 12:04 board-write by ly:triage: changed F1 typescript-support: triage_skip, because Note F1 is not for now: the operator defers it until Python lands (triage rule: skip a note not for now).
 - 12-06 11:41 board-write by ly:orch: changed F1 typescript-support: depends_on
 - 12-06 11:40 board-write by ly:orch: created F1 typescript-support (note)
-
-## review-cites-missing-test-times
-
-- 12-06 16:06 run-start by ly:DOBBY: started the run's first pass
-- 12-06 16:05 run-start by ly:DOBBY: started the run's first pass
-- 12-06 16:05 board-write by ly:orch: changed T8 review-cites-missing-test-times: released, status draft → none
-- 12-06 16:05 board-write by ly:orch: changed T8 review-cites-missing-test-times: handle B1 → T8, kind note → task, status none → draft
-- 12-06 16:05 board-write by ly:orch: changed B1 review-cites-missing-test-times: profile none → light
 
 ## gate-call-fixed-cost
 
@@ -1100,7 +1101,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## orch-exit-stops-or-relaunches
 
 - 12-05 17:11 landing by ly:DOBBY: orch-exit-stops-or-relaunches: landed as bb45fc229a30
-- 12-05 16:10 settle by ly:orch: decision add: Ctrl+C twice relaunches every orch; the stop button ends a beam, because Ctrl+C twice is too easy to hit for an act that stops a beam's dobby and runs.
 
 ## area-window-placement-off
 
