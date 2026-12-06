@@ -29,6 +29,12 @@ Decision: Item 3 is dropped from this task and filed nowhere: the gate keeps run
 
 Rationale: go vet caches its results, so a repeat costs only 0.14-0.29 s on internal/gatecli; a new per-tier config key and a reinterpretation of every hub's commands costs far more than it saves.
 
+### Added after Discussion (parent, 2026-12-06): No after figures in this task
+
+Decision: Option (c): take no after figures. The change description reports the no-test baseline, the step the change removes (the about 3.0 s lym build) and the tests that show it is skipped on an unchanged tree. Install no branch build and run none against the live hub.
+
+Rationale: Installing the branch's lym is a production change, and a branch build against the live hub writes the hub's config writer file. The task ts-remeasure measures the gate call after this lands.
+
 ## Constraints
 
 ## Auto-mode assumptions
