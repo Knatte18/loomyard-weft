@@ -74,3 +74,20 @@ Reads:
 - `internal/creelcli/cli.go` lines 351-490: postCmd, whose --parent branch sets the request's Fallback
 - `internal/creelcli/cli_test.go` lines 813-853: the post --parent subtest of TestCreelCLI, the model for the module subtest
 - `internal/orchcli/notifyhalt_integration_test.go`: TestNotifyHalt_CarriesTheRunsAutonomy with its beam-orch and module case
+
+## Batch 07-autonomy-forward-file, attempt 1
+
+The comment linter rejects a sentence wrapped over two comment lines and a long comment line; the gate's cold fixer reflowed four of mine, so write one sentence per line.
+`Item.Direct` is `func() error` and `Item.Orch` is `func() (strand string, recorded bool)`; card 9 and card 10 build against these.
+`Item.ID` is `int64`, the creel message id type.
+`instructionOf` returns an `instruction` holding `label`, `verdictStencil` and `kindStencil`; `export_test.go` exposes `WriteForward`, `InstructionOf` and the `Instruction` alias.
+A forward file's instruction frame fills `kind_rules` from the kind stencil and `slug` as an optional marker, through `stencil.FillOptional`; a blank slug renders nothing.
+The stencil family is `contracts/stencils/autonomy/`, and `stencilstore.RelPath` derives it from the name's first token.
+The `autonomy-reply` stencil takes one marker, `author`; the relay card fills it.
+
+Reads:
+- `contracts/stencils/stencils.go` lines 1002-1190: The last stencil vars and the entries registry, where a new stencil's embed variable and row go.
+- `internal/orchcli/notify.go` lines 98-125: StampAutonomy and the notice functions around it.
+- `internal/stencil/stencil.go` lines 17-84: Fill, FillOptional and FillWith, the marker rules for a required and an optional marker.
+- `contracts/stencils/parentdirective_test.go`: The scans over every stencil body: the edit rule restatement, the unbounded ask-the-operator sentence and the opening-stencil markers.
+- `contracts/stencils/engineterms_test.go` lines 28-50: The closed list of Claude-only terms a stencil may not name.

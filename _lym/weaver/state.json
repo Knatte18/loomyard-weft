@@ -1,7 +1,7 @@
 {
   "runGuid": "a59e32af902c73ad9d0e3d452e195696",
   "planRecordsCommit": "f3a32ac33d8c1393edb1339b2bd532569f93478e",
-  "planFingerprint": "c56c53a3d0b35f0d594208dc69ba9f4a5c547ff054886c9732224f66e493a019",
+  "planFingerprint": "c8a39f4737a71ccfcc5321c83dfc1d17abe0597a1884bd99e74a398dcfa60bf5",
   "planFileHashes": {
     "00-overview.md": "7d75edfc830fa16fe576590d26daef0dea38adaf37c946bccd046515003b3b5e",
     "01-autonomy-route-row.md": "dcb2b47c024b41f98c734ae79892ec7457ae7400d79d1d8a21299346fdfd918f",
@@ -10,7 +10,7 @@
     "04-creel-fallback-sweep.md": "eccac076ad0f86ec48531a762b811859e472821702892c828d2801580184be0e",
     "05-orchroute-run-post-rule.md": "110daac503d2815531ef0257765e57f51089fb443cf5bbb39eeeca8877a43016",
     "06-run-post-reroute-callers.md": "ad8bd01f07fedf72b00ab6c6d56bf76fb529b429fa766c4bc74527683dc6b65c",
-    "07-autonomy-forward-file.md": "6f580f64872495370a58b589b5aca7593fe30cdc73f2bbe072ee33a2cb74942a",
+    "07-autonomy-forward-file.md": "6e21f5e2c6a40e627ed75541b63be1c4fe36acb37f6b7dc8d0e34eed182df9de",
     "08-dobby-question-chase-id.md": "dfaac2e44b2fbf870220d55f94a63a5b56e118c9836ac04a21065f2aed421251",
     "09-autonomy-module.md": "9cb19c1f053484878605593df59270117bbf620a1c0debfc05331ac63e863ef4",
     "10-dobby-autonomy-wiring.md": "6643ab37eaa32d6cac471d6a1f7bf9821b3452dfc53abe7ab24c22f4d41740db"
@@ -531,6 +531,36 @@
       "cardShas": [
         "7bc62c96f7905b04110a7f3aa36590e18fe6c073"
       ]
+    },
+    "7": {
+      "slug": "autonomy-forward-file",
+      "cards": [
+        "07-autonomy-forward-file"
+      ],
+      "cardHashes": {
+        "07-autonomy-forward-file": "6e21f5e2c6a40e627ed75541b63be1c4fe36acb37f6b7dc8d0e34eed182df9de"
+      },
+      "startSha": "7bc62c96f7905b04110a7f3aa36590e18fe6c073",
+      "kind": "strand",
+      "spawnedAt": "2026-12-06T16:58:46Z",
+      "begunAt": "2026-12-06T16:58:46Z",
+      "endedAt": "2026-12-06T17:04:04Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "07-autonomy-forward-file",
+        "status": "done",
+        "head_sha": "13a65ae0fc58672cd6a1f33ae5ac9a16d1ffcb8d",
+        "deviations": [
+          "internal/autonomyengine/export_test.go",
+          "internal/autonomyengine/forward.go",
+          "internal/autonomyengine/forward_test.go",
+          "internal/autonomyengine/item.go"
+        ]
+      },
+      "cardShas": [
+        "13a65ae0fc58672cd6a1f33ae5ac9a16d1ffcb8d"
+      ]
     }
   },
   "attempts": [
@@ -583,6 +613,16 @@
       "strandName": "ly:autonomy-core:weaver",
       "outcome": "done",
       "beganAt": "2026-12-06T16:52:53Z"
+    },
+    {
+      "batch": 7,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-core/_lym/weaver/reports/07-autonomy-forward-file-a1.yaml",
+      "strandGuid": "e3eff103d4441dce57f1712d312f139c",
+      "strandName": "ly:autonomy-core:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-06T16:58:46Z"
     }
   ],
   "batchEnds": {
@@ -590,7 +630,8 @@
     "2": "17ced3efa5d128885f104f6d309e68e6d530dcc3",
     "3": "c44b1de208dc7d7e5a02b1ec61db0da8cc927c6b",
     "4": "2bd2a253ccd577c9497002bb6df3e415c08d0e6b",
-    "6": "7bc62c96f7905b04110a7f3aa36590e18fe6c073"
+    "6": "7bc62c96f7905b04110a7f3aa36590e18fe6c073",
+    "7": "13a65ae0fc58672cd6a1f33ae5ac9a16d1ffcb8d"
   },
-  "lastEnd": "7bc62c96f7905b04110a7f3aa36590e18fe6c073"
+  "lastEnd": "13a65ae0fc58672cd6a1f33ae5ac9a16d1ffcb8d"
 }

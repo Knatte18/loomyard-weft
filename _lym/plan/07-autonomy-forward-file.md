@@ -1,26 +1,26 @@
 # Card 7 — autonomy-forward-file
 
 **Create:**
-- `plan:internal/autonomyengine#StampSeparator` -> `const StampSeparator = "; autonomy: "`
-- `plan:internal/autonomyengine#Kind` -> `type Kind string`
-- `plan:internal/autonomyengine#KindQuestion` -> `const KindQuestion Kind = "question"`
-- `plan:internal/autonomyengine#KindRunPost` -> `const KindRunPost Kind = "run-post"`
-- `plan:internal/autonomyengine#KindRunNotice` -> `const KindRunNotice Kind = "run-notice"`
-- `plan:internal/autonomyengine#KindChase` -> `const KindChase Kind = "chase"`
-- `plan:internal/autonomyengine#KindGateHold` -> `const KindGateHold Kind = "gate-hold"`
-- `plan:internal/autonomyengine#KindRunWatch` -> `const KindRunWatch Kind = "run-watch"`
-- `plan:internal/autonomyengine#KindTriage` -> `const KindTriage Kind = "triage"`
-- `plan:internal/autonomyengine#KindIntake` -> `const KindIntake Kind = "intake"`
-- `plan:internal/autonomyengine#KindReport` -> `const KindReport Kind = "report"`
-- `plan:internal/autonomyengine#KindNotice` -> `const KindNotice Kind = "notice"`
-- `plan:internal/autonomyengine#Item` -> `type Item struct`
-- `plan:internal/autonomyengine#rowOf` -> `func rowOf(kind Kind) (stopclass.Action, bool)`
-- `plan:internal/autonomyengine#instructionOf` -> `func instructionOf(kind Kind, verdict stopclass.Verdict, covered bool) instruction`
-- `plan:internal/autonomyengine#instruction` -> `type instruction struct`
-- `plan:internal/autonomyengine#writeForward` -> `func writeForward(stencilsDir string, paths Paths, item Item, in instruction) (string, error)`
-- `plan:internal/autonomyengine#quote` -> `func quote(sender, body string) string`
-- `plan:internal/autonomyengine#stripStamp` -> `func stripStamp(line string) string`
-- `plan:internal/autonomyengine#TestWriteForward_QuotesTheOriginalUnderItsInstruction` -> `func TestWriteForward_QuotesTheOriginalUnderItsInstruction(t *testing.T)`
+- `internal/autonomyengine#StampSeparator`
+- `internal/autonomyengine#Kind`
+- `internal/autonomyengine#KindQuestion`
+- `internal/autonomyengine#KindRunPost`
+- `internal/autonomyengine#KindRunNotice`
+- `internal/autonomyengine#KindChase`
+- `internal/autonomyengine#KindGateHold`
+- `internal/autonomyengine#KindRunWatch`
+- `internal/autonomyengine#KindTriage`
+- `internal/autonomyengine#KindIntake`
+- `internal/autonomyengine#KindReport`
+- `internal/autonomyengine#KindNotice`
+- `internal/autonomyengine#Item`
+- `internal/autonomyengine#rowOf`
+- `internal/autonomyengine#instructionOf`
+- `internal/autonomyengine#instruction`
+- `internal/autonomyengine#writeForward`
+- `internal/autonomyengine#quote`
+- `internal/autonomyengine#stripStamp`
+- `internal/autonomyengine_test#TestWriteForward_QuotesTheOriginalUnderItsInstruction`
 - `contracts/stencils/autonomy/autonomy-verdict-orch.md`
 - `contracts/stencils/autonomy/autonomy-verdict-operator.md`
 - `contracts/stencils/autonomy/autonomy-verdict-held.md`
@@ -36,21 +36,21 @@
 - `contracts/stencils/autonomy/autonomy-kind-report.md`
 - `contracts/stencils/autonomy/autonomy-kind-notice.md`
 - `contracts/stencils/autonomy/autonomy-reply.md`
-- `plan:contracts/stencils#AutonomyVerdictOrch` -> `var AutonomyVerdictOrch []byte`
-- `plan:contracts/stencils#AutonomyVerdictOperator` -> `var AutonomyVerdictOperator []byte`
-- `plan:contracts/stencils#AutonomyVerdictHeld` -> `var AutonomyVerdictHeld []byte`
-- `plan:contracts/stencils#AutonomyVerdictInfo` -> `var AutonomyVerdictInfo []byte`
-- `plan:contracts/stencils#AutonomyKindQuestion` -> `var AutonomyKindQuestion []byte`
-- `plan:contracts/stencils#AutonomyKindRunPost` -> `var AutonomyKindRunPost []byte`
-- `plan:contracts/stencils#AutonomyKindRunNotice` -> `var AutonomyKindRunNotice []byte`
-- `plan:contracts/stencils#AutonomyKindChase` -> `var AutonomyKindChase []byte`
-- `plan:contracts/stencils#AutonomyKindGateHold` -> `var AutonomyKindGateHold []byte`
-- `plan:contracts/stencils#AutonomyKindRunWatch` -> `var AutonomyKindRunWatch []byte`
-- `plan:contracts/stencils#AutonomyKindTriage` -> `var AutonomyKindTriage []byte`
-- `plan:contracts/stencils#AutonomyKindIntake` -> `var AutonomyKindIntake []byte`
-- `plan:contracts/stencils#AutonomyKindReport` -> `var AutonomyKindReport []byte`
-- `plan:contracts/stencils#AutonomyKindNotice` -> `var AutonomyKindNotice []byte`
-- `plan:contracts/stencils#AutonomyReply` -> `var AutonomyReply []byte`
+- `contracts/stencils#AutonomyVerdictOrch`
+- `contracts/stencils#AutonomyVerdictOperator`
+- `contracts/stencils#AutonomyVerdictHeld`
+- `contracts/stencils#AutonomyVerdictInfo`
+- `contracts/stencils#AutonomyKindQuestion`
+- `contracts/stencils#AutonomyKindRunPost`
+- `contracts/stencils#AutonomyKindRunNotice`
+- `contracts/stencils#AutonomyKindChase`
+- `contracts/stencils#AutonomyKindGateHold`
+- `contracts/stencils#AutonomyKindRunWatch`
+- `contracts/stencils#AutonomyKindTriage`
+- `contracts/stencils#AutonomyKindIntake`
+- `contracts/stencils#AutonomyKindReport`
+- `contracts/stencils#AutonomyKindNotice`
+- `contracts/stencils#AutonomyReply`
 
 **Edit:**
 - `contracts/stencils#entries`
