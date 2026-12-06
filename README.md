@@ -30,19 +30,19 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T14 | **The literal scan exempts only code that runs on lym alone; the rest reads the language table**<br>• webster, weaver, gatecli, failuretrace and testcover still assume go.mod<br>• `beam: land_notice on` | [`language-literal-sweep`](design-language-literal-sweep.md) | darn · solid | Darn-Write | neve | `B [2]` | 14h<br>13h | gate, webster, weaver |
+| T14 | **The literal scan exempts only code that runs on lym alone; the rest reads the language table**<br>• webster, weaver, gatecli, failuretrace and testcover still assume go.mod<br>• `beam: land_notice on` | [`language-literal-sweep`](design-language-literal-sweep.md) | darn · solid | Darn-Write | neve | `B [2]` | 14h<br>14h | gate, webster, weaver |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Go-kind literal exemptions still reached on a non-Go hub**<br>• four exempt go-kind sites run without their kind chosen | [`go-kind-literal-reach`](design-go-kind-literal-reach.md) | darn · solid | T14 |  |  | 12h<br>3m | parsers, gate, dotnet |
+| T1 | **Go-kind literal exemptions still reached on a non-Go hub**<br>• four exempt go-kind sites run without their kind chosen | [`go-kind-literal-reach`](design-go-kind-literal-reach.md) | darn · solid | T14 |  |  | 12h<br>4m | parsers, gate, dotnet |
 
 ### Draft (5)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T17 | `draft` **Red-first for the python scoper: the base's code under the head's tests, judged from the JUnit file** | [`python-red-first`](design-python-red-first.md)<br>[Sketch](decision-python-red-first.md) | arras · lean | T14<br>T1 |  |  | 21h<br>3m | gate |
+| T17 | `draft` **Red-first for the python scoper: the base's code under the head's tests, judged from the JUnit file** | [`python-red-first`](design-python-red-first.md)<br>[Sketch](decision-python-red-first.md) | arras · lean | T14<br>T1 |  |  | 21h<br>4m | gate |
 | T18 | `draft` **The python farm toolchain, and a local run for any worktree toolchain the farm does not hold** | [`python-farm-toolchain`](design-python-farm-toolchain.md)<br>[Sketch](decision-python-farm-toolchain.md) | arras · lean | T17 |  |  | 21h<br>15h | farm, gate |
 | T19 | `draft` **A python hub's farm runs: uv.lock dependencies, wheel sends and the python farm language** | [`python-farm-deps`](design-python-farm-deps.md)<br>[Sketch](decision-python-farm-deps.md) | arras · lean | T18 |  |  | 21h<br>15h | farm, gate, docs |
 | T20 | `draft` **docs/python-hub.md and the python lines of docs/gate-farm.md** | [`python-hub-docs`](design-python-hub-docs.md)<br>[Sketch](decision-python-hub-docs.md) | darn · docs | T19 |  |  | 21h<br>15h | docs |
@@ -74,7 +74,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **An area states its inside folders and outside reach in one plain contract** | [`area-contract-show`](design-area-contract-show.md) | darn · light | T5<br>T6 |  |  | 17h<br>3m | cwd, docs |
+| T11 | **An area states its inside folders and outside reach in one plain contract** | [`area-contract-show`](design-area-contract-show.md) | darn · light | T5<br>T6 |  |  | 17h<br>4m | cwd, docs |
 
 ### Enhancements (1)
 
@@ -90,14 +90,14 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **HEDDLE.md shows an entry that reaches several files once, naming each file**<br>• an agents-file entry looks duplicated in the overview | [`heddle-md-entry-once`](design-heddle-md-entry-once.md) | darn · light | starting · Worktree-Create | neve |  | 26m<br>25m | heddle |
+| T12 | **HEDDLE.md shows an entry that reaches several files once, naming each file**<br>• an agents-file entry looks duplicated in the overview | [`heddle-md-entry-once`](design-heddle-md-entry-once.md) | darn · light | starting · Seed-Child | neve |  | 26m<br>26m | heddle |
 | T16 | **The orch role reaches half its start bytes: request pointers only where a run sets the key** | [`orch-role-cut-further`](design-orch-role-cut-further.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 13h<br>13h | orch, heddle |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Decision for area-session-folders: Accept the gap, with no revival-time wrapping. State in docs/overview.md's area paragraph that a strand stored before its hub's area was turned on, or before this change landed, resumes unnarrowed until it is launched afresh.** | [`area-session-fol-ruling-36c58f`](design-area-session-fol-ruling-36c58f.md) | darn · solid | T5 |  |  | 56m<br>3m | docs |
+| T6 | **Decision for area-session-folders: Accept the gap, with no revival-time wrapping. State in docs/overview.md's area paragraph that a strand stored before its hub's area was turned on, or before this change landed, resumes unnarrowed until it is launched afresh.** | [`area-session-fol-ruling-36c58f`](design-area-session-fol-ruling-36c58f.md) | darn · solid | T5 |  |  | 56m<br>4m | docs |
 
 ### Draft (1)
 
@@ -115,6 +115,6 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **lym takes an account usage reading itself when admission needs a fresh one** | [`account-reading-self-taken`](design-account-reading-self-taken.md) |  | 48m<br>48m | claude |
-| E3 |  | **Decision for stale-5h-reading-caps-account: Keep the code: an unrated account with a seven-day reading but no five-hour reading keeps the fallback cap, since the decision's lift rests on a reset five-hour window and such a plan has no five-hour forecast to bound it.** | [`stale-5h-reading-ruling-8d2b15`](design-stale-5h-reading-ruling-8d2b15.md) |  | 35m<br>35m |  |
+| E1 |  | **lym takes an account usage reading itself when admission needs a fresh one** | [`account-reading-self-taken`](design-account-reading-self-taken.md) |  | 49m<br>49m | claude |
+| E3 |  | **Decision for stale-5h-reading-caps-account: Keep the code: an unrated account with a seven-day reading but no five-hour reading keeps the fallback cap, since the decision's lift rests on a reset five-hour window and such a plan has no five-hour forecast to bound it.** | [`stale-5h-reading-ruling-8d2b15`](design-stale-5h-reading-ruling-8d2b15.md) |  | 36m<br>36m |  |
 | E4 |  | **Decision for area-relay-daemon-start: Accept the gap. No seam lets a caller's test run as inside an area, every caller passes the required startCreel argument, and TestEnsureRelay's inside-an-area starter rows stand in for the caller-level test.** | [`area-relay-daemo-ruling-737bd2`](design-area-relay-daemo-ruling-737bd2.md) |  | 3m<br>3m |  |

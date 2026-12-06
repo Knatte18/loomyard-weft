@@ -1,6 +1,6 @@
 # HEDDLE.md shows an entry that reaches several files once, naming each file
 
-`heddle-md-entry-once` · Task · enhancement, heddle · starting · Worktree-Create
+`heddle-md-entry-once` · Task · enhancement, heddle · starting · Seed-Child
 
 ## Seen (operator, 2026-12-06)
 
