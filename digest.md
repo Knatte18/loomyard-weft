@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T13:05:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T13:09:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## python-gate-plans
+
+- 12-06 13:09 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F5: accept the gap; class, parametrized-id and other-module matching in junitNamesTest stay without a recorded JUnit file, since no run agent can run pytest to record one. Round 1's fixer already answered BLOCKING F1, F2, F3 and F4 in commits 74bdbcb83..1473fa2bd; the judge's verdict was CONTINUE, so round 2 re-reviews them.
+- 12-06 12:14 run-start by ly:DOBBY: started the run's first pass
+- 12-06 11:40 board-write by ly:orch: changed T3 python-gate-plans: released, status draft → none
+- 12-06 11:40 board-write by ly:orch: changed T3 python-gate-plans: depends_on
+- 12-06 11:40 board-write by ly:orch: changed T18 python-farm-toolchain: depends_on; created T3 python-gate-plans (task); merged T17 python-red-first into python-gate-plans; merged T21 python-plan-glyphs into python-gate-plans
 
 ## raddle-proposal-checks
 
@@ -61,13 +69,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 10:54 run-start by ly:DOBBY: started the run's first pass
 - 12-05 20:24 board-write by ly:orch: changed T2 area-switch-ease: released, status draft → none
 - 12-05 20:24 board-write by ly:orch: created T2 area-switch-ease (task); merged F1 beam-start-boots-area into area-switch-ease; merged E7 area-config-from-host into area-switch-ease; merged E12 area-enabled-swi-ruling-e75a71 into area-switch-ease
-
-## python-gate-plans
-
-- 12-06 12:14 run-start by ly:DOBBY: started the run's first pass
-- 12-06 11:40 board-write by ly:orch: changed T3 python-gate-plans: released, status draft → none
-- 12-06 11:40 board-write by ly:orch: changed T3 python-gate-plans: depends_on
-- 12-06 11:40 board-write by ly:orch: changed T18 python-farm-toolchain: depends_on; created T3 python-gate-plans (task); merged T17 python-red-first into python-gate-plans; merged T21 python-plan-glyphs into python-gate-plans
 
 ## F1 typescript-support
 
@@ -732,9 +733,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 17:23 settle by ly:orch: decision add: No test seam, because Building a seam between a stat and a lock adds a test-only hook for one race; the operator prefers few broad tests over a seam per corner (2026-12-01), as for areacli-testarea-landing-flake.
 - 12-05 17:01 run-start by ly:DOBBY: started the run's first pass
 - 12-05 13:13 board-write by ly:orch: changed T23 gateslot-kwinplace-landing-flake: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
-- 12-05 13:07 board-write by ly:orch: changed T23 gateslot-kwinplace-landing-flake: released, status draft → none, because dobby triage at full: release the darn task made from triaged notes (settlement table, darn-from-triage row)
-- 12-05 13:07 board-write by ly:orch: changed T23 gateslot-kwinplace-landing-flake: profile none → light, because role-triage full: a single-note task takes profile light
-- 12-05 13:07 board-write by ly:orch: changed T23 gateslot-kwinplace-landing-flake: depends_on, handle B4 → T23, kind note → task, status none → draft, because dobby triage at full: due note B4 becomes a darn task; depends_on names the running and released gate tasks
 
 ## area-access-probes
 
@@ -809,9 +807,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:34 settle by ly:orch: decision add: No test seam: the TestArea hangup race is a scheduling race inside the test, because The child dies of the pane's hangup only when it has not yet passed setsid(), which depends on scheduling; the writer reproduced it on base in local tier2 runs.
 - 12-05 16:18 run-start by ly:DOBBY: started the run's first pass
 - 12-05 13:13 board-write by ly:orch: changed T22 areacli-testarea-landing-flake: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
-- 12-05 13:07 board-write by ly:orch: changed T22 areacli-testarea-landing-flake: released, status draft → none, because dobby triage at full: release the darn task made from triaged notes (settlement table, darn-from-triage row)
-- 12-05 13:07 board-write by ly:orch: changed T22 areacli-testarea-landing-flake: profile none → light, because role-triage full: a single-note task takes profile light
-- 12-05 13:07 board-write by ly:orch: changed T22 areacli-testarea-landing-flake: depends_on, handle B3 → T22, kind note → task, status none → draft, because dobby triage at full: due note B3 becomes a darn task; depends_on names the running and released gate tasks
 
 ## F1 farm-wake-on-lan
 
@@ -873,10 +868,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:20 landing by ly:DOBBY: farm-rerun-void-skips-build: landed as 700ce25f2087
 - 12-05 15:12 run-start by ly:DOBBY: started the run's first pass
 - 12-05 13:13 board-write by ly:orch: changed T3 farm-rerun-void-skips-build: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
-- 12-05 13:07 board-write by ly:orch: changed T3 farm-rerun-void-skips-build: released, status draft → none, because dobby triage at full: release the darn task made from triaged notes (settlement table, darn-from-triage row)
-- 12-05 13:07 board-write by ly:orch: changed T3 farm-rerun-void-skips-build: profile none → solid, because role-triage full: a bundle of two notes takes profile solid
-- 12-05 13:07 board-write by ly:orch: changed T3 farm-rerun-void-skips-build: depends_on, handle B5 → T3, kind note → task, status none → draft, because dobby triage at full: bundle of B5 and B6 becomes a darn task; depends_on names the running and released gate and farm tasks
-- 12-05 13:07 board-write by ly:orch: changed B5 farm-rerun-void-skips-build: body, labels, title; merged B6 farm-hubs-slots-replace-server into farm-rerun-void-skips-build, because dobby triage at full: bundle B5 farm-rerun-void-skips-build and B6 farm-hubs-slots-replace-server, both in the gate farm code (role-triage, full)
 
 ## farm-rootmode-uidmap-refused
 
@@ -1124,10 +1115,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 13:12 landing by ly:DOBBY: python-scoper: landed as 29a4921422ed
 
-## full-digest-skip
-
-- 12-05 13:08 landing by ly:DOBBY: full-digest-skip: landed as 0aed03fdf0d9
-
 ## Events with no entry
 
 - 12-06 12:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `typescript-support`; notes waiting: `area-session-daemon-domain`, `area-switch-ease-ruling-4ae4b2`; notes gone: none, because E2 and E3 touch different packages (hub daemons versus the area config verb), so each is a group of one, and neither is due, so both wait for a later line. F1 is skipped: the operator defers it until Python lands.
@@ -1178,5 +1165,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:52 board-write by operator: changed T10 full-landing-rerun: depends_on; changed T11 full-piecer: depends_on; changed T25 finalize-uncommitted-leftover: depends_on; removed T9 full-tackler-arbiter
 - 12-05 13:28 board-write by operator: changed T9 full-tackler-arbiter: depends_on; removed T6 full-arbiter-rulings
 - 12-05 13:11 board-write by operator: changed T22 areacli-testarea-landing-flake: depends_on; changed T23 gateslot-kwinplace-landing-flake: depends_on; changed T3 farm-rerun-void-skips-build: depends_on; changed T15 pytest-counter: depends_on; removed T1 area-account-dir-trial; removed T14 python-scoper
-- 12-05 13:08 board-write by operator: changed T11 full-piecer: depends_on; removed T5 full-digest-skip
 
