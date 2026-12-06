@@ -1984,3 +1984,4 @@
 {"time":"2026-12-06T11:18:17.720946525Z","id":"07686e2c760e72ec","machine":"neve","actor":"ly:DOBBY","slug":"area-web-hook-log","kind":"halt","what":"read halt Code-Bouncer/20261206T111737.767644834Z-1 at Code-Bouncer: class budget-escalation, settle orch","why":"","class":"hand-back","beam":"loomyard","delivery":"wake"}
 {"time":"2026-12-06T11:18:54.363149749Z","id":"88536f7f931bc739","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.autonomy changed in the local layer; its value is not recorded","why":""}
 {"time":"2026-12-06T11:18:54.749970201Z","id":"e30147c67ff97490","machine":"neve","actor":"ly:orch","slug":"area-web-hook-log","kind":"settle","what":"circling accept: Code-Bouncer round 1","why":""}
+{"time":"2026-12-06T11:18:55.974963254Z","id":"f8b8baadc9fd8a19","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.autonomy changed in the local layer; its value is not recorded","why":""}
