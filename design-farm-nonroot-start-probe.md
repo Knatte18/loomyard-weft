@@ -1,6 +1,6 @@
 # A non-root farm server fails its start probe with EPERM
 
-`farm-nonroot-start-probe` · Task · bug, farm · running · Code-Burler-Fix
+`farm-nonroot-start-probe` · Task · bug, farm · running · Code-Bouncer
 
 ## Seen (2026-12-06, septim)
 
