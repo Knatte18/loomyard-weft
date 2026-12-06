@@ -1,6 +1,6 @@
 # Fast tests for internal/reedengine and internal/reedcli
 
-`ts-reed` · Task · enhancement, reed · starting · Worktree-Create
+`ts-reed` · Task · enhancement, reed · running · Darn-Write
 
 ## Package
 
