@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T18:09:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T18:09:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T8 area-claude-first-boot
 
+- 12-06 18:09 board-write by ly:orch: changed T8 area-claude-first-boot: released, status draft → none
 - 12-06 18:09 board-write by ly:orch: created T8 area-claude-first-boot (task)
 
 ## darn-write-no-test-tier
