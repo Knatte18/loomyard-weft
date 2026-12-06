@@ -30,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Python on the farm and in the gate, checked against real pytest output**<br>• Tier1 python farm round-trip test plus real pytest JUnit recordings for junitNamesTest | [`python-real-pytest`](design-python-real-pytest.md) | darn · solid | T18 |  |  | 3h<br>49m | farm, gate |
+| T2 | **Python on the farm and in the gate, checked against real pytest output**<br>• Tier1 python farm round-trip test plus real pytest JUnit recordings for junitNamesTest | [`python-real-pytest`](design-python-real-pytest.md) | darn · solid | T18 |  |  | 3h<br>50m | farm, gate |
 
 ## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (5)
 
@@ -74,7 +74,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Fast tests for internal/gatecli** | [`ts-gatecli`](design-ts-gatecli.md) | darn · solid | T2 |  |  | 2h<br>49m | gate, farm |
+| T7 | **Fast tests for internal/gatecli** | [`ts-gatecli`](design-ts-gatecli.md) | darn · solid | T2 |  |  | 2h<br>50m | gate, farm |
 
 ### Layer C (1)
 
@@ -90,7 +90,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Area hub boots a beam: lym s from host, Claude and ssh grants** | [`area-boot-on-lyt`](design-area-boot-on-lyt.md) | darn · solid | starting · Worktree-Create | neve |  | 1m<br>0m | cli, reed, claude, git, process, docs |
+| T11 | **Area hub boots a beam: lym s from host, Claude and ssh grants** | [`area-boot-on-lyt`](design-area-boot-on-lyt.md) | darn · solid | starting · Seed-Child | neve |  | 1m<br>0m | cli, reed, claude, git, process, docs |
 
 ### Research (1)
 
