@@ -1,0 +1,21 @@
+{
+  "verdict": "resume",
+  "reason": "Round 2 escalated at cause decision over one decision finding, F1 (MEDIUM, ledger key\nfarm-roundtrip-test-never-passed): the tier1 farm round-trip test has not run green in\nits committed form. The round's one BLOCKING finding, F2 (no tier0 reader test for\nclass-parametrized.xml), was fixed in 5356f5d66. The verifier closed it, the ledger\nmarks it resolved, and the step log reports open=[]. The escalation reads live_red: false\nand unreadable: false, so the accept is not held.\nI ruled F1 as option (b), accepting the test as landed. Its gate run 20261206T165349Z\npassed on the form c79f57a57 left. `git diff c79f57a57 HEAD` on\nfarmpython_integration_linux_test.go shows two changes. One is requireManagedPython's\nerror branch: it now skips only on uv's \"No interpreter found\" and fails on any other\nerror, and it captures stderr. The other is a len(records)==0 guard after an exit-1 call.\nA passing run takes neither path. The rest of the test is unchanged, and the board\nentry's 4-run measurement cap was already spent by round 1.\nThe ruling leaves the fixer no work. The remaining Describe row rewrites the change\ndescription from the diff as it stands. After an accept it lists each round-2 finding\nas a manual check, which replaces the stale Verification text the finding names.\nBelow the hard cap with no open BLOCKING entry and a green gate, so I accepted.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept python-real-pytest --why \"Arbiter ruling F1: option (b), accept the farm round-trip test as landed. It passed in gate run 20261206T165349Z, and the diff since c79f57a57 changes only requireManagedPython's skip/fatal branch and an added len(records)==0 guard, paths a passing run never takes. No fixer work: the Describe row rewrites the change description from the diff as it stands and lists F1 as a manual check. F2 (BLOCKING) was closed by 5356f5d66 and confirmed by the verifier; the ledger holds no open BLOCKING entry and the live gate is not red.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/python-real-pytest/_lym/shed/python-real-pytest/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/python-real-pytest/_lym/shed/python-real-pytest/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step python-real-pytest --until-stop --arbiter-attempt 2",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Accept the farm round-trip test as landed (option b). It passed in run 20261206T165349Z, and later commits change only its uv-error skip/fatal branch and its no-record guard. The change description should state that passing run and that the test skips without uv on PATH.",
+      "follow_up": "The orch may grant one foreground run of `lym gate test --tier 1 ./internal/gatecli -- -run TestFarmRunOfAPythonFixtureReadsTheJUnitFileTheFarmReturns`, from an environment whose PATH holds uv, to see the committed form pass."
+    }
+  ]
+}
