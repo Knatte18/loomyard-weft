@@ -1936,3 +1936,4 @@
 {"time":"2026-12-06T10:08:13.998972809Z","id":"a41a7d6fc0dbcb63","machine":"neve","actor":"operator","kind":"board-write","what":"changed T12 heddle-md-entry-once: depends_on; removed T7 heddle-shipped-tighten","why":""}
 {"time":"2026-12-06T10:08:16.470217184Z","id":"a65acc7dd898afdf","machine":"neve","actor":"ly:DOBBY","slug":"heddle-shipped-tighten","kind":"landing","what":"heddle-shipped-tighten: landed as 097c6409c9e3","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-06T10:12:29.611014864Z","id":"d913d8416e8fd1ac","machine":"neve","actor":"ly:orch","handle":"E3","slug":"stale-5h-reading-ruling-8d2b15","kind":"board-write","what":"removed E3 stale-5h-reading-ruling-8d2b15","why":""}
+{"time":"2026-12-06T10:13:54.324924249Z","id":"e31b4d598789e483","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.max_runs changed in the local layer; its value is not recorded","why":""}
