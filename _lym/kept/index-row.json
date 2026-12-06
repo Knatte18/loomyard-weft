@@ -1,0 +1,17 @@
+{
+  "slug": "orch-resume-carryover",
+  "handle": "T10",
+  "title": "A resumed orch gets every old operator instruction carried over again",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8e6eae2a500b515c0ebb2a1afe808da8e7944c77",
+  "landing_time": "2026-12-06T16:37:03Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
