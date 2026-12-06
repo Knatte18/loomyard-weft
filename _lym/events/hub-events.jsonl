@@ -1977,3 +1977,4 @@
 {"time":"2026-12-06T11:09:05.312193493Z","id":"b26ec75b7f51a443","machine":"neve","actor":"ly:orch","handle":"T21","slug":"python-plan-glyphs","kind":"board-write","what":"changed T21 python-plan-glyphs: released, status draft → none","why":""}
 {"time":"2026-12-06T11:11:53.134785511Z","id":"b3262d8004060e28","machine":"neve","actor":"ly:DOBBY","slug":"area-session-fol-ruling-36c58f","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-06T11:11:58.528981368Z","id":"198e21ed8cbdc275","machine":"neve","actor":"operator","handle":"T3","slug":"farm-nonroot-start-probe","kind":"board-write","what":"removed T3 farm-nonroot-start-probe","why":""}
+{"time":"2026-12-06T11:12:02.613882474Z","id":"494b32202e25fa46","machine":"neve","actor":"ly:DOBBY","slug":"farm-nonroot-start-probe","kind":"landing","what":"farm-nonroot-start-probe: landed as 9a08616735e1","why":"","class":"landing","beam":"loomyard","delivery":"batched"}

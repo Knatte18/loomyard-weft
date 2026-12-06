@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T11:11:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T11:12:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T3 farm-nonroot-start-probe
+## farm-nonroot-start-probe
 
+- 12-06 11:12 landing by ly:DOBBY: farm-nonroot-start-probe: landed as 9a08616735e1
 - 12-06 11:11 board-write by operator: removed T3 farm-nonroot-start-probe
 - 12-06 10:48 settle by ly:orch: decision add: No test seam, because septim is offline, so its facts cannot be read now; the entry's guessed cause does not hold, and the real cause needs the lost first error.
 - 12-06 10:38 run-start by ly:DOBBY: started the run's first pass
