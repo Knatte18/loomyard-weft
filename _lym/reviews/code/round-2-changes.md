@@ -1,0 +1,4 @@
+internal/battencli/dobbyruns_integration_test.go
+internal/battencli/hubslots_test.go
+internal/battencli/hubtemplates_integration_test.go
+internal/battencli/teardownpush_integration_test.go

@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "bc7e59feb3504672c156fc8d51586764c307bfb3",
+  "added_decisions": [
+    {
+      "title": "Before and after measurement calls granted",
+      "digest": "96998faf0416b8ed5e48244e7e84bdf38275875e9644f2b668cedfb2126ae5f9"
+    },
+    {
+      "title": "Two more tier1 measurement calls",
+      "digest": "1ff91e275c81b44523222c1873dcde9ca778f6d4fec75ceb1dc6c8bd2db6058c"
+    }
+  ]
+}
