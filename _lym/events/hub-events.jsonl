@@ -2074,3 +2074,4 @@
 {"time":"2026-12-06T13:49:24.376622369Z","id":"108abe3ac3efe498","machine":"neve","actor":"ly:orch","handle":"F2","slug":"python-farm-roundtrip-test","kind":"board-write","what":"created F2 python-farm-roundtrip-test (note)","why":""}
 {"time":"2026-12-06T13:49:25.555650172Z","id":"59b978cf3b41dc57","machine":"neve","actor":"ly:orch","handle":"F2","slug":"python-farm-roundtrip-test","kind":"board-write","what":"changed F2 python-farm-roundtrip-test: depends_on","why":""}
 {"time":"2026-12-06T13:50:26.925423916Z","id":"ced89732f29d3ca9","machine":"neve","actor":"ly:orch","handle":"T4","slug":"farm-setup-no-logon-task","kind":"board-write","what":"created T4 farm-setup-no-logon-task (task)","why":""}
+{"time":"2026-12-06T13:50:27.87174454Z","id":"c18727c34641de46","machine":"neve","actor":"ly:orch","handle":"T4","slug":"farm-setup-no-logon-task","kind":"board-write","what":"changed T4 farm-setup-no-logon-task: released, status draft → none","why":""}
