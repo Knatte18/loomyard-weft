@@ -1,6 +1,6 @@
 # Fast tests for internal/hubreconcile
 
-`ts-hubreconcile` · Task · enhancement, reconcile · starting · Seed-Child
+`ts-hubreconcile` · Task · enhancement, reconcile · starting · Open-IDE
 
 ## Package
 
