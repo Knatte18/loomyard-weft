@@ -1,14 +1,31 @@
 {
-  "current_producer": "Discussion-Write",
+  "current_producer": "Discussion-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Discussion-Write",
-    "last": "",
+    "now": "Discussion-Bouncer",
+    "last": "Discussion-Write → done",
     "wait": ""
   },
-  "history": [],
+  "history": [
+    {
+      "producer": "Discussion-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/autonomy-module/_lym/discussion/decision-record.md",
+      "at": "2026-12-06T14:00:58Z",
+      "started_at": "2026-12-06T13:48:16Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "discussion",
+          "kind": "gate",
+          "start": "2026-12-06T14:00:23.757727607Z",
+          "end": "2026-12-06T14:00:55.835585673Z"
+        }
+      ]
+    }
+  ],
   "product": {
     "slug": "autonomy-module",
     "parent": "main",
