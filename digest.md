@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T17:18:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T17:18:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E1 python-real-pyte-ruling-cfc173
+
+- 12-06 17:18 board-write by ly:orch: removed E1 python-real-pyte-ruling-cfc173
+- 12-06 17:04 board-write by operator: created E1 python-real-pyte-ruling-cfc173 (note)
 
 ## gate-cost-post-landing-measure
 
@@ -44,10 +49,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E2 python-real-pyte-ruling-fcd189
 
 - 12-06 17:12 board-write by operator: created E2 python-real-pyte-ruling-fcd189 (note)
-
-## E1 python-real-pyte-ruling-cfc173
-
-- 12-06 17:04 board-write by operator: created E1 python-real-pyte-ruling-cfc173 (note)
 
 ## E1 area-boot-on-lyt-ruling-d6c452
 
