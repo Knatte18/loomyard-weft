@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T16:45:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T16:49:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 autonomy-answerer
+
+- 12-06 16:49 board-write by ly:orch: changed T6 autonomy-answerer: body, labels, profile light → solid, record_body_sha256, title; replaced the decision record of T6 autonomy-answerer
+- 12-06 15:35 board-write by ly:orch: changed T6 autonomy-answerer: released, status draft → none
 
 ## area-boot-on-lyt
 
@@ -216,10 +221,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 15:35 board-write by ly:orch: changed T9 autonomy-orch-prompt: released, status draft → none
 
-## T6 autonomy-answerer
-
-- 12-06 15:35 board-write by ly:orch: changed T6 autonomy-answerer: released, status draft → none
-
 ## ts-configsync
 
 - 12-06 15:33 landing by ly:DOBBY: ts-configsync: landed as bb218d079e33
@@ -431,7 +432,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:33 board-write by ly:orch: changed T11 area-contract-show: handle F7 → T11, kind note → task, status none → draft
 - 12-05 19:33 board-write by ly:orch: changed F7 area-contract-show: body, triage_skip
 - 12-05 17:07 board-write by ly:orch: changed F7 area-contract-show: triage_skip, because triage line #6049: closed-area design notes stay notes
-- 12-05 16:46 board-write by ly:orch: created F7 area-contract-show (note)
 
 ## web-log-file-path-dead
 
@@ -492,7 +492,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: handle F5 → T10, kind note → task, status none → draft
 - 12-05 19:32 board-write by ly:orch: changed F5 area-web-hook-log: body, triage_skip
 - 12-05 17:07 board-write by ly:orch: changed F5 area-web-hook-log: triage_skip, because triage line #6049: closed-area design notes stay notes
-- 12-05 16:46 board-write by ly:orch: created F5 area-web-hook-log (note)
 
 ## area-session-fol-ruling-36c58f
 
@@ -612,7 +611,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 09:28 run-start by ly:DOBBY: started the run's first pass
 - 12-05 19:33 board-write by ly:orch: changed T8 area-relay-daemon-start: released, status draft → none
 - 12-05 19:33 board-write by ly:orch: changed T8 area-relay-daemon-start: depends_on
-- 12-05 16:46 board-write by ly:orch: changed T8 area-relay-daemon-start: status none → draft
 
 ## orch-role-cut-further
 
@@ -648,7 +646,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:33 board-write by ly:orch: changed T5 area-session-folders: handle F3 → T5, kind note → task, status none → draft
 - 12-05 19:32 board-write by ly:orch: changed F3 area-session-folders: body, triage_skip
 - 12-05 17:07 board-write by ly:orch: changed F3 area-session-folders: triage_skip, because triage line #6049: closed-area design notes stay notes
-- 12-05 16:46 board-write by ly:orch: created F3 area-session-folders (note)
 
 ## E3 stale-5h-reading-ruling-8d2b15
 
@@ -931,7 +928,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:34 board-write by ly:orch: changed P7 closed-area: body
 - 12-05 18:04 board-write by ly:orch: changed P7 closed-area: body, because operator 2026-12-05: with or without an area per hub, the choice easy and its build open, in time all of lym inside Landlock
 - 12-05 17:59 board-write by ly:orch: changed P7 closed-area: body, because board tidy 20261205T175408Z: area-access-probes landed; body no longer words it as the run to come
-- 12-05 16:46 board-write by ly:orch: changed P7 closed-area: body
 
 ## farmserve-update-grant-flake
 
@@ -948,13 +944,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 19:33 board-write by ly:orch: removed F6 area-web-per-role
 - 12-05 17:07 board-write by ly:orch: changed F6 area-web-per-role: triage_skip, because triage line #6049: closed-area design notes stay notes
-- 12-05 16:46 board-write by ly:orch: created F6 area-web-per-role (note)
 
 ## F4 area-net-proxy-exit
 
 - 12-05 19:33 board-write by ly:orch: removed F4 area-net-proxy-exit
 - 12-05 17:07 board-write by ly:orch: changed F4 area-net-proxy-exit: triage_skip, because triage line #6049: closed-area design notes stay notes
-- 12-05 16:46 board-write by ly:orch: created F4 area-net-proxy-exit (note)
 
 ## glossary-trim
 
@@ -1084,9 +1078,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## area-access-probes
 
 - 12-05 17:44 landing by ly:DOBBY: area-access-probes: landed as bbfccc5a610b
-- 12-05 16:46 run-start by ly:DOBBY: started the run's first pass
-- 12-05 16:46 board-write by ly:orch: changed T1 area-access-probes: released, status draft → none
-- 12-05 16:46 board-write by ly:orch: created T1 area-access-probes (task)
 
 ## full-knock-off
 
@@ -1122,10 +1113,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F1 farm-wake-on-lan
 
 - 12-05 17:01 board-write by ly:orch: removed F1 farm-wake-on-lan, because operator 2026-12-05: septim is trusted to stay awake; no wake needed
-
-## T1 area-access-design
-
-- 12-05 16:46 board-write by ly:orch: removed T1 area-access-design
 
 ## Events with no entry
 
