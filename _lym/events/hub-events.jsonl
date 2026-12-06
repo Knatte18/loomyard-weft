@@ -2184,3 +2184,4 @@
 {"time":"2026-12-06T15:01:54.477003217Z","id":"8b3050915691aac9","machine":"neve","actor":"operator","handle":"E2","slug":"ts-battencli-ruling-294d31","kind":"board-write","what":"created E2 ts-battencli-ruling-294d31 (note)","why":""}
 {"time":"2026-12-06T15:01:54.611850631Z","id":"e841e5211dbdcebf","machine":"neve","actor":"arbiter","slug":"ts-battencli","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-06T15:04:44.371933475Z","id":"be150a9ad50916fc","machine":"neve","actor":"ly:DOBBY","slug":"ts-configsync","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-06T15:05:03.384933475Z","id":"ecf8374675cda33a","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 6 batched events to the orch: 9f9f87132a2d95b0, 46903b1d551d8c72, d7c878a2c31174a7, b0b61c512d1a4cda, bf9a5434f8115199, e8decef12f0ee1c9","why":""}
