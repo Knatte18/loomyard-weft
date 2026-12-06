@@ -1,6 +1,6 @@
 # Python plans: quarry v0.5.0's Python glyphs in plan checks, citations and card scope
 
-`python-plan-glyphs` · Task · feature, quarry, parsers, gate, docs · draft
+`python-plan-glyphs` · Task · feature, quarry, parsers, gate, docs
 
 Decision record: [Sketch](decision-python-plan-glyphs.md)
 
