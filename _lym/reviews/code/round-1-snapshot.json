@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "eaac51be02a061a033653fc358f0dd640562e0ba",
+  "added_decisions": [
+    {
+      "title": "Drop item 3, the repeated go vet",
+      "digest": "8163ffa8822905c823ea077b92257d7e7fd1b515a38cd28c5e9d7786d35c87a7"
+    },
+    {
+      "title": "No after figures in this task",
+      "digest": "69d540128ac1d18953a89c3ff61251b93d68f8c548965ec6647e078709023425"
+    }
+  ]
+}
