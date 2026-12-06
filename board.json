@@ -315,6 +315,24 @@
       "created": "2026-12-06T11:40:58Z",
       "revised": "2026-12-06T11:41:00Z",
       "triage_skip": "triage agent 2026-12-06: the operator wants it later, once Python is done, and it depends on python-farm."
+    },
+    {
+      "id": 2425,
+      "handle": "B1",
+      "slug": "web-log-file-path-dead",
+      "title": "Remove or call hubevents.WebLogFilePath: no main reaches it",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "logger"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (cmd/lym/testonlycode_linux_test.go:98) names dead code:\n\n`internal/hubevents/event.go:126:6: internal/hubevents.WebLogFilePath is reached by no main package of the module`\n\nOnly tests call it (internal/hubevents/hubevents_test.go, internal/shuttlecli/hookweb_test.go).\nIt came with `area-web-hook-log` (fefb80ffb).\nRemove the function with the tests that test only it, move it into a _test.go file, or give it its first production caller.",
+      "created": "2026-12-06T12:19:38Z",
+      "revised": "2026-12-06T12:19:38Z"
     }
   ],
   "prime_owner": "neve",
