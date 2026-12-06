@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T11:04:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T11:04:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 area-relay-daemo-ruling-737bd2
+
+- 12-06 11:04 board-write by ly:triage: changed E4 area-relay-daemo-ruling-737bd2: triage_skip, because Note area-relay-daemo-ruling-737bd2 records a closed ruling with no work; skip rule: not for now.
+- 12-06 10:04 board-write by operator: created E4 area-relay-daemo-ruling-737bd2 (note)
 
 ## language-literal-sweep
 
@@ -124,10 +129,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 09:37 run-start by ly:DOBBY: started the run's first pass
 - 12-06 09:37 board-write by ly:orch: changed T7 heddle-shipped-tighten: released, status draft → none
 - 12-06 09:37 board-write by ly:orch: created T7 heddle-shipped-tighten (task)
-
-## E4 area-relay-daemo-ruling-737bd2
-
-- 12-06 10:04 board-write by operator: created E4 area-relay-daemo-ruling-737bd2 (note)
 
 ## T6 area-session-fol-ruling-36c58f
 
