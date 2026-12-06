@@ -1,6 +1,6 @@
 # Fast fabriccli tests: verb decisions at tier0, fewer hubs at tier1
 
-`internal/fabriccli`'s tier1 run took 35 to 55 s, most of it in scenarios that built a hub, a pair or a clone per step,
+`internal/fabriccli`'s tier1 run (the tests that build a real hub, selected by `tiergate.Require(t, 1)`) took 35 to 55 s, most of it in scenarios that built a hub, a pair or a clone per step,
 and in a worktree-seam test that runs alone before every parallel test starts.
 This change moves the command layer's own decisions into code that needs no git, tests them as tier0 table rows,
 and cuts the tier1 scenarios to the steps only a real hub shows, sharing one hub, pair or clone across them.
@@ -14,10 +14,11 @@ and cuts the tier1 scenarios to the steps only a real hub shows, sharing one hub
 - The merge verbs print through `writeMergeEnvelope`, which returns the exit code instead of setting it on the command,
   and merge-in asks `mergeInChecksInFlight` whether to read the implementer's state.
   `setMergeExit` is gone.
+- `docs/research` records on the test-time study and its index that `internal/fabriccli`'s tier1 scenarios were cut.
 
 ## Tests
 
-New tier0 tests in `verbdecisions_test.go`:
+New tier0 tests (no git, no hub) in `verbdecisions_test.go`:
 
 - `TestReconcileReport`: a heal from the prime, a board started from the template and its warning,
   a skipped heal, a rejected board commit, a rejected board push, and a failed pair over a failed heal.
@@ -26,34 +27,39 @@ New tier0 tests in `verbdecisions_test.go`:
   with which of them check for a run in flight.
 - `TestWebsterInFlightWarnings`: merge-in's warning over real Webster and Weaver state files in a temp directory,
   including the `arras.implementer` fallback beside a corrupt Webster state.
-  These replace six merge-in calls over a real hub.
+  These replace merge-in calls over a real hub.
 - `TestCloneDestination`: the hub directory with no `--into`, an absolute one and a relative one,
   replacing a second full clone.
 
 Tier1 changes:
 
-- `TestCommand_CloneAndReconcileOverAClonedHub` keeps one clone and one reconcile.
-  That reconcile now also checks a board key the template lacks is kept, which was a reconcile of its own,
+- `TestCommand_CloneAndReconcileOverAClonedHub` keeps one clone and one reconcile over its hub.
+  That reconcile also checks a board key the template lacks is kept, which was a reconcile of its own,
   and the clone checks a healthy clone's empty `seam_warning`.
+  It keeps two reconcile failures the tier0 rows cannot show end to end:
+  a rejected board push fails the verb with a non-zero exit and the envelope kept,
+  and a skipped heal names the failed fetch in `hub_config_detail` before a strict config load fails.
 - `TestCommand_HubMutationScenario` pushes and unwires one task pair instead of adding and removing two.
   It drops its reconcile steps, which the tier0 rows and `internal/configsync`'s seeding tests cover.
+  Merge-in's in-flight warning reaching the envelope is pinned in the merge scenario.
 - `TestCommand_AdoptRemoteWeftScenario` switches one checkout pair through every checkout step instead of adding four.
 - `TestCommand_MergeScenario` runs one two-path conflict flow.
   It covers merge-in, status, a refused conclusion, merge-stage with a duplicate and with a non-conflicted path,
   and the conclusion with `-m`.
   Abort, up-to-date, squash and self-abort keep a step each, and squash and self-abort share one target pair.
-- `TestCommand_PullHub` replaces two hub pull tests: one hub, one beam and one second clone,
+- The hub pull tests share one hub and one second clone,
   through a released wait, a dirty prime and a cancelled wait.
 - The weft-sibling refusal moves into `TestCommand_Anchor`'s moved pair, so no test builds a `backend` hub template.
 - `TestWorktreeSeam_CloneAndPullVerbs` drops its engine-level pull, one `CloneAndWire` and its healthy clone.
   It checks the seam's log warning on the verb's own pull, and the made-before-walk order on the failing clone.
 
-The package holds 38 test functions, against 36 before, and 243 hub and git builder calls, against 263.
-
 ## Times
 
-Each run is the package's tests at one tier with `-count=1 -v`, on this machine, one at a time.
+Each run is the package's tests at one tier with `-count=1 -v` on one machine, one at a time.
 The package time is the `ok` line. The machine was shared with other runs, so the load varied between runs.
+The after runs were taken at `e5c18ad09`, before three tier1 assertions were added to the clone and merge scenarios
+(the skipped-heal detail, the rejected-push exit and merge-in's warning in the envelope);
+no run was repeated on the final commit.
 
 | Side | Commit | Tier | Package time | Wall | Load (1 min) at start |
 |---|---|---|---|---|---|
@@ -66,11 +72,7 @@ The package time is the `ok` line. The machine was shared with other runs, so th
 | After | `e5c18ad09` | tier0 | 0.09 s | 1.0 s | 15.6 |
 | After | `e5c18ad09` | tier0 | 0.07 s | 0.8 s | 15.6 |
 
-A check run of tier1 at `d7067e46a`, before the healthy clone left the worktree-seam test, took 52.4 s at a load of about 20 to 24;
-the tests that run alone took about 35 s of it, the worktree-seam test 17.6 s.
-The 15 s target is met by one after run and missed by the other.
-The longest tests now are the adopt, hub pull, add-and-reconcile, clone and merge scenarios,
-4 to 5 s each in the fast run and 17 to 22 s in the slow one.
+The 15 s tier1 target is met by one after run and missed by the other, and the load differs between the two.
 
 ## Design decisions
 
@@ -88,6 +90,15 @@ The longest tests now are the adopt, hub pull, add-and-reconcile, clone and merg
 - **The serial tests stay serial.**
   The remove scenario sets `FABRIC_SKIP_PUSH` and installs the board replay for the process,
   so it still runs before the parallel tests; splitting it was left out.
+
+## To check by hand
+
+- Run the package's tier1 tests twice on the final commit with `-count=1 -v`, with no other load on the machine,
+  and compare the package time with the table above.
+- `internal/fabriccli/cli_test.go`, the clone test's reconcile steps: the rejected-push exit and the skipped-heal detail
+  are not in the timings above.
+- `internal/fabriccli/mergescenario_integration_test.go`: the merge-in in-flight warning reaching the envelope
+  is not in the timings above either.
 
 ## Merge danger
 
