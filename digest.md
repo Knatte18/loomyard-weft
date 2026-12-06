@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T10:29:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T10:38:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-nonroot-start-probe
+
+- 12-06 10:38 run-start by ly:DOBBY: started the run's first pass
+- 12-06 10:25 board-write by ly:orch: changed T3 farm-nonroot-start-probe: released
+- 12-06 10:25 board-write by ly:orch: changed T3 farm-nonroot-start-probe: released, status draft → none
+- 12-06 10:25 board-write by ly:orch: created T3 farm-nonroot-start-probe (task)
 
 ## T4 test-time-remeasure
 
@@ -24,12 +31,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:32 board-write by ly:orch: changed F3 area-session-folders: body, triage_skip
 - 12-05 17:07 board-write by ly:orch: changed F3 area-session-folders: triage_skip, because triage line #6049: closed-area design notes stay notes
 - 12-05 16:46 board-write by ly:orch: created F3 area-session-folders (note)
-
-## T3 farm-nonroot-start-probe
-
-- 12-06 10:25 board-write by ly:orch: changed T3 farm-nonroot-start-probe: released
-- 12-06 10:25 board-write by ly:orch: changed T3 farm-nonroot-start-probe: released, status draft → none
-- 12-06 10:25 board-write by ly:orch: created T3 farm-nonroot-start-probe (task)
 
 ## E3 stale-5h-reading-ruling-8d2b15
 
@@ -63,7 +64,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:14 board-write by ly:orch: changed T8 area-relay-daemon-start: released, status draft → none, because full autonomy: release closed-area draft member area-relay-daemon-start (from note E1)
 - 12-05 11:14 board-write by ly:orch: changed T8 area-relay-daemon-start: profile none → light, because small single-fix enhancement
 - 12-05 11:14 board-write by ly:orch: changed T8 area-relay-daemon-start: depends_on, handle E1 → T8, kind note → task, status none → draft, because full autonomy: enhancement note E1 builds on its own; waits on full-autonomy-real-rules for the shared orch label
-- 12-05 10:33 board-write by ly:orch: created E1 area-relay-daemon-start (note), because area-abi9-proof review F4, accepted as a gap 2026-12-05: the three other relay starts are left for a task of their own.
 
 ## E4 area-relay-daemo-ruling-737bd2
 
@@ -1195,7 +1195,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 10:46 board-write by ly:orch: changed T5 full-autonomy-real-rules: handle E2 → T5, kind note → task, status none → draft, because full autonomy: a note that needs a Discussion becomes a motif task
 - 12-05 10:45 board-write by ly:orch: changed E2 full-autonomy-real-rules: body, because operator 2026-12-05: the orch asking about its own calls is the weakness of full
 - 12-05 10:40 board-write by ly:orch: changed E2 full-autonomy-real-rules: body, because correction: the arbiter already settles some rounds itself (gocache-trim-auto, card-gate-tier0-only)
-- 12-05 10:38 board-write by ly:orch: created E2 full-autonomy-real-rules (note), because operator 2026-12-05: full auto is not full auto, too much halting; make real rules
 
 ## old-layout-hub-way-forward
 
@@ -1260,21 +1259,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## card-gate-tier0-only
 
 - 12-05 10:49 landing by ly:DOBBY: card-gate-tier0-only: landed as baec05fb562c
-- 12-05 10:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-05 10:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-05 10:33 settle by ly:card-gate-tier0-only:arbiter: circling continue: Code-Bouncer round 1, because The board entry asks the card gate to run the tier1 tests of the packages whose test files the card edits; F6's widening to every eligible tier above tier0 (a tier2 tmux-server run at a card gate) goes past it, so the fixer restricts withEditedTiers' eligible closure to tier1 and updates the header, doc comment, doc.go '# Edited tiers', the test-speed pattern row and the TestWithEditedTiers rows.
 
 ## area-abi9-proof
 
 - 12-05 10:41 landing by ly:DOBBY: area-abi9-proof: landed as 6c352c9ffa08
-- 12-05 10:33 settle by ly:orch: resume, because Round 1 accepted with F1 ruled within the decision and F4 accepted as a gap.
-- 12-05 10:33 settle by ly:orch: circling accept: Code-Bouncer round 1, because No BLOCKING. F1: the fix in slackcli/creelcli/creelengine applies no Landlock and acts only inside an area; the parent decision's package limit was about where Landlock is applied, so it stands. F4: the gap is accepted, since firstRead in slackengine retries until an in-area creel call starts the daemon.
-- 12-05 10:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-
-## orch-compact-interrupt-stuck
-
-- 12-05 10:35 landing by ly:DOBBY: orch-compact-interrupt-stuck: landed as 1900ea58f1bb
-- 12-05 10:35 board-write by operator: removed T2 orch-compact-interrupt-stuck
 
 ## Events with no entry
 

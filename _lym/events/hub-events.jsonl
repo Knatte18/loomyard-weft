@@ -1946,3 +1946,4 @@
 {"time":"2026-12-06T10:28:39.010875611Z","id":"1335c17e09116887","machine":"neve","actor":"ly:orch","handle":"T4","slug":"test-time-remeasure","kind":"board-write","what":"created T4 test-time-remeasure (task)","why":""}
 {"time":"2026-12-06T10:28:40.901373Z","id":"74ebb7ea5f2b9519","machine":"neve","actor":"ly:orch","handle":"T4","slug":"test-time-remeasure","kind":"board-write","what":"changed T4 test-time-remeasure: released, status draft → none","why":""}
 {"time":"2026-12-06T10:29:04.213525875Z","id":"938f0b8b0131475b","machine":"neve","actor":"ly:orch","handle":"T4","slug":"test-time-remeasure","kind":"board-write","what":"changed T4 test-time-remeasure: body","why":""}
+{"time":"2026-12-06T10:38:56.236043862Z","id":"31be3398096425db","machine":"neve","actor":"ly:DOBBY","slug":"farm-nonroot-start-probe","kind":"run-start","what":"started the run's first pass","why":""}
