@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T13:19:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T13:19:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## python-gate-plans
 
+- 12-06 13:19 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-06 13:19 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F2: accept the gap; junitNamesTest's class, parametrized-id and other-module matching stay without a recorded JUnit file, since recording one needs a real pytest run no run agent can make (same ruling as round 1's F5). BLOCKING F1 is fixed by 7757b4048 and 5d5382a6a: internal/gatecli/doc.go is 999 lines, no ratchet entry, and the verifier closed it; no BLOCKING entry is open and the live gate is green.
 - 12-06 13:09 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 13:09 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
