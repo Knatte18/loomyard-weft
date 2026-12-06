@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "eb5ad4cb78db85b2bc51ff42a5823d2f",
+    "sessionId": "63e21454-a414-4c83-b345-9f1e772c6841",
+    "engine": "claude",
+    "spawnedAt": "2026-12-06T13:58:56Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/farm-setup-no-logon-task/.lym/shuttle/9152441bedea61aad7e9e248b70b2c1a",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/farm-setup-no-logon-task/.lym/shuttle/9152441bedea61aad7e9e248b70b2c1a/events.jsonl",
+    "eventsOffset": 2143,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/farm-setup-no-logon-task/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/farm-setup-no-logon-task/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-06T14:00:18Z",
+    "verdict": "passed"
+  }
+]
