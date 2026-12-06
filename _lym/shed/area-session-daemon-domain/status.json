@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Fix",
+  "current_producer": "Code-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Fix",
-    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
+    "now": "Code-Bouncer",
+    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
     "wait": ""
   },
   "history": [
@@ -122,6 +122,84 @@
       ],
       "budget_exempt": true,
       "routed_to": "Code-Burler-Fix"
+    },
+    {
+      "producer": "Code-Burler-Fix",
+      "outcome": "stuck",
+      "output": "",
+      "at": "2026-12-06T14:11:39Z",
+      "started_at": "2026-12-06T13:59:54Z",
+      "gate_attempts": 3,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-06T14:03:35.648087059Z",
+          "end": "2026-12-06T14:03:35.666906425Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-06T14:05:21.286084044Z",
+          "end": "2026-12-06T14:05:21.326333608Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-06T14:10:51.503931648Z",
+          "end": "2026-12-06T14:10:51.52801604Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-06T14:11:29.500389054Z",
+          "end": "2026-12-06T14:11:29.557626699Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-06T14:03:35.729593483Z",
+          "end": "2026-12-06T14:04:35.639632498Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-06T14:04:36.662694925Z",
+          "end": "2026-12-06T14:05:20.917813763Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-06T14:05:21.400856602Z",
+          "end": "2026-12-06T14:05:28.045273372Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-06T14:05:28.690738815Z",
+          "end": "2026-12-06T14:05:37.736859033Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-06T14:10:51.605941745Z",
+          "end": "2026-12-06T14:11:16.625353261Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-06T14:11:17.184376267Z",
+          "end": "2026-12-06T14:11:27.29076538Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-06T14:11:29.791491179Z",
+          "end": "2026-12-06T14:11:38.241627383Z"
+        }
+      ],
+      "routed_to": "Code-Bouncer",
+      "stuck_cause": "gate-attempts"
     }
   ],
   "product": {
