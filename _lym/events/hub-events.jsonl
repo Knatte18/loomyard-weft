@@ -2080,3 +2080,4 @@
 {"time":"2026-12-06T13:55:07.951486984Z","id":"eb7dc1636f1b37d6","machine":"neve","actor":"ly:DOBBY","slug":"farm-setup-no-logon-task","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-06T13:55:17.231996457Z","id":"68d6a0c95bef723e","machine":"neve","actor":"ly:orch","handle":"T6","slug":"farm-start-sends-build","kind":"board-write","what":"created T6 farm-start-sends-build (task)","why":""}
 {"time":"2026-12-06T13:55:18.866473043Z","id":"8cba75abdd372205","machine":"neve","actor":"ly:orch","handle":"T6","slug":"farm-start-sends-build","kind":"board-write","what":"changed T6 farm-start-sends-build: released, status draft → none","why":""}
+{"time":"2026-12-06T13:55:19.874483079Z","id":"976b9c7f60697318","machine":"neve","actor":"ly:DOBBY","slug":"farm-start-sends-build","kind":"run-start","what":"started the run's first pass","why":""}
