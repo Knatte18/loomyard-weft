@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T11:09:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T11:09:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T20 python-hub-docs
+
+- 12-06 11:09 board-write by ly:orch: changed T20 python-hub-docs: released, status draft → none
+- 12-06 11:08 board-write by ly:orch: changed T20 python-hub-docs: body
+- 12-05 20:10 board-write by operator: changed T20 python-hub-docs: parked
+- 12-05 19:29 board-write by operator: changed T20 python-hub-docs: parked
+- 12-05 19:25 board-write by ly:orch: changed T20 python-hub-docs: status none → draft
+- 12-05 18:27 board-write by ly:orch: changed T20 python-hub-docs: released, status draft → none
+- 12-05 18:26 board-write by ly:orch: changed T20 python-hub-docs: body, record_body_sha256; replaced the decision record of T20 python-hub-docs
+- 12-05 13:13 board-write by ly:orch: changed T20 python-hub-docs: status none → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
 
 ## T19 python-farm-deps
 
@@ -58,16 +69,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:13 board-write by ly:orch: changed T21 python-plan-glyphs: status none → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
 - 12-05 12:33 board-write by ly:orch: changed T21 python-plan-glyphs: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
 - 12-05 12:23 board-write by ly:orch: changed T21 python-plan-glyphs: depends_on, because python-plan-glyphs waits on quarry v0.5.0 (D9), named by the note quarry-v050-tagged.
-
-## T20 python-hub-docs
-
-- 12-06 11:08 board-write by ly:orch: changed T20 python-hub-docs: body
-- 12-05 20:10 board-write by operator: changed T20 python-hub-docs: parked
-- 12-05 19:29 board-write by operator: changed T20 python-hub-docs: parked
-- 12-05 19:25 board-write by ly:orch: changed T20 python-hub-docs: status none → draft
-- 12-05 18:27 board-write by ly:orch: changed T20 python-hub-docs: released, status draft → none
-- 12-05 18:26 board-write by ly:orch: changed T20 python-hub-docs: body, record_body_sha256; replaced the decision record of T20 python-hub-docs
-- 12-05 13:13 board-write by ly:orch: changed T20 python-hub-docs: status none → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
 
 ## E4 area-relay-daemo-ruling-737bd2
 
@@ -1236,7 +1237,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:14 landing by ly:DOBBY: farm-shared-build-store: landed as 3bef79e21fd1
 - 12-05 11:09 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-05 11:09 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-05 11:09 settle by ly:farm-shared-build-store:arbiter: circling accept: Code-Bouncer round 1
 
 ## Events with no entry
 
