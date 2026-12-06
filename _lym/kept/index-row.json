@@ -1,0 +1,16 @@
+{
+  "slug": "ts-hubreconcile",
+  "handle": "T14",
+  "title": "Fast tests for internal/hubreconcile",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "2f804cb62896c07800986f84ea051e73fdd4f2f9",
+  "landing_time": "2026-12-06T15:35:54Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
