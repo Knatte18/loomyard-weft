@@ -25,6 +25,11 @@ Measure test time again, by the method of `test-time-measure-2026-11-27`, with t
 - The gate's own fixed cost of a call, the part no cut inside a package removes (build, vet, the `lym` binary, the link), measured on its own,
   with where that time goes.
 - The 1-minute load average at the start of each call, since other runs share the machine.
+- `fae477c70` folded `internal/gatecli`'s and `internal/loomcli`'s slow tests into fewer broad ones, and the operator saw no gain.
+  The report explains why, from figures: for those two packages, the time each test spends building its rig
+  (a wired hub, a tmux server, a farm) against the time of its checks,
+  and each package's time run alone against its time beside other gate runs.
+  It states which of the two, rigs built per test or load from other runs, costs more.
 - The report ends with a ranked list of the packages worth a fabricengine-style rewrite, each with its time now and a target,
   and a separate list of what in the gate's fixed cost could be cut.
 - No code changes.
