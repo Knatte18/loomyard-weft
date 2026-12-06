@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T11:23:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T11:29:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-switch-ease
@@ -874,7 +874,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:42 board-write by operator: changed T16 area-host-exits: record_body_sha256; replaced the decision record of T16 area-host-exits
 - 12-05 14:42 settle by ly:orch: decision add: Account links an agent can replace stay inside the area, because Operator go-ahead (2026-12-05, 'fiks det') on the recommended ruling; the open-descriptor result is handled by area-restrict-hygiene.
 - 12-05 11:34 settle by ly:orch: hold: closed-area's body: a difference the Landlock trial report shows from the decision record goes to the operator first; two results (account links replaceable, open descriptors keep rights) await the operator, because operator rule in project closed-area's body
-- 12-05 11:27 run-start by ly:DOBBY: started the run's first pass
 
 ## gate-test-refuses-without-tier0
 
@@ -1199,32 +1198,15 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:37 settle by ly:orch: decision add: D3 stands; every call a cold agent takes names that agent in the event record, because Operator in chat, 2026-12-05: every such call must be recorded, showing that the arbiter took it, so the operator can see who decided what.
 - 12-05 11:35 board-write by operator: replaced the decision record of T2 full-autonomy-real-rules
 - 12-05 11:35 settle by ly:orch: decision add: D1: run notices and chases go to a cold piecer agent, one per stop, before the orch, because Operator in chat, 2026-12-05: most of these stops are quick fixes for a cold agent and need not disturb the orch; a cheap model per stop costs less than an orch wake. The name piecer: in spinning mills, piecers walked the machines joining broken threads while they ran; tackler belongs to shed.
-- 12-05 11:29 settle by ly:orch: hold: operator asks whether every rule is decided; held until the operator has gone through D1-D10, because operator question in chat on the record's rules
-- 12-05 11:28 run-start by ly:DOBBY: started the run's first pass
-- 12-05 11:28 board-write by ly:orch: changed T2 full-autonomy-real-rules: handle S1 → T2, kind note → task, recipe none → raddle, released, because full autonomy: promote the Sketch the motif run left to its raddle run; no running or released task changes a package its record names (stopclass, shedadapters, arbiterstop, landingshed, dobbyengine, hubevents)
-- 12-05 11:27 landing by ly:DOBBY: full-autonomy-real-rules: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get full-autonomy-real-rules shows it
-- 12-05 11:27 board-write by operator: changed S1 full-autonomy-real-rules: handle T5 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-05 11:27 board-write by operator: changed T5 full-autonomy-real-rules: discussed, record_body_sha256
 
 ## old-layout-hub-way-forward
 
 - 12-05 11:45 landing by ly:DOBBY: old-layout-hub-way-forward: landed as abbbcdda9de7
 - 12-05 11:45 board-write by operator: removed T3 old-layout-hub-way-forward
 
-## E1 area-go-telemetry
-
-- 12-05 11:27 board-write by ly:orch: created E1 area-go-telemetry (note), because Finding of the landed landlock-trial-binaries report; one finding per note.
-
-## B1 area-open-fds-at-restrict
-
-- 12-05 11:27 board-write by ly:orch: created B1 area-open-fds-at-restrict (note), because Finding of the landed landlock-trial-binaries report; one finding per note.
-
-## landlock-trial-binaries
-
-- 12-05 11:27 landing by ly:DOBBY: landlock-trial-binaries: landed as 97b5317737cc
-
 ## Events with no entry
 
+- 12-06 11:29 board-write by operator: changed T11 area-contract-show: depends_on; removed T6 area-session-fol-ruling-36c58f
 - 12-06 11:04 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `area-relay-daemo-ruling-737bd2`; notes waiting: `area-session-daemon-domain`; notes gone: none, because E4 records an arbiter ruling that accepts a gap and needs no code, so I set triage_skip on it. E2 is a single note that is not due, so it waits for a later line.
 - 12-06 11:03 board-write by operator: changed T17 python-red-first: depends_on; changed T1 go-kind-literal-reach: depends_on; removed T14 language-literal-sweep
 - 12-06 10:26 board-write by operator: changed T10 area-web-hook-log: depends_on; changed T11 area-contract-show: depends_on; changed T2 area-switch-ease: depends_on; changed T6 area-session-fol-ruling-36c58f: depends_on; removed T5 area-session-folders
@@ -1275,5 +1257,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 12:22 board-write by operator: changed T2 gate-target-list-read-cost: depends_on; changed T13 farm-build-store-timing: depends_on; changed T12 full-knock-off: depends_on; created T14 python-scoper (task); created T15 pytest-counter (task); created T17 python-red-first (task); created T18 python-farm-toolchain (task); created T19 python-farm-deps (task); created T20 python-hub-docs (task); created T21 python-plan-glyphs (task)
 - 12-05 12:01 board-write by operator: changed T2 gate-target-list-read-cost: depends_on; changed T13 farm-build-store-timing: depends_on; changed T12 full-knock-off: depends_on; removed T1 budget-finding-farm-draining
 - 12-05 11:56 board-write by operator: changed T8 area-relay-daemon-start: depends_on; changed T7 full-triage-agent: depends_on; created T3 full-wake-flush (task); created T5 full-digest-skip (task); created T6 full-arbiter-rulings (task); created T9 full-tackler-arbiter (task); created T10 full-landing-rerun (task); created T11 full-piecer (task); created T12 full-knock-off (task)
-- 12-05 11:27 board-write by operator: changed T16 area-host-exits: depends_on; removed T2 landlock-trial-binaries
 
