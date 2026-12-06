@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T13:09:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T13:09:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## python-gate-plans
 
+- 12-06 13:09 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 13:09 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F5: accept the gap; class, parametrized-id and other-module matching in junitNamesTest stay without a recorded JUnit file, since no run agent can run pytest to record one. Round 1's fixer already answered BLOCKING F1, F2, F3 and F4 in commits 74bdbcb83..1473fa2bd; the judge's verdict was CONTINUE, so round 2 re-reviews them.
 - 12-06 12:14 run-start by ly:DOBBY: started the run's first pass
 - 12-06 11:40 board-write by ly:orch: changed T3 python-gate-plans: released, status draft → none
@@ -1107,9 +1108,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## area-account-dir-trial
 
 - 12-05 13:12 landing by ly:DOBBY: area-account-dir-trial: landed as 07a2b723b047
-- 12-05 13:09 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-05 13:09 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-05 13:09 settle by ly:area-account-dir-trial:arbiter: circling accept: Code-Bouncer round 2, because F10 closed by the round-2 verifier (commits 5e3e37774, 1936bcd82). F11 (MEDIUM, decision) is settled by the board's Cap: 'at most six' real sessions is a hard ceiling, so option two (a seventh, second launch-flags session) widens the Cap and is out; option one is in place at docs/research/platform/account-dir-trial-2026-12.md lines 62-63 (commit f7215605f), which discloses one run per layout against the Cap's two runs.
 
 ## python-scoper
 
