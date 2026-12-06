@@ -3,12 +3,9 @@
 The important events of the 24 hours up to 2026-12-06T13:19:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E4 python-gate-plan-ruling-eeb86c
-
-- 12-06 13:19 board-write by operator: created E4 python-gate-plan-ruling-eeb86c (note)
-
 ## python-gate-plans
 
+- 12-06 13:19 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 13:19 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-06 13:19 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F2: accept the gap; junitNamesTest's class, parametrized-id and other-module matching stay without a recorded JUnit file, since recording one needs a real pytest run no run agent can make (same ruling as round 1's F5). BLOCKING F1 is fixed by 7757b4048 and 5d5382a6a: internal/gatecli/doc.go is 999 lines, no ratchet entry, and the verifier closed it; no BLOCKING entry is open and the live gate is green.
 - 12-06 13:09 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
@@ -18,6 +15,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 11:40 board-write by ly:orch: changed T3 python-gate-plans: released, status draft → none
 - 12-06 11:40 board-write by ly:orch: changed T3 python-gate-plans: depends_on
 - 12-06 11:40 board-write by ly:orch: changed T18 python-farm-toolchain: depends_on; created T3 python-gate-plans (task); merged T17 python-red-first into python-gate-plans; merged T21 python-plan-glyphs into python-gate-plans
+
+## E4 python-gate-plan-ruling-eeb86c
+
+- 12-06 13:19 board-write by operator: created E4 python-gate-plan-ruling-eeb86c (note)
 
 ## test-time-remeasure
 
