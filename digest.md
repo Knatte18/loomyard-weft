@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T18:34:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T18:34:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-gatecli-nonfarm
@@ -1036,7 +1036,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 18:42 landing by ly:DOBBY: tmuxrec-session-ends-flake: landed as 37e8864aa524
 - 12-05 18:42 board-write by operator: removed T3 tmuxrec-session-ends-flake
-- 12-05 18:34 settle by ly:orch: decision add: No test seam: the race lives in the test scenario's own poll, because The bug is in the test file itself, so a red-first run on the base would run the fixed scenario and pass; showing the race needs real tmux timing, and a hand-made recording would be a rebuilt stand-in.
 
 ## spawn-fits-window
 
@@ -1044,6 +1043,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-06 18:34 board-write by operator: changed T3 ts-remeasure: depends_on; changed T2 ts-gatecli-nonfarm: depends_on; removed T7 ts-gatecli
 - 12-06 18:16 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-06 18:06 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: none; notes gone: `darn-write-no-test-tier`, because B1 `darn-write-no-test-tier` is already a draft task (T4), not a note, so the board no longer loads it as a note; I wrote nothing.
 - 12-06 18:06 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row

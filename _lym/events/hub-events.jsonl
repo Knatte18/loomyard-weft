@@ -2399,3 +2399,4 @@
 {"time":"2026-12-06T18:28:18.878637625Z","id":"4a74eb71c826094e","machine":"neve","actor":"ly:orch","slug":"ts-gatecli","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-06T18:28:20.407149687Z","id":"63f0afbe3d399391","machine":"neve","actor":"ly:AUTONOMY","slug":"ts-gatecli","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-06T18:34:31.831656639Z","id":"98b56ebaedc9c5d5","machine":"neve","actor":"ly:DOBBY","slug":"ts-gatecli-nonfarm","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-06T18:34:43.872504383Z","id":"69ea4b9f286bb2d3","machine":"neve","actor":"operator","kind":"board-write","what":"changed T3 ts-remeasure: depends_on; changed T2 ts-gatecli-nonfarm: depends_on; removed T7 ts-gatecli","why":""}
