@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T16:37:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T16:45:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-boot-on-lyt
+
+- 12-06 16:45 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the narrowing that grants no host Claude config directory. Inside a closed area claudeengine.accountLaunch exports every account's config directory under the hub, and docs/area-contract.md refuses a write grant on a file outside the hub that host programs read or run. The round has no open BLOCKING finding and no red live gate. Its fixer already committed F3 to F6, and F2 used the fallback its own fix allowed.
+- 12-06 16:10 run-start by ly:DOBBY: started the run's first pass
+- 12-06 16:10 board-write by ly:orch: changed T11 area-boot-on-lyt: released, status draft → none
+- 12-06 16:10 board-write by ly:orch: created T11 area-boot-on-lyt (task); merged B1 area-lym-s-from-host into area-boot-on-lyt
 
 ## orch-resume-carryover
 
@@ -58,12 +65,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 12:04 board-write by ly:triage: changed F1 typescript-support: triage_skip, because Note F1 is not for now: the operator defers it until Python lands (triage rule: skip a note not for now).
 - 12-06 11:41 board-write by ly:orch: changed F1 typescript-support: depends_on
 - 12-06 11:40 board-write by ly:orch: created F1 typescript-support (note)
-
-## area-boot-on-lyt
-
-- 12-06 16:10 run-start by ly:DOBBY: started the run's first pass
-- 12-06 16:10 board-write by ly:orch: changed T11 area-boot-on-lyt: released, status draft → none
-- 12-06 16:10 board-write by ly:orch: created T11 area-boot-on-lyt (task); merged B1 area-lym-s-from-host into area-boot-on-lyt
 
 ## B1 area-lym-s-from-host
 
@@ -425,7 +426,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:33 board-write by ly:orch: changed F7 area-contract-show: body, triage_skip
 - 12-05 17:07 board-write by ly:orch: changed F7 area-contract-show: triage_skip, because triage line #6049: closed-area design notes stay notes
 - 12-05 16:46 board-write by ly:orch: created F7 area-contract-show (note)
-- 12-05 16:38 board-write by ly:orch: created F3 area-contract-show (note)
 
 ## web-log-file-path-dead
 
@@ -926,7 +926,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:04 board-write by ly:orch: changed P7 closed-area: body, because operator 2026-12-05: with or without an area per hub, the choice easy and its build open, in time all of lym inside Landlock
 - 12-05 17:59 board-write by ly:orch: changed P7 closed-area: body, because board tidy 20261205T175408Z: area-access-probes landed; body no longer words it as the run to come
 - 12-05 16:46 board-write by ly:orch: changed P7 closed-area: body
-- 12-05 16:38 board-write by ly:orch: changed P7 closed-area: body
 
 ## farmserve-update-grant-flake
 
@@ -1086,7 +1085,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## full-knock-off
 
 - 12-05 17:42 landing by ly:DOBBY: full-knock-off: landed as 335cd71f25d8
-- 12-05 16:45 run-start by ly:DOBBY: started the run's first pass
 
 ## piecer-context-cap
 
@@ -1122,22 +1120,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T1 area-access-design
 
 - 12-05 16:46 board-write by ly:orch: removed T1 area-access-design
-- 12-05 16:45 settle by ly:orch: cancel --remove
-- 12-05 16:45 board-write by operator: changed T1 area-access-design: status running · Discussion-Write → draft
-- 12-05 16:44 run-start by ly:DOBBY: started the run's first pass
-- 12-05 16:44 board-write by ly:orch: changed T1 area-access-design: released, status draft → none
-- 12-05 16:44 board-write by ly:orch: created T1 area-access-design (task); merged F3 area-contract-show into area-access-design; merged F4 area-net-gateway into area-access-design
-
-## full-piecer
-
-- 12-05 16:45 landing by ly:DOBBY: full-piecer: landed as 1946d5254a78
-
-## F4 area-net-gateway
-
-- 12-05 16:42 board-write by ly:orch: changed F4 area-net-gateway: body
-- 12-05 16:41 board-write by ly:orch: changed F4 area-net-gateway: body, title
-- 12-05 16:41 board-write by ly:orch: changed F4 area-net-gateway: body
-- 12-05 16:40 board-write by ly:orch: created F4 area-net-gateway (note)
 
 ## Events with no entry
 
@@ -1194,5 +1176,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 17:35 board-write by operator: changed T11 spawn-fits-window: depends_on; changed T5 language-table-gate: depends_on; changed T15 farm-ssh-without-root: depends_on; removed T23 gateslot-kwinplace-landing-flake; removed T6 piecer-context-cap
 - 12-05 17:11 board-write by operator: changed T14 orch-resume-skips-role-inject: depends_on; removed T13 orch-exit-stops-or-relaunches
 - 12-05 17:01 board-write by operator: changed T23 gateslot-kwinplace-landing-flake: depends_on; changed T15 farm-ssh-without-root: depends_on; removed T22 areacli-testarea-landing-flake
-- 12-05 16:45 board-write by operator: changed T12 full-knock-off: depends_on; removed T11 full-piecer
 
