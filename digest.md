@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:10:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:12:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B2 farm-ssh-config-owner
+
+- 12-06 14:12 board-write by ly:orch: changed B2 farm-ssh-config-owner: body
+- 12-06 14:06 board-write by ly:orch: created B2 farm-ssh-config-owner (note)
 
 ## ts-loomcli
 
@@ -82,10 +87,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## P3 test-speed
 
 - 12-06 14:06 board-write by ly:orch: created P3 test-speed (project)
-
-## B2 farm-ssh-config-owner
-
-- 12-06 14:06 board-write by ly:orch: created B2 farm-ssh-config-owner (note)
 
 ## F2 python-farm-roundtrip-test
 
