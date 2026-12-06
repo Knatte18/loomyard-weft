@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "1df59e6a4714f95a9542779d2edf3fa5845f2efe",
+  "added_decisions": [
+    {
+      "title": "Before and after measurement calls granted",
+      "digest": "52909850e6cad93864b22d4d3c2b4dc264492df97693bcfab641744a6fd0a6f4"
+    },
+    {
+      "title": "Correctness passes granted",
+      "digest": "1ed2a61dc3aa674bda958f68965885d0f2775db5eb0448b5868674d626dc5ae6"
+    }
+  ]
+}
