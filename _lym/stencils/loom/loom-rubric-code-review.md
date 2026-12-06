@@ -5,7 +5,7 @@
      Each recipe sets the perch's answer key through the rows' artifact_paths and fasit, never through this rubric.
      It is a marker VALUE, never a template: it carries no top-level stencil markers,
      and internal/stencil's StripLeadingComment removes this comment before either consumer sees it.
-lym-stencil: sha256=558193094903e673b3284261270d174248857b6528f949dfb36ea2a4a01fb205 build=7696a7e0e743cb7158d5205a425f568cb4246a82 time=2026-12-04T11:56:30Z -->
+lym-stencil: sha256=a414f5377520a1f20331dcd5ce6bee765732dfbb005c1881a3351a65bdd8770a build=3f9ec1bf9ad2b755b7d3ab98bfc340de0de2e799 time=2026-12-06T16:18:16Z -->
 
 # Code-Review rubric
 
@@ -93,6 +93,16 @@ Do not flag any of the following as a finding:
   A cause that is no measurement, such as "flaky" or "to make it pass", is a finding too.
   A removed assertion that another test still holds, on the same behaviour and no looser, is not removed:
   a test the diff renames or splits the old test into, in the same file, or a test in another file.
+  The fix text of such a finding asks only for evidence the fixer can reach from the branch:
+  a figure the range's commits, the change description or a repository file already holds,
+  a measurement the fixer can take on the branch's own tree, a revert of the loosening,
+  or the dropped check moved into a test.
+  It never asks for a figure that only a run of the review base could give,
+  such as the time of a test or case the diff removes.
+  A gate log holds a test's time only from a run that ran that test, and the fixer runs no tree but the branch's.
+  When the answer key asks for the removal and no reachable figure names its cause,
+  file the finding as class `decision` at severity MEDIUM.
+  Its fix text tells the fixer to leave the removal in place and defer the finding to the run's parent.
 - **Root cause of a bug fix.**
   A `Root-Cause:` trailer on a commit of the review range names the defect the diff's fix removes.
   A trailer that names a symptom, or a defect the diff does not touch, is a finding.
