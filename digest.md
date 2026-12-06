@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T17:04:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T17:04:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## python-real-pytest
 
+- 12-06 17:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 17:04 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: accept the gap — the farm round-trip test lands with its unrun state stated in the summary's Verification section, inside the orch's 4-run measurement cap; no fixer work. Continue rather than accept: the ledger still holds F1 open as BLOCKING (fixed in 3cae73a33, F3/F4 fixed in b7a043c33), so round 2 reviews those fixes; an accept would be held at full.
 - 12-06 16:35 run-start by ly:DOBBY: started the run's first pass
 - 12-06 15:20 board-write by ly:orch: changed T2 python-real-pytest: depends_on
@@ -1098,7 +1099,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## area-window-placement-off
 
 - 12-05 17:04 landing by ly:DOBBY: area-window-placement-off: landed as 0dc6d51c8590
-- 12-05 17:04 board-write by operator: removed T10 area-window-placement-off
 
 ## Events with no entry
 
