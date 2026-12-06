@@ -1,36 +1,48 @@
-# Farm runner: copy ssh's included config files, owned by the run's user
+# farmserve: give each runner owned copies of ssh's included config files
 
-A farm runner sits in a user namespace of its own, which maps only the server's uid and gid.
-In that namespace every root-owned file reads as owned by the overflow uid.
-ssh checks the owner of each file its system config includes and accepts only root or its own user,
-so `ssh -G` in a farm run exited 255 with `Bad owner or permissions on /etc/ssh/ssh_config.d/...`.
-`TestFarmPair` in `internal/gatecli` failed on the farm for this reason and passed locally.
-An unprivileged server cannot map host root into the runner's namespace, so the fix lives in the runner's mount steps.
+A farm run's `ssh -G` failed with `Bad owner or permissions on /etc/ssh/ssh_config.d/20-systemd-ssh-proxy.conf`.
+`TestFarmPair` hit it on the farm septim and passed with `--host local`.
+The file is root-owned and mode 0644 on the host, so nothing is wrong with it there.
 
-## Changes
+A runner lives in its own user namespace, where a file of an unmapped uid, root's among them, reads as owned by the overflow uid.
+ssh refuses an included config file whose owner is neither root nor the running user.
+`TestFarmPair` is the test seen failing; any farm-run test that calls ssh would meet the same refusal.
+`internal/gatecli/farmssh.go` runs `ssh -G -- <destination>` in production code, and `-G` reads the system config.
+A test-side `-F none` would change what that verb checks, so the fix is in the runner's mount steps.
 
-- `MountSteps` gains `OwnedCopies`: directories each covered by a tmpfs of copies of their regular files, which the runner's user owns.
-  Each copy keeps its file's bytes and permission bits, links followed; the tmpfs keeps the directory's mode.
-  An entry that is no regular file the runner can read is left out, and a directory that does not exist is left alone.
-- `PrepareRunNamespace` lays the copies after the masks, and the copied directories are remounted read-only beside the other named mounts.
-- `DefaultMountSteps` copies `/etc/ssh/ssh_config.d`, so a run's ssh reads the same system config as the host's ssh does.
-- The runner mode takes `-owned-copy <dir>`, and the serve mode's test-only `-test-owned-copy <dir>` replaces the default list in test servers.
-- The package doc of `internal/farmserve` and the command doc of `cmd/lymfarm` describe the new step and flag.
+## What changes
+
+- `farmserve.MountSteps` gains `OwnedCopies`, a list of directories.
+  `PrepareRunNamespace` covers each one that exists with a tmpfs holding a copy of every regular file in it, links followed.
+  The copies belong to the runner's user and keep their file's bytes and permission bits; the tmpfs keeps the directory's mode.
+  An entry that cannot be stated, is no regular file, or cannot be read is logged and left out.
+  A directory that does not exist is left alone.
+- The copy tmpfs is remounted read-only with the other mounts, so a run cannot write into it.
+  `readOnlyRemounts` treats a mount that `OwnedCopies` names like one that `ReadOnly` names.
+- `DefaultMountSteps` copies `/etc/ssh/ssh_config.d`, the directory whose files ssh's system config includes.
+  A run's ssh then reads that config as the host's does.
+- The runner re-exec carries the setting as an `-owned-copy` flag.
+  `lymfarm serve` takes `-test-owned-copy <dir>`, repeatable, to replace the default directories; they are none without it.
+- `maskSize` now sizes each copy tmpfs as well as each masked one.
 
 ## Design decisions
 
-- The copy happens in the farm sandbox rather than in each test: `internal/gatecli/farmssh.go` runs `ssh -G` in production code,
-  and a test-side `-F none` would change what the verb checks.
-- Only the included directory is copied: ssh checks the owner of included files, never that of `/etc/ssh/ssh_config` itself.
-- A copied file reads as owned by the run's user even if its host owner was another non-root user;
-  the runner's namespace cannot tell those owners from root, since all read as the overflow uid.
+- The fix sits in the sandbox rather than in each test, because any repository whose farm-run tests call ssh meets the same refusal.
+- The copies are made inside the runner's namespace, as the run's user, so ssh's owner check passes without mapping host root.
+- Only `/etc/ssh/ssh_config.d`, the directory of included files, is copied.
+  Whether ssh also refuses `/etc/ssh/ssh_config` itself in the runner's namespace is unverified, so it is not copied.
+- The blast radius is `farmserve`; the other touched code follows it.
+  `cmd/lymfarm` gains the `-test-owned-copy` flag, and the `farmwire` guard test `TestFarmRunRoute` now fails
+  if the default copies drop `/etc/ssh/ssh_config.d`.
 
-## Tests
+## To check
 
-- `TestReadOnlyRemounts` gains a row: a tmpfs an owned copy names is remounted read-only.
-- `TestRunnerNamespacesAndMounts` passes a root-owned host directory as an owned copy and checks, inside the runner,
-  that a root-owned file there reads as owned by the run's uid, has the host file's SHA-256, and refuses a write.
-  Without the fix that file reads as owned by the overflow uid.
+- The default copy of `/etc/ssh/ssh_config.d` is not exercised by a test that starts a runner with `DefaultMountSteps`.
+  `TestRunnerNamespacesAndMounts` passes `-test-owned-copy` for a root-owned directory it finds on the host, and `TestFarmRunRoute`
+  only asserts that the default list names `/etc/ssh/ssh_config.d`.
+  Run `TestFarmPair` on the farm septim to confirm the end-to-end fix; it was not run on a farm here.
+- `TestRunnerNamespacesAndMounts` skips its copy check where none of `/etc/ssh/ssh_config.d`, `/etc/default` and `/etc/profile.d`
+  holds a root-owned file it can read.
 
 ## Merge danger
 
