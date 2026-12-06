@@ -1,6 +1,6 @@
 # Dead code: boardengine.planHoldWrite is reached by no main
 
-`planholdwrite-dead-code` · Task · enhancement, board, testkit · running · PR-Review
+`planholdwrite-dead-code` · Task · enhancement, board, testkit · landing · Finalize
 
 The upkeep gate (`lym gate test --gate upkeep`, guard tier1) fails `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` in cmd/lym/testonlycode_linux_test.go:98:
 
