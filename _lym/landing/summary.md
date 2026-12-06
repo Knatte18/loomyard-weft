@@ -1,66 +1,70 @@
-# Judge Python fixes with red-first and parse Python plans with glyphs
+# Python on the gate and in plans: red-first, quarry glyphs, card scope
 
-A python hub's `lym gate red-first` now judges a bug fix's tests on the base's code instead of passing unjudged,
-and a Python plan's cards cite Python code by quarry's glyphs and scope their `--card` runs by what they name.
+A python hub now gets a red-first verdict for a bug run, and a python plan gets glyph checks, citation checks and a card-scoped gate run.
 
-## Red-first under the python scoper
+## Red-first
 
-- `langtable.RedFirstPythonCheckout` (`python-checkout`) joins the red-first kinds,
-  with its entry in `redFirstKinds`, and the python row of `languages.yaml` names it in place of `none`.
-- `pythonimpact.ChangedTests` names the pytest test functions a diff adds or changes in its changed test files.
-  A test is a `test*` function at module level or in a `Test*` class, nested classes included, as pytest collects by default.
-  A test changed when the base lacks it or the tokens of its definition, decorators included, differ.
-  So an edit to a comment or a blank line changes no test.
-  The tokenizer now records each token's byte offset, which gives a definition's column and so its extent.
-- `internal/gatecli/redfirstpython.go` runs them the way `dotnet-checkout` does:
-  it exports the base's tree into a temp checkout and keeps the working-tree text of the changed test-side files there.
-  Those are the row's test files, `conftest.py` files, and every file under a test directory of the row.
-  The `.venv` of the worktree root and of each tier's `dir` is linked into the checkout through `internal/fslink`,
-  and the links are removed before the checkout is.
-  No interpreter is looked up or started; the tier's own command runs pytest.
-- It runs once per tier of the key that holds `{targets}` and sets `results: junit`.
-  Each test's node id, its absolute path in the checkout followed by `::Class::name`, fills `{targets}`.
-- A new `testRequest.junitFile` reaches `tierRun.junitFile`,
-  so each tier run writes its JUnit file into red-first's temp directory, outside the checkout, and the file stays after counting.
-  The verdict reads it through `readJUnitResults` whatever the exit code, since the tier reads pytest's exit 5 as 0.
-  A failed or errored case naming the test makes it red, and so does a collection error of its file,
-  which is how a test that imports a name only the fix adds fails on the base.
-  A file with no test case means that tier ran none; when no tier ran one, the call exits unjudged.
-- The copy of a working-tree file into a checkout moves out of the dotnet path into `keepWorkingTreeText`, which both kinds share.
+`lym gate red-first` judged no test on a python hub before: the python row named the red-first kind `none`.
+The row now names a new kind, `python-checkout` (`langtable.RedFirstPythonCheckout`, registered in `redFirstKinds`).
+It runs as `dotnet-checkout` does:
 
-## Python plans
+- It exports the merge base's tree into a temporary checkout.
+  Every changed test-side file, `conftest.py` included, keeps its working-tree text there.
+- It links the worktree's `.venv` into the checkout through `internal/fslink`, and runs no shared build.
+  lym finds and runs no interpreter; the setup is the one `docs/python-hub.md` describes.
+- It runs only the changed tests, by node id, once in each tier of the key that holds `{targets}` and sets `results: junit`.
+- Each tier run writes a JUnit file of its own, outside the checkout, through the new `testRequest.junitFile` field, which `planTierRuns` copies into `tierRun.junitFile`.
+  The verdict reads that file with `readJUnitResults` whatever the tier's exit code, since the call's exit reads pytest's exit 5 as 0.
+  A test is red when a failed or errored case names it, or a collection error names its file.
+- A changed test that no tier ran, or whose only case was skipped, cannot be judged and exits with the unjudged code.
+  So does a key with no tier that can run a node id.
 
-- `go.mod` takes quarry v0.5.0, which ships the Python alphabet, in place of v0.4.0; `go mod tidy` adds tree-sitter-python v0.25.0.
-- The python row gains a `plan` group: glyph alphabet `python`, its test-file patterns, plan kind `python` and formatter `none`.
-  With the alphabet named, a Python plan's glyph checks run, `.py` files count as Python evidence in the language-mismatch check,
-  and the citation check reads `.py` paths and Python glyphs.
-- `langtable.PlanPython` joins the plan kinds, and its `planKinds` entry turns on Python card seeds and no Go toolchain check.
-- `planparser.CardPythonSeeds` maps each card target to a file, for a path or file self glyph,
-  or to a dotted module, for a Python glyph or `plan:` handle.
-- The python row's `card_as_diff` turns false.
-  `pythonScope` derives a `--card` scope through `pythonimpact.DeriveCards`,
-  which resolves a seed's module to the files an absolute import of it names and starts the import closure from them.
-  A plan whose language seeds no Python targets falls back to whole and says so, as `deriveDotnetScope` does.
+`pythonimpact.ChangedTests` names the changed tests.
+A test is a function named `test*` at module level or in a class named `Test*`.
+It counts as changed when the base lacks it or the tokens of its definition differ,
+the definition holding its decorators and its classes' definition lines;
+a comment, blank line or indentation change alone changes no test.
+
+## Plan glyphs and card scope
+
+- `go.mod` takes quarry v0.5.0, which ships the Python alphabet, in place of v0.4.0.
+- The python row gains a `plan` group: `glyph_alphabet: python`, `test_files`, the new plan kind `python` and the formatter `none`.
+  A python plan's glyph checks now run, `.py` files count as Python evidence in the language-mismatch check,
+  and the citation check tests `.py` paths and Python glyphs.
+- The `python` plan kind (`PlanPython`, `planKinds`) turns on Python card seeds through `planparser.CardPythonSeeds` and no Go toolchain check.
+- `test_files` gains `name_prefixes`, so pytest's `test_*.py` names read as test files; `docs/languages.md` documents the key.
+  A python file under a `tests` directory is one too.
+- The python row's `card_as_diff` is now false.
+  `pythonScope` derives a `--card` scope from the cards' seeds through `pythonimpact.DeriveCards`, the import closure of the seeded files and modules.
+  On a plan whose kind seeds no Python it falls back to whole and says so, as `deriveDotnetScope` does.
+  `DeriveCards` also returns whole when a seed names neither a file nor a module, a non-`.py` file, a file outside the tier's `dir`, or a module no scanned file holds.
+- `ParseRef` accepts a Go self glyph under every non-Go alphabet, no longer under C# alone.
 
 ## Design decisions
 
-- `test_files` gains `name_prefixes`, read for source files of the row only, since pytest's default `test_*.py` is a prefix.
-  The python row names `name_prefixes: [test_]`, `name_suffixes: [_test.py]` and `dir_suffixes: [tests]`.
-  `IsAnyTestFile` and the landing fixer cap now count Python test files.
-- `ParseRef` now falls back to a Go self glyph for a path under every non-Go alphabet, not only C#.
-  Without it, a canonicalized path target such as `app/a.py#` fails the Python alphabet and names no file.
-- Red-first runs only tiers that set `results: junit`, since the verdict reads nothing but the JUnit file.
-- A test red in any tier is red; tiers whose markers deselect the tests count as having run none.
+- `pythonimpact` declares `VenvDirName` and `ConftestName` once, and gatecli and the long help use them.
+- Red-first matches a JUnit case to a changed node by name.
+  A known bound: a package the virtual environment installs in editable mode reads the worktree's sources,
+  unless pytest puts the checkout's first on the import path, as its `pythonpath` setting or a flat layout does.
+- `docs/languages.md`, `docs/overview.md` and the `gatecli` long help describe the new kind, plan kind and scope.
 
-## Bounds
+## Check by hand
 
-- A package the virtual environment installs in editable mode reads the worktree's sources, not the checkout's.
-  The checkout's sources win only when pytest puts them first on the import path, through its `pythonpath` setting or a flat layout.
-- `ChangedTests` reads pytest's default names; a project that configures other names, or a `Test*` class with `__init__`, is read by the defaults.
-- The rename and Create-declaration derivations in `internal/planglyph` still shape a non-C# symbol's declaration as Go.
-  A Python plan's Rename of a symbol, or a Create handle the Python alphabet rejects, is not adapted here.
+- No recording under `internal/gatecli/testdata/junit` pins `junitNamesTest` on a test inside a `Test` class,
+  a parametrized case, or a same-named test of another module.
+  Every recording holds module-level tests run from the test file's own directory, so those three matches are untested against real pytest output.
+  Record a JUnit file of a failed parametrized method of a `Test` class under an inner rootdir,
+  add it with its source line in `sources.txt`, and name it in a row of `TestPythonRedFirstCallRun_RunsTheChangedTestsInACheckoutOfTheBase`.
+- Run `lym gate red-first` against a real python hub with a bug fix to see a red and a green verdict end to end.
+  The call test stands in only for `runTest`; no run drove a real pytest.
 
 ## Merge danger
 
+The change reaches beyond the gate.
+The quarry bump (with `tree-sitter-python` in `go.sum`) touches every glyph parse,
+`ParseRef` changes for every non-Go alphabet,
+and `IsTestFile` and `DeclaresTestFiles` read the new `name_prefixes` key, which the landing's fixer cap also reads.
+All of it is shared language-table code, so the one-word radius names the table.
+
 **Door:** two-way
-**Blast radius:** gatecli
+**Blast radius:** langtable
