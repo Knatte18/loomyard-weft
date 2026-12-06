@@ -3,6 +3,10 @@
 The important events of the 24 hours up to 2026-12-06T09:32:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## E3 stale-5h-reading-ruling-8d2b15
+
+- 12-06 09:32 board-write by operator: created E3 stale-5h-reading-ruling-8d2b15 (note)
+
 ## stale-5h-reading-caps-account
 
 - 12-06 09:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
