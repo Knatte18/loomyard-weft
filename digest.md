@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T11:40:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T11:40:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 python-gate-plans
+
+- 12-06 11:40 board-write by ly:orch: changed T18 python-farm-toolchain: depends_on; created T3 python-gate-plans (task); merged T17 python-red-first into python-gate-plans; merged T21 python-plan-glyphs into python-gate-plans
 
 ## raddle-stencil-tune
 
@@ -1170,8 +1174,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## budget-finding-farm-draining
 
 - 12-05 12:01 landing by ly:DOBBY: budget-finding-farm-draining: landed as 6d49b7196dbe
-- 12-05 11:40 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-05 11:40 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 
 ## full-autonomy-real-rules
 
@@ -1191,8 +1193,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:42 settle by ly:orch: decision add: D6: an unnamed writer block goes tackler, then arbiter, then orch, because Operator in chat, 2026-12-05: the arbiter belongs between the tackler and the orch here; the parent-lock-grant-order stop that reached the orch today was a call within the entry the arbiter could have taken.
 - 12-05 11:41 board-write by operator: replaced the decision record of T2 full-autonomy-real-rules
 - 12-05 11:41 settle by ly:orch: decision add: D5 stands as written, because Operator in chat, 2026-12-05, going through D1-D10.
-- 12-05 11:40 board-write by operator: replaced the decision record of T2 full-autonomy-real-rules
-- 12-05 11:40 settle by ly:orch: decision add: A stop that waits for a human is a knock-off, replacing severe halt, because Operator in chat, 2026-12-05: a stop needing a human needs its own weaving name; knock-off is the loom motion that stops the loom on its own until the weaver comes.
 
 ## old-layout-hub-way-forward
 
