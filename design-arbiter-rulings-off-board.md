@@ -1,6 +1,6 @@
 # Arbiter rulings stay on the run, never as board notes
 
-`arbiter-rulings-off-board` · Task · enhancement, arbiter, loom, shed, board · landing · Finalize
+`arbiter-rulings-off-board` · Task · enhancement, arbiter, loom, shed, board · running · Friction-Reflect
 
 ## Seen (orch, 2026-12-06)
 
