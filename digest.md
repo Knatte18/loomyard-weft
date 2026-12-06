@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T11:56:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T12:04:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## go-kind-literal-reach
@@ -733,7 +733,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:45 run-start by ly:DOBBY: started the run's first pass
 - 12-05 13:22 board-write by ly:orch: changed T12 full-knock-off: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
 - 12-05 13:13 board-write by ly:orch: changed T12 full-knock-off: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
-- 12-05 11:56 board-write by ly:orch: changed T12 full-knock-off: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
 
 ## piecer-context-cap
 
@@ -913,9 +912,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:52 settle by ly:orch: decision add: Four tier2 farm calls in two bench worktrees, and a tier0 test for the trim check, because Exact before and after commits keep later commits out of the timing; a test pins the trim claim beyond code reading.
 - 12-05 14:49 run-start by ly:DOBBY: started the run's first pass
 - 12-05 13:13 board-write by ly:orch: changed T13 farm-build-store-timing: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
-- 12-05 11:59 board-write by ly:orch: changed T13 farm-build-store-timing: released, status draft → none, because Full autonomy release of the research task built from note farm-build-store-timing, capped in its body (Releasing notes).
-- 12-05 11:58 board-write by ly:orch: changed T13 farm-build-store-timing: profile none → research, because Full autonomy: note farm-build-store-timing (R1) is a research note with an exact cap (one input, one farm host, two commits, two repeats); darn research task, waits on running farm/gate tasks.
-- 12-05 11:58 board-write by ly:orch: changed T13 farm-build-store-timing: depends_on, handle R1 → T13, kind note → task, status none → draft, because Full autonomy: note farm-build-store-timing (R1) is a research note with an exact cap (one input, one farm host, two commits, two repeats); darn research task, waits on running farm/gate tasks.
 
 ## B1 finalize-halts-leftover-file
 
@@ -983,9 +979,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:15 settle by ly:orch: decision add: Build (B): one shared renderer for gate lines that join every target, because The entry's Idea names gate run output; (A) changes webster's plan card read rule, another package, and goes to a board note of its own (narrower reading at full autonomy).
 - 12-05 13:13 run-start by ly:DOBBY: started the run's first pass
 - 12-05 13:13 board-write by ly:orch: changed T2 gate-target-list-read-cost: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
-- 12-05 11:59 board-write by ly:orch: changed T2 gate-target-list-read-cost: released, status draft → none, because Full autonomy release of the task built from note gate-target-list-read-cost (Releasing notes).
-- 12-05 11:58 board-write by ly:orch: changed T2 gate-target-list-read-cost: profile none → light, because Full autonomy: note gate-target-list-read-cost (E2) is buildable alone and outside triage types (bug); darn task, profile light, waits on running gate tasks.
-- 12-05 11:58 board-write by ly:orch: changed T2 gate-target-list-read-cost: depends_on, handle E2 → T2, kind note → task, status none → draft, because Full autonomy: note gate-target-list-read-cost (E2) is buildable alone and outside triage types (bug); darn task, profile light, waits on running gate tasks.
 
 ## research-entry-who-runs-trials
 
@@ -1011,7 +1004,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:52 run-start by ly:DOBBY: started the run's first pass
 - 12-05 13:52 run-start by ly:DOBBY: started the run's first pass
 - 12-05 13:22 board-write by ly:orch: changed T10 full-landing-rerun: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
-- 12-05 11:56 board-write by ly:orch: changed T10 full-landing-rerun: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
 
 ## report-landed-extract-hangs
 
@@ -1090,7 +1082,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:52 landing by ly:DOBBY: full-tackler-arbiter: landed as 56a9546b350a
 - 12-05 13:27 run-start by ly:DOBBY: started the run's first pass
 - 12-05 13:22 board-write by ly:orch: changed T9 full-tackler-arbiter: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
-- 12-05 11:56 board-write by ly:orch: changed T9 full-tackler-arbiter: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
 
 ## webster-card-target-read-cost
 
@@ -1107,7 +1098,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 13:28 landing by ly:DOBBY: full-arbiter-rulings: landed as 3229d5a47bd5
 - 12-05 12:34 run-start by ly:DOBBY: started the run's first pass
-- 12-05 11:56 board-write by ly:orch: changed T6 full-arbiter-rulings: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
 
 ## P2 autonomy
 
@@ -1135,13 +1125,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 13:08 landing by ly:DOBBY: full-digest-skip: landed as 0aed03fdf0d9
 - 12-05 12:34 run-start by ly:DOBBY: started the run's first pass
-- 12-05 11:56 board-write by ly:orch: changed T5 full-digest-skip: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
 
 ## full-wake-flush
 
 - 12-05 12:35 landing by ly:DOBBY: full-wake-flush: landed as 8a1198f70f9c
-- 12-05 11:56 run-start by ly:DOBBY: started the run's first pass
-- 12-05 11:56 board-write by ly:orch: changed T3 full-wake-flush: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
 
 ## python-support
 
@@ -1184,16 +1171,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## B6 farm-hubs-slots-replace-server
 
 - 12-05 12:08 board-write by ly:orch: created B6 farm-hubs-slots-replace-server (note), because Board tidy 20261205T120105Z item 3: unfiled review observation from budget-finding-farm-draining
-
-## budget-finding-farm-draining
-
-- 12-05 12:01 landing by ly:DOBBY: budget-finding-farm-draining: landed as 6d49b7196dbe
-
-## full-autonomy-real-rules
-
-- 12-05 11:57 landing by ly:DOBBY: full-autonomy-real-rules: landed, commit unknown
-- 12-05 11:57 board-write by operator: removed T2 full-autonomy-real-rules
-- 12-05 11:56 board-write by operator: changed T2 full-autonomy-real-rules: status running · Raddle-File → done
 
 ## Events with no entry
 
@@ -1248,6 +1225,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 12:35 board-write by operator: changed T5 full-digest-skip: depends_on; changed T6 full-arbiter-rulings: depends_on; removed T3 full-wake-flush
 - 12-05 12:24 board-write by ly:orch: changed T14 python-scoper: released, status draft → none; changed T15 pytest-counter: released, status draft → none; changed T17 python-red-first: released, status draft → none; changed T18 python-farm-toolchain: released, status draft → none; changed T19 python-farm-deps: released, status draft → none; changed T20 python-hub-docs: released, status draft → none; changed T21 python-plan-glyphs: released, status draft → none, because Operator in chat: release everything in P1 python. python-plan-glyphs still waits on the note quarry-v050-tagged.
 - 12-05 12:22 board-write by operator: changed T2 gate-target-list-read-cost: depends_on; changed T13 farm-build-store-timing: depends_on; changed T12 full-knock-off: depends_on; created T14 python-scoper (task); created T15 pytest-counter (task); created T17 python-red-first (task); created T18 python-farm-toolchain (task); created T19 python-farm-deps (task); created T20 python-hub-docs (task); created T21 python-plan-glyphs (task)
-- 12-05 12:01 board-write by operator: changed T2 gate-target-list-read-cost: depends_on; changed T13 farm-build-store-timing: depends_on; changed T12 full-knock-off: depends_on; removed T1 budget-finding-farm-draining
-- 12-05 11:56 board-write by operator: changed T8 area-relay-daemon-start: depends_on; changed T7 full-triage-agent: depends_on; created T3 full-wake-flush (task); created T5 full-digest-skip (task); created T6 full-arbiter-rulings (task); created T9 full-tackler-arbiter (task); created T10 full-landing-rerun (task); created T11 full-piecer (task); created T12 full-knock-off (task)
 
