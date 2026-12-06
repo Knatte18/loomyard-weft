@@ -2362,3 +2362,4 @@
 {"time":"2026-12-06T17:43:56.662850683Z","id":"0f68b9ac4dbf99b5","machine":"neve","actor":"ly:orch","slug":"overview-weave-batches","kind":"settle","what":"decision add: Webster runs get the same overview","why":"Operator, 2026-12-06, in chat."}
 {"time":"2026-12-06T18:01:20.1672523Z","id":"58b836f8b9a9d87e","machine":"neve","actor":"ly:DOBBY","slug":"arbiter-rulings-off-board","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-06T18:01:44.442436879Z","id":"314e1203d38d36c2","machine":"neve","actor":"operator","kind":"board-write","what":"changed T5 autonomy-executors: depends_on; changed T1 arbiter-rulings-off-board: depends_on; removed T4 autonomy-core","why":""}
+{"time":"2026-12-06T18:01:50.686169686Z","id":"c4f81e54d320935a","machine":"neve","actor":"ly:DOBBY","slug":"autonomy-core","kind":"landing","what":"autonomy-core: landed as 035f9901d12e","why":"","class":"landing","beam":"loomyard","delivery":"batched"}

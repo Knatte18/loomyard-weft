@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T18:01:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T18:01:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-core
+
+- 12-06 18:01 landing by ly:DOBBY: autonomy-core: landed as 035f9901d12e
+- 12-06 15:56 board-write by operator: replaced the decision record of T4 autonomy-core
+- 12-06 15:56 settle by ly:orch: decision add: D1 dobby acceptance test lives in beamcli; autonomyengine module test at tier0, because The hand-off is wired in beamcli's unexported hubDobbyDepsStarting, and dobbyengine cannot import autonomyengine.; It spawns nothing, and PATTERN-test-speed puts a test at the lowest tier that fits.
+- 12-06 15:35 run-start by ly:DOBBY: started the run's first pass
+- 12-06 15:35 board-write by ly:orch: changed T4 autonomy-core: released, status draft → none
 
 ## arbiter-rulings-off-board
 
@@ -185,13 +193,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 16:00 board-write by ly:orch: changed R3 tmux-control-mode-probe: body
 - 12-06 15:58 board-write by ly:orch: created R3 tmux-control-mode-probe (note)
-
-## T4 autonomy-core
-
-- 12-06 15:56 board-write by operator: replaced the decision record of T4 autonomy-core
-- 12-06 15:56 settle by ly:orch: decision add: D1 dobby acceptance test lives in beamcli; autonomyengine module test at tier0, because The hand-off is wired in beamcli's unexported hubDobbyDepsStarting, and dobbyengine cannot import autonomyengine.; It spawns nothing, and PATTERN-test-speed puts a test at the lowest tier that fits.
-- 12-06 15:35 run-start by ly:DOBBY: started the run's first pass
-- 12-06 15:35 board-write by ly:orch: changed T4 autonomy-core: released, status draft → none
 
 ## ts-reed
 
