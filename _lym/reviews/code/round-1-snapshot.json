@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "9796e80b6222aedfc2355b93e3021ac06fb52df2",
+  "added_decisions": [
+    {
+      "title": "Before and after measurement calls granted",
+      "digest": "8e2cabe3ce16de8c73898808c086e52151e4b108025ce0323e464848911c6da2"
+    },
+    {
+      "title": "Fix-up gate calls granted",
+      "digest": "0480437222f2c0d0a8d26359f0e152ab81703b127c5d686b300fb6dd5d29b8d6"
+    }
+  ]
+}
