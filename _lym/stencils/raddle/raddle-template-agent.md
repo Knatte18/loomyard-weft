@@ -11,7 +11,7 @@
      return_note is the one optional marker:
      empty on a first session, and after a return the reason of the returned filing with the path to start from.
      There are no {{if}}/{{range}} conditionals anywhere in this file.
-lym-stencil: sha256=de796f896de0bc616f5a813422b1632df337552dc547bb117c9aec058f593b9a build=4acf814cfe44cf1a73f9773b3df0d39bd99be61b time=2026-12-06T12:36:25Z -->
+lym-stencil: sha256=2ddc7a6a50ccb9297bde7e0c41a792ed914889e6438e372a674caee57814302c build=86523fd83ec2e50baf598e1f823ce4e3df14ecb1 time=2026-12-06T13:35:07Z -->
 
 # Raddle — split a Sketch into the entries that get approved
 
@@ -57,8 +57,9 @@ Put no design question to the operator before the proposal passes the spec's che
   Merge into one part the work that changes the same packages, or that must run in series anyway.
   Split only where the parts can run in parallel on different packages,
   or where one part would exceed what one run builds:
-  a `darn` part past about 2,000 changed lines, tests included and deleted lines left out,
+  a `darn` part past 2,000 changed lines, tests included and deleted lines left out,
   or past about eight packages, cut into chained darns wherever a seam holds.
+  The checks refuse a `darn` part past 2,000 changed lines: where no seam holds, it is an `arras` part.
   Weigh each part's fixed run cost against its size, and say in each part's `cost_line` why its split stands.
 - Keep work in one `arras` part only when it shares one interface or data shape that a single plan must fix,
   and name that interface in the part's `cost_line`.
@@ -84,7 +85,12 @@ Put no design question to the operator before the proposal passes the spec's che
   changes behaviour the part reads, or builds what an open risk of the record names.
   A part that renames or moves names across the repository depends on every released task that is not done.
   Leave an edge out only when the overlap is a few lines that merge by hand,
-  or when the other task removes what the part builds on, and tell the operator which and why.
+  or when the other task removes what the part builds on.
+  Then name the other task's slug in the part's `cost_line` with the reason:
+  the checks refuse a part that shares a package with an open task
+  when neither a `depends_on` path nor its `cost_line` reaches that task.
+  Tell the operator which edge you left out and why.
+  Give no part an edge to a task that is done; the checks refuse it.
   A Sketch whose raddle run has filed nothing yet can take no edge:
   name it and the packages the two share in the part's `cost_line`.
 - Check every task an open risk of the record names against the board and the main branch's history.
@@ -116,7 +122,7 @@ Put no design question to the operator before the proposal passes the spec's che
 - When a live `PATTERN.md` entry absorbs a PATTERN change the Sketch declares, map the change with the part's `pattern_clusters`, so the part's record declares the live entry; a contract line that folds it in is not enough.
 - Weigh the next-best split too, since the proposal states its cost beside the chosen one.
 - Write each cost line so it says when a cell it rests on reads "too few runs", and never guess a figure for such a cell.
-- The line count a `cost_line` states is the sum of that part's package sizes.
+- A `cost_line` states the sum of that part's package sizes as `<N> changed lines`, which the checks compare with the sum.
   A package's size counts every line the part adds or writes anew there:
   production code, its tests and test data, which land about as many lines as the code,
   and the lines a move or a rewrite writes anew.
@@ -127,7 +133,7 @@ Put no design question to the operator before the proposal passes the spec's che
 Write `{{.proposal_path}}` in the format `{{.specs_dir}}/raddle/raddle-proposal-spec.md` defines.
 That spec is authoritative, and this prompt restates none of it.
 
-A part carries a criterion or an open risk only as the record's whole bullet.
+A part carries a criterion or an open risk only as the record's whole bullet, a paragraph after a blank line in it included.
 When a bullet is cut short by the record's layout, or a later decision supersedes it,
 ask your parent to replace it in the record before you ask for approval.
 Until then, state the full or later rule in the part's `contract.takes`, and say so to the operator.
