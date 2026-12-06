@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-06 19:40 UTC; every age below is as of then.
+Rendered 2026-12-06 19:44 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -21,10 +21,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Decision for arbiter-rulings-off-board: The narrow reading stands. The operator decision's clause covers closed-scope calls only, so the parent's pre-record decisions, made before any decision record exists, keep their Decision-for board notes, and the code stays as it is.** | [`arbiter-rulings-ruling-58a2e6`](design-arbiter-rulings-ruling-58a2e6.md) |  | 58m<br>58m |  |
+| E2 |  | **Decision for arbiter-rulings-off-board: The narrow reading stands. The operator decision's clause covers closed-scope calls only, so the parent's pre-record decisions, made before any decision record exists, keep their Decision-for board notes, and the code stays as it is.** | [`arbiter-rulings-ruling-58a2e6`](design-arbiter-rulings-ruling-58a2e6.md) |  | 1h<br>1h |  |
 
 ## Features (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) |  | 7h<br>3h | gate, farm, quarry |
+| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) |  | 8h<br>3h | gate, farm, quarry |
