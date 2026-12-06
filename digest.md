@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T11:18:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T11:19:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## R1 codex-web-hook-probe
 
+- 12-06 11:19 board-write by ly:orch: changed R1 codex-web-hook-probe: depends_on
 - 12-06 11:18 board-write by ly:orch: created R1 codex-web-hook-probe (note)
 
 ## area-web-hook-log
