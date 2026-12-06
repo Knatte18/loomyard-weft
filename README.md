@@ -46,15 +46,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | E2 |  | **A hub daemon a narrowed area session starts runs in that session's narrow domain** | [`area-session-daemon-domain`](design-area-session-daemon-domain.md) |  | 16h<br>16h |  |
 
-## [P0 Root: entries under no project](project-root.md) (7)
+## [P0 Root: entries under no project](project-root.md) (6)
 
 Owner `neve`
-
-### Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Mechanical checks on a raddle proposal before Raddle-File** | [`raddle-proposal-checks`](design-raddle-proposal-checks.md) | darn · solid | Friction-Reflect | neve | `B [2]` | 30m<br>30m | loom, board |
 
 ### Research (2)
 
@@ -76,3 +70,9 @@ Owner `neve`
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) | T5 |  | 1h<br>1h | gate, farm, quarry |
+
+### Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T1 | **Mechanical checks on a raddle proposal before Raddle-File** | [`raddle-proposal-checks`](design-raddle-proposal-checks.md) |  | 30m<br>30m | loom, board |

@@ -1,6 +1,6 @@
 # Mechanical checks on a raddle proposal before Raddle-File
 
-`raddle-proposal-checks` · Task · enhancement, loom, board · running · Friction-Reflect
+`raddle-proposal-checks` · Task · enhancement, loom, board · done
 
 ## Seen (orch, 2026-12-06)
 
