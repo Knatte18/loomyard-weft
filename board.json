@@ -495,6 +495,25 @@
       "created": "2026-12-06T15:54:58Z",
       "revised": "2026-12-06T15:54:58Z",
       "project": "closed-area"
+    },
+    {
+      "id": 2462,
+      "handle": "R3",
+      "slug": "tmux-control-mode-probe",
+      "title": "Measure lym's tmux polling against tmux control mode events",
+      "kind": "note",
+      "labels": [
+        "research",
+        "reed",
+        "process"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "How often lym asks tmux and reads panes, and whether a control-mode client would replace it",
+      "body": "## Seen (orch, 2026-12-06)\n\n- lym drives tmux by single commands, such as `new-window`, `send-keys` and `capture-pane`, and reads panes by asking tmux; it never uses tmux control mode (`tmux -C`/`-CC`).\n- Control mode streams events as they happen: output in a pane, a pane closing, a window change.\n\n## Idea\n\n- Count how often lym asks tmux and reads panes today, such as for idle and stall detection, and what that costs.\n- If the polling is a real cost, try one control-mode client per hub server that hands lym those events instead.\n- Control mode is also the base a graphical front end would draw panes from.\n",
+      "created": "2026-12-06T15:58:26Z",
+      "revised": "2026-12-06T15:58:26Z"
     }
   ],
   "prime_owner": "neve",
