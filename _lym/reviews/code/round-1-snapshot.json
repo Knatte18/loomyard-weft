@@ -7,5 +7,6 @@
       "title": "No test seam",
       "digest": "54d653d90f6c2c2a661c79f399ad885fc93fc18149ded9efcd6268c38877c3c5"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
