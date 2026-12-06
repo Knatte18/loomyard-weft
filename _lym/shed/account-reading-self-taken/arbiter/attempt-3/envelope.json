@@ -1,0 +1,21 @@
+{
+  "verdict": "resume",
+  "reason": "Round 3 escalated at cause decision at the perch's hard cap, with the extra round open and no grant held.\nF1 (both-windows-recording-written-by-hand) is fixed: d16b37572 deletes the hand-written recording, and round-3-verification.md closes its ledger key.\nF2 (credentials-file-stand-in-written-by-hand) is the one open BLOCKING finding. It is decision-class.\nThe board entry and the decision record do not settle it: the record's Decisions section is empty.\nThe task's scope is closed and rulings are open at full, so I ruled it.\nRuling: choice (b). A real credentials file holds a live secret and cannot be recorded.\nPATTERN-test-stand-ins has a contract test hold a stand-in to the real thing by checking the fields lym reads, so a shape check of the real file in TestUsageEndpoint_Contract is the pattern's own remedy.\nThe fix is one focused, test-only change that the review spells out in full, and a run agent can make it.\nSo the finding looks one fixer round short of closing. I granted the extra round with F2 in scope.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue account-reading-self-taken --extra-round --in-scope F2 --why \"Arbiter: round 3 at the hard cap; F1 is fixed in d16b37572 and the verifier closed it, leaving F2 alone open. Ruling on F2: choice (b). In selfreading_contract_test.go#TestUsageEndpoint_Contract, for each registered account whose config directory holds credentialsFileName, decode the file and fail with t.Errorf when claudeAiOauth.accessToken is not a non-empty string or claudeAiOauth.expiresAt is not a JSON number, the two fields accountAccessToken reads; skip only when no registered account holds the file; loginWithToken's doc comment then says its file takes the shape that contract test checks. A real credentials file holds a live secret and cannot be recorded, so a contract test holding the fields lym reads is PATTERN-test-stand-ins' own check for a stand-in. One focused test-only fixer change closes it, so the one extra round is granted.\""
+  ],
+  "cause": "",
+  "attempt": 3,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/account-reading-self-taken/_lym/shed/account-reading-self-taken/arbiter/attempt-3",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/account-reading-self-taken/_lym/shed/account-reading-self-taken/arbiter/attempt-3/verdict.yaml",
+  "relaunch": "lym shed step account-reading-self-taken --until-stop --arbiter-attempt 3",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "Choice (b): TestUsageEndpoint_Contract decodes each registered account's real credentials file and fails when claudeAiOauth.accessToken is not a non-empty string or claudeAiOauth.expiresAt is not a JSON number, skipping only when no account holds the file; loginWithToken's doc comment says its file takes the shape that test checks.",
+      "follow_up": "The check runs only in the tier3 contract test, which the operator runs by hand, so a drift in the credentials file's shape shows at the next such run."
+    }
+  ]
+}
