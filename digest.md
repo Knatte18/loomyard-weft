@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:16:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:16:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-setup-no-logon-task
+
+- 12-06 14:16 landing by ly:DOBBY: farm-setup-no-logon-task: landed as b9e6bc38f736
+- 12-06 13:55 run-start by ly:DOBBY: started the run's first pass
+- 12-06 13:52 board-write by ly:orch: changed T4 farm-setup-no-logon-task: body
+- 12-06 13:50 board-write by ly:orch: changed T4 farm-setup-no-logon-task: released, status draft → none
+- 12-06 13:50 board-write by ly:orch: created T4 farm-setup-no-logon-task (task)
 
 ## T18 farm-ssh-config-owner
 
@@ -118,13 +126,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 13:55 run-start by ly:DOBBY: started the run's first pass
 - 12-06 13:55 board-write by ly:orch: changed T6 farm-start-sends-build: released, status draft → none
 - 12-06 13:55 board-write by ly:orch: created T6 farm-start-sends-build (task)
-
-## farm-setup-no-logon-task
-
-- 12-06 13:55 run-start by ly:DOBBY: started the run's first pass
-- 12-06 13:52 board-write by ly:orch: changed T4 farm-setup-no-logon-task: body
-- 12-06 13:50 board-write by ly:orch: changed T4 farm-setup-no-logon-task: released, status draft → none
-- 12-06 13:50 board-write by ly:orch: created T4 farm-setup-no-logon-task (task)
 
 ## python-farm
 
