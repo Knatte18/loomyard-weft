@@ -2,7 +2,7 @@
 
 `ts-remeasure` · Task · research, gate, testkit
 
-Depends on: [`ts-gatecli`](design-ts-gatecli.md), [`ts-reed`](design-ts-reed.md), [`gate-call-fixed-cost`](design-gate-call-fixed-cost.md)
+Depends on: [`ts-gatecli`](design-ts-gatecli.md), [`gate-call-fixed-cost`](design-gate-call-fixed-cost.md)
 
 ## Goal
 
