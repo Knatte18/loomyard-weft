@@ -1,6 +1,6 @@
 # Fast tests for internal/fabriccli
 
-`ts-fabriccli` · Task · enhancement, fabric · running · Code-Bouncer
+`ts-fabriccli` · Task · enhancement, fabric · running · Describe
 
 ## Package
 
