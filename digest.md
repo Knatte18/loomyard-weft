@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T10:49:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T10:49:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T16 orch-role-cut-further
+
+- 12-06 10:49 board-write by operator: removed T16 orch-role-cut-further
+- 12-06 09:28 run-start by ly:DOBBY: started the run's first pass
+- 12-05 20:24 board-write by ly:orch: changed T16 orch-role-cut-further: released, status draft → none
+- 12-05 20:24 board-write by ly:orch: changed T16 orch-role-cut-further: profile none → light
+- 12-05 20:24 board-write by ly:orch: changed T16 orch-role-cut-further: depends_on, handle E9 → T16, kind note → task, status none → draft
+- 12-05 20:19 board-write by ly:orch: changed E9 orch-role-cut-further: depends_on
+- 12-05 20:19 board-write by ly:orch: created E9 orch-role-cut-further (note)
 
 ## area-web-hook-log
 
@@ -173,15 +183,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: profile none → light
 - 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: depends_on, handle B3 → T7, kind note → task, status none → draft
 - 12-05 18:32 board-write by ly:orch: created B3 orch-restart-reread-owed (note)
-
-## orch-role-cut-further
-
-- 12-06 09:28 run-start by ly:DOBBY: started the run's first pass
-- 12-05 20:24 board-write by ly:orch: changed T16 orch-role-cut-further: released, status draft → none
-- 12-05 20:24 board-write by ly:orch: changed T16 orch-role-cut-further: profile none → light
-- 12-05 20:24 board-write by ly:orch: changed T16 orch-role-cut-further: depends_on, handle E9 → T16, kind note → task, status none → draft
-- 12-05 20:19 board-write by ly:orch: changed E9 orch-role-cut-further: depends_on
-- 12-05 20:19 board-write by ly:orch: created E9 orch-role-cut-further (note)
 
 ## E1 account-reading-self-taken
 
@@ -1245,10 +1246,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 10:51 landing by ly:DOBBY: gocache-trim-auto: landed as 85bfd4c7d176
 - 12-05 10:51 board-write by operator: removed T1 gocache-trim-auto
-
-## card-gate-tier0-only
-
-- 12-05 10:49 landing by ly:DOBBY: card-gate-tier0-only: landed as baec05fb562c
 
 ## Events with no entry
 
