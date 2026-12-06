@@ -1,0 +1,16 @@
+{
+  "slug": "heddle-shipped-tighten",
+  "handle": "T7",
+  "title": "The heddle text lym ships says each rule in as few words as it needs",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "097c6409c9e3139d8b358c87d7d54d5235a2cd67",
+  "landing_time": "2026-12-06T10:07:45Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
