@@ -36,9 +36,9 @@
 - `plan:internal/autonomyengine#New`
 - `plan:internal/autonomyengine#Module.Hand`
 - `plan:internal/autonomyengine#Module.Tick`
-- `plan:internal/autonomyengine#Sender`
-- `plan:internal/autonomyengine#PathsAt`
-- `plan:internal/autonomyengine#ReadTick`
+- `internal/autonomyengine#Sender`
+- `internal/autonomyengine#PathsAt`
+- `internal/autonomyengine#ReadTick`
 - `internal/beamcli#runAutonomyStamps.readLevel`
 - `internal/beamcli#dobbyEventRecorder`
 - `internal/beamcli#hubTriageDeps`

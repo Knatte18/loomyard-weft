@@ -32,7 +32,7 @@
 - `internal/creelcli/doc.go`
 
 **Uses:**
-- `plan:internal/autonomyengine#StaleAfter`
+- `internal/autonomyengine#StaleAfter`
 
 **Intent:** Move a rerouted post to the orch strand it would have reached once the module holding it stops tending it (D3's Bound), so a dead, stale or stuck module falls back to the orch as at `off`.
 

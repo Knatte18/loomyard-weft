@@ -1,20 +1,20 @@
 # Card 5 — orchroute-run-post-rule
 
 **Create:**
-- `plan:internal/orchroute#Receiver` -> `type Receiver struct`
-- `plan:internal/orchroute#RunPostReceiver` -> `func RunPostReceiver(location *lymcwd.Location, run string, orch Receiver, now time.Time) Receiver`
-- `plan:internal/orchroute#TestRunPostReceiver` -> `func TestRunPostReceiver(t *testing.T)`
+- `internal/orchroute#Receiver`
+- `internal/orchroute#RunPostReceiver`
+- `internal/orchroute#TestRunPostReceiver`
 
 **Edit:**
 - `internal/orchroute/doc.go`
 
 **Uses:**
 - `internal/stopclass#ActionAutonomyRoute`
-- `plan:internal/autonomyengine#Sender`
-- `plan:internal/autonomyengine#PathsAt`
-- `plan:internal/autonomyengine#ReadTick`
-- `plan:internal/autonomyengine#WriteTick`
-- `plan:internal/autonomyengine#TickRecord.FreshAt`
+- `internal/autonomyengine#Sender`
+- `internal/autonomyengine#PathsAt`
+- `internal/autonomyengine#ReadTick`
+- `internal/autonomyengine#WriteTick`
+- `internal/autonomyengine#TickRecord.FreshAt`
 - `internal/dobbyengine#Live`
 - `internal/orchroute#TestAsker`
 

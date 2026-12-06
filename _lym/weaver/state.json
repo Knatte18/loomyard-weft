@@ -1,19 +1,19 @@
 {
   "runGuid": "a59e32af902c73ad9d0e3d452e195696",
   "planRecordsCommit": "f3a32ac33d8c1393edb1339b2bd532569f93478e",
-  "planFingerprint": "85cefcdb4a73eb8a1b8df242e47b1d2d00eca5eb1732e16c660d08050bfca13a",
+  "planFingerprint": "ac38b9a98f253c554dcdad25857494ef4efb0ad6bbb66f44bd2b3ad64ec428a5",
   "planFileHashes": {
     "00-overview.md": "7d75edfc830fa16fe576590d26daef0dea38adaf37c946bccd046515003b3b5e",
     "01-autonomy-route-row.md": "dcb2b47c024b41f98c734ae79892ec7457ae7400d79d1d8a21299346fdfd918f",
-    "02-autonomy-tick-record.md": "de8fb54dad5113f9d643d1b2d0e8702d4982ebc3e3935ef2b4aa82d3373fbe98",
+    "02-autonomy-tick-record.md": "62563118ae21e9715e2164e79a04f585c3c188ce2f272197118e9d235ee3cdfb",
     "03-creel-program-held-questions.md": "9bb95eebc1e3de64a70479d0154787a521a3594bee01eedf48a8da0ee486bb92",
-    "04-creel-fallback-sweep.md": "938519ac085135d237718456bd5d8475260f8996f83796f83398258410ebba85",
-    "05-orchroute-run-post-rule.md": "13add9f0dd63808387a9bc78c20e6d937fbff83f2880ddbe20771ab475c4ecb2",
-    "06-run-post-reroute-callers.md": "86cbde9e276912d1acda1a078d5156dc0dbed6cc0cda521c7156f4fc3dc899aa",
+    "04-creel-fallback-sweep.md": "85d005fe17fe989076b2789b652923cff39d32e53ea5d1d118aad5ac05a6987f",
+    "05-orchroute-run-post-rule.md": "110daac503d2815531ef0257765e57f51089fb443cf5bbb39eeeca8877a43016",
+    "06-run-post-reroute-callers.md": "ad8bd01f07fedf72b00ab6c6d56bf76fb529b429fa766c4bc74527683dc6b65c",
     "07-autonomy-forward-file.md": "6f580f64872495370a58b589b5aca7593fe30cdc73f2bbe072ee33a2cb74942a",
-    "08-dobby-question-chase-id.md": "3c184c602f956b4bb3caa60e8c1446bcb5552a23fba7d8e61787bbee64fde57a",
-    "09-autonomy-module.md": "04d449fb1fb4bc0f9ae7410562da914e5cfad83326008c5f89a27fa3ab9d176b",
-    "10-dobby-autonomy-wiring.md": "4e4bf6a288cc1bfbd850f175bf510e399bf7c4bb1a0feb874d3f07712ec97c55"
+    "08-dobby-question-chase-id.md": "dfaac2e44b2fbf870220d55f94a63a5b56e118c9836ac04a21065f2aed421251",
+    "09-autonomy-module.md": "95ca9d814d2b8acab974da073186c13df8fe40dc49096c88e238e211999c7f23",
+    "10-dobby-autonomy-wiring.md": "6643ab37eaa32d6cac471d6a1f7bf9821b3452dfc53abe7ab24c22f4d41740db"
   },
   "planOverviewFrameHash": "31093e8f205444a7e081d4774d16091c51aad7901954d4e262244ae4fc1ec396",
   "partition": [
@@ -407,6 +407,41 @@
       "cardShas": [
         "303b2bba98685fb13bcafd0e0e86c0ff0b7c669b"
       ]
+    },
+    "2": {
+      "slug": "autonomy-tick-record",
+      "cards": [
+        "02-autonomy-tick-record",
+        "05-orchroute-run-post-rule",
+        "08-dobby-question-chase-id"
+      ],
+      "cardHashes": {
+        "02-autonomy-tick-record": "62563118ae21e9715e2164e79a04f585c3c188ce2f272197118e9d235ee3cdfb",
+        "05-orchroute-run-post-rule": "110daac503d2815531ef0257765e57f51089fb443cf5bbb39eeeca8877a43016",
+        "08-dobby-question-chase-id": "dfaac2e44b2fbf870220d55f94a63a5b56e118c9836ac04a21065f2aed421251"
+      },
+      "startSha": "303b2bba98685fb13bcafd0e0e86c0ff0b7c669b",
+      "kind": "strand",
+      "spawnedAt": "2026-12-06T16:33:38Z",
+      "begunAt": "2026-12-06T16:33:38Z",
+      "endedAt": "2026-12-06T16:40:17Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "02-autonomy-tick-record",
+        "status": "done",
+        "head_sha": "17ced3efa5d128885f104f6d309e68e6d530dcc3",
+        "deviations": [
+          "internal/autonomyengine/paths.go",
+          "internal/autonomyengine/testmain_test.go",
+          "internal/autonomyengine/tick_test.go",
+          "internal/dobbyengine/knockoff.go",
+          "internal/orchroute/runpost.go"
+        ]
+      },
+      "cardShas": [
+        "17ced3efa5d128885f104f6d309e68e6d530dcc3"
+      ]
     }
   },
   "attempts": [
@@ -419,10 +454,21 @@
       "strandName": "ly:autonomy-core:weaver",
       "outcome": "done",
       "beganAt": "2026-12-06T16:31:41Z"
+    },
+    {
+      "batch": 2,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-core/_lym/weaver/reports/02-autonomy-tick-record-a1.yaml",
+      "strandGuid": "e144783997fe55322225fb17265709c4",
+      "strandName": "ly:autonomy-core:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-06T16:33:38Z"
     }
   ],
   "batchEnds": {
-    "1": "303b2bba98685fb13bcafd0e0e86c0ff0b7c669b"
+    "1": "303b2bba98685fb13bcafd0e0e86c0ff0b7c669b",
+    "2": "17ced3efa5d128885f104f6d309e68e6d530dcc3"
   },
-  "lastEnd": "303b2bba98685fb13bcafd0e0e86c0ff0b7c669b"
+  "lastEnd": "17ced3efa5d128885f104f6d309e68e6d530dcc3"
 }

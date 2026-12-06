@@ -20,7 +20,7 @@
 
 **Uses:**
 - `internal/stopclass#ActionAutonomyRoute`
-- `plan:internal/dobbyengine#QuestionChaseID`
+- `internal/dobbyengine#QuestionChaseID`
 - `internal/dobbyengine#ErrNoOrchStrand`
 - `plan:internal/creelcli#GoClient.Ask`
 - `plan:internal/creelcli#GoClient.Reply`

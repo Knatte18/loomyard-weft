@@ -2,17 +2,17 @@
 
 **Create:**
 - `internal/autonomyengine/doc.go`
-- `plan:internal/lymdirs#AutonomyDirName` -> `const AutonomyDirName = "autonomy"`
-- `plan:internal/autonomyengine#ProgramName` -> `const ProgramName = "AUTONOMY"`
-- `plan:internal/autonomyengine#StaleAfter` -> `const StaleAfter = 5 * time.Minute`
-- `plan:internal/autonomyengine#Sender` -> `func Sender(shortname, beamSlug string) (string, error)`
-- `plan:internal/autonomyengine#Paths` -> `type Paths struct`
-- `plan:internal/autonomyengine#PathsAt` -> `func PathsAt(anchorPath string) Paths`
-- `plan:internal/autonomyengine#TickRecord` -> `type TickRecord struct`
-- `plan:internal/autonomyengine#TickRecord.FreshAt` -> `func (r TickRecord) FreshAt(now time.Time) bool`
-- `plan:internal/autonomyengine#WriteTick` -> `func WriteTick(paths Paths, at time.Time) error`
-- `plan:internal/autonomyengine#ReadTick` -> `func ReadTick(paths Paths) (TickRecord, bool, error)`
-- `plan:internal/autonomyengine#TestTickRecord_FreshUntilStaleAfter` -> `func TestTickRecord_FreshUntilStaleAfter(t *testing.T)`
+- `internal/lymdirs#AutonomyDirName`
+- `internal/autonomyengine#ProgramName`
+- `internal/autonomyengine#StaleAfter`
+- `internal/autonomyengine#Sender`
+- `internal/autonomyengine#Paths`
+- `internal/autonomyengine#PathsAt`
+- `internal/autonomyengine#TickRecord`
+- `internal/autonomyengine#TickRecord.FreshAt`
+- `internal/autonomyengine#WriteTick`
+- `internal/autonomyengine#ReadTick`
+- `internal/autonomyengine_test#TestTickRecord_FreshUntilStaleAfter`
 
 **Edit:**
 - `pattern/PATTERN-lym-files.md`

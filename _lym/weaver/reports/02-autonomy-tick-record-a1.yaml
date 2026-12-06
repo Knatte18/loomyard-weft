@@ -1,0 +1,19 @@
+status: OK
+head_sha: 17ced3efa5d128885f104f6d309e68e6d530dcc3
+journal: |
+  The comment linter (`lym loom lint-comments`) rejects comment lines over its length limit and sentences wrapped mid-clause; the gate's cold fixer reflowed them, so write one sentence per line.
+  Card 5's `RunPostReceiver` takes any worktree location and resolves the prime itself through `orchroute.Prime`; card 6 can pass the caller's own location.
+  Tier0 and tier1 tests in `internal/dobbyengine` and `internal/orchroute` call `tiergate.Require` first.
+  `internal/autonomyengine` has its own `testmain_test.go` running under `tmuxkit.Main`.
+reads:
+  - path: internal/orchroute/walk.go
+    lines: 112-175
+    holds: "Destination, From, FromPair and Asker, the walk whose receiver RunPostReceiver reroutes."
+  - path: internal/orchroute/asker_integration_test.go
+    holds: "TestAsker's hubforge setup with a beam and pairs, the model for the tier1 test of RunPostReceiver."
+  - path: internal/hubgeom/autonomy.go
+    lines: 49-110
+    holds: "AutonomyQuietly and the level lookup, which reads unread (the row's unread column) on a failed read."
+  - path: internal/dobbyengine/knockoff.go
+    lines: 650-700
+    holds: "chaseLine, the chase line renderer whose question case now uses questionChaseOpeningFormat."

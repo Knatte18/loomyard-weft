@@ -1,8 +1,8 @@
 # Card 8 — dobby-question-chase-id
 
 **Create:**
-- `plan:internal/dobbyengine#QuestionChaseID` -> `func QuestionChaseID(line string) (int64, bool)`
-- `plan:internal/dobbyengine#TestQuestionChaseID_ReadsAQuestionStallsChaseLine` -> `func TestQuestionChaseID_ReadsAQuestionStallsChaseLine(t *testing.T)`
+- `internal/dobbyengine#QuestionChaseID`
+- `internal/dobbyengine#TestQuestionChaseID_ReadsAQuestionStallsChaseLine`
 
 **Edit:**
 - `internal/dobbyengine#daemon.chaseLine`

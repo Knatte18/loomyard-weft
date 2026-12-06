@@ -17,9 +17,9 @@
 - `internal/creelcli#TestCreelCLI`
 
 **Uses:**
-- `plan:internal/orchroute#RunPostReceiver`
-- `plan:internal/orchroute#Receiver`
-- `plan:internal/autonomyengine#WriteTick`
+- `internal/orchroute#RunPostReceiver`
+- `internal/orchroute#Receiver`
+- `internal/autonomyengine#WriteTick`
 - `internal/orchcli/doc.go`
 - `internal/creelcli/doc.go`
 - `internal/burlercli/doc.go`
