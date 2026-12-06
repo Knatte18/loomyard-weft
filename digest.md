@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T16:05:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T16:05:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T8 review-cites-missing-test-times
 
+- 12-06 16:05 board-write by ly:orch: changed T8 review-cites-missing-test-times: released, status draft → none
 - 12-06 16:05 board-write by ly:orch: changed T8 review-cites-missing-test-times: handle B1 → T8, kind note → task, status none → draft
 - 12-06 16:05 board-write by ly:orch: changed B1 review-cites-missing-test-times: profile none → light
 
