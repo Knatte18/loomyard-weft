@@ -2206,3 +2206,4 @@
 {"time":"2026-12-06T15:21:30.150575063Z","id":"ab1dbd367f4562d4","machine":"neve","actor":"arbiter","slug":"ts-loomcli","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-06T15:21:30.255089524Z","id":"e0e62a2ace513327","machine":"neve","actor":"operator","handle":"E1","slug":"ts-loomcli-ruling-aea04b","kind":"board-write","what":"created E1 ts-loomcli-ruling-aea04b (note)","why":""}
 {"time":"2026-12-06T15:21:30.327773461Z","id":"c4632cc8a10a1326","machine":"neve","actor":"arbiter","slug":"ts-loomcli","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
+{"time":"2026-12-06T15:23:18.001685435Z","id":"dae282328dd3f064","machine":"neve","actor":"ly:orch","handle":"T3","slug":"ts-remeasure","kind":"board-write","what":"created T3 ts-remeasure (task)","why":""}
