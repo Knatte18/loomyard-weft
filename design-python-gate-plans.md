@@ -1,6 +1,6 @@
 # Python on the gate and in plans: red-first from the JUnit file, and quarry v0.5.0 glyphs in plan checks, citations and card scope
 
-`python-gate-plans` · Task · feature, gate, quarry, parsers, docs · starting · Seed-IDE
+`python-gate-plans` · Task · feature, gate, quarry, parsers, docs · starting · Open-IDE
 
 Filed from the Sketch `python-support`; rewritten against the language table (`language-as-config` D9, 2026-12-05).
 Merged on 2026-12-06 (operator) from `python-red-first` and `python-plan-glyphs`: one run for the gate and plan side of Python.
