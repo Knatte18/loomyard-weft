@@ -1,0 +1,16 @@
+{
+  "slug": "farm-ssh-config-owner",
+  "handle": "T18",
+  "title": "Farm-run tests that call ssh fail: root-owned ssh config reads as foreign-owned in the farm user namespace",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "bf54a3bdda60ae7e1cde1c6a5560696d2933bb73",
+  "landing_time": "2026-12-06T16:35:15Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
