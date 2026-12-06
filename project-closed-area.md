@@ -57,10 +57,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Area hub boots a beam: lym s from host, Claude and ssh grants** | [`area-boot-on-lyt`](design-area-boot-on-lyt.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 34m<br>34m | cli, reed, claude, git, process, docs |
+| T11 | **Area hub boots a beam: lym s from host, Claude and ssh grants** | [`area-boot-on-lyt`](design-area-boot-on-lyt.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 35m<br>34m | cli, reed, claude, git, process, docs |
 
 ## Research (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | **Trial the closed area on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 49m<br>49m | shed, creel, slack, farm |
+| R2 |  | **Trial the closed area on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 50m<br>50m | shed, creel, slack, farm |
