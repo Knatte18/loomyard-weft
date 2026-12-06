@@ -1,36 +1,40 @@
 # HEDDLE.md shows an entry that reaches several files once
 
-`HEDDLE.md`, the overview of every heddle entry in the Bolt checkout, was laid out per file.
-An entry aimed at the shared `agents-file` target renders into both `CLAUDE.local.md` and `AGENTS.override.md`,
-so the overview printed its whole text twice and gave it a table row per file.
-Read as a whole, it looked as if heddle held two copies of each such entry, one per agent family.
+`HEDDLE.md`, the overview heddle renders into the Bolt checkout, was laid out by file.
+An entry aimed at `agents-file`, such as `lym-batching`, renders into both `CLAUDE.local.md` and `AGENTS.override.md`.
+The overview therefore printed its whole text twice, in the "At a glance" table and in each file's section.
+It looked as if heddle held one copy of the entry for Claude and another for Codex.
 
-## What changes
+Now the overview shows each entry once:
 
-- `internal/heddleengine/overview.go` groups entries by the set of files and prompts each reaches, instead of by each one.
-  Each set gets one section, titled with every place it reaches, such as "`CLAUDE.local.md` and `AGENTS.override.md`",
-  and an entry's text shows in that section alone.
-- The "At a glance" table lists each entry on one row, its files named together.
-- A shared prompt entry (`agents-prompt`) gets one section titled "System prompt of every claude session and every codex session".
-- Sections keep table order: a file's own entries come first, then the entries it shares with a later file,
-  so `CLAUDE.local.md`'s own section is followed by the shared one.
-  `AGENTS.override.md` gets a section of its own only when an entry aims at it alone.
+- The "At a glance" table has one row per entry, its files named together in the "Lands in" cell,
+  such as "`CLAUDE.local.md` and `AGENTS.override.md`".
+- An entry that reaches more than one file gets one section, titled with every file it reaches, and its text appears there alone.
+- An entry that reaches several prompts gets the same treatment, as one section for the sessions it reaches.
 
-What renders into each worktree file is unchanged: only the overview's layout moves.
+What renders into each worktree file does not change.
+Only `internal/heddleengine/overview.go` changes, with its test and the package doc.
 
 ## Design decisions
 
-- A place set's reach line names each distinct delivery once, so two plain files share one "Rendered at every worktree's anchor." line
-  and two prompts share one "Appended to the system prompt of …" line.
-- A JSON-object entry can only aim at JSON-object targets, so a place set is either all text or all object, and the object fold reads its first target.
+- `overviewPlaces` groups entries by the set of file and prompt targets each reaches, where a shared target such as `agents-file`
+  counts as the targets it renders into.
+  A group is one section and its entries are its rows.
+- Groups sort by their rows in the target table, a group whose rows begin another's coming first.
+  A file's own entries therefore come just before the entries it shares with a later file.
+  A file reached only through shared entries gets no section of its own: `## AGENTS.override.md` no longer appears alone.
+- A group counts as a JSON object when every one of its targets is a JSON-object target.
+  `entrySummary` and `placeReach` take that as a flag in place of one target.
+  A group that mixes both kinds renders as text.
+- `placeReach` writes one line per distinct delivery way in a group, files before prompts.
 
-## Tests
+## To check by hand
 
-`TestRenderOverview` now pins the shared entry's single row and section, its position right after `CLAUDE.local.md`'s own section,
-a shipped `agents-file` entry shown once, the absence of a separate `AGENTS.override.md` section,
-and an `agents-prompt` entry's combined row and section.
+- Render `HEDDLE.md` on a real Bolt checkout and read it once over:
+  a shared entry such as `lym-batching` should appear once in the table and once as a section.
+  The test pins this on a synthetic store, not on the shipped entries.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** heddle
+**Blast radius:** heddleengine
