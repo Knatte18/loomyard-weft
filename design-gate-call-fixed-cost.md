@@ -2,7 +2,7 @@
 
 `gate-call-fixed-cost` · Task · enhancement, gate
 
-Depends on: [`python-farm`](design-python-farm.md), [`area-session-daemon-domain`](design-area-session-daemon-domain.md)
+Depends on: [`python-farm`](design-python-farm.md)
 
 ## The cut
 
