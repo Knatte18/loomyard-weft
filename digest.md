@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T19:06:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T19:13:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-executors
+
+- 12-06 19:13 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-06 18:58 run-start by ly:DOBBY: started the run's first pass
+- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: record_body_sha256; replaced the decision record of T5 autonomy-executors
+- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: depends_on
+- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: body
+- 12-06 15:35 board-write by ly:orch: changed T5 autonomy-executors: released, status draft → none
 
 ## E2 arbiter-rulings-ruling-58a2e6
 
@@ -42,14 +51,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:45 board-write by ly:orch: changed T1 arbiter-rulings-off-board: released, status draft → none
 - 12-06 15:45 board-write by ly:orch: changed T1 arbiter-rulings-off-board: depends_on
 - 12-06 15:45 board-write by ly:orch: created T1 arbiter-rulings-off-board (task)
-
-## autonomy-executors
-
-- 12-06 18:58 run-start by ly:DOBBY: started the run's first pass
-- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: record_body_sha256; replaced the decision record of T5 autonomy-executors
-- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: depends_on
-- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: body
-- 12-06 15:35 board-write by ly:orch: changed T5 autonomy-executors: released, status draft → none
 
 ## ts-gatecli
 
@@ -866,7 +867,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:51 board-write by ly:orch: changed T6 rename-jacquard-to-arras: depends_on, handle E1 → T6, kind note → task, status none → draft
 - 12-05 19:51 board-write by ly:orch: changed E1 rename-jacquard-to-arras: body
 - 12-05 19:15 board-write by ly:orch: changed E1 rename-jacquard-to-arras: depends_on
-- 12-05 19:07 board-write by ly:orch: changed E1 rename-jacquard-to-arras: triage_skip
 
 ## area-enabled-switch
 
@@ -1005,7 +1005,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## farmserve-update-grant-flake
 
 - 12-05 19:33 landing by ly:DOBBY: farmserve-update-grant-flake: landed as 5c9df50804d4
-- 12-05 19:13 settle by ly:orch: decision add: No test seam: both flakes are races in the tests themselves, because Both tests pass on the merge base as a flake does, so the red-first gate cannot see them fail there on demand; there is no production defect to pin.
 
 ## F6 area-web-per-role
 
@@ -1018,13 +1017,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## glossary-trim
 
 - 12-05 19:27 landing by ly:DOBBY: glossary-trim: landed as 14ea57ea778c
-- 12-05 19:08 run-start by ly:DOBBY: started the run's first pass
-- 12-05 19:08 board-write by ly:orch: changed T3 glossary-trim: released, status draft → none
-- 12-05 19:08 board-write by ly:orch: changed T3 glossary-trim: profile none → light
-- 12-05 19:08 board-write by ly:orch: changed T3 glossary-trim: handle E2 → T3, kind note → task, status none → draft
-- 12-05 19:08 board-write by ly:orch: changed E2 glossary-trim: body, title, triage_skip
-- 12-05 19:07 board-write by ly:orch: changed E2 glossary-trim: triage_skip
-- 12-05 19:07 board-write by ly:orch: created E2 glossary-trim (note)
 
 ## R4 antigravity-engine-spike
 
@@ -1034,10 +1026,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 19:19 landing by ly:DOBBY: langtable-kinds-unreached: landed as 296ff95fb974
 - 12-05 19:19 board-write by operator: removed T5 langtable-kinds-unreached
-- 12-05 19:11 settle by ly:orch: decision add: No test seam: the regression test is the existing reachability guard, changed through its allowlist only, because Reachability from a main is observable only through that whole-module guard, so a new test would duplicate it, and editing the guard's body to trip the red-first gate would game it.
-- 12-05 19:08 run-start by ly:DOBBY: started the run's first pass
-- 12-05 19:08 board-write by ly:orch: changed T5 langtable-kinds-unreached: released, status draft → none
-- 12-05 19:08 board-write by ly:orch: created T5 langtable-kinds-unreached (task); merged E3 langtable-toolchainkinds-dead into langtable-kinds-unreached; merged E4 langtable-dependencykinds-dead into langtable-kinds-unreached
 
 ## Events with no entry
 
