@@ -1,6 +1,6 @@
 # A hub daemon a narrowed area session starts runs in that session's narrow domain
 
-`area-session-daemon-domain` · Task · enhancement, creel, farm, process
+`area-session-daemon-domain` · Task · enhancement, creel, farm, process · starting · Worktree-Create
 
 ## Seen (area-session-folders, 2026-12-05)
 
