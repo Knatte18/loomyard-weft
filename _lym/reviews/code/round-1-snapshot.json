@@ -7,5 +7,6 @@
       "title": "No test seam: the fix is rubric prose only",
       "digest": "f3647d0dbc34167994b1b70b723f040902d8be4ada2c8f63e168904a9ff42c82"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
