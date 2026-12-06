@@ -34,6 +34,18 @@ Its remaining callers sit on the Go tier path and call `impactset.ModulePath` di
 The scan's `internal/impactset/` exemption now also covers the `go.mod` reads of the go kinds.
 `docs/languages.md`, `docs/overview.md`, `internal/gateslot/template.yaml` and `pattern/PATTERN-language-table.md` state the narrower exemption and the comment lint's reach.
 
+## Fewer fixture builds in `internal/loomcli`'s smoke tests
+
+The change touches `internal/loomcli`, whose test run sat at its time limit on a loaded machine.
+Two test-only changes cut its fixture work without dropping an assertion:
+
+- `newWiredPairFixture` copies a `hubforge` template built once per test binary,
+  instead of building a hub, seeding its config and pushing a new pair for each test that uses it.
+  The bad-reed-config template shares the same builder.
+- `TestLoomResumeReconcilesTheHubConfigBeforeArming` is now the first step of `TestLoomFailedReedUpRefuses`.
+  The go-driver, llm-driver and wrong-parent seed cases take turns on one pair instead of three, each replacing the seed before it.
+  Their test time went from about 18s to about 6s, since only the first verb on the pair pays the hub reconcile.
+
 ## Exemptions that stay
 
 - `internal/testcover/` stays.
@@ -53,6 +65,8 @@ so a python or C# hub never reaches them.
 - `HubModulePath` returns `""` for a non-Go row rather than an error, so callers that map import paths to directories degrade to "no module" as they did with no `go.mod`.
 - Where a gate config cannot be read, the card hint and the verify gate's module path fall back to `""`, which only loses the hint.
   The trace and the comment lint report the error instead.
+- `internal/loomcli`'s run time depends mostly on machine load: the same tree ran in 75s on a quiet machine and 100–160s on a busy one.
+  Further cuts would drop coverage, so the package's time limit in the hub's test config was raised to 150s instead.
 
 ## To check by hand
 
