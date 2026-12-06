@@ -492,27 +492,6 @@
       "triage_skip": "needs an operator call on a new external boundary: Claude usage endpoint with the account login"
     },
     {
-      "id": 2416,
-      "handle": "T12",
-      "slug": "heddle-md-entry-once",
-      "title": "HEDDLE.md shows an entry that reaches several files once, naming each file",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "heddle"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "an agents-file entry looks duplicated in the overview",
-      "body": "## Seen (operator, 2026-12-06)\n\n`HEDDLE.md`, the overview heddle renders into the Bolt checkout, is laid out by file.\nAn entry aimed at `agents-file`, such as `lym-batching`, renders into both `CLAUDE.local.md` and `AGENTS.override.md`,\nso the overview prints its whole text twice, in its \"At a glance\" table and in each file's section.\nRead as a whole, it looks as if heddle holds two copies of each such entry, one for Claude and one for Codex.\n\n## Decision (operator, 2026-12-06)\n\n- `HEDDLE.md` shows each entry once.\n  An entry whose target renders into more than one file gets one section naming every file it reaches,\n  such as \"`CLAUDE.local.md` and `AGENTS.override.md`\", and its text appears there alone.\n- The \"At a glance\" table lists each entry on one row, its files named together.\n- What renders into each worktree file does not change.\n",
-      "status": "done",
-      "created": "2026-12-06T09:42:07Z",
-      "revised": "2026-12-06T09:42:14Z",
-      "released": "2026-12-06T09:42:09Z",
-      "profile": "light"
-    },
-    {
       "id": 2417,
       "handle": "E4",
       "slug": "area-relay-daemo-ruling-737bd2",
