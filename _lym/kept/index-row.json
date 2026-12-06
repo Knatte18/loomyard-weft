@@ -1,0 +1,18 @@
+{
+  "slug": "farm-setup-no-logon-task",
+  "handle": "T4",
+  "title": "The farm setup script starts nothing at logon and removes the logon tasks earlier setups made",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "b9e6bc38f736ed9fef8a4507dce58da6b3613bbe",
+  "landing_time": "2026-12-06T14:15:24Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
