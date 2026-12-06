@@ -497,6 +497,57 @@
       "created": "2026-12-05T21:25:10Z",
       "revised": "2026-12-05T21:25:10Z",
       "project": "closed-area"
+    },
+    {
+      "id": 2408,
+      "handle": "E1",
+      "slug": "area-session-fol-ruling-36c58f",
+      "title": "Decision for area-session-folders: Accept the gap, with no revival-time wrapping. State in docs/overview.md's area paragraph that a strand stored before its hub's area was turned on, or before this change landed, resumes unnarrowed until it is launched afresh.",
+      "kind": "note",
+      "labels": [
+        "enhancement"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "The arbiter of run area-session-folders ruled finding F5 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Accept the gap, with no revival-time wrapping. State in docs/overview.md's area paragraph that a strand stored before its hub's area was turned on, or before this change landed, resumes unnarrowed until it is launched afresh.\n\nFollow-up, which the run does not wait on: A later task may build revival-time wrapping by storing the provider line apart from the session-end tail and wrapping only the provider part in the revival filter.\n",
+      "created": "2026-12-06T09:12:05Z",
+      "revised": "2026-12-06T09:12:05Z"
+    },
+    {
+      "id": 2409,
+      "handle": "E3",
+      "slug": "area-session-fol-ruling-e6dba8",
+      "title": "Decision for area-session-folders: Keep every prime session hub-wide. Name the reason in NarrowsToPair's doc comment and in docs/overview.md - a prime session's verbs create, start, land and remove the hub's task worktrees and act across them, so they need the hub's domain.",
+      "kind": "note",
+      "labels": [
+        "enhancement"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "The arbiter of run area-session-folders ruled finding F6 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Keep every prime session hub-wide. Name the reason in NarrowsToPair's doc comment and in docs/overview.md - a prime session's verbs create, start, land and remove the hub's task worktrees and act across them, so they need the hub's domain.\n\nFollow-up, which the run does not wait on: A later task may narrow prime roles that start no strand and touch no other worktree, such as intake and triage.\n",
+      "created": "2026-12-06T09:12:05Z",
+      "revised": "2026-12-06T09:12:05Z"
+    },
+    {
+      "id": 2410,
+      "handle": "E4",
+      "slug": "area-session-fol-ruling-0648bf",
+      "title": "Decision for area-session-folders: Keep the whole-Bolt-checkout grant with write. State in SessionPlaces.Bolt's doc comment and in docs/overview.md that a narrowed session can still rewrite the config, stencils, specs and board that hub-wide sessions read from the Bolt checkout.",
+      "kind": "note",
+      "labels": [
+        "enhancement"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "The arbiter of run area-session-folders ruled finding F7 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Keep the whole-Bolt-checkout grant with write. State in SessionPlaces.Bolt's doc comment and in docs/overview.md that a narrowed session can still rewrite the config, stencils, specs and board that hub-wide sessions read from the Bolt checkout.\n\nFollow-up, which the run does not wait on: A later task may grant the Bolt checkout read and execute only, with write on just the subpaths task sessions write, each found through fabriclayout and lymdirs.\n",
+      "created": "2026-12-06T09:12:05Z",
+      "revised": "2026-12-06T09:12:05Z"
     }
   ],
   "prime_owner": "neve",
