@@ -1,38 +1,37 @@
 # Inside an area, read no Claude usage records of other hubs
 
-Starting a beam inside a closed area failed while reading Claude account usage:
+`lym beam start` inside an area failed while preparing a run:
+reading the usage record of an account in another hub's `.lym/claude` directory took a read lock,
+and opening `usage/1.json.lock` there was refused with `permission denied`.
+The area grants no write on another hub's files, and should not.
 
-```
-claudeengine: read the usage record of account 1 in <other hub>/_bolt/.lym/claude: acquire read lock:
-open <other hub>/_bolt/.lym/claude/usage/1.json.lock: permission denied
-```
-
-Beside the machine-wide usage records, the account pick reads the per-hub usage records an older build kept in each hub's Claude account directory, for their blocks and for a one-time first reading.
-`recordedHubAccountDirs` in `internal/shuttleengine/claudeengine/machineusage.go` left out area hubs only outside an area.
-Inside one it returned every hub the machine's hub record names.
-Reading a record takes a read lock that opens a `.lock` file beside it, and the area grants no write on another hub's files.
-
-## What changes
-
-- Inside an area, `recordedHubAccountDirs` returns no directories and does not open the machine's hub record.
-  The usage read then covers the machine-wide records and the told worktree's own account directory, which the area reaches.
-- Whether the process runs inside an area is now taken from the engine's own area seam, the same one that places every account's config directory under the area.
-  The area-hub filter, which only mattered outside an area, now applies whenever the hub record is read.
-- Outside an area nothing changes.
-- The package doc and the `accountUsage` doc say which hubs count inside an area.
+`claudeengine.(*Claude).recordedHubAccountDirs` now returns no hub directory when the session runs inside an area.
+The usage read then covers only the machine-wide account directory and the told worktree's own account directory,
+which `knownHubAccountDirs` already adds.
+Outside an area nothing changes: the machine's hub record is read and every area hub in it is skipped.
+No grant is added to the area contract.
 
 ## Design decisions
 
-- The narrower of the two allowed fixes was taken: skip every other hub inside an area rather than read their records without a lock.
-  A lock-free read would add a second read path for the same records and still read files outside the area's grants.
-  The only loss is a block or first reading recorded in another hub's per-hub record by an older build, which the machine-wide record has carried since usage went machine-wide.
+- Skipping the other hubs' directories was chosen over reading them without a lock file.
+  It changes less, and it keeps the lock protocol the same for every reader of a usage record.
+- The inside-area test is `areaConfigDir`, the check the engine already makes for its area handling,
+  so the engine holds one notion of "inside an area".
+  The `records.Inside` branch in the hub loop is gone, and the area-hub skip now applies unconditionally.
+- Inside an area an account's per-hub block reads as the latest of the machine-wide block and the own hub's block only.
+  A block another hub holds in its per-hub record no longer counts there.
+  The one-time first read of the newest per-hub reading is likewise limited to the own hub.
+- `doc.go` and the comments in `machineusage.go` state the inside-area rule.
 
-## Verification
+## Tests
 
 `TestClaude_UsageIsMachineWide` gains `InsideAnAreaOnlyTheOwnHubsPerHubRecordIsRead`.
-With the engine inside an area, it seeds a block in another recorded hub's per-hub record and one in the own hub's.
-It asserts the other hub's block is not seen and the own hub's is.
-On the old code the other hub's block is read, so the case fails there.
+It records a block for another hub and one for the own hub,
+and checks that only the own hub's block reaches the result.
+
+## To check by hand
+
+Not run: `lym beam start` inside an area on a hub whose machine record names other hubs.
 
 ## Merge danger
 
