@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:27:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:27:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T15 ts-configsync
+
+- 12-06 14:27 board-write by ly:orch: changed T15 ts-configsync: body
+- 12-06 14:07 board-write by ly:orch: changed T15 ts-configsync: released, status draft → none
+- 12-06 14:06 board-write by ly:orch: created T15 ts-configsync (task)
 
 ## account-reading-self-taken
 
@@ -109,11 +115,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 14:07 board-write by ly:orch: changed T16 ts-scenario-splits: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: created T16 ts-scenario-splits (task)
-
-## T15 ts-configsync
-
-- 12-06 14:07 board-write by ly:orch: changed T15 ts-configsync: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T15 ts-configsync (task)
 
 ## P3 test-speed
 
