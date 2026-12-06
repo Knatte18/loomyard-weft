@@ -1,6 +1,6 @@
 # Decision for area-session-folders: Accept the gap, with no revival-time wrapping. State in docs/overview.md's area paragraph that a strand stored before its hub's area was turned on, or before this change landed, resumes unnarrowed until it is launched afresh.
 
-`area-session-fol-ruling-36c58f` · Task · enhancement, docs · starting · Worktree-Create
+`area-session-fol-ruling-36c58f` · Task · enhancement, docs · running · Record-Write
 
 Three rulings of run `area-session-folders` (round 1, findings F5, F6 and F7), each a documentation change to the area paragraph of `docs/overview.md` and to a doc comment.
 
