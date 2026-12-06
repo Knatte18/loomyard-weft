@@ -12,3 +12,4 @@
 - Count how often lym asks tmux and reads panes today, such as for idle and stall detection, and what that costs.
 - If the polling is a real cost, try one control-mode client per hub server that hands lym those events instead.
 - Control mode is also the base a graphical front end would draw panes from.
+- On Windows the multiplexer is psmux (`internal/reedengine/doc.go`). Find out whether psmux supports control mode, and how far: a graphical front end that draws panes from control-mode events works on Windows only if it does.
