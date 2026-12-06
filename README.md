@@ -118,9 +118,3 @@ Owner `neve`
 | E1 |  | **lym takes an account usage reading itself when admission needs a fresh one** | [`account-reading-self-taken`](design-account-reading-self-taken.md) |  | 48m<br>48m | claude |
 | E3 |  | **Decision for stale-5h-reading-caps-account: Keep the code: an unrated account with a seven-day reading but no five-hour reading keeps the fallback cap, since the decision's lift rests on a reset five-hour window and such a plan has no five-hour forecast to bound it.** | [`stale-5h-reading-ruling-8d2b15`](design-stale-5h-reading-ruling-8d2b15.md) |  | 35m<br>35m |  |
 | E4 |  | **Decision for area-relay-daemon-start: Accept the gap. No seam lets a caller's test run as inside an area, every caller passes the required startCreel argument, and TestEnsureRelay's inside-an-area starter rows stand in for the caller-level test.** | [`area-relay-daemo-ruling-737bd2`](design-area-relay-daemo-ruling-737bd2.md) |  | 3m<br>3m |  |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T7 | **The heddle text lym ships says each rule in as few words as it needs**<br>• board-policy first: same rules, far fewer words<br>• `darn: writer opus[medium]` | [`heddle-shipped-tighten`](design-heddle-shipped-tighten.md) |  | 30m<br>30m | heddle, docs |

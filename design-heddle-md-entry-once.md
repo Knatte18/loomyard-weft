@@ -2,8 +2,6 @@
 
 `heddle-md-entry-once` · Task · enhancement, heddle · starting · Worktree-Create
 
-Depends on: [`heddle-shipped-tighten`](design-heddle-shipped-tighten.md)
-
 ## Seen (operator, 2026-12-06)
 
 `HEDDLE.md`, the overview heddle renders into the Bolt checkout, is laid out by file.
