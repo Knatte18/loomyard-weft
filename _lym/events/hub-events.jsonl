@@ -1907,3 +1907,4 @@
 {"time":"2026-12-06T09:37:40.802123621Z","id":"59c2ff1b79580cbf","machine":"neve","actor":"ly:orch","handle":"T7","slug":"heddle-shipped-tighten","kind":"board-write","what":"changed T7 heddle-shipped-tighten: released, status draft → none","why":""}
 {"time":"2026-12-06T09:37:45.235579163Z","id":"391f1b78dd03505f","machine":"neve","actor":"ly:DOBBY","slug":"heddle-shipped-tighten","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-06T09:38:04.827730828Z","id":"7fcb0bbb078401f5","machine":"neve","actor":"ly:orch","handle":"T7","slug":"heddle-shipped-tighten","kind":"board-write","what":"changed T7 heddle-shipped-tighten: run_settings","why":""}
+{"time":"2026-12-06T09:42:07.409460195Z","id":"ffb86303be81cfb8","machine":"neve","actor":"ly:orch","handle":"T12","slug":"heddle-md-entry-once","kind":"board-write","what":"created T12 heddle-md-entry-once (task)","why":""}
