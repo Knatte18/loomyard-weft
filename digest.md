@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:05:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:05:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## F2 python-farm-roundtrip-test
@@ -1070,6 +1070,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-06 14:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `python-gate-plan-ruling-cf51e3`, `python-farm-roundtrip-test`; notes waiting: `orch-resume-carryover`; notes gone: none, because E3 and F2 both need a session where Python is allowed (shuttle.deny_python false), which a darn run cannot have, so each got a triage_skip. B1 is a group of one that is new, not due, so it waits for a later line.
 - 12-06 13:25 board-write by operator: changed T5 python-farm: depends_on; removed T3 python-gate-plans
 - 12-06 12:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `typescript-support`; notes waiting: `area-session-daemon-domain`, `area-switch-ease-ruling-4ae4b2`; notes gone: none, because E2 and E3 touch different packages (hub daemons versus the area config verb), so each is a group of one, and neither is due, so both wait for a later line. F1 is skipped: the operator defers it until Python lands.
 - 12-06 11:56 board-write by operator: changed T3 python-gate-plans: depends_on; removed T1 go-kind-literal-reach
