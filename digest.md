@@ -3,6 +3,14 @@
 The important events of the 24 hours up to 2026-12-06T16:05:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## planholdwrite-dead-code
+
+- 12-06 16:05 landing by ly:DOBBY: planholdwrite-dead-code: landed as f1296515a10f
+- 12-06 15:50 run-start by ly:DOBBY: started the run's first pass
+- 12-06 15:50 board-write by ly:orch: changed T8 planholdwrite-dead-code: released, status draft → none
+- 12-06 15:50 board-write by ly:orch: changed T8 planholdwrite-dead-code: profile none → light
+- 12-06 15:50 board-write by ly:orch: changed T8 planholdwrite-dead-code: handle E6 → T8, kind note → task, status none → draft
+
 ## B1 review-cites-missing-test-times
 
 - 12-06 16:05 board-write by ly:orch: changed B1 review-cites-missing-test-times: profile none → light
@@ -58,13 +66,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## R2 area-trial-lyt
 
 - 12-06 15:54 board-write by ly:orch: created R2 area-trial-lyt (note)
-
-## planholdwrite-dead-code
-
-- 12-06 15:50 run-start by ly:DOBBY: started the run's first pass
-- 12-06 15:50 board-write by ly:orch: changed T8 planholdwrite-dead-code: released, status draft → none
-- 12-06 15:50 board-write by ly:orch: changed T8 planholdwrite-dead-code: profile none → light
-- 12-06 15:50 board-write by ly:orch: changed T8 planholdwrite-dead-code: handle E6 → T8, kind note → task, status none → draft
 
 ## E5 ts-scenario-spli-ruling-06ae53
 
