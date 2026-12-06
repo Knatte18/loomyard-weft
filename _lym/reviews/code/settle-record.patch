@@ -1,0 +1,2124 @@
+diff --git a/docs/languages.md b/docs/languages.md
+index f8a928cf0..d0247447e 100644
+--- a/docs/languages.md
++++ b/docs/languages.md
+@@ -58,6 +58,7 @@ The `plan` group, each key absent for a language whose plans have none:
+ - `glyph_alphabet` is quarry's name for the alphabet a plan's refs parse in.
+   A row without one turns a plan's glyph checks off.
+ - `test_files` names the language's test files by `name_suffixes`, suffixes of a file's base name,
++  `name_prefixes`, prefixes of a source file's base name,
+   and `dir_suffixes`, suffixes of a directory a source file of the language sits under.
+   The landing's fixer cap reads the plan's row's patterns, or every row's on a run with no plan.
+   A row without patterns reads every path as a test file, and adds nothing to every row's.
+@@ -102,11 +103,11 @@ bar the scope kinds' packages, the test kits and lym's own Go tooling that runs
+ | Concern | Kinds | Registry |
+ |---|---|---|
+ | scope | `whole` narrows nothing; `go-packages`, `dotnet-projects` and `python-test-files` narrow to the Go packages, .NET test projects and classes, or pytest test files a change reaches | `scopeKinds` in `internal/gatecli/scopekind.go` |
+-| red-first | `none` leaves the tests unjudged; `go-overlay` runs them under an overlay of the base's production files; `dotnet-checkout` runs them in a checkout of the base | `redFirstKinds` in `internal/gatecli/redfirst.go` |
++| red-first | `none` leaves the tests unjudged; `go-overlay` runs them under an overlay of the base's production files; `dotnet-checkout` runs them in a checkout of the base; `python-checkout` runs them by node id in a checkout of the base, with the worktree's `.venv` linked in, and judges each tier run from its JUnit file | `redFirstKinds` in `internal/gatecli/redfirst.go` |
+ | gate extras | `none` adds no step; `go` adds the guard step, the `//lym:only` markers, the comment lint of the row's source files, the carry-over of a green package entry and the tmux tier's prebuild | `goExtrasByKind` in `internal/gateslot/language.go` |
+ | build cache | `none` keeps no cache; `go` trims the go command's build cache | `trims` in `internal/buildcache/buildcache.go` |
+ | farm toolchain | `go-env` reads the toolchain `go env` names and keeps its build cache on the farm; `dotnet-sdk` reads the SDK `dotnet --version` names, sends that one SDK of the distribution and sets `DOTNET_ROOT` from the program a run uses | `hubToolchains` in `internal/farmlisten/language.go`; `serverToolchains` in `internal/farmserve/language.go` |
+-| plan | `none` runs no check of its own; `go` runs the checks that read Go source or the Go toolchain, the method signature check among them; `csharp` rebinds a re-signed C# member to its minted glyph, and a re-sign draws a batch boundary | `planKinds` in `internal/planparser/plankind.go` |
++| plan | `none` runs no check of its own; `go` runs the checks that read Go source or the Go toolchain, the method signature check among them; `csharp` rebinds a re-signed C# member to its minted glyph, and a re-sign draws a batch boundary; `python` runs no check of its own and seeds a `--card` scope from the Python files and modules a card names | `planKinds` in `internal/planparser/plankind.go` |
+ | formatter | `none` ships no formatter, so `lym loom fmt` refuses the file; `go-format` rewrites a Go file to its go/format form | `formatters` in `internal/loomcli/fmtverb.go` |
+ | farm dependencies | `none` names none; `go-sum` sends the module versions of the go.sum into the farm's module cache; `nuget-lock` sends the NuGet packages of the lock and assets files into the farm's global packages folder | `dependencyLayouts` in `internal/farmwire/dependency.go`; `hubDependencyKinds` in `internal/farmlisten/language.go`; `serverDependencyKinds` in `internal/farmserve/language.go` |
+ 
+diff --git a/docs/overview.md b/docs/overview.md
+index b845bdb72..39b73423f 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1162,7 +1162,9 @@ User-facing modules each get one `lym <module>` namespace:
+   with a Go overlay that puts the base's production files and the non-Go files they embed back, and exits 0 when one of them fails there;
+   under the `dotnet` scoper it runs the changed C# test methods, which `internal/dotnetimpact` names, by fully qualified name in a checkout of the base
+   where the changed files of their test projects keep their working-tree text, and a test that does not build there counts as failing;
+-  a run in which every one passes, a diff with no test, and a run the check cannot judge (a hub whose language row names the red-first kind none, C# tests no filter or tier can reach, a C# test file whose project cannot be told, or a C# run that discovered no test) each exit with their own code from `internal/gateslot`.
++  under the `python` scoper it runs the changed pytest test functions by node id in a checkout of the base,
++  with the worktree's `.venv` linked in, judged from each tier run's JUnit file;
++  a run in which every one passes, a diff with no test, and a run the check cannot judge (a hub whose language row names the red-first kind none, C# tests no filter or tier can reach, a C# test file whose project cannot be told, a C# run that discovered no test, a Python key with no tier that holds `{targets}` and sets results `junit`, or a Python run in which a changed test ran in no tier) each exit with their own code from `internal/gateslot`.
+   A run inside a slot an enclosing gate run holds takes no second one,
+   and a git worktree outside every hub runs unslotted under its own `gate.yaml`.
+   A Go test binary that keeps a core busy past `gate.busy_quit_sec` gets one SIGQUIT,
+@@ -1173,7 +1175,7 @@ User-facing modules each get one `lym <module>` namespace:
+   Each `gate.scoper` value names a row of lym's language table in `internal/langtable`, which every choice that differs by the hub's language reads;
+   `docs/languages.md` says what a row holds and how a language is added.
+   The `dotnet` scoper narrows a C# hub's computed, `--base` and `--card` scopes to the test projects and classes that name a changed type, rendered into the tier's `{filter}` placeholder (`internal/dotnetimpact`),
+-  the `python` scoper narrows a computed or `--base` scope to the pytest test files the diff's imports reach (`internal/pythonimpact`),
++  the `python` scoper narrows a computed, `--base` or `--card` scope to the pytest test files the diff's imports reach, a `--card` scope starting from the cards' Python files and modules (`internal/pythonimpact`),
+   and a hub's `build` step runs once per call inside the slots of the first tier that sets `shared_build`, with its own summary line and run record,
+   and once per call on the farm, as the first command of the call's first such tier run sent there, whose built tree the farm keeps for the call's later runs.
+   `gate.inert_paths` makes a diff of files no test reads run no tier,
+diff --git a/go.mod b/go.mod
+index c4f18dda6..299d3daed 100644
+--- a/go.mod
++++ b/go.mod
+@@ -3,7 +3,7 @@ module github.com/Knatte18/loomyard
+ go 1.26
+ 
+ require (
+-	github.com/Knatte18/quarry v0.4.0
++	github.com/Knatte18/quarry v0.5.0
+ 	github.com/coder/websocket v1.8.15
+ 	github.com/fsnotify/fsnotify v1.9.0
+ 	github.com/go-git/go-billy/v5 v5.9.0
+@@ -41,6 +41,7 @@ require (
+ 	github.com/tree-sitter/go-tree-sitter v0.25.0 // indirect
+ 	github.com/tree-sitter/tree-sitter-c-sharp v0.23.5 // indirect
+ 	github.com/tree-sitter/tree-sitter-go v0.25.0 // indirect
++	github.com/tree-sitter/tree-sitter-python v0.25.0 // indirect
+ 	github.com/xanzy/ssh-agent v0.3.3 // indirect
+ 	golang.org/x/crypto v0.50.0 // indirect
+ 	golang.org/x/net v0.53.0 // indirect
+diff --git a/go.sum b/go.sum
+index 5c4a660dc..5d825c0a2 100644
+--- a/go.sum
++++ b/go.sum
+@@ -1,7 +1,7 @@
+ dario.cat/mergo v1.0.0 h1:AGCNq9Evsj31mOgNPcLyXc+4PNABt905YmuqPYYpBWk=
+ dario.cat/mergo v1.0.0/go.mod h1:uNxQE+84aUszobStD9th8a29P2fMDhsBdgRYvZOxGmk=
+-github.com/Knatte18/quarry v0.4.0 h1:vc56F26Gl8hCSO0pgpYnn95yd4KLM8O3O8R3/9Ypqt0=
+-github.com/Knatte18/quarry v0.4.0/go.mod h1:MF56CLchBrYshSEIdgzXFa0Uc7my/csD119/xzE0S2E=
++github.com/Knatte18/quarry v0.5.0 h1:DQtTCWDZBtC5zlh2mTh9GJHIUlNljMm+lr6UoYNcOqg=
++github.com/Knatte18/quarry v0.5.0/go.mod h1:aYPuPXwIvD8T2nCH4BbPu7+S+wJF4QpdrPvhqS/G858=
+ github.com/Microsoft/go-winio v0.5.2/go.mod h1:WpS1mjBmmwHBEWmogvA2mj8546UReBk4v8QkMxJ6pZY=
+ github.com/Microsoft/go-winio v0.6.2 h1:F2VQgta7ecxGYO8k3ZZz3RS8fVIXVxONVUPlNERoyfY=
+ github.com/Microsoft/go-winio v0.6.2/go.mod h1:yd8OoFMLzJbo9gZq8j5qaps8bJ9aShtEA8Ipt1oGCvU=
+@@ -112,8 +112,8 @@ github.com/tree-sitter/tree-sitter-json v0.24.8 h1:tV5rMkihgtiOe14a9LHfDY5kzTl5G
+ github.com/tree-sitter/tree-sitter-json v0.24.8/go.mod h1:F351KK0KGvCaYbZ5zxwx/gWWvZhIDl0eMtn+1r+gQbo=
+ github.com/tree-sitter/tree-sitter-php v0.23.11 h1:iHewsLNDmznh8kgGyfWfujsZxIz1YGbSd2ZTEM0ZiP8=
+ github.com/tree-sitter/tree-sitter-php v0.23.11/go.mod h1:T/kbfi+UcCywQfUNAJnGTN/fMSUjnwPXA8k4yoIks74=
+-github.com/tree-sitter/tree-sitter-python v0.23.6 h1:qHnWFR5WhtMQpxBZRwiaU5Hk/29vGju6CVtmvu5Haas=
+-github.com/tree-sitter/tree-sitter-python v0.23.6/go.mod h1:cpdthSy/Yoa28aJFBscFHlGiU+cnSiSh1kuDVtI8YeM=
++github.com/tree-sitter/tree-sitter-python v0.25.0 h1:O6XD9v8U1LOcRc3cNj9nM7XufrtEBezE6VrpRrHZDf0=
++github.com/tree-sitter/tree-sitter-python v0.25.0/go.mod h1:cpdthSy/Yoa28aJFBscFHlGiU+cnSiSh1kuDVtI8YeM=
+ github.com/tree-sitter/tree-sitter-ruby v0.23.1 h1:T/NKHUA+iVbHM440hFx+lzVOzS4dV6z8Qw8ai+72bYo=
+ github.com/tree-sitter/tree-sitter-ruby v0.23.1/go.mod h1:kUS4kCCQloFcdX6sdpr8p6r2rogbM6ZjTox5ZOQy8cA=
+ github.com/tree-sitter/tree-sitter-rust v0.23.2 h1:6AtoooCW5GqNrRpfnvl0iUhxTAZEovEmLKDbyHlfw90=
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index e7b97a3c9..ca0a34460 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -243,6 +243,9 @@ type testRequest struct {
+ 	// checkoutRoot, when set, replaces the worktree root that the tiers' dirs and the build's dir resolve against.
+ 	// `lym gate red-first` sets it to a checkout of the base, so the hub's tiers build and run that code.
+ 	checkoutRoot string
++	// junitFile, when set, is the JUnit XML file a `results: junit` tier writes, and it stays after counting.
++	// `lym gate red-first` sets it for a call of one tier and one invocation, and judges the tests from the file.
++	junitFile string
+ 
+ 	// The fields below are filled by runTest once the hub is resolved and the config loaded, and read by the tier runs.
+ 
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index d50291ac8..79f16c49e 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -226,12 +226,14 @@
+ // the gates that run whole, such as `parent-align` and `finalize`, catch those.
+ // A landing gate a `--diff` call narrows is not one of them.
+ //
+-// Under the `python` scoper the computed and `--base` forms are derived through `pythonimpact` over pytest test files.
++// Under the `python` scoper the forms are derived through `pythonimpact` over pytest test files.
+ // A narrowed share runs each tier once in its `dir`.
+ // Its `{targets}` are the selected test files' paths relative to that `dir`.
+ // A derivation that falls back gives its tiers a whole share and prints the reason.
+ // A change that selects no test file runs a tier with `shared_build` only its build, and any other tier whole.
+-// A `--card` call runs the diff scope and says so on stderr, since the derivation reads no plan cards.
++// A `--card` scope starts the import closure from the cards' Python seeds, `planparser.CardPythonSeeds`:
++// a file target seeds that file, and a glyph or `plan:` handle seeds the files of its dotted module.
++// A `--card` call whose plan's language seeds no Python targets, such as a Go plan, runs whole and prints that reason.
+ // The scope plans no guard step and no vet step, and `--guards` is refused, naming the scoper.
+ // The scoper names no farm language, so every tier run stays on this machine.
+ //
+@@ -685,14 +687,24 @@
+ // It exits so too when a project's tier run discovered no test:
+ // its filter selected none, or a restore or build failure ended the run before any test ran.
+ //
++// Under the python scoper the changed tests are the test functions `pythonimpact.ChangedTests` names.
++// The verb writes the base's tree into a temp checkout through fabric.
++// Every changed test file, `conftest.py` and file under a test directory keeps its working-tree text there.
++// The `.venv` of the worktree root and of each tier's `dir` is linked into the checkout through `fslink`.
++// It runs once each tier of the key that holds `{targets}` and sets `results: junit`, with the checkout as its root.
++// Each test's node id fills `{targets}`: its file's absolute path in the checkout, then its classes and name.
++// The verdict reads each tier run's own JUnit file, kept outside the checkout, whatever the tier's exit code.
++// A test is red when a failed or errored test case names it, or a collection error names its file.
++// Bound: an editable-mode package reads the worktree's sources unless `pythonpath` or a flat layout wins.
++//
+ // The exit code is the contract:
+ //   - 0 when a changed test failed on the base.
+ //     The envelope lists the red tests as `<package>.<Name>` under the go scoper.
+-//     Under the dotnet scoper it lists them as `<Class>.<Method>`.
++//     Under the dotnet scoper it lists them as `<Class>.<Method>`, and under the python scoper by node id.
+ //   - `gateslot.RedFirstGreenExit` when every changed test passed on the base, which does not show the bug.
+ //   - `gateslot.RedFirstNoTestExit` when the diff adds or changes no test.
+ //   - `gateslot.RedFirstUnjudgedExit` when the hub's language row names the red-first kind none,
+-//     or when a C# change's tests cannot be selected or run.
++//     or when a C# change's tests cannot be selected or run, or a Python change's cannot be run or one ran in no tier.
+ //   - 1 for a refusal, and for a run that ran tests and judged none of them, such as a timeout or a crash.
+ //   - 128 plus the signal number after a terminating signal.
+ //
+@@ -703,7 +715,7 @@
+ // or `gateslot.PackagesFailedOutsideTests` names its package, so a test that does not build on the base counts as red.
+ // Bound: `go.mod` and `go.sum` are not put back.
+ // Bound: a changed non-Go file that the code reads at run time, rather than embeds, keeps its working-tree text.
+-// Bound: a test that every tier of the key skips counts as passing.
++// Bound: under the go and dotnet scopers, a test that every tier of the key skips counts as passing.
+ // Bound: a `lym` binary a tier prebuilds is built from the working tree, not from the base.
+ //
+ // # Failure report
+diff --git a/internal/gatecli/junit.go b/internal/gatecli/junit.go
+index 466129c66..1ff1291b2 100644
+--- a/internal/gatecli/junit.go
++++ b/internal/gatecli/junit.go
+@@ -14,6 +14,8 @@ import (
+ type junitResults struct {
+ 	counts   tierCounts
+ 	failures []runFailure
++	// nodes are the names of the test cases that were not skipped, as a failed test's name is, in file order.
++	nodes []string
+ }
+ 
+ // junitFile is the part of a JUnit XML results file the gate reads.
+@@ -66,6 +68,9 @@ func readJUnitResults(path string) (junitResults, error) {
+ 	var results junitResults
+ 	for _, testCase := range cases {
+ 		results.counts.discovered++
++		if testCase.Skipped == nil {
++			results.nodes = append(results.nodes, testCase.node())
++		}
+ 		problem := testCase.Failure
+ 		if problem == nil {
+ 			problem = testCase.Error
+diff --git a/internal/gatecli/pythonscope.go b/internal/gatecli/pythonscope.go
+index 2b0c072a6..3874ed311 100644
+--- a/internal/gatecli/pythonscope.go
++++ b/internal/gatecli/pythonscope.go
+@@ -4,27 +4,49 @@ package gatecli
+ 
+ import (
+ 	"context"
++	"fmt"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/planparser"
+ 	"github.com/Knatte18/loomyard/internal/pythonimpact"
+ )
+ 
+-// pythonScope returns the scope of the computed or --base form under the python scoper.
+-// It derives once per base and tier directory; a --card call reaches it as the diff scope.
++// pythonScope returns the scope of the computed, --base or --card form under the python scoper.
++// A computed or --base scope groups the listed tiers by base and derives once per base and tier directory;
++// a --card scope derives once per tier directory from seeds, the Python seeds of the named cards.
++// A derivation that cannot narrow gives its tiers a whole share, naming the reason on request.stderr.
+ // A narrowed share runs the tier once in its directory, over the selected test files relative to it.
+ // A derivation that selects no test file gives its tiers a share with no test.
+-func pythonScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Location, root string, request testRequest, form string, green *greenRun) (scope, error) {
++// A cancelled ctx is returned as the derivation's error.
++func pythonScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Location, root string, request testRequest, form string, seeds []planparser.PythonSeed, green *greenRun) (scope, error) {
++	if form == scopeCard {
++		shares := map[int]tierScope{}
++		for _, group := range groupByDir(cfg, keptTiers(cfg, request)) {
++			derived, err := pythonimpact.DeriveCards(ctx, root, group.dir, seeds, cfg.Inert)
++			if err != nil {
++				return scope{}, fmt.Errorf("gate test: cannot derive the test files of the cards: %w; way forward: re-run the same command", err)
++			}
++			assignShare(shares, group, pythonShare(group.dir, derived), request)
++		}
++		return scope{form: form, tiers: shares}, nil
++	}
+ 	return diffScopeByDir(ctx, cfg, location, root, request, form, green, func(ctx context.Context, dir, base string) (derivedShare, error) {
+ 		derived, err := pythonimpact.DeriveDiff(ctx, root, dir, base, cfg.Inert)
+-		switch {
+-		case derived.Whole:
+-			return derivedShare{share: tierScope{whole: true}, fallback: derived.Fallback}, err
+-		case derived.NoTestFile:
+-			return derivedShare{share: tierScope{noTests: true}}, err
+-		case len(derived.Files) == 0:
+-			return derivedShare{}, err
+-		}
+-		return derivedShare{share: tierScope{modules: []moduleTargets{{dir: dir, targets: derived.Files}}}}, err
++		return pythonShare(dir, derived), err
+ 	})
+ }
++
++// pythonShare returns the share of the tiers that run in dir, from a python derivation.
++// A narrowed share holds dir as its one module, with the selected test files as its targets.
++func pythonShare(dir string, derived pythonimpact.Scope) derivedShare {
++	switch {
++	case derived.Whole:
++		return derivedShare{share: tierScope{whole: true}, fallback: derived.Fallback}
++	case derived.NoTestFile:
++		return derivedShare{share: tierScope{noTests: true}}
++	case len(derived.Files) == 0:
++		return derivedShare{}
++	}
++	return derivedShare{share: tierScope{modules: []moduleTargets{{dir: dir, targets: derived.Files}}}}
++}
+diff --git a/internal/gatecli/redfirst.go b/internal/gatecli/redfirst.go
+index 6cd16b4e4..433f2ae77 100644
+--- a/internal/gatecli/redfirst.go
++++ b/internal/gatecli/redfirst.go
+@@ -32,6 +32,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/pythonimpact"
+ 	"github.com/Knatte18/loomyard/internal/testreach"
+ )
+ 
+@@ -95,14 +96,19 @@ and the tests and every other non-Go file keep their working-tree text.
+ Under the dotnet scoper it takes the changed test methods of the changed .cs files.
+ It runs them once per test project, by fully qualified name, in a checkout of the base,
+ where the changed files of those test projects keep their working-tree text.
++Under the python scoper it takes the changed pytest test functions of the changed test files.
++It runs them by node id in a checkout of the base, once per tier of the key that takes {targets} and sets results junit,
++and judges each run from its JUnit file.
++There the changed test-side files keep their working-tree text, and the worktree's ` + pythonimpact.VenvDirName + ` is linked in.
+ It runs the key's tiers only, never its lints or its scope.
+-A test that does not build on the base counts as failing there.
++A test that does not build or import on the base counts as failing there.
+ It exits 0 when a changed test failed on the base, and prints the red tests.
+ It exits ` + fmt.Sprint(gateslot.RedFirstGreenExit) + ` when every changed test passed on the base, since such a test does not show the bug.
+ It exits ` + fmt.Sprint(gateslot.RedFirstNoTestExit) + ` when the diff adds or changes no test.
+ It exits ` + fmt.Sprint(gateslot.RedFirstUnjudgedExit) + ` when the run cannot judge the tests on the base:
+-on a hub whose scoper's changed tests it cannot run on the base, such as none or python,
+-or on a C# hub whose changed tests no filter selects, no tier of the key can run, or whose run ends before any test runs.
++on a hub whose scoper's changed tests it cannot run on the base, such as none;
++on a C# hub whose changed tests no filter selects, no tier of the key can run, or whose run ends before any test runs;
++or on a Python hub whose key has no tier that can run a node id, or in which a changed test ran in no tier.
+ It exits 1 for a refusal, or when tests ran and the run judged none of them.
+ 
+ Examples:
+@@ -136,7 +142,7 @@ Examples:
+ // It is gateslot.RedFirstGreenExit when all passed.
+ // It is gateslot.RedFirstNoTestExit when the diff holds no changed test.
+ // It is gateslot.RedFirstUnjudgedExit when the hub's language row names the red-first kind none.
+-// It is the same when a C# hub's changed tests cannot be selected or run.
++// It is the same when a C# hub's changed tests cannot be selected or run, or a Python hub's cannot be run or ran none.
+ // It is 1 for a refusal or a run that ran tests and judged none of them.
+ // After a terminating signal the code is 128 plus the signal number.
+ func runRedFirst(ctx context.Context, out io.Writer, request redFirstRequest) int {
+@@ -228,6 +234,7 @@ var redFirstKinds = map[langtable.RedFirstKind]redFirstKind{
+ 	langtable.RedFirstNone:           {},
+ 	langtable.RedFirstGoOverlay:      {readModule: goModuleOf, run: runGoOverlayRedFirst},
+ 	langtable.RedFirstDotnetCheckout: {run: runDotnetCheckoutRedFirst},
++	langtable.RedFirstPythonCheckout: {run: runPythonCheckoutRedFirst},
+ }
+ 
+ // runGoOverlayRedFirst runs the Go tests diff adds or changes under an overlay of the base's production files.
+@@ -254,6 +261,15 @@ func runDotnetCheckoutRedFirst(ctx context.Context, out io.Writer, diff redFirst
+ 	}.run(ctx, out)
+ }
+ 
++// runPythonCheckoutRedFirst runs the pytest test functions diff adds or changes in a checkout of the base.
++func runPythonCheckoutRedFirst(ctx context.Context, out io.Writer, diff redFirstDiff) int {
++	return pythonRedFirstCall{
++		request: diff.request, cfg: diff.cfg, tiers: diff.tiers, root: diff.root, base: diff.base, changed: diff.changed, baseTree: diff.baseTree,
++		exportBase: func(dest string) error { return diff.fabric.ExportCodeTreeAt(diff.base, dest) },
++		runTiers:   runTest,
++	}.run(ctx, out)
++}
++
+ // redFirstNoTest prints the refusal of a diff from base that adds or changes no test and returns its exit code.
+ func redFirstNoTest(out io.Writer, base string) int {
+ 	output.Err(out, fmt.Sprintf("%s: the diff from %s adds or changes no test, so nothing shows the bug failing before the fix; "+
+diff --git a/internal/gatecli/redfirstdotnet.go b/internal/gatecli/redfirstdotnet.go
+index 2964056ce..970bb2e18 100644
+--- a/internal/gatecli/redfirstdotnet.go
++++ b/internal/gatecli/redfirstdotnet.go
+@@ -232,28 +232,38 @@ func (c dotnetRedFirstCall) keepHeadProjectFiles(checkout string, groups []proje
+ 		if reason != "" || !slices.ContainsFunc(groups, func(group projectTests) bool { return group.project == project }) {
+ 			continue
+ 		}
+-		target := filepath.Join(checkout, filepath.FromSlash(rel))
+-		data, err := os.ReadFile(filepath.Join(c.root, filepath.FromSlash(rel)))
+-		switch {
+-		case errors.Is(err, fs.ErrNotExist):
+-			if err := os.Remove(target); err != nil && !errors.Is(err, fs.ErrNotExist) {
+-				return 0, fmt.Errorf("remove %s from the base's checkout: %w", rel, err)
+-			}
+-		case err != nil:
+-			return 0, fmt.Errorf("read %s: %w", rel, err)
+-		default:
+-			if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+-				return 0, fmt.Errorf("write %s into the base's checkout: %w", rel, err)
+-			}
+-			if err := os.WriteFile(target, data, 0o644); err != nil {
+-				return 0, fmt.Errorf("write %s into the base's checkout: %w", rel, err)
+-			}
++		if err := keepWorkingTreeText(c.root, checkout, rel); err != nil {
++			return 0, err
+ 		}
+ 		kept++
+ 	}
+ 	return kept, nil
+ }
+ 
++// keepWorkingTreeText puts the working-tree text of rel, a worktree-relative slash path under root, into checkout.
++// The copy lies at the same path there.
++// It removes rel from checkout when the working tree no longer holds it.
++func keepWorkingTreeText(root, checkout, rel string) error {
++	target := filepath.Join(checkout, filepath.FromSlash(rel))
++	data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(rel)))
++	switch {
++	case errors.Is(err, fs.ErrNotExist):
++		if err := os.Remove(target); err != nil && !errors.Is(err, fs.ErrNotExist) {
++			return fmt.Errorf("remove %s from the base's checkout: %w", rel, err)
++		}
++	case err != nil:
++		return fmt.Errorf("read %s: %w", rel, err)
++	default:
++		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
++			return fmt.Errorf("write %s into the base's checkout: %w", rel, err)
++		}
++		if err := os.WriteFile(target, data, 0o644); err != nil {
++			return fmt.Errorf("write %s into the base's checkout: %w", rel, err)
++		}
++	}
++	return nil
++}
++
+ // nearestProject returns the worktree-relative slash path of the `.csproj` of rel's project.
+ // That is the `.csproj` in the nearest directory above rel that holds one.
+ // The search starts in rel's own directory and reads the working tree under root.
+diff --git a/internal/gatecli/redfirstpython.go b/internal/gatecli/redfirstpython.go
+new file mode 100644
+index 000000000..894ba1aea
+--- /dev/null
++++ b/internal/gatecli/redfirstpython.go
+@@ -0,0 +1,318 @@
++// redfirstpython.go runs `lym gate red-first` under the python scoper.
++// It runs the pytest test functions the diff adds or changes, by node id, in a checkout of the diff's base.
++// In that checkout the changed test-side files keep their working-tree text.
++// The worktree's virtual environment is linked in.
++
++package gatecli
++
++import (
++	"cmp"
++	"context"
++	"fmt"
++	"io"
++	"os"
++	"path"
++	"path/filepath"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/fslink"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymtemp"
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/pythonimpact"
++)
++
++// pythonRedFirstCall is one run of a Python diff's changed tests on its base, once the diff is resolved.
++type pythonRedFirstCall struct {
++	request redFirstRequest
++	cfg     gateslot.Config
++	// tiers are the tier numbers of the gate key.
++	tiers []int
++	// root is the worktree root.
++	root string
++	// base is the commit whose code the tests run on.
++	base string
++	// changed are the worktree-relative slash paths that differ between base and the working tree.
++	changed []string
++	// baseTree reads the files of the base commit.
++	baseTree sourceTree
++	// exportBase writes every file of the base commit under its directory.
++	exportBase func(dest string) error
++	// runTiers runs the changed tests through one tier and returns the exit code.
++	// A test replaces it to stand in for the real tier runs.
++	runTiers func(ctx context.Context, out io.Writer, request testRequest) int
++}
++
++// run selects the changed test functions and runs them once per tier in a checkout of the base.
++// Each tier run writes a JUnit file of its own, outside the checkout, and the verdict reads it.
++// It prints the verdict and returns the verb's exit code.
++// A diff with no changed test function exits gateslot.RedFirstNoTestExit.
++// It exits gateslot.RedFirstUnjudgedExit when no tier of the key holds {targets} and sets results junit.
++// It exits so too when no tier's run ran a test, as when every tier's markers deselect the changed tests.
++// It exits so too when no test is red and no tier's run ran one of the changed tests.
++// A run that judged none of its tests exits 1, as one that wrote no readable JUnit file or timed out.
++// The tier runs' output and failure reports go to the verb's stderr as they come.
++func (c pythonRedFirstCall) run(ctx context.Context, out io.Writer) int {
++	tests, err := pythonimpact.ChangedTests(c.changed, c.baseTree.file, workingTree{root: c.root}.file)
++	if err != nil {
++		return output.Err(out, fmt.Sprintf("%s: find the tests the diff changes: %v; way forward: re-run the same command", redFirstVerb, err))
++	}
++	if len(tests) == 0 {
++		return redFirstNoTest(out, c.base)
++	}
++	tiers := c.nodeTiers()
++	if len(tiers) == 0 {
++		return redFirstCannotJudge(out, fmt.Sprintf("no tier of --gate %q holds {targets} and sets results %s, so no tier can run a test of the base's checkout by node id",
++			c.request.gate, gateslot.ResultsJUnit))
++	}
++
++	dir, err := lymtemp.MkdirTemp("red-first-")
++	if err != nil {
++		return output.Err(out, fmt.Sprintf("%s: cannot make the checkout directory: %v; way forward: re-run the same command", redFirstVerb, err))
++	}
++	defer os.RemoveAll(dir)
++	checkout := filepath.Join(dir, "base")
++	if err := c.exportBase(checkout); err != nil {
++		return output.Err(out, fmt.Sprintf("%s: cannot check out the base %s: %v; way forward: re-run the same command", redFirstVerb, c.base, err))
++	}
++	kept, err := c.keepHeadTestSide(checkout)
++	if err != nil {
++		return output.Err(out, fmt.Sprintf("%s: %v; way forward: re-run the same command", redFirstVerb, err))
++	}
++	links, err := c.linkVirtualEnvironments(checkout, tiers)
++	defer removeLinks(links)
++	if err != nil {
++		return output.Err(out, fmt.Sprintf("%s: %v; way forward: re-run the same command", redFirstVerb, err))
++	}
++
++	stderr := c.request.run.stderr
++	if stderr == nil {
++		stderr = io.Discard
++	}
++	labels := pythonLabels(tests)
++	printLine(&lockedWriter{w: stderr}, fmt.Sprintf("%s: running %s on the code of %s in a checkout of it; "+
++		"%d changed test-side files keep their working-tree text, and %d virtual environments are linked in",
++		redFirstVerb, strings.Join(labels, ", "), c.base, kept, len(links)))
++
++	targets := make([]string, len(tests))
++	for i, test := range tests {
++		targets[i] = filepath.Join(checkout, filepath.FromSlash(test.Node()))
++	}
++	runCtx, caught, stop := catchTerminatingSignals(ctx)
++	defer stop()
++	var red, noTestRan []string
++	var ranTests []pythonimpact.ChangedTest
++	ran := false
++	unjudgedCode := 0
++	for _, number := range tiers {
++		sink := &lockedWriter{w: stderr}
++		junitPath := filepath.Join(dir, tierName(number)+".xml")
++		run := c.request.run
++		run.tiers = []int{number}
++		run.targets = targets
++		run.checkoutRoot = checkout
++		run.noCarry = true
++		run.junitFile = junitPath
++		run.stderr = sink
++		code := c.runTiers(runCtx, sink, run)
++		if caught.Load() != 0 {
++			output.Err(out, redFirstVerb+": the call was cancelled; way forward: re-run the same command")
++			return exitAfterSignal(caught, 1)
++		}
++		verdict := judgePythonRedFirst(code, junitPath, tests)
++		for _, label := range pythonLabels(verdict.red) {
++			if !slices.Contains(red, label) {
++				red = append(red, label)
++			}
++		}
++		switch {
++		case verdict.noTestRan:
++			reason := fmt.Sprintf("the run of %s ran none of them", tierName(number))
++			if code != 0 {
++				reason = fmt.Sprintf("the run of %s exited %d before any test ran", tierName(number), code)
++			}
++			noTestRan = append(noTestRan, reason)
++		case verdict.outcome == redFirstUnjudged:
++			if unjudgedCode == 0 {
++				unjudgedCode = cmp.Or(code, 1)
++			}
++		default:
++			ran = true
++			ranTests = append(ranTests, verdict.ran...)
++		}
++	}
++	if len(red) == 0 && unjudgedCode == 0 {
++		if !ran {
++			return redFirstCannotJudge(out, strings.Join(noTestRan, "; "))
++		}
++		unran := slices.DeleteFunc(slices.Clone(tests), func(test pythonimpact.ChangedTest) bool {
++			return slices.ContainsFunc(ranTests, func(ranTest pythonimpact.ChangedTest) bool { return ranTest.Node() == test.Node() })
++		})
++		if len(unran) > 0 {
++			return redFirstCannotJudge(out, "no tier's run ran "+strings.Join(pythonLabels(unran), ", "))
++		}
++	}
++	return redFirstVerdictExit(out, c.base, labels, red, unjudgedCode, nil)
++}
++
++// nodeTiers returns the tiers of the call whose command takes {targets} and that set results junit.
++// Only such a tier can run one test by node id and write the JUnit file its verdict reads.
++func (c pythonRedFirstCall) nodeTiers() []int {
++	var numbers []int
++	for _, number := range c.tiers {
++		if tier, err := c.cfg.Tier(number); err == nil && gateslot.HoldsTargets(tier.Command) && tier.Results == gateslot.ResultsJUnit {
++			numbers = append(numbers, number)
++		}
++	}
++	return numbers
++}
++
++// keepHeadTestSide puts the working-tree text of each changed test-side file into checkout.
++// It removes from checkout such a file the working tree no longer holds.
++// Every other file keeps the base's text there.
++// It returns how many files it wrote or removed.
++func (c pythonRedFirstCall) keepHeadTestSide(checkout string) (int, error) {
++	row := c.cfg.Language()
++	kept := 0
++	for _, rel := range c.changed {
++		if !isTestSide(row, rel) {
++			continue
++		}
++		if err := keepWorkingTreeText(c.root, checkout, rel); err != nil {
++			return 0, err
++		}
++		kept++
++	}
++	return kept, nil
++}
++
++// isTestSide reports whether rel, a worktree-relative slash path, belongs to the tests rather than the code they test.
++// It does when row names it a test file, when it is a conftest file, or when it lies under a test directory of row.
++// A test directory is one whose name ends in one of row's test directory suffixes, and every file under it counts.
++func isTestSide(row langtable.Row, rel string) bool {
++	if row.IsTestFile(rel) || path.Base(rel) == pythonimpact.ConftestName {
++		return true
++	}
++	return slices.ContainsFunc(strings.Split(path.Dir(rel), "/"), func(dir string) bool {
++		return slices.ContainsFunc(row.Plan.TestFiles.DirSuffixes, func(suffix string) bool { return strings.HasSuffix(dir, suffix) })
++	})
++}
++
++// linkVirtualEnvironments links into checkout the virtual environments of the worktree root and of tiers' directories.
++// A directory that holds no virtual environment, or whose checkout already holds the name, gets none.
++// The checkout holds only what git tracks, so its tests reach their interpreter and packages through the link.
++// It returns the links it made, the ones made before an error included.
++func (c pythonRedFirstCall) linkVirtualEnvironments(checkout string, tiers []int) ([]string, error) {
++	dirs := []string{"."}
++	for _, number := range tiers {
++		tier, err := c.cfg.Tier(number)
++		if err != nil || filepath.IsAbs(tier.Dir) {
++			continue
++		}
++		if dir := path.Clean(filepath.ToSlash(tier.Dir)); !slices.Contains(dirs, dir) {
++			dirs = append(dirs, dir)
++		}
++	}
++	var links []string
++	for _, dir := range dirs {
++		target := filepath.Join(c.root, filepath.FromSlash(dir), pythonimpact.VenvDirName)
++		if info, err := os.Stat(target); err != nil || !info.IsDir() {
++			continue
++		}
++		link := filepath.Join(checkout, filepath.FromSlash(dir), pythonimpact.VenvDirName)
++		if _, err := os.Lstat(link); err == nil {
++			continue
++		}
++		if err := fslink.CreateDirLink(link, target); err != nil {
++			return links, fmt.Errorf("link the virtual environment %s into the base's checkout: %w", target, err)
++		}
++		links = append(links, link)
++	}
++	return links, nil
++}
++
++// removeLinks removes each of links, so the removal of the checkout never reaches through one into the worktree.
++// A link that cannot be removed is logged.
++func removeLinks(links []string) {
++	for _, link := range links {
++		if err := fslink.Remove(link); err != nil {
++			logger.Warn("gate red-first: could not remove a virtual environment link", "link", link, "cause", err)
++		}
++	}
++}
++
++// pythonVerdict is the judgement of one tier's run of the changed tests on the base.
++type pythonVerdict struct {
++	outcome redFirstOutcome
++	// red are the changed tests that failed on the base; set for redFirstRed.
++	red []pythonimpact.ChangedTest
++	// noTestRan is set for an unjudged run whose JUnit file holds no test case.
++	noTestRan bool
++	// ran are the changed tests a test case of the run names that was not skipped; set for redFirstGreen.
++	ran []pythonimpact.ChangedTest
++}
++
++// judgePythonRedFirst judges one tier's run of tests on the base from the JUnit file it wrote at junitPath.
++// It reads the file whatever the exit code, since the tier's exit reads pytest's exit for no collected test as 0.
++// A file that cannot be read judged none of the tests, and one that holds no test case ran none of them.
++// A test is red when a failed or errored test case names it, or when a collection error names its file.
++// A test that imports a name only the change adds fails to collect on the base.
++// With none red, a run that exited 0 is green, and any other judged none of the tests.
++// A green verdict lists the changed tests a test case of the run names that was not skipped.
++func judgePythonRedFirst(exitCode int, junitPath string, tests []pythonimpact.ChangedTest) pythonVerdict {
++	results, err := readJUnitResults(junitPath)
++	if err != nil {
++		return pythonVerdict{outcome: redFirstUnjudged}
++	}
++	if results.counts.discovered == 0 {
++		return pythonVerdict{outcome: redFirstUnjudged, noTestRan: true}
++	}
++	var red []pythonimpact.ChangedTest
++	for _, test := range tests {
++		if slices.ContainsFunc(results.failures, func(failure runFailure) bool { return junitNamesTest(failure.test, test) }) {
++			red = append(red, test)
++		}
++	}
++	switch {
++	case len(red) > 0:
++		return pythonVerdict{outcome: redFirstRed, red: red}
++	case exitCode == 0:
++		ran := slices.DeleteFunc(slices.Clone(tests), func(test pythonimpact.ChangedTest) bool {
++			return !slices.ContainsFunc(results.nodes, func(node string) bool { return junitNamesTest(node, test) })
++		})
++		return pythonVerdict{outcome: redFirstGreen, ran: ran}
++	}
++	return pythonVerdict{outcome: redFirstUnjudged}
++}
++
++// junitNamesTest reports whether name, a failed test case's name as readJUnitResults gives it, names test.
++// pytest names a test case by its file's dotted path from the run's rootdir, then its classes and the function.
++// A parametrized case adds its id in brackets, which the match leaves out.
++// The name matches when it is a dotted suffix of the test's own dotted path that holds at least the file's module name.
++// A collection error is named by the file's dotted path alone, and it names every test of that file.
++func junitNamesTest(name string, test pythonimpact.ChangedTest) bool {
++	bare, _, _ := strings.Cut(name, "[")
++	module := strings.ReplaceAll(strings.TrimSuffix(test.File, path.Ext(test.File)), "/", ".")
++	stem := module[strings.LastIndex(module, ".")+1:]
++	members := slices.Concat(test.Classes, []string{test.Name})
++	full := strings.Join(slices.Concat([]string{module}, members), ".")
++	own := strings.Join(slices.Concat([]string{stem}, members), ".")
++	return isDottedSuffix(full, bare) && len(bare) >= len(own) || isDottedSuffix(module, bare) && len(bare) >= len(stem)
++}
++
++// isDottedSuffix reports whether suffix is s, or ends s after a dot.
++func isDottedSuffix(s, suffix string) bool {
++	return s == suffix || strings.HasSuffix(s, "."+suffix)
++}
++
++// pythonLabels returns each of tests as its pytest node id from the worktree's root.
++func pythonLabels(tests []pythonimpact.ChangedTest) []string {
++	labels := make([]string, len(tests))
++	for i, test := range tests {
++		labels[i] = test.Node()
++	}
++	return labels
++}
+diff --git a/internal/gatecli/redfirstpython_integration_test.go b/internal/gatecli/redfirstpython_integration_test.go
+new file mode 100644
+index 000000000..52f63ff58
+--- /dev/null
++++ b/internal/gatecli/redfirstpython_integration_test.go
+@@ -0,0 +1,289 @@
++// redfirstpython_integration_test.go drives the python path of `lym gate red-first` over a real export of the base.
++// The hub is a hubforge hub whose prime worktree holds the base's commit, with the diff left uncommitted on top.
++// Only the tier runs are stood in for, with copies of the recordings under testdata/junit.
++// It is Tier 1: it builds a hub and spawns git.
++
++package gatecli
++
++import (
++	"bytes"
++	"context"
++	"io"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/testkit/plankit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// pythonVenvConfig is the text of the fixture's virtual environment marker file.
++const pythonVenvConfig = "home = /usr/bin\n"
++
++// pythonCallFixture is the worktree of a python call test.
++// It holds a module calc.py and a test file with its data under app, the tier's directory.
++// The diff changes calc.py and data.json, and changes the test file from baseTests to headTests.
++// The working tree also holds a virtual environment the base's commit lacks.
++type pythonCallFixture struct {
++	// testFile is the base name of the test file under app/tests.
++	testFile             string
++	baseTests, headTests string
++}
++
++func (f pythonCallFixture) testPath() string {
++	return "app/tests/" + f.testFile
++}
++
++// changed returns the worktree-relative slash paths that differ between the base and the working tree.
++func (f pythonCallFixture) changed() []string {
++	return []string{"app/calc.py", f.testPath(), "app/tests/data.json"}
++}
++
++// baseFiles returns the files of the base's commit.
++func (f pythonCallFixture) baseFiles() map[string]string {
++	return map[string]string{"app/calc.py": "base calc\n", f.testPath(): f.baseTests, "app/tests/data.json": "base data\n"}
++}
++
++// headFiles returns the files of the working tree.
++func (f pythonCallFixture) headFiles() map[string]string {
++	return map[string]string{
++		"app/calc.py": "head calc\n", f.testPath(): f.headTests, "app/tests/data.json": "head data\n", "app/.venv/pyvenv.cfg": pythonVenvConfig,
++	}
++}
++
++// checkoutFiles returns the files a checkout of the base holds when a tier runs.
++// They are the base's code, the working tree's tests and data and the linked environment.
++func (f pythonCallFixture) checkoutFiles() map[string]string {
++	return map[string]string{
++		"app/calc.py": "base calc\n", f.testPath(): f.headTests, "app/tests/data.json": "head data\n", "app/.venv/pyvenv.cfg": pythonVenvConfig,
++	}
++}
++
++// pythonCallConfig returns the gate config of a key whose tiers all run pytest in app and set results.
++func pythonCallConfig(tiers []int, results string) gateslot.Config {
++	declared := map[string]gateslot.Tier{}
++	for _, number := range tiers {
++		declared[tierName(number)] = gateslot.Tier{Command: "pytest {targets} {args}", Dir: "app", Results: results}
++	}
++	return gateslot.Config{Scoper: "python", Languages: langtable.Shipped(), Tiers: declared}
++}
++
++// pythonTierRuns stands in for the tier runs of a python call.
++// A run of a tier writes a copy of the recording the test names for it, and checks the request and the checkout it gets.
++type pythonTierRuns struct {
++	t       *testing.T
++	fixture pythonCallFixture
++	// recordings maps a tier to the file under testdata/junit its run writes unchanged; a tier it lacks writes none.
++	recordings map[int]string
++	// exit is the exit code of every run.
++	exit int
++	// wantTests are the names of the test functions of the fixture's test file the runs take as targets, in order.
++	wantTests []string
++	// tiers are the tiers run so far, in order.
++	tiers []int
++	files []string
++}
++
++func (r *pythonTierRuns) run(_ context.Context, out io.Writer, request testRequest) int {
++	r.t.Helper()
++	checkout := request.checkoutRoot
++	if len(request.tiers) != 1 || !request.noCarry {
++		r.t.Errorf("tier run request = tiers %v, noCarry %v; want one tier and no carry", request.tiers, request.noCarry)
++		return 1
++	}
++	tier := request.tiers[0]
++	r.tiers = append(r.tiers, tier)
++	var wantTargets []string
++	for _, name := range r.wantTests {
++		wantTargets = append(wantTargets, filepath.Join(checkout, "app", "tests", r.fixture.testFile+"::"+name))
++	}
++	if !slices.Equal(request.targets, wantTargets) {
++		r.t.Errorf("tier run targets = %v; want %v", request.targets, wantTargets)
++	}
++	if inside, err := filepath.Rel(checkout, request.junitFile); err == nil && !strings.HasPrefix(inside, "..") {
++		r.t.Errorf("tier run JUnit file %s lies inside the checkout %s; want it outside", request.junitFile, checkout)
++	}
++	if slices.Contains(r.files, request.junitFile) {
++		r.t.Errorf("tier run JUnit file %s repeats an earlier run's; want one file per tier run", request.junitFile)
++	}
++	r.files = append(r.files, request.junitFile)
++	for rel, want := range r.fixture.checkoutFiles() {
++		if got, err := os.ReadFile(filepath.Join(checkout, filepath.FromSlash(rel))); err != nil || string(got) != want {
++			r.t.Errorf("checkout %s = %q, %v; want %q", rel, got, err, want)
++		}
++	}
++	if recording, writes := r.recordings[tier]; writes {
++		data, err := os.ReadFile(filepath.Join("testdata", "junit", recording))
++		if err != nil {
++			r.t.Fatal(err)
++		}
++		if err := os.WriteFile(request.junitFile, data, 0o644); err != nil {
++			r.t.Fatal(err)
++		}
++	}
++	_, _ = io.WriteString(out, "pytest ran\n")
++	return r.exit
++}
++
++func TestPythonRedFirstCallRun_RunsTheChangedTestsInACheckoutOfTheBase(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	// failed.xml fails test_breaks and passes test_holds.
++	const holds = "def test_holds():\n    pass\n"
++	const breaks = "def test_breaks():\n    assert False\n"
++	addsBreaks := pythonCallFixture{testFile: "test_failing.py", baseTests: holds, headTests: holds + "\n\n" + breaks}
++	changesHolds := pythonCallFixture{testFile: "test_failing.py", baseTests: holds + "\n\n" + breaks, headTests: "def test_holds():\n    assert True\n\n\n" + breaks}
++	// passed.xml passes test_adds and test_joins, skips test_skipped and holds no test_other.
++	const joins = "def test_joins():\n    pass\n"
++	const adds = "def test_adds():\n    pass\n"
++	addsAdds := pythonCallFixture{testFile: "test_passing.py", baseTests: joins, headTests: joins + "\n\n" + adds}
++	addsNothing := pythonCallFixture{testFile: "test_passing.py", baseTests: joins, headTests: joins}
++	addsAddsAndOther := pythonCallFixture{testFile: "test_passing.py", baseTests: joins, headTests: joins + "\n\n" + adds + "\n\ndef test_other():\n    pass\n"}
++	addsSkipped := pythonCallFixture{testFile: "test_passing.py", baseTests: joins, headTests: joins + "\n\ndef test_skipped():\n    pass\n"}
++	// collection-error.xml holds the collection error of test_broken.py.
++	addsNeverCollected := pythonCallFixture{
++		testFile: "test_broken.py", baseTests: "def test_kept():\n    pass\n", headTests: "def test_kept():\n    pass\n\n\ndef test_never_collected():\n    pass\n",
++	}
++
++	rows := []struct {
++		name string
++		// tiers are the key's tiers; nil takes tier0 alone.
++		tiers   []int
++		fixture pythonCallFixture
++		// noJUnitTier sets the key's tiers to write no JUnit file.
++		noJUnitTier bool
++		// exportFails makes the export name a commit the repository lacks.
++		exportFails bool
++		// recordings is the recording each tier's run writes, by tier; a tier it lacks writes none.
++		recordings map[int]string
++		tierExit   int
++		wantTests  []string
++		// wantRuns are the tiers the call runs, in order; none means the call runs no tier.
++		wantRuns     []int
++		wantExit     int
++		wantContains []string
++	}{
++		{
++			name: "ATestThatFailsOnTheBaseExitsZeroNamingItByNodeID", fixture: addsBreaks, recordings: map[int]string{0: "failed.xml"}, tierExit: 1,
++			wantTests: []string{"test_breaks"}, wantRuns: []int{0},
++			wantExit: 0, wantContains: []string{`"ok":true`, `"red_tests":["app/tests/test_failing.py::test_breaks"]`},
++		},
++		{
++			name: "ATestThatPassesOnTheBaseExitsWithTheGreenCode", fixture: addsAdds, recordings: map[int]string{0: "passed.xml"},
++			wantTests: []string{"test_adds"}, wantRuns: []int{0},
++			wantExit: gateslot.RedFirstGreenExit, wantContains: []string{"does not show the bug", gateslot.NoBugFixedTitle},
++		},
++		{
++			name: "ATestFileThatDoesNotImportOnTheBaseExitsZero", fixture: addsNeverCollected, recordings: map[int]string{0: "collection-error.xml"}, tierExit: 2,
++			wantTests: []string{"test_never_collected"}, wantRuns: []int{0},
++			wantExit: 0, wantContains: []string{`"red_tests":["app/tests/test_broken.py::test_never_collected"]`},
++		},
++		{
++			name: "AFailureOfAnotherTestThanTheChangedOneJudgedNone", fixture: changesHolds, recordings: map[int]string{0: "failed.xml"}, tierExit: 1,
++			wantTests: []string{"test_holds"}, wantRuns: []int{0},
++			wantExit: 1, wantContains: []string{"judged none of"},
++		},
++		{
++			name: "ARunWhoseFileHoldsNoTestCaseRanNone", fixture: addsAdds, recordings: map[int]string{0: "no-tests.xml"},
++			wantTests: []string{"test_adds"}, wantRuns: []int{0},
++			wantExit: gateslot.RedFirstUnjudgedExit, wantContains: []string{"the run of tier0 ran none of them", "a red-first gate passes this exit"},
++		},
++		{
++			name: "ARunThatExitedWithAnErrorBeforeAnyTestRanNamesItsExit", fixture: addsAdds, recordings: map[int]string{0: "no-tests.xml"}, tierExit: 4,
++			wantTests: []string{"test_adds"}, wantRuns: []int{0},
++			wantExit: gateslot.RedFirstUnjudgedExit, wantContains: []string{"the run of tier0 exited 4 before any test ran"},
++		},
++		{
++			name: "ARunThatWroteNoJUnitFileExitsOne", fixture: addsBreaks, tierExit: 1,
++			wantTests: []string{"test_breaks"}, wantRuns: []int{0},
++			wantExit: 1, wantContains: []string{"judged none of"},
++		},
++		{
++			name: "AChangedTestThatNoTierRanCannotBeJudged", fixture: addsAddsAndOther, recordings: map[int]string{0: "passed.xml"},
++			wantTests: []string{"test_adds", "test_other"}, wantRuns: []int{0},
++			wantExit: gateslot.RedFirstUnjudgedExit, wantContains: []string{"no tier's run ran app/tests/test_passing.py::test_other"},
++		},
++		{
++			name: "AChangedTestThatASkipEndedIsNoRunOfIt", fixture: addsSkipped, recordings: map[int]string{0: "passed.xml"},
++			wantTests: []string{"test_skipped"}, wantRuns: []int{0},
++			wantExit: gateslot.RedFirstUnjudgedExit, wantContains: []string{"no tier's run ran app/tests/test_passing.py::test_skipped"},
++		},
++		{
++			name: "EachTierRunsOnceWithItsOwnJUnitFileAndOneRedTierDecides", tiers: []int{0, 1}, fixture: addsBreaks,
++			recordings: map[int]string{0: "no-tests.xml", 1: "failed.xml"}, tierExit: 1,
++			wantTests: []string{"test_breaks"}, wantRuns: []int{0, 1},
++			wantExit: 0, wantContains: []string{`"red_tests":["app/tests/test_failing.py::test_breaks"]`},
++		},
++		{
++			name: "ADiffThatChangesNoTestFunctionExitsWithTheNoTestCode", fixture: addsNothing,
++			wantExit: gateslot.RedFirstNoTestExit, wantContains: []string{"adds or changes no test", gateslot.NoTestSeamTitle},
++		},
++		{
++			name: "AKeyWithNoTierThatWritesAJUnitFileCannotBeJudged", fixture: addsAdds, noJUnitTier: true,
++			wantExit: gateslot.RedFirstUnjudgedExit, wantContains: []string{"holds {targets} and sets results junit"},
++		},
++		{
++			name: "AnExportOfTheBaseThatFailsExitsOneWithoutRunningATier", fixture: addsAdds, exportFails: true,
++			wantExit: 1, wantContains: []string{"cannot check out the base"},
++		},
++	}
++	for _, tt := range rows {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			tiers := tt.tiers
++			if tiers == nil {
++				tiers = []int{0}
++			}
++			results := gateslot.ResultsJUnit
++			if tt.noJUnitTier {
++				results = ""
++			}
++			h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++			prime := h.PrimeWorktree()
++			plankit.WriteTree(t, prime, tt.fixture.baseFiles())
++			gitkit.Git(t, prime, "add", "app")
++			gitkit.Git(t, prime, "commit", "-q", "-m", "seed the python fixture")
++			base := gitkit.RevParse(t, prime, "HEAD")
++			plankit.WriteTree(t, prime, tt.fixture.headFiles())
++
++			fabric := hubforge.OpenFabric(t, h)
++			exportRev := base
++			if tt.exportFails {
++				exportRev = strings.Repeat("ab", 20)
++			}
++			runs := &pythonTierRuns{t: t, fixture: tt.fixture, recordings: tt.recordings, exit: tt.tierExit, wantTests: tt.wantTests}
++			call := pythonRedFirstCall{
++				request: redFirstRequest{gate: "rf"}, cfg: pythonCallConfig(tiers, results),
++				tiers: tiers, root: prime, base: base, changed: tt.fixture.changed(),
++				baseTree:   commitTree{fabric: fabric, rev: base},
++				exportBase: func(dest string) error { return fabric.ExportCodeTreeAt(exportRev, dest) },
++				runTiers:   runs.run,
++			}
++			var out bytes.Buffer
++			code := call.run(context.Background(), &out)
++			if code != tt.wantExit {
++				t.Errorf("run() = exit %d, output %q; want exit %d", code, out.String(), tt.wantExit)
++			}
++			if diff := cmp.Diff(tt.wantRuns, runs.tiers); diff != "" {
++				t.Errorf("run() tier runs mismatch (-want +got):\n%s", diff)
++			}
++			for _, want := range tt.wantContains {
++				if !strings.Contains(out.String(), want) {
++					t.Errorf("run() output = %q; want it to contain %q", out.String(), want)
++				}
++			}
++			if _, err := os.Stat(filepath.Join(prime, "app", ".venv", "pyvenv.cfg")); err != nil {
++				t.Errorf("the worktree's virtual environment after the call: %v; want it kept", err)
++			}
++		})
++	}
++}
+diff --git a/internal/gatecli/scopekind.go b/internal/gatecli/scopekind.go
+index 6168497fc..0dd8baa65 100644
+--- a/internal/gatecli/scopekind.go
++++ b/internal/gatecli/scopekind.go
+@@ -115,7 +115,21 @@ func planLanguageName(plan *planparser.Plan) string {
+ 	return plan.Language
+ }
+ 
+-// derivePythonScope returns the scope over the pytest test files a change's imports reach.
++// derivePythonScope returns the scope over the pytest test files a change's imports, or a --card call's cards, reach.
++// A --card call whose plan's language seeds no Python targets runs whole and names the reason.
++// An empty seed list would run no test.
+ func derivePythonScope(ctx context.Context, call scopeCall) (scope, error) {
+-	return pythonScope(ctx, call.cfg, call.location, call.root, call.request, call.form, call.green)
++	var seeds []planparser.PythonSeed
++	if call.form == scopeCard {
++		plan, cards, err := readCards(call.location, call.request.cards)
++		if err != nil {
++			return scope{}, err
++		}
++		var seeded bool
++		if seeds, seeded = planparser.CardPythonSeeds(plan, cards); !seeded {
++			printLine(call.request.stderr, fmt.Sprintf("gate test: the scope falls back to whole: the plan's language %q seeds no Python targets from its cards", planLanguageName(plan)))
++			return scope{form: call.form, whole: true}, nil
++		}
++	}
++	return pythonScope(ctx, call.cfg, call.location, call.root, call.request, call.form, seeds, call.green)
+ }
+diff --git a/internal/gatecli/tiers.go b/internal/gatecli/tiers.go
+index a2dfbd981..10fb083bd 100644
+--- a/internal/gatecli/tiers.go
++++ b/internal/gatecli/tiers.go
+@@ -178,6 +178,7 @@ func planTierRuns(cfg gateslot.Config, request testRequest, sc scope) ([]tierRun
+ 			scopeForm:    sc.form,
+ 			invocations:  invocations,
+ 			args:         request.args,
++			junitFile:    request.junitFile,
+ 			buildOnly:    tier.SharedBuild && share.noTests && len(invocations) == 0,
+ 			coveredTiers: coveredTiers[number],
+ 		}
+diff --git a/internal/gateslot/config_test.go b/internal/gateslot/config_test.go
+index 002cfbd7e..cd8bd09af 100644
+--- a/internal/gateslot/config_test.go
++++ b/internal/gateslot/config_test.go
+@@ -152,7 +152,8 @@ func seedGateConfig(t *testing.T, contents string) string {
+ 
+ // TestConfig_LanguageRowReads pins the gate's reads of the hub's row:
+ // the red-first kind, the Go extras and the comment lint extensions.
+-// Go runs its changed tests by overlay, takes Go's extras and lints its source files' comments.
++// Go runs its changed tests by overlay, takes Go's extras and lints its source files' comments;
++// Python runs its changed tests in a checkout of the base.
+ // A row without Go's extras lints no file, and a config naming no row of its table gets the zero row.
+ // The extras registry covers every gate extras kind the table declares.
+ func TestConfig_LanguageRowReads(t *testing.T) {
+@@ -171,7 +172,7 @@ func TestConfig_LanguageRowReads(t *testing.T) {
+ 		wantCommentExtensions []string
+ 	}{
+ 		{"go", langtable.RedFirstGoOverlay, true, []string{".go"}},
+-		{"python", langtable.RedFirstNone, false, nil},
++		{"python", langtable.RedFirstPythonCheckout, false, nil},
+ 		{"no-such-row", langtable.RedFirstNone, false, nil},
+ 	}
+ 	for _, tt := range tests {
+diff --git a/internal/langtable/langtable.go b/internal/langtable/langtable.go
+index 14272bc05..e9f59f171 100644
+--- a/internal/langtable/langtable.go
++++ b/internal/langtable/langtable.go
+@@ -54,10 +54,14 @@ const (
+ 	// RedFirstDotnetCheckout runs the tests in a checkout of the base.
+ 	// There the changed test files keep their working-tree text.
+ 	RedFirstDotnetCheckout
++	// RedFirstPythonCheckout runs the tests by node id in a checkout of the base.
++	// It judges them from the JUnit file of each tier run.
++	// There the changed test-side files keep their working-tree text, and the worktree's virtual environment is linked in.
++	RedFirstPythonCheckout
+ )
+ 
+ // redFirstKindNames are the red-first kinds' names in the table file, indexed by kind.
+-var redFirstKindNames = []string{"none", "go-overlay", "dotnet-checkout"}
++var redFirstKindNames = []string{"none", "go-overlay", "dotnet-checkout", "python-checkout"}
+ 
+ // ExtrasKind names the gate steps a language adds to every gate call.
+ type ExtrasKind int
+@@ -133,10 +137,12 @@ const (
+ 	PlanGo
+ 	// PlanCSharp rebinds a re-signed C# member to the glyph it is minted, and a re-sign draws a batch boundary.
+ 	PlanCSharp
++	// PlanPython seeds a test scoper from the Python files and modules a card names, and runs no plan check of its own.
++	PlanPython
+ )
+ 
+ // planKindNames are the plan kinds' names in the table file, indexed by kind.
+-var planKindNames = []string{"none", "go", "csharp"}
++var planKindNames = []string{"none", "go", "csharp", "python"}
+ 
+ // FormatterKind names the code that rewrites a language's source file to its canonical formatting.
+ type FormatterKind int
+@@ -367,6 +373,9 @@ type Plan struct {
+ 
+ // TestFiles name a language's test files by their base names and the directories that hold them.
+ type TestFiles struct {
++	// NamePrefixes are prefixes of a test file's base name, such as test_.
++	// A source file of the language so named is a test file.
++	NamePrefixes []string `yaml:"name_prefixes"`
+ 	// NameSuffixes are suffixes of a test file's base name, such as _test.go.
+ 	NameSuffixes []string `yaml:"name_suffixes"`
+ 	// DirSuffixes are suffixes of a directory name: a source file of the language under such a directory is a test file.
+@@ -375,12 +384,14 @@ type TestFiles struct {
+ 
+ // DeclaresTestFiles reports whether the row names any test-file pattern.
+ func (r Row) DeclaresTestFiles() bool {
+-	return len(r.Plan.TestFiles.NameSuffixes) > 0 || len(r.Plan.TestFiles.DirSuffixes) > 0
++	files := r.Plan.TestFiles
++	return len(files.NamePrefixes) > 0 || len(files.NameSuffixes) > 0 || len(files.DirSuffixes) > 0
+ }
+ 
+ // IsTestFile reports whether p, a slash-separated repository-relative path, is a test file of the row's language.
+ // Such a file's base name ends in a name suffix.
+-// A file with one of the row's source extensions under a directory whose name ends in a directory suffix is one too.
++// A file with one of the row's source extensions whose base name opens with a name prefix is one too.
++// So is such a file under a directory whose name ends in a directory suffix.
+ // A row that names no pattern reads every path as a test file.
+ // A cap built on it then over-covers rather than lets a test edit through.
+ func (r Row) IsTestFile(p string) bool {
+@@ -390,12 +401,16 @@ func (r Row) IsTestFile(p string) bool {
+ 	hasSuffixIn := func(name string, suffixes []string) bool {
+ 		return slices.ContainsFunc(suffixes, func(suffix string) bool { return strings.HasSuffix(name, suffix) })
+ 	}
+-	if hasSuffixIn(path.Base(p), r.Plan.TestFiles.NameSuffixes) {
++	base := path.Base(p)
++	if hasSuffixIn(base, r.Plan.TestFiles.NameSuffixes) {
+ 		return true
+ 	}
+ 	if !slices.Contains(r.Files.SourceExtensions, path.Ext(p)) {
+ 		return false
+ 	}
++	if slices.ContainsFunc(r.Plan.TestFiles.NamePrefixes, func(prefix string) bool { return strings.HasPrefix(base, prefix) }) {
++		return true
++	}
+ 	return slices.ContainsFunc(strings.Split(path.Dir(p), "/"), func(dir string) bool { return hasSuffixIn(dir, r.Plan.TestFiles.DirSuffixes) })
+ }
+ 
+diff --git a/internal/langtable/langtable_test.go b/internal/langtable/langtable_test.go
+index fa82eb406..3a31bd77c 100644
+--- a/internal/langtable/langtable_test.go
++++ b/internal/langtable/langtable_test.go
+@@ -33,7 +33,7 @@ func TestShipped_RowsKeepTheGateFactsOfEachLanguage(t *testing.T) {
+ 			RedFirst: langtable.RedFirstDotnetCheckout, RedFirstSharedBuild: true, FarmLanguage: "dotnet",
+ 		}},
+ 		{"python", langtable.Gate{
+-			Scope: langtable.ScopePythonTestFiles, OwnAsDiff: true, CardAsDiff: true, TestUnit: "test file", RedFirst: langtable.RedFirstNone,
++			Scope: langtable.ScopePythonTestFiles, OwnAsDiff: true, TestUnit: "test file", RedFirst: langtable.RedFirstPythonCheckout,
+ 		}},
+ 	}
+ 	for _, tt := range tests {
+@@ -100,7 +100,7 @@ func TestShipped_PlanFactsResolveEachPlanLanguage(t *testing.T) {
+ 		{"none", planFacts{"none", "", langtable.PlanNone, langtable.FormatterNone}},
+ 		{"dotnet", planFacts{"dotnet", "csharp", langtable.PlanCSharp, langtable.FormatterNone}},
+ 		{"csharp", planFacts{"dotnet", "csharp", langtable.PlanCSharp, langtable.FormatterNone}},
+-		{"python", planFacts{"python", "", langtable.PlanNone, langtable.FormatterNone}},
++		{"python", planFacts{"python", "python", langtable.PlanPython, langtable.FormatterNone}},
+ 	}
+ 	for _, tt := range tests {
+ 		row, ok := langtable.Shipped().PlanRow(tt.language)
+@@ -134,7 +134,11 @@ func TestShipped_PlanFactsResolveEachPlanLanguage(t *testing.T) {
+ 		{"csharp source file", "dotnet", "src/Bar/Baz.cs", false},
+ 		{"a non-C# file under a Tests directory", "dotnet", "src/BarTests/data.json", false},
+ 		{"none reads every path as a test file", "none", "src/Bar/Baz.cs", true},
+-		{"python reads every path as a test file", "python", "src/app.py", true},
++		{"python test_ prefix", "python", "src/app/test_calc.py", true},
++		{"python _test suffix", "python", "src/app/calc_test.py", true},
++		{"python file under a tests directory", "python", "tests/conftest.py", true},
++		{"python source file", "python", "src/app/calc.py", false},
++		{"a non-Python file with the test_ prefix", "python", "src/app/test_data.json", false},
+ 	}
+ 	for _, tt := range files {
+ 		row, _ := langtable.Shipped().PlanRow(tt.language)
+@@ -150,7 +154,8 @@ func TestShipped_PlanFactsResolveEachPlanLanguage(t *testing.T) {
+ 		{"internal/x/foo_test.go", true},
+ 		{"src/FooTests.cs", true},
+ 		{"internal/x/foo.go", false},
+-		{"tests/test_app.py", false},
++		{"tests/test_app.py", true},
++		{"src/app.py", false},
+ 	}
+ 	for _, tt := range union {
+ 		if got := langtable.Shipped().IsAnyTestFile(tt.path); got != tt.want {
+diff --git a/internal/langtable/languages.yaml b/internal/langtable/languages.yaml
+index 03d3d4651..9a5d10f64 100644
+--- a/internal/langtable/languages.yaml
++++ b/internal/langtable/languages.yaml
+@@ -133,9 +133,19 @@ languages:
+     gate:
+       scope: python-test-files
+       own_as_diff: true
+-      card_as_diff: true
++      card_as_diff: false
+       test_unit: test file
+-      red_first: none
++      red_first: python-checkout
+       red_first_shared_build: false
+       build_cache: none
+       extras: none
++    plan:
++      # quarry's name for the Python alphabet, whose units are dotted modules.
++      glyph_alphabet: python
++      # pytest's default test file names, and the tests directory that holds a project's test modules and conftest files.
++      test_files:
++        name_prefixes: [test_]
++        name_suffixes: [_test.py]
++        dir_suffixes: [tests]
++      kind: python
++      formatter: none
+diff --git a/internal/planparser/doc.go b/internal/planparser/doc.go
+index 64597abf7..85736ffae 100644
+--- a/internal/planparser/doc.go
++++ b/internal/planparser/doc.go
+@@ -68,7 +68,7 @@
+ //
+ // OverviewWithoutCardIndex returns the overview's bytes with the Card Index section cut out.
+ // IdentityText returns them without the frontmatter's `approved:` line, so an approval alone never counts as a change.
+-// CardCSharpSeeds reads no disk.
++// CardCSharpSeeds and CardPythonSeeds read no disk.
+ // Plan.IsTestFile reports whether a repository-relative path is a test file of the plan's language row.
+ // A row with no test-file pattern, `none` included, and a language that names no row read every path as a test file.
+ // A cap built on them over-covers.
+@@ -116,22 +116,24 @@
+ // The parse resolves the key against the table it is handed.
+ // Every reader compares the resolved row, never the raw key.
+ // The row's glyph alphabet is the alphabet of the plan's symbol-shaped Targets/Uses/Pairs entries.
+-// A row with none, such as none or python, opts a plan out of glyphs entirely.
++// A row with none, such as none, opts a plan out of glyphs entirely.
+ // Under a row with a glyph alphabet, ParsePlan canonicalizes every eligible path-shaped entry into its glyph string.
+ // It does so through the Go unit alphabet under every alphabet.
+ // The row's plan kind picks the code a plan runs beside the shared glyph checks.
+ // That code sits in this package's registry of plan kinds.
+ //
+-// Under csharp, ParseRef returns a ref the C# alphabet accepts as a C# glyph.
++// Under csharp and python, ParseRef returns a ref the plan's alphabet accepts as that alphabet's glyph.
+ // It returns a ref only the Go alphabet accepts only when it is a self glyph.
+-// It returns any other ref as the C# alphabet's parse error.
+-// A slash-free self glyph such as `Glyphchain.Sharp#` reads as a namespace under csharp and has no disk path.
+-// So under csharp a repository-root file or directory spelled without a slash is not checked against the disk.
++// It returns any other ref as the plan alphabet's parse error.
++// A slash-free self glyph such as `Glyphchain.Sharp#` reads as a namespace under csharp and as a module under python.
++// It has no disk path.
++// So there a repository-root file or directory spelled without a slash is not checked against the disk.
+ //
+ // Plan.GoToolchain is true under a row of the go plan kind.
+ // It is the one test for the checks that read Go source or Go toolchain semantics.
+-// Those checks leave csharp and none plans alone.
++// Those checks leave plans of every other kind alone.
+ // Plan.ResignsMembers is true under a row of the csharp plan kind, whose re-signed members get minted glyphs.
++// A plan of the python kind runs no check of its own; its kind seeds a Python test scoper from its cards.
+ //
+ // plan-language-mismatch refuses a plan whose Targets name only files of another row with a glyph alphabet;
+ // a member glyph, a `plan:` handle or an extensionless self glyph lifts the refusal.
+diff --git a/internal/planparser/glyphref.go b/internal/planparser/glyphref.go
+index b25144155..0c6756f46 100644
+--- a/internal/planparser/glyphref.go
++++ b/internal/planparser/glyphref.go
+@@ -14,15 +14,17 @@ import (
+ // ParseRef parses a `#`-shaped plan ref, or a `plan:` handle's body the caller already stripped, against the alphabet plan's language selects.
+ // Under a language with no glyph alphabet, such as none, it returns an error and parses nothing.
+ // Under go it is the Go alphabet's parse.
+-// Under csharp a ref the C# alphabet accepts is a C# glyph, and a ref only the Go alphabet accepts is returned only when it is a self glyph, since quarry spells a path in the Go unit alphabet;
+-// any other ref returns the C# alphabet's parse error.
++// Under any other alphabet, such as csharp or python, a ref that alphabet accepts is its glyph.
++// A ref only the Go alphabet accepts is returned only when it is a self glyph:
++// quarry spells a path in the Go unit alphabet.
++// Any other ref returns the plan alphabet's parse error.
+ func ParseRef(plan *Plan, ref string) (glyph.Glyph, error) {
+ 	lang, ok := planLanguage(plan)
+ 	if !ok {
+ 		return glyph.Glyph{}, fmt.Errorf("plan language %q has no glyph alphabet to parse %q against", plan.Language, ref)
+ 	}
+ 	parsed, err := glyph.Parse(lang, ref)
+-	if err == nil || lang != glyph.CSharp {
++	if err == nil || lang == glyph.Go {
+ 		return parsed, err
+ 	}
+ 	if goGlyph, goErr := glyph.Parse(glyph.Go, ref); goErr == nil && goGlyph.IsSelf() {
+diff --git a/internal/planparser/glyphref_test.go b/internal/planparser/glyphref_test.go
+index 31c4a71a3..ac3f10263 100644
+--- a/internal/planparser/glyphref_test.go
++++ b/internal/planparser/glyphref_test.go
+@@ -71,7 +71,8 @@ func TestPlanGlyphLanguage(t *testing.T) {
+ 		{name: "go", language: "go", want: true},
+ 		{name: "csharp", language: "csharp", want: true},
+ 		{name: "none opts out", language: "none", want: false},
+-		{name: "unrecognized value opts out", language: "python", want: false},
++		{name: "python", language: "python", want: true},
++		{name: "unrecognized value opts out", language: "rust", want: false},
+ 	}
+ 
+ 	for _, tt := range tests {
+diff --git a/internal/planparser/plankind.go b/internal/planparser/plankind.go
+index 0874dcd4e..1feda915d 100644
+--- a/internal/planparser/plankind.go
++++ b/internal/planparser/plankind.go
+@@ -14,6 +14,8 @@ type planKind struct {
+ 	resignsMembers bool
+ 	// seedsCSharp turns on the mapping of card targets to the C# files and type names a test scoper starts from.
+ 	seedsCSharp bool
++	// seedsPython turns on the mapping of card targets to the Python files and modules a test scoper starts from.
++	seedsPython bool
+ }
+ 
+ // planKinds maps each plan kind to its code.
+@@ -21,4 +23,5 @@ var planKinds = map[langtable.PlanKind]planKind{
+ 	langtable.PlanNone:   {},
+ 	langtable.PlanGo:     {goToolchain: true},
+ 	langtable.PlanCSharp: {resignsMembers: true, seedsCSharp: true},
++	langtable.PlanPython: {seedsPython: true},
+ }
+diff --git a/internal/planparser/planlanguage_test.go b/internal/planparser/planlanguage_test.go
+index 5fe80b70b..a46b671b4 100644
+--- a/internal/planparser/planlanguage_test.go
++++ b/internal/planparser/planlanguage_test.go
+@@ -44,7 +44,7 @@ func TestPlanLanguage_NamesARowByItsNameOrItsGlyphAlphabet(t *testing.T) {
+ 		{"TheCSharpAlphabetNamesDotnet", "csharp", "src/A.cs", "dotnet", true, false},
+ 		{"Dotnet", "dotnet", "src/A.cs", "dotnet", true, false},
+ 		{"None", "none", "internal/a/a.go", "none", false, false},
+-		{"PythonHasNoGlyphs", "python", "app/a.py", "python", false, false},
++		{"Python", "python", "app/a.py", "python", true, false},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/planparser/pythonseed.go b/internal/planparser/pythonseed.go
+new file mode 100644
+index 000000000..ef9ad2908
+--- /dev/null
++++ b/internal/planparser/pythonseed.go
+@@ -0,0 +1,59 @@
++// pythonseed.go holds CardPythonSeeds: the files and modules a Python plan's card targets seed for a test scoper.
++
++package planparser
++
++// PythonSeed is one card target as a Python test scoper reads it.
++type PythonSeed struct {
++	// Ref is the target as the card spells it.
++	Ref string
++
++	// File is the worktree-relative slash path the target names, empty when it names none.
++	File string
++
++	// Module is the dotted module the target's glyph or `plan:` handle names, empty when it names none.
++	Module string
++}
++
++// CardPythonSeeds returns one seed per target ref of every target group of cards, in card and body order.
++// seeded reports whether the plan's language seeds Python targets at all.
++// A plan whose language row's plan kind seeds none yields nil and false, since its refs name no Python file or module.
++// Every group type counts, a Rename group contributing both sides of each pair.
++// Uses is left out, since it is read rather than written.
++// A ref that names a file seeds that File.
++// A glyph or `plan:` handle whose unit is a dotted module seeds that Module, for the module or a member of it.
++// Any other ref, such as a directory path, yields a seed with neither File nor Module.
++// It reads no disk: existence and the file extension are the caller's to judge.
++func CardPythonSeeds(plan *Plan, cards []Card) (seeds []PythonSeed, seeded bool) {
++	if !plan.kind().seedsPython {
++		return nil, false
++	}
++	for _, card := range cards {
++		for _, group := range card.TargetGroups {
++			for _, ref := range group.Refs {
++				seeds = append(seeds, pythonSeed(plan, ref))
++			}
++		}
++	}
++	return seeds, true
++}
++
++// pythonSeed maps one target ref to its seed.
++func pythonSeed(plan *Plan, ref string) PythonSeed {
++	seed := PythonSeed{Ref: ref}
++	if file, ok := RefFile(plan, ref); ok {
++		seed.File = file
++		return seed
++	}
++	body := ref
++	if stripped, isHandle := HandleBody(ref); isHandle {
++		body = stripped
++	}
++	parsed, err := ParseRef(plan, body)
++	if err != nil {
++		return seed
++	}
++	if _, isPath := parsed.UnitPath(); !isPath {
++		seed.Module = parsed.Unit
++	}
++	return seed
++}
+diff --git a/internal/planparser/pythonseed_test.go b/internal/planparser/pythonseed_test.go
+new file mode 100644
+index 000000000..2f00a6a2a
+--- /dev/null
++++ b/internal/planparser/pythonseed_test.go
+@@ -0,0 +1,77 @@
++// pythonseed_test.go covers CardPythonSeeds: the files and modules a Python plan's card targets seed.
++
++package planparser_test
++
++import (
++	"reflect"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/planparser"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestCardPythonSeeds(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	edit := func(refs ...string) []planparser.Card {
++		return []planparser.Card{{Number: 1, TargetGroups: []planparser.TargetGroup{{Type: planparser.CardTypeEdit, Refs: refs}}}}
++	}
++	tests := []struct {
++		name string
++		// language is the plan's language; empty means python.
++		language string
++		cards    []planparser.Card
++		want     []planparser.PythonSeed
++		unseeded bool
++	}{
++		{name: "a go plan seeds nothing", language: "go", cards: edit("internal/x/x.go"), unseeded: true},
++		{name: "a csharp plan seeds nothing", language: "csharp", cards: edit("NORCE.Models#Foo.Bar"), unseeded: true},
++		{
++			name:  "a .py path seeds that file",
++			cards: edit("src/shapes/circle.py"),
++			want:  []planparser.PythonSeed{{Ref: "src/shapes/circle.py", File: "src/shapes/circle.py"}},
++		},
++		{
++			name:  "a file self glyph seeds that file",
++			cards: edit("src/shapes/circle.py#"),
++			want:  []planparser.PythonSeed{{Ref: "src/shapes/circle.py#", File: "src/shapes/circle.py"}},
++		},
++		{
++			name:  "a member glyph seeds its module",
++			cards: edit("shapes.circle#Circle.area"),
++			want:  []planparser.PythonSeed{{Ref: "shapes.circle#Circle.area", Module: "shapes.circle"}},
++		},
++		{
++			name:  "a module self glyph seeds that module",
++			cards: edit("shapes.circle#"),
++			want:  []planparser.PythonSeed{{Ref: "shapes.circle#", Module: "shapes.circle"}},
++		},
++		{
++			name:  "a handle seeds its module",
++			cards: edit("plan:shapes.circle#radius"),
++			want:  []planparser.PythonSeed{{Ref: "plan:shapes.circle#radius", Module: "shapes.circle"}},
++		},
++		{
++			name:  "a directory path seeds nothing",
++			cards: edit("src/shapes/"),
++			want:  []planparser.PythonSeed{{Ref: "src/shapes/"}},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			language := tt.language
++			if language == "" {
++				language = "python"
++			}
++			got, seeded := planparser.CardPythonSeeds(&planparser.Plan{Language: language}, tt.cards)
++			if seeded == tt.unseeded {
++				t.Errorf("CardPythonSeeds() seeded = %v; want %v", seeded, !tt.unseeded)
++			}
++			if !reflect.DeepEqual(got, tt.want) {
++				t.Errorf("CardPythonSeeds() = %+v; want %+v", got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/pythonimpact/changedtests.go b/internal/pythonimpact/changedtests.go
+new file mode 100644
+index 000000000..34ff0d21c
+--- /dev/null
++++ b/internal/pythonimpact/changedtests.go
+@@ -0,0 +1,205 @@
++// changedtests.go declares ChangedTests, which names the pytest test functions a diff adds or changes.
++
++package pythonimpact
++
++import (
++	"bytes"
++	"fmt"
++	"slices"
++	"strings"
++)
++
++// The name prefixes of the functions and classes pytest collects as tests by default.
++const (
++	testFunctionPrefix = "test"
++	testClassPrefix    = "Test"
++)
++
++// nodeSeparator joins the parts of a pytest node id.
++const nodeSeparator = "::"
++
++// ChangedTest is one pytest test function the working tree adds or changes against a base.
++type ChangedTest struct {
++	// File is the worktree-relative slash path of the test file.
++	File string
++	// Classes are the test classes that hold the function, outermost first; empty for a module-level test.
++	Classes []string
++	// Name is the function's name.
++	Name string
++}
++
++// Node returns the test's pytest node id from the worktree's root: its file, then each class and the function.
++func (t ChangedTest) Node() string {
++	return strings.Join(slices.Concat([]string{t.File}, t.Classes, []string{t.Name}), nodeSeparator)
++}
++
++// ChangedTests returns the test functions head adds or changes against base in the changed test files.
++// changed are the worktree-relative slash paths that differ between the two trees.
++// base and head return a path's text in their tree and whether the tree holds it.
++// A changed path that names no test file, or that head no longer holds, is passed over.
++// A test is a function whose name opens with `test`, at module level or in a class whose name opens with `Test`.
++// Nested test classes count too, and a function defined inside another function is none.
++// A test changed when the base lacks it, or when the tokens of its definition differ from the base's.
++// The definition holds its decorators, and the definition lines of its classes with their decorators.
++// So a change to a comment, a blank line or indentation alone changes no test.
++// The tests come in the order of changed, then of their definitions.
++// A function defined twice under one name counts once, with its last definition.
++// A read error is returned naming the path.
++func ChangedTests(changed []string, base, head func(rel string) ([]byte, bool, error)) ([]ChangedTest, error) {
++	var tests []ChangedTest
++	for _, rel := range changed {
++		if !isTestFile(rel) {
++			continue
++		}
++		headSource, inHead, err := head(rel)
++		if err != nil {
++			return nil, fmt.Errorf("read %s: %w", rel, err)
++		}
++		if !inHead {
++			continue
++		}
++		baseSource, inBase, err := base(rel)
++		if err != nil {
++			return nil, fmt.Errorf("read %s at the base: %w", rel, err)
++		}
++		var baseDefinitions []testDefinition
++		if inBase {
++			baseDefinitions = testDefinitions(baseSource)
++		}
++		for _, definition := range testDefinitions(headSource) {
++			index := slices.IndexFunc(baseDefinitions, definition.sameTest)
++			if index >= 0 && sameTokens(baseDefinitions[index].tokens, definition.tokens) {
++				continue
++			}
++			tests = append(tests, ChangedTest{File: rel, Classes: definition.classes, Name: definition.name})
++		}
++	}
++	return tests, nil
++}
++
++// testDefinition is one test function of a source file, with the tokens of its definition.
++type testDefinition struct {
++	classes []string
++	name    string
++	// tokens hold the definition lines of the enclosing classes, outermost first, each from its first decorator.
++	// Then come the tokens from the function's first decorator, or its def line, to the end of its body.
++	tokens []token
++}
++
++// sameTest reports whether other defines the same test: the same function in the same classes.
++func (d testDefinition) sameTest(other testDefinition) bool {
++	return d.name == other.name && slices.Equal(d.classes, other.classes)
++}
++
++// openBlock is a class or function definition whose body the scan is still inside.
++type openBlock struct {
++	// indent is the column the definition's line opens at.
++	indent int
++	// class is the name of a class definition, empty for a function's.
++	class string
++	// test is the index of a test function's entry among the definitions, -1 for every other block.
++	test int
++	// start is the index of the definition's first token, its decorators included.
++	start int
++	// header are the tokens of a class definition's decorators and line; nil for a function's block.
++	header []token
++}
++
++// testDefinitions returns the test functions of source in the order of their first definition.
++// A block ends at the first logical line that opens at its definition's column or left of it.
++func testDefinitions(source []byte) []testDefinition {
++	src := bytes.TrimPrefix(source, []byte(byteOrderMark))
++	tokens := tokenize(src)
++	var definitions []testDefinition
++	var stack []openBlock
++	closeBlocks := func(indent, end int) {
++		for len(stack) > 0 && stack[len(stack)-1].indent >= indent {
++			block := stack[len(stack)-1]
++			stack = stack[:len(stack)-1]
++			if block.test >= 0 {
++				var classHeaders []token
++				for _, enclosing := range stack {
++					classHeaders = append(classHeaders, enclosing.header...)
++				}
++				definitions[block.test].tokens = slices.Concat(classHeaders, tokens[block.start:end])
++			}
++		}
++	}
++	decorators := -1
++	for start := 0; start < len(tokens); {
++		end := start
++		for end < len(tokens) && tokens[end].kind != tokenNewline {
++			end++
++		}
++		line := tokens[start:end]
++		indent := lineColumn(src, line[0].offset)
++		closeBlocks(indent, start)
++		switch name, isFunction := functionName(line); {
++		case line[0].isOp("@"):
++			if decorators < 0 {
++				decorators = start
++			}
++		case isFunction:
++			block := openBlock{indent: indent, test: -1, start: start}
++			if decorators >= 0 {
++				block.start = decorators
++			}
++			if classes, collected := testClasses(stack); collected && strings.HasPrefix(name, testFunctionPrefix) {
++				definition := testDefinition{classes: classes, name: name}
++				block.test = slices.IndexFunc(definitions, definition.sameTest)
++				if block.test < 0 {
++					block.test = len(definitions)
++					definitions = append(definitions, definition)
++				}
++			}
++			stack = append(stack, block)
++			decorators = -1
++		case line[0].kind == tokenName && line[0].text == "class" && len(line) > 1:
++			headerStart := start
++			if decorators >= 0 {
++				headerStart = decorators
++			}
++			stack = append(stack, openBlock{indent: indent, class: line[1].text, test: -1, header: tokens[headerStart:end]})
++			decorators = -1
++		default:
++			decorators = -1
++		}
++		start = min(end+1, len(tokens))
++	}
++	closeBlocks(0, len(tokens))
++	return definitions
++}
++
++// functionName returns the name a `def` or `async def` line defines, and whether the line defines a function.
++func functionName(line []token) (string, bool) {
++	if len(line) > 0 && line[0].kind == tokenName && line[0].text == "async" {
++		line = line[1:]
++	}
++	if len(line) < 2 || line[0].kind != tokenName || line[0].text != "def" || line[1].kind != tokenName {
++		return "", false
++	}
++	return line[1].text, true
++}
++
++// testClasses returns the classes of the open blocks, outermost first.
++// collected reports whether pytest collects a test function defined there:
++// every open block is a class whose name opens with `Test`, and none is a function.
++func testClasses(stack []openBlock) (classes []string, collected bool) {
++	for _, block := range stack {
++		if block.class == "" || !strings.HasPrefix(block.class, testClassPrefix) {
++			return nil, false
++		}
++		classes = append(classes, block.class)
++	}
++	return classes, true
++}
++
++// lineColumn returns the column of offset in src: how many bytes of its line come before it.
++func lineColumn(src []byte, offset int) int {
++	return offset - (bytes.LastIndexAny(src[:offset], "\r\n") + 1)
++}
++
++// sameTokens reports whether a and b hold the same tokens, by kind and text, whatever their offsets.
++func sameTokens(a, b []token) bool {
++	return slices.EqualFunc(a, b, func(x, y token) bool { return x.kind == y.kind && x.text == y.text })
++}
+diff --git a/internal/pythonimpact/changedtests_test.go b/internal/pythonimpact/changedtests_test.go
+new file mode 100644
+index 000000000..395895ccd
+--- /dev/null
++++ b/internal/pythonimpact/changedtests_test.go
+@@ -0,0 +1,139 @@
++// changedtests_test.go covers ChangedTests: the pytest test functions a diff adds or changes.
++// It reads two trees held in memory.
++
++package pythonimpact
++
++import (
++	"errors"
++	"testing"
++
++	"github.com/google/go-cmp/cmp"
++	"github.com/google/go-cmp/cmp/cmpopts"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// treeReader returns a reader of files, the texts of a tree by worktree-relative path.
++func treeReader(files map[string]string) func(rel string) ([]byte, bool, error) {
++	return func(rel string) ([]byte, bool, error) {
++		text, found := files[rel]
++		return []byte(text), found, nil
++	}
++}
++
++func TestChangedTests(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const (
++		file     = "tests/test_calc.py"
++		baseCalc = "import pytest\n\n\ndef test_adds():\n    assert 1 + 1 == 2\n\n\n" +
++			"@pytest.mark.parametrize(\"x\", [1, 2])\ndef test_scales(x):\n    assert x * 2 > x\n"
++	)
++	tests := []struct {
++		name    string
++		changed []string
++		base    map[string]string
++		head    map[string]string
++		want    []ChangedTest
++	}{
++		{
++			name:    "AnAddedModuleLevelTestIsChanged",
++			changed: []string{file},
++			base:    map[string]string{file: baseCalc},
++			head:    map[string]string{file: baseCalc + "\n\nasync def test_waits():\n    assert True\n"},
++			want:    []ChangedTest{{File: file, Name: "test_waits"}},
++		},
++		{
++			name:    "AChangedBodyChangesItsTest",
++			changed: []string{file},
++			base:    map[string]string{file: baseCalc},
++			head:    map[string]string{file: "import pytest\n\n\ndef test_adds():\n    assert 1 + 2 == 3\n\n\n@pytest.mark.parametrize(\"x\", [1, 2])\ndef test_scales(x):\n    assert x * 2 > x\n"},
++			want:    []ChangedTest{{File: file, Name: "test_adds"}},
++		},
++		{
++			name:    "AChangedDecoratorChangesItsTest",
++			changed: []string{file},
++			base:    map[string]string{file: baseCalc},
++			head:    map[string]string{file: "import pytest\n\n\ndef test_adds():\n    assert 1 + 1 == 2\n\n\n@pytest.mark.parametrize(\"x\", [1, 3])\ndef test_scales(x):\n    assert x * 2 > x\n"},
++			want:    []ChangedTest{{File: file, Name: "test_scales"}},
++		},
++		{
++			name:    "ACommentOrABlankLineChangesNoTest",
++			changed: []string{file},
++			base:    map[string]string{file: baseCalc},
++			head:    map[string]string{file: "import pytest\n\n\ndef test_adds():\n    # one and one\n\n    assert 1 + 1 == 2\n\n\n@pytest.mark.parametrize(\"x\", [1, 2])\ndef test_scales(x):\n    assert x * 2 > x\n"},
++		},
++		{
++			name:    "ANewTestFileChangesEveryTestOfItsTestClassesAndNoneElse",
++			changed: []string{file},
++			head: map[string]string{file: "class TestCalc:\n    def test_adds(self):\n        def test_inner():\n            pass\n\n" +
++				"    class TestNested:\n        def test_deep(self):\n            pass\n\n    def helper(self):\n        pass\n\n\n" +
++				"class Helper:\n    def test_hidden(self):\n        pass\n\n\nif True:\n    def test_guarded():\n        pass\n"},
++			want: []ChangedTest{
++				{File: file, Classes: []string{"TestCalc"}, Name: "test_adds"},
++				{File: file, Classes: []string{"TestCalc", "TestNested"}, Name: "test_deep"},
++				{File: file, Name: "test_guarded"},
++			},
++		},
++		{
++			name:    "AChangedClassDecoratorChangesEveryTestOfTheClass",
++			changed: []string{file},
++			base: map[string]string{file: "import pytest\n\n\n@pytest.mark.parametrize(\"x\", [1, 2])\nclass TestCalc:\n    def test_adds(self, x):\n        pass\n\n" +
++				"    def test_scales(self, x):\n        pass\n\n\ndef test_free():\n    pass\n"},
++			head: map[string]string{file: "import pytest\n\n\n@pytest.mark.parametrize(\"x\", [1, 3])\nclass TestCalc:\n    def test_adds(self, x):\n        pass\n\n" +
++				"    def test_scales(self, x):\n        pass\n\n\ndef test_free():\n    pass\n"},
++			want: []ChangedTest{
++				{File: file, Classes: []string{"TestCalc"}, Name: "test_adds"},
++				{File: file, Classes: []string{"TestCalc"}, Name: "test_scales"},
++			},
++		},
++		{
++			name:    "AFunctionDefinedTwiceCountsOnceWithItsLastDefinition",
++			changed: []string{file},
++			base:    map[string]string{file: "def test_twice():\n    assert 1\n"},
++			head:    map[string]string{file: "def test_twice():\n    assert 1\n\n\ndef test_twice():\n    assert 2\n"},
++			want:    []ChangedTest{{File: file, Name: "test_twice"}},
++		},
++		{
++			name:    "ADeletedTestFileAndAFileNoTestNamesArePassedOver",
++			changed: []string{file, "src/calc.py", "src/calc_tests_data.py"},
++			base:    map[string]string{file: baseCalc, "src/calc.py": "X = 1\n"},
++			head:    map[string]string{"src/calc.py": "def test_not_collected():\n    pass\n", "src/calc_tests_data.py": "def test_no():\n    pass\n"},
++		},
++		{
++			name:    "TestsComeInChangedOrder",
++			changed: []string{"b_test.py", "test_a.py"},
++			head:    map[string]string{"b_test.py": "def test_b():\n    pass\n", "test_a.py": "def test_a():\n    pass\n"},
++			want:    []ChangedTest{{File: "b_test.py", Name: "test_b"}, {File: "test_a.py", Name: "test_a"}},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, err := ChangedTests(tt.changed, treeReader(tt.base), treeReader(tt.head))
++			if err != nil {
++				t.Fatalf("ChangedTests(%q) error = %v; want nil", tt.changed, err)
++			}
++			if diff := cmp.Diff(tt.want, got, cmpopts.EquateEmpty()); diff != "" {
++				t.Errorf("ChangedTests(%q) mismatch (-want +got):\n%s", tt.changed, diff)
++			}
++		})
++	}
++
++	t.Run("AReadErrorNamesThePath", func(t *testing.T) {
++		t.Parallel()
++		failing := func(string) ([]byte, bool, error) { return nil, false, errors.New("unreadable") }
++		if _, err := ChangedTests([]string{file}, treeReader(nil), failing); err == nil || err.Error() != "read tests/test_calc.py: unreadable" {
++			t.Errorf("ChangedTests() error = %v; want %q", err, "read tests/test_calc.py: unreadable")
++		}
++	})
++
++	t.Run("NodeJoinsTheFileTheClassesAndTheName", func(t *testing.T) {
++		t.Parallel()
++		test := ChangedTest{File: file, Classes: []string{"TestCalc", "TestNested"}, Name: "test_deep"}
++		if got, want := test.Node(), "tests/test_calc.py::TestCalc::TestNested::test_deep"; got != want {
++			t.Errorf("Node() = %q; want %q", got, want)
++		}
++	})
++}
+diff --git a/internal/pythonimpact/derive.go b/internal/pythonimpact/derive.go
+index dd92db1a9..b73a44b3a 100644
+--- a/internal/pythonimpact/derive.go
++++ b/internal/pythonimpact/derive.go
+@@ -6,6 +6,7 @@ import (
+ 	"context"
+ 	"fmt"
+ 	"io/fs"
++	"maps"
+ 	"os"
+ 	"path"
+ 	"path/filepath"
+@@ -13,10 +14,14 @@ import (
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/impactset"
++	"github.com/Knatte18/loomyard/internal/planparser"
+ )
+ 
++// VenvDirName is the directory a Python worktree keeps its virtual environment in, at its root or in a tier's directory.
++const VenvDirName = ".venv"
++
+ // toolOutputDirs are the names of the directories a Python tool writes; no test reads them and the scan skips them.
+-var toolOutputDirs = []string{".venv", "__pycache__", ".pytest_cache"}
++var toolOutputDirs = []string{VenvDirName, "__pycache__", ".pytest_cache"}
+ 
+ // skippedDirs are the directory names the tree scan never enters.
+ var skippedDirs = append(slices.Clone(toolOutputDirs), ".git", "_lym", ".lym", ".scratch")
+@@ -53,6 +58,62 @@ func DeriveDiff(ctx context.Context, worktree, dir, base string, inert func(rel
+ 	return deriveChanges(worktree, dir, changed, inert), nil
+ }
+ 
++// DeriveCards derives the Scope of the card targets in seeds.
++// dir is the tier's directory, relative to worktree.
++// inert reports whether a worktree-relative path is inert; a seed whose file is inert is dropped.
++// A seed's module names every scanned file whose module path ends in it, as an absolute import of it does.
++// The closure then starts from the seeds' files as it does from a diff's changed files.
++// It reads no git;
++// a seed list that is empty, or whose seeds are all dropped as inert, is the empty scope.
++// It returns the Whole Scope, naming the reason, when a seed names neither a file nor a module.
++// It does so too when a seed's file is not a `.py` file or lies outside dir.
++// It does so too when a seed's module names no scanned file, or when the scan of dir fails.
++// The one error is a cancelled context.
++func DeriveCards(ctx context.Context, worktree, dir string, seeds []planparser.PythonSeed, inert func(rel string) bool) (Scope, error) {
++	dir = path.Clean(filepath.ToSlash(dir))
++	if err := ctx.Err(); err != nil {
++		return Scope{}, err
++	}
++	var files, modules []string
++	for _, seed := range seeds {
++		switch {
++		case seed.File != "":
++			if inert(seed.File) {
++				continue
++			}
++			if path.Ext(seed.File) != ".py" {
++				return wholeScope(fmt.Sprintf("%s is neither inert nor a .py file", seed.File)), nil
++			}
++			rel, inside := relativeToDir(dir, seed.File)
++			if !inside {
++				return wholeScope(fmt.Sprintf("%s lies outside %s", seed.File, dir)), nil
++			}
++			files = append(files, rel)
++		case seed.Module != "":
++			modules = append(modules, seed.Module)
++		default:
++			return wholeScope(fmt.Sprintf("%s names neither a file nor a module", seed.Ref)), nil
++		}
++	}
++	if len(files) == 0 && len(modules) == 0 {
++		return Scope{}, nil
++	}
++	sources, err := scanTree(filepath.Join(worktree, filepath.FromSlash(dir)))
++	if err != nil {
++		return wholeScope(fmt.Sprintf("scan failed: %v", err)), nil
++	}
++	index := newModuleIndex(dir, slices.Sorted(maps.Keys(sources)))
++	for _, module := range modules {
++		named := index.bySuffix[strings.ReplaceAll(module, ".", "/")]
++		if len(named) == 0 {
++			return wholeScope(fmt.Sprintf("module %s names no .py file under %s", module, dir)), nil
++		}
++		files = append(files, named...)
++	}
++	slices.Sort(files)
++	return narrow(dir, sources, slices.Compact(files)), nil
++}
++
+ // deriveChanges derives the Scope of the changed worktree-relative paths over the files of worktree.
+ // A path that holds a deleted or renamed-away file is a change like any other.
+ // It drops the paths a Python tool writes, then the inert paths.
+diff --git a/internal/pythonimpact/derive_test.go b/internal/pythonimpact/derive_test.go
+index 457405c2a..5f188d8ba 100644
+--- a/internal/pythonimpact/derive_test.go
++++ b/internal/pythonimpact/derive_test.go
+@@ -3,10 +3,12 @@
+ package pythonimpact
+ 
+ import (
++	"context"
+ 	"testing"
+ 
+ 	"github.com/google/go-cmp/cmp"
+ 
++	"github.com/Knatte18/loomyard/internal/planparser"
+ 	"github.com/Knatte18/loomyard/internal/testkit/plankit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -121,3 +123,76 @@ func TestDeriveChanges(t *testing.T) {
+ 		})
+ 	}
+ }
++
++func TestDeriveCards(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	worktree := plankit.Repo(t, pyTree())
++	tests := []struct {
++		name  string
++		seeds []planparser.PythonSeed
++		want  Scope
++	}{
++		{
++			name:  "FileSeed_SelectsImporters",
++			seeds: []planparser.PythonSeed{{Ref: "app/src/shapes/circle.py#", File: "app/src/shapes/circle.py"}},
++			want:  Scope{Files: circleTests},
++		},
++		{
++			name:  "ModuleSeed_NamesTheModulesFile",
++			seeds: []planparser.PythonSeed{{Ref: "shapes.circle#Circle", Module: "shapes.circle"}},
++			want:  Scope{Files: circleTests},
++		},
++		{
++			name:  "AbsentFileSeed_SelectsTestsStillImportingIt",
++			seeds: []planparser.PythonSeed{{Ref: "app/src/shapes/gone.py", File: "app/src/shapes/gone.py"}},
++			want:  Scope{Files: []string{"tests/test_gone.py"}},
++		},
++		{
++			name:  "SeedNoTestReaches_NoTestFile",
++			seeds: []planparser.PythonSeed{{Ref: "shapes.lonely#Y", Module: "shapes.lonely"}},
++			want:  Scope{NoTestFile: true},
++		},
++		{
++			name:  "InertSeedOnly_EmptyScope",
++			seeds: []planparser.PythonSeed{{Ref: "docs/readme.md", File: "docs/readme.md"}},
++			want:  Scope{},
++		},
++		{
++			name: "NoSeed_EmptyScope",
++			want: Scope{},
++		},
++		{
++			name:  "NonPythonFileSeed_Whole",
++			seeds: []planparser.PythonSeed{{Ref: "app/pyproject.toml", File: "app/pyproject.toml"}},
++			want:  Scope{Whole: true, Fallback: "app/pyproject.toml is neither inert nor a .py file"},
++		},
++		{
++			name:  "FileSeedOutsideDir_Whole",
++			seeds: []planparser.PythonSeed{{Ref: "outside.py", File: "outside.py"}},
++			want:  Scope{Whole: true, Fallback: "outside.py lies outside app"},
++		},
++		{
++			name:  "ModuleNoFileSpells_Whole",
++			seeds: []planparser.PythonSeed{{Ref: "shapes.missing#", Module: "shapes.missing"}},
++			want:  Scope{Whole: true, Fallback: "module shapes.missing names no .py file under app"},
++		},
++		{
++			name:  "SeedNamingNothing_Whole",
++			seeds: []planparser.PythonSeed{{Ref: "app/src/"}},
++			want:  Scope{Whole: true, Fallback: "app/src/ names neither a file nor a module"},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, err := DeriveCards(context.Background(), worktree, treeDir, tt.seeds, isMarkdown)
++			if err != nil {
++				t.Fatalf("DeriveCards(%+v) error = %v; want nil", tt.seeds, err)
++			}
++			if diff := cmp.Diff(tt.want, got); diff != "" {
++				t.Errorf("DeriveCards(%+v) mismatch (-want +got):\n%s", tt.seeds, diff)
++			}
++		})
++	}
++}
+diff --git a/internal/pythonimpact/doc.go b/internal/pythonimpact/doc.go
+index 3bda07d38..c5a61ad5b 100644
+--- a/internal/pythonimpact/doc.go
++++ b/internal/pythonimpact/doc.go
+@@ -1,5 +1,7 @@
+ // Package pythonimpact derives the pytest test files that a `lym gate test` run over a Python tier must cover.
+ // It serves the `python` scoper, is told absolute paths and resolves no cwd.
++// The derivation starts from a diff's changed files, or from the files and modules a plan's cards seed.
++// ChangedTests names the test functions a diff adds or changes, which red-first runs on the diff's base by node id.
+ //
+ // It reads Python source itself, with no interpreter, and reads no pytest configuration.
+ // The lexer drops comments and the text of every string literal, the nested literals of f-strings included.
+@@ -38,6 +40,20 @@
+ // Git runs through `impactset` only, and the package spawns nothing else.
+ // A cancelled ctx is the one error, checked before each git read.
+ //
++// DeriveCards starts the closure from `planparser.CardPythonSeeds` instead, and reads no git.
++// A seed's file is a changed file; a seed's dotted module names every scanned file an absolute import of it names.
++// It drops an inert seed file, and seeds left empty are the empty scope.
++// It returns the Whole scope, with the reason, when a seed names neither a file nor a module.
++// It does so too when a seed's file is not a `.py` file or lies outside the tier's `dir`.
++// It does so too when a seed's module names no scanned file, or when the scan fails.
++//
++// ChangedTests reads the changed test files of two trees through readers the caller gives, and reads no git.
++// A test is a function named `test*` at module level or in a class named `Test*`, as pytest collects by default.
++// A test changed when the base lacks it or the tokens of its definition, decorators included, differ.
++// The lexer finds a definition's end by the column its logical lines open at.
++// Bound: the defaults name the tests even where pytest's configuration collects other names.
++// A test class with `__init__`, which pytest skips, still counts.
++//
+ // Bound: the closure misses a module named only in a computed string, such as one `importlib.import_module` takes.
+ // It also misses a plugin entry point, a file a test reads by path, and a test file outside pytest's default names.
+ // The whole gates catch those.
+diff --git a/internal/pythonimpact/lex.go b/internal/pythonimpact/lex.go
+index 9f352c7e7..164d0f2da 100644
+--- a/internal/pythonimpact/lex.go
++++ b/internal/pythonimpact/lex.go
+@@ -186,7 +186,7 @@ const (
+ 	tokenString
+ 	// tokenNewline ends a logical line.
+ 	tokenNewline
+-	// tokenOther is a number, which only separates the tokens around it.
++	// tokenOther is a number; its text is the literal as written.
+ 	tokenOther
+ )
+ 
+@@ -194,6 +194,8 @@ const (
+ type token struct {
+ 	kind tokenKind
+ 	text string
++	// offset is the byte offset in the source, without its byte order mark, where the token opens.
++	offset int
+ }
+ 
+ // isOp reports whether the token is the operator op.
+@@ -219,13 +221,15 @@ func tokenize(src []byte) []token {
+ 	src = bytes.TrimPrefix(src, []byte(byteOrderMark))
+ 	var tokens []token
+ 	depth := 0
++	start := 0
+ 	emit := func(kind tokenKind, text string) {
+ 		if kind == tokenNewline && (len(tokens) == 0 || tokens[len(tokens)-1].kind == tokenNewline) {
+ 			return
+ 		}
+-		tokens = append(tokens, token{kind: kind, text: text})
++		tokens = append(tokens, token{kind: kind, text: text, offset: start})
+ 	}
+ 	for i := 0; i < len(src); {
++		start = i
+ 		c := src[i]
+ 		switch {
+ 		case c == '#':
+@@ -267,7 +271,7 @@ func tokenize(src []byte) []token {
+ 			for i < len(src) && (isIdentifierPart(src[i]) || src[i] == '.') {
+ 				i++
+ 			}
+-			emit(tokenOther, "")
++			emit(tokenOther, string(src[start:i]))
+ 		case c == '(' || c == '[' || c == '{':
+ 			depth++
+ 			emit(tokenOp, string(c))
+diff --git a/internal/pythonimpact/narrow.go b/internal/pythonimpact/narrow.go
+index aca675c6e..daadbb18a 100644
+--- a/internal/pythonimpact/narrow.go
++++ b/internal/pythonimpact/narrow.go
+@@ -20,8 +20,8 @@ type Scope struct {
+ 	NoTestFile bool
+ }
+ 
+-// conftestName is the base name of the pytest file whose fixtures reach every test file in its directory and below.
+-const conftestName = "conftest.py"
++// ConftestName is the base name of the pytest file whose fixtures reach every test file in its directory and below.
++const ConftestName = "conftest.py"
+ 
+ // isTestFile reports whether the slash-separated path names a file pytest collects under its default `python_files`.
+ func isTestFile(file string) bool {
+@@ -137,7 +137,7 @@ func narrow(dir string, sources map[string][]byte, seeds []string) Scope {
+ // underClosedConftest reports whether a `conftest.py` of closure lies in the directory of file or a directory above it.
+ func underClosedConftest(file string, closure map[string]bool) bool {
+ 	for dir := path.Dir(file); ; dir = path.Dir(dir) {
+-		if closure[path.Join(dir, conftestName)] {
++		if closure[path.Join(dir, ConftestName)] {
+ 			return true
+ 		}
+ 		if dir == "." {
