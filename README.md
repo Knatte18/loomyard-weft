@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 15:29 UTC; every age below is as of then.
+Rendered 2026-12-06 15:30 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -54,7 +54,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T13 | **Fast tests for internal/reedengine and internal/reedcli** | [`ts-reed`](design-ts-reed.md) | darn · solid | halted · Code-Bouncer | neve | `B [2]` | 1h<br>1h | reed |
 | T14 | **Fast tests for internal/hubreconcile** | [`ts-hubreconcile`](design-ts-hubreconcile.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 1h<br>1h | reconcile |
 | T15 | **Fast tier0 tests for internal/configsync** | [`ts-configsync`](design-ts-configsync.md) | darn · light | Describe | neve | `B [2]` | 1h<br>1h | config |
-| T16 | **Split the long single scenario tests of pairteardown and boardcli** | [`ts-scenario-splits`](design-ts-scenario-splits.md) | darn · light | Code-Bouncer | neve | `B [2]` | 1h<br>1h | cleanup, board |
+| T16 | **Split the long single scenario tests of pairteardown and boardcli** | [`ts-scenario-splits`](design-ts-scenario-splits.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 1h<br>1h | cleanup, board |
 | T17 | **Cut the gate call's fixed cost: reuse the lym build on an unchanged tree, one git status, no repeated vet** | [`gate-call-fixed-cost`](design-gate-call-fixed-cost.md) | darn · solid | Darn-Write | neve | `B [2]` | 1h<br>1h | gate |
 
 ### Layer C (1)
@@ -81,7 +81,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **Farm-run tests that call ssh fail: root-owned ssh config reads as foreign-owned in the farm user namespace** | [`farm-ssh-config-owner`](design-farm-ssh-config-owner.md) | darn · light | T17 |  |  | 1h<br>8m | farm, gate |
+| T18 | **Farm-run tests that call ssh fail: root-owned ssh config reads as foreign-owned in the farm user namespace** | [`farm-ssh-config-owner`](design-farm-ssh-config-owner.md) | darn · light | T17 |  |  | 1h<br>9m | farm, gate |
 
 ### Research (1)
 
@@ -106,4 +106,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) |  | 3h<br>9m | gate, farm, quarry |
+| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) |  | 3h<br>10m | gate, farm, quarry |
