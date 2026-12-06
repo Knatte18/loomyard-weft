@@ -430,7 +430,8 @@
       "brief": "",
       "body": "The arbiter of run area-relay-daemon-start ruled finding F1 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Accept the gap. No seam lets a caller's test run as inside an area, every caller passes the required startCreel argument, and TestEnsureRelay's inside-an-area starter rows stand in for the caller-level test.\n",
       "created": "2026-12-06T10:04:55Z",
-      "revised": "2026-12-06T10:04:55Z"
+      "revised": "2026-12-06T10:04:55Z",
+      "triage_skip": "triage agent 2026-12-06: an arbiter ruling that accepts a gap and asks for no code change, so there is nothing to build."
     },
     {
       "id": 2418,
