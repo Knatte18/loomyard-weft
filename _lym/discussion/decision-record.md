@@ -14,6 +14,12 @@ Remove the function with the tests that test only it, move it into a _test.go fi
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-06): No test seam: dead code removal
+
+Decision: The fix removes the unreached hubevents.WebLogFilePath. The existing upkeep guard TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain is the bug's test: it fails on the merge base and passes on the head. No new test is written.
+
+Rationale: Dead code has no seam a new test could reach; the reachability guard already pins it.
+
 ## Constraints
 
 ## Auto-mode assumptions
