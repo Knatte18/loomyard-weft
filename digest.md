@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T19:59:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T20:00:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-gatecli-farm
 
+- 12-06 20:00 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-06 19:59 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6389 to ly:ts-gatecli-farm:darn, because the orch answered the forward of the question
 - 12-06 19:58 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-06 19:47 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6383 to ly:ts-gatecli-farm:darn, because the orch answered the forward of the question
@@ -924,10 +925,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 20:07 landing by ly:DOBBY: csharp-seeds-by-plan-kind: landed as 7e73b20f1481
 
-## orch-can-park
-
-- 12-05 20:00 landing by ly:DOBBY: orch-can-park: landed as 55a5a93f2dc2
-
 ## Events with no entry
 
 - 12-06 19:59 settle by ly:AUTONOMY: dropped ly:ts-gatecli-farm:darn's reply #6393, because its forward has no entry in the relay record
@@ -988,5 +985,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 20:09 board-write by operator: changed T21 python-plan-glyphs: depends_on; changed T6 rename-jacquard-to-arras: depends_on; changed E2 raddle-review-seat: depends_on; removed T9 arras-remove
 - 12-05 20:07 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `raddle-review-seat`, `gate-pass-reuse`; notes gone: none, because raddle-review-seat (loom raddle recipe) and gate-pass-reuse (gate) fall in different groups of one note each, and neither is marked due, so both wait for a later line and no board write was made.
 - 12-05 20:07 board-write by operator: changed T17 python-red-first: depends_on; changed T6 rename-jacquard-to-arras: depends_on; changed T14 language-literal-sweep: depends_on; removed T13 csharp-seeds-by-plan-kind
-- 12-05 20:00 board-write by operator: changed T6 rename-jacquard-to-arras: depends_on; changed T3 readme-shows-parked: depends_on; removed T2 orch-can-park
 
