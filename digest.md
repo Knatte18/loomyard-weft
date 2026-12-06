@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T13:49:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T13:50:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 farm-setup-no-logon-task
+
+- 12-06 13:50 board-write by ly:orch: created T4 farm-setup-no-logon-task (task)
 
 ## F2 python-farm-roundtrip-test
 
