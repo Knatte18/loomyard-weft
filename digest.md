@@ -1,18 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T12:20:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T12:36:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## web-log-file-path-dead
+
+- 12-06 12:36 run-start by ly:DOBBY: started the run's first pass
+- 12-06 12:20 board-write by ly:orch: changed T1 web-log-file-path-dead: released, status draft → none
+- 12-06 12:19 board-write by ly:orch: changed T1 web-log-file-path-dead: profile none → speed
+- 12-06 12:19 board-write by ly:orch: changed T1 web-log-file-path-dead: handle B1 → T1, kind note → task, status none → draft
 
 ## E3 area-switch-ease-ruling-4ae4b2
 
 - 12-06 12:20 board-write by ly:orch: removed E3 area-switch-ease-ruling-4ae4b2
 - 12-06 11:23 board-write by operator: created E3 area-switch-ease-ruling-4ae4b2 (note)
-
-## T1 web-log-file-path-dead
-
-- 12-06 12:20 board-write by ly:orch: changed T1 web-log-file-path-dead: released, status draft → none
-- 12-06 12:19 board-write by ly:orch: changed T1 web-log-file-path-dead: profile none → speed
-- 12-06 12:19 board-write by ly:orch: changed T1 web-log-file-path-dead: handle B1 → T1, kind note → task, status none → draft
 
 ## area-switch-ease
 
@@ -133,8 +134,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:26 board-write by ly:orch: changed T21 python-plan-glyphs: depends_on
 - 12-05 18:26 board-write by ly:orch: changed T21 python-plan-glyphs: body, record_body_sha256; replaced the decision record of T21 python-plan-glyphs
 - 12-05 13:13 board-write by ly:orch: changed T21 python-plan-glyphs: status none → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
-- 12-05 12:33 board-write by ly:orch: changed T21 python-plan-glyphs: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
-- 12-05 12:23 board-write by ly:orch: changed T21 python-plan-glyphs: depends_on, because python-plan-glyphs waits on quarry v0.5.0 (D9), named by the note quarry-v050-tagged.
 
 ## T20 python-hub-docs
 
@@ -157,7 +156,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:27 board-write by ly:orch: changed T19 python-farm-deps: released, status draft → none
 - 12-05 18:26 board-write by ly:orch: changed T19 python-farm-deps: body, record_body_sha256; replaced the decision record of T19 python-farm-deps
 - 12-05 13:13 board-write by ly:orch: changed T19 python-farm-deps: status none → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
-- 12-05 12:33 board-write by ly:orch: changed T19 python-farm-deps: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
 
 ## T18 python-farm-toolchain
 
@@ -171,7 +169,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:26 board-write by ly:orch: changed T18 python-farm-toolchain: depends_on
 - 12-05 18:26 board-write by ly:orch: changed T18 python-farm-toolchain: body, record_body_sha256; replaced the decision record of T18 python-farm-toolchain
 - 12-05 13:13 board-write by ly:orch: changed T18 python-farm-toolchain: status none → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
-- 12-05 12:33 board-write by ly:orch: changed T18 python-farm-toolchain: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
 
 ## T17 python-red-first
 
@@ -187,7 +184,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:26 board-write by ly:orch: changed T17 python-red-first: depends_on
 - 12-05 18:26 board-write by ly:orch: changed T17 python-red-first: body, record_body_sha256; replaced the decision record of T17 python-red-first
 - 12-05 13:13 board-write by ly:orch: changed T17 python-red-first: status none → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
-- 12-05 12:33 board-write by ly:orch: changed T17 python-red-first: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
 
 ## E4 area-relay-daemo-ruling-737bd2
 
@@ -712,10 +708,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 17:54 landing by ly:DOBBY: slack-action-lines-only: landed as 8a28b6c4bb13
 - 12-05 17:39 run-start by ly:DOBBY: started the run's first pass
 - 12-05 13:22 board-write by ly:orch: changed T4 slack-action-lines-only: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
-- 12-05 12:24 board-write by ly:orch: changed T4 slack-action-lines-only: released, status draft → none, because Operator 2026-12-05: Slack is for lines that need the operator to act only; status lines such as releases flood the phone. Released on the operator's decision in chat.
-- 12-05 12:24 board-write by ly:orch: changed T4 slack-action-lines-only: profile none → light, because Operator 2026-12-05: Slack is for lines that need the operator to act only; status lines such as releases flood the phone.
-- 12-05 12:23 board-write by ly:orch: changed T4 slack-action-lines-only: depends_on, handle E3 → T4, kind note → task, status none → draft, because Operator 2026-12-05: Slack is for lines that need the operator to act only; status lines such as releases flood the phone. Darn task; waits on full-knock-off, which changes the same orch, slack and stencil texts.
-- 12-05 12:23 board-write by ly:orch: created E3 slack-action-lines-only (note), because Operator 2026-12-05: Slack is for lines that need the operator to act only; status lines such as releases flood the phone.
 
 ## gateslot-kwinplace-landing-flake
 
@@ -852,7 +844,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:28 settle by ly:orch: hold: operator 2026-12-05 stopped the python project until the language-as-config design lands; this run had already started when its task went back to draft, because operator stopped P1 python work until language-as-config lands
 - 12-05 13:13 board-write by ly:orch: changed T15 pytest-counter: status running · Plan-Write → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
 - 12-05 13:11 run-start by ly:DOBBY: started the run's first pass
-- 12-05 12:33 board-write by ly:orch: changed T15 pytest-counter: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
 
 ## report-landed-older-slugs-slow
 
@@ -975,7 +966,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E2 quarry-v050-tagged
 
 - 12-05 14:50 board-write by ly:orch: changed E2 quarry-v050-tagged: status none → done
-- 12-05 12:23 board-write by ly:orch: created E2 quarry-v050-tagged (note), because python-plan-glyphs waits on quarry tagging v0.5.0 (python-support record D9); no board entry held that wait, so a note of its own names it.
 
 ## gate-target-list-read-cost
 
@@ -1048,7 +1038,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:52 board-write by ly:orch: changed T6 config-set-empty-string-quotes: released, status draft → none
 - 12-05 13:52 board-write by ly:orch: changed T6 config-set-empty-string-quotes: profile none → light
 - 12-05 13:52 board-write by ly:orch: changed T6 config-set-empty-string-quotes: handle B8 → T6, kind note → task, status none → draft
-- 12-05 12:34 board-write by ly:orch: created B8 config-set-empty-string-quotes (note), because lym bug met while setting the lean profile; worked around with key= .
 
 ## language-as-config
 
@@ -1106,7 +1095,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## full-arbiter-rulings
 
 - 12-05 13:28 landing by ly:DOBBY: full-arbiter-rulings: landed as 3229d5a47bd5
-- 12-05 12:34 run-start by ly:DOBBY: started the run's first pass
 
 ## P2 autonomy
 
@@ -1125,22 +1113,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## python-scoper
 
 - 12-05 13:12 landing by ly:DOBBY: python-scoper: landed as 29a4921422ed
-- 12-05 12:24 run-start by ly:DOBBY: started the run's first pass
 
 ## full-digest-skip
 
 - 12-05 13:08 landing by ly:DOBBY: full-digest-skip: landed as 0aed03fdf0d9
-- 12-05 12:34 run-start by ly:DOBBY: started the run's first pass
-
-## full-wake-flush
-
-- 12-05 12:35 landing by ly:DOBBY: full-wake-flush: landed as 8a1198f70f9c
-
-## python-support
-
-- 12-05 12:23 landing by ly:DOBBY: python-support: landed, commit unknown
-- 12-05 12:23 board-write by operator: removed T4 python-support
-- 12-05 12:22 board-write by operator: changed T4 python-support: status running · Raddle-File → done
 
 ## Events with no entry
 
@@ -1193,7 +1169,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:28 board-write by operator: changed T9 full-tackler-arbiter: depends_on; removed T6 full-arbiter-rulings
 - 12-05 13:11 board-write by operator: changed T22 areacli-testarea-landing-flake: depends_on; changed T23 gateslot-kwinplace-landing-flake: depends_on; changed T3 farm-rerun-void-skips-build: depends_on; changed T15 pytest-counter: depends_on; removed T1 area-account-dir-trial; removed T14 python-scoper
 - 12-05 13:08 board-write by operator: changed T11 full-piecer: depends_on; removed T5 full-digest-skip
-- 12-05 12:35 board-write by operator: changed T5 full-digest-skip: depends_on; changed T6 full-arbiter-rulings: depends_on; removed T3 full-wake-flush
-- 12-05 12:24 board-write by ly:orch: changed T14 python-scoper: released, status draft → none; changed T15 pytest-counter: released, status draft → none; changed T17 python-red-first: released, status draft → none; changed T18 python-farm-toolchain: released, status draft → none; changed T19 python-farm-deps: released, status draft → none; changed T20 python-hub-docs: released, status draft → none; changed T21 python-plan-glyphs: released, status draft → none, because Operator in chat: release everything in P1 python. python-plan-glyphs still waits on the note quarry-v050-tagged.
-- 12-05 12:22 board-write by operator: changed T2 gate-target-list-read-cost: depends_on; changed T13 farm-build-store-timing: depends_on; changed T12 full-knock-off: depends_on; created T14 python-scoper (task); created T15 pytest-counter (task); created T17 python-red-first (task); created T18 python-farm-toolchain (task); created T19 python-farm-deps (task); created T20 python-hub-docs (task); created T21 python-plan-glyphs (task)
 

@@ -2025,3 +2025,4 @@
 {"time":"2026-12-06T12:19:59.837824941Z","id":"cae97f3596b62f06","machine":"neve","actor":"ly:orch","handle":"T1","slug":"web-log-file-path-dead","kind":"board-write","what":"changed T1 web-log-file-path-dead: profile none → speed","why":""}
 {"time":"2026-12-06T12:20:01.47122139Z","id":"07ae6e1cc641a2c5","machine":"neve","actor":"ly:orch","handle":"T1","slug":"web-log-file-path-dead","kind":"board-write","what":"changed T1 web-log-file-path-dead: released, status draft → none","why":""}
 {"time":"2026-12-06T12:20:06.775349179Z","id":"ce290c0b8beb2175","machine":"neve","actor":"ly:orch","handle":"E3","slug":"area-switch-ease-ruling-4ae4b2","kind":"board-write","what":"removed E3 area-switch-ease-ruling-4ae4b2","why":""}
+{"time":"2026-12-06T12:36:43.374802811Z","id":"c5015da0ba776c19","machine":"neve","actor":"ly:DOBBY","slug":"web-log-file-path-dead","kind":"run-start","what":"started the run's first pass","why":""}
