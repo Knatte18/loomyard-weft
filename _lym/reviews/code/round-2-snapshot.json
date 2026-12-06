@@ -11,5 +11,6 @@
       "title": "Fix-up gate calls granted",
       "digest": "0480437222f2c0d0a8d26359f0e152ab81703b127c5d686b300fb6dd5d29b8d6"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
