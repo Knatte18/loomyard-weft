@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 17:17 UTC; every age below is as of then.
+Rendered 2026-12-06 17:18 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -52,7 +52,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **The answerer, level drops per item, and one orch prompt at every level** | [`autonomy-answerer`](design-autonomy-answerer.md)<br>[Sketch](decision-autonomy-answerer.md) | darn · solid | T5 |  |  | 1h<br>27m | dobby, shuttle, process, claude, codex, config, cwd, arbiter, docs, stencil, orch, heddle, pattern |
+| T6 | **The answerer, level drops per item, and one orch prompt at every level** | [`autonomy-answerer`](design-autonomy-answerer.md)<br>[Sketch](decision-autonomy-answerer.md) | darn · solid | T5 |  |  | 1h<br>29m | dobby, shuttle, process, claude, codex, config, cwd, arbiter, docs, stencil, orch, heddle, pattern |
 
 ## [P3 Fast tests: a fabricengine-style rewrite of the slowest packages and a cheaper gate call](project-test-speed.md) (2)
 
@@ -62,7 +62,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Fast tests for internal/gatecli** | [`ts-gatecli`](design-ts-gatecli.md) | darn · solid | Darn-Write | neve |  | 3h<br>1h | gate, farm |
+| T7 | **Fast tests for internal/gatecli** | [`ts-gatecli`](design-ts-gatecli.md) | darn · solid | Darn-Write | neve | `B [2]` | 3h<br>1h | gate, farm |
 
 ### Layer A (1)
 
@@ -80,7 +80,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | R2 |  | **Trial the closed area on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 1h<br>1h | shed, creel, slack, farm |
 
-## [P0 Root: entries under no project](project-root.md) (5)
+## [P0 Root: entries under no project](project-root.md) (6)
 
 Owner `neve`
 
@@ -91,12 +91,18 @@ Owner `neve`
 | R1 |  | **Probe a Codex session web call before a Codex web hook** | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  | 5h<br>5h | codex, claude |
 | R3 |  | **Measure lym's tmux polling against tmux control mode events**<br>• How often lym asks tmux and reads panes, and whether a control-mode client would replace it | [`tmux-control-mode-probe`](design-tmux-control-mode-probe.md) |  | 1h<br>1h | reed, process |
 
+### Bugs (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| B1 |  | **Stale allowlist entry internal/shortcutcli.Load in the test-only-code test**<br>• TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain fails: allowlist entry internal/shortcutcli.Load matches nothing | [`testonly-stale-shortcut-load`](design-testonly-stale-shortcut-load.md) |  | 0m<br>0m | shortcut, gate |
+
 ### Enhancements (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Decision for python-real-pytest: Accept the gap — the farm round-trip test lands unrun in its committed form, inside the orch's 4-run cap, with the summary's Verification section saying so; no fixer work.** | [`python-real-pyte-ruling-cfc173`](design-python-real-pyte-ruling-cfc173.md) |  | 13m<br>13m |  |
-| E2 |  | **Decision for python-real-pytest: Accept the farm round-trip test as landed (option b). It passed in run 20261206T165349Z, and later commits change only its uv-error skip/fatal branch and its no-record guard. The change description should state that passing run and that the test skips without uv on PATH.** | [`python-real-pyte-ruling-fcd189`](design-python-real-pyte-ruling-fcd189.md) |  | 4m<br>4m |  |
+| E1 |  | **Decision for python-real-pytest: Accept the gap — the farm round-trip test lands unrun in its committed form, inside the orch's 4-run cap, with the summary's Verification section saying so; no fixer work.** | [`python-real-pyte-ruling-cfc173`](design-python-real-pyte-ruling-cfc173.md) |  | 14m<br>14m |  |
+| E2 |  | **Decision for python-real-pytest: Accept the farm round-trip test as landed (option b). It passed in run 20261206T165349Z, and later commits change only its uv-error skip/fatal branch and its no-record guard. The change description should state that passing run and that the test skips without uv on PATH.** | [`python-real-pyte-ruling-fcd189`](design-python-real-pyte-ruling-fcd189.md) |  | 5m<br>5m |  |
 
 ### Features (1)
 
