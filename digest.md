@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:12:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:12:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## B2 farm-ssh-config-owner
+## T18 farm-ssh-config-owner
 
+- 12-06 14:12 board-write by ly:orch: changed T18 farm-ssh-config-owner: handle B2 → T18, kind note → task, status none → draft
 - 12-06 14:12 board-write by ly:orch: changed B2 farm-ssh-config-owner: body
 - 12-06 14:06 board-write by ly:orch: created B2 farm-ssh-config-owner (note)
 
