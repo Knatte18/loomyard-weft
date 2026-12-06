@@ -1,6 +1,6 @@
 # Fast tests for internal/reedengine and internal/reedcli
 
-`ts-reed` · Task · enhancement, reed · running · Code-Bouncer
+`ts-reed` · Task · enhancement, reed · halted · Code-Bouncer
 
 ## Package
 
