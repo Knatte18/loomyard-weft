@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T16:19:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T16:35:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## python-real-pytest
+
+- 12-06 16:35 run-start by ly:DOBBY: started the run's first pass
+- 12-06 15:20 board-write by ly:orch: changed T2 python-real-pytest: depends_on
+- 12-06 15:20 board-write by ly:orch: changed T2 python-real-pytest: released, status draft → none
+- 12-06 15:20 board-write by ly:orch: created T2 python-real-pytest (task); merged E3 python-gate-plan-ruling-cf51e3 into python-real-pytest; merged F2 python-farm-roundtrip-test into python-real-pytest
 
 ## review-cites-missing-test-times
 
@@ -231,12 +238,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:07 board-write by ly:orch: changed T7 ts-gatecli: released, status draft → none
 - 12-06 14:07 board-write by ly:orch: changed T7 ts-gatecli: depends_on
 - 12-06 14:06 board-write by ly:orch: created T7 ts-gatecli (task)
-
-## T2 python-real-pytest
-
-- 12-06 15:20 board-write by ly:orch: changed T2 python-real-pytest: depends_on
-- 12-06 15:20 board-write by ly:orch: changed T2 python-real-pytest: released, status draft → none
-- 12-06 15:20 board-write by ly:orch: created T2 python-real-pytest (task); merged E3 python-gate-plan-ruling-cf51e3 into python-real-pytest; merged F2 python-farm-roundtrip-test into python-real-pytest
 
 ## E2 ts-battencli-ruling-294d31
 
@@ -929,7 +930,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:51 board-write by ly:orch: changed T2 farmserve-update-grant-flake: released, status draft → none
 - 12-05 16:50 board-write by ly:orch: changed T2 farmserve-update-grant-flake: profile none → light, because triage on operator request: B1 alone in the farm group, after language-table-farm which carries farm
 - 12-05 16:50 board-write by ly:orch: changed T2 farmserve-update-grant-flake: depends_on, handle B1 → T2, kind note → task, status none → draft
-- 12-05 16:33 board-write by ly:orch: created B1 farmserve-update-grant-flake (note)
 
 ## F6 area-web-per-role
 
@@ -1000,7 +1000,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## P1 python
 
 - 12-05 18:32 board-write by ly:orch: changed P1 python: body
-- 12-05 16:33 board-write by ly:orch: changed P1 python: body
 
 ## configcli-board-set-flake
 
@@ -1013,7 +1012,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:51 board-write by ly:orch: changed T3 configcli-board-set-flake: released, status draft → none
 - 12-05 16:50 board-write by ly:orch: changed T3 configcli-board-set-flake: profile none → light, because triage on operator request: B2 alone in the config group, after language-table-gate which carries config
 - 12-05 16:50 board-write by ly:orch: changed T3 configcli-board-set-flake: depends_on, handle B2 → T3, kind note → task, status none → draft
-- 12-05 16:33 board-write by ly:orch: created B2 configcli-board-set-flake (note)
 
 ## full-triage-agent
 
@@ -1095,7 +1093,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 17:31 landing by ly:DOBBY: notebook-strip-outputs: landed as 145d32bb81c9
 - 12-05 17:31 board-write by operator: removed T9 notebook-strip-outputs
-- 12-05 16:26 run-start by ly:DOBBY: started the run's first pass
 
 ## orch-exit-stops-or-relaunches
 
@@ -1109,7 +1106,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## areacli-testarea-landing-flake
 
 - 12-05 17:01 landing by ly:DOBBY: areacli-testarea-landing-flake: landed as 9f88558b2ba2
-- 12-05 16:34 settle by ly:orch: decision add: No test seam: the TestArea hangup race is a scheduling race inside the test, because The child dies of the pane's hangup only when it has not yet passed setsid(), which depends on scheduling; the writer reproduced it on base in local tier2 runs.
 
 ## F1 farm-wake-on-lan
 
@@ -1134,22 +1130,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:41 board-write by ly:orch: changed F4 area-net-gateway: body, title
 - 12-05 16:41 board-write by ly:orch: changed F4 area-net-gateway: body
 - 12-05 16:40 board-write by ly:orch: created F4 area-net-gateway (note)
-
-## pytest-counter
-
-- 12-05 16:30 landing by ly:DOBBY: pytest-counter: landed as 01a05af50dfa
-
-## report-landed-older-slugs-slow
-
-- 12-05 16:27 landing by ly:DOBBY: report-landed-older-slugs-slow: landed as 396162881afc
-
-## farm-rerun-void-skips-build
-
-- 12-05 16:20 landing by ly:DOBBY: farm-rerun-void-skips-build: landed as 700ce25f2087
-
-## farm-rootmode-uidmap-refused
-
-- 12-05 16:19 landing by ly:DOBBY: farm-rootmode-uidmap-refused: landed as b2c5896f05b6
 
 ## Events with no entry
 
@@ -1206,6 +1186,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 17:11 board-write by operator: changed T14 orch-resume-skips-role-inject: depends_on; removed T13 orch-exit-stops-or-relaunches
 - 12-05 17:01 board-write by operator: changed T23 gateslot-kwinplace-landing-flake: depends_on; changed T15 farm-ssh-without-root: depends_on; removed T22 areacli-testarea-landing-flake
 - 12-05 16:45 board-write by operator: changed T12 full-knock-off: depends_on; removed T11 full-piecer
-- 12-05 16:27 board-write by operator: changed T17 python-red-first: depends_on; changed T5 language-table-gate: depends_on; changed T9 notebook-strip-outputs: depends_on; removed T15 pytest-counter; removed T1 report-landed-older-slugs-slow
-- 12-05 16:19 board-write by operator: changed T22 areacli-testarea-landing-flake: depends_on; changed T23 gateslot-kwinplace-landing-flake: depends_on; removed T2 farm-rootmode-uidmap-refused; removed T3 farm-rerun-void-skips-build
 
