@@ -1,6 +1,6 @@
 # Fast tests for internal/reedengine and internal/reedcli
 
-`ts-reed` · Task · enhancement, reed · draft
+`ts-reed` · Task · enhancement, reed
 
 ## Package
 
