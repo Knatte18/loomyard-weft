@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T10:26:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T10:26:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-session-folders
+
+- 12-06 10:26 landing by ly:DOBBY: area-session-folders: landed as 6ac7bdcb87d8
+- 12-06 09:12 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-06 09:12 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-06 09:11 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at decision escalation, round 1 (below hard cap; F1/F2 BLOCKING still open in the ledger, so no accept). F5: accept the gap; document in docs/overview.md's area paragraph that a strand stored before its hub's area was on, or before this change, resumes unnarrowed until launched afresh; no revival-time wrapping. F6: keep every prime session hub-wide; name the reason in NarrowsToPair's doc comment and docs/overview.md: a prime session's verbs create, start, land and remove the hub's task worktrees and act across them, so they need the hub's domain; narrowing single prime roles is a later task. F7: keep the whole-Bolt-checkout write grant, since task sessions write the board, Bolt's git directory, logs, run-process records and gate slots there; state in SessionPlaces.Bolt's doc and docs/overview.md that a narrowed session can still rewrite what hub-wide sessions read from the Bolt checkout; a read-only Bolt grant with named write subpaths is a later task.
+- 12-05 21:09 run-start by ly:DOBBY: started the run's first pass
+- 12-05 19:51 board-write by ly:orch: changed T5 area-session-folders: depends_on
+- 12-05 19:33 board-write by ly:orch: changed T5 area-session-folders: released, status draft → none
+- 12-05 19:33 board-write by ly:orch: changed T5 area-session-folders: depends_on
+- 12-05 19:33 board-write by ly:orch: changed T5 area-session-folders: profile none → solid
+- 12-05 19:33 board-write by ly:orch: changed T5 area-session-folders: handle F3 → T5, kind note → task, status none → draft
+- 12-05 19:32 board-write by ly:orch: changed F3 area-session-folders: body, triage_skip
+- 12-05 17:07 board-write by ly:orch: changed F3 area-session-folders: triage_skip, because triage line #6049: closed-area design notes stay notes
+- 12-05 16:46 board-write by ly:orch: created F3 area-session-folders (note)
 
 ## T3 farm-nonroot-start-probe
 
@@ -150,21 +166,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E1 account-reading-self-taken
 
 - 12-06 09:19 board-write by ly:orch: created E1 account-reading-self-taken (note)
-
-## area-session-folders
-
-- 12-06 09:12 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 09:12 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 09:11 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at decision escalation, round 1 (below hard cap; F1/F2 BLOCKING still open in the ledger, so no accept). F5: accept the gap; document in docs/overview.md's area paragraph that a strand stored before its hub's area was on, or before this change, resumes unnarrowed until launched afresh; no revival-time wrapping. F6: keep every prime session hub-wide; name the reason in NarrowsToPair's doc comment and docs/overview.md: a prime session's verbs create, start, land and remove the hub's task worktrees and act across them, so they need the hub's domain; narrowing single prime roles is a later task. F7: keep the whole-Bolt-checkout write grant, since task sessions write the board, Bolt's git directory, logs, run-process records and gate slots there; state in SessionPlaces.Bolt's doc and docs/overview.md that a narrowed session can still rewrite what hub-wide sessions read from the Bolt checkout; a read-only Bolt grant with named write subpaths is a later task.
-- 12-05 21:09 run-start by ly:DOBBY: started the run's first pass
-- 12-05 19:51 board-write by ly:orch: changed T5 area-session-folders: depends_on
-- 12-05 19:33 board-write by ly:orch: changed T5 area-session-folders: released, status draft → none
-- 12-05 19:33 board-write by ly:orch: changed T5 area-session-folders: depends_on
-- 12-05 19:33 board-write by ly:orch: changed T5 area-session-folders: profile none → solid
-- 12-05 19:33 board-write by ly:orch: changed T5 area-session-folders: handle F3 → T5, kind note → task, status none → draft
-- 12-05 19:32 board-write by ly:orch: changed F3 area-session-folders: body, triage_skip
-- 12-05 17:07 board-write by ly:orch: changed F3 area-session-folders: triage_skip, because triage line #6049: closed-area design notes stay notes
-- 12-05 16:46 board-write by ly:orch: created F3 area-session-folders (note)
 
 ## E4 area-session-fol-ruling-0648bf
 
