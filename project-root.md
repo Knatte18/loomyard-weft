@@ -33,7 +33,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Decision for ts-loomcli: Accept the measured after-figures (tier1 30.9 s and 49.3 s, tier2 53.2 s and 47.6 s) as the task's result. The missed 15 s tier1 and 30 s tier2 targets are an accepted gap and leave the fixer no work.** | [`ts-loomcli-ruling-aea04b`](design-ts-loomcli-ruling-aea04b.md) |  | 1m<br>1m |  |
+| E1 |  | **Decision for ts-loomcli: Accept the measured after-figures (tier1 30.9 s and 49.3 s, tier2 53.2 s and 47.6 s) as the task's result. The missed 15 s tier1 and 30 s tier2 targets are an accepted gap and leave the fixer no work.** | [`ts-loomcli-ruling-aea04b`](design-ts-loomcli-ruling-aea04b.md) |  | 2m<br>2m |  |
 
 ## Features (1)
 
