@@ -1,8 +1,7 @@
 # Fast configsync tests: cheaper profile key moves, I/O-free hub decisions
 
 `internal/configsync` was the slowest tier0 package, at 12 to 14 s for 13 test functions.
-A CPU profile of its slowest test put 82% of the time in `configreg.MoveSettings`.
-A hub-wide reconcile of `profiles.yaml` moves every profile's recipe block through it, one block at a time.
+A hub-wide reconcile of `profiles.yaml` moves every profile's recipe block through `configreg.MoveSettings`, one block at a time.
 For each block it rebuilt the module registry twice, which also re-parses the run-profile template,
 and parsed the whole file once per cross-module entry and once per module with moved keys.
 Every test that touched `profiles.yaml` paid that cost up to three times per row, across every registered module.
@@ -20,7 +19,7 @@ Every test that touched `profiles.yaml` paid that cost up to three times per row
   `decideHubBaseFile`, in the new `hubbase.go`, holds every seed, follow, move and prune rule and does no I/O.
   The profile blocks of one file move through one `SettingsMover`.
 - The seed, follow, prune and recipe-drop tables now call `decideHubBaseFile` on in-memory bytes.
-  Their rows are unchanged.
+  Their rows keep their inputs and expected results; the seed table loses its `loadUnchanged` field, whose check moved to the shell test.
   A second decision over the first one's output stands in for the second apply.
 - `TestReconcileHubWideAt_WritesOnlyOnApply` keeps what only the shell shows:
   - a dry run writes nothing;
@@ -29,6 +28,7 @@ Every test that touched `profiles.yaml` paid that cost up to three times per row
   - a lens file under a `lens_set` loads the same before and after;
   - a second apply writes nothing;
   - an unreadable template base fails both runs, naming the base.
+- The research index and the remeasure report record the outcome, and `configreg`'s package doc mentions the mover.
 
 ## Coverage kept
 
@@ -41,25 +41,27 @@ they already ran in milliseconds once the profile move stopped dominating.
 
 - The fix to the move lives in `configreg`, outside the package whose tests it speeds up.
   The time was in production code that every hub reconcile runs, so cutting only the tests' calls would have left the cost in place.
-- The shell reads the prime's copy for every absent board file, and lets the decision pick whether to use it.
-  It also reads the template base of every seed-only module, including one whose absent repo default the decision then leaves alone.
-  An unreadable `models.template-base` beside an absent `models.yaml` without `SeedDefaults` now fails the run,
-  where before it was never read.
+- The shell reads the prime's copy for an absent board file and lets the decision pick whether to use it.
+  An absent per-worktree file without `SeedDefaults` is left unread beyond the board file, as before,
+  so an unreadable template base beside such a file does not fail the run.
 
 ## Measurements
 
-Each figure is the package's test time that `go test` reports, from
-`lym gate test --wait --no-carry --host local --tier 0 ./internal/configsync -- -count=1 -v`, two runs each:
+Each figure is the package's test time that `go test -count=1 -v ./internal/configsync` reports, two runs each:
 
 | Commit | Run 1 | Run 2 |
 |---|---|---|
 | before (`b7fffd259`) | 12.36 s | 14.23 s |
 | after (`78679cd61`) | 1.94 s | 1.62 s |
 
-The after runs ran at a load average of about 30, from other work on the same host.
-CPU profiles show the same drop independently of load:
-before, the one test `TestReconcileHubWideAt_SeedOnlyFileFollowsItsTemplate` took 19.8 s of CPU;
-after, the whole package takes 3.9 s.
+The after figures predate the last commit of the branch, which moved the early return in `readHubBaseFile`; they were not re-measured on it.
+
+## To check by hand
+
+- `readHubBaseFile` in `internal/configsync/configsync.go` was changed to return before reading the prime's copy or the template base
+  for a non-hub-wide absent file without `SeedDefaults`, matching the old loop's early `continue`.
+  No test pins this: check that an unreadable `models` template base beside an absent `models.yaml` still lets a hub reconcile without `SeedDefaults` succeed,
+  as it did before, since callers such as `internal/fabriccli/fabric.go` and `internal/fabriccli/clone.go` pass `Apply` alone.
 
 ## Merge danger
 
