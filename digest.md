@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:20:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:20:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T18 farm-ssh-config-owner
+
+- 12-06 15:20 board-write by ly:orch: changed T18 farm-ssh-config-owner: depends_on
+- 12-06 14:12 board-write by ly:orch: changed T18 farm-ssh-config-owner: project test-speed → none
+- 12-06 14:12 board-write by ly:orch: changed T18 farm-ssh-config-owner: released, status draft → none
+- 12-06 14:12 board-write by ly:orch: changed T18 farm-ssh-config-owner: profile none → light, project none → test-speed
+- 12-06 14:12 board-write by ly:orch: changed T18 farm-ssh-config-owner: handle B2 → T18, kind note → task, status none → draft
+- 12-06 14:12 board-write by ly:orch: changed B2 farm-ssh-config-owner: body
+- 12-06 14:06 board-write by ly:orch: created B2 farm-ssh-config-owner (note)
 
 ## T7 ts-gatecli
 
@@ -183,15 +193,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 13:52 board-write by ly:orch: changed T4 farm-setup-no-logon-task: body
 - 12-06 13:50 board-write by ly:orch: changed T4 farm-setup-no-logon-task: released, status draft → none
 - 12-06 13:50 board-write by ly:orch: created T4 farm-setup-no-logon-task (task)
-
-## T18 farm-ssh-config-owner
-
-- 12-06 14:12 board-write by ly:orch: changed T18 farm-ssh-config-owner: project test-speed → none
-- 12-06 14:12 board-write by ly:orch: changed T18 farm-ssh-config-owner: released, status draft → none
-- 12-06 14:12 board-write by ly:orch: changed T18 farm-ssh-config-owner: profile none → light, project none → test-speed
-- 12-06 14:12 board-write by ly:orch: changed T18 farm-ssh-config-owner: handle B2 → T18, kind note → task, status none → draft
-- 12-06 14:12 board-write by ly:orch: changed B2 farm-ssh-config-owner: body
-- 12-06 14:06 board-write by ly:orch: created B2 farm-ssh-config-owner (note)
 
 ## P3 test-speed
 
