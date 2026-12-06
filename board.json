@@ -319,23 +319,6 @@
       "revised": "2026-12-06T15:30:15Z"
     },
     {
-      "id": 2453,
-      "handle": "E4",
-      "slug": "ts-loomcli-ruling-b18aaa",
-      "title": "Decision for ts-loomcli: Accept the measured after-figures (tier1 30.9 s and 49.3 s, tier2 53.2 s and 47.6 s) as the task's result; the missed 15 s tier1 and 30 s tier2 targets are an accepted gap and leave the fixer no work.",
-      "kind": "note",
-      "labels": [
-        "enhancement"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The arbiter of run ts-loomcli ruled finding F1 of round 2 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Accept the measured after-figures (tier1 30.9 s and 49.3 s, tier2 53.2 s and 47.6 s) as the task's result; the missed 15 s tier1 and 30 s tier2 targets are an accepted gap and leave the fixer no work.\n\nFollow-up, which the run does not wait on: File the remaining internal/loomcli speed work toward 15 s at tier1 and 30 s at tier2 as a board note for a new task. The longest tests are now the sequential flows: TestParentPush_PlainRunsOnThePrime (about 40 s) and the finalize queue flows (21 to 37 s each, one pair and board push per phase), and the parent-push done-write scenarios spend 7 to 9 s in git remote retries. The same task can rule on the reed-session check of TestLoomResumeReconcilesThenRefusesWithoutLiveDriver, which stays loosened at tier1 with no measured cause.\n",
-      "created": "2026-12-06T15:32:06Z",
-      "revised": "2026-12-06T15:32:06Z"
-    },
-    {
       "id": 2454,
       "handle": "T4",
       "slug": "autonomy-core",
@@ -465,23 +448,6 @@
       "project": "autonomy",
       "discussed": true,
       "record_body_sha256": "b3c1d3ed6a21cf3a97721ecc3a2b89cb33ef08cca9159b82493bdd709c8b54a2"
-    },
-    {
-      "id": 2458,
-      "handle": "E5",
-      "slug": "ts-scenario-spli-ruling-06ae53",
-      "title": "Decision for ts-scenario-splits: Keep the three per-test hubs and tmux servers in internal/pairteardown's tier2 tests; \"one shared rig\" is read as one rig shared by each broad test's steps, and the parallelism serves the speed aim.",
-      "kind": "note",
-      "labels": [
-        "enhancement"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The arbiter of run ts-scenario-splits ruled finding F1 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Keep the three per-test hubs and tmux servers in internal/pairteardown's tier2 tests; \"one shared rig\" is read as one rig shared by each broad test's steps, and the parallelism serves the speed aim.\n",
-      "created": "2026-12-06T15:36:06Z",
-      "revised": "2026-12-06T15:36:06Z"
     },
     {
       "id": 2459,
