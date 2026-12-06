@@ -25,9 +25,9 @@
 - `internal/creelcli#GoClient.Ask`
 - `internal/creelcli#GoClient.Reply`
 - `internal/creelcli#GoClient.SettleUnanswered`
-- `plan:internal/creelcli#GoClient.MarkHeld`
+- `internal/creelcli#GoClient.MarkHeld`
 - `internal/creelengine#Store.SettleUnanswered`
-- `plan:internal/creelengine#Store.MarkHeld`
+- `internal/creelengine#Store.MarkHeld`
 - `internal/creelengine#OpenStore`
 - `internal/creelengine#NewScheduler`
 - `internal/testkit/stencilkit#SeedInto`

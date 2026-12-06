@@ -1,18 +1,18 @@
 # Card 4 — creel-fallback-sweep
 
 **Create:**
-- `plan:internal/creelengine#VerbMarkHeld` -> `const VerbMarkHeld = "mark-held"`
-- `plan:internal/creelengine#eventMarked` -> `const eventMarked = "marked"`
-- `plan:internal/creelengine#eventFellBack` -> `const eventFellBack = "fell-back"`
-- `plan:internal/creelengine#Store.MarkHeld` -> `func (s *Store) MarkHeld(sender Sender, ids []int64) error`
-- `plan:internal/creelengine#Store.SetFallbackAfter` -> `func (s *Store) SetFallbackAfter(after time.Duration)`
-- `plan:internal/creelengine#Store.fallBackLocked` -> `func (s *Store) fallBackLocked(now time.Time) bool`
-- `plan:internal/creelengine#pool.applyMarked` -> `func (p *pool) applyMarked(rec record)`
-- `plan:internal/creelengine#pool.applyFellBack` -> `func (p *pool) applyFellBack(rec record)`
-- `plan:internal/creelcli#GoClient.MarkHeld` -> `func (c *GoClient) MarkHeld(ids []int64) error`
-- `plan:internal/creelcli#daemonOptions` -> `func daemonOptions(geometry creelengine.Geometry, hubPath, tempRoot, hubKey string) creelengine.Options`
-- `plan:internal/creelengine_test#TestScheduler_FallbackMovesAStaleProgramHeldPost` -> `func TestScheduler_FallbackMovesAStaleProgramHeldPost(t *testing.T)`
-- `plan:internal/creelcli#TestDaemonOptions_FallBackAfterTheModulesStaleBound` -> `func TestDaemonOptions_FallBackAfterTheModulesStaleBound(t *testing.T)`
+- `internal/creelengine#VerbMarkHeld`
+- `internal/creelengine#eventMarked`
+- `internal/creelengine#eventFellBack`
+- `internal/creelengine#Store.MarkHeld`
+- `internal/creelengine#Store.SetFallbackAfter`
+- `internal/creelengine#Store.fallBackLocked`
+- `internal/creelengine#pool.applyMarked`
+- `internal/creelengine#pool.applyFellBack`
+- `internal/creelcli#GoClient.MarkHeld`
+- `internal/creelcli#daemonOptions`
+- `internal/creelengine_test#TestScheduler_FallbackMovesAStaleProgramHeldPost`
+- `internal/creelcli#TestDaemonOptions_FallBackAfterTheModulesStaleBound`
 
 **Edit:**
 - `internal/creelengine#Options`

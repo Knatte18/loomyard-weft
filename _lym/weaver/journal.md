@@ -38,3 +38,23 @@ Reads:
 - `internal/creelengine/fold.go` lines 530-580: pool.applyPosted, which folds a record's tags into a Message.
 - `internal/creelengine/server.go` lines 383-460: daemon.dispatch, whose post case copies the request's tags and where each verb is served.
 - `internal/creelengine/awaitsreply_test.go`: TestStore_AwaitsReply, TestStore_OpenQuestions, TestStore_SettleUnanswered and the postRerouted helper.
+
+## Batch 04-creel-fallback-sweep, attempt 1
+
+The gate's cold fixer reworked `TestScheduler_FallbackMovesAStaleProgramHeldPost`:
+a move wakes the sweep and resets its wait to the base, so the sweep's waits are no fixed 30 then 50 seconds.
+The test steps the sweep until the clock passes the bound, never by a counted number of steps.
+A strand client's `mark-held` is refused at the claim outside a strand pane, before dispatch, so the strand refusal is asserted at `Store.MarkHeld`.
+The `TestDaemon_Protocol` subtest is `MarkHeldIsServedToAProgram`.
+A mark is journaled as `marked` but folded with no log entry, so the log lists only `fell-back`.
+Retention carries a mark in `record.MarkedAt`; `Message.Marked` holds it.
+`Store.fallBack` (locks, used by `sweepOnce`) and `Store.fallbackPending` (used by `sweepNeeded`) sit in `fallback.go` beside the planned symbols.
+A program-held read question is not carried by retention (`carriedMessage`), so its mark is not either.
+
+Reads:
+- `internal/creelengine/sweep.go` lines 117-190: sweepOnce, sweepNeeded and sweepSubjects, where the fallback pass and its wake condition hook in.
+- `internal/creelengine/fold.go` lines 377-480: pool.apply's event switch, where eventMarked and eventFellBack fold.
+- `internal/creelengine/fold.go` lines 788-862: pool.carryRecords, which carries Marked as MarkedAt.
+- `internal/creelengine/server.go` lines 383-460: daemon.dispatch, where VerbMarkHeld is served.
+- `internal/creelengine/deliver_test.go` lines 27-66: start, sweepStep and sweepLast, the fake-clock helpers for sweep tests.
+- `internal/creelcli/daemon.go` lines 75-120: serveDaemon and the new daemonOptions.

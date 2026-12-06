@@ -1,18 +1,18 @@
 {
   "runGuid": "a59e32af902c73ad9d0e3d452e195696",
   "planRecordsCommit": "f3a32ac33d8c1393edb1339b2bd532569f93478e",
-  "planFingerprint": "a6e530c62597dc2024b8371359cd41c375bd66e34aeaff3de42b9154959dd583",
+  "planFingerprint": "c56c53a3d0b35f0d594208dc69ba9f4a5c547ff054886c9732224f66e493a019",
   "planFileHashes": {
     "00-overview.md": "7d75edfc830fa16fe576590d26daef0dea38adaf37c946bccd046515003b3b5e",
     "01-autonomy-route-row.md": "dcb2b47c024b41f98c734ae79892ec7457ae7400d79d1d8a21299346fdfd918f",
     "02-autonomy-tick-record.md": "62563118ae21e9715e2164e79a04f585c3c188ce2f272197118e9d235ee3cdfb",
     "03-creel-program-held-questions.md": "e0a270fb7c5f4bc8f3b81422efc6d4a8f415890cb0ccb14d52add724c8b49dfd",
-    "04-creel-fallback-sweep.md": "85d005fe17fe989076b2789b652923cff39d32e53ea5d1d118aad5ac05a6987f",
+    "04-creel-fallback-sweep.md": "eccac076ad0f86ec48531a762b811859e472821702892c828d2801580184be0e",
     "05-orchroute-run-post-rule.md": "110daac503d2815531ef0257765e57f51089fb443cf5bbb39eeeca8877a43016",
     "06-run-post-reroute-callers.md": "ad8bd01f07fedf72b00ab6c6d56bf76fb529b429fa766c4bc74527683dc6b65c",
     "07-autonomy-forward-file.md": "6f580f64872495370a58b589b5aca7593fe30cdc73f2bbe072ee33a2cb74942a",
     "08-dobby-question-chase-id.md": "dfaac2e44b2fbf870220d55f94a63a5b56e118c9836ac04a21065f2aed421251",
-    "09-autonomy-module.md": "3d72e882fffa9d3641491fc1d7f8df748c93d0de5e4fd400d53bc032643d569a",
+    "09-autonomy-module.md": "9cb19c1f053484878605593df59270117bbf620a1c0debfc05331ac63e863ef4",
     "10-dobby-autonomy-wiring.md": "6643ab37eaa32d6cac471d6a1f7bf9821b3452dfc53abe7ab24c22f4d41740db"
   },
   "planOverviewFrameHash": "31093e8f205444a7e081d4774d16091c51aad7901954d4e262244ae4fc1ec396",
@@ -170,7 +170,7 @@
         "04-creel-fallback-sweep"
       ],
       "profile": "dag",
-      "estimate": 187826,
+      "estimate": 187970,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -186,14 +186,14 @@
         },
         "position": 4,
         "startup": 78600,
-        "read_union": 15116,
+        "read_union": 15260,
         "cards": [
           {
             "card": 4,
             "card_text": 960,
             "reads": {
-              "file:internal/creelcli/doc.go": 1056,
-              "file:internal/creelengine/doc.go": 5100,
+              "file:internal/creelcli/doc.go": 1092,
+              "file:internal/creelengine/doc.go": 5208,
               "package:internal/creelcli": 2000,
               "package:internal/creelengine": 2000,
               "tests:internal/creelcli": 2000,
@@ -210,7 +210,7 @@
         "06-run-post-reroute-callers"
       ],
       "profile": "dag",
-      "estimate": 170668,
+      "estimate": 170704,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -226,7 +226,7 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 39088,
+        "read_union": 39124,
         "cards": [
           {
             "card": 6,
@@ -234,7 +234,7 @@
             "reads": {
               "file:internal/adoptcli/doc.go": 912,
               "file:internal/burlercli/doc.go": 240,
-              "file:internal/creelcli/doc.go": 1056,
+              "file:internal/creelcli/doc.go": 1092,
               "file:internal/loomcli/doc.go": 4848,
               "file:internal/orchcli/doc.go": 1776,
               "file:internal/reedcli/doc.go": 576,
@@ -472,6 +472,37 @@
       "cardShas": [
         "c44b1de208dc7d7e5a02b1ec61db0da8cc927c6b"
       ]
+    },
+    "4": {
+      "slug": "creel-fallback-sweep",
+      "cards": [
+        "04-creel-fallback-sweep"
+      ],
+      "cardHashes": {
+        "04-creel-fallback-sweep": "eccac076ad0f86ec48531a762b811859e472821702892c828d2801580184be0e"
+      },
+      "startSha": "c44b1de208dc7d7e5a02b1ec61db0da8cc927c6b",
+      "kind": "strand",
+      "spawnedAt": "2026-12-06T16:45:55Z",
+      "begunAt": "2026-12-06T16:45:55Z",
+      "endedAt": "2026-12-06T16:52:51Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "04-creel-fallback-sweep",
+        "status": "done",
+        "head_sha": "2bd2a253ccd577c9497002bb6df3e415c08d0e6b",
+        "deviations": [
+          "internal/creelengine/fallback.go",
+          "internal/creelengine/fallback_test.go",
+          "internal/creelengine/fold.go",
+          "internal/creelengine/journal.go",
+          "internal/creelengine/pool.go"
+        ]
+      },
+      "cardShas": [
+        "2bd2a253ccd577c9497002bb6df3e415c08d0e6b"
+      ]
     }
   },
   "attempts": [
@@ -504,12 +535,23 @@
       "strandName": "ly:autonomy-core:weaver",
       "outcome": "done",
       "beganAt": "2026-12-06T16:40:21Z"
+    },
+    {
+      "batch": 4,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-core/_lym/weaver/reports/04-creel-fallback-sweep-a1.yaml",
+      "strandGuid": "b59876f85c00901f17ccbdd5536815cf",
+      "strandName": "ly:autonomy-core:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-06T16:45:55Z"
     }
   ],
   "batchEnds": {
     "1": "303b2bba98685fb13bcafd0e0e86c0ff0b7c669b",
     "2": "17ced3efa5d128885f104f6d309e68e6d530dcc3",
-    "3": "c44b1de208dc7d7e5a02b1ec61db0da8cc927c6b"
+    "3": "c44b1de208dc7d7e5a02b1ec61db0da8cc927c6b",
+    "4": "2bd2a253ccd577c9497002bb6df3e415c08d0e6b"
   },
-  "lastEnd": "c44b1de208dc7d7e5a02b1ec61db0da8cc927c6b"
+  "lastEnd": "2bd2a253ccd577c9497002bb6df3e415c08d0e6b"
 }
