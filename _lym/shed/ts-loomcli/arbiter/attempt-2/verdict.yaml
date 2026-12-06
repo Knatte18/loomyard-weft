@@ -1,0 +1,16 @@
+verdict: resume
+reason: |-
+  Round 2 escalated with cause decision, below the hard cap, on decision finding F1 (carries round 1's F7): the 15 s tier1 and 30 s tier2 targets are missed.
+  The round converged: no BLOCKING finding, no design finding, live gate not red, refusal none.
+  F1 is ruled as an accepted gap. The goal's How section asks for decisions moved to tier0, few broad flows over a shared rig, kept coverage and before and after measurements, and the change delivers those, cutting tier1 from 47.9-110.1 s to 30.9-49.3 s and tier2 from 78.2-140.0 s to 47.6-53.2 s. The summary states plainly that the targets are missed. Reaching them needs more speed work than a fixer round, which belongs to a new task, so the ruling leaves the fixer no work.
+  F2 (consistency, MEDIUM, non-gating) was fixed by the round's fixer in 2e93675d7 for the budget-only bisection, the first-gate memory-pressure stop and PushNow; only the reed-session loosened check stays, and it passes as unconverged.
+  With no fixer work, no open BLOCKING finding and a green gate, the segment is accepted; a continue would only have its reviewer raise F1 again.
+verbs:
+  - |-
+    lym loom circling accept ts-loomcli --why "Round 2 converged with no BLOCKING finding and a green live gate. Arbiter ruling on decision finding F1 (carries round 1's F7): the measured after-figures (tier1 30.9 s and 49.3 s, tier2 53.2 s and 47.6 s, against 47.9-110.1 s and 78.2-140.0 s before) are accepted as the task's result; the missed 15 s tier1 and 30 s tier2 targets are a gap left to a new task, so F1 leaves the fixer no work. F2 (consistency, MEDIUM, non-gating) was fixed in 2e93675d7 except the reed-session loosened check, which passes as unconverged."
+rulings:
+  - finding: F1
+    call: |-
+      Accept the measured after-figures (tier1 30.9 s and 49.3 s, tier2 53.2 s and 47.6 s) as the task's result; the missed 15 s tier1 and 30 s tier2 targets are an accepted gap and leave the fixer no work.
+    follow_up: |-
+      File the remaining internal/loomcli speed work toward 15 s at tier1 and 30 s at tier2 as a board note for a new task. The longest tests are now the sequential flows: TestParentPush_PlainRunsOnThePrime (about 40 s) and the finalize queue flows (21 to 37 s each, one pair and board push per phase), and the parent-push done-write scenarios spend 7 to 9 s in git remote retries. The same task can rule on the reed-session check of TestLoomResumeReconcilesThenRefusesWithoutLiveDriver, which stays loosened at tier1 with no measured cause.
