@@ -265,6 +265,23 @@
       "body": "The arbiter of run python-gate-plans ruled finding F5 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Accept the gap: no recorded JUnit file covers junitNamesTest's class, parametrized-id and other-module matching in this task, since recording one needs a real pytest run that lym sessions refuse.\n\nFollow-up, which the run does not wait on: A later task records, with a real pytest run, a JUnit file of a failed parametrized method of a Test class under an inner rootdir and a same-named test of another module. It adds the files under internal/gatecli/testdata/junit with their lines in sources.txt, plus rows of the call test that read them. This needs shuttle.deny_python set to false for the hub. The existing sources.txt lines also say the four current recordings were rebuilt without a pytest run, so that task should re-record them too.\n",
       "created": "2026-12-06T13:09:51Z",
       "revised": "2026-12-06T13:09:51Z"
+    },
+    {
+      "id": 2427,
+      "handle": "E4",
+      "slug": "python-gate-plan-ruling-eeb86c",
+      "title": "Decision for python-gate-plans: Accept the gap: no recorded JUnit file covers junitNamesTest's class, parametrized-id and other-module matching in this task, since recording one needs a real pytest run that lym sessions refuse.",
+      "kind": "note",
+      "labels": [
+        "enhancement"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "The arbiter of run python-gate-plans ruled finding F2 of round 2 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Accept the gap: no recorded JUnit file covers junitNamesTest's class, parametrized-id and other-module matching in this task, since recording one needs a real pytest run that lym sessions refuse.\n\nFollow-up, which the run does not wait on: A later task, with shuttle.deny_python set to false for the hub, records with a real pytest run a JUnit file of a failed parametrized method of a Test class under an inner rootdir and of a same-named test in another module. It adds them under internal/gatecli/testdata/junit with their lines in sources.txt, and adds rows to TestPythonRedFirstCallRun_RunsTheChangedTestsInACheckoutOfTheBase that read them.\n",
+      "created": "2026-12-06T13:19:30Z",
+      "revised": "2026-12-06T13:19:30Z"
     }
   ],
   "prime_owner": "neve",
