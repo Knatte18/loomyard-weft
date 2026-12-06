@@ -56,8 +56,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T12 | **Fast tests for internal/boardengine** | [`ts-boardengine`](design-ts-boardengine.md) | darn · light |  | 4 |  | 1m<br>1m | board |
 | T13 | **Fast tests for internal/reedengine and internal/reedcli** | [`ts-reed`](design-ts-reed.md) | darn · solid |  | 5 |  | 1m<br>1m | reed |
 | T14 | **Fast tests for internal/hubreconcile** | [`ts-hubreconcile`](design-ts-hubreconcile.md) | darn · light |  | 6 |  | 1m<br>1m | reconcile |
-| T15 | **Fast tier0 tests for internal/configsync** | [`ts-configsync`](design-ts-configsync.md) | darn · light |  | 7 |  | 0m<br>0m | config |
-| T16 | **Split the long single scenario tests of pairteardown and boardcli** | [`ts-scenario-splits`](design-ts-scenario-splits.md) | darn · light |  | 8 |  | 0m<br>0m | cleanup, board |
+| T15 | **Fast tier0 tests for internal/configsync** | [`ts-configsync`](design-ts-configsync.md) | darn · light |  | 7 |  | 1m<br>1m | config |
+| T16 | **Split the long single scenario tests of pairteardown and boardcli** | [`ts-scenario-splits`](design-ts-scenario-splits.md) | darn · light |  | 8 |  | 1m<br>1m | cleanup, board |
 
 ### Layer A (1)
 
