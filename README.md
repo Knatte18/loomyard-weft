@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 18:09 UTC; every age below is as of then.
+Rendered 2026-12-06 18:12 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -72,7 +72,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Area hub first boot: Claude onboarding and login get a way forward** | [`area-claude-first-boot`](design-area-claude-first-boot.md) | darn · solid | Darn-Write | neve |  | 0m<br>0m | shuttle, claude, docs |
+| T8 | **Area hub first boot: Claude onboarding and login get a way forward** | [`area-claude-first-boot`](design-area-claude-first-boot.md) | darn · solid | Darn-Write | neve | `B [2]` | 2m<br>2m | shuttle, claude, docs |
 
 ### Research (1)
 
@@ -88,8 +88,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Runs overview shows the Weaver batches: cards, time and tokens** | [`overview-weave-batches`](design-overview-weave-batches.md) | darn · light | landing · Finalize | neve | `B [2]` | 27m<br>27m | batten, weaver, webster |
-| T4 | **Writer prompt allows one gate test run, but a hub with no declared test tier runs nothing and the prompt gives no fallback** | [`darn-write-no-test-tier`](design-darn-write-no-test-tier.md) | darn · light | Darn-Write | neve | `B [2]` | 4m<br>3m | gate, stencil |
+| T2 | **Runs overview shows the Weaver batches: cards, time and tokens** | [`overview-weave-batches`](design-overview-weave-batches.md) | darn · light | landing · Finalize | neve | `B [2]` | 29m<br>29m | batten, weaver, webster |
+| T4 | **Writer prompt allows one gate test run, but a hub with no declared test tier runs nothing and the prompt gives no fallback** | [`darn-write-no-test-tier`](design-darn-write-no-test-tier.md) | darn · light | Code-Bouncer | neve | `B [2]` | 6m<br>5m | gate, stencil |
 
 ### Research (2)
 
@@ -102,4 +102,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) |  | 6h<br>1h | gate, farm, quarry |
+| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) |  | 6h<br>2h | gate, farm, quarry |
