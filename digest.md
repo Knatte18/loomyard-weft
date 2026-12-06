@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:29:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:29:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 autonomy-module
+## S1 autonomy-module
 
+- 12-06 14:29 board-write by operator: changed S1 autonomy-module: handle T1 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-06 14:29 board-write by operator: changed T1 autonomy-module: discussed, record_body_sha256
 - 12-06 13:47 run-start by ly:DOBBY: started the run's first pass
 - 12-06 13:47 board-write by ly:orch: changed T1 autonomy-module: released, status draft → none
