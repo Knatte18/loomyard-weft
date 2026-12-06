@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T10:04:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T10:04:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 go-kind-literal-reach
+
+- 12-06 10:04 board-write by ly:orch: changed T1 go-kind-literal-reach: released, status draft → none
+- 12-06 10:04 board-write by ly:orch: changed T1 go-kind-literal-reach: depends_on
+- 12-06 09:03 board-write by ly:triage: changed T1 go-kind-literal-reach: body, handle E1 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E3 language-literal-ruling-939346 into go-kind-literal-reach, because E1 and E3 form one group (same work, E3 is the ruling deferring E1); merged by the triage rule that a group of two or more notes becomes one task.
 
 ## area-relay-daemon-start
 
@@ -46,11 +52,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 10:04 board-write by ly:orch: changed T6 area-session-fol-ruling-36c58f: depends_on
 - 12-06 09:15 board-write by ly:triage: changed T6 area-session-fol-ruling-36c58f: body, handle E1 → T6, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E3 area-session-fol-ruling-e6dba8 into area-session-fol-ruling-36c58f; merged E4 area-session-fol-ruling-0648bf into area-session-fol-ruling-36c58f, because Notes E1, E3 and E4 are three rulings of run area-session-folders, all doc changes to the area paragraph of docs/overview.md and doc comments of one package; group of two or more becomes one task.
 - 12-06 09:12 board-write by operator: created E1 area-session-fol-ruling-36c58f (note)
-
-## T1 go-kind-literal-reach
-
-- 12-06 10:04 board-write by ly:orch: changed T1 go-kind-literal-reach: depends_on
-- 12-06 09:03 board-write by ly:triage: changed T1 go-kind-literal-reach: body, handle E1 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E3 language-literal-ruling-939346 into go-kind-literal-reach, because E1 and E3 form one group (same work, E3 is the ruling deferring E1); merged by the triage rule that a group of two or more notes becomes one task.
 
 ## cancelled-pair-holds-run-place
 
