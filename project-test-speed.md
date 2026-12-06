@@ -19,8 +19,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T13 | **Fast tests for internal/reedengine and internal/reedcli** | [`ts-reed`](design-ts-reed.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 1h<br>54m | reed |
 | T14 | **Fast tests for internal/hubreconcile** | [`ts-hubreconcile`](design-ts-hubreconcile.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 1h<br>54m | reconcile |
 | T15 | **Fast tier0 tests for internal/configsync** | [`ts-configsync`](design-ts-configsync.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 1h<br>54m | config |
-| T16 | **Split the long single scenario tests of pairteardown and boardcli** | [`ts-scenario-splits`](design-ts-scenario-splits.md) | darn · light | Darn-Write | neve | `B [2]` | 1h<br>53m | cleanup, board |
-| T17 | **Cut the gate call's fixed cost: reuse the lym build on an unchanged tree, one git status, no repeated vet** | [`gate-call-fixed-cost`](design-gate-call-fixed-cost.md) | darn · solid | Darn-Write | neve | `B [2]` | 1h<br>53m | gate |
+| T16 | **Split the long single scenario tests of pairteardown and boardcli** | [`ts-scenario-splits`](design-ts-scenario-splits.md) | darn · light | Darn-Write | neve | `B [2]` | 1h<br>54m | cleanup, board |
+| T17 | **Cut the gate call's fixed cost: reuse the lym build on an unchanged tree, one git status, no repeated vet** | [`gate-call-fixed-cost`](design-gate-call-fixed-cost.md) | darn · solid | Darn-Write | neve | `B [2]` | 1h<br>54m | gate |
 
 ## Layer C (1)
 

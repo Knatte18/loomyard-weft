@@ -429,6 +429,23 @@
       "released": "2026-12-06T15:20:31Z",
       "profile": "solid",
       "project": "python"
+    },
+    {
+      "id": 2449,
+      "handle": "E1",
+      "slug": "ts-loomcli-ruling-aea04b",
+      "title": "Decision for ts-loomcli: Accept the measured after-figures (tier1 30.9 s and 49.3 s, tier2 53.2 s and 47.6 s) as the task's result. The missed 15 s tier1 and 30 s tier2 targets are an accepted gap and leave the fixer no work.",
+      "kind": "note",
+      "labels": [
+        "enhancement"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "The arbiter of run ts-loomcli ruled finding F7 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Accept the measured after-figures (tier1 30.9 s and 49.3 s, tier2 53.2 s and 47.6 s) as the task's result. The missed 15 s tier1 and 30 s tier2 targets are an accepted gap and leave the fixer no work.\n\nFollow-up, which the run does not wait on: File the remaining internal/loomcli tier1 and tier2 speed work toward 15 s and 30 s as a board note for a new task. Tier1 still copies one hub per flow, and the sequential flows are now the longest tests.\n",
+      "created": "2026-12-06T15:21:30Z",
+      "revised": "2026-12-06T15:21:30Z"
     }
   ],
   "prime_owner": "neve",
