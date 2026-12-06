@@ -96,6 +96,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (area-abi9-proof review, 2026-12-05)\n\nInside an area, `lym slack start` and `lym slack away` now start the hub's creel daemon before they ask the supervisor for the relay (`startCreelForAreaRelay` in `internal/slackcli/wiring.go`).\nThree other relay starts skip that step:\norch start's `relayStarter` (`internal/orchcli/start.go`), the anchor change's `StartRelay` (`internal/fabriccli/anchordeps.go`) and the dobby tick's `EnsureRelayWhileAway` (`internal/beamcli/dobbydeps.go`).\nTheir relay's first read waits until some other in-area creel call starts the daemon; `firstRead` in `internal/slackengine/relay.go` retries meanwhile.\nNo run has shown a fault on these paths.\n\n## Idea\n\nGive the three callers the same daemon start, `creelcli.StartHubDaemon` when the process runs inside an area, with a test that starts the relay through one of them on a hub whose daemon is down.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-05T10:33:35Z",
       "revised": "2026-12-05T19:33:38Z",
       "released": "2026-12-05T19:33:48Z",
