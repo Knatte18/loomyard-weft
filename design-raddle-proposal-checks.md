@@ -1,6 +1,6 @@
 # Mechanical checks on a raddle proposal before Raddle-File
 
-`raddle-proposal-checks` · Task · enhancement, loom, board · starting · Worktree-Create
+`raddle-proposal-checks` · Task · enhancement, loom, board · starting · Open-Window
 
 ## Seen (orch, 2026-12-06)
 
