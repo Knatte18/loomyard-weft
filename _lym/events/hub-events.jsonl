@@ -1913,3 +1913,4 @@
 {"time":"2026-12-06T09:44:56.661441975Z","id":"8f85d88f28d9793c","machine":"neve","actor":"parent","slug":"language-literal-sweep","kind":"settle","what":"driver hand-back at blocked of Finalize: a landing halt: only the orch's resume lifts it","why":""}
 {"time":"2026-12-06T09:45:06.999005096Z","id":"0e497ce0998b14c0","machine":"neve","actor":"ly:DOBBY","slug":"language-literal-sweep","kind":"halt","what":"read halt Finalize/20261206T094456.660572649Z-3 at Finalize: class landing, settle orch","why":"","class":"hand-back","beam":"loomyard","delivery":"wake"}
 {"time":"2026-12-06T09:45:37.745310485Z","id":"5eb9832ed99ad279","machine":"neve","actor":"ly:orch","slug":"language-literal-sweep","kind":"settle","what":"goto Darn-Write","why":""}
+{"time":"2026-12-06T09:45:55.75715427Z","id":"d6aaaa0f01919960","machine":"neve","actor":"ly:orch","slug":"language-literal-sweep","kind":"settle","what":"resume","why":""}

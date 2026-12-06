@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T09:45:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T09:45:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## language-literal-sweep
 
+- 12-06 09:45 settle by ly:orch: resume
 - 12-06 09:45 settle by ly:orch: goto Darn-Write
 - 12-06 09:30 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
 - 12-05 21:43 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
