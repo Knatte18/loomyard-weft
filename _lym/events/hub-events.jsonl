@@ -2242,3 +2242,4 @@
 {"time":"2026-12-06T15:36:06.935750826Z","id":"e76b90884806eee6","machine":"neve","actor":"operator","handle":"E5","slug":"ts-scenario-spli-ruling-06ae53","kind":"board-write","what":"created E5 ts-scenario-spli-ruling-06ae53 (note)","why":""}
 {"time":"2026-12-06T15:36:07.099945949Z","id":"d1961db7f2d28e29","machine":"neve","actor":"arbiter","slug":"ts-scenario-splits","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-06T15:41:21.901294538Z","id":"4c3012f19bb58257","machine":"neve","actor":"operator","kind":"board-write","what":"changed T3 ts-remeasure: depends_on; removed T14 ts-hubreconcile","why":""}
+{"time":"2026-12-06T15:41:24.931862829Z","id":"774189d45e351512","machine":"neve","actor":"ly:DOBBY","slug":"ts-hubreconcile","kind":"landing","what":"ts-hubreconcile: landed as 2f804cb62896","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
