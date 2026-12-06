@@ -1,0 +1,16 @@
+{
+  "slug": "gate-cost-post-landing-measure",
+  "handle": "T9",
+  "title": "Entry measuring the gate's own cost cannot take its after figures in-run",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ca6711c31d5f366efad091bee27bd1e8fedaaab9",
+  "landing_time": "2026-12-06T17:14:19Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
