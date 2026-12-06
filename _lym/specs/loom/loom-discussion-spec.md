@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=70ee1335a4a9d8036d038a3fb716612ee79607b8848794f9289365edda1d3852 build=4b13afef9a2b9244a32293802c49461881237e5d time=2026-12-05T19:45:18Z -->
+<!-- lym-stencil: sha256=40380481a08992dbb886a3d45208b79c4bfbc4a9de26be0f4cf56631b3427032 build=a35c0681caa8ac6dd610bb1434646834e2ff80ef time=2026-12-06T18:58:44Z -->
 
 # Discussion spec — the decision record, the support log and the relevant list
 
@@ -23,6 +23,7 @@ It carries these H2 sections, in this exact order, and no others besides the opt
    placed after `## Acceptance criteria` and before `## Notes for the plan writer`)
 9. `## Notes for the plan writer` (optional — design hints for the plan writer, never a completeness requirement;
    a hint may name the symbol it is about)
+10. `## Rulings` (optional — the calls made on the run once its task's scope closed; written only by Go, last in the record)
 
 No frontmatter: no `format:` field, no `approved:` field.
 
@@ -166,6 +167,13 @@ is lifted the same way by the parent's added entry whose title opens `No bug fix
   that record is folded with `lym board upsert --record-file`.
 - `<!-- lym:carry-over … -->` blocks under `## Open risks` are written only by Go.
   A writer never authors, edits or removes one.
+- The `## Rulings` section and its `<!-- lym:ruling … -->` blocks are written only by Go:
+  by the arbiter call for each ruling its resume carries, and by `lym loom decision rule` for the parent's own.
+  A ruling is a call on how the run goes on once its task's scope closed, such as keeping a change or accepting a gap.
+  It sets no scope and settles no point the record's decisions leave open;
+  the run's agents and reviewers read it as how a review segment closed.
+  Work a ruling leaves outside the run is a board note in the task's project, which the block names.
+  A writer never authors, edits or removes a block, and the landing message lists every ruling.
 
 ## The support log
 
