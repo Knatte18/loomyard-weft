@@ -338,7 +338,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #411](https://github.com/Knatte18/loomyard/issues/411).\n\nThe darn-write agent's prompt permits one test run to learn how an external tool behaves, through `lym gate test --gate darn-write`.\nOn a hub that declares no test tier, that call ran nothing and only reported that it ran no tier.\nThe writer then shipped fixture-test expectations (spans and kinds for a new tree-sitter grammar) that were never run, derived only from reading the grammar's `grammar.json`, `node-types.json` and test corpus.\n\nThis is abnormal: the prompt promises a sanctioned test run, and on a tier-less hub the promise cannot be kept.\nThe instructions say nothing about what the writer does then, so it has no sanctioned way to run even one test.\n\nWhat to do: either have the writer prompt omit or reword the one-run allowance when the hub declares no test tier, or tell the writer what to do in that case (for example, name a fallback tier or state that the run is unavailable).\nOptionally, have `lym gate test --gate darn-write` refuse with a message naming the missing tier declaration instead of reporting a successful empty run.\n\nProvenance: task slug `ts-extract`; note file Darn-Write.md.",
-      "status": "running · Describe",
+      "status": "running · PR-Review",
       "created": "2026-12-06T18:05:28Z",
       "revised": "2026-12-06T18:06:13Z",
       "released": "2026-12-06T18:06:14Z",
