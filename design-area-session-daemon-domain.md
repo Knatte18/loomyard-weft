@@ -1,6 +1,6 @@
 # A hub daemon a narrowed area session starts runs in that session's narrow domain
 
-`area-session-daemon-domain` · Note · enhancement
+`area-session-daemon-domain` · Task · enhancement · draft
 
 ## Seen (area-session-folders, 2026-12-05)
 

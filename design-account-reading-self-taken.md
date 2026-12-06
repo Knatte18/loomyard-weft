@@ -1,6 +1,6 @@
 # lym takes an account usage reading itself when admission needs a fresh one
 
-`account-reading-self-taken` · Note · enhancement, claude
+`account-reading-self-taken` · Task · enhancement, claude · draft
 
 ## Seen (stale-5h-reading-caps-account, 2026-12-06)
 

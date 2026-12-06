@@ -100,10 +100,10 @@
     },
     {
       "id": 2407,
-      "handle": "E2",
+      "handle": "T3",
       "slug": "area-session-daemon-domain",
       "title": "A hub daemon a narrowed area session starts runs in that session's narrow domain",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement"
       ],
@@ -112,16 +112,17 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (area-session-folders, 2026-12-05)\n\nInside an area, a task session narrows below the hub's Landlock domain to its pair (`lym area session`).\nEvery process it starts inherits that domain.\nA hub-level daemon a lym verb of that session starts on demand would then serve the whole hub from one pair's folders:\nthe creel daemon, if a session's `lym creel post` finds none running, the farm listener, if a session's gate call starts it, and a background pusher of another target.\nThe creel daemon could then reach neither other pairs nor the hub's tmux socket, so delivery to every pane would fail until the hub restarts.\n`lym loom peers` from a narrowed session also reads no other pair, and reports each as unreadable.\n\n## Idea\n\nStart such daemons through the supervisor's launcher, as the boot verb starts the tmux server, so each runs in the hub's domain whoever asks for it; or have a narrowed session refuse to start one and name the way forward.",
+      "status": "draft",
       "created": "2026-12-05T21:25:10Z",
       "revised": "2026-12-05T21:25:10Z",
       "project": "closed-area"
     },
     {
       "id": 2413,
-      "handle": "E1",
+      "handle": "T2",
       "slug": "account-reading-self-taken",
       "title": "lym takes an account usage reading itself when admission needs a fresh one",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "claude"
@@ -131,6 +132,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (stale-5h-reading-caps-account, 2026-12-06)\n\nlym reads an account's usage only from a running session's status line payload.\nAn account whose sessions have all ended keeps its last reading until a new session runs on it,\nso admission can rest on a reading hours old.\n\n## Idea\n\nlym takes an account's usage reading itself when admission needs a fresh one,\nthrough Claude's account usage endpoint with the account's own login.\nThis is a new external boundary: weigh the endpoint's stability and how the login is reached before building it.\n",
+      "status": "draft",
       "created": "2026-12-06T09:19:16Z",
       "revised": "2026-12-06T09:19:16Z",
       "triage_skip": "needs an operator call on a new external boundary: Claude usage endpoint with the account login"
