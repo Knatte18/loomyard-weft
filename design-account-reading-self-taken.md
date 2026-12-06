@@ -1,6 +1,6 @@
 # lym takes an account usage reading itself when admission needs a fresh one
 
-`account-reading-self-taken` · Task · enhancement, claude, shuttle · running · Friction-Reflect
+`account-reading-self-taken` · Task · enhancement, claude, shuttle · done
 
 ## Seen (stale-5h-reading-caps-account, 2026-12-06)
 
