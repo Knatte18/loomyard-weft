@@ -1,0 +1,21 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated with cause decision on one finding, F4: the board entry's tier1 target of 5 s was missed (after runs 11.73 s and 6.54 s, measured at a3876199d before the round's fixes).\nThe round holds no BLOCKING finding and its live gate is not red. The judge's verdict was CONTINUE for the gating design findings F1, F2 and F3,\nwhich the round's fixer has fixed (facb4502b, with F5 in 94c532233 and F6 in 8f3fa1cc0) but no review has yet checked.\nThe board entry names 5 s as a target, not a bar, and its How requires every behaviour the old tests pinned to stay covered; F1-F3 restored exactly such coverage, and the change description names the floor (the serial template build plus TestEnsure_StaleWalk).\nSo the miss is accepted as a gap within the entry's goal. The entry's measurement calls grant two runs per tier on the final commit, and the change description's after rows predate the restores,\nso the ruling leaves the fixer that re-measurement. I ruled F4 in scope and continued below the hard cap, so round 2 re-reviews the F1-F3 fixes and the fixer refreshes the measurements.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue ts-hubreconcile --in-scope F4 --why \"Arbiter ruling on F4: accept the missed 5 s tier1 target (the board entry names it a target, and its How requires every pinned behaviour kept, which F1-F3 restored); the fixer re-measures two runs per tier on the final commit, as the board entry's measurement calls grant, and replaces the after rows. Continue also re-reviews the round-1 fixes of the gating F1-F3 per the judge's CONTINUE verdict.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/ts-hubreconcile/_lym/shed/ts-hubreconcile/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/ts-hubreconcile/_lym/shed/ts-hubreconcile/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step ts-hubreconcile --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F4",
+      "call": "Accept the missed 5 s tier1 target and make no further speed cut in this task; the fixer runs `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./internal/hubreconcile -- -count=1 -v` twice for tier 0 and twice for tier 1 on the final commit, one at a time in the foreground, replaces the change description's After rows and the Slowest tier1 test row with those runs, and keeps the note that the 5 s target is not met and what its floor is.",
+      "follow_up": "A later task may move the serial hub template build in TestEnsure_WithoutANotifierOrAWorkingSeam off the parallel tests' critical path and cut TestEnsure_StaleWalk, to chase the 5 s target."
+    }
+  ]
+}
