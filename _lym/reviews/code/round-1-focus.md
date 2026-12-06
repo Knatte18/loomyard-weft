@@ -1,0 +1,15 @@
+---
+round: 1
+focus:
+  - "internal/orchcli/rolerequests.go `releasedRunSettings` and `mayStillSendMail`: does the released-task filter (kind, status, `boardengine.ParentBeam` against the worktree's beam, prime as empty beam) match which runs can mail this orch? Check the status handling against the board's real status values, including `running · ...` forms and a nil status."
+  - "internal/orchcli/rolerequests.go `profileRunSettings` and `releasedRunTurnsOn`: does the own-over-profile precedence, the default-recipe and default-profile resolution, and the `MoveRunSettings` name moves match how a run lays its settings over the worktree config? Does a profile that fails to resolve for one task drop every pointer's fallback correctly (err means all on)?"
+  - "internal/orchcli/rolerequests.go `settingAt` and `valueOn`: do they read nested `loom.code.review_ask_parent`, `loom.notify_parent_on` and the drift and discussion keys the way config resolution does, including a list naming anything versus an empty list?"
+  - "The removed `settablePerTask` path: does any hub-only refusal case it covered now leave a request pointer wrongly rendered or dropped? Is anything left unused (dead imports, helpers, doc mentions of the old behavior)?"
+  - "contracts/orchrole/orch-role.md and the new role-*.md files (role-run-calls, role-findings, role-chases, role-cold-agents, role-beams): was every rule that moved out of orch-role.md kept, unweakened, in exactly one file, and does orch-role.md still point to each moved section so an orch knows when to read it? Look for dropped rules, dangling cross-references and sections that now say the same thing twice."
+  - "contracts/orchrole/role-autonomy.md and role-intake.md: the diff cuts role-autonomy.md heavily; check that no settlement rule or the autonomy-level marker the render fills was lost or moved without its pointer."
+  - "orch-role.md `request_unpointed` condition and internal/orchengine/prompt.go: does the marker syntax match what `writeFilled` supports, is the line's wording ('that no line above names') the string the test pins, and does the line name the right file for each unpointed mail?"
+  - "Test economy: `TestReleasedRunSettings_TurnARequestOnOnlyForAReleasedTaskOfTheOrchsBeam` and the added `prompt_test.go` assertion on rendered prose. Does the new prose assertion pin static stencil text, and do the table cases duplicate each other or an existing test?"
+  - "Repository rules and doc comments: do the changed doc comments in orchrole.go, paths.go, doc.go, state.go and rolerequests.go follow the repo's constraints document, and does the diff land any doc the constraints document names for a change to the orch role or its on-demand files? Check the commit message and change description for tooling names or unsupported size claims."
+---
+
+Seeded from the decision record's Goal (render request pointers only where a hub or released task sets the key, then move the next largest rarely needed sections to on-demand files) and the one-commit diff over the review base.
