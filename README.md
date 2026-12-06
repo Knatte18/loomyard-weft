@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 16:45 UTC; every age below is as of then.
+Rendered 2026-12-06 16:46 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -90,7 +90,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Area hub boots a beam: lym s from host, Claude and ssh grants** | [`area-boot-on-lyt`](design-area-boot-on-lyt.md) | darn · solid | halted · Code-Bouncer | neve | `B [2]` | 36m<br>35m | cli, reed, claude, git, process, docs |
+| T11 | **Area hub boots a beam: lym s from host, Claude and ssh grants** | [`area-boot-on-lyt`](design-area-boot-on-lyt.md) | darn · solid | Describe | neve | `B [2]` | 36m<br>35m | cli, reed, claude, git, process, docs |
 
 ### Research (1)
 
