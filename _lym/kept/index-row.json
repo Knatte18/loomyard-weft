@@ -1,0 +1,16 @@
+{
+  "slug": "ts-boardengine",
+  "handle": "T12",
+  "title": "Fast tests for internal/boardengine",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "b1feb707ac09e180175e7018f9873cf2035525c4",
+  "landing_time": "2026-12-06T15:24:07Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
