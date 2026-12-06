@@ -1948,3 +1948,4 @@
 {"time":"2026-12-06T10:29:04.213525875Z","id":"938f0b8b0131475b","machine":"neve","actor":"ly:orch","handle":"T4","slug":"test-time-remeasure","kind":"board-write","what":"changed T4 test-time-remeasure: body","why":""}
 {"time":"2026-12-06T10:38:56.236043862Z","id":"31be3398096425db","machine":"neve","actor":"ly:DOBBY","slug":"farm-nonroot-start-probe","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-06T10:40:14.533268444Z","id":"b7a21825eb71db7f","machine":"neve","actor":"operator","handle":"T12","slug":"heddle-md-entry-once","kind":"board-write","what":"removed T12 heddle-md-entry-once","why":""}
+{"time":"2026-12-06T10:40:26.623247587Z","id":"7b782894c6464294","machine":"neve","actor":"ly:DOBBY","slug":"heddle-md-entry-once","kind":"landing","what":"heddle-md-entry-once: landed as 1e6a8c045280","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
