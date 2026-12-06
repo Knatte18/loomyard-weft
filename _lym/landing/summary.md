@@ -1,30 +1,38 @@
-# Plan a self-measuring entry's after figures as a post-landing step
+# Plan after-change figures for a self-measuring change after landing
 
-An entry that measures a `lym` verb its own change alters, such as the cost of a `lym gate test` call, cannot take its after figures inside the run that makes the change.
-The installed `lym` runs the old code until the change lands and is installed,
-and running a branch build against the live hub would make that build the hub's config writer.
-An earlier gate-cost entry was shaped without noting this, and its after measurement was dropped mid-run.
+A change that alters the code of a `lym` verb cannot measure that verb's cost after the change from inside its own branch.
+The installed `lym` still runs the old code until the change lands and is installed.
+A branch build run against the live hub would make that build the hub's config writer.
 
-## What changes
+This change adds that rule to the darn stencil fragments and to `internal/heddleengine/board-policy.md`.
+Work that measures a verb its own change alters, such as the cost of a no-test `lym gate test` call, plans only its before figures in the branch.
+The after measurement is filed as a separate follow-up item that depends on the change and runs once the landed `lym` is installed.
 
-- `internal/heddleengine/board-policy.md`, the shipped board policy that governs how entries are written, gains a rule in its Tasks section:
-  such an entry plans only its before figures in its run,
-  and its after measurement is a note of its own that depends on the entry, run once the landed `lym` is installed.
-- `contracts/stencils/darn/darn-fragment-make-change.md` and `darn-fragment-make-change-gated.md`, the writer's measurement rules, gain the matching rule:
-  when the change alters the code of the verb it measures, the writer plans no after figures,
-  says so when it asks its parent for the measurement calls,
-  files the after measurement as a note depending on the task,
-  and names that note in its change description.
+Closes #409
+
+## Changes
+
+- `contracts/stencils/darn/darn-fragment-make-change.md` and `darn-fragment-make-change-gated.md` gain a paragraph with the rule:
+  plan no after figures in the branch,
+  tell the session that spawned the work that only before figures are planned,
+  file the after measurement as a follow-up item that depends on this change,
+  and name that follow-up in the change description's design decisions.
+- Both fragments now open the measurement-approval sentence with "Before any measurement call" instead of "Before any of them".
+  The old wording pointed back at the exemption sentence and would have read as pointing at the new rule.
+- `internal/heddleengine/board-policy.md` states the same rule for whoever writes up such an item.
 
 ## Design decisions
 
-- The rule sits in both places the issue names: where entries are written, so a new entry is shaped right,
-  and where the writer reads its measurement rules, so an entry written before the rule is still flagged.
-- The writer files the after measurement as a note rather than stopping, since its before figures and its code change remain valid work.
+- The rule keys on the change altering the code of the verb it measures, with `lym gate test` as the example, not on one verb by name.
+- The paragraph is in both the plain and the gated fragment, since each carries its own copy of the measurement rules.
+- The change is prose only; no Go code or config is touched.
+  Tests read these files, so the stencil and policy text is not outside test coverage.
 
-## Verification
+## To check by hand
 
-Prose-only change to a shipped policy file and two stencils; no code or test changes.
+- Compare the added paragraph in the two fragments; the two copies are meant to word the rule the same way.
+- The tests that read these files, `contracts/stencils/markers_test.go`, `internal/heddleengine/render_test.go`
+  and `internal/loomcli/wiring_darn_test.go`, were not run for this description; run them before merging.
 
 ## Merge danger
 
