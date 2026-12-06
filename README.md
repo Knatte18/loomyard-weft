@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 17:04 UTC; every age below is as of then.
+Rendered 2026-12-06 17:05 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -84,7 +84,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Inside an area, read no Claude usage records of other hubs** | [`area-usage-other-hubs`](design-area-usage-other-hubs.md) | darn · light | Darn-Write | neve |  | 0m<br>0m | shuttle, claude |
+| T8 | **Inside an area, read no Claude usage records of other hubs** | [`area-usage-other-hubs`](design-area-usage-other-hubs.md) | darn · light | Darn-Write | neve | `B [2]` | 0m<br>0m | shuttle, claude |
 
 ### Research (1)
 
@@ -92,7 +92,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | R2 |  | **Trial the closed area on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 1h<br>1h | shed, creel, slack, farm |
 
-## [P0 Root: entries under no project](project-root.md) (4)
+## [P0 Root: entries under no project](project-root.md) (5)
 
 Owner `neve`
 
@@ -103,11 +103,12 @@ Owner `neve`
 | R1 |  | **Probe a Codex session web call before a Codex web hook** | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  | 5h<br>5h | codex, claude |
 | R3 |  | **Measure lym's tmux polling against tmux control mode events**<br>• How often lym asks tmux and reads panes, and whether a control-mode client would replace it | [`tmux-control-mode-probe`](design-tmux-control-mode-probe.md) |  | 1h<br>1h | reed, process |
 
-### Enhancements (1)
+### Enhancements (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Decision for python-real-pytest: Accept the gap — the farm round-trip test lands unrun in its committed form, inside the orch's 4-run cap, with the summary's Verification section saying so; no fixer work.** | [`python-real-pyte-ruling-cfc173`](design-python-real-pyte-ruling-cfc173.md) |  | 0m<br>0m |  |
+| E1 |  | **Decision for python-real-pytest: Accept the gap — the farm round-trip test lands unrun in its committed form, inside the orch's 4-run cap, with the summary's Verification section saying so; no fixer work.** | [`python-real-pyte-ruling-cfc173`](design-python-real-pyte-ruling-cfc173.md) |  | 1m<br>1m |  |
+| E2 |  | **Entry measuring the gate's own cost cannot take its after figures in-run** | [`gate-cost-post-landing-measure`](design-gate-cost-post-landing-measure.md) |  | 0m<br>0m | darn, gate |
 
 ### Features (1)
 
