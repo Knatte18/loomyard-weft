@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T11:38:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T11:39:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-contract-show
@@ -1192,8 +1192,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:41 settle by ly:orch: decision add: D5 stands as written, because Operator in chat, 2026-12-05, going through D1-D10.
 - 12-05 11:40 board-write by operator: replaced the decision record of T2 full-autonomy-real-rules
 - 12-05 11:40 settle by ly:orch: decision add: A stop that waits for a human is a knock-off, replacing severe halt, because Operator in chat, 2026-12-05: a stop needing a human needs its own weaving name; knock-off is the loom motion that stops the loom on its own until the weaver comes.
-- 12-05 11:38 board-write by operator: replaced the decision record of T2 full-autonomy-real-rules
-- 12-05 11:38 settle by ly:orch: decision add: D4: a piecer judges the extra round at the hard cap; the orch decides when it says no, because Operator in chat, 2026-12-05: a cold piecer decides whether the extra round is fine; only when it is not does the orch look, and only the orch's no makes it a stop for a human.
 
 ## old-layout-hub-way-forward
 
@@ -1202,6 +1200,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-06 11:39 board-write by operator: changed R1 codex-web-hook-probe: depends_on; removed T10 area-web-hook-log
 - 12-06 11:29 board-write by operator: changed T11 area-contract-show: depends_on; removed T6 area-session-fol-ruling-36c58f
 - 12-06 11:04 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `area-relay-daemo-ruling-737bd2`; notes waiting: `area-session-daemon-domain`; notes gone: none, because E4 records an arbiter ruling that accepts a gap and needs no code, so I set triage_skip on it. E2 is a single note that is not due, so it waits for a later line.
 - 12-06 11:03 board-write by operator: changed T17 python-red-first: depends_on; changed T1 go-kind-literal-reach: depends_on; removed T14 language-literal-sweep
