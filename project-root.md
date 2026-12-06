@@ -15,7 +15,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | **Measure every package's test time again, tier2 included, and rank the packages to rewrite** | [`test-time-remeasure`](design-test-time-remeasure.md) | darn · research | Darn-Write | neve | `B [2]` | 1h<br>1h | gate, testkit |
-| T9 | **Tune the raddle stencil from the splits raddle has made**<br>• raddle is not good enough alone; tune its stencil first, the review seat waits<br>• `darn: writer opus[high]` | [`raddle-stencil-tune`](design-raddle-stencil-tune.md) | darn · research | starting · Seed-IDE | neve |  | 16h<br>5m | loom, stencil |
+| T9 | **Tune the raddle stencil from the splits raddle has made**<br>• raddle is not good enough alone; tune its stencil first, the review seat waits<br>• `darn: writer opus[high]` | [`raddle-stencil-tune`](design-raddle-stencil-tune.md) | darn · research | starting · Open-IDE | neve |  | 16h<br>5m | loom, stencil |
 
 ## Research (2)
 
