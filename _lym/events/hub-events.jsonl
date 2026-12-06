@@ -2264,3 +2264,4 @@
 {"time":"2026-12-06T15:50:35.209312963Z","id":"484af0f29b907f66","machine":"neve","actor":"ly:orch","handle":"T8","slug":"planholdwrite-dead-code","kind":"board-write","what":"changed T8 planholdwrite-dead-code: released, status draft → none","why":""}
 {"time":"2026-12-06T15:50:35.978657889Z","id":"88ea6e0a0a5d945e","machine":"neve","actor":"ly:DOBBY","slug":"planholdwrite-dead-code","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-06T15:54:58.490976301Z","id":"f453c43adeb1f42b","machine":"neve","actor":"ly:orch","handle":"R2","slug":"area-trial-lyt","kind":"board-write","what":"created R2 area-trial-lyt (note)","why":""}
+{"time":"2026-12-06T15:55:48.718229251Z","id":"9f21abaa957381b0","machine":"neve","actor":"operator","kind":"board-write","what":"changed T3 ts-remeasure: depends_on; removed T13 ts-reed","why":""}

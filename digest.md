@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:54:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:55:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## R2 area-trial-lyt
@@ -1137,6 +1137,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-06 15:55 board-write by operator: changed T3 ts-remeasure: depends_on; removed T13 ts-reed
 - 12-06 15:50 board-write by operator: changed T3 ts-remeasure: depends_on; removed T8 ts-loomcli
 - 12-06 15:47 board-write by operator: changed T3 ts-remeasure: depends_on; removed T16 ts-scenario-splits
 - 12-06 15:41 board-write by operator: changed T3 ts-remeasure: depends_on; removed T14 ts-hubreconcile
