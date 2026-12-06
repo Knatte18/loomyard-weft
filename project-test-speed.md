@@ -1,6 +1,6 @@
 # P3 Fast tests: a fabricengine-style rewrite of the slowest packages and a cheaper gate call
 
-Rendered 2026-12-06 14:07 UTC; every age below is as of then.
+Rendered 2026-12-06 14:08 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`test-speed`](design-test-speed.md) · Age 1m · Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Fast tests for internal/fabriccli** | [`ts-fabriccli`](design-ts-fabriccli.md) | darn · solid | starting · Seed-Child | neve |  | 1m<br>1m | fabric |
+| T9 | **Fast tests for internal/fabriccli** | [`ts-fabriccli`](design-ts-fabriccli.md) | darn · solid | starting · Seed-IDE | neve |  | 1m<br>1m | fabric |
 
 ## Ready (8)
 

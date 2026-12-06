@@ -1,6 +1,6 @@
 # Fast tests for internal/fabriccli
 
-`ts-fabriccli` · Task · enhancement, fabric · starting · Seed-Child
+`ts-fabriccli` · Task · enhancement, fabric · starting · Seed-IDE
 
 ## Package
 
