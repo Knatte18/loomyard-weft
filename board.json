@@ -234,6 +234,29 @@
       "body": "The arbiter of run raddle-proposal-checks ruled finding F1 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Keep the cost_line escape in depends-missing (choice one). It lets the stencil's existing leave-the-edge-out allowance reach the check.\n",
       "created": "2026-12-06T13:29:20Z",
       "revised": "2026-12-06T13:29:20Z"
+    },
+    {
+      "id": 2428,
+      "handle": "T1",
+      "slug": "autonomy-module",
+      "title": "Full autonomy as a dobby-driven module that acts, spawns cold agents or mails the orch",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "dobby",
+        "orch",
+        "arbiter",
+        "creel"
+      ],
+      "issues": [],
+      "recipe": "motif",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (operator and orch, 2026-12-06)\n\n- Full autonomy lives mostly in the orch's prompt: `role-autonomy.md` holds instructions that apply only at `full`.\n  An orch started below full never gets them, and an orch raised to full while it runs does not get them injected,\n  so the orch's behaviour at full depends on when it started.\n- In one afternoon at full the orch still took calls that are mechanical or need no orch:\n  removing a ruling note after its run landed, removing a duplicate ruling note, promoting and releasing an upkeep bug note,\n  settling a budget or hard-cap escalation the arbiter may not settle at full (by flipping the worktree's autonomy to `halts` and back),\n  granting a research run's measurement calls, answering a writer's question about how to run its trial,\n  and recording `No test seam` for a dead-code removal.\n  The tidy agent asks the orch to remove notes, since it may not remove one itself.\n\n## Idea (operator, 2026-12-06)\n\n- Full autonomy is a Go module of its own, driven by the dobby, that reads what it needs itself.\n  For each thing to be done it either:\n  1. does it itself when the step is mechanical,\n  2. spawns a dedicated cold agent for it, or\n  3. has the orch do it, by creel mail.\n- The orch then behaves the same at every autonomy level.\n  `role-autonomy.md` goes away.\n  In its place the orch's prompt always carries one short rule:\n  mail from the autonomy module's sender (such as `ly:AUTONOMY`) comes from the autonomy module, and the orch does as it says.\n",
+      "status": "draft",
+      "created": "2026-12-06T13:46:22Z",
+      "revised": "2026-12-06T13:46:22Z"
     }
   ],
   "prime_owner": "neve",
