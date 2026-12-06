@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-06 13:19 UTC; every age below is as of then.
+Rendered 2026-12-06 13:20 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Mechanical checks on a raddle proposal before Raddle-File** | [`raddle-proposal-checks`](design-raddle-proposal-checks.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 14m<br>14m | loom, board |
+| T1 | **Mechanical checks on a raddle proposal before Raddle-File** | [`raddle-proposal-checks`](design-raddle-proposal-checks.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 15m<br>15m | loom, board |
 
 ## Research (2)
 
@@ -28,8 +28,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **lym takes an account usage reading itself when admission needs a fresh one** | [`account-reading-self-taken`](design-account-reading-self-taken.md) |  | 4h<br>4h | claude |
-| E3 |  | **Decision for python-gate-plans: Accept the gap: no recorded JUnit file covers junitNamesTest's class, parametrized-id and other-module matching in this task, since recording one needs a real pytest run that lym sessions refuse.** | [`python-gate-plan-ruling-cf51e3`](design-python-gate-plan-ruling-cf51e3.md) |  | 9m<br>9m |  |
-| E4 |  | **Decision for python-gate-plans: Accept the gap: no recorded JUnit file covers junitNamesTest's class, parametrized-id and other-module matching in this task, since recording one needs a real pytest run that lym sessions refuse.** | [`python-gate-plan-ruling-eeb86c`](design-python-gate-plan-ruling-eeb86c.md) |  | 0m<br>0m |  |
+| E3 |  | **Decision for python-gate-plans: Accept the gap: no recorded JUnit file covers junitNamesTest's class, parametrized-id and other-module matching in this task, since recording one needs a real pytest run that lym sessions refuse.** | [`python-gate-plan-ruling-cf51e3`](design-python-gate-plan-ruling-cf51e3.md) |  | 11m<br>11m |  |
+| E4 |  | **Decision for python-gate-plans: Accept the gap: no recorded JUnit file covers junitNamesTest's class, parametrized-id and other-module matching in this task, since recording one needs a real pytest run that lym sessions refuse.** | [`python-gate-plan-ruling-eeb86c`](design-python-gate-plan-ruling-eeb86c.md) |  | 1m<br>1m |  |
 
 ## Features (1)
 
