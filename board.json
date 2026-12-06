@@ -276,23 +276,6 @@
       "project": "python"
     },
     {
-      "id": 2449,
-      "handle": "E1",
-      "slug": "ts-loomcli-ruling-aea04b",
-      "title": "Decision for ts-loomcli: Accept the measured after-figures (tier1 30.9 s and 49.3 s, tier2 53.2 s and 47.6 s) as the task's result. The missed 15 s tier1 and 30 s tier2 targets are an accepted gap and leave the fixer no work.",
-      "kind": "note",
-      "labels": [
-        "enhancement"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The arbiter of run ts-loomcli ruled finding F7 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Accept the measured after-figures (tier1 30.9 s and 49.3 s, tier2 53.2 s and 47.6 s) as the task's result. The missed 15 s tier1 and 30 s tier2 targets are an accepted gap and leave the fixer no work.\n\nFollow-up, which the run does not wait on: File the remaining internal/loomcli tier1 and tier2 speed work toward 15 s and 30 s as a board note for a new task. Tier1 still copies one hub per flow, and the sequential flows are now the longest tests.\n",
-      "created": "2026-12-06T15:21:30Z",
-      "revised": "2026-12-06T15:21:30Z"
-    },
-    {
       "id": 2450,
       "handle": "T3",
       "slug": "ts-remeasure",
@@ -317,23 +300,6 @@
       "released": "2026-12-06T15:23:22Z",
       "profile": "research",
       "project": "test-speed"
-    },
-    {
-      "id": 2451,
-      "handle": "E2",
-      "slug": "ts-hubreconcile-ruling-4da8d0",
-      "title": "Decision for ts-hubreconcile: Accept the missed 5 s tier1 target and make no further speed cut in this task; the fixer runs `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./internal/hubreconcile -- -count=1 -v` twice for tier 0 and twice for tier 1 on the final commit, one at a time in the foreground, replaces the change description's After rows and the Slowest tier1 test row with those runs, and keeps the note that the 5 s target is not met and what its floor is.",
-      "kind": "note",
-      "labels": [
-        "enhancement"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The arbiter of run ts-hubreconcile ruled finding F4 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Accept the missed 5 s tier1 target and make no further speed cut in this task; the fixer runs `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./internal/hubreconcile -- -count=1 -v` twice for tier 0 and twice for tier 1 on the final commit, one at a time in the foreground, replaces the change description's After rows and the Slowest tier1 test row with those runs, and keeps the note that the 5 s target is not met and what its floor is.\n\nFollow-up, which the run does not wait on: A later task may move the serial hub template build in TestEnsure_WithoutANotifierOrAWorkingSeam off the parallel tests' critical path and cut TestEnsure_StaleWalk, to chase the 5 s target.\n",
-      "created": "2026-12-06T15:25:33Z",
-      "revised": "2026-12-06T15:25:33Z"
     },
     {
       "id": 2452,
