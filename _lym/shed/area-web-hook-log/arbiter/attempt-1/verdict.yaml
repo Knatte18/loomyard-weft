@@ -1,0 +1,35 @@
+verdict: hand-on
+reason: |-
+  Code-Review round 1 stopped with cause budget. Every input was read and the live gate is green.
+  The one open BLOCKING ledger entry, codex-sessions-no-web-hook, tracks review finding F1
+  (Codex sessions get no web hook, against PATTERN-engine-parity). The round's fixer report defers F1:
+  nothing it read shows whether a Codex session launched by lym has a web search tool, what that tool
+  is called, or whether Codex's PreToolUse hooks fire on it. The budget rules say: when every open
+  BLOCKING entry is deferred and the accept is closed, hand on. The accept is closed for an arbiter
+  at autonomy full, so I hand on.
+  I record no ruling and no decision. The task's scope closed at the first Code-Review round, so
+  `lym loom decision add` would refuse. A ruling that accepts the gap leaves no fixer work over an
+  open BLOCKING finding, so its accept would be held. A ruling that puts F1 in scope depends on
+  probing a real Codex session's web call and hook input. No run agent showed it could do that
+  probe, and a hook built on a guessed tool name would log nothing while claiming parity.
+  F2 through F7 are fixed in commits 8e7043a3f, c10da6aaf, 7fcde84e6 and 07807fadc. The change
+  description now gives the blast radius as hub. It also states the Claude-only decision and says
+  plainly that the Codex side is unconfirmed (_lym/landing/summary.md lines 55-56,
+  docs/overview.md:801).
+verbs: []
+question: |-
+  Code-Review round 1 of area-web-hook-log is waiting on you. The review budget is spent and one
+  BLOCKING finding is still open. That finding is F1, ledger key codex-sessions-no-web-hook: Codex
+  sessions get no web hook, against PATTERN-engine-parity. The fixer deferred it because no source
+  shows a Codex web tool that Codex's hooks can see. The live gate is green, F2 to F7 are fixed, and
+  the accept is closed to the arbiter at full. Which way?
+  (1) Recommended: accept the Claude-only gap with `lym loom circling accept area-web-hook-log`,
+  then `lym loom resume`, and file a follow-up board task that probes a real Codex session's web
+  call and hook input before building a Codex hook and a WebLookupParser for Codex. Reasons: the
+  entry's title, Idea and Probed sections, and its `claude` label, all describe Claude's WebSearch
+  and WebFetch. The change description already states the gap as unconfirmed. A Codex hook built
+  without the probe would log nothing.
+  (2) Rule F1 in scope and continue with `lym loom circling continue area-web-hook-log --in-scope F1`.
+  Choose this only if a run agent can launch a Codex session and capture its web call's hook input.
+  The fixer could not establish that, so the next round would probably defer F1 again and stop at
+  stalemate.
