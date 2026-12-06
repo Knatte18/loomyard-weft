@@ -11,5 +11,6 @@
       "title": "Correctness passes granted",
       "digest": "1ed2a61dc3aa674bda958f68965885d0f2775db5eb0448b5868674d626dc5ae6"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
