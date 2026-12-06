@@ -1,0 +1,21 @@
+{
+  "verdict": "resume",
+  "reason": "Review escalation, cause decision, round 1, with no BLOCKING finding open, no refusal and a live gate that is not red.\nThe one decision finding, F1 (relay-caller-level-test-missing), asks whether to accept the missing caller-level test or build a seam for it.\nI checked the code. The three callers (orchcli relayStarter, fabriccli StartRelay, beamcli ensureSlackRelay) reach the in-area branch only through slackengine's productionStarter.\nThat starter decides \"inside an area\" with areaengine.HostProc().Self(), the real host check, and starts the relay by asking the area's real supervisor. No seam lets a caller's test run as inside an area.\nBuilding that seam would add production test hooks beyond the board entry's goal.\nThe risk the test would guard against, a caller that drops the daemon start, is already covered: startCreel is a required argument of EnsureRelay and EnsureRelayWhileAway, and the diff shows all three callers passing a closure that calls creelcli.StartHubDaemon on their own location.\nTestEnsureRelay's inside-an-area rows test the shared starter, so they stand in for the caller test.\nThe No test seam entry was attempted with lym loom decision add. It refused because the scope is closed (\"the run stands at Code-Bouncer, at or past its first Code-Review round, where the task's scope is closed and no decision enters the record\"), which the closed-scope rules expect for a task that is not a bug entry. The ruling below records the call instead.\nF2 (LOW, design) was fixed by the round's fixer in e169bce02, 23a89d452 and cfcbd7937.\nThe round was accepted.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom decision add area-relay-daemon-start --by arbiter --title \"No test seam\" --decision … --rationale … (refused: task scope closed)",
+    "lym loom circling accept area-relay-daemon-start --why \"Arbiter ruling on F1 (relay-caller-level-test-missing): accept the gap. …\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/area-relay-daemon-start/_lym/shed/area-relay-daemon-start/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/area-relay-daemon-start/_lym/shed/area-relay-daemon-start/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step area-relay-daemon-start --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Accept the gap. No seam lets a caller's test run as inside an area, every caller passes the required startCreel argument, and TestEnsureRelay's inside-an-area starter rows stand in for the caller-level test."
+    }
+  ]
+}

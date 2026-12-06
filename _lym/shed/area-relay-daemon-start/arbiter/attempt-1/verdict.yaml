@@ -1,0 +1,21 @@
+verdict: resume
+reason: |-
+  Review escalation, cause decision, round 1, with no BLOCKING finding open, no refusal and a live gate that is not red.
+  The one decision finding, F1 (relay-caller-level-test-missing), asks whether to accept the missing caller-level test or build a seam for it.
+  I checked the code. The three callers (orchcli relayStarter, fabriccli StartRelay, beamcli ensureSlackRelay) reach the in-area branch only through slackengine's productionStarter.
+  That starter decides "inside an area" with areaengine.HostProc().Self(), the real host check, and starts the relay by asking the area's real supervisor. No seam lets a caller's test run as inside an area.
+  Building that seam would add production test hooks beyond the board entry's goal.
+  The risk the test would guard against, a caller that drops the daemon start, is already covered: startCreel is a required argument of EnsureRelay and EnsureRelayWhileAway, and the diff shows all three callers passing a closure that calls creelcli.StartHubDaemon on their own location.
+  TestEnsureRelay's inside-an-area rows test the shared starter, so they stand in for the caller test.
+  The No test seam entry was attempted with lym loom decision add. It refused because the scope is closed ("the run stands at Code-Bouncer, at or past its first Code-Review round, where the task's scope is closed and no decision enters the record"), which the closed-scope rules expect for a task that is not a bug entry. The ruling below records the call instead.
+  F2 (LOW, design) was fixed by the round's fixer in e169bce02, 23a89d452 and cfcbd7937.
+  The round was accepted.
+verbs:
+  - |-
+    lym loom decision add area-relay-daemon-start --by arbiter --title "No test seam" --decision … --rationale … (refused: task scope closed)
+  - |-
+    lym loom circling accept area-relay-daemon-start --why "Arbiter ruling on F1 (relay-caller-level-test-missing): accept the gap. …"
+rulings:
+  - finding: F1
+    call: |-
+      Accept the gap. No seam lets a caller's test run as inside an area, every caller passes the required startCreel argument, and TestEnsureRelay's inside-an-area starter rows stand in for the caller-level test.
