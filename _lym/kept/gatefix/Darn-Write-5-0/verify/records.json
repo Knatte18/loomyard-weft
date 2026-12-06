@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "3fc210efdcd2978ebad40d8a13bf455d",
+    "sessionId": "08e9684e-e0f2-41a7-938d-3a246cc2da18",
+    "engine": "claude",
+    "spawnedAt": "2026-12-06T18:21:15Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/arbiter-rulings-off-board/.lym/shuttle/26aa5324f2fdfbd77ff70420258b5bff",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/arbiter-rulings-off-board/.lym/shuttle/26aa5324f2fdfbd77ff70420258b5bff/events.jsonl",
+    "eventsOffset": 2151,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/arbiter-rulings-off-board/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/arbiter-rulings-off-board/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-06T18:23:03Z",
+    "verdict": "passed"
+  }
+]
