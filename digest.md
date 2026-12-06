@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T09:15:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T09:19:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## stale-5h-reading-caps-account
 
+- 12-06 09:19 settle by ly:orch: decision add: A reset five-hour window lifts the fallback cap; lym takes no reading itself, because The forecast already reads a reset window as 0% used with its whole length left, so the cap guards nothing once the window has reset. A reading taken by lym needs a new call to Claude's usage endpoint with the account's login, a new external boundary that this bug fix does not need once (a) holds.
 - 12-06 09:15 run-start by ly:DOBBY: started the run's first pass
 - 12-06 09:15 board-write by ly:orch: changed T3 stale-5h-reading-caps-account: released
 - 12-06 09:15 run-start by ly:DOBBY: started the run's first pass
