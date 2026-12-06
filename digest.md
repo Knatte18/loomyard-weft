@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:05:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:05:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-beamcli
@@ -1044,11 +1044,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 15:44 landing by ly:DOBBY: describe-undo-gate-test: landed as 1ea65bffea81
 - 12-05 15:44 board-write by operator: removed T6 describe-undo-gate-test
 - 12-05 15:18 run-start by ly:DOBBY: started the run's first pass
-- 12-05 15:05 board-write by ly:orch: changed T6 describe-undo-gate-test: released, status draft → none
-- 12-05 15:05 board-write by ly:orch: changed T6 describe-undo-gate-test: profile none → light
-- 12-05 15:05 board-write by ly:orch: changed T6 describe-undo-gate-test: handle E1 → T6, kind note → task, status none → draft
-- 12-05 15:05 board-write by ly:orch: changed E1 describe-undo-gate-test: body, labels, title
-- 12-05 15:05 board-write by ly:orch: renamed finalize-uncommi-ruling-80cab0 to describe-undo-gate-test
 
 ## E3 full-piecer-ruling-3cea67
 
@@ -1077,6 +1072,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-06 15:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `orch-resume-carryover`, `ts-beamcli-ruling-8ce21e`, `ts-battencli-ruling-294d31`; notes gone: none, because Each note falls in its own package group (shuttleengine/orchcli, beamcli, battencli) and none is marked due, so no group reaches two notes or a due note; all three wait for a later line. E1 and E2 read as arbiter rulings for runs that are still going; the orch may want to check they belong in triage at all.
 - 12-06 14:34 board-write by operator: changed T17 gate-call-fixed-cost: depends_on; removed T3 area-session-daemon-domain
 - 12-06 14:26 board-write by operator: changed T17 gate-call-fixed-cost: depends_on; removed T6 farm-start-sends-build
 - 12-06 14:16 board-write by operator: changed T17 gate-call-fixed-cost: depends_on; removed T4 farm-setup-no-logon-task
