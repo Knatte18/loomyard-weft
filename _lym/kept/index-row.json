@@ -1,0 +1,18 @@
+{
+  "slug": "language-literal-sweep",
+  "handle": "T14",
+  "title": "The literal scan exempts only code that runs on lym alone; the rest reads the language table",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "32eb35a4b91fc5fa824c112675d6ff301002c1ef",
+  "landing_time": "2026-12-06T11:01:29Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
