@@ -34,4 +34,13 @@ two runs per tier the package has on the base before any edit, a correctness pas
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - deferred-push-shell-branches-undriven (class design, severity MEDIUM, open in rounds 1)
+  - ended-runs-reconcile-drops-base-assertions (class design, severity MEDIUM, open in rounds 1)
+  - refused-hold-write-origin-untouched-untested (class design, severity MEDIUM, open in rounds 1)
+  - study-edits-name-another-task (class scope, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
