@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:50:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:54:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R2 area-trial-lyt
+
+- 12-06 15:54 board-write by ly:orch: created R2 area-trial-lyt (note)
 
 ## planholdwrite-dead-code
 
@@ -1050,7 +1054,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:07 board-write by ly:orch: changed T6 piecer-context-cap: released, status draft → none
 - 12-05 16:07 board-write by ly:orch: changed T6 piecer-context-cap: profile none → light
 - 12-05 16:07 board-write by ly:orch: changed T6 piecer-context-cap: handle E2 → T6, kind note → task, status none → draft
-- 12-05 15:53 board-write by ly:orch: changed E2 piecer-context-cap: body; merged E3 full-piecer-ruling-3cea67 into piecer-context-cap
 
 ## E1 gateslot-kwinpla-ruling-207d86
 
@@ -1085,7 +1088,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:07 board-write by ly:orch: changed T10 area-window-placement-off: released, status draft → none
 - 12-05 16:07 board-write by ly:orch: changed T10 area-window-placement-off: profile none → light
 - 12-05 16:07 board-write by ly:orch: changed T10 area-window-placement-off: handle B1 → T10, kind note → task, status none → draft
-- 12-05 15:53 board-write by ly:orch: created B1 area-window-placement-off (note)
 
 ## areacli-testarea-landing-flake
 
