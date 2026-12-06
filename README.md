@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 19:39 UTC; every age below is as of then.
+Rendered 2026-12-06 19:40 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -56,7 +56,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Fast tests for the non-farm decisions of internal/gatecli**<br>• Second half of ts-gatecli: non-farm decisions to I/O-free tier0 rows, corrupt-token refusals back | [`ts-gatecli-nonfarm`](design-ts-gatecli-nonfarm.md) | darn · solid | Describe | neve | `B [2]` | 1h<br>1h | gate, testkit |
+| T2 | **Fast tests for the non-farm decisions of internal/gatecli**<br>• Second half of ts-gatecli: non-farm decisions to I/O-free tier0 rows, corrupt-token refusals back | [`ts-gatecli-nonfarm`](design-ts-gatecli-nonfarm.md) | darn · solid | PR-Review | neve | `B [2]` | 1h<br>1h | gate, testkit |
 
 ### Layer A (1)
 
@@ -89,7 +89,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Decision for arbiter-rulings-off-board: The narrow reading stands. The operator decision's clause covers closed-scope calls only, so the parent's pre-record decisions, made before any decision record exists, keep their Decision-for board notes, and the code stays as it is.** | [`arbiter-rulings-ruling-58a2e6`](design-arbiter-rulings-ruling-58a2e6.md) |  | 57m<br>57m |  |
+| E2 |  | **Decision for arbiter-rulings-off-board: The narrow reading stands. The operator decision's clause covers closed-scope calls only, so the parent's pre-record decisions, made before any decision record exists, keep their Decision-for board notes, and the code stays as it is.** | [`arbiter-rulings-ruling-58a2e6`](design-arbiter-rulings-ruling-58a2e6.md) |  | 58m<br>58m |  |
 
 ### Features (1)
 
