@@ -2367,3 +2367,4 @@
 {"time":"2026-12-06T18:05:09.203548536Z","id":"7909f2db90ee69c3","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 6 batched events to the orch: ce314e0041466df0, 881c37a19222ea95, 42b4c87f18897528, c73aad299c947334, 7852d62fa1165a15, c4f81e54d320935a","why":""}
 {"time":"2026-12-06T18:05:16.57427686Z","id":"7a3e056debada769","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #411","why":""}
 {"time":"2026-12-06T18:05:28.53735136Z","id":"d2317f3eaec53e95","machine":"neve","actor":"ly:intake","handle":"B1","slug":"darn-write-no-test-tier","kind":"intake-import","what":"imported issue #411 as note B1 darn-write-no-test-tier","why":""}
+{"time":"2026-12-06T18:06:02.311615946Z","id":"5977f2b8e9d72ef9","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the intake item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
