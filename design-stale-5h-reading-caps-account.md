@@ -1,6 +1,6 @@
 # A stale 5-hour reading after its window reset caps an account at two sessions
 
-`stale-5h-reading-caps-account` · Task · bug, claude, batten · running · Code-Bouncer
+`stale-5h-reading-caps-account` · Task · bug, claude, batten · halted · Code-Bouncer
 
 Imported from [issue #403](https://github.com/Knatte18/loomyard/issues/403).
 
