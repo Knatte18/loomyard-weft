@@ -1,14 +1,14 @@
 {
-  "current_producer": "Finalize",
-  "state": "blocked",
-  "error": "landing stop: landing gate's only failures are test packages over their time budget: github.com/Knatte18/loomyard/internal/loomcli, after merging parent branch \"main\", so no rerun or fixer runs; output: /home/knatte/Code/loomyard-LYMHUB/language-literal-sweep/.lym/verify/verify-8.log; way forward: send the run back to cut each named package's tests to a few broad ones under PATTERN-test-speed, then resume it; the budget finding in the output names each package's measured times, budget and slowest tests",
-  "halt_kind": "budget-only",
-  "pending_by": "shed",
+  "current_producer": "Darn-Write",
+  "state": "paused",
+  "error": "",
+  "entered_row": "Darn-Write",
   "pause_requested": false,
+  "pause_reason": "goto to Darn-Write by orch",
   "activity": {
-    "now": "Finalize",
-    "last": "Finalize → stuck",
-    "wait": "landing stop: landing gate's only failures are test packages over their time budget: github.com/Knatte18/loomyard/internal/loomcli, after merging parent branch \"main\", so no rerun or fixer runs; output: /home/knatte/Code/loomyard-LYMHUB/language-literal-sweep/.lym/verify/verify-8.log; way forward: send the run back to cut each named package's tests to a few broad ones under PATTERN-test-speed, then resume it; the budget finding in the output names each package's measured times, budget and slowest tests"
+    "now": "Darn-Write",
+    "last": "Darn-Write → goto",
+    "wait": ""
   },
   "history": [
     {
@@ -255,6 +255,13 @@
       "settle": "orch",
       "halts_at_row": 2,
       "halt": "Finalize/20261206T094456.660572649Z-3"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "goto",
+      "output": "",
+      "at": "2026-12-06T09:45:37Z",
+      "by": "orch"
     }
   ],
   "product": {
