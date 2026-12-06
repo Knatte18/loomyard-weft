@@ -1,0 +1,2755 @@
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index 58a1922de..2a63a8f05 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -229,7 +229,8 @@ An operator decision made in chat is recorded in the same turn:
+   Never set or lift `parked` without the operator's word.
+ - On a task a run holds, record it with `lym loom decision add <slug> --by parent`;
+   the board's run lock means a held task's entry is never edited.
+-  Once that task's scope is closed, it is a board note for a new task instead.
++  Once that task's scope is closed, a call on how the run goes on is a ruling, recorded with `lym loom decision rule <slug> --by parent`,
++  and only work the run does not do is a board note, in the task's project.
+   - Several decisions taken together go in one call with `--from <file>`, a JSON array of entries,
+     so they land in one commit and one notice.
+   - Once the plan is approved, also pass `--amends-plan`.
+diff --git a/contracts/orchrole/role-autonomy.md b/contracts/orchrole/role-autonomy.md
+index cae68b089..3d50fb422 100644
+--- a/contracts/orchrole/role-autonomy.md
++++ b/contracts/orchrole/role-autonomy.md
+@@ -57,7 +57,8 @@ For the steps you take for your own worktree, such as `[beam drained]`, read you
+ 
+ - Settle every halt and run-level call yourself, as the table's rows give it to you.
+ - Settle a design choice the board entry leaves open with `lym loom decision add <slug> --by parent`.
+-  Once the task's scope is closed at Code-Review, file the choice as a board note for a new task with `lym board upsert` and kind note instead,
++  Once the task's scope is closed at Code-Review, record the choice as a ruling with `lym loom decision rule <slug> --by parent` instead,
++  file only work the run does not do as a board note in the task's project,
+   and at a Code-Review decision escalation rule what the record already asks for with `lym loom circling continue <slug> --in-scope <finding-id>`.
+ - Resume a halted run on your own judgment, without waiting for the operator's word.
+   A run held as Holding a run says is the exception.
+diff --git a/contracts/orchrole/role-code-review.md b/contracts/orchrole/role-code-review.md
+index 4d1456ab3..7c5152c68 100644
+--- a/contracts/orchrole/role-code-review.md
++++ b/contracts/orchrole/role-code-review.md
+@@ -15,7 +15,8 @@ The fork may run one writing verb, the answer verb, for the slug the request nam
+ `lym loom parent-review answer <slug> --ask <n>`, with the request's ask number, and `--satisfied` or `--findings-file <path>`.
+ The task's scope is closed at Code-Review, so the fork names a call beyond the record in its report.
+ A `bug` entry's `No test seam` or `No bug fixed` entry is still recorded with `lym loom decision add <slug> --by parent`;
+-file every other call as a board note, since the verb refuses it.
++record every other call as a ruling with `lym loom decision rule <slug> --by parent`, since `add` refuses it,
++and file only work the run does not do as a board note in the task's project.
+ 
+ The findings file is YAML holding a `findings` list, written under `.scratch/`.
+ Each item has a `change`, naming what to change and where,
+diff --git a/contracts/orchrole/role-landing-halts.md b/contracts/orchrole/role-landing-halts.md
+index 2187af356..45da89edb 100644
+--- a/contracts/orchrole/role-landing-halts.md
++++ b/contracts/orchrole/role-landing-halts.md
+@@ -26,7 +26,8 @@ Never answer one with a goto to Plan-Bouncer, since the plan does not change.
+   Read the commits and decide what the run needs.
+   Record it with `lym loom decision add <slug> --by parent`, then run `lym loom resume` in the task worktree.
+   Once the task's scope is closed, as for a Parent-Align stop after a Code-Review round has run, the record takes no decision:
+-  file the call as a board note for a new task with `lym board upsert` and kind note, then resume.
++  record the call as a ruling with `lym loom decision rule <slug> --by parent`,
++  file only work the run does not do as a board note in the task's project, then resume.
+   A Finalize stop is outside the closed span and still records the call.
+ - **An undecodable attempt record:** remove that record by the path the reason names.
+   That grants the entry a fresh cap.
+@@ -38,7 +39,7 @@ Never answer one with a goto to Plan-Bouncer, since the plan does not change.
+   This holds on a tapestry, arras, darn or sampler run.
+   The arbiter judges it first, so it reaches you only as the arbiter's hand-on.
+   Record the deciding decision with `lym loom decision add`, then `lym loom resume`.
+-  Once the task's scope is closed, as for a Parent-Align stop, file the call as a board note instead,
++  Once the task's scope is closed, as for a Parent-Align stop, record the call as a ruling with `lym loom decision rule <slug> --by parent` instead,
+   have the conflict settled on the task branch so the record's decisions hold, then resume.
+ - **A beam** has no Parent-Align, and its Finalize merges the beam's pull request on GitHub.
+   It halts when GitHub refuses:
+diff --git a/contracts/orchrole/role-run-calls.md b/contracts/orchrole/role-run-calls.md
+index df99ec96a..fc69ecf26 100644
+--- a/contracts/orchrole/role-run-calls.md
++++ b/contracts/orchrole/role-run-calls.md
+@@ -11,8 +11,8 @@ and its stop report carries the arbiter's verdict path and question:
+ read the verdict first and act on its question instead of re-deriving the stop.
+ A review escalation that the arbiter settled itself records its calls with `--by arbiter`.
+ It arrives as one line naming the run and the verdict file; the settle itself needs no action.
+-Such a settle may also file `Decision for <slug>:` board notes that name the arbiter as the one who ruled,
+-which you read in the report and may act on.
++Such a settle may also record rulings in the `## Rulings` section of the run's decision record, naming the arbiter as the one who ruled,
++and file a ruling's follow-up work as a board note in the task's project, which you read in the report and may act on.
+ 
+ You settle every run-level call yourself and record it with `lym loom decision add <slug> --by parent`.
+ A run-level call decides how a run goes on within its board entry's scope:
+@@ -33,10 +33,13 @@ and a run sent back to its writer after that round stays closed.
+ The one call those verbs still take there is an `add` on a `bug` entry,
+ titled `No test seam` or `No bug fixed` and changing nothing else:
+ it records why the red-first check does not apply, so it changes no scope.
+-A call that comes up there is a board note for a new task, filed with `lym board upsert` and kind note, never a change to this task.
++A call on how the run goes on that comes up there is a ruling, recorded with `lym loom decision rule <slug> --by parent`:
++the run's agents and reviewers read it in the record's `## Rulings` section, it changes no scope, and no `Decision for <slug>:` note records it.
++Work the run does not do is a board note in the task's project, filed with `lym board upsert` and kind note,
++titled by the work and with the module labels of what it changes, never a change to this task.
+ Finalize's fixes to a merge or test failure stay outside the line, and their escalations still take `lym loom decision add`.
+ Feedback the operator gives after the scope closes, on the pull request or elsewhere,
+-is a board note for a new task like any other late call.
++is a board note in the task's project like any other late work.
+ 
+ The arbiter's own hand-on, cause `decision`, cause `stalemate` and a review loop out of rounds settle the same way,
+ as does a design call:
+@@ -45,7 +48,8 @@ take the verb the escalation brief or the case names,
+ then run `lym loom resume` in the task worktree, since a circling verb only records and a goto leaves the run paused.
+ At Code-Review, where the scope is closed, rule each finding the board entry and the record already ask for in scope
+ with `lym loom circling continue <slug> --in-scope <finding-id>`, so the next round's fixer takes it,
+-and file every other call as a board note before you accept.
++and record every other call as a ruling with `lym loom decision rule <slug> --by parent` before you accept,
++filing only work the run does not do as a board note in the task's project.
+ 
+ - **The arbiter's own hand-on:** a review escalation whose stop report names an arbiter attempt.
+   Its `envelope.json` sits in the attempt directory beside the verdict file,
+@@ -88,7 +92,7 @@ and file every other call as a board note before you accept.
+   A release never stops a run:
+   it takes the lock again at its next lock-taking row and merges the moved parent at its next Finalize.
+ - **A design call the child cannot make**, in an escalation that is not a review escalation:
+-  decide and record it, or, once the task's scope is closed, file it as a board note.
++  decide and record it, or, once the task's scope is closed, record it as a ruling with `lym loom decision rule <slug> --by parent`.
+   One that amends the approved plan follows Fixing a run below.
+ - **An escalation naming a peer run:** classify each as a hand-on or a fault first, and investigate a fault as a stop.
+   Two runs with related work never talk to each other; you align them.
+diff --git a/contracts/specs/loom-discussion-spec.md b/contracts/specs/loom-discussion-spec.md
+index b7fcfeb80..aae073277 100644
+--- a/contracts/specs/loom-discussion-spec.md
++++ b/contracts/specs/loom-discussion-spec.md
+@@ -21,6 +21,7 @@ It carries these H2 sections, in this exact order, and no others besides the opt
+    placed after `## Acceptance criteria` and before `## Notes for the plan writer`)
+ 9. `## Notes for the plan writer` (optional — design hints for the plan writer, never a completeness requirement;
+    a hint may name the symbol it is about)
++10. `## Rulings` (optional — the calls made on the run once its task's scope closed; written only by Go, last in the record)
+ 
+ No frontmatter: no `format:` field, no `approved:` field.
+ 
+@@ -164,6 +165,13 @@ is lifted the same way by the parent's added entry whose title opens `No bug fix
+   that record is folded with `lym board upsert --record-file`.
+ - `<!-- lym:carry-over … -->` blocks under `## Open risks` are written only by Go.
+   A writer never authors, edits or removes one.
++- The `## Rulings` section and its `<!-- lym:ruling … -->` blocks are written only by Go:
++  by the arbiter call for each ruling its resume carries, and by `lym loom decision rule` for the parent's own.
++  A ruling is a call on how the run goes on once its task's scope closed, such as keeping a change or accepting a gap.
++  It sets no scope and settles no point the record's decisions leave open;
++  the run's agents and reviewers read it as how a review segment closed.
++  Work a ruling leaves outside the run is a board note in the task's project, which the block names.
++  A writer never authors, edits or removes a block, and the landing message lists every ruling.
+ 
+ ## The support log
+ 
+diff --git a/contracts/specs/loom-final-summary-spec.md b/contracts/specs/loom-final-summary-spec.md
+index 1fd5bc75e..1312ecfcf 100644
+--- a/contracts/specs/loom-final-summary-spec.md
++++ b/contracts/specs/loom-final-summary-spec.md
+@@ -52,7 +52,7 @@ a door other than those two words, and a blast radius other than one word.
+ 
+ The same checks refuse each line of the artifact that a `landing.describe_forbidden_terms` pattern matches, naming the line's number and the matched text.
+ The patterns name the tooling that wrote the change, which a reader of the repository never sees.
+-The credit block and the regression check are appended after the artifact, so the check never reads them.
++The credit block, the regression check and the rulings are appended after the artifact, so the check never reads them.
+ A hub whose repository owns those names sets the key to `[]`.
+ Neither `Publish` nor `Finalize` runs this check.
+ 
+@@ -79,7 +79,10 @@ Both consumers append the task's regression check, when the task has one, after
+ It is a `## Regression check` section that `internal/driftengine` renders from the task's Drift records.
+ The artifact never holds that section itself,
+ so it reaches the pull request and the landing commit whichever producer wrote the artifact last.
+-`Finalize` also appends, after the regression check, a `## Flaky test failures` section to its landing commit and its GitHub merge.
++After the regression check both consumers append the run's rulings, when it received any:
++a `## Rulings` section listing each ruling block of the decision record's `## Rulings` section, which `internal/loomcli` renders.
++The landing so keeps every call made on the run once its scope closed.
++`Finalize` also appends, after those sections, a `## Flaky test failures` section to its landing commit and its GitHub merge.
+ It lists each failure of its landing gate that passed when run once more on the same head, and it is absent when there was none.
+ 
+ `Finalize`'s read is unconditional: a missing or malformed artifact there is a hard error.
+diff --git a/contracts/stencils/autonomy/autonomy-kind-run-post.md b/contracts/stencils/autonomy/autonomy-kind-run-post.md
+index b5e649b9c..e65282e35 100644
+--- a/contracts/stencils/autonomy/autonomy-kind-run-post.md
++++ b/contracts/stencils/autonomy/autonomy-kind-run-post.md
+@@ -1,7 +1,8 @@
+ A post a run sent to its parent.
+ Settle every halt and run-level call yourself, as your own role text gives it to you.
+ Settle a design choice the run's board entry leaves open with `lym loom decision add <slug> --by parent`.
+-Once the task's scope is closed, file the choice as a board note for a new task instead.
++Once the task's scope is closed, record the choice as a ruling with `lym loom decision rule <slug> --by parent` instead,
++and file only work the run does not do as a board note in the task's project.
+ Resume a halted run on your own judgment, without waiting for the operator's word.
+ A run the operator has held stays held until the operator's word.
+ Give a why on every call that settles a stop, writes the board or changes config.
+diff --git a/contracts/stencils/darn/darn-fragment-make-change-gated.md b/contracts/stencils/darn/darn-fragment-make-change-gated.md
+index 4cd1fa1dd..a7d41d754 100644
+--- a/contracts/stencils/darn/darn-fragment-make-change-gated.md
++++ b/contracts/stencils/darn/darn-fragment-make-change-gated.md
+@@ -69,17 +69,17 @@
+    run only the calls an `Added after Discussion` entry of the record allows,
+    within its limits, one at a time in the foreground.
+    With no such entry, on a task a Code-Review round has run on,
+-   a `Decision for <slug>:` board note, `<slug>` being this task's, that says the scope is closed
++   a parent's ruling in the decision record's `## Rulings` section that says the scope is closed
+    and files the measurements for a new task settles the point
+-   (a note whose body opens `The arbiter of run` records an arbiter's ruling for one review segment and never does):
++   (an arbiter's ruling there records how one review segment closed and never does):
+    run none of them, do not stop, make what the record asks without them,
+-   and name the note in the change description's design decisions.
+-   With no such entry or note, run none of them and stop.
++   and name the ruling in the change description's design decisions.
++   With no such entry or ruling, run none of them and stop.
+    Write the change description, your one output file, as a stop report in the final-summary spec's form,
+    naming the measurements the entry asks for and their scope, never as gate or tier calls,
+    and as the way forward `lym loom decision add` with an entry naming the calls it allows and their limits,
+    then `lym loom resume`, after which the resumed writer runs them under that entry;
+-   on a task a Code-Review round has run on, name instead a board note titled `Decision for <slug>: <call>`
++   on a task a Code-Review round has run on, name instead a ruling recorded with `lym loom decision rule`
+    that says the scope is closed and files the measurements for a new task, then `lym loom resume`.
+    Then create the stop marker Step 3 names, and end your turn with no further commit.
+    Once you end your turn, the row's verify gate tests your committed tree, and a cold fixer clears its failures before you hear of them.
+diff --git a/contracts/stencils/darn/darn-fragment-make-change.md b/contracts/stencils/darn/darn-fragment-make-change.md
+index 88cc72475..a192ee08e 100644
+--- a/contracts/stencils/darn/darn-fragment-make-change.md
++++ b/contracts/stencils/darn/darn-fragment-make-change.md
+@@ -42,17 +42,17 @@
+    run only the calls an `Added after Discussion` entry of the record allows,
+    within its limits, one at a time in the foreground.
+    With no such entry, on a task a Code-Review round has run on,
+-   a `Decision for <slug>:` board note, `<slug>` being this task's, that says the scope is closed
++   a parent's ruling in the decision record's `## Rulings` section that says the scope is closed
+    and files the measurements for a new task settles the point
+-   (a note whose body opens `The arbiter of run` records an arbiter's ruling for one review segment and never does):
++   (an arbiter's ruling there records how one review segment closed and never does):
+    run none of them, do not stop, make what the record asks without them,
+-   and name the note in the change description's design decisions.
+-   With no such entry or note, run none of them and stop.
++   and name the ruling in the change description's design decisions.
++   With no such entry or ruling, run none of them and stop.
+    Write the change description, your one output file, as a stop report in the final-summary spec's form,
+    naming the measurements the entry asks for and their scope, never as gate or tier calls,
+    and as the way forward `lym loom decision add` with an entry naming the calls it allows and their limits,
+    then `lym loom resume`, after which the resumed writer runs them under that entry;
+-   on a task a Code-Review round has run on, name instead a board note titled `Decision for <slug>: <call>`
++   on a task a Code-Review round has run on, name instead a ruling recorded with `lym loom decision rule`
+    that says the scope is closed and files the measurements for a new task, then `lym loom resume`.
+    Then create the stop marker Step 3 names, and end your turn with no further commit.
+ 4. Update, in the same commits as the code, the docs the change makes stale: the package doc of each package whose behavior changes, `doc.go` for a Go package;
+diff --git a/contracts/stencils/darn/darn-template-write.md b/contracts/stencils/darn/darn-template-write.md
+index 815b5ffbe..50e8d9360 100644
+--- a/contracts/stencils/darn/darn-template-write.md
++++ b/contracts/stencils/darn/darn-template-write.md
+@@ -48,20 +48,20 @@ When it is `(none)`, this is the first spawn and the branch holds no work of you
+ Check whether landed work, another board entry or another run overtook or contradicts the record:
+ 
+ - Read `lym board list`, every entry that touches the task and every board note titled `Decision for {{.slug}}:` for it, and `lym loom peers` for the runs in flight and the parent's commits since the fork.
+-- A `Decision for {{.slug}}:` note whose body, read with `lym board get`, opens `The arbiter of run` is the arbiter's ruling for one review segment, not a parent decision:
+-  it records how that segment closed, and it never settles a point below.
++- A ruling in the decision record's `## Rulings` section is a call made on the run once its scope closed, not an `Added after Discussion` entry:
++  an arbiter's ruling records how one review segment closed, and it never settles a point below.
+ - An ordinary misalignment you settle yourself.
+ - When the entry is plainly outdated, and no `Added after Discussion` entry in the record answers it, you stop:
+   - The exception: once a Code-Review round has run on this task, its scope is closed and the record takes no correction of the entry.
+-    A parent's answer, or a `Decision for {{.slug}}:` note, that says the scope is closed and the call is filed for a new task settles the point:
+-    make what the record as it stands asks, leave the filed part to that task, and name the note in the change description's design decisions.
++    A parent's answer, or a parent's ruling in the record's `## Rulings` section, that says the scope is closed and the call is filed for a new task settles the point:
++    make what the record as it stands asks, leave the filed part to that task, and name the ruling in the change description's design decisions.
+   - With a parent, send it a message with `lym creel post --parent --expect-reply "<text>"` naming what overtook or contradicts the entry.
+     Ask it to record its answer with `lym loom decision add`; then end your turn to wait.
+     That verb appends an `Added after Discussion` entry to the record and types a line into your pane naming it.
+     On any message from your parent, re-read the record, and follow the entry you find over the board entry's body.
+   - With no parent, while the scope is open, a `Decision for {{.slug}}:` note never settles the stop: an outdated entry with no `Added after Discussion` entry answering it stops you again, whatever note answers it.
+     Write the change description, your one output file, as a stop report in the final-summary spec's form, naming the outdated entry, what overtook or contradicts it, and as the way forward `lym loom decision add` and then `lym loom resume`,
+-    or, on a task a Code-Review round has run on, a board note saying the scope is closed and then `lym loom resume`.
++    or, on a task a Code-Review round has run on, a ruling recorded with `lym loom decision rule` saying the scope is closed, and then `lym loom resume`.
+     Then create the stop marker, an empty file, at `{{.stop_marker_path}}`, and end your turn with no commit.
+ - When the task's body names a stop condition and you find it holds, you stop.
+   Write the change description, your one output file, as the stop report with the content the body asks for, in the final-summary spec's form.
+@@ -101,9 +101,9 @@ When the board entry or the decision record asks for such a step, leave it out f
+ Until the record carries that `Added after Discussion` entry, name the omission in the change description's design decisions as an unrecorded parent correction.
+ Once the entry exists, the omission is no deviation from the amended board entry.
+ Once a Code-Review round has run, no entry can record the drop:
+-your parent files it as a board note, and the omission stays named in the design decisions.
++your parent records it as a ruling with `lym loom decision rule`, and the omission stays named in the design decisions.
+ With no parent to ask, stop and report the step,
+-unless a `Decision for {{.slug}}:` note says the scope is closed and files the drop: then leave the step out and name it.
++unless a parent's ruling in the record's `## Rulings` section says the scope is closed and files the drop: then leave the step out and name it.
+ The route admits a drop of an own-entry step only: no other step is left out through it.
+ 
+ ## The sealed expectation
+diff --git a/contracts/stencils/loom/loom-rubric-code-review.md b/contracts/stencils/loom/loom-rubric-code-review.md
+index 9745d14bf..d40aff9ad 100644
+--- a/contracts/stencils/loom/loom-rubric-code-review.md
++++ b/contracts/stencils/loom/loom-rubric-code-review.md
+@@ -20,7 +20,11 @@ The answer key takes one of two forms, and the sections below that apply to only
+   The Card model the plan implements, and its format contract, are in `{{.specs_dir}}/loom/loom-plan-spec.md`; this rubric points at it and restates neither.
+ - **A decision record alone.**
+   The decision record, `_lym/discussion/decision-record.md`, holds the task's board entry under `## Goal`, and its `Added after Discussion` entries amend it, an entry by the parent, the operator or the arbiter winning over the entry where they differ.
+-  The record's other sections are the writer's own claim, made before coding and reviewed by no one: check them against the amended entry, never use them as the measuring stick.
++  The record's other sections, its `## Rulings` section apart, are the writer's own claim, made before coding and reviewed by no one: check them against the amended entry, never use them as the measuring stick.
++
++In either form the record's `## Rulings` section holds the calls the parent, the operator or the arbiter made on the run once its scope closed.
++A finding a ruling settles, such as a change it keeps or a gap it accepts, is not raised again unless the diff changed the code the ruling names.
++A ruling never widens the scope.
+ 
+ The change description at `_lym/landing/summary.md`, when present, is the writer's own account of the diff: read it as a claim to check against the diff, never as the measuring stick.
+ 
+diff --git a/contracts/stencils/loom/loom-template-arbiter.md b/contracts/stencils/loom/loom-template-arbiter.md
+index 713c729cf..f4f154ce6 100644
+--- a/contracts/stencils/loom/loom-template-arbiter.md
++++ b/contracts/stencils/loom/loom-template-arbiter.md
+@@ -109,13 +109,15 @@ Where they are open and the task's scope is closed, you rule at a `decision` esc
+ every decision finding the board entry and the decision record do not settle, in place of handing it on.
+ You rule only where your ruling keeps the task within the board entry's goal: keep or revert a change in the diff, accept a gap, or read how far a record decision reaches.
+ List each ruling under the verdict's `rulings` key, with the finding's id and your call in one line.
+-lym files a board note titled `Decision for {{.slug}}: <call>` for each ruling, naming you as the one who ruled; it records no decision and changes no board entry.
+-Name under the ruling's `follow_up` any outside action independent of the ruling, such as a hub-wide key a later task sets: the note carries it, and the run waits on no such action.
++lym records each ruling on the run, in the `## Rulings` section of the decision record, naming you as the one who ruled; it records no decision, changes no scope and files no ruling on the board.
++The run's agents and reviewers read the ruling there, and the landing message lists it.
++Where a ruling leaves work outside the run, such as a hub-wide key a later task sets, name it under the ruling's `follow_up`:
++lym files that work as a board note in the task's project, titled by the work and carrying the module labels you name, and the run waits on no such work.
+ Then close the segment with the verb below, naming your rulings in its `--why`:
+ 
+ - Below the hard cap, when a ruling leaves the fixer work: `lym loom circling continue {{.slug}} --in-scope <finding-id>`, the flag once per such finding.
+ - Below the hard cap, when the rulings leave no fixer work and the round has no open BLOCKING finding and a green gate: `lym loom circling accept {{.slug}}`.
+-  A continue would re-run the round, whose reviewer reads no `Decision for` note and raises the same finding again.
++  A continue would spend a review round on fixer work the rulings leave none of.
+ - At the hard cap: `lym loom circling accept {{.slug}}`, and a ruling that leaves fixer work names that work in its `follow_up`.
+ 
+ Then write a `resume` verdict.
+@@ -235,6 +237,8 @@ Write `{{.verdict_path}}` last, as YAML with these keys:
+ - `question`: required on a `hand-on`; the question for the driver's stop report, addressed to the run's parent, never to an operator.
+ - `rulings`: only on a `resume` whose rulings are open, as `## Your rulings` says;
+   a list whose items each carry `finding`, the finding's id, `call`, your ruling, and an optional `follow_up`.
++  A `follow_up` carries `title`, the work in a few words, `body`, what the work is and why the ruling leaves it,
++  and `labels`, the board's module labels of what the work changes, never a type label.
+ 
+ Write `reason`, `question` and each `verbs` item as a literal block scalar, so a `: ` or ` #` inside a sentence or command keeps its meaning:
+ 
+diff --git a/contracts/stencils/parent/parent-directive-parent.md b/contracts/stencils/parent/parent-directive-parent.md
+index ebe65691d..5c977c964 100644
+--- a/contracts/stencils/parent/parent-directive-parent.md
++++ b/contracts/stencils/parent/parent-directive-parent.md
+@@ -34,5 +34,6 @@ When you are the parent of a run yourself, keep its decision record current this
+   a call that carried `Drops Create:` lines passes the same targets again with `--drops-create`;
+   once the run's scope is closed no call is recorded again, so file what that send-back would miss as a board note;
+ - record every call before the run's first Code-Review round, where its scope closes and both verbs refuse until Finalize:
+-  a call that comes later is a board note for a new task, and a Code-Review decision finding the record already asks for is ruled in scope with `lym loom circling continue --in-scope`.
++  a call on how the run goes on that comes later is a ruling, recorded with `lym loom decision rule`, and work it leaves outside the run a board note in the task's project;
++  a Code-Review decision finding the record already asks for is ruled in scope with `lym loom circling continue --in-scope`.
+   The one record still taken then is a `bug` entry's, titled `No test seam` or `No bug fixed` and changing nothing else.
+diff --git a/docs/overview.md b/docs/overview.md
+index 2e73a9b67..e03a3c1fc 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1281,7 +1281,7 @@ User-facing modules each get one `lym <module>` namespace:
+   and the run reroutes to the Plan-Review ring to carry them.
+   The packages are `internal/loomcli` + `internal/loomengine` + `internal/loomshed`.
+   Two more packages serve it: `internal/loomrecipe` and `internal/shedverbs`.
+-  The verbs are `lym loom start|resume|run|step|status|pause|commit-records|validate-discussion|validate-plan|validate-parts|join-parts|insert-card|remove-card|restore-renumber|validate-description|lint-comments|lint-pattern|lint-tiers|fmt|circling accept|continue|decision add|decision replace|decision store|parent-review answer|parent-review await|peers|peers show|raddle-propose|raddle-approve`.
++  The verbs are `lym loom start|resume|run|step|status|pause|commit-records|validate-discussion|validate-plan|validate-parts|join-parts|insert-card|remove-card|restore-renumber|validate-description|lint-comments|lint-pattern|lint-tiers|fmt|circling accept|continue|decision add|decision replace|decision rule|decision store|parent-review answer|parent-review await|peers|peers show|raddle-propose|raddle-approve`.
+   `lym loom raddle-propose` checks the raddle agent's proposal against the format checks.
+   `lym loom raddle-approve` records the operator's approval of a proposal that passed.
+   `internal/shedverbs` owns the generic `run`/`step`/`status`/`pause` verb bodies that `loomcli` arms;
+@@ -1455,7 +1455,8 @@ User-facing modules each get one `lym <module>` namespace:
+   The call goes under an `Added after Discussion` heading.
+   It re-runs the discussion check, restoring the record on a finding, and commits the record.
+   It and `decision replace` refuse every caller once the task's scope is closed, from the recipe's first Code-Review row,
+-  or once that segment has run, until its Finalize row; a later call becomes a board note for a new task.
++  or once that segment has run, until its Finalize row; a later call on how the run goes on becomes a ruling recorded with `decision rule`,
++  and work outside the run becomes a board note in the task's project.
+   `decision add` still takes a `bug` entry's record titled `No test seam` or `No bug fixed` that changes nothing else.
+   At a Code-Review decision escalation, `lym loom circling continue --in-scope <finding-id>` rules a finding the record already asks for in scope,
+   and the next round's fixer takes it.
+@@ -1471,9 +1472,10 @@ User-facing modules each get one `lym <module>` namespace:
+   `decision replace` takes `[<slug>] --by parent|operator|arbiter --from <file> --title <t> --base-sha256 <hex>`.
+   It writes the file as the record, changing or withdrawing earlier calls and folding added entries, and commits it with a `Lym-Record-Replaced` trailer.
+   The dropped-entry check reads the record's history back to the newest replace only.
+-  It is refused unless the record at HEAD hashes to the base, and refuses a file that changes a carry-over block or inserts or rewrites an added entry.
++  It is refused unless the record at HEAD hashes to the base,
++  and refuses a file that changes a carry-over block, drops or changes a ruling block, or inserts or rewrites an added entry.
+   Before the Discussion approval, and between the plan's approval and the last Weave row, it is refused and `add` records the call.
+-  `add`, `replace`, `store` and the review carry-over writer hold one per-run decision lock.
++  `add`, `replace`, `store`, `rule`, the arbiter's ruling writer and the review carry-over writer hold one per-run decision lock.
+   `add` and `replace` refresh the board copy of every stored record, a raddle run's included, and `store` makes that copy by hand;
+   all three are refused on a raddle run whose filing is done.
+   A Sketch's stored record is folded with `lym board upsert --record-file`.
+diff --git a/internal/discussionparser/citations.go b/internal/discussionparser/citations.go
+index 7760e0ee6..5a0501bf2 100644
+--- a/internal/discussionparser/citations.go
++++ b/internal/discussionparser/citations.go
+@@ -22,6 +22,7 @@ var citationMarks = []string{" (new)", " (removed)"}
+ // It skips the lines inside fenced code blocks and the lines of each `### Added after Discussion` entry.
+ // It also skips a `## PATTERN changes` bullet line that `lym loom decision add` appended.
+ // It skips every line of a `<!-- lym:carry-over … -->` block; a block left unclosed runs to the end of the record.
++// It skips every line of the `## Rulings` section below its heading.
+ // A heading line is read like any other line.
+ func Citations(record []byte) []Citation {
+ 	lines := strings.Split(string(record), "\n")
+@@ -35,7 +36,7 @@ func Citations(record []byte) []Citation {
+ 		}
+ 	}
+ 
+-	inCarryOver, inPatternChanges := false, false
++	inCarryOver, inPatternChanges, inRulings := false, false, false
+ 	for i, line := range lines {
+ 		if fenced[i] {
+ 			continue
+@@ -52,6 +53,11 @@ func Citations(record []byte) []Citation {
+ 		}
+ 		if strings.HasPrefix(trimmed, "## ") {
+ 			inPatternChanges = trimmed == patternChangesHeading
++			inRulings = trimmed == rulingsHeading
++			continue
++		}
++		if inRulings {
++			skip[i] = true
+ 			continue
+ 		}
+ 		if inPatternChanges && strings.HasPrefix(trimmed, "- ") && patternBulletSuffix.MatchString(trimmed) {
+diff --git a/internal/discussionparser/doc.go b/internal/discussionparser/doc.go
+index bd1ce6296..eb2d05bac 100644
+--- a/internal/discussionparser/doc.go
++++ b/internal/discussionparser/doc.go
+@@ -29,15 +29,20 @@
+ //
+ // WriteCarryOver keeps one review segment's carry-over entry in the `## Open risks` section.
+ // The entry holds the findings still open when the segment closed.
+-// IdentityText returns the record without the carry-over blocks and added-decision entries that the write paths add,
+-// so a review segment's re-entry can tell a changed record from one that only gained them.
++// WriteRuling keeps one ruling's block in the `## Rulings` section, which it adds last in the record when absent.
++// A ruling is a call made on the run once its task's scope closed, so it sets no scope;
++// RulingLines reads every block's text back.
++// IdentityText returns the record without what the write paths add:
++// carry-over blocks, ruling blocks and added-decision entries.
++// A review segment's re-entry can so tell a changed record from one that only gained them.
+ //
+ // CheckAddedDecisionsKept reports the added-decision entries and appended PATTERN change bullets a record dropped.
+ // It compares against any earlier version of the record, read from told bytes.
+ // CheckCarryOversKept reports the carry-over blocks a replacement record drops, changes or adds.
++// CheckRulingsKept reports the ruling blocks a replacement record drops or changes.
+ // CheckAddedEntriesSubset reports the added entries it inserts or rewrites.
+ // Together they let a whole-record replacement drop added entries and appended PATTERN bullets.
+-// The replacement must keep every carry-over block and insert or rewrite no added entry.
++// The replacement must keep every carry-over block and every ruling block, and insert or rewrite no added entry.
+ //
+ // The record may carry an optional `## PATTERN changes` section.
+ // It lists the PATTERN entries the task adds, changes or removes.
+diff --git a/internal/discussionparser/identity.go b/internal/discussionparser/identity.go
+index d2cfd8045..62d63bd6c 100644
+--- a/internal/discussionparser/identity.go
++++ b/internal/discussionparser/identity.go
+@@ -1,5 +1,5 @@
+ // identity.go implements IdentityText, the decision record's identity under re-entry.
+-// It strips what the record's two write paths add after the Discussion.
++// It strips what the record's write paths add after the Discussion.
+ // Only the reviewed text decides whether the record changed.
+ 
+ package discussionparser
+@@ -8,13 +8,15 @@ import (
+ 	"strings"
+ )
+ 
+-// IdentityText returns record without what a settle and `lym loom decision add` write into it:
+-// every `<!-- lym:carry-over … -->` block of the `## Open risks` section, marker lines included,
+-// and every `### Added after Discussion (…)` entry of the `## Decisions` section.
++// IdentityText returns record without what a settle, a ruling and `lym loom decision add` write into it.
++// It drops every `<!-- lym:carry-over … -->` block of the `## Open risks` section, marker lines included.
++// It drops every `### Added after Discussion (…)` entry of the `## Decisions` section.
++// It drops every `<!-- lym:ruling … -->` block of the `## Rulings` section.
+ // Each removal also takes the blank line above the block,
+ // so a record with such blocks and the same record without them give equal text.
++// A `## Rulings` section left with no block loses its heading and the blank line above it too.
+ // Every other byte stays, so an edit anywhere else changes the text.
+-// A section that is missing, or a carry-over marker set that is malformed, removes nothing from that section.
++// A section that is missing, or a marker set that is malformed, removes nothing from that section.
+ // It is a pure function of record.
+ func IdentityText(record []byte) []byte {
+ 	lines := strings.Split(string(record), "\n")
+@@ -22,6 +24,7 @@ func IdentityText(record []byte) []byte {
+ 	drop := make([]bool, len(lines))
+ 	dropCarryOverBlocks(lines, drop)
+ 	dropAddedDecisionEntries(lines, fenced, drop)
++	dropRulingBlocks(lines, fenced, drop)
+ 
+ 	kept := make([]string, 0, len(lines))
+ 	for i, line := range lines {
+diff --git a/internal/discussionparser/identity_test.go b/internal/discussionparser/identity_test.go
+index f7947b1f7..69610f51a 100644
+--- a/internal/discussionparser/identity_test.go
++++ b/internal/discussionparser/identity_test.go
+@@ -57,6 +57,29 @@ func TestIdentityText(t *testing.T) {
+ 			},
+ 			wantEqual: true,
+ 		},
++		{
++			name: "TwoRulingsWrittenByWriteRuling",
++			change: func(t *testing.T, base string) string {
++				path := writeRecord(t, base)
++				for _, ruling := range []Ruling{testRuling("arbiter-1", "keep the guard"), testRuling("parent-1", "drop the retry")} {
++					if err := WriteRuling(path, ruling); err != nil {
++						t.Fatalf("WriteRuling() error = %v; want nil", err)
++					}
++				}
++				return readFile(t, path)
++			},
++			wantEqual: true,
++		},
++		{
++			name: "ProseWrittenUnderARuling",
++			change: func(t *testing.T, base string) string {
++				path := writeRecord(t, base)
++				if err := WriteRuling(path, testRuling("arbiter-1", "keep the guard")); err != nil {
++					t.Fatalf("WriteRuling() error = %v; want nil", err)
++				}
++				return readFile(t, path) + "\nA writer's own line.\n"
++			},
++		},
+ 		{
+ 			name: "DecisionProseEdited",
+ 			change: func(t *testing.T, base string) string {
+diff --git a/internal/discussionparser/replacecheck.go b/internal/discussionparser/replacecheck.go
+index 4c90654f8..60444d6a7 100644
+--- a/internal/discussionparser/replacecheck.go
++++ b/internal/discussionparser/replacecheck.go
+@@ -13,6 +13,7 @@ import (
+ const (
+ 	checkCarryOverChanged       = "carry-over-changed"
+ 	checkAddedDecisionRewritten = "added-decision-rewritten"
++	checkRulingChanged          = "ruling-changed"
+ )
+ 
+ // CheckCarryOversKept returns one Finding per carry-over block of the `## Open risks` section.
+@@ -25,6 +26,63 @@ func CheckCarryOversKept(current, next []byte) []Finding {
+ 	return carryOverFindings(current, next, true)
+ }
+ 
++// CheckRulingsKept returns one Finding per ruling block of prior's `## Rulings` section that next drops or changes.
++// A block is its lines from the opening marker through the closing marker, compared byte for byte.
++// A block that next adds is no finding.
++// Findings come in prior's block order, and each Detail names the ruling's ID.
++// A malformed marker set in prior or in next yields one Finding carrying the scan error, for each record that has one.
++func CheckRulingsKept(prior, next []byte) []Finding {
++	priorIDs, priorTexts, priorErr := rulingBlockTexts(prior)
++	_, nextTexts, nextErr := rulingBlockTexts(next)
++	var findings []Finding
++	if priorErr != nil {
++		findings = append(findings, Finding{Check: checkRulingChanged,
++			Detail: fmt.Sprintf("the current record's ruling blocks are malformed: %v", priorErr)})
++	}
++	if nextErr != nil {
++		findings = append(findings, Finding{Check: checkRulingChanged,
++			Detail: fmt.Sprintf("the file's ruling blocks are malformed: %v", nextErr)})
++	}
++	if len(findings) > 0 {
++		return findings
++	}
++	for _, id := range priorIDs {
++		nextText, held := nextTexts[id]
++		var what string
++		switch {
++		case !held:
++			what = "dropped"
++		case nextText != priorTexts[id]:
++			what = "changed"
++		default:
++			continue
++		}
++		findings = append(findings, Finding{
++			Check:  checkRulingChanged,
++			Detail: fmt.Sprintf("the file %s the ruling %q; no writer edits or removes a ruling", what, id),
++		})
++	}
++	return findings
++}
++
++// rulingBlockTexts returns the IDs of record's ruling blocks in order and the text of each, keyed by ID.
++// A record with no `## Rulings` section yields no blocks; a malformed marker set is an error.
++func rulingBlockTexts(record []byte) ([]string, map[string]string, error) {
++	lines := strings.Split(string(record), "\n")
++	fenced := fencedLines(lines)
++	blocks, err := scanRulingBlocks(lines, fenced, locateRulings(lines, fenced))
++	if err != nil {
++		return nil, nil, err
++	}
++	ids := make([]string, 0, len(blocks))
++	texts := make(map[string]string, len(blocks))
++	for _, block := range blocks {
++		ids = append(ids, block.id)
++		texts[block.id] = strings.Join(lines[block.open:block.close+1], "\n")
++	}
++	return ids, texts, nil
++}
++
+ // CheckCarryOversNotLost returns one Finding per carry-over block that next drops or changes.
+ // It reads the blocks of the `## Open risks` section.
+ // A block that next adds is no finding.
+diff --git a/internal/discussionparser/replacecheck_test.go b/internal/discussionparser/replacecheck_test.go
+index 970a00d64..47e79f264 100644
+--- a/internal/discussionparser/replacecheck_test.go
++++ b/internal/discussionparser/replacecheck_test.go
+@@ -7,6 +7,62 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
++// TestCheckRulingsKept asserts a replacement keeps every ruling block of the record byte for byte.
++// Each dropped or changed block is one finding naming its ID, in the record's order; an added block is none.
++// A malformed marker set in either record is one finding carrying the scan error.
++func TestCheckRulingsKept(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const (
++		rulingA        = "<!-- lym:ruling parent-a1 -->\n- Ruled by parent on 2026-03-03: keep it\n<!-- /lym:ruling parent-a1 -->"
++		rulingAChanged = "<!-- lym:ruling parent-a1 -->\n- Ruled by parent on 2026-03-03: drop it\n<!-- /lym:ruling parent-a1 -->"
++		rulingB        = "<!-- lym:ruling parent-b2 -->\n- Ruled by parent on 2026-03-04: accept the gap\n<!-- /lym:ruling parent-b2 -->"
++		noSection      = "## Decisions\n\n### D1\n\nKeep it.\n"
++	)
++	withRulings := func(blocks ...string) string {
++		return noSection + "\n## Rulings\n\n" + strings.Join(blocks, "\n\n") + "\n"
++	}
++	malformed := noSection + "\n## Rulings\n\n<!-- lym:ruling parent-a1 -->\n- stray\n"
++
++	tests := []struct {
++		name  string
++		prior string
++		next  string
++		// wantDetails holds the text each finding's Detail must contain, in finding order.
++		wantDetails [][]string
++	}{
++		{"identical records", withRulings(rulingA), withRulings(rulingA), nil},
++		{"no Rulings section in either record", noSection, noSection, nil},
++		{"a dropped block", withRulings(rulingA), withRulings(rulingB), [][]string{{"dropped", "parent-a1", "no writer edits or removes"}}},
++		{"a changed block", withRulings(rulingA), withRulings(rulingAChanged), [][]string{{"changed", "parent-a1"}}},
++		{"a dropped section", withRulings(rulingA), noSection, [][]string{{"dropped", "parent-a1"}}},
++		{"an added block", withRulings(rulingA), withRulings(rulingA, rulingB), nil},
++		{"findings come in the record's order", withRulings(rulingB, rulingA), noSection, [][]string{{"parent-b2"}, {"parent-a1"}}},
++		{"a malformed marker set in the file", withRulings(rulingA), malformed, [][]string{{"malformed", "has no closing line"}}},
++		{"a malformed marker set in the current record", malformed, withRulings(rulingA), [][]string{{"malformed", "has no closing line"}}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got := CheckRulingsKept([]byte(tt.prior), []byte(tt.next))
++			if len(got) != len(tt.wantDetails) {
++				t.Fatalf("CheckRulingsKept() = %+v; want %d findings", got, len(tt.wantDetails))
++			}
++			for i, finding := range got {
++				if finding.Check != checkRulingChanged {
++					t.Errorf("finding %d check = %q; want %q", i, finding.Check, checkRulingChanged)
++				}
++				for _, want := range tt.wantDetails[i] {
++					if !strings.Contains(finding.Detail, want) {
++						t.Errorf("finding %d detail %q does not contain %q", i, finding.Detail, want)
++					}
++				}
++			}
++		})
++	}
++}
++
+ // TestCheckCarryOversKept asserts a replacement keeps every carry-over block byte for byte.
+ // Each dropped, changed or added block is one finding naming its segment, in segment order.
+ // A malformed marker set in either record is one finding carrying the scan error.
+diff --git a/internal/discussionparser/rulings.go b/internal/discussionparser/rulings.go
+new file mode 100644
+index 000000000..e0d140ba3
+--- /dev/null
++++ b/internal/discussionparser/rulings.go
+@@ -0,0 +1,279 @@
++// rulings.go implements the decision record's `## Rulings` section:
++// WriteRuling keeps one ruling's block there, and RulingLines reads every block's text back.
++// A ruling is a call made on a run once its task's scope closed, so it records how the run went on and sets no scope.
++
++package discussionparser
++
++import (
++	"errors"
++	"fmt"
++	"os"
++	"slices"
++	"strings"
++	"time"
++)
++
++// rulingsHeading is the H2 heading of the section that holds ruling blocks, written last in the record.
++const rulingsHeading = "## Rulings"
++
++const (
++	rulingOpenPrefix  = "<!-- lym:ruling "
++	rulingClosePrefix = "<!-- /lym:ruling "
++)
++
++// Ruling is one call made on a run after its task's scope closed, such as a ruling on a review finding.
++type Ruling struct {
++	// ID names the ruling's block and holds only letters, digits and hyphens.
++	// Writing a ruling whose ID the record already holds rewrites that block.
++	ID string
++	// By names who ruled, such as arbiter or parent.
++	By string
++	// Date is the day of the ruling.
++	Date time.Time
++	// Finding is the id of the review finding the ruling settles; empty for a ruling on no finding.
++	Finding string
++	// Where names the review round the ruling closed; empty when it closed none.
++	Where string
++	// Call is the ruling itself.
++	Call string
++	// FollowUp names the board note that carries the work the ruling leaves outside the run; empty when it leaves none.
++	FollowUp string
++}
++
++// rulingBlock is the line span of one well-formed ruling block, marker lines included.
++type rulingBlock struct {
++	id          string
++	open, close int
++}
++
++// rulingsSection is the line range of the `## Rulings` section.
++// head is its heading line, -1 when the record has none; end is the next H2 line, or the line count when there is none.
++type rulingsSection struct {
++	head, end int
++}
++
++// WriteRuling writes ruling's block into the `## Rulings` section of the decision record at decisionRecordPath.
++// It rewrites the block of the same ID, or appends one after the section's last non-blank line.
++// A record with no such section gets one after its last non-blank line.
++// Every line outside the written block, and the heading a first write adds, stays byte-identical.
++// The rendering is deterministic, so a replay of one ruling writes the same bytes.
++//
++// It refuses an ID that is empty or holds anything but letters, digits and hyphens, and writes nothing.
++// It refuses the same way an empty By or Call after trimming, and a section whose markers are malformed.
++// It takes no lock: its callers hold the run's decision lock across the write and its commit.
++// Every error is prefixed with decisionRecordPath; a missing record wraps os.ErrNotExist.
++func WriteRuling(decisionRecordPath string, ruling Ruling) error {
++	if err := writeRuling(decisionRecordPath, ruling); err != nil {
++		return fmt.Errorf("%s: %w", decisionRecordPath, err)
++	}
++	return nil
++}
++
++func writeRuling(path string, ruling Ruling) error {
++	if err := validateRulingID(ruling.ID); err != nil {
++		return err
++	}
++	if strings.TrimSpace(ruling.By) == "" || strings.TrimSpace(ruling.Call) == "" {
++		return fmt.Errorf("ruling %q needs both who ruled and the call", ruling.ID)
++	}
++	prior, err := os.ReadFile(path)
++	if err != nil {
++		return err
++	}
++	info, err := os.Stat(path)
++	if err != nil {
++		return err
++	}
++
++	lines := strings.Split(string(prior), "\n")
++	fenced := fencedLines(lines)
++	section := locateRulings(lines, fenced)
++	blocks, err := scanRulingBlocks(lines, fenced, section)
++	if err != nil {
++		return err
++	}
++	rendered := renderRuling(ruling)
++	var next []string
++	switch index := slices.IndexFunc(blocks, func(b rulingBlock) bool { return b.id == ruling.ID }); {
++	case index >= 0:
++		next = slices.Concat(lines[:blocks[index].open], rendered, lines[blocks[index].close+1:])
++	case section.head < 0:
++		at := lastNonBlankBefore(lines, -1, len(lines))
++		next = slices.Concat(lines[:at], []string{"", rulingsHeading, ""}, rendered, lines[at:])
++	default:
++		at := lastNonBlankBefore(lines, section.head, section.end)
++		next = slices.Concat(lines[:at], []string{""}, rendered, lines[at:])
++	}
++
++	nextFenced := fencedLines(next)
++	written, err := scanRulingBlocks(next, nextFenced, locateRulings(next, nextFenced))
++	if err != nil {
++		return fmt.Errorf("refusing to write: %w", err)
++	}
++	if slices.IndexFunc(written, func(b rulingBlock) bool { return b.id == ruling.ID }) < 0 {
++		return fmt.Errorf("refusing to write: the splice left no block for ruling %q", ruling.ID)
++	}
++	return os.WriteFile(path, []byte(strings.Join(next, "\n")), info.Mode().Perm())
++}
++
++// RulingLines returns the text lines of every ruling block of record's `## Rulings` section in record order.
++// The marker lines are left out.
++// It returns none for a record with no such section or no block.
++// A malformed marker set is an error.
++func RulingLines(record []byte) ([]string, error) {
++	lines := strings.Split(string(record), "\n")
++	fenced := fencedLines(lines)
++	blocks, err := scanRulingBlocks(lines, fenced, locateRulings(lines, fenced))
++	if err != nil {
++		return nil, err
++	}
++	var text []string
++	for _, block := range blocks {
++		text = append(text, lines[block.open+1:block.close]...)
++	}
++	return text, nil
++}
++
++// validateRulingID refuses an ID that cannot be spelled inside a marker line.
++func validateRulingID(id string) error {
++	if id == "" {
++		return errors.New("ruling id is empty")
++	}
++	for _, r := range id {
++		if !isSegmentRune(r) {
++			return fmt.Errorf("ruling id %q holds a character other than a letter, digit or hyphen", id)
++		}
++	}
++	return nil
++}
++
++// renderRuling renders ruling as its marker-delimited lines.
++func renderRuling(ruling Ruling) []string {
++	header := fmt.Sprintf("- Ruled by %s on %s", sanitizeCarryOverField(strings.TrimSpace(ruling.By)), ruling.Date.Format(time.DateOnly))
++	if finding := strings.TrimSpace(ruling.Finding); finding != "" {
++		header += ", on finding " + sanitizeCarryOverField(finding)
++	}
++	if where := strings.TrimSpace(ruling.Where); where != "" {
++		header += ", at " + sanitizeCarryOverField(where)
++	}
++	lines := []string{
++		rulingOpenPrefix + ruling.ID + carryOverMarkerEnd,
++		header + ": " + sanitizeCarryOverField(strings.TrimSpace(ruling.Call)),
++	}
++	if followUp := strings.TrimSpace(ruling.FollowUp); followUp != "" {
++		lines = append(lines, "  Follow-up work outside the run, filed as the board note "+sanitizeCarryOverField(followUp)+".")
++	}
++	return append(lines, rulingClosePrefix+ruling.ID+carryOverMarkerEnd)
++}
++
++// locateRulings finds the `## Rulings` section, ignoring headings inside fenced blocks.
++func locateRulings(lines []string, fenced []bool) rulingsSection {
++	section := rulingsSection{head: -1, end: len(lines)}
++	for i, line := range lines {
++		if fenced[i] {
++			continue
++		}
++		trimmed := strings.TrimRight(line, " \t\r")
++		if section.head < 0 {
++			if trimmed == rulingsHeading {
++				section.head = i
++			}
++			continue
++		}
++		if strings.HasPrefix(trimmed, "## ") {
++			section.end = i
++			break
++		}
++	}
++	return section
++}
++
++// lastNonBlankBefore returns the index just after the last non-blank line strictly between head and end.
++// It returns head+1 when every line there is blank.
++func lastNonBlankBefore(lines []string, head, end int) int {
++	for end-1 > head && strings.TrimSpace(lines[end-1]) == "" {
++		end--
++	}
++	return end
++}
++
++// rulingMarker reports whether line is a ruling marker line, and returns its ID and whether it opens the block.
++func rulingMarker(line string) (id string, isOpen, ok bool) {
++	trimmed := strings.TrimRight(line, " \t\r")
++	prefix := rulingOpenPrefix
++	isOpen = true
++	if strings.HasPrefix(trimmed, rulingClosePrefix) {
++		prefix = rulingClosePrefix
++		isOpen = false
++	}
++	if !strings.HasPrefix(trimmed, prefix) || !strings.HasSuffix(trimmed, carryOverMarkerEnd) {
++		return "", false, false
++	}
++	id = strings.TrimSuffix(strings.TrimPrefix(trimmed, prefix), carryOverMarkerEnd)
++	if validateRulingID(id) != nil {
++		return "", false, false
++	}
++	return id, isOpen, true
++}
++
++// scanRulingBlocks returns the section's ruling blocks in order, or an error naming the first malformed marker.
++// A record with no section holds none, and marker text inside a fence is ordinary prose.
++func scanRulingBlocks(lines []string, fenced []bool, section rulingsSection) ([]rulingBlock, error) {
++	if section.head < 0 {
++		return nil, nil
++	}
++	var blocks []rulingBlock
++	openID, openLine := "", -1
++	for i := section.head + 1; i < section.end; i++ {
++		if fenced[i] {
++			continue
++		}
++		id, isOpen, ok := rulingMarker(lines[i])
++		switch {
++		case !ok:
++		case isOpen && openLine >= 0:
++			return nil, fmt.Errorf("ruling %q opens at line %d inside the ruling %q opened at line %d", id, i+1, openID, openLine+1)
++		case isOpen:
++			if slices.ContainsFunc(blocks, func(b rulingBlock) bool { return b.id == id }) {
++				return nil, fmt.Errorf("ruling %q appears twice; second opening at line %d", id, i+1)
++			}
++			openID, openLine = id, i
++		case openLine < 0:
++			return nil, fmt.Errorf("ruling closing line %d for %q has no opening line", i+1, id)
++		case id != openID:
++			return nil, fmt.Errorf("ruling closing line %d names %q but the open ruling is %q", i+1, id, openID)
++		default:
++			blocks = append(blocks, rulingBlock{id: id, open: openLine, close: i})
++			openID, openLine = "", -1
++		}
++	}
++	if openLine >= 0 {
++		return nil, fmt.Errorf("ruling %q opened at line %d has no closing line", openID, openLine+1)
++	}
++	return blocks, nil
++}
++
++// dropRulingBlocks marks every well-formed ruling block, and the blank line above it, in drop.
++// When the section then holds nothing but blank lines, it also marks the heading and the blank line above it.
++// The first write added both.
++// A malformed marker set marks nothing.
++func dropRulingBlocks(lines []string, fenced, drop []bool) {
++	section := locateRulings(lines, fenced)
++	blocks, err := scanRulingBlocks(lines, fenced, section)
++	if err != nil || section.head < 0 {
++		return
++	}
++	for _, block := range blocks {
++		for i := block.open; i <= block.close; i++ {
++			drop[i] = true
++		}
++		dropBlankAbove(lines, drop, block.open, section.head)
++	}
++	for i := section.head + 1; i < section.end; i++ {
++		if !drop[i] && strings.TrimSpace(lines[i]) != "" {
++			return
++		}
++	}
++	drop[section.head] = true
++	dropBlankAbove(lines, drop, section.head, -1)
++}
+diff --git a/internal/discussionparser/rulings_test.go b/internal/discussionparser/rulings_test.go
+new file mode 100644
+index 000000000..9c57856b4
+--- /dev/null
++++ b/internal/discussionparser/rulings_test.go
+@@ -0,0 +1,130 @@
++package discussionparser
++
++import (
++	"errors"
++	"os"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// testRuling returns an arbiter's ruling of id on finding D1 with call, which leaves no follow-up.
++func testRuling(id, call string) Ruling {
++	return Ruling{ID: id, By: "arbiter", Date: time.Date(2026, 12, 6, 15, 0, 0, 0, time.UTC), Finding: "D1", Where: "round 2 at Code-Bouncer", Call: call}
++}
++
++// TestWriteRuling pins the `## Rulings` section a sequence of rulings leaves, and the lines RulingLines reads back.
++func TestWriteRuling(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const base = "## Goal\n\nbody text.\n\n## Acceptance criteria\n\n- D1 holds.\n"
++	keep := testRuling("arbiter-1", "keep the guard")
++	keepBlock := "<!-- lym:ruling arbiter-1 -->\n" +
++		"- Ruled by arbiter on 2026-12-06, on finding D1, at round 2 at Code-Bouncer: keep the guard\n" +
++		"<!-- /lym:ruling arbiter-1 -->"
++	parent := Ruling{ID: "parent-1", By: "parent", Date: keep.Date, Call: "the retry stays out", FollowUp: "`task-follow-up-0a1b2c`, Add the retry"}
++	parentBlock := "<!-- lym:ruling parent-1 -->\n" +
++		"- Ruled by parent on 2026-12-06: the retry stays out\n" +
++		"  Follow-up work outside the run, filed as the board note \\`task-follow-up-0a1b2c\\`, Add the retry.\n" +
++		"<!-- /lym:ruling parent-1 -->"
++	rewritten := testRuling("arbiter-1", "revert the guard")
++	rewrittenBlock := strings.Replace(keepBlock, "keep the guard", "revert the guard", 1)
++
++	tests := []struct {
++		name      string
++		rulings   []Ruling
++		want      string
++		wantLines []string
++	}{
++		{
++			name:      "FirstRulingAddsTheSectionLast",
++			rulings:   []Ruling{keep},
++			want:      base + "\n## Rulings\n\n" + keepBlock + "\n",
++			wantLines: []string{"- Ruled by arbiter on 2026-12-06, on finding D1, at round 2 at Code-Bouncer: keep the guard"},
++		},
++		{
++			name:    "SecondRulingAppendsItsBlock",
++			rulings: []Ruling{keep, parent},
++			want:    base + "\n## Rulings\n\n" + keepBlock + "\n\n" + parentBlock + "\n",
++			wantLines: []string{
++				"- Ruled by arbiter on 2026-12-06, on finding D1, at round 2 at Code-Bouncer: keep the guard",
++				"- Ruled by parent on 2026-12-06: the retry stays out",
++				"  Follow-up work outside the run, filed as the board note \\`task-follow-up-0a1b2c\\`, Add the retry.",
++			},
++		},
++		{
++			name:      "RulingOfAKnownIDRewritesItsBlock",
++			rulings:   []Ruling{keep, parent, rewritten},
++			want:      base + "\n## Rulings\n\n" + rewrittenBlock + "\n\n" + parentBlock + "\n",
++			wantLines: []string{"- Ruled by arbiter on 2026-12-06, on finding D1, at round 2 at Code-Bouncer: revert the guard", "- Ruled by parent on 2026-12-06: the retry stays out", "  Follow-up work outside the run, filed as the board note \\`task-follow-up-0a1b2c\\`, Add the retry."},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			path := writeRecord(t, base)
++			for _, ruling := range tt.rulings {
++				if err := WriteRuling(path, ruling); err != nil {
++					t.Fatalf("WriteRuling(%q) error = %v; want nil", ruling.ID, err)
++				}
++			}
++			got := readFile(t, path)
++			if got != tt.want {
++				t.Errorf("record after WriteRuling() =\n%s\nwant\n%s", got, tt.want)
++			}
++			lines, err := RulingLines([]byte(got))
++			if err != nil || !slices.Equal(lines, tt.wantLines) {
++				t.Errorf("RulingLines() = %q, %v; want %q, nil", lines, err, tt.wantLines)
++			}
++		})
++	}
++}
++
++// TestWriteRuling_RefusesWithoutWriting pins each ruling and record the write refuses, leaving the record as it was.
++func TestWriteRuling_RefusesWithoutWriting(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const base = "## Goal\n\nbody text.\n"
++	tests := []struct {
++		name    string
++		record  string
++		ruling  Ruling
++		wantErr string
++	}{
++		{name: "EmptyID", record: base, ruling: testRuling("", "keep the guard"), wantErr: "ruling id is empty"},
++		{name: "IDWithASpace", record: base, ruling: testRuling("arbiter 1", "keep the guard"), wantErr: "other than a letter, digit or hyphen"},
++		{name: "EmptyCall", record: base, ruling: testRuling("arbiter-1", "  "), wantErr: "needs both who ruled and the call"},
++		{
++			name:    "UnclosedBlock",
++			record:  base + "\n## Rulings\n\n<!-- lym:ruling parent-1 -->\n- Ruled by parent on 2026-12-06: the retry stays out\n",
++			ruling:  testRuling("arbiter-1", "keep the guard"),
++			wantErr: `ruling "parent-1" opened at line 7 has no closing line`,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			path := writeRecord(t, tt.record)
++			err := WriteRuling(path, tt.ruling)
++			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
++				t.Errorf("WriteRuling() error = %v; want one containing %q", err, tt.wantErr)
++			}
++			if got := readFile(t, path); got != tt.record {
++				t.Errorf("record after a refused WriteRuling() = %q; want it unchanged", got)
++			}
++		})
++	}
++
++	t.Run("MissingRecord", func(t *testing.T) {
++		t.Parallel()
++		err := WriteRuling(t.TempDir()+"/absent.md", testRuling("arbiter-1", "keep the guard"))
++		if !errors.Is(err, os.ErrNotExist) {
++			t.Errorf("WriteRuling() error = %v; want one wrapping os.ErrNotExist", err)
++		}
++	})
++}
+diff --git a/internal/landingshed/deps.go b/internal/landingshed/deps.go
+index 00b412d6e..33ec08e34 100644
+--- a/internal/landingshed/deps.go
++++ b/internal/landingshed/deps.go
+@@ -448,6 +448,13 @@ type Deps struct {
+ 	// `internal/loomcli`'s `landingDeps` fills it, and its drift guard keeps it filled.
+ 	DriftVerdict func() (string, error)
+ 
++	// Rulings returns the section that lists every call made on the run once its task's scope closed.
++	// PR-Review and the finalize step append it after the regression check.
++	// An empty answer carries no section, and a returned error is returned from Call.
++	//
++	// Nil means "no ruling".
++	Rulings func() (string, error)
++
+ 	// Registry is the resolved model-spec registry that the producers' resolvers read the conflict spec's alias against.
+ 	Registry modelspec.Registry
+ 	// Config is the loaded landing.yaml configuration.
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index 2e70d2a36..fbfdb7824 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -195,7 +195,7 @@
+ // A task therefore cannot weaken `landing.deploy`.
+ // It cannot set `landing.deploy_branches` or `landing.squash` through its own tree.
+ //
+-// The landing commit carries the change description, the regression check and the credit block.
++// The landing commit carries the change description, the regression check, the run's rulings and the credit block.
+ // They are separated by blank lines; the credit block is plain lines, never git trailers.
+ // PR-Review sets the pull request's body to the same text, so the commit and its pull request carry one credit.
+ // The pull request's title and body are set again when GitHub holds other text than the change description yields.
+diff --git a/internal/landingshed/finalize_gate_test.go b/internal/landingshed/finalize_gate_test.go
+index 58d47e413..b8a8b9845 100644
+--- a/internal/landingshed/finalize_gate_test.go
++++ b/internal/landingshed/finalize_gate_test.go
+@@ -1291,7 +1291,7 @@ func TestFinalize_GateAndFixer(t *testing.T) {
+ 
+ 		outcome, ptr := fx.call(t)
+ 
+-		requireEscalateHalt(t, outcome, ptr, finalizeName, fx.reportPath(), "decision D3", "`lym loom decision add`", "kind note")
++		requireEscalateHalt(t, outcome, ptr, finalizeName, fx.reportPath(), "decision D3", "`lym loom decision add`", "`lym loom decision rule --by parent`")
+ 	})
+ 
+ 	t.Run("a re-entry from another row starts at zero attempts while a resume keeps the spent ones", func(t *testing.T) {
+diff --git a/internal/landingshed/finalize_pr.go b/internal/landingshed/finalize_pr.go
+index d6876b0fc..a894350c8 100644
+--- a/internal/landingshed/finalize_pr.go
++++ b/internal/landingshed/finalize_pr.go
+@@ -129,7 +129,8 @@ func bodyWithCredit(body, credit string) string {
+ 	return body + "\n\n" + credit
+ }
+ 
+-// completeSummary appends the regression check to the body of summary, a parsed change description.
++// completeSummary appends the regression check, then the run's rulings, to the body of summary.
++// summary is a parsed change description.
+ // It returns the credit block composed from the engines the task's sessions ran under.
+ // Together they make a landing's pull request text and its landing commit's message.
+ func (d Deps) completeSummary(summary *summaryparser.Summary) (string, error) {
+@@ -145,6 +146,13 @@ func (d Deps) completeSummary(summary *summaryparser.Summary) (string, error) {
+ 		return "", err
+ 	}
+ 	summary.Body = withSection(summary.Body, verdict)
++	if d.Rulings != nil {
++		rulings, err := d.Rulings()
++		if err != nil {
++			return "", fmt.Errorf("read the run's rulings: %w", err)
++		}
++		summary.Body = withSection(summary.Body, rulings)
++	}
+ 	return d.Config.CreditBlock(enginesRun), nil
+ }
+ 
+diff --git a/internal/landingshed/finalize_test.go b/internal/landingshed/finalize_test.go
+index d8ee84e4b..08ce42ede 100644
+--- a/internal/landingshed/finalize_test.go
++++ b/internal/landingshed/finalize_test.go
+@@ -251,11 +251,14 @@ func TestFinalize_MergeOptionsCarriesComposedMessage(t *testing.T) {
+ 		nilEnginesRun bool
+ 		// verdict is what Deps.DriftVerdict answers, which follows the body; empty leaves the seam nil.
+ 		verdict string
++		// rulings is what Deps.Rulings answers, which follows the regression check; empty leaves the seam nil.
++		rulings string
+ 	}{
+-		{"Squash", true, false, ""},
+-		{"NoSquash", false, false, ""},
+-		{"NilEnginesRun", true, true, ""},
+-		{"RegressionCheckFollowsTheBody", true, false, testVerdict},
++		{"Squash", true, false, "", ""},
++		{"NoSquash", false, false, "", ""},
++		{"NilEnginesRun", true, true, "", ""},
++		{"RegressionCheckFollowsTheBody", true, false, testVerdict, ""},
++		{"RulingsFollowTheRegressionCheck", true, false, testVerdict, "## Rulings\n\n- Ruled by arbiter on 2026-12-06: keep the guard"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -270,6 +273,9 @@ func TestFinalize_MergeOptionsCarriesComposedMessage(t *testing.T) {
+ 			if tt.verdict != "" {
+ 				deps.DriftVerdict = func() (string, error) { return tt.verdict, nil }
+ 			}
++			if tt.rulings != "" {
++				deps.Rulings = func() (string, error) { return tt.rulings, nil }
++			}
+ 			summary, err := summaryparser.Parse(deps.DescriptionPath)
+ 			if err != nil {
+ 				t.Fatalf("summaryparser.Parse() error = %v; want nil", err)
+@@ -293,6 +299,9 @@ func TestFinalize_MergeOptionsCarriesComposedMessage(t *testing.T) {
+ 			if tt.verdict != "" {
+ 				want = strings.TrimRight(summary.CommitMessage(), "\n") + "\n\n" + tt.verdict + "\n\n" + deps.Config.CreditBlock(enginesRun)
+ 			}
++			if tt.rulings != "" {
++				want = strings.TrimRight(summary.CommitMessage(), "\n") + "\n\n" + tt.verdict + "\n\n" + tt.rulings + "\n\n" + deps.Config.CreditBlock(enginesRun)
++			}
+ 			want = strings.TrimRight(want, "\n") + "\n\nLym-Landing: me"
+ 			if got.Message != want {
+ 				t.Errorf("MergeOptions.Message = %q; want %q", got.Message, want)
+@@ -337,6 +346,9 @@ func TestFinalize_UnusableMessageInput_ErrorBeforeMergeOrCommit(t *testing.T) {
+ 		{"regression_check_unreadable", func(t *testing.T, deps *Deps) {
+ 			deps.DriftVerdict = func() (string, error) { return "", errors.New("scope record unreadable") }
+ 		}},
++		{"rulings_unreadable", func(t *testing.T, deps *Deps) {
++			deps.Rulings = func() (string, error) { return "", errors.New("decision record unreadable") }
++		}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/landingshed/fixerrun.go b/internal/landingshed/fixerrun.go
+index c6bcf5805..bad72ac55 100644
+--- a/internal/landingshed/fixerrun.go
++++ b/internal/landingshed/fixerrun.go
+@@ -484,7 +484,7 @@ func (o fixerOutcome) haltReason(row string, escalateJudgedFirst bool) string {
+ 		cause = fmt.Sprintf("the fixer of %s found a parent change that conflicts with a decision of the record; report: %s; conflict: %s", row, o.reportPath, singleLine(o.conflict))
+ 		if escalateJudgedFirst {
+ 			prefix = EscalateStopPrefix
+-			wayForward = "record the deciding decision with `lym loom decision add` in the task worktree, then `lym loom resume`; once the task's scope is closed, file the call as a board note for a new task with `lym board upsert` and kind note, settle the conflict on the task branch so the record's decisions hold, then `lym loom resume`"
++			wayForward = "record the deciding decision with `lym loom decision add` in the task worktree, then `lym loom resume`; once the task's scope is closed, record the call as a ruling with `lym loom decision rule --by parent` and file only work the run does not do as a board note in the task's project, settle the conflict on the task branch so the record's decisions hold, then `lym loom resume`"
+ 		} else {
+ 			wayForward = "settle the conflict on the task branch, then `lym loom resume`"
+ 		}
+diff --git a/internal/landingshed/fixerrun_test.go b/internal/landingshed/fixerrun_test.go
+index c6b950576..74adf2ffc 100644
+--- a/internal/landingshed/fixerrun_test.go
++++ b/internal/landingshed/fixerrun_test.go
+@@ -581,7 +581,7 @@ func TestFixerRun_Outcomes(t *testing.T) {
+ 				if !strings.HasPrefix(judged, EscalateStopPrefix) {
+ 					t.Errorf("haltReason(judged first) = %q; want the prefix %q", judged, EscalateStopPrefix)
+ 				}
+-				for _, want := range []string{outcome.reportPath, fixerTestRow, "decision D3", "`lym loom decision add`", "`lym loom resume`", "kind note"} {
++				for _, want := range []string{outcome.reportPath, fixerTestRow, "decision D3", "`lym loom decision add`", "`lym loom resume`", "`lym loom decision rule --by parent`"} {
+ 					if !strings.Contains(judged, want) {
+ 						t.Errorf("haltReason(judged first) = %q; want it to contain %q", judged, want)
+ 					}
+diff --git a/internal/landingshed/parentalign_fixer_test.go b/internal/landingshed/parentalign_fixer_test.go
+index 6b94a386d..359302956 100644
+--- a/internal/landingshed/parentalign_fixer_test.go
++++ b/internal/landingshed/parentalign_fixer_test.go
+@@ -250,7 +250,7 @@ func TestMergeIn_Fixer(t *testing.T) {
+ 
+ 		outcome, ptr := fx.call(t)
+ 
+-		requireEscalateHalt(t, outcome, ptr, parentAlignName, fx.fixerReportPath(), "decision D3", "`lym loom decision add`", "kind note")
++		requireEscalateHalt(t, outcome, ptr, parentAlignName, fx.fixerReportPath(), "decision D3", "`lym loom decision add`", "`lym loom decision rule --by parent`")
+ 	})
+ 
+ 	t.Run("a first Merge-In that stops with an error after the merge still spawns the fixer when resumed", func(t *testing.T) {
+diff --git a/internal/loomcli/arbiter.go b/internal/loomcli/arbiter.go
+index 9cf2cd430..a91f79af5 100644
+--- a/internal/loomcli/arbiter.go
++++ b/internal/loomcli/arbiter.go
+@@ -19,7 +19,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomrecipe"
+-	"github.com/Knatte18/loomyard/internal/orchengine"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/shedadapters"
+ 	"github.com/Knatte18/loomyard/internal/shedarbiter"
+@@ -30,7 +29,8 @@ import (
+ )
+ 
+ // arbiterVerb runs `lym loom arbiter` over deps and prints its envelope to out, returning the exit code.
+-// It files the deferred-findings note of a resume through fileNote before it prints the resume.
++// Before it prints a resume, it records the resume's rulings in the run's decision record.
++// It then files the resume's deferred-findings note and each ruling's follow-up note through fileNote.
+ // It spawns at most `Settings.MaxSpawns` agents per run.
+ // The count comes from the attempt records on disk, so no restart resets it.
+ // It moves no run itself.
+@@ -46,12 +46,19 @@ func arbiterVerb(out io.Writer, deps shedarbiter.Deps, in shedarbiter.Input, fil
+ 		return output.Err(out, err.Error())
+ 	}
+ 	if envelope.Verdict == loomengine.ArbiterVerdictResume {
+-		note, err := call.DeferredNote()
++		deferred, err := call.DeferredNote()
+ 		if err != nil {
+ 			return output.Err(out, fmt.Sprintf("loom: arbiter: read what the deferred-findings note holds: %v; %s", err, arbiterHandBackWayForward))
+ 		}
+-		if note != nil {
+-			if err := fileNote(*note); err != nil {
++		notes, err := call.SettleRulings(envelope.Rulings)
++		if err != nil {
++			return output.Err(out, fmt.Sprintf("loom: arbiter: %v; %s", err, arbiterHandBackWayForward))
++		}
++		if deferred != nil {
++			notes = append([]sheddriver.ArbiterNote{*deferred}, notes...)
++		}
++		for _, note := range notes {
++			if err := fileNote(note); err != nil {
+ 				return output.Err(out, "loom: arbiter: "+strings.Join(note.FilingFailure(err), "\n"))
+ 			}
+ 		}
+@@ -106,6 +113,8 @@ check the fix.
+ 
+ A resume that accepts a round past its spent budget with BLOCKING findings open,
+ at a row where the task's scope is closed, files them as a board note first.
++A resume that carries rulings records each in the decision record's "## Rulings"
++section, and files each ruling's follow-up as a board note in the task's project.
+ 
+ A re-run for a stop an arbiter already judged spawns nothing: it returns that
+ verdict, or waits on the arbiter still running. Each refusal names its way
+@@ -125,7 +134,7 @@ Example:
+ 				return nil
+ 			}
+ 			in := shedarbiter.Input{RunID: args[0], EnvelopePath: envelopePath, ReportPath: reportPath}
+-			clihelp.SetExit(cmd.Context(), arbiterVerb(out, deps, in, boardNoteFiler(c.location.HubPath)))
++			clihelp.SetExit(cmd.Context(), arbiterVerb(out, deps, in, boardNoteFiler(c.location.HubPath, seedSlug(c.location.WorktreeName))))
+ 			return nil
+ 		},
+ 	}
+@@ -195,7 +204,7 @@ func (c *loomCLI) arbiterDepsFor() (shedarbiter.Deps, error) {
+ 		ScopeClosed: func(producer string) (bool, error) {
+ 			return scopeClosedAt(location, c.recipe, producer)
+ 		},
+-		DecisionNoteTitle: orchengine.DecisionNoteTitle,
++		RecordRulings: arbiterRulingRecorder(location, record),
+ 		Prompt: shedarbiter.PromptInput{
+ 			Recipe:             arbiterRecipeDescription(c.recipe, weaverengine.ArbiterNote(implementer, location.AnchorPath())),
+ 			ParentName:         c.parentName,
+diff --git a/internal/loomcli/arbiter_test.go b/internal/loomcli/arbiter_test.go
+index 7cd55ad14..64daec35c 100644
+--- a/internal/loomcli/arbiter_test.go
++++ b/internal/loomcli/arbiter_test.go
+@@ -1,4 +1,4 @@
+-// arbiter_test.go covers the deferred-findings note `lym loom arbiter` files for a resume.
++// arbiter_test.go covers the notes and rulings `lym loom arbiter` records for a resume.
+ 
+ package loomcli
+ 
+@@ -7,12 +7,14 @@ import (
+ 	"errors"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strconv"
+ 	"strings"
+ 	"testing"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/arbiterstop"
++	"github.com/Knatte18/loomyard/internal/discussionparser"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+@@ -24,22 +26,34 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// TestArbiterVerb_FilesTheDeferredNote pins that a resume over an accepted budget round at a closed scope files its note,
+-// and that a note that cannot be filed is an error carrying what filing it by hand needs.
+-func TestArbiterVerb_FilesTheDeferredNote(t *testing.T) {
++// TestArbiterVerb_RecordsNotesAndRulings pins what the verb writes before it prints a resume.
++// A resume over an accepted budget round at a closed scope files its note.
++// A resume carrying a ruling records it in the decision record and files its follow-up note.
++// A note or a record that cannot be written is an error carrying what doing it by hand needs.
++func TestArbiterVerb_RecordsNotesAndRulings(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	tests := []struct {
+-		name    string
+-		fileErr error
++		name string
++		// ruled makes the resume carry one ruling with a follow-up, at a decision escalation, in place of the budget round.
++		ruled     bool
++		recordErr error
++		fileErr   error
+ 		// wantRefusal lists what the error holds; none means the verb prints the resume.
+ 		wantRefusal []string
++		// wantFiled is how many notes the verb files before it stops.
++		wantFiled int
+ 	}{
+-		{name: "the note is filed and the resume printed"},
++		{name: "the note is filed and the resume printed", wantFiled: 1},
+ 		{
+-			name: "a failed filing is an error holding the note", fileErr: errors.New("board locked"),
++			name: "a failed filing is an error holding the note", fileErr: errors.New("board locked"), wantFiled: 1,
+ 			wantRefusal: []string{"board locked", "lym board upsert", "BLOCKING findings deferred at Code-Bouncer round 2", "needs a design change"},
+ 		},
++		{name: "a ruling is recorded and its follow-up filed", ruled: true, wantFiled: 1},
++		{
++			name: "a ruling the record refuses files no note", ruled: true, recordErr: errors.New("record boom"),
++			wantRefusal: []string{"record boom", arbiterHandBackWayForward},
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -53,6 +67,17 @@ func TestArbiterVerb_FilesTheDeferredNote(t *testing.T) {
+ 				t.Fatalf("WriteArbiterAttempt() = %v; want nil", err)
+ 			}
+ 			verdict := "verdict: resume\nreason: the accept is recorded\nverbs:\n  - lym loom circling accept task-a\n"
++			facts := shedadapters.EscalationFacts{
++				Round: 2, Cause: shedadapters.EscalationBudget, Decision: shedadapters.CirclingAccept,
++				OpenBlocking: []string{"k1"},
++				Deferred:     []shedadapters.DeferredFinding{{ID: "F1", Summary: "the gate skips a row", Reason: "needs a design change"}},
++			}
++			level := dobbyengine.AutonomyHalts
++			if tt.ruled {
++				verdict += "rulings:\n  - finding: D1\n    call: keep the guard\n    follow_up:\n      title: Set the hub key\n      body: the guard needs the key\n      labels: [config]\n"
++				facts = shedadapters.EscalationFacts{Round: 2, Cause: shedadapters.EscalationDecision, Decision: shedadapters.CirclingAccept}
++				level = dobbyengine.AutonomyFull
++			}
+ 			if err := os.WriteFile(loomengine.ArbiterVerdictPath(attemptDir(1)), []byte(verdict), 0o644); err != nil {
+ 				t.Fatalf("WriteFile(verdict) = %v; want nil", err)
+ 			}
+@@ -60,24 +85,25 @@ func TestArbiterVerb_FilesTheDeferredNote(t *testing.T) {
+ 			if err := os.WriteFile(envelopePath, []byte("{}"), 0o644); err != nil {
+ 				t.Fatalf("WriteFile(envelope) = %v; want nil", err)
+ 			}
+-			facts := shedadapters.EscalationFacts{
+-				Round: 2, Cause: shedadapters.EscalationBudget, Decision: shedadapters.CirclingAccept,
+-				OpenBlocking: []string{"k1"},
+-				Deferred:     []shedadapters.DeferredFinding{{ID: "F1", Summary: "the gate skips a row", Reason: "needs a design change"}},
+-			}
++			var recorded []discussionparser.Ruling
+ 			deps := shedarbiter.Deps{
+ 				ReadStatus: func() (shedengine.Status, bool, error) { return status, true, nil },
+ 				ArbiterDir: filepath.Join(root, "arbiter"),
+ 				AttemptDir: attemptDir,
+ 				MarkerPath: filepath.Join(root, "arbiter.json"),
+ 				Stop: arbiterstop.Readers{
+-					Autonomy:        func() dobbyengine.AutonomyLevel { return dobbyengine.AutonomyHalts },
++					Autonomy:        func() dobbyengine.AutonomyLevel { return level },
+ 					EscalationFacts: func(string) (shedadapters.EscalationFacts, bool, error) { return facts, true, nil },
+ 				},
+ 				PendingCirclingDecision: func(string) (bool, error) { return true, nil },
+ 				ScopeClosed:             func(string) (bool, error) { return true, nil },
+-				Prompt:                  shedarbiter.PromptInput{Slug: "task-a"},
+-				Now:                     time.Now,
++				RecordRulings: func(rulings []discussionparser.Ruling) error {
++					recorded = append(recorded, rulings...)
++					return tt.recordErr
++				},
++				Prompt:             shedarbiter.PromptInput{Slug: "task-a"},
++				Now:                time.Now,
++				HandBackWayForward: arbiterHandBackWayForward,
+ 			}
+ 			var filed []sheddriver.ArbiterNote
+ 			fileNote := func(note sheddriver.ArbiterNote) error {
+@@ -88,7 +114,19 @@ func TestArbiterVerb_FilesTheDeferredNote(t *testing.T) {
+ 
+ 			code := arbiterVerb(&out, deps, shedarbiter.Input{RunID: "task-a", EnvelopePath: envelopePath}, fileNote)
+ 
+-			if len(filed) != 1 || !strings.Contains(filed[0].Body, "needs a design change") {
++			if len(filed) != tt.wantFiled {
++				t.Fatalf("filed notes = %+v; want %d", filed, tt.wantFiled)
++			}
++			if tt.ruled {
++				if len(recorded) != 1 || recorded[0].Finding != "D1" || recorded[0].Call != "keep the guard" || recorded[0].By != "arbiter" {
++					t.Errorf("recorded rulings = %+v; want the one ruling of D1 by the arbiter", recorded)
++				}
++				if tt.recordErr == nil {
++					if note := filed[0]; note.Title != "Set the hub key" || !note.InTaskProject || !slices.Equal(note.Labels, []string{"config"}) {
++						t.Errorf("filed note = %+v; want the follow-up in the task's project with the module label config", note)
++					}
++				}
++			} else if !strings.Contains(filed[0].Body, "needs a design change") {
+ 				t.Fatalf("filed notes = %+v; want the one deferred-findings note", filed)
+ 			}
+ 			if len(tt.wantRefusal) == 0 {
+diff --git a/internal/loomcli/boardnote_integration_test.go b/internal/loomcli/boardnote_integration_test.go
+index 785472e0b..53ae7be9a 100644
+--- a/internal/loomcli/boardnote_integration_test.go
++++ b/internal/loomcli/boardnote_integration_test.go
+@@ -13,12 +13,25 @@ import (
+ 
+ // TestBoardNoteFiler pins that a note is filed as a board entry of kind note,
+ // and that filing its slug again rewrites that entry.
++// A note filed in the task's project lands in the project of the run's own entry.
+ func TestBoardNoteFiler(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+ 	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-	file := boardNoteFiler(h.Location.HubPath)
++	board, err := boardengine.OpenHub(h.Location.HubPath)
++	if err != nil {
++		t.Fatalf("OpenHub() = %v; want nil", err)
++	}
++	for _, entry := range []map[string]any{
++		{"slug": "owning-project", "title": "Owning project", "kind": boardengine.KindProject, "labels": []string{"enhancement"}},
++		{"slug": "owner-task", "title": "Owner task", "kind": boardengine.KindTask, "labels": []string{"bug"}, "project": "owning-project"},
++	} {
++		if _, err := board.UpsertTask(entry); err != nil {
++			t.Fatalf("UpsertTask(%v) = %v; want nil", entry["slug"], err)
++		}
++	}
++	file := boardNoteFiler(h.Location.HubPath, "owner-task")
+ 	// The slug has the shape and the full length of a derived deferred-findings slug.
+ 	note := sheddriver.ArbiterNote{Slug: "a-very-long-task-deferred-0a1b2c", Title: "Deferred findings", Body: "first body"}
+ 	for _, body := range []string{"first body", "second body"} {
+@@ -27,12 +40,16 @@ func TestBoardNoteFiler(t *testing.T) {
+ 			t.Fatalf("file(%q) = %v; want nil", body, err)
+ 		}
+ 	}
++	followUp := sheddriver.ArbiterNote{Slug: "owner-task-followup-0a1b2c", Title: "Set the hub key", Body: "work", Label: "enhancement", InTaskProject: true}
++	if err := file(followUp); err != nil {
++		t.Fatalf("file(follow-up) = %v; want nil", err)
++	}
+ 
+-	board, err := boardengine.OpenHub(h.Location.HubPath)
++	reread, err := boardengine.OpenHub(h.Location.HubPath)
+ 	if err != nil {
+ 		t.Fatalf("OpenHub() = %v; want nil", err)
+ 	}
+-	entries, err := board.ListTasksFull()
++	entries, err := reread.ListTasksFull()
+ 	if err != nil {
+ 		t.Fatalf("ListTasksFull() = %v; want nil", err)
+ 	}
+@@ -42,7 +59,11 @@ func TestBoardNoteFiler(t *testing.T) {
+ 			filed = append(filed, entry)
+ 		}
+ 	}
+-	if len(filed) != 1 || filed[0].Kind != boardengine.KindNote || filed[0].Body != "second body" {
+-		t.Errorf("entries of slug %q = %+v; want one note with the second body", note.Slug, filed)
++	if len(filed) != 1 || filed[0].Kind != boardengine.KindNote || filed[0].Body != "second body" || filed[0].Project != "" {
++		t.Errorf("entries of slug %q = %+v; want one note with the second body in no project", note.Slug, filed)
++	}
++	got, found, err := reread.GetTask(followUp.Slug)
++	if err != nil || !found || got.Kind != boardengine.KindNote || got.Project != "owning-project" {
++		t.Errorf("GetTask(%q) = %+v, %v, %v; want a note in project owning-project", followUp.Slug, got, found, err)
+ 	}
+ }
+diff --git a/internal/loomcli/decision.go b/internal/loomcli/decision.go
+index f7f08d14d..d6209916b 100644
+--- a/internal/loomcli/decision.go
++++ b/internal/loomcli/decision.go
+@@ -112,12 +112,13 @@ const (
+ 	decisionWayNoticeTooLong   = "way forward: shorten the decision or rationale, put the detail in a file and name that file in the entry"
+ 	decisionWayLock            = `way forward: re-run the verb; nothing was written`
+ 	decisionWayJudgeOpen       = `way forward: re-run the call once Drift-Verify has ended its judge session: wait for a running judge, or run "lym loom resume" when the row is halted; or record the decision now without --amends-plan and without a PATTERN change; nothing was written`
+-	decisionWayScopeClosed     = `way forward: file the call as a board note for a new task with "lym board upsert" and kind note; at a Code-Review decision escalation, rule a finding the record already asks for in scope with "lym loom circling continue --in-scope <finding-id>"; nothing was written`
++	decisionWayScopeClosed     = `way forward: record a call on how the run goes on with "lym loom decision rule", and file only work the run does not do as a board note in the task's project with "lym board upsert" and kind note; at a Code-Review decision escalation, rule a finding the record already asks for in scope with "lym loom circling continue --in-scope <finding-id>"; nothing was written`
+ 
+ 	replaceWayRebuild   = `way forward: re-read the record, rebuild the --from file from it and re-run "lym loom decision replace" with the sha256 of the record you read as --base-sha256`
+ 	replaceWayAdd       = `way forward: record the call with "lym loom decision add"`
+ 	replaceWayFormat    = `way forward: fix each finding in the --from file, then re-run "lym loom decision replace"; the record is unchanged`
+ 	replaceWayCarryOver = `way forward: re-read the record, copy every carry-over block of its "## Open risks" section into the --from file unchanged, then re-run "lym loom decision replace"; the record is unchanged`
++	replaceWayRulings   = `way forward: re-read the record, copy every block of its "## Rulings" section into the --from file unchanged, then re-run "lym loom decision replace"; the record is unchanged`
+ 	replaceWaySubset    = `way forward: re-read the record, copy each added entry the --from file keeps unchanged, record a new call with "lym loom decision add", and re-run "lym loom decision replace"; the record is unchanged`
+ 	replaceWayRetry     = `way forward: re-run "lym loom decision replace"; the record is unchanged`
+ 	replaceWayRestored  = `way forward: the record is restored and nothing landed; re-run "lym loom decision replace", never "lym fabric commit"`
+@@ -412,7 +413,7 @@ type decisionDeps struct {
+ }
+ 
+ // scopeClosedRefusal returns the refusal for a scope closed at currentRow, or empty when the scope is open.
+-// The scope closes at the first Code-Review round, so a call made after it becomes a note for a new task.
++// The scope closes at the first Code-Review round, so a call made after it becomes a ruling.
+ func scopeClosedRefusal(deps decisionDeps, currentRow string) (string, error) {
+ 	closed, err := deps.scopeClosed(currentRow)
+ 	if err != nil || !closed {
+@@ -1481,7 +1482,8 @@ func sha256Hex(data []byte) string {
+ // replaceFileRefusal returns the refusal text for a --from file that may not replace the record committed as current.
+ // It returns empty when the file may.
+ // The file must pass the record's section check and its decision-id and acceptance check.
+-// It must keep every carry-over block byte for byte, and each of its added entries must equal one of current's.
++// It must keep every carry-over block and every ruling block byte for byte,
++// and each of its added entries must equal one of current's.
+ // It may drop added entries and appended PATTERN bullets.
+ func replaceFileRefusal(current, file []byte) string {
+ 	findings := append(discussionparser.CheckRecordSections(file), discussionparser.CheckDecisionIDs(file)...)
+@@ -1491,6 +1493,9 @@ func replaceFileRefusal(current, file []byte) string {
+ 	if findings := discussionparser.CheckCarryOversKept(current, file); len(findings) > 0 {
+ 		return "the --from file changes the record's carry-over blocks, which only Go writes: " + strings.Join(renderFindings(findings), "; ") + "; " + replaceWayCarryOver
+ 	}
++	if findings := discussionparser.CheckRulingsKept(current, file); len(findings) > 0 {
++		return "the --from file drops or changes a ruling block of the record, which no writer edits or removes: " + strings.Join(renderFindings(findings), "; ") + "; " + replaceWayRulings
++	}
+ 	if findings := discussionparser.CheckAddedEntriesSubset(current, file); len(findings) > 0 {
+ 		return "the --from file inserts or rewrites an added entry: " + strings.Join(renderFindings(findings), "; ") + "; " + replaceWaySubset
+ 	}
+@@ -2159,9 +2164,9 @@ func (c *loomCLI) decisionCmd() *cobra.Command {
+ 		Short: "record a design call made after the Discussion",
+ 		Long: `decision holds the verbs through which a design call made after the Discussion
+ ended is recorded in the decision record. "decision add" records it,
+-"decision replace" writes a whole checked record that folds, changes or
+-withdraws earlier calls, and "decision store" re-copies the committed record
+-onto the run's board entry.
++"decision replace" folds, changes or withdraws earlier calls, "decision rule"
++records a call made once the task's scope closed, and "decision store"
++re-copies the committed record onto the run's board entry.
+ 
+ The verb takes an optional slug naming the task worktree. A task worktree
+ addresses itself; from the prime the slug is required. On a beam,
+@@ -2209,8 +2214,8 @@ or the one test's run that counts as the proof; under autonomy full, always
+ name that narrower run.
+ 
+ From the first Code-Review round until Finalize only a bug's "No test seam" or
+-"No bug fixed" entry that changes nothing else is taken: file any other call
+-as a board note, or rule an asked-for finding in with
++"No bug fixed" entry that changes nothing else is taken: record any other call
++with "decision rule", or rule an asked-for finding in with
+ "lym loom circling continue --in-scope <id>".
+ 
+ --amends-plan also records the title in the plan amendment record; it needs an
+@@ -2309,6 +2314,6 @@ Example:
+ 	replace.Flags().StringVar(&st.replace.baseSHA256, "base-sha256", "", "the sha256 of the committed record the file was built from")
+ 	replace.Flags().StringVar(&st.replace.why, whyFlag, "", whyFlagHelp)
+ 
+-	group.AddCommand(add, replace, store)
++	group.AddCommand(add, replace, store, decisionRuleCmd(st))
+ 	return group
+ }
+diff --git a/internal/loomcli/decisionreplace_test.go b/internal/loomcli/decisionreplace_test.go
+index 895ece8d6..a4a1f33c6 100644
+--- a/internal/loomcli/decisionreplace_test.go
++++ b/internal/loomcli/decisionreplace_test.go
+@@ -33,6 +33,7 @@ const (
+ 	replaceRisks     = "\n## Constraints\n\n- none\n\n## Auto-mode assumptions\n\n- none\n\n## Open risks\n\n- none\n"
+ 	replaceCarryOver = "\n<!-- lym:carry-over Code-Review -->\n- finding k1\n<!-- /lym:carry-over Code-Review -->\n"
+ 	replaceCriteria  = "\n## Acceptance criteria\n\n- D1: the cache is per run.\n"
++	replaceRuling    = "\n## Rulings\n\n<!-- lym:ruling parent-a1 -->\n- Ruled by parent on 2026-03-03: keep it\n<!-- /lym:ruling parent-a1 -->\n"
+ 
+ 	// replaceBaseRecord is the committed record a replace starts from.
+ 	// It holds one decision, one added entry and one carry-over block.
+@@ -140,8 +141,10 @@ func TestDecisionReplaceVerb_Refusals(t *testing.T) {
+ 	t.Parallel()
+ 	const otherSHA = "0000000000000000000000000000000000000000000000000000000000000000"
+ 	tests := []struct {
+-		name  string
+-		file  string
++		name string
++		file string
++		// base, when set, is the committed record the replace starts from in place of replaceBaseRecord.
++		base  string
+ 		setup func(f *decisionFake, in *replaceInput)
+ 		want  []string
+ 		// notWant lists text the message must not contain.
+@@ -216,6 +219,12 @@ func TestDecisionReplaceVerb_Refusals(t *testing.T) {
+ 			file: strings.Replace(replaceFoldedRecord, replaceCarryOver, replaceCarryOver+"\n<!-- lym:carry-over Plan-Review -->\n- k2\n<!-- /lym:carry-over Plan-Review -->\n", 1),
+ 			want: []string{"changes the record's carry-over blocks", "Plan-Review", "way forward:"},
+ 		},
++		{
++			name: "RulingDropped",
++			base: replaceBaseRecord + replaceRuling,
++			file: replaceFoldedRecord,
++			want: []string{"drops or changes a ruling block", "parent-a1", "way forward:", `copy every block of its "## Rulings" section`},
++		},
+ 		{
+ 			name: "AddedEntryRewritten",
+ 			file: replaceHead + strings.Replace(replaceAdded, "Nobody passes it.", "Nobody needs it.", 1) + replaceRisks + replaceCarryOver + replaceCriteria,
+@@ -309,6 +318,15 @@ func TestDecisionReplaceVerb_Refusals(t *testing.T) {
+ 				file = replaceFoldedRecord
+ 			}
+ 			input := replaceInputOf(t, file)
++			base := replaceBaseRecord
++			if tt.base != "" {
++				base = tt.base
++				if err := os.WriteFile(f.path, []byte(base), 0o644); err != nil {
++					t.Fatal(err)
++				}
++				f.committedCopy = []byte(base)
++				input.baseSHA256 = sha256Hex([]byte(base))
++			}
+ 			if tt.setup != nil {
+ 				tt.setup(f, &input)
+ 			}
+@@ -328,7 +346,7 @@ func TestDecisionReplaceVerb_Refusals(t *testing.T) {
+ 					t.Errorf("message %q contains %q", msg, w)
+ 				}
+ 			}
+-			if got := readDecisionRecord(t, f.path); got != replaceBaseRecord {
++			if got := readDecisionRecord(t, f.path); got != base {
+ 				t.Errorf("record = %q; want it unchanged", got)
+ 			}
+ 			if f.replaceCommits != 0 || f.emptyCommits != 0 || len(f.stored) != 0 || len(f.posts) != 0 {
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index 93e5e30f0..e5bbfdc06 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -55,6 +55,8 @@
+ // The beam chain is read from the origin records with no regard to which orch is live:
+ // the orchs above the run's pair, or for a beam's project record the beam's own orch and the orchs above it.
+ // `decision store` admits the same orchs.
++// `decision rule` takes the callers `decision add` takes with `--by parent` or `--by operator`;
++// the arbiter call writes an arbiter's own rulings.
+ // A chain that cannot be read still admits the orch the run's notices go to, here and at `parent-review answer`.
+ // `decision add`, `replace` and `store` refuse a raddle run, naming the goto or the filed parts.
+ // Some recipes write the record in a Record-Write row, or in a Record-Seed row in place of a record row.
+@@ -64,7 +66,8 @@
+ // from the recipe's first Code-Review row, or once that segment has run, until its Finalize row.
+ // `add` still takes a `bug` entry's call that only records why the red-first check does not apply.
+ // Such a call changes no scope.
+-// The refusal names a board note for a new task as the way forward.
++// The refusal names `decision rule` for a call on how the run goes on,
++// and a board note in the task's project for work outside the run.
+ // `decision replace` commits a whole record with a `Lym-Record-Replaced` trailer under the run's decision lock.
+ //
+ // `parent-review answer` records the parent orch's answer to the run's latest ask.
+diff --git a/internal/loomcli/drivewiring.go b/internal/loomcli/drivewiring.go
+index 47f72e676..e89586de7 100644
+--- a/internal/loomcli/drivewiring.go
++++ b/internal/loomcli/drivewiring.go
+@@ -183,13 +183,26 @@ const arbiterNoteLabel = "bug"
+ 
+ // boardNoteFiler returns the filer of an arbiter's board note on the board of the hub at hubPath, opened at each filing.
+ // A note whose slug the board already holds is rewritten, so a driver that files one settle twice leaves one note.
+-func boardNoteFiler(hubPath string) func(sheddriver.ArbiterNote) error {
++// A note to file in the task's project goes in the project of taskSlug's entry, read at the filing;
++// an entry the board lacks, or one in no project, leaves the note in none.
++func boardNoteFiler(hubPath, taskSlug string) func(sheddriver.ArbiterNote) error {
+ 	return func(note sheddriver.ArbiterNote) error {
+ 		board, err := boardengine.OpenHub(hubPath)
+ 		if err != nil {
+ 			return err
+ 		}
+-		_, err = board.UpsertTask(map[string]any{"slug": note.Slug, "title": note.Title, "kind": boardengine.KindNote, "labels": []string{cmp.Or(note.Label, arbiterNoteLabel)}, "body": note.Body})
++		labels := append([]string{cmp.Or(note.Label, arbiterNoteLabel)}, note.Labels...)
++		fields := map[string]any{"slug": note.Slug, "title": note.Title, "kind": boardengine.KindNote, "labels": labels, "body": note.Body}
++		if note.InTaskProject {
++			task, found, err := board.GetTask(taskSlug)
++			if err != nil {
++				return fmt.Errorf("read the project of the run's board entry %s: %w", taskSlug, err)
++			}
++			if found && task.Project != "" {
++				fields["project"] = task.Project
++			}
++		}
++		_, err = board.UpsertTask(fields)
+ 		return err
+ 	}
+ }
+@@ -246,7 +259,7 @@ func (c *loomCLI) goDriverDepsFor(release func() error) (sheddriver.Deps, error)
+ 	gotoGuard := c.settledGuard()
+ 	pauseGeometry := func() (pauserecord.Geometry, error) { return hubgeom.PauseGeometry(location) }
+ 	arbiterSeam := loomArbiterSeam(arbiterDeps, runID)
+-	arbiterSeam.FileNote = boardNoteFiler(location.HubPath)
++	arbiterSeam.FileNote = boardNoteFiler(location.HubPath, seedSlug(location.WorktreeName))
+ 	recordSettlement := func(record sheddriver.SettleRecord) {
+ 		boardengine.RecordEvents(fabriclayout.BoardDir(location.HubPath), loomengine.SettlementEventDraft(runID, record))
+ 	}
+diff --git a/internal/loomcli/landingdeps.go b/internal/loomcli/landingdeps.go
+index d26aa5cc8..7d0bfd7c9 100644
+--- a/internal/loomcli/landingdeps.go
++++ b/internal/loomcli/landingdeps.go
+@@ -342,8 +342,9 @@ func landingDeps(
+ 		VerifyHold:           verifytree.NewPauseHold(runner.PauseGeometry(), holdsParentLock(lock.Store, l.WorktreeName)),
+ 		Shuttle:              runner,
+ 		EnginesRun:           runner.EnginesRun,
+-		// DriftVerdict reads the committed drift records at call time, so it renders the check recorded after bootstrap.
++		// DriftVerdict and Rulings read the run's records at call time, so each renders what was recorded after bootstrap.
+ 		DriftVerdict: func() (string, error) { return driftengine.Verdict(driftRecordsDeps(l)) },
++		Rulings:      rulingsSection(loomengine.DiscussionDecisionRecord(l)),
+ 		Registry:     registry,
+ 		Config:       cfg,
+ 		Lock:         lock,
+diff --git a/internal/loomcli/parentreview.go b/internal/loomcli/parentreview.go
+index 0950502b6..5a55d5bd4 100644
+--- a/internal/loomcli/parentreview.go
++++ b/internal/loomcli/parentreview.go
+@@ -147,7 +147,8 @@ func parentAnswerCallerRefusal(caller string, chain []hubgeom.Parent, chainErr e
+ 
+ // parentReviewWayDecision returns the way forward of a refused answer that no later answer can take:
+ // a call the parent still wants made goes in with `lym loom decision add`.
+-// Once the task's scope is closed, it is filed as a board note instead.
++// Once the task's scope is closed, it is recorded as a ruling instead.
++// Only work the run does not do is filed as a board note.
+ // It names who runs that verb as its guard resolves it: the run's parent orch,
+ // or the operator's own unnamed shell when no parent orch resolves or the resolved one has no name.
+ func parentReviewWayDecision(slug string, parent hubgeom.Parent, parentErr error) string {
+@@ -155,7 +156,7 @@ func parentReviewWayDecision(slug string, parent hubgeom.Parent, parentErr error
+ 	if parentErr == nil && parent.Name != "" {
+ 		who = "the run's parent orch " + parent.Name
+ 	}
+-	return fmt.Sprintf(`way forward: a call the parent still wants made goes in with "lym loom decision add %s --by parent", run by %s; once the task's scope is closed, as from Code-Review on, file it instead as a board note for a new task with "lym board upsert" and kind note`, slug, who)
++	return fmt.Sprintf(`way forward: a call the parent still wants made goes in with "lym loom decision add %s --by parent", run by %s; once the task's scope is closed, as from Code-Review on, record it instead as a ruling with "lym loom decision rule %[1]s --by parent", and file only work the run does not do as a board note in the task's project`, slug, who)
+ }
+ 
+ // parentAnswerRefusalText returns the refusal text of an answer to the ask numbered number that refusal turned down.
+@@ -366,7 +367,9 @@ It answers only the run's latest ask while that ask is pending-post or open
+ and before its deadline; an ask at or past its deadline is set timeout and the
+ answer refused. A call the parent still wants made after a refusal goes in with
+ "lym loom decision add <slug> --by parent"; once the task's scope is closed, as
+-from Code-Review on, it is filed as a board note for a new task instead.
++from Code-Review on, it is recorded instead as a ruling with "lym loom decision
++rule <slug> --by parent", and only work the run does not do is filed as a board
++note in the task's project.
+ 
+ The callers are every orch on the run's beam chain, read at call time, the
+ orch strand the ask went to, and the operator's own unnamed shell; the strand
+diff --git a/internal/loomcli/parentreview_test.go b/internal/loomcli/parentreview_test.go
+index c8aa7b501..fa116002b 100644
+--- a/internal/loomcli/parentreview_test.go
++++ b/internal/loomcli/parentreview_test.go
+@@ -55,7 +55,7 @@ func openParentAsk(d time.Duration) burlerengine.ParentAsk {
+ func TestParentReviewAnswerVerb(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	const decisionWay = `"lym loom decision add task-a --by parent", run by the run's parent orch ly:orch; once the task's scope is closed, as from Code-Review on, file it instead as a board note`
++	const decisionWay = `"lym loom decision add task-a --by parent", run by the run's parent orch ly:orch; once the task's scope is closed, as from Code-Review on, record it instead as a ruling with "lym loom decision rule task-a --by parent"`
+ 	tests := []struct {
+ 		name string
+ 		asks []burlerengine.ParentAsk
+diff --git a/internal/loomcli/ruling.go b/internal/loomcli/ruling.go
+new file mode 100644
+index 000000000..abdda05da
+--- /dev/null
++++ b/internal/loomcli/ruling.go
+@@ -0,0 +1,198 @@
++// ruling.go implements `lym loom decision rule`, which records a call made on a run once its task's scope closed.
++// It also holds the recorder the arbiter call writes its rulings through, and the landing's section that lists them.
++// Every write goes into the decision record's `## Rulings` section under the run's decision lock.
++
++package loomcli
++
++import (
++	"cmp"
++	"crypto/sha256"
++	"errors"
++	"fmt"
++	"io"
++	"io/fs"
++	"os"
++	"strings"
++
++	"github.com/spf13/cobra"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/discussionparser"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/output"
++)
++
++// rulingInput holds the flag values of one `decision rule` call.
++type rulingInput struct {
++	by       string
++	call     string
++	finding  string
++	followUp string
++}
++
++// decisionWayRuleOpenScope is the way forward of a ruling on a run whose scope is still open.
++const decisionWayRuleOpenScope = `way forward: record the call with "lym loom decision add", which the run's agents act on as a decision; nothing was written`
++
++// decisionWayRuleWrite is the way forward of a ruling the record's Rulings section refused to take.
++const decisionWayRuleWrite = `way forward: the ruling was not recorded; restore the record's "## Rulings" section from its committed copy so its markers are well-formed, then re-run "lym loom decision rule"`
++
++// errRulingCommit marks an error of the commit that follows the ruling writes, as against an error of a write.
++var errRulingCommit = errors.New("commit the decision record")
++
++// writeRulings writes each of rulings into the decision record at recordPath, then runs commit.
++// An error of commit wraps errRulingCommit; a write error does not.
++// Its callers hold the run's decision lock across both.
++func writeRulings(recordPath string, rulings []discussionparser.Ruling, commit func() error) error {
++	for _, ruling := range rulings {
++		if err := discussionparser.WriteRuling(recordPath, ruling); err != nil {
++			return err
++		}
++	}
++	if err := commit(); err != nil {
++		return fmt.Errorf("%w: %w", errRulingCommit, err)
++	}
++	return nil
++}
++
++// arbiterRulingRecorder returns the recorder of an arbiter's rulings in record, the decision record of location's run.
++// It holds the run's decision lock across the writes and the commit of the record alone.
++func arbiterRulingRecorder(location *lymcwd.Location, record runRecord) func([]discussionparser.Ruling) error {
++	return func(rulings []discussionparser.Ruling) error {
++		release, err := holdDecisionLock(record.path)
++		if err != nil {
++			return err
++		}
++		defer func() { _ = release() }()
++		return writeRulings(record.path, rulings, func() error {
++			message := fmt.Sprintf("loom: arbiter rulings for %s", seedSlug(location.WorktreeName))
++			_, _, err := fabricengine.CommitAnchoredPaths(fabricengine.NewMutations(""), location, []string{record.rel}, message, fabricengine.EnvSyncOptions())
++			return err
++		})
++	}
++}
++
++// rulingID returns the ID of a ruling by on finding with call.
++// A second call with the same three rewrites the first one's block.
++func rulingID(by, finding, call string) string {
++	sum := sha256.Sum256(fmt.Appendf(nil, "%s\x00%s", finding, call))
++	return fmt.Sprintf("%s-%x", by, sum[:3])
++}
++
++// decisionRuleVerb runs `lym loom decision rule` over deps and prints its envelope to out, returning the exit code.
++// It records in.call as the parent's or the operator's ruling in the run's decision record and commits the record.
++// It refuses a --by other than parent or operator, an empty call, a caller the decision verbs refuse,
++// and a run whose scope is still open, where the call is a decision instead.
++func decisionRuleVerb(out io.Writer, slug string, deps decisionDeps, in rulingInput) int {
++	refuse := func(format string, args ...any) int {
++		return output.Err(out, fmt.Sprintf("loom: %s rule: ", decisionGroup)+fmt.Sprintf(format, args...))
++	}
++	if in.by != decisionByParent && in.by != decisionByOperator {
++		return refuse("--by is %q; way forward: pass --by %s or --by %s; an arbiter lists its rulings in its verdict", in.by, decisionByParent, decisionByOperator)
++	}
++	call := strings.Join(strings.Fields(in.call), " ")
++	if call == "" {
++		return refuse("--call is empty; way forward: pass the ruling in one line with --call")
++	}
++	if refusal := decisionCallerRefusal(deps, in.by); refusal != "" {
++		return refuse("%s", refusal)
++	}
++
++	release, err := deps.lockRecord()
++	if err != nil {
++		return refuse("%s; %s", err, decisionWayLock)
++	}
++	defer func() { _ = release() }()
++
++	st, found, err := deps.readStatus()
++	if err != nil {
++		return refuse("read the run status: %s; %s", err, decisionWayLock)
++	}
++	currentRow := ""
++	if found {
++		currentRow = st.CurrentProducer
++	}
++	closed, err := deps.scopeClosed(currentRow)
++	if err != nil {
++		return refuse("read where the run's scope closes: %s; %s", err, decisionWayLock)
++	}
++	if !closed {
++		return refuse("the run stands at %s, where the task's scope is open; %s", cmp.Or(currentRow, "no row"), decisionWayRuleOpenScope)
++	}
++
++	finding := strings.TrimSpace(in.finding)
++	ruling := discussionparser.Ruling{
++		ID:       rulingID(in.by, finding, call),
++		By:       in.by,
++		Date:     deps.now(),
++		Finding:  finding,
++		Call:     call,
++		FollowUp: strings.TrimSpace(in.followUp),
++	}
++	if err := writeRulings(deps.recordPath, []discussionparser.Ruling{ruling}, deps.commit); err != nil {
++		switch {
++		case errors.Is(err, errRulingCommit):
++			return refuse("%s; %s", err, decisionWayFabricCommit)
++		case errors.Is(err, fs.ErrNotExist):
++			return refuse("the run has no decision record at %s; %s", deps.recordPath, decisionWayNoRecord)
++		}
++		return refuse("%s; %s", err, decisionWayRuleWrite)
++	}
++	return output.Ok(out, map[string]any{"slug": slug, "record": deps.recordPath, "ruling": ruling.ID})
++}
++
++// decisionRuleCmd builds `decision rule`, whose target and side effects st's pre-run resolves.
++func decisionRuleCmd(st *decisionState) *cobra.Command {
++	var in rulingInput
++	cmd := &cobra.Command{
++		Use:         "rule [<slug>]",
++		Short:       "record a call made on the run once its task's scope closed",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Long: `rule records a call on how the run goes on once its task's scope closed, from
++its first Code-Review round on, such as keeping a change, reverting one or
++accepting a gap. It writes the call as a block of the decision record's
++"## Rulings" section, which the run's agents and reviewers read, and commits
++the record. A ruling sets no scope: work it leaves outside the run is a board
++note in the task's project, titled by the work, with the module labels of what
++it changes; --follow-up names that note in the ruling. A second call with the
++same --by, --finding and --call rewrites the first.
++
++It refuses while the scope is open, where "decision add" records the call,
++and takes the callers "add" takes, with --by parent or operator.
++
++Example:
++  lym loom decision rule <slug> --by parent --finding D2 --call "keep the guard the diff adds"`,
++		Args: cobra.MaximumNArgs(1),
++		RunE: func(cmd *cobra.Command, args []string) error {
++			if clihelp.ShouldAbort(cmd.Context()) {
++				return nil
++			}
++			clihelp.SetExit(cmd.Context(), decisionRuleVerb(cmd.OutOrStdout(), st.slug, st.deps, in))
++			return nil
++		},
++	}
++	cmd.Flags().StringVar(&in.by, "by", "", "who ruled: parent or operator")
++	cmd.Flags().StringVar(&in.call, "call", "", "the ruling, in one line")
++	cmd.Flags().StringVar(&in.finding, "finding", "", "the id of the review finding the ruling settles, when it settles one")
++	cmd.Flags().StringVar(&in.followUp, "follow-up", "", "the slug and title of the board note that carries the work the ruling leaves outside the run")
++	return cmd
++}
++
++// rulingsSection returns the reader of the landing's `## Rulings` section from the decision record at recordPath.
++// The section lists every ruling the run received; it is empty when the record holds none or does not exist.
++func rulingsSection(recordPath string) func() (string, error) {
++	return func() (string, error) {
++		data, err := os.ReadFile(recordPath)
++		if errors.Is(err, fs.ErrNotExist) {
++			return "", nil
++		}
++		if err != nil {
++			return "", err
++		}
++		lines, err := discussionparser.RulingLines(data)
++		if err != nil || len(lines) == 0 {
++			return "", err
++		}
++		return "## Rulings\n\nThe calls made on the run once its scope closed:\n\n" + strings.Join(lines, "\n"), nil
++	}
++}
+diff --git a/internal/loomcli/ruling_test.go b/internal/loomcli/ruling_test.go
+new file mode 100644
+index 000000000..351cb3f10
+--- /dev/null
++++ b/internal/loomcli/ruling_test.go
+@@ -0,0 +1,91 @@
++package loomcli
++
++import (
++	"bytes"
++	"os"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/envelope"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestDecisionRuleVerb pins that a ruling on a closed scope lands in the record's Rulings section and is committed,
++// and that the landing's Rulings section lists it.
++// It also pins each refusal, which writes and commits nothing, and that a refused write names no commit way forward.
++func TestDecisionRuleVerb(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const reviewRow = "Code-Bouncer"
++	const block = "<!-- lym:ruling %s -->\n- Ruled by parent on 2026-03-03, on finding D2: keep the guard\n"
++	tests := []struct {
++		name string
++		in   rulingInput
++		// record, when set, replaces the decision record the run starts from.
++		record string
++		// openScope leaves the run's scope open at its row.
++		openScope bool
++		// wantErr is the refusal the verb answers, empty for a recorded ruling.
++		wantErr string
++		// wantNot is text the refusal must not contain.
++		wantNot string
++	}{
++		{name: "ParentRulesOnAClosedScope", in: rulingInput{by: "parent", call: "keep  the guard", finding: " D2 "}},
++		{name: "ArbiterLabelIsRefused", in: rulingInput{by: "arbiter", call: "keep the guard"}, wantErr: `--by is "arbiter"`},
++		{name: "EmptyCallIsRefused", in: rulingInput{by: "parent", call: " "}, wantErr: "--call is empty"},
++		{
++			name: "OpenScopeIsRefused", in: rulingInput{by: "parent", call: "keep the guard"}, openScope: true,
++			wantErr: "the run stands at " + reviewRow + ", where the task's scope is open; " + decisionWayRuleOpenScope,
++		},
++		{
++			name: "MalformedRulingsSectionNamesNoCommit", in: rulingInput{by: "parent", call: "keep the guard"},
++			record:  decisionPriorRecord + "\n## Rulings\n\n<!-- lym:ruling parent-x1 -->\n- stray\n",
++			wantErr: "has no closing line", wantNot: "lym fabric commit",
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			f := newDecisionFake(t)
++			prior := decisionPriorRecord
++			if tt.record != "" {
++				prior = tt.record
++				if err := os.WriteFile(f.path, []byte(prior), 0o644); err != nil {
++					t.Fatalf("WriteFile(record) = %v; want nil", err)
++				}
++			}
++			f.status.CurrentProducer, f.found = reviewRow, true
++			f.closedRows = map[string]bool{reviewRow: !tt.openScope}
++			var out bytes.Buffer
++
++			code := decisionRuleVerb(&out, "task-a", f.deps(), tt.in)
++
++			record := readDecisionRecord(t, f.path)
++			section, sectionErr := rulingsSection(f.path)()
++			if tt.wantErr != "" {
++				if msg := envelope.Decode(t, out.String()).Error; code == 0 || !strings.Contains(msg, tt.wantErr) || (tt.wantNot != "" && strings.Contains(msg, tt.wantNot)) {
++					t.Errorf("decisionRuleVerb() = %d, %q; want a refusal containing %q and not %q", code, msg, tt.wantErr, tt.wantNot)
++				}
++				if f.commits != 0 || record != prior {
++					t.Errorf("commits, record = %d, %q; want none and the prior record", f.commits, record)
++				}
++				if tt.record == "" && (section != "" || sectionErr != nil) {
++					t.Errorf("rulingsSection() after a refusal = %q, %v; want an empty section", section, sectionErr)
++				}
++				return
++			}
++			id := rulingID("parent", "D2", "keep the guard")
++			if got := envelope.Decode(t, out.String()); code != 0 || got.Raw["ruling"] != id {
++				t.Fatalf("decisionRuleVerb() = %d, %+v; want 0 and the ruling %q", code, got, id)
++			}
++			if want := decisionPriorRecord + "\n## Rulings\n\n" + strings.ReplaceAll(block, "%s", id) + "<!-- /lym:ruling " + id + " -->\n"; record != want || f.commits != 1 {
++				t.Errorf("record, commits = %q, %d; want %q, 1", record, f.commits, want)
++			}
++			const wantLine = "- Ruled by parent on 2026-03-03, on finding D2: keep the guard"
++			if !strings.HasPrefix(section, "## Rulings") || !slices.Contains(strings.Split(section, "\n"), wantLine) || sectionErr != nil {
++				t.Errorf("rulingsSection() = %q, %v; want a section opening with its heading and holding %q", section, sectionErr, wantLine)
++			}
++		})
++	}
++}
+diff --git a/internal/loomcli/wiring_seams_test.go b/internal/loomcli/wiring_seams_test.go
+index 963a2e7a1..1fbffad9c 100644
+--- a/internal/loomcli/wiring_seams_test.go
++++ b/internal/loomcli/wiring_seams_test.go
+@@ -22,6 +22,7 @@ var intentionallyNil = map[string]string{
+ 	"Landing.TaskHead":                    "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.Shuttle":                     "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.DriftVerdict":                "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
++	"Landing.Rulings":                     "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.EnginesRun":                  "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.Lock.Store":                  "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.Lock.Owner":                  "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+diff --git a/internal/loomengine/arbiter.go b/internal/loomengine/arbiter.go
+index 3cd6068dd..0719552c8 100644
+--- a/internal/loomengine/arbiter.go
++++ b/internal/loomengine/arbiter.go
+@@ -203,19 +203,32 @@ type ArbiterVerdict struct {
+ }
+ 
+ // ArbiterRuling is one decision finding the arbiter ruled on its own.
+-// Each ruling leaves a board note naming the arbiter as the one who ruled.
++// Each ruling is recorded on the run, in its decision record, naming the arbiter as the one who ruled.
+ type ArbiterRuling struct {
+ 	// Finding is the id of the ruled finding in the escalated round's review.
+ 	Finding string `yaml:"finding" json:"finding"`
+-	// Call is the ruling, the note's title after its decision prefix.
++	// Call is the ruling, in one line.
+ 	Call string `yaml:"call" json:"call"`
+-	// FollowUp is an outside action the run does not wait on, named in the note; empty when there is none.
+-	FollowUp string `yaml:"follow_up" json:"follow_up,omitempty"`
++	// FollowUp is work the ruling leaves outside the run, filed as a board note the run does not wait on;
++	// nil when it leaves none.
++	FollowUp *ArbiterFollowUp `yaml:"follow_up" json:"follow_up,omitempty"`
++}
++
++// ArbiterFollowUp is the board note a ruling's follow-up work is filed as.
++type ArbiterFollowUp struct {
++	// Title names the work.
++	Title string `yaml:"title" json:"title"`
++	// Body says what the work is and why the ruling leaves it.
++	Body string `yaml:"body" json:"body"`
++	// Labels are the board's module labels of what the work changes.
++	Labels []string `yaml:"labels" json:"labels"`
+ }
+ 
+ // ReadArbiterVerdict reads and validates the verdict file at path; an absent file returns found false.
+ // It refuses a file that does not parse, has an unknown key, has an unknown verdict word, or has an empty reason;
+ // it also refuses a hand-on without a question, a goto or a ruling on a hand-on, and a ruling with no finding or call.
++// A ruling's follow-up needs a title, a body and at least one label, none of them blank.
++// Two rulings may not name one finding.
+ func ReadArbiterVerdict(path string) (ArbiterVerdict, bool, error) {
+ 	data, err := os.ReadFile(path)
+ 	if errors.Is(err, fs.ErrNotExist) {
+@@ -242,10 +255,24 @@ func ReadArbiterVerdict(path string) (ArbiterVerdict, bool, error) {
+ 	case v.Verdict == ArbiterVerdictHandOn && len(v.Rulings) > 0:
+ 		return ArbiterVerdict{}, false, fmt.Errorf("loom: arbiter verdict %q: a %s closes no segment, so it carries no rulings", path, ArbiterVerdictHandOn)
+ 	}
++	ruledAt := make(map[string]int, len(v.Rulings))
+ 	for i, ruling := range v.Rulings {
+-		if strings.TrimSpace(ruling.Finding) == "" || strings.TrimSpace(ruling.Call) == "" {
++		finding := strings.TrimSpace(ruling.Finding)
++		if finding == "" || strings.TrimSpace(ruling.Call) == "" {
+ 			return ArbiterVerdict{}, false, fmt.Errorf("loom: arbiter verdict %q: ruling %d needs both a finding and a call", path, i+1)
+ 		}
++		if first, ruled := ruledAt[finding]; ruled {
++			return ArbiterVerdict{}, false, fmt.Errorf("loom: arbiter verdict %q: rulings %d and %d both name finding %q; a finding takes one ruling", path, first, i+1, finding)
++		}
++		ruledAt[finding] = i + 1
++		if f := ruling.FollowUp; f != nil {
++			if strings.TrimSpace(f.Title) == "" || strings.TrimSpace(f.Body) == "" || len(f.Labels) == 0 {
++				return ArbiterVerdict{}, false, fmt.Errorf("loom: arbiter verdict %q: the follow-up of ruling %d needs a title, a body and at least one module label", path, i+1)
++			}
++			if slices.ContainsFunc(f.Labels, func(label string) bool { return strings.TrimSpace(label) == "" }) {
++				return ArbiterVerdict{}, false, fmt.Errorf("loom: arbiter verdict %q: the follow-up of ruling %d lists a blank label", path, i+1)
++			}
++		}
+ 	}
+ 	return v, true, nil
+ }
+@@ -254,7 +281,7 @@ func ReadArbiterVerdict(path string) (ArbiterVerdict, bool, error) {
+ // Cause is empty for the agent's own verdict and names the failure that made the verb hand on otherwise.
+ // Relaunch is the full re-launch line a resume carries.
+ // Commits lists the commits the arbiter made on the task branch, newest first, each a short SHA and its subject.
+-// Rulings lists the rulings of a resume, each of which leaves a board note.
++// Rulings lists the rulings of a resume, each of which is recorded in the run's decision record.
+ type ArbiterEnvelope struct {
+ 	Verdict     string          `json:"verdict"`
+ 	Reason      string          `json:"reason"`
+diff --git a/internal/loomengine/arbiter_test.go b/internal/loomengine/arbiter_test.go
+index c504faeba..6ad85a44a 100644
+--- a/internal/loomengine/arbiter_test.go
++++ b/internal/loomengine/arbiter_test.go
+@@ -280,11 +280,29 @@ func TestReadArbiterVerdict(t *testing.T) {
+ 		{name: "goto on a hand-on", content: "verdict: hand-on\nreason: r\nquestion: q\ngoto: B\n", wantErr: "carries no goto"},
+ 		{
+ 			name:    "resume with rulings",
+-			content: "verdict: resume\nreason: r\nrulings:\n  - finding: D1\n    call: keep the guard\n    follow_up: set the hub key\n",
+-			want:    ArbiterVerdict{Verdict: "resume", Reason: "r", Rulings: []ArbiterRuling{{Finding: "D1", Call: "keep the guard", FollowUp: "set the hub key"}}},
++			content: "verdict: resume\nreason: r\nrulings:\n  - finding: D1\n    call: keep the guard\n    follow_up:\n      title: Set the hub key\n      body: the guard needs the key\n      labels: [config]\n",
++			want: ArbiterVerdict{Verdict: "resume", Reason: "r", Rulings: []ArbiterRuling{{
++				Finding: "D1", Call: "keep the guard",
++				FollowUp: &ArbiterFollowUp{Title: "Set the hub key", Body: "the guard needs the key", Labels: []string{"config"}},
++			}}},
+ 		},
+ 		{name: "rulings on a hand-on", content: "verdict: hand-on\nreason: r\nquestion: q\nrulings:\n  - finding: D1\n    call: keep\n", wantErr: "carries no rulings"},
+ 		{name: "a ruling with no call", content: "verdict: resume\nreason: r\nrulings:\n  - finding: D1\n", wantErr: "ruling 1 needs both a finding and a call"},
++		{
++			name:    "a follow-up with no label",
++			content: "verdict: resume\nreason: r\nrulings:\n  - finding: D1\n    call: keep\n    follow_up:\n      title: Set the hub key\n      body: b\n",
++			wantErr: "the follow-up of ruling 1 needs a title, a body and at least one module label",
++		},
++		{
++			name:    "a follow-up with a blank label",
++			content: "verdict: resume\nreason: r\nrulings:\n  - finding: D1\n    call: keep\n    follow_up:\n      title: Set the hub key\n      body: b\n      labels: [\"\"]\n",
++			wantErr: "the follow-up of ruling 1 lists a blank label",
++		},
++		{
++			name:    "two rulings on one finding",
++			content: "verdict: resume\nreason: r\nrulings:\n  - finding: D1\n    call: keep\n  - finding: \" D1\"\n    call: drop\n",
++			wantErr: `rulings 1 and 2 both name finding "D1"`,
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/loomshed/darnwrite.go b/internal/loomshed/darnwrite.go
+index 2c34f6128..456e3b3f9 100644
+--- a/internal/loomshed/darnwrite.go
++++ b/internal/loomshed/darnwrite.go
+@@ -29,7 +29,7 @@ const darnRecordGotoWayForward = "way forward: run \"lym loom goto --to Record-W
+ const darnRecordRestoreWayForward = "way forward: restore the decision record from the committed copy under _lym with \"git -C _lym checkout HEAD -- discussion/decision-record.md\", then run \"lym loom resume\""
+ 
+ // darnStopWayForward follows the stop report in the Reason of a Darn-Write session whose writer stopped and wrote the stop marker.
+-const darnStopWayForward = "way forward: record the answer with \"lym loom decision add\", then run \"lym loom resume\"; once the task's scope is closed, file the call instead as a board note for a new task with \"lym board upsert\" and kind note, titled \"Decision for <slug>: <call>\" and saying the scope is closed, then run \"lym loom resume\""
++const darnStopWayForward = "way forward: record the answer with \"lym loom decision add\", then run \"lym loom resume\"; once the task's scope is closed, record the call instead as a ruling with \"lym loom decision rule\", saying the scope is closed and filing only work the run does not do as a board note in the task's project, then run \"lym loom resume\""
+ 
+ // darnStopReportMissing stands in for the stop report when the writer wrote the stop marker and no report.
+ const darnStopReportMissing = "the writer stopped and wrote no stop report"
+diff --git a/internal/loomshed/darnwrite_test.go b/internal/loomshed/darnwrite_test.go
+index 3f4fc7252..a2d1130a3 100644
+--- a/internal/loomshed/darnwrite_test.go
++++ b/internal/loomshed/darnwrite_test.go
+@@ -328,7 +328,7 @@ func TestDarnWrite_Call(t *testing.T) {
+ 			session:       true,
+ 			wantResult:    shedengine.Stuck,
+ 			wantReason:    darnStopReport,
+-			wantReasonHas: []string{"lym loom decision add", "lym loom resume", "lym board upsert", "kind note"},
++			wantReasonHas: []string{"lym loom decision add", "lym loom resume", "lym loom decision rule", "board note in the task's project"},
+ 			wantEvents:    "session,commit",
+ 		},
+ 		{
+diff --git a/internal/shedadapters/bouncer.go b/internal/shedadapters/bouncer.go
+index 126cbb301..8795adb93 100644
+--- a/internal/shedadapters/bouncer.go
++++ b/internal/shedadapters/bouncer.go
+@@ -201,7 +201,8 @@ type BouncerConfig struct {
+ 	// ScopeClosed marks a segment that runs after the task's scope closed.
+ 	// Only a bug entry's no-test-seam or no-bug-fixed entry still enters the record there.
+ 	// Its decision escalation names two routes in place of recording each other answer as a decision:
+-	// ruling a finding in scope through the continue verb's --in-scope, and filing every other call as a board note.
++	// ruling a finding in scope through the continue verb's --in-scope.
++	// It records every other call as a ruling on the run.
+ 	ScopeClosed bool
+ 	// CirclingCheckpoint is the first round a CIRCLING verdict is legal in.
+ 	// The judge prompt offers CIRCLING only from this round on,
+@@ -1900,7 +1901,7 @@ func (b *Bouncer) renderEscalation(round int, cause EscalationCause, detail stri
+ // A round that awaits the operator names the operator's two ways forward, whatever the cause.
+ // For cause decision on an open scope, it opens with recording each answer through `lym loom decision add`.
+ // On a segment whose scope is closed, it opens with the bug-entry titles the record still takes.
+-// It then names ruling findings in scope and filing other calls as board notes.
++// It then names ruling findings in scope, recording other calls as rulings and filing outside work as notes.
+ // Every cause then names the accept and continue verbs, and at or past the hard cap the accept verb alone.
+ func (b *Bouncer) noticeWayForward(round int, cause EscalationCause, awaitsOperator bool) string {
+ 	if awaitsOperator {
+@@ -1913,9 +1914,9 @@ func (b *Bouncer) noticeWayForward(round int, cause EscalationCause, awaitsOpera
+ 	closedScope := fmt.Sprintf(`the task's scope is closed, so only a bug entry's "%s" or "%s" entry is still recorded, with "lym loom decision add %s --by parent"`, gateslot.NoTestSeamTitle, gateslot.NoBugFixedTitle, b.cfg.Slug)
+ 	switch {
+ 	case cause == EscalationDecision && b.cfg.ScopeClosed && !b.atHardCap(round):
+-		return fmt.Sprintf(`Way forward: %s: rule each finding the record already asks for in scope with "lym loom circling continue %s --in-scope <finding-id>", which hands it to the next round's fixer, file every other call as a board note for a new task, and decide with %s.`, closedScope, b.cfg.Slug, decide)
++		return fmt.Sprintf(`Way forward: %s: rule each finding the record already asks for in scope with "lym loom circling continue %s --in-scope <finding-id>", which hands it to the next round's fixer, record every other call on the run with "lym loom decision rule %s --by parent", file only work the run does not do as a board note in the task's project, and decide with %s.`, closedScope, b.cfg.Slug, b.cfg.Slug, decide)
+ 	case cause == EscalationDecision && b.cfg.ScopeClosed:
+-		return fmt.Sprintf(`Way forward: %s: file every other call as a board note for a new task, then decide with %s.`, closedScope, decide)
++		return fmt.Sprintf(`Way forward: %s: record every other call on the run with "lym loom decision rule %s --by parent", file only work the run does not do as a board note in the task's project, then decide with %s.`, closedScope, b.cfg.Slug, decide)
+ 	case cause == EscalationDecision:
+ 		return fmt.Sprintf(`Way forward: record each answer with "lym loom decision add %s --by parent", one entry per answered finding, then decide with %s.`, b.cfg.Slug, decide)
+ 	}
+@@ -1930,7 +1931,7 @@ func (b *Bouncer) noticeWayForward(round int, cause EscalationCause, awaitsOpera
+ // For a round that awaits the operator, it names the operator's two ways forward instead.
+ // For cause decision the decide clause opens with recording the answer through `lym loom decision add`.
+ // On a segment whose scope is closed, it opens with recording a bug entry's finding through that verb.
+-// It then names filing each other call the record does not ask for as a board note.
++// It then names recording each other call as a ruling and filing only outside work as a board note.
+ func (b *Bouncer) escalationReason(round int, cause EscalationCause, briefPath string, awaitsOperator bool) string {
+ 	verbSuffix := ""
+ 	if b.cfg.Slug != "" {
+@@ -1944,8 +1945,9 @@ func (b *Bouncer) escalationReason(round int, cause EscalationCause, briefPath s
+ 	switch {
+ 	case cause == EscalationDecision && b.cfg.ScopeClosed:
+ 		recordAnswer = fmt.Sprintf("record a finding that asks only for a bug entry's `%s` or `%s` entry with `lym loom decision add%s --by parent`, "+
+-			"file every other call the record does not ask for as a board note for a new task, since the task's scope is closed, then ",
+-			gateslot.NoTestSeamTitle, gateslot.NoBugFixedTitle, verbSuffix)
++			"since the task's scope is closed, record every other call on the run with \"lym loom decision rule%s --by parent\", "+
++			"file only work the run does not do as a board note in the task's project, then ",
++			gateslot.NoTestSeamTitle, gateslot.NoBugFixedTitle, verbSuffix, verbSuffix)
+ 	case cause == EscalationDecision:
+ 		recordAnswer = fmt.Sprintf("record the answer with `lym loom decision add%s`, then ", verbSuffix)
+ 	}
+diff --git a/internal/shedadapters/bouncer_decision_test.go b/internal/shedadapters/bouncer_decision_test.go
+index ca7587f0e..68a6e50ad 100644
+--- a/internal/shedadapters/bouncer_decision_test.go
++++ b/internal/shedadapters/bouncer_decision_test.go
+@@ -290,7 +290,7 @@ func TestBouncer_DecisionEscalation(t *testing.T) {
+ 		b, cfg, _ := decisionBouncerFor(t, "CONTINUE", decisionReviewContent(lowDecision), bouncerLedgerContent(2), func(c *BouncerConfig) { c.ScopeClosed = true })
+ 
+ 		ptr := shedfake.RequireOutcome(t, b, shedengine.Awaiting)
+-		requireReasonContains(t, ptr.Reason, "cause: decision", "board note for a new task", "lym loom circling continue my-task")
++		requireReasonContains(t, ptr.Reason, "cause: decision", `"lym loom decision rule my-task --by parent"`, "board note in the task's project", "lym loom circling continue my-task")
+ 		if strings.Contains(ptr.Reason, "record the answer with") {
+ 			t.Errorf("Reason = %q; want no decision entry as the answer's route", ptr.Reason)
+ 		}
+@@ -304,7 +304,7 @@ func TestBouncer_DecisionEscalation(t *testing.T) {
+ 		for _, want := range []string{
+ 			"D1", "`lym loom decision add` refuses every entry but a bug entry's",
+ 			"a bug entry's `No test seam` or `No bug fixed` entry with `lym loom decision add my-task --by parent`",
+-			"lym loom circling continue my-task --in-scope <finding-id>", "`lym board upsert` and kind note",
++			"lym loom circling continue my-task --in-scope <finding-id>", "`lym loom decision rule my-task --by parent`",
+ 		} {
+ 			if !strings.Contains(brief, want) {
+ 				t.Errorf("escalation brief = %q; want it to contain %q", brief, want)
+@@ -645,21 +645,21 @@ func TestBouncer_DecisionEscalation(t *testing.T) {
+ 				c.ScopeClosed = true
+ 			})
+ 			ptr := shedfake.RequireOutcome(t, b, shedengine.Awaiting)
+-			requireReasonContains(t, ptr.Reason, "board note for a new task", "lym loom circling accept my-task")
++			requireReasonContains(t, ptr.Reason, `"lym loom decision rule my-task --by parent"`, "board note in the task's project", "lym loom circling accept my-task")
+ 			brief := requireDecisionEscalation(t, cfg)
+ 			for _, got := range []string{ptr.Reason, ptr.ParentNotice, brief} {
+ 				if strings.Contains(got, "--in-scope") || strings.Contains(got, "lym loom circling continue") {
+ 					t.Errorf("escalation text = %q; want the accept verb alone and no in-scope ruling", got)
+ 				}
+ 			}
+-			for _, want := range []string{`a bug entry's "No test seam" or "No bug fixed" entry is still recorded`, "file every other call as a board note"} {
++			for _, want := range []string{`a bug entry's "No test seam" or "No bug fixed" entry is still recorded`, "file only work the run does not do as a board note in the task's project"} {
+ 				if !strings.Contains(ptr.ParentNotice, want) {
+ 					t.Errorf("ParentNotice = %q; want it to contain %q", ptr.ParentNotice, want)
+ 				}
+ 			}
+-			for _, want := range []string{"File every other call as a board note", "lym loom decision add my-task --by parent"} {
++			for _, want := range []string{"Record every other call on the run with `lym loom decision rule my-task --by parent`", "lym loom decision add my-task --by parent"} {
+ 				if !strings.Contains(brief, want) {
+-					t.Errorf("escalation brief = %q; want it to contain %q, every call but a bug entry's filed as a board note", brief, want)
++					t.Errorf("escalation brief = %q; want it to contain %q, every call but a bug entry's recorded as a ruling", brief, want)
+ 				}
+ 			}
+ 		})
+diff --git a/internal/shedadapters/bouncerdecision.go b/internal/shedadapters/bouncerdecision.go
+index ccbabb31c..8c67f51a5 100644
+--- a/internal/shedadapters/bouncerdecision.go
++++ b/internal/shedadapters/bouncerdecision.go
+@@ -325,8 +325,9 @@ func oneLine(text string) string {
+ // An open scope records each answer as a decision entry.
+ // A closed scope still records a finding that asks only for a bug entry's no-test-seam or no-bug-fixed entry.
+ // The decision verb takes those two after the scope closes.
+-// It rules a finding the record already asks for in scope and files every other call as a board note.
+-// At or past the hard cap no further round exists to take a ruling, so a closed scope files every other call as a note.
++// It rules a finding the record already asks for in scope, and records every other call as a ruling on the run.
++// Only work the run does not do is filed as a board note in the task's project.
++// At or past the hard cap no further round exists to take an in-scope ruling, so a closed scope offers none.
+ func (b *Bouncer) answerRoute(round int) string {
+ 	if !b.cfg.ScopeClosed {
+ 		return fmt.Sprintf("Record the answer with `lym loom decision add %s`.\nThe verbs that record the segment's outcome:", b.cfg.Slug)
+@@ -337,7 +338,7 @@ func (b *Bouncer) answerRoute(round int) string {
+ 	}
+ 	return "The task's scope closed before this segment, so `lym loom decision add` refuses every entry but a bug entry's.\n" +
+ 		fmt.Sprintf("Record a finding that asks only for a bug entry's `%s` or `%s` entry with `lym loom decision add %s --by parent`.\n", gateslot.NoTestSeamTitle, gateslot.NoBugFixedTitle, b.cfg.Slug) +
+-		calls + "File every other call as a board note for a new task with `lym board upsert` and kind note.\n" +
++		calls + fmt.Sprintf("Record every other call on the run with `lym loom decision rule %s --by parent`, and file only work the run does not do as a board note in the task's project.\n", b.cfg.Slug) +
+ 		"The verbs that record the segment's outcome:"
+ }
+ 
+diff --git a/internal/shedarbiter/call.go b/internal/shedarbiter/call.go
+index 9dd976d87..cd7de20e4 100644
+--- a/internal/shedarbiter/call.go
++++ b/internal/shedarbiter/call.go
+@@ -12,6 +12,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/arbiterstop"
++	"github.com/Knatte18/loomyard/internal/discussionparser"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/shedadapters"
+@@ -63,9 +64,9 @@ type Deps struct {
+ 	// It is closed when the row runs at or past the first Code-Review round.
+ 	// It is read only for an accepted budget escalation that leaves BLOCKING findings open.
+ 	ScopeClosed func(producer string) (bool, error)
+-	// DecisionNoteTitle returns the title prefix of a board note that records a decision for the task slug.
+-	// Each ruling's note opens with it; it is called only for a resume that carries rulings.
+-	DecisionNoteTitle func(slug string) string
++	// RecordRulings writes each ruling into the run's decision record and commits the record;
++	// it is called only for a resume that carries rulings.
++	RecordRulings func(rulings []discussionparser.Ruling) error
+ 	// Prompt holds the prompt inputs that do not vary per attempt; StencilsDir is where the arbiter stencil is read from.
+ 	Prompt      PromptInput
+ 	StencilsDir string
+diff --git a/internal/shedarbiter/call_test.go b/internal/shedarbiter/call_test.go
+index 52fac83b6..934d3f3e2 100644
+--- a/internal/shedarbiter/call_test.go
++++ b/internal/shedarbiter/call_test.go
+@@ -13,6 +13,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/arbiterstop"
++	"github.com/Knatte18/loomyard/internal/discussionparser"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/landingshed"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+@@ -1344,19 +1345,21 @@ func TestSeam_JudgeDeferredNote(t *testing.T) {
+ }
+ 
+ // TestSeam_JudgeRulings covers the arbiter's own rulings at a review escalation.
+-// Where the settlement table gives them at the run's level, a resume that closed the segment carries a note per ruling.
+-// The note names the arbiter and the follow-up, and a second call yields the same slug.
+-// Where the table does not, the call hands the same resume on.
++// Where the settlement table gives them at the run's level, a resume that closed the segment records each ruling.
++// It carries one note per ruling's follow-up, in the task's project with the follow-up's labels.
++// A second call records the same rulings and yields the same slug.
++// Where the table does not, the call hands the same resume on and records nothing.
+ func TestSeam_JudgeRulings(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+ 	const boardSlugLimit = 32
+-	// rulingVerdict is a resume that ruled finding D1 and closed the segment with the circling verb args.
++	// rulingVerdict is a resume that ruled D1, with a follow-up, and D2; it closed the segment with the circling verb args.
+ 	rulingVerdict := func(args string) string {
+ 		return "verdict: resume\nreason: the record leaves D1 open, and keeping the guard stays within the entry's goal\n" +
+ 			"verbs:\n  - lym loom circling " + args + "\n" +
+-			"rulings:\n  - finding: D1\n    call: keep the guard the diff adds\n    follow_up: set the hub key in a later task\n" +
++			"rulings:\n  - finding: D1\n    call: keep the guard the diff adds\n" +
++			"    follow_up:\n      title: Set the hub key\n      body: The guard reads a hub key no hub sets yet.\n      labels: [config]\n" +
+ 			"  - finding: D2\n    call: drop the retry\n"
+ 	}
+ 	decisionRound := func(decision shedadapters.CirclingDecision) shedadapters.EscalationFacts {
+@@ -1419,7 +1422,11 @@ func TestSeam_JudgeRulings(t *testing.T) {
+ 				t.Fatal(err)
+ 			}
+ 			deps := f.deps()
+-			deps.DecisionNoteTitle = func(slug string) string { return "Decision for " + slug + ":" }
++			var recorded []discussionparser.Ruling
++			deps.RecordRulings = func(rulings []discussionparser.Ruling) error {
++				recorded = append(recorded, rulings...)
++				return nil
++			}
+ 			seam := Seam(deps, testRun, func(string) bool { return true })
+ 
+ 			outcome, err := seam.Judge(sheddriver.ArbiterRequest{EnvelopePath: f.envelopePath, ReportPath: f.reportPath, CaseBriefPath: f.caseBriefPath})
+@@ -1428,8 +1435,8 @@ func TestSeam_JudgeRulings(t *testing.T) {
+ 				t.Fatalf("Judge() error = %v; want nil", err)
+ 			}
+ 			if tt.wantCause != "" {
+-				if outcome.Resume || outcome.Cause != tt.wantCause || len(outcome.Notes) != 0 {
+-					t.Errorf("Judge() resume, cause, notes = %v, %q, %+v; want a %s hand-on with no note", outcome.Resume, outcome.Cause, outcome.Notes, tt.wantCause)
++				if outcome.Resume || outcome.Cause != tt.wantCause || len(outcome.Notes) != 0 || len(recorded) != 0 {
++					t.Errorf("Judge() resume, cause, notes, recorded = %v, %q, %+v, %+v; want a %s hand-on with no note and no ruling", outcome.Resume, outcome.Cause, outcome.Notes, recorded, tt.wantCause)
+ 				}
+ 				if !strings.Contains(outcome.Reason, tt.wantReason) {
+ 					t.Errorf("Judge() reason = %q; want it to contain %q", outcome.Reason, tt.wantReason)
+@@ -1443,28 +1450,45 @@ func TestSeam_JudgeRulings(t *testing.T) {
+ 			if wantRelaunch := "lym shed step " + testRun + " --until-stop --arbiter-attempt 1"; err != nil || saved.Relaunch != wantRelaunch {
+ 				t.Errorf("envelope.json relaunch = %q, %v; want %q", saved.Relaunch, err, wantRelaunch)
+ 			}
+-			if len(outcome.Notes) != 2 {
+-				t.Fatalf("Judge() notes = %+v; want one note for each of the two rulings", outcome.Notes)
+-			}
+-			if outcome.Notes[0].Slug == outcome.Notes[1].Slug {
+-				t.Errorf("note slugs = %q and %q; want one distinct slug for each ruling", outcome.Notes[0].Slug, outcome.Notes[1].Slug)
++			if len(outcome.Notes) != 1 {
++				t.Fatalf("Judge() notes = %+v; want the one note of D1's follow-up", outcome.Notes)
+ 			}
+ 			note := outcome.Notes[0]
+-			if want := "Decision for operator-surface-task: keep the guard the diff adds"; note.Title != want || note.Label != rulingNoteLabel {
+-				t.Errorf("note title, label = %q, %q; want %q, %q", note.Title, note.Label, want, rulingNoteLabel)
++			if note.Title != "Set the hub key" || note.Label != followUpNoteLabel || !slices.Equal(note.Labels, []string{"config"}) || !note.InTaskProject {
++				t.Errorf("note title, label, labels, in task project = %q, %q, %q, %v; want %q, %q, [config], true", note.Title, note.Label, note.Labels, note.InTaskProject, "Set the hub key", followUpNoteLabel)
+ 			}
+ 			if note.Slug == "" || len(note.Slug) > boardSlugLimit {
+ 				t.Errorf("note slug = %q; want 1 to %d characters", note.Slug, boardSlugLimit)
+ 			}
+-			for _, want := range []string{"The arbiter of run " + testRun, fmt.Sprintf("finding D1 of round %d at Code-Bouncer", tt.facts.Round), "set the hub key in a later task"} {
++			for _, want := range []string{"The guard reads a hub key no hub sets yet.", "The arbiter of run " + testRun, fmt.Sprintf("finding D1 of round %d at Code-Bouncer", tt.facts.Round)} {
+ 				if !strings.Contains(note.Body, want) {
+ 					t.Errorf("note body = %q; want it to contain %q", note.Body, want)
+ 				}
+ 			}
+-			// A relaunched arbiter's call over the same attempt rewrites the same notes.
++			where := fmt.Sprintf("round %d at Code-Bouncer of run %s", tt.facts.Round, testRun)
++			if len(recorded) != 2 {
++				t.Fatalf("recorded rulings = %+v; want the two rulings", recorded)
++			}
++			for i, want := range []discussionparser.Ruling{
++				{By: "arbiter", Date: f.now, Finding: "D1", Where: where, Call: "keep the guard the diff adds", FollowUp: note.Slug + " (Set the hub key)"},
++				{By: "arbiter", Date: f.now, Finding: "D2", Where: where, Call: "drop the retry"},
++			} {
++				got := recorded[i]
++				want.ID = got.ID
++				if got != want || !strings.HasPrefix(got.ID, fmt.Sprintf("arbiter-r%d-", tt.facts.Round)) {
++					t.Errorf("recorded ruling %d = %+v; want %+v with an ID opening arbiter-r%d-", i, got, want, tt.facts.Round)
++				}
++			}
++			if recorded[0].ID == recorded[1].ID {
++				t.Errorf("ruling IDs = %q and %q; want one distinct ID for each ruling", recorded[0].ID, recorded[1].ID)
++			}
++			// A relaunched arbiter's call over the same attempt records the same rulings and rewrites the same note.
+ 			again, err := seam.Judge(sheddriver.ArbiterRequest{EnvelopePath: f.envelopePath, ReportPath: f.reportPath, CaseBriefPath: f.caseBriefPath})
+-			if err != nil || len(again.Notes) != 2 || again.Notes[0].Slug != note.Slug || again.Notes[1].Slug != outcome.Notes[1].Slug {
+-				t.Errorf("second Judge() notes = %+v, err %v; want the slugs %q and %q again", again.Notes, err, note.Slug, outcome.Notes[1].Slug)
++			if err != nil || len(again.Notes) != 1 || again.Notes[0].Slug != note.Slug {
++				t.Errorf("second Judge() notes = %+v, err %v; want the slug %q again", again.Notes, err, note.Slug)
++			}
++			if len(recorded) != 4 || recorded[2] != recorded[0] || recorded[3] != recorded[1] {
++				t.Errorf("rulings recorded by the second Judge() = %+v; want the first call's two again", recorded[2:])
+ 			}
+ 		})
+ 	}
+diff --git a/internal/shedarbiter/doc.go b/internal/shedarbiter/doc.go
+index f3b99c58f..0602a601e 100644
+--- a/internal/shedarbiter/doc.go
++++ b/internal/shedarbiter/doc.go
+@@ -64,7 +64,11 @@
+ //
+ // Where the settlement table gives the arbiter its rulings, its resume may list the findings it ruled on its own.
+ // The prompt names whether the rulings are open, and a resume carrying rulings the table does not give it is handed on.
+-// Each ruling leaves a board note titled as a decision for the task, which the driver files before the run goes on.
++// Each ruling is recorded in the `## Rulings` section of the run's decision record.
++// The run's agents and reviewers read it there.
++// A ruling's follow-up is work the run does not do.
++// It leaves a board note in the task's project, titled by the work and carrying the module labels the arbiter names;
++// the driver files it before the run goes on.
+ // The prompt also names whether the segment's one extra round past the hard cap is open, which the arbiter grants itself.
+ //
+ // # A tackler's hand-back
+diff --git a/internal/shedarbiter/rulings.go b/internal/shedarbiter/rulings.go
+index ce54cf254..d3860f57d 100644
+--- a/internal/shedarbiter/rulings.go
++++ b/internal/shedarbiter/rulings.go
+@@ -1,15 +1,18 @@
+ // rulings.go holds the arbiter call's side of the calls an arbiter takes on its own at a review escalation.
+ // That is what its prompt says of its rulings and of the segment's extra round past the hard cap.
+-// It is also the check that the settlement table gives it its rulings, and the board note each ruling leaves.
++// It is also the check that the settlement table gives it its rulings.
++// It writes the record each ruling leaves on the run, and the board note of each ruling's follow-up work.
+ 
+ package shedarbiter
+ 
+ import (
+ 	"cmp"
++	"crypto/sha256"
+ 	"fmt"
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/arbiterstop"
++	"github.com/Knatte18/loomyard/internal/discussionparser"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/shedadapters"
+@@ -18,8 +21,11 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/stopclass"
+ )
+ 
+-// rulingNoteLabel is the type label of a ruling's board note, which records a call rather than a defect.
+-const rulingNoteLabel = "enhancement"
++// followUpNoteLabel is the type label of a ruling's follow-up note, which names work rather than a defect.
++const followUpNoteLabel = "enhancement"
++
++// rulingBy names the arbiter as the one who ruled, in the record and in each ruling's ID.
++const rulingBy = "arbiter"
+ 
+ // escalationFacts returns the facts of the review escalation the call's stop awaits, of any cause.
+ // found is false for a stop that awaits none, or where no facts reader is wired.
+@@ -98,11 +104,13 @@ func (c *Call) rulingPrecondition(rulings []loomengine.ArbiterRuling) string {
+ 	return ""
+ }
+ 
+-// RulingNotes returns the board note each of rulings leaves, titled as a decision for the task and naming the arbiter.
+-// A note's slug is made from the task's slug, the row, the escalated round and the finding's id,
+-// so a relaunched arbiter rewrites the same note and a later round's finding gets its own.
+-// An error is a facts read that failed.
+-func (c *Call) RulingNotes(rulings []loomengine.ArbiterRuling) ([]sheddriver.ArbiterNote, error) {
++// SettleRulings records each of rulings in the run's decision record through Deps.RecordRulings, naming the arbiter.
++// It returns the board note of each ruling's follow-up work, filed in the task's project with the ruling's module labels.
++// A ruling's ID and its note's slug are made from the task's slug, the row, the escalated round and the finding's id,
++// so a relaunched arbiter rewrites the same ruling and note, and a later round's finding gets its own.
++// No rulings record nothing and leave no note.
++// An error is a facts read or a record write that failed.
++func (c *Call) SettleRulings(rulings []loomengine.ArbiterRuling) ([]sheddriver.ArbiterNote, error) {
+ 	if len(rulings) == 0 {
+ 		return nil, nil
+ 	}
+@@ -111,20 +119,36 @@ func (c *Call) RulingNotes(rulings []loomengine.ArbiterRuling) ([]sheddriver.Arb
+ 		return nil, err
+ 	}
+ 	slug, producer := c.deps.Prompt.Slug, c.status.CurrentProducer
+-	notes := make([]sheddriver.ArbiterNote, 0, len(rulings))
++	records := make([]discussionparser.Ruling, 0, len(rulings))
++	var notes []sheddriver.ArbiterNote
+ 	for _, ruling := range rulings {
+-		var body strings.Builder
+-		fmt.Fprintf(&body, "The arbiter of run %s ruled finding %s of round %d at %s on its own call, and closed the review segment on the ruling.\n\n", c.in.RunID, ruling.Finding, facts.Round, producer)
+-		fmt.Fprintf(&body, "Ruling: %s\n", strings.TrimSpace(ruling.Call))
+-		if followUp := strings.TrimSpace(ruling.FollowUp); followUp != "" {
+-			fmt.Fprintf(&body, "\nFollow-up, which the run does not wait on: %s\n", followUp)
++		key := fmt.Appendf(nil, "%s\x00%s\x00%d\x00%s", slug, producer, facts.Round, ruling.Finding)
++		sum := sha256.Sum256(key)
++		record := discussionparser.Ruling{
++			ID:      fmt.Sprintf("%s-r%d-%x", rulingBy, facts.Round, sum[:3]),
++			By:      rulingBy,
++			Date:    c.deps.Now(),
++			Finding: ruling.Finding,
++			Where:   fmt.Sprintf("round %d at %s of run %s", facts.Round, producer, c.in.RunID),
++			Call:    strings.Join(strings.Fields(ruling.Call), " "),
++		}
++		if followUp := ruling.FollowUp; followUp != nil {
++			note := sheddriver.ArbiterNote{
++				Slug:  noteSlug(slug, "followup", key),
++				Title: strings.Join(strings.Fields(followUp.Title), " "),
++				Body: fmt.Sprintf("%s\n\nThe arbiter of run %s left this work outside the run when it ruled finding %s of round %d at %s: %s\n",
++					strings.TrimSpace(followUp.Body), c.in.RunID, ruling.Finding, facts.Round, producer, record.Call),
++				Label:         followUpNoteLabel,
++				Labels:        followUp.Labels,
++				InTaskProject: true,
++			}
++			record.FollowUp = fmt.Sprintf("%s (%s)", note.Slug, note.Title)
++			notes = append(notes, note)
+ 		}
+-		notes = append(notes, sheddriver.ArbiterNote{
+-			Slug:  noteSlug(slug, "ruling", fmt.Appendf(nil, "%s\x00%s\x00%d\x00%s", slug, producer, facts.Round, ruling.Finding)),
+-			Title: c.deps.DecisionNoteTitle(slug) + " " + strings.Join(strings.Fields(ruling.Call), " "),
+-			Body:  body.String(),
+-			Label: rulingNoteLabel,
+-		})
++		records = append(records, record)
++	}
++	if err := c.deps.RecordRulings(records); err != nil {
++		return nil, fmt.Errorf("arbiter: record the rulings in the decision record: %w", err)
+ 	}
+ 	return notes, nil
+ }
+diff --git a/internal/shedarbiter/seam.go b/internal/shedarbiter/seam.go
+index 4e01df642..1f87674b4 100644
+--- a/internal/shedarbiter/seam.go
++++ b/internal/shedarbiter/seam.go
+@@ -11,7 +11,8 @@ import (
+ // EscalationPending reports whether escalationEligible, the recipe's own reading, admits an awaiting stop at a producer.
+ // Judge runs the arbiter call on the stop the driver's request names, with its case brief or tackler's hand-back;
+ // it maps the settled envelope onto the outcome the driver reads, with role loomengine.ArbiterRole.
+-// A resume carries the call's deferred-findings note, when the call leaves one, then the note of each of its rulings.
++// A resume records each of its rulings in the run's decision record.
++// It carries the call's deferred-findings note, when the call leaves one, then the note of each ruling's follow-up work.
+ // AttemptEnvelope reads the stop envelope path an attempt directory recorded.
+ func Seam(deps Deps, runID string, escalationEligible func(producer string) bool) *sheddriver.ArbiterSeam {
+ 	return &sheddriver.ArbiterSeam{
+@@ -51,11 +52,11 @@ func Seam(deps Deps, runID string, escalationEligible func(producer string) bool
+ 				if deferred != nil {
+ 					outcome.Notes = append(outcome.Notes, *deferred)
+ 				}
+-				rulings, err := call.RulingNotes(envelope.Rulings)
++				followUps, err := call.SettleRulings(envelope.Rulings)
+ 				if err != nil {
+ 					return sheddriver.ArbiterOutcome{}, err
+ 				}
+-				outcome.Notes = append(outcome.Notes, rulings...)
++				outcome.Notes = append(outcome.Notes, followUps...)
+ 			}
+ 			return outcome, nil
+ 		},
+diff --git a/internal/shedarbiter/seam_enforcement_test.go b/internal/shedarbiter/seam_enforcement_test.go
+index 08df9d614..94091a9c5 100644
+--- a/internal/shedarbiter/seam_enforcement_test.go
++++ b/internal/shedarbiter/seam_enforcement_test.go
+@@ -18,6 +18,7 @@ import (
+ var shedarbiterAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/agentconfig",
+ 	"github.com/Knatte18/loomyard/internal/arbiterstop",
++	"github.com/Knatte18/loomyard/internal/discussionparser",
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine",
+ 	"github.com/Knatte18/loomyard/internal/editdirective",
+ 	"github.com/Knatte18/loomyard/internal/logger",
+diff --git a/internal/sheddriver/arbiternote.go b/internal/sheddriver/arbiternote.go
+index 8827955eb..c5658762b 100644
+--- a/internal/sheddriver/arbiternote.go
++++ b/internal/sheddriver/arbiternote.go
+@@ -16,15 +16,26 @@ type ArbiterNote struct {
+ 	Body  string
+ 	// Label is the note's one type label; empty takes the filer's own.
+ 	Label string
++	// Labels are the note's module labels, filed after its type label.
++	Labels []string
++	// InTaskProject files the note in the project of the run's own board entry, when that entry has one.
++	InTaskProject bool
+ }
+ 
+ // FilingFailure returns what the run's parent is told when the note could not be filed for cause.
+ // The first entry names the failure and its way forward;
+-// the others carry the title and body that filing the note by hand needs.
++// the others carry the title, the module labels when the note has any, and the body that filing the note by hand needs.
+ func (n ArbiterNote) FilingFailure(cause error) []string {
+-	return []string{
+-		fmt.Sprintf("the board note %s of the arbiter's settle could not be filed: %v; way forward: file it with `lym board upsert`, kind note and one type label, then run `lym loom resume`", n.Slug, cause),
++	project := ""
++	if n.InTaskProject {
++		project = ", in the project of the run's own board entry"
++	}
++	failure := []string{
++		fmt.Sprintf("the board note %s of the arbiter's settle could not be filed: %v; way forward: file it with `lym board upsert`, kind note and one type label%s, then run `lym loom resume`", n.Slug, cause, project),
+ 		"the note's title: " + n.Title,
+-		"the note's body:\n\n      " + strings.ReplaceAll(strings.TrimRight(n.Body, "\n"), "\n", "\n      "),
+ 	}
++	if len(n.Labels) > 0 {
++		failure = append(failure, "the note's module labels: "+strings.Join(n.Labels, ", "))
++	}
++	return append(failure, "the note's body:\n\n      "+strings.ReplaceAll(strings.TrimRight(n.Body, "\n"), "\n", "\n      "))
+ }
+diff --git a/internal/sheddriver/drive_test.go b/internal/sheddriver/drive_test.go
+index 6b269a116..cbc577680 100644
+--- a/internal/sheddriver/drive_test.go
++++ b/internal/sheddriver/drive_test.go
+@@ -9,6 +9,7 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"reflect"
+ 	"runtime"
+ 	"slices"
+ 	"strings"
+@@ -156,7 +157,7 @@ func TestGoDriver_Settle(t *testing.T) {
+ 		return ArbiterOutcome{Resume: verdict == "resume", Verdict: verdict, Role: arbiterTestRole, Reason: "because", Question: "which way?", Attempt: attempt, AttemptDir: dir, VerdictPath: dir + "/verdict.yaml"}
+ 	}
+ 	budgetNote := ArbiterNote{Slug: "deferred-findings", Title: "Deferred findings at the review budget", Body: "Two BLOCKING findings stay open."}
+-	rulingNote := ArbiterNote{Slug: "ruling-d2", Title: "Decision for the task: drop the retry", Body: "The arbiter ruled finding D2."}
++	rulingNote := ArbiterNote{Slug: "follow-up-d2", Title: "Drop the retry from the client", Body: "The arbiter's ruling on finding D2 leaves this work.", Labels: []string{"shed"}, InTaskProject: true}
+ 	withNote := func(outcome ArbiterOutcome) ArbiterOutcome {
+ 		outcome.Notes = []ArbiterNote{budgetNote, rulingNote}
+ 		return outcome
+@@ -689,7 +690,7 @@ func TestGoDriver_Settle(t *testing.T) {
+ 			name:  "an arbiter resume carrying a note files that note once before the run goes on",
+ 			steps: []func(*testing.T) []byte{awaiting("review is ready"), done}, escalation: true,
+ 			arbiterReturns: withNote(arbiterOutcome("resume", 1)),
+-			wantCalls:      []string{"step", "arbiter:", "file-note:deferred-findings", "file-note:ruling-d2", "step:1", "commit-records"},
++			wantCalls:      []string{"step", "arbiter:", "file-note:deferred-findings", "file-note:follow-up-d2", "step:1", "commit-records"},
+ 			wantActions:    []string{shedrun.SettleSpawn, shedrun.SettleRestep}, wantSettlers: []string{shedrun.SettlerArbiter, shedrun.SettlerArbiter},
+ 			wantFiledNotes: []ArbiterNote{budgetNote, rulingNote},
+ 			wantReports:    1, wantExit: ExitDone,
+@@ -1353,7 +1354,7 @@ func TestGoDriver_Settle(t *testing.T) {
+ 					t.Errorf("last halt facts class, halts at row = %q, %d; want %q, %d", last.Class, last.HaltsAtRow, tt.wantHaltClass, tt.wantHaltsAtRow)
+ 				}
+ 			}
+-			if !slices.Equal(filedNotes, tt.wantFiledNotes) {
++			if !reflect.DeepEqual(filedNotes, tt.wantFiledNotes) {
+ 				t.Errorf("board notes filed = %+v; want %+v", filedNotes, tt.wantFiledNotes)
+ 			}
+ 			if tt.wantRestepCommits != nil {
+diff --git a/internal/testkit/envkit/envkit.go b/internal/testkit/envkit/envkit.go
+index 30daec325..0ceb61de4 100644
+--- a/internal/testkit/envkit/envkit.go
++++ b/internal/testkit/envkit/envkit.go
+@@ -233,6 +233,7 @@ func LandingDeps(t testing.TB, dir string) landingshed.Deps {
+ 		Shuttle:              &shedfake.MergeShuttle{},
+ 		EnginesRun:           func() ([]string, error) { return nil, nil },
+ 		DriftVerdict:         func() (string, error) { return "", nil },
++		Rulings:              func() (string, error) { return "", nil },
+ 		TaskHead:             func() (string, error) { return "head", nil },
+ 		BaseCommand:          func() (string, error) { return "lym gate test --wait --tier 0 --all", nil },
+ 		GateTiers:            fixedGateTiers,
