@@ -53,7 +53,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T8 | **Fast tests for internal/loomcli** | [`ts-loomcli`](design-ts-loomcli.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 45m<br>45m | loom |
 | T9 | **Fast tests for internal/fabriccli** | [`ts-fabriccli`](design-ts-fabriccli.md) | darn · solid | landing · Finalize | neve | `B [2]` | 45m<br>45m | fabric |
 | T10 | **Fast tests for internal/battencli** | [`ts-battencli`](design-ts-battencli.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 45m<br>45m | batten |
-| T11 | **Fast tests for internal/beamcli** | [`ts-beamcli`](design-ts-beamcli.md) | darn · light | halted · Code-Bouncer | neve | `B [2]` | 45m<br>25m | dobby, cli |
+| T11 | **Fast tests for internal/beamcli** | [`ts-beamcli`](design-ts-beamcli.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 45m<br>25m | dobby, cli |
 | T12 | **Fast tests for internal/boardengine** | [`ts-boardengine`](design-ts-boardengine.md) | darn · light | Darn-Write | neve | `B [2]` | 45m<br>25m | board |
 | T13 | **Fast tests for internal/reedengine and internal/reedcli** | [`ts-reed`](design-ts-reed.md) | darn · solid | Darn-Write | neve | `B [2]` | 45m<br>25m | reed |
 
@@ -69,7 +69,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T17 | **Cut the gate call's fixed cost: reuse the lym build on an unchanged tree, one git status, no repeated vet** | [`gate-call-fixed-cost`](design-gate-call-fixed-cost.md) | darn · solid | T5 |  |  | 45m<br>24m | gate |
+| T17 | **Cut the gate call's fixed cost: reuse the lym build on an unchanged tree, one git status, no repeated vet** | [`gate-call-fixed-cost`](design-gate-call-fixed-cost.md) | darn · solid | T5 |  |  | 45m<br>25m | gate |
 
 ### Layer B (1)
 
