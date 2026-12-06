@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T19:46:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T19:46:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-gatecli-farm
+
+- 12-06 19:46 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-06 19:45 run-start by ly:DOBBY: started the run's first pass
+- 12-06 19:44 board-write by ly:orch: changed T1 ts-gatecli-farm: released, status draft → none
+- 12-06 19:44 board-write by ly:orch: created T1 ts-gatecli-farm (task)
 
 ## ts-gatecli-nonfarm
 
@@ -15,12 +22,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 18:34 run-start by ly:DOBBY: started the run's first pass
 - 12-06 18:27 board-write by ly:orch: changed T2 ts-gatecli-nonfarm: released, status draft → none
 - 12-06 18:27 board-write by ly:orch: created T2 ts-gatecli-nonfarm (task)
-
-## ts-gatecli-farm
-
-- 12-06 19:45 run-start by ly:DOBBY: started the run's first pass
-- 12-06 19:44 board-write by ly:orch: changed T1 ts-gatecli-farm: released, status draft → none
-- 12-06 19:44 board-write by ly:orch: created T1 ts-gatecli-farm (task)
 
 ## T3 ts-remeasure
 
@@ -934,7 +935,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:47 run-start by ly:DOBBY: started the run's first pass
 - 12-05 19:47 board-write by ly:orch: changed T13 csharp-seeds-by-plan-kind: released, status draft → none
 - 12-05 19:46 board-write by ly:orch: changed T13 csharp-seeds-by-plan-kind: handle E4 → T13, kind note → task, status none → draft
-- 12-05 19:46 board-write by ly:orch: changed E4 csharp-seeds-by-plan-kind: profile none → light
 
 ## orch-can-park
 
