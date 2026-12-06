@@ -1,6 +1,6 @@
 # The python farm toolchain, and a local run for any worktree toolchain the farm does not hold
 
-`python-farm-toolchain` · Task · feature, farm, gate, docs · draft
+`python-farm-toolchain` · Task · feature, farm, gate, docs
 
 Decision record: [Sketch](decision-python-farm-toolchain.md)
 
