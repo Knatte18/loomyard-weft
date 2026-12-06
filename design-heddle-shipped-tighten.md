@@ -1,6 +1,6 @@
 # The heddle text lym ships says each rule in as few words as it needs
 
-`heddle-shipped-tighten` · Task · enhancement, heddle, docs
+`heddle-shipped-tighten` · Task · enhancement, heddle, docs · starting · Worktree-Create
 
 ## Seen (operator, 2026-12-06)
 
