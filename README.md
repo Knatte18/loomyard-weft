@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 18:28 UTC; every age below is as of then.
+Rendered 2026-12-06 18:29 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -30,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Glyph chain test for Python plans in planglyph**<br>• One broad TestGlyphChain_Python like the CSharp one; waits for the pyt trial report | [`python-glyph-chain-test`](design-python-glyph-chain-test.md) |  | 2m<br>2m | quarry, parsers |
+| E1 |  | **Glyph chain test for Python plans in planglyph**<br>• One broad TestGlyphChain_Python like the CSharp one; waits for the pyt trial report | [`python-glyph-chain-test`](design-python-glyph-chain-test.md) |  | 3m<br>3m | quarry, parsers |
 
 ## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (3)
 
@@ -62,19 +62,19 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Fast tests for internal/gatecli** | [`ts-gatecli`](design-ts-gatecli.md) | darn · solid | Describe | neve | `B [2]` | 4h<br>3h | gate, farm |
+| T7 | **Fast tests for internal/gatecli** | [`ts-gatecli`](design-ts-gatecli.md) | darn · solid | landing · Finalize | neve | `B [2]` | 4h<br>3h | gate, farm |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Fast tests for the non-farm decisions of internal/gatecli**<br>• Second half of ts-gatecli: non-farm decisions to I/O-free tier0 rows, corrupt-token refusals back | [`ts-gatecli-nonfarm`](design-ts-gatecli-nonfarm.md) | darn · solid | T7 |  |  | 0m<br>0m | gate, testkit |
+| T2 | **Fast tests for the non-farm decisions of internal/gatecli**<br>• Second half of ts-gatecli: non-farm decisions to I/O-free tier0 rows, corrupt-token refusals back | [`ts-gatecli-nonfarm`](design-ts-gatecli-nonfarm.md) | darn · solid | T7 |  |  | 1m<br>1m | gate, testkit |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Measure the test-speed gains again, before and after side by side**<br>• Paired before/after gate calls per P3 package with load recorded, to decide follow-ups | [`ts-remeasure`](design-ts-remeasure.md) | darn · research | T7<br>T2 |  |  | 3h<br>0m | gate, testkit |
+| T3 | **Measure the test-speed gains again, before and after side by side**<br>• Paired before/after gate calls per P3 package with load recorded, to decide follow-ups | [`ts-remeasure`](design-ts-remeasure.md) | darn · research | T7<br>T2 |  |  | 3h<br>1m | gate, testkit |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (2)
 
@@ -84,7 +84,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Area hub first boot: Claude onboarding and login get a way forward** | [`area-claude-first-boot`](design-area-claude-first-boot.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 19m<br>19m | shuttle, claude, docs |
+| T8 | **Area hub first boot: Claude onboarding and login get a way forward** | [`area-claude-first-boot`](design-area-claude-first-boot.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 20m<br>20m | shuttle, claude, docs |
 
 ### Research (1)
 

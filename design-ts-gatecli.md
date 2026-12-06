@@ -1,6 +1,6 @@
 # Fast tests for internal/gatecli
 
-`ts-gatecli` · Task · enhancement, gate, farm · running · Describe
+`ts-gatecli` · Task · enhancement, gate, farm · landing · Finalize
 
 ## Package
 
