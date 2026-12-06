@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T13:47:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T13:47:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-session-daemon-domain
+
+- 12-06 13:47 run-start by ly:DOBBY: started the run's first pass
+- 12-06 13:47 board-write by ly:orch: changed T3 area-session-daemon-domain: released, status draft → none
+- 12-06 13:47 board-write by ly:orch: changed T3 area-session-daemon-domain: labels, profile none → solid
+- 12-06 13:47 board-write by ly:orch: changed T3 area-session-daemon-domain: handle E2 → T3, kind note → task, status none → draft
 
 ## account-reading-self-taken
 
@@ -10,12 +17,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 13:47 board-write by ly:orch: changed T2 account-reading-self-taken: labels, profile none → solid, triage_skip
 - 12-06 13:47 board-write by ly:orch: changed T2 account-reading-self-taken: handle E1 → T2, kind note → task, status none → draft
 - 12-06 09:19 board-write by ly:orch: created E1 account-reading-self-taken (note)
-
-## T3 area-session-daemon-domain
-
-- 12-06 13:47 board-write by ly:orch: changed T3 area-session-daemon-domain: released, status draft → none
-- 12-06 13:47 board-write by ly:orch: changed T3 area-session-daemon-domain: labels, profile none → solid
-- 12-06 13:47 board-write by ly:orch: changed T3 area-session-daemon-domain: handle E2 → T3, kind note → task, status none → draft
 
 ## T1 autonomy-module
 

@@ -2067,3 +2067,4 @@
 {"time":"2026-12-06T13:47:10.450576539Z","id":"210905974e9525d8","machine":"neve","actor":"ly:orch","handle":"T2","slug":"account-reading-self-taken","kind":"board-write","what":"changed T2 account-reading-self-taken: released, status draft → none","why":""}
 {"time":"2026-12-06T13:47:11.269909772Z","id":"3ea0364114e10d6b","machine":"neve","actor":"ly:orch","handle":"T3","slug":"area-session-daemon-domain","kind":"board-write","what":"changed T3 area-session-daemon-domain: released, status draft → none","why":""}
 {"time":"2026-12-06T13:47:11.435851299Z","id":"b87ac46f5de55677","machine":"neve","actor":"ly:DOBBY","slug":"account-reading-self-taken","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-06T13:47:12.743695323Z","id":"5c4ca82157f81c46","machine":"neve","actor":"ly:DOBBY","slug":"area-session-daemon-domain","kind":"run-start","what":"started the run's first pass","why":""}
