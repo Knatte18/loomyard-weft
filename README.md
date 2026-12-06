@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 12:48 UTC; every age below is as of then.
+Rendered 2026-12-06 12:51 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -30,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Python on the gate and in plans: red-first from the JUnit file, and quarry v0.5.0 glyphs in plan checks, citations and card scope** | [`python-gate-plans`](design-python-gate-plans.md) | darn · solid | Darn-Write | neve | `B [2]` | 1d<br>1h | gate, quarry, parsers, docs |
+| T3 | **Python on the gate and in plans: red-first from the JUnit file, and quarry v0.5.0 glyphs in plan checks, citations and card scope** | [`python-gate-plans`](design-python-gate-plans.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 1d<br>1h | gate, quarry, parsers, docs |
 
 ### Layer A (1)
 
