@@ -1,6 +1,6 @@
 # Code-review fix instructions cite per-test times that gate logs and remeasure report do not hold
 
-`review-cites-missing-test-times` · Task · bug, burler, gate · landing · Finalize
+`review-cites-missing-test-times` · Task · bug, burler, gate · running · Friction-Reflect
 
 Imported from [issue #408](https://github.com/Knatte18/loomyard/issues/408).
 
