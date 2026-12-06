@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T09:42:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T09:44:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T12 heddle-md-entry-once
