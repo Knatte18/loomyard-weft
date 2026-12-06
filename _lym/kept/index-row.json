@@ -1,0 +1,17 @@
+{
+  "slug": "python-gate-plans",
+  "handle": "T3",
+  "title": "Python on the gate and in plans: red-first from the JUnit file, and quarry v0.5.0 glyphs in plan checks, citations and card scope",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f18ec1b47e0539810514bd44645744c2923afa91",
+  "landing_time": "2026-12-06T13:25:27Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
