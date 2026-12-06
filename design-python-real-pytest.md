@@ -1,6 +1,6 @@
 # Python on the farm and in the gate, checked against real pytest output
 
-`python-real-pytest` · Task · feature, farm, gate · running · Friction-Reflect
+`python-real-pytest` · Task · feature, farm, gate · done
 
 ## Goal
 

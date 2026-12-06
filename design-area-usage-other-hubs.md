@@ -1,6 +1,6 @@
 # Inside an area, read no Claude usage records of other hubs
 
-`area-usage-other-hubs` · Task · bug, shuttle, claude · landing · Finalize
+`area-usage-other-hubs` · Task · bug, shuttle, claude · running · Friction-Reflect
 
 ## What was seen
 
