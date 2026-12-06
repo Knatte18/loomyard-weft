@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T19:19:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T19:44:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-gatecli-nonfarm
@@ -543,11 +543,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 12:58 board-write by operator: removed T11 area-contract-show
 - 12-06 11:38 run-start by ly:DOBBY: started the run's first pass
 - 12-06 10:04 board-write by ly:orch: changed T11 area-contract-show: depends_on
-- 12-05 19:33 board-write by ly:orch: changed T11 area-contract-show: released, status draft → none
-- 12-05 19:33 board-write by ly:orch: changed T11 area-contract-show: depends_on
-- 12-05 19:33 board-write by ly:orch: changed T11 area-contract-show: profile none → light
-- 12-05 19:33 board-write by ly:orch: changed T11 area-contract-show: handle F7 → T11, kind note → task, status none → draft
-- 12-05 19:33 board-write by ly:orch: changed F7 area-contract-show: body, triage_skip
 
 ## web-log-file-path-dead
 
@@ -602,11 +597,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 11:18 settle by ly:orch: circling accept: Code-Bouncer round 1
 - 12-06 11:18 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 10:49 run-start by ly:DOBBY: started the run's first pass
-- 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: released, status draft → none
-- 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: depends_on
-- 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: profile none → light
-- 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: handle F5 → T10, kind note → task, status none → draft
-- 12-05 19:32 board-write by ly:orch: changed F5 area-web-hook-log: body, triage_skip
 
 ## area-session-fol-ruling-36c58f
 
@@ -638,32 +628,24 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 11:09 board-write by ly:orch: changed T21 python-plan-glyphs: released, status draft → none
 - 12-06 11:08 board-write by ly:orch: changed T21 python-plan-glyphs: body, labels
 - 12-05 20:10 board-write by operator: changed T21 python-plan-glyphs: parked
-- 12-05 19:29 board-write by operator: changed T21 python-plan-glyphs: parked
-- 12-05 19:25 board-write by ly:orch: changed T21 python-plan-glyphs: status none → draft
 
 ## T20 python-hub-docs
 
 - 12-06 11:09 board-write by ly:orch: changed T20 python-hub-docs: released, status draft → none
 - 12-06 11:08 board-write by ly:orch: changed T20 python-hub-docs: body
 - 12-05 20:10 board-write by operator: changed T20 python-hub-docs: parked
-- 12-05 19:29 board-write by operator: changed T20 python-hub-docs: parked
-- 12-05 19:25 board-write by ly:orch: changed T20 python-hub-docs: status none → draft
 
 ## T19 python-farm-deps
 
 - 12-06 11:09 board-write by ly:orch: changed T19 python-farm-deps: released, status draft → none
 - 12-06 11:08 board-write by ly:orch: changed T19 python-farm-deps: body
 - 12-05 20:10 board-write by operator: changed T19 python-farm-deps: parked
-- 12-05 19:29 board-write by operator: changed T19 python-farm-deps: parked
-- 12-05 19:25 board-write by ly:orch: changed T19 python-farm-deps: status none → draft
 
 ## T18 python-farm-toolchain
 
 - 12-06 11:08 board-write by ly:orch: changed T18 python-farm-toolchain: released, status draft → none
 - 12-06 11:08 board-write by ly:orch: changed T18 python-farm-toolchain: body, labels
 - 12-05 20:10 board-write by operator: changed T18 python-farm-toolchain: parked
-- 12-05 19:29 board-write by operator: changed T18 python-farm-toolchain: parked
-- 12-05 19:25 board-write by ly:orch: changed T18 python-farm-toolchain: status none → draft
 
 ## T17 python-red-first
 
@@ -671,10 +653,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 11:08 board-write by ly:orch: changed T17 python-red-first: body, labels
 - 12-06 10:04 board-write by ly:orch: changed T17 python-red-first: depends_on
 - 12-05 20:10 board-write by operator: changed T17 python-red-first: parked
-- 12-05 19:41 board-write by ly:orch: changed T17 python-red-first: depends_on
-- 12-05 19:29 board-write by operator: changed T17 python-red-first: parked
-- 12-05 19:25 board-write by ly:orch: changed T17 python-red-first: status none → draft
-- 12-05 19:24 board-write by ly:orch: changed T17 python-red-first: depends_on
 
 ## E4 area-relay-daemo-ruling-737bd2
 
@@ -698,8 +676,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:47 board-write by ly:orch: changed T14 language-literal-sweep: released, status draft → none
 - 12-05 19:46 board-write by ly:orch: changed T14 language-literal-sweep: depends_on, handle E3 → T14, kind note → task, status none → draft
 - 12-05 19:46 board-write by ly:orch: changed E3 language-literal-sweep: profile none → solid
-- 12-05 19:24 board-write by ly:orch: changed E3 language-literal-sweep: depends_on
-- 12-05 19:24 board-write by ly:orch: created E3 language-literal-sweep (note)
 
 ## area-relay-daemon-start
 
@@ -709,8 +685,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 10:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 10:04 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1 (relay-caller-level-test-missing): accept the gap. No seam lets a test in orchcli, fabriccli or beamcli run relayStarter, StartRelay or ensureSlackRelay as inside an area (productionStarter's inside answer is areaengine's real host check), the daemon start is a required argument every caller passes, and TestEnsureRelay's inside-an-area starter rows stand in for the caller test. No BLOCKING finding is open; F2 was fixed by the round's fixer.
 - 12-06 09:28 run-start by ly:DOBBY: started the run's first pass
-- 12-05 19:33 board-write by ly:orch: changed T8 area-relay-daemon-start: released, status draft → none
-- 12-05 19:33 board-write by ly:orch: changed T8 area-relay-daemon-start: depends_on
 
 ## orch-role-cut-further
 
@@ -740,11 +714,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 09:11 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at decision escalation, round 1 (below hard cap; F1/F2 BLOCKING still open in the ledger, so no accept). F5: accept the gap; document in docs/overview.md's area paragraph that a strand stored before its hub's area was on, or before this change, resumes unnarrowed until launched afresh; no revival-time wrapping. F6: keep every prime session hub-wide; name the reason in NarrowsToPair's doc comment and docs/overview.md: a prime session's verbs create, start, land and remove the hub's task worktrees and act across them, so they need the hub's domain; narrowing single prime roles is a later task. F7: keep the whole-Bolt-checkout write grant, since task sessions write the board, Bolt's git directory, logs, run-process records and gate slots there; state in SessionPlaces.Bolt's doc and docs/overview.md that a narrowed session can still rewrite what hub-wide sessions read from the Bolt checkout; a read-only Bolt grant with named write subpaths is a later task.
 - 12-05 21:09 run-start by ly:DOBBY: started the run's first pass
 - 12-05 19:51 board-write by ly:orch: changed T5 area-session-folders: depends_on
-- 12-05 19:33 board-write by ly:orch: changed T5 area-session-folders: released, status draft → none
-- 12-05 19:33 board-write by ly:orch: changed T5 area-session-folders: depends_on
-- 12-05 19:33 board-write by ly:orch: changed T5 area-session-folders: profile none → solid
-- 12-05 19:33 board-write by ly:orch: changed T5 area-session-folders: handle F3 → T5, kind note → task, status none → draft
-- 12-05 19:32 board-write by ly:orch: changed F3 area-session-folders: body, triage_skip
 
 ## E3 stale-5h-reading-ruling-8d2b15
 
@@ -828,8 +797,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 20:24 board-write by ly:orch: changed T9 raddle-review-seat: released, status draft → none
 - 12-05 20:24 board-write by ly:orch: changed T9 raddle-review-seat: profile none → light
 - 12-05 20:24 board-write by ly:orch: changed T9 raddle-review-seat: depends_on, handle E2 → T9, kind note → task, status none → draft
-- 12-05 19:20 board-write by ly:orch: changed E2 raddle-review-seat: depends_on
-- 12-05 19:20 board-write by ly:orch: created E2 raddle-review-seat (note)
 
 ## areafile-dead-code
 
@@ -880,16 +847,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 20:16 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-05 20:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 20:16 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at round 1 (cause decision): F2 in scope, option (a): the board entry asks for area.enabled in the hub's config, set by lym config like any hub key, so the fixer rewrites PATTERN-config-layers' Local files bullet to admit the one hub-wide area.enabled switch, read by internal/areaengine with no symbolic link followed. F7 accepted, option (a): the hub's tmux server boots only through the supervisor inside its area, and from a host shell the refusal names lym area start and lym reed attach. F8 accepted, option (a), under the operator decision 'off by default now'. F14 accepted, option (a): the guard keeps host-shell writes out of an area hub's agent-written tree, and the area file's removal or a pane write turns the area off.
-- 12-05 19:33 run-start by ly:DOBBY: started the run's first pass
-- 12-05 19:33 board-write by ly:orch: changed T12 area-enabled-switch: released, status draft → none
-- 12-05 19:33 board-write by ly:orch: changed T12 area-enabled-switch: profile none → light
-- 12-05 19:33 board-write by ly:orch: changed T12 area-enabled-switch: handle F1 → T12, kind note → task, status none → draft
-- 12-05 19:33 board-write by ly:orch: created F1 area-enabled-switch (note)
 
 ## farm-ssh-without-root
 
 - 12-05 20:31 landing by ly:DOBBY: farm-ssh-without-root: landed as 653960392765
-- 12-05 19:27 run-start by ly:DOBBY: started the run's first pass
 
 ## E13 area-enabled-swi-ruling-e9c548
 
@@ -939,9 +900,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 20:11 run-start by ly:DOBBY: started the run's first pass
 - 12-05 20:11 board-write by ly:orch: changed T3 readme-shows-parked: depends_on
 - 12-05 19:51 board-write by ly:orch: changed T3 readme-shows-parked: depends_on
-- 12-05 19:29 board-write by ly:orch: changed T3 readme-shows-parked: released, status draft → none
-- 12-05 19:29 board-write by ly:orch: changed T3 readme-shows-parked: depends_on
-- 12-05 19:29 board-write by ly:orch: created T3 readme-shows-parked (task)
 
 ## E12 area-enabled-swi-ruling-e75a71
 
@@ -970,15 +928,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:47 board-write by ly:orch: changed T13 csharp-seeds-by-plan-kind: released, status draft → none
 - 12-05 19:46 board-write by ly:orch: changed T13 csharp-seeds-by-plan-kind: handle E4 → T13, kind note → task, status none → draft
 - 12-05 19:46 board-write by ly:orch: changed E4 csharp-seeds-by-plan-kind: profile none → light
-- 12-05 19:35 board-write by ly:orch: changed E4 csharp-seeds-by-plan-kind: depends_on
-- 12-05 19:35 board-write by ly:orch: created E4 csharp-seeds-by-plan-kind (note)
 
 ## orch-can-park
 
 - 12-05 20:00 landing by ly:DOBBY: orch-can-park: landed as 55a5a93f2dc2
-- 12-05 19:28 run-start by ly:DOBBY: started the run's first pass
-- 12-05 19:28 board-write by ly:orch: changed T2 orch-can-park: released, status draft → none
-- 12-05 19:28 board-write by ly:orch: created T2 orch-can-park (task)
 
 ## triage-agent-dobby
 
@@ -987,41 +940,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E5 language-table-p-ruling-ec18bf
 
 - 12-05 19:47 board-write by ly:orch: removed E5 language-table-p-ruling-ec18bf
-- 12-05 19:35 board-write by operator: created E5 language-table-p-ruling-ec18bf (note)
 
 ## language-table-plan
 
 - 12-05 19:46 landing by ly:DOBBY: language-table-plan: landed as 4b13afef9a2b
-- 12-05 19:35 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-05 19:35 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-05 19:35 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1: CardCSharpSeeds stays ungated by plan kind; its one caller is the dotnet-projects scope kind (internal/gatecli/scopekind.go:91) and it already reads the plan's row through ParseRef, while gating it would change a go or none plan's seeds on a dotnet hub against the goal's unchanged behaviour. No fixer work, no open BLOCKING finding, live gate not red.
-
-## P7 closed-area
-
-- 12-05 19:34 board-write by ly:orch: changed P7 closed-area: body
-
-## farmserve-update-grant-flake
-
-- 12-05 19:33 landing by ly:DOBBY: farmserve-update-grant-flake: landed as 5c9df50804d4
-
-## F6 area-web-per-role
-
-- 12-05 19:33 board-write by ly:orch: removed F6 area-web-per-role
-
-## F4 area-net-proxy-exit
-
-- 12-05 19:33 board-write by ly:orch: removed F4 area-net-proxy-exit
-
-## glossary-trim
-
-- 12-05 19:27 landing by ly:DOBBY: glossary-trim: landed as 14ea57ea778c
-
-## R4 antigravity-engine-spike
-
-- 12-05 19:22 board-write by ly:orch: removed R4 antigravity-engine-spike
 
 ## Events with no entry
 
+- 12-06 19:44 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-06 19:19 settle by ly:AUTONOMY: dropped ly:ts-gatecli-nonfarm:darn's reply #6381, because its forward has no entry in the relay record
 - 12-06 19:06 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `python-glyph-chain-test`, `arbiter-rulings-ruling-58a2e6`; notes waiting: none; notes gone: none, because The two notes touch different packages, so neither formed a group, and neither was due. Both got `triage_skip`: E1 waits for the pyt Python trial report, and E2 records a ruling that leaves the code unchanged.
 - 12-06 19:05 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
@@ -1078,5 +1004,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 20:00 board-write by operator: changed T6 rename-jacquard-to-arras: depends_on; changed T3 readme-shows-parked: depends_on; removed T2 orch-can-park
 - 12-05 19:50 board-write by operator: changed T1 orch-role-render-active: depends_on; removed T6 triage-agent-dobby
 - 12-05 19:45 board-write by operator: changed T17 python-red-first: depends_on; changed T21 python-plan-glyphs: depends_on; changed T9 arras-remove: depends_on; changed E3 language-literal-sweep: depends_on; changed E4 csharp-seeds-by-plan-kind: depends_on; removed T27 language-table-plan
-- 12-05 19:27 board-write by operator: changed T15 farm-ssh-without-root: depends_on; removed T2 farmserve-update-grant-flake; removed T3 glossary-trim
 
