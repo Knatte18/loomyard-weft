@@ -24,6 +24,12 @@ do the same here, as `docs/research/speed/test-time-remeasure-2026-12-06/report.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-06): Before and after measurement calls granted
+
+Decision: The writer may run 10 measurement calls, one at a time in the foreground, all with --host local and -count=1 -v over ./internal/loomcli: tier1 x2, tier2 x2 and tier0 x1 on the base before any edit, and the same 5 on the final commit.
+
+Rationale: The task body asks for before and after times with two runs each; the calls are bounded and stay local so farm load does not skew them.
+
 ## Constraints
 
 ## Auto-mode assumptions
