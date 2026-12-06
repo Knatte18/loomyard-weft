@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:29:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:30:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## S1 autonomy-module
+## autonomy-module
 
+- 12-06 14:30 landing by ly:DOBBY: autonomy-module: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get autonomy-module shows it
 - 12-06 14:29 board-write by operator: changed S1 autonomy-module: handle T1 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-06 14:29 board-write by operator: changed T1 autonomy-module: discussed, record_body_sha256
 - 12-06 13:47 run-start by ly:DOBBY: started the run's first pass
@@ -726,8 +727,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:35 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1: CardCSharpSeeds stays ungated by plan kind; its one caller is the dotnet-projects scope kind (internal/gatecli/scopekind.go:91) and it already reads the plan's row through ParseRef, while gating it would change a go or none plan's seeds on a dotnet hub against the goal's unchanged behaviour. No fixer work, no open BLOCKING finding, live gate not red.
 - 12-05 19:03 run-start by ly:DOBBY: started the run's first pass
 - 12-05 14:30 board-write by ly:orch: changed T27 language-table-plan: released, status draft → none
-- 12-05 14:29 board-write by ly:orch: changed T27 language-table-plan: depends_on
-- 12-05 14:29 board-write by ly:orch: created T27 language-table-plan (task)
 
 ## P7 closed-area
 
@@ -791,8 +790,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:04 landing by ly:DOBBY: language-table-farm: landed as 83bdab2c191a
 - 12-05 18:21 run-start by ly:DOBBY: started the run's first pass
 - 12-05 14:30 board-write by ly:orch: changed T26 language-table-farm: released, status draft → none
-- 12-05 14:29 board-write by ly:orch: changed T26 language-table-farm: depends_on
-- 12-05 14:29 board-write by ly:orch: created T26 language-table-farm (task)
 
 ## triage-strand-guard
 
@@ -866,8 +863,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:30 board-write by ly:orch: changed T5 language-table-gate: released, status draft → none
 - 12-05 14:30 board-write by ly:orch: merged T9 language-table into language-table-gate
 - 12-05 14:30 board-write by ly:orch: changed T5 language-table-gate: depends_on
-- 12-05 14:29 board-write by ly:orch: changed T5 language-table-gate: depends_on
-- 12-05 14:29 board-write by ly:orch: created T5 language-table-gate (task)
 
 ## termwindow-attachline-flake
 
@@ -1129,11 +1124,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## full-landing-rerun
 
 - 12-05 14:32 landing by ly:DOBBY: full-landing-rerun: landed as 8406f56d1eb3
-
-## report-landed-extract-hangs
-
-- 12-05 14:29 landing by ly:DOBBY: report-landed-extract-hangs: landed as c5686f971f36
-- 12-05 14:29 board-write by operator: removed T5 report-landed-extract-hangs
 
 ## Events with no entry
 
