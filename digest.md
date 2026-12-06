@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T17:26:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T17:26:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 testonly-stale-shortcut-load
+## testonly-stale-shortcut-load
 
+- 12-06 17:26 landing by ly:DOBBY: testonly-stale-shortcut-load: landed as 8928b1198822
 - 12-06 17:26 board-write by operator: removed T2 testonly-stale-shortcut-load
 - 12-06 17:21 settle by ly:orch: decision add: No test seam: the defect is stale data in the guard test itself, because b3486264d made Load reachable from main through exemptOverAreaHub; the guard test failing on the merge base is the red evidence.
 - 12-06 17:19 run-start by ly:DOBBY: started the run's first pass
