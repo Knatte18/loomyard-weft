@@ -1,6 +1,6 @@
 # Fast tests for the non-farm decisions of internal/gatecli
 
-`ts-gatecli-nonfarm` · Task · enhancement, gate, testkit · draft
+`ts-gatecli-nonfarm` · Task · enhancement, gate, testkit
 
 Depends on: [`ts-gatecli`](design-ts-gatecli.md)
 

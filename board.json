@@ -155,7 +155,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Package\n\n`internal/gatecli`: tier1 50-127 s, tier2 101-144 s; target 20 s tier1, 30 s tier2. 196 tests, 76 builder calls.\nFarm decisions go in a package that does no I/O, tested as table rows at tier0, and one live farm is shared by the tests that need it.\n\n## Aim\n\nThe operator wants fast tests: a task's gate of two minutes is far too slow (operator, 2026-12-05).\n`internal/fabricengine` went from about 2 min to under 20 s at tier1 by the rewrite in `docs/research/speed/fabric-engine-redesign-2026-12.md`;\ndo the same here, as `docs/research/speed/test-time-remeasure-2026-12-06/report.md` ranks it in its section \"Packages worth a fabricengine-style rewrite\".\n\n## How\n\n- Move the package's decisions into code that does no I/O and test them as table rows at tier0.\n- Keep few broad tests over one shared rig for what only a live rig shows; the operator wants few broad tests, never every corner one by one.\n- Keep every behaviour the old tests pinned covered, at the cheapest tier that can show it.\n- Measure before and after with `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./\u003cpkg\u003e -- -count=1 -v`, two runs each, and give both in the change description.\n\n## Measurement calls (orch, 2026-12-06)\n\nGranted without asking: one at a time in the foreground, all with `--host local` and `-count=1`, over this task's packages:\ntwo runs per tier the package has on the base before any edit, a correctness pass per tier after the rewrite with at most 3 fix rounds re-running only the failing tier, and two runs per tier on the final commit.",
-      "status": "halted · Code-Bouncer",
+      "status": "running · Describe",
       "created": "2026-12-06T14:06:28Z",
       "revised": "2026-12-06T15:20:47Z",
       "released": "2026-12-06T14:07:02Z",
@@ -175,13 +175,14 @@
       ],
       "issues": [],
       "depends_on": [
-        "ts-gatecli"
+        "ts-gatecli",
+        "ts-gatecli-nonfarm"
       ],
       "isolated": false,
       "brief": "Paired before/after gate calls per P3 package with load recorded, to decide follow-ups",
       "body": "## Goal\n\nMeasure what the P3 `test-speed` tasks gained, with figures the machine's load cannot swamp.\nEach task measured its own before and after on Neve while six to eight other runs shared the machine, at a 1-minute load near 40 on 12 cores.\nThe spread between two runs of one side was wider than the difference between the sides, so none of them shows a speed-up or its absence.\nThe report decides which packages get a follow-up task (operator, 2026-12-06).\n\n## Packages\n\nEvery package a P3 task changed:\n`internal/gatecli`, `internal/loomcli`, `internal/landingshed`, `internal/runpusher`, `internal/loomcore`, `internal/fabriccli`,\n`internal/battencli`, `internal/beamcli`, `internal/boardengine`, `internal/reedengine`, `internal/reedcli`, `internal/hubreconcile`,\n`internal/configsync`, `internal/pairteardown` and `internal/boardcli`.\n\n## Method\n\n- Before is the main commit just before the first P3 landing; name the exact commit in the report.\n  After is main at the run's start.\n  Build the before side in a bench worktree made from the task's worktree with `lym fabric add`.\n- For each package, run before and after back to back as a pair, so both sides meet the same load.\n  Each package gets two pairs at tier1, and the packages whose task measured tier2 get two pairs at tier2 as well.\n- Every call is `lym gate test --wait --no-carry --host local --tier \u003cn\u003e \u003cpackage\u003e -- -count=1`, one at a time in the foreground.\n- Record the 1-minute load from `/proc/loadavg` before each call, and the package's `ok` line time and the call's wall time after it.\n- Cap: at most 2 pairs per package and tier, plus 4 spare calls for a failed call that needs one re-run.\n\n## Report\n\nA research report under `docs/research/speed/`, indexed in `docs/research/README.md`, with:\n\n- one row per call: package, side, tier, test time, wall, load;\n- per package, the change the pairs show, and whether it exceeds the spread within each side;\n- the packages that still miss their task's target, each with what its tests still spend time on, as the base for a follow-up task.\n",
       "created": "2026-12-06T15:23:17Z",
-      "revised": "2026-12-06T15:23:20Z",
+      "revised": "2026-12-06T18:27:58Z",
       "released": "2026-12-06T15:23:22Z",
       "profile": "research",
       "project": "test-speed"
@@ -382,9 +383,9 @@
       "isolated": false,
       "brief": "Second half of ts-gatecli: non-farm decisions to I/O-free tier0 rows, corrupt-token refusals back",
       "body": "## What was seen\n\nThe `ts-gatecli` run moved only the farm decisions of `internal/gatecli` into I/O-free code (`internal/farmcore`).\nIts review left two findings open, accepted at the review's budget:\n\n- The non-farm integration files `scopes_integration_test.go`, `test_integration_test.go` and `detachfront_integration_test.go`\n  still drive their decisions through live hubs, so the package misses its targets of 20 s at tier1 and 30 s at tier2.\n- `TestFarmListenAuthenticatesTheFarm` no longer drives the two corrupt-token listen refusals, a truncated token and a non-hex one,\n  so no test reaches `runFarmListen`'s classification into `farmcore.TokenInvalid` and its refusal.\n\n## Work\n\n- Move the decisions those three files drive through live hubs into code that does no I/O, test them as tier0 rows,\n  and keep a few broad tests over a shared rig for what only a live rig shows.\n- Put back the corrupt-token loop in `TestFarmListenAuthenticatesTheFarm`: for `\"11\"` and a 64-character non-hex token,\n  write it to the token path and assert the \"holds no farm token\" refusal.\n- Measure on the final commit with `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./internal/gatecli -- -count=1 -v`,\n  two runs per tier, against the base.\n",
-      "status": "draft",
       "created": "2026-12-06T18:27:54Z",
       "revised": "2026-12-06T18:27:54Z",
+      "released": "2026-12-06T18:27:59Z",
       "profile": "solid",
       "project": "test-speed"
     }
