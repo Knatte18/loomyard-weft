@@ -7,5 +7,6 @@
       "title": "Python farm round-trip test deferred to a note",
       "digest": "fb31acf308b5de1aa3ac0e4187957f0f2bc739698a231913569b339710c48c1d"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
