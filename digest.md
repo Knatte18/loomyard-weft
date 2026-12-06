@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T17:21:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T17:26:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## testonly-stale-shortcut-load
+## T2 testonly-stale-shortcut-load
 
+- 12-06 17:26 board-write by operator: removed T2 testonly-stale-shortcut-load
 - 12-06 17:21 settle by ly:orch: decision add: No test seam: the defect is stale data in the guard test itself, because b3486264d made Load reachable from main through exemptOverAreaHub; the guard test failing on the merge base is the red evidence.
 - 12-06 17:19 run-start by ly:DOBBY: started the run's first pass
 - 12-06 17:19 board-write by ly:orch: changed T2 testonly-stale-shortcut-load: released, status draft → none
@@ -1096,11 +1097,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## gateslot-kwinplace-landing-flake
 
 - 12-05 17:46 landing by ly:DOBBY: gateslot-kwinplace-landing-flake: landed as 4c73905ac412
-- 12-05 17:24 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-05 17:24 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-05 17:24 settle by arbiter: circling accept: Code-Bouncer round 1, because Decision escalation, round 1: F3 ruled by a recorded 'No test seam' entry (arbiter) for the recreated-ticket removal in heldTickets; F1 (BLOCKING) is fixed in 2a8881385 and verified closed; F2 (LOW) is fixed in 1ae473dbb; no BLOCKING finding open and the live gate is not red.
-- 12-05 17:24 settle by arbiter: decision add: No test seam: recreated-ticket removal in heldTickets, because The window between os.Stat and lock.TryAcquireReadLock in heldTickets cannot be driven from a test without adding a test-only hook to the gate slot's probe path, which this flake fix does not need. The removal is checked by identity and modification time, which the round-1 review and its verification read against the code (finding F3, Code-Review round 1).
-- 12-05 17:23 settle by ly:orch: decision add: No test seam, because Building a seam between a stat and a lock adds a test-only hook for one race; the operator prefers few broad tests over a seam per corner (2026-12-01), as for areacli-testarea-landing-flake.
 
 ## area-access-probes
 
@@ -1117,7 +1113,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E1 gateslot-kwinpla-ruling-207d86
 
 - 12-05 17:33 board-write by ly:orch: removed E1 gateslot-kwinpla-ruling-207d86, because arbiter ruling matches the parent No test seam entry already in the run record; nothing left to build
-- 12-05 17:24 board-write by operator: created E1 gateslot-kwinpla-ruling-207d86 (note)
 
 ## notebook-strip-outputs
 
