@@ -19,4 +19,8 @@ an extra review seat adds nothing without a good stencil to start from.
   and name in the change description each change with the splits that show it.
 - Check the tuned stencil on exactly two past decision records whose outcome is known:
   one Raddle-Write call each with the tuned stencil, no repeats, and compare its split with the original split and its outcome in the report.
-- A review seat after Raddle-Write is no part of this task; it is weighed again once the tuned stencil has run.
+- The report also sorts every fault found by what would stop it:
+  the stencil, a mechanical check after Raddle-Write (such as two parallel parts changing the same package, or a missing dependency),
+  or a second agent seat that reviews the split with the decision record and the code.
+  For the faults only a second seat would stop, it states what that seat must check and the splits that show each.
+- Building the second seat is no part of this task; its own task is filed from the report.
