@@ -2,8 +2,6 @@
 
 `python-farm` · Task · feature, farm, gate, docs
 
-Depends on: [`python-gate-plans`](design-python-gate-plans.md)
-
 Filed from the Sketch `python-support`; rewritten against the language table (`language-as-config` D9, 2026-12-05).
 Merged on 2026-12-06 (operator) from `python-farm-toolchain`, `python-farm-deps` and `python-hub-docs`:
 one run for the farm side of Python and the python hub's docs.
