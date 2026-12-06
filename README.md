@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 19:17 UTC; every age below is as of then.
+Rendered 2026-12-06 19:22 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -30,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Glyph chain test for Python plans in planglyph**<br>• One broad TestGlyphChain_Python like the CSharp one; waits for the pyt trial report | [`python-glyph-chain-test`](design-python-glyph-chain-test.md) |  | 52m<br>52m | quarry, parsers |
+| E1 |  | **Glyph chain test for Python plans in planglyph**<br>• One broad TestGlyphChain_Python like the CSharp one; waits for the pyt trial report | [`python-glyph-chain-test`](design-python-glyph-chain-test.md) |  | 56m<br>56m | quarry, parsers |
 
 ## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (2)
 
@@ -56,13 +56,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Fast tests for the non-farm decisions of internal/gatecli**<br>• Second half of ts-gatecli: non-farm decisions to I/O-free tier0 rows, corrupt-token refusals back | [`ts-gatecli-nonfarm`](design-ts-gatecli-nonfarm.md) | darn · solid | Darn-Write | neve | `B [2]` | 50m<br>50m | gate, testkit |
+| T2 | **Fast tests for the non-farm decisions of internal/gatecli**<br>• Second half of ts-gatecli: non-farm decisions to I/O-free tier0 rows, corrupt-token refusals back | [`ts-gatecli-nonfarm`](design-ts-gatecli-nonfarm.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 54m<br>54m | gate, testkit |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Measure the test-speed gains again, before and after side by side**<br>• Paired before/after gate calls per P3 package with load recorded, to decide follow-ups | [`ts-remeasure`](design-ts-remeasure.md) | darn · research | T2 |  |  | 3h<br>49m | gate, testkit |
+| T3 | **Measure the test-speed gains again, before and after side by side**<br>• Paired before/after gate calls per P3 package with load recorded, to decide follow-ups | [`ts-remeasure`](design-ts-remeasure.md) | darn · research | T2 |  |  | 3h<br>54m | gate, testkit |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (1)
 
@@ -82,14 +82,14 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Probe a Codex session web call before a Codex web hook** | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  | 7h<br>7h | codex, claude |
+| R1 |  | **Probe a Codex session web call before a Codex web hook** | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  | 8h<br>8h | codex, claude |
 | R3 |  | **Measure lym's tmux polling against tmux control mode events**<br>• How often lym asks tmux and reads panes, and whether a control-mode client would replace it | [`tmux-control-mode-probe`](design-tmux-control-mode-probe.md) |  | 3h<br>3h | reed, process |
 
 ### Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Decision for arbiter-rulings-off-board: The narrow reading stands. The operator decision's clause covers closed-scope calls only, so the parent's pre-record decisions, made before any decision record exists, keep their Decision-for board notes, and the code stays as it is.** | [`arbiter-rulings-ruling-58a2e6`](design-arbiter-rulings-ruling-58a2e6.md) |  | 36m<br>36m |  |
+| E2 |  | **Decision for arbiter-rulings-off-board: The narrow reading stands. The operator decision's clause covers closed-scope calls only, so the parent's pre-record decisions, made before any decision record exists, keep their Decision-for board notes, and the code stays as it is.** | [`arbiter-rulings-ruling-58a2e6`](design-arbiter-rulings-ruling-58a2e6.md) |  | 40m<br>40m |  |
 
 ### Features (1)
 
