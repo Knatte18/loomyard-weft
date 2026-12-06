@@ -36,15 +36,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`autonomy`](design-autonomy.md) · Age 1d · Owner `neve`
 
-## [P3 Fast tests: a fabricengine-style rewrite of the slowest packages and a cheaper gate call](project-test-speed.md) (1)
+## [P3 Fast tests: a fabricengine-style rewrite of the slowest packages and a cheaper gate call](project-test-speed.md) (3)
 
 [`test-speed`](design-test-speed.md) · Age 0m · Owner `neve`
 
-### Draft (1)
+### Draft (3)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | `draft` **Fast tests for internal/gatecli** | [`ts-gatecli`](design-ts-gatecli.md) | darn · solid |  |  |  | 0m<br>0m | gate, farm |
+| T8 | `draft` **Fast tests for internal/loomcli** | [`ts-loomcli`](design-ts-loomcli.md) | darn · solid |  |  |  | 0m<br>0m | loom |
+| T9 | `draft` **Fast tests for internal/fabriccli** | [`ts-fabriccli`](design-ts-fabriccli.md) | darn · solid |  |  |  | 0m<br>0m | fabric |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (1)
 
@@ -74,7 +76,7 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | R1 |  | **Probe a Codex session web call before a Codex web hook** | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  | 2h<br>2h | codex, claude |
-| R2 |  | **Trial: farm run time over the guest network against the home LAN**<br>• Two tier runs on the Septim farm from Neve over Tailscale, home Wi-Fi and phone hotspot, comparing transfer and wall time | [`septim-farm-trial`](design-septim-farm-trial.md) |  | 3d<br>20h | farm |
+| R2 |  | **Trial: farm run time over the guest network against the home LAN**<br>• Two tier runs on the Septim farm from Neve over Tailscale, home Wi-Fi and phone hotspot, comparing transfer and wall time | [`septim-farm-trial`](design-septim-farm-trial.md) |  | 3d<br>21h | farm |
 
 ### Bugs (2)
 
