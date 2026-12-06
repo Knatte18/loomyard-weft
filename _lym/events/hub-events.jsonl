@@ -2051,3 +2051,4 @@
 {"time":"2026-12-06T13:19:30.378130808Z","id":"c7527c86811d05b7","machine":"neve","actor":"arbiter","slug":"python-gate-plans","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-06T13:25:36.462482139Z","id":"b9d741b1821ce0d7","machine":"neve","actor":"ly:DOBBY","slug":"python-farm","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-06T13:25:48.661956236Z","id":"df3d837b0b59ccc5","machine":"neve","actor":"operator","kind":"board-write","what":"changed T5 python-farm: depends_on; removed T3 python-gate-plans","why":""}
+{"time":"2026-12-06T13:25:55.259415846Z","id":"f7d35751c12dfbec","machine":"neve","actor":"ly:DOBBY","slug":"python-gate-plans","kind":"landing","what":"python-gate-plans: landed as f18ec1b47e05","why":"","class":"landing","beam":"loomyard","delivery":"batched"}

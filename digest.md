@@ -1,17 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T13:25:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T13:25:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## python-farm
-
-- 12-06 13:25 run-start by ly:DOBBY: started the run's first pass
-- 12-06 11:40 board-write by ly:orch: changed T5 python-farm: released, status draft → none
-- 12-06 11:40 board-write by ly:orch: changed T5 python-farm: depends_on
-- 12-06 11:40 board-write by ly:orch: created T5 python-farm (task); merged T18 python-farm-toolchain into python-farm; merged T19 python-farm-deps into python-farm; merged T20 python-hub-docs into python-farm
 
 ## python-gate-plans
 
+- 12-06 13:25 landing by ly:DOBBY: python-gate-plans: landed as f18ec1b47e05
 - 12-06 13:19 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 13:19 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-06 13:19 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F2: accept the gap; junitNamesTest's class, parametrized-id and other-module matching stay without a recorded JUnit file, since recording one needs a real pytest run no run agent can make (same ruling as round 1's F5). BLOCKING F1 is fixed by 7757b4048 and 5d5382a6a: internal/gatecli/doc.go is 999 lines, no ratchet entry, and the verifier closed it; no BLOCKING entry is open and the live gate is green.
@@ -22,6 +16,13 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 11:40 board-write by ly:orch: changed T3 python-gate-plans: released, status draft → none
 - 12-06 11:40 board-write by ly:orch: changed T3 python-gate-plans: depends_on
 - 12-06 11:40 board-write by ly:orch: changed T18 python-farm-toolchain: depends_on; created T3 python-gate-plans (task); merged T17 python-red-first into python-gate-plans; merged T21 python-plan-glyphs into python-gate-plans
+
+## python-farm
+
+- 12-06 13:25 run-start by ly:DOBBY: started the run's first pass
+- 12-06 11:40 board-write by ly:orch: changed T5 python-farm: released, status draft → none
+- 12-06 11:40 board-write by ly:orch: changed T5 python-farm: depends_on
+- 12-06 11:40 board-write by ly:orch: created T5 python-farm (task); merged T18 python-farm-toolchain into python-farm; merged T19 python-farm-deps into python-farm; merged T20 python-hub-docs into python-farm
 
 ## E4 python-gate-plan-ruling-eeb86c
 
