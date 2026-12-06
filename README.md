@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 09:25 UTC; every age below is as of then.
+Rendered 2026-12-06 09:26 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -36,11 +36,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **Go-kind literal exemptions still reached on a non-Go hub**<br>• four exempt go-kind sites run without their kind chosen | [`go-kind-literal-reach`](design-go-kind-literal-reach.md) | darn · solid |  |  |  | 12h<br>21m | parsers, gate, dotnet |
+| T1 | `draft` **Go-kind literal exemptions still reached on a non-Go hub**<br>• four exempt go-kind sites run without their kind chosen | [`go-kind-literal-reach`](design-go-kind-literal-reach.md) | darn · solid |  |  |  | 12h<br>22m | parsers, gate, dotnet |
 | T17 | `draft` **Red-first for the python scoper: the base's code under the head's tests, judged from the JUnit file** | [`python-red-first`](design-python-red-first.md)<br>[Sketch](decision-python-red-first.md) | arras · lean | T14 |  |  | 21h<br>13h | gate |
 | T18 | `draft` **The python farm toolchain, and a local run for any worktree toolchain the farm does not hold** | [`python-farm-toolchain`](design-python-farm-toolchain.md)<br>[Sketch](decision-python-farm-toolchain.md) | arras · lean | T17 |  |  | 21h<br>14h | farm, gate |
-| T19 | `draft` **A python hub's farm runs: uv.lock dependencies, wheel sends and the python farm language** | [`python-farm-deps`](design-python-farm-deps.md)<br>[Sketch](decision-python-farm-deps.md) | arras · lean | T18 |  |  | 21h<br>14h | farm, gate, docs |
-| T20 | `draft` **docs/python-hub.md and the python lines of docs/gate-farm.md** | [`python-hub-docs`](design-python-hub-docs.md)<br>[Sketch](decision-python-hub-docs.md) | darn · docs | T19 |  |  | 21h<br>14h | docs |
+| T19 | `draft` **A python hub's farm runs: uv.lock dependencies, wheel sends and the python farm language** | [`python-farm-deps`](design-python-farm-deps.md)<br>[Sketch](decision-python-farm-deps.md) | arras · lean | T18 |  |  | 21h<br>15h | farm, gate, docs |
+| T20 | `draft` **docs/python-hub.md and the python lines of docs/gate-farm.md** | [`python-hub-docs`](design-python-hub-docs.md)<br>[Sketch](decision-python-hub-docs.md) | darn · docs | T19 |  |  | 21h<br>15h | docs |
 | T21 | `draft` **Python plans: quarry v0.5.0's Python glyphs in plan checks, citations and card scope** | [`python-plan-glyphs`](design-python-plan-glyphs.md)<br>[Sketch](decision-python-plan-glyphs.md) | arras · lean | T20 |  |  | 21h<br>14h | quarry, parsers, loom, webster, gate |
 
 ## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (0)
@@ -80,8 +80,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **A stale 5-hour reading after its window reset caps an account at two sessions** | [`stale-5h-reading-caps-account`](design-stale-5h-reading-caps-account.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 10m<br>10m | claude, batten |
-| T4 | **A cancelled run with a kept pair still holds a beam.max_runs place** | [`cancelled-pair-holds-run-place`](design-cancelled-pair-holds-run-place.md) | darn · light | Describe | neve | `B [2]` | 10m<br>10m | dobby, batten |
+| T3 | **A stale 5-hour reading after its window reset caps an account at two sessions** | [`stale-5h-reading-caps-account`](design-stale-5h-reading-caps-account.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 11m<br>11m | claude, batten |
+| T4 | **A cancelled run with a kept pair still holds a beam.max_runs place** | [`cancelled-pair-holds-run-place`](design-cancelled-pair-holds-run-place.md) | darn · light | PR-Review | neve | `B [2]` | 11m<br>11m | dobby, batten |
 | T7 | **A lost restart line can drop an orch role change**<br>• the reread notice lives only in file times against LaunchedAt; keep it owed until handed | [`orch-restart-reread-owed`](design-orch-restart-reread-owed.md) | darn · light | landing · Finalize | neve | `B [2]` | 14h<br>12h | orch |
 
 ### Layer A (1)
@@ -94,7 +94,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | `draft` **Decision for area-session-folders: Accept the gap, with no revival-time wrapping. State in docs/overview.md's area paragraph that a strand stored before its hub's area was turned on, or before this change landed, resumes unnarrowed until it is launched afresh.** | [`area-session-fol-ruling-36c58f`](design-area-session-fol-ruling-36c58f.md) | darn · solid |  |  |  | 13m<br>9m | docs |
+| T6 | `draft` **Decision for area-session-folders: Accept the gap, with no revival-time wrapping. State in docs/overview.md's area paragraph that a strand stored before its hub's area was turned on, or before this change landed, resumes unnarrowed until it is launched afresh.** | [`area-session-fol-ruling-36c58f`](design-area-session-fol-ruling-36c58f.md) | darn · solid |  |  |  | 14m<br>10m | docs |
 | T9 | `draft` **Tune the raddle stencil from the splits raddle has made**<br>• raddle is not good enough alone; tune its stencil first, the review seat waits | [`raddle-stencil-tune`](design-raddle-stencil-tune.md) | darn · light |  |  |  | 14h<br>12h | loom, stencil |
 
 ### Research (1)
@@ -107,4 +107,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **lym takes an account usage reading itself when admission needs a fresh one** | [`account-reading-self-taken`](design-account-reading-self-taken.md) |  | 6m<br>6m | claude |
+| E1 |  | **lym takes an account usage reading itself when admission needs a fresh one** | [`account-reading-self-taken`](design-account-reading-self-taken.md) |  | 7m<br>7m | claude |
