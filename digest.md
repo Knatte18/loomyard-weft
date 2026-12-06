@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T13:29:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T13:35:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## raddle-proposal-checks
+## T1 raddle-proposal-checks
 
+- 12-06 13:35 board-write by operator: removed T1 raddle-proposal-checks
 - 12-06 13:29 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 13:29 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 13:29 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the cost_line escape in depends-missing; it is how the stencil's existing allowance to leave an edge out (few lines that merge by hand, or the other task removes what the part builds on) stays reachable once the check refuses a missing edge, and the stencil already records a no-edge overlap in the part's cost_line. No fixer work; no BLOCKING finding; live gate green; F2-F7 fixed by the round's fixer.
@@ -968,7 +969,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:52 board-write by ly:orch: changed T25 finalize-uncommitted-leftover: released, status draft → none
 - 12-05 13:52 board-write by ly:orch: changed T25 finalize-uncommitted-leftover: profile none → solid
 - 12-05 13:52 board-write by ly:orch: changed T25 finalize-uncommitted-leftover: depends_on, handle B3 → T25, kind note → task, status none → draft
-- 12-05 13:30 board-write by ly:orch: created B3 finalize-uncommitted-leftover (note), because lym bug seen while settling a Finalize block at full autonomy
 
 ## E1 finalize-uncommi-ruling-80cab0
 
@@ -983,7 +983,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:50 landing by ly:DOBBY: gate-target-list-read-cost: landed as e9aa47b9bba2
 - 12-05 14:41 settle by ly:orch: resume
 - 12-05 13:51 knock-off by ly:DOBBY: severe halt gate-target-list-read-cost Finalize/20261205T133000.383014017Z-2: blocked at Finalize with settle: orch for 20 minutes; nothing settled it since its chase fell due at 2026-12-05T13:40:51Z; way forward: reply here with how to settle it
-- 12-05 13:30 settle by tackler: driver spawn at blocked of Finalize: tackler spawned, to attempt-1
 
 ## research-entry-who-runs-trials
 
