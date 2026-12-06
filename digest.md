@@ -3,6 +3,14 @@
 The important events of the 24 hours up to 2026-12-06T14:26:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## ts-fabriccli
+
+- 12-06 14:26 settle by ly:orch: decision add: Correctness passes granted, because The rewrite must be green before its times mean anything; the calls are bounded.
+- 12-06 14:09 settle by ly:orch: decision add: Before and after measurement calls granted, because The task body asks for before and after times with two runs each; the calls are bounded and stay local so farm load does not skew them.
+- 12-06 14:07 run-start by ly:DOBBY: started the run's first pass
+- 12-06 14:07 board-write by ly:orch: changed T9 ts-fabriccli: released, status draft → none
+- 12-06 14:06 board-write by ly:orch: created T9 ts-fabriccli (task)
+
 ## ts-battencli
 
 - 12-06 14:26 settle by ly:orch: decision add: Before and after measurement calls granted, because The task body asks for before and after times with two runs each; the calls are bounded and stay local so farm load does not skew them.
@@ -54,13 +62,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:07 run-start by ly:DOBBY: started the run's first pass
 - 12-06 14:07 board-write by ly:orch: changed T8 ts-loomcli: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: created T8 ts-loomcli (task)
-
-## ts-fabriccli
-
-- 12-06 14:09 settle by ly:orch: decision add: Before and after measurement calls granted, because The task body asks for before and after times with two runs each; the calls are bounded and stay local so farm load does not skew them.
-- 12-06 14:07 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:07 board-write by ly:orch: changed T9 ts-fabriccli: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T9 ts-fabriccli (task)
 
 ## E1 account-reading-ruling-bc55c7
 
