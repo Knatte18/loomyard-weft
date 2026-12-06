@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:27:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:27:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T17 gate-call-fixed-cost
+
+- 12-06 14:27 board-write by ly:orch: changed T17 gate-call-fixed-cost: body
+- 12-06 14:07 board-write by ly:orch: changed T17 gate-call-fixed-cost: released, status draft → none
+- 12-06 14:06 board-write by ly:orch: changed T17 gate-call-fixed-cost: depends_on
+- 12-06 14:06 board-write by ly:orch: created T17 gate-call-fixed-cost (task)
 
 ## T16 ts-scenario-splits
 
@@ -110,12 +117,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E1 account-reading-ruling-bc55c7
 
 - 12-06 14:08 board-write by operator: created E1 account-reading-ruling-bc55c7 (note)
-
-## T17 gate-call-fixed-cost
-
-- 12-06 14:07 board-write by ly:orch: changed T17 gate-call-fixed-cost: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: changed T17 gate-call-fixed-cost: depends_on
-- 12-06 14:06 board-write by ly:orch: created T17 gate-call-fixed-cost (task)
 
 ## P3 test-speed
 
