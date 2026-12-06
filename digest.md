@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T10:54:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T11:01:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-switch-ease
+
+- 12-06 11:01 settle by ly:orch: decision add: beam start from a host shell runs inside the area through a supervisor verb, because One verb starts a hub with or without an area only if the host shell shows the same outcome either way; the smaller form leaves the result in a log and the orch pane, which an operator at a host shell does not see.
+- 12-06 10:54 run-start by ly:DOBBY: started the run's first pass
+- 12-05 20:24 board-write by ly:orch: changed T2 area-switch-ease: released, status draft → none
+- 12-05 20:24 board-write by ly:orch: created T2 area-switch-ease (task); merged F1 beam-start-boots-area into area-switch-ease; merged E7 area-config-from-host into area-switch-ease; merged E12 area-enabled-swi-ruling-e75a71 into area-switch-ease
 
 ## area-relay-daemon-start
 
@@ -17,12 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:14 board-write by ly:orch: changed T8 area-relay-daemon-start: released, status draft → none, because full autonomy: release closed-area draft member area-relay-daemon-start (from note E1)
 - 12-05 11:14 board-write by ly:orch: changed T8 area-relay-daemon-start: profile none → light, because small single-fix enhancement
 - 12-05 11:14 board-write by ly:orch: changed T8 area-relay-daemon-start: depends_on, handle E1 → T8, kind note → task, status none → draft, because full autonomy: enhancement note E1 builds on its own; waits on full-autonomy-real-rules for the shared orch label
-
-## area-switch-ease
-
-- 12-06 10:54 run-start by ly:DOBBY: started the run's first pass
-- 12-05 20:24 board-write by ly:orch: changed T2 area-switch-ease: released, status draft → none
-- 12-05 20:24 board-write by ly:orch: created T2 area-switch-ease (task); merged F1 beam-start-boots-area into area-switch-ease; merged E7 area-config-from-host into area-switch-ease; merged E12 area-enabled-swi-ruling-e75a71 into area-switch-ease
 
 ## orch-role-cut-further
 
@@ -1239,10 +1240,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:09 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-05 11:09 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 11:09 settle by ly:farm-shared-build-store:arbiter: circling accept: Code-Bouncer round 1
-
-## E2 farm-slots-reach-running-server
-
-- 12-05 10:59 board-write by ly:orch: created E2 farm-slots-reach-running-server (note), because seen while raising septim slots 2026-12-05
 
 ## Events with no entry
 
