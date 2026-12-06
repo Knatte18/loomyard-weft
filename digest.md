@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T10:25:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T10:26:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 farm-nonroot-start-probe
@@ -1229,7 +1229,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:06 board-write by ly:orch: changed T6 parent-lock-grant-order: released, status draft → none, because full autonomy: release triaged darn task
 - 12-05 11:06 board-write by ly:orch: changed T6 parent-lock-grant-order: profile none → solid, because several bugs or lock/landing risk: solid
 - 12-05 11:06 board-write by ly:orch: changed T6 parent-lock-grant-order: handle B3 → T6, kind note → task, status none → draft, because full autonomy: dobby triage note buildable on its own
-- 12-05 10:26 board-write by ly:orch: created B3 parent-lock-grant-order (note), because Board tidy 2026-12-05: landing-batch-misses-waiter left the grant order unchanged, and no note covered it.
 
 ## farm-shared-build-store
 
@@ -1243,7 +1242,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 10:27 board-write by ly:orch: changed T4 farm-shared-build-store: released, status draft → none, because Full autonomy release: note farm-shared-build-store alone (enhancement, farm/gate), not covered by triage; waits on card-gate-tier0-only, which shares the gate label.
 - 12-05 10:27 board-write by ly:orch: changed T4 farm-shared-build-store: profile none → solid, because Full autonomy release: note farm-shared-build-store alone (enhancement, farm/gate), not covered by triage; waits on card-gate-tier0-only, which shares the gate label. Profile solid: a farm-wide change to build caching.
 - 12-05 10:27 board-write by ly:orch: changed T4 farm-shared-build-store: depends_on, handle E1 → T4, kind note → task, status none → draft, because Full autonomy release: note farm-shared-build-store alone (enhancement, farm/gate), not covered by triage; waits on card-gate-tier0-only, which shares the gate label.
-- 12-05 10:26 board-write by ly:orch: created E1 farm-shared-build-store (note), because Board tidy 2026-12-05: the landed run left its shared build store unbuilt, and no note covered it.
 
 ## E2 farm-slots-reach-running-server
 
@@ -1276,6 +1274,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-06 10:26 board-write by operator: changed T10 area-web-hook-log: depends_on; changed T11 area-contract-show: depends_on; changed T2 area-switch-ease: depends_on; changed T6 area-session-fol-ruling-36c58f: depends_on; removed T5 area-session-folders
 - 12-06 10:08 board-write by operator: changed T12 heddle-md-entry-once: depends_on; removed T7 heddle-shipped-tighten
 - 12-06 10:04 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `area-session-daemon-domain`, `stale-5h-reading-ruling-8d2b15`; notes gone: none, because Each note is alone in its group (E2 touches session and daemon start-up, E3 the account fallback cap) and neither is marked due, so both wait for a later line; no write was made.
 - 12-06 09:54 board-write by operator: removed T3 stale-5h-reading-caps-account; removed T4 cancelled-pair-holds-run-place
