@@ -3,12 +3,9 @@
 The important events of the 24 hours up to 2026-12-06T10:04:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E4 area-relay-daemo-ruling-737bd2
-
-- 12-06 10:04 board-write by operator: created E4 area-relay-daemo-ruling-737bd2 (note)
-
 ## area-relay-daemon-start
 
+- 12-06 10:04 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 10:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 10:04 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1 (relay-caller-level-test-missing): accept the gap. No seam lets a test in orchcli, fabriccli or beamcli run relayStarter, StartRelay or ensureSlackRelay as inside an area (productionStarter's inside answer is areaengine's real host check), the daemon start is a required argument every caller passes, and TestEnsureRelay's inside-an-area starter rows stand in for the caller test. No BLOCKING finding is open; F2 was fixed by the round's fixer.
 - 12-06 09:28 run-start by ly:DOBBY: started the run's first pass
@@ -19,6 +16,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:14 board-write by ly:orch: changed T8 area-relay-daemon-start: profile none → light, because small single-fix enhancement
 - 12-05 11:14 board-write by ly:orch: changed T8 area-relay-daemon-start: depends_on, handle E1 → T8, kind note → task, status none → draft, because full autonomy: enhancement note E1 builds on its own; waits on full-autonomy-real-rules for the shared orch label
 - 12-05 10:33 board-write by ly:orch: created E1 area-relay-daemon-start (note), because area-abi9-proof review F4, accepted as a gap 2026-12-05: the three other relay starts are left for a task of their own.
+
+## E4 area-relay-daemo-ruling-737bd2
+
+- 12-06 10:04 board-write by operator: created E4 area-relay-daemo-ruling-737bd2 (note)
 
 ## T6 area-session-fol-ruling-36c58f
 
