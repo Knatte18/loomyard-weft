@@ -562,7 +562,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #402](https://github.com/Knatte18/loomyard/issues/402).\n\n## Seen\n\nA run cancelled with `lym batten cancel \u003cslug\u003e` without `--remove` keeps its pair, as intended.\nFourteen hours later, `lym beam status` still lists it among the dobby's runs as `running  6.11 PR-Review ... full pass owed`,\nbeside the line `kept pair, cancelled ...; way forward: lym fabric remove \u003cslug\u003e`.\nThe run counts toward `beam.max_runs`: with two live runs and the cancelled one, a third released task shows `waits on beam.max_runs 3` and does not start.\n\n## Expected\n\nA cancelled run holds no run place and is not listed as running, whether or not its pair is kept.\nThe dobby owes it no pass.\n\n## Workaround\n\nRemove the kept pair with `lym fabric remove \u003cslug\u003e`, which frees the place.",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-06T09:14:55Z",
       "revised": "2026-12-06T09:14:55Z",
       "released": "2026-12-06T09:15:38Z",
