@@ -1,0 +1,16 @@
+{
+  "slug": "overview-weave-batches",
+  "handle": "T2",
+  "title": "Runs overview shows the Weaver batches: cards, time and tokens",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "33a4c0623bd98906f3042eb183a53b1629a23f45",
+  "landing_time": "2026-12-06T18:14:47Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
