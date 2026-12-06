@@ -2007,3 +2007,4 @@
 {"time":"2026-12-06T11:40:45.797314204Z","id":"1e6485b999640ce9","machine":"neve","actor":"ly:orch","handle":"T3","slug":"python-gate-plans","kind":"board-write","what":"changed T3 python-gate-plans: depends_on","why":""}
 {"time":"2026-12-06T11:40:47.825304091Z","id":"f1af595ba767ed77","machine":"neve","actor":"ly:orch","handle":"T5","slug":"python-farm","kind":"board-write","what":"changed T5 python-farm: depends_on","why":""}
 {"time":"2026-12-06T11:40:49.646147626Z","id":"4e8fcb9c6e0edf5e","machine":"neve","actor":"ly:orch","handle":"T3","slug":"python-gate-plans","kind":"board-write","what":"changed T3 python-gate-plans: released, status draft → none","why":""}
+{"time":"2026-12-06T11:40:51.534562772Z","id":"60c67884d278f495","machine":"neve","actor":"ly:orch","handle":"T5","slug":"python-farm","kind":"board-write","what":"changed T5 python-farm: released, status draft → none","why":""}
