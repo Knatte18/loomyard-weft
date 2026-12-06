@@ -354,7 +354,7 @@
       "isolated": false,
       "brief": "dotnet nuget locals fails with ENOENT on the farm, and the test skips instead of failing",
       "body": "## Seen (board tidy 20261205T182936Z)\n\nThe upkeep gate's tier1 run on the farm (septim) skipped `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks`.\n`dotnet nuget locals` exited 1 there: creating the `NuGet-Migrations` mutex, `mkdirat` on\n`/srv/lf/v8fg/home/.dotnet/corefx/Runtime/SharedMemory/.dotnet/shm/session0` returned `ENOENT` (`farmdotnet_integration_linux_test.go:245`).\nThe program ran and failed, yet the test skipped and the gate reported no failure.\n\n## Idea\n\nMake the farm's dotnet home hold what `dotnet` needs to create its shared-memory folders, so the test runs on the farm.\nAnd let a skip cover only a missing program: a program that runs and errors fails the test.\n",
-      "status": "landing · Finalize",
+      "status": "running · Friction-Reflect",
       "created": "2026-12-05T18:32:20Z",
       "revised": "2026-12-05T19:51:31Z",
       "released": "2026-12-05T18:32:35Z",
