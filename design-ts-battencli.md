@@ -1,6 +1,6 @@
 # Fast tests for internal/battencli
 
-`ts-battencli` · Task · enhancement, batten · running · Code-Bouncer
+`ts-battencli` · Task · enhancement, batten · running · Code-Burler-Review
 
 ## Package
 
