@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T16:49:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T16:49:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T11 area-boot-on-lyt
+## area-boot-on-lyt
 
+- 12-06 16:49 landing by ly:DOBBY: area-boot-on-lyt: landed as b3486264d280
 - 12-06 16:49 board-write by operator: removed T11 area-boot-on-lyt
 - 12-06 16:45 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 16:45 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
