@@ -40,4 +40,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **lym takes an account usage reading itself when admission needs a fresh one** | [`account-reading-self-taken`](design-account-reading-self-taken.md) |  | 1h<br>1h | claude |
-| E4 |  | **Decision for area-relay-daemon-start: Accept the gap. No seam lets a caller's test run as inside an area, every caller passes the required startCreel argument, and TestEnsureRelay's inside-an-area starter rows stand in for the caller-level test.** | [`area-relay-daemo-ruling-737bd2`](design-area-relay-daemo-ruling-737bd2.md) |  | 49m<br>49m |  |
+| E4 |  | **Decision for area-relay-daemon-start: Accept the gap. No seam lets a caller's test run as inside an area, every caller passes the required startCreel argument, and TestEnsureRelay's inside-an-area starter rows stand in for the caller-level test.** | [`area-relay-daemo-ruling-737bd2`](design-area-relay-daemo-ruling-737bd2.md) |  | 50m<br>50m |  |
