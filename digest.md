@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:41:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:45:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 arbiter-rulings-off-board
+
+- 12-06 15:45 board-write by ly:orch: created T1 arbiter-rulings-off-board (task)
 
 ## gate-call-fixed-cost
 
@@ -1112,11 +1116,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## farm-rootmode-uidmap-refused
 
 - 12-05 16:19 landing by ly:DOBBY: farm-rootmode-uidmap-refused: landed as b2c5896f05b6
-
-## describe-undo-gate-test
-
-- 12-05 15:44 landing by ly:DOBBY: describe-undo-gate-test: landed as 1ea65bffea81
-- 12-05 15:44 board-write by operator: removed T6 describe-undo-gate-test
 
 ## Events with no entry
 
