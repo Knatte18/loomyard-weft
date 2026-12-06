@@ -95,6 +95,12 @@ The task changes these packages:
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-06): Python farm round-trip test deferred to a note
+
+Decision: Drop the tier1 farm test that runs a python hub's shared_build tier on a test farm from this run. The run ships the tier0 tests over a cut of a real uv.lock. The farm round-trip test is filed as a board note for a session where Python is allowed.
+
+Rationale: This machine has no uv-managed CPython, the test needs a local wheel index, and shuttle.deny_python refuses every Python run here, so the test would skip everywhere and could never be checked.
+
 ## Constraints
 
 ## Auto-mode assumptions
