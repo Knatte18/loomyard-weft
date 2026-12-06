@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-autonomy-executors.md)
 
-Depends on: [`autonomy-core`](design-autonomy-core.md)
+Depends on: [`autonomy-core`](design-autonomy-core.md), [`arbiter-rulings-off-board`](design-arbiter-rulings-off-board.md)
 
 Filed from the Sketch `autonomy-module`.
 
@@ -21,3 +21,8 @@ The part changes these packages:
 - docs (about 15 changed lines)
 - contracts/stencils/beam (about 120 changed lines)
 - contracts/orchrole (about 40 changed lines)
+
+## Operator decision (2026-12-06)
+
+Arbiter rulings no longer reach the board: `arbiter-rulings-off-board` keeps them on the run.
+So this part builds none of D6's ruling-note prune: no ruling-note-prune row, no prune list of counted landings for ruling notes and no duplicate removal of them.
