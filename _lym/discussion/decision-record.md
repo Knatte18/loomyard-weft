@@ -17,6 +17,12 @@ Provenance: task ts-loomcli; note burler-code-r1.md.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-06): No test seam: the fix is rubric prose only
+
+Decision: The fix changes only the Loosened checks bullet of contracts/stencils/loom/loom-rubric-code-review.md (c9dbca67c); no test is added, and the bug task's red-first test is waived.
+
+Rationale: A removed case's per-test time exists only in a run of the review base, which the fixer never runs; a test asserting rubric prose would itself be a test-economy finding under that rubric.
+
 ## Constraints
 
 ## Auto-mode assumptions
