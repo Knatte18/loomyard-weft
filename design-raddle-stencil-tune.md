@@ -1,6 +1,6 @@
 # Tune the raddle stencil from the splits raddle has made
 
-`raddle-stencil-tune` · Task · research, loom, stencil
+`raddle-stencil-tune` · Task · research, loom, stencil · starting · Worktree-Create
 
 ## Seen (operator, 2026-12-05)
 
