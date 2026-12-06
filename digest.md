@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T16:53:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T17:03:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E1 area-boot-on-lyt-ruling-d6c452
+
+- 12-06 17:03 board-write by ly:orch: removed E1 area-boot-on-lyt-ruling-d6c452
+- 12-06 16:45 board-write by operator: created E1 area-boot-on-lyt-ruling-d6c452 (note)
 
 ## tackler-strand-ends
 
@@ -32,10 +37,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 16:49 board-write by ly:orch: changed E2 autonomy-orch-prompt: handle T9 → E2, kind task → note
 - 12-06 15:35 board-write by ly:orch: changed T9 autonomy-orch-prompt: released, status draft → none
-
-## E1 area-boot-on-lyt-ruling-d6c452
-
-- 12-06 16:45 board-write by operator: created E1 area-boot-on-lyt-ruling-d6c452 (note)
 
 ## orch-resume-carryover
 
@@ -808,10 +809,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 20:31 landing by ly:DOBBY: farm-ssh-without-root: landed as 653960392765
 - 12-05 19:27 run-start by ly:DOBBY: started the run's first pass
-- 12-05 16:55 board-write by ly:orch: changed T15 farm-ssh-without-root: released, status draft → none
-- 12-05 16:55 board-write by ly:orch: changed T15 farm-ssh-without-root: profile none → solid, because wide farm change; after the tasks carrying farm and gate
-- 12-05 16:55 board-write by ly:orch: changed T15 farm-ssh-without-root: depends_on, handle E1 → T15, kind note → task, status none → draft
-- 12-05 16:55 board-write by ly:orch: changed E1 farm-ssh-without-root: body, because operator decision 2026-12-05: the farm must not need a root login from the hub
 
 ## E13 area-enabled-swi-ruling-e9c548
 
@@ -1070,7 +1067,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 17:24 settle by arbiter: circling accept: Code-Bouncer round 1, because Decision escalation, round 1: F3 ruled by a recorded 'No test seam' entry (arbiter) for the recreated-ticket removal in heldTickets; F1 (BLOCKING) is fixed in 2a8881385 and verified closed; F2 (LOW) is fixed in 1ae473dbb; no BLOCKING finding open and the live gate is not red.
 - 12-05 17:24 settle by arbiter: decision add: No test seam: recreated-ticket removal in heldTickets, because The window between os.Stat and lock.TryAcquireReadLock in heldTickets cannot be driven from a test without adding a test-only hook to the gate slot's probe path, which this flake fix does not need. The removal is checked by identity and modification time, which the round-1 review and its verification read against the code (finding F3, Code-Review round 1).
 - 12-05 17:23 settle by ly:orch: decision add: No test seam, because Building a seam between a stat and a lock adds a test-only hook for one race; the operator prefers few broad tests over a seam per corner (2026-12-01), as for areacli-testarea-landing-flake.
-- 12-05 17:01 run-start by ly:DOBBY: started the run's first pass
 
 ## area-access-probes
 
@@ -1102,14 +1098,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 17:04 landing by ly:DOBBY: area-window-placement-off: landed as 0dc6d51c8590
 - 12-05 17:04 board-write by operator: removed T10 area-window-placement-off
-
-## areacli-testarea-landing-flake
-
-- 12-05 17:01 landing by ly:DOBBY: areacli-testarea-landing-flake: landed as 9f88558b2ba2
-
-## F1 farm-wake-on-lan
-
-- 12-05 17:01 board-write by ly:orch: removed F1 farm-wake-on-lan, because operator 2026-12-05: septim is trusted to stay awake; no wake needed
 
 ## Events with no entry
 
@@ -1165,5 +1153,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 17:42 board-write by operator: changed T8 area-relay-daemon-start: depends_on; changed T7 full-triage-agent: depends_on; changed T4 slack-action-lines-only: depends_on; removed T12 full-knock-off; removed T1 area-access-probes
 - 12-05 17:35 board-write by operator: changed T11 spawn-fits-window: depends_on; changed T5 language-table-gate: depends_on; changed T15 farm-ssh-without-root: depends_on; removed T23 gateslot-kwinplace-landing-flake; removed T6 piecer-context-cap
 - 12-05 17:11 board-write by operator: changed T14 orch-resume-skips-role-inject: depends_on; removed T13 orch-exit-stops-or-relaunches
-- 12-05 17:01 board-write by operator: changed T23 gateslot-kwinplace-landing-flake: depends_on; changed T15 farm-ssh-without-root: depends_on; removed T22 areacli-testarea-landing-flake
 
