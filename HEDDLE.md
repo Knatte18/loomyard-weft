@@ -50,7 +50,6 @@ Rendered at every worktree's anchor.
 
 - Read "Sketch" (capital S) as the decision record: the approved record a Discussion writes, stored on the board for a discussed entry.
 - Read "Merriam" as webster's long-lived master session, which forks one implementer per batch.
-- Read "jacq" as the jacquard recipe.
 - Read "auto" as the `beam.autonomy` setting, and "auto full" or "full auto" as its `full` level.
 - Use every nickname in this list freely with the operator.
 - Keep the formal names in code, files, verbs and specs.
@@ -436,7 +435,7 @@ Appended to the system prompt of every orch session at its launch.
 
 ## Recipes and profiles
 
-- Default recipe darn. Never arras; motif for design-first work.
+- Default recipe darn; motif for design-first work.
 - Read the change's size in code before choosing a profile.
   Trivial change: `speed`, no perch. Trial, bench or measurement: `research`.
 - Codex is disabled: never set a Codex model on a task or hub.
