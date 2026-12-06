@@ -1,6 +1,6 @@
 # Fast tests for internal/gatecli
 
-`ts-gatecli` · Task · enhancement, gate, farm · landing · Finalize
+`ts-gatecli` · Task · enhancement, gate, farm · running · Friction-Reflect
 
 ## Package
 
