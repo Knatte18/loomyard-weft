@@ -1,6 +1,6 @@
 # Fast tests for internal/hubreconcile
 
-`ts-hubreconcile` · Task · enhancement, reconcile · running · Code-Bouncer
+`ts-hubreconcile` · Task · enhancement, reconcile · halted · Code-Bouncer
 
 ## Package
 
