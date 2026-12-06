@@ -1,19 +1,19 @@
 # Card 9 — autonomy-module
 
 **Create:**
-- `plan:internal/autonomyengine#Creel` -> `type Creel interface`
-- `plan:internal/autonomyengine#Deps` -> `type Deps struct`
-- `plan:internal/autonomyengine#Module` -> `type Module struct`
-- `plan:internal/autonomyengine#New` -> `func New(deps Deps) *Module`
-- `plan:internal/autonomyengine#Module.Hand` -> `func (m *Module) Hand(ctx context.Context, item Item) error`
-- `plan:internal/autonomyengine#Module.Tick` -> `func (m *Module) Tick(ctx context.Context, now time.Time) error`
-- `plan:internal/autonomyengine#Module.dispatch` -> `func (m *Module) dispatch(ctx context.Context, item Item, orch string) error`
-- `plan:internal/autonomyengine#Module.relay` -> `func (m *Module) relay(ctx context.Context, reply creelengine.Message, entry relayEntry) error`
-- `plan:internal/autonomyengine#Module.settleForwards` -> `func (m *Module) settleForwards(ctx context.Context) error`
-- `plan:internal/autonomyengine#relayRecord` -> `type relayRecord struct`
-- `plan:internal/autonomyengine#relayEntry` -> `type relayEntry struct`
-- `plan:internal/autonomyengine_test#storeCreel` -> `type storeCreel struct`
-- `plan:internal/autonomyengine_test#TestModule_RelaysAQuestionThroughTheOrch` -> `func TestModule_RelaysAQuestionThroughTheOrch(t *testing.T)`
+- `internal/autonomyengine#Creel`
+- `internal/autonomyengine#Deps`
+- `internal/autonomyengine#Module`
+- `internal/autonomyengine#New`
+- `internal/autonomyengine#Module.Hand`
+- `internal/autonomyengine#Module.Tick`
+- `internal/autonomyengine#Module.dispatch`
+- `internal/autonomyengine#Module.relay`
+- `internal/autonomyengine#Module.settleForwards`
+- `internal/autonomyengine#relayRecord`
+- `internal/autonomyengine#relayEntry`
+- `internal/autonomyengine_test#storeCreel`
+- `internal/autonomyengine_test#TestModule_RelaysAQuestionThroughTheOrch`
 
 **Edit:**
 - `internal/autonomyengine/doc.go`

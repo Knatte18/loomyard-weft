@@ -33,9 +33,9 @@
 - `internal/beamcli#TestHubDobbyDeps_PrimeTickStartsThePrimesPusherAndABeamsTickNone`
 
 **Uses:**
-- `plan:internal/autonomyengine#New`
-- `plan:internal/autonomyengine#Module.Hand`
-- `plan:internal/autonomyengine#Module.Tick`
+- `internal/autonomyengine#New`
+- `internal/autonomyengine#Module.Hand`
+- `internal/autonomyengine#Module.Tick`
 - `internal/autonomyengine#Sender`
 - `internal/autonomyengine#PathsAt`
 - `internal/autonomyengine#ReadTick`

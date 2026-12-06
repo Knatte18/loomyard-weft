@@ -91,3 +91,18 @@ Reads:
 - `internal/stencil/stencil.go` lines 17-84: Fill, FillOptional and FillWith, the marker rules for a required and an optional marker.
 - `contracts/stencils/parentdirective_test.go`: The scans over every stencil body: the edit rule restatement, the unbounded ask-the-operator sentence and the opening-stencil markers.
 - `contracts/stencils/engineterms_test.go` lines 28-50: The closed list of Claude-only terms a stencil may not name.
+
+## Batch 09-autonomy-module, attempt 1
+
+The module is in `module.go` (Deps, Module, Hand, dispatch), `mailbox.go` (Tick and the mailbox read) and `relay.go` (relay record, relay, settleForwards).
+`Deps.Runs` is `func() []string` and `Deps.Level` is `func(slug string) (stopclass.Level, bool)`; `Deps.Orch` is `func() (string, bool)`.
+A strand in `TestModule_RelaysAQuestionThroughTheOrch` must be a `creelfake.HookStrand`, or creel types the forward into the pane and reads it before the test does.
+The test steps the chase clock until the forward's `unanswered` event shows, never by a counted number of steps.
+The comment linter rejects a sentence wrapped over two comment lines; write one sentence per line.
+Card 10 wires `Deps` in `internal/beamcli`; `*creelcli.GoClient` satisfies `Creel` as is.
+
+Reads:
+- `internal/creelengine/deliver_test.go` lines 27-66: start, sweepStep and the fake-clock helpers the module test copies.
+- `internal/creelengine/chase.go` lines 140-235: The chase clock: ageChases, stepChases and the chaser's two chases before a no-reply settle.
+- `internal/creelengine/fallback.go` lines 20-70: Store.MarkHeld and the fallback candidate rule.
+- `internal/creelcli/goclient.go` lines 95-215: The GoClient calls the Creel interface mirrors.

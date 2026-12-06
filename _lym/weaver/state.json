@@ -1,7 +1,7 @@
 {
   "runGuid": "a59e32af902c73ad9d0e3d452e195696",
   "planRecordsCommit": "f3a32ac33d8c1393edb1339b2bd532569f93478e",
-  "planFingerprint": "c8a39f4737a71ccfcc5321c83dfc1d17abe0597a1884bd99e74a398dcfa60bf5",
+  "planFingerprint": "a32c8875fcb2ed7be29ed458c6a671ebad5c6377f1c9571118cce1ab67cdb611",
   "planFileHashes": {
     "00-overview.md": "7d75edfc830fa16fe576590d26daef0dea38adaf37c946bccd046515003b3b5e",
     "01-autonomy-route-row.md": "dcb2b47c024b41f98c734ae79892ec7457ae7400d79d1d8a21299346fdfd918f",
@@ -12,8 +12,8 @@
     "06-run-post-reroute-callers.md": "ad8bd01f07fedf72b00ab6c6d56bf76fb529b429fa766c4bc74527683dc6b65c",
     "07-autonomy-forward-file.md": "6e21f5e2c6a40e627ed75541b63be1c4fe36acb37f6b7dc8d0e34eed182df9de",
     "08-dobby-question-chase-id.md": "dfaac2e44b2fbf870220d55f94a63a5b56e118c9836ac04a21065f2aed421251",
-    "09-autonomy-module.md": "9cb19c1f053484878605593df59270117bbf620a1c0debfc05331ac63e863ef4",
-    "10-dobby-autonomy-wiring.md": "6643ab37eaa32d6cac471d6a1f7bf9821b3452dfc53abe7ab24c22f4d41740db"
+    "09-autonomy-module.md": "39cc96a469421665837baa6ef20ad35698337d04bbe48bd70ec0f606870bab6d",
+    "10-dobby-autonomy-wiring.md": "2581f797479c19ab265ab1f265ece3ec52425a3fe0864c5ccd513ed0e0dae94f"
   },
   "planOverviewFrameHash": "31093e8f205444a7e081d4774d16091c51aad7901954d4e262244ae4fc1ec396",
   "partition": [
@@ -310,7 +310,7 @@
         "09-autonomy-module"
       ],
       "profile": "dag",
-      "estimate": 137656,
+      "estimate": 137752,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -326,13 +326,13 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 5548,
+        "read_union": 5644,
         "cards": [
           {
             "card": 9,
             "card_text": 1344,
             "reads": {
-              "file:internal/autonomyengine/doc.go": 204,
+              "file:internal/autonomyengine/doc.go": 300,
               "package:internal/autonomyengine": 2000,
               "tests:internal/autonomyengine": 2000
             },
@@ -561,6 +561,36 @@
       "cardShas": [
         "13a65ae0fc58672cd6a1f33ae5ac9a16d1ffcb8d"
       ]
+    },
+    "9": {
+      "slug": "autonomy-module",
+      "cards": [
+        "09-autonomy-module"
+      ],
+      "cardHashes": {
+        "09-autonomy-module": "39cc96a469421665837baa6ef20ad35698337d04bbe48bd70ec0f606870bab6d"
+      },
+      "startSha": "13a65ae0fc58672cd6a1f33ae5ac9a16d1ffcb8d",
+      "kind": "strand",
+      "spawnedAt": "2026-12-06T17:04:05Z",
+      "begunAt": "2026-12-06T17:04:05Z",
+      "endedAt": "2026-12-06T17:18:48Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "09-autonomy-module",
+        "status": "done",
+        "head_sha": "f7963b28604173e19180192bbd0f7ea753bd4e6c",
+        "deviations": [
+          "internal/autonomyengine/mailbox.go",
+          "internal/autonomyengine/module.go",
+          "internal/autonomyengine/module_test.go",
+          "internal/autonomyengine/relay.go"
+        ]
+      },
+      "cardShas": [
+        "f7963b28604173e19180192bbd0f7ea753bd4e6c"
+      ]
     }
   },
   "attempts": [
@@ -623,6 +653,16 @@
       "strandName": "ly:autonomy-core:weaver",
       "outcome": "done",
       "beganAt": "2026-12-06T16:58:46Z"
+    },
+    {
+      "batch": 9,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-core/_lym/weaver/reports/09-autonomy-module-a1.yaml",
+      "strandGuid": "507ac0e370746232852130df447dbedb",
+      "strandName": "ly:autonomy-core:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-06T17:04:05Z"
     }
   ],
   "batchEnds": {
@@ -631,7 +671,8 @@
     "3": "c44b1de208dc7d7e5a02b1ec61db0da8cc927c6b",
     "4": "2bd2a253ccd577c9497002bb6df3e415c08d0e6b",
     "6": "7bc62c96f7905b04110a7f3aa36590e18fe6c073",
-    "7": "13a65ae0fc58672cd6a1f33ae5ac9a16d1ffcb8d"
+    "7": "13a65ae0fc58672cd6a1f33ae5ac9a16d1ffcb8d",
+    "9": "f7963b28604173e19180192bbd0f7ea753bd4e6c"
   },
-  "lastEnd": "13a65ae0fc58672cd6a1f33ae5ac9a16d1ffcb8d"
+  "lastEnd": "f7963b28604173e19180192bbd0f7ea753bd4e6c"
 }

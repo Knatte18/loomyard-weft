@@ -1,0 +1,22 @@
+status: OK
+head_sha: f7963b28604173e19180192bbd0f7ea753bd4e6c
+journal: |
+  The module is in `module.go` (Deps, Module, Hand, dispatch), `mailbox.go` (Tick and the mailbox read) and `relay.go` (relay record, relay, settleForwards).
+  `Deps.Runs` is `func() []string` and `Deps.Level` is `func(slug string) (stopclass.Level, bool)`; `Deps.Orch` is `func() (string, bool)`.
+  A strand in `TestModule_RelaysAQuestionThroughTheOrch` must be a `creelfake.HookStrand`, or creel types the forward into the pane and reads it before the test does.
+  The test steps the chase clock until the forward's `unanswered` event shows, never by a counted number of steps.
+  The comment linter rejects a sentence wrapped over two comment lines; write one sentence per line.
+  Card 10 wires `Deps` in `internal/beamcli`; `*creelcli.GoClient` satisfies `Creel` as is.
+reads:
+  - path: "internal/creelengine/deliver_test.go"
+    lines: "27-66"
+    holds: "start, sweepStep and the fake-clock helpers the module test copies."
+  - path: "internal/creelengine/chase.go"
+    lines: "140-235"
+    holds: "The chase clock: ageChases, stepChases and the chaser's two chases before a no-reply settle."
+  - path: "internal/creelengine/fallback.go"
+    lines: "20-70"
+    holds: "Store.MarkHeld and the fallback candidate rule."
+  - path: "internal/creelcli/goclient.go"
+    lines: "95-215"
+    holds: "The GoClient calls the Creel interface mirrors."
