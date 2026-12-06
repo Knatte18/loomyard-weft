@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T10:25:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T10:25:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 farm-nonroot-start-probe
 
+- 12-06 10:25 board-write by ly:orch: changed T3 farm-nonroot-start-probe: released
 - 12-06 10:25 board-write by ly:orch: changed T3 farm-nonroot-start-probe: released, status draft → none
 - 12-06 10:25 board-write by ly:orch: created T3 farm-nonroot-start-probe (task)
 
