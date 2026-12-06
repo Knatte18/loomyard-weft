@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T12:14:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T12:14:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 area-switch-ease
+## area-switch-ease
 
+- 12-06 12:14 landing by ly:DOBBY: area-switch-ease: landed as 9967557709e3
 - 12-06 12:14 board-write by operator: removed T2 area-switch-ease
 - 12-06 11:23 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 11:23 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
@@ -1162,7 +1163,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 12:14 run-start by ly:DOBBY: started the run's first pass
 - 12-05 12:14 run-start by ly:DOBBY: started the run's first pass
 - 12-05 12:14 board-write by ly:orch: changed T4 python-support: handle S1 → T4, kind note → task, recipe none → raddle, released, because Full autonomy: motif run landed and left the Sketch; promote to raddle. No depends_on: raddle files board entries only, and the record (D9) already has raddle file the plan-glyph part waiting on quarry v0.5.0.
-- 12-05 12:14 landing by ly:DOBBY: python-support: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get python-support shows it
 
 ## Events with no entry
 
