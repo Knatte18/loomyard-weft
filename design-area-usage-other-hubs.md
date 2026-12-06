@@ -1,6 +1,6 @@
 # Inside an area, read no Claude usage records of other hubs
 
-`area-usage-other-hubs` · Task · bug, shuttle, claude · running · Code-Bouncer
+`area-usage-other-hubs` · Task · bug, shuttle, claude · running · Code-Burler-Review
 
 ## What was seen
 
