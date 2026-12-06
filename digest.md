@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T17:42:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T17:42:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T2 overview-weave-batches
 
+- 12-06 17:42 board-write by ly:orch: changed T2 overview-weave-batches: released, status draft → none
 - 12-06 17:42 board-write by ly:orch: created T2 overview-weave-batches (task)
 
 ## testonly-stale-shortcut-load
