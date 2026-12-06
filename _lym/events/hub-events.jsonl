@@ -2290,3 +2290,4 @@
 {"time":"2026-12-06T16:05:47.742758954Z","id":"a7e0edee18b3ca41","machine":"neve","actor":"ly:orch","handle":"T8","slug":"review-cites-missing-test-times","kind":"board-write","what":"changed T8 review-cites-missing-test-times: released, status draft → none","why":""}
 {"time":"2026-12-06T16:05:49.82821193Z","id":"f671caac6ea4ac91","machine":"neve","actor":"ly:DOBBY","slug":"review-cites-missing-test-times","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-06T16:06:04.843380252Z","id":"dc606ff0f4dc3271","machine":"neve","actor":"ly:DOBBY","slug":"gate-call-fixed-cost","kind":"landing","what":"gate-call-fixed-cost: landed as 066ab848e580","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-06T16:06:10.418728329Z","id":"18d7903588054fbd","machine":"neve","actor":"ly:DOBBY","slug":"review-cites-missing-test-times","kind":"run-start","what":"started the run's first pass","why":""}

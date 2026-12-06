@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T16:06:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T16:06:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## review-cites-missing-test-times
+
+- 12-06 16:06 run-start by ly:DOBBY: started the run's first pass
+- 12-06 16:05 run-start by ly:DOBBY: started the run's first pass
+- 12-06 16:05 board-write by ly:orch: changed T8 review-cites-missing-test-times: released, status draft → none
+- 12-06 16:05 board-write by ly:orch: changed T8 review-cites-missing-test-times: handle B1 → T8, kind note → task, status none → draft
+- 12-06 16:05 board-write by ly:orch: changed B1 review-cites-missing-test-times: profile none → light
 
 ## gate-call-fixed-cost
 
@@ -13,13 +21,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:07 board-write by ly:orch: changed T17 gate-call-fixed-cost: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: changed T17 gate-call-fixed-cost: depends_on
 - 12-06 14:06 board-write by ly:orch: created T17 gate-call-fixed-cost (task)
-
-## review-cites-missing-test-times
-
-- 12-06 16:05 run-start by ly:DOBBY: started the run's first pass
-- 12-06 16:05 board-write by ly:orch: changed T8 review-cites-missing-test-times: released, status draft → none
-- 12-06 16:05 board-write by ly:orch: changed T8 review-cites-missing-test-times: handle B1 → T8, kind note → task, status none → draft
-- 12-06 16:05 board-write by ly:orch: changed B1 review-cites-missing-test-times: profile none → light
 
 ## orch-resume-carryover
 
