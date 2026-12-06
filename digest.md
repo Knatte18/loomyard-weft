@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T19:05:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T19:05:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E1 python-glyph-chain-test
+
+- 12-06 19:05 board-write by ly:triage: changed E1 python-glyph-chain-test: triage_skip, because E1 states it waits for the pyt trial report; triage skip rule for a note not for now.
+- 12-06 18:25 board-write by ly:orch: created E1 python-glyph-chain-test (note)
 
 ## ts-gatecli-nonfarm
 
@@ -76,10 +81,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 18:06 board-write by ly:orch: changed T4 darn-write-no-test-tier: released, status draft → none
 - 12-06 18:06 board-write by ly:orch: changed T4 darn-write-no-test-tier: labels, profile none → light
 - 12-06 18:06 board-write by ly:orch: changed T4 darn-write-no-test-tier: handle B1 → T4, kind note → task, status none → draft
-
-## E1 python-glyph-chain-test
-
-- 12-06 18:25 board-write by ly:orch: created E1 python-glyph-chain-test (note)
 
 ## overview-weave-batches
 
