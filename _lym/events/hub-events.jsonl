@@ -2199,3 +2199,4 @@
 {"time":"2026-12-06T15:20:31.462284623Z","id":"08f71181ff3c2a80","machine":"neve","actor":"ly:orch","handle":"T2","slug":"python-real-pytest","kind":"board-write","what":"changed T2 python-real-pytest: released, status draft → none","why":""}
 {"time":"2026-12-06T15:20:33.970638765Z","id":"979aa64542ddeafb","machine":"neve","actor":"ly:orch","handle":"E1","slug":"ts-beamcli-ruling-8ce21e","kind":"board-write","what":"removed E1 ts-beamcli-ruling-8ce21e","why":""}
 {"time":"2026-12-06T15:20:37.118635752Z","id":"5cefa91b5d71b37b","machine":"neve","actor":"ly:orch","handle":"E2","slug":"ts-battencli-ruling-294d31","kind":"board-write","what":"removed E2 ts-battencli-ruling-294d31","why":""}
+{"time":"2026-12-06T15:20:45.616411621Z","id":"b31a5486cd2c54af","machine":"neve","actor":"ly:orch","handle":"T2","slug":"python-real-pytest","kind":"board-write","what":"changed T2 python-real-pytest: depends_on","why":""}

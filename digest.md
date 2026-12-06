@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:20:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:20:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 python-real-pytest
+
+- 12-06 15:20 board-write by ly:orch: changed T2 python-real-pytest: depends_on
+- 12-06 15:20 board-write by ly:orch: changed T2 python-real-pytest: released, status draft → none
+- 12-06 15:20 board-write by ly:orch: created T2 python-real-pytest (task); merged E3 python-gate-plan-ruling-cf51e3 into python-real-pytest; merged F2 python-farm-roundtrip-test into python-real-pytest
 
 ## E2 ts-battencli-ruling-294d31
 
@@ -12,11 +18,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 15:20 board-write by ly:orch: removed E1 ts-beamcli-ruling-8ce21e
 - 12-06 14:52 board-write by operator: created E1 ts-beamcli-ruling-8ce21e (note)
-
-## T2 python-real-pytest
-
-- 12-06 15:20 board-write by ly:orch: changed T2 python-real-pytest: released, status draft → none
-- 12-06 15:20 board-write by ly:orch: created T2 python-real-pytest (task); merged E3 python-gate-plan-ruling-cf51e3 into python-real-pytest; merged F2 python-farm-roundtrip-test into python-real-pytest
 
 ## python-farm
 
