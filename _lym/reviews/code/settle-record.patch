@@ -1,0 +1,316 @@
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index 295e9c1cf..db32ce739 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -1188,7 +1188,7 @@ func ensureSlackRelay(prime *lymcwd.Location, episodes *logger.EpisodeSet) error
+ 	if err != nil {
+ 		return err
+ 	}
+-	outcome, err := slackengine.EnsureRelayWhileAway(geometry, prime.WorktreeName)
++	outcome, err := slackengine.EnsureRelayWhileAway(geometry, prime.WorktreeName, func() error { return creelcli.StartHubDaemon(prime) })
+ 	if err != nil {
+ 		return err
+ 	}
+diff --git a/internal/fabriccli/anchordeps.go b/internal/fabriccli/anchordeps.go
+index 31e08a4ac..05eb187f2 100644
+--- a/internal/fabriccli/anchordeps.go
++++ b/internal/fabriccli/anchordeps.go
+@@ -21,6 +21,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/creelcli"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+@@ -284,7 +285,7 @@ func hubAnchorDeps(acting *lymcwd.Location) (anchorDeps, error) {
+ 			if err != nil {
+ 				return err
+ 			}
+-			_, err = slackengine.EnsureRelay(geometry, primeName)
++			_, err = slackengine.EnsureRelay(geometry, primeName, func() error { return creelcli.StartHubDaemon(acting) })
+ 			return err
+ 		},
+ 		Begin: func(location *lymcwd.Location, target string) (anchorChange, error) {
+diff --git a/internal/orchcli/start.go b/internal/orchcli/start.go
+index a09e750c0..f507f1d57 100644
+--- a/internal/orchcli/start.go
++++ b/internal/orchcli/start.go
+@@ -17,6 +17,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/agentconfig"
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/creelcli"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+@@ -638,7 +639,7 @@ func (c *orchCLI) startRelayStep(report *BeamUpReport) {
+ }
+ 
+ // relayStarter returns the relay start of the worktree at location, or nil for a beam.
+-// The start ensures the hub's relay with the worktree as its prime.
++// The start ensures the hub's relay with the worktree as its prime, and inside an area the hub's creel daemon first.
+ // A beam's bring-up never starts the hub's relay, so it gets no start.
+ func relayStarter(location *lymcwd.Location, beam bool) func() (slackengine.StartOutcome, error) {
+ 	if beam {
+@@ -649,7 +650,7 @@ func relayStarter(location *lymcwd.Location, beam bool) func() (slackengine.Star
+ 		if err != nil {
+ 			return "", err
+ 		}
+-		return slackengine.EnsureRelay(geometry, location.WorktreeName)
++		return slackengine.EnsureRelay(geometry, location.WorktreeName, func() error { return creelcli.StartHubDaemon(location) })
+ 	}
+ }
+ 
+diff --git a/internal/slackcli/doc.go b/internal/slackcli/doc.go
+index efc831ff9..692998677 100644
+--- a/internal/slackcli/doc.go
++++ b/internal/slackcli/doc.go
+@@ -51,9 +51,9 @@
+ // `login` refuses there.
+ // `relay --area-supervised` is the relay that supervisor runs outside the area.
+ // It alone passes the area refusal over its hub, and it registers no run-process record.
+-// No process outside the area may start the hub's creel daemon, so that relay cannot start it either:
+-// inside an area `start`, `away` and switching a slack button on start the daemon before they ask for the relay.
+-// They start it only while some orch's button is on.
++// That relay cannot start the hub's creel daemon.
++// Inside an area `start`, `away` and switching a slack button on start it before they ask for the relay.
++// They start it only while some orch's button is on, and not for a hub that is not configured.
+ // `setup` refuses inside an area.
+ // `lym area slack-setup` names an area hub's operator from outside its area.
+ // This package builds that verb, and the root mounts it on the area command.
+diff --git a/internal/slackcli/wiring.go b/internal/slackcli/wiring.go
+index 4cf15dd70..47ca3980b 100644
+--- a/internal/slackcli/wiring.go
++++ b/internal/slackcli/wiring.go
+@@ -162,10 +162,7 @@ func wireProduction(c *slackCLI, location *lymcwd.Location) error {
+ 		return client, nil
+ 	}
+ 	c.ensure = func(geom slackengine.Geometry) (slackengine.StartOutcome, error) {
+-		if err := startCreelForAreaRelay(location, geom.ForwardingPath); err != nil {
+-			return "", err
+-		}
+-		return slackengine.EnsureRelay(geom, primeName)
++		return slackengine.EnsureRelay(geom, primeName, func() error { return creelcli.StartHubDaemon(location) })
+ 	}
+ 	c.stop = slackengine.StopRelay
+ 	c.awaitFirstRead = slackengine.AwaitFirstRead
+@@ -173,26 +170,6 @@ func wireProduction(c *slackCLI, location *lymcwd.Location) error {
+ 	return nil
+ }
+ 
+-// startCreelForAreaRelay starts the creel daemon of the hub at location for a relay that an area's supervisor runs.
+-// It acts only inside a closed area, and only while the file at forwardingPath holds some orch's slack button as on.
+-// The area's relay runs outside the area, where no creel daemon of an area hub may start,
+-// so its first creel read waits on a daemon that a process inside the area started.
+-// Outside an area the relay starts the daemon itself, and with no button on no relay is asked for.
+-func startCreelForAreaRelay(location *lymcwd.Location, forwardingPath string) error {
+-	inside, err := processInsideArea()
+-	if err != nil || !inside {
+-		return err
+-	}
+-	orchsOn, err := slackengine.ReadForwarding(forwardingPath)
+-	if err != nil || len(orchsOn) == 0 {
+-		return err
+-	}
+-	if err := creelcli.StartHubDaemon(location); err != nil {
+-		return fmt.Errorf("slack: start the hub's creel daemon for the relay outside the area: %w", err)
+-	}
+-	return nil
+-}
+-
+ // liveHubGeometries lists the Slack geometry of each hub the records of hubs list as live.
+ // Each geometry uses the shortname its entry holds.
+ // The records already settled each shortname, so no hub's Bolt record is read.
+diff --git a/internal/slackengine/doc.go b/internal/slackengine/doc.go
+index c940ef5c8..dfc5fd51f 100644
+--- a/internal/slackengine/doc.go
++++ b/internal/slackengine/doc.go
+@@ -16,6 +16,11 @@
+ // A process inside the area reads neither the machine's files nor the relay's.
+ // Its starts and stops of the relay, its presence reads and writes and its status questions go to the area's supervisor.
+ // That supervisor answers an AreaStatus and never a token.
++// No process outside the area may start the hub's creel daemon, so the relay the supervisor runs cannot start it either:
++// every start of the relay from inside the area starts the daemon first, while some orch's button is on.
++// A hub that is not configured asks for no relay and no daemon.
++// Nor does a start made while away under a presence other than slack.
++// Each caller passes that daemon start, so none can skip it.
+ // An orch gets a channel, and its mail and the operator's reach each other, only while its slack button is on.
+ // Every record is written through `internal/state`, so a key an older binary does not know survives its rewrite.
+ // A directory the package creates is private to the user, and so is each file it writes.
+diff --git a/internal/slackengine/export_test.go b/internal/slackengine/export_test.go
+index 216917f25..bcf240876 100644
+--- a/internal/slackengine/export_test.go
++++ b/internal/slackengine/export_test.go
+@@ -102,9 +102,10 @@ func NewStarter(spawn func(geom Geometry, args []string, wait bool) error, clock
+ 	return starter{spawn: spawn, clock: clock, pid: pid}
+ }
+ 
+-// StarterWithArea returns s with the seams of a process inside a closed area: the inside answer and the relay request.
+-func StarterWithArea(s Starter, inside func() (bool, error), relay func(action string) error) Starter {
+-	s.inside, s.relay = inside, relay
++// StarterWithArea returns s with the seams of a process inside a closed area:
++// the inside answer, the supervisor's status, the relay request and the creel daemon start.
++func StarterWithArea(s Starter, inside func() (bool, error), status func() (AreaStatus, error), relay func(action string) error, startCreel func() error) Starter {
++	s.inside, s.status, s.relay, s.startCreel = inside, status, relay, startCreel
+ 	return s
+ }
+ 
+diff --git a/internal/slackengine/relay_test.go b/internal/slackengine/relay_test.go
+index 07b66a726..0fb39a33e 100644
+--- a/internal/slackengine/relay_test.go
++++ b/internal/slackengine/relay_test.go
+@@ -1233,23 +1233,57 @@ func TestEnsureRelay(t *testing.T) {
+ 		return append([]string{"slack", "relay", "--hub-path", e.geom.HubPath, "--prime", "main"}, extra...)
+ 	}
+ 
+-	t.Run("InsideAnAreaAsksTheSupervisorToStartAndSpawnsNothing", func(t *testing.T) {
++	t.Run("InsideAnAreaStartsTheCreelDaemonThenAsksTheSupervisorToStartAndSpawnsNothing", func(t *testing.T) {
+ 		t.Parallel()
+-		e := newEnsureHarness(t)
+-		var asked []string
+-		starter := slackengine.StarterWithArea(e.starter,
+-			func() (bool, error) { return true, nil },
+-			func(action string) error {
+-				asked = append(asked, action)
+-				return nil
+-			})
+-		if got, err := starter.Ensure(e.geom, "main", false); err != nil || got != slackengine.OutcomeStarted {
+-			t.Errorf("Ensure(inside an area) = %q, %v; want started", got, err)
++		daemonDown := errors.New("no daemon came up")
++		configured := slackengine.AreaStatus{Configured: true, Presence: slackengine.PresenceSlack}
++		terminal := slackengine.AreaStatus{Configured: true, Presence: slackengine.PresenceTerminal}
++		live := slackengine.AreaStatus{Configured: true, Presence: slackengine.PresenceSlack, Live: true}
++		tests := []struct {
++			name      string
++			buttonsOn bool
++			whileAway bool
++			status    slackengine.AreaStatus
++			creelErr  error
++			want      slackengine.StartOutcome
++			wantErr   error
++			wantSteps []string
++		}{
++			{"ButtonOnStartsTheDaemonBeforeTheRelay", true, false, configured, nil, slackengine.OutcomeStarted, nil, []string{"creel", "start"}},
++			{"NoButtonOnStartsNeither", false, false, configured, nil, slackengine.OutcomeForwardingOff, nil, nil},
++			{"FailedDaemonStartAsksForNoRelay", true, false, configured, daemonDown, "", daemonDown, []string{"creel"}},
++			{"TerminalPresenceWhileAwayStartsNeither", true, true, terminal, nil, slackengine.OutcomeTerminal, nil, nil},
++			{"UnconfiguredHubStartsNeither", true, false, slackengine.AreaStatus{}, nil, slackengine.OutcomeNotConfigured, nil, nil},
++			{"LiveRelayStillGetsItsDaemon", true, false, live, nil, slackengine.OutcomeLive, nil, []string{"creel"}},
+ 		}
+-		if !slices.Equal(asked, []string{"start"}) {
+-			t.Errorf("Ensure(inside an area) asked the supervisor %v; want start alone", asked)
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				e := newEnsureHarness(t)
++				e.setButton(primeOrch, tt.buttonsOn)
++				e.setButton(paymentsOrch, tt.buttonsOn)
++				var steps []string
++				starter := slackengine.StarterWithArea(e.starter,
++					func() (bool, error) { return true, nil },
++					func() (slackengine.AreaStatus, error) { return tt.status, nil },
++					func(action string) error {
++						steps = append(steps, action)
++						return nil
++					},
++					func() error {
++						steps = append(steps, "creel")
++						return tt.creelErr
++					})
++				got, err := starter.Ensure(e.geom, "main", tt.whileAway)
++				if got != tt.want || !errors.Is(err, tt.wantErr) {
++					t.Errorf("Ensure(inside an area) = %q, %v; want %q, %v", got, err, tt.want, tt.wantErr)
++				}
++				if !slices.Equal(steps, tt.wantSteps) {
++					t.Errorf("Ensure(inside an area) took the steps %v; want %v", steps, tt.wantSteps)
++				}
++				e.wantSpawns(0)
++			})
+ 		}
+-		e.wantSpawns(0)
+ 	})
+ 
+ 	t.Run("HubWithNoTokenOrNoSetupIsNotConfiguredAndSpawnsNothing", func(t *testing.T) {
+diff --git a/internal/slackengine/start.go b/internal/slackengine/start.go
+index 052ad946e..a022f910e 100644
+--- a/internal/slackengine/start.go
++++ b/internal/slackengine/start.go
+@@ -71,6 +71,8 @@ type starter struct {
+ 	relay func(action string) error
+ 	// status asks the area's supervisor for the relay's status; a nil seam leaves every judgement to the supervisor.
+ 	status func() (AreaStatus, error)
++	// startCreel starts the hub's creel daemon when none runs; only a start inside a closed area calls it.
++	startCreel func() error
+ }
+ 
+ // productionStarter returns the starter that spawns real processes, and inside an area asks its supervisor instead.
+@@ -145,16 +147,23 @@ func spawnDetached(geom Geometry, args []string, wait bool) error {
+ // It ignores the restart cap and resets it, so the operator's start and a prime's bring-up always start the relay.
+ // primeName is the prime worktree's name, which rides the relay's arguments.
+ // Inside a closed area the area's supervisor starts the relay.
+-func EnsureRelay(geom Geometry, primeName string) (StartOutcome, error) {
+-	return productionStarter(primeName).ensure(geom, primeName, false)
++// There startCreel first starts the hub's creel daemon while some orch's button is on, unless the hub is not configured.
++func EnsureRelay(geom Geometry, primeName string, startCreel func() error) (StartOutcome, error) {
++	s := productionStarter(primeName)
++	s.startCreel = startCreel
++	return s.ensure(geom, primeName, false)
+ }
+ 
+ // EnsureRelayWhileAway starts the hub's relay on the prime dobby's tick, and only while the presence is slack.
+ // A relay that is down before its next restart is due answers OutcomeWaiting.
+ // A relay that died young too many starts in a row answers OutcomeGaveUp.
+ // It stays down until a start without the away gate resets the restart cap.
+-func EnsureRelayWhileAway(geom Geometry, primeName string) (StartOutcome, error) {
+-	return productionStarter(primeName).ensure(geom, primeName, true)
++// Inside a closed area startCreel starts the hub's creel daemon as it does for EnsureRelay.
++// It starts none under a presence other than slack.
++func EnsureRelayWhileAway(geom Geometry, primeName string, startCreel func() error) (StartOutcome, error) {
++	s := productionStarter(primeName)
++	s.startCreel = startCreel
++	return s.ensure(geom, primeName, true)
+ }
+ 
+ // RelayLive reports whether a relay runs for the hub: its lock is held.
+@@ -300,9 +309,18 @@ func (s starter) ensure(geom Geometry, primeName string, whileAway bool) (StartO
+ // By the supervisor's status it asks for none for a hub that is not configured, or for a live relay.
+ // With whileAway it asks for none under any presence but slack.
+ // It applies no restart cap.
++// While some orch's button is on it first starts the hub's creel daemon, even for a live relay.
++// It starts none for a hub that is not configured, nor with whileAway under any presence but slack.
++// The relay runs outside the area, where no process may start an area hub's daemon,
++// so its creel reads wait on a daemon a process inside the area started.
+ func (s starter) ensureThroughArea(geom Geometry, whileAway bool) (StartOutcome, error) {
++	forwarding, err := ReadForwarding(geom.ForwardingPath)
++	if err != nil {
++		return "", err
++	}
++	var status AreaStatus
+ 	if s.status != nil {
+-		status, err := s.status()
++		status, err = s.status()
+ 		if err != nil {
+ 			return "", err
+ 		}
+@@ -311,13 +329,15 @@ func (s starter) ensureThroughArea(geom Geometry, whileAway bool) (StartOutcome,
+ 			return OutcomeNotConfigured, nil
+ 		case whileAway && status.Presence != PresenceSlack:
+ 			return OutcomeTerminal, nil
+-		case status.Live:
+-			return OutcomeLive, nil
+ 		}
+ 	}
+-	forwarding, err := ReadForwarding(geom.ForwardingPath)
+-	if err != nil {
+-		return "", err
++	if len(forwarding) > 0 {
++		if err := s.startCreel(); err != nil {
++			return "", fmt.Errorf("slack: start the hub's creel daemon for the relay outside the area: %w", err)
++		}
++	}
++	if status.Live {
++		return OutcomeLive, nil
+ 	}
+ 	if len(forwarding) == 0 {
+ 		return OutcomeForwardingOff, nil
