@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T16:49:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T16:49:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 autonomy-orch-prompt
+
+- 12-06 16:49 board-write by ly:orch: changed E2 autonomy-orch-prompt: handle T9 → E2, kind task → note
+- 12-06 15:35 board-write by ly:orch: changed T9 autonomy-orch-prompt: released, status draft → none
 
 ## T6 autonomy-answerer
 
@@ -216,10 +221,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 13:47 run-start by ly:DOBBY: started the run's first pass
 - 12-06 13:47 board-write by ly:orch: changed T1 autonomy-module: released, status draft → none
 - 12-06 13:46 board-write by ly:orch: created T1 autonomy-module (task)
-
-## T9 autonomy-orch-prompt
-
-- 12-06 15:35 board-write by ly:orch: changed T9 autonomy-orch-prompt: released, status draft → none
 
 ## ts-configsync
 
