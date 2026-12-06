@@ -1,6 +1,6 @@
 # Full autonomy as a dobby-driven module that acts, spawns cold agents or mails the orch
 
-`autonomy-module` · Task · feature, dobby, orch, arbiter, creel · running · Discussion-Burler-Review
+`autonomy-module` · Task · feature, dobby, orch, arbiter, creel · running · Discussion-Burler-Fix
 
 ## Seen (operator and orch, 2026-12-06)
 
