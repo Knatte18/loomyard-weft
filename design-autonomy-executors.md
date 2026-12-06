@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-autonomy-executors.md)
 
-Depends on: [`autonomy-core`](design-autonomy-core.md), [`arbiter-rulings-off-board`](design-arbiter-rulings-off-board.md)
+Depends on: [`arbiter-rulings-off-board`](design-arbiter-rulings-off-board.md)
 
 Filed from the Sketch `autonomy-module`.
 

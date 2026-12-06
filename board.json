@@ -155,7 +155,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Package\n\n`internal/gatecli`: tier1 50-127 s, tier2 101-144 s; target 20 s tier1, 30 s tier2. 196 tests, 76 builder calls.\nFarm decisions go in a package that does no I/O, tested as table rows at tier0, and one live farm is shared by the tests that need it.\n\n## Aim\n\nThe operator wants fast tests: a task's gate of two minutes is far too slow (operator, 2026-12-05).\n`internal/fabricengine` went from about 2 min to under 20 s at tier1 by the rewrite in `docs/research/speed/fabric-engine-redesign-2026-12.md`;\ndo the same here, as `docs/research/speed/test-time-remeasure-2026-12-06/report.md` ranks it in its section \"Packages worth a fabricengine-style rewrite\".\n\n## How\n\n- Move the package's decisions into code that does no I/O and test them as table rows at tier0.\n- Keep few broad tests over one shared rig for what only a live rig shows; the operator wants few broad tests, never every corner one by one.\n- Keep every behaviour the old tests pinned covered, at the cheapest tier that can show it.\n- Measure before and after with `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./\u003cpkg\u003e -- -count=1 -v`, two runs each, and give both in the change description.\n\n## Measurement calls (orch, 2026-12-06)\n\nGranted without asking: one at a time in the foreground, all with `--host local` and `-count=1`, over this task's packages:\ntwo runs per tier the package has on the base before any edit, a correctness pass per tier after the rewrite with at most 3 fix rounds re-running only the failing tier, and two runs per tier on the final commit.",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-06T14:06:28Z",
       "revised": "2026-12-06T15:20:47Z",
       "released": "2026-12-06T14:07:02Z",
@@ -187,40 +187,6 @@
       "project": "test-speed"
     },
     {
-      "id": 2454,
-      "handle": "T4",
-      "slug": "autonomy-core",
-      "title": "Autonomy module core: dispatch, run-post reroute, mail to the orch and reply relay",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "dobby",
-        "creel",
-        "orch",
-        "arbiter",
-        "burler",
-        "loom",
-        "webster",
-        "reed",
-        "docs",
-        "stencil"
-      ],
-      "issues": [],
-      "recipe": "arras",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `autonomy-module`.\n\nTakes: The Sketch's D1 to D4. Builds D1 whole: the module run once a tick by every dobby, its item kinds and dispatch asking stopclass.Decide per item at the level read when it takes the item, the lym-settle hub events, and the hand-off of every dobby Post seam to the orch (RunNoticeDeps.Post, KnockOffDeps.Orch, TriageDeps.Post, IntakeDeps.Post, GateHoldDeps.Post, ReportDeps.Post, RunWatchDeps.Post, landing, piecer and triage-agent lines) with ErrNoOrchStrand kept. Builds D2 whole, D3 whole (the autonomy-route row, the orchroute rule over Asker, FromPair, From and Destination, PostTags.Run on every orchcli notice path for a run including NotifyAsker's and NotifyFrom's callers in burlercli, loomcli, webstercli, reedcli and adoptcli and beamcli's two empty-tag NotifyRunFrom sites, creel's program-held open question, program settle-unanswered verb, hold mark and Fallback sweep) and D4 whole (the forward file with its instruction stencil per item kind and verdict under contracts/stencils/autonomy, the quoted original, and the relay record through internal/state). Executors for D6, D8, D10 and D11 are not built here: their items reach the orch through D4 under the rows as they read today. Plan note: orchroute already imports hubgeom, which imports dobbyengine, and creelcli imports orchroute, so StaleAfter and the tick-record reader must sit where orchroute can import them without reaching creelcli; the plan fixes that seat.\nDelivers: Every level-dependent line for a run reaches the orch only through the module's one-line [autonomy] mail naming a file, at halts and full; the orch's reply reaches the asker as the module's reply; a dead, stale or stuck module falls back to the orch as at off through creel's Fallback sweep.\nExports: autonomyengine's module and its tick (production caller: beamcli's dobby wiring, in this part); autonomyengine.StaleAfter and the tick record (read by orchroute's rule, in this part); PostTags.Fallback (set by orchroute, read by creel's sweep, in this part); creel's program settle-unanswered and hold-mark verbs and GoClient.Reply (called by the module, in this part); stopclass's autonomy-route row (asked by orchroute, in this part)\n\nThe part changes these packages:\n\n- internal/autonomyengine (about 1500 changed lines)\n- internal/creelengine (about 700 changed lines)\n- internal/creelcli (about 180 changed lines)\n- internal/orchroute (about 300 changed lines)\n- internal/orchcli (about 60 changed lines)\n- internal/burlercli (about 10 changed lines)\n- internal/loomcli (about 10 changed lines)\n- internal/webstercli (about 10 changed lines)\n- internal/reedcli (about 10 changed lines)\n- internal/adoptcli (about 15 changed lines)\n- internal/dobbyengine (about 250 changed lines)\n- internal/beamcli (about 250 changed lines)\n- internal/stopclass (about 40 changed lines)\n- docs (about 5 changed lines)\n- contracts/stencils (about 30 changed lines)\n- contracts/stencils/autonomy (about 250 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-06T15:34:44Z",
-      "revised": "2026-12-06T15:34:44Z",
-      "released": "2026-12-06T15:35:02Z",
-      "profile": "solid",
-      "project": "autonomy",
-      "discussed": true,
-      "record_body_sha256": "5a6bd826a3b1411ffead224bd6c363d58e0cdd0ae68d4d314b57287bc581770a"
-    },
-    {
       "id": 2455,
       "handle": "T5",
       "slug": "autonomy-executors",
@@ -237,7 +203,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "autonomy-core",
         "arbiter-rulings-off-board"
       ],
       "isolated": false,
@@ -303,13 +268,11 @@
         "board"
       ],
       "issues": [],
-      "depends_on": [
-        "autonomy-core"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "A closed-scope ruling is recorded on the run; only its follow-up work reaches the board as a note in the task project",
       "body": "## Seen (orch, 2026-12-06)\n\n- Every time the arbiter settles a review escalation after a task's scope closed, it files its ruling as a board note titled `Decision for \u003cslug\u003e: \u003cthe whole ruling\u003e`, with the type label `enhancement` and no project.\n- These notes are no work: each records a call on one running run, and the orch removes it by hand after the run lands.\n  On a busy afternoon five of them stood in P0 at once, each with the whole ruling as its title.\n- The board note is the way forward the closed-scope refusal of `lym loom decision add` names (`internal/loomshed/darnwrite.go`, `internal/orchengine/prompt.go`'s `DecisionNoteTitle`),\n  since the decision record takes no new entry once the scope closed.\n\n## Operator decision (2026-12-06)\n\nArbiter rulings never reach the board. They stay with the run:\n\n- The arbiter records its ruling on the run itself, in the decision record or a ruling section beside it,\n  also after the task's scope closed; the run's agents and reviewers read it there.\n  Its `verdict.yaml` under the run's shed directory already holds the verdict.\n- Only a ruling's follow-up, work the run does not do, reaches the board:\n  as an ordinary note in the task's project, titled by the work, with the module labels of what it changes.\n- The parent orch's own closed-scope calls follow the same route; no `Decision for \u003cslug\u003e:` note is filed by anyone.\n- The run's change description names each ruling it received, so the landing keeps the record.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-06T15:45:53Z",
       "revised": "2026-12-06T15:45:55Z",
       "released": "2026-12-06T15:45:57Z",
