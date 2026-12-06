@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 17:07 UTC; every age below is as of then.
+Rendered 2026-12-06 17:08 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -100,7 +100,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Entry measuring the gate's own cost cannot take its after figures in-run** | [`gate-cost-post-landing-measure`](design-gate-cost-post-landing-measure.md) | darn · light | Darn-Write | neve | `B [2]` | 2m<br>2m | gate, stencil |
+| T9 | **Entry measuring the gate's own cost cannot take its after figures in-run** | [`gate-cost-post-landing-measure`](design-gate-cost-post-landing-measure.md) | darn · light | Code-Bouncer | neve | `B [2]` | 2m<br>2m | gate, stencil |
 
 ### Research (2)
 
