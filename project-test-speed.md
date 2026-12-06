@@ -10,7 +10,7 @@ Built from `docs/research/speed/test-time-remeasure-2026-12-06/report.md`. The o
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Ready (6)
+## Ready (7)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -20,6 +20,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T11 | **Fast tests for internal/beamcli** | [`ts-beamcli`](design-ts-beamcli.md) | darn · light |  | 4 |  | 0m<br>0m | dobby, cli |
 | T12 | **Fast tests for internal/boardengine** | [`ts-boardengine`](design-ts-boardengine.md) | darn · light |  | 5 |  | 0m<br>0m | board |
 | T13 | **Fast tests for internal/reedengine and internal/reedcli** | [`ts-reed`](design-ts-reed.md) | darn · solid |  | 6 |  | 0m<br>0m | reed |
+| T14 | **Fast tests for internal/hubreconcile** | [`ts-hubreconcile`](design-ts-hubreconcile.md) | darn · light |  | 7 |  | 0m<br>0m | reconcile |
 
 ## Layer A (1)
 
@@ -27,11 +28,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **Fast tests for internal/gatecli** | [`ts-gatecli`](design-ts-gatecli.md) | darn · solid | T17 |  |  | 0m<br>0m | gate, farm |
 
-## Draft (4)
+## Draft (3)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T14 | `draft` **Fast tests for internal/hubreconcile** | [`ts-hubreconcile`](design-ts-hubreconcile.md) | darn · light |  |  |  | 0m<br>0m | reconcile |
 | T15 | `draft` **Fast tier0 tests for internal/configsync** | [`ts-configsync`](design-ts-configsync.md) | darn · light |  |  |  | 0m<br>0m | config |
 | T16 | `draft` **Split the long single scenario tests of pairteardown and boardcli** | [`ts-scenario-splits`](design-ts-scenario-splits.md) | darn · light |  |  |  | 0m<br>0m | cleanup, board |
 | T17 | `draft` **Cut the gate call's fixed cost: reuse the lym build on an unchanged tree, one git status, no repeated vet** | [`gate-call-fixed-cost`](design-gate-call-fixed-cost.md) | darn · solid | T5<br>T6<br>T4<br>T3 |  |  | 0m<br>0m | gate |
