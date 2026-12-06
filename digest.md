@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T18:06:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T18:09:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 area-claude-first-boot
+
+- 12-06 18:09 board-write by ly:orch: created T8 area-claude-first-boot (task)
 
 ## darn-write-no-test-tier
 
@@ -1078,11 +1082,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## language-table-gate
 
 - 12-05 18:22 landing by ly:DOBBY: language-table-gate: landed as 396fd1e3e54e
-
-## termwindow-attachline-flake
-
-- 12-05 18:07 landing by ly:DOBBY: termwindow-attachline-flake: landed as a61fd6f3aa52
-- 12-05 18:07 board-write by operator: removed T4 termwindow-attachline-flake
 
 ## Events with no entry
 
