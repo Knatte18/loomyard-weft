@@ -1,6 +1,6 @@
 # Area hub first boot: Claude onboarding and login get a way forward
 
-`area-claude-first-boot` · Task · bug, shuttle, claude, docs · starting · Worktree-Create
+`area-claude-first-boot` · Task · bug, shuttle, claude, docs · starting · Open-Window
 
 ## What was seen
 
