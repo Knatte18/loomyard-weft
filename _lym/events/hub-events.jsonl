@@ -2077,3 +2077,4 @@
 {"time":"2026-12-06T13:50:27.87174454Z","id":"c18727c34641de46","machine":"neve","actor":"ly:orch","handle":"T4","slug":"farm-setup-no-logon-task","kind":"board-write","what":"changed T4 farm-setup-no-logon-task: released, status draft → none","why":""}
 {"time":"2026-12-06T13:52:13.408601161Z","id":"bf32bcc2b38f752e","machine":"neve","actor":"ly:orch","handle":"T4","slug":"farm-setup-no-logon-task","kind":"board-write","what":"changed T4 farm-setup-no-logon-task: body","why":""}
 {"time":"2026-12-06T13:55:05.466493817Z","id":"b410bc20799057a9","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.max_runs changed in the local layer; its value is not recorded","why":""}
+{"time":"2026-12-06T13:55:07.951486984Z","id":"eb7dc1636f1b37d6","machine":"neve","actor":"ly:DOBBY","slug":"farm-setup-no-logon-task","kind":"run-start","what":"started the run's first pass","why":""}
