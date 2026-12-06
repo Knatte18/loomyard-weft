@@ -1,6 +1,6 @@
 # Fast tests for the farm integration tests of internal/gatecli
 
-`ts-gatecli-farm` · Task · enhancement, gate, farm, testkit · draft
+`ts-gatecli-farm` · Task · enhancement, gate, farm, testkit
 
 Depends on: [`ts-gatecli-nonfarm`](design-ts-gatecli-nonfarm.md)
 
