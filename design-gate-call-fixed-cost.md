@@ -2,6 +2,8 @@
 
 `gate-call-fixed-cost` · Task · enhancement, gate · draft
 
+Depends on: [`python-farm`](design-python-farm.md), [`farm-start-sends-build`](design-farm-start-sends-build.md), [`farm-setup-no-logon-task`](design-farm-setup-no-logon-task.md), [`area-session-daemon-domain`](design-area-session-daemon-domain.md)
+
 ## The cut
 
 `docs/research/speed/test-time-remeasure-2026-12-06/report.md`, section "What in the gate's fixed cost could be cut":

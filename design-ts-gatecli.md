@@ -2,6 +2,8 @@
 
 `ts-gatecli` · Task · enhancement, gate, farm · draft
 
+Depends on: [`gate-call-fixed-cost`](design-gate-call-fixed-cost.md)
+
 ## Package
 
 `internal/gatecli`: tier1 50-127 s, tier2 101-144 s; target 20 s tier1, 30 s tier2. 196 tests, 76 builder calls.
