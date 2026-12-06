@@ -1,6 +1,6 @@
 # P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside
 
-Rendered 2026-12-06 17:16 UTC; every age below is as of then.
+Rendered 2026-12-06 17:17 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 10d · Owner `neve`
@@ -58,9 +58,3 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | R2 |  | **Trial the closed area on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 1h<br>1h | shed, creel, slack, farm |
-
-## Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T8 | **Inside an area, read no Claude usage records of other hubs** | [`area-usage-other-hubs`](design-area-usage-other-hubs.md) |  | 12m<br>12m | shuttle, claude |

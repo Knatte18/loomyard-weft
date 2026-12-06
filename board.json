@@ -151,41 +151,16 @@
         "farm"
       ],
       "issues": [],
-      "depends_on": [
-        "python-real-pytest"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Package\n\n`internal/gatecli`: tier1 50-127 s, tier2 101-144 s; target 20 s tier1, 30 s tier2. 196 tests, 76 builder calls.\nFarm decisions go in a package that does no I/O, tested as table rows at tier0, and one live farm is shared by the tests that need it.\n\n## Aim\n\nThe operator wants fast tests: a task's gate of two minutes is far too slow (operator, 2026-12-05).\n`internal/fabricengine` went from about 2 min to under 20 s at tier1 by the rewrite in `docs/research/speed/fabric-engine-redesign-2026-12.md`;\ndo the same here, as `docs/research/speed/test-time-remeasure-2026-12-06/report.md` ranks it in its section \"Packages worth a fabricengine-style rewrite\".\n\n## How\n\n- Move the package's decisions into code that does no I/O and test them as table rows at tier0.\n- Keep few broad tests over one shared rig for what only a live rig shows; the operator wants few broad tests, never every corner one by one.\n- Keep every behaviour the old tests pinned covered, at the cheapest tier that can show it.\n- Measure before and after with `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./\u003cpkg\u003e -- -count=1 -v`, two runs each, and give both in the change description.\n\n## Measurement calls (orch, 2026-12-06)\n\nGranted without asking: one at a time in the foreground, all with `--host local` and `-count=1`, over this task's packages:\ntwo runs per tier the package has on the base before any edit, a correctness pass per tier after the rewrite with at most 3 fix rounds re-running only the failing tier, and two runs per tier on the final commit.",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-06T14:06:28Z",
       "revised": "2026-12-06T15:20:47Z",
       "released": "2026-12-06T14:07:02Z",
       "profile": "solid",
       "project": "test-speed"
-    },
-    {
-      "id": 2448,
-      "handle": "T2",
-      "slug": "python-real-pytest",
-      "title": "Python on the farm and in the gate, checked against real pytest output",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "farm",
-        "gate"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Tier1 python farm round-trip test plus real pytest JUnit recordings for junitNamesTest",
-      "body": "## Goal\n\nCover the Python farm path and the gate's JUnit reading with real pytest output, now that `python-farm` has landed and the hub allows Python (`shuttle.deny_python: false`, operator, 2026-12-06).\n\n## What to build\n\n### Tier1 farm round-trip test for a python hub\n\n- `python-farm` built the python farm language without its tier1 round-trip test.\n- The test runs a python hub's `shared_build` tier on a test farm with a uv-managed CPython,\n  the `gate.build` that `docs/python-hub.md` documents, and a lock of one small wheel.\n- It reads its counts from the returned JUnit file.\n- It serves pytest and its wheels from a local index the test runs itself.\n- Where the machine has no uv-managed CPython, the test skips and names what it lacks.\n\n### Real pytest JUnit recordings\n\n- Record, with a real pytest run, a JUnit file of a failed parametrized method of a Test class under an inner rootdir,\n  and a same-named test in another module.\n- Add the files under `internal/gatecli/testdata/junit`, with their lines in `sources.txt`, and add rows to the call test that read them,\n  covering `junitNamesTest`'s class, parametrized-id and other-module matching.\n- `sources.txt` says the four current recordings were rebuilt without a pytest run: record those four again from real pytest runs too.\n\n## Measurement calls (orch, 2026-12-06)\n\nThe writer may run pytest directly to make the recordings, and run the new tier1 test through `lym gate test` up to 4 times, one at a time in the foreground.\n",
-      "status": "done",
-      "created": "2026-12-06T13:09:51Z",
-      "revised": "2026-12-06T15:20:45Z",
-      "released": "2026-12-06T15:20:31Z",
-      "profile": "solid",
-      "project": "python"
     },
     {
       "id": 2450,
@@ -397,53 +372,6 @@
       "body": "The arbiter of run python-real-pytest ruled finding F2 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Accept the gap — the farm round-trip test lands unrun in its committed form, inside the orch's 4-run cap, with the summary's Verification section saying so; no fixer work.\n\nFollow-up, which the run does not wait on: The orch may grant one foreground run of `lym gate test --tier 1 ./internal/gatecli -- -run TestFarmRunOfAPythonFixtureReadsTheJUnitFileTheFarmReturns` to see the round-trip green after landing.\n",
       "created": "2026-12-06T17:04:19Z",
       "revised": "2026-12-06T17:04:19Z"
-    },
-    {
-      "id": 2464,
-      "handle": "T8",
-      "slug": "area-usage-other-hubs",
-      "title": "Inside an area, read no Claude usage records of other hubs",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "shuttle",
-        "claude"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## What was seen\n\nOn the sandbox hub `lyt`, after `area-boot-on-lyt` landed, `lym area start` succeeded and `lym beam start` failed inside the area:\n\n```\nlym beam start: prime: shuttle: prepare run: claudeengine: read the usage record of account 1 in\n/home/knatte/Code/loomyard-LYMHUB/_bolt/.lym/claude: acquire read lock: acquire read lock:\nopen /home/knatte/Code/loomyard-LYMHUB/_bolt/.lym/claude/usage/1.json.lock: permission denied\n```\n\n`claudeengine.(*Claude).recordedHubAccountDirs` (`internal/shuttleengine/claudeengine/machineusage.go`) returns the Claude account directory of every hub in the machine's hub record.\nOutside an area it skips area hubs; inside an area (`records.Inside`) it skips none,\nso an area session reads the older per-hub usage records of every other hub on the machine.\nTaking the read lock creates or opens a `.lock` file there, which the area contract grants no write on, and should not.\n\n## Work\n\nInside an area, read usage only from what the area may reach:\nthe machine-wide account directory and the area hub's own account directory, never another hub's.\nEither skip every other hub's directory inside an area, or read another hub's records without a lock file when that read is allowed; choose the narrower change.\nKeep the outside-area behaviour as it is.\n\nDelivers: `lym beam start` inside an area gets past the account usage read, with no new grant in the area contract.\n",
-      "status": "done",
-      "created": "2026-12-06T17:04:33Z",
-      "revised": "2026-12-06T17:04:33Z",
-      "released": "2026-12-06T17:04:34Z",
-      "profile": "light",
-      "project": "closed-area"
-    },
-    {
-      "id": 2465,
-      "handle": "T9",
-      "slug": "gate-cost-post-landing-measure",
-      "title": "Entry measuring the gate's own cost cannot take its after figures in-run",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "gate",
-        "stencil"
-      ],
-      "issues": [
-        409
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #409](https://github.com/Knatte18/loomyard/issues/409).\n\nAn entry whose goal was to measure the cost of a no-test `lym gate test` call before and after a change to `lym gate test` itself could not take its after figures inside the run.\nThe installed `lym` runs the old gate code, and running a branch build against the live hub would make that build the hub's config writer.\nThe parent dropped the after measurement mid-run.\n\nThis is abnormal because the entry was accepted and shaped without noting that a change to the gate's own code cannot be measured after the change from within the run that makes it.\nThe Darn/Write stage should flag such an entry, and the entry should plan the after measurement as a step after landing, once the new `lym` is installed.\n\nSuggested fix: add guidance to the entry-writing stage, or a check in it, that an entry measuring the gate's own cost splits the after measurement into a post-landing step.\n\nProvenance: task `gate-call-fixed-cost`, note `Darn-Write.md`.\n",
-      "status": "done",
-      "created": "2026-12-06T17:05:20Z",
-      "revised": "2026-12-06T17:05:35Z",
-      "released": "2026-12-06T17:05:36Z",
-      "profile": "light"
     },
     {
       "id": 2466,
