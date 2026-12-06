@@ -1,6 +1,6 @@
 # Fast tier0 tests for internal/configsync
 
-`ts-configsync` · Task · enhancement, config · starting · Open-IDE
+`ts-configsync` · Task · enhancement, config · running · Darn-Write
 
 ## Package
 
