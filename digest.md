@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:32:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:33:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-loomcli
@@ -999,7 +999,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:07 board-write by ly:orch: changed T6 piecer-context-cap: profile none → light
 - 12-05 16:07 board-write by ly:orch: changed T6 piecer-context-cap: handle E2 → T6, kind note → task, status none → draft
 - 12-05 15:53 board-write by ly:orch: changed E2 piecer-context-cap: body; merged E3 full-piecer-ruling-3cea67 into piecer-context-cap
-- 12-05 15:32 board-write by ly:orch: created E2 piecer-context-cap (note)
 
 ## E1 gateslot-kwinpla-ruling-207d86
 
@@ -1060,9 +1059,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## full-piecer
 
 - 12-05 16:45 landing by ly:DOBBY: full-piecer: landed as 1946d5254a78
-- 12-05 15:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-05 15:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-05 15:33 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F8: the decision record's 'default Haiku 5.5 kept under 100k context' is met by the haiku default, the cold one-stop prompt, the stencil's read-at-most-a-few-files limit and beam.piecer_timeout_min; no context cap is built, since no model-spec parameter offers one and building it widens the task's scope. No fixer work is left: F1-F7 and F9 were fixed this round with a green gate, and no BLOCKING finding is open.
 
 ## F4 area-net-gateway
 
@@ -1092,16 +1088,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 15:44 landing by ly:DOBBY: describe-undo-gate-test: landed as 1ea65bffea81
 - 12-05 15:44 board-write by operator: removed T6 describe-undo-gate-test
 
-## E3 full-piecer-ruling-3cea67
-
-- 12-05 15:33 board-write by operator: created E3 full-piecer-ruling-3cea67 (note)
-
-## area-host-exits
-
-- 12-05 15:32 landing by ly:DOBBY: area-host-exits: landed as 9f648015668c
-
 ## Events with no entry
 
+- 12-06 15:33 board-write by operator: changed T3 ts-remeasure: depends_on; removed T15 ts-configsync
 - 12-06 15:24 board-write by operator: changed T3 ts-remeasure: depends_on; removed T12 ts-boardengine
 - 12-06 15:17 board-write by operator: changed F1 typescript-support: depends_on; changed F2 python-farm-roundtrip-test: depends_on; changed T17 gate-call-fixed-cost: depends_on; removed T5 python-farm; removed T10 ts-battencli
 - 12-06 15:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `orch-resume-carryover`, `ts-beamcli-ruling-8ce21e`, `ts-battencli-ruling-294d31`; notes gone: none, because Each note falls in its own package group (shuttleengine/orchcli, beamcli, battencli) and none is marked due, so no group reaches two notes or a due note; all three wait for a later line. E1 and E2 read as arbiter rulings for runs that are still going; the orch may want to check they belong in triage at all.
@@ -1149,5 +1138,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:45 board-write by operator: changed T12 full-knock-off: depends_on; removed T11 full-piecer
 - 12-05 16:27 board-write by operator: changed T17 python-red-first: depends_on; changed T5 language-table-gate: depends_on; changed T9 notebook-strip-outputs: depends_on; removed T15 pytest-counter; removed T1 report-landed-older-slugs-slow
 - 12-05 16:19 board-write by operator: changed T22 areacli-testarea-landing-flake: depends_on; changed T23 gateslot-kwinplace-landing-flake: depends_on; removed T2 farm-rootmode-uidmap-refused; removed T3 farm-rerun-void-skips-build
-- 12-05 15:32 board-write by operator: changed T12 full-knock-off: depends_on; removed T16 area-host-exits
 
