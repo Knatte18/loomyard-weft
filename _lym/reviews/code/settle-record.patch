@@ -1,0 +1,1609 @@
+diff --git a/docs/area-contract.md b/docs/area-contract.md
+index 6b685e1d8..ca3ada610 100644
+--- a/docs/area-contract.md
++++ b/docs/area-contract.md
+@@ -42,6 +42,10 @@ The Claude account folder is the one exception:
+ lym outside the area reads its records to pick an account, and runs nothing from them.
+ Nothing grants the user's own Claude folders, `~/.claude` and `~/.claude-account<n>`:
+ an agent session inside logs in and keeps its settings in the area's own Claude folders, under the hub.
++A terminal pane's shell inside starts with no startup file: bash with `--norc`, zsh with `--no-rcs`, fish with `--no-config`.
++Those files live in the home folder, which no grant covers, and one may export a token the area keeps out.
++tmux starts that line through the configured shell with `-c`, which bash reads no startup file for unless `BASH_ENV` names one;
++zsh still reads `~/.zshenv` and fish its `config.fish` there.
+ 
+ The grants of the known hosts file, the Claude account folder and the ssh agent's socket below are derived, as the hub folder's are;
+ none comes from the area file.
+@@ -64,6 +68,20 @@ It cannot reach another task's worktree, and cannot start a terminal pane, whose
+ A session of the project's main checkout, and of a few roles that act across tasks, keeps the hub's whole domain;
+ `contract.session.hub_wide_roles` names those roles.
+ 
++### First boot
++
++The area's own Claude folders start empty: no login, and no record of Claude's first-run setup.
++lym marks that setup done in a folder when a session first launches on its account, so no session opens on Claude's theme picker.
++Logging in is the operator's one step, since no grant reaches the logins in the user's own Claude folders.
++A launch on an account whose area folder holds no login is refused, naming the account and this step:
++
++1. With the area started, run `lym reed attach` from a shell outside the area, in a worktree of the hub.
++2. In the attached session's shell window, run `lym claude login <account>` with the letter or number the refusal names.
++3. Type `/login` in the Claude session it opens, finish the login in the browser, and quit Claude.
++4. Detach, and run `lym beam start` again from the host shell.
++
++A session that still meets Claude's first-run or login screen ends at once, and its error names the same step for its account.
++
+ ## Outside: the exits
+ 
+ A process inside reaches the rest of the machine in four ways, and no other:
+diff --git a/docs/overview.md b/docs/overview.md
+index 2e73a9b67..61b0117f8 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1089,6 +1089,11 @@ User-facing modules each get one `lym <module>` namespace:
+   and connect on the ssh agent's socket `SSH_AUTH_SOCK` names when the area starts, which the area's environment carries,
+   so a session reserves its account and git pushes to an ssh origin;
+   a session inside logs in to Claude through the area's own config directories, under the hub.
++  A launch there marks Claude's first-run setup done in its directory and judges the account's login by that directory;
++  with none it refuses, naming `lym claude login` in a shell of the area that `lym reed attach` opens,
++  and a pane's shell inside starts with its flag that skips the startup file, since the home folder that holds them is not granted;
++  the area contract names what zsh and fish still read.
++  [area-contract.md](area-contract.md) walks through an area hub's first boot.
+   `tmux` names the tmux binary, `shortname` and `repository` name the hub,
+   and `deploy` and `deploy_branch` hold its deploy setting and the branch a deploy takes.
+   `window_placement` is `off`, `same` or `next`, `same` when absent, and places the windows the supervisor opens;
+diff --git a/internal/burlerengine/fix.go b/internal/burlerengine/fix.go
+index d5d2df75f..b31b75f90 100644
+--- a/internal/burlerengine/fix.go
++++ b/internal/burlerengine/fix.go
+@@ -330,7 +330,7 @@ func (e *Engine) concludeFix(p *Profile, opts RunOpts, digest string, seats seat
+ 	case runErr == nil:
+ 	case errors.Is(runErr, seatengine.ErrSeatNotStopped):
+ 		return base, fmt.Errorf("%w: %w", ErrHalfNotStopped, runErr)
+-	case errors.Is(runErr, shuttleengine.ErrNotStarted):
++	case errors.Is(runErr, shuttleengine.ErrNotStarted) && !errors.Is(runErr, shuttleengine.ErrSetupScreen):
+ 		return FixResult{Outcome: shuttleengine.OutcomeDied, FixerReportPath: p.FixerReportPath, Fix: Half{StartError: runErr.Error()}, NotStarted: true}, nil
+ 	case p.FixFan != "" && errors.Is(runErr, shuttleengine.ErrRequirementsUnmet):
+ 		return FixResult{}, twillEngineRefusal(opts, runErr)
+diff --git a/internal/burlerengine/review.go b/internal/burlerengine/review.go
+index 1bbf15143..5857380dc 100644
+--- a/internal/burlerengine/review.go
++++ b/internal/burlerengine/review.go
+@@ -277,7 +277,7 @@ func (e *Engine) concludeReview(p *Profile, opts RunOpts, seats seatengine.Resul
+ 	case runErr == nil:
+ 	case errors.Is(runErr, seatengine.ErrSeatNotStopped):
+ 		return reviewResultOf(p, reviewer), fmt.Errorf("%w: %w", ErrHalfNotStopped, runErr)
+-	case errors.Is(runErr, shuttleengine.ErrNotStarted):
++	case errors.Is(runErr, shuttleengine.ErrNotStarted) && !errors.Is(runErr, shuttleengine.ErrSetupScreen):
+ 		result := reviewResultOf(p, shuttleengine.Result{Outcome: shuttleengine.OutcomeDied})
+ 		result.Review = Half{StartError: runErr.Error()}
+ 		result.NotStarted = true
+diff --git a/internal/gatefixer/spawn.go b/internal/gatefixer/spawn.go
+index ecc872bf6..a97b1ee96 100644
+--- a/internal/gatefixer/spawn.go
++++ b/internal/gatefixer/spawn.go
+@@ -163,6 +163,10 @@ func abandon(deps Deps, guid string, cause error) error {
+ }
+ 
+ // markTransient marks err as an agent start failure a single re-run may clear.
++// A start that ended on its provider's setup screen stays unmarked: only the operator clears that screen.
+ func markTransient(err error) error {
++	if errors.Is(err, shuttleengine.ErrSetupScreen) {
++		return err
++	}
+ 	return shedengine.MarkTransient(shedengine.TransientAgentStart, err)
+ }
+diff --git a/internal/gatefixer/spawn_test.go b/internal/gatefixer/spawn_test.go
+index cfa9ddfa1..dd1ad8951 100644
+--- a/internal/gatefixer/spawn_test.go
++++ b/internal/gatefixer/spawn_test.go
+@@ -13,6 +13,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentconfig"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/shuttlefake"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -93,17 +94,28 @@ func TestSpawnOrAttach(t *testing.T) {
+ 		arrange     func(t *testing.T, fx *fixture)
+ 		wantStopped bool
+ 		wantText    string
++		// wantClass is the transient class the error carries.
++		wantClass shedengine.TransientClass
+ 	}{
+ 		{
+-			name:     "StartFailureSavesAndStopsNothing",
+-			arrange:  func(_ *testing.T, fx *fixture) { fx.starter.err = errors.New("provider never ready") },
+-			wantText: "provider never ready",
++			name:      "StartFailureSavesAndStopsNothing",
++			arrange:   func(_ *testing.T, fx *fixture) { fx.starter.err = errors.New("provider never ready") },
++			wantText:  "provider never ready",
++			wantClass: shedengine.TransientAgentStart,
++		},
++		{
++			name: "SetupScreenStartIsNoTransient",
++			arrange: func(_ *testing.T, fx *fixture) {
++				fx.starter.err = errors.Join(shuttleengine.ErrNotStarted, shuttleengine.ErrSetupScreen)
++			},
++			wantText: "first-run setup",
+ 		},
+ 		{
+ 			name:        "UnresolvedRunStopsTheStrand",
+ 			arrange:     func(t *testing.T, fx *fixture) { fx.deps.ShuttleCfg.RunDir = t.TempDir() },
+ 			wantStopped: true,
+ 			wantText:    "resolve the spawned",
++			wantClass:   shedengine.TransientAgentStart,
+ 		},
+ 		{
+ 			name: "FailedRegistrationStopsTheStrand",
+@@ -112,12 +124,14 @@ func TestSpawnOrAttach(t *testing.T) {
+ 			},
+ 			wantStopped: true,
+ 			wantText:    "no pane",
++			wantClass:   shedengine.TransientAgentStart,
+ 		},
+ 		{
+ 			name:        "FailedSaveStopsTheStrand",
+ 			arrange:     func(_ *testing.T, fx *fixture) { fx.store.saveErr = errors.New("disk full") },
+ 			wantStopped: true,
+ 			wantText:    "disk full",
++			wantClass:   shedengine.TransientAgentStart,
+ 		},
+ 	}
+ 	for _, tt := range failures {
+@@ -133,8 +147,8 @@ func TestSpawnOrAttach(t *testing.T) {
+ 			if !strings.Contains(err.Error(), tt.wantText) {
+ 				t.Errorf("SpawnOrAttach() error = %q; want it to contain %q", err, tt.wantText)
+ 			}
+-			if class := shedengine.TransientOf(err); class != shedengine.TransientAgentStart {
+-				t.Errorf("transient class = %q; want %q", class, shedengine.TransientAgentStart)
++			if class := shedengine.TransientOf(err); class != tt.wantClass {
++				t.Errorf("transient class = %q; want %q", class, tt.wantClass)
+ 			}
+ 			wantStops := 0
+ 			if tt.wantStopped {
+diff --git a/internal/landingshed/aheadalign.go b/internal/landingshed/aheadalign.go
+index 3a9c067cc..cfa85708d 100644
+--- a/internal/landingshed/aheadalign.go
++++ b/internal/landingshed/aheadalign.go
+@@ -19,7 +19,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
+ 	"github.com/Knatte18/loomyard/internal/seatengine"
+ 	"github.com/Knatte18/loomyard/internal/segmentcolor"
+-	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"gopkg.in/yaml.v3"
+ )
+@@ -317,7 +316,7 @@ func RunAheadAlign(ctx context.Context, deps Deps, in AheadAlignInputs) (AheadAl
+ 		if err := WriteFixerAttempts(attemptsPath, original); err != nil {
+ 			return AheadAlignOutcome{}, err
+ 		}
+-		return AheadAlignOutcome{}, shedengine.MarkTransient(shedengine.TransientAgentStart, fmt.Errorf("landingshed: %s: the ahead-align fixer session did not start: %w", in.Row, cause))
++		return AheadAlignOutcome{}, markStartFailure(cause, fmt.Errorf("landingshed: %s: the ahead-align fixer session did not start: %w", in.Row, cause))
+ 	}
+ 	if runErr != nil {
+ 		return AheadAlignOutcome{}, fmt.Errorf("landingshed: %s: run the ahead-align fixer session: %w", in.Row, runErr)
+diff --git a/internal/landingshed/fixerrun.go b/internal/landingshed/fixerrun.go
+index c6bcf5805..03c170752 100644
+--- a/internal/landingshed/fixerrun.go
++++ b/internal/landingshed/fixerrun.go
+@@ -215,7 +215,7 @@ func (f fixerRun) run(ctx context.Context, mode FixerMode, rec FixerAttempts, ca
+ 		if err := WriteFixerAttempts(attemptsPath, original); err != nil {
+ 			return fixerOutcome{}, session.rec, err
+ 		}
+-		return fixerOutcome{}, original, shedengine.MarkTransient(shedengine.TransientAgentStart, fmt.Errorf("landingshed: %s: the fixer session did not start: %w", f.row, cause))
++		return fixerOutcome{}, original, markStartFailure(cause, fmt.Errorf("landingshed: %s: the fixer session did not start: %w", f.row, cause))
+ 	}
+ 	if runErr != nil {
+ 		return fixerOutcome{}, session.rec, fmt.Errorf("landingshed: %s: run the fixer session: %w", f.row, runErr)
+@@ -332,16 +332,28 @@ func sessionRef(chair shuttleengine.Result) string {
+ }
+ 
+ // startFailure returns why a seat run's chair session did not start, or nil when it started.
++// A session that ended on its provider's setup screen returns an error that matches shuttleengine.ErrSetupScreen.
+ func startFailure(result seatengine.Result, runErr error) error {
+ 	switch {
+ 	case runErr != nil && errors.Is(runErr, shuttleengine.ErrNotStarted):
+ 		return runErr
++	case runErr == nil && result.Chair.NotStarted && result.Chair.SetupScreen:
++		return fmt.Errorf("%w: %s", shuttleengine.ErrSetupScreen, result.Chair.StartError)
+ 	case runErr == nil && result.Chair.NotStarted:
+ 		return errors.New(result.Chair.StartError)
+ 	}
+ 	return nil
+ }
+ 
++// markStartFailure marks err, the error of a session that did not start for cause, as a transient agent start.
++// A session that ended on its provider's setup screen stays unmarked, since only the operator clears that screen.
++func markStartFailure(cause, err error) error {
++	if errors.Is(cause, shuttleengine.ErrSetupScreen) {
++		return err
++	}
++	return shedengine.MarkTransient(shedengine.TransientAgentStart, err)
++}
++
+ // fixerSession is the state one fixer run shares with the gate closure the seat run calls after each turn.
+ type fixerSession struct {
+ 	run          fixerRun
+diff --git a/internal/landingshed/fixerrun_test.go b/internal/landingshed/fixerrun_test.go
+index c6b950576..d9e2554c0 100644
+--- a/internal/landingshed/fixerrun_test.go
++++ b/internal/landingshed/fixerrun_test.go
+@@ -707,6 +707,21 @@ func TestFixerRun_Outcomes(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a start that ended on the setup screen leaves the record as it was and returns an unmarked error", func(t *testing.T) {
++		t.Parallel()
++		fx := newFixerRunFixture(t)
++		fx.seats.startErr = fmt.Errorf("seat chair: %w", errors.Join(shuttleengine.ErrNotStarted, shuttleengine.ErrSetupScreen))
++		start := FixerAttempts{Entry: 1, Spent: 1, Baseline: "b0"}
++
++		_, rec, err := fx.execute(t, start)
++		if !errors.Is(err, shuttleengine.ErrSetupScreen) || shedengine.TransientOf(err) != "" {
++			t.Fatalf("run() error = %v; want an unmarked error matching ErrSetupScreen", err)
++		}
++		if !reflect.DeepEqual(rec, start) {
++			t.Errorf("run() record = %+v; want it as it was, %+v", rec, start)
++		}
++	})
++
+ 	t.Run("an error that is no failed start keeps the turn spent", func(t *testing.T) {
+ 		t.Parallel()
+ 		fx := newFixerRunFixture(t)
+diff --git a/internal/landingshed/fixreview.go b/internal/landingshed/fixreview.go
+index 0d0912e4c..2f71ff2b0 100644
+--- a/internal/landingshed/fixreview.go
++++ b/internal/landingshed/fixreview.go
+@@ -15,7 +15,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
+ 	"github.com/Knatte18/loomyard/internal/seatengine"
+ 	"github.com/Knatte18/loomyard/internal/segmentcolor"
+-	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ )
+@@ -226,7 +225,7 @@ func runFixReview(deps Deps, gate verifyGate, row string, entry int, baseline, h
+ 
+ 	result, runErr := deps.FixerSeats.Run(table)
+ 	if cause := startFailure(result, runErr); cause != nil {
+-		return fixReviewOutcome{}, shedengine.MarkTransient(shedengine.TransientAgentStart, fmt.Errorf("landingshed: %s: the fix review session did not start: %w", row, cause))
++		return fixReviewOutcome{}, markStartFailure(cause, fmt.Errorf("landingshed: %s: the fix review session did not start: %w", row, cause))
+ 	}
+ 	if runErr != nil {
+ 		return fixReviewOutcome{}, fmt.Errorf("landingshed: %s: run the fix review session: %w", row, runErr)
+diff --git a/internal/reedengine/attach_test.go b/internal/reedengine/attach_test.go
+index 5c6598154..5bb359ac4 100644
+--- a/internal/reedengine/attach_test.go
++++ b/internal/reedengine/attach_test.go
+@@ -198,7 +198,7 @@ func TestAttachArgv_PreflightOnAKnownGoodSession(t *testing.T) {
+ 	wantShellPins := 0
+ 	if runtime.GOOS != "windows" {
+ 		e.cfg.Shell = "sh"
+-		wantShellPins = len(shellOptionArgvs("", "sh"))
++		wantShellPins = len(shellOptionArgvs("", "sh", false))
+ 	}
+ 
+ 	stateBefore, err := LoadState(e.stateDir())
+diff --git a/internal/reedengine/doc.go b/internal/reedengine/doc.go
+index a14ab12f7..6c53dd502 100644
+--- a/internal/reedengine/doc.go
++++ b/internal/reedengine/doc.go
+@@ -30,6 +30,10 @@
+ // BootArea starts the server alone: the boot holds the worktree's op lock,
+ // so a callback that waited for a session of that worktree would wait on its own caller.
+ // A server that answers there with no session is never reaped as stale.
++// A session of such a hub starts every pane's shell with no startup file, through the flag noStartupFileFlags names:
++// the area grants no read on the home folder those files live in, and a shell with no such flag starts as it is.
++// The wrapper tmux runs that line through reads no startup file under bash, unless BASH_ENV names one.
++// Under zsh it still reads `~/.zshenv`, and under fish it still reads `config.fish`.
+ //
+ // # Invariants
+ //
+diff --git a/internal/reedengine/serverconfig_integration_test.go b/internal/reedengine/serverconfig_integration_test.go
+index 29f364234..131493ef6 100644
+--- a/internal/reedengine/serverconfig_integration_test.go
++++ b/internal/reedengine/serverconfig_integration_test.go
+@@ -152,7 +152,7 @@ func TestKitConfigSharesReedsShellPins(t *testing.T) {
+ 	}
+ 
+ 	var reedShellOptions []string
+-	for _, argv := range shellOptionArgvs("target", shell) {
++	for _, argv := range shellOptionArgvs("target", shell, false) {
+ 		reedShellOptions = append(reedShellOptions, argv[3])
+ 	}
+ 	if strings.Join(kitShellOptions, ",") != strings.Join(reedShellOptions, ",") {
+diff --git a/internal/reedengine/windowsize.go b/internal/reedengine/windowsize.go
+index 0dab10638..40dd18dbe 100644
+--- a/internal/reedengine/windowsize.go
++++ b/internal/reedengine/windowsize.go
+@@ -24,17 +24,30 @@ func ResolveShellPath(shell string) (string, error) {
+ 	return path, nil
+ }
+ 
++// noStartupFileFlags maps a shell's executable name to the flag that starts it interactive with no startup file read.
++// A closed area grants no read on the home folder that holds those files,
++// and a startup file may export a token the area's environment keeps out.
++// tmux starts the line through the configured shell with `-c`, and bash reads no startup file for that.
++// A file that BASH_ENV names is the exception.
++// Under zsh the wrapper still reads `~/.zshenv`, and under fish it still reads `config.fish`.
++var noStartupFileFlags = map[string]string{"bash": "--norc", "zsh": "--no-rcs", "fish": "--no-config"}
++
+ // shellOptionArgvs returns the two session-scoped pins that make tmux start a pane's shell without the login flag.
+-// They set `default-shell` and `default-command` to the same shellPath.
++// They set `default-shell` to shellPath and `default-command` to the line that starts it.
++// The line is shellPath, followed by the shell's noStartupFileFlags entry when noStartupFiles is set and it has one.
+ // They are never global, because one server serves every worktree of the hub.
+ // An empty shellPath yields no pins.
+-func shellOptionArgvs(target, shellPath string) [][]string {
++func shellOptionArgvs(target, shellPath string, noStartupFiles bool) [][]string {
+ 	if shellPath == "" {
+ 		return nil
+ 	}
++	command := shellPath
++	if flag, known := noStartupFileFlags[shellBaseName(shellPath)]; noStartupFiles && known {
++		command += " " + flag
++	}
+ 	return [][]string{
+ 		{"set-option", "-t", target, "default-shell", shellPath},
+-		{"set-option", "-t", target, "default-command", shellPath},
++		{"set-option", "-t", target, "default-command", command},
+ 	}
+ }
+ 
+@@ -61,6 +74,7 @@ func statusFormatPinArgvs() [][]string {
+ 
+ // pinGeometryOptionsLocked pins the three-line status bar and this session's window to "window-size latest".
+ // It pins the session shell options when shellPath is non-empty.
++// In a hub that runs in a closed area those options start the shell with no startup file.
+ // It also marks a prime session with "@lym_prime_session", which line 2 of the bar lists first.
+ // It re-renders the button row.
+ // A config edit or a pair marked a beam after boot reaches a live session at its next attach.
+@@ -106,7 +120,7 @@ func (e *Engine) pinGeometryOptionsLocked(target, shellPath string) {
+ 		logger.Warn("reed: failed to pin window-size latest", "socket", e.Socket(), "session", e.SessionName(), "option", "window-size", "err", err)
+ 	}
+ 
+-	for _, argv := range shellOptionArgvs(target, shellPath) {
++	for _, argv := range shellOptionArgvs(target, shellPath, e.geom.BootArea != nil) {
+ 		if err := e.tmux.run(argv...); err != nil {
+ 			logger.Warn("reed: failed to pin a session shell option", "socket", e.Socket(), "session", e.SessionName(), "option", argv[3], "err", err)
+ 		}
+diff --git a/internal/reedengine/windowsize_test.go b/internal/reedengine/windowsize_test.go
+index 100dfd14d..b9b062587 100644
+--- a/internal/reedengine/windowsize_test.go
++++ b/internal/reedengine/windowsize_test.go
+@@ -126,6 +126,41 @@ func TestPinGeometryOptionsLocked(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("AnAreaSessionStartsItsShellWithNoStartupFile", func(t *testing.T) {
++		tests := []struct {
++			name        string
++			shell       string
++			inArea      bool
++			wantCommand string
++		}{
++			{"BashInAnArea", "/usr/bin/bash", true, "/usr/bin/bash --norc"},
++			{"ZshInAnArea", "/usr/bin/zsh", true, "/usr/bin/zsh --no-rcs"},
++			{"FishInAnArea", "/usr/bin/fish", true, "/usr/bin/fish --no-config"},
++			{"AShellWithNoSuchFlagInAnArea", "/bin/sh", true, "/bin/sh"},
++			{"BashOutsideAnArea", "/usr/bin/bash", false, "/usr/bin/bash"},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				e := newTestEngine(t)
++				if tt.inArea {
++					e.geom.BootArea = func() error { return nil }
++				}
++				fake := installFakeTmux(t, e)
++
++				e.pinGeometryOptionsLocked(exactSessionWindowTarget(e.SessionName()), tt.shell)
++				var got []string
++				for _, call := range fake.ArgvFor("set-option") {
++					if slices.Contains(call, "default-command") {
++						got = append(got, call[len(call)-1])
++					}
++				}
++				if want := []string{tt.wantCommand}; !slices.Equal(got, want) {
++					t.Errorf("pinGeometryOptionsLocked default-command pins = %q, want %q", got, want)
++				}
++			})
++		}
++	})
++
+ 	t.Run("BindingsAreIssuedAfterTheOptionPins", func(t *testing.T) {
+ 		e := newTestEngine(t)
+ 		fake := installFakeTmux(t, e)
+diff --git a/internal/seatengine/engine.go b/internal/seatengine/engine.go
+index f321f9a9a..4f329ec8a 100644
+--- a/internal/seatengine/engine.go
++++ b/internal/seatengine/engine.go
+@@ -22,6 +22,7 @@ var ErrSeatNotStopped = errors.New("seatengine: a seat could not be stopped")
+ // SeatResult is what one seat's run came to, a seat after the lead.
+ // Name is the seat's name in the table.
+ // StrandGUID and RunDir are empty for a seat that never started, and StartError then holds why.
++// SetupScreen is true for a seat whose start failed because its provider showed its first-run setup or login screen.
+ // Outcome is the seat's own terminal outcome, empty while it has none.
+ // Result is its terminal shuttle result, zero while it has none, and WaitErr is its wait's error.
+ // AcceptErr is the error its Accept hook returned.
+@@ -36,6 +37,7 @@ type SeatResult struct {
+ 	StrandGUID       string
+ 	RunDir           string
+ 	StartError       string
++	SetupScreen      bool
+ 	Outcome          shuttleengine.Outcome
+ 	Result           shuttleengine.Result
+ 	WaitErr          error
+@@ -84,12 +86,14 @@ type seatRun struct {
+ 
+ 	mu         sync.Mutex
+ 	startError string
+-	outcome    shuttleengine.Outcome
+-	terminal   shuttleengine.Result
+-	waitErr    error
+-	acceptErr  error
+-	endedStep  bool
+-	notice     string
++	// setupScreen is set with startError when the start failed on the provider's setup screen.
++	setupScreen bool
++	outcome     shuttleengine.Outcome
++	terminal    shuttleengine.Result
++	waitErr     error
++	acceptErr   error
++	endedStep   bool
++	notice      string
+ 	// stopping is set before the engine stops the seat, so an assistant's end marker reads stopped.
+ 	stopping bool
+ }
+@@ -225,7 +229,7 @@ func (r *seatRun) result(sender *noticeSender) SeatResult {
+ 	r.mu.Lock()
+ 	defer r.mu.Unlock()
+ 	result := SeatResult{
+-		Name: r.seat.Name, StartError: r.startError, Outcome: r.outcome,
++		Name: r.seat.Name, StartError: r.startError, SetupScreen: r.setupScreen, Outcome: r.outcome,
+ 		Result: r.terminal, WaitErr: r.waitErr, AcceptErr: r.acceptErr, EndedStep: r.endedStep,
+ 		Writer: r.seat.Writer, Outputs: r.outputs, GateFindingsPath: r.seat.GateFindingsPath,
+ 		Assistant: r.seat.Assistant, EndMarker: r.endMarker,
+@@ -318,7 +322,7 @@ func (e *Engine) Run(table Table) (Result, error) {
+ 				advisors = append(advisors, e.notStarted(seat, name, err.Error()))
+ 				continue
+ 			}
+-			failed := &seatRun{seat: seat, name: name, outputs: e.absolute(seat.Outputs), startError: err.Error()}
++			failed := &seatRun{seat: seat, name: name, outputs: e.absolute(seat.Outputs), startError: err.Error(), setupScreen: errors.Is(err, shuttleengine.ErrSetupScreen)}
+ 			advisors = append(advisors, failed)
+ 			if seat.endsStep() {
+ 				ender.end(failed)
+diff --git a/internal/seatengine/engine_test.go b/internal/seatengine/engine_test.go
+index 7e4448664..0327976f3 100644
+--- a/internal/seatengine/engine_test.go
++++ b/internal/seatengine/engine_test.go
+@@ -6,6 +6,7 @@ package seatengine
+ 
+ import (
+ 	"errors"
++	"fmt"
+ 	"os"
+ 	"path/filepath"
+ 	"reflect"
+@@ -261,8 +262,13 @@ func TestEngine_Run_AdvisorStartFailureIsRecordedAndNamedToTheChair(t *testing.T
+ 		unmetKey    bool
+ 		wantError   string
+ 		wantStopped int
++		// wantSetupScreen is whether the failed advisor's result says its provider showed the setup screen.
++		wantSetupScreen bool
+ 	}{
+ 		{name: "a start error", shuttle: func(f *fakeShuttle) { f.startErrs = map[string]error{advisorRole: errors.New("no pane")} }, wantError: "no pane"},
++		{name: "a start error on the provider's setup screen", shuttle: func(f *fakeShuttle) {
++			f.startErrs = map[string]error{advisorRole: fmt.Errorf("login screen: %w", shuttleengine.ErrSetupScreen)}
++		}, wantError: "login screen", wantSetupScreen: true},
+ 		{name: "a held strand name", shuttle: func(f *fakeShuttle) { f.strandNames = map[string]string{advisorRole: "ly:task:multi-advisor-1-2"} }, wantError: `lym reed remove --name ly:task:multi-advisor-1"`, wantStopped: 1},
+ 		{name: "an unmet requirement names the advisor's model key", shuttle: func(*fakeShuttle) {}, unmetKey: true, wantError: `engine "fake"`},
+ 	}
+@@ -301,6 +307,9 @@ func TestEngine_Run_AdvisorStartFailureIsRecordedAndNamedToTheChair(t *testing.T
+ 			if got := end.result.Advisors[0]; !strings.Contains(got.StartError, tt.wantError) || got.StrandGUID != "" || !got.Notified {
+ 				t.Errorf("failed advisor result = %+v, want the start error %q, no strand and Notified", got, tt.wantError)
+ 			}
++			if got := end.result.Advisors[0].SetupScreen; got != tt.wantSetupScreen {
++				t.Errorf("failed advisor SetupScreen = %v, want %v", got, tt.wantSetupScreen)
++			}
+ 			if tt.unmetKey {
+ 				if got, want := end.result.Advisors[0].StartError, "the model of "+advisorName(1)+" in loom.discussion_advisors"; !strings.Contains(got, want) {
+ 					t.Errorf("failed advisor start error = %q, want it to contain %q", got, want)
+diff --git a/internal/shedadapters/bouncer.go b/internal/shedadapters/bouncer.go
+index 126cbb301..500c07cdb 100644
+--- a/internal/shedadapters/bouncer.go
++++ b/internal/shedadapters/bouncer.go
+@@ -1055,9 +1055,9 @@ func (b *Bouncer) recordPass(round int, seed bool, result shuttleengine.Result)
+ func judgeDiedError(producer string, result shuttleengine.Result) error {
+ 	switch {
+ 	case result.NotStarted && result.StartError != "":
+-		return fmt.Errorf("shedadapters: %s (%s): judge run outcome %s: %w: %s", producer, bouncerEngineLabel, result.Outcome, shuttleengine.ErrNotStarted, result.StartError)
++		return fmt.Errorf("shedadapters: %s (%s): judge run outcome %s: %w: %s", producer, bouncerEngineLabel, result.Outcome, result.NotStartedCause(), result.StartError)
+ 	case result.NotStarted:
+-		return fmt.Errorf("shedadapters: %s (%s): judge run outcome %s: %w", producer, bouncerEngineLabel, result.Outcome, shuttleengine.ErrNotStarted)
++		return fmt.Errorf("shedadapters: %s (%s): judge run outcome %s: %w", producer, bouncerEngineLabel, result.Outcome, result.NotStartedCause())
+ 	}
+ 	return fmt.Errorf("shedadapters: %s (%s): judge run outcome %s: %w", producer, bouncerEngineLabel, result.Outcome, shuttleengine.ErrAgentDied)
+ }
+diff --git a/internal/shedadapters/multillm.go b/internal/shedadapters/multillm.go
+index 5a623d629..d957d1dfd 100644
+--- a/internal/shedadapters/multillm.go
++++ b/internal/shedadapters/multillm.go
+@@ -215,9 +215,9 @@ func (p *MultiLLMProducer) mapOutcome(ctx context.Context, table seatengine.Tabl
+ 		logger.Warn("shedadapters: chair died or timed out", "producer", p.name, "engine", multiLLMEngineLabel, "sessionID", chair.SessionID, "strandGUID", chair.StrandGUID, "runDir", chair.RunDir, "outcome", chair.Outcome)
+ 		if chair.NotStarted {
+ 			if chair.StartError != "" {
+-				return "", shedengine.OutputPointer{}, fmt.Errorf("shedadapters: %s (%s): shuttle run outcome %s: %w: %s", p.name, multiLLMEngineLabel, chair.Outcome, shuttleengine.ErrNotStarted, chair.StartError)
++				return "", shedengine.OutputPointer{}, fmt.Errorf("shedadapters: %s (%s): shuttle run outcome %s: %w: %s", p.name, multiLLMEngineLabel, chair.Outcome, chair.NotStartedCause(), chair.StartError)
+ 			}
+-			return "", shedengine.OutputPointer{}, fmt.Errorf("shedadapters: %s (%s): shuttle run outcome %s: %w", p.name, multiLLMEngineLabel, chair.Outcome, shuttleengine.ErrNotStarted)
++			return "", shedengine.OutputPointer{}, fmt.Errorf("shedadapters: %s (%s): shuttle run outcome %s: %w", p.name, multiLLMEngineLabel, chair.Outcome, chair.NotStartedCause())
+ 		}
+ 		if chair.Outcome == shuttleengine.OutcomeDied {
+ 			return "", shedengine.OutputPointer{}, fmt.Errorf("shedadapters: %s (%s): shuttle run outcome %s: %w", p.name, multiLLMEngineLabel, chair.Outcome, diedError(chair))
+@@ -284,6 +284,7 @@ func timeoutDetail(run shuttleengine.Result, seatTimeout, tableTimeout time.Dura
+ // writerExit maps a writer seat that ended the step onto the producer contract.
+ // The seat's name is also the name of its part.
+ // A start failure wraps shuttleengine.ErrNotStarted.
++// It wraps shuttleengine.ErrSetupScreen too when the provider showed its setup screen.
+ // A died run or a wait error wraps shuttleengine.ErrAgentDied and names the writer;
+ // a run whose session died stalled on an API error also wraps shuttleengine.ErrAgentDiedOnAPIError with the error's text.
+ // A timeout, a failed gate, an Accept error, and a writer lost at resume with its outputs missing are Stuck.
+@@ -306,7 +307,7 @@ func (p *MultiLLMProducer) writerExit(ctx context.Context, table seatengine.Tabl
+ 
+ 	switch {
+ 	case seat.StartError != "":
+-		return "", shedengine.OutputPointer{}, fmt.Errorf("shedadapters: %s (%s): %s did not start: %w: %s; %s", p.name, multiLLMEngineLabel, label, shuttleengine.ErrNotStarted, seat.StartError, writerResumeWayForward)
++		return "", shedengine.OutputPointer{}, fmt.Errorf("shedadapters: %s (%s): %s did not start: %w: %s; %s", p.name, multiLLMEngineLabel, label, shuttleengine.Result{SetupScreen: seat.SetupScreen}.NotStartedCause(), seat.StartError, writerResumeWayForward)
+ 	case seat.Outcome == shuttleengine.OutcomeDied || seat.WaitErr != nil:
+ 		return "", shedengine.OutputPointer{}, fmt.Errorf("shedadapters: %s (%s): %s ended without finishing (outcome %q, wait error %v): %w; %s", p.name, multiLLMEngineLabel, label, seat.Outcome, seat.WaitErr, diedError(seat.Result), writerResumeWayForward)
+ 	case seat.Outcome == shuttleengine.OutcomeTimeout:
+diff --git a/internal/shedadapters/multillm_test.go b/internal/shedadapters/multillm_test.go
+index d8864782b..2dde2562b 100644
+--- a/internal/shedadapters/multillm_test.go
++++ b/internal/shedadapters/multillm_test.go
+@@ -526,10 +526,12 @@ func TestMultiLLMProducer_MapsAWriterThatEndedTheStep(t *testing.T) {
+ 		// wantErr is a substring of the error, and "" means a Stuck outcome.
+ 		wantErr            string
+ 		wantNotStarted     bool
++		wantSetupScreen    bool
+ 		wantDied           bool
+ 		wantDiedOnAPIError bool
+ 	}{
+ 		{name: "a start failure", seat: seatengine.SeatResult{StartError: "no pane"}, wantErr: label + " did not start", wantNotStarted: true},
++		{name: "a start failure on the setup screen", seat: seatengine.SeatResult{StartError: "setup screen", SetupScreen: true}, wantErr: label + " did not start", wantNotStarted: true, wantSetupScreen: true},
+ 		{name: "a died run", seat: seatengine.SeatResult{StrandGUID: "guid", Outcome: shuttleengine.OutcomeDied}, wantErr: label + " ended without finishing", wantDied: true},
+ 		{
+ 			name: "a died run in an API-error stall names the error",
+@@ -618,6 +620,9 @@ func TestMultiLLMProducer_MapsAWriterThatEndedTheStep(t *testing.T) {
+ 				if errors.Is(err, shuttleengine.ErrNotStarted) != tt.wantNotStarted || errors.Is(err, shuttleengine.ErrAgentDied) != tt.wantDied {
+ 					t.Errorf("Call() error = %v, want wrapping ErrNotStarted = %v and ErrAgentDied = %v", err, tt.wantNotStarted, tt.wantDied)
+ 				}
++				if errors.Is(err, shuttleengine.ErrSetupScreen) != tt.wantSetupScreen {
++					t.Errorf("Call() error = %v, want wrapping ErrSetupScreen = %v", err, tt.wantSetupScreen)
++				}
+ 				if errors.Is(err, shuttleengine.ErrAgentDiedOnAPIError) != tt.wantDiedOnAPIError {
+ 					t.Errorf("Call() error = %v, want wrapping ErrAgentDiedOnAPIError = %v", err, tt.wantDiedOnAPIError)
+ 				}
+diff --git a/internal/shedtransient/shedtransient.go b/internal/shedtransient/shedtransient.go
+index bcae3ca8c..afeb1912b 100644
+--- a/internal/shedtransient/shedtransient.go
++++ b/internal/shedtransient/shedtransient.go
+@@ -19,7 +19,10 @@ import (
+ const spawnRefusalWindow = 2 * time.Minute
+ 
+ // Class returns the transient class of err, or the empty class when err is nil or not transient.
+-// A fixer whose spawn failed is matched first.
++// A start that ended on its provider's setup screen is matched first and is no transient:
++// only the operator clears that screen.
++// An error that reaches Class already marked is the marker's to keep clear of a setup-screen start.
++// A fixer whose spawn failed is matched next.
+ // The seam such a fixer starts through marks the same error as a never-ready start.
+ // For every other error a mark already on err wins, so a class set closer to the failure is never overridden.
+ // Otherwise err is matched in this order:
+@@ -31,6 +34,9 @@ func Class(err error) shedengine.TransientClass {
+ 	if err == nil {
+ 		return ""
+ 	}
++	if errors.Is(err, shuttleengine.ErrSetupScreen) {
++		return ""
++	}
+ 	if errors.Is(err, websterengine.ErrFixerFork) {
+ 		return shedengine.TransientFixerFork
+ 	}
+diff --git a/internal/shedtransient/shedtransient_test.go b/internal/shedtransient/shedtransient_test.go
+index d2874aa61..127d2e4c0 100644
+--- a/internal/shedtransient/shedtransient_test.go
++++ b/internal/shedtransient/shedtransient_test.go
+@@ -57,6 +57,8 @@ func TestClassAndMark(t *testing.T) {
+ 		before func()
+ 	}{
+ 		{name: "not started wrapped twice", err: notStarted, want: shedengine.TransientAgentStart},
++		{name: "not started on the setup screen is no transient", err: errors.Join(shuttleengine.ErrNotStarted, shuttleengine.ErrSetupScreen)},
++		{name: "a setup-screen fixer spawn is no transient", err: fmt.Errorf("webster: %w", errors.Join(shuttleengine.ErrNotStarted, shuttleengine.ErrSetupScreen, websterengine.ErrFixerFork))},
+ 		{name: "strand lost", err: strandLost, want: shedengine.TransientStrandLost},
+ 		{name: "fixer spawn failed", err: fixerFork, want: shedengine.TransientFixerFork},
+ 		{name: "fixer spawn the start seam marked", err: shedengine.MarkTransient(shedengine.TransientAgentStart, fixerFork), want: shedengine.TransientFixerFork},
+diff --git a/internal/shuttleengine/claudeengine/accountenv.go b/internal/shuttleengine/claudeengine/accountenv.go
+index 873b9e3bc..ca798cce3 100644
+--- a/internal/shuttleengine/claudeengine/accountenv.go
++++ b/internal/shuttleengine/claudeengine/accountenv.go
+@@ -4,8 +4,10 @@
+ package claudeengine
+ 
+ import (
++	"encoding/json"
+ 	"errors"
+ 	"fmt"
++	"os"
+ 	"path/filepath"
+ 	"runtime"
+ 	"strconv"
+@@ -227,8 +229,8 @@ func (c *Claude) unboundAccount(session activeLaunch) (numberedAccount, pickReco
+ 		now:        now,
+ 	})
+ 	if !ok {
+-		return numberedAccount{}, pickRecord{}, fmt.Errorf("claudeengine: a launch with no worktree account runs on %s over every registered account, but no account registered on this machine holds a login; %s; way forward: register one with `lym claude account register <n>` and log in to it with `lym claude login <n>`",
+-			beamsetting.AccountAuto, registeredNumbersText(accounts))
++		return numberedAccount{}, pickRecord{}, fmt.Errorf("claudeengine: a launch with no worktree account runs on %s over every registered account, but no account registered on this machine holds a login; %s; way forward: register one with `lym claude account register <n>` and log in to it with %s",
++			beamsetting.AccountAuto, registeredNumbersText(accounts), c.loginStep("<n>"))
+ 	}
+ 	return chosen.account, newPickRecord(order, chosen.account.number, session, now), nil
+ }
+@@ -253,43 +255,107 @@ func (c *Claude) areaConfigDir(number int) (dir string, inside bool, err error)
+ 	return dir, inside, nil
+ }
+ 
++// accountConfigDir returns the config directory a session on account number reads, and whether it lies in a closed area.
++// Outside every area it is the number's `~/.claude-account<n>` under home.
++// Inside one it is the area's directory of the account, the default account's for a number on the default directory.
++func (c *Claude) accountConfigDir(home string, number int) (dir string, inArea bool, err error) {
++	dir = numberedConfigDir(home, number)
++	areaNumber := number
++	if canonicalConfigDir(dir) == canonicalConfigDir(filepath.Join(home, claudeConfigDirName)) {
++		areaNumber = defaultAreaAccount
++	}
++	areaDir, inside, err := c.areaConfigDir(areaNumber)
++	if err != nil || !inside {
++		return dir, false, err
++	}
++	return areaDir, true, nil
++}
++
+ // accountLaunch returns what a launch on account number does with CLAUDE_CONFIG_DIR, and the account to record.
+ // The launch exports the number's `~/.claude-account<n>`, expanded.
+ // A number whose directory resolves to the default one unsets the variable instead.
+ // Inside a closed area every number exports its directory under the area's own, the default account's included,
+ // and the launch exports Claude Code's temp directory at the area's temp root.
++// There it first marks Claude Code's onboarding done in that directory.
+ func (c *Claude) accountLaunch(number int) (accountEnv, launchedAccount, error) {
+ 	home, err := c.homeDir()
+ 	if err != nil {
+ 		return accountEnv{}, launchedAccount{}, fmt.Errorf("resolve the home directory for the Claude config directory: %w", err)
+ 	}
+-	defaultDir := filepath.Join(home, claudeConfigDirName)
+-	dir := numberedConfigDir(home, number)
+-	launched := launchedAccount{ConfigDir: dir, Account: strconv.Itoa(number)}
+-	onDefault := canonicalConfigDir(dir) == canonicalConfigDir(defaultDir)
+-	areaNumber := number
+-	if onDefault {
+-		areaNumber = defaultAreaAccount
+-	}
+-	areaConfig, inside, err := c.areaConfigDir(areaNumber)
++	dir, inArea, err := c.accountConfigDir(home, number)
+ 	if err != nil {
+ 		return accountEnv{}, launchedAccount{}, err
+ 	}
+-	if inside {
++	launched := launchedAccount{ConfigDir: dir, Account: strconv.Itoa(number)}
++	if inArea {
++		if err := markOnboardingDone(dir); err != nil {
++			return accountEnv{}, launchedAccount{}, err
++		}
+ 		root, err := lymtemp.ProcessRoot()
+ 		if err != nil {
+ 			return accountEnv{}, launchedAccount{}, fmt.Errorf("claudeengine: open the temp root for Claude Code's temp directory: %w", err)
+ 		}
+-		launched.ConfigDir = areaConfig
+-		return accountEnv{dir: areaConfig, tmpDir: root.Path()}, launched, nil
++		return accountEnv{dir: dir, tmpDir: root.Path()}, launched, nil
+ 	}
+-	if onDefault {
++	defaultDir := filepath.Join(home, claudeConfigDirName)
++	if canonicalConfigDir(dir) == canonicalConfigDir(defaultDir) {
+ 		launched.ConfigDir = defaultDir
+ 		return accountEnv{unset: true}, launched, nil
+ 	}
+ 	return accountEnv{dir: dir}, launched, nil
+ }
+ 
++// claudeStateFileName is Claude Code's own state file in a config directory.
++const claudeStateFileName = ".claude.json"
++
++// onboardingDoneKey is the key of Claude Code's state file that marks its first-run setup done.
++const onboardingDoneKey = "hasCompletedOnboarding"
++
++// markOnboardingDone sets onboardingDoneKey to true in the state file of the config directory dir.
++// It creates dir, at mode 0o700, and the file when absent, and keeps every other key of a file it rewrites.
++// It leaves a file that already sets the key to true untouched.
++// It refuses a file that is not valid JSON, leaving it as it is and naming the step that repairs it.
++// Claude Code opens a directory whose onboarding is not done on its theme picker, which no run answers,
++// and an area's config directory starts empty.
++func markOnboardingDone(dir string) error {
++	path := filepath.Join(dir, claudeStateFileName)
++	current, _, err := state.ReadJSON[map[string]json.RawMessage](path, lockPathOf(path))
++	if errors.Is(err, state.ErrDecode) {
++		return fmt.Errorf("claudeengine: Claude Code's state file %s is not valid JSON: %w; way forward: repair or remove %s, which Claude Code rebuilds, then run the step again", path, err, path)
++	}
++	if err != nil {
++		return fmt.Errorf("claudeengine: read Claude Code's state file %s: %w", path, err)
++	}
++	if string(current[onboardingDoneKey]) == "true" {
++		return nil
++	}
++	if err := os.MkdirAll(dir, 0o700); err != nil {
++		return fmt.Errorf("claudeengine: create the Claude config directory %s: %w", dir, err)
++	}
++	err = state.UpdateJSON(path, lockPathOf(path), func(fields map[string]json.RawMessage, _ bool) (map[string]json.RawMessage, error) {
++		if fields == nil {
++			fields = map[string]json.RawMessage{}
++		}
++		fields[onboardingDoneKey] = json.RawMessage("true")
++		return fields, nil
++	})
++	if err != nil {
++		return fmt.Errorf("claudeengine: mark Claude Code's onboarding done in %s: %w", path, err)
++	}
++	return nil
++}
++
++// SetupWayForward implements shuttleengine.SetupScreenGuide.
++// It names `lym claude login` for the account the run directory's record names, and for `<account>` with no record:
++// that verb opens Claude on the account's config directory, where the operator finishes its first-run setup and logs in.
++func (c *Claude) SetupWayForward(runDir string) string {
++	account := "<account>"
++	if launched, found, err := readLaunchedAccount(runDir); err == nil && found && launched.Account != "" {
++		account = launched.Account
++	}
++	return "finish Claude's first-run setup and `/login` on the run's account with " + c.loginStep(account)
++}
++
+ // rowConfigDir returns the config directory of the account the told worktree's row names, without writing.
+ // A worktree with no usable row reads as the default directory.
+ // A session an older build launched with no account keeps its transcript there.
+diff --git a/internal/shuttleengine/claudeengine/accountenv_test.go b/internal/shuttleengine/claudeengine/accountenv_test.go
+index 306eb6d3f..9780d6ee0 100644
+--- a/internal/shuttleengine/claudeengine/accountenv_test.go
++++ b/internal/shuttleengine/claudeengine/accountenv_test.go
+@@ -10,6 +10,7 @@ import (
+ 	"maps"
+ 	"os"
+ 	"path/filepath"
++	"reflect"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+@@ -87,8 +88,11 @@ func TestPrepare_ExportsTheResolvedAccount(t *testing.T) {
+ 		// accountPlugins gives account 2's directory a plugins file and a global CLAUDE.md.
+ 		// The engine then has no config directory of its own.
+ 		accountPlugins bool
+-		// inArea makes the engine run inside a closed area whose directory is /h/.lym/area.
++		// inArea makes the engine run inside a closed area whose directory is AREA, a temp directory.
++		// The area's directories claude, claude-1 and claude-2 then hold a login.
+ 		inArea bool
++		// areaWithoutLogin lists the area directories that hold no login.
++		areaWithoutLogin []string
+ 		// wantDir is the directory both lines export, under HOME; empty means both lines unset the variable.
+ 		wantDir string
+ 		// wantRecord is the account.json the launch writes; HOME stands for the engine's home directory.
+@@ -161,11 +165,16 @@ func TestPrepare_ExportsTheResolvedAccount(t *testing.T) {
+ 		},
+ 		{
+ 			name: "InsideAnAreaTheDefaultAccountExportsTheAreasDirectoryEvenWhenTheEnvModuleSetsAnother", registered: registeredOneTwo, worktree: &task, held: &accountRow{Value: "A", Letter: "A", Account: "1"}, oneOnDefault: true, env: envVars, inArea: true,
+-			wantDir: "/h/.lym/area/claude", wantRecord: launchedAccount{ConfigDir: "/h/.lym/area/claude", Account: "1"}, wantStatusLine: "1",
++			wantDir: "AREA/claude", wantRecord: launchedAccount{ConfigDir: "AREA/claude", Account: "1"}, wantStatusLine: "1",
+ 		},
+ 		{
+ 			name: "InsideAnAreaANumberedAccountExportsItsOwnAreaDirectory", registered: registeredOneTwo, worktree: &task, held: &accountRow{Value: "B", Letter: "B", Account: "2", Pinned: true}, inArea: true,
+-			wantDir: "/h/.lym/area/claude-2", wantRecord: launchedAccount{ConfigDir: "/h/.lym/area/claude-2", Account: "2"}, wantStatusLine: "2",
++			wantDir: "AREA/claude-2", wantRecord: launchedAccount{ConfigDir: "AREA/claude-2", Account: "2"}, wantStatusLine: "2",
++		},
++		{
++			// The account's home directory holds a login, which no session inside the area reads.
++			name: "InsideAnAreaALetterWhoseAreaDirectoryHoldsNoLoginIsRefusedNamingTheLoginStepInTheArea", registered: registeredOneTwo, worktree: &task, setting: "B", inArea: true, areaWithoutLogin: []string{"claude-2"},
++			wantErr: []string{"account B, number 2 on this machine, has no login in", "`lym claude login B` in a shell of the hub's area, which `lym reed attach` opens from a host shell in the worktree"},
+ 		},
+ 	}
+ 	for _, tt := range tests {
+@@ -182,11 +191,17 @@ func TestPrepare_ExportsTheResolvedAccount(t *testing.T) {
+ 				}
+ 			}
+ 			engine, board := engineWithAccounts(t, tt.machine, worktree, tt.registered...)
++			areaRoot := t.TempDir()
+ 			if tt.inArea {
+-				engine.areaDir = func(name string) (string, bool, error) { return "/h/.lym/area/" + name, true, nil }
++				engine.areaDir = func(name string) (string, bool, error) { return filepath.Join(areaRoot, name), true, nil }
++				for _, name := range []string{"claude", "claude-1", "claude-2"} {
++					if !slices.Contains(tt.areaWithoutLogin, name) {
++						writeClaudeLayer(t, filepath.Join(areaRoot, name, credentialsFileName), "{}")
++					}
++				}
+ 			}
+ 			home := engine.home
+-			underHome := func(text string) string { return strings.ReplaceAll(text, "HOME", home) }
++			underHome := func(text string) string { return strings.NewReplacer("HOME", home, "AREA", areaRoot).Replace(text) }
+ 			writeClaudeLayer(t, configengine.MachineFile(board, "claude"), underHome(tt.machine))
+ 			if tt.env != "" {
+ 				writeClaudeLayer(t, configengine.ConfigFile(board, "env"), underHome(tt.env))
+@@ -263,6 +278,14 @@ func TestPrepare_ExportsTheResolvedAccount(t *testing.T) {
+ 			if err != nil || !found || got != wantRecord {
+ 				t.Errorf("account.json = %+v, found %v, err %v; want %+v", got, found, err, wantRecord)
+ 			}
++			if tt.inArea {
++				stateFile := filepath.Join(underHome(tt.wantDir), claudeStateFileName)
++				data, err := os.ReadFile(stateFile)
++				var fields map[string]any
++				if err != nil || json.Unmarshal(data, &fields) != nil || fields[onboardingDoneKey] != true {
++					t.Errorf("%s = %q, err %v; want %s set to true", stateFile, data, err, onboardingDoneKey)
++				}
++			}
+ 			settings, err := os.ReadFile(filepath.Join(runDir, settingsFileName))
+ 			if err != nil {
+ 				t.Fatalf("read settings.json: %v", err)
+@@ -301,3 +324,94 @@ func TestPrepare_ExportsTheResolvedAccount(t *testing.T) {
+ 		})
+ 	}
+ }
++
++// TestMarkOnboardingDone pins the seed of Claude Code's state file:
++// the onboarding key is set to true beside every key the file holds, and a file that already sets it is left as it is.
++func TestMarkOnboardingDone(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name     string
++		existing string
++		want     map[string]any
++		// untouched asserts the file's bytes stay existing's.
++		untouched bool
++		// wantErr asserts the seed refuses with a way forward and leaves the file's bytes as existing.
++		wantErr bool
++	}{
++		{name: "AFileWithOtherKeysKeepsThem", existing: `{"userID":"u","projects":{"/p":{}}}`,
++			want: map[string]any{"hasCompletedOnboarding": true, "userID": "u", "projects": map[string]any{"/p": map[string]any{}}}},
++		{name: "AFileThatSetsTheKeyFalseGetsItSetTrue", existing: `{"hasCompletedOnboarding":false,"theme":"dark"}`,
++			want: map[string]any{"hasCompletedOnboarding": true, "theme": "dark"}},
++		{name: "AFileThatAlreadySetsTheKeyIsLeftAsItIs", existing: "{\"theme\": \"dark\", \"hasCompletedOnboarding\": true}\n",
++			want: map[string]any{"hasCompletedOnboarding": true, "theme": "dark"}, untouched: true},
++		{name: "AMalformedFileIsRefusedWithAWayForwardAndLeftAsItIs", existing: `{not json`, wantErr: true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			dir := t.TempDir()
++			path := filepath.Join(dir, claudeStateFileName)
++			writeClaudeLayer(t, path, tt.existing)
++
++			err := markOnboardingDone(dir)
++			if tt.wantErr {
++				if err == nil || !strings.Contains(err.Error(), "way forward: repair or remove "+path) {
++					t.Errorf("markOnboardingDone() = %v; want a refusal holding a way forward naming %s", err, path)
++				}
++				if data, readErr := os.ReadFile(path); readErr != nil || string(data) != tt.existing {
++					t.Errorf("state file = %q, err %v; want it untouched, %q", data, readErr, tt.existing)
++				}
++				return
++			}
++			if err != nil {
++				t.Fatalf("markOnboardingDone() = %v; want nil", err)
++			}
++			data, err := os.ReadFile(path)
++			if err != nil {
++				t.Fatalf("read the state file: %v", err)
++			}
++			var got map[string]any
++			if err := json.Unmarshal(data, &got); err != nil || !reflect.DeepEqual(got, tt.want) {
++				t.Errorf("state file = %s, err %v; want %v", data, err, tt.want)
++			}
++			if tt.untouched && string(data) != tt.existing {
++				t.Errorf("state file = %q; want it untouched, %q", data, tt.existing)
++			}
++		})
++	}
++}
++
++// TestSetupWayForward pins the step a setup screen's error names:
++// the login verb for the account the run launched under, and a placeholder for a run with no record.
++func TestSetupWayForward(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const lead = "finish Claude's first-run setup and `/login` on the run's account with "
++	tests := []struct {
++		name string
++		// record is the run directory's account.json; nil writes none.
++		record *launchedAccount
++		want   string
++	}{
++		{name: "OutsideAnAreaItNamesTheLoginVerbForTheRunsAccount", record: &launchedAccount{ConfigDir: "/c", Account: "2"},
++			want: lead + "`lym claude login 2`"},
++		{name: "ARunWithNoRecordNamesAPlaceholderAccount", want: lead + "`lym claude login <account>`"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			runDir := t.TempDir()
++			if tt.record != nil {
++				if err := writeLaunchedAccount(runDir, *tt.record); err != nil {
++					t.Fatalf("write account.json: %v", err)
++				}
++			}
++			if got := (&Claude{}).SetupWayForward(runDir); got != tt.want {
++				t.Errorf("SetupWayForward() = %q; want %q", got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/shuttleengine/claudeengine/accountregistry.go b/internal/shuttleengine/claudeengine/accountregistry.go
+index a8c3ca14d..360a15717 100644
+--- a/internal/shuttleengine/claudeengine/accountregistry.go
++++ b/internal/shuttleengine/claudeengine/accountregistry.go
+@@ -166,7 +166,11 @@ func (c *Claude) registeredAccounts() ([]numberedAccount, error) {
+ 	}
+ 	accounts := make([]numberedAccount, 0, len(numbers))
+ 	for _, number := range numbers {
+-		accounts = append(accounts, numberedAccount{number: number, configDir: numberedConfigDir(home, number)})
++		dir, _, err := c.accountConfigDir(home, number)
++		if err != nil {
++			return nil, err
++		}
++		accounts = append(accounts, numberedAccount{number: number, configDir: dir})
+ 	}
+ 	return accounts, nil
+ }
+@@ -295,7 +299,7 @@ func (c *Claude) OperatorLaunch(number int, requireLogin bool, args []string) (s
+ 			number, registeredNumbersText(accounts), number)
+ 	}
+ 	if requireLogin {
+-		if err := checkLogin(account, ""); err != nil {
++		if err := c.checkLogin(account, ""); err != nil {
+ 			return shuttleengine.OperatorLaunch{}, err
+ 		}
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/accountrow.go b/internal/shuttleengine/claudeengine/accountrow.go
+index 658918b49..c2a8ae5fc 100644
+--- a/internal/shuttleengine/claudeengine/accountrow.go
++++ b/internal/shuttleengine/claudeengine/accountrow.go
+@@ -8,6 +8,7 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"runtime"
++	"strconv"
+ 
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+@@ -208,7 +209,7 @@ func (c *Claude) resolveSetting(accounts []numberedAccount, letters letterMap, v
+ 	if !registered {
+ 		return accountRow{}, nil, c.unregisteredRefusal(accounts, choice)
+ 	}
+-	if err := checkLogin(account, choice.letter); err != nil {
++	if err := c.checkLogin(account, choice.letter); err != nil {
+ 		return accountRow{}, nil, err
+ 	}
+ 	return accountRow{Value: value, Letter: choice.letter, Account: account.id()}, nil, nil
+@@ -263,8 +264,8 @@ func (c *Claude) pickRow(accounts []numberedAccount, letters letterMap, session
+ 
+ // noLoginRefusal refuses the told worktree's auto setting, since no account the hub's letters map to holds a login.
+ func (c *Claude) noLoginRefusal(accounts []numberedAccount, letters letterMap) error {
+-	return fmt.Errorf("claudeengine: worktree %q runs on %s, but no account the hub's letters map to holds a login on this machine; %s; way forward: log in to a registered account with `lym claude login <letter>`, or register one with `lym claude account register <n>`",
+-		c.worktree.Name, beamsetting.AccountAuto, letters.hubLettersText(accounts))
++	return fmt.Errorf("claudeengine: worktree %q runs on %s, but no account the hub's letters map to holds a login on this machine; %s; way forward: log in to a registered account with %s, or register one with `lym claude account register <n>`",
++		c.worktree.Name, beamsetting.AccountAuto, letters.hubLettersText(accounts), c.loginStep("<letter>"))
+ }
+ 
+ // toldCandidates returns the accounts the told worktree's account setting resolves to, and each one's letter by number.
+@@ -293,25 +294,36 @@ func (c *Claude) toldCandidates(accounts []numberedAccount, letters letterMap) (
+ 	if !registered {
+ 		return nil, nil, false, c.unregisteredRefusal(accounts, choice)
+ 	}
+-	if err := checkLogin(account, choice.letter); err != nil {
++	if err := c.checkLogin(account, choice.letter); err != nil {
+ 		return nil, nil, false, err
+ 	}
+ 	return []numberedAccount{account}, map[int]string{account.number: choice.letter}, false, nil
+ }
+ 
++// loginStep returns the step that logs in to account, a hub letter or a number, as a way forward names it.
++// Inside a closed area an account's login lives in the area's own config directory,
++// so the step runs in a shell of the area, which `lym reed attach` opens from a host shell in the worktree.
++func (c *Claude) loginStep(account string) string {
++	// An area directory that does not resolve still reports the process inside, which is all the step reads.
++	if _, inside, _ := c.areaConfigDir(defaultAreaAccount); inside {
++		return fmt.Sprintf("`lym claude login %s` in a shell of the hub's area, which `lym reed attach` opens from a host shell in the worktree", account)
++	}
++	return fmt.Sprintf("`lym claude login %s`", account)
++}
++
+ // checkLogin refuses an account whose directory holds no login, naming the directory.
+ // letter is the hub letter the account was reached by, empty for an account named by its number;
+ // a refusal of a letter also names the map that moves the letter to another account.
+-func checkLogin(account numberedAccount, letter string) error {
++func (c *Claude) checkLogin(account numberedAccount, letter string) error {
+ 	if loggedIn(runtime.GOOS, account) {
+ 		return nil
+ 	}
+ 	if letter != "" {
+-		return fmt.Errorf("claudeengine: account %s, number %d on this machine, has no login in %s; way forward: log in with `lym claude login %s`, or %s",
+-			letter, account.number, account.configDir, letter, mapWayForward(letter))
++		return fmt.Errorf("claudeengine: account %s, number %d on this machine, has no login in %s; way forward: log in with %s, or %s",
++			letter, account.number, account.configDir, c.loginStep(letter), mapWayForward(letter))
+ 	}
+-	return fmt.Errorf("claudeengine: account %d has no login in %s; way forward: log in with `lym claude login %d`, or move to another account",
+-		account.number, account.configDir, account.number)
++	return fmt.Errorf("claudeengine: account %d has no login in %s; way forward: log in with %s, or move to another account",
++		account.number, account.configDir, c.loginStep(strconv.Itoa(account.number)))
+ }
+ 
+ // unregisteredRefusal refuses the letter of choice for the told worktree, since the machine does not register its number.
+@@ -328,8 +340,8 @@ func (c *Claude) unregisteredRefusal(accounts []numberedAccount, choice accountC
+ 		move = fmt.Sprintf("set %s in the worktree's beam.yaml to another value with `lym config beam --set %s=<value>`",
+ 			accountSettingKeyName, beamsetting.AccountKey)
+ 	}
+-	return fmt.Errorf("claudeengine: account %s of worktree %q maps to number %d, which this machine does not register; %s; way forward: register %d with `"+accountRegisterCommand+"` and log in with `lym claude login %s`, %s, or %s",
+-		choice.letter, c.worktree.Name, choice.number, registeredNumbersText(accounts), choice.number, choice.number, choice.letter, mapWayForward(choice.letter), move)
++	return fmt.Errorf("claudeengine: account %s of worktree %q maps to number %d, which this machine does not register; %s; way forward: register %d with `"+accountRegisterCommand+"` and log in with %s, %s, or %s",
++		choice.letter, c.worktree.Name, choice.number, registeredNumbersText(accounts), choice.number, choice.number, c.loginStep(choice.letter), mapWayForward(choice.letter), move)
+ }
+ 
+ // accountSetting returns the told worktree's account setting given its pin, "" for none.
+diff --git a/internal/shuttleengine/claudeengine/accountverbs.go b/internal/shuttleengine/claudeengine/accountverbs.go
+index 93b9cb8d2..bdca2e7b1 100644
+--- a/internal/shuttleengine/claudeengine/accountverbs.go
++++ b/internal/shuttleengine/claudeengine/accountverbs.go
+@@ -116,8 +116,8 @@ func (c *Claude) ResolveAccount(value string) (shuttleengine.AccountPick, error)
+ 	now := c.now()
+ 	chosen, _, ok := nextAutoPick(orderCandidates(forecasts, activeLaunch{}, pacing, now), now)
+ 	if !ok {
+-		return shuttleengine.AccountPick{}, fmt.Errorf("claudeengine: %s resolves to no account, since no account the hub's letters map to holds a login on this machine; %s; way forward: log in to a registered account with `lym claude login <letter>`, or register one with `lym claude account register <n>`",
+-			beamsetting.AccountAuto, letters.hubLettersText(accounts))
++		return shuttleengine.AccountPick{}, fmt.Errorf("claudeengine: %s resolves to no account, since no account the hub's letters map to holds a login on this machine; %s; way forward: log in to a registered account with %s, or register one with `lym claude account register <n>`",
++			beamsetting.AccountAuto, letters.hubLettersText(accounts), c.loginStep("<letter>"))
+ 	}
+ 	return shuttleengine.AccountPick{Letter: letterOf[chosen.account.number], Number: chosen.account.number}, nil
+ }
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index 95a1ac52b..dba91fd84 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -20,6 +20,10 @@
+ // The classifier locates the option line with the helper TrustDismissSequence uses,
+ // so it never names a gate the dismissal would then have to walk blind.
+ //
++// Claude Code's first-run screens, the onboarding theme picker and the login method picker, classify as StartupSetup.
++// Their heading counts only below the last input-box rule, so transcript prose that quotes one never does.
++// No key a run sends answers such a screen; SetupWayForward names `lym claude login` for the run's account.
++//
+ // A Stop line whose turn ended with background work still running becomes EventWaiting,
+ // and its Event.Outstanding lists that work as provider-neutral shuttleengine.BackgroundTask values.
+ // The Stop payload's background_tasks list is authoritative when present, even empty;
+@@ -236,6 +240,10 @@
+ // The transcript reader and the user-setup source read only those area directories there.
+ // They never read `~/.claude` or the env module's value.
+ // The area's directories hold their own logins and plugins.
++// Whether an account holds a login is judged by its area directory there,
++// and a refusal's way forward runs `lym claude login` in a shell of the area, which `lym reed attach` opens.
++// A launch there first marks Claude Code's onboarding done in the directory's `.claude.json`,
++// so a session never opens on Claude Code's theme picker.
+ // An engine told no worktree launches on `auto` over every registered account.
+ // With none holding a login it refuses, naming `lym claude account register` and `lym claude login`.
+ // A strand relaunched from its stored line keeps the account it launched under.
+diff --git a/internal/shuttleengine/claudeengine/startup.go b/internal/shuttleengine/claudeengine/startup.go
+index a774fa9ae..0cf941ebd 100644
+--- a/internal/shuttleengine/claudeengine/startup.go
++++ b/internal/shuttleengine/claudeengine/startup.go
+@@ -28,8 +28,9 @@ var startupGateNeedles = append([]string{filesInThisFolderNeedle}, gateAcceptNee
+ // It never appears on an accepting-option line, so it marks the surrounding text, not one of the two options.
+ const filesInThisFolderNeedle = "filesinthisfolder"
+ 
+-// Startup classifies the pane's rendered content during launch as StartupTrustPrompt, StartupReady or StartupPending.
+-// Gates are checked first, because a gate's own selection caret draws the "❯" that the ready check reads.
++// Startup classifies the pane's rendered content during launch.
++// It answers StartupSetup, StartupTrustPrompt, StartupReady or StartupPending.
++// A first-run screen and the gates are checked first, because their carets draw the "❯" that the ready check reads.
+ // Ready markers, the input "❯" or the footer hint "shortcuts", give StartupReady; otherwise the pane is booting.
+ //
+ // A needle alone does not make a gate, since its phrases are ordinary English that an agent's transcript can contain.
+@@ -47,6 +48,9 @@ const filesInThisFolderNeedle = "filesinthisfolder"
+ // The heuristics were verified against a live claude TUI:
+ // docs/research/reed/reed-hooks-exploration.md and reedcli's `dismissTrust`.
+ func (c *Claude) Startup(capture string) shuttleengine.StartupState {
++	if setupScreenShown(capture) {
++		return shuttleengine.StartupSetup
++	}
+ 	normalized := normalizeCapture(capture)
+ 	if containsAnyNeedle(normalized, startupGateNeedles) && gateIsRendered(capture) {
+ 		return shuttleengine.StartupTrustPrompt
+@@ -57,6 +61,40 @@ func (c *Claude) Startup(capture string) shuttleengine.StartupState {
+ 	return shuttleengine.StartupPending
+ }
+ 
++// setupScreenNeedles are the whitespace-stripped, lowercased headings of Claude Code's first-run screens:
++// the theme picker that opens its onboarding, and the login method picker.
++// A config directory whose onboarding is not done, or that holds no login, opens on one of them.
++var setupScreenNeedles = []string{"choosethetextstyle", "selectloginmethod"}
++
++// setupScreenShown reports whether capture shows a first-run screen, not prose that quotes its heading.
++// A heading counts only below the last input-box rule:
++// a first-run screen draws no input box, and a healthy pane's transcript sits above its box.
++// It also needs a selection caret on a line below the heading, as both pickers draw beside their options.
++// A start that sees a setup screen ends at once, and a capture drawn before the box renders carries no caret.
++func setupScreenShown(capture string) bool {
++	lines := strings.Split(capture, "\n")
++	belowBox := 0
++	for i, line := range lines {
++		if isBoxRule(line) {
++			belowBox = i + 1
++		}
++	}
++	var seen strings.Builder
++	for i := belowBox; i < len(lines); i++ {
++		seen.WriteString(normalizeCapture(lines[i]))
++		if !containsAnyNeedle(seen.String(), setupScreenNeedles) {
++			continue
++		}
++		for _, below := range lines[i+1:] {
++			if strings.Contains(below, gateCaretMarker) {
++				return true
++			}
++		}
++		return false
++	}
++	return false
++}
++
+ // gateAcceptAdjacencyLines bounds how far, in lines either way, the accepting option may sit from the last caret.
+ // A real gate's caret sits on one of two adjacent option lines, at a distance of 0 or 1.
+ // A healthy pane's input-box caret sits at the bottom, at least a blank line below any transcript prose.
+diff --git a/internal/shuttleengine/claudeengine/startup_test.go b/internal/shuttleengine/claudeengine/startup_test.go
+index d3a140f40..d5ce4eebb 100644
+--- a/internal/shuttleengine/claudeengine/startup_test.go
++++ b/internal/shuttleengine/claudeengine/startup_test.go
+@@ -191,6 +191,31 @@ func TestStartup_Classification(t *testing.T) {
+ 			capture: readPaneFixture(t, "pane-rewind-picker.txt"),
+ 			want:    shuttleengine.StartupReady,
+ 		},
++		{
++			// Recorded from a live pane: Claude Code 2.1.337 on a config directory whose onboarding was never done.
++			// The picker's caret is the ready marker, so read as ready a run would type its prompt into the picker.
++			name:    "first-run theme picker is a setup screen",
++			capture: readPaneFixture(t, "pane-first-run-theme.txt"),
++			want:    shuttleengine.StartupSetup,
++		},
++		{
++			// Rebuilt from Claude Code's login method picker, not recorded.
++			name:    "login method picker is a setup screen",
++			capture: "Select login method:\n\n ❯ 1. Claude account with subscription · Pro, Max, Team, or Enterprise\n\n   2. Anthropic Console account · API usage billing",
++			want:    shuttleengine.StartupSetup,
++		},
++		{
++			// Transcript prose sits above the input box, where a first-run heading does not count.
++			name:    "ready agent prose quoting a first-run heading",
++			capture: "● The picker reads: Choose the text style that looks best with your terminal.\n\n" + IdleInputBoxFixture,
++			want:    shuttleengine.StartupReady,
++		},
++		{
++			// A capture with no input box drawn, such as a frame before the box renders, whose text quotes a heading.
++			name:    "a quoted first-run heading with no box and no caret below it is pending",
++			capture: "● The picker reads: Choose the text style that looks best with your terminal.\n",
++			want:    shuttleengine.StartupPending,
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/shuttleengine/claudeengine/testdata/pane-first-run-theme.txt b/internal/shuttleengine/claudeengine/testdata/pane-first-run-theme.txt
+new file mode 100644
+index 000000000..d2997ebf5
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/testdata/pane-first-run-theme.txt
+@@ -0,0 +1,49 @@
++user@host:~/hub/repo$ . '/home/user/hub/repo/.lym/reed/launch/launch.sh'
++Welcome to Claude Code v2.1.337
++..........................................................
++
++     *                                       █████▓▓░
++                                 *         ███▓░     ░░
++            ░░░░░░                        ███▓░
++    ░░░   ░░░░░░░░░░                      ███▓░
++   ░░░░░░░░░░░░░░░░░░░    *                ██▓░░      ▓
++                                             ░▓▓███▓▓░
++ *                                 ░░░░
++                                 ░░░░░░░░
++                               ░░░░░░░░░░░░░░░░
++       █████████                                        *
++      ██▄█████▄██                        *
++       █████████      *
++.......█ █   █ █..........................................
++
++ Let's get started.
++
++ Choose the text style that looks best with your terminal
++ To change this later, run /theme
++
++ ❯ ✔ Auto (match terminal)
++     Dark mode
++     Light mode
++     Dark mode (colorblind-friendly)
++     Light mode (colorblind-friendly)
++     Dark mode (ANSI colors only)
++     Light mode (ANSI colors only)
++
++ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
++  1  function greet() {
++  2 -  console.log("Hello, World!");
++  2 +  console.log("Hello, Claude!");
++  3  }
++ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
++  Syntax theme: Monokai Extended (ctrl+t to disable)
++
++
++
++
++
++
++
++
++
++
++
+diff --git a/internal/shuttleengine/completionsignal_enforcement_test.go b/internal/shuttleengine/completionsignal_enforcement_test.go
+index bf06f9d74..ca1f8d25a 100644
+--- a/internal/shuttleengine/completionsignal_enforcement_test.go
++++ b/internal/shuttleengine/completionsignal_enforcement_test.go
+@@ -77,6 +77,7 @@ var negativeVerdictMarkers = map[string]bool{
+ //   - checkLivenessTick [OutcomeDied] — the dead-pane branch, the gone-session branch, and the untracked
+ //     strand of a handle that Stop marked.
+ //     Each is guarded by the allOutputFilesExist call directly above it.
++//     The fourth is the first-run setup screen's answer, routed through classifyDeadlineExpiry.
+ //   - checkLivenessTick [errStrandNotTracked] and [errStrandPaneBindingCleared] — the two
+ //     mechanism-failure sentinels, each guarded by the allOutputFilesExist call directly above it.
+ //   - checkLivenessTick [Errorf] — the per-tick reed.Status error. It is not itself a finalization:
+@@ -143,7 +144,7 @@ var auditedNegativeVerdictReturns = map[string]int{
+ 	"handleGatedBoundary [Errorf]":                    1,
+ 	"Wait [OutcomeTimeout]":                           1,
+ 	"checkLivenessTick [Errorf]":                      1,
+-	"checkLivenessTick [OutcomeDied]":                 3,
++	"checkLivenessTick [OutcomeDied]":                 4,
+ 	"checkLivenessTick [errStrandNotTracked]":         1,
+ 	"checkLivenessTick [errStrandPaneBindingCleared]": 1,
+ 	"classifyStartupWindow [OutcomeDied]":             1,
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index c3d63c3c6..afb761722 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -286,6 +286,9 @@
+ // readiness plus dismissal of any one-time startup gate, through the Engine seam.
+ // No caller outside this package probes readiness or plays gate keys.
+ // A not-ready provider is torn down and reported as ErrNotStarted from StartGated.
++// A provider on its first-run setup or login screen is torn down at once and never launched again;
++// its error matches ErrSetupScreen beside ErrNotStarted, and Result.SetupScreen marks the result RunGated returns for it.
++// The error names the screen and, from an engine that is a SetupScreenGuide, the operator's step that clears it.
+ // A start that died with its strand removed is launched again in a fresh run directory.
+ // This repeats up to shuttle.start_retries times.
+ // A timed-out start and any failure before the strand registered are never launched again.
+diff --git a/internal/shuttleengine/engine.go b/internal/shuttleengine/engine.go
+index 262925f72..6593a06c5 100644
+--- a/internal/shuttleengine/engine.go
++++ b/internal/shuttleengine/engine.go
+@@ -142,8 +142,17 @@ const (
+ 	// StartupTrustPrompt: the provider shows its one-time trust-this-folder gate;
+ 	// the gate must be dismissed before the provider becomes ready.
+ 	StartupTrustPrompt
++	// StartupSetup: the provider shows its first-run setup or login screen, which only the operator answers;
++	// the start ends at once with an error matching ErrSetupScreen and is not launched again.
++	StartupSetup
+ )
+ 
++// SetupScreenGuide is an Engine that names the operator's step for its setup screen.
++type SetupScreenGuide interface {
++	// SetupWayForward returns the step that clears the setup screen a run met, for the run whose directory is runDir.
++	SetupWayForward(runDir string) string
++}
++
+ // Engine is the interface every LLM adapter implements, so the run loop can drive any provider identically.
+ // Only internal/shuttleengines constructs or imports implementations of it.
+ type Engine interface {
+diff --git a/internal/shuttleengine/fakes_test.go b/internal/shuttleengine/fakes_test.go
+index d4409851f..d0748a18a 100644
+--- a/internal/shuttleengine/fakes_test.go
++++ b/internal/shuttleengine/fakes_test.go
+@@ -443,6 +443,14 @@ func (e *fakeEngine) Startup(capture string) StartupState {
+ 	return next
+ }
+ 
++// fakeSetupWayForward is the step the fake names for its setup screen.
++const fakeSetupWayForward = "finish the fake provider's setup"
++
++// SetupWayForward names fakeSetupWayForward, so a test finds the engine's step in a setup screen's error.
++func (e *fakeEngine) SetupWayForward(string) string { return fakeSetupWayForward }
++
++var _ SetupScreenGuide = (*fakeEngine)(nil)
++
+ // InterruptSequence returns the fixed single-Escape interrupt choreography.
+ // It is not scripted, so a test can assert against it directly.
+ func (e *fakeEngine) InterruptSequence() []PaneInput {
+diff --git a/internal/shuttleengine/run.go b/internal/shuttleengine/run.go
+index def81705d..2be45368a 100644
+--- a/internal/shuttleengine/run.go
++++ b/internal/shuttleengine/run.go
+@@ -271,6 +271,9 @@ type Result struct {
+ 	// it is false on every other return, including a died or timeout outcome reached in Wait.
+ 	// RunGated folds that branch into (result, nil), so this field tells a never-ready start from a run that died.
+ 	NotStarted bool
++	// SetupScreen is true only on a NotStarted result whose start error matched ErrSetupScreen.
++	// Such a start ended on the provider's first-run setup or login screen.
++	SetupScreen bool
+ 	// StartError is the text of the error that start returned on the not-started branch.
+ 	// It names the cause and ends with the pane's last lines; it is empty on every other return.
+ 	StartError string
+@@ -371,12 +374,12 @@ type Run struct {
+ 	pauseReadError string
+ 	// clock is the time seam for tests.
+ 	clock Clock
+-	// lastStartupCapture is the last successful pane capture the startup step took, empty until the first one.
+-	// checkLivenessTick, called from awaitStartup or Wait, takes the capture.
+-	// On a not-ready teardown (abandonStartup) it is saved to startupCaptureFileName in the run directory.
++	// lastStartupCapture is the last successful pane capture checkLivenessTick took at startup, empty until the first one.
+ 	// A prompt delivery that fails after the skills replaces it with the pane at the failure.
+-	// It is the diagnosis artifact a later operator or attach reads.
++	// A not-ready teardown saves it to startupCaptureFileName in the run directory, for a later operator or attach to read.
+ 	lastStartupCapture string
++	// startupSetupShown is true once a startup probe classified the pane as the provider's setup screen.
++	startupSetupShown bool
+ 	// startupStrandRemoved is true once abandonStartup has removed the strand, which is what lets start launch the run again.
+ 	startupStrandRemoved bool
+ 	// sessionLiveness is the per-wait state of sessionGone, reset at the entry of Wait and awaitStartup.
+@@ -698,10 +701,10 @@ func (r *Runner) start(spec Spec, gate GateSpec) (*Run, Result, error) {
+ const startRetryDelay = 5 * time.Second
+ 
+ // startRetryable reports whether a start attempt that ended with result may be launched again:
+-// its provider died before it took its first input and the teardown removed its strand.
+-// A fresh launch then never leaves two agents for one start.
++// its provider died before it took its first input, on no setup screen, and the teardown removed its strand.
++// A fresh launch then never leaves two agents for one start, nor opens on a screen only the operator answers.
+ func (run *Run) startRetryable(result Result) bool {
+-	return result.Outcome == OutcomeDied && run.startupStrandRemoved
++	return result.Outcome == OutcomeDied && !run.startupSetupShown && run.startupStrandRemoved
+ }
+ 
+ // launch makes one attempt to start a run.
+@@ -1257,6 +1260,7 @@ func (r *Runner) RunGated(spec Spec, gate GateSpec) (Result, error) {
+ 	run, result, err := r.start(spec, gate)
+ 	if errors.Is(err, ErrNotStarted) {
+ 		result.NotStarted = true
++		result.SetupScreen = errors.Is(err, ErrSetupScreen)
+ 		result.StartError = err.Error()
+ 		return result, nil
+ 	}
+diff --git a/internal/shuttleengine/startup_test.go b/internal/shuttleengine/startup_test.go
+index f7ba3f835..8eb057fae 100644
+--- a/internal/shuttleengine/startup_test.go
++++ b/internal/shuttleengine/startup_test.go
+@@ -458,6 +458,8 @@ func TestStartup_PaneNotLiveMidStartup(t *testing.T) {
+ // A start whose provider died before it was ready is launched again in a fresh run directory.
+ // It is launched again only when the teardown removed its strand.
+ // With the retry off, a timed-out start, or a strand the teardown could not remove, the start fails after one launch.
++// A start on the provider's setup screen fails at its first probe and is not launched again.
++// Its error names the screen and the engine's step.
+ // When every launch fails, the returned error is the last attempt's.
+ // The waits run on the run clock:
+ // startRetryDelay between launches; 1 s then 2 s between the removal tries of a strand that will not go.
+@@ -481,7 +483,16 @@ func TestStartup_DiedStartLaunchesAgain(t *testing.T) {
+ 		wantRetryWaits int
+ 		// wantRemoveWaits lists the run clock's sleeps between removal tries, in order.
+ 		wantRemoveWaits []time.Duration
++		// wantErrTexts lists texts the start error holds.
++		wantErrTexts []string
++		// wantNoSleep asserts the run clock never sleeps, so the start ended at its first probe.
++		wantNoSleep bool
++		// wantSetupScreen asserts the start error matches ErrSetupScreen.
++		wantSetupScreen bool
+ 	}{
++		{name: "a start on the provider's setup screen ends at once and is not launched again", retries: 1, statusQueue: []reedengine.StatusResult{live},
++			script: []StartupState{StartupSetup}, wantErr: true, wantLaunches: 1, wantDied: 1, wantNoSleep: true, wantSetupScreen: true,
++			wantErrTexts: []string{"shuttle: the provider shows its first-run setup or login screen, which no run answers; way forward: " + fakeSetupWayForward}},
+ 		{name: "a died start launches again and returns the ready run", retries: 1, statusQueue: []reedengine.StatusResult{live, dead, live},
+ 			script: []StartupState{StartupPending, StartupReady}, wantLaunches: 2, wantDied: 1, wantRetryWaits: 1},
+ 		{name: "with the retry off a died start fails after one launch", retries: 0, statusQueue: []reedengine.StatusResult{live, dead, live},
+@@ -521,6 +532,9 @@ func TestStartup_DiedStartLaunchesAgain(t *testing.T) {
+ 			} else if err != nil || run == nil {
+ 				t.Fatalf("StartGated() = %v, %v; want the ready run", run, err)
+ 			}
++			if got := errors.Is(err, ErrSetupScreen); got != tt.wantSetupScreen {
++				t.Errorf("errors.Is(StartGated() error, ErrSetupScreen) = %v; want %v", got, tt.wantSetupScreen)
++			}
+ 			if got := len(reed.AddStrandCalls); got != tt.wantLaunches {
+ 				t.Errorf("AddStrand calls = %d; want %d", got, tt.wantLaunches)
+ 			}
+@@ -549,6 +563,14 @@ func TestStartup_DiedStartLaunchesAgain(t *testing.T) {
+ 				if named != 1 {
+ 					t.Errorf("StartGated() error = %v; want it to name exactly one run directory, the last attempt's", err)
+ 				}
++				for _, want := range tt.wantErrTexts {
++					if !strings.Contains(err.Error(), want) {
++						t.Errorf("StartGated() error = %v; want it to hold %q", err, want)
++					}
++				}
++			}
++			if tt.wantNoSleep && len(clock.sleeps) != 0 {
++				t.Errorf("run clock sleeps = %v; want none", clock.sleeps)
+ 			}
+ 			retryWaits := 0
+ 			for _, d := range clock.sleeps {
+@@ -1298,7 +1320,18 @@ func TestStartup_RunGatedMappings(t *testing.T) {
+ 		wantOutcome    Outcome
+ 		wantNotStarted bool
+ 		wantStartError bool
++		// wantSetupScreen asserts the result is marked as ended on the provider's setup screen.
++		wantSetupScreen bool
+ 	}{
++		{
++			name:            "a start on the setup screen is a died result marked as such with a nil error",
++			status:          []reedengine.StatusResult{{Strands: []reedengine.StrandStatus{{GUID: "strand-1", PaneID: "%1", Live: true}}}},
++			script:          []StartupState{StartupSetup},
++			wantOutcome:     OutcomeDied,
++			wantNotStarted:  true,
++			wantStartError:  true,
++			wantSetupScreen: true,
++		},
+ 		{
+ 			name: "not-ready start is a died result with a nil error",
+ 			status: []reedengine.StatusResult{
+@@ -1352,7 +1385,10 @@ func TestStartup_RunGatedMappings(t *testing.T) {
+ 			if result.NotStarted != tt.wantNotStarted {
+ 				t.Errorf("RunGated() NotStarted = %v; want %v", result.NotStarted, tt.wantNotStarted)
+ 			}
+-			if (result.StartError != "") != tt.wantStartError || (tt.wantStartError && !strings.Contains(result.StartError, ErrNotStarted.Error())) {
++			if result.SetupScreen != tt.wantSetupScreen {
++				t.Errorf("RunGated() SetupScreen = %v; want %v", result.SetupScreen, tt.wantSetupScreen)
++			}
++			if (result.StartError != "") != tt.wantStartError || (tt.wantStartError && !tt.wantSetupScreen && !strings.Contains(result.StartError, ErrNotStarted.Error())) {
+ 				t.Errorf("RunGated() StartError = %q; want non-empty and containing %q: %v", result.StartError, ErrNotStarted.Error(), tt.wantStartError)
+ 			}
+ 			if result.StrandGUID != "strand-1" || result.RunDir == "" || result.SessionID == "" {
+diff --git a/internal/shuttleengine/startupsetup.go b/internal/shuttleengine/startupsetup.go
+new file mode 100644
+index 000000000..cd2860c3c
+--- /dev/null
++++ b/internal/shuttleengine/startupsetup.go
+@@ -0,0 +1,60 @@
++// startupsetup.go builds the error a start fails with when its provider opened on its setup screen.
++
++package shuttleengine
++
++import (
++	"errors"
++	"fmt"
++)
++
++// ErrSetupScreen reports that a start ended because its provider showed its first-run setup or login screen.
++// Only the operator answers that screen, so a caller that relaunches a not-ready start never relaunches this one.
++// Every error that matches it also matches ErrNotStarted.
++var ErrSetupScreen = errors.New("shuttle: the provider shows its first-run setup or login screen")
++
++// setupScreenError is the not-ready error of a start whose provider showed its first-run setup or login screen.
++// It matches ErrNotStarted and ErrSetupScreen, and its text names the screen in place of ErrNotStarted's.
++type setupScreenError struct {
++	// wayForward is the engine's step that clears the screen, empty when the engine names none.
++	wayForward string
++}
++
++// Error implements error.
++func (e setupScreenError) Error() string {
++	text := "shuttle: the provider shows its first-run setup or login screen, which no run answers"
++	if e.wayForward == "" {
++		return text
++	}
++	return text + "; way forward: " + e.wayForward
++}
++
++// Unwrap returns ErrNotStarted, so a caller that classifies a not-ready start still matches it.
++func (setupScreenError) Unwrap() error { return ErrNotStarted }
++
++// Is reports whether target is ErrSetupScreen.
++// Every setupScreenError matches it beside the ErrNotStarted it unwraps to.
++func (setupScreenError) Is(target error) bool { return target == ErrSetupScreen }
++
++// NotStartedCause returns the error a not-started result stands for, for a caller that rebuilds the start error from it.
++// It is ErrNotStarted, and for a result that ended on its provider's setup screen it also matches ErrSetupScreen.
++func (r Result) NotStartedCause() error {
++	if r.SetupScreen {
++		return fmt.Errorf("%w: %w", ErrSetupScreen, ErrNotStarted)
++	}
++	return ErrNotStarted
++}
++
++// notStartedError returns the error a not-ready teardown with cause leads with.
++// A start that never started and ended on its provider's setup screen leads with a setupScreenError.
++// That error carries the engine's way forward when the engine is a SetupScreenGuide.
++// Any other teardown leads with ErrNotStarted.
++func (run *Run) notStartedError(cause error) error {
++	if cause != nil || run.state.Started || !run.startupSetupShown {
++		return ErrNotStarted
++	}
++	screen := setupScreenError{}
++	if guide, ok := run.engine.(SetupScreenGuide); ok {
++		screen.wayForward = guide.SetupWayForward(run.runDir)
++	}
++	return screen
++}
+diff --git a/internal/shuttleengine/wait.go b/internal/shuttleengine/wait.go
+index b58f35832..9b2477d31 100644
+--- a/internal/shuttleengine/wait.go
++++ b/internal/shuttleengine/wait.go
+@@ -877,25 +877,22 @@ func (run *Run) awaitStartup(eventsProof bool) (Result, error) {
+ // It calls run.finalize(outcome), which persists RunState.Outcome and logs "run finished".
+ // It skips the gate and cleanup, since outcome is never OutcomeDone here.
+ // It removes the strand, trying up to startupRemoveAttempts times with a doubling run-clock wait.
+-// Spec.KeepPane does not apply here.
+-// It governs retention of a completed run's pane, and a provider that never came up leaves no pane worth keeping.
++// Spec.KeepPane does not apply here, since a provider that never came up leaves no pane worth keeping.
+ // It leaves the run directory in place, so the capture file, prompt.md, settings.json and events.jsonl stay findable.
+ // The Warn names the run dir, strand guid and outcome, as the Live-Substrate Spawn Observability invariant requires.
+ //
+-// The returned error wraps ErrNotStarted.
++// The returned error wraps ErrNotStarted; a setup screen's error leads with that screen and the engine's way forward.
+ // It names the run dir, the strand guid, the outcome, whether the capture was saved, and whether the strand was removed.
+ // When removal failed, the error carries reed's own error text and an operator remedy:
+ // a strand that abandonStartup could not remove is the one residual an operator must clear by hand.
+ //
+-// When cause is nil and the run never started, the error also carries a reason.
+-// The reason is a missing session-start line, when the last startup probe recorded one for holding back a ready pane.
++// When cause is nil and the run never started, it also names a missing session-start line the last probe recorded.
+ // The error ends with the last startup capture's excerpt under three conditions.
+ // The cause is nil.
+ // The provider never reached StartupReady (run.state.Started is false).
+ // A startup capture was recorded.
+ // The excerpt is the capture's last lines and, for a capture longer than one tail, its first lines before them.
+-// Other teardowns leave the excerpt out.
+-// Their cause already carries a screen or a mechanism failure.
++// Other teardowns leave the excerpt out, since their cause already carries a screen or a mechanism failure.
+ // A pane that died after it was ready has the ready screen as its last capture.
+ func (run *Run) abandonStartup(outcome Outcome, cause error) (Result, error) {
+ 	captureNote := "no pane capture was saved"
+@@ -919,7 +916,7 @@ func (run *Run) abandonStartup(outcome Outcome, cause error) (Result, error) {
+ 	}
+ 
+ 	format := "shuttle: start: %w — run dir %s, strand %q, outcome %q; %s; %s"
+-	args := []any{ErrNotStarted, run.runDir, run.state.StrandGUID, string(outcome), captureNote, removeNote}
++	args := []any{run.notStartedError(cause), run.runDir, run.state.StrandGUID, string(outcome), captureNote, removeNote}
+ 	if cause == nil {
+ 		logger.Warn("shuttle: provider never became ready; strand torn down", "runDir", run.runDir, "strandGUID", run.state.StrandGUID, "outcome", string(outcome))
+ 	} else {
+@@ -1519,6 +1516,7 @@ func allOutputFilesExist(files []string) bool {
+ // This check runs before the started short-circuit, so startup is covered too.
+ // A gone session returns OutcomeDone when every output file exists and OutcomeDied otherwise, as a dead pane does.
+ // The wait's own startup probe already runs at least one dismissal gap apart, so the throttle never holds a dismissal there.
++// A setup screen ends the start at once as died, since no key a run sends answers it.
+ //
+ // For a record with `RecordsSessionStarts`, a ready pane marks the run started only once the events file also holds a session-start line.
+ // Until then the tick stays not started, records the reason on the run for the teardown, and answers as a still-booting pane does.
+@@ -1618,6 +1616,9 @@ func (run *Run) checkLivenessTick(started *bool, startupDeadline time.Time, even
+ 		*started = true
+ 		run.markStarted()
+ 		return "", nil
++	case StartupSetup:
++		run.startupSetupShown = true
++		return run.classifyDeadlineExpiry(OutcomeDied), nil
+ 	case StartupTrustPrompt:
+ 		now := run.clock.Now()
+ 		if run.dismissed && now.Sub(run.dismissedAt) < dismissalGap(run.runner.cfg) {
+@@ -1637,8 +1638,7 @@ func (run *Run) checkLivenessTick(started *bool, startupDeadline time.Time, even
+ 			logger.Info("shuttle: dismissed startup gate", "strandGUID", run.state.StrandGUID, "inputs", len(inputs))
+ 		}
+ 	}
+-	// StartupPending and an uncleared trust prompt both mean still not ready.
+-	// Both share the one deadline that governs the whole startup window.
++	// A pending pane and an uncleared trust prompt share the one deadline of the whole startup window.
+ 	return run.classifyStartupWindow(startupDeadline), nil
+ }
+ 
