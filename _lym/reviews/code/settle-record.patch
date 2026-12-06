@@ -1,0 +1,1071 @@
+diff --git a/contracts/specs/loom-parts-spec.md b/contracts/specs/loom-parts-spec.md
+index 4280d6fd2..952e97148 100644
+--- a/contracts/specs/loom-parts-spec.md
++++ b/contracts/specs/loom-parts-spec.md
+@@ -97,7 +97,7 @@ Each finding names the part, or the shared spot's path, and ends in its way forw
+ | `export-claimed-twice` | a ref two parts, two spots, or a part and a spot both export | keep it on one of them |
+ | `spot-in-area` | a spot path a part's `Area` lists as a file entry of its own; a spot inside a package directory an area names passes | drop it from the area |
+ | `export-existing` | a part's or spot's export that is no `plan:` handle and names a member (it holds `#`) or a path the worktree already holds | spell a new member as a `plan:` handle, and drop an existing member or file, saying in `Delivers` when the cards re-sign or delete it |
+-| `handle-malformed` | a `plan:` export with no unit, or with a file as its unit, judged as a part's Create declaration under the plan format's default language | spell it `plan:<package directory>#<Name>` |
++| `handle-malformed` | a `plan:` export with no unit, or, under a plan language of the go plan kind, with a Go file as its unit, judged as a part's Create declaration under the plan language the hub's language row names, or the plan format's absent language when the hub has no gate config | spell it `plan:<package directory>#<Name>` |
+ | `fabric-vocabulary-name` | a `plan:` export whose member `loom-plan-checks-spec.md`'s check of that name refuses | rename the member |
+ | `decision-unnamed` | a decision id of the record no part or spot names | name it in the part or spot that carries it |
+ | `decision-unknown` | a named id the record does not hold | drop or correct it |
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index 707daef85..e7b97a3c9 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -254,6 +254,9 @@ type testRequest struct {
+ 	root string
+ 	// prebuiltStore is the hub's store of prebuilt `lym` binaries; empty outside a hub.
+ 	prebuiltStore string
++	// tierTestsUnread is set when the scope kind of the hub's language row reads no Go test files of a tier run's targets.
++	// Its {test_targets} then takes every target, and a tier asking for a prebuilt `lym` always builds it.
++	tierTestsUnread bool
+ 	// busyQuit is the CPU watchdog's busy window; 0 turns it off.
+ 	busyQuit time.Duration
+ 	// watching is whether the CPU watchdog applies to this run.
+diff --git a/internal/gatecli/copies.go b/internal/gatecli/copies.go
+index 0158f5976..5e3fc6024 100644
+--- a/internal/gatecli/copies.go
++++ b/internal/gatecli/copies.go
+@@ -63,7 +63,7 @@ func (l *lockedWriter) Write(p []byte) (int, error) {
+ // A tier that asks for a prebuilt `lym` builds it once for all the copies, when a test they run may use it.
+ // A copy's stdout is kept in its log only, so the copies never interleave their output.
+ func runTierCopies(ctx context.Context, run tierRun, env []string, request testRequest) tierResult {
+-	if len(run.invocations) > 0 && needsPrebuiltLym(run, request.root) {
++	if len(run.invocations) > 0 && needsPrebuiltLym(run, request) {
+ 		prebuildCtx, cancel := withTimeoutMin(ctx, time.Duration(run.tier.TimeoutMin)*request.timeoutUnit, elapsedSinceNow(), time.After)
+ 		bin, cleanup, err := gaterun.PrebuildLym(prebuildCtx, request.goBinary, request.root, run.tier.Parallel, request.prebuiltStore, request.pipeWaitDelay, nil, nil)
+ 		cancel()
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index e02f22426..d50291ac8 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -116,6 +116,8 @@
+ // An invocation with no package left runs no command and says so on stderr.
+ // Bound: a tier whose `LYM_TEST_TIER` names a range runs the tests of tiers it does not `covers`,
+ // and a package holding only those is left out.
++// Only the go-packages scope kind reads its targets' test files:
++// under any other `{test_targets}` renders every target, and a tier with `prebuilt_lym` always builds.
+ //
+ // The command runs through a tied child in the run directory, the tier's `dir` or the worktree's anchor.
+ // The environment is this process's, less the strand-name and trace-id variables.
+diff --git a/internal/gatecli/farmattempt.go b/internal/gatecli/farmattempt.go
+index 055dfca0b..997a71589 100644
+--- a/internal/gatecli/farmattempt.go
++++ b/internal/gatecli/farmattempt.go
+@@ -258,7 +258,7 @@ func farmRunRequest(ctx context.Context, run tierRun, env []string, request test
+ 			return farmwire.RunRequest{}, nil, fmt.Sprintf("the dir %s of %s lies outside the worktree %s", dir, tierName(run.number), request.root)
+ 		}
+ 		testTargets := invocation.targets
+-		if strings.Contains(run.tier.Command, gateslot.TestTargetsPlaceholder) {
++		if strings.Contains(run.tier.Command, gateslot.TestTargetsPlaceholder) && !request.tierTestsUnread {
+ 			testTargets = tierTestTargets(ctx, request.goBinary, dir, run, invocation.targets, commandEnv)
+ 			if len(testTargets) == 0 {
+ 				printLine(request.stderr, fmt.Sprintf("gate test: no package of %s in %s holds a %s test, so the command of %s does not run there", renderTargetList(invocation.targets, " ", "targets"), dir, tierName(run.number), tierName(run.number)))
+@@ -284,7 +284,7 @@ func farmRunRequest(ctx context.Context, run tierRun, env []string, request test
+ 		PipeWaitDelay:    request.pipeWaitDelay,
+ 		TimeoutSeconds:   wholeSeconds(farmTimeout(run, request, build.step)),
+ 		GraceSeconds:     wholeSeconds(request.farmGrace),
+-		Prebuild:         needsPrebuiltLym(run, request.root),
++		Prebuild:         needsPrebuiltLym(run, request),
+ 		PrebuildParallel: run.tier.Parallel,
+ 		Revision:         identity.Revision,
+ 		Modified:         identity.Modified,
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 6ef9105d4..076525c57 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -119,6 +119,7 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	request.memoryQuit = cfg.MemoryQuit()
+ 	request.hubEnv = hubEnv
+ 	request.sessionEnv = os.Environ()
++	request.tierTestsUnread = !scopeKindOf(cfg).readsTierTests
+ 
+ 	// The green record lives in the wait dir of location, the hub's worktree, beside the hub's record in its gate dir.
+ 	// A plain worktree's call therefore neither reads nor writes either.
+diff --git a/internal/gatecli/scopekind.go b/internal/gatecli/scopekind.go
+index 67b4063d5..6168497fc 100644
+--- a/internal/gatecli/scopekind.go
++++ b/internal/gatecli/scopekind.go
+@@ -37,6 +37,11 @@ type scopeKind struct {
+ 	guardsWayForwardSetsScoper bool
+ 	// vetsCardTagTiers means a --card call adds one vet run per tier whose build tag a card's files carry.
+ 	vetsCardTagTiers bool
++	// readsTierTests means a tier run reads its target packages' Go test files:
++	// a command's {test_targets} keeps the packages holding a test the run executes,
++	// and a tier asking for a prebuilt `lym` builds it only when a targeted package's tests may use it.
++	// Without it {test_targets} takes every target and such a tier always builds the binary.
++	readsTierTests bool
+ 	// closingLines returns the lines a call prints after its report of runs; nil prints none.
+ 	closingLines func(cfg gateslot.Config, runs []tierRun, sc scope) []string
+ }
+@@ -44,7 +49,7 @@ type scopeKind struct {
+ // scopeKinds holds the gate's code for each scope kind the language table declares.
+ var scopeKinds = map[langtable.ScopeKind]scopeKind{
+ 	langtable.ScopeWhole:           {derive: deriveWholeScope, guardsWayForwardSetsScoper: true},
+-	langtable.ScopeGoPackages:      {derive: deriveGoPackagesScope, narrowsAllForm: true, vetsCardTagTiers: true},
++	langtable.ScopeGoPackages:      {derive: deriveGoPackagesScope, narrowsAllForm: true, vetsCardTagTiers: true, readsTierTests: true},
+ 	langtable.ScopeDotnetProjects:  {derive: deriveDotnetScope, closingLines: unrunProjectLines},
+ 	langtable.ScopePythonTestFiles: {derive: derivePythonScope},
+ }
+diff --git a/internal/gatecli/test_integration_test.go b/internal/gatecli/test_integration_test.go
+index d5313a6ff..853f3f223 100644
+--- a/internal/gatecli/test_integration_test.go
++++ b/internal/gatecli/test_integration_test.go
+@@ -1582,6 +1582,11 @@ func TestGateTest_SingleTierRunsUnderItsEnvFlagsAndPrebuild(t *testing.T) {
+ 	})
+ 
+ 	t.Run("a prebuilding tier whose targeted package's tests do not use the lym binary builds nothing", func(t *testing.T) {
++		// Only a hub whose language row reads tier tests skips the build, so this worktree takes the Go row.
++		goConfig := scenarioConfig(t, func(cfg map[string]any) { cfg["scoper"] = "go" })
++		if err := os.WriteFile(configengine.ConfigFile(worktree, "gate"), goConfig, 0o644); err != nil {
++			t.Fatal(err)
++		}
+ 		quiet := filepath.Join(worktree, "quiet")
+ 		if err := os.MkdirAll(quiet, 0o755); err != nil {
+ 			t.Fatal(err)
+diff --git a/internal/gatecli/testtargets_test.go b/internal/gatecli/testtargets_test.go
+index f30260011..c891d40a0 100644
+--- a/internal/gatecli/testtargets_test.go
++++ b/internal/gatecli/testtargets_test.go
+@@ -87,8 +87,10 @@ func TestRunInvocationsTestTargets(t *testing.T) {
+ 	tests := []struct {
+ 		name        string
+ 		invocations [][]string
+-		wantOutput  string
+-		wantStderr  string
++		// tierTestsUnread runs under a scope kind that reads no Go test files.
++		tierTestsUnread bool
++		wantOutput      string
++		wantStderr      string
+ 	}{
+ 		{
+ 			name:        "the command gets the kept packages in {test_targets} and every target in {targets}",
+@@ -106,6 +108,12 @@ func TestRunInvocationsTestTargets(t *testing.T) {
+ 			wantOutput:  "narrowed ./a\nwhole ./a\n",
+ 			wantStderr:  "gate test: no package of ./b in " + moduleDir + " holds a tier1 test, so the command of tier1 does not run there\n",
+ 		},
++		{
++			name:            "a scope kind that reads no Go test files gives {test_targets} every target",
++			invocations:     [][]string{{"./a", "./b"}},
++			tierTestsUnread: true,
++			wantOutput:      "narrowed ./a ./b\nwhole ./a ./b\n",
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -119,7 +127,7 @@ func TestRunInvocationsTestTargets(t *testing.T) {
+ 			for _, targets := range tt.invocations {
+ 				run.invocations = append(run.invocations, invocation{dir: moduleDir, targets: targets})
+ 			}
+-			request := testRequest{goBinary: defaultGoBinary, root: moduleDir, stderr: &stderr, pipeWaitDelay: defaultPipeWaitDelay}
++			request := testRequest{goBinary: defaultGoBinary, root: moduleDir, stderr: &stderr, pipeWaitDelay: defaultPipeWaitDelay, tierTestsUnread: tt.tierTestsUnread}
+ 
+ 			exit, _, _, refusal := runInvocations(context.Background(), run, counter, nil, request, func(string) {})
+ 			if err := counter.Flush(); err != nil {
+diff --git a/internal/gatecli/tierrun.go b/internal/gatecli/tierrun.go
+index 0e98f8405..0bc91a100 100644
+--- a/internal/gatecli/tierrun.go
++++ b/internal/gatecli/tierrun.go
+@@ -87,14 +87,14 @@ type tierResult struct {
+ }
+ 
+ // needsPrebuiltLym reports whether run's tier asks for a prebuilt `lym` and a test the run executes may use it.
+-// root is the worktree root the invocations' run directories resolve against.
+-// A command that takes no targets runs whole whatever the invocations' targets say, so it counts as using it.
++// The invocations' run directories resolve against request.root.
++// A command that takes no targets, or a run under a scope kind that reads no Go test files, counts as using it.
+ // A tier that asks for one but whose targets' tests cannot use it logs that it builds none.
+-func needsPrebuiltLym(run tierRun, root string) bool {
++func needsPrebuiltLym(run tierRun, request testRequest) bool {
+ 	if !run.tier.PrebuiltLym {
+ 		return false
+ 	}
+-	if !gateslot.HoldsTargets(run.tier.Command) || invocationsUseLymBinary(root, run.invocations) {
++	if !gateslot.HoldsTargets(run.tier.Command) || request.tierTestsUnread || invocationsUseLymBinary(request.root, run.invocations) {
+ 		return true
+ 	}
+ 	logger.Info("gate test: no targeted package's tests use the lym binary, so the tier builds none", "tier", tierName(run.number))
+@@ -720,7 +720,7 @@ func retryTier(ctx context.Context, stderr io.Writer, tier string, delay time.Du
+ // runInvocations prebuilds `lym` when the tier asks and a test the run executes may use it.
+ // It then runs each invocation of run in order under ctx, stopping at the first non-zero exit.
+ // env is the call's environment before the tier's own env, which tierCommandEnv adds.
+-// For a command holding {test_targets} it first narrows each invocation's targets, as narrowedSteps does.
++// Under a scope kind that reads Go test files, a command holding {test_targets} first narrows each invocation's targets.
+ // It keeps the packages holding a test of the tier.
+ // It runs those whose tests belong to one covered tier that keeps its test results under that tier's command.
+ // An invocation whose every package would go to covered tiers runs unsplit under the tier's own command.
+@@ -742,7 +742,7 @@ func runInvocations(ctx context.Context, run tierRun, counter counter, env []str
+ 	if refusal := resultsArgsRefusal(run.number, run.tier, run.args); refusal != "" {
+ 		return 0, nil, gaterun.Stops{}, refusal
+ 	}
+-	if needsPrebuiltLym(run, request.root) {
++	if needsPrebuiltLym(run, request) {
+ 		bin, cleanup, err := gaterun.PrebuildLym(ctx, request.goBinary, request.root, run.tier.Parallel, request.prebuiltStore, request.pipeWaitDelay, nil, nil)
+ 		if err != nil {
+ 			if ctx.Err() != nil {
+@@ -767,7 +767,7 @@ func runInvocations(ctx context.Context, run tierRun, counter counter, env []str
+ 	for _, invocation := range run.invocations {
+ 		dir := resolveRunDir(request.root, invocation.dir)
+ 		steps := []commandStep{{number: run.number, tier: run.tier, targets: invocation.targets, testTargets: invocation.targets, env: commandEnv}}
+-		if strings.Contains(run.tier.Command, gateslot.TestTargetsPlaceholder) {
++		if strings.Contains(run.tier.Command, gateslot.TestTargetsPlaceholder) && !request.tierTestsUnread {
+ 			var skipped string
+ 			steps, skipped = narrowedSteps(ctx, run, invocation, dir, cached, env, commandEnv, request)
+ 			if skipped != "" {
+diff --git a/internal/gatecli/tierrun_test.go b/internal/gatecli/tierrun_test.go
+index 225c71c69..4e33eabd0 100644
+--- a/internal/gatecli/tierrun_test.go
++++ b/internal/gatecli/tierrun_test.go
+@@ -974,8 +974,19 @@ func TestInvocationsUseLymBinary(t *testing.T) {
+ 			tier:        gateslot.Tier{Command: "go test ./...", PrebuiltLym: true},
+ 			invocations: []invocation{{dir: ".", targets: []string{"./plain"}}},
+ 		}
+-		if !needsPrebuiltLym(run, root) {
++		if !needsPrebuiltLym(run, testRequest{root: root}) {
+ 			t.Errorf("needsPrebuiltLym(%q over ./plain) = false; want true", run.tier.Command)
+ 		}
+ 	})
++
++	t.Run("ScopeKindThatReadsNoTierTestsBuilds", func(t *testing.T) {
++		t.Parallel()
++		run := tierRun{
++			tier:        gateslot.Tier{Command: "go test {targets}", PrebuiltLym: true},
++			invocations: []invocation{{dir: ".", targets: []string{"./plain"}}},
++		}
++		if !needsPrebuiltLym(run, testRequest{root: root, tierTestsUnread: true}) {
++			t.Errorf("needsPrebuiltLym(%q over ./plain, tier tests unread) = false; want true", run.tier.Command)
++		}
++	})
+ }
+diff --git a/internal/loomcli/notifystamp_integration_test.go b/internal/loomcli/notifystamp_integration_test.go
+index e534506cd..94e37d211 100644
+--- a/internal/loomcli/notifystamp_integration_test.go
++++ b/internal/loomcli/notifystamp_integration_test.go
+@@ -173,7 +173,8 @@ func TestHaltNoticeSeams_CarryTheRunsAutonomy(t *testing.T) {
+ }
+ 
+ // TestGoDriverDeps_CarryTheConfiguredNetworkWait pins the Go driver's network wait ceiling and wait record path.
+-// It also pins that loom's precondition halts are told to leave no history entry.
++// It also pins that loom's precondition halts are told to leave no history entry,
++// and that wire carries the hub's gate.yaml scoper into Env.HubLanguage.
+ func TestGoDriverDeps_CarryTheConfiguredNetworkWait(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -185,10 +186,14 @@ func TestGoDriverDeps_CarryTheConfiguredNetworkWait(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatalf("lymcwd.ResolveWorktree(%s) = %v; want nil", hubforge.TemplatePairSlug, err)
+ 	}
++	writeHubGateConfig(t, h.Path, strings.Replace(gateConfigWithTwoTiers(), "scoper: none", "scoper: python", 1))
+ 	c := &loomCLI{runID: shedrun.SelfRunID, recipe: shedrun.RecipeTapestry}
+ 	if err := c.wire(pair, pair.AnchorPath()); err != nil {
+ 		t.Fatalf("wire() = %v; want nil", err)
+ 	}
++	if c.env.HubLanguage != "python" {
++		t.Errorf("wire() Env.HubLanguage = %q; want %q, the hub's gate.yaml scoper", c.env.HubLanguage, "python")
++	}
+ 
+ 	deps, err := c.goDriverDepsFor(func() error { return nil })
+ 
+diff --git a/internal/loomcli/validate.go b/internal/loomcli/validate.go
+index 9255a9339..b4fad6613 100644
+--- a/internal/loomcli/validate.go
++++ b/internal/loomcli/validate.go
+@@ -445,7 +445,7 @@ Example:
+ 				clihelp.SetExit(cmd.Context(), output.Err(out, "loom: validate-parts: "+err.Error()))
+ 				return nil
+ 			}
+-			findings, err := partsparser.Validate(c.env.AnchorPath, c.env.WorktreeRoot, c.env.DecisionRecordPath, tapestry.Parts.Max)
++			findings, err := partsparser.Validate(c.env.AnchorPath, c.env.WorktreeRoot, c.env.DecisionRecordPath, tapestry.Parts.Max, c.env.HubLanguage)
+ 			if err != nil {
+ 				clihelp.SetExit(cmd.Context(), output.Err(out, "loom: validate-parts: "+err.Error()))
+ 				return nil
+diff --git a/internal/loomcli/validateparts_test.go b/internal/loomcli/validateparts_test.go
+index 043c66fcb..cbf0c8d48 100644
+--- a/internal/loomcli/validateparts_test.go
++++ b/internal/loomcli/validateparts_test.go
+@@ -112,13 +112,27 @@ func TestValidatePartsCmd(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	tests := []struct {
+-		name       string
+-		partsText  string
+-		partsMax   string
+-		wantExit   int
+-		wantErrMsg string
+-		wantInBody string
++		name      string
++		partsText string
++		partsMax  string
++		// hubLanguage is the plan language the hub's language row names, empty for a hub with no gate config.
++		hubLanguage string
++		wantExit    int
++		wantErrMsg  string
++		wantInBody  string
++		// wantNotInBody is a substring the output must not carry.
++		wantNotInBody string
+ 	}{
++		{
++			name:      "AGoFileUnitIsRefusedUnderTheAbsentLanguage",
++			partsText: strings.Replace(splitPartsText, "  - `plan:internal/x#NewThing`\n", "  - `plan:internal/x#NewThing`\n  - `plan:internal/x/new.go#Thing`\n", 1),
++			partsMax:  "6", wantExit: 1, wantErrMsg: "loom: parts file is not yet valid", wantInBody: "handle-malformed",
++		},
++		{
++			name:      "AGoFileUnitPassesUnderAHubLanguageOfNoGoPlanKind",
++			partsText: strings.Replace(splitPartsText, "  - `plan:internal/x#NewThing`\n", "  - `plan:internal/x#NewThing`\n  - `plan:internal/x/new.go#Thing`\n", 1),
++			partsMax:  "6", hubLanguage: "python", wantExit: 0, wantNotInBody: "handle-malformed",
++		},
+ 		{name: "AValidPartsFilePasses", partsText: splitPartsText, partsMax: "6", wantExit: 0, wantInBody: "parts_path"},
+ 		{name: "ACheckFindingFails", partsText: splitPartsText, partsMax: "1", wantExit: 1, wantErrMsg: "loom: parts file is not yet valid", wantInBody: "parts-over-max: "},
+ 		{
+@@ -132,6 +146,7 @@ func TestValidatePartsCmd(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			c := partsFixture(t, t.TempDir(), tt.partsText, tt.partsMax)
++			c.env.HubLanguage = tt.hubLanguage
+ 
+ 			var out bytes.Buffer
+ 			exitCode := clihelp.Execute(c.validatePartsCmd(), &out, nil)
+@@ -145,6 +160,9 @@ func TestValidatePartsCmd(t *testing.T) {
+ 			if tt.wantInBody != "" && !strings.Contains(out.String(), tt.wantInBody) {
+ 				t.Errorf("output = %q; want it to contain %q", out.String(), tt.wantInBody)
+ 			}
++			if tt.wantNotInBody != "" && strings.Contains(out.String(), tt.wantNotInBody) {
++				t.Errorf("output = %q; want it to omit %q", out.String(), tt.wantNotInBody)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index e5fa46de4..58ebdcacf 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -655,8 +655,7 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 		return err
+ 	}
+ 	languageSkills := language.Skills
+-	// An absent gate.yaml renders the gate_tiers marker as none and refuses no raw command.
+-	// Any other load error already names the way forward.
++	// An absent gate.yaml renders gate_tiers as none and refuses no raw command; another load error names its way forward.
+ 	gateTiers := "none"
+ 	var refuseRaw, tierTags []string
+ 	gateCfg, err := gateslot.LoadConfig(fabricengine.ConfigDirs(location))
+@@ -998,6 +997,7 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 		RenameTools:        language.RenameTools,
+ 		RefuseRaw:          refuseRaw,
+ 		TierTags:           tierTags,
++		HubLanguage:        gateCfg.Language().Name,
+ 		StatusPath:         statusPath,
+ 		StatusLockPath:     statusLockPath,
+ 		DecisionRecordPath: record.path,
+diff --git a/internal/loomshed/partcheck.go b/internal/loomshed/partcheck.go
+index 062627eab..9188c5471 100644
+--- a/internal/loomshed/partcheck.go
++++ b/internal/loomshed/partcheck.go
+@@ -24,12 +24,14 @@ var ErrPartUnknown = errors.New("loomshed: no such part")
+ const partExportMissingCheck = "part-export-missing"
+ 
+ // NewPartsGate returns the Parts-Write row's `parts` gate closure.
+-// It runs partsparser.Validate over the parts file under anchorPath, passing worktreeRoot, recordPath and max on.
++// It runs partsparser.Validate over the parts file under anchorPath.
++// It passes worktreeRoot, recordPath, max and language on.
++// language is the plan language the parts' plans name, empty for the absent one.
+ // It maps no finding to a pass and findings to a failed gate carrying one `check[/part]: detail` line each.
+ // A returned error is the gate's error.
+-func NewPartsGate(anchorPath, worktreeRoot, recordPath string, max int) shuttleengine.Gate {
++func NewPartsGate(anchorPath, worktreeRoot, recordPath string, max int, language string) shuttleengine.Gate {
+ 	return func() (shuttleengine.GateResult, error) {
+-		findings, err := partsparser.Validate(anchorPath, worktreeRoot, recordPath, max)
++		findings, err := partsparser.Validate(anchorPath, worktreeRoot, recordPath, max, language)
+ 		if err != nil {
+ 			return shuttleengine.GateResult{}, err
+ 		}
+diff --git a/internal/loomshed/partcheck_test.go b/internal/loomshed/partcheck_test.go
+index ed10f26f6..aca173193 100644
+--- a/internal/loomshed/partcheck_test.go
++++ b/internal/loomshed/partcheck_test.go
+@@ -144,17 +144,35 @@ func TestNewPartsGate(t *testing.T) {
+ 		t.Parallel()
+ 		anchorPath := t.TempDir()
+ 		writeSplit(t, anchorPath, splitPartsFile("plan:internal/x#NewThing"))
+-		result, err := NewPartsGate(anchorPath, t.TempDir(), recordPath, 6)()
++		result, err := NewPartsGate(anchorPath, t.TempDir(), recordPath, 6, "")()
+ 		if err != nil || !result.Passed {
+ 			t.Errorf("gate() = %+v, %v; want a pass", result, err)
+ 		}
+ 	})
+ 
++	t.Run("a Go file unit passes under a hub language of no Go plan kind and fails under none", func(t *testing.T) {
++		t.Parallel()
++		for _, tt := range []struct {
++			hubLanguage string
++			wantPassed  bool
++		}{
++			{"python", true},
++			{"", false},
++		} {
++			anchorPath := t.TempDir()
++			writeSplit(t, anchorPath, splitPartsFile("plan:internal/x#NewThing", "plan:internal/x/x.go#Thing"))
++			result, err := NewPartsGate(anchorPath, t.TempDir(), recordPath, 6, tt.hubLanguage)()
++			if err != nil || result.Passed != tt.wantPassed {
++				t.Errorf("gate() under hub language %q = %+v, %v; want Passed %v", tt.hubLanguage, result, err, tt.wantPassed)
++			}
++		}
++	})
++
+ 	t.Run("a check finding fails with its line", func(t *testing.T) {
+ 		t.Parallel()
+ 		anchorPath := t.TempDir()
+ 		writeSplit(t, anchorPath, splitPartsFile("plan:internal/x#NewThing"))
+-		result, err := NewPartsGate(anchorPath, t.TempDir(), recordPath, 1)()
++		result, err := NewPartsGate(anchorPath, t.TempDir(), recordPath, 1, "")()
+ 		if err != nil || result.Passed {
+ 			t.Fatalf("gate() = %+v, %v; want a failed gate", result, err)
+ 		}
+@@ -173,7 +191,7 @@ func TestNewPartsGate(t *testing.T) {
+ 			t.Fatalf("WriteFile() = %v; want nil", err)
+ 		}
+ 		writeSplit(t, anchorPath, splitPartsFile("plan:internal/x#NewThing", "internal/x/newfile.go"))
+-		result, err := NewPartsGate(anchorPath, worktreeRoot, recordPath, 6)()
++		result, err := NewPartsGate(anchorPath, worktreeRoot, recordPath, 6, "")()
+ 		if err != nil || result.Passed || !strings.Contains(result.Findings, "export-existing") {
+ 			t.Errorf("gate() = %+v, %v; want a failed gate with an export-existing finding", result, err)
+ 		}
+@@ -183,7 +201,7 @@ func TestNewPartsGate(t *testing.T) {
+ 		t.Parallel()
+ 		anchorPath := t.TempDir()
+ 		writeSplit(t, anchorPath, splitPartsFile())
+-		if _, err := NewPartsGate(anchorPath, t.TempDir(), filepath.Join(t.TempDir(), "absent.md"), 6)(); err == nil {
++		if _, err := NewPartsGate(anchorPath, t.TempDir(), filepath.Join(t.TempDir(), "absent.md"), 6, "")(); err == nil {
+ 			t.Errorf("gate() error = nil; want the record's read error")
+ 		}
+ 	})
+diff --git a/internal/partsparser/check.go b/internal/partsparser/check.go
+index d30aca602..fcd92faa3 100644
+--- a/internal/partsparser/check.go
++++ b/internal/partsparser/check.go
+@@ -53,9 +53,11 @@ type decisionHolder struct {
+ 
+ // Check judges parts against the record's decision ids and the most parts max allows.
+ // It returns one Finding per violation.
++// language is the plan language the parts' plans name, which a `plan:` handle export's name checks run under;
++// empty is the plan format's absent language.
+ // exists reports whether a repository-relative path names a file or directory in the worktree,
+ // so an export of an existing file is refused.
+-func Check(parts *Parts, decisionIDs []string, max int, exists func(path string) bool) []Finding {
++func Check(parts *Parts, decisionIDs []string, max int, language string, exists func(path string) bool) []Finding {
+ 	var findings []Finding
+ 	add := func(check, part, detail string) {
+ 		findings = append(findings, Finding{Check: check, Part: part, Detail: detail})
+@@ -155,10 +157,10 @@ func Check(parts *Parts, decisionIDs []string, max int, exists func(path string)
+ 	}
+ 
+ 	for _, part := range parts.Parts {
+-		findings = append(findings, checkExports(fmt.Sprintf("part %q", part.Name), part.Name, part.Exports, exists)...)
++		findings = append(findings, checkExports(fmt.Sprintf("part %q", part.Name), part.Name, part.Exports, language, exists)...)
+ 	}
+ 	for _, spot := range parts.Spots {
+-		findings = append(findings, checkExports(fmt.Sprintf("shared spot %q", spot.Path), spot.Path, spot.Exports, exists)...)
++		findings = append(findings, checkExports(fmt.Sprintf("shared spot %q", spot.Path), spot.Path, spot.Exports, language, exists)...)
+ 	}
+ 
+ 	named := map[string]bool{}
+@@ -192,12 +194,12 @@ func Check(parts *Parts, decisionIDs []string, max int, exists func(path string)
+ // checkExports returns the findings on the exports of one part or shared spot.
+ // owner names it in a Finding's Detail, and label fills its Part.
+ // An export is what the cards create, so one that is no `plan:` handle must be a file path that does not exist yet.
+-// A `plan:` handle must pass the name checks its declaring card will face.
+-func checkExports(owner, label string, exports []string, exists func(string) bool) []Finding {
++// A `plan:` handle must pass the name checks its declaring card will face under language.
++func checkExports(owner, label string, exports []string, language string, exists func(string) bool) []Finding {
+ 	var findings []Finding
+ 	for _, export := range exports {
+ 		if planparser.IsHandleRef(export) {
+-			for _, finding := range planparser.CheckExportName(export) {
++			for _, finding := range planparser.CheckExportName(language, export) {
+ 				findings = append(findings, Finding{Check: finding.Check, Part: label, Detail: owner + ": " + finding.Detail})
+ 			}
+ 			continue
+@@ -217,10 +219,11 @@ func checkExports(owner, label string, exports []string, exists func(string) boo
+ // Validate is the one parts check that the parts gate and `lym loom validate-parts` run.
+ // It parses the parts file under anchorPath and checks it against the decision record at recordPath.
+ // It checks the parts against the record's decision ids, the most parts max allows, and the files under worktreeRoot.
++// It judges each `plan:` handle export under language, the plan language the parts' plans name.
+ // An absent parts file is a parts-missing finding and a file Parse refuses is a parts-malformed finding.
+ // Any read error, an absent record included, is returned:
+ // the record is Discussion-Write's committed output, which the Parts-Write agent cannot write.
+-func Validate(anchorPath, worktreeRoot, recordPath string, max int) ([]Finding, error) {
++func Validate(anchorPath, worktreeRoot, recordPath string, max int, language string) ([]Finding, error) {
+ 	record, err := os.ReadFile(recordPath)
+ 	if err != nil {
+ 		if errors.Is(err, fs.ErrNotExist) {
+@@ -243,5 +246,5 @@ func Validate(anchorPath, worktreeRoot, recordPath string, max int) ([]Finding,
+ 		_, err := os.Stat(filepath.Join(worktreeRoot, filepath.FromSlash(path)))
+ 		return err == nil
+ 	}
+-	return Check(parts, discussionparser.DecisionIDs(record), max, exists), nil
++	return Check(parts, discussionparser.DecisionIDs(record), max, language, exists), nil
+ }
+diff --git a/internal/partsparser/check_test.go b/internal/partsparser/check_test.go
+index a528aa0ed..654d2a05f 100644
+--- a/internal/partsparser/check_test.go
++++ b/internal/partsparser/check_test.go
+@@ -32,13 +32,15 @@ func TestCheck(t *testing.T) {
+ 
+ 	side := fabricvocab.SideTokens()[0]
+ 	tests := []struct {
+-		name    string
+-		mutate  func(*Parts)
+-		ids     []string
+-		max     int
+-		want    []string
+-		wantIn  string
+-		wantFor string
++		name   string
++		mutate func(*Parts)
++		ids    []string
++		max    int
++		// language is the plan language the exports are judged under; empty is the absent plan language.
++		language string
++		want     []string
++		wantIn   string
++		wantFor  string
+ 	}{
+ 		{name: "a valid file passes, a spot inside an area's package and a spot using the first needer's export included", ids: validDecisionIDs, max: 6},
+ 		{name: "parts-none", mutate: func(p *Parts) { p.Parts, p.Spots = nil, nil }, ids: validDecisionIDs, max: 6, want: []string{"parts-none", "decision-unnamed", "decision-unnamed", "decision-unnamed"}, wantIn: "single part covering the whole task"},
+@@ -63,6 +65,7 @@ func TestCheck(t *testing.T) {
+ 		{name: "export-existing, a member glyph", mutate: func(p *Parts) { p.Parts[0].Exports = append(p.Parts[0].Exports, "internal/x#Existing") }, ids: validDecisionIDs, max: 6, want: []string{"export-existing"}, wantIn: "drop an existing member or file", wantFor: "core"},
+ 		{name: "export-existing, a file the worktree holds", mutate: func(p *Parts) { p.Spots[0].Exports = append(p.Spots[0].Exports, existingFile) }, ids: validDecisionIDs, max: 6, want: []string{"export-existing"}, wantFor: "internal/reg/reg.go"},
+ 		{name: "a handle export's name check", mutate: func(p *Parts) { p.Parts[0].Exports = append(p.Parts[0].Exports, "plan:internal/x#"+side+"Thing") }, ids: validDecisionIDs, max: 6, want: []string{"fabric-vocabulary-name"}, wantIn: `part "core": `, wantFor: "core"},
++		{name: "a Go file unit passes under a language of no go plan kind", mutate: func(p *Parts) { p.Parts[0].Exports = append(p.Parts[0].Exports, "plan:internal/x/x.go#Thing") }, ids: validDecisionIDs, max: 6, language: "python"},
+ 		{name: "decision-unnamed", ids: append([]string{"D4"}, validDecisionIDs...), max: 6, want: []string{"decision-unnamed"}, wantIn: "D4"},
+ 		{name: "decision-unknown", mutate: func(p *Parts) { p.Parts[0].Decisions = []string{"D1", "D9"} }, ids: validDecisionIDs, max: 6, want: []string{"decision-unknown"}, wantIn: "drop or correct the id", wantFor: "core"},
+ 	}
+@@ -73,7 +76,7 @@ func TestCheck(t *testing.T) {
+ 			if tt.mutate != nil {
+ 				tt.mutate(parts)
+ 			}
+-			got := Check(parts, tt.ids, tt.max, func(path string) bool { return path == existingFile })
++			got := Check(parts, tt.ids, tt.max, tt.language, func(path string) bool { return path == existingFile })
+ 			if names := checkNames(got); !slices.Equal(names, tt.want) {
+ 				t.Fatalf("Check() findings = %v; want %v", names, tt.want)
+ 			}
+@@ -150,7 +153,7 @@ func TestValidate(t *testing.T) {
+ 					t.Fatalf("WriteFile(%q) = %v; want nil", path, err)
+ 				}
+ 			}
+-			got, err := Validate(anchor, worktree, recordPath, 6)
++			got, err := Validate(anchor, worktree, recordPath, 6, "")
+ 			if err != nil {
+ 				t.Fatalf("Validate() = _, %v; want nil error", err)
+ 			}
+@@ -163,7 +166,7 @@ func TestValidate(t *testing.T) {
+ 	t.Run("an absent record is an error naming validate-discussion", func(t *testing.T) {
+ 		t.Parallel()
+ 		anchor, recordPath := seed(t, "", validParts)
+-		findings, err := Validate(anchor, t.TempDir(), recordPath, 6)
++		findings, err := Validate(anchor, t.TempDir(), recordPath, 6, "")
+ 		if err == nil || !strings.Contains(err.Error(), "lym loom validate-discussion") {
+ 			t.Errorf("Validate() = %v, %v; want an error naming lym loom validate-discussion", findings, err)
+ 		}
+diff --git a/internal/partsparser/doc.go b/internal/partsparser/doc.go
+index f40c552a7..3aff96214 100644
+--- a/internal/partsparser/doc.go
++++ b/internal/partsparser/doc.go
+@@ -8,6 +8,7 @@
+ // Validate runs both over the files on disk for the parts gate and `lym loom validate-parts`.
+ // An export is a `plan:` handle or a file path the worktree does not hold yet.
+ // A handle is held to the plan's own name checks through internal/planparser.
++// They run under the plan language the caller names for the parts' plans.
+ // Dir, File, PartDir, PartOverview and JoinRecord name the paths under the parts directory.
+ // They are joined from lymdirs.LymDirName and DirName.
+ // ArchivePrefix starts the name of every archive directory under it.
+diff --git a/internal/planglyph/buildenv.go b/internal/planglyph/buildenv.go
+index 8eba715fe..21e308b62 100644
+--- a/internal/planglyph/buildenv.go
++++ b/internal/planglyph/buildenv.go
+@@ -72,12 +72,20 @@ type ambiguity struct {
+ 
+ // classifyAmbiguity reads each candidate's file once, under worktreeRoot, and reports the answer
+ // partitioned when no single build environment selects two candidate files.
++// goSource reports whether the candidates are Go source, as under the go plan kind.
++// Without it no file is read, and every candidate is described as carrying no constraint.
+ // Fewer than two candidates, two candidates in one file, a candidate set holding a file that is not a .go file, a candidate set naming more than
+ // maxFreeTags free tags, a file that cannot be read and a constraint line that cannot be parsed
+ // all yield not partitioned, with every candidate still described.
+ // A file that is not a .go file is described as carrying no constraint, so a name such as Foo_windows.cs is never read as one.
+-func classifyAmbiguity(worktreeRoot string, candidates []quarry.Symbol) ambiguity {
++func classifyAmbiguity(goSource bool, worktreeRoot string, candidates []quarry.Symbol) ambiguity {
+ 	result := ambiguity{Candidates: make([]constrainedCandidate, len(candidates))}
++	if !goSource {
++		for i, candidate := range candidates {
++			result.Candidates[i] = constrainedCandidate{Symbol: candidate, Constraint: noConstraint}
++		}
++		return result
++	}
+ 	sources := make(map[string][]byte, len(candidates))
+ 	readable := true
+ 	allGo := true
+diff --git a/internal/planglyph/buildenv_test.go b/internal/planglyph/buildenv_test.go
+index caf982810..fa2a0b0fa 100644
+--- a/internal/planglyph/buildenv_test.go
++++ b/internal/planglyph/buildenv_test.go
+@@ -20,12 +20,21 @@ func TestClassifyAmbiguity(t *testing.T) {
+ 
+ 	const body = "\n\npackage p\n"
+ 	tests := []struct {
+-		name            string
+-		files           map[string]string
+-		candidateFiles  []string
++		name           string
++		files          map[string]string
++		candidateFiles []string
++		// notGoSource classifies the candidates as no Go source, as under a plan of no go plan kind.
++		notGoSource     bool
+ 		wantPartitioned bool
+ 		wantConstraints []string
+ 	}{
++		{
++			name:            "Go files under a plan of no go plan kind are not read",
++			files:           map[string]string{"a.go": "//go:build linux" + body, "b.go": "//go:build !linux" + body},
++			candidateFiles:  []string{"a.go", "b.go"},
++			notGoSource:     true,
++			wantConstraints: []string{"no constraint", "no constraint"},
++		},
+ 		{
+ 			name:            "go:build linux beside go:build !linux",
+ 			files:           map[string]string{"a.go": "//go:build linux" + body, "b.go": "//go:build !linux" + body},
+@@ -129,7 +138,7 @@ func TestClassifyAmbiguity(t *testing.T) {
+ 				candidates[i] = quarry.Symbol{ID: "p#Member", File: file}
+ 			}
+ 
+-			got := classifyAmbiguity(root, candidates)
++			got := classifyAmbiguity(!tt.notGoSource, root, candidates)
+ 
+ 			if got.Partitioned != tt.wantPartitioned {
+ 				t.Errorf("classifyAmbiguity(%v).Partitioned = %v; want %v", tt.candidateFiles, got.Partitioned, tt.wantPartitioned)
+diff --git a/internal/planglyph/create.go b/internal/planglyph/create.go
+index 2b6b4dbd6..7f863d1df 100644
+--- a/internal/planglyph/create.go
++++ b/internal/planglyph/create.go
+@@ -195,7 +195,7 @@ func createFindings(plan *planparser.Plan, worktreeRoot string, index map[string
+ 						Severity: SeverityBlocking,
+ 					})
+ 				case quarry.StatusAmbiguous:
+-					detail := fmt.Sprintf("Create target %q already resolves ambiguous among existing declarations: %s", t, candidateList(classifyAmbiguity(worktreeRoot, r.Candidates).Candidates))
++					detail := fmt.Sprintf("Create target %q already resolves ambiguous among existing declarations: %s", t, candidateList(classifyAmbiguity(plan.GoToolchain(), worktreeRoot, r.Candidates).Candidates))
+ 					if crossDetail, crossAlphabet := crossAlphabetDetail(r); crossAlphabet {
+ 						detail = fmt.Sprintf("Create target %q already resolves ambiguous: %s", t, crossDetail)
+ 					}
+diff --git a/internal/planglyph/deleteorder.go b/internal/planglyph/deleteorder.go
+index a2d8dfa72..5147f9f68 100644
+--- a/internal/planglyph/deleteorder.go
++++ b/internal/planglyph/deleteorder.go
+@@ -200,7 +200,7 @@ func LaterDeleteReferences(plan *planparser.Plan, deleting, later []planparser.C
+ 		}
+ 		index = resultByTarget(results)
+ 	}
+-	partitioned := partitionedAnswers(worktreeRoot, index)
++	partitioned := partitionedAnswers(plan.GoToolchain(), worktreeRoot, index)
+ 
+ 	var findings []Finding
+ 	for _, d := range deletes {
+@@ -426,10 +426,11 @@ func isGoToolSource(file string) bool {
+ // partitionedAnswers classifies each ambiguous answer of answers once, reading its candidate files under worktreeRoot, and returns the targets whose candidates no single build environment selects together.
+ // A pass that consults one answer many times builds the map once, so no candidate file is read again per consultation.
+ // It tests the candidates rather than the status: only an ambiguous answer carries two or more.
+-func partitionedAnswers(worktreeRoot string, answers map[string]quarry.ResolveResult) map[string]bool {
++// goSource reports whether the candidates are Go source; without it no answer is partitioned.
++func partitionedAnswers(goSource bool, worktreeRoot string, answers map[string]quarry.ResolveResult) map[string]bool {
+ 	partitioned := make(map[string]bool)
+ 	for target, answer := range answers {
+-		if len(answer.Candidates) >= 2 && classifyAmbiguity(worktreeRoot, answer.Candidates).Partitioned {
++		if len(answer.Candidates) >= 2 && classifyAmbiguity(goSource, worktreeRoot, answer.Candidates).Partitioned {
+ 			partitioned[target] = true
+ 		}
+ 	}
+diff --git a/internal/planglyph/doc.go b/internal/planglyph/doc.go
+index 6b6c9e179..468db0350 100644
+--- a/internal/planglyph/doc.go
++++ b/internal/planglyph/doc.go
+@@ -35,6 +35,7 @@
+ //     A glyph-not-found member of a unit that exists lists the members declared beside it.
+ //     A member whose declarations sit in files no single build environment selects together is one member,
+ //     so a partitioned ambiguous answer resolves.
++//     Only a plan of the go plan kind reads its candidates' build constraints.
+ //     A self glyph that two alphabets both match is ambiguous, and its detail names the way forward.
+ //   - create-already-exists (blocking), create-new-unit (informational): the Create inversion over Create targets.
+ //     A found, multipart or ambiguous Create target means a declaration already occupies the name.
+diff --git a/internal/planglyph/donecheck.go b/internal/planglyph/donecheck.go
+index 9feb25579..1bd4392f3 100644
+--- a/internal/planglyph/donecheck.go
++++ b/internal/planglyph/donecheck.go
+@@ -382,7 +382,7 @@ func doneCheckVerdicts(plan *planparser.Plan, worktreeRoot string, entries []don
+ 		// The Delete direction still blocks on it, since each of those declarations is still present.
+ 		var classified ambiguity
+ 		if r.Status == quarry.StatusAmbiguous {
+-			classified = classifyAmbiguity(worktreeRoot, r.Candidates)
++			classified = classifyAmbiguity(plan.GoToolchain(), worktreeRoot, r.Candidates)
+ 		}
+ 		resolved := r.Status == quarry.StatusFound || r.Status == quarry.StatusMultipart || classified.Partitioned
+ 		stillExists := r.Status != quarry.StatusNotFound
+diff --git a/internal/planglyph/handle.go b/internal/planglyph/handle.go
+index d1d509162..c14c57099 100644
+--- a/internal/planglyph/handle.go
++++ b/internal/planglyph/handle.go
+@@ -158,7 +158,7 @@ func renameOldSymbol(plan *planparser.Plan, card, oldRef, worktreeRoot string, r
+ 	if !resolved || r.Status != quarry.StatusFound {
+ 		detail := fmt.Sprintf("Rename pair's old side %q did not resolve found; nothing to derive the new declaration from", oldRef)
+ 		if resolved && r.Status == quarry.StatusAmbiguous {
+-			if classified := classifyAmbiguity(worktreeRoot, r.Candidates); classified.Partitioned {
++			if classified := classifyAmbiguity(plan.GoToolchain(), worktreeRoot, r.Candidates); classified.Partitioned {
+ 				detail = partitionedRenameOldDetail(oldRef, classified.Candidates)
+ 			}
+ 		} else if plan.Ahead.Creates(oldRef) {
+diff --git a/internal/planglyph/index.go b/internal/planglyph/index.go
+index 43a9d4f73..6c7135605 100644
+--- a/internal/planglyph/index.go
++++ b/internal/planglyph/index.go
+@@ -5,6 +5,7 @@ package planglyph
+ import (
+ 	"errors"
+ 	"path"
++	"slices"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/planindex"
+@@ -162,6 +163,14 @@ func (d batchDelta) DetectDrift(fullPlan *planparser.Plan, completed []planparse
+ 	return DetectDrift(fullPlan, PendingPlan(fullPlan, completed), planDir, worktreeRoot, d.answer, reported, sha, now)
+ }
+ 
++// candidatesGoSource reports whether every candidate's glyph alphabet names a language row of the go plan kind.
++// A glyph answer has no plan, so its candidates' own alphabets say whether their files are Go source.
++func candidatesGoSource(candidates []quarry.Symbol) bool {
++	return !slices.ContainsFunc(candidates, func(candidate quarry.Symbol) bool {
++		return !planparser.GoToolchainAlphabet(string(candidate.Glyph.Lang))
++	})
++}
++
+ // ResolveGlyphs resolves glyphs through the package's Resolve and answers each by the status policy statusFindings applies, so a glyph resolves here exactly when a card ref naming it would raise no glyph-not-found or glyph-ambiguous finding.
+ // A quarry failure is returned wrapping ErrQuarryUnavailable, never an answer.
+ func (index) ResolveGlyphs(worktreeRoot string, glyphs []string) ([]planindex.GlyphAnswer, error) {
+@@ -175,7 +184,7 @@ func (index) ResolveGlyphs(worktreeRoot string, glyphs []string) ([]planindex.Gl
+ 
+ 	answers := make([]planindex.GlyphAnswer, len(glyphs))
+ 	for i, r := range results {
+-		verdict, _, classified := resolveVerdict(worktreeRoot, r)
++		verdict, _, classified := resolveVerdict(candidatesGoSource(r.Candidates), worktreeRoot, r)
+ 		answer := planindex.GlyphAnswer{Glyph: glyphs[i], Verdict: verdict}
+ 		switch verdict {
+ 		case planindex.GlyphFound:
+diff --git a/internal/planglyph/plangate.go b/internal/planglyph/plangate.go
+index dc8cf12b3..15ea7adb1 100644
+--- a/internal/planglyph/plangate.go
++++ b/internal/planglyph/plangate.go
+@@ -41,7 +41,7 @@ func planGatePass(plan *planparser.Plan, worktreeRoot string, loader typesLoader
+ 		return nil, err
+ 	}
+ 	answers := resultByTarget(results)
+-	partitioned := partitionedAnswers(worktreeRoot, answers)
++	partitioned := partitionedAnswers(plan.GoToolchain(), worktreeRoot, answers)
+ 
+ 	var findings []Finding
+ 	for _, c := range plan.Cards {
+diff --git a/internal/planglyph/resolve.go b/internal/planglyph/resolve.go
+index dc5d6a6ab..b61be664e 100644
+--- a/internal/planglyph/resolve.go
++++ b/internal/planglyph/resolve.go
+@@ -88,7 +88,7 @@ func statusFindings(plan *planparser.Plan, worktreeRoot string, results []quarry
+ 	for _, r := range results {
+ 		cards := sortedCards(index[r.Target])
+ 
+-		verdict, readable, classified := resolveVerdict(worktreeRoot, r)
++		verdict, readable, classified := resolveVerdict(plan.GoToolchain(), worktreeRoot, r)
+ 		switch {
+ 		case !readable:
+ 			// Fail closed: an absent Status is quarry's pre-resolution rejection of the target string itself, and any other value is a vocabulary this package has not been taught.
+@@ -171,12 +171,13 @@ func missingDetail(r quarry.ResolveResult, creator int, created bool, members []
+ // Found and multipart are GlyphFound; ambiguous is GlyphFound when classifyAmbiguity reports the candidates partitioned by build constraint, else GlyphAmbiguous; not_found is GlyphMissing.
+ // readable is false for a pre-resolution rejection and for a status outside quarry's vocabulary, which are GlyphMissing, so the policy fails closed.
+ // The classification of an ambiguous answer is returned for the candidate list and is the zero value for any other answer.
+-func resolveVerdict(worktreeRoot string, r quarry.ResolveResult) (verdict planindex.GlyphVerdict, readable bool, classified ambiguity) {
++// goSource reports whether the candidates are Go source, whose build constraints the classification reads.
++func resolveVerdict(goSource bool, worktreeRoot string, r quarry.ResolveResult) (verdict planindex.GlyphVerdict, readable bool, classified ambiguity) {
+ 	switch r.Status {
+ 	case quarry.StatusFound, quarry.StatusMultipart:
+ 		return planindex.GlyphFound, true, ambiguity{}
+ 	case quarry.StatusAmbiguous:
+-		classified = classifyAmbiguity(worktreeRoot, r.Candidates)
++		classified = classifyAmbiguity(goSource, worktreeRoot, r.Candidates)
+ 		if classified.Partitioned {
+ 			return planindex.GlyphFound, true, classified
+ 		}
+diff --git a/internal/planparser/exportname.go b/internal/planparser/exportname.go
+index ae6666876..3fd377860 100644
+--- a/internal/planparser/exportname.go
++++ b/internal/planparser/exportname.go
+@@ -13,12 +13,14 @@ const handleMalformedCheck = "handle-malformed"
+ 
+ // CheckExportName returns the findings the plan's name checks would raise on handle once a part's card declared it.
+ // It lets the parts check refuse a name before a part writer must create it.
+-// handle is a `plan:` handle a parts file exports, judged as a Create declaration under the plan format's default language, which a part's plan keeps unless it names another.
++// handle is a `plan:` handle a parts file exports, judged as a Create declaration under language.
++// language is the plan language a part's plan names; empty is the plan format's absent language.
+ // The file-unit rule is applied to every handle, as for a Create declaration, whose unit half is the one a resolver reads; a handle a part meets only as a Rename New side is judged the same way.
+-// The findings are handle-malformed, for a handle with no unit or with a file as its unit, and fabric-vocabulary-name.
++// The findings are fabric-vocabulary-name and handle-malformed.
++// handle-malformed is for a handle with no unit, or under the go plan kind with a Go file as its unit.
+ // Each carries handle as its Ref, no Card, and a Detail that ends in its way forward.
+-func CheckExportName(handle string) []ValidationError {
+-	plan := &Plan{}
++func CheckExportName(language, handle string) []ValidationError {
++	plan := &Plan{Language: language}
+ 	unit, ok := handleUnit(handle)
+ 	if !ok {
+ 		return []ValidationError{{
+diff --git a/internal/planparser/exportname_test.go b/internal/planparser/exportname_test.go
+index 817bb1cdf..756c4b7ae 100644
+--- a/internal/planparser/exportname_test.go
++++ b/internal/planparser/exportname_test.go
+@@ -18,19 +18,22 @@ func TestCheckExportName(t *testing.T) {
+ 
+ 	side := fabricvocab.SideTokens()[0]
+ 	tests := []struct {
+-		name   string
+-		handle string
+-		want   []string
++		name string
++		// language is the plan language the handle is judged under; empty is the absent plan language.
++		language string
++		handle   string
++		want     []string
+ 	}{
+ 		{name: "a package-unit handle passes", handle: "plan:internal/x#NewThing"},
+ 		{name: "a handle with no unit", handle: "plan:internal/x", want: []string{"handle-malformed"}},
+ 		{name: "a handle with a file as its unit", handle: "plan:internal/x/x.go#NewThing", want: []string{"handle-malformed"}},
++		{name: "a handle with a Go file as its unit under a language of no go plan kind", language: "python", handle: "plan:internal/x/x.go#NewThing"},
+ 		{name: "a member carrying a fabric side token", handle: "plan:internal/x#" + side + "Thing", want: []string{"fabric-vocabulary-name"}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			findings := planparser.CheckExportName(tt.handle)
++			findings := planparser.CheckExportName(tt.language, tt.handle)
+ 			checks := make([]string, len(findings))
+ 			for i, finding := range findings {
+ 				checks[i] = finding.Check
+diff --git a/internal/planparser/glyphref.go b/internal/planparser/glyphref.go
+index b4189928c..b25144155 100644
+--- a/internal/planparser/glyphref.go
++++ b/internal/planparser/glyphref.go
+@@ -123,6 +123,14 @@ func (p *Plan) GoToolchain() bool {
+ 	return p.kind().goToolchain
+ }
+ 
++// GoToolchainAlphabet reports whether alphabet names a row of the go plan kind in the shipped language table.
++// alphabet is a glyph alphabet's name, such as a quarry answer carries.
++// An empty alphabet names no row.
++// A reader of an answer that no plan carries asks it before it reads a declaration's file as Go source.
++func GoToolchainAlphabet(alphabet string) bool {
++	return alphabet != "" && (&Plan{Language: alphabet}).GoToolchain()
++}
++
+ // ResignsMembers reports whether the plan's row has the csharp plan kind, whose re-sign arrows change a member's glyph.
+ // Such a plan rebinds a recorded re-sign to its minted glyph.
+ // A later card naming the member waits for the batch that re-signs it.
+diff --git a/internal/planparser/planlanguage_test.go b/internal/planparser/planlanguage_test.go
+index b73ea46b8..5fe80b70b 100644
+--- a/internal/planparser/planlanguage_test.go
++++ b/internal/planparser/planlanguage_test.go
+@@ -71,6 +71,19 @@ func TestPlanLanguage_NamesARowByItsNameOrItsGlyphAlphabet(t *testing.T) {
+ 		})
+ 	}
+ 
++	t.Run("AGlyphAlphabetNamesTheGoPlanKind", func(t *testing.T) {
++		t.Parallel()
++		alphabets := []struct {
++			alphabet string
++			want     bool
++		}{{"go", true}, {"csharp", false}, {"python", false}, {"", false}}
++		for _, tt := range alphabets {
++			if got := planparser.GoToolchainAlphabet(tt.alphabet); got != tt.want {
++				t.Errorf("GoToolchainAlphabet(%q) = %v; want %v", tt.alphabet, got, tt.want)
++			}
++		}
++	})
++
+ 	t.Run("ANameNoRowCarriesIsRefused", func(t *testing.T) {
+ 		t.Parallel()
+ 		dir := t.TempDir()
+diff --git a/internal/planparser/targetdirs.go b/internal/planparser/targetdirs.go
+index 1277f2625..816228e5e 100644
+--- a/internal/planparser/targetdirs.go
++++ b/internal/planparser/targetdirs.go
+@@ -21,6 +21,7 @@ type TargetDir struct {
+ 	DeleteOnly bool
+ 
+ 	// NamesGo reports whether some non-Delete target in Dir is a .go path, a glyph or a handle naming Go source.
++	// It is false under a plan whose row has no go plan kind.
+ 	NamesGo bool
+ }
+ 
+@@ -324,16 +325,24 @@ func holdsFile(body, file string) bool {
+ }
+ 
+ // targetDir maps one target ref to its directory and whether the ref names Go source.
++// Only a plan whose row has the go plan kind names Go source.
++// There a file names it when its extension is .go, and a glyph's package unit names it too.
+ // ok is false for a ref that cannot be mapped to a directory.
+ func targetDir(plan *Plan, raw string) (dir string, namesGo, ok bool) {
+ 	unit, fromGlyph, ok := refUnit(plan, raw)
+-	if !ok {
++	if !ok || unit == "" {
+ 		return "", false, false
+ 	}
+-	if fromGlyph && plan.GoToolchain() {
++	if !plan.GoToolchain() {
++		return unitDir(unit), false, true
++	}
++	if fromGlyph {
+ 		unit = GoPackageDir(unit)
+ 	}
+-	return unitDir(unit, fromGlyph)
++	if hasFileExtension(unit) {
++		return unitDir(unit), path.Ext(unit) == ".go", true
++	}
++	return unitDir(unit), fromGlyph, true
+ }
+ 
+ // GoPackageDir maps a Go unit string to the directory its package lives in.
+@@ -395,16 +404,12 @@ func refUnit(plan *Plan, raw string) (unit string, fromGlyph, ok bool) {
+ 	return body, false, true
+ }
+ 
+-// unitDir maps a unit or path spelling to its directory.
+-// A spelling with a file extension is a file, so its directory is the parent,
+-// and it names Go source when the extension is .go.
+-// A spelling without one is a directory itself, and a glyph's unit there is a package that names Go source.
+-func unitDir(unit string, fromGlyph bool) (dir string, namesGo, ok bool) {
+-	if unit == "" {
+-		return "", false, false
+-	}
++// unitDir maps a non-empty unit or path spelling to its directory.
++// A spelling with a file extension is a file, so its directory is the parent.
++// A spelling without one is a directory itself.
++func unitDir(unit string) string {
+ 	if hasFileExtension(unit) {
+-		return path.Dir(path.Clean(unit)), path.Ext(unit) == ".go", true
++		return path.Dir(path.Clean(unit))
+ 	}
+-	return path.Clean(unit), fromGlyph, true
++	return path.Clean(unit)
+ }
+diff --git a/internal/planparser/targetdirs_test.go b/internal/planparser/targetdirs_test.go
+index c59272568..251d6c7c1 100644
+--- a/internal/planparser/targetdirs_test.go
++++ b/internal/planparser/targetdirs_test.go
+@@ -119,6 +119,17 @@ func TestCardTargetDirs(t *testing.T) {
+ 			}
+ 		})
+ 	}
++
++	t.Run("a .go path names no Go under a plan of no go plan kind", func(t *testing.T) {
++		t.Parallel()
++		for _, language := range []string{"csharp", "none"} {
++			card := planparser.Card{Number: 1, Slug: "a", TargetGroups: []planparser.TargetGroup{{Type: planparser.CardTypeEdit, Refs: []string{"internal/a/a.go"}}}}
++			got := planparser.CardTargetDirs(&planparser.Plan{Language: language}, card)
++			if want := []planparser.TargetDir{{Dir: "internal/a"}}; !reflect.DeepEqual(got, want) {
++				t.Errorf("CardTargetDirs() under %s = %+v; want %+v", language, got, want)
++			}
++		}
++	})
+ }
+ 
+ func TestRefCovers(t *testing.T) {
+diff --git a/internal/shedrecipe/entries_gate.go b/internal/shedrecipe/entries_gate.go
+index 7abbba12e..4a357c31c 100644
+--- a/internal/shedrecipe/entries_gate.go
++++ b/internal/shedrecipe/entries_gate.go
+@@ -259,7 +259,7 @@ func resolvePlainGateClosure(entry, row, gateKey string, index int, name string,
+ 		if !ok || max < 1 {
+ 			return nil, fmt.Errorf("shedrecipe: %s: config key %q element %d: setting arras.parts.max holds %v, want an integer of 1 or more; way forward: set arras.parts.max in arras.yaml to the most parts a parts file may hold", entry, "gates", index, value)
+ 		}
+-		return loomshed.NewPartsGate(env.AnchorPath, env.WorktreeRoot, env.DecisionRecordPath, max), nil
++		return loomshed.NewPartsGate(env.AnchorPath, env.WorktreeRoot, env.DecisionRecordPath, max, env.HubLanguage), nil
+ 	case "raddle":
+ 		if err := requireAbsRoot(entry, "RaddleWrite.Check.ProposalPath", env.RaddleWrite.Check.ProposalPath); err != nil {
+ 			return nil, err
+diff --git a/internal/shedrecipe/entries_gate_test.go b/internal/shedrecipe/entries_gate_test.go
+index e5beec17d..29ba01ed7 100644
+--- a/internal/shedrecipe/entries_gate_test.go
++++ b/internal/shedrecipe/entries_gate_test.go
+@@ -9,6 +9,7 @@ import (
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/partsparser"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+ 	"github.com/Knatte18/loomyard/internal/testkit/plankit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -109,6 +110,44 @@ func TestResolveGateSpec_ValidOneEntryPerVocabularyName(t *testing.T) {
+ 		})
+ 	}
+ 
++	// The parts gate refuses a Go file unit under the absent language only, so a site passing no hub language fails here.
++	for _, tt := range []struct {
++		name        string
++		hubLanguage string
++		wantPassed  bool
++	}{
++		{"python", "python", true},
++		{"absent", "", false},
++	} {
++		t.Run("parts under hub language "+tt.name, func(t *testing.T) {
++			env := reworkTestEnv(t)
++			env.Setting = partsMaxSetting(6)
++			env.HubLanguage = tt.hubLanguage
++			record := "# Decision record\n\n## Goal\n\nGoal.\n\n## Scope\n\nScope.\n\n## Decisions\n\n### D1 — first\n\nText.\n\n" +
++				"## Constraints\n\nConstraints.\n\n## Auto-mode assumptions\n\nAssumptions.\n\n## Open risks\n\nRisks.\n\n## Acceptance criteria\n\nCriteria.\n"
++			if err := os.WriteFile(env.DecisionRecordPath, []byte(record), 0o644); err != nil {
++				t.Fatalf("WriteFile(record) error = %v", err)
++			}
++			parts := "# Parts: Add widget\n\n## Split note\n\nThe task splits in two.\n\n" +
++				"## Part: core\n\n- Decisions: D1\n- Takes in: the request\n- Delivers: the type\n- Exports:\n  - `plan:internal/x/x.go#Thing`\n- Area:\n  - `internal/x`\n\n" +
++				"## Part: wiring\n\n- Decisions: D1\n- Takes in: the type\n- Delivers: the wiring\n- Depends on: core\n- Area:\n  - `internal/y`\n"
++			if err := os.MkdirAll(partsparser.Dir(env.AnchorPath), 0o755); err != nil {
++				t.Fatalf("MkdirAll() error = %v", err)
++			}
++			if err := os.WriteFile(partsparser.File(env.AnchorPath), []byte(parts), 0o644); err != nil {
++				t.Fatalf("WriteFile(parts) error = %v", err)
++			}
++			spec, err := resolveGateSpec("Row", gatesCfg("parts", 4), env)
++			if err != nil {
++				t.Fatalf("resolveGateSpec() error = %v; want nil", err)
++			}
++			result, err := spec[0].Gate()
++			if err != nil || result.Passed != tt.wantPassed {
++				t.Errorf("Gate() = %+v, %v; want Passed %v", result, err, tt.wantPassed)
++			}
++		})
++	}
++
+ 	// The description gate refuses a line the env's forbidden terms match, so a site passing no pattern fails here.
+ 	t.Run("description with a forbidden term", func(t *testing.T) {
+ 		env := reworkTestEnv(t)
+diff --git a/internal/shedrecipe/recipe.go b/internal/shedrecipe/recipe.go
+index 5d1fdc2da..31b4aa695 100644
+--- a/internal/shedrecipe/recipe.go
++++ b/internal/shedrecipe/recipe.go
+@@ -174,6 +174,10 @@ type Env struct {
+ 	RefuseRaw []string
+ 	// TierTags is the hub's gate.yaml tier keys, read by the plan gates' test-tier-unstated check; nil skips the check.
+ 	TierTags []string
++	// HubLanguage is the name of the hub's language row.
++	// The parts gate judges exported handles under it as their plans' language.
++	// Empty for a hub with no gate.yaml, whose exports are judged under the plan format's absent language.
++	HubLanguage string
+ 	// SupportLogPath is the told support log path, read by the gate resolver's "discussion" gate.
+ 	SupportLogPath string
+ 	// RelevantPath is the told relevant list path.
