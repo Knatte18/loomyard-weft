@@ -1,6 +1,6 @@
 # A resumed orch gets every old operator instruction carried over again
 
-`orch-resume-carryover` · Task · bug, shuttle, orch · running · Describe
+`orch-resume-carryover` · Task · bug, shuttle, orch · landing · Finalize
 
 ## Seen (orch, 2026-12-06)
 
