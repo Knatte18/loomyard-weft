@@ -2,7 +2,7 @@
 
 `python-real-pytest` · Task · feature, farm, gate
 
-Depends on: [`gate-call-fixed-cost`](design-gate-call-fixed-cost.md), [`farm-ssh-config-owner`](design-farm-ssh-config-owner.md)
+Depends on: [`farm-ssh-config-owner`](design-farm-ssh-config-owner.md)
 
 ## Goal
 

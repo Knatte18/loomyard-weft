@@ -2,7 +2,7 @@
 
 `ts-gatecli` · Task · enhancement, gate, farm
 
-Depends on: [`gate-call-fixed-cost`](design-gate-call-fixed-cost.md), [`python-real-pytest`](design-python-real-pytest.md)
+Depends on: [`python-real-pytest`](design-python-real-pytest.md)
 
 ## Package
 
