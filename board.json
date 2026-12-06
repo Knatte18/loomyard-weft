@@ -522,23 +522,6 @@
       "triage_skip": "needs an operator call on a new external boundary: Claude usage endpoint with the account login"
     },
     {
-      "id": 2414,
-      "handle": "E3",
-      "slug": "stale-5h-reading-ruling-8d2b15",
-      "title": "Decision for stale-5h-reading-caps-account: Keep the code: an unrated account with a seven-day reading but no five-hour reading keeps the fallback cap, since the decision's lift rests on a reset five-hour window and such a plan has no five-hour forecast to bound it.",
-      "kind": "note",
-      "labels": [
-        "enhancement"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The arbiter of run stale-5h-reading-caps-account ruled finding F2 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Keep the code: an unrated account with a seven-day reading but no five-hour reading keeps the fallback cap, since the decision's lift rests on a reset five-hour window and such a plan has no five-hour forecast to bound it.\n",
-      "created": "2026-12-06T09:32:35Z",
-      "revised": "2026-12-06T09:32:35Z"
-    },
-    {
       "id": 2416,
       "handle": "T12",
       "slug": "heddle-md-entry-once",
