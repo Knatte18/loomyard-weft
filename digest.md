@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:31:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:32:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-loomcli
 
+- 12-06 15:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-06 15:31 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 converged with no BLOCKING finding and a green live gate. Arbiter ruling on decision finding F1 (carries round 1's F7): the measured after-figures (tier1 30.9 s and 49.3 s, tier2 53.2 s and 47.6 s, against 47.9-110.1 s and 78.2-140.0 s before) are accepted as the task's result; the missed 15 s tier1 and 30 s tier2 targets are a gap left to a new task, so F1 leaves the fixer no work. F2 (consistency, MEDIUM, non-gating) was fixed in 2e93675d7 except the reed-session loosened check, which passes as unconverged.
 - 12-06 15:21 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 15:21 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
