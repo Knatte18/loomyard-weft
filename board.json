@@ -602,6 +602,11 @@
       "created": "2026-12-06T09:37:38Z",
       "revised": "2026-12-06T09:37:38Z",
       "released": "2026-12-06T09:37:40Z",
+      "run_settings": {
+        "darn": {
+          "writer": "opus[medium]"
+        }
+      },
       "profile": "docs"
     }
   ],
