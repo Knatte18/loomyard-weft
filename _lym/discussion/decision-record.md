@@ -32,4 +32,15 @@ Arbiter rulings never reach the board. They stay with the run:
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F12 (class decision, severity LOW, open in rounds 1)
+  - arbiter-verb-ruling-path-untested (class design, severity MEDIUM, open in rounds 1)
+  - escalation-brief-answer-route-board-note (class consistency, severity MEDIUM, open in rounds 1)
+  - parent-review-way-forward-board-note (class consistency, severity MEDIUM, open in rounds 1)
+  - replace-drops-rulings-at-finalize (class design, severity MEDIUM, open in rounds 1)
+  - rubric-omits-rulings-section (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
