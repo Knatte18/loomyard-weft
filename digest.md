@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T10:04:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T10:04:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 go-kind-literal-reach
+
+- 12-06 10:04 board-write by ly:orch: changed T1 go-kind-literal-reach: depends_on
+- 12-06 09:03 board-write by ly:triage: changed T1 go-kind-literal-reach: body, handle E1 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E3 language-literal-ruling-939346 into go-kind-literal-reach, because E1 and E3 form one group (same work, E3 is the ruling deferring E1); merged by the triage rule that a group of two or more notes becomes one task.
 
 ## cancelled-pair-holds-run-place
 
@@ -133,10 +138,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:32 board-write by ly:orch: changed T4 farm-dotnet-shm-skip: profile none → light
 - 12-05 18:32 board-write by ly:orch: changed T4 farm-dotnet-shm-skip: depends_on, handle B2 → T4, kind note → task, status none → draft
 - 12-05 18:32 board-write by ly:orch: created B2 farm-dotnet-shm-skip (note)
-
-## T1 go-kind-literal-reach
-
-- 12-06 09:03 board-write by ly:triage: changed T1 go-kind-literal-reach: body, handle E1 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E3 language-literal-ruling-939346 into go-kind-literal-reach, because E1 and E3 form one group (same work, E3 is the ruling deferring E1); merged by the triage rule that a group of two or more notes becomes one task.
 
 ## gate-pass-reuse
 
