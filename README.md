@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 18:19 UTC; every age below is as of then.
+Rendered 2026-12-06 18:22 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -56,7 +56,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Fast tests for internal/gatecli** | [`ts-gatecli`](design-ts-gatecli.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 4h<br>2h | gate, farm |
+| T7 | **Fast tests for internal/gatecli** | [`ts-gatecli`](design-ts-gatecli.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 4h<br>3h | gate, farm |
 
 ### Layer A (1)
 
@@ -72,7 +72,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Area hub first boot: Claude onboarding and login get a way forward** | [`area-claude-first-boot`](design-area-claude-first-boot.md) | darn · solid | Darn-Write | neve | `B [2]` | 10m<br>10m | shuttle, claude, docs |
+| T8 | **Area hub first boot: Claude onboarding and login get a way forward** | [`area-claude-first-boot`](design-area-claude-first-boot.md) | darn · solid | Darn-Write | neve | `B [2]` | 13m<br>13m | shuttle, claude, docs |
 
 ### Research (1)
 
@@ -88,7 +88,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Writer prompt allows one gate test run, but a hub with no declared test tier runs nothing and the prompt gives no fallback** | [`darn-write-no-test-tier`](design-darn-write-no-test-tier.md) | darn · light | landing · Finalize | neve | `B [2]` | 13m<br>12m | gate, stencil |
+| T4 | **Writer prompt allows one gate test run, but a hub with no declared test tier runs nothing and the prompt gives no fallback** | [`darn-write-no-test-tier`](design-darn-write-no-test-tier.md) | darn · light | landing · Finalize | neve | `B [2]` | 16m<br>16m | gate, stencil |
 
 ### Research (2)
 
