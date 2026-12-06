@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T11:21:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T11:23:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-switch-ease
+
+- 12-06 11:23 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: option (a). The board entry exempts lym config area from the guard so the switch can be flipped while the hub is stopped; that decision reaches the switch flip only, not host-side git in the agent-written Bolt checkout, which the guard exists to close. The fixer narrows the host-shell exemption to a plain --set enabled=true|false (no --layer, --unset, --print, --resolved, editor or reconcile), writes the area module's board file without following links under the hub and runs no git commit or push from outside the area, leaving the commit to the next board sync, and refuses every other form of lym config area from a host shell over an area hub.
+- 12-06 11:01 settle by ly:orch: decision add: beam start from a host shell runs inside the area through a supervisor verb, because One verb starts a hub with or without an area only if the host shell shows the same outcome either way; the smaller form leaves the result in a log and the orch pane, which an operator at a host shell does not see.
+- 12-06 10:54 run-start by ly:DOBBY: started the run's first pass
+- 12-05 20:24 board-write by ly:orch: changed T2 area-switch-ease: released, status draft → none
+- 12-05 20:24 board-write by ly:orch: created T2 area-switch-ease (task); merged F1 beam-start-boots-area into area-switch-ease; merged E7 area-config-from-host into area-switch-ease; merged E12 area-enabled-swi-ruling-e75a71 into area-switch-ease
 
 ## test-time-remeasure
 
@@ -147,13 +155,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 10:04 board-write by ly:orch: changed T1 go-kind-literal-reach: released, status draft → none
 - 12-06 10:04 board-write by ly:orch: changed T1 go-kind-literal-reach: depends_on
 - 12-06 09:03 board-write by ly:triage: changed T1 go-kind-literal-reach: body, handle E1 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E3 language-literal-ruling-939346 into go-kind-literal-reach, because E1 and E3 form one group (same work, E3 is the ruling deferring E1); merged by the triage rule that a group of two or more notes becomes one task.
-
-## area-switch-ease
-
-- 12-06 11:01 settle by ly:orch: decision add: beam start from a host shell runs inside the area through a supervisor verb, because One verb starts a hub with or without an area only if the host shell shows the same outcome either way; the smaller form leaves the result in a log and the orch pane, which an operator at a host shell does not see.
-- 12-06 10:54 run-start by ly:DOBBY: started the run's first pass
-- 12-05 20:24 board-write by ly:orch: changed T2 area-switch-ease: released, status draft → none
-- 12-05 20:24 board-write by ly:orch: created T2 area-switch-ease (task); merged F1 beam-start-boots-area into area-switch-ease; merged E7 area-config-from-host into area-switch-ease; merged E12 area-enabled-swi-ruling-e75a71 into area-switch-ease
 
 ## area-relay-daemon-start
 
@@ -635,7 +636,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:01 settle by ly:orch: decision add: The triage agent leaves its tasks draft; the orch sets depends_on and releases; A create write refuses a removed note carrying outsider_text, because The entry's operator decisions (2026-12-05) keep overlap and depends_on with the orch, and F1 shows the board drafts a task made from a note even when the same write sets a null status, so the agent cannot release without a board change. Path (c) needs no board change and is the narrower reading at full autonomy.; Store.MergeTasks carries a removed entry's outsider_text onto the kept entry, so checking the kept note alone lets an outsider-marked task through. The fix keeps the guard whole within the entry's scope.
 - 12-05 17:39 run-start by ly:DOBBY: started the run's first pass
 - 12-05 13:22 board-write by ly:orch: changed T7 full-triage-agent: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
-- 12-05 11:21 board-write by ly:orch: changed T7 full-triage-agent: body, because operator decision in chat: triage covers E and F notes, a skip flag on notes, assessing agents may set it
 
 ## language-table-gate
 
@@ -1155,10 +1155,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 12:14 landing by ly:DOBBY: python-support: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get python-support shows it
 - 12-05 12:14 board-write by operator: changed S1 python-support: handle T4 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-05 12:14 board-write by operator: changed T4 python-support: discussed, record_body_sha256
-- 12-05 11:21 run-start by ly:DOBBY: started the run's first pass
-- 12-05 11:21 board-write by ly:orch: changed T4 python-support: released, status draft → none, because full autonomy: release project python with its draft member python-support (motif); the glyph part is left for raddle to place behind quarry
-- 12-05 11:21 board-write by ly:orch: changed T4 python-support: handle F2 → T4, kind note → task, status none → draft, because full autonomy: motif task from note F2
-- 12-05 11:21 board-write by ly:orch: changed F2 python-support: recipe none → motif, because full autonomy: Python support needs a Discussion (interpreter, runners, scoper depth); only its glyph part waits on quarry, which raddle can split out behind a wait
 
 ## B6 farm-hubs-slots-replace-server
 
@@ -1203,7 +1199,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:27 landing by ly:DOBBY: full-autonomy-real-rules: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get full-autonomy-real-rules shows it
 - 12-05 11:27 board-write by operator: changed S1 full-autonomy-real-rules: handle T5 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-05 11:27 board-write by operator: changed T5 full-autonomy-real-rules: discussed, record_body_sha256
-- 12-05 11:21 settle by ly:orch: decision add: Notes full autonomy skips, and who keeps the overview, because Operator in chat, 2026-12-05: many E and F notes end as not now, and repeated assessment by one-shot agents is waste.
 
 ## old-layout-hub-way-forward
 
