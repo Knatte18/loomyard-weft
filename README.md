@@ -80,7 +80,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Measure the test-speed gains again, before and after side by side**<br>• Paired before/after gate calls per P3 package with load recorded, to decide follow-ups | [`ts-remeasure`](design-ts-remeasure.md) | darn · research | T7 |  |  | 55m<br>54m | gate, testkit |
+| T3 | **Measure the test-speed gains again, before and after side by side**<br>• Paired before/after gate calls per P3 package with load recorded, to decide follow-ups | [`ts-remeasure`](design-ts-remeasure.md) | darn · research | T7 |  |  | 55m<br>55m | gate, testkit |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (2)
 
@@ -98,15 +98,14 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | R2 |  | **Trial the closed area on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 23m<br>23m | shed, creel, slack, farm |
 
-## [P0 Root: entries under no project](project-root.md) (6)
+## [P0 Root: entries under no project](project-root.md) (5)
 
 Owner `neve`
 
-### Running (3)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Code-review fix instructions cite per-test times that gate logs and remeasure report do not hold** | [`review-cites-missing-test-times`](design-review-cites-missing-test-times.md) | darn · light | Friction-Reflect | neve | `B [2]` | 12m<br>12m | burler, gate |
 | T10 | **A resumed orch gets every old operator instruction carried over again** | [`orch-resume-carryover`](design-orch-resume-carryover.md) | darn · light | landing · Finalize | neve | `B [2]` | 2h<br>2h | shuttle, orch |
 | T18 | **Farm-run tests that call ssh fail: root-owned ssh config reads as foreign-owned in the farm user namespace** | [`farm-ssh-config-owner`](design-farm-ssh-config-owner.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 2h<br>57m | farm, gate |
 
@@ -122,3 +121,9 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) |  | 4h<br>6m | gate, farm, quarry |
+
+### Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T8 | **Code-review fix instructions cite per-test times that gate logs and remeasure report do not hold** | [`review-cites-missing-test-times`](design-review-cites-missing-test-times.md) |  | 13m<br>13m | burler, gate |
