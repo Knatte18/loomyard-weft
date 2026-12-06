@@ -1,0 +1,1438 @@
+diff --git a/internal/battencli/accountpick_integration_test.go b/internal/battencli/accountpick_integration_test.go
+index 0a8a3dc2c..dda367619 100644
+--- a/internal/battencli/accountpick_integration_test.go
++++ b/internal/battencli/accountpick_integration_test.go
+@@ -36,7 +36,7 @@ func TestWire_CreateWorktreeResolvesTheNewWorktreesAccount(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	h := copyHub(t, hubforge.Shape{Anchor: "."})
+ 	type resolve struct {
+ 		slug    string
+ 		keepRow bool
+@@ -127,7 +127,7 @@ func TestAdmitTaskStart_ReservesTheFirstSessionsKindAndModel(t *testing.T) {
+ 	home := t.TempDir()
+ 	t.Setenv("HOME", home)
+ 	t.Setenv("XDG_STATE_HOME", t.TempDir())
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	h := copyHub(t, hubforge.Shape{Anchor: "."})
+ 	keeper, ok := shuttleengines.AccountKeeper(configengine.Dirs{}, shuttleengine.Worktree{})
+ 	if !ok {
+ 		t.Fatal("AccountKeeper() found none")
+@@ -232,7 +232,7 @@ func TestCheckWorktreeAccount_RefusesEarlyAndPicksNothing(t *testing.T) {
+ 	home := t.TempDir()
+ 	t.Setenv("HOME", home)
+ 	t.Setenv("XDG_STATE_HOME", t.TempDir())
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	h := copyHub(t, hubforge.Shape{Anchor: "."})
+ 	keeper, ok := shuttleengines.AccountKeeper(configengine.Dirs{}, shuttleengine.Worktree{})
+ 	if !ok {
+ 		t.Fatal("AccountKeeper() found none")
+diff --git a/internal/battencli/arbiterworktree_integration_test.go b/internal/battencli/arbiterworktree_integration_test.go
+index 5e6353295..c80c452f7 100644
+--- a/internal/battencli/arbiterworktree_integration_test.go
++++ b/internal/battencli/arbiterworktree_integration_test.go
+@@ -6,7 +6,6 @@ package battencli
+ import (
+ 	"testing"
+ 
+-	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/shedarbiter"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -17,9 +16,7 @@ func TestLoadedDriverAgentDeps_NameTheRunsParentOrch(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-	hubforge.AddPairWith(t, h, "b", fabricengine.AddOptions{SkipPush: true, Beam: true})
+-	hubforge.AddPairWith(t, h, "m", fabricengine.AddOptions{SkipPush: true, Parent: "b"})
++	h, _ := beamHub(t)
+ 	c := &battenCLI{location: h.Location, slug: "m"}
+ 
+ 	tackler, err := c.loadedTacklerDeps()
+@@ -43,7 +40,7 @@ func TestWithTaskWorktree(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{hubforge.TemplatePairSlug}})
++	h := copyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{hubforge.TemplatePairSlug}})
+ 	primePath := h.Location.WorktreePath()
+ 	base := shedarbiter.Deps{Prompt: shedarbiter.PromptInput{Worktree: primePath}}
+ 
+diff --git a/internal/battencli/beamfork_integration_test.go b/internal/battencli/beamfork_integration_test.go
+index 0b02be7fa..dc4d0d094 100644
+--- a/internal/battencli/beamfork_integration_test.go
++++ b/internal/battencli/beamfork_integration_test.go
+@@ -84,7 +84,7 @@ func TestWorktreeCreate_ForksFromTheBeam(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	boardkit.InstallReplay(t)
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	h := copyHub(t, hubforge.Shape{Anchor: "."})
+ 	hubforge.AddPairWith(t, h, "b", fabricengine.AddOptions{SkipPush: true, Beam: true})
+ 	primeName, err := fabricengine.PrimeName(h.Location)
+ 	if err != nil {
+diff --git a/internal/battencli/beamguard_integration_test.go b/internal/battencli/beamguard_integration_test.go
+index f230ff136..cbb466a8e 100644
+--- a/internal/battencli/beamguard_integration_test.go
++++ b/internal/battencli/beamguard_integration_test.go
+@@ -37,7 +37,7 @@ var beamTemplate = hubforge.Registration{
+ // beamHub returns a copy of beamTemplate and the prime's worktree name.
+ func beamHub(t *testing.T) (h *hubforge.Hub, primeName string) {
+ 	t.Helper()
+-	h = hubforge.CopyRegistered(t, &beamTemplate)
++	h = copyRegistered(t, &beamTemplate)
+ 	primeName, err := fabricengine.PrimeName(h.Location)
+ 	if err != nil {
+ 		t.Fatalf("prime name: %v", err)
+@@ -212,6 +212,10 @@ func TestVerbs_RunFromABeam(t *testing.T) {
+ 		envelope.RequireErr(t, run(beamCwd, "cancel", "ghost"), "nothing of ghost is left to cancel")
+ 	})
+ 
++	t.Run("CancelRemoveOfTheBeamFromInsideItNamesThePrime", func(t *testing.T) {
++		envelope.RequireErr(t, run(beamCwd, "cancel", "b", "--remove"), `"`+primeName+`"`)
++	})
++
+ 	t.Run("CleanupListsThePrimesRuns", func(t *testing.T) {
+ 		got := envelope.RequireOK(t, run(beamCwd, "cleanup"))
+ 		if removed := stringsOf(t, got.Raw["removed"]); !slices.Equal(removed, []string{doneSlug}) {
+@@ -230,15 +234,3 @@ func TestVerbs_RunFromABeam(t *testing.T) {
+ 		envelope.RequireErr(t, run(memberCwd, "status", runSlug), `"b"`)
+ 	})
+ }
+-
+-func TestCancelCmd_RemoveRefusesFromInsideTheBeam(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-
+-	h, primeName := beamHub(t)
+-
+-	var out bytes.Buffer
+-	clihelp.ExecuteIn(Command(), h.PairCodeWorktree("b"), &out, []string{"cancel", "b", "--remove"})
+-
+-	envelope.RequireErr(t, out.String(), `"`+primeName+`"`)
+-}
+diff --git a/internal/battencli/beamland_integration_test.go b/internal/battencli/beamland_integration_test.go
+index dbab119fd..8e8138eba 100644
+--- a/internal/battencli/beamland_integration_test.go
++++ b/internal/battencli/beamland_integration_test.go
+@@ -29,7 +29,7 @@ func TestBeamLanding_ReachesWorktreeCreateSkip(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	boardkit.InstallReplay(t)
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	h := copyHub(t, hubforge.Shape{Anchor: "."})
+ 	machine, err := machinename.Name()
+ 	if err != nil {
+ 		t.Fatalf("machine name: %v", err)
+diff --git a/internal/battencli/cancel_integration_test.go b/internal/battencli/cancel_integration_test.go
+index 18019379a..ae5cc5ed6 100644
+--- a/internal/battencli/cancel_integration_test.go
++++ b/internal/battencli/cancel_integration_test.go
+@@ -161,7 +161,7 @@ func TestCancelIntegration_BlockedRunWithNoPair(t *testing.T) {
+ 
+ 	const slug = "cancel-blocked"
+ 	boardkit.InstallReplay(t)
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	h := copyHub(t, hubforge.Shape{Anchor: "."})
+ 	seedCancelRun(t, h, slug, battenrecipe.NameWorktreeCreate, shedengine.StateBlocked, "running · Worktree-Create")
+ 	const guid = "guid-no-strand-holds"
+ 	if err := sheddriver.WriteTacklerMarker(shedrun.TacklerMarker(h.Location, slug), sheddriver.TacklerMarker{Attempt: 1, StrandGUID: guid}); err != nil {
+@@ -267,7 +267,7 @@ func TestCancelIntegration_KeptPairJudgeOnly(t *testing.T) {
+ 
+ 	slug := hubforge.TemplatePairSlug
+ 	boardkit.InstallReplay(t)
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{slug}})
++	h := copyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{slug}})
+ 	seedCancelRun(t, h, slug, battenrecipe.NameRunShed, shedengine.StatePaused, "running · Run-Shed")
+ 
+ 	sibling := h.PairRecordsSibling(slug)
+@@ -338,7 +338,7 @@ func TestCancelIntegration_RemoveTearsDownPairAndBranch(t *testing.T) {
+ 
+ 	slug := hubforge.TemplatePairSlug
+ 	boardkit.InstallReplay(t)
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{slug}})
++	h := copyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{slug}})
+ 	seedCancelRun(t, h, slug, battenrecipe.NameRunShed, shedengine.StatePaused, "running · Run-Shed")
+ 
+ 	worktree := h.PairCodeWorktree(slug)
+@@ -405,7 +405,7 @@ func TestCancelIntegration_FinishesAnUnfinishedRemoval(t *testing.T) {
+ 
+ 	slug := hubforge.TemplatePairSlug
+ 	boardkit.InstallReplay(t)
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{slug}})
++	h := copyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{slug}})
+ 	recordsBranch := fabriclayout.RecordsBranchName(slug)
+ 	if _, err := h.Topology.Remove(h.Location, slug, true, false, ""); err != nil {
+ 		t.Fatalf("Remove(%s): %v", slug, err)
+@@ -449,7 +449,7 @@ func TestCancelIntegration_RemoveOfABeamLeavesAPlainProject(t *testing.T) {
+ 	const lone, member = "cancel-lone-beam", "cancel-beam-member"
+ 	slug := hubforge.TemplatePairSlug
+ 	boardkit.InstallReplay(t)
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{slug}})
++	h := copyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{slug}})
+ 	board, err := boardengine.OpenHub(h.Path)
+ 	if err != nil {
+ 		t.Fatalf("open the hub board: %v", err)
+diff --git a/internal/battencli/catchup_integration_test.go b/internal/battencli/catchup_integration_test.go
+index 42808b30f..6e10333bb 100644
+--- a/internal/battencli/catchup_integration_test.go
++++ b/internal/battencli/catchup_integration_test.go
+@@ -1,5 +1,7 @@
+ // catchup_integration_test.go drives the hub's catch-up seams over real hub fixtures with local pairs.
+-// No test here calls t.Parallel: registering this machine writes the per-user machine file the whole test process shares.
++// TestHubCatchUp does not call t.Parallel:
++// registering this machine writes the per-user machine file the whole test process shares.
++// TestHubCatchUpReads holds the reads that register no machine, and runs in parallel.
+ 
+ package battencli
+ 
+@@ -38,10 +40,8 @@ func TestHubCatchUp(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 
+ 	t.Run("A_scope_of_one_slug_pushes_that_pairs_records_commit_and_resets_nothing", func(t *testing.T) {
+-		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-		alpha := hubforge.AddPair(t, h, "alpha")
+-		beta := hubforge.AddPair(t, h, "beta")
+-		alphaBranch, betaBranch := fabriclayout.RecordsBranchName(alpha.Branch), fabriclayout.RecordsBranchName(beta.Branch)
++		h := copyRegistered(t, &alphaBetaHub)
++		alphaBranch, betaBranch := fabriclayout.RecordsBranchName(pairBranch(t, h, "alpha")), fabriclayout.RecordsBranchName(pairBranch(t, h, "beta"))
+ 		gitkit.CommitFile(t, h.PairRecordsSibling("alpha"), "alpha.txt", "alpha\n", "alpha transition")
+ 		gitkit.CommitFile(t, h.PairRecordsSibling("beta"), "beta.txt", "beta\n", "beta transition")
+ 		alphaHead := gitkit.RevParse(t, h.PairRecordsSibling("alpha"), "HEAD")
+@@ -67,10 +67,8 @@ func TestHubCatchUp(t *testing.T) {
+ 	})
+ 
+ 	t.Run("A_pair_whose_code_worktree_is_detached_by_hand_is_left_unpushed_and_fails_nothing", func(t *testing.T) {
+-		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-		alpha := hubforge.AddPair(t, h, "alpha")
+-		beta := hubforge.AddPair(t, h, "beta")
+-		alphaBranch, betaBranch := fabriclayout.RecordsBranchName(alpha.Branch), fabriclayout.RecordsBranchName(beta.Branch)
++		h := copyRegistered(t, &alphaBetaHub)
++		alphaBranch, betaBranch := fabriclayout.RecordsBranchName(pairBranch(t, h, "alpha")), fabriclayout.RecordsBranchName(pairBranch(t, h, "beta"))
+ 		gitkit.CommitFile(t, h.PairRecordsSibling("alpha"), "alpha.txt", "alpha\n", "alpha transition")
+ 		betaHead := gitkit.CommitFile(t, h.PairRecordsSibling("beta"), "beta.txt", "beta\n", "beta transition")
+ 		alphaTipBefore := recordsTip(t, h, alphaBranch)
+@@ -93,7 +91,7 @@ func TestHubCatchUp(t *testing.T) {
+ 	})
+ 
+ 	t.Run("A_pair_directory_with_no_worktree_registration_reads_as_no_pair_here", func(t *testing.T) {
+-		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++		h := copyHub(t, hubforge.Shape{Anchor: "."})
+ 		stray := fabricengine.WorktreePath(h.Location, "ghost")
+ 		if err := os.MkdirAll(stray, 0o755); err != nil {
+ 			t.Fatal(err)
+@@ -116,9 +114,8 @@ func TestHubCatchUp(t *testing.T) {
+ 	})
+ 
+ 	t.Run("An_unreachable_origin_returns_ErrOriginUnreachable_and_pushes_nothing", func(t *testing.T) {
+-		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-		alpha := hubforge.AddPair(t, h, "alpha")
+-		branch := fabriclayout.RecordsBranchName(alpha.Branch)
++		h := copyRegistered(t, &alphaBetaHub)
++		branch := fabriclayout.RecordsBranchName(pairBranch(t, h, "alpha"))
+ 		gitkit.CommitFile(t, h.PairRecordsSibling("alpha"), "alpha.txt", "alpha\n", "alpha transition")
+ 		tipBefore := recordsTip(t, h, branch)
+ 		gitkit.AllowHTTPTransport(t, h.PairRecordsSibling("alpha"))
+@@ -138,8 +135,8 @@ func TestHubCatchUp(t *testing.T) {
+ 	})
+ 
+ 	t.Run("A_task_branch_tip_whose_object_is_empty_returns_an_error_naming_the_branch_not_ErrOriginUnreachable", func(t *testing.T) {
+-		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-		alpha := hubforge.AddPair(t, h, "alpha")
++		h := copyRegistered(t, &alphaBetaHub)
++		branch := pairBranch(t, h, "alpha")
+ 		code := h.PairCodeWorktree("alpha")
+ 		tip := gitkit.CommitFile(t, code, "alpha.txt", "alpha\n", "alpha code")
+ 		emptyLooseObject(t, code, tip)
+@@ -152,7 +149,7 @@ func TestHubCatchUp(t *testing.T) {
+ 		if !errors.Is(err, fabricengine.ErrFetchFailedLocally) {
+ 			t.Errorf("CatchUp() error = %v; want it to wrap ErrFetchFailedLocally", err)
+ 		}
+-		if wantRef := "refs/heads/" + alpha.Branch; err == nil || !strings.Contains(err.Error(), wantRef) {
++		if wantRef := "refs/heads/" + branch; err == nil || !strings.Contains(err.Error(), wantRef) {
+ 			t.Errorf("CatchUp() error = %v; want one naming %s, whose tip does not read", err, wantRef)
+ 		}
+ 	})
+@@ -198,9 +195,8 @@ func TestHubCatchUp(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			// The Bolt checkout shares the records store, so its pull would meet a corrupt records object before the run fetch.
+ 			t.Setenv("BOARD_SKIP_GIT", "1")
+-			h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-			alpha := hubforge.AddPair(t, h, "alpha")
+-			wantErrorHas := tt.corrupt(t, h, alpha.Branch)
++			h := copyRegistered(t, &alphaBetaHub)
++			wantErrorHas := tt.corrupt(t, h, pairBranch(t, h, "alpha"))
+ 
+ 			_, err := catchUpOver(h, "alpha")
+ 
+@@ -235,7 +231,16 @@ func TestHubCatchUp(t *testing.T) {
+ 		}
+ 	})
+ 
++}
++
++// TestHubCatchUpReads covers the catch-up's reads that register no machine:
++// a run's fetch, the run slugs and the launcher.
++func TestHubCatchUpReads(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
+ 	t.Run("A_run_with_no_pair_here_over_a_records_store_that_lost_its_fetch_refspecs_returns_its_layout_error", func(t *testing.T) {
++		t.Parallel()
+ 		h := hubforge.NewOneRepoHub(t, hubforge.OneRepoOptions{})
+ 		gitkit.Git(t, h.PrimeRecords(), "config", "--unset-all", "remote.origin.fetch")
+ 		// Building the hub read the prime's layout, which the process caches by path,
+@@ -258,25 +263,25 @@ func TestHubCatchUp(t *testing.T) {
+ 	})
+ 
+ 	t.Run("HubRunSlugsListsTheRunsUnderThePrimeAndEveryLocalBeam", func(t *testing.T) {
+-		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-		hubforge.AddPairWith(t, h, "b", fabricengine.AddOptions{SkipPush: true, Beam: true})
+-		hubforge.AddPairWith(t, h, "under-prime", fabricengine.AddOptions{SkipPush: true})
+-		hubforge.AddPairWith(t, h, "under-beam", fabricengine.AddOptions{SkipPush: true, Parent: "b"})
+-		plantBattenRun(t, h, "under-prime")
+-		plantBattenRun(t, h, "under-beam")
++		t.Parallel()
++		// The beam template's pair "p" is forked from the prime and its member "m" from the beam "b".
++		h, _ := beamHub(t)
++		plantBattenRun(t, h, "p")
++		plantBattenRun(t, h, "m")
+ 
+ 		got, err := HubRunSlugs(h.Location)
+ 
+ 		if err != nil {
+ 			t.Fatalf("HubRunSlugs() error = %v; want nil", err)
+ 		}
+-		if want := []string{"under-beam", "under-prime"}; !slices.Equal(got, want) {
++		if want := []string{"m", "p"}; !slices.Equal(got, want) {
+ 			t.Errorf("HubRunSlugs() = %q; want %q", got, want)
+ 		}
+ 	})
+ 
+ 	t.Run("The_launcher_names_the_hubs_board_directory_and_recorded_shortname", func(t *testing.T) {
+-		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++		t.Parallel()
++		h := copyHub(t, hubforge.Shape{Anchor: "."})
+ 
+ 		got := HubCatchUp(h.Location, func() ([]string, error) { return nil, nil }).Launcher
+ 
+@@ -287,8 +292,8 @@ func TestHubCatchUp(t *testing.T) {
+ 	})
+ 
+ 	t.Run("HubRunSlugsOfAHubWithNoRunListsNone", func(t *testing.T) {
+-		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-		hubforge.AddPairWith(t, h, "b", fabricengine.AddOptions{SkipPush: true, Beam: true})
++		t.Parallel()
++		h, _ := beamHub(t)
+ 
+ 		got, err := HubRunSlugs(h.Location)
+ 
+diff --git a/internal/battencli/catchuppush_integration_test.go b/internal/battencli/catchuppush_integration_test.go
+index f17fd89b4..887236cb7 100644
+--- a/internal/battencli/catchuppush_integration_test.go
++++ b/internal/battencli/catchuppush_integration_test.go
+@@ -22,7 +22,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// catchUpPushFixture is one hub with the pair "alpha", whose prime and pair pusher locks the test holds.
++// catchUpPushFixture is one hub with the pairs "alpha" and "beta", whose prime and alpha pusher locks the test holds.
+ type catchUpPushFixture struct {
+ 	h    *hubforge.Hub
+ 	pair *lymcwd.Location
+@@ -35,8 +35,7 @@ type catchUpPushFixture struct {
+ 
+ func newCatchUpPushFixture(t *testing.T) *catchUpPushFixture {
+ 	t.Helper()
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-	added := hubforge.AddPair(t, h, "alpha")
++	h := copyRegistered(t, &alphaBetaHub)
+ 	pair, err := lymcwd.ResolveWorktree(h.PairCodeWorktree("alpha"))
+ 	if err != nil {
+ 		t.Fatalf("ResolveWorktree() = %v; want nil", err)
+@@ -52,7 +51,7 @@ func newCatchUpPushFixture(t *testing.T) *catchUpPushFixture {
+ 		}
+ 		t.Cleanup(func() { _ = held.Release() })
+ 	}
+-	return &catchUpPushFixture{h: h, pair: pair, branch: fabriclayout.RecordsBranchName(added.Branch)}
++	return &catchUpPushFixture{h: h, pair: pair, branch: fabriclayout.RecordsBranchName(pairBranch(t, h, "alpha"))}
+ }
+ 
+ // push runs the catch-up's push step for slug through the production seams.
+diff --git a/internal/battencli/cleanup_integration_test.go b/internal/battencli/cleanup_integration_test.go
+index eabc8dd8a..5d3e08b3c 100644
+--- a/internal/battencli/cleanup_integration_test.go
++++ b/internal/battencli/cleanup_integration_test.go
+@@ -45,7 +45,7 @@ func TestCleanupIntegration_RefusesOutsideThePrimeThenDryRunsThenRemovesAndPushe
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{hubforge.TemplatePairSlug}})
++	h := copyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{hubforge.TemplatePairSlug}})
+ 	const slug = "finished-task"
+ 
+ 	writeCleanupFile(t, shedrun.StatusFile(h.Location, slug), statusJSON(t, "done"))
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index 949f1deea..511daf296 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -169,10 +169,11 @@ func HubSlots(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *DobbyP
+ 	others := 0
+ 	for _, run := range runs {
+ 		entry, onBoard := entryOf[run.slug]
+-		if entryEnded(entry, onBoard) || runTakesNoSlot(entry) || run.status.State == shedengine.StateCancelled {
++		precheck := slotPrecheckOf(entry, onBoard, run.status.State)
++		if precheck == slotPrecheckLeavesOut {
+ 			continue
+ 		}
+-		if run.status.State == shedengine.StateDone {
++		if precheck == slotPrecheckNeedsDriverLock {
+ 			held, err := lockHeld(shedrun.DriverLock(prime, run.slug))
+ 			if err != nil {
+ 				logger.Warn("battencli: a done run's driver lock is unreadable and the run is left out of the hub count", "slug", run.slug, "error", err)
+@@ -388,25 +389,9 @@ func dobbyRunViews(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *D
+ 	views := make([]dobbyengine.RunView, 0, len(runs))
+ 	for _, run := range runs {
+ 		slug := run.slug
+-		coverage := record.CoverageOf(slug, now)
+ 		entry, onBoard := entryOf[slug]
+-		view := dobbyengine.RunView{
+-			Slug:         slug,
+-			State:        string(run.status.State),
+-			Producer:     run.status.CurrentProducer,
+-			HistoryLen:   len(run.status.History),
+-			LastRepeats:  lastRepeats(run.status.History),
+-			Error:        run.status.Error,
+-			Covered:      coverage.Covered,
+-			PausedSince:  coverage.Entry.PausedAt,
+-			PauseHold:    coverage.HoldReason != "",
+-			HoldLiftedAt: coverage.HoldLiftedAt,
+-			StoppedAt:    newestEntryAt(run.status.History),
+-			PauseRefusal: shedengine.RefusalKind(run.status.Refusal) == shedengine.RefusalPause,
+-			Held:         coverage.Held,
+-			NoSlot:       runTakesNoSlot(entry),
+-			EntryEnded:   entryEnded(entry, onBoard),
+-		}
++		view := statusRunView(slug, run.status, record.CoverageOf(slug, now))
++		view.NoSlot, view.EntryEnded = runTakesNoSlot(entry), entryEnded(entry, onBoard)
+ 		outcome := battenrecipe.LandOutcomeOf(run.status)
+ 		view.PastLand, view.Landed = outcome != battenrecipe.LandOutcomeAhead, outcome == battenrecipe.LandOutcomeLanded
+ 		records, inputs, err := listing.Read(slug)
+@@ -517,32 +502,6 @@ func dobbyRunViews(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *D
+ 	return views, nil
+ }
+ 
+-// lastRepeats returns the folded repeats of the newest entry of history, zero for an empty history.
+-func lastRepeats(history []shedengine.HistoryEntry) int {
+-	if len(history) == 0 {
+-		return 0
+-	}
+-	return history[len(history)-1].Repeats
+-}
+-
+-// newestEntryAt returns when the newest history entry was recorded: its newest folded call, else its own time.
+-// It is zero for an empty history and for a time that does not parse.
+-func newestEntryAt(history []shedengine.HistoryEntry) time.Time {
+-	if len(history) == 0 {
+-		return time.Time{}
+-	}
+-	newest := history[len(history)-1]
+-	at := newest.LastAt
+-	if at == "" {
+-		at = newest.At
+-	}
+-	parsed, err := time.Parse(time.RFC3339, at)
+-	if err != nil {
+-		return time.Time{}
+-	}
+-	return parsed
+-}
+-
+ // keptSince returns when the cancel that kept a run's pair finished, read from the batten record's cancel intent.
+ // It is zero for a run whose pair no cancel kept, and for a finish time that does not parse.
+ func keptSince(reading runfsm.Reading, batten shedengine.Status) time.Time {
+@@ -564,6 +523,32 @@ func runTakesNoSlot(task boardengine.Task) bool {
+ 	return task.Kind == boardengine.KindProject && task.Beam && boardengine.IsRunStatus(task.Status) && !boardengine.RunHolds(task)
+ }
+ 
++// slotPrecheck is what a run's board entry and state alone say about whether it holds a hub slot.
++type slotPrecheck int
++
++const (
++	// slotPrecheckOpen means the entry and state leave the question to the run's owner and its parked judgment.
++	slotPrecheckOpen slotPrecheck = iota
++	// slotPrecheckLeavesOut means the run holds no slot.
++	slotPrecheckLeavesOut
++	// slotPrecheckNeedsDriverLock means the run holds a slot only while its driver lock is held.
++	slotPrecheckNeedsDriverLock
++)
++
++// slotPrecheckOf judges whether a run holds a hub slot from its board entry and status state alone.
++// It reads no lock and no owner.
++// A run whose entry ended or takes no slot holds none, and neither does a cancelled run.
++// A done run holds one only while its driver lock is held.
++func slotPrecheckOf(entry boardengine.Task, onBoard bool, state shedengine.State) slotPrecheck {
++	switch {
++	case entryEnded(entry, onBoard), runTakesNoSlot(entry), state == shedengine.StateCancelled:
++		return slotPrecheckLeavesOut
++	case state == shedengine.StateDone:
++		return slotPrecheckNeedsDriverLock
++	}
++	return slotPrecheckOpen
++}
++
+ // entryEnded reports whether a run's board entry ended:
+ // entry is done, or onBoard is false because the board no longer holds it.
+ func entryEnded(entry boardengine.Task, onBoard bool) bool {
+diff --git a/internal/battencli/dobbyruns_integration_test.go b/internal/battencli/dobbyruns_integration_test.go
+index 397cbd7df..31aeb48f3 100644
+--- a/internal/battencli/dobbyruns_integration_test.go
++++ b/internal/battencli/dobbyruns_integration_test.go
+@@ -58,23 +58,9 @@ func TestDobbyRuns_ReadsTheKeptCancelTheHandOverMarkTheOwnerAndTheBoltHold(t *te
+ 		waiting        bool
+ 		waitDied       bool
+ 		waitProducer   string
++		covered        bool
+ 		pausedSince    string
+ 		pauseHold      bool
+-		holdLiftedAt   string
+-		stoppedAt      string
+-		pauseRefusal   bool
+-	}
+-	// timed is a running status whose newest history entry carries the given time keys.
+-	timed := func(times string) string {
+-		return `{"state":"running","current_producer":"Run-Shed","error":"waits on the child",` +
+-			`"history":[{"producer":"Seed-Child","outcome":"done"},{"producer":"Run-Shed","outcome":"stuck","repeats":2,` + times + `}]}`
+-	}
+-	at := func(hour, minute int) time.Time { return time.Date(2026, 11, 15, hour, minute, 0, 0, time.UTC) }
+-	stamp := func(moment time.Time) string {
+-		if moment.IsZero() {
+-			return ""
+-		}
+-		return moment.UTC().Format(time.RFC3339)
+ 	}
+ 	// told is the history and reason every status carries, with change applied.
+ 	told := func(change reading) reading {
+@@ -86,6 +72,8 @@ func TestDobbyRuns_ReadsTheKeptCancelTheHandOverMarkTheOwnerAndTheBoltHold(t *te
+ 		status   string
+ 		members  string
+ 		markMade bool
++		// livePause writes a live pause entry of the run's own scope with a hold reason into the pause record.
++		livePause bool
+ 		// waitAt, when set, is the row of a wait record batten's driver left in the prime.
+ 		// driverHeld holds that driver's lock.
+ 		waitAt     string
+@@ -93,21 +81,8 @@ func TestDobbyRuns_ReadsTheKeptCancelTheHandOverMarkTheOwnerAndTheBoltHold(t *te
+ 		// pairStatus and pairWaitAt are the status and wait record of the child run in the pair, whose driver lock is held.
+ 		pairStatus string
+ 		pairWaitAt string
+-		// pauses, when set, is the pause record the listing reads.
+-		pauses pauserecord.Record
+-		want   reading
++		want       reading
+ 	}{
+-		{name: "CoveredByAHoldReadsThePauseTimeTheHoldTheLastLiftAndTheNewestFoldedCall",
+-			status: timed(`"at":"2026-11-15T08:00:00Z","last_at":"2026-11-15T08:30:00Z"`),
+-			pauses: pauserecord.Record{
+-				Live:    []pauserecord.Entry{{Scope: "subject", PausedAt: at(9, 0), HoldReason: "waits on review"}},
+-				Resumed: []pauserecord.Entry{{Scope: "subject", PausedAt: at(6, 0), ResumedAt: at(7, 0), HoldReason: "waited once"}},
+-			},
+-			want: told(reading{pausedSince: "2026-11-15T09:00:00Z", pauseHold: true, holdLiftedAt: "2026-11-15T07:00:00Z", stoppedAt: "2026-11-15T08:30:00Z"})},
+-		{name: "NewestEntryWithNoFoldedCallReadsItsOwnTime", status: timed(`"at":"2026-11-15T08:00:00Z"`),
+-			want: told(reading{stoppedAt: "2026-11-15T08:00:00Z"})},
+-		{name: "NewestEntryWhoseTimeDoesNotParseReadsNone", status: timed(`"at":"yesterday"`),
+-			want: told(reading{})},
+ 		{name: "PairWaitRecordUnderItsDriverReadsWaiting", status: running, pairWaitAt: "Finalize",
+ 			want: told(reading{waiting: true, waitProducer: "Finalize"})},
+ 		{name: "PairFailedOnTheNetworkWithNoRecordYetReadsWaiting", status: running,
+@@ -118,22 +93,19 @@ func TestDobbyRuns_ReadsTheKeptCancelTheHandOverMarkTheOwnerAndTheBoltHold(t *te
+ 		{name: "BattenWaitRecordWithNoDriverReadsDied", status: running, waitAt: "Land",
+ 			want: told(reading{waitDied: true, waitProducer: "Land"})},
+ 		{name: "RunningRunWithNoneOfThemReadsNone", status: running, want: told(reading{})},
+-		{name: "FailedOnAPauseRefusalReadsOne", status: `{"state":"failed","current_producer":"Run-Shed",` + history + `,"refusal":"pause"}`,
+-			want: told(reading{pauseRefusal: true})},
+-		{name: "FailedWithNoRefusalReadsNone", status: `{"state":"failed","current_producer":"Run-Shed",` + history + `}`,
+-			want: told(reading{})},
+ 		{name: "CancelledWithKeepAndFinishReadsKeptSinceTheFinish", status: keptCancel,
+ 			want: told(reading{pairKept: true, keptSince: "2026-11-15T09:30:00Z"})},
+ 		{name: "HandedOverRunOwnedByAnotherRegisteredMachineReadsMarkedAndElsewhere", status: running, members: ownedByRegisteredMachine, markMade: true,
+ 			want: told(reading{handOverMarked: true, ownedElsewhere: true})},
+ 		{name: "RunUnderABoltHoldReadsHeld", status: running, members: adoptHold,
+ 			want: told(reading{boltHeld: true})},
++		{name: "RunCoveredByALivePauseWithAHoldReadsCoveredSincePausedWithTheHold", status: running, livePause: true,
++			want: told(reading{covered: true, pausedSince: "2026-11-16T08:00:00Z", pauseHold: true})},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-			hubforge.AddPair(t, h, "subject")
++			h := copyRegistered(t, &subjectHub)
+ 			for path, content := range map[string]string{shedrun.SeedFile(h.Location, "subject"): `{"recipe":"batten","driver":"go"}`, shedrun.StatusFile(h.Location, "subject"): tt.status} {
+ 				if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+ 					t.Fatalf("create %s: %v", filepath.Dir(path), err)
+@@ -182,8 +154,15 @@ func TestDobbyRuns_ReadsTheKeptCancelTheHandOverMarkTheOwnerAndTheBoltHold(t *te
+ 			}
+ 
+ 			pausePath := filepath.Join(t.TempDir(), "pause.json")
+-			if err := state.WriteJSON(pausePath, pausePath+".lock", tt.pauses); err != nil {
+-				t.Fatalf("write the pause record: %v", err)
++			if tt.livePause {
++				pausedAt := time.Date(2026, 11, 16, 8, 0, 0, 0, time.UTC)
++				_, err := pauserecord.Update(pausePath, pausedAt, func(r *pauserecord.Record) error {
++					r.Live = append(r.Live, pauserecord.Entry{Scope: "subject", PausedAt: pausedAt, HoldReason: "waits on review"})
++					return nil
++				})
++				if err != nil {
++					t.Fatalf("write the pause record: %v", err)
++				}
+ 			}
+ 
+ 			views, err := DobbyRuns(h.Location, dobbyengine.Geometry{BoardDir: h.BoardDir()}, NewDobbyParents(h.Location), pausePath, runpusher.StartIfAhead)
+@@ -197,11 +176,13 @@ func TestDobbyRuns_ReadsTheKeptCancelTheHandOverMarkTheOwnerAndTheBoltHold(t *te
+ 			got := reading{pairKept: views[0].PairKept, handOverMarked: views[0].HandOverMarked, ownedElsewhere: views[0].OwnedElsewhere, boltHeld: views[0].BoltHeld,
+ 				historyLen: views[0].HistoryLen, lastRepeats: views[0].LastRepeats, reason: views[0].Error,
+ 				waiting: views[0].Waiting, waitDied: views[0].WaitDied, waitProducer: views[0].WaitProducer,
+-				pausedSince: stamp(views[0].PausedSince), pauseHold: views[0].PauseHold,
+-				holdLiftedAt: stamp(views[0].HoldLiftedAt), stoppedAt: stamp(views[0].StoppedAt), pauseRefusal: views[0].PauseRefusal}
++				covered: views[0].Covered, pauseHold: views[0].PauseHold}
+ 			if !views[0].KeptSince.IsZero() {
+ 				got.keptSince = views[0].KeptSince.UTC().Format(time.RFC3339)
+ 			}
++			if !views[0].PausedSince.IsZero() {
++				got.pausedSince = views[0].PausedSince.UTC().Format(time.RFC3339)
++			}
+ 			if got != tt.want {
+ 				t.Errorf("DobbyRuns() reading = %+v; want %+v", got, tt.want)
+ 			}
+@@ -228,7 +209,7 @@ func TestDobbyRuns_ReadsWhatAParkedRunsSlotRestsOn(t *testing.T) {
+ 		{slug: "ready", parked: true},
+ 		{slug: "working", childDriverHeld: true},
+ 	}
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	h := copyHub(t, hubforge.Shape{Anchor: "."})
+ 	// The board holds the dependency as the entry's current depends_on, which the run's own records do not name.
+ 	writeHubBoard(t, h, `{"version":1,"entries":[`+
+ 		`{"id":0,"slug":"dep","title":"D","kind":"task","labels":["bug"],"status":"draft"},`+
+@@ -317,8 +298,7 @@ func TestDobbyRuns_StartsThePusherOfOnlyAPairThisMachineOwns(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-			hubforge.AddPair(t, h, "subject")
++			h := copyRegistered(t, &subjectHub)
+ 			for path, content := range map[string]string{
+ 				shedrun.SeedFile(h.Location, "subject"):   `{"recipe":"batten","driver":"go"}`,
+ 				shedrun.StatusFile(h.Location, "subject"): `{"state":"running","current_producer":"Run-Shed"}`,
+@@ -376,8 +356,7 @@ func TestDobbyViewReader_DrawsALiveDobbysRunsFromItsListing(t *testing.T) {
+ 
+ 	const entry = `{"id":0,"slug":"subject","title":"S","kind":"task","labels":["bug"],"status":"draft"}`
+ 	const dobbyPID, dobbyTicks = 4242, "ticks-1"
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-	hubforge.AddPair(t, h, "subject")
++	h := copyRegistered(t, &subjectHub)
+ 	for path, content := range map[string]string{
+ 		shedrun.SeedFile(h.Location, "subject"):   `{"recipe":"batten","driver":"go"}`,
+ 		shedrun.StatusFile(h.Location, "subject"): `{"state":"running","current_producer":"Run-Shed"}`,
+diff --git a/internal/battencli/hubslots_integration_test.go b/internal/battencli/hubslots_integration_test.go
+index f3d4e4805..ccfff078c 100644
+--- a/internal/battencli/hubslots_integration_test.go
++++ b/internal/battencli/hubslots_integration_test.go
+@@ -1,4 +1,5 @@
+-// hubslots_integration_test.go pins HubSlots: the hub's cap from the prime's stack and the other dobbies' runs it counts.
++// hubslots_integration_test.go pins HubSlots over a hub with the run's pair:
++// the hub's cap from the prime's stack, the other dobbies' runs it counts, and the parked runs it leaves out.
+ 
+ package battencli
+ 
+@@ -10,7 +11,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+-	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+@@ -23,67 +23,39 @@ func TestHubSlots(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	const ownedByRegisteredMachine = `"prime_owner":"other-machine","machines":{"0123456789abcdef0123456789abcdef":{"name":"other-machine"}},`
++	const draft = `{"id":0,"slug":"subject","title":"S","kind":"task","status":"draft"}`
++	// Every row's run is driven by the prime's dobby and read by the dobby of the beam a-beam.
+ 	tests := []struct {
+ 		name string
+-		// dobby is the slug of the dobby that asks, "" for the prime's; the run's parent is the prime.
+-		dobby string
+-		// entries are the board's entries, members the board's owner keys.
++		// entries are the board's entries.
+ 		entries string
+-		members string
+ 		// primeLayer, when set, is the prime's own beam.yaml.
+ 		primeLayer string
+-		// done puts the run in state done, cancelled in state cancelled with its pair kept, and driverHeld holds its driver lock.
+-		done, cancelled, driverHeld bool
++		// done puts the run in state done, and driverHeld holds its driver lock.
++		done, driverHeld bool
+ 		// parked commits a park mark in the run's pair, and childDriverHeld holds the pair's driver lock.
+ 		parked, childDriverHeld bool
+ 		want                    dobbyengine.HubSlots
+ 	}{
+-		{name: "AParkedRunWithADependencyPendingIsLeftOut", dobby: "a-beam", parked: true, childDriverHeld: true,
++		{name: "AParkedRunWithADependencyPendingIsLeftOut", parked: true, childDriverHeld: true,
+ 			entries: `{"id":0,"slug":"dep","title":"D","kind":"task","status":"draft"},` +
+ 				`{"id":1,"slug":"subject","title":"S","kind":"task","status":"draft","depends_on":["dep"]}`,
+ 			want: dobbyengine.HubSlots{MaxRuns: 8}},
+-		{name: "AParkedRunNothingResumesIsLeftOut", dobby: "a-beam", parked: true,
+-			entries: `{"id":0,"slug":"subject","title":"S","kind":"task","status":"draft"}`,
+-			want:    dobbyengine.HubSlots{MaxRuns: 8}},
+-		{name: "AParkedRunWhoseChildDriverLockIsHeldCounts", dobby: "a-beam", parked: true, childDriverHeld: true,
+-			entries: `{"id":0,"slug":"subject","title":"S","kind":"task","status":"draft"}`,
+-			want:    dobbyengine.HubSlots{MaxRuns: 8, OtherRuns: 1}},
+-		{name: "AnotherDobbysRunCounts", dobby: "a-beam",
+-			entries: `{"id":0,"slug":"subject","title":"S","kind":"task","status":"draft"}`,
+-			want:    dobbyengine.HubSlots{MaxRuns: 8, OtherRuns: 1}},
+-		{name: "TheAskingDobbysOwnRunIsLeftOut", dobby: "",
+-			entries: `{"id":0,"slug":"subject","title":"S","kind":"task","status":"draft"}`,
+-			want:    dobbyengine.HubSlots{MaxRuns: 8}},
+-		{name: "ARunWhoseEntryIsDoneIsLeftOut", dobby: "a-beam",
+-			entries: `{"id":0,"slug":"subject","title":"S","kind":"task","status":"done"}`,
+-			want:    dobbyengine.HubSlots{MaxRuns: 8}},
+-		{name: "ARunWhoseEntryIsGoneIsLeftOut", dobby: "a-beam",
++		{name: "AParkedRunNothingResumesIsLeftOut", parked: true, entries: draft,
+ 			want: dobbyengine.HubSlots{MaxRuns: 8}},
+-		{name: "ARunAnotherMachineOwnsIsLeftOut", dobby: "a-beam", members: ownedByRegisteredMachine,
+-			entries: `{"id":0,"slug":"subject","title":"S","kind":"task","status":"draft"}`,
+-			want:    dobbyengine.HubSlots{MaxRuns: 8}},
+-		{name: "ThePrimesOwnLayerSetsTheCap", dobby: "a-beam", primeLayer: "hub_max_runs: 5\n",
+-			entries: `{"id":0,"slug":"subject","title":"S","kind":"task","status":"draft"}`,
+-			want:    dobbyengine.HubSlots{MaxRuns: 5, OtherRuns: 1}},
+-		{name: "APawlRunWithoutItsLandingHoldIsLeftOut", dobby: "a-beam",
+-			entries: `{"id":0,"slug":"subject","title":"S","kind":"project","beam":true,"status":"running · Beam-Await"}`,
+-			want:    dobbyengine.HubSlots{MaxRuns: 8}},
+-		{name: "ADoneRunWithNoHeldDriverLockIsLeftOut", dobby: "a-beam", done: true,
+-			entries: `{"id":0,"slug":"subject","title":"S","kind":"task","status":"draft"}`,
+-			want:    dobbyengine.HubSlots{MaxRuns: 8}},
+-		{name: "ADoneRunHoldingItsDriverLockCounts", dobby: "a-beam", done: true, driverHeld: true,
+-			entries: `{"id":0,"slug":"subject","title":"S","kind":"task","status":"draft"}`,
+-			want:    dobbyengine.HubSlots{MaxRuns: 8, OtherRuns: 1}},
+-		{name: "ACancelledRunWithItsPairKeptIsLeftOut", dobby: "a-beam", cancelled: true,
+-			entries: `{"id":0,"slug":"subject","title":"S","kind":"task","status":"draft"}`,
+-			want:    dobbyengine.HubSlots{MaxRuns: 8}},
++		{name: "AParkedRunWhoseChildDriverLockIsHeldCounts", parked: true, childDriverHeld: true, entries: draft,
++			want: dobbyengine.HubSlots{MaxRuns: 8, OtherRuns: 1}},
++		{name: "AnotherDobbysRunCounts", entries: draft,
++			want: dobbyengine.HubSlots{MaxRuns: 8, OtherRuns: 1}},
++		{name: "ThePrimesOwnLayerSetsTheCap", primeLayer: "hub_max_runs: 5\n", entries: draft,
++			want: dobbyengine.HubSlots{MaxRuns: 5, OtherRuns: 1}},
++		{name: "ADoneRunHoldingItsDriverLockCounts", done: true, driverHeld: true, entries: draft,
++			want: dobbyengine.HubSlots{MaxRuns: 8, OtherRuns: 1}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-			hubforge.AddPair(t, h, "subject")
++			h := copyRegistered(t, &subjectHub)
+ 			files := map[string]string{
+ 				shedrun.SeedFile(h.Location, "subject"):   `{"recipe":"batten","driver":"go"}`,
+ 				shedrun.StatusFile(h.Location, "subject"): `{"state":"running","current_producer":"Run-Shed"}`,
+@@ -91,10 +63,6 @@ func TestHubSlots(t *testing.T) {
+ 			if tt.done {
+ 				files[shedrun.StatusFile(h.Location, "subject")] = `{"state":"done","current_producer":"Land"}`
+ 			}
+-			if tt.cancelled {
+-				files[shedrun.StatusFile(h.Location, "subject")] = `{"state":"cancelled","current_producer":"Run-Shed",` +
+-					`"cancel":{"remove":false,"finish":{"ended_at":"2026-12-06T09:00:00Z","remove":false}}}`
+-			}
+ 			if tt.primeLayer != "" {
+ 				files[configengine.ConfigFile(h.Location.AnchorPath(), "beam")] = tt.primeLayer
+ 			}
+@@ -106,7 +74,7 @@ func TestHubSlots(t *testing.T) {
+ 					t.Fatalf("write %s: %v", path, err)
+ 				}
+ 			}
+-			writeHubBoard(t, h, `{"version":1,`+tt.members+`"entries":[`+tt.entries+`]}`)
++			writeHubBoard(t, h, `{"version":1,"entries":[`+tt.entries+`]}`)
+ 			pair, err := lymcwd.NamedWorktree(h.Path, "subject")
+ 			if err != nil {
+ 				t.Fatalf("resolve the pair: %v", err)
+@@ -152,7 +120,7 @@ func TestHubSlots(t *testing.T) {
+ 				})
+ 			}
+ 
+-			got, err := HubSlots(h.Location, dobbyengine.Geometry{BoardDir: h.BoardDir(), Slug: tt.dobby}, NewDobbyParents(h.Location))
++			got, err := HubSlots(h.Location, dobbyengine.Geometry{BoardDir: h.BoardDir(), Slug: "a-beam"}, NewDobbyParents(h.Location))
+ 
+ 			if err != nil {
+ 				t.Fatalf("HubSlots() error = %v; want nil", err)
+diff --git a/internal/battencli/hubslots_test.go b/internal/battencli/hubslots_test.go
+new file mode 100644
+index 000000000..d6d0f1a1f
+--- /dev/null
++++ b/internal/battencli/hubslots_test.go
+@@ -0,0 +1,114 @@
++// hubslots_test.go pins which runs hold a hub slot.
++// The precheck from a run's entry and state is a table over values.
++// HubSlots runs over run files and a board in a temp directory, for the leave-outs that need a read and one counted run.
++// A run left out is judged before its records are read, so no repository backs the prime.
++
++package battencli
++
++import (
++	"os"
++	"path/filepath"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestSlotPrecheckOf_JudgesFromTheEntryAndTheState(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	taskWithStatus := func(kind, status string) boardengine.Task {
++		return boardengine.Task{Slug: "subject", Kind: kind, Beam: kind == boardengine.KindProject, Status: &status}
++	}
++	draft := taskWithStatus(boardengine.KindTask, "draft")
++	done := taskWithStatus(boardengine.KindTask, "done")
++	tests := []struct {
++		name    string
++		entry   boardengine.Task
++		onBoard bool
++		state   shedengine.State
++		want    slotPrecheck
++	}{
++		{"ARunningRunOnAnOpenEntryIsOpen", draft, true, shedengine.StateRunning, slotPrecheckOpen},
++		{"ARunWhoseEntryIsDoneLeavesOut", done, true, shedengine.StateRunning, slotPrecheckLeavesOut},
++		{"ARunWhoseEntryIsGoneLeavesOut", boardengine.Task{}, false, shedengine.StateRunning, slotPrecheckLeavesOut},
++		{"APawlRunWithoutItsLandingHoldLeavesOut", taskWithStatus(boardengine.KindProject, "running · Beam-Await"),
++			true, shedengine.StateRunning, slotPrecheckLeavesOut},
++		{"ACancelledRunLeavesOut", draft, true, shedengine.StateCancelled, slotPrecheckLeavesOut},
++		{"ADoneRunNeedsItsDriverLock", draft, true, shedengine.StateDone, slotPrecheckNeedsDriverLock},
++		{"ADoneRunWhoseEntryIsDoneLeavesOut", done, true, shedengine.StateDone, slotPrecheckLeavesOut},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := slotPrecheckOf(tt.entry, tt.onBoard, tt.state); got != tt.want {
++				t.Errorf("slotPrecheckOf(%+v, %v, %v) = %v; want %v", tt.entry, tt.onBoard, tt.state, got, tt.want)
++			}
++		})
++	}
++}
++
++func TestHubSlots_CountsARunThatHoldsASlotAndLeavesOutOneThatHoldsNone(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const ownedByRegisteredMachine = `"prime_owner":"other-machine","machines":{"0123456789abcdef0123456789abcdef":{"name":"other-machine"}},`
++	const draft = `{"id":0,"slug":"subject","title":"S","kind":"task","status":"draft"}`
++	const running = `{"state":"running","current_producer":"Run-Shed"}`
++	tests := []struct {
++		name string
++		// dobby is the slug of the dobby that asks, "" for the prime's; the run's parent is the prime.
++		dobby string
++		// entries are the board's entries, members the board's owner keys.
++		entries string
++		members string
++		status  string
++		// otherRuns is the count of other runs holding a slot the hub reports.
++		otherRuns int
++	}{
++		{name: "ARunThatHoldsASlotCounts", dobby: "a-beam", entries: draft, status: running, otherRuns: 1},
++		{name: "TheAskingDobbysOwnRunIsLeftOut", dobby: "", entries: draft, status: running},
++		{name: "ARunAnotherMachineOwnsIsLeftOut", dobby: "a-beam", members: ownedByRegisteredMachine, entries: draft, status: running},
++		{name: "ADoneRunWithNoHeldDriverLockIsLeftOut", dobby: "a-beam", entries: draft,
++			status: `{"state":"done","current_producer":"Land"}`},
++		{name: "ACancelledRunWithItsPairKeptIsLeftOut", dobby: "a-beam", entries: draft,
++			status: `{"state":"cancelled","current_producer":"Run-Shed","cancel":{"remove":false,"finish":{"ended_at":"2026-12-06T09:00:00Z","remove":false}}}`},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			prime := &lymcwd.Location{HubPath: t.TempDir(), WorktreeName: "main", AnchorRel: "."}
++			writeBoardHub(t, prime, "", `{"version":1,`+tt.members+`"entries":[`+tt.entries+`]}`)
++			for path, content := range map[string]string{
++				configengine.ConfigFile(fabriclayout.BoltDir(prime.HubPath), "beam"): dobbyengine.ConfigTemplate(),
++				shedrun.SeedFile(prime, "subject"):                                   `{"recipe":"batten","driver":"go"}`,
++				shedrun.StatusFile(prime, "subject"):                                 tt.status,
++			} {
++				if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++					t.Fatalf("create %s: %v", filepath.Dir(path), err)
++				}
++				if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++					t.Fatalf("write %s: %v", path, err)
++				}
++			}
++			parents := NewDobbyParents(prime)
++			parents.known["subject"] = ""
++
++			got, err := HubSlots(prime, dobbyengine.Geometry{BoardDir: fabriclayout.BoardDir(prime.HubPath), Slug: tt.dobby}, parents)
++
++			if err != nil {
++				t.Fatalf("HubSlots() error = %v; want nil", err)
++			}
++			if want := (dobbyengine.HubSlots{MaxRuns: 8, OtherRuns: tt.otherRuns}); got != want {
++				t.Errorf("HubSlots() = %+v; want %+v", got, want)
++			}
++		})
++	}
++}
+diff --git a/internal/battencli/hubtemplates_integration_test.go b/internal/battencli/hubtemplates_integration_test.go
+new file mode 100644
+index 000000000..e4561c855
+--- /dev/null
++++ b/internal/battencli/hubtemplates_integration_test.go
+@@ -0,0 +1,68 @@
++// hubtemplates_integration_test.go declares the hub templates that several tests or table rows of this package copy.
++// Each template is built once per test binary, so a test that copies one starts with its pairs made and pushed.
++
++package battencli
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++)
++
++// copyHub returns a copy of shape's template.
++func copyHub(t *testing.T, shape hubforge.Shape) *hubforge.Hub {
++	t.Helper()
++	return hubforge.CopyHub(t, shape)
++}
++
++// copyRegistered returns a copy of registration's template.
++func copyRegistered(t *testing.T, registration *hubforge.Registration) *hubforge.Hub {
++	t.Helper()
++	return hubforge.CopyRegistered(t, registration)
++}
++
++// subjectHub is the prime-anchored hub with the pushed pair "subject", the run the dobby readings list.
++var subjectHub = hubforge.Registration{
++	Key:  "battencli-subject",
++	Base: hubforge.Shape{Anchor: ".", Pairs: []string{"subject"}},
++}
++
++// alphaBetaHub is the prime-anchored hub with the pushed pairs "alpha" and "beta", the runs the catch-up pushes.
++// The serial catch-up and pusher tests share this template:
++// a template a test without t.Parallel copies first is built in the serial phase, which delays every parallel test.
++var alphaBetaHub = hubforge.Registration{
++	Key:  "battencli-alpha-beta",
++	Base: hubforge.Shape{Anchor: ".", Pairs: []string{"alpha", "beta"}},
++}
++
++// taskHub is the prime-anchored hub with the pushed task pair "task1".
++var taskHub = hubforge.Registration{
++	Key:  "battencli-task",
++	Base: hubforge.Shape{Anchor: ".", Pairs: []string{"task1"}},
++}
++
++// taskBenchHub is the prime-anchored hub with the pushed task pair "task1" and its pushed bench pair "task1-b1".
++var taskBenchHub = hubforge.Registration{
++	Key:  "battencli-task-bench",
++	Base: hubforge.Shape{Anchor: ".", Pairs: []string{"task1", "task1-b1"}},
++}
++
++// leftoverHub is the prime-anchored hub with three pushed pairs.
++// A test leaves one of them with neither a board entry nor a run.
++var leftoverHub = hubforge.Registration{
++	Key:  "battencli-leftover",
++	Base: hubforge.Shape{Anchor: ".", Pairs: []string{"on-board", "has-run-directory", "orphan"}},
++}
++
++// gonePairHub is the prime-anchored hub with the pushed pair "gone-pair", whose directories a test then deletes.
++var gonePairHub = hubforge.Registration{
++	Key:  "battencli-gone-pair",
++	Base: hubforge.Shape{Anchor: ".", Pairs: []string{"gone-pair"}},
++}
++
++// pairBranch returns the task branch of slug's pair in h, read from the pair's code worktree.
++func pairBranch(t *testing.T, h *hubforge.Hub, slug string) string {
++	t.Helper()
++	return gitkit.CurrentBranch(t, h.PairCodeWorktree(slug))
++}
+diff --git a/internal/battencli/landpull_integration_test.go b/internal/battencli/landpull_integration_test.go
+index f3f5d939b..01a472caf 100644
+--- a/internal/battencli/landpull_integration_test.go
++++ b/internal/battencli/landpull_integration_test.go
+@@ -46,7 +46,7 @@ func TestLandDeps_PullWithAnOwedLandingPush(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++			h := copyHub(t, hubforge.Shape{Anchor: "."})
+ 			prime := h.PrimeWorktree()
+ 			if tt.unrecordedBelow {
+ 				gitkit.CommitFile(t, prime, "below.txt", "below\n", "unrecorded commit")
+diff --git a/internal/battencli/leftoverpairs_integration_test.go b/internal/battencli/leftoverpairs_integration_test.go
+index 9c8cee8e4..ce9cd0130 100644
+--- a/internal/battencli/leftoverpairs_integration_test.go
++++ b/internal/battencli/leftoverpairs_integration_test.go
+@@ -34,10 +34,7 @@ func TestDobbyOrphans_ListsOnlyAPairNoBoardEntryAndNoRunDirectoryNames(t *testin
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-			for _, slug := range []string{"on-board", "has-run-directory", "orphan"} {
+-				hubforge.AddPair(t, h, slug)
+-			}
++			h := copyRegistered(t, &leftoverHub)
+ 			// Claude Code makes an isolated subagent's worktree on a branch of its own; it is no pair.
+ 			gitkit.Git(t, h.PrimeWorktree(), "worktree", "add", "-b", "worktree-agent-1", filepath.Join(h.PrimeWorktree(), ".claude", "worktrees", "agent-1"))
+ 			writeHubBoard(t, h, `{"version":1,"entries":[{"id":0,"slug":"on-board","title":"B","kind":"task","labels":["bug"],"status":"draft"}]}`)
+@@ -84,7 +81,7 @@ func TestDobbyOrphans_KeepsAReviewPairWhosePullRequestIsOpen(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	h := copyHub(t, hubforge.Shape{Anchor: "."})
+ 	for number, state := range map[int]prreview.State{1: prreview.StateOpen, 2: prreview.StateClosed} {
+ 		slug := prreview.Slug(number)
+ 		hubforge.AddPair(t, h, slug)
+diff --git a/internal/battencli/lifecycle_integration_test.go b/internal/battencli/lifecycle_integration_test.go
+index 9071d2e81..24c608caf 100644
+--- a/internal/battencli/lifecycle_integration_test.go
++++ b/internal/battencli/lifecycle_integration_test.go
+@@ -411,7 +411,7 @@ func TestBattenIntegration_Rows(t *testing.T) {
+ 	for _, group := range groups {
+ 		t.Run(group.name, func(t *testing.T) {
+ 			t.Parallel()
+-			h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++			h := copyHub(t, hubforge.Shape{Anchor: "."})
+ 			for _, step := range group.steps {
+ 				if step.run == nil {
+ 					continue
+@@ -433,7 +433,7 @@ func TestBattenIntegration_CommandRowsIgnoreACommandSetInTheTasksTrackedLayer(t
+ 	if run == nil {
+ 		return
+ 	}
+-	run(t, hubforge.CopyHub(t, hubforge.Shape{Anchor: "."}))
++	run(t, copyHub(t, hubforge.Shape{Anchor: "."}))
+ }
+ 
+ // stepSeedChild_WritesASeedTheChildBootstrapAgreesWith drives Worktree-Create and Seed-Child for real.
+@@ -1209,7 +1209,7 @@ func TestBattenIntegration_CreateRow_IncompletePairRemedyWorksVerbatimOnAPrefixe
+ 	// Seeding a branch prefix into the fabric config changes the hub for every pair created after it.
+ 	t.Parallel()
+ 
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	h := copyHub(t, hubforge.Shape{Anchor: "."})
+ 	hubforge.SeedFabricConfig(t, h, "branch_prefix: r4/\npathspec: \"\"\n")
+ 	slug := "batten-incomplete-prefixed"
+ 	branch := "r4/" + slug
+diff --git a/internal/battencli/notices_integration_test.go b/internal/battencli/notices_integration_test.go
+index c9b75e4b3..29ab9f503 100644
+--- a/internal/battencli/notices_integration_test.go
++++ b/internal/battencli/notices_integration_test.go
+@@ -16,17 +16,14 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// noticeHub returns a hub with a recorded shortname and a marked beam "b" with a member pair "m".
+-// The hub also holds a pair "p" forked from the prime.
++// noticeHub returns a copy of beamTemplate with a recorded shortname:
++// a marked beam "b" with a member pair "m", and a pair "p" forked from the prime.
+ func noticeHub(t *testing.T) *hubforge.Hub {
+ 	t.Helper()
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	h := copyRegistered(t, &beamTemplate)
+ 	if err := fabricengine.WriteShortname(h.BoardDir(), "lx"); err != nil {
+ 		t.Fatalf("record the shortname: %v", err)
+ 	}
+-	hubforge.AddPairWith(t, h, "b", fabricengine.AddOptions{SkipPush: true, Beam: true})
+-	hubforge.AddPairWith(t, h, "m", fabricengine.AddOptions{SkipPush: true, Parent: "b"})
+-	hubforge.AddPairWith(t, h, "p", fabricengine.AddOptions{SkipPush: true})
+ 	return h
+ }
+ 
+diff --git a/internal/battencli/notify_integration_test.go b/internal/battencli/notify_integration_test.go
+index 7a7817dca..5c7404b67 100644
+--- a/internal/battencli/notify_integration_test.go
++++ b/internal/battencli/notify_integration_test.go
+@@ -17,7 +17,7 @@ func TestWire_NotifyWritesNothingWithoutAnOrchStrand(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	h := copyHub(t, hubforge.Shape{Anchor: "."})
+ 	c := wireForHub(t, h, "a-slug", nil)
+ 	orchDir := orchcli.PrimePaths(h.Location).Dir
+ 
+diff --git a/internal/battencli/overview_integration_test.go b/internal/battencli/overview_integration_test.go
+index a7a0ddd7a..9a036e981 100644
+--- a/internal/battencli/overview_integration_test.go
++++ b/internal/battencli/overview_integration_test.go
+@@ -20,7 +20,7 @@ func TestOverviewCmd_RefusesOutsideThePrime(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{hubforge.TemplatePairSlug}})
++	h := copyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{hubforge.TemplatePairSlug}})
+ 	primeName, err := fabricengine.PrimeName(h.Location)
+ 	if err != nil {
+ 		t.Fatalf("prime name: %v", err)
+diff --git a/internal/battencli/owner_integration_test.go b/internal/battencli/owner_integration_test.go
+index 0c6152649..294664e6d 100644
+--- a/internal/battencli/owner_integration_test.go
++++ b/internal/battencli/owner_integration_test.go
+@@ -26,7 +26,7 @@ func TestArmAt_RunOwnedElsewhereWritesNoSeed(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	const slug = "owned-elsewhere"
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	h := copyHub(t, hubforge.Shape{Anchor: "."})
+ 	owners := boardengine.Owners{Prime: "there", Entries: map[string]boardengine.OwnerEntry{slug: {IsTask: true}}}
+ 	fake := &fakeOwners{machine: "here", owners: owners}
+ 	c := &battenCLI{owner: fake.seams()}
+diff --git a/internal/battencli/readopt_integration_test.go b/internal/battencli/readopt_integration_test.go
+index fd9036571..b4548fc01 100644
+--- a/internal/battencli/readopt_integration_test.go
++++ b/internal/battencli/readopt_integration_test.go
+@@ -123,10 +123,9 @@ func TestBattenIntegration_GoneTaskWorktree(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 
+-			h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++			h := copyRegistered(t, &gonePairHub)
+ 			const slug = "gone-pair"
+-			res := hubforge.AddPair(t, h, slug)
+-			taskBranch := res.Branch
++			taskBranch := pairBranch(t, h, slug)
+ 			recordsBranch := fabriclayout.RecordsBranchName(taskBranch)
+ 			recordsRoot, err := fabricengine.RecordsRepoRoot(h.Location)
+ 			if err != nil {
+@@ -174,9 +173,8 @@ func TestBattenIntegration_GoneTaskWorktree(t *testing.T) {
+ 		t.Parallel()
+ 		boardkit.InstallReplay(t)
+ 
+-		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-		const slug = "removed-pair"
+-		hubforge.AddPair(t, h, slug)
++		h := copyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{hubforge.TemplatePairSlug}})
++		const slug = hubforge.TemplatePairSlug
+ 		if _, err := h.Topology.Remove(h.Location, slug, false, true, ""); err != nil {
+ 			t.Fatalf("Remove: %v", err)
+ 		}
+@@ -198,10 +196,9 @@ func TestBattenIntegration_GoneTaskWorktree(t *testing.T) {
+ 		t.Parallel()
+ 		boardkit.InstallReplay(t)
+ 
+-		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-		const slug = "landed-pair"
+-		res := hubforge.AddPair(t, h, slug)
+-		taskBranch := res.Branch
++		h := copyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{hubforge.TemplatePairSlug}})
++		const slug = hubforge.TemplatePairSlug
++		taskBranch := pairBranch(t, h, slug)
+ 		recordsBranch := fabriclayout.RecordsBranchName(taskBranch)
+ 		recordsRoot, err := fabricengine.RecordsRepoRoot(h.Location)
+ 		if err != nil {
+@@ -281,9 +278,8 @@ func TestBattenIntegration_GoneTaskWorktree(t *testing.T) {
+ 	t.Run("AResumeReconcileRetriesATransportFailureAndResumesOnceOriginAnswers", func(t *testing.T) {
+ 		t.Parallel()
+ 
+-		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-		const slug = "retry-pair"
+-		hubforge.AddPair(t, h, slug)
++		h := copyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{hubforge.TemplatePairSlug}})
++		const slug = hubforge.TemplatePairSlug
+ 		repos := []string{h.PrimeWorktree(), h.PrimeRecords()}
+ 		originURLs := make([]string, len(repos))
+ 		for i, repo := range repos {
+@@ -325,9 +321,8 @@ func TestBattenIntegration_GoneTaskWorktree(t *testing.T) {
+ 	t.Run("APrefixSetOverALiveBareSlugPairKeepsItsBranch", func(t *testing.T) {
+ 		t.Parallel()
+ 
+-		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-		const slug = "bare-pair"
+-		hubforge.AddPair(t, h, slug)
++		h := copyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{hubforge.TemplatePairSlug}})
++		const slug = hubforge.TemplatePairSlug
+ 		hubforge.SeedFabricConfig(t, h, "branch_prefix: hanf/\npathspec: \"\"\n")
+ 		seams := hubReadoptSeams(h.Location, fabricengine.ReconcileOptions{})
+ 
+@@ -342,8 +337,7 @@ func TestBattenIntegration_GoneTaskWorktree(t *testing.T) {
+ 	t.Run("TaskWorktreePresentReadsStrayPathsAsAbsent", func(t *testing.T) {
+ 		t.Parallel()
+ 
+-		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-		hubforge.AddPair(t, h, "present-pair")
++		h := copyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{hubforge.TemplatePairSlug}})
+ 		for name, setup := range map[string]func(path string) error{
+ 			"plain-file":      func(path string) error { return os.WriteFile(path, []byte("stray"), 0o644) },
+ 			"empty-directory": func(path string) error { return os.MkdirAll(path, 0o755) },
+@@ -357,18 +351,17 @@ func TestBattenIntegration_GoneTaskWorktree(t *testing.T) {
+ 				t.Errorf("taskWorktreePresent(%q) = %v, %v; want false, nil", name, present, err)
+ 			}
+ 		}
+-		present, err := taskWorktreePresent(h.Location, "present-pair")
++		present, err := taskWorktreePresent(h.Location, hubforge.TemplatePairSlug)
+ 		if err != nil || !present {
+-			t.Errorf("taskWorktreePresent(\"present-pair\") = %v, %v; want true, nil", present, err)
++			t.Errorf("taskWorktreePresent(%q) = %v, %v; want true, nil", hubforge.TemplatePairSlug, present, err)
+ 		}
+ 	})
+ 
+ 	t.Run("TeardownResumeOverAStrayDirectoryJudgesTheLocalBoard", func(t *testing.T) {
+ 		t.Parallel()
+ 
+-		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-		const slug = "stray-pair"
+-		hubforge.AddPair(t, h, slug)
++		h := copyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{hubforge.TemplatePairSlug}})
++		const slug = hubforge.TemplatePairSlug
+ 		removePairDirectories(t, h, slug)
+ 		if err := plantIgnoredOutput(fabricengine.WorktreePath(h.Location, slug)); err != nil {
+ 			t.Fatalf("plant the stray directory: %v", err)
+diff --git a/internal/battencli/runviewstatus.go b/internal/battencli/runviewstatus.go
+new file mode 100644
+index 000000000..b5853c7c2
+--- /dev/null
++++ b/internal/battencli/runviewstatus.go
+@@ -0,0 +1,60 @@
++// runviewstatus.go derives the part of a run's dobby view that its batten status and its pause coverage alone decide.
++
++package battencli
++
++import (
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++)
++
++// statusRunView returns the view of the run slug as far as its batten status and its pause coverage decide it.
++// The status gives its state, row, history length, the newest entry's folded repeats and time, and its reason.
++// It also tells whether a pause refusal failed the run.
++// The coverage gives whether a pause covers or holds the run, since when, and when its last hold lifted.
++// Every field that needs the run's records, board entry, locks or pair is left unset.
++func statusRunView(slug string, status shedengine.Status, coverage pauserecord.Coverage) dobbyengine.RunView {
++	return dobbyengine.RunView{
++		Slug:         slug,
++		State:        string(status.State),
++		Producer:     status.CurrentProducer,
++		HistoryLen:   len(status.History),
++		LastRepeats:  lastRepeats(status.History),
++		Error:        status.Error,
++		Covered:      coverage.Covered,
++		PausedSince:  coverage.Entry.PausedAt,
++		PauseHold:    coverage.HoldReason != "",
++		HoldLiftedAt: coverage.HoldLiftedAt,
++		StoppedAt:    newestEntryAt(status.History),
++		PauseRefusal: shedengine.RefusalKind(status.Refusal) == shedengine.RefusalPause,
++		Held:         coverage.Held,
++	}
++}
++
++// lastRepeats returns the folded repeats of the newest entry of history, zero for an empty history.
++func lastRepeats(history []shedengine.HistoryEntry) int {
++	if len(history) == 0 {
++		return 0
++	}
++	return history[len(history)-1].Repeats
++}
++
++// newestEntryAt returns when the newest history entry was recorded: its newest folded call, else its own time.
++// It is zero for an empty history and for a time that does not parse.
++func newestEntryAt(history []shedengine.HistoryEntry) time.Time {
++	if len(history) == 0 {
++		return time.Time{}
++	}
++	newest := history[len(history)-1]
++	at := newest.LastAt
++	if at == "" {
++		at = newest.At
++	}
++	parsed, err := time.Parse(time.RFC3339, at)
++	if err != nil {
++		return time.Time{}
++	}
++	return parsed
++}
+diff --git a/internal/battencli/runviewstatus_test.go b/internal/battencli/runviewstatus_test.go
+new file mode 100644
+index 000000000..d16b56463
+--- /dev/null
++++ b/internal/battencli/runviewstatus_test.go
+@@ -0,0 +1,74 @@
++// runviewstatus_test.go pins what a run's dobby view reads from its batten status and its pause coverage alone.
++
++package battencli
++
++import (
++	"testing"
++	"time"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestStatusRunView(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const history = `"error":"waits on the child","history":[{"producer":"Seed-Child","outcome":"done"},{"producer":"Run-Shed","outcome":"stuck","repeats":2}]`
++	// timed is a running status whose newest history entry carries the given time keys.
++	timed := func(times string) string {
++		return `{"state":"running","current_producer":"Run-Shed","error":"waits on the child",` +
++			`"history":[{"producer":"Seed-Child","outcome":"done"},{"producer":"Run-Shed","outcome":"stuck","repeats":2,` + times + `}]}`
++	}
++	at := func(hour, minute int) time.Time { return time.Date(2026, 11, 15, hour, minute, 0, 0, time.UTC) }
++	now := at(12, 0)
++	// told is the view every status of these rows carries, with change applied.
++	told := func(state string, change dobbyengine.RunView) dobbyengine.RunView {
++		change.Slug, change.State, change.Producer = "subject", state, "Run-Shed"
++		change.HistoryLen, change.LastRepeats, change.Error = 2, 2, "waits on the child"
++		return change
++	}
++	tests := []struct {
++		name   string
++		status string
++		pauses pauserecord.Record
++		want   dobbyengine.RunView
++	}{
++		{name: "CoveredByAHoldReadsThePauseTimeTheHoldTheLastLiftAndTheNewestFoldedCall",
++			status: timed(`"at":"2026-11-15T08:00:00Z","last_at":"2026-11-15T08:30:00Z"`),
++			pauses: pauserecord.Record{
++				Live:    []pauserecord.Entry{{Scope: "subject", PausedAt: at(9, 0), HoldReason: "waits on review"}},
++				Resumed: []pauserecord.Entry{{Scope: "subject", PausedAt: at(6, 0), ResumedAt: at(7, 0), HoldReason: "waited once"}},
++			},
++			want: told("running", dobbyengine.RunView{Covered: true, PausedSince: at(9, 0), PauseHold: true, HoldLiftedAt: at(7, 0), StoppedAt: at(8, 30)})},
++		{name: "NewestEntryWithNoFoldedCallReadsItsOwnTime", status: timed(`"at":"2026-11-15T08:00:00Z"`),
++			want: told("running", dobbyengine.RunView{StoppedAt: at(8, 0)})},
++		{name: "NewestEntryWhoseTimeDoesNotParseReadsNone", status: timed(`"at":"yesterday"`),
++			want: told("running", dobbyengine.RunView{})},
++		{name: "FailedOnAPauseRefusalReadsOne", status: `{"state":"failed","current_producer":"Run-Shed",` + history + `,"refusal":"pause"}`,
++			want: told("failed", dobbyengine.RunView{PauseRefusal: true})},
++		{name: "FailedWithNoRefusalReadsNone", status: `{"state":"failed","current_producer":"Run-Shed",` + history + `}`,
++			want: told("failed", dobbyengine.RunView{})},
++		{name: "AnEmptyHistoryReadsNoRepeatsAndNoStop", status: `{"state":"running","current_producer":"Plan"}`,
++			want: dobbyengine.RunView{Slug: "subject", State: "running", Producer: "Plan"}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			status, err := shedengine.ParseStatusTolerant([]byte(tt.status))
++			if err != nil {
++				t.Fatalf("ParseStatusTolerant(%s) error = %v; want nil", tt.status, err)
++			}
++
++			got := statusRunView("subject", status, tt.pauses.CoverageOf("subject", now))
++
++			if diff := cmp.Diff(tt.want, got); diff != "" {
++				t.Errorf("statusRunView() mismatch (-want +got):\n%s", diff)
++			}
++		})
++	}
++}
+diff --git a/internal/battencli/startguard_integration_test.go b/internal/battencli/startguard_integration_test.go
+index 8f2b594da..f826c438f 100644
+--- a/internal/battencli/startguard_integration_test.go
++++ b/internal/battencli/startguard_integration_test.go
+@@ -62,7 +62,7 @@ func TestArmAt_StartGuardRefusesBeforeAnyWrite(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	const slug = "guarded-task"
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	h := copyHub(t, hubforge.Shape{Anchor: "."})
+ 	// The pair is added first: a pair forks only from a clean source.
+ 	hubforge.AddPairWith(t, h, "own-beam", fabricengine.AddOptions{SkipPush: true, Beam: true})
+ 	readme := filepath.Join(h.PrimeWorktree(), "README")
+@@ -159,7 +159,7 @@ func TestArmAt_ArrasEntryWithNoStoredRecordRefusesBeforeAnyWrite(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	const slug = "arras-task"
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	h := copyHub(t, hubforge.Shape{Anchor: "."})
+ 	cfg, err := boardengine.LoadConfig(configengine.Dirs{Board: h.BoardDir()}, "board")
+ 	if err != nil {
+ 		t.Fatalf("load board config: %v", err)
+@@ -202,7 +202,7 @@ func TestArmAt_ActRuleSetsAParkAsideOnlyUnderResumeParked(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	const slug = "parked-task"
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	h := copyHub(t, hubforge.Shape{Anchor: "."})
+ 	hubforge.AddPair(t, h, slug)
+ 	task, err := lymcwd.ResolveWorktree(h.PairCodeWorktree(slug))
+ 	if err != nil {
+diff --git a/internal/battencli/teardownpush_integration_test.go b/internal/battencli/teardownpush_integration_test.go
+index 1129ffaa1..1d886cf82 100644
+--- a/internal/battencli/teardownpush_integration_test.go
++++ b/internal/battencli/teardownpush_integration_test.go
+@@ -17,7 +17,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/battenshed"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+-	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/pushledger"
+ 	"github.com/Knatte18/loomyard/internal/runpusher"
+@@ -33,8 +32,7 @@ func TestTeardownPushSeams_PushesOffLetTheRowFinishWithoutTouchingThePair(t *tes
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-	hubforge.AddPair(t, h, "task1")
++	h := copyRegistered(t, &taskHub)
+ 
+ 	tests := []struct {
+ 		name    string
+@@ -110,9 +108,7 @@ func TestWiredTeardown_RemovesTheBenchPairsBeforeTheTaskPair(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 
+-			h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-			hubforge.AddPair(t, h, task)
+-			hubforge.AddPair(t, h, bench)
++			h := copyRegistered(t, &taskBenchHub)
+ 			if tt.refuseBench {
+ 				gitkit.CommitFile(t, h.PairCodeWorktree(bench), "local.txt", "local\n", "a commit origin lacks")
+ 				hook := filepath.Join(h.CodeBare, "hooks", "pre-receive")
+@@ -153,8 +149,7 @@ func TestTeardownPushSeams_PushWakesThePairsPusher(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-	hubforge.AddPair(t, h, "task1")
++	h := copyRegistered(t, &taskHub)
+ 	var asked []runpusher.Target
+ 	start := func(target runpusher.Target) (bool, error) {
+ 		asked = append(asked, target)
+@@ -194,8 +189,8 @@ func TestTeardownPushSeams_PushWakesThePairsPusher(t *testing.T) {
+ func TestWiredStartPusher_StartsThePrimesPusherAndAStandingPairs(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-	hubforge.AddPair(t, h, "task1")
++	// The serial catch-up tests share this template, so this serial test builds none of its own.
++	h := copyRegistered(t, &alphaBetaHub)
+ 	prime := h.Location
+ 
+ 	tests := []struct {
+@@ -203,7 +198,7 @@ func TestWiredStartPusher_StartsThePrimesPusherAndAStandingPairs(t *testing.T) {
+ 		slug string
+ 		want []string
+ 	}{
+-		{"PairStandsStartsThePrimesAndThePairs", "task1", []string{prime.WorktreeName + "/", "task1/task1"}},
++		{"PairStandsStartsThePrimesAndThePairs", "alpha", []string{prime.WorktreeName + "/", "alpha/alpha"}},
+ 		{"PairAbsentStartsThePrimesAlone", "ghost", []string{prime.WorktreeName + "/"}},
+ 	}
+ 	for _, tt := range tests {
