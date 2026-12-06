@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:27:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:27:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T16 ts-scenario-splits
+
+- 12-06 14:27 board-write by ly:orch: changed T16 ts-scenario-splits: body
+- 12-06 14:07 board-write by ly:orch: changed T16 ts-scenario-splits: released, status draft → none
+- 12-06 14:06 board-write by ly:orch: created T16 ts-scenario-splits (task)
 
 ## T15 ts-configsync
 
@@ -110,11 +116,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:07 board-write by ly:orch: changed T17 gate-call-fixed-cost: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: changed T17 gate-call-fixed-cost: depends_on
 - 12-06 14:06 board-write by ly:orch: created T17 gate-call-fixed-cost (task)
-
-## T16 ts-scenario-splits
-
-- 12-06 14:07 board-write by ly:orch: changed T16 ts-scenario-splits: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T16 ts-scenario-splits (task)
 
 ## P3 test-speed
 
