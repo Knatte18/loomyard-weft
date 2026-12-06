@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:55:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:56:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-core
+
+- 12-06 15:56 settle by ly:orch: decision add: D1 dobby acceptance test lives in beamcli; autonomyengine module test at tier0, because The hand-off is wired in beamcli's unexported hubDobbyDepsStarting, and dobbyengine cannot import autonomyengine.; It spawns nothing, and PATTERN-test-speed puts a test at the lowest tier that fits.
+- 12-06 15:35 run-start by ly:DOBBY: started the run's first pass
+- 12-06 15:35 board-write by ly:orch: changed T4 autonomy-core: released, status draft → none
 
 ## ts-reed
 
@@ -123,11 +129,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T9 autonomy-orch-prompt
 
 - 12-06 15:35 board-write by ly:orch: changed T9 autonomy-orch-prompt: released, status draft → none
-
-## autonomy-core
-
-- 12-06 15:35 run-start by ly:DOBBY: started the run's first pass
-- 12-06 15:35 board-write by ly:orch: changed T4 autonomy-core: released, status draft → none
 
 ## T6 autonomy-answerer
 
