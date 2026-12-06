@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:27:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:29:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R2 septim-farm-trial
+
+- 12-06 15:29 board-write by ly:orch: removed R2 septim-farm-trial
+- 12-05 17:06 board-write by ly:orch: changed R2 septim-farm-trial: body, brief, because operator 2026-12-05: option 1, Tailscale on Neve and septim, Neve on a hotspot instead of OSL46
 
 ## gate-call-fixed-cost
 
@@ -678,7 +683,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:55 board-write by ly:orch: changed T15 farm-ssh-without-root: profile none → solid, because wide farm change; after the tasks carrying farm and gate
 - 12-05 16:55 board-write by ly:orch: changed T15 farm-ssh-without-root: depends_on, handle E1 → T15, kind note → task, status none → draft
 - 12-05 16:55 board-write by ly:orch: changed E1 farm-ssh-without-root: body, because operator decision 2026-12-05: the farm must not need a root login from the hub
-- 12-05 15:28 board-write by ly:orch: created E1 farm-ssh-without-root (note)
 
 ## E13 area-enabled-swi-ruling-e9c548
 
@@ -1009,10 +1013,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:09 board-write by ly:orch: changed T13 orch-exit-stops-or-relaunches: profile none → solid
 - 12-05 16:09 board-write by ly:orch: changed T13 orch-exit-stops-or-relaunches: handle F3 → T13, kind note → task, status none → draft
 - 12-05 16:09 board-write by ly:orch: changed F3 orch-exit-stops-or-relaunches: body
-
-## R2 septim-farm-trial
-
-- 12-05 17:06 board-write by ly:orch: changed R2 septim-farm-trial: body, brief, because operator 2026-12-05: option 1, Tailscale on Neve and septim, Neve on a hotspot instead of OSL46
 
 ## area-window-placement-off
 
