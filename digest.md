@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T18:06:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T18:06:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 darn-write-no-test-tier
+
+- 12-06 18:06 board-write by ly:orch: changed T4 darn-write-no-test-tier: handle B1 → T4, kind note → task, status none → draft
 
 ## autonomy-core
 
