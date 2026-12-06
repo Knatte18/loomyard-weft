@@ -186,6 +186,18 @@ The instruction never names a step the item's row does not give the orch.
 Rationale: per-item instruction text replaces the role file without the orch reading any level.
 The relay keeps the asker's trust chain intact: the reply comes from lym's program, and its instruction names whose answer it quotes.
 
+### Added after Discussion (parent, 2026-12-06): D1 dobby acceptance test lives in beamcli
+
+Decision: The D1 dobby acceptance test runs as a case of internal/beamcli#TestHubDobbyDeps_RunMailsCarryTheRunsAutonomy, not in internal/dobbyengine.
+
+Rationale: The hand-off is wired in beamcli's unexported hubDobbyDepsStarting, and dobbyengine cannot import autonomyengine.
+
+### Added after Discussion (parent, 2026-12-06): autonomyengine module test at tier0
+
+Decision: The internal/autonomyengine module test runs at tier0, not tier1.
+
+Rationale: It spawns nothing, and PATTERN-test-speed puts a test at the lowest tier that fits.
+
 ## Constraints
 
 - `PATTERN-autonomy-table`: every new row lives in `internal/stopclass`, and every site asks `stopclass.Decide`, the reroute in `internal/orchroute` included.
