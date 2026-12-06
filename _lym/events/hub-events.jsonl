@@ -2210,3 +2210,4 @@
 {"time":"2026-12-06T15:23:20.205895633Z","id":"5ba85a1d4d41220f","machine":"neve","actor":"ly:orch","handle":"T3","slug":"ts-remeasure","kind":"board-write","what":"changed T3 ts-remeasure: depends_on","why":""}
 {"time":"2026-12-06T15:23:22.072402718Z","id":"94238576ed295553","machine":"neve","actor":"ly:orch","handle":"T3","slug":"ts-remeasure","kind":"board-write","what":"changed T3 ts-remeasure: released, status draft → none","why":""}
 {"time":"2026-12-06T15:24:25.465225265Z","id":"7717dcedd0de9905","machine":"neve","actor":"ly:DOBBY","slug":"autonomy-module","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-06T15:24:42.05363867Z","id":"5ec4e600fedb4be7","machine":"neve","actor":"operator","kind":"board-write","what":"changed T3 ts-remeasure: depends_on; removed T12 ts-boardengine","why":""}

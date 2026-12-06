@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:24:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:24:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## autonomy-module
@@ -1079,6 +1079,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-06 15:24 board-write by operator: changed T3 ts-remeasure: depends_on; removed T12 ts-boardengine
 - 12-06 15:17 board-write by operator: changed F1 typescript-support: depends_on; changed F2 python-farm-roundtrip-test: depends_on; changed T17 gate-call-fixed-cost: depends_on; removed T5 python-farm; removed T10 ts-battencli
 - 12-06 15:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `orch-resume-carryover`, `ts-beamcli-ruling-8ce21e`, `ts-battencli-ruling-294d31`; notes gone: none, because Each note falls in its own package group (shuttleengine/orchcli, beamcli, battencli) and none is marked due, so no group reaches two notes or a due note; all three wait for a later line. E1 and E2 read as arbiter rulings for runs that are still going; the orch may want to check they belong in triage at all.
 - 12-06 14:34 board-write by operator: changed T17 gate-call-fixed-cost: depends_on; removed T3 area-session-daemon-domain
