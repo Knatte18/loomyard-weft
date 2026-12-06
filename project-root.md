@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Entry measuring the gate's own cost cannot take its after figures in-run** | [`gate-cost-post-landing-measure`](design-gate-cost-post-landing-measure.md) | darn · light | Code-Bouncer | neve | `B [2]` | 2m<br>2m | gate, stencil |
+| T9 | **Entry measuring the gate's own cost cannot take its after figures in-run** | [`gate-cost-post-landing-measure`](design-gate-cost-post-landing-measure.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 3m<br>2m | gate, stencil |
 
 ## Research (2)
 
@@ -27,7 +27,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Decision for python-real-pytest: Accept the gap — the farm round-trip test lands unrun in its committed form, inside the orch's 4-run cap, with the summary's Verification section saying so; no fixer work.** | [`python-real-pyte-ruling-cfc173`](design-python-real-pyte-ruling-cfc173.md) |  | 3m<br>3m |  |
+| E1 |  | **Decision for python-real-pytest: Accept the gap — the farm round-trip test lands unrun in its committed form, inside the orch's 4-run cap, with the summary's Verification section saying so; no fixer work.** | [`python-real-pyte-ruling-cfc173`](design-python-real-pyte-ruling-cfc173.md) |  | 4m<br>4m |  |
 
 ## Features (1)
 
