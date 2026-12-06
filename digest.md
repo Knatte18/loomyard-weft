@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T11:19:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T11:21:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-time-remeasure
+
+- 12-06 11:21 run-start by ly:DOBBY: started the run's first pass
+- 12-06 10:29 board-write by ly:orch: changed T4 test-time-remeasure: body
+- 12-06 10:28 board-write by ly:orch: changed T4 test-time-remeasure: released, status draft → none
+- 12-06 10:28 board-write by ly:orch: created T4 test-time-remeasure (task)
 
 ## area-web-hook-log
 
@@ -179,12 +186,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 09:42 board-write by ly:orch: changed T12 heddle-md-entry-once: depends_on
 - 12-06 09:42 board-write by ly:orch: changed T12 heddle-md-entry-once: released, status draft → none
 - 12-06 09:42 board-write by ly:orch: created T12 heddle-md-entry-once (task)
-
-## T4 test-time-remeasure
-
-- 12-06 10:29 board-write by ly:orch: changed T4 test-time-remeasure: body
-- 12-06 10:28 board-write by ly:orch: changed T4 test-time-remeasure: released, status draft → none
-- 12-06 10:28 board-write by ly:orch: created T4 test-time-remeasure (task)
 
 ## area-session-folders
 

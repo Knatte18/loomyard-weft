@@ -1988,3 +1988,4 @@
 {"time":"2026-12-06T11:18:59.106740077Z","id":"b0031f8ebc0f4e7a","machine":"neve","actor":"ly:orch","handle":"R1","slug":"codex-web-hook-probe","kind":"board-write","what":"created R1 codex-web-hook-probe (note)","why":""}
 {"time":"2026-12-06T11:19:01.497629561Z","id":"0dba4d01fabf965c","machine":"neve","actor":"ly:orch","handle":"R1","slug":"codex-web-hook-probe","kind":"board-write","what":"changed R1 codex-web-hook-probe: depends_on","why":""}
 {"time":"2026-12-06T11:19:02.172408025Z","id":"7a611fd997fab331","machine":"neve","actor":"ly:orch","slug":"area-web-hook-log","kind":"settle","what":"resume","why":""}
+{"time":"2026-12-06T11:21:20.463989594Z","id":"eb1f48d933a11005","machine":"neve","actor":"ly:DOBBY","slug":"test-time-remeasure","kind":"run-start","what":"started the run's first pass","why":""}
