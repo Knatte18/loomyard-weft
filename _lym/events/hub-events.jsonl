@@ -1896,3 +1896,4 @@
 {"time":"2026-12-06T09:19:16.811926636Z","id":"9caff57b07ce3254","machine":"neve","actor":"ly:orch","handle":"E1","slug":"account-reading-self-taken","kind":"board-write","what":"created E1 account-reading-self-taken (note)","why":""}
 {"time":"2026-12-06T09:28:28.337161593Z","id":"0e0aff2ee82b7c3a","machine":"neve","actor":"ly:DOBBY","slug":"area-relay-daemon-start","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-06T09:28:29.182004984Z","id":"eea57fd09a4871aa","machine":"neve","actor":"ly:DOBBY","slug":"orch-role-cut-further","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-06T09:29:00.801960515Z","id":"ad376d4ebc698aa7","machine":"neve","actor":"operator","kind":"board-write","what":"changed T8 area-relay-daemon-start: depends_on; changed T16 orch-role-cut-further: depends_on; removed T7 orch-restart-reread-owed","why":""}

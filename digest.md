@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T09:28:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T09:29:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## orch-role-cut-further
@@ -1258,6 +1258,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-06 09:29 board-write by operator: changed T8 area-relay-daemon-start: depends_on; changed T16 orch-role-cut-further: depends_on; removed T7 orch-restart-reread-owed
 - 12-06 09:15 settle by ly:triage: the triage agent settled its line: tasks made: `area-session-fol-ruling-36c58f` (`area-session-fol-ruling-36c58f`, `area-session-fol-ruling-e6dba8`, `area-session-fol-ruling-0648bf`); notes skipped: none; notes waiting: `area-session-daemon-domain`; notes gone: none, because The three area-session-folders rulings (E1, E3, E4) are doc changes in one area, so I merged them into one draft darn task, profile solid. E2 is a design idea of its own, alone in its group and not due, so it waits for a later line.
 - 12-06 09:07 board-write by operator: changed T18 python-farm-toolchain: depends_on; removed T4 farm-dotnet-shm-skip
 - 12-06 09:04 settle by ly:triage: the triage agent settled its line: tasks made: `go-kind-literal-reach` (`go-kind-literal-reach`, `language-literal-ruling-939346`); notes skipped: none; notes waiting: `area-session-daemon-domain`; notes gone: none, because E1 and E3 are one group (E3 is the ruling that deferred E1's work), so I merged them into draft darn task go-kind-literal-reach, profile solid, kept in project python. E2 is a group of one, new and not due, so it waits for a later line.
