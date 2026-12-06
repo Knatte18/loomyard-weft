@@ -1,6 +1,6 @@
 # HEDDLE.md shows an entry that reaches several files once, naming each file
 
-`heddle-md-entry-once` · Task · enhancement, heddle · running · Code-Burler-Review
+`heddle-md-entry-once` · Task · enhancement, heddle · running · Code-Burler-Fix
 
 ## Seen (operator, 2026-12-06)
 
