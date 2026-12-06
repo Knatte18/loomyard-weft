@@ -1,0 +1,18 @@
+{
+  "slug": "autonomy-core",
+  "handle": "T4",
+  "title": "Autonomy module core: dispatch, run-post reroute, mail to the orch and reply relay",
+  "recipe": "arras",
+  "parent_branch": "main",
+  "landing_commit": "035f9901d12ed0682283c526289c19fb6b2f1c4a",
+  "landing_time": "2026-12-06T18:01:09Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
