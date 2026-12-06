@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T19:46:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T19:46:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 arbiter-rulings-ruling-58a2e6
+
+- 12-06 19:46 board-write by ly:orch: removed E2 arbiter-rulings-ruling-58a2e6
+- 12-06 19:06 board-write by ly:triage: changed E2 arbiter-rulings-ruling-58a2e6: triage_skip, because E2 is a ruling record stating the code stays; triage skip rule for a note not for now.
+- 12-06 18:41 board-write by operator: created E2 arbiter-rulings-ruling-58a2e6 (note)
 
 ## ts-gatecli-farm
 
@@ -49,11 +55,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: depends_on
 - 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: body
 - 12-06 15:35 board-write by ly:orch: changed T5 autonomy-executors: released, status draft → none
-
-## E2 arbiter-rulings-ruling-58a2e6
-
-- 12-06 19:06 board-write by ly:triage: changed E2 arbiter-rulings-ruling-58a2e6: triage_skip, because E2 is a ruling record stating the code stays; triage skip rule for a note not for now.
-- 12-06 18:41 board-write by operator: created E2 arbiter-rulings-ruling-58a2e6 (note)
 
 ## E1 python-glyph-chain-test
 
@@ -683,8 +684,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 20:08 board-write by ly:orch: changed T14 language-literal-sweep: body, labels, title
 - 12-05 19:51 board-write by ly:orch: changed T14 language-literal-sweep: depends_on
 - 12-05 19:47 board-write by ly:orch: changed T14 language-literal-sweep: released, status draft → none
-- 12-05 19:46 board-write by ly:orch: changed T14 language-literal-sweep: depends_on, handle E3 → T14, kind note → task, status none → draft
-- 12-05 19:46 board-write by ly:orch: changed E3 language-literal-sweep: profile none → solid
 
 ## area-relay-daemon-start
 
@@ -934,7 +933,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 20:07 landing by ly:DOBBY: csharp-seeds-by-plan-kind: landed as 7e73b20f1481
 - 12-05 19:47 run-start by ly:DOBBY: started the run's first pass
 - 12-05 19:47 board-write by ly:orch: changed T13 csharp-seeds-by-plan-kind: released, status draft → none
-- 12-05 19:46 board-write by ly:orch: changed T13 csharp-seeds-by-plan-kind: handle E4 → T13, kind note → task, status none → draft
 
 ## orch-can-park
 
