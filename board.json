@@ -308,7 +308,7 @@
       "isolated": false,
       "brief": "Second half of ts-gatecli: non-farm decisions to I/O-free tier0 rows, corrupt-token refusals back",
       "body": "## What was seen\n\nThe `ts-gatecli` run moved only the farm decisions of `internal/gatecli` into I/O-free code (`internal/farmcore`).\nIts review left two findings open, accepted at the review's budget:\n\n- The non-farm integration files `scopes_integration_test.go`, `test_integration_test.go` and `detachfront_integration_test.go`\n  still drive their decisions through live hubs, so the package misses its targets of 20 s at tier1 and 30 s at tier2.\n- `TestFarmListenAuthenticatesTheFarm` no longer drives the two corrupt-token listen refusals, a truncated token and a non-hex one,\n  so no test reaches `runFarmListen`'s classification into `farmcore.TokenInvalid` and its refusal.\n\n## Work\n\n- Move the decisions those three files drive through live hubs into code that does no I/O, test them as tier0 rows,\n  and keep a few broad tests over a shared rig for what only a live rig shows.\n- Put back the corrupt-token loop in `TestFarmListenAuthenticatesTheFarm`: for `\"11\"` and a 64-character non-hex token,\n  write it to the token path and assert the \"holds no farm token\" refusal.\n- Measure on the final commit with `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./internal/gatecli -- -count=1 -v`,\n  two runs per tier, against the base.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-06T18:27:54Z",
       "revised": "2026-12-06T18:27:54Z",
       "released": "2026-12-06T18:27:59Z",

@@ -1,6 +1,6 @@
 # Fast tests for the non-farm decisions of internal/gatecli
 
-`ts-gatecli-nonfarm` · Task · enhancement, gate, testkit · running · Code-Burler-Review
+`ts-gatecli-nonfarm` · Task · enhancement, gate, testkit · running · Code-Burler-Fix
 
 ## What was seen
 
