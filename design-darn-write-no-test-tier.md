@@ -1,6 +1,6 @@
 # Writer prompt allows one gate test run, but a hub with no declared test tier runs nothing and the prompt gives no fallback
 
-`darn-write-no-test-tier` · Task · bug, gate, stencil · starting · Worktree-Create
+`darn-write-no-test-tier` · Task · bug, gate, stencil · running · Darn-Write
 
 Imported from [issue #411](https://github.com/Knatte18/loomyard/issues/411).
 
