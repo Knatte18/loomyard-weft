@@ -1,18 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T18:46:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T18:58:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## ts-gatecli-nonfarm
-
-- 12-06 18:45 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6358 to ly:ts-gatecli-nonfarm:darn, because the orch answered the forward of the question
-- 12-06 18:44 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-06 18:34 run-start by ly:DOBBY: started the run's first pass
-- 12-06 18:27 board-write by ly:orch: changed T2 ts-gatecli-nonfarm: released, status draft → none
-- 12-06 18:27 board-write by ly:orch: created T2 ts-gatecli-nonfarm (task)
 
 ## arbiter-rulings-off-board
 
+- 12-06 18:58 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-06 18:41 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 18:41 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 18:41 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F12 (decision, LOW): the narrow reading stands — the operator decision's 'no Decision for <slug>: note is filed by anyone' covers closed-scope calls; the pre-record Decision-for note route (orch-role.md:249, read by darn-template-write.md:50 and loom-template-discussion.md:59) stays, since no decision record exists then. No fixer work; round 1 holds no BLOCKING finding and no red live gate; the fixer fixed F1-F11 and F13-F16 with green package gates.
@@ -21,6 +14,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:45 board-write by ly:orch: changed T1 arbiter-rulings-off-board: released, status draft → none
 - 12-06 15:45 board-write by ly:orch: changed T1 arbiter-rulings-off-board: depends_on
 - 12-06 15:45 board-write by ly:orch: created T1 arbiter-rulings-off-board (task)
+
+## ts-gatecli-nonfarm
+
+- 12-06 18:45 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6358 to ly:ts-gatecli-nonfarm:darn, because the orch answered the forward of the question
+- 12-06 18:44 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-06 18:34 run-start by ly:DOBBY: started the run's first pass
+- 12-06 18:27 board-write by ly:orch: changed T2 ts-gatecli-nonfarm: released, status draft → none
+- 12-06 18:27 board-write by ly:orch: created T2 ts-gatecli-nonfarm (task)
 
 ## E2 arbiter-rulings-ruling-58a2e6
 
@@ -977,7 +978,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## triage-agent-dobby
 
 - 12-05 19:50 landing by ly:DOBBY: triage-agent-dobby: landed as bca1e64bf34a
-- 12-05 18:57 run-start by ly:DOBBY: started the run's first pass
 
 ## E5 language-table-p-ruling-ec18bf
 
@@ -1039,10 +1039,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 19:04 landing by ly:DOBBY: language-table-farm: landed as 83bdab2c191a
 
-## triage-strand-guard
-
-- 12-05 18:57 landing by ly:DOBBY: triage-strand-guard: landed as 45541eb6a845
-
 ## Events with no entry
 
 - 12-06 18:46 settle by ly:AUTONOMY: dropped ly:ts-gatecli-nonfarm:darn's reply #6362, because its forward has no entry in the relay record
@@ -1097,5 +1093,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:45 board-write by operator: changed T17 python-red-first: depends_on; changed T21 python-plan-glyphs: depends_on; changed T9 arras-remove: depends_on; changed E3 language-literal-sweep: depends_on; changed E4 csharp-seeds-by-plan-kind: depends_on; removed T27 language-table-plan
 - 12-05 19:27 board-write by operator: changed T15 farm-ssh-without-root: depends_on; removed T2 farmserve-update-grant-flake; removed T3 glossary-trim
 - 12-05 19:04 board-write by operator: changed T27 language-table-plan: depends_on; changed T15 farm-ssh-without-root: depends_on; changed T2 farmserve-update-grant-flake: depends_on; removed T26 language-table-farm
-- 12-05 18:57 board-write by operator: changed T6 triage-agent-dobby: depends_on; removed T5 triage-strand-guard
 
