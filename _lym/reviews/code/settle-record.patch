@@ -1,0 +1,904 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index cf4f6b091..333372383 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -450,7 +450,7 @@ and leaves the rest of the report as it was.
+ - [fabric-engine-redesign-2026-12](speed/fabric-engine-redesign-2026-12.md) — fabric's lines, the engine's tests and time, and the git processes of each verb call before and after the engine redesign, against their targets.
+   Outcome: open; both line targets and the 40 percent cut in git processes were missed, and nothing has yet acted on them.
+ - [test-time-remeasure-2026-12-06](speed/test-time-remeasure-2026-12-06/report.md) — test and wall time of every package's tier0, tier1 and tier2 tests with their test and builder counts, the gate's fixed cost by step, why folding gatecli's and loomcli's tests showed no gain, and the packages worth a rewrite.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: open; `internal/beamcli`'s tier1 serial phase was cut by running its slowest serial tests in parallel and folding tests that each built a hub into subtests over shared rigs, but its tier1 total moved within the spread of a shared host and the full rewrite the study proposes is not built; the other ranked packages are not yet acted on.
+ 
+ ## survey — ideas from outside projects
+ 
+diff --git a/docs/research/speed/test-time-remeasure-2026-12-06/report.md b/docs/research/speed/test-time-remeasure-2026-12-06/report.md
+index e0798a10b..e3ebd6f1b 100644
+--- a/docs/research/speed/test-time-remeasure-2026-12-06/report.md
++++ b/docs/research/speed/test-time-remeasure-2026-12-06/report.md
+@@ -6,7 +6,8 @@ commit: 9a0861673
+ by: test-time-remeasure, darn writer on claude-opus-5-5
+ status: open
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  open; `internal/beamcli`'s tier1 serial phase was cut by running its slowest serial tests in parallel and folding tests that each built a hub into subtests over shared rigs,
++  but its tier1 total moved within the spread of a shared host and the full rewrite the study proposes is not built; the other ranked packages are not yet acted on.
+ ```
+ 
+ Where tier0, tier1 and tier2 time goes in every package under `internal/`, `cmd/` and `tools/` that holds tests,
+diff --git a/internal/beamcli/autonomytoggle.go b/internal/beamcli/autonomytoggle.go
+index a1c1e4e4a..435098b8a 100644
+--- a/internal/beamcli/autonomytoggle.go
++++ b/internal/beamcli/autonomytoggle.go
+@@ -102,7 +102,12 @@ prints, so the bar and the lym log are the only places the outcome shows.`,
+ 				return nil
+ 			}
+ 			var message string
+-			next, worktree, err := stepAutonomy(selfexec.LymBinary)
++			var next dobbyengine.AutonomyLevel
++			var worktree string
++			dir, err := lymcwd.Getwd()
++			if err == nil {
++				next, worktree, err = stepAutonomy(dir, selfexec.LymBinary, nil)
++			}
+ 			if err != nil {
+ 				logger.Warn("beam: a click on the autonomy toggle failed", "err", err)
+ 				message = "lym: " + err.Error()
+@@ -122,19 +127,15 @@ prints, so the bar and the lym log are the only places the outcome shows.`,
+ 	return cmd
+ }
+ 
+-// stepAutonomy sets the autonomy level of the orch whose worktree holds the working directory to the next level.
++// stepAutonomy sets the autonomy level of the orch whose worktree holds dir to the next level.
+ // It writes through a `config beam --set` child of the binary lymBinary resolves, run in the worktree's anchor.
+-// It waits for that child to end.
++// The child gets env as its environment, or this process's when env is nil, and the step waits for it to end.
+ // A per-worktree lock spans the read and the write, so each of two quick clicks takes its own step.
+ // It returns the level it set and the worktree's name.
+ // A failed write is an error naming the child's first line of output and the way forward.
+ // So is a write whose level cannot be read back.
+ // So is a write the orch does not read because a local override of the key wins over it.
+-func stepAutonomy(lymBinary func() (string, error)) (next dobbyengine.AutonomyLevel, worktree string, err error) {
+-	dir, err := lymcwd.Getwd()
+-	if err != nil {
+-		return "", "", err
+-	}
++func stepAutonomy(dir string, lymBinary func() (string, error), env []string) (next dobbyengine.AutonomyLevel, worktree string, err error) {
+ 	location, err := lymcwd.ResolveWorktree(dir)
+ 	if err != nil {
+ 		return "", "", fmt.Errorf("beam: %s is no lym worktree: %w; way forward: click the autonomy toggle on the bar of the prime's or a beam's session", dir, err)
+@@ -157,6 +158,7 @@ func stepAutonomy(lymBinary func() (string, error)) (next dobbyengine.AutonomyLe
+ 	setting := beamsetting.AutonomyKey + "=" + string(next)
+ 	command := exec.Command(exe, "config", beamsetting.Module, "--set", setting, "--why", autonomyStepWhy)
+ 	command.Dir = location.AnchorPath()
++	command.Env = env
+ 	logger.Info("beam: setting the autonomy level for the autonomy toggle", "exe", exe, "args", command.Args[1:], "dir", command.Dir)
+ 	combined, err := command.CombinedOutput()
+ 	logger.Info("beam: the autonomy level write ended", "output", string(combined), "err", err)
+diff --git a/internal/beamcli/autonomytoggle_integration_test.go b/internal/beamcli/autonomytoggle_integration_test.go
+index a3e67e62b..f71f0bd7b 100644
+--- a/internal/beamcli/autonomytoggle_integration_test.go
++++ b/internal/beamcli/autonomytoggle_integration_test.go
+@@ -3,6 +3,7 @@
+ package beamcli
+ 
+ import (
++	"os"
+ 	"os/exec"
+ 	"strings"
+ 	"testing"
+@@ -20,14 +21,13 @@ import (
+ // TestStepAutonomy_WritesTheLevelOfTheBeamItRunsIn pins the write behind a click on the autonomy toggle.
+ // From a beam's anchor each step sets the beam's next level, where the level read looks, and leaves the prime's alone.
+ // A local override that wins over the write makes the step an error naming the way forward.
+-// It changes the process working directory and environment, so it does not run in parallel.
+ func TestStepAutonomy_WritesTheLevelOfTheBeamItRunsIn(t *testing.T) {
+ 	tiergate.Require(t, 1)
++	t.Parallel()
+ 
+ 	// The config writes of the child binary would otherwise start detached pushers that outlive the test:
+ 	// the write's own pusher, and the board's pusher its event record's commit starts.
+-	t.Setenv("FABRIC_SKIP_PUSH", "1")
+-	t.Setenv("BOARD_SKIP_GIT", "1")
++	env := append(os.Environ(), "FABRIC_SKIP_PUSH=1", "BOARD_SKIP_GIT=1")
+ 	boardkit.InstallReplay(t)
+ 	lym := lymbin.Build(t)
+ 	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+@@ -40,11 +40,10 @@ func TestStepAutonomy_WritesTheLevelOfTheBeamItRunsIn(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatalf("resolve the beam: %v", err)
+ 	}
+-	t.Chdir(beam.AnchorPath())
+ 	lymBinary := func() (string, error) { return lym, nil }
+ 
+ 	for _, want := range []dobbyengine.AutonomyLevel{dobbyengine.AutonomyHalts, dobbyengine.AutonomyFull} {
+-		next, worktree, err := stepAutonomy(lymBinary)
++		next, worktree, err := stepAutonomy(beam.AnchorPath(), lymBinary, env)
+ 		if err != nil || next != want || worktree != "b" {
+ 			t.Fatalf("stepAutonomy() = %q, %q, %v; want %q, \"b\", nil", next, worktree, err, want)
+ 		}
+@@ -58,10 +57,11 @@ func TestStepAutonomy_WritesTheLevelOfTheBeamItRunsIn(t *testing.T) {
+ 
+ 	override := exec.Command(lym, "config", "beam", "--layer", "local", "--set", "autonomy="+string(dobbyengine.AutonomyHalts))
+ 	override.Dir = beam.AnchorPath()
++	override.Env = env
+ 	if out, err := override.CombinedOutput(); err != nil {
+ 		t.Fatalf("set the local override: %v\n%s", err, out)
+ 	}
+-	_, _, err = stepAutonomy(lymBinary)
++	_, _, err = stepAutonomy(beam.AnchorPath(), lymBinary, env)
+ 	const wayForward = "lym config beam --layer local --unset autonomy"
+ 	if err == nil || !strings.Contains(err.Error(), wayForward) {
+ 		t.Errorf("stepAutonomy() under a local override = %v; want an error naming %q", err, wayForward)
+diff --git a/internal/beamcli/dobbydeps_integration_test.go b/internal/beamcli/dobbydeps_integration_test.go
+index b9069d8d3..648caffa8 100644
+--- a/internal/beamcli/dobbydeps_integration_test.go
++++ b/internal/beamcli/dobbydeps_integration_test.go
+@@ -721,7 +721,11 @@ func landingHub(t *testing.T) (*hubforge.Hub, dobbyengine.Deps) {
+ 	return h, deps
+ }
+ 
+-func TestHubDobbyDeps_LandsOnlyAFlaggedBeam(t *testing.T) {
++// TestHubDobbyDeps_LandingSeamsOverOneRig drives the seams of a beam's dobby and the land verbs over one landing rig.
++// The subtests share the rig and run in order:
++// the first needs a beam not yet flagged ready,
++// and the landing-record and land-notice subtests need no landing record and no worktree-layer setting before them.
++func TestHubDobbyDeps_LandingSeamsOverOneRig(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+@@ -730,128 +734,174 @@ func TestHubDobbyDeps_LandsOnlyAFlaggedBeam(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatalf("resolve the beam worktree: %v", err)
+ 	}
+-	requestPath := hubgeom.PawlPaths(beam).LandRequest
+ 
+-	reading, err := deps.CanLand()
+-	if err != nil || reading.Passes {
+-		t.Fatalf("CanLand() = %+v, %v for an unflagged beam; want a reading that does not pass", reading, err)
+-	}
+-	err = deps.Land()
+-	if err == nil || !strings.Contains(err.Error(), "lym beam ready b") {
+-		t.Fatalf("Land() = %v for an unflagged beam; want a refusal naming `lym beam ready b`", err)
+-	}
+-	if _, statErr := os.Stat(requestPath); !errors.Is(statErr, fs.ErrNotExist) {
+-		t.Errorf("land request after a refused Land: stat = %v; want none written", statErr)
+-	}
++	t.Run("LandsOnlyAFlaggedBeam", func(t *testing.T) {
++		requestPath := hubgeom.PawlPaths(beam).LandRequest
+ 
+-	// The fixture's beam is not at a judged Beam-Await, so the record is written below `markReady`'s judgment.
+-	if _, err := hubLandDeps(h.Location).MarkReady("b", pawlengine.ReadyRecord{Slug: "b", SetAt: time.Now().UTC()}); err != nil {
+-		t.Fatalf("MarkReady(b) = %v; want nil", err)
+-	}
+-	reading, err = deps.CanLand()
+-	if err != nil || !reading.Passes || reading.ParentOwner != "" {
+-		t.Fatalf("CanLand() = %+v, %v for a flagged beam; want a passing reading with no foreign parent owner", reading, err)
+-	}
+-	if err := deps.Land(); err != nil {
+-		t.Fatalf("Land() = %v for a flagged beam; want nil", err)
+-	}
+-	if _, statErr := os.Stat(requestPath); statErr != nil {
+-		t.Errorf("land request after Land: stat = %v; want the request `lym beam land` writes", statErr)
+-	}
+-}
++		reading, err := deps.CanLand()
++		if err != nil || reading.Passes {
++			t.Fatalf("CanLand() = %+v, %v for an unflagged beam; want a reading that does not pass", reading, err)
++		}
++		err = deps.Land()
++		if err == nil || !strings.Contains(err.Error(), "lym beam ready b") {
++			t.Fatalf("Land() = %v for an unflagged beam; want a refusal naming `lym beam ready b`", err)
++		}
++		if _, statErr := os.Stat(requestPath); !errors.Is(statErr, fs.ErrNotExist) {
++			t.Errorf("land request after a refused Land: stat = %v; want none written", statErr)
++		}
+ 
+-func TestHubLandDeps_MarkReadyCommitsAnUncommittedFlaggedRecord(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
++		// The fixture's beam is not at a judged Beam-Await, so the record is written below `markReady`'s judgment.
++		if _, err := hubLandDeps(h.Location).MarkReady("b", pawlengine.ReadyRecord{Slug: "b", SetAt: time.Now().UTC()}); err != nil {
++			t.Fatalf("MarkReady(b) = %v; want nil", err)
++		}
++		reading, err = deps.CanLand()
++		if err != nil || !reading.Passes || reading.ParentOwner != "" {
++			t.Fatalf("CanLand() = %+v, %v for a flagged beam; want a passing reading with no foreign parent owner", reading, err)
++		}
++		if err := deps.Land(); err != nil {
++			t.Fatalf("Land() = %v for a flagged beam; want nil", err)
++		}
++		if _, statErr := os.Stat(requestPath); statErr != nil {
++			t.Errorf("land request after Land: stat = %v; want the request `lym beam land` writes", statErr)
++		}
++	})
+ 
+-	h, _ := landingHub(t)
+-	beam, err := lymcwd.ResolveWorktree(fabricengine.WorktreePath(h.Location, "b"))
+-	if err != nil {
+-		t.Fatalf("resolve the beam worktree: %v", err)
+-	}
+-	path, lockPath := loomengine.BeamReadyPath(beam), loomengine.BeamReadyLockPath(beam)
+-	flaggedAt := time.Date(2026, 3, 1, 9, 30, 0, 0, time.UTC)
+-	if err := pawlengine.WriteReady(path, lockPath, pawlengine.ReadyRecord{Slug: "b", SetAt: flaggedAt}); err != nil {
+-		t.Fatalf("write the ready record: %v", err)
+-	}
++	t.Run("MarkReadyCommitsAnUncommittedFlaggedRecord", func(t *testing.T) {
++		path, lockPath := loomengine.BeamReadyPath(beam), loomengine.BeamReadyLockPath(beam)
++		flaggedAt := time.Date(2026, 3, 1, 9, 30, 0, 0, time.UTC)
++		if err := pawlengine.WriteReady(path, lockPath, pawlengine.ReadyRecord{Slug: "b", SetAt: flaggedAt}); err != nil {
++			t.Fatalf("write the ready record: %v", err)
++		}
+ 
+-	result, err := markReady(hubLandDeps(h.Location), "b")
+-	if err != nil || result["already"] != true {
+-		t.Fatalf("markReady(b) = %v, %v for a flagged beam; want already true", result, err)
+-	}
++		result, err := markReady(hubLandDeps(h.Location), "b")
++		if err != nil || result["already"] != true {
++			t.Fatalf("markReady(b) = %v, %v for a flagged beam; want already true", result, err)
++		}
+ 
+-	dirty, err := exec.Command("git", "-C", filepath.Dir(path), "status", "--porcelain", "--", ".").CombinedOutput()
+-	if err != nil {
+-		t.Fatalf("git status of the ready record: %v: %s", err, dirty)
+-	}
+-	if len(strings.TrimSpace(string(dirty))) != 0 {
+-		t.Errorf("git status of the ready record = %q; want it committed", dirty)
+-	}
+-	record, found, err := state.ReadJSON[pawlengine.ReadyRecord](path, lockPath)
+-	if err != nil || !found || !record.SetAt.Equal(flaggedAt) {
+-		t.Errorf("ready record = %+v, %v, %v; want the original, not rewritten", record, found, err)
+-	}
+-}
++		dirty, err := exec.Command("git", "-C", filepath.Dir(path), "status", "--porcelain", "--", ".").CombinedOutput()
++		if err != nil {
++			t.Fatalf("git status of the ready record: %v: %s", err, dirty)
++		}
++		if len(strings.TrimSpace(string(dirty))) != 0 {
++			t.Errorf("git status of the ready record = %q; want it committed", dirty)
++		}
++		record, found, err := state.ReadJSON[pawlengine.ReadyRecord](path, lockPath)
++		if err != nil || !found || !record.SetAt.Equal(flaggedAt) {
++			t.Errorf("ready record = %+v, %v, %v; want the original, not rewritten", record, found, err)
++		}
++	})
+ 
+-func TestHubLandDeps_FileTaskReleasesTheTaskAndCodeReviewCapsReadTheHubConfig(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
++	t.Run("FileTaskReleasesTheTaskAndCodeReviewCapsReadTheHubConfig", func(t *testing.T) {
++		deps := hubLandDeps(h.Location)
++		// Distinct values for the code perch, so a read of another perch or of another config source fails the caps assertion.
++		loomPath := filepath.Join(h.Location.AnchorPath(), lymdirs.LymDirName, "config", "loom.yaml")
++		if err := os.MkdirAll(filepath.Dir(loomPath), 0o755); err != nil {
++			t.Fatalf("create the anchor config directory: %v", err)
++		}
++		if err := os.WriteFile(loomPath, []byte("code: {max_bounces: 7, hard_max_bounces: 9}\n"), 0o644); err != nil {
++			t.Fatalf("write the anchor loom.yaml: %v", err)
++		}
++		if err := os.WriteFile(filepath.Join(filepath.Dir(loomPath), "motif.yaml"), []byte(loomengine.MotifConfigTemplate()), 0o644); err != nil {
++			t.Fatalf("write the anchor motif.yaml: %v", err)
++		}
+ 
+-	h, _ := landingHub(t)
+-	deps := hubLandDeps(h.Location)
+-	// Distinct values for the code perch, so a read of another perch or of another config source fails the caps assertion.
+-	loomPath := filepath.Join(h.Location.AnchorPath(), lymdirs.LymDirName, "config", "loom.yaml")
+-	if err := os.MkdirAll(filepath.Dir(loomPath), 0o755); err != nil {
+-		t.Fatalf("create the anchor config directory: %v", err)
+-	}
+-	if err := os.WriteFile(loomPath, []byte("code: {max_bounces: 7, hard_max_bounces: 9}\n"), 0o644); err != nil {
+-		t.Fatalf("write the anchor loom.yaml: %v", err)
+-	}
+-	if err := os.WriteFile(filepath.Join(filepath.Dir(loomPath), "motif.yaml"), []byte(loomengine.MotifConfigTemplate()), 0o644); err != nil {
+-		t.Fatalf("write the anchor motif.yaml: %v", err)
+-	}
++		err := deps.FileTask(map[string]any{"slug": "b-merge-in", "title": "Merge main into the beam b", "kind": boardengine.KindTask, "project": "b", "recipe": "darn", "labels": []string{"bug"}})
++		if err != nil {
++			t.Fatalf("FileTask(b-merge-in) = %v; want nil", err)
++		}
+ 
+-	err := deps.FileTask(map[string]any{"slug": "b-merge-in", "title": "Merge main into the beam b", "kind": boardengine.KindTask, "project": "b", "recipe": "darn", "labels": []string{"bug"}})
+-	if err != nil {
+-		t.Fatalf("FileTask(b-merge-in) = %v; want nil", err)
+-	}
++		tasks, err := deps.Tasks()
++		if err != nil {
++			t.Fatalf("Tasks() = %v; want nil", err)
++		}
++		var filed *boardengine.Task
++		for i := range tasks {
++			if tasks[i].Slug == "b-merge-in" {
++				filed = &tasks[i]
++			}
++		}
++		if filed == nil {
++			t.Fatalf("Tasks() = %v; want the filed task b-merge-in", tasks)
++		}
++		if filed.Status != nil {
++			t.Errorf("b-merge-in status = %q; want it released (nil), not draft", *filed.Status)
++		}
+ 
+-	tasks, err := deps.Tasks()
+-	if err != nil {
+-		t.Fatalf("Tasks() = %v; want nil", err)
+-	}
+-	var filed *boardengine.Task
+-	for i := range tasks {
+-		if tasks[i].Slug == "b-merge-in" {
+-			filed = &tasks[i]
++		caps, err := deps.CodeReviewCaps()
++		if err != nil {
++			t.Fatalf("CodeReviewCaps() = %v; want nil", err)
++		}
++		if caps.Soft != 7 || caps.Hard != 9 {
++			t.Errorf("CodeReviewCaps() = %+v; want soft 7 and hard 9, the code perch's caps", caps)
+ 		}
+-	}
+-	if filed == nil {
+-		t.Fatalf("Tasks() = %v; want the filed task b-merge-in", tasks)
+-	}
+-	if filed.Status != nil {
+-		t.Errorf("b-merge-in status = %q; want it released (nil), not draft", *filed.Status)
+-	}
+ 
+-	caps, err := deps.CodeReviewCaps()
+-	if err != nil {
+-		t.Fatalf("CodeReviewCaps() = %v; want nil", err)
+-	}
+-	if caps.Soft != 7 || caps.Hard != 9 {
+-		t.Errorf("CodeReviewCaps() = %+v; want soft 7 and hard 9, the code perch's caps", caps)
+-	}
++		// A hub base still holding old keys under a stale stamp is moved before the strict load.
++		// The hard cap sits beside the soft one, since the template's run-wide hard cap is below 7.
++		stale := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++		gitkit.CommitFile(t, stale.BoardDir(), configengine.ConfigFileRel("loom"), "code_max_bounces: 7\ncode_hard_max_bounces: 9\n", "fixture: old loom keys")
++		caps, err = hubLandDeps(stale.Location).CodeReviewCaps()
++		if err != nil {
++			t.Fatalf("CodeReviewCaps() over old keys = %v; want nil", err)
++		}
++		if caps.Soft != 7 || caps.Hard != 9 {
++			t.Errorf("CodeReviewCaps() over old keys = %+v; want soft 7 and hard 9", caps)
++		}
++	})
+ 
+-	// A hub base still holding old keys under a stale stamp is moved before the strict load.
+-	// The hard cap sits beside the soft one, since the template's run-wide hard cap is below 7.
+-	stale, _ := landingHub(t)
+-	gitkit.CommitFile(t, stale.BoardDir(), configengine.ConfigFileRel("loom"), "code_max_bounces: 7\ncode_hard_max_bounces: 9\n", "fixture: old loom keys")
+-	caps, err = hubLandDeps(stale.Location).CodeReviewCaps()
+-	if err != nil {
+-		t.Fatalf("CodeReviewCaps() over old keys = %v; want nil", err)
+-	}
+-	if caps.Soft != 7 || caps.Hard != 9 {
+-		t.Errorf("CodeReviewCaps() over old keys = %+v; want soft 7 and hard 9", caps)
+-	}
++	t.Run("PullRequestRecordedReadsTheBeamLandingRecord", func(t *testing.T) {
++		path, lockPath := loomengine.BeamLandingPath(beam), loomengine.BeamLandingLockPath(beam)
++		for _, dir := range []string{filepath.Dir(path), filepath.Dir(lockPath)} {
++			if err := os.MkdirAll(dir, 0o755); err != nil {
++				t.Fatalf("create %s: %v", dir, err)
++			}
++		}
++
++		if recorded, err := deps.PullRequestRecorded(); recorded || err != nil {
++			t.Errorf("PullRequestRecorded() with no landing record = %v, %v; want false, nil", recorded, err)
++		}
++
++		if err := pawlengine.UpdateLanding(path, lockPath, "b", func(*pawlengine.LandingRecord) error { return nil }); err != nil {
++			t.Fatalf("write a landing record with no pull request: %v", err)
++		}
++		if recorded, err := deps.PullRequestRecorded(); recorded || err != nil {
++			t.Errorf("PullRequestRecorded() with a record holding no pull request = %v, %v; want false, nil", recorded, err)
++		}
++
++		err := pawlengine.UpdateLanding(path, lockPath, "b", func(record *pawlengine.LandingRecord) error {
++			record.PullRequest = &pawlengine.LandingPullRequest{Number: 7, URL: "https://example.test/pull/7", PushedHead: "abc"}
++			return nil
++		})
++		if err != nil {
++			t.Fatalf("write a landing record holding a pull request: %v", err)
++		}
++		if recorded, err := deps.PullRequestRecorded(); !recorded || err != nil {
++			t.Errorf("PullRequestRecorded() with a record holding a pull request = %v, %v; want true, nil", recorded, err)
++		}
++	})
++
++	t.Run("LandNoticeReadsTheRunsWorktreeLayer", func(t *testing.T) {
++		if on, err := deps.LandNotice("b"); on || err != nil {
++			t.Fatalf("LandNotice(b) with no layer setting it = %v, %v; want false, nil", on, err)
++		}
++		if level, err := deps.RunWatch.Level("b"); level != "stops" || err != nil {
++			t.Fatalf("RunWatch.Level(b) with no layer setting it = %q, %v; want stops, nil", level, err)
++		}
++
++		if got, err := deps.GateHolds.TaskWorktree("b"); got != beam.WorktreePath() || err != nil {
++			t.Errorf("GateHolds.TaskWorktree(b) = %q, %v; want %q, nil", got, err, beam.WorktreePath())
++		}
++
++		set := []yamlengine.KV{{Key: dobbyengine.LandNoticeKey, Value: "on"}, {Key: dobbyengine.RunWatchKey, Value: "rows"}}
++		if _, err := configengine.Set(fabricengine.ConfigDirs(beam), dobbyengine.ConfigSpec(), configengine.LayerWorktree, set); err != nil {
++			t.Fatalf("set the beam worktree's settings: %v", err)
++		}
++		if on, err := deps.LandNotice("b"); !on || err != nil {
++			t.Errorf("LandNotice(b) with its worktree's beam.yaml setting on = %v, %v; want true, nil", on, err)
++		}
++		if level, err := deps.RunWatch.Level("b"); level != "rows" || err != nil {
++			t.Errorf("RunWatch.Level(b) with its worktree's beam.yaml setting rows = %q, %v; want rows, nil", level, err)
++		}
++	})
+ }
+ 
+ // A dobby's wiring reconciles a hub whose build stamp is stale before it builds its dependencies.
+@@ -859,7 +909,8 @@ func TestWireDobby_StaleStampReconcilesTheHubBase(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	h, _ := landingHub(t)
++	boardkit.InstallReplay(t)
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+ 	gitkit.CommitFile(t, h.BoardDir(), configengine.ConfigFileRel("loom"), "code_max_bounces: 2\n", "fixture: old loom key")
+ 	geom, err := hubgeom.DobbyGeometry(h.Location, h.Location.WorktreeName)
+ 	if err != nil {
+@@ -879,45 +930,6 @@ func TestWireDobby_StaleStampReconcilesTheHubBase(t *testing.T) {
+ 	}
+ }
+ 
+-func TestHubDobbyDeps_PullRequestRecordedReadsTheBeamLandingRecord(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-
+-	h, deps := landingHub(t)
+-	beam, err := lymcwd.ResolveWorktree(fabricengine.WorktreePath(h.Location, "b"))
+-	if err != nil {
+-		t.Fatalf("resolve the beam worktree: %v", err)
+-	}
+-	path, lockPath := loomengine.BeamLandingPath(beam), loomengine.BeamLandingLockPath(beam)
+-	for _, dir := range []string{filepath.Dir(path), filepath.Dir(lockPath)} {
+-		if err := os.MkdirAll(dir, 0o755); err != nil {
+-			t.Fatalf("create %s: %v", dir, err)
+-		}
+-	}
+-
+-	if recorded, err := deps.PullRequestRecorded(); recorded || err != nil {
+-		t.Errorf("PullRequestRecorded() with no landing record = %v, %v; want false, nil", recorded, err)
+-	}
+-
+-	if err := pawlengine.UpdateLanding(path, lockPath, "b", func(*pawlengine.LandingRecord) error { return nil }); err != nil {
+-		t.Fatalf("write a landing record with no pull request: %v", err)
+-	}
+-	if recorded, err := deps.PullRequestRecorded(); recorded || err != nil {
+-		t.Errorf("PullRequestRecorded() with a record holding no pull request = %v, %v; want false, nil", recorded, err)
+-	}
+-
+-	err = pawlengine.UpdateLanding(path, lockPath, "b", func(record *pawlengine.LandingRecord) error {
+-		record.PullRequest = &pawlengine.LandingPullRequest{Number: 7, URL: "https://example.test/pull/7", PushedHead: "abc"}
+-		return nil
+-	})
+-	if err != nil {
+-		t.Fatalf("write a landing record holding a pull request: %v", err)
+-	}
+-	if recorded, err := deps.PullRequestRecorded(); !recorded || err != nil {
+-		t.Errorf("PullRequestRecorded() with a record holding a pull request = %v, %v; want true, nil", recorded, err)
+-	}
+-}
+-
+ func TestDobbyGateHolders(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -987,6 +999,7 @@ func TestDobbyGateHolders(t *testing.T) {
+ 
+ // TestHubDobbyDeps_RunSettingsReadTheBoardOncePerTick pins how long the run settings seams keep a board reading.
+ // They keep it until the next tick starts.
++// It rewrites the whole board and reads settings no other landing test has set, so it has a rig of its own.
+ func TestHubDobbyDeps_RunSettingsReadTheBoardOncePerTick(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -1021,36 +1034,3 @@ func TestHubDobbyDeps_RunSettingsReadTheBoardOncePerTick(t *testing.T) {
+ 		t.Errorf("RunWatch.Level(b) in the next tick = %q, %v; want rows, nil", level, err)
+ 	}
+ }
+-
+-func TestHubDobbyDeps_LandNoticeReadsTheRunsWorktreeLayer(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-
+-	h, deps := landingHub(t)
+-	beam, err := lymcwd.ResolveWorktree(fabricengine.WorktreePath(h.Location, "b"))
+-	if err != nil {
+-		t.Fatalf("resolve the beam worktree: %v", err)
+-	}
+-
+-	if on, err := deps.LandNotice("b"); on || err != nil {
+-		t.Fatalf("LandNotice(b) with no layer setting it = %v, %v; want false, nil", on, err)
+-	}
+-	if level, err := deps.RunWatch.Level("b"); level != "stops" || err != nil {
+-		t.Fatalf("RunWatch.Level(b) with no layer setting it = %q, %v; want stops, nil", level, err)
+-	}
+-
+-	if got, err := deps.GateHolds.TaskWorktree("b"); got != beam.WorktreePath() || err != nil {
+-		t.Errorf("GateHolds.TaskWorktree(b) = %q, %v; want %q, nil", got, err, beam.WorktreePath())
+-	}
+-
+-	set := []yamlengine.KV{{Key: dobbyengine.LandNoticeKey, Value: "on"}, {Key: dobbyengine.RunWatchKey, Value: "rows"}}
+-	if _, err := configengine.Set(fabricengine.ConfigDirs(beam), dobbyengine.ConfigSpec(), configengine.LayerWorktree, set); err != nil {
+-		t.Fatalf("set the beam worktree's settings: %v", err)
+-	}
+-	if on, err := deps.LandNotice("b"); !on || err != nil {
+-		t.Errorf("LandNotice(b) with its worktree's beam.yaml setting on = %v, %v; want true, nil", on, err)
+-	}
+-	if level, err := deps.RunWatch.Level("b"); level != "rows" || err != nil {
+-		t.Errorf("RunWatch.Level(b) with its worktree's beam.yaml setting rows = %q, %v; want rows, nil", level, err)
+-	}
+-}
+diff --git a/internal/beamcli/dobbyintake_integration_test.go b/internal/beamcli/dobbyintake_integration_test.go
+index 03094f718..bf004b2c9 100644
+--- a/internal/beamcli/dobbyintake_integration_test.go
++++ b/internal/beamcli/dobbyintake_integration_test.go
+@@ -15,7 +15,6 @@ import (
+ 	"github.com/google/go-cmp/cmp"
+ 	"github.com/google/go-cmp/cmp/cmpopts"
+ 
+-	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+@@ -37,10 +36,9 @@ import (
+ // EntriesCreated names every entry.
+ // The prime's triage post reaches the prime's orch, and the beam's, whose orch is not recorded, fails and posts nothing,
+ // so the prime's orch receives no line of the beam's dobby.
+-// It runs without t.Parallel: the strand environment variable is process-global.
+ func TestHubIntakeDeps_ReadsTheBoard(t *testing.T) {
+ 	tiergate.Require(t, 1)
+-	t.Setenv(agentname.StrandNameEnv, "")
++	t.Parallel()
+ 
+ 	boardkit.InstallReplay(t)
+ 	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{hubforge.TemplatePairSlug}})
+diff --git a/internal/beamcli/dobbynoticestamp_integration_test.go b/internal/beamcli/dobbynoticestamp_integration_test.go
+index 089566fca..bb8d87cfe 100644
+--- a/internal/beamcli/dobbynoticestamp_integration_test.go
++++ b/internal/beamcli/dobbynoticestamp_integration_test.go
+@@ -12,7 +12,6 @@ import (
+ 	"strings"
+ 	"testing"
+ 
+-	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/creelcli"
+ 	"github.com/Knatte18/loomyard/internal/creelengine"
+@@ -110,164 +109,163 @@ func postedMails(t *testing.T, prime *lymcwd.Location) []postedMail {
+ 	return got
+ }
+ 
+-// TestHubDobbyDeps_RunNoticePostCarriesTheRunsAutonomy pins the autonomy stamp on a dobby's mails about a run:
+-// the gate-hold notice, the run notice and the watch line.
+-// The prime's dobby signs unscoped and a beam's dobby signs in its own scope, and both stamp the run "task1".
+-// The level is read from the run's beam.yaml when each mail is built.
+-// A refused value stamps off, and the dobby tells its orch of the refusal once, before the first mail it stamps.
+-// A read that succeeds ends that episode, so a later refusal is told again.
+-// A watch line carries no tags, so no mail here replaces another unread one.
+-// It runs without t.Parallel: the strand environment variable is process-global.
+-func TestHubDobbyDeps_RunNoticePostCarriesTheRunsAutonomy(t *testing.T) {
++// TestHubDobbyDeps_RunMailsCarryTheRunsAutonomy proves a dobby's mails about a run carry its beam.autonomy.
++// The subtests share one hub and its creel log, and run in order:
++// the second reads the mails posted after the first has finished.
++func TestHubDobbyDeps_RunMailsCarryTheRunsAutonomy(t *testing.T) {
+ 	tiergate.Require(t, 1)
+-	t.Setenv(agentname.StrandNameEnv, "")
++	t.Parallel()
+ 
+ 	h, shortname, task := orchMailHub(t)
+ 	prime := h.Location
+ 
+-	tests := []struct {
+-		name string
+-		// autonomy is the run's beam.yaml value, and wantStamp the level its mails carry.
+-		dobby, autonomy, wantStamp, wantFrom string
+-		// wantRefusal says the dobby tells its orch of the refused value once, before the first stamped mail.
+-		wantRefusal bool
+-	}{
+-		{"PrimeDobbyHalts", prime.WorktreeName, "halts", "halts", shortname + ":DOBBY", false},
+-		{"BeamDobbyOff", "task1", "off", "off", shortname + ":task1:DOBBY", false},
+-		{"PrimeDobbyFull", prime.WorktreeName, "full", "full", shortname + ":DOBBY", false},
+-		{"BeamDobbyRefused", "task1", "maybe", "off", shortname + ":task1:DOBBY", true},
+-	}
+-	var want []postedMail
+-	for _, tt := range tests {
+-		geom, err := hubgeom.DobbyGeometry(prime, tt.dobby)
+-		if err != nil {
+-			t.Fatalf("%s: DobbyGeometry = %v; want nil", tt.name, err)
+-		}
+-		deps, err := hubDobbyDeps(prime, geom)
+-		if err != nil {
+-			t.Fatalf("%s: hubDobbyDeps = %v; want nil", tt.name, err)
+-		}
+-		writeAutonomy(t, task, tt.autonomy)
+-		if tt.wantRefusal {
+-			want = append(want, postedMail{tt.wantFrom, refusalPrefix})
+-		}
+-		holdLine := tt.name + ": a gate slot is held"
+-		if err := deps.GateHolds.Post(t.Context(), "task1", holdLine); err != nil {
+-			t.Fatalf("%s: GateHolds.Post = %v; want nil", tt.name, err)
++	// RunNoticePostCarriesTheRunsAutonomy pins the autonomy stamp on a dobby's mails about a run:
++	// the gate-hold notice, the run notice and the watch line.
++	// The prime's dobby signs unscoped and a beam's dobby signs in its own scope, and both stamp the run "task1".
++	// The level is read from the run's beam.yaml when each mail is built.
++	// A refused value stamps off, and the dobby tells its orch of the refusal once, before the first mail it stamps.
++	// A read that succeeds ends that episode, so a later refusal is told again.
++	// A watch line carries no tags, so no mail here replaces another unread one.
++	t.Run("RunNoticePostCarriesTheRunsAutonomy", func(t *testing.T) {
++		tests := []struct {
++			name string
++			// autonomy is the run's beam.yaml value, and wantStamp the level its mails carry.
++			dobby, autonomy, wantStamp, wantFrom string
++			// wantRefusal says the dobby tells its orch of the refused value once, before the first stamped mail.
++			wantRefusal bool
++		}{
++			{"PrimeDobbyHalts", prime.WorktreeName, "halts", "halts", shortname + ":DOBBY", false},
++			{"BeamDobbyOff", "task1", "off", "off", shortname + ":task1:DOBBY", false},
++			{"PrimeDobbyFull", prime.WorktreeName, "full", "full", shortname + ":DOBBY", false},
++			{"BeamDobbyRefused", "task1", "maybe", "off", shortname + ":task1:DOBBY", true},
+ 		}
+-		want = append(want, postedMail{tt.wantFrom, holdLine + "; autonomy: " + tt.wantStamp})
++		var want []postedMail
++		for _, tt := range tests {
++			geom, err := hubgeom.DobbyGeometry(prime, tt.dobby)
++			if err != nil {
++				t.Fatalf("%s: DobbyGeometry = %v; want nil", tt.name, err)
++			}
++			deps, err := hubDobbyDeps(prime, geom)
++			if err != nil {
++				t.Fatalf("%s: hubDobbyDeps = %v; want nil", tt.name, err)
++			}
++			writeAutonomy(t, task, tt.autonomy)
++			if tt.wantRefusal {
++				want = append(want, postedMail{tt.wantFrom, refusalPrefix})
++			}
++			holdLine := tt.name + ": a gate slot is held"
++			if err := deps.GateHolds.Post(t.Context(), "task1", holdLine); err != nil {
++				t.Fatalf("%s: GateHolds.Post = %v; want nil", tt.name, err)
++			}
++			want = append(want, postedMail{tt.wantFrom, holdLine + "; autonomy: " + tt.wantStamp})
+ 
+-		line := tt.name + ": the driver died"
+-		if err := deps.RunNotices.Post(t.Context(), "task1", line); err != nil {
+-			t.Fatalf("%s: RunNotices.Post = %v; want nil", tt.name, err)
+-		}
+-		want = append(want, postedMail{tt.wantFrom, line + "; autonomy: " + tt.wantStamp})
++			line := tt.name + ": the driver died"
++			if err := deps.RunNotices.Post(t.Context(), "task1", line); err != nil {
++				t.Fatalf("%s: RunNotices.Post = %v; want nil", tt.name, err)
++			}
++			want = append(want, postedMail{tt.wantFrom, line + "; autonomy: " + tt.wantStamp})
+ 
+-		watchLine := tt.name + ": the run halted"
+-		if posted, err := deps.RunWatch.Post(t.Context(), "task1", watchLine); !posted || err != nil {
+-			t.Fatalf("%s: RunWatch.Post = %v, %v; want true, nil", tt.name, posted, err)
+-		}
+-		want = append(want, postedMail{tt.wantFrom, watchLine + "; autonomy: " + tt.wantStamp})
++			watchLine := tt.name + ": the run halted"
++			if posted, err := deps.RunWatch.Post(t.Context(), "task1", watchLine); !posted || err != nil {
++				t.Fatalf("%s: RunWatch.Post = %v, %v; want true, nil", tt.name, posted, err)
++			}
++			want = append(want, postedMail{tt.wantFrom, watchLine + "; autonomy: " + tt.wantStamp})
+ 
+-		if !tt.wantRefusal {
+-			continue
+-		}
+-		// These reads go through the same deps, which hold the open episode.
+-		// They post watch lines, since a second run notice would replace the unread one above.
+-		for _, later := range []struct {
+-			autonomy, line string
+-			wantRefusal    bool
+-		}{
+-			{"off", tt.name + ": the value is fixed", false},
+-			{tt.autonomy, tt.name + ": the value is refused again", true},
+-		} {
+-			writeAutonomy(t, task, later.autonomy)
+-			if posted, err := deps.RunWatch.Post(t.Context(), "task1", later.line); !posted || err != nil {
+-				t.Fatalf("%s: RunWatch.Post = %v, %v; want true, nil", later.line, posted, err)
++			if !tt.wantRefusal {
++				continue
+ 			}
+-			if later.wantRefusal {
+-				want = append(want, postedMail{tt.wantFrom, refusalPrefix})
++			// These reads go through the same deps, which hold the open episode.
++			// They post watch lines, since a second run notice would replace the unread one above.
++			for _, later := range []struct {
++				autonomy, line string
++				wantRefusal    bool
++			}{
++				{"off", tt.name + ": the value is fixed", false},
++				{tt.autonomy, tt.name + ": the value is refused again", true},
++			} {
++				writeAutonomy(t, task, later.autonomy)
++				if posted, err := deps.RunWatch.Post(t.Context(), "task1", later.line); !posted || err != nil {
++					t.Fatalf("%s: RunWatch.Post = %v, %v; want true, nil", later.line, posted, err)
++				}
++				if later.wantRefusal {
++					want = append(want, postedMail{tt.wantFrom, refusalPrefix})
++				}
++				want = append(want, postedMail{tt.wantFrom, later.line + "; autonomy: off"})
+ 			}
+-			want = append(want, postedMail{tt.wantFrom, later.line + "; autonomy: off"})
+ 		}
+-	}
+ 
+-	if got := postedMails(t, prime); !slices.Equal(got, want) {
+-		t.Errorf("the posted mails = %q; want %q", got, want)
+-	}
++		if got := postedMails(t, prime); !slices.Equal(got, want) {
++			t.Errorf("the posted mails = %q; want %q", got, want)
++		}
+ 
+-	// The log shows no tags, so they are read from the journal's posted records.
+-	creel, err := hubgeom.CreelGeometry(prime.HubPath, t.TempDir())
+-	if err != nil {
+-		t.Fatalf("CreelGeometry() = %v; want nil", err)
+-	}
+-	days, err := filepath.Glob(filepath.Join(creel.JournalDir, "*"))
+-	if err != nil {
+-		t.Fatalf("Glob(%q) = %v; want nil", creel.JournalDir, err)
+-	}
+-	watchRecords := 0
+-	for _, day := range days {
+-		data, err := os.ReadFile(day)
++		// The log shows no tags, so they are read from the journal's posted records.
++		creel, err := hubgeom.CreelGeometry(prime.HubPath, t.TempDir())
+ 		if err != nil {
+-			t.Fatalf("ReadFile(%q) = %v; want nil", day, err)
++			t.Fatalf("CreelGeometry() = %v; want nil", err)
+ 		}
+-		for line := range strings.Lines(string(data)) {
+-			var record struct{ Event, Body, Topic, Run string }
+-			if err := json.Unmarshal([]byte(line), &record); err != nil {
+-				t.Fatalf("Unmarshal(%q) = %v; want nil", line, err)
+-			}
+-			if record.Event != "posted" || !strings.Contains(record.Body, "the run halted") {
+-				continue
++		days, err := filepath.Glob(filepath.Join(creel.JournalDir, "*"))
++		if err != nil {
++			t.Fatalf("Glob(%q) = %v; want nil", creel.JournalDir, err)
++		}
++		watchRecords := 0
++		for _, day := range days {
++			data, err := os.ReadFile(day)
++			if err != nil {
++				t.Fatalf("ReadFile(%q) = %v; want nil", day, err)
+ 			}
+-			watchRecords++
+-			if record.Topic != "" || record.Run != "" {
+-				t.Errorf("watch line %q has topic %q and run %q; want neither", record.Body, record.Topic, record.Run)
++			for line := range strings.Lines(string(data)) {
++				var record struct{ Event, Body, Topic, Run string }
++				if err := json.Unmarshal([]byte(line), &record); err != nil {
++					t.Fatalf("Unmarshal(%q) = %v; want nil", line, err)
++				}
++				if record.Event != "posted" || !strings.Contains(record.Body, "the run halted") {
++					continue
++				}
++				watchRecords++
++				if record.Topic != "" || record.Run != "" {
++					t.Errorf("watch line %q has topic %q and run %q; want neither", record.Body, record.Topic, record.Run)
++				}
+ 			}
+ 		}
+-	}
+-	if watchRecords != len(tests) {
+-		t.Errorf("the journal holds %d posted watch lines; want %d", watchRecords, len(tests))
+-	}
+-}
+-
+-// TestHubDobbyDeps_RunListingPostsARefusedAutonomy pins that listing a run reports its refused beam.autonomy.
+-// The dobby tells its orch with no mail about the run to stamp.
+-// A second listing and a later stamped mail post no second refusal.
+-// It runs without t.Parallel: the strand environment variable is process-global.
+-func TestHubDobbyDeps_RunListingPostsARefusedAutonomy(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Setenv(agentname.StrandNameEnv, "")
++		if watchRecords != len(tests) {
++			t.Errorf("the journal holds %d posted watch lines; want %d", watchRecords, len(tests))
++		}
++	})
+ 
+-	h, shortname, task := orchMailHub(t)
+-	prime := h.Location
+-	seedBattenRun(t, prime, "task1")
+-	writeAutonomy(t, task, "maybe")
+-	geom, err := hubgeom.DobbyGeometry(prime, prime.WorktreeName)
+-	if err != nil {
+-		t.Fatalf("DobbyGeometry(prime) = %v; want nil", err)
+-	}
+-	deps, err := hubDobbyDepsStarting(prime, geom, func(runpusher.Target) (bool, error) { return false, nil })
+-	if err != nil {
+-		t.Fatalf("hubDobbyDepsStarting(prime) = %v; want nil", err)
+-	}
++	// RunListingPostsARefusedAutonomy pins that listing a run reports its refused beam.autonomy.
++	// The dobby tells its orch with no mail about the run to stamp.
++	// A second listing and a later stamped mail post no second refusal.
++	t.Run("RunListingPostsARefusedAutonomy", func(t *testing.T) {
++		postedBefore := len(postedMails(t, prime))
++		seedBattenRun(t, prime, "task1")
++		writeAutonomy(t, task, "maybe")
++		geom, err := hubgeom.DobbyGeometry(prime, prime.WorktreeName)
++		if err != nil {
++			t.Fatalf("DobbyGeometry(prime) = %v; want nil", err)
++		}
++		deps, err := hubDobbyDepsStarting(prime, geom, func(runpusher.Target) (bool, error) { return false, nil })
++		if err != nil {
++			t.Fatalf("hubDobbyDepsStarting(prime) = %v; want nil", err)
++		}
+ 
+-	for range 2 {
+-		runs, err := deps.Runs()
+-		if err != nil || len(runs) != 1 || runs[0].Slug != "task1" {
+-			t.Fatalf("Runs() = %+v, %v; want the run task1 alone, nil", runs, err)
++		for range 2 {
++			runs, err := deps.Runs()
++			if err != nil || len(runs) != 1 || runs[0].Slug != "task1" {
++				t.Fatalf("Runs() = %+v, %v; want the run task1 alone, nil", runs, err)
++			}
++		}
++		// Checked before any stamped mail, which would post the refusal itself.
++		want := []postedMail{{shortname + ":DOBBY", refusalPrefix}}
++		if got := postedMails(t, prime)[postedBefore:]; !slices.Equal(got, want) {
++			t.Errorf("the mails posted by the listings = %q; want %q", got, want)
+ 		}
+-	}
+-	// Checked before any stamped mail, which would post the refusal itself.
+-	want := []postedMail{{shortname + ":DOBBY", refusalPrefix}}
+-	if got := postedMails(t, prime); !slices.Equal(got, want) {
+-		t.Errorf("the mails posted by the listings = %q; want %q", got, want)
+-	}
+ 
+-	if posted, err := deps.RunWatch.Post(t.Context(), "task1", "the run halted"); !posted || err != nil {
+-		t.Fatalf("RunWatch.Post = %v, %v; want true, nil", posted, err)
+-	}
+-	want = append(want, postedMail{shortname + ":DOBBY", "the run halted; autonomy: off"})
+-	if got := postedMails(t, prime); !slices.Equal(got, want) {
+-		t.Errorf("the mails posted after the watch line = %q; want %q", got, want)
+-	}
++		if posted, err := deps.RunWatch.Post(t.Context(), "task1", "the run halted"); !posted || err != nil {
++			t.Fatalf("RunWatch.Post = %v, %v; want true, nil", posted, err)
++		}
++		want = append(want, postedMail{shortname + ":DOBBY", "the run halted; autonomy: off"})
++		if got := postedMails(t, prime)[postedBefore:]; !slices.Equal(got, want) {
++			t.Errorf("the mails posted after the watch line = %q; want %q", got, want)
++		}
++	})
+ }
+diff --git a/internal/beamcli/dobbyreexec_unix_integration_test.go b/internal/beamcli/dobbyreexec_unix_integration_test.go
+index 214a5fa6e..afb5373f9 100644
+--- a/internal/beamcli/dobbyreexec_unix_integration_test.go
++++ b/internal/beamcli/dobbyreexec_unix_integration_test.go
+@@ -126,7 +126,6 @@ func TestDobby_ReexecsOntoAReplacedBinary(t *testing.T) {
+ 			t.Fatalf("WriteFile(wake) = %v; want nil", err)
+ 		}
+ 		text := fileText(geom.LogPath)
+-		time.Sleep(time.Second)
+ 		return strings.Contains(text, "re-exec onto the changed lym binary") && strings.Contains(text, "start re-exec")
+ 	})
+ 	if !reexeced {
+diff --git a/internal/beamcli/testmain_test.go b/internal/beamcli/testmain_test.go
+index 12897ada9..c93876cfb 100644
+--- a/internal/beamcli/testmain_test.go
++++ b/internal/beamcli/testmain_test.go
+@@ -8,11 +8,17 @@ import (
+ 	"os"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+ )
+ 
+ func TestMain(m *testing.M) {
+ 	gitkit.HermeticGitEnv()
++	// A strand name inherited from the session that runs the tests would sign the creel posts the tests check.
++	// Cleared once here, it leaves those tests free to run in parallel.
++	if err := os.Unsetenv(agentname.StrandNameEnv); err != nil {
++		panic(err)
++	}
+ 	os.Exit(tmuxkit.Main(m))
+ }
