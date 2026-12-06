@@ -1,0 +1,14 @@
+verdict: resume
+reason: |-
+  Round 1 of Code-Review escalated with cause decision on one LOW decision finding, F1, with no BLOCKING finding, no refusal and a live gate that is not red; the judge's verdict is CONVERGED and the review APPROVED.
+  F1 asks whether the pairteardown tier2 split may give each of its three tests its own hub copy and tmux server, where the board entry's How says "few broad tests over one shared rig".
+  Rulings are open at full and the scope is closed, so I ruled it: keep the three rigs. Each test is a broad test whose serial steps share one rig, the tests stay few (three in place of eleven per-pair setups), and a hub per test is what lets them run in parallel, which serves the entry's Aim of fast gates. The last step's socket-file assertion needs the hub's server to end with its last session, so steps on one server stay serial; folding everything onto one hub would lengthen the serial chain the change set out to shorten.
+  The ruling leaves no fixer work. F2 (LOW consistency) was already fixed by the round's fixer in the change description's Merge danger, which now reads "Blast radius: board".
+  With no open BLOCKING finding and no red gate, the round is accepted.
+verbs:
+  - |-
+    lym loom circling accept ts-scenario-splits --why "Arbiter ruling on F1 (decision, LOW): keep the three per-test rigs; each tier2 test is a broad test over one rig shared by its steps, and the per-test hubs let the three run in parallel, which serves the board entry's speed aim. No fixer work, no BLOCKING finding, live gate not red; F2 already fixed by the round's fixer."
+rulings:
+  - finding: F1
+    call: |-
+      Keep the three per-test hubs and tmux servers in internal/pairteardown's tier2 tests; "one shared rig" is read as one rig shared by each broad test's steps, and the parallelism serves the speed aim.
