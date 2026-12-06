@@ -2,8 +2,6 @@
 
 `go-kind-literal-reach` · Task · enhancement, parsers, gate, dotnet · running · Darn-Write
 
-Depends on: [`language-literal-sweep`](design-language-literal-sweep.md)
-
 ## Seen (darn writer of language-literal-sweep, 2026-12-05)
 
 The literal scan exempts these as code behind a go kind, but each is reached on a python or dotnet hub without the kind chosen:

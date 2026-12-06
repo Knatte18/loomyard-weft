@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-python-red-first.md)
 
-Depends on: [`language-literal-sweep`](design-language-literal-sweep.md), [`go-kind-literal-reach`](design-go-kind-literal-reach.md)
+Depends on: [`go-kind-literal-reach`](design-go-kind-literal-reach.md)
 
 Filed from the Sketch `python-support`; rewritten against the language table (`language-as-config` D9, 2026-12-05).
 
