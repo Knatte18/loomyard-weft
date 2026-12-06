@@ -2438,3 +2438,4 @@
 {"time":"2026-12-06T19:44:15.455806324Z","id":"1471999c2613f30a","machine":"neve","actor":"ly:orch","handle":"T3","slug":"ts-remeasure","kind":"board-write","what":"changed T3 ts-remeasure: depends_on","why":""}
 {"time":"2026-12-06T19:45:21.673713157Z","id":"099fbb60623cc32d","machine":"neve","actor":"ly:DOBBY","slug":"ts-gatecli-farm","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-06T19:45:32.759040975Z","id":"c7d5069edb673c30","machine":"neve","actor":"operator","kind":"board-write","what":"changed T3 ts-remeasure: depends_on; changed T1 ts-gatecli-farm: depends_on; removed T2 ts-gatecli-nonfarm","why":""}
+{"time":"2026-12-06T19:45:39.808441527Z","id":"999789d8e90bc998","machine":"neve","actor":"ly:DOBBY","slug":"ts-gatecli-nonfarm","kind":"landing","what":"ts-gatecli-nonfarm: landed as e7e532502d5b","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
