@@ -32,27 +32,27 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Glyph chain test for Python plans in planglyph**<br>• One broad TestGlyphChain_Python like the CSharp one; waits for the pyt trial report | [`python-glyph-chain-test`](design-python-glyph-chain-test.md) |  | 32m<br>32m | quarry, parsers |
 
-## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (3)
+## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (2)
 
 [`autonomy`](design-autonomy.md) · Age 1d · Owner `neve`
 
-### Running (1)
+### Ready (1)
 
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Arbiter rulings stay on the run, never as board notes**<br>• A closed-scope ruling is recorded on the run; only its follow-up work reaches the board as a note in the task project | [`arbiter-rulings-off-board`](design-arbiter-rulings-off-board.md) | darn · solid | Friction-Reflect | neve | `B [2]` | 3h<br>3h | arbiter, loom, shed, board |
+| T5 | **Autonomy module executors: ruling-note prune, tidy removals, note bundling and release, held rounds** | [`autonomy-executors`](design-autonomy-executors.md)<br>[Sketch](decision-autonomy-executors.md) | darn · light |  | 1 |  | 3h<br>3h | dobby, arbiter, docs, stencil, orch |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Autonomy module executors: ruling-note prune, tidy removals, note bundling and release, held rounds** | [`autonomy-executors`](design-autonomy-executors.md)<br>[Sketch](decision-autonomy-executors.md) | darn · light | T1 |  |  | 3h<br>3h | dobby, arbiter, docs, stencil, orch |
-
-### Layer B (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T6 | **The answerer, level drops per item, and one orch prompt at every level** | [`autonomy-answerer`](design-autonomy-answerer.md)<br>[Sketch](decision-autonomy-answerer.md) | darn · solid | T5 |  |  | 3h<br>2h | dobby, shuttle, process, claude, codex, config, cwd, arbiter, docs, stencil, orch, heddle, pattern |
+
+### Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T1 | **Arbiter rulings stay on the run, never as board notes**<br>• A closed-scope ruling is recorded on the run; only its follow-up work reaches the board as a note in the task project | [`arbiter-rulings-off-board`](design-arbiter-rulings-off-board.md) |  | 3h<br>3h | arbiter, loom, shed, board |
 
 ## [P3 Fast tests: a fabricengine-style rewrite of the slowest packages and a cheaper gate call](project-test-speed.md) (2)
 
