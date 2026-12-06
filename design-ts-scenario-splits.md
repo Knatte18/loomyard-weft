@@ -1,6 +1,6 @@
 # Split the long single scenario tests of pairteardown and boardcli
 
-`ts-scenario-splits` · Task · enhancement, cleanup, board
+`ts-scenario-splits` · Task · enhancement, cleanup, board · starting · Worktree-Create
 
 ## Package
 
