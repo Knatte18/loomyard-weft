@@ -403,7 +403,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (orch, 2026-12-05)\n\n`orch-role-render-active` aimed at about half the bytes an orch on a loomyard-like hub reads at start, and reached about 18% less: `orch-role.md` from 44,672 to 36,553 bytes, `role-autonomy.md` from 22,472 to 20,545.\nEvery request pointer (discussion-review, code-review, drift-judge, row reached) still renders on every hub, since each request key may be set per task.\n\n## Idea\n\nRender a request pointer only when the hub or a released task sets its key, read from the hub config and the board, so an orch reads only the request sections it can receive.\nThen look for the next largest sections an orch at start rarely needs and move them to files read on demand.",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-05T20:19:10Z",
       "revised": "2026-12-05T20:24:18Z",
       "released": "2026-12-05T20:24:25Z",
@@ -495,56 +495,6 @@
       "created": "2026-12-06T09:12:05Z",
       "revised": "2026-12-06T09:15:37Z",
       "profile": "solid"
-    },
-    {
-      "id": 2411,
-      "handle": "T3",
-      "slug": "stale-5h-reading-caps-account",
-      "title": "A stale 5-hour reading after its window reset caps an account at two sessions",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "claude",
-        "batten"
-      ],
-      "issues": [
-        403
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #403](https://github.com/Knatte18/loomyard/issues/403).\n\n## Seen\n\nA hub on one account ran two task runs, and a third released task did not start.\n`lym beam status` showed it as `waits on account room on A [1]`, and the account lines read:\n\n```\nA [1]  5h  0% · read 13h 39m ago · stale · forecast 0% · resets in 0m\n       7d  27% · read 0m ago · forecast 27%\nnext auto: A [1]: no account with a login admits the session, and it ranks first of them though no rate is measured on it yet,\n  and 2 sessions run or are reserved on it, the most an account without one takes\n```\n\nThe 5-hour window's reading was taken before its reset, so it is stale, and the account is treated as having no measured rate.\nAn account without a measured rate takes at most two sessions.\nThe weekly window was read the same minute at 27 %, and the account was far from either limit.\nNothing refreshes the stale 5-hour reading while the two running sessions work, so the third run waits until one of them ends.\n\n## Expected\n\nA 5-hour reading whose window has reset since it was taken reads as 0 % used, not as an unknown rate.\nAn account whose weekly window was read fresh, and whose 5-hour window has reset, admits sessions up to its normal bound.\nWhen lym does need a fresh reading before it admits a session, it takes that reading itself, rather than waiting for a running session to end.\n\n## Workaround\n\nNone; the run waits until a running session on the account ends.",
-      "status": "done",
-      "created": "2026-12-06T09:14:46Z",
-      "revised": "2026-12-06T09:14:46Z",
-      "released": "2026-12-05T19:33:43Z",
-      "profile": "light",
-      "outsider_text": true
-    },
-    {
-      "id": 2412,
-      "handle": "T4",
-      "slug": "cancelled-pair-holds-run-place",
-      "title": "A cancelled run with a kept pair still holds a beam.max_runs place",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "dobby",
-        "batten"
-      ],
-      "issues": [
-        402
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #402](https://github.com/Knatte18/loomyard/issues/402).\n\n## Seen\n\nA run cancelled with `lym batten cancel \u003cslug\u003e` without `--remove` keeps its pair, as intended.\nFourteen hours later, `lym beam status` still lists it among the dobby's runs as `running  6.11 PR-Review ... full pass owed`,\nbeside the line `kept pair, cancelled ...; way forward: lym fabric remove \u003cslug\u003e`.\nThe run counts toward `beam.max_runs`: with two live runs and the cancelled one, a third released task shows `waits on beam.max_runs 3` and does not start.\n\n## Expected\n\nA cancelled run holds no run place and is not listed as running, whether or not its pair is kept.\nThe dobby owes it no pass.\n\n## Workaround\n\nRemove the kept pair with `lym fabric remove \u003cslug\u003e`, which frees the place.",
-      "status": "done",
-      "created": "2026-12-06T09:14:55Z",
-      "revised": "2026-12-06T09:14:55Z",
-      "released": "2026-12-06T09:15:38Z",
-      "profile": "light",
-      "outsider_text": true
     },
     {
       "id": 2413,
