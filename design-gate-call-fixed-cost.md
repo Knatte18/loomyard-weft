@@ -1,6 +1,6 @@
 # Cut the gate call's fixed cost: reuse the lym build on an unchanged tree, one git status, no repeated vet
 
-`gate-call-fixed-cost` · Task · enhancement, gate · running · Code-Bouncer
+`gate-call-fixed-cost` · Task · enhancement, gate · running · Describe
 
 ## The cut
 
