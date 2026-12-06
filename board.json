@@ -337,6 +337,25 @@
       "body": "## Seen (orch, 2026-12-06)\n\n- The operator asked the orch to restart itself and continue its session.\n  The orch ran `lym orch stop` then `lym beam start` from a detached process; the start relaunched it with `prompt_source: resume`, same session id.\n- The resume prompt carried over 199 \"operator instructions\" under \"the session this one replaces ended before it finished\".\n  They were every message the operator had typed into that session over two days, all already handled,\n  and the resumed session already held them in its context.\n\n## Cause\n\n- `lym orch stop` marks the orch's run stopped, which `unfinished` in `internal/shuttleengine/carryover.go` counts as unfinished,\n  so the next start of the role carries over every operator instruction of that run since its prompt.\n- In `internal/shuttleengine/run.go` the carry-over is skipped only when shuttle's own `resumeInterrupted` resumes the session.\n  The orch start (`internal/orchcli/start.go`) sets `ResumeSessionID` on its spec itself, so `resumeInterrupted` declines,\n  the start takes `freshSpec` with the carry-over block appended, and still resumes the same session.\n  The PR-Review session (`internal/landingshed/prsession.go`) and the sampler session (`internal/loomshed/samplersession.go`) set `ResumeSessionID` the same way.\n\n## Idea\n\n- A start whose spec resumes a session, whoever set `ResumeSessionID`, carries over no operator instructions: the session already has them.\n",
       "created": "2026-12-06T14:00:21Z",
       "revised": "2026-12-06T14:01:36Z"
+    },
+    {
+      "id": 2433,
+      "handle": "B2",
+      "slug": "farm-ssh-config-owner",
+      "title": "Farm-run tests that call ssh fail: root-owned ssh config reads as foreign-owned in the farm user namespace",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "farm",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (orch, 2026-12-06)\n\n- On the farm septim, `TestFarmPair` (`internal/gatecli/pair_integration_linux_test.go`) fails: `ssh -G` exits 255 with\n  `Bad owner or permissions on /etc/ssh/ssh_config.d/20-systemd-ssh-proxy.conf`.\n  The same test passes with `--host local`.\n- On septim that file is a symlink owned by root to `/usr/lib/systemd/ssh_config.d/20-systemd-ssh-proxy.conf`, root-owned, mode 0644: nothing is wrong with it.\n- The farm runs tests as `lymfarm-run` inside a user namespace (`/etc/subuid` maps 100000:65536).\n  Inside that namespace root-owned files read as owned by the overflow uid, so ssh's owner check on its system config fails.\n\n## Idea\n\n- Tests that run `ssh` or `ssh -G` pass `-F none` or their own config file, so the system config is never read; or the farm's namespace maps host root.\n- Any repository whose farm-run tests call ssh meets the same, so a fix in the farm sandbox is worth weighing against one per test.",
+      "created": "2026-12-06T14:06:01Z",
+      "revised": "2026-12-06T14:06:01Z"
     }
   ],
   "prime_owner": "neve",
