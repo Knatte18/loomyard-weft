@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T19:05:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T19:06:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 arbiter-rulings-ruling-58a2e6
+
+- 12-06 19:06 board-write by ly:triage: changed E2 arbiter-rulings-ruling-58a2e6: triage_skip, because E2 is a ruling record stating the code stays; triage skip rule for a note not for now.
+- 12-06 18:41 board-write by operator: created E2 arbiter-rulings-ruling-58a2e6 (note)
 
 ## E1 python-glyph-chain-test
 
@@ -45,10 +50,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: depends_on
 - 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: body
 - 12-06 15:35 board-write by ly:orch: changed T5 autonomy-executors: released, status draft → none
-
-## E2 arbiter-rulings-ruling-58a2e6
-
-- 12-06 18:41 board-write by operator: created E2 arbiter-rulings-ruling-58a2e6 (note)
 
 ## ts-gatecli
 
