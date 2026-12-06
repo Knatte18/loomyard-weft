@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T11:12:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T11:18:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-web-hook-log
+
+- 12-06 11:18 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-06 10:49 run-start by ly:DOBBY: started the run's first pass
+- 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: released, status draft → none
+- 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: depends_on
+- 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: profile none → light
+- 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: handle F5 → T10, kind note → task, status none → draft
+- 12-05 19:32 board-write by ly:orch: changed F5 area-web-hook-log: body, triage_skip
+- 12-05 17:07 board-write by ly:orch: changed F5 area-web-hook-log: triage_skip, because triage line #6049: closed-area design notes stay notes
+- 12-05 16:46 board-write by ly:orch: created F5 area-web-hook-log (note)
 
 ## area-session-fol-ruling-36c58f
 
@@ -140,9 +152,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:33 board-write by ly:orch: changed T8 area-relay-daemon-start: released, status draft → none
 - 12-05 19:33 board-write by ly:orch: changed T8 area-relay-daemon-start: depends_on
 - 12-05 16:46 board-write by ly:orch: changed T8 area-relay-daemon-start: status none → draft
-- 12-05 11:14 board-write by ly:orch: changed T8 area-relay-daemon-start: released, status draft → none, because full autonomy: release closed-area draft member area-relay-daemon-start (from note E1)
-- 12-05 11:14 board-write by ly:orch: changed T8 area-relay-daemon-start: profile none → light, because small single-fix enhancement
-- 12-05 11:14 board-write by ly:orch: changed T8 area-relay-daemon-start: depends_on, handle E1 → T8, kind note → task, status none → draft, because full autonomy: enhancement note E1 builds on its own; waits on full-autonomy-real-rules for the shared orch label
 
 ## orch-role-cut-further
 
@@ -154,17 +163,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 20:24 board-write by ly:orch: changed T16 orch-role-cut-further: depends_on, handle E9 → T16, kind note → task, status none → draft
 - 12-05 20:19 board-write by ly:orch: changed E9 orch-role-cut-further: depends_on
 - 12-05 20:19 board-write by ly:orch: created E9 orch-role-cut-further (note)
-
-## area-web-hook-log
-
-- 12-06 10:49 run-start by ly:DOBBY: started the run's first pass
-- 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: released, status draft → none
-- 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: depends_on
-- 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: profile none → light
-- 12-05 19:33 board-write by ly:orch: changed T10 area-web-hook-log: handle F5 → T10, kind note → task, status none → draft
-- 12-05 19:32 board-write by ly:orch: changed F5 area-web-hook-log: body, triage_skip
-- 12-05 17:07 board-write by ly:orch: changed F5 area-web-hook-log: triage_skip, because triage line #6049: closed-area design notes stay notes
-- 12-05 16:46 board-write by ly:orch: created F5 area-web-hook-log (note)
 
 ## heddle-md-entry-once
 
@@ -630,11 +628,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 17:39 run-start by ly:DOBBY: started the run's first pass
 - 12-05 13:22 board-write by ly:orch: changed T7 full-triage-agent: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
 - 12-05 11:21 board-write by ly:orch: changed T7 full-triage-agent: body, because operator decision in chat: triage covers E and F notes, a skip flag on notes, assessing agents may set it
-- 12-05 11:14 board-write by ly:orch: changed T7 full-triage-agent: released, status draft → none, because full autonomy: motif task from note F3, in no project; waits on full-autonomy-real-rules
-- 12-05 11:13 board-write by ly:orch: changed T7 full-triage-agent: handle F3 → T7, kind note → task, status none → draft, because full autonomy: motif task from note F3 that needs a Discussion; waits on full-autonomy-real-rules, whose table it seats in
-- 12-05 11:13 board-write by ly:orch: changed F3 full-triage-agent: recipe none → motif, because full autonomy: the triage agent design (board guard, model choice, batch hand-off) needs a Discussion
-- 12-05 11:13 board-write by ly:orch: changed F3 full-triage-agent: depends_on, because seats in the table that task lands
-- 12-05 11:13 board-write by ly:orch: created F3 full-triage-agent (note), because Split out of full-autonomy-real-rules at its F10 ruling (narrower reading under full autonomy).
 
 ## language-table-gate
 
@@ -868,7 +861,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:42 settle by ly:orch: decision add: Account links an agent can replace stay inside the area, because Operator go-ahead (2026-12-05, 'fiks det') on the recommended ruling; the open-descriptor result is handled by area-restrict-hygiene.
 - 12-05 11:34 settle by ly:orch: hold: closed-area's body: a difference the Landlock trial report shows from the decision record goes to the operator first; two results (account links replaceable, open descriptors keep rights) await the operator, because operator rule in project closed-area's body
 - 12-05 11:27 run-start by ly:DOBBY: started the run's first pass
-- 12-05 11:13 board-write by ly:orch: changed T16 area-host-exits: released, status draft → none, because full autonomy: release project closed-area, members T16 area-host-exits (draft task, waits on landlock-trial-binaries) and E1 area-relay-daemon-start (promoted note); E17 stays a note, waits on OSL outside lym
 
 ## gate-test-refuses-without-tier0
 
@@ -1170,7 +1162,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:40 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-05 11:40 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 11:40 settle by ly:budget-finding-farm-draining:arbiter: circling continue: Code-Bouncer round 1, because The board entry says never to let an unconfirmed farm time stand as a budget finding, so a re-run voided after a farm refusal must give a budget notice, not a finding.
-- 12-05 11:13 run-start by ly:DOBBY: started the run's first pass
 
 ## full-autonomy-real-rules
 
@@ -1205,10 +1196,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:27 board-write by operator: changed S1 full-autonomy-real-rules: handle T5 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-05 11:27 board-write by operator: changed T5 full-autonomy-real-rules: discussed, record_body_sha256
 - 12-05 11:21 settle by ly:orch: decision add: Notes full autonomy skips, and who keeps the overview, because Operator in chat, 2026-12-05: many E and F notes end as not now, and repeated assessment by one-shot agents is waste.
-- 12-05 11:13 settle by ly:orch: resume, because F10 settled, continue granted
-- 12-05 11:13 settle by ly:orch: circling continue: Discussion-Bouncer round 1, because F10 settled: triage agent filed as note full-triage-agent; F1-F9 fixes need the second round the judge asked for
-- 12-05 11:13 settle by ly:orch: decision add: F10 (1): D9's triage agent is out of scope, because Full autonomy, narrower reading: the board entry is about stops at full and never names note triage; the operator's creel #5825 asked only to weigh cold agents, not to build one here.
-- 12-05 11:12 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 
 ## old-layout-hub-way-forward
 
@@ -1231,10 +1218,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 11:18 landing by ly:DOBBY: parent-lock-grant-order: landed as 3bef79e21fd1
 - 12-05 11:18 board-write by operator: removed T6 parent-lock-grant-order
-
-## farm-shared-build-store
-
-- 12-05 11:14 landing by ly:DOBBY: farm-shared-build-store: landed as 3bef79e21fd1
 
 ## Events with no entry
 
@@ -1289,5 +1272,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 12:01 board-write by operator: changed T2 gate-target-list-read-cost: depends_on; changed T13 farm-build-store-timing: depends_on; changed T12 full-knock-off: depends_on; removed T1 budget-finding-farm-draining
 - 12-05 11:56 board-write by operator: changed T8 area-relay-daemon-start: depends_on; changed T7 full-triage-agent: depends_on; created T3 full-wake-flush (task); created T5 full-digest-skip (task); created T6 full-arbiter-rulings (task); created T9 full-tackler-arbiter (task); created T10 full-landing-rerun (task); created T11 full-piecer (task); created T12 full-knock-off (task)
 - 12-05 11:27 board-write by operator: changed T16 area-host-exits: depends_on; removed T2 landlock-trial-binaries
-- 12-05 11:14 board-write by operator: changed T1 budget-finding-farm-draining: depends_on; removed T4 farm-shared-build-store
 

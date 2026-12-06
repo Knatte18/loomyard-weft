@@ -1979,3 +1979,4 @@
 {"time":"2026-12-06T11:11:58.528981368Z","id":"198e21ed8cbdc275","machine":"neve","actor":"operator","handle":"T3","slug":"farm-nonroot-start-probe","kind":"board-write","what":"removed T3 farm-nonroot-start-probe","why":""}
 {"time":"2026-12-06T11:12:02.613882474Z","id":"494b32202e25fa46","machine":"neve","actor":"ly:DOBBY","slug":"farm-nonroot-start-probe","kind":"landing","what":"farm-nonroot-start-probe: landed as 9a08616735e1","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-06T11:12:17.183479774Z","id":"9db5cc3d77ca1544","machine":"neve","actor":"ly:DOBBY","slug":"area-session-fol-ruling-36c58f","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-06T11:18:16.723646789Z","id":"54b8f81f80c0c871","machine":"neve","actor":"arbiter","slug":"area-web-hook-log","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
