@@ -2109,3 +2109,4 @@
 {"time":"2026-12-06T14:07:04.785025386Z","id":"78b4c8ca95e7005d","machine":"neve","actor":"ly:orch","handle":"T8","slug":"ts-loomcli","kind":"board-write","what":"changed T8 ts-loomcli: released, status draft → none","why":""}
 {"time":"2026-12-06T14:07:07.104031773Z","id":"666bb634ab000784","machine":"neve","actor":"ly:orch","handle":"T9","slug":"ts-fabriccli","kind":"board-write","what":"changed T9 ts-fabriccli: released, status draft → none","why":""}
 {"time":"2026-12-06T14:07:10.011907506Z","id":"1891a3ebb7e3dea1","machine":"neve","actor":"ly:orch","handle":"T10","slug":"ts-battencli","kind":"board-write","what":"changed T10 ts-battencli: released, status draft → none","why":""}
+{"time":"2026-12-06T14:07:12.481381709Z","id":"bfe4de436a58de2a","machine":"neve","actor":"ly:orch","handle":"T11","slug":"ts-beamcli","kind":"board-write","what":"changed T11 ts-beamcli: released, status draft → none","why":""}
