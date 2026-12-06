@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-06T09:29:36Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/orch-role-cut-further/_lym/landing/summary.md",
+      "at": "2026-12-06T09:49:02Z",
+      "started_at": "2026-12-06T09:29:36Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-06T09:39:13.110634001Z",
+          "end": "2026-12-06T09:39:13.173731626Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-06T09:39:13.402806673Z",
+          "end": "2026-12-06T09:48:59.910076505Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-06T09:49:00.290494563Z",
+          "end": "2026-12-06T09:49:00.303992753Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-06T09:49:00.423448279Z",
+          "end": "2026-12-06T09:49:00.62563285Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-06T09:49:00.72589896Z",
+          "end": "2026-12-06T09:49:00.726094265Z"
+        }
+      ]
     }
   ],
   "product": {
