@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T18:15:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T18:16:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## overview-weave-batches
@@ -1085,6 +1085,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-06 18:16 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-06 18:06 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: none; notes gone: `darn-write-no-test-tier`, because B1 `darn-write-no-test-tier` is already a draft task (T4), not a note, so the board no longer loads it as a note; I wrote nothing.
 - 12-06 18:06 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-06 18:05 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
