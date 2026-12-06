@@ -2326,3 +2326,4 @@
 {"time":"2026-12-06T17:04:19.634449992Z","id":"d9b1979c6718b7d5","machine":"neve","actor":"arbiter","slug":"python-real-pytest","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-06T17:04:33.088609001Z","id":"168272eba105f9c5","machine":"neve","actor":"ly:orch","handle":"T8","slug":"area-usage-other-hubs","kind":"board-write","what":"created T8 area-usage-other-hubs (task)","why":""}
 {"time":"2026-12-06T17:04:34.125621174Z","id":"c3cce45768cd3dd5","machine":"neve","actor":"ly:orch","handle":"T8","slug":"area-usage-other-hubs","kind":"board-write","what":"changed T8 area-usage-other-hubs: released, status draft → none","why":""}
+{"time":"2026-12-06T17:04:35.491813728Z","id":"8a223cc500212fb8","machine":"neve","actor":"ly:DOBBY","slug":"area-usage-other-hubs","kind":"run-start","what":"started the run's first pass","why":""}
