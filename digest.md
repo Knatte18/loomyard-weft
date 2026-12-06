@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T12:36:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T12:36:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 raddle-stencil-tune
+
+- 12-06 12:36 board-write by operator: removed T9 raddle-stencil-tune
+- 12-06 11:40 run-start by ly:DOBBY: started the run's first pass
+- 12-06 11:34 board-write by ly:orch: changed T9 raddle-stencil-tune: body
+- 12-06 11:33 board-write by ly:orch: changed T9 raddle-stencil-tune: released, status draft → none
+- 12-06 11:33 board-write by ly:orch: changed T9 raddle-stencil-tune: body, labels, profile light → research, run_settings
+- 12-05 21:21 board-write by ly:orch: renamed raddle-review-seat to raddle-stencil-tune
 
 ## web-log-file-path-dead
 
@@ -53,14 +62,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 11:40 board-write by ly:orch: changed T5 python-farm: released, status draft → none
 - 12-06 11:40 board-write by ly:orch: changed T5 python-farm: depends_on
 - 12-06 11:40 board-write by ly:orch: created T5 python-farm (task); merged T18 python-farm-toolchain into python-farm; merged T19 python-farm-deps into python-farm; merged T20 python-hub-docs into python-farm
-
-## raddle-stencil-tune
-
-- 12-06 11:40 run-start by ly:DOBBY: started the run's first pass
-- 12-06 11:34 board-write by ly:orch: changed T9 raddle-stencil-tune: body
-- 12-06 11:33 board-write by ly:orch: changed T9 raddle-stencil-tune: released, status draft → none
-- 12-06 11:33 board-write by ly:orch: changed T9 raddle-stencil-tune: body, labels, profile light → research, run_settings
-- 12-05 21:21 board-write by ly:orch: renamed raddle-review-seat to raddle-stencil-tune
 
 ## area-web-hook-log
 
