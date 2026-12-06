@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T18:27:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T18:28:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-gatecli
+
+- 12-06 18:28 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-06 18:27 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-06 17:16 run-start by ly:DOBBY: started the run's first pass
+- 12-06 15:20 board-write by ly:orch: changed T7 ts-gatecli: depends_on
+- 12-06 14:27 board-write by ly:orch: changed T7 ts-gatecli: body
+- 12-06 14:07 board-write by ly:orch: changed T7 ts-gatecli: released, status draft → none
+- 12-06 14:07 board-write by ly:orch: changed T7 ts-gatecli: depends_on
+- 12-06 14:06 board-write by ly:orch: created T7 ts-gatecli (task)
 
 ## T2 ts-gatecli-nonfarm
 
@@ -14,16 +25,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:23 board-write by ly:orch: changed T3 ts-remeasure: released, status draft → none
 - 12-06 15:23 board-write by ly:orch: changed T3 ts-remeasure: depends_on
 - 12-06 15:23 board-write by ly:orch: created T3 ts-remeasure (task)
-
-## ts-gatecli
-
-- 12-06 18:27 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-06 17:16 run-start by ly:DOBBY: started the run's first pass
-- 12-06 15:20 board-write by ly:orch: changed T7 ts-gatecli: depends_on
-- 12-06 14:27 board-write by ly:orch: changed T7 ts-gatecli: body
-- 12-06 14:07 board-write by ly:orch: changed T7 ts-gatecli: released, status draft → none
-- 12-06 14:07 board-write by ly:orch: changed T7 ts-gatecli: depends_on
-- 12-06 14:06 board-write by ly:orch: created T7 ts-gatecli (task)
 
 ## darn-write-no-test-tier
 
