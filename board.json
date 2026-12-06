@@ -313,7 +313,8 @@
       "body": "## What was seen\n\n`internal/planparser` tests how Python glyphs parse and seed (`TestCardPythonSeeds`, `TestPlanGlyphLanguage`),\nbut `internal/planglyph` has no Python case for the glyph chain:\nquarry resolve, the plan gate, the done checks, drift and the scope guard.\nGo and C# each have a chain test, `TestGlyphChain_CSharp` among them.\n\n## Work\n\n- Add one broad `TestGlyphChain_Python`, built like `TestGlyphChain_CSharp`, on a small Python fixture under `internal/planglyph/testdata`.\n  It covers module and member glyphs, file glyphs, a handle and a rename through the same chain.\n- One broad test, never one test per corner.\n- Wait for the Python trial on the sandbox hub `pyt` to report:\n  fold every glyph-chain fault it finds into this test's cases.\n",
       "created": "2026-12-06T18:25:55Z",
       "revised": "2026-12-06T18:25:55Z",
-      "project": "python"
+      "project": "python",
+      "triage_skip": "triage agent 2026-12-06: waits for the pyt Python trial report, so not for now."
     },
     {
       "id": 2467,
@@ -353,7 +354,8 @@
       "brief": "",
       "body": "The arbiter of run arbiter-rulings-off-board ruled finding F12 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: The narrow reading stands. The operator decision's clause covers closed-scope calls only, so the parent's pre-record decisions, made before any decision record exists, keep their Decision-for board notes, and the code stays as it is.\n",
       "created": "2026-12-06T18:41:32Z",
-      "revised": "2026-12-06T18:41:32Z"
+      "revised": "2026-12-06T18:41:32Z",
+      "triage_skip": "triage agent 2026-12-06: records an arbiter ruling that leaves the code as it is, so there is no work to build."
     }
   ],
   "prime_owner": "neve",
