@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T17:17:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T17:17:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-usage-other-hubs
+
+- 12-06 17:17 landing by ly:DOBBY: area-usage-other-hubs: landed as ee02d3bfc81f
+- 12-06 17:04 run-start by ly:DOBBY: started the run's first pass
+- 12-06 17:04 board-write by ly:orch: changed T8 area-usage-other-hubs: released, status draft → none
+- 12-06 17:04 board-write by ly:orch: created T8 area-usage-other-hubs (task)
 
 ## python-real-pytest
 
@@ -36,12 +43,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 17:05 board-write by ly:orch: changed T9 gate-cost-post-landing-measure: released, status draft → none
 - 12-06 17:05 board-write by ly:orch: changed T9 gate-cost-post-landing-measure: labels, profile none → light
 - 12-06 17:05 board-write by ly:orch: changed T9 gate-cost-post-landing-measure: handle E2 → T9, kind note → task, status none → draft
-
-## area-usage-other-hubs
-
-- 12-06 17:04 run-start by ly:DOBBY: started the run's first pass
-- 12-06 17:04 board-write by ly:orch: changed T8 area-usage-other-hubs: released, status draft → none
-- 12-06 17:04 board-write by ly:orch: created T8 area-usage-other-hubs (task)
 
 ## E1 python-real-pyte-ruling-cfc173
 
