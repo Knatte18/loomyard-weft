@@ -3,12 +3,9 @@
 The important events of the 24 hours up to 2026-12-06T09:32:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E3 stale-5h-reading-ruling-8d2b15
-
-- 12-06 09:32 board-write by operator: created E3 stale-5h-reading-ruling-8d2b15 (note)
-
 ## stale-5h-reading-caps-account
 
+- 12-06 09:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 09:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 09:32 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F2: keep the code. An account with a seven-day reading and no five-hour reading keeps the fallback cap; the record's lift rests on a reset five-hour window, which the forecast reads as 0% used, and a plan lacking that window has no five-hour forecast to bound it. No fixer work, no BLOCKING finding, live gate green; F1 already fixed in f02fc1871.
 - 12-06 09:19 settle by ly:orch: decision add: A reset five-hour window lifts the fallback cap; lym takes no reading itself, because The forecast already reads a reset window as 0% used with its whole length left, so the cap guards nothing once the window has reset. A reading taken by lym needs a new call to Claude's usage endpoint with the account's login, a new external boundary that this bug fix does not need once (a) holds.
@@ -18,6 +15,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 09:15 board-write by ly:orch: changed T3 stale-5h-reading-caps-account: released, status draft → none
 - 12-06 09:15 board-write by ly:orch: changed T3 stale-5h-reading-caps-account: profile none → light
 - 12-06 09:15 board-write by ly:orch: changed T3 stale-5h-reading-caps-account: handle B1 → T3, kind note → task, status none → draft
+
+## E3 stale-5h-reading-ruling-8d2b15
+
+- 12-06 09:32 board-write by operator: created E3 stale-5h-reading-ruling-8d2b15 (note)
 
 ## language-literal-sweep
 
