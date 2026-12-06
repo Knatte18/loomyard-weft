@@ -16,7 +16,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Autonomy module core: dispatch, run-post reroute, mail to the orch and reply relay** | [`autonomy-core`](design-autonomy-core.md)<br>[Sketch](decision-autonomy-core.md) | arras · solid | Ahead-Await | neve |  | 1m<br>1m | dobby, creel, orch, arbiter, burler, loom, webster, reed, docs, stencil |
+| T4 | **Autonomy module core: dispatch, run-post reroute, mail to the orch and reply relay** | [`autonomy-core`](design-autonomy-core.md)<br>[Sketch](decision-autonomy-core.md) | arras · solid | Plan-Write | neve |  | 1m<br>1m | dobby, creel, orch, arbiter, burler, loom, webster, reed, docs, stencil |
 
 ## Layer A (1)
 
