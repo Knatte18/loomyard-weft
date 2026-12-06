@@ -1,6 +1,6 @@
 # The orch role reaches half its start bytes: request pointers only where a run sets the key
 
-`orch-role-cut-further` · Task · enhancement, orch, heddle · landing · Finalize
+`orch-role-cut-further` · Task · enhancement, orch, heddle · done
 
 ## Seen (orch, 2026-12-05)
 
