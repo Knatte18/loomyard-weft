@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T11:04:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T11:07:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E4 area-relay-daemo-ruling-737bd2
 
+- 12-06 11:07 board-write by ly:orch: removed E4 area-relay-daemo-ruling-737bd2
 - 12-06 11:04 board-write by ly:triage: changed E4 area-relay-daemo-ruling-737bd2: triage_skip, because Note area-relay-daemo-ruling-737bd2 records a closed ruling with no work; skip rule: not for now.
 - 12-06 10:04 board-write by operator: created E4 area-relay-daemo-ruling-737bd2 (note)
 
@@ -1156,11 +1157,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:40 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 11:40 settle by ly:budget-finding-farm-draining:arbiter: circling continue: Code-Bouncer round 1, because The board entry says never to let an unconfirmed farm time stand as a budget finding, so a re-run voided after a farm refusal must give a budget notice, not a finding.
 - 12-05 11:13 run-start by ly:DOBBY: started the run's first pass
-- 12-05 11:06 board-write by ly:orch: changed T1 budget-finding-farm-draining: released, status draft → none, because full autonomy: release triaged darn task
-- 12-05 11:06 board-write by ly:orch: changed T1 budget-finding-farm-draining: depends_on, because shares farm and gate with the running farm-shared-build-store
-- 12-05 11:06 board-write by ly:orch: changed T1 budget-finding-farm-draining: profile none → solid, because several bugs or lock/landing risk: solid
-- 12-05 11:06 board-write by ly:orch: changed T1 budget-finding-farm-draining: handle B4 → T1, kind note → task, status none → draft, because full autonomy: dobby triage note buildable on its own
-- 12-05 11:06 board-write by ly:orch: changed B4 budget-finding-farm-draining: body, labels, title; merged E2 farm-slots-reach-running-server into budget-finding-farm-draining, because full autonomy, dobby triage: bundle B4 and E2 (farm, gate) into one darn task
 
 ## full-autonomy-real-rules
 
@@ -1206,10 +1202,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 11:45 landing by ly:DOBBY: old-layout-hub-way-forward: landed as abbbcdda9de7
 - 12-05 11:45 board-write by operator: removed T3 old-layout-hub-way-forward
-- 12-05 11:06 run-start by ly:DOBBY: started the run's first pass
-- 12-05 11:06 board-write by ly:orch: changed T3 old-layout-hub-way-forward: released, status draft → none, because full autonomy: release triaged darn task
-- 12-05 11:06 board-write by ly:orch: changed T3 old-layout-hub-way-forward: profile none → solid, because several bugs or lock/landing risk: solid
-- 12-05 11:06 board-write by ly:orch: changed T3 old-layout-hub-way-forward: handle B1 → T3, kind note → task, status none → draft, because full autonomy: dobby triage note buildable on its own
 
 ## E1 area-go-telemetry
 
@@ -1230,10 +1222,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:12 settle by ly:orch: resume, because No bug fixed is recorded; the empty change with its stop report is the deliverable
 - 12-05 11:12 settle by tackler: driver spawn at blocked of Darn-Write: tackler spawned, to attempt-1
 - 12-05 11:11 settle by ly:orch: decision add: No bug fixed: the parent lock grants in queue order, because The entry read the first waiter's grant time as its queue time; the incident's real cost, the missed batch, was fixed by landing-batch-misses-waiter.
-- 12-05 11:06 run-start by ly:DOBBY: started the run's first pass
-- 12-05 11:06 board-write by ly:orch: changed T6 parent-lock-grant-order: released, status draft → none, because full autonomy: release triaged darn task
-- 12-05 11:06 board-write by ly:orch: changed T6 parent-lock-grant-order: profile none → solid, because several bugs or lock/landing risk: solid
-- 12-05 11:06 board-write by ly:orch: changed T6 parent-lock-grant-order: handle B3 → T6, kind note → task, status none → draft, because full autonomy: dobby triage note buildable on its own
 
 ## farm-shared-build-store
 
