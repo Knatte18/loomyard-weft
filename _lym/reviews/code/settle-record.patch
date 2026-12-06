@@ -1,0 +1,1675 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 50283fec5..1d5d41eb5 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -322,6 +322,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/farmwire/            the protocol between the farm server and its caller: the handshake, the authenticated frames, the frozen messages, the lease, run and queue messages and the stored pairing
+ ├── internal/farmserve/           the farm side: the serve mode's lock and handoff socket, stored pairings, connection to each paired caller, slot queue, runs and in-memory root, and the runner mode that runs one attempt
+ ├── internal/farmlisten/          the caller's farm listener: the one farm it holds, the bootstrap request it answers, the unix socket it relays gate calls' runs over, its state record and its lock
++├── internal/farmcore/            the hub side's gate farm decisions as functions from plain facts, with no I/O, tested as table rows at tier0: a tier run's placement bar, the listener's and farm server's starts, the listen verb's refusals and the listener's drain
+ ├── internal/helpcli/             the help CLI command (`lym help [<command>...]`, `lym help index`)
+ ├── internal/shortcutcli/         the top-level operator shortcuts (`lym a`, `lym s`, `lym p`, `lym r`) from one embedded file
+ ├── internal/idecli/              the ide CLI command
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 4f9f2e8f0..3f9deeeb4 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -450,7 +450,7 @@ and leaves the rest of the report as it was.
+ - [fabric-engine-redesign-2026-12](speed/fabric-engine-redesign-2026-12.md) — fabric's lines, the engine's tests and time, and the git processes of each verb call before and after the engine redesign, against their targets.
+   Outcome: open; both line targets and the 40 percent cut in git processes were missed, and nothing has yet acted on them.
+ - [test-time-remeasure-2026-12-06](speed/test-time-remeasure-2026-12-06/report.md) — test and wall time of every package's tier0, tier1 and tier2 tests with their test and builder counts, the gate's fixed cost by step, why folding gatecli's and loomcli's tests showed no gain, and the packages worth a rewrite.
+-  Outcome: open; of the gate's fixed cost, an unchanged tree now reuses the stored `lym` build and a call that runs on this machine reads `git status` once, while the repeated `go vet` stays, as its own cache keeps a repeat cheap; `internal/fabriccli`'s tier1 scenarios were cut (`ts-fabriccli`); `internal/hubreconcile`'s walk decisions moved to tier0 and its tier1 walks were cut from 36 to 23 (`ts-hubreconcile`); `internal/beamcli`'s tier1 serial phase was cut by running its slowest serial tests in parallel and folding tests that each built a hub into subtests over shared rigs, but its tier1 total moved within the spread of a shared host and the full rewrite the study proposes is not built; `internal/boardengine`'s tier1 hubs were cut and shared; `internal/configsync`'s tier0 time was cut: the run-profile key move reads the registry once and parses a block's keys only when it holds an old one, and its hub base file decisions are tested as rows over bytes (`ts-configsync`); the rewrite of `internal/reedengine` and `internal/reedcli` acted on its rank 7 and 8 rows (`ts-reed`); the single scenarios of `internal/pairteardown` and `internal/boardcli` it left to a split were split; no other ranked package has been acted on yet.
++  Outcome: open; of the gate's fixed cost, an unchanged tree now reuses the stored `lym` build and a call that runs on this machine reads `git status` once, while the repeated `go vet` stays, as its own cache keeps a repeat cheap; `internal/fabriccli`'s tier1 scenarios were cut (`ts-fabriccli`); `internal/hubreconcile`'s walk decisions moved to tier0 and its tier1 walks were cut from 36 to 23 (`ts-hubreconcile`); `internal/beamcli`'s tier1 serial phase was cut by running its slowest serial tests in parallel and folding tests that each built a hub into subtests over shared rigs, but its tier1 total moved within the spread of a shared host and the full rewrite the study proposes is not built; `internal/boardengine`'s tier1 hubs were cut and shared; `internal/configsync`'s tier0 time was cut: the run-profile key move reads the registry once and parses a block's keys only when it holds an old one, and its hub base file decisions are tested as rows over bytes (`ts-configsync`); the rewrite of `internal/reedengine` and `internal/reedcli` acted on its rank 7 and 8 rows (`ts-reed`); the single scenarios of `internal/pairteardown` and `internal/boardcli` it left to a split were split; `internal/gatecli`'s farm decisions moved to `internal/farmcore` and are tested at tier0, and its farm integration tests share one live farm, but its tier1 and tier2 times did not fall, as its non-farm integration tests are not rewritten; no other ranked package has been acted on yet.
+ 
+ ## survey — ideas from outside projects
+ 
+diff --git a/docs/research/speed/test-time-remeasure-2026-12-06/report.md b/docs/research/speed/test-time-remeasure-2026-12-06/report.md
+index 5d857d13b..613dba04f 100644
+--- a/docs/research/speed/test-time-remeasure-2026-12-06/report.md
++++ b/docs/research/speed/test-time-remeasure-2026-12-06/report.md
+@@ -19,6 +19,8 @@ outcome: >-
+   the single scenarios it left to a split were split:
+   `internal/pairteardown`'s tier2 `TestRun_TeardownScenario` into three tests over their own hubs with its claim reads at tier0,
+   and `internal/boardcli`'s tier1 `TestBoardServeScenario`, whose serve step waited out the server's lock wait, into a tier0 test and one tier1 test;
++  `internal/gatecli`'s farm decisions were moved to `internal/farmcore` and tested at tier0, and its farm integration tests share one live farm,
++  but its tier1 and tier2 times did not fall, as its non-farm integration tests are not rewritten;
+   no other ranked package has been acted on yet.
+ ```
+ 
+diff --git a/internal/farmcore/doc.go b/internal/farmcore/doc.go
+new file mode 100644
+index 000000000..24884d4c8
+--- /dev/null
++++ b/internal/farmcore/doc.go
+@@ -0,0 +1,8 @@
++// Package farmcore holds the hub side's decisions about the gate farm as functions from plain facts to a result.
++// It decides whether a tier run may go to the farm and when a gate call may start the farm listener or the farm's server.
++// It also decides whether `lym gate farm listen` serves and whether a running listener drains.
++// It runs no git, starts no process, touches no filesystem and takes no lock,
++// so each decision is tested as table rows that build their facts by hand.
++// It imports only the standard library.
++// The verb that reads the hub converts what it read into a decision's facts, and renders and acts on the result.
++package farmcore
+diff --git a/internal/farmcore/listener.go b/internal/farmcore/listener.go
+new file mode 100644
+index 000000000..ad4a4a790
+--- /dev/null
++++ b/internal/farmcore/listener.go
+@@ -0,0 +1,183 @@
++// listener.go decides the farm listener's life.
++// It decides whether a gate call may start the listener or the farm's server.
++// It also decides whether the listen verb serves and whether a running listener drains.
++
++package farmcore
++
++import "time"
++
++// StartRetry is how long a gate call leaves the farm's server unstarted after an earlier gate call started it.
++const StartRetry = time.Minute
++
++// ListenerFacts are the facts about a gate call that MayStartListener reads.
++type ListenerFacts struct {
++	// InHub says the call runs in a hub.
++	InHub bool
++	// Plain says the call runs in a plain git worktree of a hub's repository, whose tier runs stay on this machine.
++	Plain bool
++	// FarmEnabled says the hub's farm is turned on.
++	FarmEnabled bool
++	// ListenSet says this machine names a listen address.
++	ListenSet bool
++}
++
++// MayStartListener reports whether a gate call may start the hub's farm listener.
++// Only a call in a hub's own worktree with the farm turned on and paired may.
++func MayStartListener(facts ListenerFacts) bool {
++	return facts.InHub && !facts.Plain && facts.FarmEnabled && facts.ListenSet
++}
++
++// StartFacts are the facts about the farm listener and the last start of the farm's server that StartDue reads.
++type StartFacts struct {
++	// Live says the listener is running and bound.
++	Live bool
++	// FarmConnected says a farm is connected to it.
++	FarmConnected bool
++	// Draining says it drains.
++	Draining bool
++	// Redialing says it expects a farm it lost to dial again.
++	Redialing bool
++	// SinceLastStart is how long ago a gate call last started the farm's server.
++	SinceLastStart time.Duration
++}
++
++// StartDue reports whether a gate call starts the farm's server over SSH.
++// The listener must be live with no farm, neither draining nor expecting a lost farm to dial again,
++// and the last start must lie StartRetry or more back.
++func StartDue(facts StartFacts) bool {
++	return facts.Live && !facts.FarmConnected && !facts.Draining && !facts.Redialing && facts.SinceLastStart >= StartRetry
++}
++
++// TokenState is what a read of the hub's farm token found.
++type TokenState int
++
++// The states of a farm token read.
++const (
++	// TokenValid is a file that holds a token.
++	TokenValid TokenState = iota
++	// TokenUnreadable is a file that cannot be read, a missing one among them.
++	TokenUnreadable
++	// TokenInvalid is a file that holds no token.
++	TokenInvalid
++)
++
++// ListenFacts are the facts about the hub that ListenRefusal reads.
++type ListenFacts struct {
++	// InHub says the working directory lies in a hub; the other facts are read only when it does.
++	InHub bool
++	// ConfigEmpty says a gate config file is empty, as while it is being written.
++	ConfigEmpty bool
++	// FarmEnabled says the hub's farm is turned on.
++	FarmEnabled bool
++	// ListenSet says this machine names a listen address.
++	ListenSet bool
++	// Token is what the read of the hub's farm token found.
++	Token TokenState
++}
++
++// ListenBar names why `lym gate farm listen` does not serve.
++type ListenBar int
++
++// The listen bars, in the order ListenRefusal checks them.
++const (
++	// ListenServes lets the listener serve.
++	ListenServes ListenBar = iota
++	// ListenOutsideHub says the working directory lies in no hub.
++	ListenOutsideHub
++	// ListenConfigEmpty says a gate config file is empty.
++	ListenConfigEmpty
++	// ListenFarmOff says the hub's farm is turned off.
++	ListenFarmOff
++	// ListenUnpaired says this machine names no listen address, which a pairing writes.
++	ListenUnpaired
++	// ListenTokenUnreadable says the farm token cannot be read.
++	ListenTokenUnreadable
++	// ListenTokenInvalid says the farm token's file holds no token.
++	ListenTokenInvalid
++)
++
++// ListenRefusal returns why `lym gate farm listen` does not serve, or ListenServes when it does.
++// It serves only in a hub whose gate config is whole, with the farm turned on and paired and the token readable.
++// An empty config file loads as its template, which reads as the farm off, so it refuses rather than serve that.
++func ListenRefusal(facts ListenFacts) ListenBar {
++	switch {
++	case !facts.InHub:
++		return ListenOutsideHub
++	case facts.ConfigEmpty:
++		return ListenConfigEmpty
++	case !facts.FarmEnabled:
++		return ListenFarmOff
++	case !facts.ListenSet:
++		return ListenUnpaired
++	case facts.Token == TokenUnreadable:
++		return ListenTokenUnreadable
++	case facts.Token == TokenInvalid:
++		return ListenTokenInvalid
++	}
++	return ListenServes
++}
++
++// Toolchain is a toolchain the listener provisions the farm with: its language and the version its command prints.
++type Toolchain struct {
++	Language string
++	Version  string
++}
++
++// DrainFacts are the facts about a running listener and the hub as it reads now that ListenerDrain reads.
++type DrainFacts struct {
++	// Replaced says the listener's lym binary changed on disk.
++	Replaced bool
++	// FarmEnabled says the hub's farm is turned on now.
++	FarmEnabled bool
++	// Listen is the listen address the config names now, and Bound the one the listener serves.
++	Listen, Bound string
++	// BoundTokenDigest is the digest of the token the listener serves, and TokenDigest that of the one on disk now.
++	BoundTokenDigest, TokenDigest string
++	// Provisioned is the toolchain the listener provisions; one of no version was not read as it started.
++	Provisioned Toolchain
++	// Anchor is the toolchain the hub's anchor worktree resolves to now; one of no language is not read yet.
++	Anchor Toolchain
++}
++
++// Drain names why a running farm listener drains.
++type Drain int
++
++// The drains, in the order ListenerDrain checks them.
++const (
++	// DrainNone keeps the listener serving.
++	DrainNone Drain = iota
++	// DrainReplaced says the listener's lym binary was replaced.
++	DrainReplaced
++	// DrainFarmOff says the hub's farm was turned off.
++	DrainFarmOff
++	// DrainListenMoved says the config names another listen address.
++	DrainListenMoved
++	// DrainTokenChanged says the farm token changed.
++	DrainTokenChanged
++	// DrainToolchainUnread says the anchor worktree resolves a toolchain the listener did not read as it started.
++	DrainToolchainUnread
++	// DrainToolchainMoved says the anchor worktree resolves its toolchain to another version than the one provisioned.
++	DrainToolchainMoved
++)
++
++// ListenerDrain returns why a running farm listener drains, or DrainNone when it keeps serving.
++// It drains once anything it serves under changes: its binary, the farm's config, the token,
++// or the toolchain the hub's anchor worktree resolves to.
++// An anchor toolchain not read yet drains nothing.
++func ListenerDrain(facts DrainFacts) Drain {
++	switch {
++	case facts.Replaced:
++		return DrainReplaced
++	case !facts.FarmEnabled:
++		return DrainFarmOff
++	case facts.Listen != facts.Bound:
++		return DrainListenMoved
++	case facts.TokenDigest != facts.BoundTokenDigest:
++		return DrainTokenChanged
++	case facts.Anchor.Language != "" && facts.Anchor != facts.Provisioned && facts.Provisioned.Version == "":
++		return DrainToolchainUnread
++	case facts.Anchor.Language != "" && facts.Anchor != facts.Provisioned:
++		return DrainToolchainMoved
++	}
++	return DrainNone
++}
+diff --git a/internal/farmcore/listener_test.go b/internal/farmcore/listener_test.go
+new file mode 100644
+index 000000000..a5be616e2
+--- /dev/null
++++ b/internal/farmcore/listener_test.go
+@@ -0,0 +1,140 @@
++// listener_test.go covers when a gate call starts the farm listener or the farm's server.
++// It also covers when the listen verb serves and when a running listener drains.
++
++package farmcore_test
++
++import (
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/farmcore"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestMayStartListener(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	paired := farmcore.ListenerFacts{InHub: true, FarmEnabled: true, ListenSet: true}
++	tests := []struct {
++		name   string
++		change func(*farmcore.ListenerFacts)
++		want   bool
++	}{
++		{"ACallInAPairedHubMayStartIt", func(*farmcore.ListenerFacts) {}, true},
++		{"ACallWithNoListenAddressStartsNone", func(f *farmcore.ListenerFacts) { f.ListenSet = false }, false},
++		{"ACallWithTheFarmOffStartsNone", func(f *farmcore.ListenerFacts) { f.FarmEnabled = false }, false},
++		{"ACallInAPlainWorktreeStartsNone", func(f *farmcore.ListenerFacts) { f.Plain = true }, false},
++		{"ACallOutsideAHubStartsNone", func(f *farmcore.ListenerFacts) { f.InHub = false }, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			facts := paired
++			tt.change(&facts)
++
++			if got := farmcore.MayStartListener(facts); got != tt.want {
++				t.Errorf("MayStartListener(%+v) = %v; want %v", facts, got, tt.want)
++			}
++		})
++	}
++}
++
++func TestStartDue(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	// A live listener with no farm whose server was never started by a gate call: the longest possible span back.
++	waiting := farmcore.StartFacts{Live: true, SinceLastStart: time.Duration(1<<63 - 1)}
++	tests := []struct {
++		name   string
++		change func(*farmcore.StartFacts)
++		want   bool
++	}{
++		{"NoFarmAndNoEarlierStart", func(*farmcore.StartFacts) {}, true},
++		{"NoFarmAndAStartARetryAgo", func(f *farmcore.StartFacts) { f.SinceLastStart = farmcore.StartRetry }, true},
++		{"NoFarmAndARecentStart", func(f *farmcore.StartFacts) { f.SinceLastStart = time.Second }, false},
++		{"AConnectedFarm", func(f *farmcore.StartFacts) { f.FarmConnected = true }, false},
++		{"AListenerThatIsNotLive", func(f *farmcore.StartFacts) { f.Live = false }, false},
++		{"ADrainingListener", func(f *farmcore.StartFacts) { f.Draining = true }, false},
++		{"ALostFarmThatRedials", func(f *farmcore.StartFacts) { f.Redialing = true }, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			facts := waiting
++			tt.change(&facts)
++
++			if got := farmcore.StartDue(facts); got != tt.want {
++				t.Errorf("StartDue(%+v) = %v; want %v", facts, got, tt.want)
++			}
++		})
++	}
++}
++
++func TestListenRefusal(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	paired := farmcore.ListenFacts{InHub: true, FarmEnabled: true, ListenSet: true, Token: farmcore.TokenValid}
++	tests := []struct {
++		name   string
++		change func(*farmcore.ListenFacts)
++		want   farmcore.ListenBar
++	}{
++		{"APairedHubServes", func(*farmcore.ListenFacts) {}, farmcore.ListenServes},
++		{"ADirectoryOutsideAHub", func(f *farmcore.ListenFacts) { *f = farmcore.ListenFacts{} }, farmcore.ListenOutsideHub},
++		{"AnEmptyConfigFileOfAHubWithTheFarmOn", func(f *farmcore.ListenFacts) { f.ConfigEmpty = true }, farmcore.ListenConfigEmpty},
++		{"TheFarmOff", func(f *farmcore.ListenFacts) { f.FarmEnabled, f.ListenSet = false, false }, farmcore.ListenFarmOff},
++		{"NoListenAddress", func(f *farmcore.ListenFacts) { f.ListenSet = false }, farmcore.ListenUnpaired},
++		{"NoListenAddressAndNoToken", func(f *farmcore.ListenFacts) { f.ListenSet, f.Token = false, farmcore.TokenUnreadable }, farmcore.ListenUnpaired},
++		{"AnUnreadableToken", func(f *farmcore.ListenFacts) { f.Token = farmcore.TokenUnreadable }, farmcore.ListenTokenUnreadable},
++		{"ATruncatedOrNonHexToken", func(f *farmcore.ListenFacts) { f.Token = farmcore.TokenInvalid }, farmcore.ListenTokenInvalid},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			facts := paired
++			tt.change(&facts)
++
++			if got := farmcore.ListenRefusal(facts); got != tt.want {
++				t.Errorf("ListenRefusal(%+v) = %d; want %d", facts, got, tt.want)
++			}
++		})
++	}
++}
++
++func TestListenerDrain(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	current := farmcore.Toolchain{Language: "python", Version: "3.12.7+uv0.13.9"}
++	serving := farmcore.DrainFacts{
++		FarmEnabled: true, Listen: "0.0.0.0:7", Bound: "0.0.0.0:7", BoundTokenDigest: "a", TokenDigest: "a", Provisioned: current,
++	}
++	tests := []struct {
++		name   string
++		change func(*farmcore.DrainFacts)
++		want   farmcore.Drain
++	}{
++		{"NothingChanged", func(*farmcore.DrainFacts) {}, farmcore.DrainNone},
++		{"AReplacedBinary", func(f *farmcore.DrainFacts) { f.Replaced = true }, farmcore.DrainReplaced},
++		{"TheFarmTurnedOff", func(f *farmcore.DrainFacts) { f.FarmEnabled = false }, farmcore.DrainFarmOff},
++		{"AnotherListenAddress", func(f *farmcore.DrainFacts) { f.Listen = "0.0.0.0:8" }, farmcore.DrainListenMoved},
++		{"AnotherToken", func(f *farmcore.DrainFacts) { f.TokenDigest = "b" }, farmcore.DrainTokenChanged},
++		{"TheProvisionedAnchorToolchain", func(f *farmcore.DrainFacts) { f.Anchor = current }, farmcore.DrainNone},
++		{"ARebuiltAnchorToolchain", func(f *farmcore.DrainFacts) {
++			f.Anchor = farmcore.Toolchain{Language: "python", Version: "3.13.1+uv0.13.9"}
++		}, farmcore.DrainToolchainMoved},
++		{"AnAnchorToolchainTheListenerDidNotReadAtStart", func(f *farmcore.DrainFacts) {
++			f.Provisioned, f.Anchor = farmcore.Toolchain{}, current
++		}, farmcore.DrainToolchainUnread},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			facts := serving
++			tt.change(&facts)
++
++			if got := farmcore.ListenerDrain(facts); got != tt.want {
++				t.Errorf("ListenerDrain(%+v) = %d; want %d", facts, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/farmcore/placement.go b/internal/farmcore/placement.go
+new file mode 100644
+index 000000000..d65cec706
+--- /dev/null
++++ b/internal/farmcore/placement.go
+@@ -0,0 +1,129 @@
++// placement.go decides whether one tier run of a gate call may go to the farm.
++
++package farmcore
++
++// Bar names why a tier run may not go to the farm.
++type Bar int
++
++// The bars, in the order RunBar checks them.
++const (
++	// BarNone lets the run go to the farm.
++	BarNone Bar = iota
++	// BarFarmOff says the hub's farm is turned off.
++	BarFarmOff
++	// BarNoListen says this machine names no listen address.
++	BarNoListen
++	// BarNoFarmLanguage says the hub's scoper names no language the farm runs.
++	BarNoFarmLanguage
++	// BarHostLocal says the call's host is this machine.
++	BarHostLocal
++	// BarOverlay says the call's words hold an -overlay flag, whose file and the files it names are on this machine alone.
++	BarOverlay
++	// BarCheckout says the call runs on a temp checkout, whose paths its targets name and only this machine holds.
++	BarCheckout
++	// BarPlainWorktree says the call runs in a plain git worktree of a hub's repository.
++	BarPlainWorktree
++	// BarOutsideHub says the call runs outside a hub.
++	BarOutsideHub
++	// BarInheritedSlot says the call runs inside the slot an enclosing gate run holds.
++	BarInheritedSlot
++	// BarCopies says the call runs copies of its tiers.
++	BarCopies
++	// BarResultsFile says a vstest tier asks for a results file, which the farm would keep.
++	BarResultsFile
++	// BarCountedInvocations says a vstest tier runs more than one invocation, whose outputs the farm counts together.
++	BarCountedInvocations
++	// BarResultsInvocations says a tier with a JUnit results file runs more than one invocation, and one file holds one run.
++	BarResultsInvocations
++	// BarBuildOnly says the run is the shared build alone, since its scope selected no test.
++	BarBuildOnly
++	// BarMemoryCap says the tier sets a memory cap, which only this machine enforces.
++	BarMemoryCap
++	// BarKeptOffFarm says the tier is kept off the farm and the call does not ask for the farm itself.
++	BarKeptOffFarm
++)
++
++// RunFacts are the facts about a gate call and one of its tier runs that RunBar reads.
++type RunFacts struct {
++	// FarmEnabled says the hub's farm is turned on.
++	FarmEnabled bool
++	// ListenSet says this machine names a listen address.
++	ListenSet bool
++	// FarmLanguage says the hub's scoper names a language the farm runs.
++	FarmLanguage bool
++	// HostLocal says the call's host, its own or its worktree's setting, is this machine.
++	HostLocal bool
++	// Overlay says the call's words hold an -overlay flag.
++	Overlay bool
++	// Checkout says the call runs on a temp checkout.
++	Checkout bool
++	// Plain says the call runs in a plain git worktree of a hub's repository.
++	Plain bool
++	// InHub says the call runs in a hub, which gives it slots of its own.
++	InHub bool
++	// Inherited says the call runs inside the slot an enclosing gate run holds.
++	Inherited bool
++	// Copies says the call runs copies of its tiers.
++	Copies bool
++	// VSTest says the tier counts its tests with the vstest counter.
++	VSTest bool
++	// ResultsFile says the tier asks for a results file of any kind.
++	ResultsFile bool
++	// JUnitResults says the tier asks for a JUnit results file.
++	JUnitResults bool
++	// Invocations is the number of invocations the run has.
++	Invocations int
++	// BuildOnly says the run builds only, since its scope selected no test.
++	BuildOnly bool
++	// MemoryCap says the tier sets a memory cap.
++	MemoryCap bool
++	// KeptOffFarm says the tier is kept off the farm.
++	KeptOffFarm bool
++	// FarmAsked says the call's own host names the farm, or the call is an upkeep call that names no host.
++	// Either sends a tier kept off the farm there all the same.
++	FarmAsked bool
++}
++
++// RunBar returns why a tier run may not go to the farm, or BarNone when it may.
++// The farm must be turned on and paired, and must run the hub's language.
++// The call must not ask for this machine or send anything only this machine holds.
++// It must take slots of its own in a hub's own worktree, with no copies.
++// The tier's results must be readable from one farm run, and the run must test something under no memory cap.
++// A tier kept off the farm goes only when the call itself asks for the farm.
++func RunBar(facts RunFacts) Bar {
++	switch {
++	case !facts.FarmEnabled:
++		return BarFarmOff
++	case !facts.ListenSet:
++		return BarNoListen
++	case !facts.FarmLanguage:
++		return BarNoFarmLanguage
++	case facts.HostLocal:
++		return BarHostLocal
++	case facts.Overlay:
++		return BarOverlay
++	case facts.Checkout:
++		return BarCheckout
++	case facts.Plain:
++		return BarPlainWorktree
++	case !facts.InHub:
++		return BarOutsideHub
++	case facts.Inherited:
++		return BarInheritedSlot
++	case facts.Copies:
++		return BarCopies
++	case facts.VSTest && facts.ResultsFile:
++		return BarResultsFile
++	case facts.VSTest && facts.Invocations > 1:
++		return BarCountedInvocations
++	case facts.JUnitResults && facts.Invocations > 1:
++		return BarResultsInvocations
++	case facts.BuildOnly:
++		return BarBuildOnly
++	case facts.MemoryCap:
++		return BarMemoryCap
++	case facts.KeptOffFarm && !facts.FarmAsked:
++		return BarKeptOffFarm
++	}
++	return BarNone
++}
+diff --git a/internal/farmcore/placement_test.go b/internal/farmcore/placement_test.go
+new file mode 100644
+index 000000000..dc8152d02
+--- /dev/null
++++ b/internal/farmcore/placement_test.go
+@@ -0,0 +1,54 @@
++// placement_test.go covers which tier runs may go to the farm.
++
++package farmcore_test
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/farmcore"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestRunBar(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		// change turns the facts of a go-json tier run of one invocation, which goes, into the row's facts.
++		change func(*farmcore.RunFacts)
++		want   farmcore.Bar
++	}{
++		{"AGoJSONTierGoes", func(*farmcore.RunFacts) {}, farmcore.BarNone},
++		{"AHubWithTheFarmOffStaysLocal", func(f *farmcore.RunFacts) { f.FarmEnabled, f.FarmAsked = false, true }, farmcore.BarFarmOff},
++		{"AMachineWithNoListenAddressStaysLocal", func(f *farmcore.RunFacts) { f.ListenSet, f.FarmAsked = false, true }, farmcore.BarNoListen},
++		{"AScoperWhoseRowNamesNoFarmLanguageStaysLocal", func(f *farmcore.RunFacts) { f.FarmLanguage = false }, farmcore.BarNoFarmLanguage},
++		{"ACallWhoseHostIsLocalStaysLocal", func(f *farmcore.RunFacts) { f.HostLocal = true }, farmcore.BarHostLocal},
++		{"AnOverlayFlagStaysLocal", func(f *farmcore.RunFacts) { f.Overlay = true }, farmcore.BarOverlay},
++		{"ARunOnATempCheckoutStaysLocal", func(f *farmcore.RunFacts) { f.Checkout = true }, farmcore.BarCheckout},
++		{"ACallInAPlainWorktreeStaysLocal", func(f *farmcore.RunFacts) { f.Plain = true }, farmcore.BarPlainWorktree},
++		{"ACallOutsideAHubStaysLocal", func(f *farmcore.RunFacts) { f.InHub = false }, farmcore.BarOutsideHub},
++		{"ACallInsideAnEnclosingSlotStaysLocal", func(f *farmcore.RunFacts) { f.Inherited = true }, farmcore.BarInheritedSlot},
++		{"ACallWithCopiesStaysLocal", func(f *farmcore.RunFacts) { f.Copies = true }, farmcore.BarCopies},
++		{"AVSTestTierWithNoResultsFileGoes", func(f *farmcore.RunFacts) { f.VSTest = true }, farmcore.BarNone},
++		{"AVSTestTierWithATRXResultsFileStaysLocal", func(f *farmcore.RunFacts) { f.VSTest, f.ResultsFile = true, true }, farmcore.BarResultsFile},
++		{"AVSTestTierWithTwoInvocationsStaysLocal", func(f *farmcore.RunFacts) { f.VSTest, f.Invocations = true, 2 }, farmcore.BarCountedInvocations},
++		{"AGoJSONTierWithTwoInvocationsGoes", func(f *farmcore.RunFacts) { f.Invocations = 2 }, farmcore.BarNone},
++		{"AJUnitTierWithOneInvocationGoes", func(f *farmcore.RunFacts) { f.ResultsFile, f.JUnitResults = true, true }, farmcore.BarNone},
++		{"AJUnitTierWithTwoInvocationsStaysLocal", func(f *farmcore.RunFacts) { f.ResultsFile, f.JUnitResults, f.Invocations = true, true, 2 }, farmcore.BarResultsInvocations},
++		{"ASharedBuildRunOfTheBuildAloneStaysLocal", func(f *farmcore.RunFacts) { f.VSTest, f.Invocations, f.BuildOnly = true, 0, true }, farmcore.BarBuildOnly},
++		{"ATierWithAMemoryCapStaysLocal", func(f *farmcore.RunFacts) { f.MemoryCap = true }, farmcore.BarMemoryCap},
++		{"ATierKeptOffTheFarmStaysLocal", func(f *farmcore.RunFacts) { f.KeptOffFarm = true }, farmcore.BarKeptOffFarm},
++		{"ATierKeptOffTheFarmGoesWhenTheCallAsksForTheFarm", func(f *farmcore.RunFacts) { f.KeptOffFarm, f.FarmAsked = true, true }, farmcore.BarNone},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			facts := farmcore.RunFacts{FarmEnabled: true, ListenSet: true, FarmLanguage: true, InHub: true, Invocations: 1}
++			tt.change(&facts)
++
++			if got := farmcore.RunBar(facts); got != tt.want {
++				t.Errorf("RunBar(%+v) = %d; want %d", facts, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/farmcore/testmain_test.go b/internal/farmcore/testmain_test.go
+new file mode 100644
+index 000000000..72e2a9de6
+--- /dev/null
++++ b/internal/farmcore/testmain_test.go
+@@ -0,0 +1,15 @@
++// testmain_test.go runs the package's tests under tmuxkit.Main,
++// so their temp files live in the process run directory and go with it.
++
++package farmcore_test
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++)
++
++func TestMain(m *testing.M) {
++	os.Exit(tmuxkit.Main(m))
++}
+diff --git a/internal/gatecli/farm.go b/internal/gatecli/farm.go
+index 9268fb3e8..41c3a2ab5 100644
+--- a/internal/gatecli/farm.go
++++ b/internal/gatecli/farm.go
+@@ -22,6 +22,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/farmcore"
+ 	"github.com/Knatte18/loomyard/internal/farmlisten"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+@@ -95,31 +96,41 @@ func runFarmListen(ctx context.Context, out io.Writer, candidates []string) int
+ 	if err != nil {
+ 		return output.Err(out, fmt.Sprintf("gate farm listen: %v; way forward: re-run the same command", err))
+ 	}
+-	if !inHub {
+-		return output.Err(out, fmt.Sprintf("gate farm listen: no hub contains %s; way forward: run it from a directory inside the hub's worktrees", cwd))
+-	}
+-	dirs := configDirs(location, true)
+-	cfg, err := gateslot.LoadConfig(dirs)
+-	if err != nil {
+-		return output.Err(out, fmt.Sprintf("gate farm listen: cannot read the hub's gate config: %v; way forward: take the step it names, then re-run the same command", err))
+-	}
+-	// An empty file loads as the template, which reads as the farm off.
+-	if file, empty := emptyGateConfigFile(dirs); empty {
+-		return output.Err(out, fmt.Sprintf("gate farm listen: %s is empty, as while it is being written; way forward: re-run the same command, and when it stays empty write a key or a comment line into it", file))
+-	}
+-	if !cfg.Farm.Enabled {
+-		return output.Err(out, fmt.Sprintf("gate farm listen: %s is false; way forward: run `lym config gate --set %s=true` from the prime%s", keyName(gateslot.FarmEnabledKey), gateslot.FarmEnabledKey, roleClause))
++	facts := farmcore.ListenFacts{InHub: inHub}
++	var dirs configengine.Dirs
++	var cfg gateslot.Config
++	var emptyFile string
++	var token []byte
++	var unreadable *fs.PathError
++	if inHub {
++		dirs = configDirs(location, true)
++		if cfg, err = gateslot.LoadConfig(dirs); err != nil {
++			return output.Err(out, fmt.Sprintf("gate farm listen: cannot read the hub's gate config: %v; way forward: take the step it names, then re-run the same command", err))
++		}
++		emptyFile, facts.ConfigEmpty = emptyGateConfigFile(dirs)
++		facts.FarmEnabled, facts.ListenSet = cfg.Farm.Enabled, cfg.Farm.Listen != ""
++		token, err = readFarmToken(farmTokenPath(location))
++		switch {
++		case errors.As(err, &unreadable):
++			facts.Token = farmcore.TokenUnreadable
++		case err != nil:
++			facts.Token = farmcore.TokenInvalid
++		}
+ 	}
+ 	unpaired := "; way forward: run `lym gate farm pair` from the prime, which writes both " + keyName(gateslot.FarmListenKey) + " and the hub's farm token"
+-	if cfg.Farm.Listen == "" {
++	switch farmcore.ListenRefusal(facts) {
++	case farmcore.ListenServes:
++	case farmcore.ListenOutsideHub:
++		return output.Err(out, fmt.Sprintf("gate farm listen: no hub contains %s; way forward: run it from a directory inside the hub's worktrees", cwd))
++	case farmcore.ListenConfigEmpty:
++		return output.Err(out, fmt.Sprintf("gate farm listen: %s is empty, as while it is being written; way forward: re-run the same command, and when it stays empty write a key or a comment line into it", emptyFile))
++	case farmcore.ListenFarmOff:
++		return output.Err(out, fmt.Sprintf("gate farm listen: %s is false; way forward: run `lym config gate --set %s=true` from the prime%s", keyName(gateslot.FarmEnabledKey), gateslot.FarmEnabledKey, roleClause))
++	case farmcore.ListenUnpaired:
+ 		return output.Err(out, "gate farm listen: "+keyName(gateslot.FarmListenKey)+" is empty"+unpaired)
+-	}
+-	token, err := readFarmToken(farmTokenPath(location))
+-	var unreadable *fs.PathError
+-	switch {
+-	case errors.As(err, &unreadable):
++	case farmcore.ListenTokenUnreadable:
+ 		return output.Err(out, fmt.Sprintf("gate farm listen: cannot read the hub's farm token: %v%s", unreadable, unpaired))
+-	case err != nil:
++	case farmcore.ListenTokenInvalid:
+ 		return output.Err(out, fmt.Sprintf("gate farm listen: %v", err))
+ 	}
+ 	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
+@@ -261,7 +272,7 @@ func rereadListenerConfig(dirs configengine.Dirs, last gateslot.Config) gateslot
+ // Each read starts the toolchain's programs.
+ const anchorToolchainRecheck = time.Minute
+ 
+-// listenerDrainCause reports whether a running farm listener must drain, and why.
++// listenerDrainCause reports whether a running farm listener must drain, and the cause its state record names.
+ // replaced says its binary changed on disk.
+ // cfg is the gate config as it reads now, and bound is the address the listener serves.
+ // The digests are of the token it serves and of the one on disk now.
+@@ -269,23 +280,31 @@ const anchorToolchainRecheck = time.Minute
+ // An anchor toolchain of no language is one not read yet, which drains nothing.
+ func listenerDrainCause(replaced bool, cfg gateslot.Config, bound string, boundTokenDigest string, tokenDigest string,
+ 	provisioned, anchor farmwire.Toolchain) (bool, string) {
+-	switch {
+-	case replaced:
++	drain := farmcore.ListenerDrain(farmcore.DrainFacts{
++		Replaced: replaced, FarmEnabled: cfg.Farm.Enabled, Listen: cfg.Farm.Listen, Bound: bound,
++		BoundTokenDigest: boundTokenDigest, TokenDigest: tokenDigest,
++		Provisioned: farmcore.Toolchain{Language: string(provisioned.Language), Version: provisioned.Version},
++		Anchor:      farmcore.Toolchain{Language: string(anchor.Language), Version: anchor.Version},
++	})
++	switch drain {
++	case farmcore.DrainNone:
++		return false, ""
++	case farmcore.DrainReplaced:
+ 		return true, "the lym binary was replaced"
+-	case !cfg.Farm.Enabled:
++	case farmcore.DrainFarmOff:
+ 		return true, keyName(gateslot.FarmEnabledKey) + " is false"
+-	case cfg.Farm.Listen != bound:
++	case farmcore.DrainListenMoved:
+ 		return true, keyName(gateslot.FarmListenKey) + " is no longer " + bound
+-	case tokenDigest != boundTokenDigest:
++	case farmcore.DrainTokenChanged:
+ 		return true, "the farm token in " + filepath.Join(lymdirs.DotLymDirName, lymdirs.FarmDirName, lymdirs.FarmTokenFileName) + " changed"
+-	case anchor.Language != "" && anchor != provisioned && provisioned.Version == "":
++	case farmcore.DrainToolchainUnread:
+ 		return true, fmt.Sprintf("the hub's anchor worktree now resolves its %s toolchain to %s, which the listener did not read as it started",
+ 			anchor.Language, anchor.Version)
+-	case anchor.Language != "" && anchor != provisioned:
++	case farmcore.DrainToolchainMoved:
+ 		return true, fmt.Sprintf("the hub's anchor worktree now resolves its %s toolchain to %s, not to the %q the listener provisions",
+ 			anchor.Language, anchor.Version, provisioned.Version)
+ 	}
+-	return false, ""
++	panic(fmt.Sprintf("gate farm listen: drain %d has no cause", drain))
+ }
+ 
+ // farmCandidates returns the addresses a farm may dial this machine's listener at, which serves listen.
+diff --git a/internal/gatecli/farm_integration_linux_test.go b/internal/gatecli/farm_integration_linux_test.go
+index 2afe628fc..003cdf3bd 100644
+--- a/internal/gatecli/farm_integration_linux_test.go
++++ b/internal/gatecli/farm_integration_linux_test.go
+@@ -215,6 +215,12 @@ func (c *flipConn) Write(p []byte) (int, error) {
+ 	return c.Conn.Write(p)
+ }
+ 
++// TestFarmListenAuthenticatesTheFarm serves one listener and has it hold the farm that proves the hub's token.
++// Before it, the listen verb refuses outside a hub, with the farm off and with no listen address.
++// It also refuses with no token, with a truncated token and with a non-hex token.
++// It shuts out a farm of another token, a client that reflects its own proof and a frame with a flipped byte.
++// No side's output names a token.
++// A held port then refuses the listener and shows its cause.
+ func TestFarmListenAuthenticatesTheFarm(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -237,21 +243,19 @@ func TestFarmListenAuthenticatesTheFarm(t *testing.T) {
+ 
+ 	token := strings.Repeat("11", 32)
+ 	wrongToken := strings.Repeat("22", 32)
+-	changedToken := strings.Repeat("33", 32)
+-	writeToken := func(value string) {
+-		path := farmTokenPath(h.Location)
+-		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+-			t.Fatal(err)
+-		}
+-		if err := os.WriteFile(path, []byte(value), 0o600); err != nil {
+-			t.Fatal(err)
+-		}
++	tokenPath := farmTokenPath(h.Location)
++	if err := os.MkdirAll(filepath.Dir(tokenPath), 0o700); err != nil {
++		t.Fatal(err)
+ 	}
+-	// A truncated token and one that is not hex.
+ 	for _, corrupt := range []string{"11", strings.Repeat("zz", 32)} {
+-		writeToken(corrupt)
++		if err := os.WriteFile(tokenPath, []byte(corrupt), 0o600); err != nil {
++			t.Fatal(err)
++		}
+ 		requireRefusal(t, lym, prime, "listen", "holds no farm token; way forward: remove that file")
+ 	}
++	if err := os.WriteFile(tokenPath, []byte(token), 0o600); err != nil {
++		t.Fatal(err)
++	}
+ 	startListen := func() (*exec.Cmd, func() string) {
+ 		stderr, read := captureStderr(t)
+ 		cmd := exec.Command(lym, "gate", "farm", "listen", "--candidate", loopback)
+@@ -289,16 +293,15 @@ func TestFarmListenAuthenticatesTheFarm(t *testing.T) {
+ 	requireNamesProofWithoutTokens := func(who string, read func() string, want string) {
+ 		t.Helper()
+ 		eventually(t, who+" names the failed proof", func() bool { return strings.Contains(read(), want) })
+-		for _, secret := range []string{token, wrongToken, changedToken} {
++		for _, secret := range []string{token, wrongToken} {
+ 			if strings.Contains(read(), secret) {
+ 				t.Errorf("%s stderr holds a token: %s", who, read())
+ 			}
+ 		}
+ 	}
+ 
+-	writeToken(token)
+ 	listener, listenerStderr := startListen()
+-	_, binary, serverStderr := startServer(token)
++	_, binary, _ := startServer(token)
+ 
+ 	status := waitFarmStatus(t, lym, prime, func(s farmStatusDoc) bool { return len(s.Farms) == 1 })
+ 	machine, err := machinename.Name()
+@@ -324,15 +327,6 @@ func TestFarmListenAuthenticatesTheFarm(t *testing.T) {
+ 	}
+ 	endProcess(t, wrong, syscall.SIGKILL)
+ 
+-	endProcess(t, listener, syscall.SIGTERM)
+-	writeToken(changedToken)
+-	listener, listenerStderr = startListen()
+-	requireNamesProofWithoutTokens("the restarted listener", listenerStderr, "failed the proof")
+-	requireNamesProofWithoutTokens("the correct server", serverStderr, "proof")
+-	if got := waitFarmStatus(t, lym, prime, func(s farmStatusDoc) bool { return s.Live }); len(got.Farms) != 0 {
+-		t.Errorf("farms under another token = %+v; want none", got.Farms)
+-	}
+-
+ 	if err := reflectingClient(t, loopback); !errors.Is(err, io.EOF) {
+ 		t.Errorf("reflectingClient() = %v; want end of stream", err)
+ 	}
+@@ -342,7 +336,7 @@ func TestFarmListenAuthenticatesTheFarm(t *testing.T) {
+ 		t.Fatal(err)
+ 	}
+ 	flipping := &flipConn{Conn: raw}
+-	key, err := hex.DecodeString(changedToken)
++	key, err := hex.DecodeString(token)
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+diff --git a/internal/gatecli/farm_test.go b/internal/gatecli/farm_test.go
+index 93677d866..d9ebcb141 100644
+--- a/internal/gatecli/farm_test.go
++++ b/internal/gatecli/farm_test.go
+@@ -17,6 +17,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/farmcore"
+ 	"github.com/Knatte18/loomyard/internal/farmlisten"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+@@ -197,7 +198,7 @@ func TestListenerLeaserFarm_ACallThatAsksForTheFarmAwaitsAnExpectedDial(t *testi
+ 		{"AFreshListenerAwaitsItsFirstDial", true, 0, 0, "the farm listener started at", true},
+ 		{"ACallThatDoesNotAskForTheFarmFindsNoFarm", false, 0, time.Second, "no farm is connected", false},
+ 		{"ARecentStartOverSSHIsAwaited", true, farmlisten.FirstDialGrace, time.Second, "a start of the farm's server over SSH began at", true},
+-		{"AStartARetryAgoIsNotAwaited", true, farmlisten.FirstDialGrace, farmStartRetry, "no farm is connected", false},
++		{"AStartARetryAgoIsNotAwaited", true, farmlisten.FirstDialGrace, farmcore.StartRetry, "no farm is connected", false},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -634,37 +635,6 @@ func TestFarmSetupPackages(t *testing.T) {
+ 	}
+ }
+ 
+-func TestFarmStartDue(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	now := time.Date(2026, 12, 3, 12, 0, 0, 0, time.UTC)
+-	longAgo := now.Add(-farmStartRetry)
+-	connected := []farmlisten.Farm{{Machine: "septim"}}
+-	tests := []struct {
+-		name   string
+-		record farmlisten.State
+-		live   bool
+-		last   time.Time
+-		want   bool
+-	}{
+-		{"NoFarmAndNoEarlierStart", farmlisten.State{}, true, time.Time{}, true},
+-		{"NoFarmAndAStartARetryAgo", farmlisten.State{}, true, longAgo, true},
+-		{"NoFarmAndARecentStart", farmlisten.State{}, true, now.Add(-time.Second), false},
+-		{"AConnectedFarm", farmlisten.State{Farms: connected}, true, time.Time{}, false},
+-		{"AListenerThatIsNotLive", farmlisten.State{}, false, time.Time{}, false},
+-		{"ADrainingListener", farmlisten.State{Draining: true}, true, time.Time{}, false},
+-		{"ALostFarmThatRedials", farmlisten.State{Lost: &farmlisten.LostFarm{Machine: "septim", At: now.Add(-time.Second)}}, true, time.Time{}, false},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			if got := farmStartDue(tt.record, tt.live, tt.last, now); got != tt.want {
+-				t.Errorf("farmStartDue() = %v; want %v", got, tt.want)
+-			}
+-		})
+-	}
+-}
+-
+ func TestOffersSlots(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/gatecli/farmchoice.go b/internal/gatecli/farmchoice.go
+index 6c9606f8a..0551c0c41 100644
+--- a/internal/gatecli/farmchoice.go
++++ b/internal/gatecli/farmchoice.go
+@@ -13,6 +13,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
++	"github.com/Knatte18/loomyard/internal/farmcore"
+ 	"github.com/Knatte18/loomyard/internal/farmlisten"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+@@ -25,7 +26,7 @@ import (
+ const choiceInterval = time.Second
+ 
+ // farmExpectBound bounds a run's wait for a farm expected to dial: the longest span in which one is expected.
+-const farmExpectBound = max(farmlisten.RedialGrace, farmlisten.FirstDialGrace, farmStartRetry)
++const farmExpectBound = max(farmlisten.RedialGrace, farmlisten.FirstDialGrace, farmcore.StartRetry)
+ 
+ // placement is where a tier run got its slots, or why it got none.
+ type placement struct {
+diff --git a/internal/gatecli/farmmodules_integration_linux_test.go b/internal/gatecli/farmmodules_integration_linux_test.go
+index 1fee4fd20..1a5f09eec 100644
+--- a/internal/gatecli/farmmodules_integration_linux_test.go
++++ b/internal/gatecli/farmmodules_integration_linux_test.go
+@@ -5,6 +5,7 @@ package gatecli
+ 
+ import (
+ 	"archive/zip"
++	"errors"
+ 	"fmt"
+ 	"io"
+ 	"io/fs"
+@@ -98,9 +99,16 @@ func moduleCacheDir(t *testing.T) string {
+ 
+ // getTheModulesItLacks runs tier0 on the rig's live farm over a fixture that requires a module from the test's proxy.
+ // It checks that a module this machine can get is sent to the farm, and that one it cannot get keeps the run here.
+-// The fixture's go.mod and go.sum stay rewritten after it.
++// Once it ends, the fixture's module requires nothing and its one package's one test passes again.
+ func getTheModulesItLacks(t *testing.T, rig *farmRig) {
+ 	t.Helper()
++	t.Cleanup(func() {
++		rig.write(t, "go.mod", farmFixtureModule)
++		rig.write(t, "pkg/p_test.go", farmPassingTest)
++		if err := os.Remove(filepath.Join(rig.prime, "go.sum")); err != nil && !errors.Is(err, fs.ErrNotExist) {
++			t.Error(err)
++		}
++	})
+ 	proxy := t.TempDir()
+ 	oneSums, twoSums := writeProxyModule(t, proxy, "example.com/one", "one"), writeProxyModule(t, proxy, "example.com/two", "two")
+ 	// uses makes the fixture's one test depend on the module example.com/<name>, whose go.sum lines are sums.
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index e9c0150c5..576f0f345 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -17,6 +17,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/farmcore"
+ 	"github.com/Knatte18/loomyard/internal/farmlisten"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gaterun"
+@@ -101,13 +102,13 @@ func (l listenerLeaser) Farm() (farmView, error) {
+ // record is that listener's state.
+ // A listener that has held no farm since it started less than farmlisten.FirstDialGrace before now awaits its first dial:
+ // a farm server whose earlier listener ended, as a replaced lym binary ends it, dials the new one.
+-// A start of the farm's server over SSH less than farmStartRetry before now awaits the server it started.
++// A start of the farm's server over SSH less than the start retry span before now awaits the server it started.
+ // That server dials once its start probe passes, and a start that failed leaves the wait to run out.
+ func awaitedDial(paths farmlisten.Paths, record farmlisten.State, now time.Time) string {
+ 	if record.AwaitsFirstDial(now) {
+ 		return fmt.Sprintf("the farm listener started at %s, and no farm has dialled it yet", record.Started.Format(time.RFC3339))
+ 	}
+-	if started := lastFarmStart(paths); now.Sub(started) < farmStartRetry {
++	if started := lastFarmStart(paths); now.Sub(started) < farmcore.StartRetry {
+ 		return fmt.Sprintf("a start of the farm's server over SSH began at %s, and no farm has dialled since", started.Format(time.RFC3339))
+ 	}
+ 	return ""
+@@ -139,62 +140,71 @@ func farmLanguage(cfg gateslot.Config) farmwire.Language {
+ 	return farmwire.Language(cfg.Language().Gate.FarmLanguage)
+ }
+ 
+-// farmBar returns why run may not go to the farm under cfg, or "" when it may.
+-// Both farm keys must be set, and the hub's scoper must name a farm language.
+-// The call must take slots of its own in a hub and run no copies.
+-// The tier must count with `go-json`, or with `vstest`.
+-// A vstest tier must ask for no TRX results file, which the farm would keep.
+-// It must also run at most one invocation, since the farm counts the output of every invocation together.
+-// A `results: junit` tier of the pytest counter must run at most one invocation too, since one file holds one run.
+-// It must have no memory cap, and it must run a test: a run of the shared build alone stays local.
+-// A tier kept off the farm goes only when the call's own --host names the farm, or the call is an upkeep call with none.
+-// The call's own words must hold no `-overlay` flag, whose file and the files it names are on this machine alone.
+-// Nor may it run on a temp checkout, whose paths its targets name and only this machine holds.
+-// Nor may it run in a plain git worktree of a hub's repository.
+-// A call whose host is local never goes.
+-// Nor does one whose worktree names dependencies of the hub's farm language that no farm run can be sent.
++// farmBar returns why run may not go to the farm under cfg, as the cause a call prints and records, or "" when it may.
++// It reads the call's and the tier's facts for the farm's placement rules and names the bar they find.
++// With no bar there, a run still stays when no farm run can be sent the dependencies its worktree names.
+ // A Python worktree's cannot be sent when its uv.lock cannot be read or is of another version than 1.
+ // Nor can they when its install takes a package from git, or one with no wheel that fits the farm.
+ func farmBar(cfg gateslot.Config, run tierRun, e *execution) string {
+ 	tier := tierName(run.number)
+-	switch {
+-	case !cfg.Farm.Enabled:
++	bar := farmcore.RunBar(farmcore.RunFacts{
++		FarmEnabled:  cfg.Farm.Enabled,
++		ListenSet:    cfg.Farm.Listen != "",
++		FarmLanguage: farmLanguage(cfg) != "",
++		HostLocal:    e.placeOn == beamsetting.GateHostLocal,
++		Overlay:      slices.ContainsFunc(e.request.args, func(arg string) bool { return testFlagName(arg) == "overlay" }),
++		Checkout:     e.request.checkoutRoot != "",
++		Plain:        e.plain,
++		InHub:        e.pool != nil,
++		Inherited:    e.inherited,
++		Copies:       e.request.copies != 0,
++		VSTest:       run.tier.Counter == counterVSTest,
++		ResultsFile:  run.tier.Results != "",
++		JUnitResults: run.tier.Results == gateslot.ResultsJUnit,
++		Invocations:  len(run.invocations),
++		BuildOnly:    run.buildOnly,
++		MemoryCap:    run.tier.MemoryMB != 0,
++		KeptOffFarm:  run.tier.NoFarm,
++		FarmAsked:    e.request.host == beamsetting.GateHostFarm || upkeepOnFarm(e.request),
++	})
++	switch bar {
++	case farmcore.BarNone:
++		return e.dependencyCause()
++	case farmcore.BarFarmOff:
+ 		return keyName(gateslot.FarmEnabledKey) + " is false"
+-	case cfg.Farm.Listen == "":
++	case farmcore.BarNoListen:
+ 		return keyName(gateslot.FarmListenKey) + " is empty"
+-	case farmLanguage(cfg) == "":
++	case farmcore.BarNoFarmLanguage:
+ 		return fmt.Sprintf("the %s scoper names no farm language, so its tier runs stay on this machine", cfg.Scoper)
+-	case e.placeOn == beamsetting.GateHostLocal:
++	case farmcore.BarHostLocal:
+ 		return "the call's host is local"
+-	case slices.ContainsFunc(e.request.args, func(arg string) bool { return testFlagName(arg) == "overlay" }):
++	case farmcore.BarOverlay:
+ 		return "the call holds an -overlay flag, whose files are on this machine alone"
+-	case e.request.checkoutRoot != "":
++	case farmcore.BarCheckout:
+ 		return "the call runs on a temp checkout, which only this machine holds"
+-	case e.plain:
++	case farmcore.BarPlainWorktree:
+ 		return "the call runs in a plain git worktree of the hub's repository, whose tier runs stay on this machine"
+-	case e.pool == nil:
++	case farmcore.BarOutsideHub:
+ 		return "the call runs outside a hub"
+-	case e.inherited:
++	case farmcore.BarInheritedSlot:
+ 		return "the call runs inside the slot an enclosing gate run holds"
+-	case e.request.copies != 0:
++	case farmcore.BarCopies:
+ 		return "the call runs --copies"
+-	case run.tier.Counter == counterVSTest && run.tier.Results != "":
++	case farmcore.BarResultsFile:
+ 		return tierKeyName(tier, tierResultsLeaf) + " asks for a results file, which the farm would keep"
+-	case run.tier.Counter == counterVSTest && len(run.invocations) > 1:
++	case farmcore.BarCountedInvocations:
+ 		return fmt.Sprintf("the run has %d invocations, and the farm counts the output of every invocation together", len(run.invocations))
+-	case run.tier.Results == gateslot.ResultsJUnit && len(run.invocations) > 1:
++	case farmcore.BarResultsInvocations:
+ 		return fmt.Sprintf("the run has %d invocations, and one results file would hold the runs of every invocation", len(run.invocations))
+-	case run.buildOnly:
++	case farmcore.BarBuildOnly:
+ 		return "the run builds only, since its scope selected no test class, and the build alone runs on this machine"
+-	case run.tier.MemoryMB != 0:
++	case farmcore.BarMemoryCap:
+ 		return tierKeyName(tier, tierMemoryMBLeaf) + " is set, and a tier with a memory cap runs on this machine alone"
+-	case run.tier.NoFarm && e.request.host != beamsetting.GateHostFarm && !upkeepOnFarm(e.request):
++	case farmcore.BarKeptOffFarm:
+ 		return fmt.Sprintf("%s is false, which only the call's own --%s %s, or the %q gate key with no --%s, overrides",
+ 			tierKeyName(tier, tierFarmLeaf), hostFlag, beamsetting.GateHostFarm, gateslot.UpkeepGateKey, hostFlag)
+-	case e.dependencyCause() != "":
+-		return e.dependencyCause()
+ 	}
+-	return ""
++	panic(fmt.Sprintf("gate test: farm bar %d has no cause", bar))
+ }
+ 
+ // upkeepOnFarm reports whether request is an upkeep call that names no host.
+diff --git a/internal/gatecli/farmroute_test.go b/internal/gatecli/farmroute_test.go
+index 2d8b9eaa5..482575c83 100644
+--- a/internal/gatecli/farmroute_test.go
++++ b/internal/gatecli/farmroute_test.go
+@@ -50,6 +50,8 @@ func TestFarmBar(t *testing.T) {
+ 	noFarm := gateslot.Tier{Counter: counterGoJSON, NoFarm: true}
+ 	farmHost := beamsetting.GateHostFarm
+ 
++	// Each row pins that farmBar reads a fact from the call, the tier, the hub's config or the worktree and prints its cause.
++	// The order in which the facts bar a run is the farm's placement rules' own, which their package's rows cover.
+ 	tests := []struct {
+ 		name     string
+ 		cfg      gateslot.Config
+@@ -66,45 +68,52 @@ func TestFarmBar(t *testing.T) {
+ 		hostFlag  string
+ 		// gate is the call's gate key.
+ 		gate string
+-		want string
++		// inherited says the call runs inside the slot an enclosing gate run holds.
++		inherited bool
++		// copies is the call's --copies count.
++		copies int
++		want   string
+ 	}{
+-		{"a go-json tier goes", on, nil, "", false, goJSON, 1, false, "", "", "", ""},
+-		{"a scoper whose row names no farm language stays local", extraHub, nil, "", false, goJSON, 1, false, "", "", "",
++		{"a go-json tier goes", on, nil, "", false, goJSON, 1, false, "", "", "", false, 0, ""},
++		{"a scoper whose row names no farm language stays local", extraHub, nil, "", false, goJSON, 1, false, "", "", "", false, 0,
+ 			"the extra scoper names no farm language, so its tier runs stay on this machine"},
+-		{"a hub with the farm off stays local", gateslot.Config{Farm: gateslot.FarmConfig{Listen: "127.0.0.1:1"}}, nil, "", false, goJSON, 1, false, "", farmHost, "", "gate.farm.enabled is false"},
+-		{"a machine with no listen address stays local", gateslot.Config{Farm: gateslot.FarmConfig{Enabled: true}}, nil, "", false, goJSON, 1, false, "", farmHost, "", "gate.farm.listen is empty"},
+-		{"an overlay flag with its file stays local", on, []string{"-overlay=/tmp/overlay.json", "-run=^(TestA)$"}, "", false, goJSON, 1, false, "", "", "",
++		{"a hub with the farm off stays local", gateslot.Config{Farm: gateslot.FarmConfig{Listen: "127.0.0.1:1"}}, nil, "", false, goJSON, 1, false, "", farmHost, "", false, 0, "gate.farm.enabled is false"},
++		{"a machine with no listen address stays local", gateslot.Config{Farm: gateslot.FarmConfig{Enabled: true}}, nil, "", false, goJSON, 1, false, "", farmHost, "", false, 0, "gate.farm.listen is empty"},
++		{"an overlay flag with its file stays local", on, []string{"-overlay=/tmp/overlay.json", "-run=^(TestA)$"}, "", false, goJSON, 1, false, "", "", "", false, 0,
+ 			"the call holds an -overlay flag, whose files are on this machine alone"},
+-		{"an overlay flag spelled apart from its file stays local", on, []string{"--overlay", "/tmp/overlay.json"}, "", false, goJSON, 1, false, "", "", "",
++		{"an overlay flag spelled apart from its file stays local", on, []string{"--overlay", "/tmp/overlay.json"}, "", false, goJSON, 1, false, "", "", "", false, 0,
+ 			"the call holds an -overlay flag, whose files are on this machine alone"},
+-		{"a run on a temp checkout stays local", on, nil, "/tmp/checkout", false, goJSON, 1, false, "", "", "", "the call runs on a temp checkout, which only this machine holds"},
+-		{"a call in a plain worktree stays local", on, nil, "", true, goJSON, 1, false, "", "", "",
++		{"a run on a temp checkout stays local", on, nil, "/tmp/checkout", false, goJSON, 1, false, "", "", "", false, 0, "the call runs on a temp checkout, which only this machine holds"},
++		{"a call in a plain worktree stays local", on, nil, "", true, goJSON, 1, false, "", "", "", false, 0,
+ 			"the call runs in a plain git worktree of the hub's repository, whose tier runs stay on this machine"},
+-		{"a vstest tier with no results file goes", on, nil, "", false, gateslot.Tier{Counter: counterVSTest}, 1, false, "", "", "", ""},
+-		{"a vstest tier with two invocations stays local", on, nil, "", false, gateslot.Tier{Counter: counterVSTest}, 2, false, "", "", "",
++		{"a call inside an enclosing run's slot stays local", on, nil, "", false, goJSON, 1, false, "", "", "", true, 0,
++			"the call runs inside the slot an enclosing gate run holds"},
++		{"a call that runs copies stays local", on, nil, "", false, goJSON, 1, false, "", "", "", false, 1, "the call runs --copies"},
++		{"a vstest tier with no results file goes", on, nil, "", false, gateslot.Tier{Counter: counterVSTest}, 1, false, "", "", "", false, 0, ""},
++		{"a vstest tier with two invocations stays local", on, nil, "", false, gateslot.Tier{Counter: counterVSTest}, 2, false, "", "", "", false, 0,
+ 			"the run has 2 invocations, and the farm counts the output of every invocation together"},
+-		{"a go-json tier with two invocations goes", on, nil, "", false, goJSON, 2, false, "", "", "", ""},
+-		{"a vstest tier with a TRX results file stays local", on, nil, "", false, gateslot.Tier{Counter: counterVSTest, Results: gateslot.ResultsTRX}, 1, false, "", "", "",
++		{"a go-json tier with two invocations goes", on, nil, "", false, goJSON, 2, false, "", "", "", false, 0, ""},
++		{"a vstest tier with a TRX results file stays local", on, nil, "", false, gateslot.Tier{Counter: counterVSTest, Results: gateslot.ResultsTRX}, 1, false, "", "", "", false, 0,
+ 			"gate.tiers.tier0.results asks for a results file, which the farm would keep"},
+-		{"a junit tier with one invocation goes", on, nil, "", false, gateslot.Tier{Counter: gateslot.CounterPytest, Results: gateslot.ResultsJUnit}, 1, false, "", "", "", ""},
+-		{"a junit tier with two invocations stays local", on, nil, "", false, gateslot.Tier{Counter: gateslot.CounterPytest, Results: gateslot.ResultsJUnit}, 2, false, "", "", "",
++		{"a junit tier with one invocation goes", on, nil, "", false, junit, 1, false, "", "", "", false, 0, ""},
++		{"a junit tier with two invocations stays local", on, nil, "", false, junit, 2, false, "", "", "", false, 0,
+ 			"the run has 2 invocations, and one results file would hold the runs of every invocation"},
+-		{"a shared-build tier goes", on, nil, "", false, gateslot.Tier{Counter: counterVSTest, SharedBuild: true}, 1, false, "", "", "", ""},
+-		{"a shared-build run of the build alone stays local", on, nil, "", false, gateslot.Tier{Counter: counterVSTest, SharedBuild: true}, 0, true, "", "", "",
++		{"a shared-build tier goes", on, nil, "", false, gateslot.Tier{Counter: counterVSTest, SharedBuild: true}, 1, false, "", "", "", false, 0, ""},
++		{"a shared-build run of the build alone stays local", on, nil, "", false, gateslot.Tier{Counter: counterVSTest, SharedBuild: true}, 0, true, "", "", "", false, 0,
+ 			"the run builds only, since its scope selected no test class, and the build alone runs on this machine"},
+-		{"a tier with a memory cap stays local", on, nil, "", false, gateslot.Tier{Counter: counterGoJSON, MemoryMB: 512}, 1, false, "", "", "",
++		{"a tier with a memory cap stays local", on, nil, "", false, gateslot.Tier{Counter: counterGoJSON, MemoryMB: 512}, 1, false, "", "", "", false, 0,
+ 			"gate.tiers.tier0.memory_mb is set, and a tier with a memory cap runs on this machine alone"},
+-		{"a call whose host is local stays local", on, nil, "", false, goJSON, 1, false, beamsetting.GateHostLocal, "", "", "the call's host is local"},
+-		{"a call whose host is farm goes", on, nil, "", false, goJSON, 1, false, farmHost, "", "", ""},
+-		{"a tier kept off the farm stays local", on, nil, "", false, noFarm, 1, false, beamsetting.GateHostAuto, "", "",
++		{"a call whose host is local stays local", on, nil, "", false, goJSON, 1, false, beamsetting.GateHostLocal, "", "", false, 0, "the call's host is local"},
++		{"a call whose host is farm goes", on, nil, "", false, goJSON, 1, false, farmHost, "", "", false, 0, ""},
++		{"a tier kept off the farm stays local", on, nil, "", false, noFarm, 1, false, beamsetting.GateHostAuto, "", "", false, 0,
+ 			`gate.tiers.tier0.farm is false, which only the call's own --host farm, or the "upkeep" gate key with no --host, overrides`},
+-		{"a tier kept off the farm stays local when the setting names the farm", on, nil, "", false, noFarm, 1, false, farmHost, "", "",
++		{"a tier kept off the farm stays local when the setting names the farm", on, nil, "", false, noFarm, 1, false, farmHost, "", "", false, 0,
+ 			`gate.tiers.tier0.farm is false, which only the call's own --host farm, or the "upkeep" gate key with no --host, overrides`},
+-		{"a tier kept off the farm goes when the call's --host names the farm", on, nil, "", false, noFarm, 1, false, farmHost, farmHost, "", ""},
+-		{"a tier kept off the farm goes on an upkeep call", on, nil, "", false, noFarm, 1, false, farmHost, "", "upkeep", ""},
+-		{"a tier kept off the farm stays local on an upkeep call whose --host is auto", on, nil, "", false, noFarm, 1, false, beamsetting.GateHostAuto, beamsetting.GateHostAuto, "upkeep",
++		{"a tier kept off the farm goes when the call's --host names the farm", on, nil, "", false, noFarm, 1, false, farmHost, farmHost, "", false, 0, ""},
++		{"a tier kept off the farm goes on an upkeep call", on, nil, "", false, noFarm, 1, false, farmHost, "", "upkeep", false, 0, ""},
++		{"a tier kept off the farm stays local on an upkeep call whose --host is auto", on, nil, "", false, noFarm, 1, false, beamsetting.GateHostAuto, beamsetting.GateHostAuto, "upkeep", false, 0,
+ 			`gate.tiers.tier0.farm is false, which only the call's own --host farm, or the "upkeep" gate key with no --host, overrides`},
+-		{"a python hub whose worktree holds no uv.lock stays local", pythonHub, nil, "", false, junit, 1, false, "", "", "",
++		{"a python hub whose worktree holds no uv.lock stays local", pythonHub, nil, "", false, junit, 1, false, "", "", "", false, 0,
+ 			"the worktree holds no readable uv.lock (open {root}/uv.lock: no such file or directory), so the Python packages its runs need are unknown"},
+ 	}
+ 	for _, tt := range tests {
+@@ -113,7 +122,8 @@ func TestFarmBar(t *testing.T) {
+ 			// Every row's worktree is an empty directory, so a row's dependency read never meets this package's own files.
+ 			root := t.TempDir()
+ 			want := strings.ReplaceAll(tt.want, "{root}", filepath.ToSlash(root))
+-			exe := &execution{cfg: tt.cfg, pool: &gateslot.Pool{}, plain: tt.plain, placeOn: tt.host, request: testRequest{root: root, args: tt.args, checkoutRoot: tt.checkout, host: tt.hostFlag, gate: tt.gate}}
++			exe := &execution{cfg: tt.cfg, pool: &gateslot.Pool{}, plain: tt.plain, inherited: tt.inherited, placeOn: tt.host,
++				request: testRequest{root: root, args: tt.args, checkoutRoot: tt.checkout, host: tt.hostFlag, gate: tt.gate, copies: tt.copies}}
+ 			// The call's one read of the worktree's toolchain is settled here, so no row starts a toolchain program.
+ 			exe.toolchainOnce.Do(func() { exe.toolchain = farmwire.Toolchain{Language: "python", Version: "3.12.7+uv0.13.9"} })
+ 			run := tierRun{tier: tt.tier, invocations: make([]invocation, tt.invocations), buildOnly: tt.buildOnly}
+diff --git a/internal/gatecli/farmrun_integration_linux_test.go b/internal/gatecli/farmrun_integration_linux_test.go
+index b989ecf37..f296b05b8 100644
+--- a/internal/gatecli/farmrun_integration_linux_test.go
++++ b/internal/gatecli/farmrun_integration_linux_test.go
+@@ -1,8 +1,8 @@
+ // farmrun_integration_linux_test.go runs `lym gate test` against a real listener and farm server.
+-// The flows that judge a farm's start or its loss each have a hub and a farm of their own.
+-// They cover the listener's life cycle, a stalled client with a cut server and a lost listener,
+-// and the farm's status while a call waits.
+-// The flows that only need a live farm, a run that matches a local one among them, share one hub and farm.
++// The listener's life cycle, from its first start to its replacement, has a hub and a farm of its own.
++// Every other flow shares one hub and farm, in turn.
++// Among them are a run that matches a local one, the farm's status while a call waits and a stalled client.
++// A cut server and a lost listener come last.
+ // The prime of each hub holds a fixture Go module.
+ 
+ package gatecli
+@@ -436,7 +436,7 @@ type gateCall struct {
+ 	err  error
+ }
+ 
+-// TestFarmListenerLifeCycle follows one hub's listener from a hub that never starts one to its replacement.
++// TestFarmListenerLifeCycle follows one hub's listener from its first start to its replacement.
+ // On the way concurrent calls start it, it refuses a second farm and it drains.
+ // A call over two shared-build tiers builds once on the farm it then connects.
+ // The replacement happens while a run is active.
+@@ -444,9 +444,9 @@ func TestFarmListenerLifeCycle(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 	rig := newFarmRig(t)
++	rig.declareTier(t, "tier6", `command: "true {targets}", all_targets: ./pkg`)
+ 
+-	rig.stayLocalWithoutAFarm(t)
+-	rig.endListener(t)
++	rig.checkNoListenerStartsWithoutBothFarmKeys(t)
+ 	port := rig.pair(t)
+ 	rig.endListener(t)
+ 	rig.startOnceUnderConcurrentCalls(t)
+@@ -458,15 +458,9 @@ func TestFarmListenerLifeCycle(t *testing.T) {
+ 	rig.replaceTheListenerAfterItsActiveRun(t)
+ }
+ 
+-// stayLocalWithoutAFarm checks that a call goes to no listener while a farm key is unset or off,
+-// and that a call which may use the farm stays on this machine when its run cannot go there.
+-func (r *farmRig) stayLocalWithoutAFarm(t *testing.T) {
++// checkNoListenerStartsWithoutBothFarmKeys checks that a call starts no listener with no listen address or the farm off.
++func (r *farmRig) checkNoListenerStartsWithoutBothFarmKeys(t *testing.T) {
+ 	t.Helper()
+-	setGateKey(t, r.hub, configengine.LayerDefault, "build", `{command: "true", timeout_min: 1}`)
+-	r.declareTier(t, "tier4", `command: "true {targets}", all_targets: ./pkg, memory_mb: 2048`)
+-	r.declareTier(t, "tier5", `command: "true {targets}", all_targets: ./pkg, shared_build: true`)
+-	r.declareTier(t, "tier6", `command: "true {targets}", all_targets: ./pkg`)
+-
+ 	requireNoListener := func(when string) {
+ 		t.Helper()
+ 		r.mustGate(t, 0, "--tier", "6")
+@@ -481,43 +475,6 @@ func (r *farmRig) stayLocalWithoutAFarm(t *testing.T) {
+ 	setGateKey(t, r.hub, configengine.LayerDefault, gateslot.FarmEnabledKey, "false")
+ 	setGateKey(t, r.hub, configengine.LayerMachine, gateslot.FarmListenKey, "0.0.0.0:"+strconv.Itoa(freePort(t)))
+ 	requireNoListener("with the farm off")
+-	setGateKey(t, r.hub, configengine.LayerDefault, gateslot.FarmEnabledKey, "true")
+-
+-	// The control: a run that may go to the farm says why it did not.
+-	if out := r.mustGate(t, 0, "--tier", "6"); !strings.Contains(out, "not the farm") {
+-		t.Fatalf("gate test with both keys set = %s; want a line saying it did not go to the farm", out)
+-	}
+-	// A shared-build tier may go to the farm too, and once it cannot it runs the build here before its command.
+-	if out := r.mustGate(t, 0, "--tier", "5"); !strings.Contains(out, "tier5 runs on this machine, not the farm") || !strings.Contains(out, "build before tier5") {
+-		t.Errorf("gate test of a shared-build tier with no farm = %s; want a line saying it did not go to the farm and a local build before it", out)
+-	}
+-	slot, err := hubgeom.GateSlots(r.hub.Location).Acquire(context.Background(), gateslot.Holder{Worktree: r.prime, Site: "parent"})
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-	t.Cleanup(func() { _ = slot.Release() })
+-	tests := []struct {
+-		name string
+-		env  []string
+-		args []string
+-	}{
+-		{"inherited slot", slot.InheritEnv(callEnv()), []string{"--tier", "6"}},
+-		// With no user bus the cap needs no scope of the user manager.
+-		{"memory cap", callEnv("XDG_RUNTIME_DIR=", "DBUS_SESSION_BUS_ADDRESS="), []string{"--tier", "4"}},
+-		{"copies", callEnv(), []string{"--gate", "batch", "--copies", "1", "./pkg"}},
+-	}
+-	for _, tt := range tests {
+-		if tt.name == "copies" {
+-			// The one slot the parent row holds would leave the copies none.
+-			if err := slot.Release(); err != nil {
+-				t.Fatal(err)
+-			}
+-		}
+-		out, code, err := r.gate(tt.env, tt.args...)
+-		if err != nil || code != 0 || strings.Contains(out, "not the farm") {
+-			t.Errorf("%s: gate test = exit %d, %v, %s; want a local pass with no try of the farm", tt.name, code, err, out)
+-		}
+-	}
+ }
+ 
+ // startOnceUnderConcurrentCalls checks that four calls made at once, with no listener running, start one.
+@@ -689,21 +646,26 @@ func (r *farmRig) replaceTheListenerAfterItsActiveRun(t *testing.T) {
+ // durationPattern matches the elapsed times in a test run's output.
+ var durationPattern = regexp.MustCompile(`\d+(\.\d+)?m?s\b`)
+ 
+-// TestFarmFlowsOnOneLiveFarm runs, in turn, the flows that need a live farm and judge neither its start nor its loss.
++// TestFarmFlowsOnOneLiveFarm runs, in turn, every flow that needs a live farm but not the listener's first start.
+ // They share one hub, listener and farm server,
+ // so the toolchain the listener sends a new farm and the farm's cold build are paid once.
+ // The fallback rows that need a listener with no farm run first, before the server connects.
+-// Every tier the flows run is declared before the listener starts:
++// Every tier the flows run is declared, and the gate's one local slot set, before the listener starts:
+ // the listener can read a config file half rewritten as one with the farm off, and drain.
+-// The modules flow runs last, since the module its fixture then requires comes from that flow's own proxy alone.
++// The flows that cut the server and kill the listener run last, the server started again between them.
+ func TestFarmFlowsOnOneLiveFarm(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 	rig := newFarmRig(t)
++	blocked := rig.writeBlockingFixture(t)
+ 	rig.declareTier(t, "tier4", `command: "go test -json {targets}", all_targets: ./tagged`)
+ 	rig.declareTier(t, "tier5", `command: "go test -json {targets}", all_targets: ./..., dir: sub`)
+ 	rig.declareTier(t, "tier6", `command: "\"$LYM_PREBUILT_LYM\"", prebuilt_lym: true`)
+ 	rig.declareTier(t, "tier7", `command: "go test -json {targets}", all_targets: ./wt`)
++	rig.declareTier(t, "tier8", `command: "go test -json {targets}", all_targets: ./cut`)
++	rig.declareTier(t, "tier9", `command: "go test -json {targets}", all_targets: ./pkg`)
++	// One local slot lets the status flow hold every slot of this machine.
++	setGateKey(t, rig.hub, configengine.LayerDefault, gateslot.SlotsKey, "1")
+ 	rig.port = rig.pair(t)
+ 	cases := fallbackCases()
+ 
+@@ -714,7 +676,8 @@ func TestFarmFlowsOnOneLiveFarm(t *testing.T) {
+ 			}
+ 		}
+ 	})
+-	rig.connect(t)
++	// Two slots let a stalled run and a run beside it hold the farm at once.
++	rig.connect(t, farmwire.SlotsFlag, "2")
+ 	t.Run("FarmAttempt", func(t *testing.T) { runAttemptRows(t, rig) })
+ 	t.Run("FallsBackAndRerunsLocally", func(t *testing.T) {
+ 		for _, tt := range cases {
+@@ -725,6 +688,37 @@ func TestFarmFlowsOnOneLiveFarm(t *testing.T) {
+ 	})
+ 	t.Run("MatchesLocalAndSeesTheWorktree", func(t *testing.T) { matchLocalAndSeeTheWorktree(t, rig) })
+ 	t.Run("GetsTheModulesItLacks", func(t *testing.T) { getTheModulesItLacks(t, rig) })
++	t.Run("CancelsAStalledClientAndCarriesAPass", rig.cancelAStalledClientAndCarryAPass)
++	t.Run("StatusShowsAWaitThatMovesToThisMachine", rig.showAWaitThatMovesToThisMachine)
++	t.Run("RerunsLocallyAfterTheServerIsCut", func(t *testing.T) { rig.rerunLocallyAfterTheServerIsCut(t, blocked) })
++	rig.reconnect(t, farmwire.SlotsFlag, "2")
++	t.Run("EndsARunOfALostListener", rig.endARunOfALostListener)
++}
++
++// writeBlockingFixture writes the package cut, whose one test blocks for an hour when it runs on the farm.
++// It returns the file that test writes once it blocks.
++func (r *farmRig) writeBlockingFixture(t *testing.T) string {
++	t.Helper()
++	marker := filepath.Join(t.TempDir(), "running")
++	r.write(t, "cut/cut_test.go", fmt.Sprintf(`package cut
++
++import (
++	"os"
++	"strings"
++	"testing"
++	"time"
++)
++
++func TestBlocksOnTheFarm(t *testing.T) {
++	if dir, err := os.Getwd(); err != nil {
++		t.Fatal(err)
++	} else if strings.HasPrefix(dir, %q) {
++		os.WriteFile(%q, []byte("running"), 0o644)
++		time.Sleep(time.Hour)
++	}
++}
++`, r.testRoot, marker))
++	return marker
+ }
+ 
+ // matchLocalAndSeeTheWorktree runs tiers on this machine and then on the rig's live farm,
+@@ -979,51 +973,10 @@ func TestSeesTheWorktree(t *testing.T) {
+ 	})
+ }
+ 
+-// TestFarmRunSurvivesAStalledClientACutServerAndALostListener cancels a run whose client stalls.
+-// It reruns a run whose server is cut and ends a run whose listener is lost.
+-// All of it runs on one hub, whose farm server is started again after the cut.
+-func TestFarmRunSurvivesAStalledClientACutServerAndALostListener(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-	rig := newFarmRig(t)
+-	marker := filepath.Join(t.TempDir(), "running")
+-	rig.write(t, "cut/cut_test.go", fmt.Sprintf(`package cut
+-
+-import (
+-	"os"
+-	"strings"
+-	"testing"
+-	"time"
+-)
+-
+-func TestBlocksOnTheFarm(t *testing.T) {
+-	if dir, err := os.Getwd(); err != nil {
+-		t.Fatal(err)
+-	} else if strings.HasPrefix(dir, %q) {
+-		os.WriteFile(%q, []byte("running"), 0o644)
+-		time.Sleep(time.Hour)
+-	}
+-}
+-`, rig.testRoot, marker))
+-	// The tier is declared before the farm connects:
+-	// the listener can read a config file half rewritten as one with the farm off, and drain.
+-	rig.declareTier(t, "tier7", `command: "go test -json {targets}", all_targets: ./cut`)
+-	// A committed fixture leaves the tree clean, so a pass can be carried.
+-	gitkit.Git(t, rig.prime, "add", "-A")
+-	gitkit.Git(t, rig.prime, "commit", "-m", "fixture")
+-	rig.startFarm(t, farmwire.SlotsFlag, "2")
+-
+-	rig.cancelAStalledClientAndCarryAPass(t)
+-	rig.rerunLocallyAfterTheServerIsCut(t, marker)
+-	rig.reconnect(t, farmwire.SlotsFlag, "2")
+-	rig.endARunOfALostListener(t)
+-}
+-
+ // cancelAStalledClientAndCarryAPass checks that a client that takes no output has its run cancelled.
+ // A run beside it keeps its whole output.
+-// It also checks that a pass the farm gave is carried on a clean tree.
++// It also checks that a pass the farm gave is carried on a clean tree, which it commits.
+ func (r *farmRig) cancelAStalledClientAndCarryAPass(t *testing.T) {
+-	t.Helper()
+ 	marks := t.TempDir()
+ 	pidFile, started, release := filepath.Join(marks, "pid"), filepath.Join(marks, "started"), filepath.Join(marks, "release")
+ 	stalled := blockedWriter{release: make(chan struct{})}
+@@ -1045,23 +998,30 @@ func (r *farmRig) cancelAStalledClientAndCarryAPass(t *testing.T) {
+ 		t.Errorf("run beside the stalled one = %+v with output %q; want its whole output and exit 3", got, besideOutput.String())
+ 	}
+ 
++	// A committed fixture leaves the tree clean, so a pass can be carried.
++	gitkit.Git(t, r.prime, "add", "-A")
++	gitkit.Git(t, r.prime, "commit", "-m", "fixture")
++	before := len(r.records(t))
++	r.awaitIdleFarm(t)
++
+ 	first := r.mustGate(t, 0, "--tier", "0")
+ 	second := r.mustGate(t, 0, "--tier", "0")
+-	records := r.records(t)
++	records := r.records(t)[before:]
+ 	if len(records) != 2 || records[0].Outcome != "passed" || records[0].Host != r.machine || records[0].Carried || !records[1].Carried {
+ 		t.Errorf("records = %+v; want a passing run on %s, then a carried tier; the first gate call printed:\n%s\nthe second:\n%s",
+ 			records, r.machine, first, second)
+ 	}
+ }
+ 
+-// rerunLocallyAfterTheServerIsCut kills the farm server while a call's run blocks on it.
+-// It checks that the call runs the tier once more on this machine.
++// rerunLocallyAfterTheServerIsCut kills the farm server while a call's run of the blocking fixture, at marker, holds it.
++// It checks that the call runs the tier once more on this machine, and that the farm's status then names no farm.
+ func (r *farmRig) rerunLocallyAfterTheServerIsCut(t *testing.T, marker string) {
+ 	t.Helper()
+ 	before := len(r.records(t))
++	r.awaitIdleFarm(t)
+ 	called := make(chan gateCall, 1)
+ 	go func() {
+-		out, code, err := r.gate(callEnv(), "--tier", "7")
++		out, code, err := r.gate(callEnv(), "--tier", "8")
+ 		called <- gateCall{out, code, err}
+ 	}()
+ 	awaitFile(t, marker)
+@@ -1077,12 +1037,15 @@ func (r *farmRig) rerunLocallyAfterTheServerIsCut(t *testing.T, marker string) {
+ 		t.Errorf("records = %+v; want a no-verdict one on %s with no failed test, then a passing local rerun; the gate call printed:\n%s",
+ 			records, r.machine, got.out)
+ 	}
++	down := waitFarmStatus(t, r.lym, r.prime, func(s farmStatusDoc) bool { return !s.Up })
++	if !strings.HasPrefix(down.Reason, "no farm is connected") {
++		t.Errorf("farm status after the farm was killed = %+v; want the no-farm reason", down)
++	}
+ }
+ 
+ // endARunOfALostListener kills the listener while a run is on the farm.
+ // It checks that the run ends with no result and that the farm ends its command and removes its directory.
+ func (r *farmRig) endARunOfALostListener(t *testing.T) {
+-	t.Helper()
+ 	marks := t.TempDir()
+ 	pidFile, treeFile := filepath.Join(marks, "pid"), filepath.Join(marks, "tree")
+ 
+@@ -1110,58 +1073,59 @@ func (r *farmRig) endARunOfALostListener(t *testing.T) {
+ 	})
+ }
+ 
+-func TestFarmStatusShowsAWaitThatMovesToThisMachineAndTheDownReason(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-	rig := newFarmRig(t)
+-	server := rig.startFarm(t)
++// showAWaitThatMovesToThisMachine has a call of tier9 wait on the farm, whose slots a lease of the test holds.
++// This machine's one slot is held for longer.
++// It checks what `lym gate status` shows of the farm, the held slot and the waits.
++// Once the local slot frees, the call must move its wait to this machine and pass there.
++func (r *farmRig) showAWaitThatMovesToThisMachine(t *testing.T) {
++	r.awaitIdleFarm(t)
+ 	ctx, cancel := context.WithTimeout(context.Background(), farmCallBound)
+ 	t.Cleanup(cancel)
+ 	// A request for more slots than the farm has takes every one of them for an expected 100 s, so the call below queues.
+-	lease, err := gateslot.RequestFarmLease(ctx, rig.paths.Socket, farmwire.LeaseRequest{Slots: 1 << 16, Tier: "tier0", Worktree: rig.prime, ExpectedSeconds: 100})
++	lease, err := gateslot.RequestFarmLease(ctx, r.paths.Socket, farmwire.LeaseRequest{Slots: 1 << 16, Tier: "tier9", Worktree: r.prime, ExpectedSeconds: 100})
+ 	if err != nil {
+ 		t.Fatalf("RequestFarmLease() error = %v", err)
+ 	}
+ 	t.Cleanup(func() { _ = lease.Release() })
+ 	// This machine's one slot is held by a tier1 run that an earlier tier1 run of 600 s says is long,
+-	// and an earlier tier0 run of 10 s gives both machines the same run time,
++	// and an earlier tier9 run of 10 s gives both machines the same run time,
+ 	// so the call below waits on the farm and moves to this machine once the slot frees.
+-	setGateKey(t, rig.hub, configengine.LayerDefault, gateslot.SlotsKey, "1")
+-	slot, err := hubgeom.GateSlots(rig.hub.Location).Acquire(ctx, gateslot.Holder{Worktree: rig.prime, Site: "parent", Tier: "tier1"})
++	slot, err := hubgeom.GateSlots(r.hub.Location).Acquire(ctx, gateslot.Holder{Worktree: r.prime, Site: "parent", Tier: "tier1"})
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+ 	t.Cleanup(func() { _ = slot.Release() })
+-	for i, earlier := range []gateslot.RunRecord{{Tier: 1, WallSec: 600}, {Tier: 0, WallSec: 10}} {
++	for i, earlier := range []gateslot.RunRecord{{Tier: 1, WallSec: 600}, {Tier: 9, WallSec: 10}} {
+ 		earlier.Command, earlier.Outcome = "true", "passed"
+ 		earlier.Start = time.Now().Add(-time.Duration(i+1) * time.Hour)
+ 		earlier.End = earlier.Start.Add(time.Minute)
+-		if _, err := gateslot.WriteRunRecord(runLogDirOf(rig.hub.Location, true), earlier, nil, time.Now()); err != nil {
++		if _, err := gateslot.WriteRunRecord(runLogDirOf(r.hub.Location, true), earlier, nil, time.Now()); err != nil {
+ 			t.Fatal(err)
+ 		}
+ 	}
+ 
+ 	called := make(chan gateCall, 1)
+ 	go func() {
+-		out, code, err := rig.gate(callEnv(), "--tier", "0")
++		// The tree is clean and an earlier flow passed the same command on it, so only a live run waits.
++		out, code, err := r.gate(callEnv(), "--tier", "9", "--no-carry")
+ 		called <- gateCall{out, code, err}
+ 	}()
+ 
+ 	// A wait for a farm of another name, which only the record's own host can give status.
+-	elsewhere, err := gateslot.WriteWait(gateslot.WaitDir(rig.prime), gateslot.Wait{Site: "elsewhere", PID: os.Getpid(), Started: time.Now(), Host: "another-farm"})
++	elsewhere, err := gateslot.WriteWait(gateslot.WaitDir(r.prime), gateslot.Wait{Site: "elsewhere", PID: os.Getpid(), Started: time.Now(), Host: "another-farm"})
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+ 	t.Cleanup(func() { _ = os.Remove(elsewhere) })
+ 
+-	farm := waitFarmStatus(t, rig.lym, rig.prime, func(s farmStatusDoc) bool { return len(s.Holders) == 1 && s.Queue == 1 })
+-	if got := farm.Holders[0]; !farm.Up || farm.Reason != "" || got.Host != rig.machine || got.Worktree != rig.prime || got.Tier != "tier0" {
+-		t.Errorf("farm status = %+v; want an up farm held by tier0 of %s on %s", farm, rig.prime, rig.machine)
++	farm := waitFarmStatus(t, r.lym, r.prime, func(s farmStatusDoc) bool { return len(s.Holders) == 1 && s.Queue == 1 })
++	if got := farm.Holders[0]; !farm.Up || farm.Reason != "" || got.Host != r.machine || got.Worktree != r.prime || got.Tier != "tier9" {
++		t.Errorf("farm status = %+v; want an up farm held by tier9 of %s on %s", farm, r.prime, r.machine)
+ 	}
+ 	if got := farm.Holders[0]; got.Started == "" || got.ExpectedSeconds != 100 || farm.Slots != farm.Farms[0].Slots {
+ 		t.Errorf("farm status = %+v; want the holder's start and expected 100 s, and the farm's slot count", farm)
+ 	}
+-	out, code, err := lymbin.Run(rig.lym, rig.prime, farmCallBound, "gate", "status")
++	out, code, err := lymbin.Run(r.lym, r.prime, farmCallBound, "gate", "status")
+ 	if err != nil || code != 0 {
+ 		t.Fatalf("gate status = exit %d, %v, %s", code, err, out)
+ 	}
+@@ -1180,36 +1144,33 @@ func TestFarmStatusShowsAWaitThatMovesToThisMachineAndTheDownReason(t *testing.T
+ 			break
+ 		}
+ 	}
+-	if len(status.Held) != 1 || status.Held[0].Site != "parent" || status.Held[0].Host != rig.machine {
+-		t.Errorf("gate status = %s; want the held local slot with host %s", out, rig.machine)
++	if len(status.Held) != 1 || status.Held[0].Site != "parent" || status.Held[0].Host != r.machine {
++		t.Errorf("gate status = %s; want the held local slot with host %s", out, r.machine)
+ 	}
+ 	waitHosts := map[bool][]string{}
+ 	for _, wait := range status.Waits {
+ 		waitHosts[wait.Site == "elsewhere"] = append(waitHosts[wait.Site == "elsewhere"], wait.Host)
+ 	}
+-	if !slices.Equal(waitHosts[false], []string{rig.machine}) || !slices.Equal(waitHosts[true], []string{"another-farm"}) {
+-		t.Errorf("gate status = %s; want one wait for the farm on %s and one on another-farm", out, rig.machine)
++	if !slices.Equal(waitHosts[false], []string{r.machine}) || !slices.Equal(waitHosts[true], []string{"another-farm"}) {
++		t.Errorf("gate status = %s; want one wait for the farm on %s and one on another-farm", out, r.machine)
+ 	}
+ 
+ 	if err := slot.Release(); err != nil {
+ 		t.Fatalf("Release() error = %v", err)
+ 	}
+ 	got := <-called
+-	want := "tier0 moves its wait from the farm " + rig.machine + " to this machine"
++	want := "tier9 moves its wait from the farm " + r.machine + " to this machine"
+ 	if got.err != nil || got.code != 0 || !strings.Contains(got.out, want) {
+ 		t.Fatalf("gate test = exit %d, %v, %s; want a pass that prints %q", got.code, got.err, got.out, want)
+ 	}
+-	if status := waitFarmStatus(t, rig.lym, rig.prime, func(s farmStatusDoc) bool { return s.Queue == 0 }); len(status.Holders) != 1 {
++	if status := waitFarmStatus(t, r.lym, r.prime, func(s farmStatusDoc) bool { return s.Queue == 0 }); len(status.Holders) != 1 {
+ 		t.Errorf("farm status = %+v; want the call's request gone from the queue and the test's lease still held", status)
+ 	}
+-	if records := rig.records(t); len(records) != 3 || records[2].Host != "" || records[2].Outcome != "passed" {
+-		t.Errorf("records = %+v; want the call's passing run on this machine after the two earlier ones", records)
++	// The earlier records start an hour back with no wait, so the call's own record sorts last.
++	if records := r.records(t); records[len(records)-1].Tier != 9 || records[len(records)-1].Host != "" || records[len(records)-1].Outcome != "passed" {
++		t.Errorf("last record = %+v; want the call's passing run of tier9 on this machine", records[len(records)-1])
+ 	}
+-	if err := syscall.Kill(-server.Process.Pid, syscall.SIGKILL); err != nil {
+-		t.Fatal(err)
+-	}
+-	down := waitFarmStatus(t, rig.lym, rig.prime, func(s farmStatusDoc) bool { return !s.Up })
+-	if !strings.HasPrefix(down.Reason, "no farm is connected") {
+-		t.Errorf("farm status after the farm was killed = %+v; want the no-farm reason", down)
++	if err := lease.Release(); err != nil {
++		t.Errorf("Release() of the farm lease error = %v", err)
+ 	}
+ }
+diff --git a/internal/gatecli/farmssh.go b/internal/gatecli/farmssh.go
+index 5a1ca4fd1..cecb22797 100644
+--- a/internal/gatecli/farmssh.go
++++ b/internal/gatecli/farmssh.go
+@@ -26,6 +26,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/farmcore"
+ 	"github.com/Knatte18/loomyard/internal/farmlisten"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+@@ -54,9 +55,6 @@ const sshStartBound = 2 * time.Minute
+ // sshUnreachableExit is ssh's exit code when it reaches no shell on the destination.
+ const sshUnreachableExit = 255
+ 
+-// farmStartRetry is how long a gate call leaves the farm's server unstarted after an earlier gate call started it.
+-const farmStartRetry = time.Minute
+-
+ // farmStartLogCap is the size in bytes past which a background start empties the start log before it writes to it.
+ const farmStartLogCap int64 = 1 << 20
+ 
+@@ -501,14 +499,6 @@ func runFarmStart(ctx context.Context, out io.Writer) int {
+ 	return output.Ok(out, map[string]any{"started": true, "outcome": outcome})
+ }
+ 
+-// farmStartDue reports whether a gate call starts the farm's server over SSH.
+-// The listener that wrote record must be live and hold no farm.
+-// It must neither drain nor expect a lost farm to dial again.
+-// The last start, at last, must lie farmStartRetry or more before now.
+-func farmStartDue(record farmlisten.State, live bool, last, now time.Time) bool {
+-	return live && len(record.Farms) == 0 && !record.Draining && !record.Redialing(now) && now.Sub(last) >= farmStartRetry
+-}
+-
+ // farmStartStamp returns the start stamp in the farm directory of paths.
+ // Its modification time is when a gate call last started the farm's server.
+ func farmStartStamp(paths farmlisten.Paths) string {
+@@ -525,8 +515,10 @@ func lastFarmStart(paths farmlisten.Paths) time.Time {
+ 	return info.ModTime()
+ }
+ 
+-// startFarmInBackground starts `lym gate farm start` detached when cfg names an SSH destination and farmStartDue holds.
+-// It touches the start stamp first, so the gate calls of the next farmStartRetry start none.
++// startFarmInBackground starts `lym gate farm start` detached when cfg names an SSH destination and a start is due.
++// A start is due while the listener is live with no farm, neither draining nor expecting a lost farm to dial again,
++// and no gate call started the server within the start retry span.
++// It touches the start stamp first, so the gate calls of the next retry span start none.
+ // The start's output goes to the start log in the hub's farm directory, emptied first once it passes farmStartLogCap.
+ func startFarmInBackground(location *lymcwd.Location, cfg gateslot.Config) error {
+ 	if cfg.Farm.SSH == "" {
+@@ -540,7 +532,11 @@ func startFarmInBackground(location *lymcwd.Location, cfg gateslot.Config) error
+ 	farmDir := filepath.Dir(paths.Lock)
+ 	stamp := farmStartStamp(paths)
+ 	now := time.Now()
+-	if !farmStartDue(record, live, lastFarmStart(paths), now) {
++	due := farmcore.StartDue(farmcore.StartFacts{
++		Live: live, FarmConnected: len(record.Farms) > 0, Draining: record.Draining, Redialing: record.Redialing(now),
++		SinceLastStart: now.Sub(lastFarmStart(paths)),
++	})
++	if !due {
+ 		return nil
+ 	}
+ 	if err := os.WriteFile(stamp, nil, 0o600); err != nil {
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index b75abefee..96c7aac93 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -25,6 +25,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/envconfig"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/farmcore"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gaterun"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+@@ -213,7 +214,7 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	exe.request.runsLive = request.noCarry || request.copies > 0 || (request.gate != "" && !cfg.Gates[request.gate].Reuses())
+ 
+ 	// A plain worktree's tiers run on this machine, so its call starts no farm listener.
+-	if inHub && plainRoot == "" && cfg.Farm.Enabled && cfg.Farm.Listen != "" {
++	if farmcore.MayStartListener(farmcore.ListenerFacts{InHub: inHub, Plain: plainRoot != "", FarmEnabled: cfg.Farm.Enabled, ListenSet: cfg.Farm.Listen != ""}) {
+ 		exe.placeOn = gateHost(location, request)
+ 		if exe.placeOn != beamsetting.GateHostLocal {
+ 			if err := ensureFarmListener(location); err != nil {
+diff --git a/pattern/PATTERN-leaf-packages.md b/pattern/PATTERN-leaf-packages.md
+index d27e191d1..431998daf 100644
+--- a/pattern/PATTERN-leaf-packages.md
++++ b/pattern/PATTERN-leaf-packages.md
+@@ -185,6 +185,13 @@ It also holds the autonomy levels, the action rows and the alias reader of a sta
+ Imports only the standard library and does no I/O.
+ It holds the loom verbs' decisions as functions from plain facts; the verb that reads the hub hands them in.
+ 
++## `internal/farmcore`
++
++Imports only the standard library and does no I/O.
++It holds the hub side's gate farm decisions as functions from plain facts: a tier run's placement bar,
++the listener's and the farm server's starts, the listen verb's refusals and the listener's drain.
++`internal/gatecli` reads the hub, hands the facts in and renders the result.
++
+ ## `internal/runfsm`
+ 
+ Imports only the standard library and `internal/shedengine`, for the record type.
