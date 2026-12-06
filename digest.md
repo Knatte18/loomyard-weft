@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T11:40:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T11:40:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 python-farm
+
+- 12-06 11:40 board-write by ly:orch: created T5 python-farm (task); merged T18 python-farm-toolchain into python-farm; merged T19 python-farm-deps into python-farm; merged T20 python-hub-docs into python-farm
 
 ## T3 python-gate-plans
 
