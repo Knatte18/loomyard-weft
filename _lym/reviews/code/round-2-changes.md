@@ -1,0 +1,15 @@
+internal/loomcli/aheadawait_integration_test.go
+internal/loomcli/driftwiring.go
+internal/loomcli/finalize_queue_batch_test.go
+internal/loomcli/finalize_queue_bisect_test.go
+internal/loomcli/parentpush_integration_test.go
+internal/loomcli/resumerefusal_integration_test.go
+internal/loomcli/runshub_helper_test.go
+internal/loomcli/smoke_drivingsurface_test.go
+internal/loomcli/smoke_recordseedresume_test.go
+internal/loomcli/smoke_test.go
+internal/loomcore/beammembers_test.go
+internal/loomcore/disagreeingseed_test.go
+internal/loomcore/peerrecipe_test.go
+internal/runpusher/parent_decide_test.go
+pattern/PATTERN-leaf-packages.md
