@@ -1,0 +1,53 @@
+verdict: hand-on
+reason: |-
+  Round 2 escalated at cause decision with two BLOCKING decision-class findings, F10 and F11, and no refusal.
+  The decision record's Decisions section is empty and the board entry says nothing about test recordings, so neither settles them.
+  The task's scope is closed, so decision add refuses, and rulings are open at full.
+  F8 and F9 were fixed by the round-2 fixer (a556fec58, eb1cc645b, dfa8f33c3); round 3 reviews them.
+
+  F10: testdata/usageendpoint/both-windows.json is marked rebuilt: true in source.yaml. Its percentages and resets are invented,
+  and PATTERN-test-stand-ins (pattern/PATTERN-test-stand-ins.md) allows a rebuilt recording only under "The LLM session".
+  Every other outside thing's answer "is recorded from the real thing, never written by hand".
+  The line-34 comment in selfreading_test.go is also false: both resets in the file carry the fraction .4129.
+  The fix that meets the pattern is a live TestUsageEndpoint_Contract run with LYM_USAGE_ENDPOINT_RECORD set,
+  against an account whose five-hour window has started. That test takes tier3, which is the operator's call,
+  so no run agent can make the fix. A ruling that accepts the gap (option b) leaves the BLOCKING finding open.
+  Its accept is held at full, and a continue reruns the review, whose reviewers read no Decision note and raise the finding again.
+  So I cannot settle F10 by a ruling.
+
+  F11: I would rule option (b), a shape check of the real credentials file in the contract test.
+  But a hand-on lists no rulings, and a continue with only F11 in scope would bring F10 back in round 3 and spend a round.
+  Settling both in one continue spends one fixer round on both findings.
+  I ran no verb and made no commit.
+verbs: []
+question: |-
+  Run account-reading-self-taken, Code-Review round 2, cause decision: two BLOCKING decision findings need your call.
+  The task's scope is closed. The worktree is unchanged; I ran no verb and made no commit.
+
+  F10, the hand-written both-windows.json recording of the usage endpoint
+  (internal/shuttleengine/claudeengine/testdata/usageendpoint/both-windows.json, read by selfreading_test.go):
+    (a) Recommended. Ask the operator for one live tier3 run of TestUsageEndpoint_Contract in internal/shuttleengine/claudeengine,
+        with LYM_USAGE_ENDPOINT_RECORD set to a directory, against an account whose five-hour window has started.
+        Any account running sessions today should qualify; this is unverified.
+        The fixer then replaces both-windows.json with that live.json, cut to five_hour and seven_day,
+        each with utilization, utilization_precise and resets_at only.
+        In source.yaml it sets the entry to rebuilt: false, with that run as the source and its date.
+        In selfreading_test.go it sets fiveHourReset, sevenDayReset and the both-windows percentages from the new file
+        (resets rounded to the second), rewords the line-34 comment to match, and updates TestClaude_SelfTakenReading's taken record (lines 135-141).
+        This is the only option that meets PATTERN-test-stand-ins, whose rebuilt-recording allowance covers the LLM session alone.
+    (b) Accept the gap. Rule the rebuilt recording acceptable as a PATTERN exception; the fixer then only rewrites line 34 to
+        `// 2026-12-06T17:00:00Z and 2026-12-10T08:00:00Z, the rebuilt answer's resets rounded to the second.`
+        Round 3's reviewers will likely raise the finding again, so this probably ends in an accept that you must make over a BLOCKING finding.
+
+  F11, the hand-written Claude Code credentials file that loginWithToken writes (selfreading_test.go):
+    (b) Recommended, and a run agent can do it. Rule F11 in scope. The fixer adds a check to TestUsageEndpoint_Contract
+        (selfreading_contract_test.go) that the real credentials file of the account whose token it takes decodes with
+        claudeAiOauth.accessToken a non-empty string and claudeAiOauth.expiresAt a Unix-millisecond number within a year of now.
+        Those are the two fields accountAccessToken reads. loginWithToken's doc comment then says its file takes the shape that check holds.
+        A real credentials file holds a live secret, so it cannot be recorded. A contract-test check of the fields is the pattern's own way to hold a stand-in to the real thing.
+        The same operator run as F10 (a) also exercises this check.
+    (a) Accept the hand-written file as it stands; that leaves a BLOCKING finding open with no fixer work.
+
+  Suggested settlement: get the operator's live run for F10 (a), then run
+  `lym loom circling continue account-reading-self-taken --in-scope F10 --in-scope F11` so one fixer round closes both.
+  F8 and F9 are already fixed and round 3 reviews them.
