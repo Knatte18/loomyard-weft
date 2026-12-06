@@ -1,0 +1,23 @@
+verdict: resume
+reason: |-
+  Round 1 of Code-Review escalated at cause decision with one decision finding, F4: whether reedcli tier2 meets the board entry's 15 s target.
+  The task's scope is closed and rulings are open at full, and the round is below the hard cap, since each perch's cap is its rounds plus one.
+  The board entry sets the 15 s target and grants two tier2 runs per package on the final commit, so the call stays within the entry's goal.
+  reedengine meets the target (9.9 s and 14.2 s).
+  reedcli took 7.4 s on its light-load run.
+  Its 21.8 s and 21.1 s runs ran at load 32-42, about twice the load of the 26.7 s and 27.7 s before runs, and its times follow load.
+  So more test cuts would chase machine load, not the suite.
+  The change description says its tier2 figures predate the review round, and the fixer deferred the remeasurement to this ruling.
+  The ruling therefore leaves fixer work: remeasure on the final commit and restate the figures.
+  That work is ruled in scope with continue --in-scope F4.
+  An accept is held anyway, because the ledger still holds BLOCKING F1 and F2 open.
+  Round 1's fixer fixed both (commits 26d724fe9 and 7778a365e), and round 2's reviewers re-check them, as the round-2 focus asks.
+verbs:
+  - |-
+    lym loom circling continue ts-reed --in-scope F4 --why "Arbiter ruling on F4: accept internal/reedcli tier2 against the board entry's 15 s target as it stands, with no further test cuts ... F1 and F2 were fixed by round 1's fixer; round 2 re-reviews them."
+rulings:
+  - finding: F4
+    call: |-
+      Accept internal/reedcli tier2 against the 15 s target as it stands, with no further test cuts. The fixer re-runs the board entry's granted two tier2 runs per package on the final commit (lym gate test --wait --no-carry --host local --tier 2 ./internal/reedcli -- -count=1 -v, and the same for ./internal/reedengine, one at a time in the foreground), replaces the description's tier2 figures that predate the review round with them and their load averages, and states that the reedcli target was accepted on its light-load run because its times follow machine load.
+    follow_up: |-
+      A tier2 timing of internal/reedcli on a quiet machine would confirm the 15 s target outside this run; the run does not wait on it.
