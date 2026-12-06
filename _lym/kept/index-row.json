@@ -1,0 +1,16 @@
+{
+  "slug": "cancelled-pair-holds-run-place",
+  "handle": "T4",
+  "title": "A cancelled run with a kept pair still holds a beam.max_runs place",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "abf85362cff2853dccd0b2e76596bd8e32efe101",
+  "landing_time": "2026-12-06T09:44:59Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
