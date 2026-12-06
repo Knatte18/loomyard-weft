@@ -15,8 +15,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **A stale 5-hour reading after its window reset caps an account at two sessions** | [`stale-5h-reading-caps-account`](design-stale-5h-reading-caps-account.md) | darn · light | landing · Finalize | neve | `B [2]` | 35m<br>35m | claude, batten |
-| T4 | **A cancelled run with a kept pair still holds a beam.max_runs place** | [`cancelled-pair-holds-run-place`](design-cancelled-pair-holds-run-place.md) | darn · light | landing · Finalize | neve | `B [2]` | 34m<br>34m | dobby, batten |
-| T7 | **The heddle text lym ships says each rule in as few words as it needs**<br>• board-policy first: same rules, far fewer words<br>• `darn: writer opus[medium]` | [`heddle-shipped-tighten`](design-heddle-shipped-tighten.md) | darn · docs | Drift-Recheck | neve | `B [2]` | 12m<br>12m | heddle, docs |
+| T4 | **A cancelled run with a kept pair still holds a beam.max_runs place** | [`cancelled-pair-holds-run-place`](design-cancelled-pair-holds-run-place.md) | darn · light | landing · Finalize | neve | `B [2]` | 35m<br>35m | dobby, batten |
+| T7 | **The heddle text lym ships says each rule in as few words as it needs**<br>• board-policy first: same rules, far fewer words<br>• `darn: writer opus[medium]` | [`heddle-shipped-tighten`](design-heddle-shipped-tighten.md) | darn · docs | landing · Finalize | neve | `B [2]` | 12m<br>12m | heddle, docs |
 | T16 | **The orch role reaches half its start bytes: request pointers only where a run sets the key** | [`orch-role-cut-further`](design-orch-role-cut-further.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 13h<br>13h | orch, heddle |
 
 ## Layer A (1)
