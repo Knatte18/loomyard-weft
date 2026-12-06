@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:56:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:58:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R3 tmux-control-mode-probe
+
+- 12-06 15:58 board-write by ly:orch: created R3 tmux-control-mode-probe (note)
 
 ## T4 autonomy-core
 
