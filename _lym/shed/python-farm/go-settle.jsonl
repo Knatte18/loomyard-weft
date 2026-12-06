@@ -1,0 +1,1 @@
+{"stop_key":{"current_producer":"Code-Bouncer","history_length":14,"state":"blocked"},"settler":"go-rule","action":"restep","outcome":"a bounce-budget-exhausted halt within the settlement table's bound: resume it, which grants one more budget","at":"2026-12-06T15:42:44.431330782+01:00","stop_id":"20261206T144244.430904655Z-1","class":"bounce-budget","history_index":13}
