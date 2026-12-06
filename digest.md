@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T12:48:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T12:58:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 area-contract-show
+
+- 12-06 12:58 board-write by operator: removed T11 area-contract-show
+- 12-06 11:38 run-start by ly:DOBBY: started the run's first pass
+- 12-06 10:04 board-write by ly:orch: changed T11 area-contract-show: depends_on
+- 12-05 19:33 board-write by ly:orch: changed T11 area-contract-show: released, status draft → none
+- 12-05 19:33 board-write by ly:orch: changed T11 area-contract-show: depends_on
+- 12-05 19:33 board-write by ly:orch: changed T11 area-contract-show: profile none → light
+- 12-05 19:33 board-write by ly:orch: changed T11 area-contract-show: handle F7 → T11, kind note → task, status none → draft
+- 12-05 19:33 board-write by ly:orch: changed F7 area-contract-show: body, triage_skip
+- 12-05 17:07 board-write by ly:orch: changed F7 area-contract-show: triage_skip, because triage line #6049: closed-area design notes stay notes
+- 12-05 16:46 board-write by ly:orch: created F7 area-contract-show (note)
+- 12-05 16:38 board-write by ly:orch: created F3 area-contract-show (note)
 
 ## web-log-file-path-dead
 
@@ -82,19 +96,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:32 board-write by ly:orch: changed F5 area-web-hook-log: body, triage_skip
 - 12-05 17:07 board-write by ly:orch: changed F5 area-web-hook-log: triage_skip, because triage line #6049: closed-area design notes stay notes
 - 12-05 16:46 board-write by ly:orch: created F5 area-web-hook-log (note)
-
-## area-contract-show
-
-- 12-06 11:38 run-start by ly:DOBBY: started the run's first pass
-- 12-06 10:04 board-write by ly:orch: changed T11 area-contract-show: depends_on
-- 12-05 19:33 board-write by ly:orch: changed T11 area-contract-show: released, status draft → none
-- 12-05 19:33 board-write by ly:orch: changed T11 area-contract-show: depends_on
-- 12-05 19:33 board-write by ly:orch: changed T11 area-contract-show: profile none → light
-- 12-05 19:33 board-write by ly:orch: changed T11 area-contract-show: handle F7 → T11, kind note → task, status none → draft
-- 12-05 19:33 board-write by ly:orch: changed F7 area-contract-show: body, triage_skip
-- 12-05 17:07 board-write by ly:orch: changed F7 area-contract-show: triage_skip, because triage line #6049: closed-area design notes stay notes
-- 12-05 16:46 board-write by ly:orch: created F7 area-contract-show (note)
-- 12-05 16:38 board-write by ly:orch: created F3 area-contract-show (note)
 
 ## area-session-fol-ruling-36c58f
 
@@ -637,7 +638,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:51 board-write by ly:orch: changed T11 spawn-fits-window: released, status draft → none
 - 12-05 16:51 board-write by ly:orch: changed T11 spawn-fits-window: profile none → solid, because operator go-ahead 2026-12-05: F2 to be built now; after the running shuttle tasks
 - 12-05 16:50 board-write by ly:orch: changed T11 spawn-fits-window: depends_on, handle F2 → T11, kind note → task, status none → draft
-- 12-05 12:49 board-write by ly:orch: created F2 spawn-fits-window (note), because Operator idea in chat 2026-12-05: admit per spawned agent on its expected usage, so agents do not stop mid-work at a usage limit.
 
 ## P1 python
 
