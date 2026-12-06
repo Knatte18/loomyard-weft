@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:06:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:06:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P3 test-speed
+
+- 12-06 14:06 board-write by ly:orch: created P3 test-speed (project)
 
 ## B2 farm-ssh-config-owner
 
