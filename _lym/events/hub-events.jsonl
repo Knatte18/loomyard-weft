@@ -1903,3 +1903,4 @@
 {"time":"2026-12-06T09:32:35.567122583Z","id":"331f864e22a4934f","machine":"neve","actor":"arbiter","slug":"stale-5h-reading-caps-account","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-06T09:32:35.750113189Z","id":"1bd80d433717ca0b","machine":"neve","actor":"operator","handle":"E3","slug":"stale-5h-reading-ruling-8d2b15","kind":"board-write","what":"created E3 stale-5h-reading-ruling-8d2b15 (note)","why":""}
 {"time":"2026-12-06T09:32:35.880197046Z","id":"2fc052f1b4b13398","machine":"neve","actor":"arbiter","slug":"stale-5h-reading-caps-account","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
+{"time":"2026-12-06T09:37:38.722256525Z","id":"a35cfdd6f38e5537","machine":"neve","actor":"ly:orch","handle":"T7","slug":"heddle-shipped-tighten","kind":"board-write","what":"created T7 heddle-shipped-tighten (task)","why":""}
