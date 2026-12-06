@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-06 17:22 UTC; every age below is as of then.
+Rendered 2026-12-06 17:25 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Stale allowlist entry internal/shortcutcli.Load in the test-only-code test**<br>• TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain fails: allowlist entry internal/shortcutcli.Load matches nothing | [`testonly-stale-shortcut-load`](design-testonly-stale-shortcut-load.md) | darn · speed | landing · Finalize | neve | `B [2]` | 3m<br>3m | shortcut, gate |
+| T2 | **Stale allowlist entry internal/shortcutcli.Load in the test-only-code test**<br>• TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain fails: allowlist entry internal/shortcutcli.Load matches nothing | [`testonly-stale-shortcut-load`](design-testonly-stale-shortcut-load.md) | darn · speed | Friction-Reflect | neve | `B [2]` | 6m<br>6m | shortcut, gate |
 
 ## Research (2)
 
