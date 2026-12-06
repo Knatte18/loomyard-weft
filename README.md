@@ -80,15 +80,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | R2 |  | **Trial the closed area on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 1h<br>1h | shed, creel, slack, farm |
 
-## [P0 Root: entries under no project](project-root.md) (4)
+## [P0 Root: entries under no project](project-root.md) (3)
 
 Owner `neve`
-
-### Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Stale allowlist entry internal/shortcutcli.Load in the test-only-code test**<br>• TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain fails: allowlist entry internal/shortcutcli.Load matches nothing | [`testonly-stale-shortcut-load`](design-testonly-stale-shortcut-load.md) | darn · speed | Friction-Reflect | neve | `B [2]` | 6m<br>6m | shortcut, gate |
 
 ### Research (2)
 
@@ -102,3 +96,9 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) |  | 5h<br>1h | gate, farm, quarry |
+
+### Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T2 | **Stale allowlist entry internal/shortcutcli.Load in the test-only-code test**<br>• TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain fails: allowlist entry internal/shortcutcli.Load matches nothing | [`testonly-stale-shortcut-load`](design-testonly-stale-shortcut-load.md) |  | 6m<br>6m | shortcut, gate |

@@ -1,6 +1,6 @@
 # Stale allowlist entry internal/shortcutcli.Load in the test-only-code test
 
-`testonly-stale-shortcut-load` · Task · bug, shortcut, gate · running · Friction-Reflect
+`testonly-stale-shortcut-load` · Task · bug, shortcut, gate · done
 
 ## Seen (tidy, 2026-12-06)
 
