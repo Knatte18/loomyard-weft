@@ -40,13 +40,14 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`test-speed`](design-test-speed.md) · Age 0m · Owner `neve`
 
-### Ready (3)
+### Ready (4)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **Fast tests for internal/loomcli** | [`ts-loomcli`](design-ts-loomcli.md) | darn · solid |  | 1 |  | 0m<br>0m | loom |
 | T9 | **Fast tests for internal/fabriccli** | [`ts-fabriccli`](design-ts-fabriccli.md) | darn · solid |  | 2 |  | 0m<br>0m | fabric |
 | T10 | **Fast tests for internal/battencli** | [`ts-battencli`](design-ts-battencli.md) | darn · solid |  | 3 |  | 0m<br>0m | batten |
+| T11 | **Fast tests for internal/beamcli** | [`ts-beamcli`](design-ts-beamcli.md) | darn · light |  | 4 |  | 0m<br>0m | dobby, cli |
 
 ### Layer A (1)
 
@@ -54,11 +55,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **Fast tests for internal/gatecli** | [`ts-gatecli`](design-ts-gatecli.md) | darn · solid | T17 |  |  | 0m<br>0m | gate, farm |
 
-### Draft (7)
+### Draft (6)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | `draft` **Fast tests for internal/beamcli** | [`ts-beamcli`](design-ts-beamcli.md) | darn · light |  |  |  | 0m<br>0m | dobby, cli |
 | T12 | `draft` **Fast tests for internal/boardengine** | [`ts-boardengine`](design-ts-boardengine.md) | darn · light |  |  |  | 0m<br>0m | board |
 | T13 | `draft` **Fast tests for internal/reedengine and internal/reedcli** | [`ts-reed`](design-ts-reed.md) | darn · solid |  |  |  | 0m<br>0m | reed |
 | T14 | `draft` **Fast tests for internal/hubreconcile** | [`ts-hubreconcile`](design-ts-hubreconcile.md) | darn · light |  |  |  | 0m<br>0m | reconcile |

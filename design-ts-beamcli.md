@@ -1,6 +1,6 @@
 # Fast tests for internal/beamcli
 
-`ts-beamcli` · Task · enhancement, dobby, cli · draft
+`ts-beamcli` · Task · enhancement, dobby, cli
 
 ## Package
 
