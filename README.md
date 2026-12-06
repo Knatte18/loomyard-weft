@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 13:25 UTC; every age below is as of then.
+Rendered 2026-12-06 13:26 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -30,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Python on the farm: the uv-python toolchain, uv.lock wheel sends, and docs/python-hub.md** | [`python-farm`](design-python-farm.md) | darn · solid | starting · Worktree-Create | neve |  | 1d<br>1h | farm, gate, docs |
+| T5 | **Python on the farm: the uv-python toolchain, uv.lock wheel sends, and docs/python-hub.md** | [`python-farm`](design-python-farm.md) | darn · solid | starting · Seed-Child | neve |  | 1d<br>1h | farm, gate, docs |
 
 ## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (0)
 
@@ -54,7 +54,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Mechanical checks on a raddle proposal before Raddle-File** | [`raddle-proposal-checks`](design-raddle-proposal-checks.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 20m<br>20m | loom, board |
+| T1 | **Mechanical checks on a raddle proposal before Raddle-File** | [`raddle-proposal-checks`](design-raddle-proposal-checks.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 21m<br>21m | loom, board |
 
 ### Research (2)
 
