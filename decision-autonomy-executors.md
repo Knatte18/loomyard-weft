@@ -1,10 +1,10 @@
 ## Goal
 
-Autonomy module executors: ruling-note prune, tidy removals, note bundling and release, held rounds
+Autonomy module executors: tidy removals, note bundling and release, held rounds
 
-Takes: autonomy-core's module, dispatch and D4 mail. Builds D6 whole (the ruling-note-prune row, the dobby state record's list of counted landings to prune and clearDoneRuns clearing a run only once its landing is counted, the module's prune and duplicate removal), D7 whole (the tidy-remove-note row and the tidy stencil's removal at full), D8 whole (the four row flips and texts, the triage-agent-darn text, triage.go's darn-from-triage checks flipped to lym, the module's bundling sweep line to the triage agent with its skip list, the triage stencil's motif drafts, and the module's release with its mechanical depends_on and project rule), D9 whole (the upkeep fragment files a dead-code note as enhancement) and D10 whole (the held-round-hold row, the hold through lym tender pause --hold, the [operator] held line to SLACK). From D5 it builds one clause: the release reads a draft's status again before it writes and drops a release the board refuses. It rewords role-autonomy.md's Releasing notes pass and escalation lines so the orch does not repeat what the module now does; the file itself goes in autonomy-orch-prompt.
-Delivers: At full, lym prunes landed and duplicate ruling notes, the tidy agent removes done notes itself, notes become released draft tasks without the orch, and a held round is held by lym, never flipped.
-Exports: the dobby state record's prune list (read by the module's prune, in this part); stopclass rows ruling-note-prune, tidy-remove-note and held-round-hold (asked by the module and by dobbyengine's tidy start, in this part); the triage agent's sweep line (sent by the module, in this part)
+Takes: autonomy-core's module, dispatch and D4 mail. Builds nothing of D6, which the operator dropped (2026-12-06). Builds D7 whole (the tidy-remove-note row and the tidy stencil's removal at full), D8 whole (the four row flips and texts, the triage-agent-darn text, triage.go's darn-from-triage checks flipped to lym, the module's bundling sweep line to the triage agent with its skip list, the triage stencil's motif drafts, and the module's release with its mechanical depends_on and project rule), D9 whole (the upkeep fragment files a dead-code note as enhancement) and D10 whole (the held-round-hold row, the hold through lym tender pause --hold, the [operator] held line to SLACK). From D5 it builds one clause: the release reads a draft's status again before it writes and drops a release the board refuses. It rewords role-autonomy.md's Releasing notes pass and escalation lines so the orch does not repeat what the module now does; the file itself goes in autonomy-orch-prompt.
+Delivers: At full, the tidy agent removes done notes itself, notes become released draft tasks without the orch, and a held round is held by lym, never flipped.
+Exports: stopclass rows tidy-remove-note and held-round-hold (asked by the module and by dobbyengine's tidy start, in this part); the triage agent's sweep line (sent by the module, in this part)
 
 ## Scope
 
@@ -20,7 +20,11 @@ The part changes these packages:
 
 ## Decisions
 
-### D6 — lym prunes stale and duplicate ruling notes at `full`
+### D6 — Dropped: no ruling-note prune (operator, 2026-12-06)
+
+Arbiter rulings no longer reach the board: the task `arbiter-rulings-off-board`, which lands before this part, keeps them on the run.
+So this part builds nothing of D6: no `ruling-note-prune` row, no prune list in the dobby state record, no change to `clearDoneRuns`, and no duplicate removal.
+The text below is the dropped design, kept only so the decision ids stay stable; build none of it.
 
 A new row, `ruling-note-prune`, reads `none` at `off` and `halts` and `lym` at `full`.
 Each tick at `full`, the module removes, with a why, a board note under its worktree titled `Decision for <slug>:` once task `<slug>` has landed.
@@ -165,11 +169,7 @@ The orch's flip to `halts` and back defeated that hold and took an operator-only
 
 ## Acceptance criteria
 
-- Test, tier1, `internal/autonomyengine` (new): at `full`, a ruling note whose task has landed is removed, and so is the later of two arbiter notes with equal titles and bodies.
-  So is a ruling note whose run the done-run clear removed after the dobby counted its landing.
-  A note whose task still runs or has left the board unlanded, a parent's decision note for a running task, and a parked note stay.
-  So does a note whose landing the dobby's first read baselined.
-  At `halts`, nothing is removed. (D6)
+- Review: the change adds no `ruling-note-prune` row, no prune list and no ruling-note removal. (D6)
 - Test, tier1, `internal/autonomyengine` (new): at `full`, a draft task sharing a module label with a running task is released with `depends_on` naming it.
   A type label shared alone adds no edge, and a parked draft stays draft.
   A project's draft member is released only once every member qualifies. (D8)
