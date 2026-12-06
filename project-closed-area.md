@@ -57,7 +57,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Area hub boots a beam: lym s from host, Claude and ssh grants** | [`area-boot-on-lyt`](design-area-boot-on-lyt.md) | darn · solid | landing · Finalize | neve | `B [2]` | 38m<br>37m | cli, reed, claude, git, process, docs |
+| T11 | **Area hub boots a beam: lym s from host, Claude and ssh grants** | [`area-boot-on-lyt`](design-area-boot-on-lyt.md) | darn · solid | landing · Finalize | neve | `B [2]` | 39m<br>38m | cli, reed, claude, git, process, docs |
 
 ## Research (1)
 

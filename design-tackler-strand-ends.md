@@ -1,6 +1,6 @@
 # A tackler strand ends once its verdict is read
 
-`tackler-strand-ends` · Task · bug, shed, shuttle, reed · running · Describe
+`tackler-strand-ends` · Task · bug, shed, shuttle, reed · landing · Finalize
 
 ## Seen (orch, 2026-12-06)
 
