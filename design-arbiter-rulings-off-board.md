@@ -1,6 +1,6 @@
 # Arbiter rulings stay on the run, never as board notes
 
-`arbiter-rulings-off-board` · Task · enhancement, arbiter, loom, shed, board · running · Code-Bouncer
+`arbiter-rulings-off-board` · Task · enhancement, arbiter, loom, shed, board · halted · Code-Bouncer
 
 ## Seen (orch, 2026-12-06)
 
