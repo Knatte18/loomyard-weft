@@ -2227,3 +2227,4 @@
 {"time":"2026-12-06T15:32:06.28726294Z","id":"38356176e2360c55","machine":"neve","actor":"operator","handle":"E4","slug":"ts-loomcli-ruling-b18aaa","kind":"board-write","what":"created E4 ts-loomcli-ruling-b18aaa (note)","why":""}
 {"time":"2026-12-06T15:32:06.359597823Z","id":"ba2cfb8bd36ae9e3","machine":"neve","actor":"arbiter","slug":"ts-loomcli","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-06T15:33:38.86383473Z","id":"6c1b8673ee17f0e7","machine":"neve","actor":"operator","kind":"board-write","what":"changed T3 ts-remeasure: depends_on; removed T15 ts-configsync","why":""}
+{"time":"2026-12-06T15:33:45.721643708Z","id":"2037378e8864569a","machine":"neve","actor":"ly:DOBBY","slug":"ts-configsync","kind":"landing","what":"ts-configsync: landed as bb218d079e33","why":"","class":"landing","beam":"loomyard","delivery":"batched"}

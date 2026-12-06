@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:33:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:33:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-configsync
+
+- 12-06 15:33 landing by ly:DOBBY: ts-configsync: landed as bb218d079e33
+- 12-06 15:04 run-start by ly:DOBBY: started the run's first pass
+- 12-06 14:27 board-write by ly:orch: changed T15 ts-configsync: body
+- 12-06 14:07 board-write by ly:orch: changed T15 ts-configsync: released, status draft → none
+- 12-06 14:06 board-write by ly:orch: created T15 ts-configsync (task)
 
 ## ts-loomcli
 
@@ -166,13 +174,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:27 board-write by ly:orch: changed T11 ts-beamcli: body
 - 12-06 14:07 board-write by ly:orch: changed T11 ts-beamcli: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: created T11 ts-beamcli (task)
-
-## ts-configsync
-
-- 12-06 15:04 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:27 board-write by ly:orch: changed T15 ts-configsync: body
-- 12-06 14:07 board-write by ly:orch: changed T15 ts-configsync: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T15 ts-configsync (task)
 
 ## ts-fabriccli
 
