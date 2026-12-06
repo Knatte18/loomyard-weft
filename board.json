@@ -443,6 +443,23 @@
       "revised": "2026-12-06T17:05:35Z",
       "released": "2026-12-06T17:05:36Z",
       "profile": "light"
+    },
+    {
+      "id": 2466,
+      "handle": "E2",
+      "slug": "python-real-pyte-ruling-fcd189",
+      "title": "Decision for python-real-pytest: Accept the farm round-trip test as landed (option b). It passed in run 20261206T165349Z, and later commits change only its uv-error skip/fatal branch and its no-record guard. The change description should state that passing run and that the test skips without uv on PATH.",
+      "kind": "note",
+      "labels": [
+        "enhancement"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "The arbiter of run python-real-pytest ruled finding F1 of round 2 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Accept the farm round-trip test as landed (option b). It passed in run 20261206T165349Z, and later commits change only its uv-error skip/fatal branch and its no-record guard. The change description should state that passing run and that the test skips without uv on PATH.\n\nFollow-up, which the run does not wait on: The orch may grant one foreground run of `lym gate test --tier 1 ./internal/gatecli -- -run TestFarmRunOfAPythonFixtureReadsTheJUnitFileTheFarmReturns`, from an environment whose PATH holds uv, to see the committed form pass.\n",
+      "created": "2026-12-06T17:12:52Z",
+      "revised": "2026-12-06T17:12:52Z"
     }
   ],
   "prime_owner": "neve",
