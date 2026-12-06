@@ -1,6 +1,6 @@
 # A non-root farm server fails its start probe with EPERM
 
-`farm-nonroot-start-probe` · Task · bug, farm
+`farm-nonroot-start-probe` · Task · bug, farm · starting · Worktree-Create
 
 ## Seen (2026-12-06, septim)
 
