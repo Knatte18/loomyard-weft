@@ -1,6 +1,6 @@
 # Fast tests for internal/beamcli
 
-`ts-beamcli` · Task · enhancement, dobby, cli · starting · Worktree-Create
+`ts-beamcli` · Task · enhancement, dobby, cli · starting · Seed-Child
 
 ## Package
 
