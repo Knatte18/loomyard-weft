@@ -1,6 +1,6 @@
 # Fast tier0 tests for internal/configsync
 
-`ts-configsync` · Task · enhancement, config · running · Darn-Write
+`ts-configsync` · Task · enhancement, config · running · Drift-Verify
 
 ## Package
 

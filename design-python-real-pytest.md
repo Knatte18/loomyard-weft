@@ -2,6 +2,8 @@
 
 `python-real-pytest` · Task · feature, farm, gate
 
+Depends on: [`gate-call-fixed-cost`](design-gate-call-fixed-cost.md), [`farm-ssh-config-owner`](design-farm-ssh-config-owner.md)
+
 ## Goal
 
 Cover the Python farm path and the gate's JUnit reading with real pytest output, now that `python-farm` has landed and the hub allows Python (`shuttle.deny_python: false`, operator, 2026-12-06).
