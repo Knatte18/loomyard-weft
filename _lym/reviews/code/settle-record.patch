@@ -1,0 +1,232 @@
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index a8142ab67..cf771177b 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -30,8 +30,9 @@ It refuses while no identity file `ssh` offers at the destination has a public k
+ `ssh-keygen -t ed25519` makes one.
+ It also refuses a package of `gate.farm.packages` whose name is no Debian package name, since the script installs it.
+ 
+-Copy the setup script to the farm machine and run it once,
+-and again after `gate.farm.packages` or `gate.farm.toolchains` changes and `lym gate farm pair` wrote it anew.
++Copy the setup script to the farm machine and run it,
++and again after a reboot, after its `lymfarm SSH` window was closed,
++and after `gate.farm.packages` or `gate.farm.toolchains` changes and `lym gate farm pair` wrote it anew.
+ It asks for administrator rights, and then:
+ 
+ - in `%UserProfile%\.wslconfig`, under `[wsl2]`, adds `networkingMode=nat`, `vmIdleTimeout=-1` and `swap=0` where the key is missing;
+@@ -51,11 +52,14 @@ It asks for administrator rights, and then:
+ - points the port, on every Windows address, at WSL's current NAT address, and allows it inbound in the Windows firewall,
+   removing the proxy and firewall rule an earlier port left;
+ - turns hibernation off, which also turns fast startup off;
+-- registers itself as the logon task `lymfarm SSH`, so it runs again, elevated, at every logon.
++- unregisters every scheduled task an earlier setup registered, the task `lymfarm SSH` and any task whose action runs a `lymfarm-setup.cmd`,
++  and names each it removed.
+ 
+ It ends with `Ready` when every step succeeded, and otherwise with `Setup failed`, below the messages of the failed step.
+ 
+-Closing the `lymfarm SSH` window stops SSH access until the next logon or the next run of the script.
++The farm runs only while the script's `lymfarm SSH` window is open.
++Nothing the script writes starts the farm at boot or logon:
++closing that window, or a reboot, leaves the farm down until the script runs again.
+ The script never holds the farm token, so it may be copied over any channel.
+ The key's restriction names no source address with `from=`:
+ the port proxy hands sshd every connection from the Windows host's own address, so the hub machine's address never reaches sshd.
+diff --git a/internal/gatecli/farm_test.go b/internal/gatecli/farm_test.go
+index 098c37add..25bce5eee 100644
+--- a/internal/gatecli/farm_test.go
++++ b/internal/gatecli/farm_test.go
+@@ -536,7 +536,7 @@ func TestRenderFarmSetupScript(t *testing.T) {
+ 	if strings.Contains(strings.ReplaceAll(script, "\r\n", ""), "\n") {
+ 		t.Errorf("setup script holds a line feed with no carriage return before it; a batch script needs Windows line endings")
+ 	}
+-	for _, placeholder := range []string{"{port}", "{key}", "{title}", "{user}", "{install}", "{toolchains}", "{ramroot}", "{ramsize}", "{packages}"} {
++	for _, placeholder := range []string{"{port}", "{key}", "{title}", "{script}", "{user}", "{install}", "{toolchains}", "{ramroot}", "{ramsize}", "{packages}"} {
+ 		if strings.Contains(script, placeholder) {
+ 			t.Errorf("setup script keeps the placeholder %s", placeholder)
+ 		}
+@@ -549,11 +549,19 @@ func TestRenderFarmSetupScript(t *testing.T) {
+ 		",mode=0700,uid=$(id -u lymfarm),gid=$(id -g lymfarm),nosuid,nodev 0 0 >>/etc/fstab",
+ 		"/var/lib/lymfarm-toolchains",
+ 		"sed -i '/ lymfarm$/d' /root/.ssh/authorized_keys",
++		"$name=[regex]::Escape('lymfarm-setup.cmd')",
++		"$task.TaskName -eq 'lymfarm SSH'",
++		"Unregister-ScheduledTask -TaskName $task.TaskName -TaskPath $task.TaskPath -Confirm:$false",
+ 	} {
+ 		if !strings.Contains(script, want) {
+ 			t.Errorf("setup script lacks %q; want it to hold that step", want)
+ 		}
+ 	}
++	for _, startsAtLogon := range []string{" Register-ScheduledTask", "New-ScheduledTaskTrigger", "-AtLogOn", "-AtStartup"} {
++		if strings.Contains(script, startsAtLogon) {
++			t.Errorf("setup script holds %q; want nothing it writes to start the farm at boot or logon", startsAtLogon)
++		}
++	}
+ 	for _, forbidden := range []string{">>/root/.ssh", ">>~root", ">> /root/.ssh", "-u root -e sh -c \"mkdir -p /root/.ssh"} {
+ 		if strings.Contains(script, forbidden) {
+ 			t.Errorf("setup script holds %q; want the key authorized for lymfarm alone, and never for root", forbidden)
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index c2b43de05..a7e53ab3f 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -25,7 +25,7 @@
+ // It returns once that listener is bound.
+ // It refuses when the listener cannot bind, exits or records nothing within its start bound.
+ // It writes the farm machine's setup script, a Windows batch script, into the hub's farm directory and prints its path.
+-// The operator runs that script once on the farm machine.
++// The operator runs that script on the farm machine, and again after a reboot or a closed keeper window.
+ // It does there, as root, every step of the farm that needs root, so the hub never logs in as root.
+ // It installs sshd, git, tmux and the packages `gate.farm.packages` names.
+ // It also installs those of the libraries the toolchains of the hub's farm languages load.
+@@ -33,7 +33,9 @@
+ // It stops a farm server still running as root and hands that server's install directory to the farm user.
+ // It gives this machine's public key restricted SSH access as the farm user alone, on the destination's port.
+ // It turns sshd's root login off and removes the key an earlier setup authorized for root.
+-// It keeps WSL running under NAT networking, points the port at WSL's current address and runs again at every logon.
++// It keeps WSL running under NAT networking while its keeper window is open.
++// It points the port at WSL's current address.
++// It starts nothing at boot or logon, and unregisters every scheduled task an earlier setup registered.
+ // It removes the proxy and firewall rule an earlier port left, and ends saying Ready only when no step failed.
+ // pair then starts the farm over SSH as `lym gate farm start` does.
+ // While another start holds the start lock, pair waits for it.
+diff --git a/internal/gatecli/farmssh.go b/internal/gatecli/farmssh.go
+index a2df13c77..841db881a 100644
+--- a/internal/gatecli/farmssh.go
++++ b/internal/gatecli/farmssh.go
+@@ -175,16 +175,21 @@ func sshPublicKey(identityFiles []string, home string) (string, error) {
+ 		strings.Join(identityFiles, ", "))
+ }
+ 
+-// farmSetupTitle names what the setup script creates on the farm machine:
+-// its keeper window, logon task and firewall rule.
++// farmSetupTitle names the setup script's keeper window and firewall rule on the farm machine,
++// and the logon task an earlier setup registered, which the script now removes.
+ const farmSetupTitle = "lymfarm SSH"
+ 
+ // farmSetupScript is the Windows batch script for the farm machine's WSL distribution.
+ // It gives this machine SSH access to that distribution as the unprivileged farm user, and never as root.
+ // {port} and {key} stand for the SSH port and this machine's public key, and {title} for farmSetupTitle.
++// {script} stands for the script's own file name.
+ // {user}, {install} and {toolchains} stand for the farm user, its install directory and its toolchain parent.
+ // {ramroot} and {ramsize} stand for its RAM root and that root's size, and {packages} for the OS packages it installs.
+-// It runs elevated, asking for it when it lacks it, and registers itself to run again, elevated, at every logon.
++// It runs elevated, asking for it when it lacks it.
++// The farm runs only while the script's keeper window is open, and nothing the script writes starts it at boot or logon:
++// after a reboot the farm stays down until the operator runs the script again.
++// It unregisters every scheduled task an earlier setup registered, and names each it removed:
++// the task titled farmSetupTitle and any task whose action runs a script of its file name.
+ // It keeps the WSL VM up under NAT networking with no swap, turns on systemd and keeps Windows drives and programs out.
+ // It does as root, on the farm machine, every step of the farm that needs root.
+ // It installs sshd and the packages, and creates the farm user and its directories.
+@@ -202,7 +207,8 @@ const farmSetupTitle = "lymfarm SSH"
+ const farmSetupScript = `@echo off
+ rem Sets this Windows machine up as a gate farm that lym reaches over SSH as the farm user {user} in its WSL distribution on port {port}.
+ rem The hub machine's key is never authorized for root; every step that needs root runs here, from this script.
+-rem It keeps WSL running and registers itself to run again at every logon, so a reboot needs no click.
++rem It keeps WSL running while its keeper window is open; nothing starts it at boot or logon,
++rem so after a reboot the farm stays down until this script runs again.
+ net session >nul 2>&1 || (powershell -NoProfile -Command "Start-Process -Verb RunAs -FilePath '%~f0'" & exit /b)
+ set failed=
+ 
+@@ -233,7 +239,7 @@ wsl -u root -e sh -c "set -e; mkdir -p /etc/ssh/sshd_config.d; printf 'Port {por
+ if %errorlevel% neq 0 set failed=1
+ 
+ rem 6. Keep the distribution running in a minimized window titled "{title}", so sshd lives on when this window closes.
+-rem    Closing that window stops SSH access until the next logon or the next run of this script.
++rem    Closing that window, or a reboot, stops SSH access until the next run of this script.
+ powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $visible=Get-CimInstance Win32_Process -Filter 'Name=''cmd.exe''' | Where-Object { $_.CommandLine -match '{title}' }; if (-not $visible) { Start-Process cmd.exe -ArgumentList '/c title {title} - close this window to stop SSH access to WSL & echo Keeps WSL running so the hub machine reaches sshd on port {port}. & echo Close this window to stop it. & wsl.exe -u root -e sleep infinity' -WindowStyle Minimized; Write-Host 'Started the WSL keeper in the minimized window {title}' } else { Write-Host 'The WSL keeper window {title} is already running' }"
+ if %errorlevel% neq 0 set failed=1
+ 
+@@ -246,19 +252,20 @@ rem 8. Keep Windows from writing the VM's memory to disk; turning hibernation of
+ powercfg /hibernate off
+ if %errorlevel% neq 0 set failed=1
+ 
+-rem 9. Run this script again at every logon, elevated and without the closing pause.
+-powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $a=New-ScheduledTaskAction -Execute 'cmd.exe' -Argument ('/c ""' + '%~f0' + '"" auto'); $t=New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME; $p=New-ScheduledTaskPrincipal -UserId $env:USERNAME -RunLevel Highest -LogonType Interactive; Register-ScheduledTask -TaskName '{title}' -Action $a -Trigger $t -Principal $p -Force | Out-Null; Write-Host 'Registered the logon task {title}'"
++rem 9. Remove the scheduled tasks an earlier setup registered to start the farm at logon:
++rem    the task "{title}" and any task whose action runs a {script}.
++powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $name=[regex]::Escape('{script}'); $old=@(Get-ScheduledTask | Where-Object { $task=$_; $task.TaskName -eq '{title}' -or @($task.Actions | Where-Object { ([string]$_.Execute + ' ' + [string]$_.Arguments) -match $name }).Count -gt 0 }); foreach ($task in $old) { Unregister-ScheduledTask -TaskName $task.TaskName -TaskPath $task.TaskPath -Confirm:$false; Write-Host ('Removed the scheduled task ' + $task.TaskPath + $task.TaskName) }; if (-not $old) { Write-Host 'No scheduled task of an earlier farm setup to remove' }"
+ if %errorlevel% neq 0 set failed=1
+ 
+-if defined failed (echo Setup failed; see the messages above.) else (echo Ready: the hub machine reaches WSL on port {port}.)
+-if /i not "%~1"=="auto" pause
++if defined failed (echo Setup failed; see the messages above.) else (echo Ready: the hub machine reaches WSL on port {port} while the window {title} is open.)
++pause
+ `
+ 
+ // renderFarmSetupScript returns the setup script for an sshd on port that takes publicKey for the farm user,
+ // and that installs packages, with Windows line endings.
+ func renderFarmSetupScript(port, publicKey string, packages []string) string {
+ 	filled := strings.NewReplacer(
+-		"{port}", port, "{key}", publicKey, "{title}", farmSetupTitle, "{user}", lymdirs.FarmUserName,
++		"{port}", port, "{key}", publicKey, "{title}", farmSetupTitle, "{script}", lymdirs.FarmSetupScriptName, "{user}", lymdirs.FarmUserName,
+ 		"{install}", lymdirs.FarmInstallDir, "{toolchains}", lymdirs.FarmToolchainParent,
+ 		"{ramroot}", lymdirs.FarmRAMRootDir, "{ramsize}", lymdirs.FarmRAMRootSize, "{packages}", strings.Join(packages, " "),
+ 	).Replace(farmSetupScript)
+diff --git a/internal/gatecli/pair.go b/internal/gatecli/pair.go
+index 5eb3f6bf3..08f8dfa51 100644
+--- a/internal/gatecli/pair.go
++++ b/internal/gatecli/pair.go
+@@ -84,10 +84,11 @@ A listener on one address is reached there alone, and the farm is told to dial t
+ Without --listen the host ` + keyName(gateslot.FarmListenKey) + ` holds is kept, and a first pairing serves every address of this machine.
+ It creates the hub's farm token when there is none, keeps the lymfarm installed beside lym, writes ` + keyName(gateslot.FarmListenKey) + ` and starts the hub's listener.
+ It writes the farm machine's setup script into the hub's farm directory and names it.
+-Run that script once on the farm machine, and again after a change of ` + keyName(gateslot.FarmPackagesKey) + ` or ` + keyName(gateslot.FarmToolchainsKey) + `.
++Run that script on the farm machine, and again after a reboot, after its keeper window was closed, and after a change of ` + keyName(gateslot.FarmPackagesKey) + ` or ` + keyName(gateslot.FarmToolchainsKey) + `.
+ It does every step of the farm that needs root there: it installs the OS packages the hub's runs need, creates the farm user,
+ its directories and its RAM root, and gives this machine SSH access to its WSL distribution as that user alone, never as root.
+-It keeps WSL running and runs again at every logon.
++It keeps WSL running while its keeper window is open; nothing starts it at boot or logon, so after a reboot the farm stays down until the script runs again.
++It unregisters every scheduled task an earlier setup registered and names each it removed.
+ pair then writes this hub's start script on the farm machine over SSH and starts it, handing a running farm server the pairing again.
+ It says which run slot count holds: a running farm server keeps the larger of its own count and the one ` + keyName(gateslot.FarmSlotsKey) + ` names.
+ Each start runs the installed lymfarm, or else the kept previous one, once its probe passes, and otherwise fetches it from this hub's listener by its SHA-256.
+@@ -278,10 +279,10 @@ func runFarmPair(ctx context.Context, out io.Writer, destination, listenHost str
+ 		return refuse("wrote the farm machine's setup script %s, but the farm's start failed: %v", setupScript, err)
+ 	}
+ 	farmSlots := farmSlotsLine(cfg.Farm.Slots)
+-	if _, err := fmt.Fprintf(out, "Run %s once on the farm machine.\n"+
++	if _, err := fmt.Fprintf(out, "Run %s on the farm machine.\n"+
+ 		"It asks for administrator rights, installs %s, creates the farm user %s and its RAM root, "+
+-		"gives this machine SSH access as that user alone to its WSL distribution on port %s, keeps WSL running and runs again at every logon.\n"+
+-		"%s\n%s\n\n", setupScript, strings.Join(packages, ", "), lymdirs.FarmUserName, target.port, farmStart, farmSlots); err != nil {
++		"gives this machine SSH access as that user alone to its WSL distribution on port %s, and keeps WSL running while its window %s is open; a reboot leaves the farm down until the script runs again.\n"+
++		"%s\n%s\n\n", setupScript, strings.Join(packages, ", "), lymdirs.FarmUserName, target.port, farmSetupTitle, farmStart, farmSlots); err != nil {
+ 		return refuse("print the setup script's path: %v; way forward: re-run the same command", err)
+ 	}
+ 	return output.Ok(out, map[string]any{
+diff --git a/internal/gatecli/pair_integration_linux_test.go b/internal/gatecli/pair_integration_linux_test.go
+index 71ba7684e..bb845fcbe 100644
+--- a/internal/gatecli/pair_integration_linux_test.go
++++ b/internal/gatecli/pair_integration_linux_test.go
+@@ -473,7 +473,8 @@ func TestFarmPair(t *testing.T) {
+ 	// The envelope escapes the angle brackets of the destination's placeholder, so the text before it is matched.
+ 	requireRefusal(t, lym, prime, "pair", "gate.farm.ssh is empty; way forward: run `lym gate farm pair --ssh ssh://lymfarm@")
+ 	// A destination that logs in as root is refused before pair writes anything, whatever the operator's ssh config says.
+-	rootOut, rootCode, rootErr := lymbin.Run(lym, prime, time.Minute, "gate", "farm", "pair", "--ssh", "ssh://root@127.0.0.1:1")
++	_, rootPathEntry := isolatedSSH(t)
++	rootOut, rootCode, rootErr := lymbin.RunWithEnv(lym, prime, []string{rootPathEntry}, time.Minute, "gate", "farm", "pair", "--ssh", "ssh://root@127.0.0.1:1")
+ 	if rootErr != nil {
+ 		t.Fatal(rootErr)
+ 	}
+@@ -551,7 +552,7 @@ func TestFarmPair(t *testing.T) {
+ 	if !strings.Contains(string(script), publicKey+" lymfarm") || !strings.Contains(string(script), `'Port `+sshPort+`\n`) || strings.Contains(string(script), string(token)) {
+ 		t.Errorf("setup script = %q; want the public key and the SSH port, and no farm token", script)
+ 	}
+-	if !strings.Contains(printed, "Run "+setupScript+" once on the farm machine") ||
++	if !strings.Contains(printed, "Run "+setupScript+" on the farm machine") ||
+ 		!strings.Contains(printed, "the farm machine does not answer over SSH at "+destination) {
+ 		t.Errorf("gate farm pair printed %q; want the setup script named and the farm machine found unreachable", printed)
+ 	}
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index 551779e83..7d5c39582 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -287,7 +287,7 @@ const FarmStartStampName = "start.at"
+ const FarmStartLogName = "start.log"
+ 
+ // FarmSetupScriptName is the file under the farm directory that holds the farm machine's setup script.
+-// The operator runs it once on the farm machine.
++// The operator runs it on the farm machine, and again after a reboot or a closed keeper window.
+ // It sits on the calling machine.
+ const FarmSetupScriptName = "lymfarm-setup.cmd"
+ 
