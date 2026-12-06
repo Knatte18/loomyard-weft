@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T17:26:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T17:42:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 overview-weave-batches
+
+- 12-06 17:42 board-write by ly:orch: created T2 overview-weave-batches (task)
 
 ## testonly-stale-shortcut-load
 
@@ -1070,12 +1074,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:01 settle by arbiter: circling continue: Discussion-Bouncer round 1, because F6 settled by an arbiter decision from the board entry's dated operator decision (orch keeps depends_on; the agent releases only a task the depends_on rule leaves empty). F1 and F2 are BLOCKING and open in the ledger, fixed by the round-1 fixer but not yet re-reviewed, so an accept is held at full; round 2 re-reviews the fixes and the record's alignment with the decision.
 - 12-05 18:01 settle by arbiter: decision add: The orch keeps depends_on; the triage agent releases only a task that needs none, because The entry's dated operator decision names overlap and depends_on as the orch's, so the agent setting them under the orch's later override contradicts it; the Idea, which is not an operator decision but is the entry's design, has the agent release. Releasing only tasks the depends_on rule leaves empty keeps both: the agent makes no depends_on call, the orch's existing pass releases every draft task with its depends_on, and a line of independent notes still settles without waking the orch. This narrows D4 and widens nothing.
 - 12-05 18:01 settle by ly:orch: decision add: The triage agent leaves its tasks draft; the orch sets depends_on and releases; A create write refuses a removed note carrying outsider_text, because The entry's operator decisions (2026-12-05) keep overlap and depends_on with the orch, and F1 shows the board drafts a task made from a note even when the same write sets a null status, so the agent cannot release without a board change. Path (c) needs no board change and is the narrower reading at full autonomy.; Store.MergeTasks carries a removed entry's outsider_text onto the kept entry, so checking the kept note alone lets an outsider-marked task through. The fix keeps the guard whole within the entry's scope.
-- 12-05 17:39 run-start by ly:DOBBY: started the run's first pass
 
 ## language-table-gate
 
 - 12-05 18:22 landing by ly:DOBBY: language-table-gate: landed as 396fd1e3e54e
-- 12-05 17:34 run-start by ly:DOBBY: started the run's first pass
 
 ## termwindow-attachline-flake
 
@@ -1093,7 +1095,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## slack-action-lines-only
 
 - 12-05 17:54 landing by ly:DOBBY: slack-action-lines-only: landed as 8a28b6c4bb13
-- 12-05 17:39 run-start by ly:DOBBY: started the run's first pass
 
 ## gateslot-kwinplace-landing-flake
 
@@ -1106,19 +1107,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## full-knock-off
 
 - 12-05 17:42 landing by ly:DOBBY: full-knock-off: landed as 335cd71f25d8
-
-## piecer-context-cap
-
-- 12-05 17:35 landing by ly:DOBBY: piecer-context-cap: landed as a90c39829ad6
-
-## E1 gateslot-kwinpla-ruling-207d86
-
-- 12-05 17:33 board-write by ly:orch: removed E1 gateslot-kwinpla-ruling-207d86, because arbiter ruling matches the parent No test seam entry already in the run record; nothing left to build
-
-## notebook-strip-outputs
-
-- 12-05 17:31 landing by ly:DOBBY: notebook-strip-outputs: landed as 145d32bb81c9
-- 12-05 17:31 board-write by operator: removed T9 notebook-strip-outputs
 
 ## Events with no entry
 
@@ -1173,6 +1161,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:22 board-write by operator: changed T26 language-table-farm: depends_on; changed T15 farm-ssh-without-root: depends_on; changed T3 configcli-board-set-flake: depends_on; removed T5 language-table-gate
 - 12-05 17:57 board-write by operator: changed T11 spawn-fits-window: depends_on; changed T1 orch-role-render-active: depends_on; removed T14 orch-resume-skips-role-inject
 - 12-05 17:54 board-write by operator: changed T1 orch-role-render-active: depends_on; removed T4 slack-action-lines-only
-- 12-05 17:42 board-write by operator: changed T8 area-relay-daemon-start: depends_on; changed T7 full-triage-agent: depends_on; changed T4 slack-action-lines-only: depends_on; removed T12 full-knock-off; removed T1 area-access-probes
-- 12-05 17:35 board-write by operator: changed T11 spawn-fits-window: depends_on; changed T5 language-table-gate: depends_on; changed T15 farm-ssh-without-root: depends_on; removed T23 gateslot-kwinplace-landing-flake; removed T6 piecer-context-cap
 
