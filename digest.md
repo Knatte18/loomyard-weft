@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T19:04:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T19:05:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-gatecli-nonfarm
@@ -1004,7 +1004,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 19:33 landing by ly:DOBBY: farmserve-update-grant-flake: landed as 5c9df50804d4
 - 12-05 19:13 settle by ly:orch: decision add: No test seam: both flakes are races in the tests themselves, because Both tests pass on the merge base as a flake does, so the red-first gate cannot see them fail there on demand; there is no production defect to pin.
-- 12-05 19:04 run-start by ly:DOBBY: started the run's first pass
 
 ## F6 area-web-per-role
 
@@ -1040,6 +1039,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-06 19:05 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-06 19:04 settle by ly:AUTONOMY: dropped ly:ts-gatecli-nonfarm:darn's reply #6371, because its forward has no entry in the relay record
 - 12-06 19:03 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-06 18:59 board-write by operator: changed T5 autonomy-executors: depends_on; removed T1 arbiter-rulings-off-board
