@@ -1,70 +1,52 @@
-# Area hub boots a beam: host `lym s`, Claude account and ssh grants
+# Area hub boots a beam: lym s from host, Claude and ssh grants
 
-A hub whose closed area is on could not start a beam from a host shell, for three reasons:
-
-- `lym s` was refused over the hub, and the refusal named "a shell window of the hub's server", which no verb opens from a host shell.
-- Inside the area, the account reservation could not take `ledger.json.lock` or `registry.json.lock` under `claude-accounts` in lym's per-user state directory.
-- `git ls-remote origin` over ssh failed: the area could not read `~/.ssh/known_hosts` or reach the ssh agent.
+A hub whose area is on could not start a beam from a host shell.
+`lym s` was refused as a verb over an area hub, and `lym beam start` failed inside the area:
+the area's contract granted nothing on lym's Claude account state, so an account reservation hit `permission denied`,
+and nothing for ssh, so `git ls-remote origin` could not read `~/.ssh/known_hosts` or reach the agent.
 
 ## What changes
 
-**`lym s` from a host shell.**
-A shortcut is now exempt from the area-hub refusal when one of its argvs is exempt.
-From outside the area, it runs only those argvs.
-`lym s` therefore runs `lym beam start`, which starts the area and runs the start inside it, and then the host form of `lym reed attach`.
-It leaves out `lym adopt --here --no-orch`, which lym refuses over the hub from outside.
-`shortcutcli.Mount` takes the predicate that decides which argvs run.
-`cmd/lym` supplies it, and `areacli.RootCheck` now takes the exemption as a bool instead of the command path.
-The refusal's way forward now names `lym s`, `lym beam start` and `lym reed attach` as the host-shell verbs,
-and a pane opened by `lym reed attach` for any other verb.
-
-**Derived grants.**
-`areaengine.Ruleset` now derives three more rules from the geometry:
-
-- write on lym's machine-wide Claude account directory (`claude-accounts`), which `hostGeometryOf` creates when absent so that a fresh machine gets the rule;
-- read on `~/.ssh/known_hosts`, when it exists, and on no private key;
-- connect on the socket `SSH_AUTH_SOCK` names at the area's start, when that is an absolute path to a socket.
-
-`areaengine.Env` sets `SSH_AUTH_SOCK` in the area's environment to that socket alone.
-The host value is still dropped.
-`CheckWrites` exempts the Claude account directory, as it does the hub's creel directory: it sits under `~/.local`, which is a host input,
-and host-side lym only reads its records as data.
-`docs/area-contract.md`, `docs/overview.md` and the package docs list the new grants.
+- `lym s` over a hub whose area is on, run from a host shell, now starts the beam inside the area and attaches.
+  A shortcut is exempt from the hub refusal when one of its argvs is, and then runs only the argvs that are.
+  For `lym s` that is `beam start` and `reed attach`; its adopt, which lym refuses over the hub from outside, is left out.
+  `exemptOverAreaHub` in `cmd/lym/main.go` decides the exemption, and `shortcutcli.Mount` takes a predicate that picks the argvs to run.
+  `areacli.RootCheck` now takes the exemption as a bool instead of a command path and arguments.
+- The refusal's way forward names the verbs a host shell can run: `lym s`, `lym beam start` and `lym reed attach`.
+  It no longer points at "a shell window of the hub's server".
+- The derived contract grants three more things outside the hub, none of them through the area file:
+  - write on `claude-accounts` in lym's per-user state directory, where every session launch reserves its account.
+    `hostGeometry` creates the directory when absent, since a rule takes a path only while it exists.
+  - read on `~/.ssh/known_hosts`, a single file, when it exists.
+  - connect on the socket `SSH_AUTH_SOCK` names, when it is an absolute path of a socket.
+    The area's environment carries `SSH_AUTH_SOCK` as that socket and no other, so git signs through the agent and no grant covers a private key.
+- `README.md`, `docs/area-contract.md` and `docs/overview.md` state the new behaviour and list each grant.
 
 ## Design decisions
 
-- **No grant on `~/.claude`, `~/.claude-account<n>` or `~/.claude.json`.**
-  Inside an area, `claudeengine.accountLaunch` already points every account at the area's own config directory under the hub.
-  The hub write grant covers that directory, so the config directories that sessions in the area use are already writable.
-  A write grant on the user's own Claude directories would let an agent change settings and hooks that Claude on the host runs.
-  `hostInputs` lists those directories so that no write grant reaches them, and this change keeps that.
-- **Other lym state a beam start writes outside the hub.**
-  I read the beam start, run start and landing paths for writes outside the hub.
-  The only blocked write is the Claude account directory.
-  - The hub and area registries under `hubs` stay read-only: the host writes them at `lym area start`.
-  - GitHub and Slack credentials come from the area's own token and Slack directories.
-  - Window placement runs on the host through the supervisor.
-  - The dobby's desktop launcher writes `~/Desktop`, which a host program runs, so it stays refused. It already only logs a warning.
-- **`lym s` leaves out its takeover over an area hub.**
-  `lym adopt` is refused from outside the area.
-  When another machine owns the prime, the start inside the area refuses with its own way forward.
-- **Test of the reservation.**
-  The new `TestArea` subtest writes the lock files of the session ledger and the registry from a pane.
-  It does not run a full reservation, because that needs a registered Claude account with a login.
-  It also reads the known hosts from a pane, has a private key read refused, and connects to an agent socket through the pane's own `SSH_AUTH_SOCK`.
+- The account directory is the one write grant outside the hub that `CheckWrites` lets stand.
+  lym on the host reads its records as data to pick an account and runs nothing from them, so the rule against writes a host program reads or runs still holds.
+- The user's own Claude folders (`~/.claude`, `~/.claude-account<n>`, `~/.claude.json`) are not granted.
+  Inside an area the Claude launch uses the area's own config directory under the hub, which the hub write grant already covers.
+  `docs/area-contract.md` says so.
+- The ssh agent socket is taken from the shell the area starts from, so an area started where `SSH_AUTH_SOCK` is unset or names no socket gets no ssh grant.
 
-## Tests
+## To check by hand
 
-- `internal/areaengine`: `TestRuleset` pins the three new rules and their contract entries.
-  The empty-geometry case drops them.
-  `TestCheckWrites` holds that the Claude account directory under a host input passes.
-  `TestEnv` holds that the area takes the agent socket from the roots only.
-- `internal/areacli`: `TestArea` (tier 2) adds the subtest `APaneTakesAClaudeAccountAndReachesSSHWithoutAKey`.
-  It restarts the area with a listening agent socket and a `known_hosts` file in place.
-- `internal/shortcutcli`: a row shows that an argv left out does not run, and that trailing words go to the last argv that runs.
-- `cmd/lym`: `TestShortcuts_FileAndRootListing` pins which shipped shortcuts a host shell runs over an area hub and which argvs they keep:
-  `a` keeps `reed attach`, and `s` keeps `beam start` and `reed attach`.
-  The area-hub refusal test expects the new way forward.
+- Claude config directories: `~/.claude`, `~/.claude-account<n>` and `~/.claude.json` are not granted;
+  `internal/areaengine/ruleset.go` adds no rule for them, and `docs/area-contract.md` says so.
+  Confirm that a login and a session inside an area work through the area's own config directories.
+- `TestArea` in `internal/areacli` has not run: it skips on a kernel below Landlock ABI 9, and the kernel the change was written on is below it.
+  Two of its subtests carry claims in this description:
+  - `TheShortcutFromAHostShellIsNotRefusedAsAHostVerb` asserts that the output of `lym s` holds no hub refusal.
+    If `lym s` blocks at the attach step, it times out and needs the attach step cut out.
+  - `APaneTakesAClaudeAccountAndReachesSSHWithoutAKey` probes write on `ledger.json.lock` and `registry.json.lock` inside the account directory,
+    a read of `~/.ssh/known_hosts`, a connect to the agent socket and a refused read of a private key.
+  The ssh grants above are otherwise covered only by the `Ruleset` unit tests.
+  Run `TestArea` on a host with ABI 9.
+- Account reservation: no test runs one.
+  `ReserveAccount` is reached only through `battencli.AdmitTaskStart` for a run that starts a Claude session.
+  Start a beam in an area on a hub whose origin is ssh and confirm the reservation and `git ls-remote origin` succeed.
 
 ## Merge danger
 
