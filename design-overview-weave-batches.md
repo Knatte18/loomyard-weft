@@ -1,6 +1,6 @@
 # Runs overview shows the Weaver batches: cards, time and tokens
 
-`overview-weave-batches` · Task · enhancement, batten, weaver, webster
+`overview-weave-batches` · Task · enhancement, batten, weaver, webster · starting · Worktree-Create
 
 ## Operator request (2026-12-06)
 
