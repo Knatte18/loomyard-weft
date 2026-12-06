@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:46:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:51:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-beamcli
+
+- 12-06 14:51 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling: F3 in scope. The board entry's How asks in its first point to move the package's decisions into I/O-free code tested as tier0 table rows, and the summary waives that on an unverified 'most' with no record entry behind it. The fixer names each decision the remaining tier1 tests drive that no tier0 table row covers, moves it into an I/O-free function in internal/beamcli with rows in its tier0 table test, or names in the summary why a decision needs a live rig. F1 and F2 were verified closed.
+- 12-06 14:30 run-start by ly:DOBBY: started the run's first pass
+- 12-06 14:27 board-write by ly:orch: changed T11 ts-beamcli: body
+- 12-06 14:07 board-write by ly:orch: changed T11 ts-beamcli: released, status draft → none
+- 12-06 14:06 board-write by ly:orch: created T11 ts-beamcli (task)
 
 ## ts-battencli
 
@@ -80,13 +88,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 13:47 run-start by ly:DOBBY: started the run's first pass
 - 12-06 13:47 board-write by ly:orch: changed T1 autonomy-module: released, status draft → none
 - 12-06 13:46 board-write by ly:orch: created T1 autonomy-module (task)
-
-## ts-beamcli
-
-- 12-06 14:30 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:27 board-write by ly:orch: changed T11 ts-beamcli: body
-- 12-06 14:07 board-write by ly:orch: changed T11 ts-beamcli: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T11 ts-beamcli (task)
 
 ## T17 gate-call-fixed-cost
 
@@ -1056,7 +1057,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 15:13 landing by ly:DOBBY: farm-build-store-timing: landed as c8858dca6c64
 - 12-05 14:52 settle by ly:orch: decision add: Four tier2 farm calls in two bench worktrees, and a tier0 test for the trim check, because Exact before and after commits keep later commits out of the timing; a test pins the trim claim beyond code reading.
-- 12-05 14:49 run-start by ly:DOBBY: started the run's first pass
 
 ## B1 finalize-halts-leftover-file
 
@@ -1066,7 +1066,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 15:07 landing by ly:DOBBY: machinecost-landlock-cost: landed as bbf0676138ff
 - 12-05 15:07 board-write by operator: removed T28 machinecost-landlock-cost
-- 12-05 14:50 settle by ly:orch: decision add: The writer runs the 2x3 probes itself, and the report goes under docs/research, because A research task's writer runs its own capped measurement; the research report location follows the research profile's own rule.
 
 ## area-restrict-hygiene
 
@@ -1080,21 +1079,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## finalize-uncommitted-leftover
 
 - 12-05 14:59 landing by ly:DOBBY: finalize-uncommitted-leftover: landed as ecab34baeeb8
-- 12-05 14:51 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-05 14:51 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-05 14:51 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: keep the diff's undo route. The board title names the defect as no role being able to commit or drop the leftover, and the Idea's first route is the row that made the edit settling it before it ends under its gate; Describe never commits because its commit would land after Code-Review unreviewed, so undoing the edit and naming the defect in the description keeps the task within the entry's goal. F1 and F3 were fixed by the round-1 fixer (NewUndoCleanGate with TestUndoCleanGate; test folded into TestDarnVerifyBudget); no BLOCKING finding is open and the live gate is green.
-
-## E1 finalize-uncommi-ruling-80cab0
-
-- 12-05 14:51 board-write by operator: created E1 finalize-uncommi-ruling-80cab0 (note)
-
-## E2 quarry-v050-tagged
-
-- 12-05 14:50 board-write by ly:orch: changed E2 quarry-v050-tagged: status none → done
-
-## gate-target-list-read-cost
-
-- 12-05 14:50 landing by ly:DOBBY: gate-target-list-read-cost: landed as e9aa47b9bba2
 
 ## Events with no entry
 
@@ -1146,5 +1130,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 15:19 board-write by operator: changed T5 language-table-gate: depends_on; removed T24 gate-test-refuses-without-tier0
 - 12-05 15:13 board-write by operator: changed T22 areacli-testarea-landing-flake: depends_on; changed T23 gateslot-kwinplace-landing-flake: depends_on; changed T3 farm-rerun-void-skips-build: depends_on; removed T13 farm-build-store-timing
 - 12-05 14:59 board-write by operator: changed T21 python-plan-glyphs: depends_on; removed E2 quarry-v050-tagged; removed T25 finalize-uncommitted-leftover; removed T14 beam-start-kills-own-orch
-- 12-05 14:49 board-write by operator: changed T22 areacli-testarea-landing-flake: depends_on; changed T23 gateslot-kwinplace-landing-flake: depends_on; changed T13 farm-build-store-timing: depends_on; changed T3 farm-rerun-void-skips-build: depends_on; changed T24 gate-test-refuses-without-tier0: depends_on; changed T5 language-table-gate: depends_on; removed T2 gate-target-list-read-cost
 
