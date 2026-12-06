@@ -3,18 +3,19 @@
 The important events of the 24 hours up to 2026-12-06T13:09:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E3 python-gate-plan-ruling-cf51e3
-
-- 12-06 13:09 board-write by operator: created E3 python-gate-plan-ruling-cf51e3 (note)
-
 ## python-gate-plans
 
+- 12-06 13:09 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 13:09 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 13:09 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F5: accept the gap; class, parametrized-id and other-module matching in junitNamesTest stay without a recorded JUnit file, since no run agent can run pytest to record one. Round 1's fixer already answered BLOCKING F1, F2, F3 and F4 in commits 74bdbcb83..1473fa2bd; the judge's verdict was CONTINUE, so round 2 re-reviews them.
 - 12-06 12:14 run-start by ly:DOBBY: started the run's first pass
 - 12-06 11:40 board-write by ly:orch: changed T3 python-gate-plans: released, status draft → none
 - 12-06 11:40 board-write by ly:orch: changed T3 python-gate-plans: depends_on
 - 12-06 11:40 board-write by ly:orch: changed T18 python-farm-toolchain: depends_on; created T3 python-gate-plans (task); merged T17 python-red-first into python-gate-plans; merged T21 python-plan-glyphs into python-gate-plans
+
+## E3 python-gate-plan-ruling-cf51e3
+
+- 12-06 13:09 board-write by operator: created E3 python-gate-plan-ruling-cf51e3 (note)
 
 ## raddle-proposal-checks
 
