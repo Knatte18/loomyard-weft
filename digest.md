@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T10:21:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T10:25:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 farm-nonroot-start-probe
+
+- 12-06 10:25 board-write by ly:orch: created T3 farm-nonroot-start-probe (task)
 
 ## E3 stale-5h-reading-ruling-8d2b15
 
@@ -553,7 +557,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:33 board-write by ly:orch: changed P1 python: body
 - 12-05 14:39 board-write by ly:orch: changed P1 python: body
 - 12-05 13:16 board-write by ly:orch: changed P1 python: body, because operator 2026-12-05: python work stops until a language-as-config design exists
-- 12-05 10:24 board-write by ly:orch: created P1 python (project), because Operator 2026-12-05: make a project for Python support, coordinated with the quarry orch, which builds a Python glyph alphabet.
 
 ## configcli-board-set-flake
 
@@ -1119,7 +1122,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:21 board-write by ly:orch: changed T4 python-support: released, status draft → none, because full autonomy: release project python with its draft member python-support (motif); the glyph part is left for raddle to place behind quarry
 - 12-05 11:21 board-write by ly:orch: changed T4 python-support: handle F2 → T4, kind note → task, status none → draft, because full autonomy: motif task from note F2
 - 12-05 11:21 board-write by ly:orch: changed F2 python-support: recipe none → motif, because full autonomy: Python support needs a Discussion (interpreter, runners, scoper depth); only its glyph part waits on quarry, which raddle can split out behind a wait
-- 12-05 10:24 board-write by ly:orch: changed F2 python-support: project none → python, because Put the Python support note into the new python project.
 
 ## B6 farm-hubs-slots-replace-server
 
@@ -1194,7 +1196,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:06 board-write by ly:orch: changed T3 old-layout-hub-way-forward: released, status draft → none, because full autonomy: release triaged darn task
 - 12-05 11:06 board-write by ly:orch: changed T3 old-layout-hub-way-forward: profile none → solid, because several bugs or lock/landing risk: solid
 - 12-05 11:06 board-write by ly:orch: changed T3 old-layout-hub-way-forward: handle B1 → T3, kind note → task, status none → draft, because full autonomy: dobby triage note buildable on its own
-- 12-05 10:22 board-write by ly:orch: changed B1 old-layout-hub-way-forward: body, because Add the stale profiles.yaml shape seen on the same quarry re-clone.
 
 ## E1 area-go-telemetry
 
