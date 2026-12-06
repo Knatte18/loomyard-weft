@@ -1,6 +1,6 @@
 # Fast tier0 tests for internal/configsync
 
-`ts-configsync` · Task · enhancement, config · running · Code-Burler-Review
+`ts-configsync` · Task · enhancement, config · running · Code-Burler-Fix
 
 ## Package
 
