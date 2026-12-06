@@ -1,0 +1,3 @@
+internal/shuttleengine/claudeengine/selfreading_test.go
+internal/shuttleengine/claudeengine/testdata/usageendpoint/both-windows.json
+internal/shuttleengine/claudeengine/testdata/usageendpoint/source.yaml
