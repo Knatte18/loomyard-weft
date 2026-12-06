@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T19:18:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T19:18:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-gatecli-nonfarm
 
+- 12-06 19:18 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6377 to ly:ts-gatecli-nonfarm:darn, because the orch answered the forward of the question
 - 12-06 19:18 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-06 19:03 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6366 to ly:ts-gatecli-nonfarm:darn, because the orch answered the forward of the question
 - 12-06 19:02 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
@@ -961,7 +962,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## arras-remove
 
 - 12-05 20:09 landing by ly:DOBBY: arras-remove: landed as 28130794a10f
-- 12-05 19:18 settle by ly:orch: decision add: Remove arras whole, with every path reached only through it, because The operator wants arras gone from the whole repository because it is still in use while hidden (2026-12-05); machinery reached only through a retired recipe is the same hidden use, and nothing selects it today.
 
 ## csharp-seeds-by-plan-kind
 
