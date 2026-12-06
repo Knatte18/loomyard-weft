@@ -1,60 +1,63 @@
-# Area hubs: one start verb, a host-shell switch and an idle-file warning
+# Start and switch an area hub from a host shell like a hub with no area
 
-With `area.enabled` on, a hub was harder to run than one without an area in three ways.
-`lym beam start` from a host shell refused and pointed to `lym area start` and `lym reed attach`.
-`lym config area` was refused from a host shell over a stopped area hub, so turning the area off meant starting it first or deleting the area file by hand.
-A hub with an area file whose switch was off ran with no area, and nothing said so.
-This change fixes all three.
+Turning `area.enabled` on or off should not take a different set of verbs.
+Three places made it so; this change closes each.
 
-## One start verb
+## What changes
 
-From a host shell over a hub whose area is on, `lym beam start` now starts the area as `lym area start` does and runs the bring-up inside it.
+- **`lym beam start` from a host shell over a hub whose area is on.**
+  It used to refuse and name `lym area start` and `lym reed attach`.
+  It is now exempt from the area guard on such a hub and runs `BeamStartFromHost` (`internal/areacli/beamstart.go`).
+  That starts the area as `lym area start` does, reading nothing under the hub but the area switch,
+  then has the supervisor start `lym beam start [slug|--all]` inside the area, in the worktree that holds the working directory.
+  The host waits for that process to end, then prints the envelope the inside run left and exits with its result.
+  `lym reed attach` then attaches, as before.
+- **`lym config area` from a host shell over an area hub.**
+  It is exempt from the area guard, so the switch can be flipped while the hub is stopped.
+  `ConfigAreaFromHost` (`internal/areacli/configarea.go`) takes a single `--set enabled=true` or `--set enabled=false` and no other flag,
+  and refuses every other form with a way forward.
+  It rewrites the switch file with no symbolic link followed, keeps any other line in it, and runs no git, so the file stays uncommitted.
+- **A hub whose switch is off while it has an area file.**
+  `areaBoot` (`internal/hubgeom/areaboot.go`) now logs a warning naming the area file and `lym config area --set enabled=true`,
+  once per hub in a process, since the hub runs with none of the confinement its file asks for.
+- The refusals that sent the operator to `lym area start` now name `lym beam start`.
+- `docs/overview.md`, the package docs and `pattern/PATTERN-daemon-wakeups.md` describe the above.
 
-- The area guard exempts `beam start`.
-  `areacli.BeamStartFromHost` takes the path before any hub read.
-  It refuses from inside another area, and over a hub whose area file is gone or whose switch is off while a process of its area lives, with the guard's own refusal.
-- The supervisor serves a new verb, `beam-start`.
-  It checks that the worktree is directly under the hub root, builds `lym beam start` with the slug, `--all` or neither, and has the launcher start it with no wait.
-  The launcher writes that process's standard output to `beam-start-<worktree>.json` in the hub's area directory, opened with no symbolic link followed.
-  The supervisor answers with the pid at once.
-- The host waits for that pid to end: it looks after one second and backs off to four.
-  It then reads the envelope from the output file with `OpenRegularBeneath`, prints it and exits 0 or 1 from its `ok` field.
-- The refusal of a tmux server boot outside the area now names `lym beam start`, then `lym reed attach`.
+## Design decisions
 
-### Design decisions
+- **A new supervisor verb, `beam-start`.**
+  The launcher serves one request at a time under a two-minute deadline, and a beam start can outlast both.
+  The verb has the launcher start `lym beam start` detached and answers with its pid at once.
+  The host side polls that pid, looking at most once a second at first and backing off to four seconds, and treats a recycled pid as the end.
+  The exit code and output are the inside run's, so a host shell shows the same outcome with an area as without one.
+- **One output file per start.**
+  Standard output goes to `beam-start-<worktree>-<run>.json` in the hub's area directory (`BeamStartOutput`),
+  so a later start never truncates a file an earlier caller has yet to read.
+  The launcher opens it with no link followed and with `O_NONBLOCK`, so a pipe planted at the path cannot hold it.
+  The host reads only the last line of at most 1 MiB, since a process inside the area writes the file.
+- **One start per worktree at a time.**
+  The supervisor refuses a second start in a worktree while the earlier one runs.
+- **Narrow request checks.**
+  The worktree's canonical parent must be the hub root, a slug may not open with a dash or be combined with `--all`,
+  and the verb runs only what a pane of the area could run.
+- **The `--all` with slug refusal moved** from `start` to the verb's command, so it holds before the host path as well.
+- **Guard shape.**
+  `IsExemptCommand` and `RootCheck` now take the invocation's positional arguments,
+  so `lym config` is exempt for the `area` module alone, not for every module.
+- **An older supervisor** answers a beam start with no output file; the host names the restart,
+  `lym area stop` then `lym area start`, as the way forward.
 
-- The supervisor does not wait on the bring-up.
-  The launcher answers its requests one at a time with a two-minute deadline.
-  A bring-up that launches the orch can take that long, and while it ran every other boot would be held up.
-  Past the deadline the launcher would be marked dead.
-  So the start runs detached, and the host does the waiting.
-- The output file is how the host shell shows the same outcome as a start with no area.
-  The alternative was to print only the pid, which leaves the outcome in a log and the orch's pane.
-- Any process inside the area can call `beam-start`.
-  It runs only what a pane of the area can already run, and it refuses a slug that would read as a flag.
-- The hidden `--no-prime-claim` flag is not passed on to the run inside the area.
+## To check by hand
 
-## The area switch from a host shell
+Nothing here was run against a live area on a Linux host.
+The paths to try:
 
-`IsExemptCommand` and `RootCheck` now also take the command's positional arguments.
-An exemption can require a first argument, so `lym config area` runs over an area hub from a host shell, while `lym config` of every other module is still refused.
-The `cmd/lym` root passes the arguments it is given.
-
-## A warning when an area file goes unused
-
-When `areaBoot` finds that the switch is off but the hub has an area file, it logs a warning.
-The warning names the file and `lym config area --set enabled=true`.
-`areaBoot` runs whenever reed is told its geometry, so the warning shows on every reed verb over such a hub, not only at a start.
-
-## Tests
-
-- `TestAreaCLI` (tier 1) turns the switch off and on again from a host shell over the stopped area hub.
-  It also checks that `lym config gate` is still refused there.
-- `TestArea` (tier 2) runs `lym beam start no-such-beam` from a host shell over the running area.
-  The refusal it gets back comes from the run inside the area, relayed through the output file.
-- `TestBeamStartArgv` (tier 0) covers the command line a `beam-start` request gets, and the requests it refuses.
-- `internal/areacli/beamstart.go` joins the files the wakeup scan checks.
-- The warning's wording has no test.
+- `lym beam start` from a host shell on a stopped area hub, with a slug, with `--all` and with neither,
+  then `lym reed attach`.
+- `lym beam start` from a host shell while a start runs in the same worktree, which should refuse.
+- `lym config area --set enabled=false` from a host shell on a stopped area hub, then `lym config area --set enabled=true`,
+  and a form the host refuses, such as `--set` with another key.
+- The warning in the log of a hub with an area file and `area.enabled` off.
 
 ## Merge danger
 
