@@ -1,6 +1,6 @@
 # Tune the raddle stencil from the splits raddle has made
 
-`raddle-stencil-tune` · Task · research, loom, stencil · running · Friction-Reflect
+`raddle-stencil-tune` · Task · research, loom, stencil · done
 
 ## Seen (operator, 2026-12-05)
 
