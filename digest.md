@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T09:04:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T09:04:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 go-kind-literal-reach
@@ -1218,6 +1218,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-06 09:04 settle by ly:triage: the triage agent settled its line: tasks made: `go-kind-literal-reach` (`go-kind-literal-reach`, `language-literal-ruling-939346`); notes skipped: none; notes waiting: `area-session-daemon-domain`; notes gone: none, because E1 and E3 are one group (E3 is the ruling that deferred E1's work), so I merged them into draft darn task go-kind-literal-reach, profile solid, kept in project python. E2 is a group of one, new and not due, so it waits for a later line.
 - 12-05 21:10 board-write by operator: changed T5 area-session-folders: depends_on; changed T4 farm-dotnet-shm-skip: depends_on; changed T7 orch-restart-reread-owed: depends_on; changed T9 raddle-review-seat: depends_on; changed T14 language-literal-sweep: depends_on; changed T13 gate-pass-reuse: depends_on; changed T16 orch-role-cut-further: depends_on; changed T2 area-switch-ease: depends_on; changed T1 areafile-dead-code: depends_on; removed T6 rename-jacquard-to-arras
 - 12-05 20:34 board-write by operator: changed T5 area-session-folders: depends_on; changed T11 area-contract-show: depends_on; changed T6 rename-jacquard-to-arras: depends_on; changed T2 area-switch-ease: depends_on; removed T12 area-enabled-switch
 - 12-05 20:31 board-write by operator: changed T18 python-farm-toolchain: depends_on; changed T6 rename-jacquard-to-arras: depends_on; changed T4 farm-dotnet-shm-skip: depends_on; changed T13 gate-pass-reuse: depends_on; removed T15 farm-ssh-without-root
