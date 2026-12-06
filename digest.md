@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T19:03:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T19:04:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-gatecli-nonfarm
@@ -995,7 +995,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:35 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-05 19:35 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 19:35 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1: CardCSharpSeeds stays ungated by plan kind; its one caller is the dotnet-projects scope kind (internal/gatecli/scopekind.go:91) and it already reads the plan's row through ParseRef, while gating it would change a go or none plan's seeds on a dotnet hub against the goal's unchanged behaviour. No fixer work, no open BLOCKING finding, live gate not red.
-- 12-05 19:03 run-start by ly:DOBBY: started the run's first pass
 
 ## P7 closed-area
 
@@ -1006,7 +1005,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:33 landing by ly:DOBBY: farmserve-update-grant-flake: landed as 5c9df50804d4
 - 12-05 19:13 settle by ly:orch: decision add: No test seam: both flakes are races in the tests themselves, because Both tests pass on the merge base as a flake does, so the red-first gate cannot see them fail there on demand; there is no production defect to pin.
 - 12-05 19:04 run-start by ly:DOBBY: started the run's first pass
-- 12-05 19:03 run-start by ly:DOBBY: started the run's first pass
 
 ## F6 area-web-per-role
 
@@ -1040,12 +1038,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:08 board-write by ly:orch: changed T5 langtable-kinds-unreached: released, status draft → none
 - 12-05 19:08 board-write by ly:orch: created T5 langtable-kinds-unreached (task); merged E3 langtable-toolchainkinds-dead into langtable-kinds-unreached; merged E4 langtable-dependencykinds-dead into langtable-kinds-unreached
 
-## language-table-farm
-
-- 12-05 19:04 landing by ly:DOBBY: language-table-farm: landed as 83bdab2c191a
-
 ## Events with no entry
 
+- 12-06 19:04 settle by ly:AUTONOMY: dropped ly:ts-gatecli-nonfarm:darn's reply #6371, because its forward has no entry in the relay record
 - 12-06 19:03 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-06 18:59 board-write by operator: changed T5 autonomy-executors: depends_on; removed T1 arbiter-rulings-off-board
 - 12-06 18:46 settle by ly:AUTONOMY: dropped ly:ts-gatecli-nonfarm:darn's reply #6362, because its forward has no entry in the relay record
@@ -1099,5 +1094,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:50 board-write by operator: changed T1 orch-role-render-active: depends_on; removed T6 triage-agent-dobby
 - 12-05 19:45 board-write by operator: changed T17 python-red-first: depends_on; changed T21 python-plan-glyphs: depends_on; changed T9 arras-remove: depends_on; changed E3 language-literal-sweep: depends_on; changed E4 csharp-seeds-by-plan-kind: depends_on; removed T27 language-table-plan
 - 12-05 19:27 board-write by operator: changed T15 farm-ssh-without-root: depends_on; removed T2 farmserve-update-grant-flake; removed T3 glossary-trim
-- 12-05 19:04 board-write by operator: changed T27 language-table-plan: depends_on; changed T15 farm-ssh-without-root: depends_on; changed T2 farmserve-update-grant-flake: depends_on; removed T26 language-table-farm
 
