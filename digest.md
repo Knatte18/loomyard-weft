@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T16:05:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T16:06:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gate-call-fixed-cost
+
+- 12-06 16:06 landing by ly:DOBBY: gate-call-fixed-cost: landed as 066ab848e580
+- 12-06 15:41 settle by ly:orch: decision add: No after figures in this task, because Installing the branch's lym is a production change, and a branch build against the live hub writes the hub's config writer file. The task ts-remeasure measures the gate call after this lands.
+- 12-06 15:27 settle by ly:orch: decision add: Drop item 3, the repeated go vet, because go vet caches its results, so a repeat costs only 0.14-0.29 s on internal/gatecli; a new per-tier config key and a reinterpretation of every hub's commands costs far more than it saves.
+- 12-06 15:16 run-start by ly:DOBBY: started the run's first pass
+- 12-06 14:27 board-write by ly:orch: changed T17 gate-call-fixed-cost: body
+- 12-06 14:07 board-write by ly:orch: changed T17 gate-call-fixed-cost: released, status draft → none
+- 12-06 14:06 board-write by ly:orch: changed T17 gate-call-fixed-cost: depends_on
+- 12-06 14:06 board-write by ly:orch: created T17 gate-call-fixed-cost (task)
 
 ## review-cites-missing-test-times
 
@@ -129,16 +140,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:45 board-write by ly:orch: changed T1 arbiter-rulings-off-board: released, status draft → none
 - 12-06 15:45 board-write by ly:orch: changed T1 arbiter-rulings-off-board: depends_on
 - 12-06 15:45 board-write by ly:orch: created T1 arbiter-rulings-off-board (task)
-
-## gate-call-fixed-cost
-
-- 12-06 15:41 settle by ly:orch: decision add: No after figures in this task, because Installing the branch's lym is a production change, and a branch build against the live hub writes the hub's config writer file. The task ts-remeasure measures the gate call after this lands.
-- 12-06 15:27 settle by ly:orch: decision add: Drop item 3, the repeated go vet, because go vet caches its results, so a repeat costs only 0.14-0.29 s on internal/gatecli; a new per-tier config key and a reinterpretation of every hub's commands costs far more than it saves.
-- 12-06 15:16 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:27 board-write by ly:orch: changed T17 gate-call-fixed-cost: body
-- 12-06 14:07 board-write by ly:orch: changed T17 gate-call-fixed-cost: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: changed T17 gate-call-fixed-cost: depends_on
-- 12-06 14:06 board-write by ly:orch: created T17 gate-call-fixed-cost (task)
 
 ## ts-hubreconcile
 
