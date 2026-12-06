@@ -454,6 +454,23 @@
       "body": "## Seen\n\n`area-web-hook-log` logs web lookups through a Claude hook on WebSearch and WebFetch only.\nIts review (F1, PATTERN-engine-parity) found Codex sessions get no web hook; the fixer found no source showing a Codex web tool that Codex hooks can see.\nThe change description states the gap as unconfirmed.\n\n## Idea\n\nProbe a real Codex session: make one web call and capture what its hooks receive.\nIf a hook sees it, build a Codex web hook and a WebLookupParser for Codex; if not, record that Codex web calls stay unlogged.",
       "created": "2026-12-06T11:18:59Z",
       "revised": "2026-12-06T11:19:01Z"
+    },
+    {
+      "id": 2421,
+      "handle": "E3",
+      "slug": "area-switch-ease-ruling-4ae4b2",
+      "title": "Decision for area-switch-ease: Option (a): from a host shell over an area hub, allow only a plain `lym config area --set enabled=true|false` (no --layer, --unset, --print, --resolved, editor or reconcile). Write the area module's board file through areaengine.OpenBeneath, following no link under the hub, and run no git commit or push from outside the area, leaving the commit to the next board sync. Refuse every other form with a way forward. Add a test that pins the refusal and the no-git write.",
+      "kind": "note",
+      "labels": [
+        "enhancement"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "The arbiter of run area-switch-ease ruled finding F1 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Option (a): from a host shell over an area hub, allow only a plain `lym config area --set enabled=true|false` (no --layer, --unset, --print, --resolved, editor or reconcile). Write the area module's board file through areaengine.OpenBeneath, following no link under the hub, and run no git commit or push from outside the area, leaving the commit to the next board sync. Refuse every other form with a way forward. Add a test that pins the refusal and the no-git write.\n",
+      "created": "2026-12-06T11:23:44Z",
+      "revised": "2026-12-06T11:23:44Z"
     }
   ],
   "prime_owner": "neve",
