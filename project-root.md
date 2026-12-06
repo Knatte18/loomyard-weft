@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Writer prompt allows one gate test run, but a hub with no declared test tier runs nothing and the prompt gives no fallback** | [`darn-write-no-test-tier`](design-darn-write-no-test-tier.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 11m<br>11m | gate, stencil |
+| T4 | **Writer prompt allows one gate test run, but a hub with no declared test tier runs nothing and the prompt gives no fallback** | [`darn-write-no-test-tier`](design-darn-write-no-test-tier.md) | darn · light | Code-Bouncer | neve | `B [2]` | 12m<br>11m | gate, stencil |
 
 ## Research (2)
 
