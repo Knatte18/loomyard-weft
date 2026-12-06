@@ -22,11 +22,11 @@
 - `internal/stopclass#ActionAutonomyRoute`
 - `internal/dobbyengine#QuestionChaseID`
 - `internal/dobbyengine#ErrNoOrchStrand`
-- `plan:internal/creelcli#GoClient.Ask`
-- `plan:internal/creelcli#GoClient.Reply`
-- `plan:internal/creelcli#GoClient.SettleUnanswered`
+- `internal/creelcli#GoClient.Ask`
+- `internal/creelcli#GoClient.Reply`
+- `internal/creelcli#GoClient.SettleUnanswered`
 - `plan:internal/creelcli#GoClient.MarkHeld`
-- `plan:internal/creelengine#Store.SettleUnanswered`
+- `internal/creelengine#Store.SettleUnanswered`
 - `plan:internal/creelengine#Store.MarkHeld`
 - `internal/creelengine#OpenStore`
 - `internal/creelengine#NewScheduler`

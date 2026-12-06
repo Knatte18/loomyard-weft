@@ -1,13 +1,13 @@
 # Card 3 — creel-program-held-questions
 
 **Create:**
-- `plan:internal/creelengine#VerbSettleUnanswered` -> `const VerbSettleUnanswered = "settle-unanswered"`
-- `plan:internal/creelengine#UnansweredHolderSettled` -> `const UnansweredHolderSettled = "holder-settled"`
-- `plan:internal/creelengine#Store.SettleUnanswered` -> `func (s *Store) SettleUnanswered(sender Sender, id int64) error`
-- `plan:internal/creelcli#GoClient.Ask` -> `func (c *GoClient) Ask(receiver, body string, tags creelengine.PostTags) (int64, error)`
-- `plan:internal/creelcli#GoClient.Reply` -> `func (c *GoClient) Reply(id int64, text string) (int64, error)`
-- `plan:internal/creelcli#GoClient.SettleUnanswered` -> `func (c *GoClient) SettleUnanswered(id int64) error`
-- `plan:internal/creelengine_test#TestStore_SettleUnanswered` -> `func TestStore_SettleUnanswered(t *testing.T)`
+- `internal/creelengine#VerbSettleUnanswered`
+- `internal/creelengine#UnansweredHolderSettled`
+- `internal/creelengine#Store.SettleUnanswered`
+- `internal/creelcli#GoClient.Ask`
+- `internal/creelcli#GoClient.Reply`
+- `internal/creelcli#GoClient.SettleUnanswered`
+- `internal/creelengine_test#TestStore_SettleUnanswered`
 
 **Edit:**
 - `internal/creelengine#PostTags`

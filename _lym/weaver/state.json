@@ -1,18 +1,18 @@
 {
   "runGuid": "a59e32af902c73ad9d0e3d452e195696",
   "planRecordsCommit": "f3a32ac33d8c1393edb1339b2bd532569f93478e",
-  "planFingerprint": "ac38b9a98f253c554dcdad25857494ef4efb0ad6bbb66f44bd2b3ad64ec428a5",
+  "planFingerprint": "a6e530c62597dc2024b8371359cd41c375bd66e34aeaff3de42b9154959dd583",
   "planFileHashes": {
     "00-overview.md": "7d75edfc830fa16fe576590d26daef0dea38adaf37c946bccd046515003b3b5e",
     "01-autonomy-route-row.md": "dcb2b47c024b41f98c734ae79892ec7457ae7400d79d1d8a21299346fdfd918f",
     "02-autonomy-tick-record.md": "62563118ae21e9715e2164e79a04f585c3c188ce2f272197118e9d235ee3cdfb",
-    "03-creel-program-held-questions.md": "9bb95eebc1e3de64a70479d0154787a521a3594bee01eedf48a8da0ee486bb92",
+    "03-creel-program-held-questions.md": "e0a270fb7c5f4bc8f3b81422efc6d4a8f415890cb0ccb14d52add724c8b49dfd",
     "04-creel-fallback-sweep.md": "85d005fe17fe989076b2789b652923cff39d32e53ea5d1d118aad5ac05a6987f",
     "05-orchroute-run-post-rule.md": "110daac503d2815531ef0257765e57f51089fb443cf5bbb39eeeca8877a43016",
     "06-run-post-reroute-callers.md": "ad8bd01f07fedf72b00ab6c6d56bf76fb529b429fa766c4bc74527683dc6b65c",
     "07-autonomy-forward-file.md": "6f580f64872495370a58b589b5aca7593fe30cdc73f2bbe072ee33a2cb74942a",
     "08-dobby-question-chase-id.md": "dfaac2e44b2fbf870220d55f94a63a5b56e118c9836ac04a21065f2aed421251",
-    "09-autonomy-module.md": "95ca9d814d2b8acab974da073186c13df8fe40dc49096c88e238e211999c7f23",
+    "09-autonomy-module.md": "3d72e882fffa9d3641491fc1d7f8df748c93d0de5e4fd400d53bc032643d569a",
     "10-dobby-autonomy-wiring.md": "6643ab37eaa32d6cac471d6a1f7bf9821b3452dfc53abe7ab24c22f4d41740db"
   },
   "planOverviewFrameHash": "31093e8f205444a7e081d4774d16091c51aad7901954d4e262244ae4fc1ec396",
@@ -265,7 +265,7 @@
         "07-autonomy-forward-file"
       ],
       "profile": "dag",
-      "estimate": 299374,
+      "estimate": 299578,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -281,13 +281,14 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 22012,
+        "read_union": 22216,
         "cards": [
           {
             "card": 7,
             "card_text": 1284,
             "reads": {
               "file:contracts/orchrole/role-autonomy.md": 2952,
+              "file:internal/autonomyengine/doc.go": 204,
               "file:internal/orchcli/doc.go": 1776,
               "package:contracts/stencils": 2000,
               "package:contracts/stencils/autonomy": 2000,
@@ -309,7 +310,7 @@
         "09-autonomy-module"
       ],
       "profile": "dag",
-      "estimate": 137452,
+      "estimate": 137656,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -325,12 +326,13 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 5344,
+        "read_union": 5548,
         "cards": [
           {
             "card": 9,
             "card_text": 1344,
             "reads": {
+              "file:internal/autonomyengine/doc.go": 204,
               "package:internal/autonomyengine": 2000,
               "tests:internal/autonomyengine": 2000
             },
@@ -345,7 +347,7 @@
         "10-dobby-autonomy-wiring"
       ],
       "profile": "dag",
-      "estimate": 195180,
+      "estimate": 195204,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -361,14 +363,14 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 25920,
+        "read_union": 25944,
         "cards": [
           {
             "card": 10,
             "card_text": 1236,
             "reads": {
               "file:internal/beamcli/doc.go": 3696,
-              "file:internal/dobbyengine/doc.go": 8988,
+              "file:internal/dobbyengine/doc.go": 9012,
               "package:cmd/lym": 2000,
               "package:internal/beamcli": 2000,
               "package:internal/dobbyengine": 2000,
@@ -442,6 +444,34 @@
       "cardShas": [
         "17ced3efa5d128885f104f6d309e68e6d530dcc3"
       ]
+    },
+    "3": {
+      "slug": "creel-program-held-questions",
+      "cards": [
+        "03-creel-program-held-questions"
+      ],
+      "cardHashes": {
+        "03-creel-program-held-questions": "e0a270fb7c5f4bc8f3b81422efc6d4a8f415890cb0ccb14d52add724c8b49dfd"
+      },
+      "startSha": "17ced3efa5d128885f104f6d309e68e6d530dcc3",
+      "kind": "strand",
+      "spawnedAt": "2026-12-06T16:40:21Z",
+      "begunAt": "2026-12-06T16:40:21Z",
+      "endedAt": "2026-12-06T16:45:51Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "03-creel-program-held-questions",
+        "status": "done",
+        "head_sha": "c44b1de208dc7d7e5a02b1ec61db0da8cc927c6b",
+        "deviations": [
+          "internal/creelengine/awaitsreply_test.go",
+          "internal/creelengine/chase.go"
+        ]
+      },
+      "cardShas": [
+        "c44b1de208dc7d7e5a02b1ec61db0da8cc927c6b"
+      ]
     }
   },
   "attempts": [
@@ -464,11 +494,22 @@
       "strandName": "ly:autonomy-core:weaver",
       "outcome": "done",
       "beganAt": "2026-12-06T16:33:38Z"
+    },
+    {
+      "batch": 3,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-core/_lym/weaver/reports/03-creel-program-held-questions-a1.yaml",
+      "strandGuid": "2fada5f56d9f167b9cfce7e3cca899bc",
+      "strandName": "ly:autonomy-core:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-06T16:40:21Z"
     }
   ],
   "batchEnds": {
     "1": "303b2bba98685fb13bcafd0e0e86c0ff0b7c669b",
-    "2": "17ced3efa5d128885f104f6d309e68e6d530dcc3"
+    "2": "17ced3efa5d128885f104f6d309e68e6d530dcc3",
+    "3": "c44b1de208dc7d7e5a02b1ec61db0da8cc927c6b"
   },
-  "lastEnd": "17ced3efa5d128885f104f6d309e68e6d530dcc3"
+  "lastEnd": "c44b1de208dc7d7e5a02b1ec61db0da8cc927c6b"
 }

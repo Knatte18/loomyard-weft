@@ -1,0 +1,30 @@
+status: OK
+head_sha: c44b1de208dc7d7e5a02b1ec61db0da8cc927c6b
+journal: |
+  The comment linter (`lym loom lint-comments`) rejects a sentence wrapped over two comment lines; the gate's cold fixer reflowed three of mine, so write one sentence per line.
+  `Store.Forward` now lives in `internal/creelengine/forward.go`, and `LogEntry`, `LogFilter` and `Store.Log` in `internal/creelengine/log.go`.
+  `internal/creelengine/verbs.go` sits at 1535 lines in the ratchet, so card 4's sweep verb for marks and its fallback move go in `chase.go` or `sweep.go`, never in `verbs.go`.
+  `PostTags.Fallback` is stored only when it names a strand and the receiver is a program (`storedFallback` in `chase.go`).
+  `isOpenQuestion` counts a program-held question that carries a `Fallback`, so the sweep's asker-gone settle also covers a rerouted question.
+  `SettleUnanswered` takes its strand listing before the store mutex, as the chase steps do.
+reads:
+  - path: internal/creelengine/chase.go
+    lines: 36-70
+    holds: "The unanswered reasons, isOpenQuestion, isChaseable and storedFallback."
+  - path: internal/creelengine/chase.go
+    lines: 255-320
+    holds: "settleUnansweredLocked, noticeUnansweredLocked and the new Store.SettleUnanswered."
+  - path: internal/creelengine/verbs.go
+    lines: 100-125
+    holds: "PostOptions and PostTags, where Fallback sits."
+  - path: internal/creelengine/verbs.go
+    lines: 235-275
+    holds: "storePost, which writes the posted record with its tags."
+  - path: internal/creelengine/fold.go
+    lines: 530-580
+    holds: "pool.applyPosted, which folds a record's tags into a Message."
+  - path: internal/creelengine/server.go
+    lines: 383-460
+    holds: "daemon.dispatch, whose post case copies the request's tags and where each verb is served."
+  - path: internal/creelengine/awaitsreply_test.go
+    holds: "TestStore_AwaitsReply, TestStore_OpenQuestions, TestStore_SettleUnanswered and the postRerouted helper."

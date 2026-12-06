@@ -20,3 +20,21 @@ Reads:
 - `internal/orchroute/asker_integration_test.go`: TestAsker's hubforge setup with a beam and pairs, the model for the tier1 test of RunPostReceiver.
 - `internal/hubgeom/autonomy.go` lines 49-110: AutonomyQuietly and the level lookup, which reads unread (the row's unread column) on a failed read.
 - `internal/dobbyengine/knockoff.go` lines 650-700: chaseLine, the chase line renderer whose question case now uses questionChaseOpeningFormat.
+
+## Batch 03-creel-program-held-questions, attempt 1
+
+The comment linter (`lym loom lint-comments`) rejects a sentence wrapped over two comment lines; the gate's cold fixer reflowed three of mine, so write one sentence per line.
+`Store.Forward` now lives in `internal/creelengine/forward.go`, and `LogEntry`, `LogFilter` and `Store.Log` in `internal/creelengine/log.go`.
+`internal/creelengine/verbs.go` sits at 1535 lines in the ratchet, so card 4's sweep verb for marks and its fallback move go in `chase.go` or `sweep.go`, never in `verbs.go`.
+`PostTags.Fallback` is stored only when it names a strand and the receiver is a program (`storedFallback` in `chase.go`).
+`isOpenQuestion` counts a program-held question that carries a `Fallback`, so the sweep's asker-gone settle also covers a rerouted question.
+`SettleUnanswered` takes its strand listing before the store mutex, as the chase steps do.
+
+Reads:
+- `internal/creelengine/chase.go` lines 36-70: The unanswered reasons, isOpenQuestion, isChaseable and storedFallback.
+- `internal/creelengine/chase.go` lines 255-320: settleUnansweredLocked, noticeUnansweredLocked and the new Store.SettleUnanswered.
+- `internal/creelengine/verbs.go` lines 100-125: PostOptions and PostTags, where Fallback sits.
+- `internal/creelengine/verbs.go` lines 235-275: storePost, which writes the posted record with its tags.
+- `internal/creelengine/fold.go` lines 530-580: pool.applyPosted, which folds a record's tags into a Message.
+- `internal/creelengine/server.go` lines 383-460: daemon.dispatch, whose post case copies the request's tags and where each verb is served.
+- `internal/creelengine/awaitsreply_test.go`: TestStore_AwaitsReply, TestStore_OpenQuestions, TestStore_SettleUnanswered and the postRerouted helper.
