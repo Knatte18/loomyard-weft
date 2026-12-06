@@ -80,7 +80,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | R2 |  | **Trial the closed area on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 1h<br>1h | shed, creel, slack, farm |
 
-## [P0 Root: entries under no project](project-root.md) (6)
+## [P0 Root: entries under no project](project-root.md) (4)
 
 Owner `neve`
 
@@ -96,13 +96,6 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **Stale allowlist entry internal/shortcutcli.Load in the test-only-code test**<br>• TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain fails: allowlist entry internal/shortcutcli.Load matches nothing | [`testonly-stale-shortcut-load`](design-testonly-stale-shortcut-load.md) |  | 0m<br>0m | shortcut, gate |
-
-### Enhancements (2)
-
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Decision for python-real-pytest: Accept the gap — the farm round-trip test lands unrun in its committed form, inside the orch's 4-run cap, with the summary's Verification section saying so; no fixer work.** | [`python-real-pyte-ruling-cfc173`](design-python-real-pyte-ruling-cfc173.md) |  | 14m<br>14m |  |
-| E2 |  | **Decision for python-real-pytest: Accept the farm round-trip test as landed (option b). It passed in run 20261206T165349Z, and later commits change only its uv-error skip/fatal branch and its no-record guard. The change description should state that passing run and that the test skips without uv on PATH.** | [`python-real-pyte-ruling-fcd189`](design-python-real-pyte-ruling-fcd189.md) |  | 5m<br>5m |  |
 
 ### Features (1)
 
