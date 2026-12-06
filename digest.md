@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T11:33:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T11:34:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T9 raddle-stencil-tune
 
+- 12-06 11:34 board-write by ly:orch: changed T9 raddle-stencil-tune: body
 - 12-06 11:33 board-write by ly:orch: changed T9 raddle-stencil-tune: released, status draft → none
 - 12-06 11:33 board-write by ly:orch: changed T9 raddle-stencil-tune: body, labels, profile light → research, run_settings
 - 12-05 21:21 board-write by ly:orch: renamed raddle-review-seat to raddle-stencil-tune
@@ -697,7 +698,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:07 board-write by ly:orch: changed T23 gateslot-kwinplace-landing-flake: released, status draft → none, because dobby triage at full: release the darn task made from triaged notes (settlement table, darn-from-triage row)
 - 12-05 13:07 board-write by ly:orch: changed T23 gateslot-kwinplace-landing-flake: profile none → light, because role-triage full: a single-note task takes profile light
 - 12-05 13:07 board-write by ly:orch: changed T23 gateslot-kwinplace-landing-flake: depends_on, handle B4 → T23, kind note → task, status none → draft, because dobby triage at full: due note B4 becomes a darn task; depends_on names the running and released gate tasks
-- 12-05 11:34 board-write by ly:orch: created B4 gateslot-kwinplace-landing-flake (note), because board tidy report item 3; one finding per note
 
 ## area-access-probes
 
@@ -776,7 +776,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:07 board-write by ly:orch: changed T22 areacli-testarea-landing-flake: released, status draft → none, because dobby triage at full: release the darn task made from triaged notes (settlement table, darn-from-triage row)
 - 12-05 13:07 board-write by ly:orch: changed T22 areacli-testarea-landing-flake: profile none → light, because role-triage full: a single-note task takes profile light
 - 12-05 13:07 board-write by ly:orch: changed T22 areacli-testarea-landing-flake: depends_on, handle B3 → T22, kind note → task, status none → draft, because dobby triage at full: due note B3 becomes a darn task; depends_on names the running and released gate tasks
-- 12-05 11:34 board-write by ly:orch: created B3 areacli-testarea-landing-flake (note), because board tidy report item 3; one finding per note
 
 ## F1 farm-wake-on-lan
 
@@ -876,7 +875,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:42 settle by ly:orch: hold lift
 - 12-05 14:42 board-write by operator: changed T16 area-host-exits: record_body_sha256; replaced the decision record of T16 area-host-exits
 - 12-05 14:42 settle by ly:orch: decision add: Account links an agent can replace stay inside the area, because Operator go-ahead (2026-12-05, 'fiks det') on the recommended ruling; the open-descriptor result is handled by area-restrict-hygiene.
-- 12-05 11:34 settle by ly:orch: hold: closed-area's body: a difference the Landlock trial report shows from the decision record goes to the operator first; two results (account links replaceable, open descriptors keep rights) await the operator, because operator rule in project closed-area's body
 
 ## gate-test-refuses-without-tier0
 
@@ -897,7 +895,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:59 board-write by ly:orch: changed T13 farm-build-store-timing: released, status draft → none, because Full autonomy release of the research task built from note farm-build-store-timing, capped in its body (Releasing notes).
 - 12-05 11:58 board-write by ly:orch: changed T13 farm-build-store-timing: profile none → research, because Full autonomy: note farm-build-store-timing (R1) is a research note with an exact cap (one input, one farm host, two commits, two repeats); darn research task, waits on running farm/gate tasks.
 - 12-05 11:58 board-write by ly:orch: changed T13 farm-build-store-timing: depends_on, handle R1 → T13, kind note → task, status none → draft, because Full autonomy: note farm-build-store-timing (R1) is a research note with an exact cap (one input, one farm host, two commits, two repeats); darn research task, waits on running farm/gate tasks.
-- 12-05 11:34 board-write by ly:orch: created R1 farm-build-store-timing (note), because board tidy report item 1
 
 ## B1 finalize-halts-leftover-file
 
@@ -968,7 +965,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:59 board-write by ly:orch: changed T2 gate-target-list-read-cost: released, status draft → none, because Full autonomy release of the task built from note gate-target-list-read-cost (Releasing notes).
 - 12-05 11:58 board-write by ly:orch: changed T2 gate-target-list-read-cost: profile none → light, because Full autonomy: note gate-target-list-read-cost (E2) is buildable alone and outside triage types (bug); darn task, profile light, waits on running gate tasks.
 - 12-05 11:58 board-write by ly:orch: changed T2 gate-target-list-read-cost: depends_on, handle E2 → T2, kind note → task, status none → draft, because Full autonomy: note gate-target-list-read-cost (E2) is buildable alone and outside triage types (bug); darn task, profile light, waits on running gate tasks.
-- 12-05 11:34 board-write by ly:orch: created E2 gate-target-list-read-cost (note), because board tidy report item 2
 
 ## research-entry-who-runs-trials
 
