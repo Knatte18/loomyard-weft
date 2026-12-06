@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 09:28 UTC; every age below is as of then.
+Rendered 2026-12-06 09:29 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -36,7 +36,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **Go-kind literal exemptions still reached on a non-Go hub**<br>• four exempt go-kind sites run without their kind chosen | [`go-kind-literal-reach`](design-go-kind-literal-reach.md) | darn · solid |  |  |  | 12h<br>24m | parsers, gate, dotnet |
+| T1 | `draft` **Go-kind literal exemptions still reached on a non-Go hub**<br>• four exempt go-kind sites run without their kind chosen | [`go-kind-literal-reach`](design-go-kind-literal-reach.md) | darn · solid |  |  |  | 12h<br>25m | parsers, gate, dotnet |
 | T17 | `draft` **Red-first for the python scoper: the base's code under the head's tests, judged from the JUnit file** | [`python-red-first`](design-python-red-first.md)<br>[Sketch](decision-python-red-first.md) | arras · lean | T14 |  |  | 21h<br>13h | gate |
 | T18 | `draft` **The python farm toolchain, and a local run for any worktree toolchain the farm does not hold** | [`python-farm-toolchain`](design-python-farm-toolchain.md)<br>[Sketch](decision-python-farm-toolchain.md) | arras · lean | T17 |  |  | 21h<br>14h | farm, gate |
 | T19 | `draft` **A python hub's farm runs: uv.lock dependencies, wheel sends and the python farm language** | [`python-farm-deps`](design-python-farm-deps.md)<br>[Sketch](decision-python-farm-deps.md) | arras · lean | T18 |  |  | 21h<br>15h | farm, gate, docs |
@@ -56,7 +56,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | **Each session reads and writes only the folders its role needs** | [`area-session-folders`](design-area-session-folders.md) | darn · solid | landing · Finalize | neve | `B [2]` | 16h<br>13h | cwd, shuttle |
-| T8 | **Inside an area, three relay starts skip the creel daemon start** | [`area-relay-daemon-start`](design-area-relay-daemon-start.md) | darn · light | starting · Seed-Child | neve |  | 22h<br>13h | slack, creel, orch, dobby |
+| T8 | **Inside an area, three relay starts skip the creel daemon start** | [`area-relay-daemon-start`](design-area-relay-daemon-start.md) | darn · light | Darn-Write | neve | `B [2]` | 22h<br>13h | slack, creel, orch, dobby |
 
 ### Layer A (3)
 
@@ -81,14 +81,14 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **A stale 5-hour reading after its window reset caps an account at two sessions** | [`stale-5h-reading-caps-account`](design-stale-5h-reading-caps-account.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 14m<br>14m | claude, batten |
-| T4 | **A cancelled run with a kept pair still holds a beam.max_runs place** | [`cancelled-pair-holds-run-place`](design-cancelled-pair-holds-run-place.md) | darn · light | landing · Finalize | neve | `B [2]` | 13m<br>13m | dobby, batten |
-| T16 | **The orch role reaches half its start bytes: request pointers only where a run sets the key** | [`orch-role-cut-further`](design-orch-role-cut-further.md) | darn · light | starting · Worktree-Create | neve |  | 13h<br>13h | orch, heddle |
+| T4 | **A cancelled run with a kept pair still holds a beam.max_runs place** | [`cancelled-pair-holds-run-place`](design-cancelled-pair-holds-run-place.md) | darn · light | landing · Finalize | neve | `B [2]` | 14m<br>14m | dobby, batten |
+| T16 | **The orch role reaches half its start bytes: request pointers only where a run sets the key** | [`orch-role-cut-further`](design-orch-role-cut-further.md) | darn · light | Darn-Write | neve |  | 13h<br>13h | orch, heddle |
 
 ### Draft (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | `draft` **Decision for area-session-folders: Accept the gap, with no revival-time wrapping. State in docs/overview.md's area paragraph that a strand stored before its hub's area was turned on, or before this change landed, resumes unnarrowed until it is launched afresh.** | [`area-session-fol-ruling-36c58f`](design-area-session-fol-ruling-36c58f.md) | darn · solid |  |  |  | 16m<br>13m | docs |
+| T6 | `draft` **Decision for area-session-folders: Accept the gap, with no revival-time wrapping. State in docs/overview.md's area paragraph that a strand stored before its hub's area was turned on, or before this change landed, resumes unnarrowed until it is launched afresh.** | [`area-session-fol-ruling-36c58f`](design-area-session-fol-ruling-36c58f.md) | darn · solid |  |  |  | 17m<br>13m | docs |
 | T9 | `draft` **Tune the raddle stencil from the splits raddle has made**<br>• raddle is not good enough alone; tune its stencil first, the review seat waits | [`raddle-stencil-tune`](design-raddle-stencil-tune.md) | darn · light |  |  |  | 14h<br>12h | loom, stencil |
 
 ### Research (1)
@@ -101,10 +101,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **lym takes an account usage reading itself when admission needs a fresh one** | [`account-reading-self-taken`](design-account-reading-self-taken.md) |  | 9m<br>9m | claude |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T7 | **A lost restart line can drop an orch role change**<br>• the reread notice lives only in file times against LaunchedAt; keep it owed until handed | [`orch-restart-reread-owed`](design-orch-restart-reread-owed.md) |  | 14h<br>12h | orch |
+| E1 |  | **lym takes an account usage reading itself when admission needs a fresh one** | [`account-reading-self-taken`](design-account-reading-self-taken.md) |  | 10m<br>10m | claude |

@@ -1,8 +1,6 @@
 # Inside an area, three relay starts skip the creel daemon start
 
-`area-relay-daemon-start` · Task · enhancement, slack, creel, orch, dobby · starting · Seed-Child
-
-Depends on: [`orch-restart-reread-owed`](design-orch-restart-reread-owed.md)
+`area-relay-daemon-start` · Task · enhancement, slack, creel, orch, dobby · running · Darn-Write
 
 ## Seen (area-abi9-proof review, 2026-12-05)
 

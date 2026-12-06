@@ -1,8 +1,6 @@
 # The orch role reaches half its start bytes: request pointers only where a run sets the key
 
-`orch-role-cut-further` · Task · enhancement, orch, heddle · starting · Worktree-Create
-
-Depends on: [`orch-restart-reread-owed`](design-orch-restart-reread-owed.md)
+`orch-role-cut-further` · Task · enhancement, orch, heddle · running · Darn-Write
 
 ## Seen (orch, 2026-12-05)
 

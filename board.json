@@ -90,13 +90,11 @@
         "dobby"
       ],
       "issues": [],
-      "depends_on": [
-        "orch-restart-reread-owed"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (area-abi9-proof review, 2026-12-05)\n\nInside an area, `lym slack start` and `lym slack away` now start the hub's creel daemon before they ask the supervisor for the relay (`startCreelForAreaRelay` in `internal/slackcli/wiring.go`).\nThree other relay starts skip that step:\norch start's `relayStarter` (`internal/orchcli/start.go`), the anchor change's `StartRelay` (`internal/fabriccli/anchordeps.go`) and the dobby tick's `EnsureRelayWhileAway` (`internal/beamcli/dobbydeps.go`).\nTheir relay's first read waits until some other in-area creel call starts the daemon; `firstRead` in `internal/slackengine/relay.go` retries meanwhile.\nNo run has shown a fault on these paths.\n\n## Idea\n\nGive the three callers the same daemon start, `creelcli.StartHubDaemon` when the process runs inside an area, with a test that starts the relay through one of them on a hub whose daemon is down.\n",
-      "status": "starting · Seed-Child",
+      "status": "running · Darn-Write",
       "created": "2026-12-05T10:33:35Z",
       "revised": "2026-12-05T19:33:38Z",
       "released": "2026-12-05T19:33:48Z",
@@ -339,27 +337,6 @@
       "project": "closed-area"
     },
     {
-      "id": 2381,
-      "handle": "T7",
-      "slug": "orch-restart-reread-owed",
-      "title": "A lost restart line can drop an orch role change",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "orch"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "the reread notice lives only in file times against LaunchedAt; keep it owed until handed",
-      "body": "## Seen (board tidy 20261205T182936Z)\n\n`orch-resume-skips-role-inject` (`0312ee037`) closed Code-Review by an automatic accept on budget, and its record keeps two MEDIUM findings as open risks.\n`role-change-report-consumed-by-unread-renders`: the reread notice has no state of its own.\nIt exists only while a role file is newer than `State.LaunchedAt` (`roleFilesChangedSince`, `internal/orchengine/prompt.go`).\nIf a restart line is lost before the session reads it, and a later launch moves `State.LaunchedAt` past the change, the role change is never reread.\n`resume-mid-clear-cycle-skips-role`: the phase list that forces a reread inside a clear cycle may be wrong at its edges.\nSince `orch-role-render-active`, the role files follow the worktree's config, so a config change can also call for the reread,\nand a file's time moves only when its text changes.\n\n## Idea\n\nCheck which launch updates `State.LaunchedAt`; if a lost restart line can drop a role change, keep the reread owed in the orch's state until a session has been handed it.\nCheck the phase list against the clear cycle's steps.\n",
-      "status": "done",
-      "created": "2026-12-05T18:32:21Z",
-      "revised": "2026-12-05T20:28:57Z",
-      "released": "2026-12-05T18:32:36Z",
-      "profile": "light"
-    },
-    {
       "id": 2385,
       "handle": "T9",
       "slug": "raddle-stencil-tune",
@@ -422,13 +399,11 @@
         "heddle"
       ],
       "issues": [],
-      "depends_on": [
-        "orch-restart-reread-owed"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (orch, 2026-12-05)\n\n`orch-role-render-active` aimed at about half the bytes an orch on a loomyard-like hub reads at start, and reached about 18% less: `orch-role.md` from 44,672 to 36,553 bytes, `role-autonomy.md` from 22,472 to 20,545.\nEvery request pointer (discussion-review, code-review, drift-judge, row reached) still renders on every hub, since each request key may be set per task.\n\n## Idea\n\nRender a request pointer only when the hub or a released task sets its key, read from the hub config and the board, so an orch reads only the request sections it can receive.\nThen look for the next largest sections an orch at start rarely needs and move them to files read on demand.",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-05T20:19:10Z",
       "revised": "2026-12-05T20:24:18Z",
       "released": "2026-12-05T20:24:25Z",
