@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T10:08:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T10:08:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## heddle-shipped-tighten
+
+- 12-06 10:08 landing by ly:DOBBY: heddle-shipped-tighten: landed as 097c6409c9e3
+- 12-06 09:38 board-write by ly:orch: changed T7 heddle-shipped-tighten: run_settings
+- 12-06 09:37 run-start by ly:DOBBY: started the run's first pass
+- 12-06 09:37 board-write by ly:orch: changed T7 heddle-shipped-tighten: released, status draft → none
+- 12-06 09:37 board-write by ly:orch: created T7 heddle-shipped-tighten (task)
 
 ## heddle-md-entry-once
 
@@ -106,13 +114,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:46 board-write by ly:orch: changed E3 language-literal-sweep: profile none → solid
 - 12-05 19:24 board-write by ly:orch: changed E3 language-literal-sweep: depends_on
 - 12-05 19:24 board-write by ly:orch: created E3 language-literal-sweep (note)
-
-## T7 heddle-shipped-tighten
-
-- 12-06 09:38 board-write by ly:orch: changed T7 heddle-shipped-tighten: run_settings
-- 12-06 09:37 run-start by ly:DOBBY: started the run's first pass
-- 12-06 09:37 board-write by ly:orch: changed T7 heddle-shipped-tighten: released, status draft → none
-- 12-06 09:37 board-write by ly:orch: created T7 heddle-shipped-tighten (task)
 
 ## E3 stale-5h-reading-ruling-8d2b15
 
