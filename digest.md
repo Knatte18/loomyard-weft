@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:13:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:16:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gate-call-fixed-cost
+
+- 12-06 15:16 run-start by ly:DOBBY: started the run's first pass
+- 12-06 14:27 board-write by ly:orch: changed T17 gate-call-fixed-cost: body
+- 12-06 14:07 board-write by ly:orch: changed T17 gate-call-fixed-cost: released, status draft → none
+- 12-06 14:06 board-write by ly:orch: changed T17 gate-call-fixed-cost: depends_on
+- 12-06 14:06 board-write by ly:orch: created T17 gate-call-fixed-cost (task)
 
 ## ts-scenario-splits
 
@@ -134,13 +142,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 13:47 run-start by ly:DOBBY: started the run's first pass
 - 12-06 13:47 board-write by ly:orch: changed T1 autonomy-module: released, status draft → none
 - 12-06 13:46 board-write by ly:orch: created T1 autonomy-module (task)
-
-## T17 gate-call-fixed-cost
-
-- 12-06 14:27 board-write by ly:orch: changed T17 gate-call-fixed-cost: body
-- 12-06 14:07 board-write by ly:orch: changed T17 gate-call-fixed-cost: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: changed T17 gate-call-fixed-cost: depends_on
-- 12-06 14:06 board-write by ly:orch: created T17 gate-call-fixed-cost (task)
 
 ## T7 ts-gatecli
 
