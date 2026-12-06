@@ -1,38 +1,33 @@
 # End a tackler's strand once its verdict is read
 
-The shed driver's tackler call stopped the tackler's strand only when the tackler failed:
-it died, timed out, ended on an API error or left no verdict.
-A tackler that wrote its verdict and ended its turn kept its pane open and idle after the run had moved on,
-until someone removed it by hand.
+A tackler's strand used to stay open and idle after the tackler wrote its verdict and ended its turn.
+`concludeWait` in `internal/sheddriver/tackler.go` stopped the strand only on the failure paths (died, timeout, API error, no verdict).
+On a finished run with a verdict nothing ended it, so the pane stood until removed by hand,
+and a message to it woke it for a turn that only restated the verdict.
 
-## What changes
-
-`TacklerCall` in `internal/sheddriver/tackler.go` now ends the strand before it concludes a verdict file, through a new `stopAndConclude`:
-
-- after a wait on the tackler, in `concludeWait`, through the same stop the failure branches already use:
-  the started run's own `Stop`, or `StopStrand` for a strand the call attached to;
-- when a re-run finds the attempt's verdict already on disk, in `settleExisting`, through `StopStrand` on the attempt's recorded strand.
-
-Shuttle's stop of a run that already ended as done leaves its record as it is and removes only the strand,
-so the run's recorded outcome does not change.
+Every path that reads a verdict file now stops the strand first, through the new `stopAndConclude`, and then concludes the verdict.
+The paths are the wait in `concludeWait`, the re-attach after a timeout extension, `attachAndConclude`, and the rerun branch of `settleExisting` that finds a verdict already on disk.
 
 ## Design decisions
 
-- A stop that fails after a verdict is logged as a warning, and the verdict still stands.
-  The failure paths return an error on a failed stop, since the tackler may still be at work there.
-  A tackler that wrote its verdict has finished, so the worst case of a failed stop is the idle pane this change removes,
-  and throwing away a valid verdict over it would cost more.
-- The re-run path stops the strand too, so a verdict read after the driver restarted also leaves no strand behind.
+- A stop that fails is logged and the verdict stands.
+  The strand then stays as it did before this change, and failing the call would discard a verdict the tackler already wrote.
+- In `settleExisting`, a marker the call owns (same attempt number, non-empty strand) names the strand to stop.
+  It outranks the attempt record's strand, which a driver that died right after the start may hold empty.
+- `attachAndConclude` and the re-attach in `concludeWait` now resolve the strand guid before the not-found branch,
+  so a run found already finished stops the right strand.
+- `doc.go` records that the call ends the strand once it reads a verdict, and that a failed stop is logged.
 
 ## Tests
 
-`internal/sheddriver/tackler_test.go`'s fake shuttle now tracks which started strands are still live.
-`TestTacklerCall_SpawnPath` checks that every call returning an envelope leaves no live strand,
-whether the tackler wrote its verdict or failed; this replaces the count of run stops.
-`TestTacklerCall_Rerun` now expects the attempt's strand to be stopped on each row where a verdict is read.
-Both fail without the fix.
+`agentFake` in `tackler_test.go` tracks live strands: a start opens one, and either stop path closes it.
+`TestTacklerCall_SpawnPath` now asserts that no strand is live after any call that returns an envelope,
+and that stops equal started strands, which replaces the per-row stop counts.
+`TestTacklerCall_Rerun` gains a row for a verdict on disk with an owned marker, and expects the stopped strand in the rows that conclude a verdict.
+
+Nothing was left unrun by hand.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** shed
+**Blast radius:** sheddriver
