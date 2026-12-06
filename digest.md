@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:27:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:29:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 autonomy-module
+
+- 12-06 14:29 board-write by operator: changed T1 autonomy-module: discussed, record_body_sha256
+- 12-06 13:47 run-start by ly:DOBBY: started the run's first pass
+- 12-06 13:47 board-write by ly:orch: changed T1 autonomy-module: released, status draft → none
+- 12-06 13:46 board-write by ly:orch: created T1 autonomy-module (task)
 
 ## account-reading-self-taken
 
@@ -156,12 +163,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 11:40 board-write by ly:orch: changed T5 python-farm: released, status draft → none
 - 12-06 11:40 board-write by ly:orch: changed T5 python-farm: depends_on
 - 12-06 11:40 board-write by ly:orch: created T5 python-farm (task); merged T18 python-farm-toolchain into python-farm; merged T19 python-farm-deps into python-farm; merged T20 python-hub-docs into python-farm
-
-## autonomy-module
-
-- 12-06 13:47 run-start by ly:DOBBY: started the run's first pass
-- 12-06 13:47 board-write by ly:orch: changed T1 autonomy-module: released, status draft → none
-- 12-06 13:46 board-write by ly:orch: created T1 autonomy-module (task)
 
 ## area-session-daemon-domain
 
@@ -1007,9 +1008,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:58 board-write by operator: replaced the decision record of T15 pytest-counter
 - 12-05 14:58 settle by ly:orch: decision add: Batch 05 builds card 6's farm side, since card 7's test needs it, because A plan ordering slip; building card 6 early to its own spec costs less than a re-plan.
 - 12-05 14:31 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:28 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:27 settle by ly:orch: hold lift
-- 12-05 14:27 board-write by ly:orch: changed T15 pytest-counter: status running · Weave · Weaver → none
 
 ## report-landed-older-slugs-slow
 
@@ -1096,7 +1094,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## beam-start-kills-own-orch
 
 - 12-05 15:00 landing by ly:DOBBY: beam-start-kills-own-orch: landed as 6b055ee6d682
-- 12-05 14:28 run-start by ly:DOBBY: started the run's first pass
 
 ## finalize-uncommitted-leftover
 
@@ -1136,10 +1133,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 14:29 landing by ly:DOBBY: report-landed-extract-hangs: landed as c5686f971f36
 - 12-05 14:29 board-write by operator: removed T5 report-landed-extract-hangs
-
-## T9 language-table
-
-- 12-05 14:27 board-write by ly:orch: changed T9 language-table: depends_on
 
 ## Events with no entry
 
