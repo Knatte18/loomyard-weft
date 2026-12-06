@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T12:05:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T12:14:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## python-gate-plans
+
+- 12-06 12:14 run-start by ly:DOBBY: started the run's first pass
+- 12-06 11:40 board-write by ly:orch: changed T3 python-gate-plans: released, status draft → none
+- 12-06 11:40 board-write by ly:orch: changed T3 python-gate-plans: depends_on
+- 12-06 11:40 board-write by ly:orch: changed T18 python-farm-toolchain: depends_on; created T3 python-gate-plans (task); merged T17 python-red-first into python-gate-plans; merged T21 python-plan-glyphs into python-gate-plans
 
 ## F1 typescript-support
 
@@ -22,12 +29,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 11:40 board-write by ly:orch: changed T5 python-farm: released, status draft → none
 - 12-06 11:40 board-write by ly:orch: changed T5 python-farm: depends_on
 - 12-06 11:40 board-write by ly:orch: created T5 python-farm (task); merged T18 python-farm-toolchain into python-farm; merged T19 python-farm-deps into python-farm; merged T20 python-hub-docs into python-farm
-
-## T3 python-gate-plans
-
-- 12-06 11:40 board-write by ly:orch: changed T3 python-gate-plans: released, status draft → none
-- 12-06 11:40 board-write by ly:orch: changed T3 python-gate-plans: depends_on
-- 12-06 11:40 board-write by ly:orch: changed T18 python-farm-toolchain: depends_on; created T3 python-gate-plans (task); merged T17 python-red-first into python-gate-plans; merged T21 python-plan-glyphs into python-gate-plans
 
 ## raddle-stencil-tune
 
@@ -863,7 +864,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:07 board-write by ly:orch: changed T3 farm-rerun-void-skips-build: profile none → solid, because role-triage full: a bundle of two notes takes profile solid
 - 12-05 13:07 board-write by ly:orch: changed T3 farm-rerun-void-skips-build: depends_on, handle B5 → T3, kind note → task, status none → draft, because dobby triage at full: bundle of B5 and B6 becomes a darn task; depends_on names the running and released gate and farm tasks
 - 12-05 13:07 board-write by ly:orch: changed B5 farm-rerun-void-skips-build: body, labels, title; merged B6 farm-hubs-slots-replace-server into farm-rerun-void-skips-build, because dobby triage at full: bundle B5 farm-rerun-void-skips-build and B6 farm-hubs-slots-replace-server, both in the gate farm code (role-triage, full)
-- 12-05 12:08 board-write by ly:orch: created B5 farm-rerun-void-skips-build (note), because Board tidy 20261205T120105Z item 3: unfiled review observation from budget-finding-farm-draining
 
 ## farm-rootmode-uidmap-refused
 
@@ -1017,7 +1017,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:52 board-write by ly:orch: changed T5 report-landed-extract-hangs: released, status draft → none
 - 12-05 13:52 board-write by ly:orch: changed T5 report-landed-extract-hangs: profile none → light
 - 12-05 13:52 board-write by ly:orch: changed T5 report-landed-extract-hangs: handle B7 → T5, kind note → task, status none → draft
-- 12-05 12:08 board-write by ly:orch: created B7 report-landed-extract-hangs (note), because Board tidy 20261205T120105Z item 6: lym report landed --extract hang
 
 ## T9 language-table
 
@@ -1113,9 +1112,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:03 settle by ly:orch: resume, because round 2 fixes F1 in scope; F4 settled by keeping f721560
 - 12-05 13:03 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 13:02 settle by ly:area-account-dir-trial:arbiter: circling continue: Code-Bouncer round 1, because F4 settled by the board's Cap: 'at most six' real sessions is a hard limit, so a second launch-flags session is out; commit f7215605f adds the one-run-per-layout statement under Runs. Another round re-reviews that commit and the round-1 fixes.
-- 12-05 12:11 run-start by ly:DOBBY: started the run's first pass
-- 12-05 12:11 board-write by ly:orch: changed T1 area-account-dir-trial: released, status draft → none, because Operator asked for a thorough Fable investigation of the account-directory link hole from Landlock trial 5; research task with an exact cap, writer fable[high]. No depends_on: it lands only standalone trial binaries and a report under docs/research, no lym package.
-- 12-05 12:11 board-write by ly:orch: created T1 area-account-dir-trial (task), because Operator asked for a thorough Fable investigation of the account-directory link hole from Landlock trial 5; research task with an exact cap, writer fable[high]. No depends_on: it lands only standalone trial binaries and a report under docs/research, no lym package.
 
 ## python-scoper
 
@@ -1168,10 +1164,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 12:14 landing by ly:DOBBY: python-support: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get python-support shows it
 - 12-05 12:14 board-write by operator: changed S1 python-support: handle T4 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-05 12:14 board-write by operator: changed T4 python-support: discussed, record_body_sha256
-
-## B6 farm-hubs-slots-replace-server
-
-- 12-05 12:08 board-write by ly:orch: created B6 farm-hubs-slots-replace-server (note), because Board tidy 20261205T120105Z item 3: unfiled review observation from budget-finding-farm-draining
 
 ## Events with no entry
 
