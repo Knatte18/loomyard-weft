@@ -1,6 +1,6 @@
 # Measure the test-speed gains again, before and after side by side
 
-`ts-remeasure` · Task · research, gate, testkit · draft
+`ts-remeasure` · Task · research, gate, testkit
 
 Depends on: [`ts-gatecli`](design-ts-gatecli.md), [`ts-loomcli`](design-ts-loomcli.md), [`ts-boardengine`](design-ts-boardengine.md), [`ts-reed`](design-ts-reed.md), [`ts-hubreconcile`](design-ts-hubreconcile.md), [`ts-configsync`](design-ts-configsync.md), [`ts-scenario-splits`](design-ts-scenario-splits.md), [`gate-call-fixed-cost`](design-gate-call-fixed-cost.md)
 
