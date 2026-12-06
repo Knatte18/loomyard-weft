@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T17:03:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T17:04:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## python-real-pytest
+
+- 12-06 17:04 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: accept the gap — the farm round-trip test lands with its unrun state stated in the summary's Verification section, inside the orch's 4-run measurement cap; no fixer work. Continue rather than accept: the ledger still holds F1 open as BLOCKING (fixed in 3cae73a33, F3/F4 fixed in b7a043c33), so round 2 reviews those fixes; an accept would be held at full.
+- 12-06 16:35 run-start by ly:DOBBY: started the run's first pass
+- 12-06 15:20 board-write by ly:orch: changed T2 python-real-pytest: depends_on
+- 12-06 15:20 board-write by ly:orch: changed T2 python-real-pytest: released, status draft → none
+- 12-06 15:20 board-write by ly:orch: created T2 python-real-pytest (task); merged E3 python-gate-plan-ruling-cf51e3 into python-real-pytest; merged F2 python-farm-roundtrip-test into python-real-pytest
 
 ## E1 area-boot-on-lyt-ruling-d6c452
 
@@ -61,13 +69,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:12 board-write by ly:orch: changed T18 farm-ssh-config-owner: handle B2 → T18, kind note → task, status none → draft
 - 12-06 14:12 board-write by ly:orch: changed B2 farm-ssh-config-owner: body
 - 12-06 14:06 board-write by ly:orch: created B2 farm-ssh-config-owner (note)
-
-## python-real-pytest
-
-- 12-06 16:35 run-start by ly:DOBBY: started the run's first pass
-- 12-06 15:20 board-write by ly:orch: changed T2 python-real-pytest: depends_on
-- 12-06 15:20 board-write by ly:orch: changed T2 python-real-pytest: released, status draft → none
-- 12-06 15:20 board-write by ly:orch: created T2 python-real-pytest (task); merged E3 python-gate-plan-ruling-cf51e3 into python-real-pytest; merged F2 python-farm-roundtrip-test into python-real-pytest
 
 ## review-cites-missing-test-times
 
