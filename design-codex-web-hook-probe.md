@@ -2,8 +2,6 @@
 
 `codex-web-hook-probe` · Note · research, codex, claude
 
-Depends on: [`area-web-hook-log`](design-area-web-hook-log.md)
-
 ## Seen
 
 `area-web-hook-log` logs web lookups through a Claude hook on WebSearch and WebFetch only.
