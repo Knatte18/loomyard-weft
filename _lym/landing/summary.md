@@ -1,48 +1,55 @@
-# Show each batch's agents, times and tokens in the runs overview
+# Runs overview shows each batch's cards, time and tokens per agent
 
-While a run's child stands at the `Weave` row, the runs overview (`lym batten overview`) already listed the implementer's batches with their state, time and cards.
-It now also shows how many cards each batch holds, the tokens each batch used, and under each batch one line per agent that worked on it, with that agent's state, time and tokens.
-The batch count line carries the total tokens.
-This works the same way for both implementers:
+While a run stands at its Weave row, `lym batten overview` now says much more about the implementer's work.
+It does so for both Weaver and webster.
 
-- **Weaver**: one agent line per batch attempt, labelled `attempt N, rung R`, timed from the attempt's start in Weaver's state file.
-  The attempt's session is the transcript whose strand name is the attempt's, and its tokens include the session's forks.
-- **Webster**: the forks of the master session that the batch record attributes to the batch, the master's fork no batch holds yet (it belongs to the batch in flight), and the batch's cold recovery sessions.
-  Webster's master session, Merriam, gets a line of its own above the batches with its time and its own tokens.
-  Its forks are left out of that line because each fork counts under its batch.
+## What changes
 
-Example of a Weaver run:
+The batch lines under a run in the overview gain:
 
-```
-batches: 1 of 4 done, 3 left; 492k fresh, 3.5M cached
-01  done 14m         2 cards  412k fresh, 3.5M cached  01-a, 02-b
-    attempt 1, rung 1  failed 6m    120k fresh, 1.5M cached
-    attempt 2, rung 2  done 8m      292k fresh, 2.0M cached
-03  running 20m      1 card   80k fresh, 0 cached      03-c
-    attempt 1, rung 1  running 20m  80k fresh, 0 cached
-05  waits            1 card   -                        05-e
-```
+- a token total on the count line (`batches: N of M done, K left; …`):
+  the sum of the batches' tokens, and under webster also the master session's;
+- per batch, its card count, its tokens, and its cards;
+- under each batch, one line per agent that worked on it, with its state, time and tokens.
+  Under Weaver the agents are the batch's attempts, labelled with the attempt number and ladder rung.
+  Under webster they are the batch's forks of the master session and its cold recoveries;
+- for webster, a `master` line for its long-lived master session, with its own time and tokens.
 
-Finished batches and agents keep their final figures for as long as the run stays at the row.
+Tokens show as fresh tokens (input, cache writes and output) beside cache reads.
+A batch's tokens are the sum of its agents'.
+Finished batches keep their figures, since both the state files and the transcripts outlive the batch.
 
-## Design decisions
+`lym beam status` builds the same dobby cells without a session reader.
+Its batch lines therefore gain the card count and a `-` token cell, but no agent lines and no token total.
 
-- **Tokens come from the session transcripts, not from the per-session usage records under `_lym/usage`.**
-  A usage record is written only when its session ends, so it cannot show the agent that is running or webster's master session, which lives for the whole row.
-  It also carries no link to a batch or attempt, and it sums a session's forks, which hides webster's per-batch split.
-  The transcripts hold every figure the overview needs, so the change adds no new recording.
-  It reads them through each engine's neutral `TranscriptReader` from `shuttleengines.RecordReaders`.
-- **Reading is bounded.**
-  A `weaveSessions` reads a task worktree's sessions at most once every 30 seconds, the account block's interval.
-  It re-parses only new sessions and transcripts whose modification time or fork count changed.
-  It always re-parses webster's master session, whose forks grow while its own transcript stays put.
-- **Tokens show as fresh tokens (input, cache writes and output) beside cache reads,** since cache reads dwarf the rest and cost far less.
-- **Weaver's plan-level verify fixers get no line:** they work on the whole plan, not on a batch.
-- **`lym beam status` is unchanged.** It builds `DobbyRunCells` without a session reader, so it draws no agent lines.
-- The attribution is a pure core (`weaverAgents`, `websterAgents`) with table tests.
-  The rendering is pinned by the existing `TestOverviewRunCells` rows, and the transcript cache by a test over an in-memory reader.
+## Design
+
+- No new recording.
+  Times come from the Weaver and webster state files (`weaverengine`, `websterengine`).
+  Tokens and spans come from the session transcripts, read through the existing `shuttleengines.RecordReaders`.
+  Transcripts were chosen over the per-session usage records because a usage record lands only when a session ends and sums its forks,
+  so it cannot show a running agent or split a fork from its master.
+- Reading transcripts is not free, so `weaveSessions` (`internal/battencli/overviewweave.go`) reads each task worktree's transcripts
+  at most every 30 seconds.
+  A session not known to be live is re-parsed only when its transcript's modification time or fork count changed.
+- Weaver reuses a strand name once no strand holds it, so attempts are matched to sessions by the strand name and the time window
+  from the attempt's start to the next attempt's start, and no session serves two attempts.
+- Webster's master session, and any earlier master a respawn replaced, count in the master line and in the count line's token total.
+- `internal/battencli/overview.go` replaces `ChildBatches` with `ChildWeave`, which carries batches, agents and the master line;
+  the new file `overviewweave.go` holds the reading and matching.
+- `docs/overview.md`, the `lym batten overview` help text, and the doc comments of `battencli` and `beamcli` describe the new lines.
+
+## Check by hand
+
+Not run against a live arras run or a live webster run:
+
+- Draw the overview during a real Weave row under each implementer, and compare an agent's time and tokens with its transcript.
+- A webster batch re-begun as a fork after a recovery (`internal/battencli/overviewweave.go`, `websterAgents`) should show
+  the later fork as the agent that finished the batch, and the recovery as `ended`.
+- `lym beam status` (`internal/beamcli/doc.go`, the dobby section) states its batch lines' new cells and the unknown token cell;
+  check that this wording matches what the command prints.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** batten
+**Blast radius:** battencli
