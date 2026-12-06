@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-06T16:06:51Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/review-cites-missing-test-times/_lym/landing/summary.md",
+      "at": "2026-12-06T16:12:14Z",
+      "started_at": "2026-12-06T16:06:51Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-06T16:11:53.87747876Z",
+          "end": "2026-12-06T16:11:53.900278224Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-06T16:11:53.958893957Z",
+          "end": "2026-12-06T16:12:13.202022137Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-06T16:12:13.455927907Z",
+          "end": "2026-12-06T16:12:13.459500278Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-06T16:12:13.505546793Z",
+          "end": "2026-12-06T16:12:13.610518489Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-06T16:12:13.649793278Z",
+          "end": "2026-12-06T16:12:13.650004132Z"
+        }
+      ]
     }
   ],
   "product": {
