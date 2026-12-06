@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:43:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:43:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 account-reading-ruling-cb4403
+
+- 12-06 14:43 board-write by ly:orch: removed E2 account-reading-ruling-cb4403
+- 12-06 14:27 board-write by operator: created E2 account-reading-ruling-cb4403 (note)
 
 ## E1 account-reading-ruling-bc55c7
 
@@ -74,10 +79,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:27 board-write by ly:orch: changed T11 ts-beamcli: body
 - 12-06 14:07 board-write by ly:orch: changed T11 ts-beamcli: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: created T11 ts-beamcli (task)
-
-## E2 account-reading-ruling-cb4403
-
-- 12-06 14:27 board-write by operator: created E2 account-reading-ruling-cb4403 (note)
 
 ## T17 gate-call-fixed-cost
 
