@@ -1,0 +1,348 @@
+diff --git a/cmd/lymfarm/main.go b/cmd/lymfarm/main.go
+index 9664b832f..e96d4ff1e 100644
+--- a/cmd/lymfarm/main.go
++++ b/cmd/lymfarm/main.go
+@@ -61,6 +61,8 @@
+ // `-test-bound <MB>` replaces the bound on what the root's caches hold.
+ // `-test-mask <path>`, repeatable, replaces the runners' masked paths, which are none without it.
+ // `-test-read-only <path>`, repeatable, names a path each runner binds onto itself and remounts read-only.
++// `-test-owned-copy <dir>`, repeatable, replaces the directories each runner covers with copies its user owns.
++// They are none without it.
+ // `-test-swaps <path>`, `-test-mounts <path>` and `-test-wsl-conf <path>` replace the files the start probes read:
+ // the swap table, the mount table and the WSL settings.
+ // `-test-closed-port <address>` replaces the closed loopback port they connect to,
+@@ -225,6 +227,10 @@ func serveOptions(args []string) (farmserve.Options, string) {
+ 		testSteps.ReadOnly = append(testSteps.ReadOnly, path)
+ 		return nil
+ 	})
++	flags.Func("test-owned-copy", "", func(dir string) error {
++		testSteps.OwnedCopies = append(testSteps.OwnedCopies, dir)
++		return nil
++	})
+ 	probes := farmserve.DefaultProbes()
+ 	flags.StringVar(&probes.Swaps, "test-swaps", probes.Swaps, "")
+ 	flags.StringVar(&probes.Mounts, "test-mounts", probes.Mounts, "")
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index c887e50dd..df561f974 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -248,7 +248,10 @@
+ // Go makes every mount of its mount namespace private before it runs, so no mount it makes reaches the server.
+ // As its PID namespace's init it takes the mount steps, which PrepareRunNamespace holds.
+ // They mount a fresh /proc and an empty tmpfs over each masked path, the server's own files among them.
+-// They remount / and every disk mount read-only with bind remounts, and bring loopback up.
++// They cover the directory of the files ssh's system config includes with a tmpfs of copies that the run's user owns.
++// In the runner's user namespace a root-owned file reads as owned by the overflow uid.
++// ssh refuses an included file of an owner other than root or its own user.
++// They remount /, every disk mount and each copy read-only with bind remounts, and bring loopback up.
+ // A request that asks for its JUnit file gets that file's path in every command's environment.
+ // The variable that holds it is farmwire.JUnitFileEnv.
+ // The run's own setting wins over a sent entry of that name.
+diff --git a/internal/farmserve/launch.go b/internal/farmserve/launch.go
+index d7ee8f1ef..42e6037d3 100644
+--- a/internal/farmserve/launch.go
++++ b/internal/farmserve/launch.go
+@@ -16,6 +16,7 @@ import (
+ const (
+ 	runnerFlagMask       = "mask"
+ 	runnerFlagReadOnly   = "read-only"
++	runnerFlagOwnedCopy  = "owned-copy"
+ 	runnerFlagStandIns   = "stand-ins"
+ 	runnerFlagProbe      = "probe"
+ 	runnerFlagToolchains = "toolchain-parent"
+@@ -27,13 +28,23 @@ type MountSteps struct {
+ 	Masks []string
+ 	// ReadOnly are mount points remounted read-only whatever their file system type.
+ 	ReadOnly []string
++	// OwnedCopies are directories each covered by a read-only tmpfs of copies of their regular files.
++	// The runner's user owns the copies.
++	// In the runner's own user namespace a file of an unmapped uid, root's among them, reads as owned by the overflow uid.
++	// A program that accepts only a file of root or its own user refuses such a file but accepts its copy.
++	// ssh is one, for each file its config includes.
++	OwnedCopies []string
+ }
+ 
+ // DefaultMountSteps returns the mount steps of a farm's runners outside tests.
+ // They mask the directories where the host's daemons, WSL's interop and WSLg keep their sockets,
+ // and the shared temporary directories.
++// They copy the directory whose files ssh's system config includes, so a run's ssh reads that config as the host's does.
+ func DefaultMountSteps() MountSteps {
+-	return MountSteps{Masks: []string{"/run", "/mnt/wsl", "/mnt/wslg", "/tmp", "/var/tmp", "/dev/shm"}}
++	return MountSteps{
++		Masks:       []string{"/run", "/mnt/wsl", "/mnt/wslg", "/tmp", "/var/tmp", "/dev/shm"},
++		OwnedCopies: []string{"/etc/ssh/ssh_config.d"},
++	}
+ }
+ 
+ // InitOptions is what a runner's init works with.
+@@ -71,6 +82,10 @@ func ParseRunnerArgs(args []string) (InitOptions, error) {
+ 		opts.Steps.ReadOnly = append(opts.Steps.ReadOnly, path)
+ 		return nil
+ 	})
++	flags.Func(runnerFlagOwnedCopy, "", func(path string) error {
++		opts.Steps.OwnedCopies = append(opts.Steps.OwnedCopies, path)
++		return nil
++	})
+ 	flags.BoolVar(&opts.StandIns, runnerFlagStandIns, false, "")
+ 	flags.BoolVar(&opts.Probe, runnerFlagProbe, false, "")
+ 	flags.StringVar(&opts.ToolchainParent, runnerFlagToolchains, lymdirs.FarmToolchainParent, "")
+@@ -139,6 +154,9 @@ func (l launch) modeArgs() []string {
+ 	for _, path := range l.steps.ReadOnly {
+ 		args = append(args, "-"+runnerFlagReadOnly, path)
+ 	}
++	for _, path := range l.steps.OwnedCopies {
++		args = append(args, "-"+runnerFlagOwnedCopy, path)
++	}
+ 	if l.standIns {
+ 		args = append(args, "-"+runnerFlagStandIns)
+ 	}
+diff --git a/internal/farmserve/namespace_integration_linux_test.go b/internal/farmserve/namespace_integration_linux_test.go
+index d48f48c79..0bb5ed96c 100644
+--- a/internal/farmserve/namespace_integration_linux_test.go
++++ b/internal/farmserve/namespace_integration_linux_test.go
+@@ -6,6 +6,8 @@ package farmserve
+ import (
+ 	"bytes"
+ 	"context"
++	"crypto/sha256"
++	"encoding/hex"
+ 	"io"
+ 	"os"
+ 	"os/exec"
+@@ -44,6 +46,28 @@ func writableDiskDir(t *testing.T) string {
+ 	return ""
+ }
+ 
++// rootOwnedFile returns a host directory and the path of a regular file in it that root owns and this process may read.
++// It returns "", "" where none of the directories it looks in holds one.
++func rootOwnedFile() (dir, file string) {
++	for _, dir := range []string{"/etc/ssh/ssh_config.d", "/etc/default", "/etc/profile.d"} {
++		entries, err := os.ReadDir(dir)
++		if err != nil {
++			continue
++		}
++		for _, entry := range entries {
++			path := filepath.Join(dir, entry.Name())
++			var stat unix.Stat_t
++			if unix.Stat(path, &stat) != nil || stat.Mode&unix.S_IFMT != unix.S_IFREG || stat.Uid != 0 {
++				continue
++			}
++			if unix.Access(path, unix.R_OK) == nil {
++				return dir, path
++			}
++		}
++	}
++	return "", ""
++}
++
+ func TestRunnerNamespacesAndMounts(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	farmkit.SkipInsideFarmRun(t, "the farm run's own namespaces and read-only mounts stand between this test's runner and the host whose view it checks")
+@@ -65,9 +89,28 @@ func TestRunnerNamespacesAndMounts(t *testing.T) {
+ 	} else {
+ 		t.Log("no disk directory is writable here, so only the read-only / is checked")
+ 	}
++	farmArgs := []string{"-test-mask", masked, "-test-read-only", readOnly}
++	// In the runner's user namespace a root-owned file reads as owned by the overflow uid; its copy is the run user's.
++	copyCheck := ""
++	if dir, file := rootOwnedFile(); dir != "" {
++		data, err := os.ReadFile(file)
++		if err != nil {
++			t.Fatal(err)
++		}
++		sum := sha256.Sum256(data)
++		farmArgs = append(farmArgs, "-test-owned-copy", dir)
++		copyCheck = strings.Join([]string{
++			`owner=$(stat -c %u '` + file + `'); [ "$owner" = "$(id -u)" ] && owner=run-user; echo "copy-owner=$owner"`,
++			`echo "copy-sum=$(sha256sum <'` + file + `' | cut -d' ' -f1)"`,
++			`if touch '` + dir + `/made' 2>/dev/null; then echo copy=writable; else echo copy=refused; fi`,
++		}, "\n")
++		want["copy-owner"], want["copy-sum"], want["copy"] = "run-user", hex.EncodeToString(sum[:]), "refused"
++	} else {
++		t.Log("no directory looked in holds a root-owned file this test may read, so no owned copy is checked")
++	}
+ 	binary := lymbin.InstallFarm(t, lymbin.BuildFarm(t))
+ 	farm := farmkit.ConnectFarm(t, binary, 1, func(tb testing.TB, argv []string, stdin []byte, stderr io.Writer) *exec.Cmd {
+-		return lymbin.StartFarm(tb, append(argv, "-test-mask", masked, "-test-read-only", readOnly), stdin, stderr)
++		return lymbin.StartFarm(tb, append(argv, farmArgs...), stdin, stderr)
+ 	})
+ 	lease := leaseOn(t, farm)
+ 	// The host cannot seed the tree and build stores: the server's RAM root lies in its own mount namespace.
+@@ -89,6 +132,7 @@ func TestRunnerNamespacesAndMounts(t *testing.T) {
+ 		`if touch '` + masked + `/made'; then echo mask=writable; fi`,
+ 		`if touch '` + readOnly + `/made' 2>/dev/null; then echo read-only=writable; else echo read-only=refused; fi`,
+ 		diskCheck,
++		copyCheck,
+ 		// The last entry at / is the one the runner's namespace sees there.
+ 		`while read -r _ target _ options _; do [ "$target" = / ] && root=$options; done </proc/mounts; echo "root=$root"`,
+ 		`if touch made; then echo tree=writable; fi`,
+diff --git a/internal/farmserve/namespace_linux.go b/internal/farmserve/namespace_linux.go
+index c5597fcc9..a1fdc4856 100644
+--- a/internal/farmserve/namespace_linux.go
++++ b/internal/farmserve/namespace_linux.go
+@@ -8,6 +8,7 @@ import (
+ 	"io/fs"
+ 	"os"
+ 	"os/exec"
++	"path/filepath"
+ 	"slices"
+ 	"strings"
+ 	"syscall"
+@@ -23,7 +24,8 @@ const (
+ 	selfExecutable = "/proc/self/exe"
+ 	// procDir is where the fresh /proc of the runner's PID namespace is mounted.
+ 	procDir = "/proc"
+-	// maskSize is the size of each empty tmpfs laid over a masked path, in the form the tmpfs mount option takes.
++	// maskSize is the size of each tmpfs the mount steps lay over a masked path or an owned copy.
++	// It takes the form the tmpfs mount option takes.
+ 	maskSize = "256m"
+ 	// loopbackName is the loopback interface of a network namespace.
+ 	loopbackName = "lo"
+@@ -41,9 +43,10 @@ var memoryFileSystems = map[string]bool{
+ // It also brings loopback up.
+ // A runner does this before any command.
+ // It mounts a fresh /proc and lays an empty tmpfs of 256 MB over each path of steps.Masks that exists.
++// It covers each directory of steps.OwnedCopies that exists with a tmpfs of copies of its files, owned by this user.
+ // It then remounts / read-only with a bind remount, which changes that one mount, in this namespace's view alone.
+ // Every other mount of the namespace's mount table is remounted read-only the same way, keeping its other flags.
+-// That holds for a mount of a disk's data and for one steps.ReadOnly names.
++// That holds for a mount of a disk's data and for one steps.ReadOnly or steps.OwnedCopies names.
+ // A mount the namespace no longer reaches is left alone:
+ // one at or below /proc or a masked path, and one a later mount covers at its mount point or a parent directory.
+ // It returns an error naming the step that failed.
+@@ -63,6 +66,11 @@ func PrepareRunNamespace(steps MountSteps) error {
+ 			return fmt.Errorf("farmserve: mask %s: %w", path, err)
+ 		}
+ 	}
++	for _, dir := range steps.OwnedCopies {
++		if err := coverWithOwnedCopy(dir); err != nil {
++			return err
++		}
++	}
+ 	table, err := os.ReadFile(mountTable)
+ 	if err != nil {
+ 		return fmt.Errorf("farmserve: read the mount table: %w", err)
+@@ -87,9 +95,69 @@ func PrepareRunNamespace(steps MountSteps) error {
+ 	return bringLoopbackUp()
+ }
+ 
++// ownedFile is a regular file read for an owned copy: its name in its directory, its bytes and its permission bits.
++type ownedFile struct {
++	name string
++	data []byte
++	perm fs.FileMode
++}
++
++// coverWithOwnedCopy lays a tmpfs over dir that holds a copy of each regular file in dir, links followed.
++// The copies belong to this process's user, and each keeps its file's bytes and permission bits; the tmpfs keeps dir's.
++// An entry that is no regular file this process can read is left out, and a dir that does not exist is left alone.
++// It returns an error naming the step that failed.
++func coverWithOwnedCopy(dir string) error {
++	info, err := os.Stat(dir)
++	if errors.Is(err, fs.ErrNotExist) {
++		return nil
++	}
++	if err != nil {
++		return fmt.Errorf("farmserve: read %s to copy it: %w", dir, err)
++	}
++	entries, err := os.ReadDir(dir)
++	if err != nil {
++		return fmt.Errorf("farmserve: list %s to copy it: %w", dir, err)
++	}
++	var files []ownedFile
++	for _, entry := range entries {
++		path := filepath.Join(dir, entry.Name())
++		fileInfo, statErr := os.Stat(path)
++		if statErr != nil {
++			logger.Warn("farmserve: leave an entry out of an owned copy: it cannot be stated", "path", path, "error", statErr)
++			continue
++		}
++		if !fileInfo.Mode().IsRegular() {
++			logger.Warn("farmserve: leave an entry out of an owned copy: it is no regular file",
++				"path", path, "mode", fileInfo.Mode())
++			continue
++		}
++		data, readErr := os.ReadFile(path)
++		if readErr != nil {
++			logger.Warn("farmserve: leave a file out of an owned copy: it cannot be read", "path", path, "error", readErr)
++			continue
++		}
++		files = append(files, ownedFile{name: entry.Name(), data: data, perm: fileInfo.Mode().Perm()})
++	}
++	options := fmt.Sprintf("size=%s,mode=%o", maskSize, info.Mode().Perm())
++	if err := syscall.Mount(tmpfsType, dir, tmpfsType, syscall.MS_NOSUID|syscall.MS_NODEV, options); err != nil {
++		return fmt.Errorf("farmserve: lay a tmpfs over %s to copy it: %w", dir, err)
++	}
++	for _, file := range files {
++		path := filepath.Join(dir, file.name)
++		if err := os.WriteFile(path, file.data, file.perm); err != nil {
++			return fmt.Errorf("farmserve: copy %s: %w", path, err)
++		}
++		// The umask may have cleared bits of the mode the write created the file with.
++		if err := os.Chmod(path, file.perm); err != nil {
++			return fmt.Errorf("farmserve: set the mode of the copy %s: %w", path, err)
++		}
++	}
++	return nil
++}
++
+ // readOnlyRemounts returns the entries other than / that the mount steps remount read-only, in their order.
+ // It leaves out an entry already read-only and one the namespace no longer reaches.
+-// It also leaves out one of a memory file system that steps.ReadOnly does not name.
++// It also leaves out one of a memory file system that neither steps.ReadOnly nor steps.OwnedCopies names.
+ func readOnlyRemounts(entries []Mount, steps MountSteps) []Mount {
+ 	var remounts []Mount
+ 	for i, entry := range entries {
+@@ -97,9 +165,10 @@ func readOnlyRemounts(entries []Mount, steps MountSteps) []Mount {
+ 		covered := slices.ContainsFunc(entries[i+1:], func(later Mount) bool {
+ 			return atOrBelow(entry.Target, later.Target)
+ 		})
++		named := slices.Contains(steps.ReadOnly, entry.Target) || slices.Contains(steps.OwnedCopies, entry.Target)
+ 		switch {
+ 		case entry.Target == "/", slices.Contains(entry.Options, "ro"):
+-		case memoryFileSystems[entry.Type] && !slices.Contains(steps.ReadOnly, entry.Target):
++		case memoryFileSystems[entry.Type] && !named:
+ 		case atOrBelow(entry.Target, procDir), masked, covered:
+ 		default:
+ 			remounts = append(remounts, entry)
+diff --git a/internal/farmserve/namespace_linux_test.go b/internal/farmserve/namespace_linux_test.go
+index c24e50625..92439ba4f 100644
+--- a/internal/farmserve/namespace_linux_test.go
++++ b/internal/farmserve/namespace_linux_test.go
+@@ -41,6 +41,7 @@ func TestReadOnlyRemounts(t *testing.T) {
+ 		},
+ 		{"AMemoryMountTheStepsDoNotNameIsLeftWritable", rootLine + tmpLine, MountSteps{}, nil},
+ 		{"AMemoryMountTheStepsNameIsRemounted", rootLine + tmpLine, MountSteps{ReadOnly: []string{"/tmp"}}, []string{"/tmp"}},
++		{"AnOwnedCopyIsRemounted", rootLine + tmpLine, MountSteps{OwnedCopies: []string{"/tmp"}}, []string{"/tmp"}},
+ 		{
+ 			"AMountPointWithAnEscapedSpace",
+ 			rootLine + "/dev/sdb1 /mnt/my\\040disk ext4 rw,relatime 0 0\n", MountSteps{}, []string{"/mnt/my disk"},
+diff --git a/internal/farmwire/route_enforcement_test.go b/internal/farmwire/route_enforcement_test.go
+index b821dff9d..e6179d225 100644
+--- a/internal/farmwire/route_enforcement_test.go
++++ b/internal/farmwire/route_enforcement_test.go
+@@ -1,6 +1,6 @@
+ // route_enforcement_test.go enforces `PATTERN-gate-farm`:
+ // a gate tier run reaches a farm only through the farm's server and the hub's listener, which speak this protocol,
+-// and a farm runner masks /run.
++// and a farm runner masks /run and owns copies of ssh's included config files.
+ 
+ package farmwire_test
+ 
+@@ -30,6 +30,7 @@ var farmRoutePackages = []string{
+ 
+ // TestFarmRunRoute verifies that no package outside farmRoutePackages imports the farm protocol,
+ // and that a farm runner's default mount steps mask /run, where the host's daemons keep their sockets.
++// They also copy /etc/ssh/ssh_config.d, so the run's user owns the config files ssh includes.
+ //
+ //lym:guard
+ func TestFarmRunRoute(t *testing.T) {
+@@ -49,4 +50,8 @@ func TestFarmRunRoute(t *testing.T) {
+ 	if masks := farmserve.DefaultMountSteps().Masks; !slices.Contains(masks, "/run") {
+ 		t.Errorf("`PATTERN-gate-farm` violated: the farm runner's masks %q leave /run, and its host sockets, open", masks)
+ 	}
++	if copies := farmserve.DefaultMountSteps().OwnedCopies; !slices.Contains(copies, "/etc/ssh/ssh_config.d") {
++		t.Errorf("`PATTERN-gate-farm` violated: the farm runner's owned copies %q leave /etc/ssh/ssh_config.d to its host owner,"+
++			" and ssh refuses an included config file it does not find owned by the running user", copies)
++	}
+ }
