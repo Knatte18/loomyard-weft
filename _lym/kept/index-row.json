@@ -1,0 +1,17 @@
+{
+  "slug": "go-kind-literal-reach",
+  "handle": "T1",
+  "title": "Go-kind literal exemptions still reached on a non-Go hub",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "5f75979850e103edc14db76dc45e64cb9f7695a0",
+  "landing_time": "2026-12-06T11:55:26Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
