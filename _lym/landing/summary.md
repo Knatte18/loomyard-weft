@@ -1,37 +1,46 @@
-# Every relay start inside an area starts the hub's creel daemon first
+# Start the creel daemon on every in-area relay start
 
-Inside a closed area, the Slack relay runs outside the area under the area's supervisor.
-No process outside the area may start an area hub's creel daemon, so the relay's first creel read waits until a process inside the area starts it.
-`lym slack start`, `lym slack away` and switching a slack button on already started the daemon before asking for the relay.
-Three other relay starts did not:
-orch start's bring-up (`relayStarter` in `internal/orchcli/start.go`),
-the anchor change (`StartRelay` in `internal/fabriccli/anchordeps.go`)
-and the prime dobby's tick while the operator is away (`ensureSlackRelay` in `internal/beamcli/dobbydeps.go`).
-Their relay retried its first read until some other in-area creel call happened to start the daemon.
+Inside a closed area, the relay runs outside the area, where no process may start the hub's creel daemon.
+Its first creel read therefore waits on a daemon that some process inside the area started.
+Only `lym slack start` and `lym slack away` started that daemon first.
+Orch start, the anchor change and the prime dobby's tick asked for the relay without it,
+so their relay's `firstRead` kept retrying until some other in-area creel call brought the daemon up.
+No run showed a fault on these paths.
 
 ## What changes
 
-- `slackengine.EnsureRelay` and `EnsureRelayWhileAway` take a `startCreel func() error` argument.
-  Every caller passes `creelcli.StartHubDaemon` for its hub, so no relay start can skip the daemon start:
-  the compiler rejects a call without it.
-- Inside an area, the starter's `ensureThroughArea` reads the forwarding file first.
-  While some orch's button is on, it starts the daemon before anything else, whether or not the supervisor reports the relay live,
-  and a daemon start that fails refuses the relay start without asking the supervisor.
-  Outcomes are unchanged: `not-configured`, `terminal`, `live`, `forwarding-off` and `started` are answered in the same order as before.
-- Outside an area `startCreel` is never called; the relay starts the daemon itself there, as before.
-- `slackcli`'s own pre-start step, `startCreelForAreaRelay`, is removed, since the starter now does that work for every caller.
+The daemon start moves from `internal/slackcli` into `internal/slackengine`, so no caller can skip it.
+
+- `EnsureRelay` and `EnsureRelayWhileAway` take a `startCreel func() error` argument.
+  `ensureThroughArea` calls it after the supervisor's status check and before the relay request, only while an orch's button is on.
+- The four callers each pass `creelcli.StartHubDaemon` bound to their location:
+  `wireProduction` in `internal/slackcli/wiring.go`, `relayStarter` in `internal/orchcli/start.go`,
+  `hubAnchorDeps` in `internal/fabriccli/anchordeps.go` and `ensureSlackRelay` in `internal/beamcli/dobbydeps.go`.
+- `startCreelForAreaRelay` is removed.
+  The package docs of `slackcli` and `slackengine` state the rule.
 
 ## Design decisions
 
-- The daemon start is a required argument of the slackengine start rather than a step each caller adds.
-  `slackengine` imports no `*cli` package and `creelcli` already imports `slackengine`, so the engine cannot call `creelcli` itself.
-  A required argument makes a fifth caller pass the daemon start too.
-- The test pins the behaviour at that shared starter, in `TestEnsureRelay`'s inside-an-area rows,
-  not by driving one of the three callers on a hub whose daemon is down.
-  The callers differ only in the closure they pass, and a real in-area daemon start cannot run from a test process outside an area.
-  The rows cover a button on (daemon start, then the supervisor's start), no button on (neither) and a failed daemon start (no supervisor request).
-- The daemon start keeps the semantics the slack verbs had: it runs while some button is on, even for a relay the supervisor reports live.
-  A forwarding file that cannot be read is now reported before the supervisor's status is asked; both are errors, so only which one is reported can differ.
+- The daemon starts only while some orch's slack button is on, as before.
+- It does not start for a hub that is not configured, nor for a dobby tick under a presence other than slack.
+  Those starts ask for no relay.
+- A live relay still gets its daemon start: `ensureThroughArea` starts the daemon before it returns on a live status.
+- A failed daemon start returns an error and asks for no relay.
+- Outside an area `startCreel` is never called: the relay starts the daemon itself.
+- `ensureThroughArea` now reads the forwarding file before it asks the supervisor for its status.
+  A read error there surfaces before a status error.
+
+## To check by hand
+
+- `internal/slackengine/relay_test.go:1236`: no test runs `relayStarter`, `StartRelay` or `ensureSlackRelay` as inside an area
+  on a hub whose creel daemon is down.
+  `TestEnsureRelay` covers the starter with a stubbed `startCreel`,
+  so a caller that passes a nil or wrong daemon start goes uncaught.
+  The callers reach the in-area branch only through the production starter,
+  whose inside-area answer comes from the real host check, with no seam a caller's test can set.
+- `internal/slackengine/start.go`, `ensureThroughArea`: on the prime dobby's tick inside an area with a button on and a slack presence,
+  the daemon start runs on every tick, including ticks that find the relay live.
+  A failing daemon start turns each such tick into a tick error that the old path did not raise.
 
 ## Merge danger
 
