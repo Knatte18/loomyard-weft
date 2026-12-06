@@ -479,22 +479,28 @@
     },
     {
       "id": 2464,
-      "handle": "B1",
-      "slug": "area-lym-s-from-host",
-      "title": "lym s is refused over an area hub from a host shell",
-      "kind": "note",
+      "handle": "T11",
+      "slug": "area-boot-on-lyt",
+      "title": "Area hub boots a beam: lym s from host, Claude and ssh grants",
+      "kind": "task",
       "labels": [
         "bug",
         "cli",
-        "reed"
+        "reed",
+        "claude",
+        "git",
+        "process",
+        "docs"
       ],
       "issues": [],
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Seen (orch, 2026-12-06, lyt area trial step 2)\n\n- On `lyt` with its area started (`lym area start` answered ok), `lym s` from a host shell in the prime is refused:\n  \"is an area hub, over which lym refuses from outside its area\".\n- `internal/areacli/guard.go` exempts `lym area`, `lym reed attach`, `lym help`, `lym config area` and `lym beam start`, but not `lym s`,\n  although the README names `lym s` as the way to start the prime's dobby and orch and attach.\n- The way forward the refusal names, \"a shell window of the hub's server\", has no verb that opens one from a host shell.\n\n## Idea\n\nMake `lym s` work over an area hub from a host shell:\nstart the beam inside the area as `beam start` does, then attach as the host form of `reed attach` does.\nMake the refusal's way forward name the verbs a host shell can run.\n",
+      "body": "## Seen (orch, 2026-12-06, lyt area trial step 2)\n\nThe trial on the sandbox hub `lyt` (`/home/knatte/Code/lym-test-LYMHUB`) cannot start a beam inside its area. Two faults:\n\n1. `lym s` from a host shell in the prime is refused: \"is an area hub, over which lym refuses from outside its area\".\n   `internal/areacli/guard.go` exempts `lym area`, `lym reed attach`, `lym help`, `lym config area` and `lym beam start`, but not `lym s`,\n   although the README names `lym s` as the way to start the prime's dobby and orch and attach.\n   The way forward it names, \"a shell window of the hub's server\", has no verb that opens one from a host shell.\n2. `lym beam start` from the host shell then fails inside the area:\n   - `open ~/.local/state/lym/claude-accounts/ledger.json.lock: permission denied` (take the worktree's account reservation),\n     and the same for `registry.json.lock`;\n   - `git ls-remote origin` fails: `hostkeys_foreach failed for ~/.ssh/known_hosts: Permission denied`, `Host key verification failed`.\n     lyt's origin is `git@github.com:Knatte18/lym-test.git`; the ssh agent socket is `$SSH_AUTH_SOCK` (`/run/user/1000/gcr/ssh` on Neve).\n\n`lym area show` on lyt lists the derived contract.\nIt grants nothing under the Claude config directories (`~/.claude`, `~/.claude-account\u003cn\u003e`, `~/.claude.json`),\nnothing under `~/.local/state/lym/claude-accounts`, read only on `~/.local/state/lym/hubs`,\nand nothing for ssh: no `~/.ssh/known_hosts` read and no connect to the ssh agent's socket.\nSo an agent inside could not log in to Claude, take an account or push to an ssh origin, even past this first refusal.\n\n## Work\n\n- `lym s` over an area hub from a host shell starts the beam inside the area, as `lym beam start` from a host shell does,\n  then attaches as the host form of `lym reed attach` does.\n  The refusal's way forward names the verbs a host shell can run.\n- The derived hub contract grants what lym and the agents' tools need to run a beam and a run:\n  - write on lym's Claude account state (`claude-accounts`) and on each Claude config directory and file lym's accounts use;\n  - read on `~/.ssh/known_hosts` and connect on the ssh agent socket `$SSH_AUTH_SOCK` names, never a read of a private key;\n  - write on any other lym state path a beam start writes outside the hub, found by reading the code paths of `lym beam start`, a run's start and its landing.\n  Each grant is derived, not added through the area file, and `docs/area-contract.md` lists it.\n- A test boots an area on a temp hub and runs a beam start's account reservation and an ssh known_hosts read inside it.\n\nOut of scope: the rest of the lyt trial steps; the orch goes on with them once this lands.\n",
       "created": "2026-12-06T16:09:41Z",
-      "revised": "2026-12-06T16:09:41Z",
+      "revised": "2026-12-06T16:10:33Z",
+      "released": "2026-12-06T16:10:35Z",
+      "profile": "solid",
       "project": "closed-area"
     }
   ],
