@@ -403,23 +403,6 @@
       "project": "test-speed"
     },
     {
-      "id": 2446,
-      "handle": "E1",
-      "slug": "ts-beamcli-ruling-8ce21e",
-      "title": "Decision for ts-beamcli: In scope. The board entry's first How point asks for it, so the fixer builds it. The fixer names each decision the remaining tier1 tests drive that no tier0 row covers. Each one either moves into an I/O-free function in internal/beamcli, with rows in that package's tier0 table test, or the summary names why it needs a live rig. The summary's \"tier0 layer was left as it is\" bullet is replaced to match.",
-      "kind": "note",
-      "labels": [
-        "enhancement"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The arbiter of run ts-beamcli ruled finding F3 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: In scope. The board entry's first How point asks for it, so the fixer builds it. The fixer names each decision the remaining tier1 tests drive that no tier0 row covers. Each one either moves into an I/O-free function in internal/beamcli, with rows in that package's tier0 table test, or the summary names why it needs a live rig. The summary's \"tier0 layer was left as it is\" bullet is replaced to match.\n",
-      "created": "2026-12-06T14:52:16Z",
-      "revised": "2026-12-06T14:52:16Z"
-    },
-    {
       "id": 2447,
       "handle": "E2",
       "slug": "ts-battencli-ruling-294d31",
