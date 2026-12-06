@@ -1,0 +1,18 @@
+{
+  "slug": "area-contract-show",
+  "handle": "T11",
+  "title": "An area states its inside folders and outside reach in one plain contract",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0f974e236333398812b015256f3e3f4946fb4e84",
+  "landing_time": "2026-12-06T12:58:05Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
