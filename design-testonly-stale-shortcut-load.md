@@ -1,6 +1,6 @@
 # Stale allowlist entry internal/shortcutcli.Load in the test-only-code test
 
-`testonly-stale-shortcut-load` · Task · bug, shortcut, gate · starting · Open-IDE
+`testonly-stale-shortcut-load` · Task · bug, shortcut, gate · running · Darn-Write
 
 ## Seen (tidy, 2026-12-06)
 
