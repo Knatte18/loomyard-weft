@@ -2102,3 +2102,4 @@
 {"time":"2026-12-06T14:06:45.047908474Z","id":"e298eeda6b62f30d","machine":"neve","actor":"ly:orch","handle":"T14","slug":"ts-hubreconcile","kind":"board-write","what":"created T14 ts-hubreconcile (task)","why":""}
 {"time":"2026-12-06T14:06:46.917961707Z","id":"19f473a53e183059","machine":"neve","actor":"ly:orch","handle":"T15","slug":"ts-configsync","kind":"board-write","what":"created T15 ts-configsync (task)","why":""}
 {"time":"2026-12-06T14:06:48.869463044Z","id":"481b73abb23cd98a","machine":"neve","actor":"ly:orch","handle":"T16","slug":"ts-scenario-splits","kind":"board-write","what":"created T16 ts-scenario-splits (task)","why":""}
+{"time":"2026-12-06T14:06:50.880827969Z","id":"5cfb0529fb2e240b","machine":"neve","actor":"ly:orch","handle":"T17","slug":"gate-call-fixed-cost","kind":"board-write","what":"created T17 gate-call-fixed-cost (task)","why":""}
