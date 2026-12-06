@@ -27,6 +27,12 @@ The operator's aim for `area.enabled` is that choosing area or no area is easy.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-06): beam start from a host shell runs inside the area through a supervisor verb
+
+Decision: (1) 'lym beam start' is exempt from the area guard on a hub whose area is on; from a host shell it runs area start's code (supervisor spawn or boot) and hands off before any hub read. (2) A new supervisor verb 'beam-start' has the launcher start 'lym beam start [slug|--all]' detached in the named worktree under the hub root, its output in a file under the hub's area directory, and answers with the pid at once, so the launcher's one-at-a-time loop and 2-minute deadline are never held. (3) The host side waits for that pid to end, at most one wake a second, then prints the inside run's envelope from the output file and exits with its result.
+
+Rationale: One verb starts a hub with or without an area only if the host shell shows the same outcome either way; the smaller form leaves the result in a log and the orch pane, which an operator at a host shell does not see.
+
 ## Constraints
 
 ## Auto-mode assumptions
