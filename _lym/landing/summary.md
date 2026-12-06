@@ -1,41 +1,43 @@
-# Name both errors when a farm runner starts in neither user namespace
+# Name both errors when a farm runner fails to start in both namespaces
 
-## What changes and why
+A farm server running as the unprivileged farm user failed its start probe on a farm machine with
+`a runner's namespaces, mount steps or seccomp filter failed: fork/exec ...: operation not permitted`.
+The machine allows unprivileged user namespaces, so the cause is not known.
+`startInNamespaces` in `internal/farmserve/launch.go` starts a runner in a user namespace of its own first,
+and on a refusal starts it again in the server's user namespace.
+When both starts failed, it returned only the second error, which hid why the first start was refused.
 
-A farm server started as the unprivileged farm user on septim fails its start probe with
-`fork/exec /var/lib/lymfarm/lymfarm: operation not permitted`, although the machine allows unprivileged user namespaces.
-The server first starts each runner in a user namespace of its own, and starts it in the server's own namespace after a refusal.
-That second start always fails for a server without capabilities.
-The reported EPERM is the second start's error.
-The error that refused the first start, the one that names the real cause, was dropped.
+This change does not fix the start failure; it makes the next one name its cause.
+It could not be reproduced on the development host, so no test fails before this change.
 
-- `startInNamespaces` in `internal/farmserve/launch.go` now returns an error that names and wraps both starts' errors
-  when the fallback fails too: `in a user namespace of its own: …; in the server's user namespace: …`.
-  The start probe and a run's start both report it, so the next failure on septim names its cause.
-  A nested start that fails for any other cause, or that starts, behaves as before.
-- `TestStartInNamespaces` (tier0) covers the four outcomes of the fallback; the row whose fallback also fails fails before the fix.
-- `TestStartProbes` gains a row that runs `lymfarm --probe` as the test's own user with no capability and no outer user namespace,
-  as a farm machine starts the server.
-  Every other farm test starts the server in a user namespace that holds the mount and network capabilities,
-  where the fallback start succeeds and hides a failing first start.
-  The row uses a new `lymbin.StartUnprivilegedFarm`; `PATTERN.md` and `pattern/PATTERN-test-isolation.md` name it beside `lymbin.StartFarm`.
+## What changes
 
-## Design decisions
+- When the fallback start fails too, `startInNamespaces` returns one error that names both starts' errors and wraps each,
+  so `errors.Is` and the probe's message see both causes.
+  The text reads `in a user namespace of its own: <err>; in the server's user namespace: <err>`.
+- A first error that is not a user-namespace refusal is returned as before, with no second start.
+- A start that succeeds, in either namespace, behaves as before.
+- `internal/farmserve/doc.go` states that a start failing in both reports both errors.
 
-- No fix for septim's failure itself ships here.
-  The suspected cause, that Go cannot raise the runner's ambient capabilities in a fresh user namespace, does not hold:
-  Go's fork adds each ambient capability to the inheritable set with `capset` before `PR_CAP_AMBIENT_RAISE`,
-  and a fresh user namespace holds every capability as permitted.
-  The new no-capability probe row passes on a Linux host that allows unprivileged user namespaces with no AppArmor restriction,
-  so the failure is specific to septim's setup and no test here fails before a fix.
-  A plausible cause is Ubuntu's AppArmor restriction of unprivileged user namespaces, under which `unshare` has a profile of its own
-  while an unconfined binary gets no capability in its new namespace; that stays unverified until the farm reports the first error.
+## Tests
 
-## To check or run by hand
+- `TestStartInNamespaces` covers the fallback's four outcomes through an `export_test.go` hook:
+  a first start that works, a first failure that is not a refusal, a refusal followed by a working fallback,
+  and a refusal followed by a failing fallback that names and wraps both errors.
+- `lymbin.StartUnprivilegedFarm` starts a farm server or its start script as the test's own user,
+  with no capability and no user namespace of its own, as a farm machine's farm user starts it.
+  `StartFarm` and it now share one start routine.
+- `TestStartProbes` gains `SeptimsSetupPassesForAServerWithNoCapability`, which runs the probe through it.
+  It passes on the development host and stays as a guard.
+- `PATTERN.md`, `pattern/PATTERN-test-isolation.md` and the `lymbin` package doc name the second start function
+  as allowed beside `StartFarm`.
 
-- On septim, start the farm again with this build and read the start probe's line: its first error names why the runner's own user namespace was refused.
+## To check by hand
+
+- On the farm machine that failed, run `lymfarm --probe` as the farm user with this build.
+  The failure that it prints now names both starts' errors; the start failure itself is still open.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** farm
+**Blast radius:** farmserve
