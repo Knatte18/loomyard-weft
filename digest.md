@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T11:18:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T11:18:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R1 codex-web-hook-probe
+
+- 12-06 11:18 board-write by ly:orch: created R1 codex-web-hook-probe (note)
 
 ## area-web-hook-log
 
@@ -1214,10 +1218,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## landlock-trial-binaries
 
 - 12-05 11:27 landing by ly:DOBBY: landlock-trial-binaries: landed as 97b5317737cc
-
-## parent-lock-grant-order
-
-- 12-05 11:18 landing by ly:DOBBY: parent-lock-grant-order: landed as 3bef79e21fd1
 
 ## Events with no entry
 
