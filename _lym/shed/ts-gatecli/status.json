@@ -221,7 +221,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/ts-gatecli/_lym/reviews/code/round-2-bouncer-ledger.md",
       "at": "2026-12-06T18:27:23Z",
-      "started_at": "2026-12-06T18:26:53Z"
+      "started_at": "2026-12-06T18:26:53Z",
+      "class": "budget-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261206T182723.316631343Z-1"
     }
   ],
   "product": {
