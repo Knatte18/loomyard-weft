@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 16:47 UTC; every age below is as of then.
+Rendered 2026-12-06 16:48 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -96,7 +96,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | **Trial the closed area on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 52m<br>52m | shed, creel, slack, farm |
+| R2 |  | **Trial the closed area on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 53m<br>53m | shed, creel, slack, farm |
 
 ## [P0 Root: entries under no project](project-root.md) (5)
 
@@ -106,7 +106,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **A tackler strand ends once its verdict is read** | [`tackler-strand-ends`](design-tackler-strand-ends.md) | darn · light | Code-Bouncer | neve | `B [2]` | 11m<br>11m | shed, shuttle, reed |
+| T8 | **A tackler strand ends once its verdict is read** | [`tackler-strand-ends`](design-tackler-strand-ends.md) | darn · light | Describe | neve | `B [2]` | 11m<br>11m | shed, shuttle, reed |
 
 ### Research (2)
 
@@ -119,7 +119,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Decision for area-boot-on-lyt: Keep the narrowing. The area grants no write on ~/.claude, ~/.claude-account<n> or ~/.claude.json, because area sessions keep their Claude config under the hub through accountLaunch, and the area contract refuses write on host-read files outside the hub.** | [`area-boot-on-lyt-ruling-d6c452`](design-area-boot-on-lyt-ruling-d6c452.md) |  | 1m<br>1m |  |
+| E1 |  | **Decision for area-boot-on-lyt: Keep the narrowing. The area grants no write on ~/.claude, ~/.claude-account<n> or ~/.claude.json, because area sessions keep their Claude config under the hub through accountLaunch, and the area contract refuses write on host-read files outside the hub.** | [`area-boot-on-lyt-ruling-d6c452`](design-area-boot-on-lyt-ruling-d6c452.md) |  | 2m<br>2m |  |
 
 ### Features (1)
 
