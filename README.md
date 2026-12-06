@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 11:14 UTC; every age below is as of then.
+Rendered 2026-12-06 11:15 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -97,13 +97,13 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Decision for area-session-folders: Accept the gap, with no revival-time wrapping. State in docs/overview.md's area paragraph that a strand stored before its hub's area was turned on, or before this change landed, resumes unnarrowed until it is launched afresh.** | [`area-session-fol-ruling-36c58f`](design-area-session-fol-ruling-36c58f.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 2h<br>1h | docs |
+| T6 | **Decision for area-session-folders: Accept the gap, with no revival-time wrapping. State in docs/overview.md's area paragraph that a strand stored before its hub's area was turned on, or before this change landed, resumes unnarrowed until it is launched afresh.** | [`area-session-fol-ruling-36c58f`](design-area-session-fol-ruling-36c58f.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 2h<br>1h | docs |
 
 ### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Measure every package's test time again, tier2 included, and rank the packages to rewrite** | [`test-time-remeasure`](design-test-time-remeasure.md) | darn · research |  | 1 |  | 46m<br>45m | gate, testkit |
+| T4 | **Measure every package's test time again, tier2 included, and rank the packages to rewrite** | [`test-time-remeasure`](design-test-time-remeasure.md) | darn · research |  | 1 |  | 46m<br>46m | gate, testkit |
 
 ### Draft (1)
 
