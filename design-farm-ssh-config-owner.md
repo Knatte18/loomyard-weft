@@ -1,6 +1,6 @@
 # Farm-run tests that call ssh fail: root-owned ssh config reads as foreign-owned in the farm user namespace
 
-`farm-ssh-config-owner` · Task · bug, farm, gate · running · Drift-Recheck
+`farm-ssh-config-owner` · Task · bug, farm, gate · running · Describe
 
 ## Seen (orch, 2026-12-06)
 
