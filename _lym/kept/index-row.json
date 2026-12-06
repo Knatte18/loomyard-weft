@@ -1,0 +1,16 @@
+{
+  "slug": "stale-5h-reading-caps-account",
+  "handle": "T3",
+  "title": "A stale 5-hour reading after its window reset caps an account at two sessions",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8f473cdbc11dbe4c8b5663f8135bad2bd6d6ea96",
+  "landing_time": "2026-12-06T09:44:59Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
