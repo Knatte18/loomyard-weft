@@ -10,3 +10,8 @@ The language table makes a language one row when its kinds already exist; each n
 ## Idea
 
 Once Python lands, list which of TypeScript`s kinds lym already has and which are new (a Node toolchain, a lockfile dependency kind, a test runner and its counter, a quarry glyph alphabet), and size the work from that.
+
+## Update (tidy, 2026-12-06)
+
+`python-farm` has landed: the uv-python toolchain, uv.lock wheels and `docs/python-hub.md` are built.
+The sizing above can start from them.
