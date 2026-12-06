@@ -1,6 +1,6 @@
 # Fast tests for internal/beamcli
 
-`ts-beamcli` · Task · enhancement, dobby, cli · running · Friction-Reflect
+`ts-beamcli` · Task · enhancement, dobby, cli · done
 
 ## Package
 
