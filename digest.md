@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T12:58:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T13:04:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-contract-show
@@ -1113,9 +1113,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:09 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-05 13:09 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-05 13:09 settle by ly:area-account-dir-trial:arbiter: circling accept: Code-Bouncer round 2, because F10 closed by the round-2 verifier (commits 5e3e37774, 1936bcd82). F11 (MEDIUM, decision) is settled by the board's Cap: 'at most six' real sessions is a hard ceiling, so option two (a seventh, second launch-flags session) widens the Cap and is out; option one is in place at docs/research/platform/account-dir-trial-2026-12.md lines 62-63 (commit f7215605f), which discloses one run per layout against the Cap's two runs.
-- 12-05 13:03 settle by ly:orch: resume, because round 2 fixes F1 in scope; F4 settled by keeping f721560
-- 12-05 13:03 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-05 13:02 settle by ly:area-account-dir-trial:arbiter: circling continue: Code-Bouncer round 1, because F4 settled by the board's Cap: 'at most six' real sessions is a hard limit, so a second launch-flags session is out; commit f7215605f adds the one-run-per-layout statement under Runs. Another round re-reviews that commit and the round-1 fixes.
 
 ## python-scoper
 
