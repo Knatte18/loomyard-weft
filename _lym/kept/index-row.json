@@ -1,0 +1,17 @@
+{
+  "slug": "area-relay-daemon-start",
+  "handle": "T8",
+  "title": "Inside an area, three relay starts skip the creel daemon start",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "fcdb040cce34e4897aa02d779cb0ce6b768d34d8",
+  "landing_time": "2026-12-06T10:54:08Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
