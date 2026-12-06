@@ -1,6 +1,6 @@
 # Fast tests for internal/gatecli
 
-`ts-gatecli` · Task · enhancement, gate, farm · draft
+`ts-gatecli` · Task · enhancement, gate, farm
 
 Depends on: [`gate-call-fixed-cost`](design-gate-call-fixed-cost.md)
 

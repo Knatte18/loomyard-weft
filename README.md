@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 14:06 UTC; every age below is as of then.
+Rendered 2026-12-06 14:07 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -40,11 +40,16 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`test-speed`](design-test-speed.md) · Age 0m · Owner `neve`
 
-### Draft (11)
+### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | `draft` **Fast tests for internal/gatecli** | [`ts-gatecli`](design-ts-gatecli.md) | darn · solid | T17 |  |  | 0m<br>0m | gate, farm |
+| T7 | **Fast tests for internal/gatecli** | [`ts-gatecli`](design-ts-gatecli.md) | darn · solid | T17 |  |  | 0m<br>0m | gate, farm |
+
+### Draft (10)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | `draft` **Fast tests for internal/loomcli** | [`ts-loomcli`](design-ts-loomcli.md) | darn · solid |  |  |  | 0m<br>0m | loom |
 | T9 | `draft` **Fast tests for internal/fabriccli** | [`ts-fabriccli`](design-ts-fabriccli.md) | darn · solid |  |  |  | 0m<br>0m | fabric |
 | T10 | `draft` **Fast tests for internal/battencli** | [`ts-battencli`](design-ts-battencli.md) | darn · solid |  |  |  | 0m<br>0m | batten |
@@ -91,7 +96,7 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **A resumed orch gets every old operator instruction carried over again** | [`orch-resume-carryover`](design-orch-resume-carryover.md) |  | 6m<br>5m | shuttle, orch |
-| B2 |  | **Farm-run tests that call ssh fail: root-owned ssh config reads as foreign-owned in the farm user namespace** | [`farm-ssh-config-owner`](design-farm-ssh-config-owner.md) |  | 0m<br>0m | farm, gate |
+| B2 |  | **Farm-run tests that call ssh fail: root-owned ssh config reads as foreign-owned in the farm user namespace** | [`farm-ssh-config-owner`](design-farm-ssh-config-owner.md) |  | 1m<br>1m | farm, gate |
 
 ### Enhancements (1)
 
