@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-06 16:00 UTC; every age below is as of then.
+Rendered 2026-12-06 16:01 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,13 +14,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Dead code: boardengine.planHoldWrite is reached by no main**<br>• TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain names planHoldWrite as unreachable. | [`planholdwrite-dead-code`](design-planholdwrite-dead-code.md) | darn · light | Describe | neve | `B [2]` | 10m<br>10m | board, testkit |
+| T8 | **Dead code: boardengine.planHoldWrite is reached by no main**<br>• TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain names planHoldWrite as unreachable. | [`planholdwrite-dead-code`](design-planholdwrite-dead-code.md) | darn · light | PR-Review | neve | `B [2]` | 11m<br>11m | board, testkit |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **Farm-run tests that call ssh fail: root-owned ssh config reads as foreign-owned in the farm user namespace** | [`farm-ssh-config-owner`](design-farm-ssh-config-owner.md) | darn · light | T17 |  |  | 1h<br>39m | farm, gate |
+| T18 | **Farm-run tests that call ssh fail: root-owned ssh config reads as foreign-owned in the farm user namespace** | [`farm-ssh-config-owner`](design-farm-ssh-config-owner.md) | darn · light | T17 |  |  | 1h<br>40m | farm, gate |
 
 ## Research (2)
 
@@ -45,4 +45,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) |  | 4h<br>40m | gate, farm, quarry |
+| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) |  | 4h<br>41m | gate, farm, quarry |
