@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated with cause decision. The verification closed both BLOCKING findings: F1 in commit 373aa307a, and F2 in commits 97efdb64d and 7de23073d. The live gate is not red, and the ledger holds no open BLOCKING entry.\nThe one open finding, F3 (MEDIUM, class decision), is the tier0 move. The first point under \"How\" in the board entry and in the decision record's Goal asks for it: \"Move the package's decisions into code that does no I/O and test them as table rows at tier0.\"\nThe summary waives that point on its writer's own unverified claim that \"most\" decisions are already covered, and no record entry backs the waiver. The record already asks for this work, so I ruled F3 in scope below the hard cap. The next round's fixer takes it as work.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue ts-beamcli --in-scope F3 --why \"Arbiter ruling: F3 in scope. The board entry's How asks in its first point to move the package's decisions into I/O-free code tested as tier0 table rows, and the summary waives that on an unverified 'most' with no record entry behind it. The fixer names each decision the remaining tier1 tests drive that no tier0 table row covers, moves it into an I/O-free function in internal/beamcli with rows in its tier0 table test, or names in the summary why a decision needs a live rig. F1 and F2 were verified closed.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/ts-beamcli/_lym/shed/ts-beamcli/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/ts-beamcli/_lym/shed/ts-beamcli/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step ts-beamcli --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F3",
+      "call": "In scope. The board entry's first How point asks for it, so the fixer builds it. The fixer names each decision the remaining tier1 tests drive that no tier0 row covers. Each one either moves into an I/O-free function in internal/beamcli, with rows in that package's tier0 table test, or the summary names why it needs a live rig. The summary's \"tier0 layer was left as it is\" bullet is replaced to match."
+    }
+  ]
+}
