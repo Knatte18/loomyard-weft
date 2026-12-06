@@ -3,7 +3,7 @@
 Rendered 2026-12-06 14:10 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`test-speed`](design-test-speed.md) · Age 3m · Owner `neve`
+[`test-speed`](design-test-speed.md) · Age 4m · Owner `neve`
 
 Built from `docs/research/speed/test-time-remeasure-2026-12-06/report.md`. The operator wants every package's tests fast (operator, 2026-12-05): fabricengine went from about 2 min to under 20 s, and the other slow packages follow.
 
