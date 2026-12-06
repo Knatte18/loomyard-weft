@@ -2342,3 +2342,4 @@
 {"time":"2026-12-06T17:12:52.959456447Z","id":"87140b3bf78dd6f7","machine":"neve","actor":"operator","handle":"E2","slug":"python-real-pyte-ruling-fcd189","kind":"board-write","what":"created E2 python-real-pyte-ruling-fcd189 (note)","why":""}
 {"time":"2026-12-06T17:12:53.086085621Z","id":"a049f222eb031efb","machine":"neve","actor":"arbiter","slug":"python-real-pytest","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-06T17:16:31.09284631Z","id":"64adb45d6946f2ff","machine":"neve","actor":"ly:DOBBY","slug":"ts-gatecli","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-06T17:16:53.495215499Z","id":"0b9126efe6b644e6","machine":"neve","actor":"operator","kind":"board-write","what":"changed T7 ts-gatecli: depends_on; removed T2 python-real-pytest; removed T8 area-usage-other-hubs; removed T9 gate-cost-post-landing-measure","why":""}
