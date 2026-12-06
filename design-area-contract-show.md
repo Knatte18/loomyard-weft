@@ -1,6 +1,6 @@
 # An area states its inside folders and outside reach in one plain contract
 
-`area-contract-show` · Task · feature, cwd, docs · running · Describe
+`area-contract-show` · Task · feature, cwd, docs · landing · Finalize
 
 ## Seen (operator, 2026-12-05)
 
