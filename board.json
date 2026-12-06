@@ -115,9 +115,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Seen (operator, 2026-12-06)\n\nThe operator wants to try TypeScript as a lym language later, once Python is done.\nThe language table makes a language one row when its kinds already exist; each new kind (red-first, toolchain, dependency, plan) is code.\n\n## Idea\n\nOnce Python lands, list which of TypeScript`s kinds lym already has and which are new (a Node toolchain, a lockfile dependency kind, a test runner and its counter, a quarry glyph alphabet), and size the work from that.\n\n## Update (tidy, 2026-12-06)\n\n`python-farm` has landed: the uv-python toolchain, uv.lock wheels and `docs/python-hub.md` are built.\nThe sizing above can start from them.\n",
+      "body": "## Seen (operator, 2026-12-06)\n\nThe operator wants to try TypeScript as a lym language later, once Python is done.\nThe language table makes a language one row when its kinds already exist; each new kind (red-first, toolchain, dependency, plan) is code.\n\n## Idea\n\nOnce Python lands, list which of TypeScript`s kinds lym already has and which are new (a Node toolchain, a lockfile dependency kind, a test runner and its counter, a quarry glyph alphabet), and size the work from that.\n\n## Update (tidy, 2026-12-06)\n\n`python-farm` has landed: the uv-python toolchain, uv.lock wheels and `docs/python-hub.md` are built.\nThe sizing above can start from them.\n\n## Operator decision (2026-12-06)\n\nThe quarry TypeScript glyph alphabet starts now: the ly orch asked quarry's orch to build it, as quarry built the Python one.\n",
       "created": "2026-12-06T11:40:58Z",
-      "revised": "2026-12-06T15:20:00Z",
+      "revised": "2026-12-06T16:07:32Z",
       "triage_skip": "triage agent 2026-12-06: the operator wants it later, once Python is done, and it depends on python-farm."
     },
     {

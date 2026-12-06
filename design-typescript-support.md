@@ -15,3 +15,7 @@ Once Python lands, list which of TypeScript`s kinds lym already has and which ar
 
 `python-farm` has landed: the uv-python toolchain, uv.lock wheels and `docs/python-hub.md` are built.
 The sizing above can start from them.
+
+## Operator decision (2026-12-06)
+
+The quarry TypeScript glyph alphabet starts now: the ly orch asked quarry's orch to build it, as quarry built the Python one.
