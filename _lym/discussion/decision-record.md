@@ -30,6 +30,12 @@ Decision: The writer may run 8 measurement calls, one at a time in the foregroun
 
 Rationale: The task body asks for before and after times with two runs each; the calls are bounded and stay local so farm load does not skew them.
 
+### Added after Discussion (parent, 2026-12-06): Correctness passes granted
+
+Decision: Before the after-measurements the writer may run tier0 and tier1 of ./internal/fabriccli with --host local -count=1 once each, and after each fix commit re-run only the failing tier, at most 3 fix rounds.
+
+Rationale: The rewrite must be green before its times mean anything; the calls are bounded.
+
 ## Constraints
 
 ## Auto-mode assumptions
