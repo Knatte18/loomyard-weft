@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 13:55 UTC; every age below is as of then.
+Rendered 2026-12-06 13:56 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -44,7 +44,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **A hub daemon a narrowed area session starts runs in that session's narrow domain** | [`area-session-daemon-domain`](design-area-session-daemon-domain.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 16h<br>8m | creel, farm, process |
+| T3 | **A hub daemon a narrowed area session starts runs in that session's narrow domain** | [`area-session-daemon-domain`](design-area-session-daemon-domain.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 16h<br>9m | creel, farm, process |
 
 ## [P0 Root: entries under no project](project-root.md) (10)
 
@@ -54,10 +54,10 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Full autonomy as a dobby-driven module that acts, spawns cold agents or mails the orch** | [`autonomy-module`](design-autonomy-module.md) | motif | Discussion-Write | neve | `B [2]` | 9m<br>9m | dobby, orch, arbiter, creel |
-| T2 | **lym takes an account usage reading itself when admission needs a fresh one** | [`account-reading-self-taken`](design-account-reading-self-taken.md) | darn · solid | Darn-Write | neve | `B [2]` | 4h<br>8m | claude, shuttle |
-| T4 | **The farm setup script starts nothing at logon and removes the logon tasks earlier setups made** | [`farm-setup-no-logon-task`](design-farm-setup-no-logon-task.md) | darn · light | starting · Seed-Child | neve |  | 5m<br>3m | farm, gate, docs |
-| T6 | **Farm start sends the caller build to a farm whose installed build fails its probe, and the hub prunes old farm builds** | [`farm-start-sends-build`](design-farm-start-sends-build.md) | darn · light | starting · Worktree-Create | neve |  | 0m<br>0m | farm, gate |
+| T1 | **Full autonomy as a dobby-driven module that acts, spawns cold agents or mails the orch** | [`autonomy-module`](design-autonomy-module.md) | motif | Discussion-Write | neve | `B [2]` | 10m<br>10m | dobby, orch, arbiter, creel |
+| T2 | **lym takes an account usage reading itself when admission needs a fresh one** | [`account-reading-self-taken`](design-account-reading-self-taken.md) | darn · solid | Darn-Write | neve | `B [2]` | 4h<br>9m | claude, shuttle |
+| T4 | **The farm setup script starts nothing at logon and removes the logon tasks earlier setups made** | [`farm-setup-no-logon-task`](design-farm-setup-no-logon-task.md) | darn · light | Darn-Write | neve | `B [2]` | 5m<br>4m | farm, gate, docs |
+| T6 | **Farm start sends the caller build to a farm whose installed build fails its probe, and the hub prunes old farm builds** | [`farm-start-sends-build`](design-farm-start-sends-build.md) | darn · light | Darn-Write | neve |  | 1m<br>1m | farm, gate |
 
 ### Research (2)
 
@@ -70,8 +70,8 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Decision for python-gate-plans: Accept the gap: no recorded JUnit file covers junitNamesTest's class, parametrized-id and other-module matching in this task, since recording one needs a real pytest run that lym sessions refuse.** | [`python-gate-plan-ruling-cf51e3`](design-python-gate-plan-ruling-cf51e3.md) |  | 45m<br>45m |  |
-| E4 |  | **Decision for raddle-proposal-checks: Keep the cost_line escape in depends-missing (choice one). It lets the stencil's existing leave-the-edge-out allowance reach the check.** | [`raddle-proposal-ruling-56d48b`](design-raddle-proposal-ruling-56d48b.md) |  | 26m<br>26m |  |
+| E3 |  | **Decision for python-gate-plans: Accept the gap: no recorded JUnit file covers junitNamesTest's class, parametrized-id and other-module matching in this task, since recording one needs a real pytest run that lym sessions refuse.** | [`python-gate-plan-ruling-cf51e3`](design-python-gate-plan-ruling-cf51e3.md) |  | 46m<br>46m |  |
+| E4 |  | **Decision for raddle-proposal-checks: Keep the cost_line escape in depends-missing (choice one). It lets the stencil's existing leave-the-edge-out allowance reach the check.** | [`raddle-proposal-ruling-56d48b`](design-raddle-proposal-ruling-56d48b.md) |  | 27m<br>27m |  |
 
 ### Features (2)
 
