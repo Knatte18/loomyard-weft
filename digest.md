@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:05:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:13:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-scenario-splits
+
+- 12-06 15:13 run-start by ly:DOBBY: started the run's first pass
+- 12-06 14:27 board-write by ly:orch: changed T16 ts-scenario-splits: body
+- 12-06 14:07 board-write by ly:orch: changed T16 ts-scenario-splits: released, status draft → none
+- 12-06 14:06 board-write by ly:orch: created T16 ts-scenario-splits (task)
 
 ## ts-beamcli
 
@@ -134,12 +141,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:07 board-write by ly:orch: changed T17 gate-call-fixed-cost: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: changed T17 gate-call-fixed-cost: depends_on
 - 12-06 14:06 board-write by ly:orch: created T17 gate-call-fixed-cost (task)
-
-## T16 ts-scenario-splits
-
-- 12-06 14:27 board-write by ly:orch: changed T16 ts-scenario-splits: body
-- 12-06 14:07 board-write by ly:orch: changed T16 ts-scenario-splits: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T16 ts-scenario-splits (task)
 
 ## T7 ts-gatecli
 
@@ -1031,13 +1032,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## farm-rerun-void-skips-build
 
 - 12-05 16:20 landing by ly:DOBBY: farm-rerun-void-skips-build: landed as 700ce25f2087
-- 12-05 15:12 run-start by ly:DOBBY: started the run's first pass
 
 ## farm-rootmode-uidmap-refused
 
 - 12-05 16:19 landing by ly:DOBBY: farm-rootmode-uidmap-refused: landed as b2c5896f05b6
-- 12-05 15:07 run-start by ly:DOBBY: started the run's first pass
-- 12-05 15:07 run-start by ly:DOBBY: started the run's first pass
 
 ## describe-undo-gate-test
 
@@ -1056,19 +1054,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## gate-test-refuses-without-tier0
 
 - 12-05 15:19 landing by ly:DOBBY: gate-test-refuses-without-tier0: landed as 22651190087e
-
-## farm-build-store-timing
-
-- 12-05 15:13 landing by ly:DOBBY: farm-build-store-timing: landed as c8858dca6c64
-
-## B1 finalize-halts-leftover-file
-
-- 12-05 15:07 board-write by ly:orch: removed B1 finalize-halts-leftover-file
-
-## machinecost-landlock-cost
-
-- 12-05 15:07 landing by ly:DOBBY: machinecost-landlock-cost: landed as bbf0676138ff
-- 12-05 15:07 board-write by operator: removed T28 machinecost-landlock-cost
 
 ## Events with no entry
 
@@ -1119,5 +1104,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:19 board-write by operator: changed T22 areacli-testarea-landing-flake: depends_on; changed T23 gateslot-kwinplace-landing-flake: depends_on; removed T2 farm-rootmode-uidmap-refused; removed T3 farm-rerun-void-skips-build
 - 12-05 15:32 board-write by operator: changed T12 full-knock-off: depends_on; removed T16 area-host-exits
 - 12-05 15:19 board-write by operator: changed T5 language-table-gate: depends_on; removed T24 gate-test-refuses-without-tier0
-- 12-05 15:13 board-write by operator: changed T22 areacli-testarea-landing-flake: depends_on; changed T23 gateslot-kwinplace-landing-flake: depends_on; changed T3 farm-rerun-void-skips-build: depends_on; removed T13 farm-build-store-timing
 
