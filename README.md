@@ -72,7 +72,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Area hub first boot: Claude onboarding and login get a way forward** | [`area-claude-first-boot`](design-area-claude-first-boot.md) | darn · solid | starting · Open-Window | neve |  | 0m<br>0m | shuttle, claude, docs |
+| T8 | **Area hub first boot: Claude onboarding and login get a way forward** | [`area-claude-first-boot`](design-area-claude-first-boot.md) | darn · solid | starting · Open-IDE | neve |  | 0m<br>0m | shuttle, claude, docs |
 
 ### Research (1)
 
@@ -89,7 +89,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Runs overview shows the Weaver batches: cards, time and tokens** | [`overview-weave-batches`](design-overview-weave-batches.md) | darn · light | landing · Finalize | neve | `B [2]` | 27m<br>27m | batten, weaver, webster |
-| T4 | **Writer prompt allows one gate test run, but a hub with no declared test tier runs nothing and the prompt gives no fallback** | [`darn-write-no-test-tier`](design-darn-write-no-test-tier.md) | darn · light | Darn-Write | neve | `B [2]` | 3m<br>3m | gate, stencil |
+| T4 | **Writer prompt allows one gate test run, but a hub with no declared test tier runs nothing and the prompt gives no fallback** | [`darn-write-no-test-tier`](design-darn-write-no-test-tier.md) | darn · light | Darn-Write | neve | `B [2]` | 4m<br>3m | gate, stencil |
 
 ### Research (2)
 
