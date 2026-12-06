@@ -1,14 +1,22 @@
 {
-  "current_producer": "Preflight",
+  "current_producer": "Record-Write",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Preflight",
-    "last": "",
+    "now": "Record-Write",
+    "last": "Preflight → done",
     "wait": ""
   },
-  "history": [],
+  "history": [
+    {
+      "producer": "Preflight",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-06T11:02:30Z",
+      "started_at": "2026-12-06T11:02:29Z"
+    }
+  ],
   "product": {
     "slug": "go-kind-literal-reach",
     "parent": "main",
