@@ -60,8 +60,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Mechanical checks on a raddle proposal before Raddle-File** | [`raddle-proposal-checks`](design-raddle-proposal-checks.md) | darn · solid | Darn-Write | neve | `B [2]` | 12m<br>12m | loom, board |
-| T4 | **Measure every package's test time again, tier2 included, and rank the packages to rewrite** | [`test-time-remeasure`](design-test-time-remeasure.md) | darn · research | landing · Finalize | neve | `B [2]` | 2h<br>2h | gate, testkit |
+| T1 | **Mechanical checks on a raddle proposal before Raddle-File** | [`raddle-proposal-checks`](design-raddle-proposal-checks.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 12m<br>12m | loom, board |
+| T4 | **Measure every package's test time again, tier2 included, and rank the packages to rewrite** | [`test-time-remeasure`](design-test-time-remeasure.md) | darn · research | Friction-Reflect | neve | `B [2]` | 2h<br>2h | gate, testkit |
 
 ### Research (2)
 

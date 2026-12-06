@@ -1,6 +1,6 @@
 # Measure every package's test time again, tier2 included, and rank the packages to rewrite
 
-`test-time-remeasure` · Task · research, gate, testkit · landing · Finalize
+`test-time-remeasure` · Task · research, gate, testkit · running · Friction-Reflect
 
 ## Seen (operator, 2026-12-06)
 
