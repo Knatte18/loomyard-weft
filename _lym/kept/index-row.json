@@ -1,0 +1,16 @@
+{
+  "slug": "ts-beamcli",
+  "handle": "T11",
+  "title": "Fast tests for internal/beamcli",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "b7fffd2591f0f95729144104d6313f83fa8e7029",
+  "landing_time": "2026-12-06T15:04:33Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
