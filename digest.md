@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:25:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:25:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-hubreconcile
 
+- 12-06 15:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 15:25 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: accept the missed 5 s tier1 target (the board entry names it a target, and its How requires every pinned behaviour kept, which F1-F3 restored); the fixer re-measures two runs per tier on the final commit, as the board entry's measurement calls grant, and replaces the after rows. Continue also re-reviews the round-1 fixes of the gating F1-F3 per the judge's CONTINUE verdict.
 - 12-06 14:53 run-start by ly:DOBBY: started the run's first pass
 - 12-06 14:27 board-write by ly:orch: changed T14 ts-hubreconcile: body
