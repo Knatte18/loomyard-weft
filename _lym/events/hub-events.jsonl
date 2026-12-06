@@ -1976,3 +1976,4 @@
 {"time":"2026-12-06T11:09:03.090766091Z","id":"9519fb83d5b11b24","machine":"neve","actor":"ly:orch","handle":"T20","slug":"python-hub-docs","kind":"board-write","what":"changed T20 python-hub-docs: released, status draft → none","why":""}
 {"time":"2026-12-06T11:09:05.312193493Z","id":"b26ec75b7f51a443","machine":"neve","actor":"ly:orch","handle":"T21","slug":"python-plan-glyphs","kind":"board-write","what":"changed T21 python-plan-glyphs: released, status draft → none","why":""}
 {"time":"2026-12-06T11:11:53.134785511Z","id":"b3262d8004060e28","machine":"neve","actor":"ly:DOBBY","slug":"area-session-fol-ruling-36c58f","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-06T11:11:58.528981368Z","id":"198e21ed8cbdc275","machine":"neve","actor":"operator","handle":"T3","slug":"farm-nonroot-start-probe","kind":"board-write","what":"removed T3 farm-nonroot-start-probe","why":""}

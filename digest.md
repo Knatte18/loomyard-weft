@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T11:11:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T11:11:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 farm-nonroot-start-probe
+
+- 12-06 11:11 board-write by operator: removed T3 farm-nonroot-start-probe
+- 12-06 10:48 settle by ly:orch: decision add: No test seam, because septim is offline, so its facts cannot be read now; the entry's guessed cause does not hold, and the real cause needs the lost first error.
+- 12-06 10:38 run-start by ly:DOBBY: started the run's first pass
+- 12-06 10:25 board-write by ly:orch: changed T3 farm-nonroot-start-probe: released
+- 12-06 10:25 board-write by ly:orch: changed T3 farm-nonroot-start-probe: released, status draft → none
+- 12-06 10:25 board-write by ly:orch: created T3 farm-nonroot-start-probe (task)
 
 ## area-session-fol-ruling-36c58f
 
@@ -154,14 +163,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:32 board-write by ly:orch: changed F5 area-web-hook-log: body, triage_skip
 - 12-05 17:07 board-write by ly:orch: changed F5 area-web-hook-log: triage_skip, because triage line #6049: closed-area design notes stay notes
 - 12-05 16:46 board-write by ly:orch: created F5 area-web-hook-log (note)
-
-## farm-nonroot-start-probe
-
-- 12-06 10:48 settle by ly:orch: decision add: No test seam, because septim is offline, so its facts cannot be read now; the entry's guessed cause does not hold, and the real cause needs the lost first error.
-- 12-06 10:38 run-start by ly:DOBBY: started the run's first pass
-- 12-06 10:25 board-write by ly:orch: changed T3 farm-nonroot-start-probe: released
-- 12-06 10:25 board-write by ly:orch: changed T3 farm-nonroot-start-probe: released, status draft → none
-- 12-06 10:25 board-write by ly:orch: created T3 farm-nonroot-start-probe (task)
 
 ## heddle-md-entry-once
 
