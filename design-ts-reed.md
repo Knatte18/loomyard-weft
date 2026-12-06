@@ -1,6 +1,6 @@
 # Fast tests for internal/reedengine and internal/reedcli
 
-`ts-reed` · Task · enhancement, reed · running · Drift-Recheck
+`ts-reed` · Task · enhancement, reed · running · Describe
 
 ## Package
 
