@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:50:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:50:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 ts-loomcli-ruling-b18aaa
+
+- 12-06 15:50 board-write by ly:orch: removed E4 ts-loomcli-ruling-b18aaa
+- 12-06 15:32 board-write by operator: created E4 ts-loomcli-ruling-b18aaa (note)
 
 ## E2 ts-hubreconcile-ruling-4da8d0
 
@@ -112,10 +117,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:27 board-write by ly:orch: changed T15 ts-configsync: body
 - 12-06 14:07 board-write by ly:orch: changed T15 ts-configsync: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: created T15 ts-configsync (task)
-
-## E4 ts-loomcli-ruling-b18aaa
-
-- 12-06 15:32 board-write by operator: created E4 ts-loomcli-ruling-b18aaa (note)
 
 ## ts-reed
 
