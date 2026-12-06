@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T13:47:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T13:49:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## python-farm
+
+- 12-06 13:49 settle by ly:orch: decision add: Python farm round-trip test deferred to a note, because This machine has no uv-managed CPython, the test needs a local wheel index, and shuttle.deny_python refuses every Python run here, so the test would skip everywhere and could never be checked.
+- 12-06 13:25 run-start by ly:DOBBY: started the run's first pass
+- 12-06 11:40 board-write by ly:orch: changed T5 python-farm: released, status draft → none
+- 12-06 11:40 board-write by ly:orch: changed T5 python-farm: depends_on
+- 12-06 11:40 board-write by ly:orch: created T5 python-farm (task); merged T18 python-farm-toolchain into python-farm; merged T19 python-farm-deps into python-farm; merged T20 python-hub-docs into python-farm
 
 ## autonomy-module
 
@@ -57,13 +65,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 11:40 board-write by ly:orch: changed T3 python-gate-plans: released, status draft → none
 - 12-06 11:40 board-write by ly:orch: changed T3 python-gate-plans: depends_on
 - 12-06 11:40 board-write by ly:orch: changed T18 python-farm-toolchain: depends_on; created T3 python-gate-plans (task); merged T17 python-red-first into python-gate-plans; merged T21 python-plan-glyphs into python-gate-plans
-
-## python-farm
-
-- 12-06 13:25 run-start by ly:DOBBY: started the run's first pass
-- 12-06 11:40 board-write by ly:orch: changed T5 python-farm: released, status draft → none
-- 12-06 11:40 board-write by ly:orch: changed T5 python-farm: depends_on
-- 12-06 11:40 board-write by ly:orch: created T5 python-farm (task); merged T18 python-farm-toolchain into python-farm; merged T19 python-farm-deps into python-farm; merged T20 python-hub-docs into python-farm
 
 ## test-time-remeasure
 
