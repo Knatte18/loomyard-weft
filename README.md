@@ -84,7 +84,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Inside an area, read no Claude usage records of other hubs** | [`area-usage-other-hubs`](design-area-usage-other-hubs.md) | darn · light | starting · Worktree-Create | neve |  | 0m<br>0m | shuttle, claude |
+| T8 | **Inside an area, read no Claude usage records of other hubs** | [`area-usage-other-hubs`](design-area-usage-other-hubs.md) | darn · light | starting · Open-Window | neve |  | 0m<br>0m | shuttle, claude |
 
 ### Research (1)
 
@@ -113,4 +113,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) |  | 5h<br>52m | gate, farm, quarry |
+| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) |  | 5h<br>53m | gate, farm, quarry |
