@@ -306,10 +306,32 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator, 2026-12-06)\n\nOn the farm machine septim, two scheduled tasks lym's farm setup made start at every logon:\n`lymfarm SSH`, which step 9 of the setup script `lym gate farm pair` writes (`farmSetupTitle` in `internal/gatecli/farmssh.go`) registers,\nand `Neve SSH to WSL`, which no lym code names: an earlier setup by hand made it, and the operator removed both by hand on 2026-12-06.\nThe operator never agreed that the farm starts at logon, and does not want the farm up all the time.\n\n## Decision (operator, 2026-12-06)\n\n- The farm starts only when the operator runs the setup script by hand. Nothing lym writes starts it at boot or logon.\n- There is one script, the one `lym gate farm pair` writes. It registers no scheduled task, and drops the \"run again at every logon\" step and its lines in the script's header.\n- Each run of the script unregisters every scheduled task an earlier lym farm setup registered,\n  `lymfarm SSH` and any task whose action runs a `lymfarm-setup.cmd`, and says which it removed.\n- `docs/gate-farm.md` says the farm runs only while the script's keeper window is open, and that a reboot leaves it down until the script runs again.\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Seed-Child",
       "created": "2026-12-06T13:50:26Z",
       "revised": "2026-12-06T13:52:13Z",
       "released": "2026-12-06T13:50:27Z",
+      "profile": "light"
+    },
+    {
+      "id": 2431,
+      "handle": "T6",
+      "slug": "farm-start-sends-build",
+      "title": "Farm start sends the caller build to a farm whose installed build fails its probe, and the hub prunes old farm builds",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "farm",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (orch, 2026-12-06)\n\n- On septim, `lym gate farm start` kept starting the installed `/var/lib/lymfarm/lymfarm` of 2026-12-05 21:25 (build 4d34a72b),\n  whose start probe fails as the farm user with `fork/exec ... operation not permitted`.\n  The hub's newest build (88a6a4cf, 2026-12-06 14:54) passed `--probe` there as the farm user, exit 0.\n  The farm takes a new build only through the update path of a server that has dialled, and a server whose probe fails never dials,\n  so a fixed build never reached the farm until the orch copied it in by hand; the farm then connected with 3 slots.\n- `_bolt/.lym/farm/lymfarm-bin/` holds every farm build the hub ever made, about 150 files of 11 MB each (1.7 GB), never pruned.\n\n## Decision (orch under full autonomy, 2026-12-06)\n\n- `lym gate farm start` sends the caller's farm build to the farm machine before it starts the server,\n  when the installed build differs and is not one the farm refused for this caller's build,\n  so a farm whose installed build fails its probe takes a fixed build without a hand step.\n- The hub keeps only the farm builds still in use (the current one and any a connected farm runs) and removes the rest.\n",
+      "status": "starting · Worktree-Create",
+      "created": "2026-12-06T13:55:17Z",
+      "revised": "2026-12-06T13:55:17Z",
+      "released": "2026-12-06T13:55:18Z",
       "profile": "light"
     }
   ],
