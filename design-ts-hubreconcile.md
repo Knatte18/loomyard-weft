@@ -1,6 +1,6 @@
 # Fast tests for internal/hubreconcile
 
-`ts-hubreconcile` · Task · enhancement, reconcile · starting · Worktree-Create
+`ts-hubreconcile` · Task · enhancement, reconcile · starting · Seed-Child
 
 ## Package
 
