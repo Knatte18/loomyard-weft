@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T16:05:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T16:05:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 ts-reed-ruling-6fdacb
+
+- 12-06 16:05 board-write by ly:orch: removed E3 ts-reed-ruling-6fdacb
+- 12-06 15:30 board-write by operator: created E3 ts-reed-ruling-6fdacb (note)
 
 ## farm-ssh-config-owner
 
@@ -158,10 +163,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:27 board-write by ly:orch: changed T15 ts-configsync: body
 - 12-06 14:07 board-write by ly:orch: changed T15 ts-configsync: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: created T15 ts-configsync (task)
-
-## E3 ts-reed-ruling-6fdacb
-
-- 12-06 15:30 board-write by operator: created E3 ts-reed-ruling-6fdacb (note)
 
 ## R2 septim-farm-trial
 
