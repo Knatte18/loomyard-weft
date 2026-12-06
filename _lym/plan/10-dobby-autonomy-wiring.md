@@ -20,6 +20,14 @@
 - `internal/dobbyengine#IntakeDeps`
 - `internal/dobbyengine#ReportDeps`
 - `internal/dobbyengine#RunWatchDeps`
+- `internal/dobbyengine#GateHoldDeps`
+- `internal/dobbyengine/doc.go`
+- `cmd/lym#fileLengthRatchet`
+
+**Move:**
+- `internal/beamcli#hubPushSummary`
+- `internal/beamcli#refusedPushWayForward`
+- `internal/beamcli#recordNamesTarget`
 
 **Delete:**
 - `internal/beamcli#TestHubDobbyDeps_PrimeTickStartsThePrimesPusherAndABeamsTickNone`
@@ -36,7 +44,6 @@
 - `internal/beamcli#hubTriageDeps`
 - `internal/beamcli#hubIntakeDeps`
 - `internal/beamcli#startPrimeOrch`
-- `internal/dobbyengine/doc.go`
 
 **Intent:** Run the module in every dobby and hand it each of the dobby's lines to the orch in place of posting them (D1, D2).
 
@@ -47,7 +54,7 @@ its creel client is `creelcli.NewScopedProgramClient(worktree, geom.Slug, autono
 `Runs` lists the slugs of `runs`; `Record` is `record` with the module's sender as actor; `StencilsDir` is the hub's stencils directory and `Paths` is `autonomyengine.PathsAt(worktree.AnchorPath())`.
 
 `hubDobbyDepsStarting` builds the module once and wraps every seam the dobby posts to the orch through, keeping the seam's current post as the item's `Direct`, so at `off` each line goes as today:
-`RunNotices.Post` (run notice), `KnockOff.Orch` (chase), `GateHolds.Post` (gate hold), `RunWatch.Post` (run watch), `Report.Post` (report), `Notice` (landing), `Triage.Post` (triage) and, on the prime, `Intake.Post` (intake).
+`RunNotices.Post` (run notice), `KnockOff.Orch` (chase), `GateHolds.Post` (gate hold), `RunWatch.Post` (run watch), `Report.Post` (report), `Notice` (notice), `Triage.Post` (triage) and, on the prime, `Intake.Post` (intake).
 `handRunLine` and `handDobbyLine` adapt the two seam shapes; the triage, intake and run-watch seams, whose shapes differ, wrap in closures in `hubDobbyDepsStarting`.
 The run-watch closure answers `(false, nil)` for an error `errors.Is` reads as `dobbyengine.ErrNoOrchStrand`, as its post answers no orch strand today, so the run watch keeps the line owed and counts no failed attempt.
 The triage closure keeps the triage line's receiver: it refuses while the orch of the dobby's own worktree is not live, as today, and sets the item's `Orch` to that orch's strand (`orchcli.OrchStrandOf(worktree)`), never a walk up the chain,
@@ -57,10 +64,26 @@ The piecer's and the triage agent's hand-ons and settles go through these seams 
 Every dobby's `Deps.Tick` runs the module's `Tick`: the prime's joins it with its current work, and a beam's runs it alone.
 A failed module tick is logged once per episode and never fails the dobby's tick, so a creel daemon that does not answer holds up no other step.
 
+At `none`, `Hand` sends a dobby line through its `Direct` post, which reaches `orchcli`'s `postNotice`; card 6 applies the reroute rule there to any post with a run tag, and the rule reads the level again.
+A level that changes between `Hand`'s read and the rule's read can therefore route a `Direct` line to the module, which forwards it as a run post under the new level.
+This path is accepted: the orch still receives the line once, and nothing is settled without the instruction of the item's row.
+
 The run-watch and chase posts carry the run's tag: `RunWatch.Post` and `knockOffDeps`' `Orch` pass `PostTags{Run: slug}`, still with no topic, so no notice replaces an unread one and a run's teardown drops them.
-The doc comments of `dobbyengine`'s seams that say their line is posted to the orch (`Deps.Notice`, `RunNoticeDeps.Post`, `KnockOffDeps.Orch`, `TriageDeps.Post`, `IntakeDeps.Post`, `ReportDeps.Post`, `RunWatchDeps.Post`)
+The comment above `RunWatch.Post` in `hubDobbyDepsStarting` and the one above `Orch` in `knockOffDeps` each say that the post carries its run's tag and no topic,
+so no notice replaces an unread one, and the run's teardown drops it unread.
+The doc comments of `dobbyengine`'s seams that say their line is posted to the orch
+(`Deps.Notice`, `RunNoticeDeps.Post`, `KnockOffDeps.Orch`, `GateHoldDeps.Post`, `TriageDeps.Post`, `IntakeDeps.Post`, `ReportDeps.Post`, `RunWatchDeps.Post`)
 say instead that the hub wiring hands the line to the dobby's autonomy module, which sends it on to the orch; `RunWatchDeps.Post`'s says the line carries its run's tag.
+`dobbyengine/doc.go`'s definition of "the nearest live orch", which says the hub wiring sends the dobby's lines there,
+says instead that the hub wiring hands each line to the dobby's autonomy module, which sends it on to that orch;
+so every passage that names that orch as a line's destination reads through the module.
+Its passages on `Deps.Notice`, `Triage.Post` and the knock-off's `Orch` say the same: the hub wiring hands the line to the autonomy module.
 `beamcli/doc.go` gains a paragraph on the module's wiring.
+
+`internal/beamcli/dobbydeps.go` sits at its `PATTERN-file-length` ratchet entry, which a listed file may never pass.
+So `dobbyAutonomy`, `handRunLine` and `handDobbyLine` go in a new `internal/beamcli/dobbyautonomy.go`,
+and `hubPushSummary`, `refusedPushWayForward` and `recordNamesTarget` move from `dobbydeps.go` to a new `internal/beamcli/dobbypushsummary.go`, which offsets the seam wrapping this card adds to `dobbydeps.go`.
+`fileLengthRatchet` lowers `dobbydeps.go`'s entry to that file's count after this card.
 
 Tests:
 `TestHubDobbyDeps_RunMailsCarryTheRunsAutonomy` (tier1) carries D1's acceptance, since the hand-off is wired here (see the overview's Shared Decisions).
@@ -77,4 +100,4 @@ and adds that the prime's and the beam's `Tick` each return nil, ask for no push
 `TestHubDobbyDeps_PrimeTidyShuttle` and `TestHubDobbyDeps_PrimeTickEnsuresRelay` drop their check that a beam's `Tick` is nil (`internal/beamcli/dobbydeps_integration_test.go:136` and `:416`);
 their prime `Tick` calls still answer as they check today, since a module tick that cannot reach creel under go test is logged and fails no tick.
 
-**ImpactSummary:** Every dobby-to-orch seam is wrapped in one wiring function and seven dobbyengine seam comments follow; at `off` each line still posts through its current poster, and four beamcli tests update for the module's mail and the beams' ticks.
+**ImpactSummary:** Every dobby-to-orch seam is wrapped in one wiring function, and dobbyengine's seam comments and package doc follow; three push-summary functions move out of `dobbydeps.go`; at `off` each line still posts through its current poster, and four beamcli tests update for the module's mail and the beams' ticks.

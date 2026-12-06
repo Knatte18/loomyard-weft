@@ -55,7 +55,7 @@ Every action records a hub event: kind `hubevents.KindSettle`, class `hubevents.
 
 `Tick` runs in this order, each step's failure logged once per episode and the rest still run; it returns the joined failures, which the dobby's wiring logs (card 10):
 1. It reads its mailbox with `ReadAll`, handling each message in id order inside the handler, so the read is acknowledged only after every message in it went out:
-   - a message from creel's `CREEL` program is a notice about the module's own mail; it is logged and runs step 2 this tick, and adds no item;
+   - a message from creel's `CREEL` program is a notice about the module's own mail; it is logged and adds no item;
    - a reply whose `ReplyTo` is a forward in the relay record is relayed by `relay`;
    - any other reply is the answer to a forward whose entry is gone; it is dropped with one log line and a hub event;
    - any other message is an item of kind question when it expects a reply, else of kind run post, with the slug from its run tag, else from its sender's strand name.
@@ -74,8 +74,16 @@ Every action records a hub event: kind `hubevents.KindSettle`, class `hubevents.
 4. Once the mailbox read succeeded, it writes the tick record with `WriteTick(now)`.
 
 `relay` answers the original with `Reply`, signed as the module, rendering `autonomy-reply` with the orch's name as the author over the orch's answer quoted by `quote`, then removes the entry.
-When creel refuses the reply because the original is settled, its asker is gone or the module no longer holds it, it drops the reply with one log line and a hub event, and removes the entry.
-Any other failure ends the read handler with its error, so the orch's answer stays unread and the next tick relays it.
+Before `Reply`, it reads `Log` filtered by the original's id, since creel's reply verb does not refuse a settled original.
+When the log filtered by the original's id shows an `unanswered` event or a `fell-back` event, or shows no event at all, `relay` drops the reply with one log line and a hub event, and removes the entry.
+An `unanswered` event is a settled original;
+a `fell-back` event is creel's move of the original to the orch (card 4), after which the module no longer holds it;
+no event at all is an original that retention removed from the pool together with its log lines.
+No reply other than the relay's own can reach an original the module still holds, since creel takes a reply only from the holder, and the relay removes the entry once it replies.
+The relay reads these events and never matches creel's refusals, which are plain error strings with no sentinel to tell them from a transient failure.
+Any other failure is a transient one: it ends the read handler with its error, so the orch's answer stays unread and the next tick relays it.
+An original that left the pool while its later `marked` lines are still in the log is retried until those lines pass retention as well;
+meanwhile each post that reaches the module after that reply is neither forwarded nor in `Sent`, so step 3 never marks it, and creel's fallback sweep moves it to the orch once `FallbackAfter` passes, as at `off`.
 
 `relayRecord` maps each forward id to a `relayEntry` (original id, asker, run, kind) and holds the `Sent` list,
 read and written whole through `state.UpdateJSON` at `Paths`' relay path, so a dobby that re-execs or restarts between forward and reply still relays.

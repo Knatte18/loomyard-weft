@@ -50,6 +50,8 @@ The run is the sender's task slug, as D3 names it: the slug of the strand name `
 and the location's `WorktreeName` only when the caller claims no strand.
 `postCmd` posts to its `Name` and sets the request's `Fallback` from it, and its output's `receiver` field names the receiver the post went to.
 A `--parent` post from a pair whose parent orch records no strand is refused as today.
+`internal/creelcli/cli.go` holds 980 lines against the 1000-line cap of `PATTERN-file-length`, and stays at or under it after this change;
+a part of the change that would take it past the cap goes in another file of `creelcli` instead.
 
 Tests:
 `TestNotifyHalt_CarriesTheRunsAutonomy` (tier1) gains one case over its hub, where `halt-task`'s parent is the beam `halt-beam`.

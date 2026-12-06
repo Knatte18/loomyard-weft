@@ -12,7 +12,7 @@
 - `plan:internal/autonomyengine#KindTriage` -> `const KindTriage Kind = "triage"`
 - `plan:internal/autonomyengine#KindIntake` -> `const KindIntake Kind = "intake"`
 - `plan:internal/autonomyengine#KindReport` -> `const KindReport Kind = "report"`
-- `plan:internal/autonomyengine#KindLanding` -> `const KindLanding Kind = "landing"`
+- `plan:internal/autonomyengine#KindNotice` -> `const KindNotice Kind = "notice"`
 - `plan:internal/autonomyengine#Item` -> `type Item struct`
 - `plan:internal/autonomyengine#rowOf` -> `func rowOf(kind Kind) (stopclass.Action, bool)`
 - `plan:internal/autonomyengine#instructionOf` -> `func instructionOf(kind Kind, verdict stopclass.Verdict, covered bool) instruction`
@@ -34,7 +34,7 @@
 - `contracts/stencils/autonomy/autonomy-kind-triage.md`
 - `contracts/stencils/autonomy/autonomy-kind-intake.md`
 - `contracts/stencils/autonomy/autonomy-kind-report.md`
-- `contracts/stencils/autonomy/autonomy-kind-landing.md`
+- `contracts/stencils/autonomy/autonomy-kind-notice.md`
 - `contracts/stencils/autonomy/autonomy-reply.md`
 - `plan:contracts/stencils#AutonomyVerdictOrch` -> `var AutonomyVerdictOrch []byte`
 - `plan:contracts/stencils#AutonomyVerdictOperator` -> `var AutonomyVerdictOperator []byte`
@@ -49,7 +49,7 @@
 - `plan:contracts/stencils#AutonomyKindTriage` -> `var AutonomyKindTriage []byte`
 - `plan:contracts/stencils#AutonomyKindIntake` -> `var AutonomyKindIntake []byte`
 - `plan:contracts/stencils#AutonomyKindReport` -> `var AutonomyKindReport []byte`
-- `plan:contracts/stencils#AutonomyKindLanding` -> `var AutonomyKindLanding []byte`
+- `plan:contracts/stencils#AutonomyKindNotice` -> `var AutonomyKindNotice []byte`
 - `plan:contracts/stencils#AutonomyReply` -> `var AutonomyReply []byte`
 
 **Edit:**
@@ -70,10 +70,11 @@ the creel `ID` and `Tags` of a mailbox item (zero for a dobby line), and `Direct
 It also holds `Orch`, an optional resolver of the orch strand the item goes to and whether one is recorded; nil means the module's own orch resolution.
 A seam whose line goes to one orch alone today, such as the triage line's own worktree's orch, sets it, so the module sends the item where the seam sends it.
 `Kind` names each item kind D1 lists, one constant each; a kind names no level.
+A notice is any line the dobby posts through `Deps.Notice`: landing lines, orphan-pair notices, push summaries, the Slack reach warning and the like.
 
 `rowOf` maps a kind to the action row the module asks `stopclass.Decide` for, and reports false for a kind no row covers:
 a question to `ActionDesignQuestion`; a run post, a run notice and a chase to `ActionResume`; a gate hold to `ActionHold`; a triage line to `ActionDarnFromTriage`;
-a run watch line, an intake line, a report and a landing line to no row, so they go as information.
+a run watch line, an intake line, a report and a notice to no row, so they go as information.
 `instructionOf` picks the stencils: the kind's fragment `autonomy-kind-<kind>`, and the verdict stencil `autonomy-verdict-orch`, `-operator` or `-held` for those verdicts of a covered kind;
 `autonomy-verdict-info` for a kind no row covers and for any other verdict (`lym`, `none`, `setting`), since D6 to D11's executors are not built in this part.
 

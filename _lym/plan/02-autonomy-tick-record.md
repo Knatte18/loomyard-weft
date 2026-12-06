@@ -14,7 +14,7 @@
 - `plan:internal/autonomyengine#ReadTick` -> `func ReadTick(paths Paths) (TickRecord, bool, error)`
 - `plan:internal/autonomyengine#TestTickRecord_FreshUntilStaleAfter` -> `func TestTickRecord_FreshUntilStaleAfter(t *testing.T)`
 
-**Extends:**
+**Edit:**
 - `pattern/PATTERN-lym-files.md`
 
 **Uses:**

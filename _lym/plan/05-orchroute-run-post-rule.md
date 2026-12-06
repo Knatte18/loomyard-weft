@@ -2,7 +2,7 @@
 
 **Create:**
 - `plan:internal/orchroute#Receiver` -> `type Receiver struct`
-- `plan:internal/orchroute#RunPostReceiver` -> `func RunPostReceiver(location *lymcwd.Location, run string, orch Receiver, now time.Time) (Receiver, error)`
+- `plan:internal/orchroute#RunPostReceiver` -> `func RunPostReceiver(location *lymcwd.Location, run string, orch Receiver, now time.Time) Receiver`
 - `plan:internal/orchroute#TestRunPostReceiver` -> `func TestRunPostReceiver(t *testing.T)`
 
 **Edit:**
@@ -33,6 +33,9 @@ Then it answers `Receiver{Name: autonomyengine.Sender(shortname, beamSlug), Reco
 The rule compares no level: the route's verdict comes from `stopclass.Decide`.
 A failed read of the level reads as unread, whose `autonomy-route` column is `full`, so the rule routes to the module, which reads each item's own row at its unread column.
 A failed read of the dobby lock or the tick record answers the orch, never an error, so a broken module never blocks a run's post.
+A failure of `fabricengine.PrimeName`, `fabricengine.ReadOriginFor`, `hubgeom.ParentOf` or `hubgeom.DobbyGeometry`, such as a parent beam with no worktree directory on this machine,
+answers `orch` unchanged in the same way, with one `logger.Debug` line naming the run and the cause.
+So the rule never fails, and it returns no error: each post it applies to fails only as it fails today.
 
 D3 sends a post signed as an autonomy module to the orch.
 The rule needs no branch for it: the module posts only through its own creel client to a receiver it names (card 9), and no path that applies the rule posts as the module.
@@ -45,12 +48,13 @@ Bound: the rule changes the receiver only, never the sender's identity or a call
 `doc.go` gains a paragraph on the rule: what it reroutes, when, and that a stale or dead module leaves posts with the orch.
 
 `TestRunPostReceiver` is tier1, in package `orchroute`, beside `TestAsker` and built the same way:
-a `hubforge` hub with the beam `b`, the pair `m` whose parent is `b`, the pair `p` under the prime, and the pair `c` whose parent is the pair `p`.
+a `hubforge` hub with the beams `b` and `nb`, the pair `m` whose parent is `b`, the pair `n` whose parent is `nb`, the pair `p` under the prime, and the pair `c` whose parent is the pair `p`.
 The test holds a dobby's lock with `lock.TryAcquireWriteLock` on the lock path `hubgeom.DobbyGeometry` gives, writes the tick record with `autonomyengine.WriteTick`, and writes the run's `beam.autonomy` in its `beam.yaml`.
 Its one table covers, each row naming the expected receiver and fallback as literals:
 - the run `p` at `halts`, at `full` and at a refused level resolves to `ly:AUTONOMY`, falling back to `ly:orch`;
 - `m`, a beam's run, resolves to `ly:b:AUTONOMY`, falling back to `ly:b:orch`;
 - `p` at `off`, with the prime's dobby lock free, with the tick record stale or absent, with `run` naming the beam `b` or the prime, and `c`, whose parent is a run, each resolve to the orch with no fallback;
+- the pair `n`, whose parent beam `nb` has its worktree directory removed after the hub is built, resolves to the orch with no fallback;
 - an orch with no strand recorded answers not recorded.
 Which caller posts the run's notice is card 6's to test.
 
