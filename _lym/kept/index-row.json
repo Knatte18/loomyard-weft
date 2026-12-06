@@ -1,0 +1,17 @@
+{
+  "slug": "python-farm",
+  "handle": "T5",
+  "title": "Python on the farm: the uv-python toolchain, uv.lock wheel sends, and docs/python-hub.md",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "985b02190ad1934fc57f77d8d3272c29e4945670",
+  "landing_time": "2026-12-06T15:13:41Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
