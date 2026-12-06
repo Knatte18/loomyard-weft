@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 17:42 UTC; every age below is as of then.
+Rendered 2026-12-06 17:43 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -88,7 +88,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Runs overview shows the Weaver batches: cards, time and tokens** | [`overview-weave-batches`](design-overview-weave-batches.md) | darn · light | Drift-Baseline | neve |  | 0m<br>0m | batten, weaver, webster |
+| T2 | **Runs overview shows the Weaver batches: cards, time and tokens** | [`overview-weave-batches`](design-overview-weave-batches.md) | darn · light | Darn-Write | neve |  | 0m<br>0m | batten, weaver, webster |
 
 ### Research (2)
 
