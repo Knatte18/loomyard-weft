@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:30:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:30:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 ts-reed-ruling-6fdacb
+
+- 12-06 15:30 board-write by operator: created E3 ts-reed-ruling-6fdacb (note)
 
 ## ts-reed
 
