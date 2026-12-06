@@ -1,35 +1,44 @@
-# Tell a gated writer on a hub with no test tier that no test run exists
+# Darn writer prompt: say no test run exists on a hub with no test tier
 
-On a hub that declares no test tier, every `lym gate test --gate <key>` call runs the key's lints alone.
-The gated writer's Step 4 list still offered it one measuring run of a test class through `lym gate test --gate darn-write -- <args>`.
-That call ran no test and reported success, so a writer could ship test expectations nothing ever ran, derived only from reading the tool's files.
+The darn writer's Step 4 permits one measuring run of `lym gate test --gate darn-write`, to read off a golden value or an external tool's behaviour.
+On a hub that declares no test tier that call runs nothing, so the writer had no sanctioned way to run a test and shipped expectations it never ran.
+The prompt now tells the writer so, instead of promising a run it cannot keep.
+
+Closes #411
 
 ## What changes
 
-- `gateslot.Config.MeasureCall` returns `""` for a hub that declares no tier, since no call there runs a test class.
-  Its refusals are unchanged, so an undeclared key or a tier set with no tier0 still fails.
-- `darnengine.DarnTable` no longer refuses a gate-fixed writer with an empty `MeasureCall`:
-  empty is now the input a hub with no tier gives.
-- The gated Step 4 fragment, `contracts/stencils/darn/darn-fragment-make-change-gated.md`, branches on `measure_call`.
-  With a call, item 3 reads as before.
-  With none, item 3 says the hub declares no test tier, so neither of the writer's test runs exists and the verify gate runs no test either.
-  It has the writer derive the value or fact from the tool's own files, and name each value or expectation no test run confirmed in the change description's design decisions, with the file it came from.
-  The two lines that apply on every hub, never learning a tool's behaviour from shell processes and never running a raw test command, now sit before the branch.
+- `contracts/stencils/darn/darn-fragment-make-change-gated.md` branches on `{{.measure_call}}` in item 3.
+  When a measuring call exists, the item reads as before.
+  When it is blank, the item says the hub declares no test tier, so neither exception has a run and no test the writer writes or changes runs before it lands.
+  It tells the writer to derive such a value or fact from the tool's own files (source, schema, documentation, test corpus).
+  It also has the writer name, in the change description's design decisions, each value or expectation no test run confirmed and the file it came from.
+- The two bans that were tied to the measuring run now apply on both branches:
+  no tool-behaviour probes from shell processes, and no raw test command, since a raw run can exit 0 with no output when no test ran.
+- `Config.MeasureCall` in `internal/gateslot/tiers.go` returns `""` for a hub that declares no tier, after the key is looked up and found valid.
+  Before, it returned the `lym gate test --gate <key> -- <args>` form there.
+- `DarnTable` in `internal/darnengine/spec.go` no longer refuses an empty `MeasureCall` for a gate-fixed writer; the empty value selects the no-tier text.
 
 ## Design decisions
 
-- The allowance is reworded rather than given a fallback tier: a hub with no tier has no tier to fall back to, and its verify gate runs no test either, so the honest instruction is that no run exists and the unconfirmed values must be named for review.
-- `lym gate test --gate darn-write -- <args>` is not made to refuse on a hub with no tier.
-  The gated writer is no longer told to make that call there, and the same key's lint-only run is what the verify gate relies on for such a hub, so a refusal would need to tell the selecting args apart from a plain gate run; that optional refusal is left out of this change.
+- The prompt is reworded rather than the verb changed.
+  `lym gate test --gate darn-write` still reports a run with no tier as it did.
+  The issue's optional refusal in the verb is not part of this change.
+- A blank `measure_call` is the one signal for "no test tier", so the stencil and `MeasureCall` carry the decision and no new `DarnInputs` field exists.
+  `contracts/stencils/markers_test.go` drops `measure_call` from the fragment's required markers, since the marker is now optional.
+- The no-tier text puts the cost on the writer's description: unconfirmed expectations are listed with their source, so a reviewer sees what was never run.
 
 ## Tests
 
-- `TestConfig_TierUse/MeasureCall` (`internal/gateslot`): the row for a hub that declares no tier now expects no call.
-- `TestDarnSpec` (`internal/darnengine`): a new row renders a gate-fixed writer with no measuring call and checks the no-tier wording is present and the measuring-call wording and `IsTestProject` lines are absent; the existing gate-fixed row checks the no-tier wording is absent.
-- `TestDarnSpec_Refusals`: the row refusing an empty `MeasureCall` for a gate-fixed writer is dropped, since that input is now valid.
-- The stencil marker table records that the gated fragment has no top-level marker, `measure_call` now sitting inside the branch.
+- `internal/darnengine/spec_test.go` adds a row for a gated writer on a hub with no test tier:
+  it carries the no-tier step and the shared no-subagent rule, and names no measuring call.
+  The empty-`MeasureCall` refusal row is removed with the refusal.
+- The `TestConfig_TierUse` row in `internal/gateslot/config_test.go` pins `MeasureCall` returning `""` for a hub with no tier.
+- Reach: the only non-test caller of `MeasureCall` is `internal/loomcli/darnwiring.go`, which feeds the darn writer's table.
+  The changed return value and the stencil change therefore reach only the darn writer's prompt, through `gateslot`, `loomcli`, the stencil and `darnengine`.
+- Not run by hand: the prompt as the writer sees it on a real tier-less hub.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** darn
+**Blast radius:** darnengine
