@@ -2183,3 +2183,4 @@
 {"time":"2026-12-06T15:01:54.197191526Z","id":"5beee62267b0f7b7","machine":"neve","actor":"arbiter","slug":"ts-battencli","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-06T15:01:54.477003217Z","id":"8b3050915691aac9","machine":"neve","actor":"operator","handle":"E2","slug":"ts-battencli-ruling-294d31","kind":"board-write","what":"created E2 ts-battencli-ruling-294d31 (note)","why":""}
 {"time":"2026-12-06T15:01:54.611850631Z","id":"e841e5211dbdcebf","machine":"neve","actor":"arbiter","slug":"ts-battencli","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
+{"time":"2026-12-06T15:04:44.371933475Z","id":"be150a9ad50916fc","machine":"neve","actor":"ly:DOBBY","slug":"ts-configsync","kind":"run-start","what":"started the run's first pass","why":""}

@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:01:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:04:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-configsync
+
+- 12-06 15:04 run-start by ly:DOBBY: started the run's first pass
+- 12-06 14:27 board-write by ly:orch: changed T15 ts-configsync: body
+- 12-06 14:07 board-write by ly:orch: changed T15 ts-configsync: released, status draft → none
+- 12-06 14:06 board-write by ly:orch: created T15 ts-configsync (task)
 
 ## ts-battencli
 
@@ -131,12 +138,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:27 board-write by ly:orch: changed T16 ts-scenario-splits: body
 - 12-06 14:07 board-write by ly:orch: changed T16 ts-scenario-splits: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: created T16 ts-scenario-splits (task)
-
-## T15 ts-configsync
-
-- 12-06 14:27 board-write by ly:orch: changed T15 ts-configsync: body
-- 12-06 14:07 board-write by ly:orch: changed T15 ts-configsync: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T15 ts-configsync (task)
 
 ## T7 ts-gatecli
 
@@ -1071,10 +1072,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 15:07 landing by ly:DOBBY: machinecost-landlock-cost: landed as bbf0676138ff
 - 12-05 15:07 board-write by operator: removed T28 machinecost-landlock-cost
-
-## area-restrict-hygiene
-
-- 12-05 15:02 landing by ly:DOBBY: area-restrict-hygiene: landed as f5da785ec7dd
 
 ## Events with no entry
 
