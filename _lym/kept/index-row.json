@@ -1,0 +1,18 @@
+{
+  "slug": "area-session-folders",
+  "handle": "T5",
+  "title": "Each session reads and writes only the folders its role needs",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "6ac7bdcb87d80814da7674840ecfcdbd7247f2d3",
+  "landing_time": "2026-12-06T10:25:51Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
