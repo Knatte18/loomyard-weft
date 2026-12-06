@@ -1,6 +1,6 @@
 # Python on the farm: the uv-python toolchain, uv.lock wheel sends, and docs/python-hub.md
 
-`python-farm` · Task · feature, farm, gate, docs · running · Code-Bouncer
+`python-farm` · Task · feature, farm, gate, docs · running · Code-Burler-Review
 
 Filed from the Sketch `python-support`; rewritten against the language table (`language-as-config` D9, 2026-12-05).
 Merged on 2026-12-06 (operator) from `python-farm-toolchain`, `python-farm-deps` and `python-hub-docs`:
