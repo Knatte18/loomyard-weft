@@ -2143,3 +2143,4 @@
 {"time":"2026-12-06T14:26:55.364019314Z","id":"7ceca5dc8ce24fed","machine":"neve","actor":"ly:orch","slug":"ts-fabriccli","kind":"settle","what":"decision add: Correctness passes granted","why":"The rewrite must be green before its times mean anything; the calls are bounded."}
 {"time":"2026-12-06T14:26:55.913690394Z","id":"988c061097b1a6db","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.autonomy changed in the local layer; its value is not recorded","why":""}
 {"time":"2026-12-06T14:26:56.693744903Z","id":"971bab86ca3489f6","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.autonomy changed in the local layer; its value is not recorded","why":""}
+{"time":"2026-12-06T14:27:00.562916101Z","id":"f78416047f329896","machine":"neve","actor":"ly:orch","handle":"T7","slug":"ts-gatecli","kind":"board-write","what":"changed T7 ts-gatecli: body","why":""}
