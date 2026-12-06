@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T19:17:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T19:17:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T8 area-claude-first-boot
+## area-claude-first-boot
 
+- 12-06 19:17 landing by ly:DOBBY: area-claude-first-boot: landed as 2305fcea99f7
 - 12-06 19:17 board-write by operator: removed T8 area-claude-first-boot
 - 12-06 19:02 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-06 18:09 run-start by ly:DOBBY: started the run's first pass
