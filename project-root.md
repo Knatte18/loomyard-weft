@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **Farm-run tests that call ssh fail: root-owned ssh config reads as foreign-owned in the farm user namespace** | [`farm-ssh-config-owner`](design-farm-ssh-config-owner.md) | darn · light |  | 2 |  | 1h<br>1h | farm, gate |
+| T18 | **Farm-run tests that call ssh fail: root-owned ssh config reads as foreign-owned in the farm user namespace** | [`farm-ssh-config-owner`](design-farm-ssh-config-owner.md) | darn · light |  | 1 |  | 1h<br>1h | farm, gate |
 
 ## Research (2)
 
@@ -34,7 +34,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Decision for ts-beamcli: In scope. The board entry's first How point asks for it, so the fixer builds it. The fixer names each decision the remaining tier1 tests drive that no tier0 row covers. Each one either moves into an I/O-free function in internal/beamcli, with rows in that package's tier0 table test, or the summary names why it needs a live rig. The summary's "tier0 layer was left as it is" bullet is replaced to match.** | [`ts-beamcli-ruling-8ce21e`](design-ts-beamcli-ruling-8ce21e.md) |  | 24m<br>24m |  |
-| E2 |  | **Decision for ts-battencli: In scope: the fixer splits HubSlots' leave-out rules (dobbyreads.go:170-203) into a pure function over the facts already read about each run (entry, state, lock, owner, parked judgment), pins them as tier0 table rows, and moves to tier0 any other hub-backed row whose assertions such a function carries. It runs no measurement call beyond the record's spent grants. The change description keeps its measured figures and states plainly that the 10 s tier1 target is not met.** | [`ts-battencli-ruling-294d31`](design-ts-battencli-ruling-294d31.md) |  | 14m<br>14m |  |
+| E2 |  | **Decision for ts-battencli: In scope: the fixer splits HubSlots' leave-out rules (dobbyreads.go:170-203) into a pure function over the facts already read about each run (entry, state, lock, owner, parked judgment), pins them as tier0 table rows, and moves to tier0 any other hub-backed row whose assertions such a function carries. It runs no measurement call beyond the record's spent grants. The change description keeps its measured figures and states plainly that the 10 s tier1 target is not met.** | [`ts-battencli-ruling-294d31`](design-ts-battencli-ruling-294d31.md) |  | 15m<br>15m |  |
 | E3 |  | **Decision for python-gate-plans: Accept the gap: no recorded JUnit file covers junitNamesTest's class, parametrized-id and other-module matching in this task, since recording one needs a real pytest run that lym sessions refuse.** | [`python-gate-plan-ruling-cf51e3`](design-python-gate-plan-ruling-cf51e3.md) |  | 2h<br>2h |  |
 
 ## Features (2)
