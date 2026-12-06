@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Remove or call hubevents.WebLogFilePath: no main reaches it** | [`web-log-file-path-dead`](design-web-log-file-path-dead.md) | darn · speed | starting · Worktree-Create | neve |  | 17m<br>17m | logger |
+| T1 | **Remove or call hubevents.WebLogFilePath: no main reaches it** | [`web-log-file-path-dead`](design-web-log-file-path-dead.md) | darn · speed | starting · Open-Window | neve |  | 18m<br>18m | logger |
 | T4 | **Measure every package's test time again, tier2 included, and rank the packages to rewrite** | [`test-time-remeasure`](design-test-time-remeasure.md) | darn · research | Darn-Write | neve | `B [2]` | 2h<br>2h | gate, testkit |
 
 ## Research (2)
