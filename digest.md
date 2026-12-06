@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T16:07:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T16:09:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 area-lym-s-from-host
+
+- 12-06 16:09 board-write by ly:orch: created B1 area-lym-s-from-host (note)
 
 ## F1 typescript-support
 
@@ -1075,8 +1079,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## piecer-context-cap
 
 - 12-05 17:35 landing by ly:DOBBY: piecer-context-cap: landed as a90c39829ad6
-- 12-05 16:09 settle by ly:orch: decision add: Wait for full-piecer, then build the whole entry, because The two halves land as one change; full-piecer lands within the hour.
-- 12-05 16:07 run-start by ly:DOBBY: started the run's first pass
 
 ## E1 gateslot-kwinpla-ruling-207d86
 
@@ -1088,24 +1090,16 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 17:31 landing by ly:DOBBY: notebook-strip-outputs: landed as 145d32bb81c9
 - 12-05 17:31 board-write by operator: removed T9 notebook-strip-outputs
 - 12-05 16:26 run-start by ly:DOBBY: started the run's first pass
-- 12-05 16:07 board-write by ly:orch: changed T9 notebook-strip-outputs: released, status draft → none
 
 ## orch-exit-stops-or-relaunches
 
 - 12-05 17:11 landing by ly:DOBBY: orch-exit-stops-or-relaunches: landed as bb45fc229a30
 - 12-05 16:10 settle by ly:orch: decision add: Ctrl+C twice relaunches every orch; the stop button ends a beam, because Ctrl+C twice is too easy to hit for an act that stops a beam's dobby and runs.
-- 12-05 16:09 run-start by ly:DOBBY: started the run's first pass
-- 12-05 16:09 board-write by ly:orch: changed T13 orch-exit-stops-or-relaunches: released, status draft → none
-- 12-05 16:09 board-write by ly:orch: changed T13 orch-exit-stops-or-relaunches: profile none → solid
-- 12-05 16:09 board-write by ly:orch: changed T13 orch-exit-stops-or-relaunches: handle F3 → T13, kind note → task, status none → draft
-- 12-05 16:09 board-write by ly:orch: changed F3 orch-exit-stops-or-relaunches: body
 
 ## area-window-placement-off
 
 - 12-05 17:04 landing by ly:DOBBY: area-window-placement-off: landed as 0dc6d51c8590
 - 12-05 17:04 board-write by operator: removed T10 area-window-placement-off
-- 12-05 16:07 run-start by ly:DOBBY: started the run's first pass
-- 12-05 16:07 board-write by ly:orch: changed T10 area-window-placement-off: released, status draft → none
 
 ## areacli-testarea-landing-flake
 
