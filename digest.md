@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:35:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:36:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-scenario-splits
+
+- 12-06 15:36 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-06 15:35 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1 (decision, LOW): keep the three per-test rigs; each tier2 test is a broad test over one rig shared by its steps, and the per-test hubs let the three run in parallel, which serves the board entry's speed aim. No fixer work, no BLOCKING finding, live gate not red; F2 already fixed by the round's fixer.
+- 12-06 15:13 run-start by ly:DOBBY: started the run's first pass
+- 12-06 14:27 board-write by ly:orch: changed T16 ts-scenario-splits: body
+- 12-06 14:07 board-write by ly:orch: changed T16 ts-scenario-splits: released, status draft → none
+- 12-06 14:06 board-write by ly:orch: created T16 ts-scenario-splits (task)
 
 ## autonomy-module
 
@@ -17,14 +26,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 13:47 run-start by ly:DOBBY: started the run's first pass
 - 12-06 13:47 board-write by ly:orch: changed T1 autonomy-module: released, status draft → none
 - 12-06 13:46 board-write by ly:orch: created T1 autonomy-module (task)
-
-## ts-scenario-splits
-
-- 12-06 15:35 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1 (decision, LOW): keep the three per-test rigs; each tier2 test is a broad test over one rig shared by its steps, and the per-test hubs let the three run in parallel, which serves the board entry's speed aim. No fixer work, no BLOCKING finding, live gate not red; F2 already fixed by the round's fixer.
-- 12-06 15:13 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:27 board-write by ly:orch: changed T16 ts-scenario-splits: body
-- 12-06 14:07 board-write by ly:orch: changed T16 ts-scenario-splits: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T16 ts-scenario-splits (task)
 
 ## T9 autonomy-orch-prompt
 
