@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 12:38 UTC; every age below is as of then.
+Rendered 2026-12-06 12:40 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -30,13 +30,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Python on the gate and in plans: red-first from the JUnit file, and quarry v0.5.0 glyphs in plan checks, citations and card scope** | [`python-gate-plans`](design-python-gate-plans.md) | darn · solid | Darn-Write | neve | `B [2]` | 1d<br>57m | gate, quarry, parsers, docs |
+| T3 | **Python on the gate and in plans: red-first from the JUnit file, and quarry v0.5.0 glyphs in plan checks, citations and card scope** | [`python-gate-plans`](design-python-gate-plans.md) | darn · solid | Darn-Write | neve | `B [2]` | 1d<br>1h | gate, quarry, parsers, docs |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Python on the farm: the uv-python toolchain, uv.lock wheel sends, and docs/python-hub.md** | [`python-farm`](design-python-farm.md) | darn · solid | T3 |  |  | 1d<br>57m | farm, gate, docs |
+| T5 | **Python on the farm: the uv-python toolchain, uv.lock wheel sends, and docs/python-hub.md** | [`python-farm`](design-python-farm.md) | darn · solid | T3 |  |  | 1d<br>59m | farm, gate, docs |
 
 ## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (0)
 
@@ -66,7 +66,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Remove or call hubevents.WebLogFilePath: no main reaches it** | [`web-log-file-path-dead`](design-web-log-file-path-dead.md) | darn · speed | Darn-Write | neve |  | 18m<br>18m | logger |
+| T1 | **Remove or call hubevents.WebLogFilePath: no main reaches it** | [`web-log-file-path-dead`](design-web-log-file-path-dead.md) | darn · speed | Drift-Recheck | neve | `B [2]` | 21m<br>21m | logger |
 | T4 | **Measure every package's test time again, tier2 included, and rank the packages to rewrite** | [`test-time-remeasure`](design-test-time-remeasure.md) | darn · research | Darn-Write | neve | `B [2]` | 2h<br>2h | gate, testkit |
 
 ### Research (2)
@@ -86,4 +86,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) | T5 |  | 57m<br>57m | gate, farm, quarry |
+| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) | T5 |  | 59m<br>59m | gate, farm, quarry |
