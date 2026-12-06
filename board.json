@@ -379,6 +379,23 @@
       "body": "## Seen (orch, 2026-12-06)\n\n- lym drives tmux by single commands, such as `new-window`, `send-keys` and `capture-pane`, and reads panes by asking tmux; it never uses tmux control mode (`tmux -C`/`-CC`).\n- Control mode streams events as they happen: output in a pane, a pane closing, a window change.\n\n## Idea\n\n- Count how often lym asks tmux and reads panes today, such as for idle and stall detection, and what that costs.\n- If the polling is a real cost, try one control-mode client per hub server that hands lym those events instead.\n- Control mode is also the base a graphical front end would draw panes from.\n- On Windows the multiplexer is psmux (`internal/reedengine/doc.go`). Find out whether psmux supports control mode, and how far: a graphical front end that draws panes from control-mode events works on Windows only if it does.\n",
       "created": "2026-12-06T15:58:26Z",
       "revised": "2026-12-06T16:00:37Z"
+    },
+    {
+      "id": 2463,
+      "handle": "E1",
+      "slug": "python-real-pyte-ruling-cfc173",
+      "title": "Decision for python-real-pytest: Accept the gap — the farm round-trip test lands unrun in its committed form, inside the orch's 4-run cap, with the summary's Verification section saying so; no fixer work.",
+      "kind": "note",
+      "labels": [
+        "enhancement"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "The arbiter of run python-real-pytest ruled finding F2 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Accept the gap — the farm round-trip test lands unrun in its committed form, inside the orch's 4-run cap, with the summary's Verification section saying so; no fixer work.\n\nFollow-up, which the run does not wait on: The orch may grant one foreground run of `lym gate test --tier 1 ./internal/gatecli -- -run TestFarmRunOfAPythonFixtureReadsTheJUnitFileTheFarmReturns` to see the round-trip green after landing.\n",
+      "created": "2026-12-06T17:04:19Z",
+      "revised": "2026-12-06T17:04:19Z"
     }
   ],
   "prime_owner": "neve",
