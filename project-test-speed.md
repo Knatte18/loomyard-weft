@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Fast tests for the non-farm decisions of internal/gatecli**<br>• Second half of ts-gatecli: non-farm decisions to I/O-free tier0 rows, corrupt-token refusals back | [`ts-gatecli-nonfarm`](design-ts-gatecli-nonfarm.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 54m<br>54m | gate, testkit |
+| T2 | **Fast tests for the non-farm decisions of internal/gatecli**<br>• Second half of ts-gatecli: non-farm decisions to I/O-free tier0 rows, corrupt-token refusals back | [`ts-gatecli-nonfarm`](design-ts-gatecli-nonfarm.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 54m<br>54m | gate, testkit |
 
 ## Layer A (1)
 
