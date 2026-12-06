@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T09:37:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T09:38:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## heddle-shipped-tighten
+## T7 heddle-shipped-tighten
 
+- 12-06 09:38 board-write by ly:orch: changed T7 heddle-shipped-tighten: run_settings
 - 12-06 09:37 run-start by ly:DOBBY: started the run's first pass
 - 12-06 09:37 board-write by ly:orch: changed T7 heddle-shipped-tighten: released, status draft → none
 - 12-06 09:37 board-write by ly:orch: created T7 heddle-shipped-tighten (task)
