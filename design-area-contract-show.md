@@ -1,6 +1,6 @@
 # An area states its inside folders and outside reach in one plain contract
 
-`area-contract-show` · Task · feature, cwd, docs · starting · Seed-IDE
+`area-contract-show` · Task · feature, cwd, docs · starting · Open-IDE
 
 ## Seen (operator, 2026-12-05)
 
