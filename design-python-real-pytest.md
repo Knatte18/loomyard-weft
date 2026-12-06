@@ -1,8 +1,6 @@
 # Python on the farm and in the gate, checked against real pytest output
 
-`python-real-pytest` · Task · feature, farm, gate
-
-Depends on: [`farm-ssh-config-owner`](design-farm-ssh-config-owner.md)
+`python-real-pytest` · Task · feature, farm, gate · starting · Worktree-Create
 
 ## Goal
 

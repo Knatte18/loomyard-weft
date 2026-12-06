@@ -143,28 +143,6 @@
       "profile": "light"
     },
     {
-      "id": 2433,
-      "handle": "T18",
-      "slug": "farm-ssh-config-owner",
-      "title": "Farm-run tests that call ssh fail: root-owned ssh config reads as foreign-owned in the farm user namespace",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "farm",
-        "gate"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (orch, 2026-12-06)\n\n- On the farm septim, `TestFarmPair` (`internal/gatecli/pair_integration_linux_test.go`) fails: `ssh -G` exits 255 with\n  `Bad owner or permissions on /etc/ssh/ssh_config.d/20-systemd-ssh-proxy.conf`.\n  The same test passes with `--host local`.\n- On septim that file is a symlink owned by root to `/usr/lib/systemd/ssh_config.d/20-systemd-ssh-proxy.conf`, root-owned, mode 0644: nothing is wrong with it.\n- The farm runs tests as `lymfarm-run` inside a user namespace (`/etc/subuid` maps 100000:65536).\n  Inside that namespace root-owned files read as owned by the overflow uid, so ssh's owner check on its system config fails.\n\n## Idea\n\n- Tests that run `ssh` or `ssh -G` pass `-F none` or their own config file, so the system config is never read; or the farm's namespace maps host root.\n- Any repository whose farm-run tests call ssh meets the same, so a fix in the farm sandbox is worth weighing against one per test.\n\n## Where (orch, 2026-12-06)\n\n- The call is production code: `internal/gatecli/farmssh.go` runs `ssh -G -- \u003cdestination\u003e` to read the resolved login, and `-G` reads the system config.\n  A test-side `-F none` would change what the verb checks, so the fix more likely belongs in the farm sandbox's user namespace.\n- Until it is fixed every run whose gate covers `internal/gatecli` fails its farm verify on `TestFarmPair` and passes with `--host local`;\n  a local override of `gate.farm.enabled` or `gate.tiers` in a task worktree is refused.",
-      "status": "done",
-      "created": "2026-12-06T14:06:01Z",
-      "revised": "2026-12-06T15:20:58Z",
-      "released": "2026-12-06T14:12:25Z",
-      "profile": "light"
-    },
-    {
       "id": 2434,
       "handle": "P3",
       "slug": "test-speed",
@@ -219,12 +197,11 @@
         "gate"
       ],
       "issues": [],
-      "depends_on": [
-        "farm-ssh-config-owner"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Tier1 python farm round-trip test plus real pytest JUnit recordings for junitNamesTest",
       "body": "## Goal\n\nCover the Python farm path and the gate's JUnit reading with real pytest output, now that `python-farm` has landed and the hub allows Python (`shuttle.deny_python: false`, operator, 2026-12-06).\n\n## What to build\n\n### Tier1 farm round-trip test for a python hub\n\n- `python-farm` built the python farm language without its tier1 round-trip test.\n- The test runs a python hub's `shared_build` tier on a test farm with a uv-managed CPython,\n  the `gate.build` that `docs/python-hub.md` documents, and a lock of one small wheel.\n- It reads its counts from the returned JUnit file.\n- It serves pytest and its wheels from a local index the test runs itself.\n- Where the machine has no uv-managed CPython, the test skips and names what it lacks.\n\n### Real pytest JUnit recordings\n\n- Record, with a real pytest run, a JUnit file of a failed parametrized method of a Test class under an inner rootdir,\n  and a same-named test in another module.\n- Add the files under `internal/gatecli/testdata/junit`, with their lines in `sources.txt`, and add rows to the call test that read them,\n  covering `junitNamesTest`'s class, parametrized-id and other-module matching.\n- `sources.txt` says the four current recordings were rebuilt without a pytest run: record those four again from real pytest runs too.\n\n## Measurement calls (orch, 2026-12-06)\n\nThe writer may run pytest directly to make the recordings, and run the new tier1 test through `lym gate test` up to 4 times, one at a time in the foreground.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-06T13:09:51Z",
       "revised": "2026-12-06T15:20:45Z",
       "released": "2026-12-06T15:20:31Z",
@@ -473,7 +450,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (orch, 2026-12-06, lyt area trial step 2)\n\nThe trial on the sandbox hub `lyt` (`/home/knatte/Code/lym-test-LYMHUB`) cannot start a beam inside its area. Two faults:\n\n1. `lym s` from a host shell in the prime is refused: \"is an area hub, over which lym refuses from outside its area\".\n   `internal/areacli/guard.go` exempts `lym area`, `lym reed attach`, `lym help`, `lym config area` and `lym beam start`, but not `lym s`,\n   although the README names `lym s` as the way to start the prime's dobby and orch and attach.\n   The way forward it names, \"a shell window of the hub's server\", has no verb that opens one from a host shell.\n2. `lym beam start` from the host shell then fails inside the area:\n   - `open ~/.local/state/lym/claude-accounts/ledger.json.lock: permission denied` (take the worktree's account reservation),\n     and the same for `registry.json.lock`;\n   - `git ls-remote origin` fails: `hostkeys_foreach failed for ~/.ssh/known_hosts: Permission denied`, `Host key verification failed`.\n     lyt's origin is `git@github.com:Knatte18/lym-test.git`; the ssh agent socket is `$SSH_AUTH_SOCK` (`/run/user/1000/gcr/ssh` on Neve).\n\n`lym area show` on lyt lists the derived contract.\nIt grants nothing under the Claude config directories (`~/.claude`, `~/.claude-account\u003cn\u003e`, `~/.claude.json`),\nnothing under `~/.local/state/lym/claude-accounts`, read only on `~/.local/state/lym/hubs`,\nand nothing for ssh: no `~/.ssh/known_hosts` read and no connect to the ssh agent's socket.\nSo an agent inside could not log in to Claude, take an account or push to an ssh origin, even past this first refusal.\n\n## Work\n\n- `lym s` over an area hub from a host shell starts the beam inside the area, as `lym beam start` from a host shell does,\n  then attaches as the host form of `lym reed attach` does.\n  The refusal's way forward names the verbs a host shell can run.\n- The derived hub contract grants what lym and the agents' tools need to run a beam and a run:\n  - write on lym's Claude account state (`claude-accounts`) and on each Claude config directory and file lym's accounts use;\n  - read on `~/.ssh/known_hosts` and connect on the ssh agent socket `$SSH_AUTH_SOCK` names, never a read of a private key;\n  - write on any other lym state path a beam start writes outside the hub, found by reading the code paths of `lym beam start`, a run's start and its landing.\n  Each grant is derived, not added through the area file, and `docs/area-contract.md` lists it.\n- A test boots an area on a temp hub and runs a beam start's account reservation and an ssh known_hosts read inside it.\n\nOut of scope: the rest of the lyt trial steps; the orch goes on with them once this lands.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-06T16:09:41Z",
       "revised": "2026-12-06T16:10:33Z",
       "released": "2026-12-06T16:10:35Z",
