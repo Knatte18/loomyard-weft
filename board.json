@@ -121,33 +121,6 @@
       "triage_skip": "triage agent 2026-12-06: the operator wants it later, once Python is done, and it depends on python-farm."
     },
     {
-      "id": 2428,
-      "handle": "T1",
-      "slug": "autonomy-module",
-      "title": "Full autonomy as a dobby-driven module that acts, spawns cold agents or mails the orch",
-      "kind": "task",
-      "labels": [
-        "sketch",
-        "dobby",
-        "orch",
-        "arbiter",
-        "creel"
-      ],
-      "issues": [],
-      "recipe": "raddle",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (operator and orch, 2026-12-06)\n\n- Full autonomy lives mostly in the orch's prompt: `role-autonomy.md` holds instructions that apply only at `full`.\n  An orch started below full never gets them, and an orch raised to full while it runs does not get them injected,\n  so the orch's behaviour at full depends on when it started.\n- In one afternoon at full the orch still took calls that are mechanical or need no orch:\n  removing a ruling note after its run landed, removing a duplicate ruling note, promoting and releasing an upkeep bug note,\n  settling a budget or hard-cap escalation the arbiter may not settle at full (by flipping the worktree's autonomy to `halts` and back),\n  granting a research run's measurement calls, answering a writer's question about how to run its trial,\n  and recording `No test seam` for a dead-code removal.\n  The tidy agent asks the orch to remove notes, since it may not remove one itself.\n\n## Idea (operator, 2026-12-06)\n\n- Full autonomy is a Go module of its own, driven by the dobby, that reads what it needs itself.\n  For each thing to be done it either:\n  1. does it itself when the step is mechanical,\n  2. spawns a dedicated cold agent for it, or\n  3. has the orch do it, by creel mail.\n- The orch then behaves the same at every autonomy level.\n  `role-autonomy.md` goes away.\n  In its place the orch's prompt always carries one short rule:\n  mail from the autonomy module's sender (such as `ly:AUTONOMY`) comes from the autonomy module, and the orch does as it says.\n",
-      "status": "done",
-      "created": "2026-12-06T13:46:22Z",
-      "revised": "2026-12-06T14:30:15Z",
-      "released": "2026-12-06T14:30:15Z",
-      "project": "autonomy",
-      "discussed": true,
-      "record_body_sha256": "db8b2acb39be3e72afb0aa7b26882a28323d9a3ec833c1a7bcc800bd85cb071d"
-    },
-    {
       "id": 2432,
       "handle": "B1",
       "slug": "orch-resume-carryover",
@@ -491,7 +464,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `autonomy-module`.\n\nTakes: The Sketch's D1 to D4. Builds D1 whole: the module run once a tick by every dobby, its item kinds and dispatch asking stopclass.Decide per item at the level read when it takes the item, the lym-settle hub events, and the hand-off of every dobby Post seam to the orch (RunNoticeDeps.Post, KnockOffDeps.Orch, TriageDeps.Post, IntakeDeps.Post, GateHoldDeps.Post, ReportDeps.Post, RunWatchDeps.Post, landing, piecer and triage-agent lines) with ErrNoOrchStrand kept. Builds D2 whole, D3 whole (the autonomy-route row, the orchroute rule over Asker, FromPair, From and Destination, PostTags.Run on every orchcli notice path for a run including NotifyAsker's and NotifyFrom's callers in burlercli, loomcli, webstercli, reedcli and adoptcli and beamcli's two empty-tag NotifyRunFrom sites, creel's program-held open question, program settle-unanswered verb, hold mark and Fallback sweep) and D4 whole (the forward file with its instruction stencil per item kind and verdict under contracts/stencils/autonomy, the quoted original, and the relay record through internal/state). Executors for D6, D8, D10 and D11 are not built here: their items reach the orch through D4 under the rows as they read today. Plan note: orchroute already imports hubgeom, which imports dobbyengine, and creelcli imports orchroute, so StaleAfter and the tick-record reader must sit where orchroute can import them without reaching creelcli; the plan fixes that seat.\nDelivers: Every level-dependent line for a run reaches the orch only through the module's one-line [autonomy] mail naming a file, at halts and full; the orch's reply reaches the asker as the module's reply; a dead, stale or stuck module falls back to the orch as at off through creel's Fallback sweep.\nExports: autonomyengine's module and its tick (production caller: beamcli's dobby wiring, in this part); autonomyengine.StaleAfter and the tick record (read by orchroute's rule, in this part); PostTags.Fallback (set by orchroute, read by creel's sweep, in this part); creel's program settle-unanswered and hold-mark verbs and GoClient.Reply (called by the module, in this part); stopclass's autonomy-route row (asked by orchroute, in this part)\n\nThe part changes these packages:\n\n- internal/autonomyengine (about 1500 changed lines)\n- internal/creelengine (about 700 changed lines)\n- internal/creelcli (about 180 changed lines)\n- internal/orchroute (about 300 changed lines)\n- internal/orchcli (about 60 changed lines)\n- internal/burlercli (about 10 changed lines)\n- internal/loomcli (about 10 changed lines)\n- internal/webstercli (about 10 changed lines)\n- internal/reedcli (about 10 changed lines)\n- internal/adoptcli (about 15 changed lines)\n- internal/dobbyengine (about 250 changed lines)\n- internal/beamcli (about 250 changed lines)\n- internal/stopclass (about 40 changed lines)\n- docs (about 5 changed lines)\n- contracts/stencils (about 30 changed lines)\n- contracts/stencils/autonomy (about 250 changed lines)\n",
-      "status": "running · Record-Seed",
+      "status": "running · Ahead-Check",
       "created": "2026-12-06T15:34:44Z",
       "revised": "2026-12-06T15:34:44Z",
       "released": "2026-12-06T15:35:02Z",
