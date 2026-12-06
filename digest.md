@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:30:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:30:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-beamcli
+
+- 12-06 14:30 run-start by ly:DOBBY: started the run's first pass
+- 12-06 14:27 board-write by ly:orch: changed T11 ts-beamcli: body
+- 12-06 14:07 board-write by ly:orch: changed T11 ts-beamcli: released, status draft → none
+- 12-06 14:06 board-write by ly:orch: created T11 ts-beamcli (task)
 
 ## autonomy-module
 
@@ -69,12 +76,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:27 board-write by ly:orch: changed T12 ts-boardengine: body
 - 12-06 14:07 board-write by ly:orch: changed T12 ts-boardengine: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: created T12 ts-boardengine (task)
-
-## T11 ts-beamcli
-
-- 12-06 14:27 board-write by ly:orch: changed T11 ts-beamcli: body
-- 12-06 14:07 board-write by ly:orch: changed T11 ts-beamcli: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T11 ts-beamcli (task)
 
 ## T7 ts-gatecli
 
@@ -861,8 +862,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:22 landing by ly:DOBBY: language-table-gate: landed as 396fd1e3e54e
 - 12-05 17:34 run-start by ly:DOBBY: started the run's first pass
 - 12-05 14:30 board-write by ly:orch: changed T5 language-table-gate: released, status draft → none
-- 12-05 14:30 board-write by ly:orch: merged T9 language-table into language-table-gate
-- 12-05 14:30 board-write by ly:orch: changed T5 language-table-gate: depends_on
 
 ## termwindow-attachline-flake
 
