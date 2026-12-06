@@ -225,7 +225,8 @@
       "brief": "",
       "body": "The arbiter of run python-gate-plans ruled finding F5 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Accept the gap: no recorded JUnit file covers junitNamesTest's class, parametrized-id and other-module matching in this task, since recording one needs a real pytest run that lym sessions refuse.\n\nFollow-up, which the run does not wait on: A later task records, with a real pytest run, a JUnit file of a failed parametrized method of a Test class under an inner rootdir and a same-named test of another module. It adds the files under internal/gatecli/testdata/junit with their lines in sources.txt, plus rows of the call test that read them. This needs shuttle.deny_python set to false for the hub. The existing sources.txt lines also say the four current recordings were rebuilt without a pytest run, so that task should re-record them too.\n",
       "created": "2026-12-06T13:09:51Z",
-      "revised": "2026-12-06T13:09:51Z"
+      "revised": "2026-12-06T13:09:51Z",
+      "triage_skip": "triage agent 2026-12-06: needs a real pytest run and shuttle.deny_python false for the hub, which a darn run cannot do."
     },
     {
       "id": 2428,
@@ -270,7 +271,8 @@
       "brief": "",
       "body": "## Seen (python-farm, 2026-12-06)\n\n`python-farm` built the python farm language without its tier1 round-trip test.\nThat test runs a python hub`s shared_build tier on a test farm with a uv-managed CPython, the gate.build `docs/python-hub.md` documents and a lock of one small wheel, its counts from the returned JUnit file.\nIt needs a uv-managed CPython, pytest and its wheels served from a local index the test runs, and a Python run to check it; this machine has no uv-managed CPython and lym sessions refuse Python (`shuttle.deny_python`).\n\n## Idea\n\nBuild and check the test in a session where Python is allowed, on a machine with a uv-managed CPython.",
       "created": "2026-12-06T13:49:24Z",
-      "revised": "2026-12-06T13:49:25Z"
+      "revised": "2026-12-06T13:49:25Z",
+      "triage_skip": "triage agent 2026-12-06: needs a session where Python is allowed on a machine with a uv-managed CPython, and waits on python-farm."
     },
     {
       "id": 2430,
@@ -311,7 +313,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (orch, 2026-12-06)\n\n- On septim, `lym gate farm start` kept starting the installed `/var/lib/lymfarm/lymfarm` of 2026-12-05 21:25 (build 4d34a72b),\n  whose start probe fails as the farm user with `fork/exec ... operation not permitted`.\n  The hub's newest build (88a6a4cf, 2026-12-06 14:54) passed `--probe` there as the farm user, exit 0.\n  The farm takes a new build only through the update path of a server that has dialled, and a server whose probe fails never dials,\n  so a fixed build never reached the farm until the orch copied it in by hand; the farm then connected with 3 slots.\n- `_bolt/.lym/farm/lymfarm-bin/` holds every farm build the hub ever made, about 150 files of 11 MB each (1.7 GB), never pruned.\n\n## Decision (orch under full autonomy, 2026-12-06)\n\n- `lym gate farm start` sends the caller's farm build to the farm machine before it starts the server,\n  when the installed build differs and is not one the farm refused for this caller's build,\n  so a farm whose installed build fails its probe takes a fixed build without a hand step.\n- The hub keeps only the farm builds still in use (the current one and any a connected farm runs) and removes the rest.\n",
-      "status": "running · Drift-Verify",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-06T13:55:17Z",
       "revised": "2026-12-06T13:55:17Z",
       "released": "2026-12-06T13:55:18Z",

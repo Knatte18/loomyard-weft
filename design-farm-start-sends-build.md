@@ -1,6 +1,6 @@
 # Farm start sends the caller build to a farm whose installed build fails its probe, and the hub prunes old farm builds
 
-`farm-start-sends-build` · Task · bug, farm, gate · running · Drift-Verify
+`farm-start-sends-build` · Task · bug, farm, gate · running · Code-Bouncer
 
 ## Seen (orch, 2026-12-06)
 
