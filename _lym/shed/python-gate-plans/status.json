@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Review",
+  "current_producer": "Code-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Review",
-    "last": "Code-Bouncer → bounced to Code-Burler-Review",
+    "now": "Code-Burler-Fix",
+    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -168,6 +168,30 @@
       "started_at": "2026-12-06T13:09:52Z",
       "routed_to": "Code-Burler-Review",
       "by": "shed"
+    },
+    {
+      "producer": "Code-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/python-gate-plans/_lym/reviews/code/round-2-review.md",
+      "at": "2026-12-06T13:15:22Z",
+      "started_at": "2026-12-06T13:09:53Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-06T13:15:22.046170671Z",
+          "end": "2026-12-06T13:15:22.046773949Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-06T13:15:22.147513041Z",
+          "end": "2026-12-06T13:15:22.147978241Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Burler-Fix"
     }
   ],
   "product": {
