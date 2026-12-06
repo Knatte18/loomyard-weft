@@ -1,12 +1,12 @@
 {
   "current_producer": "Run-Shed",
-  "state": "running",
-  "error": "",
+  "state": "failed",
+  "error": "run \"autonomy-executors\" cannot act: a pause covers the run; way forward: run `lym tender resume autonomy-executors`, then run \"lym batten run autonomy-executors\" again",
   "pause_requested": false,
   "activity": {
     "now": "Run-Shed",
     "last": "Open-IDE → skipped",
-    "wait": ""
+    "wait": "run \"autonomy-executors\" cannot act: a pause covers the run; way forward: run `lym tender resume autonomy-executors`, then run \"lym batten run autonomy-executors\" again"
   },
   "history": [
     {
