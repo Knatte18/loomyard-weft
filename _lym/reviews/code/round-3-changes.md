@@ -1,0 +1,4 @@
+internal/shuttleengine/claudeengine/accountenv.go
+internal/shuttleengine/claudeengine/accountrow.go
+internal/shuttleengine/claudeengine/pickorder.go
+internal/shuttleengine/claudeengine/selfreading_contract_test.go
