@@ -2258,3 +2258,4 @@
 {"time":"2026-12-06T15:50:25.672496494Z","id":"c6522daa6f85833c","machine":"neve","actor":"ly:orch","handle":"E1","slug":"ts-loomcli-ruling-aea04b","kind":"board-write","what":"removed E1 ts-loomcli-ruling-aea04b","why":""}
 {"time":"2026-12-06T15:50:26.718879138Z","id":"17134f6d535efc52","machine":"neve","actor":"ly:orch","handle":"E2","slug":"ts-hubreconcile-ruling-4da8d0","kind":"board-write","what":"removed E2 ts-hubreconcile-ruling-4da8d0","why":""}
 {"time":"2026-12-06T15:50:27.896769048Z","id":"24e1d04614b4fb3d","machine":"neve","actor":"ly:orch","handle":"E4","slug":"ts-loomcli-ruling-b18aaa","kind":"board-write","what":"removed E4 ts-loomcli-ruling-b18aaa","why":""}
+{"time":"2026-12-06T15:50:28.857682304Z","id":"1bdce200d53d05bb","machine":"neve","actor":"ly:orch","handle":"E5","slug":"ts-scenario-spli-ruling-06ae53","kind":"board-write","what":"removed E5 ts-scenario-spli-ruling-06ae53","why":""}

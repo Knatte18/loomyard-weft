@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:50:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:50:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E5 ts-scenario-spli-ruling-06ae53
+
+- 12-06 15:50 board-write by ly:orch: removed E5 ts-scenario-spli-ruling-06ae53
+- 12-06 15:36 board-write by operator: created E5 ts-scenario-spli-ruling-06ae53 (note)
 
 ## E4 ts-loomcli-ruling-b18aaa
 
@@ -77,10 +82,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:27 board-write by ly:orch: changed T14 ts-hubreconcile: body
 - 12-06 14:07 board-write by ly:orch: changed T14 ts-hubreconcile: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: created T14 ts-hubreconcile (task)
-
-## E5 ts-scenario-spli-ruling-06ae53
-
-- 12-06 15:36 board-write by operator: created E5 ts-scenario-spli-ruling-06ae53 (note)
 
 ## autonomy-module
 
