@@ -1,6 +1,6 @@
 # Go-kind literal exemptions still reached on a non-Go hub
 
-`go-kind-literal-reach` · Note · enhancement
+`go-kind-literal-reach` · Task · enhancement, parsers, gate, dotnet · draft
 
 ## Seen (darn writer of language-literal-sweep, 2026-12-05)
 
@@ -12,3 +12,9 @@ The literal scan exempts these as code behind a go kind, but each is reached on 
 - `impactset.HoldsTierTest` and `impactset.TestsUseLymBinary` read `_test.go` files from `internal/gatecli/tierrun.go` and `farmattempt.go` whenever a tier command holds `{test_targets}` or sets `PrebuiltLym`, a config choice rather than the go-packages kind.
 
 Each should read its language through the plan's or the hub's row, or sit behind the kind it is exempt for.
+
+## Ruling that deferred this
+
+The arbiter of run language-literal-sweep ruled finding F2 of round 1 at Code-Bouncer:
+the goal's go-kind bullet ends at the check and its report in the change description, and the four sites reached outside their kind stay exempt in that change.
+This task is the follow-up the run did not wait on.
