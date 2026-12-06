@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T13:09:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T13:18:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 test-time-remeasure
+
+- 12-06 13:18 board-write by operator: removed T4 test-time-remeasure
+- 12-06 11:21 run-start by ly:DOBBY: started the run's first pass
+- 12-06 10:29 board-write by ly:orch: changed T4 test-time-remeasure: body
+- 12-06 10:28 board-write by ly:orch: changed T4 test-time-remeasure: released, status draft → none
+- 12-06 10:28 board-write by ly:orch: created T4 test-time-remeasure (task)
 
 ## python-gate-plans
 
@@ -121,13 +129,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 09:15 board-write by ly:triage: changed T6 area-session-fol-ruling-36c58f: body, handle E1 → T6, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E3 area-session-fol-ruling-e6dba8 into area-session-fol-ruling-36c58f; merged E4 area-session-fol-ruling-0648bf into area-session-fol-ruling-36c58f, because Notes E1, E3 and E4 are three rulings of run area-session-folders, all doc changes to the area paragraph of docs/overview.md and doc comments of one package; group of two or more becomes one task.
 - 12-06 09:12 board-write by operator: created E1 area-session-fol-ruling-36c58f (note)
 
-## test-time-remeasure
-
-- 12-06 11:21 run-start by ly:DOBBY: started the run's first pass
-- 12-06 10:29 board-write by ly:orch: changed T4 test-time-remeasure: body
-- 12-06 10:28 board-write by ly:orch: changed T4 test-time-remeasure: released, status draft → none
-- 12-06 10:28 board-write by ly:orch: created T4 test-time-remeasure (task)
-
 ## R1 codex-web-hook-probe
 
 - 12-06 11:19 board-write by ly:orch: changed R1 codex-web-hook-probe: depends_on
@@ -154,7 +155,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:27 board-write by ly:orch: changed T21 python-plan-glyphs: released, status draft → none
 - 12-05 18:26 board-write by ly:orch: changed T21 python-plan-glyphs: depends_on
 - 12-05 18:26 board-write by ly:orch: changed T21 python-plan-glyphs: body, record_body_sha256; replaced the decision record of T21 python-plan-glyphs
-- 12-05 13:13 board-write by ly:orch: changed T21 python-plan-glyphs: status none → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
 
 ## T20 python-hub-docs
 
@@ -165,7 +165,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:25 board-write by ly:orch: changed T20 python-hub-docs: status none → draft
 - 12-05 18:27 board-write by ly:orch: changed T20 python-hub-docs: released, status draft → none
 - 12-05 18:26 board-write by ly:orch: changed T20 python-hub-docs: body, record_body_sha256; replaced the decision record of T20 python-hub-docs
-- 12-05 13:13 board-write by ly:orch: changed T20 python-hub-docs: status none → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
 
 ## T19 python-farm-deps
 
@@ -176,7 +175,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:25 board-write by ly:orch: changed T19 python-farm-deps: status none → draft
 - 12-05 18:27 board-write by ly:orch: changed T19 python-farm-deps: released, status draft → none
 - 12-05 18:26 board-write by ly:orch: changed T19 python-farm-deps: body, record_body_sha256; replaced the decision record of T19 python-farm-deps
-- 12-05 13:13 board-write by ly:orch: changed T19 python-farm-deps: status none → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
 
 ## T18 python-farm-toolchain
 
@@ -189,7 +187,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:27 board-write by ly:orch: changed T18 python-farm-toolchain: released, status draft → none
 - 12-05 18:26 board-write by ly:orch: changed T18 python-farm-toolchain: depends_on
 - 12-05 18:26 board-write by ly:orch: changed T18 python-farm-toolchain: body, record_body_sha256; replaced the decision record of T18 python-farm-toolchain
-- 12-05 13:13 board-write by ly:orch: changed T18 python-farm-toolchain: status none → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
 
 ## T17 python-red-first
 
@@ -204,7 +201,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:27 board-write by ly:orch: changed T17 python-red-first: released, status draft → none
 - 12-05 18:26 board-write by ly:orch: changed T17 python-red-first: depends_on
 - 12-05 18:26 board-write by ly:orch: changed T17 python-red-first: body, record_body_sha256; replaced the decision record of T17 python-red-first
-- 12-05 13:13 board-write by ly:orch: changed T17 python-red-first: status none → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
 
 ## E4 area-relay-daemo-ruling-737bd2
 
@@ -658,7 +654,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:32 board-write by ly:orch: changed P1 python: body
 - 12-05 16:33 board-write by ly:orch: changed P1 python: body
 - 12-05 14:39 board-write by ly:orch: changed P1 python: body
-- 12-05 13:16 board-write by ly:orch: changed P1 python: body, because operator 2026-12-05: python work stops until a language-as-config design exists
 
 ## configcli-board-set-flake
 
@@ -738,7 +733,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 17:24 settle by arbiter: decision add: No test seam: recreated-ticket removal in heldTickets, because The window between os.Stat and lock.TryAcquireReadLock in heldTickets cannot be driven from a test without adding a test-only hook to the gate slot's probe path, which this flake fix does not need. The removal is checked by identity and modification time, which the round-1 review and its verification read against the code (finding F3, Code-Review round 1).
 - 12-05 17:23 settle by ly:orch: decision add: No test seam, because Building a seam between a stat and a lock adds a test-only hook for one race; the operator prefers few broad tests over a seam per corner (2026-12-01), as for areacli-testarea-landing-flake.
 - 12-05 17:01 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:13 board-write by ly:orch: changed T23 gateslot-kwinplace-landing-flake: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
 
 ## area-access-probes
 
@@ -752,7 +746,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 17:42 landing by ly:DOBBY: full-knock-off: landed as 335cd71f25d8
 - 12-05 16:45 run-start by ly:DOBBY: started the run's first pass
 - 12-05 13:22 board-write by ly:orch: changed T12 full-knock-off: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
-- 12-05 13:13 board-write by ly:orch: changed T12 full-knock-off: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
 
 ## piecer-context-cap
 
@@ -812,7 +805,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 17:01 landing by ly:DOBBY: areacli-testarea-landing-flake: landed as 9f88558b2ba2
 - 12-05 16:34 settle by ly:orch: decision add: No test seam: the TestArea hangup race is a scheduling race inside the test, because The child dies of the pane's hangup only when it has not yet passed setsid(), which depends on scheduling; the writer reproduced it on base in local tier2 runs.
 - 12-05 16:18 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:13 board-write by ly:orch: changed T22 areacli-testarea-landing-flake: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
 
 ## F1 farm-wake-on-lan
 
@@ -856,8 +848,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:27 settle by ly:orch: hold lift
 - 12-05 14:27 board-write by ly:orch: changed T15 pytest-counter: status running · Weave · Weaver → none
 - 12-05 13:28 settle by ly:orch: hold: operator 2026-12-05 stopped the python project until the language-as-config design lands; this run had already started when its task went back to draft, because operator stopped P1 python work until language-as-config lands
-- 12-05 13:13 board-write by ly:orch: changed T15 pytest-counter: status running · Plan-Write → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
-- 12-05 13:11 run-start by ly:DOBBY: started the run's first pass
 
 ## report-landed-older-slugs-slow
 
@@ -873,7 +863,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 16:20 landing by ly:DOBBY: farm-rerun-void-skips-build: landed as 700ce25f2087
 - 12-05 15:12 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:13 board-write by ly:orch: changed T3 farm-rerun-void-skips-build: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
 
 ## farm-rootmode-uidmap-refused
 
@@ -922,7 +911,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 15:13 landing by ly:DOBBY: farm-build-store-timing: landed as c8858dca6c64
 - 12-05 14:52 settle by ly:orch: decision add: Four tier2 farm calls in two bench worktrees, and a tier0 test for the trim check, because Exact before and after commits keep later commits out of the timing; a test pins the trim claim beyond code reading.
 - 12-05 14:49 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:13 board-write by ly:orch: changed T13 farm-build-store-timing: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
 
 ## B1 finalize-halts-leftover-file
 
@@ -986,9 +974,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:28 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-05 13:28 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 13:28 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 settled: main's 3229d5a47 already carries the same account-dir-trials allowlist entries in both guard tests, so the split F1 offers has happened and keeping 677b97b22 on this branch lands nothing beyond main; removing it would turn the branch's guard tests red, since its base 07a2b723b lacks the entries. F2 and F3 are fixed in 27dd384e8; no BLOCKING finding, live gate green.
-- 12-05 13:15 settle by ly:orch: decision add: Build (B): one shared renderer for gate lines that join every target, because The entry's Idea names gate run output; (A) changes webster's plan card read rule, another package, and goes to a board note of its own (narrower reading at full autonomy).
-- 12-05 13:13 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:13 board-write by ly:orch: changed T2 gate-target-list-read-cost: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
 
 ## research-entry-who-runs-trials
 
@@ -1068,11 +1053,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:41 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 - 12-05 13:41 settle by arbiter: circling continue: Discussion-Bouncer round 1, because F10 settled by the arbiter decision 'pytest-counter is a running peer; neither run waits on the other' (D4 and D9 settle it). BLOCKING F1 and F2 are open in the ledger, fixed in the record by the round-1 fixer; round 2 re-reviews the amended record.
 - 12-05 13:41 settle by arbiter: decision add: pytest-counter is a running peer; neither run waits on the other, because D4 already settles that a test counter and results format are tier keys no row names, and pytest-counter's plan (cards 01 to 08) adds only tier-keyed counting and language-neutral farm results wire, so the two designs do not conflict and only their edits overlap in shared files, which the later landing's merge resolves. D9 says this run changes no other entry, so it neither holds nor re-orders the running peer; pytest-counter was released before the board entry's operator decision stopped further python work.
-- 12-05 13:16 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:16 board-write by ly:orch: changed T1 language-as-config: released, status draft → none, because operator chose option 1: release the language-as-config motif
-- 12-05 13:16 board-write by ly:orch: changed T1 language-as-config: recipe none → motif, because operator chose option 1: an open design across gate, farm, parsers and loom needs a Discussion
-- 12-05 13:16 board-write by ly:orch: changed T1 language-as-config: handle F3 → T1, kind note → task, status none → draft, because operator chose option 1: the language-as-config design runs as a motif
-- 12-05 13:16 board-write by ly:orch: created F3 language-as-config (note), because operator 2026-12-05: design languages as config before more python work
 
 ## window-spawns-on-active-desktop
 
@@ -1100,7 +1080,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:23 board-write by ly:orch: changed T5 webster-card-target-read-cost: profile none → light, because one stencil rule change: profile light
 - 12-05 13:23 board-write by ly:orch: changed T5 webster-card-target-read-cost: handle E3 → T5, kind note → task, status none → draft, because operator 2026-12-05: release E3
 - 12-05 13:23 board-write by ly:orch: changed E3 webster-card-target-read-cost: body, labels, title, because operator asked whether E3 is about webster, which the hub no longer uses: weaver holds the same rule, so the note now names weaver first
-- 12-05 13:15 board-write by ly:orch: created E3 webster-card-target-read-cost (note), because scope split at full autonomy: the darn agent of gate-target-list-read-cost raised (A), the plan card read rule, outside its entry; filed as its own note
 
 ## full-arbiter-rulings
 
@@ -1109,14 +1088,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## P2 autonomy
 
 - 12-05 13:22 board-write by ly:orch: created P2 autonomy (project), because operator 2026-12-05: group the root's autonomy work in one project
-
-## area-account-dir-trial
-
-- 12-05 13:12 landing by ly:DOBBY: area-account-dir-trial: landed as 07a2b723b047
-
-## python-scoper
-
-- 12-05 13:12 landing by ly:DOBBY: python-scoper: landed as 29a4921422ed
 
 ## Events with no entry
 
@@ -1167,5 +1138,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:32 board-write by operator: changed T12 full-knock-off: depends_on; changed T25 finalize-uncommitted-leftover: depends_on; removed T10 full-landing-rerun; removed T1 shellguard-rm-rf-vs-rm-r
 - 12-05 13:52 board-write by operator: changed T10 full-landing-rerun: depends_on; changed T11 full-piecer: depends_on; changed T25 finalize-uncommitted-leftover: depends_on; removed T9 full-tackler-arbiter
 - 12-05 13:28 board-write by operator: changed T9 full-tackler-arbiter: depends_on; removed T6 full-arbiter-rulings
-- 12-05 13:11 board-write by operator: changed T22 areacli-testarea-landing-flake: depends_on; changed T23 gateslot-kwinplace-landing-flake: depends_on; changed T3 farm-rerun-void-skips-build: depends_on; changed T15 pytest-counter: depends_on; removed T1 area-account-dir-trial; removed T14 python-scoper
 
