@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Runs overview shows the Weaver batches: cards, time and tokens** | [`overview-weave-batches`](design-overview-weave-batches.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 18m<br>18m | batten, weaver, webster |
+| T2 | **Runs overview shows the Weaver batches: cards, time and tokens** | [`overview-weave-batches`](design-overview-weave-batches.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 19m<br>19m | batten, weaver, webster |
 
 ## Research (2)
 

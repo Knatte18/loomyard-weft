@@ -1,6 +1,6 @@
 # Arbiter rulings stay on the run, never as board notes
 
-`arbiter-rulings-off-board` · Task · enhancement, arbiter, loom, shed, board
+`arbiter-rulings-off-board` · Task · enhancement, arbiter, loom, shed, board · starting · Worktree-Create
 
 Depends on: [`autonomy-core`](design-autonomy-core.md)
 
