@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:20:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:20:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 ts-gatecli
+
+- 12-06 15:20 board-write by ly:orch: changed T7 ts-gatecli: depends_on
+- 12-06 14:27 board-write by ly:orch: changed T7 ts-gatecli: body
+- 12-06 14:07 board-write by ly:orch: changed T7 ts-gatecli: released, status draft → none
+- 12-06 14:07 board-write by ly:orch: changed T7 ts-gatecli: depends_on
+- 12-06 14:06 board-write by ly:orch: created T7 ts-gatecli (task)
 
 ## T2 python-real-pytest
 
@@ -160,13 +168,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 13:47 run-start by ly:DOBBY: started the run's first pass
 - 12-06 13:47 board-write by ly:orch: changed T1 autonomy-module: released, status draft → none
 - 12-06 13:46 board-write by ly:orch: created T1 autonomy-module (task)
-
-## T7 ts-gatecli
-
-- 12-06 14:27 board-write by ly:orch: changed T7 ts-gatecli: body
-- 12-06 14:07 board-write by ly:orch: changed T7 ts-gatecli: released, status draft → none
-- 12-06 14:07 board-write by ly:orch: changed T7 ts-gatecli: depends_on
-- 12-06 14:06 board-write by ly:orch: created T7 ts-gatecli (task)
 
 ## farm-start-sends-build
 
