@@ -8,16 +8,32 @@ Depends on: [`python-farm-toolchain`](design-python-farm-toolchain.md)
 
 Filed from the Sketch `python-support`; rewritten against the language table (`language-as-config` D9, 2026-12-05).
 
-Takes: D7 whole, as a dependency kind `uv-lock` (new) declared in `internal/langtable`, registered on both farm sides and named in the python row's farm block in place of `none`:
-a TOML library in go.mod, the uv.lock reader of version 1, marker evaluation for Linux, the hub's architecture and the toolchain's CPython,
-registry dependencies reachable over true edges, the farm's flat wheel directory with one marker file per held name and version written after its wheels,
-`UV_FIND_LINKS` at that directory in a python run's settings, wheel fetch from the lock's URLs checked against sha256, the three-tag wheel filter,
-and the farm route keeping python tiers local naming a git source, an unsendable dependency, a lock version other than 1 or no readable uv.lock.
-`docs/python-hub.md` (new) is created with its gate.build section holding the build command D7 names, which the tier1 farm test runs; python-hub-docs writes the rest.
+Takes: D7 whole, as a dependency kind `uv-lock` (new) that the python row's farm block names in place of `none`.
 
-Delivers: A python hub's tiers run on the farm with its toolchain and wheels sent, offline, and stay on this machine with a named reason when the lock cannot be sent.
+- `uv-lock` joins `dependencyKindNames` in `internal/langtable/langtable.go`,
+  with its line in `docs/languages.md`'s kinds table.
+  It is registered in each farm registry:
+  its held-file layout in `dependencyLayouts` (`internal/farmwire/dependency.go`),
+  its uv.lock reader, wheel fetch and wheel filter in `hubDependencyKinds` (`internal/farmlisten/language.go`),
+  and its cache walker in `serverDependencyKinds` (`internal/farmserve/language.go`).
+- A TOML library in go.mod, the uv.lock reader of version 1,
+  and marker evaluation for Linux, the hub's architecture and the toolchain's CPython.
+- Registry dependencies reachable over true edges.
+- The farm's flat wheel directory, with one marker file per held name and version written after its wheels,
+  and `UV_FIND_LINKS` at that directory in the python row's `run_settings` through the `{root}` placeholder.
+- Wheel fetch from the lock's URLs checked against sha256, and the three-tag wheel filter.
+- `farmBar` (`internal/gatecli/farmroute.go`) keeps python tiers local, naming the reason,
+  for a git source, an unsendable dependency, a lock version other than 1 or no readable uv.lock.
+- `docs/python-hub.md` (new), created with its gate.build section holding the build command D7 names,
+  which the tier1 farm test runs.
+  The test's counts come from the JUnit file the farm returns.
 
-Exports: the `uv-lock` dependency kind, with its uv.lock reader and wheel filter in farmlisten, its held-file layout in farmwire and its cache walker in farmserve; the gate.build command line in `docs/python-hub.md`.
+Delivers: A python hub's tiers run on the farm with its toolchain and wheels sent, offline,
+and stay on this machine with a named reason when the lock cannot be sent.
+
+Exports: the `uv-lock` dependency kind, with its uv.lock reader and wheel filter in farmlisten,
+its held-file layout in farmwire and its cache walker in farmserve;
+the gate.build command line in `docs/python-hub.md`.
 
 The part changes these packages:
 
