@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## ts-gatecli
 
+- 12-06 18:28 settle by ly:orch: circling accept: Code-Bouncer round 2
 - 12-06 18:28 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 18:27 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-06 17:16 run-start by ly:DOBBY: started the run's first pass
