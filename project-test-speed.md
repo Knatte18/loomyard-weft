@@ -14,16 +14,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Fast tests for the farm integration tests of internal/gatecli**<br>• The farm integration tests dominate gatecli test time; share rigs, move decisions to farmcore, measure | [`ts-gatecli-farm`](design-ts-gatecli-farm.md) | darn · solid | starting · Worktree-Create | neve |  | 1m<br>1m | gate, farm, testkit |
+| T1 | **Fast tests for the farm integration tests of internal/gatecli**<br>• The farm integration tests dominate gatecli test time; share rigs, move decisions to farmcore, measure | [`ts-gatecli-farm`](design-ts-gatecli-farm.md) | darn · solid | Darn-Write | neve |  | 1m<br>1m | gate, farm, testkit |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Measure the test-speed gains again, before and after side by side**<br>• Paired before/after gate calls per P3 package with load recorded, to decide follow-ups | [`ts-remeasure`](design-ts-remeasure.md) | darn · research | T1 |  |  | 4h<br>1m | gate, testkit |
-
-## Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T2 | **Fast tests for the non-farm decisions of internal/gatecli**<br>• Second half of ts-gatecli: non-farm decisions to I/O-free tier0 rows, corrupt-token refusals back | [`ts-gatecli-nonfarm`](design-ts-gatecli-nonfarm.md) |  | 1h<br>1h | gate, testkit |

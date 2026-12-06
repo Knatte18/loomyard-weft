@@ -152,7 +152,6 @@
       ],
       "issues": [],
       "depends_on": [
-        "ts-gatecli-nonfarm",
         "ts-gatecli-farm"
       ],
       "isolated": false,
@@ -294,29 +293,6 @@
       "triage_skip": "triage agent 2026-12-06: waits for the pyt Python trial report, so not for now."
     },
     {
-      "id": 2467,
-      "handle": "T2",
-      "slug": "ts-gatecli-nonfarm",
-      "title": "Fast tests for the non-farm decisions of internal/gatecli",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "gate",
-        "testkit"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Second half of ts-gatecli: non-farm decisions to I/O-free tier0 rows, corrupt-token refusals back",
-      "body": "## What was seen\n\nThe `ts-gatecli` run moved only the farm decisions of `internal/gatecli` into I/O-free code (`internal/farmcore`).\nIts review left two findings open, accepted at the review's budget:\n\n- The non-farm integration files `scopes_integration_test.go`, `test_integration_test.go` and `detachfront_integration_test.go`\n  still drive their decisions through live hubs, so the package misses its targets of 20 s at tier1 and 30 s at tier2.\n- `TestFarmListenAuthenticatesTheFarm` no longer drives the two corrupt-token listen refusals, a truncated token and a non-hex one,\n  so no test reaches `runFarmListen`'s classification into `farmcore.TokenInvalid` and its refusal.\n\n## Work\n\n- Move the decisions those three files drive through live hubs into code that does no I/O, test them as tier0 rows,\n  and keep a few broad tests over a shared rig for what only a live rig shows.\n- Put back the corrupt-token loop in `TestFarmListenAuthenticatesTheFarm`: for `\"11\"` and a 64-character non-hex token,\n  write it to the token path and assert the \"holds no farm token\" refusal.\n- Measure on the final commit with `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./internal/gatecli -- -count=1 -v`,\n  two runs per tier, against the base.\n",
-      "status": "done",
-      "created": "2026-12-06T18:27:54Z",
-      "revised": "2026-12-06T18:27:54Z",
-      "released": "2026-12-06T18:27:59Z",
-      "profile": "solid",
-      "project": "test-speed"
-    },
-    {
       "id": 2468,
       "handle": "E2",
       "slug": "arbiter-rulings-ruling-58a2e6",
@@ -347,13 +323,11 @@
         "testkit"
       ],
       "issues": [],
-      "depends_on": [
-        "ts-gatecli-nonfarm"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "The farm integration tests dominate gatecli test time; share rigs, move decisions to farmcore, measure",
       "body": "## What was seen\n\nAfter `ts-gatecli` moved the farm decisions into `internal/farmcore` and `ts-gatecli-nonfarm` did the same for the rest,\n`internal/gatecli` still takes about 64-103 s at tier2, against targets of 20 s at tier1 and 30 s at tier2.\nThe farm integration tests (`farm*_integration_linux_test.go`) take most of that time:\nthey start live farms, build lym, and run real tier runs, the .NET and Python ones included.\n\n## Work\n\n- Find where the farm integration tests spend their time: per test, rig setup against the run itself.\n- Cut it: share one live farm and one built lym across the tests where the rig allows,\n  move any decision still asserted through a live farm into `farmcore` tier0 rows,\n  and keep only a few broad tests for what a live farm alone shows.\n- Measure on the final commit with `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./internal/gatecli -- -count=1 -v`,\n  two runs per tier, against the base, and give both in the change description.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-06T19:44:09Z",
       "revised": "2026-12-06T19:44:09Z",
       "released": "2026-12-06T19:44:11Z",

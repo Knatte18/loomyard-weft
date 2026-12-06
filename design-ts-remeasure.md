@@ -2,7 +2,7 @@
 
 `ts-remeasure` · Task · research, gate, testkit
 
-Depends on: [`ts-gatecli-nonfarm`](design-ts-gatecli-nonfarm.md), [`ts-gatecli-farm`](design-ts-gatecli-farm.md)
+Depends on: [`ts-gatecli-farm`](design-ts-gatecli-farm.md)
 
 ## Goal
 
