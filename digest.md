@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T18:58:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T18:58:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-executors
+
+- 12-06 18:58 run-start by ly:DOBBY: started the run's first pass
+- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: record_body_sha256; replaced the decision record of T5 autonomy-executors
+- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: depends_on
+- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: body
+- 12-06 15:35 board-write by ly:orch: changed T5 autonomy-executors: released, status draft → none
 
 ## arbiter-rulings-off-board
 
@@ -306,13 +314,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:27 board-write by ly:orch: changed T16 ts-scenario-splits: body
 - 12-06 14:07 board-write by ly:orch: changed T16 ts-scenario-splits: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: created T16 ts-scenario-splits (task)
-
-## T5 autonomy-executors
-
-- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: record_body_sha256; replaced the decision record of T5 autonomy-executors
-- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: depends_on
-- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: body
-- 12-06 15:35 board-write by ly:orch: changed T5 autonomy-executors: released, status draft → none
 
 ## ts-hubreconcile
 
