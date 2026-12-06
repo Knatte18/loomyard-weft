@@ -468,7 +468,7 @@
       "isolated": false,
       "brief": "TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain names planHoldWrite as unreachable.",
       "body": "The upkeep gate (`lym gate test --gate upkeep`, guard tier1) fails `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` in cmd/lym/testonlycode_linux_test.go:98:\n\n`internal/boardengine/ownerplan.go:261:6: internal/boardengine.planHoldWrite is reached by no main package of the module`\n\n`planHoldWrite` is in internal/boardengine/ownerplan.go. Its only production caller is `WriteHold` in internal/boardengine/holdwrite.go, which no main reaches either; the other callers are in ownerplan_test.go.\n\nRemove `planHoldWrite` (and `WriteHold` with it, if it stays uncalled) together with the tests that test only them, or give it its first caller.",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-06T15:50:03Z",
       "revised": "2026-12-06T15:50:03Z",
       "released": "2026-12-06T15:50:35Z",
