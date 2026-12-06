@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T13:18:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T13:18:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 test-time-remeasure
+## test-time-remeasure
 
+- 12-06 13:18 landing by ly:DOBBY: test-time-remeasure: landed as cbea167128db
 - 12-06 13:18 board-write by operator: removed T4 test-time-remeasure
 - 12-06 11:21 run-start by ly:DOBBY: started the run's first pass
 - 12-06 10:29 board-write by ly:orch: changed T4 test-time-remeasure: body

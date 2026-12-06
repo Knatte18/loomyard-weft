@@ -2044,3 +2044,4 @@
 {"time":"2026-12-06T13:09:51.735542219Z","id":"d9db1a1829ce079e","machine":"neve","actor":"operator","handle":"E3","slug":"python-gate-plan-ruling-cf51e3","kind":"board-write","what":"created E3 python-gate-plan-ruling-cf51e3 (note)","why":""}
 {"time":"2026-12-06T13:09:51.786253579Z","id":"92b2a20f88051e53","machine":"neve","actor":"arbiter","slug":"python-gate-plans","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-06T13:18:03.321786386Z","id":"64cffac3ce82fa76","machine":"neve","actor":"operator","handle":"T4","slug":"test-time-remeasure","kind":"board-write","what":"removed T4 test-time-remeasure","why":""}
+{"time":"2026-12-06T13:18:06.779022435Z","id":"1368b30ba69837c2","machine":"neve","actor":"ly:DOBBY","slug":"test-time-remeasure","kind":"landing","what":"test-time-remeasure: landed as cbea167128db","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
