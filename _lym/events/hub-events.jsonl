@@ -2233,3 +2233,4 @@
 {"time":"2026-12-06T15:35:02.575657355Z","id":"a29de0f07f31203a","machine":"neve","actor":"ly:orch","handle":"T4","slug":"autonomy-core","kind":"board-write","what":"changed T4 autonomy-core: released, status draft → none","why":""}
 {"time":"2026-12-06T15:35:03.939247759Z","id":"25f3a3e901328261","machine":"neve","actor":"ly:orch","handle":"T5","slug":"autonomy-executors","kind":"board-write","what":"changed T5 autonomy-executors: released, status draft → none","why":""}
 {"time":"2026-12-06T15:35:05.379482226Z","id":"bfc89fbb37c0e4dc","machine":"neve","actor":"ly:orch","handle":"T6","slug":"autonomy-answerer","kind":"board-write","what":"changed T6 autonomy-answerer: released, status draft → none","why":""}
+{"time":"2026-12-06T15:35:06.610069728Z","id":"03fe15f38725ced3","machine":"neve","actor":"ly:DOBBY","slug":"autonomy-core","kind":"run-start","what":"started the run's first pass","why":""}
