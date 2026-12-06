@@ -1,6 +1,6 @@
 # Autonomy module core: dispatch, run-post reroute, mail to the orch and reply relay
 
-`autonomy-core` · Task · feature, dobby, creel, orch, arbiter, burler, loom, webster, reed, docs, stencil · running · Dependency-Await
+`autonomy-core` · Task · feature, dobby, creel, orch, arbiter, burler, loom, webster, reed, docs, stencil · running · Weave · Weaver
 
 Decision record: [Sketch](decision-autonomy-core.md)
 
