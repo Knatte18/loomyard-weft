@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T16:36:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T16:36:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T8 tackler-strand-ends
 
+- 12-06 16:36 board-write by ly:orch: changed T8 tackler-strand-ends: released, status draft → none
 - 12-06 16:36 board-write by ly:orch: created T8 tackler-strand-ends (task)
 
 ## farm-ssh-config-owner
