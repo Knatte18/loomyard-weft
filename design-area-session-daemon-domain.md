@@ -1,6 +1,6 @@
 # A hub daemon a narrowed area session starts runs in that session's narrow domain
 
-`area-session-daemon-domain` · Task · enhancement, creel, farm, process · running · Code-Burler-Fix
+`area-session-daemon-domain` · Task · enhancement, creel, farm, process · running · Code-Bouncer
 
 ## Seen (area-session-folders, 2026-12-05)
 
