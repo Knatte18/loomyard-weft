@@ -2105,3 +2105,4 @@
 {"time":"2026-12-06T14:06:50.880827969Z","id":"5cfb0529fb2e240b","machine":"neve","actor":"ly:orch","handle":"T17","slug":"gate-call-fixed-cost","kind":"board-write","what":"created T17 gate-call-fixed-cost (task)","why":""}
 {"time":"2026-12-06T14:06:57.705987084Z","id":"f789bf27c3eec008","machine":"neve","actor":"ly:orch","handle":"T17","slug":"gate-call-fixed-cost","kind":"board-write","what":"changed T17 gate-call-fixed-cost: depends_on","why":""}
 {"time":"2026-12-06T14:07:00.00234809Z","id":"1a160c34b1e54868","machine":"neve","actor":"ly:orch","handle":"T7","slug":"ts-gatecli","kind":"board-write","what":"changed T7 ts-gatecli: depends_on","why":""}
+{"time":"2026-12-06T14:07:02.240672615Z","id":"7e66e9b437d0df6b","machine":"neve","actor":"ly:orch","handle":"T7","slug":"ts-gatecli","kind":"board-write","what":"changed T7 ts-gatecli: released, status draft → none","why":""}
