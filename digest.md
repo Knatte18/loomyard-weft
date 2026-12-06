@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T19:44:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T19:45:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-gatecli-farm
+
+- 12-06 19:45 run-start by ly:DOBBY: started the run's first pass
+- 12-06 19:44 board-write by ly:orch: changed T1 ts-gatecli-farm: released, status draft → none
+- 12-06 19:44 board-write by ly:orch: created T1 ts-gatecli-farm (task)
 
 ## T3 ts-remeasure
 
@@ -10,11 +16,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:23 board-write by ly:orch: changed T3 ts-remeasure: released, status draft → none
 - 12-06 15:23 board-write by ly:orch: changed T3 ts-remeasure: depends_on
 - 12-06 15:23 board-write by ly:orch: created T3 ts-remeasure (task)
-
-## T1 ts-gatecli-farm
-
-- 12-06 19:44 board-write by ly:orch: changed T1 ts-gatecli-farm: released, status draft → none
-- 12-06 19:44 board-write by ly:orch: created T1 ts-gatecli-farm (task)
 
 ## ts-gatecli-nonfarm
 
