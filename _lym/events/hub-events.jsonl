@@ -2396,3 +2396,4 @@
 {"time":"2026-12-06T18:28:14.968499521Z","id":"de10360773267d24","machine":"neve","actor":"ly:orch","slug":"ts-gatecli","kind":"settle","what":"circling accept: Code-Bouncer round 2","why":""}
 {"time":"2026-12-06T18:28:16.323786476Z","id":"8991345081fe0a4c","machine":"neve","actor":"ly:AUTONOMY","slug":"ts-gatecli","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-06T18:28:16.392903658Z","id":"ca62fd1a1e7c4685","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.autonomy changed in the local layer; its value is not recorded","why":""}
+{"time":"2026-12-06T18:28:18.878637625Z","id":"4a74eb71c826094e","machine":"neve","actor":"ly:orch","slug":"ts-gatecli","kind":"settle","what":"resume","why":""}
