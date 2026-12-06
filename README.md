@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 18:14 UTC; every age below is as of then.
+Rendered 2026-12-06 18:15 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -72,7 +72,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Area hub first boot: Claude onboarding and login get a way forward** | [`area-claude-first-boot`](design-area-claude-first-boot.md) | darn · solid | Darn-Write | neve | `B [2]` | 5m<br>5m | shuttle, claude, docs |
+| T8 | **Area hub first boot: Claude onboarding and login get a way forward** | [`area-claude-first-boot`](design-area-claude-first-boot.md) | darn · solid | Darn-Write | neve | `B [2]` | 6m<br>6m | shuttle, claude, docs |
 
 ### Research (1)
 
@@ -88,7 +88,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Writer prompt allows one gate test run, but a hub with no declared test tier runs nothing and the prompt gives no fallback** | [`darn-write-no-test-tier`](design-darn-write-no-test-tier.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 9m<br>8m | gate, stencil |
+| T4 | **Writer prompt allows one gate test run, but a hub with no declared test tier runs nothing and the prompt gives no fallback** | [`darn-write-no-test-tier`](design-darn-write-no-test-tier.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 10m<br>9m | gate, stencil |
 
 ### Research (2)
 
@@ -102,9 +102,3 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) |  | 6h<br>2h | gate, farm, quarry |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T2 | **Runs overview shows the Weaver batches: cards, time and tokens** | [`overview-weave-batches`](design-overview-weave-batches.md) |  | 32m<br>32m | batten, weaver, webster |
