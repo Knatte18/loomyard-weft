@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 13:48 UTC; every age below is as of then.
+Rendered 2026-12-06 13:49 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -44,9 +44,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **A hub daemon a narrowed area session starts runs in that session's narrow domain** | [`area-session-daemon-domain`](design-area-session-daemon-domain.md) | darn · solid | Darn-Write | neve | `B [2]` | 16h<br>1m | creel, farm, process |
+| T3 | **A hub daemon a narrowed area session starts runs in that session's narrow domain** | [`area-session-daemon-domain`](design-area-session-daemon-domain.md) | darn · solid | Darn-Write | neve | `B [2]` | 16h<br>2m | creel, farm, process |
 
-## [P0 Root: entries under no project](project-root.md) (7)
+## [P0 Root: entries under no project](project-root.md) (8)
 
 Owner `neve`
 
@@ -54,8 +54,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Full autonomy as a dobby-driven module that acts, spawns cold agents or mails the orch** | [`autonomy-module`](design-autonomy-module.md) | motif | Discussion-Write | neve |  | 1m<br>1m | dobby, orch, arbiter, creel |
-| T2 | **lym takes an account usage reading itself when admission needs a fresh one** | [`account-reading-self-taken`](design-account-reading-self-taken.md) | darn · solid | Darn-Write | neve | `B [2]` | 4h<br>1m | claude, shuttle |
+| T1 | **Full autonomy as a dobby-driven module that acts, spawns cold agents or mails the orch** | [`autonomy-module`](design-autonomy-module.md) | motif | Discussion-Write | neve | `B [2]` | 3m<br>3m | dobby, orch, arbiter, creel |
+| T2 | **lym takes an account usage reading itself when admission needs a fresh one** | [`account-reading-self-taken`](design-account-reading-self-taken.md) | darn · solid | Darn-Write | neve | `B [2]` | 4h<br>2m | claude, shuttle |
 
 ### Research (2)
 
@@ -68,11 +68,12 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Decision for python-gate-plans: Accept the gap: no recorded JUnit file covers junitNamesTest's class, parametrized-id and other-module matching in this task, since recording one needs a real pytest run that lym sessions refuse.** | [`python-gate-plan-ruling-cf51e3`](design-python-gate-plan-ruling-cf51e3.md) |  | 38m<br>38m |  |
-| E4 |  | **Decision for raddle-proposal-checks: Keep the cost_line escape in depends-missing (choice one). It lets the stencil's existing leave-the-edge-out allowance reach the check.** | [`raddle-proposal-ruling-56d48b`](design-raddle-proposal-ruling-56d48b.md) |  | 18m<br>18m |  |
+| E3 |  | **Decision for python-gate-plans: Accept the gap: no recorded JUnit file covers junitNamesTest's class, parametrized-id and other-module matching in this task, since recording one needs a real pytest run that lym sessions refuse.** | [`python-gate-plan-ruling-cf51e3`](design-python-gate-plan-ruling-cf51e3.md) |  | 39m<br>39m |  |
+| E4 |  | **Decision for raddle-proposal-checks: Keep the cost_line escape in depends-missing (choice one). It lets the stencil's existing leave-the-edge-out allowance reach the check.** | [`raddle-proposal-ruling-56d48b`](design-raddle-proposal-ruling-56d48b.md) |  | 20m<br>20m |  |
 
-### Features (1)
+### Features (2)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) | T5 |  | 2h<br>2h | gate, farm, quarry |
+| F2 |  | **Tier1 farm test for a python hub: uv-managed CPython, a local wheel index and JUnit counts** | [`python-farm-roundtrip-test`](design-python-farm-roundtrip-test.md) |  |  | 0m<br>0m | farm, gate |

@@ -267,6 +267,25 @@
       "created": "2026-12-06T13:46:22Z",
       "revised": "2026-12-06T13:46:22Z",
       "released": "2026-12-06T13:47:30Z"
+    },
+    {
+      "id": 2429,
+      "handle": "F2",
+      "slug": "python-farm-roundtrip-test",
+      "title": "Tier1 farm test for a python hub: uv-managed CPython, a local wheel index and JUnit counts",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "farm",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (python-farm, 2026-12-06)\n\n`python-farm` built the python farm language without its tier1 round-trip test.\nThat test runs a python hub`s shared_build tier on a test farm with a uv-managed CPython, the gate.build `docs/python-hub.md` documents and a lock of one small wheel, its counts from the returned JUnit file.\nIt needs a uv-managed CPython, pytest and its wheels served from a local index the test runs, and a Python run to check it; this machine has no uv-managed CPython and lym sessions refuse Python (`shuttle.deny_python`).\n\n## Idea\n\nBuild and check the test in a session where Python is allowed, on a machine with a uv-managed CPython.",
+      "created": "2026-12-06T13:49:24Z",
+      "revised": "2026-12-06T13:49:24Z"
     }
   ],
   "prime_owner": "neve",
