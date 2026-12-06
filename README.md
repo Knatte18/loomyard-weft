@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 17:06 UTC; every age below is as of then.
+Rendered 2026-12-06 17:07 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -58,17 +58,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **The answerer, level drops per item, and one orch prompt at every level** | [`autonomy-answerer`](design-autonomy-answerer.md)<br>[Sketch](decision-autonomy-answerer.md) | darn · solid | T5 |  |  | 1h<br>16m | dobby, shuttle, process, claude, codex, config, cwd, arbiter, docs, stencil, orch, heddle, pattern |
+| T6 | **The answerer, level drops per item, and one orch prompt at every level** | [`autonomy-answerer`](design-autonomy-answerer.md)<br>[Sketch](decision-autonomy-answerer.md) | darn · solid | T5 |  |  | 1h<br>17m | dobby, shuttle, process, claude, codex, config, cwd, arbiter, docs, stencil, orch, heddle, pattern |
 
 ## [P3 Fast tests: a fabricengine-style rewrite of the slowest packages and a cheaper gate call](project-test-speed.md) (2)
 
-[`test-speed`](design-test-speed.md) · Age 2h · Owner `neve`
+[`test-speed`](design-test-speed.md) · Age 3h · Owner `neve`
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Fast tests for internal/gatecli** | [`ts-gatecli`](design-ts-gatecli.md) | darn · solid | T2 |  |  | 2h<br>1h | gate, farm |
+| T7 | **Fast tests for internal/gatecli** | [`ts-gatecli`](design-ts-gatecli.md) | darn · solid | T2 |  |  | 3h<br>1h | gate, farm |
 
 ### Layer B (1)
 
@@ -84,7 +84,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Inside an area, read no Claude usage records of other hubs** | [`area-usage-other-hubs`](design-area-usage-other-hubs.md) | darn · light | Darn-Write | neve | `B [2]` | 1m<br>1m | shuttle, claude |
+| T8 | **Inside an area, read no Claude usage records of other hubs** | [`area-usage-other-hubs`](design-area-usage-other-hubs.md) | darn · light | Code-Bouncer | neve | `B [2]` | 2m<br>2m | shuttle, claude |
 
 ### Research (1)
 
@@ -100,7 +100,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Entry measuring the gate's own cost cannot take its after figures in-run** | [`gate-cost-post-landing-measure`](design-gate-cost-post-landing-measure.md) | darn · light | Darn-Write | neve |  | 0m<br>0m | gate, stencil |
+| T9 | **Entry measuring the gate's own cost cannot take its after figures in-run** | [`gate-cost-post-landing-measure`](design-gate-cost-post-landing-measure.md) | darn · light | Darn-Write | neve | `B [2]` | 2m<br>1m | gate, stencil |
 
 ### Research (2)
 
@@ -113,10 +113,10 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Decision for python-real-pytest: Accept the gap — the farm round-trip test lands unrun in its committed form, inside the orch's 4-run cap, with the summary's Verification section saying so; no fixer work.** | [`python-real-pyte-ruling-cfc173`](design-python-real-pyte-ruling-cfc173.md) |  | 1m<br>1m |  |
+| E1 |  | **Decision for python-real-pytest: Accept the gap — the farm round-trip test lands unrun in its committed form, inside the orch's 4-run cap, with the summary's Verification section saying so; no fixer work.** | [`python-real-pyte-ruling-cfc173`](design-python-real-pyte-ruling-cfc173.md) |  | 3m<br>3m |  |
 
 ### Features (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) |  | 5h<br>54m | gate, farm, quarry |
+| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) |  | 5h<br>55m | gate, farm, quarry |
