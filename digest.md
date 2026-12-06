@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:52:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:53:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-hubreconcile
+
+- 12-06 14:53 run-start by ly:DOBBY: started the run's first pass
+- 12-06 14:27 board-write by ly:orch: changed T14 ts-hubreconcile: body
+- 12-06 14:07 board-write by ly:orch: changed T14 ts-hubreconcile: released, status draft → none
+- 12-06 14:06 board-write by ly:orch: created T14 ts-hubreconcile (task)
 
 ## ts-beamcli
 
@@ -113,12 +120,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:27 board-write by ly:orch: changed T15 ts-configsync: body
 - 12-06 14:07 board-write by ly:orch: changed T15 ts-configsync: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: created T15 ts-configsync (task)
-
-## T14 ts-hubreconcile
-
-- 12-06 14:27 board-write by ly:orch: changed T14 ts-hubreconcile: body
-- 12-06 14:07 board-write by ly:orch: changed T14 ts-hubreconcile: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T14 ts-hubreconcile (task)
 
 ## T7 ts-gatecli
 
@@ -1062,7 +1063,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## farm-build-store-timing
 
 - 12-05 15:13 landing by ly:DOBBY: farm-build-store-timing: landed as c8858dca6c64
-- 12-05 14:52 settle by ly:orch: decision add: Four tier2 farm calls in two bench worktrees, and a tier0 test for the trim check, because Exact before and after commits keep later commits out of the timing; a test pins the trim claim beyond code reading.
 
 ## B1 finalize-halts-leftover-file
 
