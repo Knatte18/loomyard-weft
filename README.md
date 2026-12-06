@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-06 13:47 UTC; every age below is as of then.
+Rendered 2026-12-06 13:48 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -44,7 +44,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **A hub daemon a narrowed area session starts runs in that session's narrow domain** | [`area-session-daemon-domain`](design-area-session-daemon-domain.md) | darn · solid | Darn-Write | neve | `B [2]` | 16h<br>0m | creel, farm, process |
+| T3 | **A hub daemon a narrowed area session starts runs in that session's narrow domain** | [`area-session-daemon-domain`](design-area-session-daemon-domain.md) | darn · solid | Darn-Write | neve | `B [2]` | 16h<br>1m | creel, farm, process |
 
 ## [P0 Root: entries under no project](project-root.md) (7)
 
@@ -54,8 +54,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Full autonomy as a dobby-driven module that acts, spawns cold agents or mails the orch** | [`autonomy-module`](design-autonomy-module.md) | motif | starting · Worktree-Create | neve |  | 1m<br>1m | dobby, orch, arbiter, creel |
-| T2 | **lym takes an account usage reading itself when admission needs a fresh one** | [`account-reading-self-taken`](design-account-reading-self-taken.md) | darn · solid | Darn-Write | neve | `B [2]` | 4h<br>0m | claude, shuttle |
+| T1 | **Full autonomy as a dobby-driven module that acts, spawns cold agents or mails the orch** | [`autonomy-module`](design-autonomy-module.md) | motif | Discussion-Write | neve |  | 1m<br>1m | dobby, orch, arbiter, creel |
+| T2 | **lym takes an account usage reading itself when admission needs a fresh one** | [`account-reading-self-taken`](design-account-reading-self-taken.md) | darn · solid | Darn-Write | neve | `B [2]` | 4h<br>1m | claude, shuttle |
 
 ### Research (2)
 
