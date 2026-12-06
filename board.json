@@ -363,6 +363,23 @@
       "released": "2026-12-06T18:27:59Z",
       "profile": "solid",
       "project": "test-speed"
+    },
+    {
+      "id": 2468,
+      "handle": "E2",
+      "slug": "arbiter-rulings-ruling-58a2e6",
+      "title": "Decision for arbiter-rulings-off-board: The narrow reading stands. The operator decision's clause covers closed-scope calls only, so the parent's pre-record decisions, made before any decision record exists, keep their Decision-for board notes, and the code stays as it is.",
+      "kind": "note",
+      "labels": [
+        "enhancement"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "The arbiter of run arbiter-rulings-off-board ruled finding F12 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: The narrow reading stands. The operator decision's clause covers closed-scope calls only, so the parent's pre-record decisions, made before any decision record exists, keep their Decision-for board notes, and the code stays as it is.\n",
+      "created": "2026-12-06T18:41:32Z",
+      "revised": "2026-12-06T18:41:32Z"
     }
   ],
   "prime_owner": "neve",
