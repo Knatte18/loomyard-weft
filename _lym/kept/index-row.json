@@ -1,0 +1,16 @@
+{
+  "slug": "heddle-md-entry-once",
+  "handle": "T12",
+  "title": "HEDDLE.md shows an entry that reaches several files once, naming each file",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "1e6a8c045280e45ecea78030730aa85cf61b7749",
+  "landing_time": "2026-12-06T10:38:43Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
