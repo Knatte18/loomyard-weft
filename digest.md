@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T16:49:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T16:49:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 area-boot-on-lyt
+
+- 12-06 16:49 board-write by operator: removed T11 area-boot-on-lyt
+- 12-06 16:45 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-06 16:45 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-06 16:45 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the narrowing that grants no host Claude config directory. Inside a closed area claudeengine.accountLaunch exports every account's config directory under the hub, and docs/area-contract.md refuses a write grant on a file outside the hub that host programs read or run. The round has no open BLOCKING finding and no red live gate. Its fixer already committed F3 to F6, and F2 used the fallback its own fix allowed.
+- 12-06 16:10 run-start by ly:DOBBY: started the run's first pass
+- 12-06 16:10 board-write by ly:orch: changed T11 area-boot-on-lyt: released, status draft → none
+- 12-06 16:10 board-write by ly:orch: created T11 area-boot-on-lyt (task); merged B1 area-lym-s-from-host into area-boot-on-lyt
 
 ## T6 autonomy-answerer
 
@@ -13,15 +23,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 16:49 board-write by ly:orch: changed E2 autonomy-orch-prompt: handle T9 → E2, kind task → note
 - 12-06 15:35 board-write by ly:orch: changed T9 autonomy-orch-prompt: released, status draft → none
-
-## area-boot-on-lyt
-
-- 12-06 16:45 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 16:45 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 16:45 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the narrowing that grants no host Claude config directory. Inside a closed area claudeengine.accountLaunch exports every account's config directory under the hub, and docs/area-contract.md refuses a write grant on a file outside the hub that host programs read or run. The round has no open BLOCKING finding and no red live gate. Its fixer already committed F3 to F6, and F2 used the fallback its own fix allowed.
-- 12-06 16:10 run-start by ly:DOBBY: started the run's first pass
-- 12-06 16:10 board-write by ly:orch: changed T11 area-boot-on-lyt: released, status draft → none
-- 12-06 16:10 board-write by ly:orch: created T11 area-boot-on-lyt (task); merged B1 area-lym-s-from-host into area-boot-on-lyt
 
 ## E1 area-boot-on-lyt-ruling-d6c452
 
