@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T13:25:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T13:29:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## raddle-proposal-checks
+
+- 12-06 13:29 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the cost_line escape in depends-missing; it is how the stencil's existing allowance to leave an edge out (few lines that merge by hand, or the other task removes what the part builds on) stays reachable once the check refuses a missing edge, and the stencil already records a no-edge overlap in the part's cost_line. No fixer work; no BLOCKING finding; live gate green; F2-F7 fixed by the round's fixer.
+- 12-06 13:05 run-start by ly:DOBBY: started the run's first pass
+- 12-06 13:05 board-write by ly:orch: changed T1 raddle-proposal-checks: released, status draft → none
+- 12-06 13:05 board-write by ly:orch: created T1 raddle-proposal-checks (task)
 
 ## python-gate-plans
 
@@ -40,12 +47,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E3 python-gate-plan-ruling-cf51e3
 
 - 12-06 13:09 board-write by operator: created E3 python-gate-plan-ruling-cf51e3 (note)
-
-## raddle-proposal-checks
-
-- 12-06 13:05 run-start by ly:DOBBY: started the run's first pass
-- 12-06 13:05 board-write by ly:orch: changed T1 raddle-proposal-checks: released, status draft → none
-- 12-06 13:05 board-write by ly:orch: created T1 raddle-proposal-checks (task)
 
 ## area-contract-show
 
@@ -853,7 +854,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:28 run-start by ly:DOBBY: started the run's first pass
 - 12-05 14:27 settle by ly:orch: hold lift
 - 12-05 14:27 board-write by ly:orch: changed T15 pytest-counter: status running · Weave · Weaver → none
-- 12-05 13:28 settle by ly:orch: hold: operator 2026-12-05 stopped the python project until the language-as-config design lands; this run had already started when its task went back to draft, because operator stopped P1 python work until language-as-config lands
 
 ## report-landed-older-slugs-slow
 
@@ -977,9 +977,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:41 settle by ly:orch: resume
 - 12-05 13:51 knock-off by ly:DOBBY: severe halt gate-target-list-read-cost Finalize/20261205T133000.383014017Z-2: blocked at Finalize with settle: orch for 20 minutes; nothing settled it since its chase fell due at 2026-12-05T13:40:51Z; way forward: reply here with how to settle it
 - 12-05 13:30 settle by tackler: driver spawn at blocked of Finalize: tackler spawned, to attempt-1
-- 12-05 13:28 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-05 13:28 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-05 13:28 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 settled: main's 3229d5a47 already carries the same account-dir-trials allowlist entries in both guard tests, so the split F1 offers has happened and keeping 677b97b22 on this branch lands nothing beyond main; removing it would turn the branch's guard tests red, since its base 07a2b723b lacks the entries. F2 and F3 are fixed in 27dd384e8; no BLOCKING finding, live gate green.
 
 ## research-entry-who-runs-trials
 
@@ -1069,16 +1066,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## full-tackler-arbiter
 
 - 12-05 13:52 landing by ly:DOBBY: full-tackler-arbiter: landed as 56a9546b350a
-- 12-05 13:27 run-start by ly:DOBBY: started the run's first pass
 
 ## webster-card-target-read-cost
 
 - 12-05 13:37 landing by ly:DOBBY: webster-card-target-read-cost: landed as 9bad28ceb9b7
 - 12-05 13:37 board-write by operator: removed T5 webster-card-target-read-cost
-
-## full-arbiter-rulings
-
-- 12-05 13:28 landing by ly:DOBBY: full-arbiter-rulings: landed as 3229d5a47bd5
 
 ## Events with no entry
 
@@ -1129,5 +1121,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:49 board-write by operator: changed T22 areacli-testarea-landing-flake: depends_on; changed T23 gateslot-kwinplace-landing-flake: depends_on; changed T13 farm-build-store-timing: depends_on; changed T3 farm-rerun-void-skips-build: depends_on; changed T24 gate-test-refuses-without-tier0: depends_on; changed T5 language-table-gate: depends_on; removed T2 gate-target-list-read-cost
 - 12-05 14:32 board-write by operator: changed T12 full-knock-off: depends_on; changed T25 finalize-uncommitted-leftover: depends_on; removed T10 full-landing-rerun; removed T1 shellguard-rm-rf-vs-rm-r
 - 12-05 13:52 board-write by operator: changed T10 full-landing-rerun: depends_on; changed T11 full-piecer: depends_on; changed T25 finalize-uncommitted-leftover: depends_on; removed T9 full-tackler-arbiter
-- 12-05 13:28 board-write by operator: changed T9 full-tackler-arbiter: depends_on; removed T6 full-arbiter-rulings
 
