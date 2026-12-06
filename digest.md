@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:50:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:50:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E1 ts-loomcli-ruling-aea04b
+
+- 12-06 15:50 board-write by ly:orch: removed E1 ts-loomcli-ruling-aea04b
+- 12-06 15:21 board-write by operator: created E1 ts-loomcli-ruling-aea04b (note)
 
 ## ts-loomcli
 
@@ -143,10 +148,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:23 board-write by ly:orch: changed T3 ts-remeasure: released, status draft → none
 - 12-06 15:23 board-write by ly:orch: changed T3 ts-remeasure: depends_on
 - 12-06 15:23 board-write by ly:orch: created T3 ts-remeasure (task)
-
-## E1 ts-loomcli-ruling-aea04b
-
-- 12-06 15:21 board-write by operator: created E1 ts-loomcli-ruling-aea04b (note)
 
 ## T18 farm-ssh-config-owner
 
