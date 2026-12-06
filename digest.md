@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T18:28:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T18:34:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-gatecli-nonfarm
+
+- 12-06 18:34 run-start by ly:DOBBY: started the run's first pass
+- 12-06 18:27 board-write by ly:orch: changed T2 ts-gatecli-nonfarm: released, status draft → none
+- 12-06 18:27 board-write by ly:orch: created T2 ts-gatecli-nonfarm (task)
 
 ## ts-gatecli
 
@@ -17,11 +23,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:07 board-write by ly:orch: changed T7 ts-gatecli: released, status draft → none
 - 12-06 14:07 board-write by ly:orch: changed T7 ts-gatecli: depends_on
 - 12-06 14:06 board-write by ly:orch: created T7 ts-gatecli (task)
-
-## T2 ts-gatecli-nonfarm
-
-- 12-06 18:27 board-write by ly:orch: changed T2 ts-gatecli-nonfarm: released, status draft → none
-- 12-06 18:27 board-write by ly:orch: created T2 ts-gatecli-nonfarm (task)
 
 ## T3 ts-remeasure
 
@@ -639,7 +640,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 20:10 board-write by operator: changed T18 python-farm-toolchain: parked
 - 12-05 19:29 board-write by operator: changed T18 python-farm-toolchain: parked
 - 12-05 19:25 board-write by ly:orch: changed T18 python-farm-toolchain: status none → draft
-- 12-05 18:32 board-write by ly:orch: changed T18 python-farm-toolchain: depends_on
 
 ## T17 python-red-first
 
@@ -764,10 +764,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 21:09 run-start by ly:DOBBY: started the run's first pass
 - 12-05 20:28 board-write by ly:orch: changed T7 orch-restart-reread-owed: body
 - 12-05 19:51 board-write by ly:orch: changed T7 orch-restart-reread-owed: depends_on
-- 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: released, status draft → none
-- 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: profile none → light
-- 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: depends_on, handle B3 → T7, kind note → task, status none → draft
-- 12-05 18:32 board-write by ly:orch: created B3 orch-restart-reread-owed (note)
 
 ## E4 area-session-fol-ruling-0648bf
 
@@ -782,10 +778,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 09:07 landing by ly:DOBBY: farm-dotnet-shm-skip: landed as 60e98a509eb0
 - 12-05 21:09 run-start by ly:DOBBY: started the run's first pass
 - 12-05 19:51 board-write by ly:orch: changed T4 farm-dotnet-shm-skip: depends_on
-- 12-05 18:32 board-write by ly:orch: changed T4 farm-dotnet-shm-skip: released, status draft → none
-- 12-05 18:32 board-write by ly:orch: changed T4 farm-dotnet-shm-skip: profile none → light
-- 12-05 18:32 board-write by ly:orch: changed T4 farm-dotnet-shm-skip: depends_on, handle B2 → T4, kind note → task, status none → draft
-- 12-05 18:32 board-write by ly:orch: created B2 farm-dotnet-shm-skip (note)
 
 ## gate-pass-reuse
 
@@ -975,8 +967,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 19:50 landing by ly:DOBBY: triage-agent-dobby: landed as bca1e64bf34a
 - 12-05 18:57 run-start by ly:DOBBY: started the run's first pass
-- 12-05 18:28 board-write by ly:orch: changed T6 triage-agent-dobby: released, status draft → none
-- 12-05 18:28 board-write by ly:orch: changed T6 triage-agent-dobby: depends_on
 
 ## E5 language-table-p-ruling-ec18bf
 
@@ -1041,38 +1031,16 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## triage-strand-guard
 
 - 12-05 18:57 landing by ly:DOBBY: triage-strand-guard: landed as 45541eb6a845
-- 12-05 18:28 run-start by ly:DOBBY: started the run's first pass
-- 12-05 18:28 board-write by ly:orch: changed T5 triage-strand-guard: released, status draft → none
 
 ## tmuxrec-session-ends-flake
 
 - 12-05 18:42 landing by ly:DOBBY: tmuxrec-session-ends-flake: landed as 37e8864aa524
 - 12-05 18:42 board-write by operator: removed T3 tmuxrec-session-ends-flake
 - 12-05 18:34 settle by ly:orch: decision add: No test seam: the race lives in the test scenario's own poll, because The bug is in the test file itself, so a red-first run on the base would run the fixed scenario and pass; showing the race needs real tmux timing, and a hand-made recording would be a rebuilt stand-in.
-- 12-05 18:32 run-start by ly:DOBBY: started the run's first pass
-- 12-05 18:32 board-write by ly:orch: changed T3 tmuxrec-session-ends-flake: released, status draft → none
-- 12-05 18:32 board-write by ly:orch: changed T3 tmuxrec-session-ends-flake: profile none → light
-- 12-05 18:32 board-write by ly:orch: changed T3 tmuxrec-session-ends-flake: handle B1 → T3, kind note → task, status none → draft
-- 12-05 18:32 board-write by ly:orch: created B1 tmuxrec-session-ends-flake (note)
 
 ## spawn-fits-window
 
 - 12-05 18:37 landing by ly:DOBBY: spawn-fits-window: landed as f37ab6ea3188
-
-## P1 python
-
-- 12-05 18:32 board-write by ly:orch: changed P1 python: body
-
-## configcli-board-set-flake
-
-- 12-05 18:31 landing by ly:DOBBY: configcli-board-set-flake: landed as 396fd1e3e54e
-- 12-05 18:31 board-write by operator: removed T3 configcli-board-set-flake
-
-## full-triage-agent
-
-- 12-05 18:29 landing by ly:DOBBY: full-triage-agent: landed, commit unknown
-- 12-05 18:29 board-write by operator: removed T4 full-triage-agent
-- 12-05 18:28 board-write by operator: changed T4 full-triage-agent: status running · Raddle-File → done
 
 ## Events with no entry
 
@@ -1128,5 +1096,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:04 board-write by operator: changed T27 language-table-plan: depends_on; changed T15 farm-ssh-without-root: depends_on; changed T2 farmserve-update-grant-flake: depends_on; removed T26 language-table-farm
 - 12-05 18:57 board-write by operator: changed T6 triage-agent-dobby: depends_on; removed T5 triage-strand-guard
 - 12-05 18:37 board-write by operator: changed T6 triage-agent-dobby: depends_on; removed T11 spawn-fits-window
-- 12-05 18:28 board-write by operator: changed T1 orch-role-render-active: depends_on; created T5 triage-strand-guard (task); created T6 triage-agent-dobby (task)
 
