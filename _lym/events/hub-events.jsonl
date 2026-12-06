@@ -2360,3 +2360,4 @@
 {"time":"2026-12-06T17:42:20.945944744Z","id":"91ac8ceb7ed1e272","machine":"neve","actor":"ly:orch","handle":"T2","slug":"overview-weave-batches","kind":"board-write","what":"changed T2 overview-weave-batches: released, status draft → none","why":""}
 {"time":"2026-12-06T17:42:21.619345188Z","id":"e9e5f0e65d3d4d17","machine":"neve","actor":"ly:DOBBY","slug":"overview-weave-batches","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-06T17:43:56.662850683Z","id":"0f68b9ac4dbf99b5","machine":"neve","actor":"ly:orch","slug":"overview-weave-batches","kind":"settle","what":"decision add: Webster runs get the same overview","why":"Operator, 2026-12-06, in chat."}
+{"time":"2026-12-06T18:01:20.1672523Z","id":"58b836f8b9a9d87e","machine":"neve","actor":"ly:DOBBY","slug":"arbiter-rulings-off-board","kind":"run-start","what":"started the run's first pass","why":""}

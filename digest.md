@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T17:43:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T18:01:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## arbiter-rulings-off-board
+
+- 12-06 18:01 run-start by ly:DOBBY: started the run's first pass
+- 12-06 15:45 board-write by ly:orch: changed T1 arbiter-rulings-off-board: released, status draft → none
+- 12-06 15:45 board-write by ly:orch: changed T1 arbiter-rulings-off-board: depends_on
+- 12-06 15:45 board-write by ly:orch: created T1 arbiter-rulings-off-board (task)
 
 ## overview-weave-batches
 
@@ -253,12 +260,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: depends_on
 - 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: body
 - 12-06 15:35 board-write by ly:orch: changed T5 autonomy-executors: released, status draft → none
-
-## T1 arbiter-rulings-off-board
-
-- 12-06 15:45 board-write by ly:orch: changed T1 arbiter-rulings-off-board: released, status draft → none
-- 12-06 15:45 board-write by ly:orch: changed T1 arbiter-rulings-off-board: depends_on
-- 12-06 15:45 board-write by ly:orch: created T1 arbiter-rulings-off-board (task)
 
 ## ts-hubreconcile
 
@@ -896,8 +897,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 20:17 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 20:16 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F6 (decision): accept the reached role size as the board entry's own per-task pointer rule makes it; the half-the-bytes figure is an aim, and further cuts go to a new task. F6 leaves no fixer work. Continue because the round's BLOCKING F1, F2 and gating design F3, F4, F5 were fixed in commits after the review and need a fresh round to verify them; an accept now would be held over the open BLOCKING ledger entries.
 - 12-05 19:49 run-start by ly:DOBBY: started the run's first pass
-- 12-05 17:50 board-write by ly:orch: changed T1 orch-role-render-active: released, status draft → none, because operator said yes to the role trim note; full autonomy releases it
-- 12-05 17:50 board-write by ly:orch: created T1 orch-role-render-active (task), because operator asked 2026-12-05 for a role rendered from what is active; darn solid, waits on running orch tasks
 
 ## readme-shows-parked
 
@@ -976,7 +975,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 19:34 board-write by ly:orch: changed P7 closed-area: body
 - 12-05 18:04 board-write by ly:orch: changed P7 closed-area: body, because operator 2026-12-05: with or without an area per hub, the choice easy and its build open, in time all of lym inside Landlock
-- 12-05 17:59 board-write by ly:orch: changed P7 closed-area: body, because board tidy 20261205T175408Z: area-access-probes landed; body no longer words it as the run to come
 
 ## farmserve-update-grant-flake
 
@@ -984,7 +982,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:13 settle by ly:orch: decision add: No test seam: both flakes are races in the tests themselves, because Both tests pass on the merge base as a flake does, so the red-first gate cannot see them fail there on demand; there is no production defect to pin.
 - 12-05 19:04 run-start by ly:DOBBY: started the run's first pass
 - 12-05 19:03 run-start by ly:DOBBY: started the run's first pass
-- 12-05 17:59 board-write by ly:orch: changed T2 farmserve-update-grant-flake: body, because board tidy 20261205T175408Z: a second farmserve landing-gate flake folded in
 
 ## F6 area-web-per-role
 
@@ -1043,7 +1040,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## spawn-fits-window
 
 - 12-05 18:37 landing by ly:DOBBY: spawn-fits-window: landed as f37ab6ea3188
-- 12-05 17:57 run-start by ly:DOBBY: started the run's first pass
 
 ## P1 python
 
@@ -1056,7 +1052,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:25 settle by ly:orch: decision add: No bug fixed: overtaken by bbfccc5a6, no code or test change, because Under the close-as-overtaken call the diff changes no code.
 - 12-05 18:24 settle by ly:orch: decision add: Close as overtaken by bbfccc5a6, because Every archived failure is the digest.md assertion that landed work already fixed; the cause is the digest header's per-second time, not a race, so nothing is left to change.
 - 12-05 18:21 run-start by ly:DOBBY: started the run's first pass
-- 12-05 17:59 board-write by ly:orch: changed T3 configcli-board-set-flake: body, because board tidy 20261205T175408Z: the fabric --set case of the same test folded in
 
 ## full-triage-agent
 
@@ -1076,7 +1071,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:01 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 - 12-05 18:01 settle by arbiter: circling continue: Discussion-Bouncer round 1, because F6 settled by an arbiter decision from the board entry's dated operator decision (orch keeps depends_on; the agent releases only a task the depends_on rule leaves empty). F1 and F2 are BLOCKING and open in the ledger, fixed by the round-1 fixer but not yet re-reviewed, so an accept is held at full; round 2 re-reviews the fixes and the record's alignment with the decision.
 - 12-05 18:01 settle by arbiter: decision add: The orch keeps depends_on; the triage agent releases only a task that needs none, because The entry's dated operator decision names overlap and depends_on as the orch's, so the agent setting them under the orch's later override contradicts it; the Idea, which is not an operator decision but is the entry's design, has the agent release. Releasing only tasks the depends_on rule leaves empty keeps both: the agent makes no depends_on call, the orch's existing pass releases every draft task with its depends_on, and a line of independent notes still settles without waking the orch. This narrows D4 and widens nothing.
-- 12-05 18:01 settle by ly:orch: decision add: The triage agent leaves its tasks draft; the orch sets depends_on and releases; A create write refuses a removed note carrying outsider_text, because The entry's operator decisions (2026-12-05) keep overlap and depends_on with the orch, and F1 shows the board drafts a task made from a note even when the same write sets a null status, so the agent cannot release without a board change. Path (c) needs no board change and is the narrower reading at full autonomy.; Store.MergeTasks carries a removed entry's outsider_text onto the kept entry, so checking the kept note alone lets an outsider-marked task through. The fix keeps the guard whole within the entry's scope.
 
 ## language-table-gate
 
@@ -1086,26 +1080,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 18:07 landing by ly:DOBBY: termwindow-attachline-flake: landed as a61fd6f3aa52
 - 12-05 18:07 board-write by operator: removed T4 termwindow-attachline-flake
-- 12-05 18:01 settle by ly:orch: decision add: No test seam: the ETXTBSY race needs a concurrent fork during the stub write, because The flake is ETXTBSY: a sibling subtest's fork inherits the open write and the stub's exec fails with status 126 (gate logs 20261205T172758Z-tier2-1858383 and 20261205T174808Z-tier2-2266752). It needs another goroutine forking during the write, so no test fails deterministically on the merge base.
-- 12-05 17:59 run-start by ly:DOBBY: started the run's first pass
-- 12-05 17:59 board-write by ly:orch: changed T4 termwindow-attachline-flake: released, status draft → none, because full autonomy: a bug task built alone, no running termwindow task
-- 12-05 17:59 board-write by ly:orch: created T4 termwindow-attachline-flake (task), because board tidy 20261205T175408Z: landing-gate flake, full autonomy files and releases it
-
-## orch-resume-skips-role-inject
-
-- 12-05 17:57 landing by ly:DOBBY: orch-resume-skips-role-inject: landed as 0312ee037d08
-
-## slack-action-lines-only
-
-- 12-05 17:54 landing by ly:DOBBY: slack-action-lines-only: landed as 8a28b6c4bb13
-
-## gateslot-kwinplace-landing-flake
-
-- 12-05 17:46 landing by ly:DOBBY: gateslot-kwinplace-landing-flake: landed as 4c73905ac412
-
-## area-access-probes
-
-- 12-05 17:44 landing by ly:DOBBY: area-access-probes: landed as bbfccc5a610b
 
 ## Events with no entry
 
@@ -1158,6 +1132,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:37 board-write by operator: changed T6 triage-agent-dobby: depends_on; removed T11 spawn-fits-window
 - 12-05 18:28 board-write by operator: changed T1 orch-role-render-active: depends_on; created T5 triage-strand-guard (task); created T6 triage-agent-dobby (task)
 - 12-05 18:22 board-write by operator: changed T26 language-table-farm: depends_on; changed T15 farm-ssh-without-root: depends_on; changed T3 configcli-board-set-flake: depends_on; removed T5 language-table-gate
-- 12-05 17:57 board-write by operator: changed T11 spawn-fits-window: depends_on; changed T1 orch-role-render-active: depends_on; removed T14 orch-resume-skips-role-inject
-- 12-05 17:54 board-write by operator: changed T1 orch-role-render-active: depends_on; removed T4 slack-action-lines-only
 
