@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T11:39:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T11:40:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## raddle-stencil-tune
+
+- 12-06 11:40 run-start by ly:DOBBY: started the run's first pass
+- 12-06 11:34 board-write by ly:orch: changed T9 raddle-stencil-tune: body
+- 12-06 11:33 board-write by ly:orch: changed T9 raddle-stencil-tune: released, status draft → none
+- 12-06 11:33 board-write by ly:orch: changed T9 raddle-stencil-tune: body, labels, profile light → research, run_settings
+- 12-05 21:21 board-write by ly:orch: renamed raddle-review-seat to raddle-stencil-tune
 
 ## area-web-hook-log
 
@@ -30,13 +38,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 17:07 board-write by ly:orch: changed F7 area-contract-show: triage_skip, because triage line #6049: closed-area design notes stay notes
 - 12-05 16:46 board-write by ly:orch: created F7 area-contract-show (note)
 - 12-05 16:38 board-write by ly:orch: created F3 area-contract-show (note)
-
-## T9 raddle-stencil-tune
-
-- 12-06 11:34 board-write by ly:orch: changed T9 raddle-stencil-tune: body
-- 12-06 11:33 board-write by ly:orch: changed T9 raddle-stencil-tune: released, status draft → none
-- 12-06 11:33 board-write by ly:orch: changed T9 raddle-stencil-tune: body, labels, profile light → research, run_settings
-- 12-05 21:21 board-write by ly:orch: renamed raddle-review-seat to raddle-stencil-tune
 
 ## area-session-fol-ruling-36c58f
 
@@ -1171,7 +1172,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 12:01 landing by ly:DOBBY: budget-finding-farm-draining: landed as 6d49b7196dbe
 - 12-05 11:40 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-05 11:40 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-05 11:40 settle by ly:budget-finding-farm-draining:arbiter: circling continue: Code-Bouncer round 1, because The board entry says never to let an unconfirmed farm time stand as a budget finding, so a re-run voided after a farm refusal must give a budget notice, not a finding.
 
 ## full-autonomy-real-rules
 
