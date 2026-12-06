@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:18:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:20:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## python-farm
@@ -1053,10 +1053,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 15:32 landing by ly:DOBBY: area-host-exits: landed as 9f648015668c
 
-## gate-test-refuses-without-tier0
-
-- 12-05 15:19 landing by ly:DOBBY: gate-test-refuses-without-tier0: landed as 22651190087e
-
 ## Events with no entry
 
 - 12-06 15:17 board-write by operator: changed F1 typescript-support: depends_on; changed F2 python-farm-roundtrip-test: depends_on; changed T17 gate-call-fixed-cost: depends_on; removed T5 python-farm; removed T10 ts-battencli
@@ -1106,5 +1102,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:27 board-write by operator: changed T17 python-red-first: depends_on; changed T5 language-table-gate: depends_on; changed T9 notebook-strip-outputs: depends_on; removed T15 pytest-counter; removed T1 report-landed-older-slugs-slow
 - 12-05 16:19 board-write by operator: changed T22 areacli-testarea-landing-flake: depends_on; changed T23 gateslot-kwinplace-landing-flake: depends_on; removed T2 farm-rootmode-uidmap-refused; removed T3 farm-rerun-void-skips-build
 - 12-05 15:32 board-write by operator: changed T12 full-knock-off: depends_on; removed T16 area-host-exits
-- 12-05 15:19 board-write by operator: changed T5 language-table-gate: depends_on; removed T24 gate-test-refuses-without-tier0
 
