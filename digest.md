@@ -3,17 +3,18 @@
 The important events of the 24 hours up to 2026-12-06T13:29:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E4 raddle-proposal-ruling-56d48b
-
-- 12-06 13:29 board-write by operator: created E4 raddle-proposal-ruling-56d48b (note)
-
 ## raddle-proposal-checks
 
+- 12-06 13:29 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 13:29 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 13:29 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the cost_line escape in depends-missing; it is how the stencil's existing allowance to leave an edge out (few lines that merge by hand, or the other task removes what the part builds on) stays reachable once the check refuses a missing edge, and the stencil already records a no-edge overlap in the part's cost_line. No fixer work; no BLOCKING finding; live gate green; F2-F7 fixed by the round's fixer.
 - 12-06 13:05 run-start by ly:DOBBY: started the run's first pass
 - 12-06 13:05 board-write by ly:orch: changed T1 raddle-proposal-checks: released, status draft → none
 - 12-06 13:05 board-write by ly:orch: created T1 raddle-proposal-checks (task)
+
+## E4 raddle-proposal-ruling-56d48b
+
+- 12-06 13:29 board-write by operator: created E4 raddle-proposal-ruling-56d48b (note)
 
 ## E4 python-gate-plan-ruling-eeb86c
 

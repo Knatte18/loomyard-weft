@@ -2056,3 +2056,4 @@
 {"time":"2026-12-06T13:29:16.659590935Z","id":"fd7e1da6ba2b7f89","machine":"neve","actor":"ly:orch","handle":"E4","slug":"python-gate-plan-ruling-eeb86c","kind":"board-write","what":"removed E4 python-gate-plan-ruling-eeb86c","why":""}
 {"time":"2026-12-06T13:29:20.424666986Z","id":"81a107395f65292b","machine":"neve","actor":"arbiter","slug":"raddle-proposal-checks","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-06T13:29:20.497287625Z","id":"46063b6e84c4cec7","machine":"neve","actor":"operator","handle":"E4","slug":"raddle-proposal-ruling-56d48b","kind":"board-write","what":"created E4 raddle-proposal-ruling-56d48b (note)","why":""}
+{"time":"2026-12-06T13:29:20.549175455Z","id":"d3757671ff080ea6","machine":"neve","actor":"arbiter","slug":"raddle-proposal-checks","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
