@@ -1,20 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T19:46:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T19:47:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-gatecli-farm
+
+- 12-06 19:47 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6383 to ly:ts-gatecli-farm:darn, because the orch answered the forward of the question
+- 12-06 19:46 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-06 19:45 run-start by ly:DOBBY: started the run's first pass
+- 12-06 19:44 board-write by ly:orch: changed T1 ts-gatecli-farm: released, status draft → none
+- 12-06 19:44 board-write by ly:orch: created T1 ts-gatecli-farm (task)
 
 ## E2 arbiter-rulings-ruling-58a2e6
 
 - 12-06 19:46 board-write by ly:orch: removed E2 arbiter-rulings-ruling-58a2e6
 - 12-06 19:06 board-write by ly:triage: changed E2 arbiter-rulings-ruling-58a2e6: triage_skip, because E2 is a ruling record stating the code stays; triage skip rule for a note not for now.
 - 12-06 18:41 board-write by operator: created E2 arbiter-rulings-ruling-58a2e6 (note)
-
-## ts-gatecli-farm
-
-- 12-06 19:46 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-06 19:45 run-start by ly:DOBBY: started the run's first pass
-- 12-06 19:44 board-write by ly:orch: changed T1 ts-gatecli-farm: released, status draft → none
-- 12-06 19:44 board-write by ly:orch: created T1 ts-gatecli-farm (task)
 
 ## ts-gatecli-nonfarm
 
