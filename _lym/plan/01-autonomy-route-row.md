@@ -1,7 +1,7 @@
 # Card 1 — autonomy-route-row
 
 **Create:**
-- `plan:internal/stopclass#ActionAutonomyRoute` -> `const ActionAutonomyRoute Action = "autonomy-route"`
+- `internal/stopclass#ActionAutonomyRoute`
 
 **Edit:**
 - `internal/stopclass#actionOrder`

@@ -9,7 +9,7 @@
 - `internal/orchroute/doc.go`
 
 **Uses:**
-- `plan:internal/stopclass#ActionAutonomyRoute`
+- `internal/stopclass#ActionAutonomyRoute`
 - `plan:internal/autonomyengine#Sender`
 - `plan:internal/autonomyengine#PathsAt`
 - `plan:internal/autonomyengine#ReadTick`

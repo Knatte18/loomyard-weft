@@ -1,0 +1,17 @@
+status: OK
+head_sha: 303b2bba98685fb13bcafd0e0e86c0ff0b7c669b
+journal: |
+  The comment linter rejects a doc comment line over its length limit, so keep an `Action` constant's doc comment short.
+reads:
+  - path: internal/stopclass/actions.go
+    lines: 100-170
+    holds: "Action constants, actionRow, and actionOrder."
+  - path: internal/stopclass/actions.go
+    lines: 325-350
+    holds: "The tail of actionTable, where a new row goes."
+  - path: internal/stopclass/stopclass_test.go
+    lines: 150-200
+    holds: "TestDecide_ActionRows rows and its assertion loop."
+  - path: docs/overview.md
+    lines: 2318-2326
+    holds: "The end of the rendered autonomy table between its markers."

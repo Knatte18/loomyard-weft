@@ -19,7 +19,7 @@
 - `internal/autonomyengine/doc.go`
 
 **Uses:**
-- `plan:internal/stopclass#ActionAutonomyRoute`
+- `internal/stopclass#ActionAutonomyRoute`
 - `plan:internal/dobbyengine#QuestionChaseID`
 - `internal/dobbyengine#ErrNoOrchStrand`
 - `plan:internal/creelcli#GoClient.Ask`
