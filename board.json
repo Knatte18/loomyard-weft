@@ -355,28 +355,6 @@
       "body": "## Seen (orch, 2026-12-06)\n\n- lym drives tmux by single commands, such as `new-window`, `send-keys` and `capture-pane`, and reads panes by asking tmux; it never uses tmux control mode (`tmux -C`/`-CC`).\n- Control mode streams events as they happen: output in a pane, a pane closing, a window change.\n\n## Idea\n\n- Count how often lym asks tmux and reads panes today, such as for idle and stall detection, and what that costs.\n- If the polling is a real cost, try one control-mode client per hub server that hands lym those events instead.\n- Control mode is also the base a graphical front end would draw panes from.\n- On Windows the multiplexer is psmux (`internal/reedengine/doc.go`). Find out whether psmux supports control mode, and how far: a graphical front end that draws panes from control-mode events works on Windows only if it does.\n",
       "created": "2026-12-06T15:58:26Z",
       "revised": "2026-12-06T16:00:37Z"
-    },
-    {
-      "id": 2467,
-      "handle": "T2",
-      "slug": "testonly-stale-shortcut-load",
-      "title": "Stale allowlist entry internal/shortcutcli.Load in the test-only-code test",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "shortcut",
-        "gate"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain fails: allowlist entry internal/shortcutcli.Load matches nothing",
-      "body": "## Seen (tidy, 2026-12-06)\n\n`lym gate test --gate upkeep` fails in guard tier1:\n\n```\ngithub.com/Knatte18/loomyard/cmd/lym TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain:\n  cmd/lym/testonlycode_linux_test.go:100: stale allowlist entry \"internal/shortcutcli.Load\" matched nothing; remove it\n```\n\nLikely cause: `area-boot-on-lyt` (b3486264d) changed `shortcutcli.Mount` to take a predicate, so `Load` is now reached from a main or is gone.\nThe fix is to remove the entry from the allowlist in `cmd/lym/testonlycode_linux_test.go`.\n",
-      "status": "done",
-      "created": "2026-12-06T17:18:44Z",
-      "revised": "2026-12-06T17:18:44Z",
-      "released": "2026-12-06T17:19:06Z",
-      "profile": "speed"
     }
   ],
   "prime_owner": "neve",
