@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:25:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:27:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gate-call-fixed-cost
+
+- 12-06 15:27 settle by ly:orch: decision add: Drop item 3, the repeated go vet, because go vet caches its results, so a repeat costs only 0.14-0.29 s on internal/gatecli; a new per-tier config key and a reinterpretation of every hub's commands costs far more than it saves.
+- 12-06 15:16 run-start by ly:DOBBY: started the run's first pass
+- 12-06 14:27 board-write by ly:orch: changed T17 gate-call-fixed-cost: body
+- 12-06 14:07 board-write by ly:orch: changed T17 gate-call-fixed-cost: released, status draft → none
+- 12-06 14:06 board-write by ly:orch: changed T17 gate-call-fixed-cost: depends_on
+- 12-06 14:06 board-write by ly:orch: created T17 gate-call-fixed-cost (task)
 
 ## ts-hubreconcile
 
@@ -112,14 +121,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:25 run-start by ly:DOBBY: started the run's first pass
 - 12-06 14:07 board-write by ly:orch: changed T10 ts-battencli: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: created T10 ts-battencli (task)
-
-## gate-call-fixed-cost
-
-- 12-06 15:16 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:27 board-write by ly:orch: changed T17 gate-call-fixed-cost: body
-- 12-06 14:07 board-write by ly:orch: changed T17 gate-call-fixed-cost: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: changed T17 gate-call-fixed-cost: depends_on
-- 12-06 14:06 board-write by ly:orch: created T17 gate-call-fixed-cost (task)
 
 ## ts-scenario-splits
 
