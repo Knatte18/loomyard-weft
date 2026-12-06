@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T13:58:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:00:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 raddle-proposal-ruling-56d48b
+
+- 12-06 14:00 board-write by ly:orch: removed E4 raddle-proposal-ruling-56d48b
+- 12-06 13:29 board-write by operator: created E4 raddle-proposal-ruling-56d48b (note)
 
 ## farm-start-sends-build
 
@@ -60,10 +65,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 13:05 run-start by ly:DOBBY: started the run's first pass
 - 12-06 13:05 board-write by ly:orch: changed T1 raddle-proposal-checks: released, status draft → none
 - 12-06 13:05 board-write by ly:orch: created T1 raddle-proposal-checks (task)
-
-## E4 raddle-proposal-ruling-56d48b
-
-- 12-06 13:29 board-write by operator: created E4 raddle-proposal-ruling-56d48b (note)
 
 ## E4 python-gate-plan-ruling-eeb86c
 
@@ -1060,18 +1061,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 14:15 landing by ly:DOBBY: config-set-empty-string-quotes: landed as 94961d2fd4a4
 - 12-05 14:15 board-write by operator: removed T6 config-set-empty-string-quotes
-- 12-05 13:58 run-start by ly:DOBBY: started the run's first pass
 
 ## language-as-config
 
 - 12-05 14:04 landing by ly:DOBBY: language-as-config: landed, commit unknown
 - 12-05 14:04 board-write by operator: removed T1 language-as-config
 - 12-05 14:04 board-write by operator: changed T1 language-as-config: status running · Raddle-File → done
-
-## window-spawns-on-active-desktop
-
-- 12-05 13:58 landing by ly:DOBBY: window-spawns-on-active-desktop: landed as db283643e6e0
-- 12-05 13:58 board-write by operator: removed T14 window-spawns-on-active-desktop
 
 ## Events with no entry
 

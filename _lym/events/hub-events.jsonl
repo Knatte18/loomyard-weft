@@ -2082,3 +2082,4 @@
 {"time":"2026-12-06T13:55:18.866473043Z","id":"8cba75abdd372205","machine":"neve","actor":"ly:orch","handle":"T6","slug":"farm-start-sends-build","kind":"board-write","what":"changed T6 farm-start-sends-build: released, status draft → none","why":""}
 {"time":"2026-12-06T13:55:19.874483079Z","id":"976b9c7f60697318","machine":"neve","actor":"ly:DOBBY","slug":"farm-start-sends-build","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-06T13:58:26.181647772Z","id":"33975a07eebf8aaf","machine":"neve","actor":"ly:orch","kind":"config-change","what":"shuttle.deny_python absent → false in the default layer","why":""}
+{"time":"2026-12-06T14:00:14.878790236Z","id":"5b68b066620c6c26","machine":"neve","actor":"ly:orch","handle":"E4","slug":"raddle-proposal-ruling-56d48b","kind":"board-write","what":"removed E4 raddle-proposal-ruling-56d48b","why":""}
