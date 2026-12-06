@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T19:13:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T19:17:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 area-claude-first-boot
+
+- 12-06 19:17 board-write by operator: removed T8 area-claude-first-boot
+- 12-06 19:02 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-06 18:09 run-start by ly:DOBBY: started the run's first pass
+- 12-06 18:09 board-write by ly:orch: changed T8 area-claude-first-boot: released, status draft → none
+- 12-06 18:09 board-write by ly:orch: created T8 area-claude-first-boot (task)
 
 ## autonomy-executors
 
@@ -32,13 +40,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 18:34 run-start by ly:DOBBY: started the run's first pass
 - 12-06 18:27 board-write by ly:orch: changed T2 ts-gatecli-nonfarm: released, status draft → none
 - 12-06 18:27 board-write by ly:orch: created T2 ts-gatecli-nonfarm (task)
-
-## area-claude-first-boot
-
-- 12-06 19:02 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-06 18:09 run-start by ly:DOBBY: started the run's first pass
-- 12-06 18:09 board-write by ly:orch: changed T8 area-claude-first-boot: released, status draft → none
-- 12-06 18:09 board-write by ly:orch: created T8 area-claude-first-boot (task)
 
 ## arbiter-rulings-off-board
 
@@ -636,7 +637,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 20:10 board-write by operator: changed T21 python-plan-glyphs: parked
 - 12-05 19:29 board-write by operator: changed T21 python-plan-glyphs: parked
 - 12-05 19:25 board-write by ly:orch: changed T21 python-plan-glyphs: status none → draft
-- 12-05 19:15 board-write by ly:orch: changed T21 python-plan-glyphs: depends_on
 
 ## T20 python-hub-docs
 
@@ -867,7 +867,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:51 board-write by ly:orch: changed T6 rename-jacquard-to-arras: profile none → speed, triage_skip
 - 12-05 19:51 board-write by ly:orch: changed T6 rename-jacquard-to-arras: depends_on, handle E1 → T6, kind note → task, status none → draft
 - 12-05 19:51 board-write by ly:orch: changed E1 rename-jacquard-to-arras: body
-- 12-05 19:15 board-write by ly:orch: changed E1 rename-jacquard-to-arras: depends_on
 
 ## area-enabled-switch
 
@@ -961,10 +960,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 20:09 landing by ly:DOBBY: arras-remove: landed as 28130794a10f
 - 12-05 19:18 settle by ly:orch: decision add: Remove arras whole, with every path reached only through it, because The operator wants arras gone from the whole repository because it is still in use while hidden (2026-12-05); machinery reached only through a retired recipe is the same hidden use, and nothing selects it today.
-- 12-05 19:15 board-write by ly:orch: changed T9 arras-remove: depends_on
-- 12-05 19:15 run-start by ly:DOBBY: started the run's first pass
-- 12-05 19:15 board-write by ly:orch: changed T9 arras-remove: released, status draft → none
-- 12-05 19:15 board-write by ly:orch: created T9 arras-remove (task)
 
 ## csharp-seeds-by-plan-kind
 
