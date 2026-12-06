@@ -1,0 +1,199 @@
+diff --git a/contracts/stencils/darn/darn-fragment-make-change-gated.md b/contracts/stencils/darn/darn-fragment-make-change-gated.md
+index 4cd1fa1dd..579e218d5 100644
+--- a/contracts/stencils/darn/darn-fragment-make-change-gated.md
++++ b/contracts/stencils/darn/darn-fragment-make-change-gated.md
+@@ -6,6 +6,7 @@
+      internal/darnengine's DarnTable reads it for the writer's engine,
+      fills the {{.subagent_model}} marker its Claude engine block declares from loom.subagent_model,
+      fills the {{.measure_call}} marker with the measuring call the hub's gate config can run,
++     or blank on a hub that declares no test tier, where item 3 says no run exists,
+      then fills the result whole into darn-template-write's make_change marker. -->
+ 
+ 1. When the task starts from a reported test failure, run that test once on your base yourself,
+@@ -31,8 +32,12 @@
+ 3. Run no `lym gate test` yourself beyond the run item 1 names.
+    There are two more exceptions.
+    One is a value the change needs that only a test run shows, such as a golden test's output.
+-   The other is a fact the change needs about how an external tool such as tmux behaves:
+-   learn it from a test you write in the repository, in the tier the hub runs that tool's tests in.
++   The other is a fact the change needs about how an external tool such as tmux behaves.
++   Never learn how a tool behaves from processes you start in the shell, and never start a background or detached process from it:
++   such a process outlives your command and runs outside every memory cap lym sets.
++   Never run a raw test command for either: a raw run can exit 0 with no output when no test ran, and only the gate's report says so.
++{{- if .measure_call}}
++   Learn such a fact from a test you write in the repository, in the tier the hub runs that tool's tests in.
+    For either, run that one test class once through `{{.measure_call}}`,
+    with the args by which the tier's runner selects one class.
+    The call names one package or project and selects one class, so it never starts a whole tier.
+@@ -42,13 +47,16 @@
+    with no `--gate`, which holds no test back.
+    A `tier3` test is not yours to run unasked here either: first ask your parent for the operator's leave, as item 1 does,
+    and without leave make the change without the run.
+-   Never learn how a tool behaves from processes you start in the shell, and never start a background or detached process from it:
+-   such a process outlives your command and runs outside every memory cap lym sets.
+-   Never run a raw test command for it: a raw run can exit 0 with no output when no test ran, and only the gate's report says so.
+    When that report says a project ran no test, the property that makes it run is the one its project file's `IsTestProject` condition names.
+    When the tier's command holds `{args}`, run the same gate call once more with `-p:<property>=true` among the args after `--`,
+    and never the raw command the report's line suggests.
+    When that run still runs no test, or the tier's command holds no `{args}`, name the tests to your parent.
++{{- else}}
++   This hub declares no test tier, so no `lym gate test` call runs a test, and the verify gate of your commits runs none either:
++   neither exception has a run, and no test you write or change runs before it lands.
++   Derive such a value or fact from the tool's own files instead, such as its source, schema, documentation or test corpus.
++   In the change description's design decisions, name each value or expectation no test run confirmed and the file it came from.
++{{- end}}
+    The measurement calls of an entry whose deliverable is itself gate measurements, such as test times per package,
+    fall outside these rules.
+    When the change alters the code of the verb it measures, such as `lym gate test` itself,
+diff --git a/contracts/stencils/markers_test.go b/contracts/stencils/markers_test.go
+index 70f7b450f..7217329ad 100644
+--- a/contracts/stencils/markers_test.go
++++ b/contracts/stencils/markers_test.go
+@@ -70,7 +70,7 @@ func TestStencils_TopLevelMarkers(t *testing.T) {
+ 		{"loom-fragment-self-check-discussion", LoomFragmentSelfCheckDiscussion, nil},
+ 		{"loom-fragment-self-check-discussion-gated", LoomFragmentSelfCheckDiscussionGated, nil},
+ 		{"darn-fragment-make-change", DarnFragmentMakeChange, nil},
+-		{"darn-fragment-make-change-gated", DarnFragmentMakeChangeGated, []string{"measure_call"}},
++		{"darn-fragment-make-change-gated", DarnFragmentMakeChangeGated, nil},
+ 		{"twill-judge-critical", TwillJudgeCritical, []string{"disposition_place", "dispute_evidence", "governing_input"}},
+ 		{"twill-judge-plain", TwillJudgePlain, []string{"disposition_place", "rejection_rule"}},
+ 		{"twill-writer-fork", TwillWriterFork, []string{"disposition_place", "explore_step", "files_dir", "format_step", "input_record", "last_file", "reviewed_files", "self_check_command", "self_check_step"}},
+diff --git a/internal/darnengine/spec.go b/internal/darnengine/spec.go
+index 69bc5ad2e..214851b69 100644
+--- a/internal/darnengine/spec.go
++++ b/internal/darnengine/spec.go
+@@ -80,7 +80,9 @@ type DarnInputs struct {
+ 	// No `tier3` test is the writer's to run unasked: it asks its parent for the operator's leave first.
+ 	GateFixed bool
+ 	// MeasureCall is the gate call the writer runs to measure one test class, in a form the hub's gate config can run.
+-	// Only the Step 4 list of a writer whose verify gate has a cold fixer names it, so only a GateFixed writer needs it.
++	// Only the Step 4 list of a writer whose verify gate has a cold fixer names it.
++	// Empty means the hub declares no test tier.
++	// That list then tells the writer no test run exists and has it name each unconfirmed value in the change description.
+ 	MeasureCall string
+ }
+ 
+@@ -97,6 +99,8 @@ type DarnInputs struct {
+ // The writer still makes two single runs of its own.
+ // One is of the test a task's reported failure names, before the writer diagnoses it.
+ // The other measures one test class, for a value only a test run shows or a fact about how an external tool behaves.
++// On a hub that declares no test tier, the step says neither run exists.
++// It then has the writer name each value no test run confirmed in the change description.
+ // No `tier3` test is the writer's to run unasked: it asks its parent for the operator's leave first.
+ // The writer and its subagents act only on what the verify gate's fixer leaves.
+ // Otherwise the step has them run the gate after each commit.
+@@ -116,9 +120,6 @@ func DarnTable(in DarnInputs, cfg Config, reg modelspec.Registry) (seatengine.Ta
+ 		{"ConditionStopMarkerPath", in.ConditionStopMarkerPath},
+ 		{"SubagentModel", in.SubagentModel},
+ 	}
+-	if in.GateFixed {
+-		required = append(required, struct{ field, value string }{"MeasureCall", in.MeasureCall})
+-	}
+ 	for _, r := range required {
+ 		if r.value == "" {
+ 			return seatengine.Table{}, fmt.Errorf("darn: DarnTable: %s must not be empty", r.field)
+diff --git a/internal/darnengine/spec_test.go b/internal/darnengine/spec_test.go
+index 55d272817..8e22c811a 100644
+--- a/internal/darnengine/spec_test.go
++++ b/internal/darnengine/spec_test.go
+@@ -83,6 +83,9 @@ const (
+ 	gatedNoGateStep     = "3. Run no `lym gate test` yourself"
+ )
+ 
++// The Step 4 line a gated writer on a hub that declares no test tier carries in place of the measuring call.
++const noTierStep = "This hub declares no test tier, so no `lym gate test` call runs a test"
++
+ // The Step 4 lines of the rule for an entry whose deliverable is gate measurements, which both gate rules carry.
+ // One keeps the calls out of every subagent;
+ // the other names how a stopped run with no parent gets them allowed and resumes.
+@@ -156,7 +159,20 @@ func TestDarnSpec(t *testing.T) {
+ 			wantInPrompt: func(in DarnInputs) []string {
+ 				return []string{`model: "haiku"`, gatedNoGateStep, "run that one test class once through `" + measureCall + "`", measureNoSubagent, measureNoParentWayForward}
+ 			},
+-			wantNotInPrompt: []string{ungatedTestStep, ungatedSubagentGate, "--gate darn-write"},
++			wantNotInPrompt: []string{ungatedTestStep, ungatedSubagentGate, "--gate darn-write", noTierStep},
++			wantNone:        1,
++			wantNoParent:    true,
++		},
++		{
++			name: "a hub with no test tier tells the gated writer no test run exists, and names no measuring call",
++			configure: func(in *DarnInputs) {
++				in.GateFixed = true
++				in.MeasureCall = ""
++			},
++			wantInPrompt: func(in DarnInputs) []string {
++				return []string{gatedNoGateStep, noTierStep, measureNoSubagent}
++			},
++			wantNotInPrompt: []string{"run that one test class once through", "IsTestProject"},
+ 			wantNone:        1,
+ 			wantNoParent:    true,
+ 		},
+@@ -313,10 +329,6 @@ func TestDarnSpec_Refusals(t *testing.T) {
+ 		{"empty StopMarkerPath", func(t *testing.T, in *DarnInputs, cfg *Config) { in.StopMarkerPath = "" }, "StopMarkerPath"},
+ 		{"empty ConditionStopMarkerPath", func(t *testing.T, in *DarnInputs, cfg *Config) { in.ConditionStopMarkerPath = "" }, "ConditionStopMarkerPath"},
+ 		{"empty SubagentModel", func(t *testing.T, in *DarnInputs, cfg *Config) { in.SubagentModel = "" }, "SubagentModel"},
+-		{"empty MeasureCall of a gate-fixed writer", func(t *testing.T, in *DarnInputs, cfg *Config) {
+-			in.GateFixed = true
+-			in.MeasureCall = ""
+-		}, "MeasureCall"},
+ 		{"malformed writer spec", func(t *testing.T, in *DarnInputs, cfg *Config) { cfg.Writer = "opus[effort=high" }, "writer model-spec"},
+ 		{"missing stencil", func(t *testing.T, in *DarnInputs, cfg *Config) { stencilkit.Remove(t, in.StencilsDir, darnStencilName) }, darnStencilName},
+ 		{"missing Step 4 fragment", func(t *testing.T, in *DarnInputs, cfg *Config) {
+diff --git a/internal/gateslot/config_test.go b/internal/gateslot/config_test.go
+index cd8bd09af..e58211ece 100644
+--- a/internal/gateslot/config_test.go
++++ b/internal/gateslot/config_test.go
+@@ -1052,7 +1052,7 @@ func TestConfig_TierUse(t *testing.T) {
+ 			{name: "a key mixing a tier that takes targets with one that does not names the target", cfg: cfg, key: "mixed", want: "lym gate test --gate mixed <its package or test project> -- <args>"},
+ 			{name: "a covered tier that takes targets adds no target word", cfg: cfg, key: "covered", want: "lym gate test --gate covered -- <args>"},
+ 			{name: "a covered tier whose command holds no {args} is not refused", cfg: cfg, key: "coverednoargs", want: "lym gate test --gate coverednoargs -- <args>"},
+-			{name: "a hub that declares no tier keeps the key with no target", cfg: Config{Gates: cfg.Gates}, key: "darn-write", want: "lym gate test --gate darn-write -- <args>"},
++			{name: "a hub that declares no tier names no call, since no call runs a test there", cfg: Config{Gates: cfg.Gates}, key: "darn-write", want: ""},
+ 			{name: "a key the config does not hold is refused", cfg: cfg, key: "nope", wantErr: `gates holds no key "nope"`},
+ 			{name: "a key naming an undeclared tier is refused", cfg: cfg, key: "dangling", wantErr: "gates.dangling lists tier3, which the hub does not declare"},
+ 			{name: "a hub that declares tiers but no tier0 is refused", cfg: withoutTier0, key: "darn-write", wantErr: "the hub declares tiers but no tier0"},
+diff --git a/internal/gateslot/tiers.go b/internal/gateslot/tiers.go
+index ce9b5895d..d805882b5 100644
+--- a/internal/gateslot/tiers.go
++++ b/internal/gateslot/tiers.go
+@@ -533,11 +533,15 @@ func (c Config) AgentGateCall(key string, cards ...string) (string, error) {
+ // It also refuses a key of scope card, which a call runs only with a card or targets it carries,
+ // and a key that runs a tier whose command holds no {args}, which refuses the words after `--`.
+ // The call it returns is therefore one the hub's gate config can run.
++// It returns "" for a hub that declares no tier, where every call runs lints alone and no call runs a test class.
+ func (c Config) MeasureCall(key string) (string, error) {
+ 	gate, err := c.Gate(key)
+ 	if err != nil {
+ 		return "", err
+ 	}
++	if len(c.Tiers) == 0 {
++		return "", nil
++	}
+ 	if gate.Scope == scopeCard {
+ 		return "", useRefusal("gates.%s has scope card, which a call runs only over the cards or targets it names, so no measuring call can name it", key)
+ 	}
+diff --git a/internal/loomcli/darnwiring.go b/internal/loomcli/darnwiring.go
+index b782aae52..dd7d04bb9 100644
+--- a/internal/loomcli/darnwiring.go
++++ b/internal/loomcli/darnwiring.go
+@@ -335,6 +335,7 @@ func (c *loomCLI) wireDarn(location *lymcwd.Location, stencilsDir, specsDir, fri
+ 		}
+ 		// Only a writer whose gate has a cold fixer names the measuring call, so only its table needs one.
+ 		// The call follows the hub's gate config, so the prompt names only a form that config can run.
++		// On a hub that declares no tier, it names none.
+ 		var measureCall string
+ 		if gateFixed {
+ 			gateCfg, err := gateslot.LoadConfig(dirs)
+diff --git a/internal/shuttleparity/seats.go b/internal/shuttleparity/seats.go
+index b58a87e34..9afc26d48 100644
+--- a/internal/shuttleparity/seats.go
++++ b/internal/shuttleparity/seats.go
+@@ -221,7 +221,7 @@ func buildDarn(env SeatEnv) ([]seatengine.Table, error) {
+ }
+ 
+ // measureCallStandIn is the measuring call the darn builder is given.
+-// It is the call a hub with no tier gives its darn-write key.
++// It is the call a hub gives its darn-write key when that key's tiers take no targets.
+ const measureCallStandIn = "lym gate test --gate darn-write -- <args>"
+ 
+ func buildDescribe(env SeatEnv) ([]seatengine.Table, error) {
