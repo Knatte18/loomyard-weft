@@ -149,29 +149,6 @@
       "profile": "research"
     },
     {
-      "id": 2405,
-      "handle": "T2",
-      "slug": "area-switch-ease",
-      "title": "Choosing area or no area is easy: one start verb, a host-shell switch and a warning",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "reed",
-        "config"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (orch, 2026-12-05)\n\nThe operator's aim for `area.enabled` is that choosing area or no area is easy.\n`area-enabled-switch`'s Code-Review left three places where it is not:\n\n- With the switch on, `lym beam start` from a host shell refuses and names `lym area start` and `lym reed attach`,\n  so starting an area hub takes other verbs than starting a hub without one.\n- On a stopped area hub with the switch on, the area guard refuses `lym config area` from a host shell.\n  Turning the area off then takes `lym area start`, a write from a pane and `lym area stop`, or removing the area file by hand.\n- A hub that ran with an area file runs with no area from its next start while the switch is off, the default,\n  and nothing tells the operator that the confinement is gone.\n\n## Decision (orch under full autonomy, 2026-12-05)\n\n- `lym beam start` from a host shell over a hub whose switch is on starts the area as `lym area start` does\n  and boots the hub through the supervisor, so one verb starts a hub with or without an area.\n- `lym config area` is exempt from the area guard from a host shell (`IsExemptCommand` in `internal/areacli/guard.go`),\n  so the switch can be flipped while the hub is stopped.\n- When `areaBoot` (`internal/hubgeom/areaboot.go`) finds an area file with the switch off,\n  it logs a warning through `internal/logger` naming the area file and `lym config area --set enabled=true`.\n",
-      "status": "done",
-      "created": "2026-12-05T20:16:42Z",
-      "revised": "2026-12-05T20:24:12Z",
-      "released": "2026-12-05T20:24:21Z",
-      "profile": "solid",
-      "project": "closed-area"
-    },
-    {
       "id": 2407,
       "handle": "E2",
       "slug": "area-session-daemon-domain",
@@ -284,7 +261,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `python-support`; rewritten against the language table (`language-as-config` D9, 2026-12-05).\nMerged on 2026-12-06 (operator) from `python-red-first` and `python-plan-glyphs`: one run for the gate and plan side of Python.\n\nTakes: D4 whole, D5's steps for a gate run, and D9 whole, on the plan checks that already read the language table's rows.\n\n## Red-first\n\n- A red-first kind `python-checkout` (new), declared as `langtable.RedFirstPythonCheckout`\n  with its name in `redFirstKindNames` in `internal/langtable/langtable.go`.\n  It is registered in `redFirstKinds` in `internal/gatecli/redfirst.go`,\n  and the python row of `internal/langtable/languages.yaml` names it in `red_first` in place of `none`.\n  `docs/languages.md`'s kinds table gains its red-first line.\n- It runs as `dotnet-checkout` does in `internal/gatecli/redfirstdotnet.go`:\n  it exports the merge base's tree, keeps the head's text of the test-side directories and the kept files,\n  and runs only the changed tests, once.\n- The worktree's `.venv` is linked into the checkout through `internal/fslink`.\n  Red-first runs no shared build, as the python row's `red_first_shared_build: false` says.\n- `internal/pythonimpact` names the changed tests and their node ids,\n  and the tier's `{targets}` renders those node ids.\n- Each tier run of red-first sets `tierRun.junitFile` (`internal/gatecli/tiers.go`)\n  to a file of its own in red-first's temporary directory, outside the checkout,\n  and the gate keeps that file after counting.\n  The python judge reads its verdicts from that file through `readJUnitResults` (`internal/gatecli/junit.go`),\n  at any exit code, since the call's exit reads pytest's exit 5 as 0.\n- lym finds and runs no interpreter, and red-first reaches the `.venv` through its link.\n  The documented setup is `docs/python-hub.md`'s, outside this task.\n\n## Plan glyphs\n\n- go.mod takes quarry v0.5.0, which ships the Python alphabet, in place of v0.4.0.\n- The python row of `internal/langtable/languages.yaml` gains a `plan` group:\n  its `glyph_alphabet` as quarry spells it, its `test_files` patterns,\n  a plan kind `python` (new) and the formatter `none`.\n  With the alphabet named, a python plan's glyph checks run,\n  `.py` files count as Python evidence in the language-mismatch check,\n  and the citation check tests `.py` paths and Python glyphs.\n- The `python` plan kind joins `planKindNames` in `internal/langtable/langtable.go`\n  and `planKinds` in `internal/planparser/plankind.go`, with its line in `docs/languages.md`'s kinds table.\n  Its `planKind` entry turns on Python card seeds, as `seedsCSharp` does C# seeds through `CardCSharpSeeds`,\n  and turns on no Go toolchain check.\n- The python row's `card_as_diff` turns false,\n  so `--card` no longer runs as the diff scope (`internal/gatecli/scope.go`).\n  `pythonScope` (`internal/gatecli/pythonscope.go`) derives scope card from those seeds\n  with `internal/pythonimpact`'s import closure.\n  On a plan whose kind seeds no Python, it falls back to whole and says so, as `deriveDotnetScope` does.\n\n## Delivers\n\n- lym gate red-first judges a bug run on a python hub red or green,\n  from the base's code under the head's changed tests.\n- A python plan's cards cite Python code by quarry's glyphs, pass the plan gate,\n  and scope their gate runs by card.\n\nExports: `pythonimpact.ChangedTests`, `langtable.RedFirstPythonCheckout` and its `redFirstKinds` entry in gatecli\n(`redfirstpython.go` beside `redfirstdotnet.go`);\nthe python row's plan group, the `python` plan kind and its `planKinds` entry,\nthe python-test-files scope kind's card derivation.\n\nThe task changes these packages:\n\n- go.mod (about 5 changed lines)\n- internal/pythonimpact (about 490 changed lines)\n- internal/gatecli (about 750 changed lines)\n- internal/langtable (about 35 changed lines)\n- internal/planparser (about 150 changed lines)\n- docs (about 10 changed lines)\n",
-      "status": "starting · Seed-Child",
+      "status": "starting · Open-Window",
       "created": "2026-12-05T12:22:52Z",
       "revised": "2026-12-06T11:40:45Z",
       "released": "2026-12-06T11:40:49Z",
