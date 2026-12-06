@@ -3,33 +3,41 @@ lens: code-tests
 outcome: reported
 ```
 
-Task: review the diff's tests through the code-tests lens. I made one read-only search and created no throwaway repository.
+I reviewed the diff's tests under the code-tests lens. No critical behaviour lacks a test. There are three LOW findings: two about narrow tests and one about test isolation.
 
 **Critical behaviours and the tests that pin them:**
-1. **A fetched wheel is checked against the lock's SHA-256, and a mismatch leaves no file.** `writeWhole` and `fetchWheel` in `internal/farmlisten/uvlock.go`. Without the check, a corrupt or substituted wheel could reach the farm. No test pins it.
-2. **A package's marker is written after its wheels, and travels after them in the dependency stream.** `holdWheels` and `uvLockDependencies.archive`. If this breaks, the farm can read a package as held while its wheels are partial. On the farm side, `TestIsDependencyFile` row `PythonAMarker` pins the layout's `isMarker`. The hub side, the archive order and the marker written last, has no test.
-3. **A trim removes the marker before the wheels it lists.** `removeItem`, `itemHeldWheels` case, in `internal/farmserve/trim.go`. `TestTrimRemovesEveryKindOfItem` checks only that both are gone, and `TestCacheItemsOfEachLanguage` pins how the files group into one item. The removal order has no test.
-4. **The listener admits a run whose toolchain the farm's Hello reports holding, relays it with that toolchain, and still refuses any other version.** `serveClient` in `internal/farmlisten/socket.go`, with `hold` and `drop` setting `record.Held`. A break here runs a tier on the wrong toolchain or wrongly refuses runs. No test pins it.
-5. **Wheel and marker paths stay inside the wheel root.** `WheelHeldFile`, `WheelFile` and `isWheelRootFile`. Pinned by `TestHeldFiles` rows `PythonAVersionWithASlash` and `PythonANameWithASlash`, and `TestIsDependencyFile` row `PythonAWheelBelowTheWheelDirectory`.
-6. **A system interpreter is refused as a toolchain, and the toolchain version is formed from both programs.** Pinned by `TestUVInstallOf`.
-7. **Marker evaluation and the reach over true edges, with the three-tag wheel filter.** Pinned by `TestReachedWheels` and `TestEvalMarker`.
-8. **`ToolchainCause` keeps a run local, naming both versions and the way forward.** Pinned by `TestToolchainCause`.
-9. **A rebuilt anchor toolchain drains the listener.** Pinned by `TestListenerDrainCause` row `ARebuiltAnchorToolchain`.
-10. **`farmBar` keeps a Python tier local when there is no `uv.lock`.** Pinned by `TestFarmBar`, row "a python hub whose worktree holds no uv.lock stays local".
-11. **The caller's `uv` is carried into the install's `bin`.** Pinned by `TestWriteToolchainRoot_APythonInstallCarriesTheUVOnPath`.
+- **Wheel checked against the lock's SHA-256 before it is held, with no partial or refused file left:** `TestArchiveRefusesAWheelWhoseSHA256IsNotTheLocks` (`internal/farmlisten/uvlock_test.go`). It asserts the error, then walks the wheel root for `bad-*` and `.part*` files.
+- **Edges followed only when their marker holds, so no package an install needs is missed:** `TestReachedWheels` (the 3.12 and 3.10 rows over the recorded lock) and `TestEvalMarker` (`uvlock_test.go`).
+- **Wheel tag filter (py3 with any, an older cp with abi3, no wheel for the machine):** `TestReachedWheels`.
+- **Marker path cannot escape the wheel root:** `TestHeldFiles` rows PythonAVersionWithASlash and PythonANameWithASlash. Also `TestIsDependencyFile` rows for an unnormalized name, an sdist and a wheel in a subdirectory (`internal/farmwire/dependency_test.go`).
+- **Farm keeps a package held only through its marker:** `TestMissingDependencies` rows APythonPackageWithItsMarkerIsHeld and APythonPackageWithItsWheelsAndNoMarkerIsMissing (`internal/farmserve/language_test.go`).
+- **Trim removes the marker together with its wheels, as one item:** `TestTrimRemovesEveryKindOfItem` and `TestCacheItemsOfEachLanguage` (`internal/farmserve/trim_test.go`).
+- **Farm installs markers after the other files:** existing generic code in `receiveDependencies`, not changed by this diff, so outside the set.
+- **System interpreter refused as a toolchain:** `TestUVInstallOf` (`internal/farmlisten/provision_test.go`).
+- **uv travels into the install's `bin`:** `TestWriteToolchainRoot_APythonInstallCarriesTheUVOnPath`.
+- **Toolchain that is neither provisioned nor held stays local:** `TestToolchainCause` (`internal/farmlisten/state_test.go`).
+- **Listener drains when the anchor toolchain changes:** `TestListenerDrainCause` (`internal/gatecli/farm_test.go`).
+- **farmBar keeps a python tier local when there is no `uv.lock`:** `TestFarmBar` row "a python hub whose worktree holds no uv.lock stays local".
+- **Run settings (`UV_OFFLINE`, `UV_PYTHON`, `UV_FIND_LINKS`, `UV_CACHE_DIR`):** `TestRunSettings` python row (`internal/farmserve/language_test.go`).
+- **Lock version other than 1, and a reached git or URL source:** no test, as the summary says. A break there fails the farm's install as a failed tier; it does not land wrong code or corrupt a record, so it is a single-refusal gap and no finding.
+- **`Held` written on Hello and cleared on drop (`accept.go`), and the listener admitting a held toolchain (`socket.go`):** no test. A break gives a failed or fallen-back farm attempt, not corrupted state, so no finding.
 
 **Findings:**
 
-- **F1 — MEDIUM, design. `internal/farmlisten/uvlock.go#writeWhole`.** No test pins the SHA-256 check on a fetched wheel, or that a mismatch leaves no file in the wheel root. Nor does any test pin that `archive` lists the marker after its wheels. Evidence: no test references `fetchWheel`, `holdWheels`, `writeWhole` or `uvLockDependencies` (grep over `internal/**/*_test.go`). The fix is a tier0 test that serves wheels from an `httptest` server, one of them with a wrong hash. It drives `DependencySource.Archive` and asserts the mismatch error, that no file is left, and that the marker comes last in the archive's file list.
-- **F2 — MEDIUM, design. `internal/farmlisten/socket.go#serveClient`.** No test pins the new admission of a held toolchain. That covers a named toolchain in `record.Held` being relayed with its own version and not replaced by the provisioned one, and any other version still being refused. Evidence: socket.go hunk at lines 343–363 of piece 003; no test references `record.Held` or the refusal text "this listener provisioned the farm with".
-- **F3 — LOW, design. `internal/farmserve/trim.go#removeItem`.** The `itemHeldWheels` removal order (marker first) is the stated guard against a run reading a package as held while its wheels go. `TestTrimRemovesEveryKindOfItem` (trim_test.go lines 322–340 of piece 007) asserts only that both files are gone, so swapping the order would pass.
-- **F4 — LOW, consistency. `internal/gatecli/farmchoice_test.go#TestFarmDependencies`.** Row `APythonHubWithNoUVLockKeepsTheRunLocal` duplicates two tests. `farmDependencies` passes `WorktreeDependencies`' error through unchanged, so the row adds nothing beyond `TestWorktreeDependencies` row `PythonWithNoUVLockIsRefused` (`dependencies_test.go`) and the `TestFarmBar` python row. Drop it.
-- **F5 — NIT, consistency. `internal/farmlisten/uvlock_test.go#TestEvalMarker`.** Several rows only repeat what `TestReachedWheels` already catches through the recorded lock:
-  - `sys_platform == 'win32'`: `pywin32` is not reached.
-  - `python_full_version >= '3.11' and python_full_version < '3.13'`: the CPython 3.12 row's choice of `networkx` 3.6.1.
-  - `python_full_version >= '3.10.2' and python_full_version < '3.11'`: the 3.10.12 row.
+1. **LOW, consistency** — `internal/farmlisten/dependencies_test.go:147`
+   `TestWorktreeDependencies_APythonHubWithNoUVLockIsRefused` is a narrow test that `TestWorktreeDependencies` could hold. Adding a toolchain-version field to that table makes this case one row.
+   Evidence: the table loop builds a fixed no-version `toolchain` reader at `dependencies_test.go:136-138`; the separate test exists only to pass the version `3.12.7+uv0.13.9`.
 
-  Drop them and keep the rows the lock does not exercise: the `platform_machine` pair, `== '3.14.*'`, `extra`, and the unclosed-string error.
+2. **LOW, consistency** — `internal/gatecli/farm_test.go:149`
+   The subtest `AnAnchorToolchainTheListenerDidNotReadAtStart` sits outside the `TestListenerDrainCause` table. It would be one row if the table gained a `provisioned` field next to `anchor`.
+   Evidence: the loop passes a fixed `provisioned` at `farm_test.go:143`; the extra subtest only changes that argument, at `farm_test.go:151`.
 
-Tool calls:
-1. Grep of the test files for `fetchWheel`, `holdWheels`, `writeWhole`, `uvLockDependencies` and `Held`, for the provisioned-toolchain refusal text, and for the test functions of `TestFarmDependencies` and `dependencies_test.go`. My context had the diff's tests but not whether tests outside it already cover the fetch, the held-toolchain admission and these rows.
+3. **LOW, consistency** — `internal/gatecli/farmroute_test.go:357`
+   The `TestFarmBar` python row depends on the test process's working directory. Its `testRequest` sets no root, so `dependencyCause` reads `uv.lock` relative to `internal/gatecli`, and the pinned text includes "open uv.lock: no such file or directory". The row passes only while that package directory has no `uv.lock`.
+   Fix: give the request a `t.TempDir()` root and assert the cause from that path.
+   Evidence: the `execution` built at `farmroute_test.go:112` sets no root; the message is pinned at `farmroute_test.go:357-358`.
+
+**Tool calls:**
+- One grep of the farmlisten and gatecli tests for `Held` and `Provisioned`, and of farmserve's `dependencies_test.go` for markers: my context had not shown whether the record's new fields or the farm's marker ordering had tests.
+
+I created no throwaway repository.
