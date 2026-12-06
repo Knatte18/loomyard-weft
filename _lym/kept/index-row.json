@@ -1,0 +1,16 @@
+{
+  "slug": "review-cites-missing-test-times",
+  "handle": "T8",
+  "title": "Code-review fix instructions cite per-test times that gate logs and remeasure report do not hold",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "3f9ec1bf9ad2b755b7d3ab98bfc340de0de2e799",
+  "landing_time": "2026-12-06T16:18:16Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
