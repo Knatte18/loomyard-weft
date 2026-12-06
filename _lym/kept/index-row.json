@@ -1,0 +1,18 @@
+{
+  "slug": "area-web-hook-log",
+  "handle": "T10",
+  "title": "Hooks log every web search and fetch with its session and run",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "fefb80ffb66dad7e7118921f75d19de2073b25d8",
+  "landing_time": "2026-12-06T11:38:04Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
