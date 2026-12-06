@@ -1,86 +1,68 @@
-# Gate call: reuse the lym build of unchanged source, read git status once
+# Gate call: reuse the lym build on an unchanged tree, one git status
 
-`lym gate test` paid two fixed costs on every call that ran no test at all:
-it built `cmd/lym` again on every tier1 and tier2 call over a package whose tests use the binary,
-and it ran `git status` of the worktree two or three times.
-This change cuts both.
+A `lym gate test` call over a package whose tests use the `lym` binary no longer runs `go build` of `cmd/lym` when the source is unchanged.
+A call that runs on this machine also reads `git status` once instead of twice.
+
+## Why
+
+The speed study in `docs/research/speed/test-time-remeasure-2026-12-06/report.md` found two avoidable steps in a call's fixed cost.
+The stored `lym` binary was keyed by its content hash, so every tier1 and tier2 call over a package whose tests use it ran `go build` and its link.
+That is the study's median gap of about 3.1 s between such a call and one that does not use the binary (3.90 s against 0.76 s at tier1).
+Each call also ran `git status` twice, 0.7 to 0.8 s, about 45 percent of a call with no test.
 
 ## What changes
 
-**The stored `lym` build is keyed by its source.**
-The hub's store of prebuilt binaries (`internal/gaterun/prebuild.go`) kept each binary under its content hash,
-so `go build` and its link ran on every call even when nothing had changed.
-The store now also indexes each binary by a key of its source (`internal/gaterun/sourcekey.go`).
-The key hashes:
+- `internal/gaterun/sourcekey.go` adds a source key for a `cmd/lym` build.
+  It hashes the VCS stamp the build carries, the build flags, the `go env` the build sees, each module's `go.mod`,
+  and the name and content of every file the build compiles or embeds outside the standard library, as `go list -deps` names them.
+- `internal/gaterun/prebuild.go` indexes each stored binary by that key, in a `source-<key>` entry beside the binary in the store.
+  A later build whose key the store indexes returns the stored binary and runs no `go build`.
+  A key that cannot be read, or a call with no store or stamp, builds as before.
+- `gaterun.PrebuildLym` takes a `LymBuild` struct in place of its long argument list, which now also carries the stamp.
+- `internal/gatecli/starttree.go` reads the tree a call starts on once: HEAD's tree and commit and the dirty paths.
+  The green record and the `lym` stamp both use it, so the call's second `git status`, taken to check the tree again before recording a pass, is gone.
+- A detached run's front already reads the dirty paths before it starts the runner.
+  The runner takes them from the front's tree identity when its tree is HEAD's tree, so it runs no `git status` of its own.
+  When the fixer's rewrite of that identity fails, the old identity is removed so the re-run reads the worktree itself.
+- The research report and its index record the outcome.
 
-- the VCS stamp the binary carries;
-- the build flags;
-- the `go env` the build sees, without `GOGCCFLAGS`, which go renders from a fresh temp directory on every run;
-- each module's `go.mod`;
-- every file `go list -deps ./cmd/lym` names outside the standard library: the files it compiles and the files it embeds.
+## Measurement
 
-A prebuild whose key the store already indexes returns the stored binary and runs no `go build`.
-A key that cannot be read, for example because `go list` fails, falls back to a normal build.
-`PrebuildLym` now takes a `gaterun.LymBuild` struct in place of eight positional parameters.
-Its `Stamp` field turns the index on.
-A gate call stamps with HEAD's commit and whether the worktree is dirty, which is what the Go toolchain stamps.
-The farm stamps with the caller's revision and modified flag, which its build already passes as linker flags.
-
-**A call reads `git status` once.**
-A capped call's front already records the tree identity (HEAD's tree and the dirty paths) in the run's `tree.json`.
-The detached runner now takes the dirty paths from that record when HEAD's tree still matches it,
-so it runs no `git status` of its own (`internal/gatecli/starttree.go`, `detachrun.go`).
-A `--wait` call still reads it once itself.
-That one reading feeds both the green record and the build stamp.
-After a run, the green record checks only HEAD's tree before it records a pass;
-it no longer runs a second `git status`.
+The no-test baseline is the study's, taken on `internal/gitexec` at tier0 and tier1 and `internal/impactset` at tier2, with no after run:
+the `lym` build costs about 3.0 s of a call that uses the binary, and the two `git status` runs 0.7 to 0.8 s.
+No after figure is given.
+A branch build of `lym` run against the live hub would write the hub's config, so none was run.
+`TestPrebuildLymKeyedBySource` in `internal/gaterun/prebuild_integration_test.go` shows the build is skipped on an unchanged tree:
+its second prebuild runs no `go build` and returns the first build's path.
+The follow-up measurement of the gate call after this lands gives the after figures.
 
 ## Design decisions
 
-- The repeated `go vet` at tier2 stays.
-  The vet is text at the head of the hub's tier1 and tier2 commands, not a gate step.
-  Skipping it would need a new per-tier config key and a reinterpretation of every hub's commands.
-  `go vet` already caches its results, so a repeat over `internal/gatecli` costs 0.14 to 0.29 s.
-- Dropping the after-run `git status` opens one gap: an uncommitted edit to a tracked file made during a run no longer stops that run's pass from being recorded.
-  A commit during the run is still caught by the HEAD-tree check,
-  and a new untracked file still fails the run through the stray-file check.
-  The gap is documented as a bound in the `gatecli` package doc.
-- The key's `go env` input is everything but `GOGCCFLAGS`.
-  An entry the key includes needlessly costs only an extra build,
-  whereas an allow-list that missed an input could hand back a stale binary.
-- A plain worktree of the hub's repository and a red-first checkout get no stamp, so they build every time, as before.
-- No after figure of a whole call was taken.
-  The gate's own code changed, and only a build of this branch could measure it.
-  Installing that build is a production change, and running it against the live hub would make it the hub's config writer.
+- The key is the source the build reads, not the commit or the tree, so an unrelated dirty file does not force a build.
+  The stamp is in the key because the binary carries it.
+- The key is read before the build and again after it.
+  A build whose source changed while it ran is stored but not indexed.
+- The second `git status` is not replaced by another read: a pass is recorded when HEAD's tree is still the one the call started on.
+  An uncommitted edit made during the run is not seen, which the doc comment of `stillOnTree` states.
+- The repeated `go vet` at tier2 is left as it is.
+  `go vet` caches its results, so a repeat costs 0.14 to 0.29 s on `internal/gatecli`, less than a new per-tier setting would save.
+- A call with a checkout root builds another tree's code, whose stamp the worktree's tree does not give, so it always builds.
 
-## Measurements
+## To check
 
-These are the calls before the change, on the base commit, two runs per tier.
-Each is `lym gate test --host local --tier N ./internal/gatecli -- -run=^$ -count=1`, a call that runs no test on a package whose tests use the binary.
-The two runs swap the order of the arguments, so the second is not carried over from the first.
-
-| Tier | Run 1 | Run 2 |
-|---|---|---|
-| tier1 | 13.2 s, cold build cache | 5.1 s |
-| tier2 | 5.1 s | 5.1 s |
-
-On the same machine and tree, `go build ./cmd/lym` with a warm cache took 3.0 s of each call's 3.9 to 4.6 s tier wall time.
-That is the step an unchanged source now skips.
-`git status` took about 10 ms per run on an idle machine.
-
-## Tests
-
-- `TestPrebuildLymKeyedBySource` (`internal/gaterun`) runs real `go` builds of a small module through a wrapper that logs each `go` subcommand.
-  A second prebuild runs no `go build` when nothing changed or only a `_test.go` file changed.
-  It builds again after an edit to a compiled file or an embedded file, and after a change of stamp or an empty stamp.
-- `TestStorePrebuilt/StoredBySource` covers the index lookup:
-  it finds a stored binary and refreshes both entries' last use,
-  and it reports nothing for a missing index entry, a binary that was pruned, or a name that is not an entry of the store.
-- `TestGreenRunRecordPass` checks that a front's identity for HEAD's tree supplies the dirty paths, and that an identity for another tree falls back to `git status`.
-- In `TestGateTest_SingleTierRunsUnderItsEnvFlagsAndPrebuild`, the `go` stand-in prints no `go env`, so the key cannot be read and every call builds.
-  Its build assertions now skip the `go env` run the stand-in records.
+- The key does not read every input of a build; a cgo package's C compiler can change unseen (`internal/gaterun/doc.go` says so).
+  The tree has no such package in `cmd/lym`'s dependencies today, which a reviewer may confirm with `go list -deps ./cmd/lym`.
+- Run a call over a `lym`-using package twice on an unchanged tree and confirm the second logs `reused the stored build of lym`.
+  `TestPrebuildLymKeyedBySource` covers the reuse.
+  The tests in `internal/gatecli/green_integration_test.go` cover the single `git status` read:
+  the front's tree identity gives the dirty paths, and a pass is recorded only while HEAD's tree is unchanged.
+  None were re-run for this description.
 
 ## Merge danger
 
 **Door:** two-way
 **Blast radius:** gate
+
+A revert undoes the change; the index entries it leaves in the farm's prebuilt store are ignored and pruned after their last use.
+A source key that missed a build input would hand a stale `lym` to the tests of every call that uses the binary,
+which then pass or fail against old code.
