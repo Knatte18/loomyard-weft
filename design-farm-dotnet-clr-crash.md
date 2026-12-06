@@ -17,7 +17,7 @@ The gate reads exit 134 as a runner crash on the farm and reruns the tier on thi
 ## How it was reached
 
 - `lym gate test --wait --no-carry --host local --tier <1|2> ./internal/gatecli -- -count=1 -v`, which runs the `//lym:only upkeep` .NET farm tests since it names no gate key.
-- `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks/TheFarmGetsWhatItLacksOnce...`: the second of its two farm runs, on a farm whose caches the first run filled, crashed in two of four calls on the ts-gatecli-farm branch (once with that farm started under umask 077, once without); its first run passed each time.
+- `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks/TheFarmGetsWhatItLacksOnce...`: the second of its two farm runs, on a farm whose caches the first run filled, crashed in two of the five calls that reached it on the ts-gatecli-farm branch (once with that farm started under umask 077, once without); its first run passed each time.
 - ts-gatecli saw the same CLR crash in a tier2 .NET farm run.
 - No crash showed in four calls on main at e7e532502.
 
