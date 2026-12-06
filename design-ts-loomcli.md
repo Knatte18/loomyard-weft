@@ -1,6 +1,6 @@
 # Fast tests for internal/loomcli
 
-`ts-loomcli` · Task · enhancement, loom · running · Code-Burler-Fix
+`ts-loomcli` · Task · enhancement, loom · halted · Code-Bouncer
 
 ## Package
 
