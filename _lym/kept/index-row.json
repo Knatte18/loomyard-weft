@@ -1,0 +1,16 @@
+{
+  "slug": "ts-reed",
+  "handle": "T13",
+  "title": "Fast tests for internal/reedengine and internal/reedcli",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "7e2b7b888357626aea8315377f46110a82f69df6",
+  "landing_time": "2026-12-06T15:55:24Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
