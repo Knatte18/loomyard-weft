@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "1dc6c77c0b372ee0054880d84ef93fcf",
+    "sessionId": "6e9f3516-1654-4472-bd53-b98f8f0a6910",
+    "engine": "claude",
+    "spawnedAt": "2026-12-06T12:40:13Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/python-gate-plans/.lym/shuttle/832ab364b3576df1d99530aac1281af3",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/python-gate-plans/.lym/shuttle/832ab364b3576df1d99530aac1281af3/events.jsonl",
+    "eventsOffset": 2087,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/python-gate-plans/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/python-gate-plans/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-06T12:50:52Z",
+    "verdict": "passed"
+  }
+]
