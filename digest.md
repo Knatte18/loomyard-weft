@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:07:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:07:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-fabriccli
+
+- 12-06 14:07 run-start by ly:DOBBY: started the run's first pass
+- 12-06 14:07 board-write by ly:orch: changed T9 ts-fabriccli: released, status draft → none
+- 12-06 14:06 board-write by ly:orch: created T9 ts-fabriccli (task)
 
 ## T17 gate-call-fixed-cost
 
@@ -49,11 +55,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 14:07 board-write by ly:orch: changed T10 ts-battencli: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: created T10 ts-battencli (task)
-
-## T9 ts-fabriccli
-
-- 12-06 14:07 board-write by ly:orch: changed T9 ts-fabriccli: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T9 ts-fabriccli (task)
 
 ## T7 ts-gatecli
 
