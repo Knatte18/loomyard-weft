@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:45:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:46:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 autonomy-executors
+
+- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: body
+- 12-06 15:35 board-write by ly:orch: changed T5 autonomy-executors: released, status draft → none
 
 ## T1 arbiter-rulings-off-board
 
@@ -71,10 +76,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T6 autonomy-answerer
 
 - 12-06 15:35 board-write by ly:orch: changed T6 autonomy-answerer: released, status draft → none
-
-## T5 autonomy-executors
-
-- 12-06 15:35 board-write by ly:orch: changed T5 autonomy-executors: released, status draft → none
 
 ## ts-configsync
 
