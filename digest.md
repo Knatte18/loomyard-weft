@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T11:41:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T11:56:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## F1 typescript-support
@@ -1193,27 +1193,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:57 landing by ly:DOBBY: full-autonomy-real-rules: landed, commit unknown
 - 12-05 11:57 board-write by operator: removed T2 full-autonomy-real-rules
 - 12-05 11:56 board-write by operator: changed T2 full-autonomy-real-rules: status running · Raddle-File → done
-- 12-05 11:47 settle by ly:orch: hold lift, because operator went through D1-D10 and recorded every decision; raddle may split the record
-- 12-05 11:47 board-write by operator: replaced the decision record of T2 full-autonomy-real-rules
-- 12-05 11:47 settle by ly:orch: decision add: D4's extra-round judgement is the arbiter's; D9 seats the calls by role, because Operator in chat, 2026-12-05: the D4 judgement weighs review findings, which is the arbiter's field; the piecer keeps the machinery running and may be upgraded by config when needed.
-- 12-05 11:45 board-write by operator: replaced the decision record of T2 full-autonomy-real-rules
-- 12-05 11:45 settle by ly:orch: decision add: D8: digest.md is rendered mechanically from the event record, as README.md is from board.json, because Operator in chat, 2026-12-05: README.md rendered mechanically from board.json works very well; the digest is to work the same way.
-- 12-05 11:44 board-write by operator: replaced the decision record of T2 full-autonomy-real-rules
-- 12-05 11:44 settle by ly:orch: decision add: D8: a rendered digest file in the Bolt root, important events only, last 24 hours, because Operator in chat, 2026-12-05: the event record is JSON lines the operator never sees, and lym report digest prints too much; coming back after a night, the operator wants one short readable list of what happened and who decided what.
-- 12-05 11:43 board-write by operator: replaced the decision record of T2 full-autonomy-real-rules
-- 12-05 11:43 settle by ly:orch: decision add: D7 stands as written, because Operator in chat, 2026-12-05, going through D1-D10.
-- 12-05 11:42 board-write by operator: replaced the decision record of T2 full-autonomy-real-rules
-- 12-05 11:42 settle by ly:orch: decision add: D6: an unnamed writer block goes tackler, then arbiter, then orch, because Operator in chat, 2026-12-05: the arbiter belongs between the tackler and the orch here; the parent-lock-grant-order stop that reached the orch today was a call within the entry the arbiter could have taken.
-- 12-05 11:41 board-write by operator: replaced the decision record of T2 full-autonomy-real-rules
-- 12-05 11:41 settle by ly:orch: decision add: D5 stands as written, because Operator in chat, 2026-12-05, going through D1-D10.
-
-## old-layout-hub-way-forward
-
-- 12-05 11:45 landing by ly:DOBBY: old-layout-hub-way-forward: landed as abbbcdda9de7
-- 12-05 11:45 board-write by operator: removed T3 old-layout-hub-way-forward
 
 ## Events with no entry
 
+- 12-06 11:56 board-write by operator: changed T3 python-gate-plans: depends_on; removed T1 go-kind-literal-reach
 - 12-06 11:39 board-write by operator: changed R1 codex-web-hook-probe: depends_on; removed T10 area-web-hook-log
 - 12-06 11:29 board-write by operator: changed T11 area-contract-show: depends_on; removed T6 area-session-fol-ruling-36c58f
 - 12-06 11:04 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `area-relay-daemo-ruling-737bd2`; notes waiting: `area-session-daemon-domain`; notes gone: none, because E4 records an arbiter ruling that accepts a gap and needs no code, so I set triage_skip on it. E2 is a single note that is not due, so it waits for a later line.
