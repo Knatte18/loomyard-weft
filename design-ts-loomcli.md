@@ -1,6 +1,6 @@
 # Fast tests for internal/loomcli
 
-`ts-loomcli` · Task · enhancement, loom · draft
+`ts-loomcli` · Task · enhancement, loom
 
 ## Package
 
