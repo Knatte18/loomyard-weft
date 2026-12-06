@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-06T16:06:28Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/orch-resume-carryover/_lym/landing/summary.md",
+      "at": "2026-12-06T16:09:16Z",
+      "started_at": "2026-12-06T16:06:28Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-06T16:08:40.498075786Z",
+          "end": "2026-12-06T16:08:40.522564309Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-06T16:08:40.581535237Z",
+          "end": "2026-12-06T16:09:11.77096228Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-06T16:09:11.810441552Z",
+          "end": "2026-12-06T16:09:15.233966591Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-06T16:09:15.47192346Z",
+          "end": "2026-12-06T16:09:15.599379351Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-06T16:09:15.643457975Z",
+          "end": "2026-12-06T16:09:15.643600742Z"
+        }
+      ]
     }
   ],
   "product": {
