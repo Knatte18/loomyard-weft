@@ -1,0 +1,11 @@
+docs/research/README.md
+docs/research/speed/test-time-remeasure-2026-12-06/report.md
+internal/farmserve/runner.go
+internal/gatecli/detachfixer.go
+internal/gatecli/test_integration_test.go
+internal/gaterun/attempt.go
+internal/gaterun/prebuild.go
+internal/gaterun/prebuild_integration_test.go
+internal/gateslot/doc.go
+internal/gateslot/pool.go
+internal/lymdirs/dirs.go
