@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:36:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:41:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-scenario-splits
@@ -1118,6 +1118,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-06 15:41 board-write by operator: changed T3 ts-remeasure: depends_on; removed T14 ts-hubreconcile
 - 12-06 15:34 board-write by operator: created T4 autonomy-core (task); created T5 autonomy-executors (task); created T6 autonomy-answerer (task); created T9 autonomy-orch-prompt (task)
 - 12-06 15:33 board-write by operator: changed T3 ts-remeasure: depends_on; removed T15 ts-configsync
 - 12-06 15:24 board-write by operator: changed T3 ts-remeasure: depends_on; removed T12 ts-boardengine
