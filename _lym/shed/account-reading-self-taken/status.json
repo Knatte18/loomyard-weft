@@ -1,12 +1,13 @@
 {
   "current_producer": "Code-Bouncer",
-  "state": "running",
-  "error": "",
+  "state": "awaiting",
+  "error": "bouncer Code-Bouncer: round 3 escalated to the parent (cause: decision); brief at /home/knatte/Code/loomyard-LYMHUB/account-reading-self-taken/_lym/reviews/code/round-3-escalation.md; the round is at or past the perch's hard cap and holds what no accept passes while beam.autonomy is full or cannot be read, so only the operator settles it: set beam.autonomy for the task to a readable level other than full for this one accept and run `lym loom circling accept account-reading-self-taken`, or raise the perch's hard cap and run `lym loom circling continue account-reading-self-taken`; record a finding that asks only for a bug entry's `No test seam` or `No bug fixed` entry with `lym loom decision add account-reading-self-taken --by parent`, file every other call the record does not ask for as a board note for a new task, since the task's scope is closed, then run `lym loom resume` in the task worktree to resume",
+  "parent_notice": "Review segment of task `account-reading-self-taken` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/account-reading-self-taken/_lym/reviews/code/round-3-escalation.md` with a one-shot fork. Way forward: the round is at or past the perch's hard cap and holds what no accept passes while beam.autonomy is full or cannot be read, so only the operator settles it: set beam.autonomy for the task to a readable level other than full for this one accept and run \"lym loom circling accept account-reading-self-taken\", or raise the perch's hard cap and run \"lym loom circling continue account-reading-self-taken\".",
   "pause_requested": false,
   "activity": {
     "now": "Code-Bouncer",
-    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
-    "wait": ""
+    "last": "Code-Bouncer → awaiting",
+    "wait": "bouncer Code-Bouncer: round 3 escalated to the parent (cause: decision); brief at /home/knatte/Code/loomyard-LYMHUB/account-reading-self-taken/_lym/reviews/code/round-3-escalation.md; the round is at or past the perch's hard cap and holds what no accept passes while beam.autonomy is full or cannot be read, so only the operator settles it: set beam.autonomy for the task to a readable level other than full for this one accept and run `lym loom circling accept account-reading-self-taken`, or raise the perch's hard cap and run `lym loom circling continue account-reading-self-taken`; record a finding that asks only for a bug entry's `No test seam` or `No bug fixed` entry with `lym loom decision add account-reading-self-taken --by parent`, file every other call the record does not ask for as a board note for a new task, since the task's scope is closed, then run `lym loom resume` in the task worktree to resume"
   },
   "history": [
     {
@@ -297,6 +298,13 @@
       ],
       "budget_exempt": true,
       "routed_to": "Code-Bouncer"
+    },
+    {
+      "producer": "Code-Bouncer",
+      "outcome": "awaiting",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/account-reading-self-taken/_lym/reviews/code/round-3-bouncer-ledger.md",
+      "at": "2026-12-06T14:26:33Z",
+      "started_at": "2026-12-06T14:25:39Z"
     }
   ],
   "product": {
