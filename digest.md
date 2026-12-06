@@ -3,6 +3,10 @@
 The important events of the 24 hours up to 2026-12-06T15:36:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## E5 ts-scenario-spli-ruling-06ae53
+
+- 12-06 15:36 board-write by operator: created E5 ts-scenario-spli-ruling-06ae53 (note)
+
 ## ts-scenario-splits
 
 - 12-06 15:36 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
