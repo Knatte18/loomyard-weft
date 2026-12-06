@@ -2,8 +2,6 @@
 
 `area-contract-show` · Task · feature, cwd, docs
 
-Depends on: [`area-session-fol-ruling-36c58f`](design-area-session-fol-ruling-36c58f.md)
-
 ## Seen (operator, 2026-12-05)
 
 To pitch the closed area to people outside lym, its interface must be extremely clear:
