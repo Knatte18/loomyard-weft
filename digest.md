@@ -1,16 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T13:47:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T13:47:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 account-reading-self-taken
+
+- 12-06 13:47 board-write by ly:orch: changed T2 account-reading-self-taken: labels, profile none → solid, triage_skip
+- 12-06 13:47 board-write by ly:orch: changed T2 account-reading-self-taken: handle E1 → T2, kind note → task, status none → draft
+- 12-06 09:19 board-write by ly:orch: created E1 account-reading-self-taken (note)
 
 ## T3 area-session-daemon-domain
 
 - 12-06 13:47 board-write by ly:orch: changed T3 area-session-daemon-domain: handle E2 → T3, kind note → task, status none → draft
-
-## T2 account-reading-self-taken
-
-- 12-06 13:47 board-write by ly:orch: changed T2 account-reading-self-taken: handle E1 → T2, kind note → task, status none → draft
-- 12-06 09:19 board-write by ly:orch: created E1 account-reading-self-taken (note)
 
 ## T1 autonomy-module
 
