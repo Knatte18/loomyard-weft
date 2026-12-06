@@ -2,6 +2,8 @@
 
 `python-farm-roundtrip-test` · Note · feature, farm, gate
 
+Depends on: [`python-farm`](design-python-farm.md)
+
 ## Seen (python-farm, 2026-12-06)
 
 `python-farm` built the python farm language without its tier1 round-trip test.
