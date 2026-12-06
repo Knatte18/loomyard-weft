@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "0cc5268b5542e42488f144db66d3762c",
+    "sessionId": "9f59cefa-ccdf-4d90-8e73-492758d025e8",
+    "engine": "claude",
+    "spawnedAt": "2026-12-06T13:54:37Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/python-farm/.lym/shuttle/17aa20873cca9f10de4ead280685f771",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/python-farm/.lym/shuttle/17aa20873cca9f10de4ead280685f771/events.jsonl",
+    "eventsOffset": 2039,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/python-farm/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/python-farm/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-06T14:00:45Z",
+    "verdict": "passed"
+  }
+]
