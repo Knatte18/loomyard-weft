@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:05:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:05:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 python-gate-plan-ruling-cf51e3
+
+- 12-06 14:05 board-write by ly:triage: changed E3 python-gate-plan-ruling-cf51e3: triage_skip, because Skip of E3: needs operator setup (deny_python false) and a real pytest run; triage rule 7.
+- 12-06 13:09 board-write by operator: created E3 python-gate-plan-ruling-cf51e3 (note)
 
 ## B1 orch-resume-carryover
 
@@ -98,10 +103,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 10:29 board-write by ly:orch: changed T4 test-time-remeasure: body
 - 12-06 10:28 board-write by ly:orch: changed T4 test-time-remeasure: released, status draft → none
 - 12-06 10:28 board-write by ly:orch: created T4 test-time-remeasure (task)
-
-## E3 python-gate-plan-ruling-cf51e3
-
-- 12-06 13:09 board-write by operator: created E3 python-gate-plan-ruling-cf51e3 (note)
 
 ## area-contract-show
 
