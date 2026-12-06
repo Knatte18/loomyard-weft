@@ -1,0 +1,849 @@
+diff --git a/docs/reference/claude-accounts.md b/docs/reference/claude-accounts.md
+index 15d0f0eb5..1f275ebc8 100644
+--- a/docs/reference/claude-accounts.md
++++ b/docs/reference/claude-accounts.md
+@@ -339,6 +339,13 @@ so a beam never launches its first orch on an account that refuses it.
+   The ledger also keeps reservations, a record of each pick and each launch waiting for account room,
+   which is dropped three minutes after its last ask; entries, picks and samples older than a day are dropped.
+   Both live under `claude-accounts` in the per-user lym state directory.
++- When an account's reading is stale, with none of its windows read in the last ten minutes,
++  lym takes the reading itself from Claude's account usage endpoint
++  as it weighs the account for an admission, a pick or the account views.
++  The request carries the access token in the account's `.credentials.json`.
++  The token is never renewed, so one near its expiry is skipped, and a darwin login, held in the keychain, gives none.
++  A failed request is logged and the stored reading stands.
++  Each account is tried at most once per ten minutes across the machine's hubs.
+ 
+ `lym claude account set` in a task worktree pins or unpins at the worktree's next Claude launch,
+ which carries the session's transcript into the new account's directory.
+diff --git a/internal/shuttleengine/claudeengine/accountenv.go b/internal/shuttleengine/claudeengine/accountenv.go
+index 50e53b908..873b9e3bc 100644
+--- a/internal/shuttleengine/claudeengine/accountenv.go
++++ b/internal/shuttleengine/claudeengine/accountenv.go
+@@ -316,7 +316,9 @@ func (c *Claude) rowConfigDir() (string, error) {
+ 	return launched.ConfigDir, nil
+ }
+ 
+-// launchConfigDir returns the config directory the told worktree's next launch runs under, without writing.
++// launchConfigDir returns the config directory the told worktree's next launch runs under.
++// It writes no account file.
++// It first takes the stale usage readings of the hub's accounts, which writes the usage records.
+ // It decides the row the launch would settle from the account file and the account setting.
+ // An engine told no worktree decides the account a launch with no row would take.
+ // A launch that would refuse reads as the row as it stands, since the launch refuses itself.
+@@ -338,6 +340,8 @@ func (c *Claude) launchConfigDir() (string, error) {
+ 	if err != nil {
+ 		return c.rowConfigDir()
+ 	}
++	candidates, _ := letters.hubCandidates(accounts)
++	c.refreshStaleReadings(candidates)
+ 	file, err := readAccountFile(c.worktree.AccountDir)
+ 	if err != nil {
+ 		return "", fmt.Errorf("read the Claude account file: %w", err)
+diff --git a/internal/shuttleengine/claudeengine/accountreserve.go b/internal/shuttleengine/claudeengine/accountreserve.go
+index 5043493f9..e8c62a2f5 100644
+--- a/internal/shuttleengine/claudeengine/accountreserve.go
++++ b/internal/shuttleengine/claudeengine/accountreserve.go
+@@ -24,6 +24,7 @@ import (
+ // While no rate is measured on it, the fallback cap holds it too.
+ // The cap does not hold once its five-hour reading has reset since it was taken.
+ // The judgment and the reservation happen under one hold of the session ledger's lock.
++// Before that hold it takes a reading itself of each candidate whose stored reading is stale.
+ // An admitted reservation replaces the worktree's earlier one that no launch took, and records the pick.
+ // Otherwise nothing is written, and the outcome names the account the order takes first with the reason it refuses.
+ // It refuses an engine told no worktree, a setting that resolves to no account, and auto with no logged-in candidate.
+@@ -48,6 +49,7 @@ func (c *Claude) ReserveAccount(kind, model string) (shuttleengine.AccountReserv
+ 		return shuttleengine.AccountReservation{}, err
+ 	}
+ 	session := activeLaunch{Kind: kind, Model: model}
++	c.refreshStaleReadings(candidates)
+ 
+ 	var outcome shuttleengine.AccountReservation
+ 	err = updateCacheRecord(ledgerPath(dir), func(ledger sessionLedger) (sessionLedger, error) {
+diff --git a/internal/shuttleengine/claudeengine/accountrow.go b/internal/shuttleengine/claudeengine/accountrow.go
+index bb072fec7..658918b49 100644
+--- a/internal/shuttleengine/claudeengine/accountrow.go
++++ b/internal/shuttleengine/claudeengine/accountrow.go
+@@ -109,11 +109,15 @@ type rowSettlement struct {
+ 
+ // writeSettledRow resolves and writes the told worktree's row.
+ // It leaves the record of an auto pick to the caller, who writes it when the pick launches a session.
++// It takes the stale usage readings of the hub's accounts before it holds the account file's lock.
++// Under the lock it judges the accounts from the stored readings alone, so no request runs there.
+ func (c *Claude) writeSettledRow(mode rowMode, setting func(pin string) (string, error), session activeLaunch, reserved int) (rowSettlement, error) {
+ 	accounts, letters, err := c.accountContext()
+ 	if err != nil {
+ 		return rowSettlement{}, err
+ 	}
++	candidates, _ := letters.hubCandidates(accounts)
++	c.refreshStaleReadings(candidates)
+ 	worktree := c.worktree
+ 	var settled rowSettlement
+ 	err = updateAccountFile(worktree.AccountDir, func(file accountFile) (accountFile, error) {
+@@ -238,7 +242,7 @@ func (c *Claude) reservedRow(accounts []numberedAccount, letters letterMap, rese
+ // With no candidate whose directory holds a login it refuses, naming the verbs that register and log in one.
+ func (c *Claude) pickRow(accounts []numberedAccount, letters letterMap, session activeLaunch) (accountRow, *pickRecord, error) {
+ 	candidates, letterOf := letters.hubCandidates(accounts)
+-	forecasts, pacing, err := c.judgeAccounts(candidates)
++	forecasts, pacing, err := c.judgeStoredAccounts(candidates)
+ 	if err != nil {
+ 		return accountRow{}, nil, err
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/accountstore.go b/internal/shuttleengine/claudeengine/accountstore.go
+index 6b71d388b..63b3109fa 100644
+--- a/internal/shuttleengine/claudeengine/accountstore.go
++++ b/internal/shuttleengine/claudeengine/accountstore.go
+@@ -22,7 +22,7 @@ type accountFile struct {
+ 	Rows map[string]accountRow `json:"rows"`
+ }
+ 
+-// usageWindow is one usage window of an account as the status line reported it.
++// usageWindow is one usage window of an account as a status line or the account usage endpoint reported it.
+ type usageWindow struct {
+ 	// UsedPercentage is the share of the window's allowance already used.
+ 	UsedPercentage float64 `json:"used_percentage"`
+@@ -41,6 +41,9 @@ type usageRecord struct {
+ 	// HubReadingTaken marks a machine-wide record that has taken the newest reading of the per-hub records once.
+ 	// A record holding it never takes one again.
+ 	HubReadingTaken bool `json:"hub_reading_taken,omitempty"`
++	// SelfReadAt is the Unix time in seconds at which a hub last tried its own reading from the usage endpoint.
++	// It is 0 for never.
++	SelfReadAt int64 `json:"self_read_at,omitempty"`
+ }
+ 
+ // accountFilePath returns the path of the account file in dir.
+diff --git a/internal/shuttleengine/claudeengine/accountverbs.go b/internal/shuttleengine/claudeengine/accountverbs.go
+index 2a11c02fc..93b9cb8d2 100644
+--- a/internal/shuttleengine/claudeengine/accountverbs.go
++++ b/internal/shuttleengine/claudeengine/accountverbs.go
+@@ -14,10 +14,10 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ )
+ 
+-// accountWindows are the usage windows a status line reports, in the order they are shown.
++// accountWindows are the usage windows lym reads of an account, in the order they are shown.
+ var accountWindows = []string{fiveHourWindow, sevenDayWindow}
+ 
+-// statusLineWindowLengths is the length of each usage window a status line reports.
++// statusLineWindowLengths is the length of each usage window a status line or the account usage endpoint reports.
+ // A reset further ahead than its window's length cannot be genuine.
+ var statusLineWindowLengths = map[string]time.Duration{
+ 	fiveHourWindow: 5 * time.Hour,
+@@ -427,18 +427,24 @@ func parseStatusLine(input []byte, now time.Time) (usageRecord, bool) {
+ 		return usageRecord{}, false
+ 	}
+ 	record := usageRecord{Windows: map[string]usageWindow{}}
+-	for window, length := range statusLineWindowLengths {
++	for window := range statusLineWindowLengths {
+ 		reading, ok := payload.RateLimits[window]
+ 		if !ok || reading.UsedPercentage == nil || reading.ResetsAt == nil {
+ 			continue
+ 		}
+-		if *reading.UsedPercentage < 0 || *reading.UsedPercentage > 100 {
+-			continue
+-		}
+-		if time.Unix(*reading.ResetsAt, 0).After(now.Add(length)) {
+-			continue
++		if kept, ok := readWindow(window, *reading.UsedPercentage, *reading.ResetsAt, now); ok {
++			record.Windows[window] = kept
+ 		}
+-		record.Windows[window] = usageWindow{UsedPercentage: *reading.UsedPercentage, ResetsAt: *reading.ResetsAt, ReadAt: now.Unix()}
+ 	}
+ 	return record, len(record.Windows) > 0
+ }
++
++// readWindow returns the reading of window, used to percentage and resetting at the Unix time resetsAt, read at now.
++// It reports false for a percentage outside 0 to 100.
++// It also reports false for a reset further ahead of now than the window's length, which cannot be genuine.
++func readWindow(window string, percentage float64, resetsAt int64, now time.Time) (usageWindow, bool) {
++	if percentage < 0 || percentage > 100 || time.Unix(resetsAt, 0).After(now.Add(statusLineWindowLengths[window])) {
++		return usageWindow{}, false
++	}
++	return usageWindow{UsedPercentage: percentage, ResetsAt: resetsAt, ReadAt: now.Unix()}, true
++}
+diff --git a/internal/shuttleengine/claudeengine/claudeengine.go b/internal/shuttleengine/claudeengine/claudeengine.go
+index b8489ac8b..3cebf9e5b 100644
+--- a/internal/shuttleengine/claudeengine/claudeengine.go
++++ b/internal/shuttleengine/claudeengine/claudeengine.go
+@@ -78,6 +78,8 @@ type Claude struct {
+ 	// areaDir answers the directory called name inside a closed area, and whether this process is inside one.
+ 	// Nil reads as outside every area.
+ 	areaDir func(name string) (string, bool, error)
++	// usageEndpoint, when set, replaces Claude's account usage endpoint as the URL an account's own reading is taken from.
++	usageEndpoint string
+ }
+ 
+ // homeDir returns the directory the default config directory `.claude` and each numbered `.claude-account<n>` sit in.
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index f7de2daac..dabe312c8 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -154,6 +154,16 @@
+ // The cap lifts once the account's five-hour reading has reset since it was taken.
+ // That window then starts afresh at 0% used.
+ // A window whose reading has reset reads fresh, and a window an account with readings never reported never binds.
++// Every judgment of the accounts first takes a usage reading itself of each account whose reading is stale.
++// A reading is stale when none of its windows was read in the last ten minutes and no such reading was tried in them.
++// A running session's status line reads its account each minute, so only an account with no session goes stale.
++// The reading comes from Claude's account usage endpoint, with the access token of the account's own login.
++// The token is read from the credentials file in the account's config directory, so a darwin keychain login gives none.
++// A token past its expiry is never renewed, since a renewal would rotate the login under the sessions that hold it.
++// The endpoint is a Claude Code internal.
++// A refused request, an unreachable endpoint or an undecodable answer is logged.
++// The stored reading then stands.
++// A reservation takes its readings before it holds the session ledger's lock.
+ // The candidates rank: a blocked account after every other, by its block's end;
+ // then an admitting one first, then the higher weighted total of the named factors, then the lower number.
+ // With pacing on, a refusing account whose seven-day window is at its limit comes after the other refusing ones.
+diff --git a/internal/shuttleengine/claudeengine/forecast.go b/internal/shuttleengine/claudeengine/forecast.go
+index d1702dd33..095b4b33e 100644
+--- a/internal/shuttleengine/claudeengine/forecast.go
++++ b/internal/shuttleengine/claudeengine/forecast.go
+@@ -20,7 +20,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/durfmt"
+ )
+ 
+-// The usage windows a status line reports, by name.
++// The usage windows a status line or the account usage endpoint reports, by name.
+ const (
+ 	fiveHourWindow = "five_hour"
+ 	sevenDayWindow = "seven_day"
+diff --git a/internal/shuttleengine/claudeengine/launchroom.go b/internal/shuttleengine/claudeengine/launchroom.go
+index 7034a1d34..d8db392c0 100644
+--- a/internal/shuttleengine/claudeengine/launchroom.go
++++ b/internal/shuttleengine/claudeengine/launchroom.go
+@@ -57,6 +57,7 @@ func (w launchWait) lapsed(now time.Time) bool {
+ // With a known time that reservation is judged afresh: a refusal keeps it, and an admission replaces it.
+ // Otherwise the accounts the hub's letters map to are ordered for the session spec starts,
+ // and the first that holds a login decides, under one hold of the session ledger's lock.
++// Before that hold it takes a reading itself of each candidate whose stored reading is stale.
+ // With a known expected session time an account admits only when its windows have room for the session to its end.
+ // When it admits, the session is reserved on it for the worktree.
+ // The pick is then recorded and the worktree's wait is dropped.
+@@ -87,6 +88,7 @@ func (c *Claude) ReserveLaunchRoom(spec shuttleengine.Spec, expected time.Durati
+ 	if err != nil {
+ 		return shuttleengine.LaunchRoom{}, err
+ 	}
++	c.refreshStaleReadings(candidates)
+ 	session := activeLaunch{Kind: sessionKind(spec.RowName, spec.Role, spec.ConfigRole), Model: modelKey(spec.Model)}
+ 
+ 	room := admitted
+diff --git a/internal/shuttleengine/claudeengine/pickorder.go b/internal/shuttleengine/claudeengine/pickorder.go
+index 4980553d5..69bb150f5 100644
+--- a/internal/shuttleengine/claudeengine/pickorder.go
++++ b/internal/shuttleengine/claudeengine/pickorder.go
+@@ -294,7 +294,16 @@ func (r pickRecord) lines() []string {
+ 
+ // judgeAccounts returns the forecast of each of accounts at now, in their order, with the pacing settings it applied.
+ // It reads the machine-wide usage records, the session ledger and each account's sample log.
++// It first takes a reading itself of each account whose stored reading is stale.
+ func (c *Claude) judgeAccounts(accounts []numberedAccount) ([]accountForecast, pacingSettings, error) {
++	c.refreshStaleReadings(accounts)
++	return c.judgeStoredAccounts(accounts)
++}
++
++// judgeStoredAccounts returns the forecast of each of accounts at now, in their order, from the stored readings alone.
++// It also returns the pacing settings it applied.
++// It reads the machine-wide usage records, the session ledger and each account's sample log.
++func (c *Claude) judgeStoredAccounts(accounts []numberedAccount) ([]accountForecast, pacingSettings, error) {
+ 	dir, err := c.machineDir()
+ 	if err != nil {
+ 		return nil, pacingSettings{}, err
+diff --git a/internal/shuttleengine/claudeengine/selfreading.go b/internal/shuttleengine/claudeengine/selfreading.go
+new file mode 100644
+index 000000000..cdba58b98
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/selfreading.go
+@@ -0,0 +1,212 @@
++// selfreading.go takes an account's usage reading itself, from Claude's usage endpoint with the account's own login.
++// Otherwise only a running session's status line reads an account, so one whose sessions all ended keeps an old reading.
++// The endpoint and the credentials file are Claude Code internals.
++// Every failure leaves the stored reading as it stands.
++
++package claudeengine
++
++import (
++	"cmp"
++	"context"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"io"
++	"net/http"
++	"os"
++	"path/filepath"
++	"runtime"
++	"sync"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++const (
++	// claudeUsageEndpoint is Claude's account usage endpoint, the one Claude Code's own usage view reads.
++	claudeUsageEndpoint = "https://api.anthropic.com/api/oauth/usage"
++	// usageEndpointBeta is the beta flag the endpoint requires of a request that carries an OAuth access token.
++	usageEndpointBeta = "oauth-2025-04-20"
++	// selfReadingAge is the age past which an account's reading is stale for a judgment.
++	// A running session's status line reads its account every sampleSpacing, so an account with one never reaches it.
++	selfReadingAge = 10 * time.Minute
++	// selfReadingTimeout bounds one request to the endpoint.
++	selfReadingTimeout = 5 * time.Second
++	// accessTokenMargin is how long before its expiry an access token counts as expired,
++	// so no request carries a token that lapses in flight.
++	accessTokenMargin = time.Minute
++	// usageAnswerLimit caps the bytes of an answer the endpoint's reader takes.
++	usageAnswerLimit = 64 * 1024
++)
++
++// errNoAccessToken reports a login whose credentials file holds no OAuth access token, or one lym cannot read.
++var errNoAccessToken = errors.New("the account's login holds no OAuth access token lym can read")
++
++// refreshStaleReadings takes a usage reading itself for each of accounts whose stored reading is stale.
++// A reading is stale when no window of the account's machine-wide record was read within selfReadingAge,
++// and no hub of the machine tried a reading of its own within that span either.
++// It sends the accounts' requests at once and returns when all have ended.
++// An account whose login holds no usable access token is skipped, and a failed request is logged.
++// Either way the stored record stands, and nothing here fails the judgment that follows.
++func (c *Claude) refreshStaleReadings(accounts []numberedAccount) {
++	dir, err := c.machineDir()
++	if err != nil {
++		// The judgment that follows resolves the directory again and reports the error.
++		return
++	}
++	var group sync.WaitGroup
++	for _, account := range accounts {
++		group.Go(func() { c.refreshStaleReading(dir, account) })
++	}
++	group.Wait()
++}
++
++// refreshStaleReading takes account's reading itself when its record in the machine-wide directory dir is stale.
++// It first marks the record as tried, under the record's lock, so no other hub sends the same request within the span.
++// A record a status line or another hub refreshed in the meantime is left alone.
++func (c *Claude) refreshStaleReading(dir string, account numberedAccount) {
++	path := usageFilePath(dir, account.id())
++	now := c.now()
++	stored, err := readCacheRecord[usageRecord](path)
++	if err != nil || !stored.readingStale(now) {
++		return
++	}
++	token, err := accountAccessToken(runtime.GOOS, account, now)
++	if err != nil {
++		logger.Debug("claudeengine: the account's usage reading is stale, and its login gives lym no token to take one", "account", account.number, "err", err)
++		return
++	}
++	tried := false
++	err = updateCacheRecord(path, func(stored usageRecord) (usageRecord, error) {
++		if stored.readingStale(now) {
++			stored.SelfReadAt, tried = now.Unix(), true
++		}
++		return stored, nil
++	})
++	if err != nil {
++		logger.Warn("claudeengine: the try of the account's own usage reading was not recorded, so none is taken", "account", account.number, "err", err)
++		return
++	}
++	if !tried {
++		return
++	}
++	answer, err := requestUsageEndpoint(cmp.Or(c.usageEndpoint, claudeUsageEndpoint), token)
++	if err != nil {
++		logger.Warn("claudeengine: the account's usage endpoint gave no reading, so its stale reading stands", "account", account.number, "err", err)
++		return
++	}
++	read, err := parseUsageAnswer(answer, now)
++	if err != nil {
++		logger.Warn("claudeengine: the account's usage endpoint answered in a form lym does not read, so its stale reading stands", "account", account.number, "err", err)
++		return
++	}
++	if len(read.Windows) == 0 {
++		return
++	}
++	if err := writeUsage(dir, account.id(), read); err != nil {
++		logger.Warn("claudeengine: the account's own usage reading was not written", "account", account.number, "err", err)
++	}
++}
++
++// readingStale reports whether the record's reading is stale at now:
++// none of its windows was read within selfReadingAge, and no reading of its own was tried within it.
++func (r usageRecord) readingStale(now time.Time) bool {
++	cutoff := now.Add(-selfReadingAge).Unix()
++	if r.SelfReadAt > cutoff {
++		return false
++	}
++	for _, window := range r.Windows {
++		if window.ReadAt > cutoff {
++			return false
++		}
++	}
++	return true
++}
++
++// accountAccessToken returns the OAuth access token account's login holds on the platform goos names, at now.
++// On darwin the login is in the keychain, which lym does not read, so it returns errNoAccessToken.
++// Elsewhere it reads `claudeAiOauth.accessToken` from the credentials file in the account's config directory.
++// It refuses a token that expires within accessTokenMargin, since only Claude Code renews it:
++// a renewal by lym would rotate the login's refresh token under the sessions that hold it.
++// A login that records no expiry gives its token unchecked.
++// No error it returns holds the file's content.
++func accountAccessToken(goos string, account numberedAccount, now time.Time) (string, error) {
++	if goos == "darwin" {
++		return "", errNoAccessToken
++	}
++	data, err := os.ReadFile(filepath.Join(account.configDir, credentialsFileName))
++	if err != nil {
++		return "", fmt.Errorf("read the credentials file: %w", err)
++	}
++	var credentials struct {
++		OAuth struct {
++			AccessToken string `json:"accessToken"`
++			// ExpiresAt is the token's expiry in Unix milliseconds.
++			ExpiresAt int64 `json:"expiresAt"`
++		} `json:"claudeAiOauth"`
++	}
++	if json.Unmarshal(data, &credentials) != nil || credentials.OAuth.AccessToken == "" {
++		return "", errNoAccessToken
++	}
++	expiry := time.UnixMilli(credentials.OAuth.ExpiresAt)
++	if credentials.OAuth.ExpiresAt != 0 && !now.Add(accessTokenMargin).Before(expiry) {
++		return "", fmt.Errorf("the login's access token expires at %s; a Claude session on the account renews it", expiry.UTC().Format(time.RFC3339))
++	}
++	return credentials.OAuth.AccessToken, nil
++}
++
++// requestUsageEndpoint returns the answer the usage endpoint at url gives a request that carries token.
++// It returns an error for a request that fails or times out, and for a status other than 200.
++func requestUsageEndpoint(url, token string) ([]byte, error) {
++	ctx, cancel := context.WithTimeout(context.Background(), selfReadingTimeout)
++	defer cancel()
++	request, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
++	if err != nil {
++		return nil, fmt.Errorf("build the usage request: %w", err)
++	}
++	request.Header.Set("Authorization", "Bearer "+token)
++	request.Header.Set("anthropic-beta", usageEndpointBeta)
++	response, err := http.DefaultClient.Do(request)
++	if err != nil {
++		return nil, fmt.Errorf("request the account's usage: %w", err)
++	}
++	defer response.Body.Close()
++	if response.StatusCode != http.StatusOK {
++		return nil, fmt.Errorf("the usage endpoint answered %s", response.Status)
++	}
++	answer, err := io.ReadAll(io.LimitReader(response.Body, usageAnswerLimit))
++	if err != nil {
++		return nil, fmt.Errorf("read the usage endpoint's answer: %w", err)
++	}
++	return answer, nil
++}
++
++// parseUsageAnswer reads the usage windows of the usage endpoint's answer, each stamped as read at now.
++// It takes `five_hour` and `seven_day`, each with its `utilization`, a percentage, and its `resets_at`, an RFC 3339 time.
++// A window's reset is rounded to the nearest second.
++// It drops a window the answer holds as null, as it holds one not yet started, and one that lacks either value.
++// It also drops a window readWindow refuses.
++// It returns an error for an answer that does not decode; an answer with no window left reads as no window.
++func parseUsageAnswer(answer []byte, now time.Time) (usageRecord, error) {
++	type answerWindow struct {
++		Utilization *float64   `json:"utilization"`
++		ResetsAt    *time.Time `json:"resets_at"`
++	}
++	var payload struct {
++		FiveHour *answerWindow `json:"five_hour"`
++		SevenDay *answerWindow `json:"seven_day"`
++	}
++	if err := json.Unmarshal(answer, &payload); err != nil {
++		return usageRecord{}, fmt.Errorf("decode the usage endpoint's answer: %w", err)
++	}
++	record := usageRecord{Windows: map[string]usageWindow{}}
++	for window, reading := range map[string]*answerWindow{fiveHourWindow: payload.FiveHour, sevenDayWindow: payload.SevenDay} {
++		if reading == nil || reading.Utilization == nil || reading.ResetsAt == nil {
++			continue
++		}
++		if kept, ok := readWindow(window, *reading.Utilization, reading.ResetsAt.Round(time.Second).Unix(), now); ok {
++			record.Windows[window] = kept
++		}
++	}
++	return record, nil
++}
+diff --git a/internal/shuttleengine/claudeengine/selfreading_contract_test.go b/internal/shuttleengine/claudeengine/selfreading_contract_test.go
+new file mode 100644
+index 000000000..b37d8ef89
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/selfreading_contract_test.go
+@@ -0,0 +1,138 @@
++// selfreading_contract_test.go drives Claude's real account usage endpoint with a logged-in account of this machine.
++// It compares the fields lym reads from its answer with the recorded answers'.
++// It also checks that each registered login's credentials file holds the shape lym reads its access token from.
++// It needs a registered account whose login holds an unexpired access token, and is run by hand.
++
++package claudeengine
++
++import (
++	"encoding/json"
++	"errors"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"runtime"
++	"slices"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// usageEndpointRecordEnv names a directory the contract test writes the live answer into, as `live.json`.
++const usageEndpointRecordEnv = "LYM_USAGE_ENDPOINT_RECORD"
++
++// readWindowFields returns the fields lym reads that each usage window of answer holds, sorted, by window.
++// A window the answer holds as null, as it holds one not yet started, or leaves out is absent from the map.
++func readWindowFields(t *testing.T, source string, answer []byte) map[string][]string {
++	t.Helper()
++	var payload map[string]json.RawMessage
++	if err := json.Unmarshal(answer, &payload); err != nil {
++		t.Fatalf("decode the %s answer: %v", source, err)
++	}
++	windows := map[string][]string{}
++	for _, window := range accountWindows {
++		var fields map[string]json.RawMessage
++		if json.Unmarshal(payload[window], &fields) != nil || fields == nil {
++			continue
++		}
++		held := []string{}
++		for _, field := range []string{"resets_at", "utilization"} {
++			if _, ok := fields[field]; ok {
++				held = append(held, field)
++			}
++		}
++		windows[window] = held
++	}
++	return windows
++}
++
++// TestUsageEndpoint_Contract pins that each window of the live answer holds the fields lym reads.
++// They must be the fields the same window of every recorded answer holds, and the reader must take the live answer.
++// It fails when a registered login's credentials file lacks a string claudeAiOauth.accessToken.
++// It also fails when the file's claudeAiOauth.expiresAt is not an integer.
++// It skips when no registered account holds a credentials file.
++// It takes tier3 and is run by hand only, since it spends a real Claude login.
++// Running it is the operator's call, as a desktop session's is.
++func TestUsageEndpoint_Contract(t *testing.T) {
++	tiergate.Require(t, 3)
++	t.Parallel()
++
++	accounts, err := New().registeredAccounts()
++	if err != nil {
++		t.Fatalf("read the machine's registered accounts: %v", err)
++	}
++	filesRead := 0
++	for _, account := range accounts {
++		data, err := os.ReadFile(filepath.Join(account.configDir, credentialsFileName))
++		if errors.Is(err, fs.ErrNotExist) {
++			continue
++		}
++		if err != nil {
++			t.Fatalf("read account %d's credentials file: %v", account.number, err)
++		}
++		filesRead++
++		var credentials struct {
++			OAuth map[string]json.RawMessage `json:"claudeAiOauth"`
++		}
++		if err := json.Unmarshal(data, &credentials); err != nil {
++			t.Errorf("account %d's credentials file does not decode as a JSON object with claudeAiOauth", account.number)
++			continue
++		}
++		var accessToken string
++		if json.Unmarshal(credentials.OAuth["accessToken"], &accessToken) != nil || accessToken == "" {
++			t.Errorf("account %d's claudeAiOauth.accessToken is not a non-empty string", account.number)
++		}
++		// A login that records no expiry is one the reader accepts, so only a present expiresAt must be an integer.
++		var expiresAt int64
++		if raw, recorded := credentials.OAuth["expiresAt"]; recorded && json.Unmarshal(raw, &expiresAt) != nil {
++			t.Errorf("account %d's claudeAiOauth.expiresAt is not an integer", account.number)
++		}
++	}
++	if filesRead == 0 {
++		t.Skip("no registered account holds a credentials file")
++	}
++	now := time.Now()
++	token := ""
++	for _, account := range accounts {
++		if held, err := accountAccessToken(runtime.GOOS, account, now); err == nil {
++			token = held
++			break
++		}
++	}
++	if token == "" {
++		t.Skip("no registered account on this machine holds an unexpired OAuth access token")
++	}
++	answer, err := requestUsageEndpoint(claudeUsageEndpoint, token)
++	if err != nil {
++		t.Fatalf("requestUsageEndpoint() error: %v", err)
++	}
++	t.Logf("live answer: %s", answer)
++	if dir := os.Getenv(usageEndpointRecordEnv); dir != "" {
++		if err := os.WriteFile(filepath.Join(dir, "live.json"), answer, 0o644); err != nil {
++			t.Errorf("record the live answer: %v", err)
++		}
++	}
++	if _, err := parseUsageAnswer(answer, now); err != nil {
++		t.Errorf("parseUsageAnswer(live answer) error: %v", err)
++	}
++	live := readWindowFields(t, "live", answer)
++	if len(live) == 0 {
++		t.Errorf("live answer holds no usage window; want at least %s", sevenDayWindow)
++	}
++	recorded, err := filepath.Glob(filepath.Join(usageAnswersDir, "*.json"))
++	if err != nil {
++		t.Fatalf("list the recorded answers: %v", err)
++	}
++	for _, path := range recorded {
++		recording, err := os.ReadFile(path)
++		if err != nil {
++			t.Fatalf("read %s: %v", path, err)
++		}
++		for window, want := range readWindowFields(t, path, recording) {
++			if got, held := live[window]; held && !slices.Equal(got, want) {
++				t.Errorf("live answer's %s fields = %v; want %v, as %s holds", window, got, want, filepath.Base(path))
++			}
++		}
++	}
++}
+diff --git a/internal/shuttleengine/claudeengine/selfreading_test.go b/internal/shuttleengine/claudeengine/selfreading_test.go
+new file mode 100644
+index 000000000..f4c214475
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/selfreading_test.go
+@@ -0,0 +1,204 @@
++// selfreading_test.go tests the usage reading the engine takes itself from the account usage endpoint:
++// the reader over every recorded answer, and when a judgment sends a request, what it writes and what it leaves alone.
++
++package claudeengine
++
++import (
++	"fmt"
++	"net/http"
++	"net/http/httptest"
++	"os"
++	"path/filepath"
++	"reflect"
++	"slices"
++	"strings"
++	"sync"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// usageAnswersDir holds the recorded answers of the account usage endpoint.
++const usageAnswersDir = "testdata/usageendpoint"
++
++// selfReadingNow is a time within the window of every reset the recorded answers name.
++var selfReadingNow = time.Date(2026, 12, 6, 15, 0, 0, 0, time.UTC)
++
++// TestParseUsageAnswer_RecordedAnswers pins the windows the reader takes from every recorded answer.
++func TestParseUsageAnswer_RecordedAnswers(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	readAt := selfReadingNow.Unix()
++	// 2026-12-09T13:00:00Z, the live answer's seven-day reset of 12:59:59.747 rounded to the second.
++	liveSevenDayReset := int64(1796821200)
++	tests := []struct {
++		file string
++		want usageRecord
++	}{
++		{"five-hour-not-started.json", usageRecord{Windows: map[string]usageWindow{
++			sevenDayWindow: {UsedPercentage: 72, ResetsAt: liveSevenDayReset, ReadAt: readAt},
++		}}},
++	}
++	recorded, err := filepath.Glob(filepath.Join(usageAnswersDir, "*.json"))
++	if err != nil {
++		t.Fatalf("list the recorded answers: %v", err)
++	}
++	for i, path := range recorded {
++		recorded[i] = filepath.Base(path)
++	}
++	covered := make([]string, 0, len(tests))
++	for _, tt := range tests {
++		covered = append(covered, tt.file)
++	}
++	if slices.Sort(covered); !slices.Equal(recorded, covered) {
++		t.Errorf("recorded answers = %v; want the table to cover exactly them, it covers %v", recorded, covered)
++	}
++	for _, tt := range tests {
++		t.Run(strings.TrimSuffix(tt.file, ".json"), func(t *testing.T) {
++			t.Parallel()
++			answer, err := os.ReadFile(filepath.Join(usageAnswersDir, tt.file))
++			if err != nil {
++				t.Fatalf("read the recorded answer: %v", err)
++			}
++			got, err := parseUsageAnswer(answer, selfReadingNow)
++			if err != nil || !reflect.DeepEqual(got, tt.want) {
++				t.Errorf("parseUsageAnswer(%s) = %+v, %v; want %+v", tt.file, got, err, tt.want)
++			}
++		})
++	}
++}
++
++// usageEndpoint is a local stand-in of the account usage endpoint that answers every request with one recorded answer.
++type usageEndpoint struct {
++	server *httptest.Server
++	mu     sync.Mutex
++	// requests are the headers of each request it was sent.
++	requests []http.Header
++}
++
++// newUsageEndpoint starts a usage endpoint answering with the recorded answer file, closed when t ends.
++func newUsageEndpoint(t *testing.T, file string) *usageEndpoint {
++	t.Helper()
++	answer, err := os.ReadFile(filepath.Join(usageAnswersDir, file))
++	if err != nil {
++		t.Fatalf("read the recorded answer %s: %v", file, err)
++	}
++	endpoint := &usageEndpoint{}
++	endpoint.server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++		endpoint.mu.Lock()
++		endpoint.requests = append(endpoint.requests, r.Header.Clone())
++		endpoint.mu.Unlock()
++		_, _ = w.Write(answer)
++	}))
++	t.Cleanup(endpoint.server.Close)
++	return endpoint
++}
++
++// sent returns the headers of the requests the endpoint was sent.
++func (e *usageEndpoint) sent() []http.Header {
++	e.mu.Lock()
++	defer e.mu.Unlock()
++	return slices.Clone(e.requests)
++}
++
++// loginWithToken gives account number under home a credentials file holding token, which expires at expiresAt.
++// The file takes the shape TestUsageEndpoint_Contract checks on the machine's real logins.
++func loginWithToken(t *testing.T, home string, number int, token string, expiresAt time.Time) {
++	t.Helper()
++	writeClaudeLayer(t, filepath.Join(numberedConfigDir(home, number), credentialsFileName),
++		fmt.Sprintf(`{"claudeAiOauth":{"accessToken":%q,"refreshToken":"refresh","expiresAt":%d}}`, token, expiresAt.UnixMilli()))
++}
++
++// TestClaude_SelfTakenReading pins when a judgment takes account 1's reading itself, and what it writes.
++// Account 2's login holds no token, so it never sends a request.
++func TestClaude_SelfTakenReading(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	now := selfReadingNow
++	fiveHour := func(percentage float64, readAgo time.Duration) usageWindow {
++		return usageWindow{UsedPercentage: percentage, ResetsAt: now.Add(time.Hour).Unix(), ReadAt: now.Add(-readAgo).Unix()}
++	}
++	stale := usageRecord{Windows: map[string]usageWindow{fiveHourWindow: fiveHour(98, time.Hour)}}
++	triedEarlier := stale
++	triedEarlier.SelfReadAt = now.Add(-5 * time.Minute).Unix()
++	triedNow := stale
++	triedNow.SelfReadAt = now.Unix()
++	fresh := usageRecord{Windows: map[string]usageWindow{fiveHourWindow: fiveHour(98, time.Minute)}}
++	// The live answer holds five_hour as null, so the stored five-hour window stays as it is.
++	taken := usageRecord{
++		Windows: map[string]usageWindow{
++			fiveHourWindow: fiveHour(98, time.Hour),
++			// 2026-12-09T13:00:00Z, the live answer's seven-day reset of 12:59:59.747 rounded to the second.
++			sevenDayWindow: {UsedPercentage: 72, ResetsAt: 1796821200, ReadAt: now.Unix()},
++		},
++		SelfReadAt: now.Unix(),
++	}
++	reserve := func(engine *Claude) error {
++		_, err := engine.ReserveAccount("build", "opus")
++		return err
++	}
++	admit := func(engine *Claude) error {
++		_, err := engine.AdmitAccount(1, "build", "opus")
++		return err
++	}
++
++	tests := []struct {
++		name   string
++		stored usageRecord
++		// tokenExpiresIn is how long after now account 1's token expires; 0 gives its login no token.
++		tokenExpiresIn time.Duration
++		// unreachable points the engine at an endpoint that refuses every connection.
++		unreachable bool
++		judge       func(*Claude) error
++		want        usageRecord
++		// wantRequests is how many requests the endpoint is sent.
++		wantRequests int
++	}{
++		{name: "AReservationTakesAStaleReadingAfresh", stored: stale, tokenExpiresIn: time.Hour, judge: reserve, want: taken, wantRequests: 1},
++		{name: "AnAdmissionTakesAStaleReadingAfresh", stored: stale, tokenExpiresIn: time.Hour, judge: admit, want: taken, wantRequests: 1},
++		{name: "AFreshReadingSendsNoRequest", stored: fresh, tokenExpiresIn: time.Hour, judge: reserve, want: fresh},
++		{name: "AReadingTriedWithinTheSpanSendsNoRequest", stored: triedEarlier, tokenExpiresIn: time.Hour, judge: reserve, want: triedEarlier},
++		{name: "ATokenAboutToExpireSendsNoRequestAndMarksNoTry", stored: stale, tokenExpiresIn: 30 * time.Second, judge: reserve, want: stale},
++		{name: "ALoginWithNoTokenSendsNoRequestAndMarksNoTry", stored: stale, judge: reserve, want: stale},
++		{name: "AnUnreachableEndpointLeavesTheReadingAndMarksTheTry", stored: stale, tokenExpiresIn: time.Hour, unreachable: true, judge: reserve, want: triedNow},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			engine := reservingEngine(t, "", "t")
++			engine.now = func() time.Time { return now }
++			if tt.tokenExpiresIn != 0 {
++				loginWithToken(t, engine.home, 1, "token-1", now.Add(tt.tokenExpiresIn))
++			}
++			seedUsage(t, engine, map[string]usageRecord{"1": tt.stored})
++			endpoint := newUsageEndpoint(t, "five-hour-not-started.json")
++			engine.usageEndpoint = endpoint.server.URL
++			if tt.unreachable {
++				closed := httptest.NewServer(http.NotFoundHandler())
++				closed.Close()
++				engine.usageEndpoint = closed.URL
++			}
++
++			if err := tt.judge(engine); err != nil {
++				t.Fatalf("judge the accounts: %v", err)
++			}
++			got, err := readCacheRecord[usageRecord](usageFilePath(machineDirOf(t, engine), "1"))
++			if err != nil || !reflect.DeepEqual(got, tt.want) {
++				t.Errorf("account 1's record = %+v, %v; want %+v", got, err, tt.want)
++			}
++			requests := endpoint.sent()
++			if len(requests) != tt.wantRequests {
++				t.Fatalf("endpoint sent %d requests; want %d", len(requests), tt.wantRequests)
++			}
++			for _, header := range requests {
++				if header.Get("Authorization") != "Bearer token-1" || header.Get("anthropic-beta") != usageEndpointBeta {
++					t.Errorf("request headers = %v; want account 1's token as a bearer and the beta flag %s", header, usageEndpointBeta)
++				}
++			}
++		})
++	}
++}
+diff --git a/internal/shuttleengine/claudeengine/testdata/usageendpoint/five-hour-not-started.json b/internal/shuttleengine/claudeengine/testdata/usageendpoint/five-hour-not-started.json
+new file mode 100644
+index 000000000..9db6a620f
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/testdata/usageendpoint/five-hour-not-started.json
+@@ -0,0 +1 @@
++{"five_hour":null,"seven_day":{"utilization":72.0,"utilization_precise":71.3,"resets_at":"2026-12-09T12:59:59.747607+00:00"}}
+diff --git a/internal/shuttleengine/claudeengine/testdata/usageendpoint/source.yaml b/internal/shuttleengine/claudeengine/testdata/usageendpoint/source.yaml
+new file mode 100644
+index 000000000..e7e4b8ef7
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/testdata/usageendpoint/source.yaml
+@@ -0,0 +1,13 @@
++# Answers of Claude's account usage endpoint, GET https://api.anthropic.com/api/oauth/usage,
++# to a request carrying a logged-in account's OAuth access token and the oauth-2025-04-20 beta flag.
++# Each is cut to its five_hour and seven_day windows, and each window to its percentages and its reset time,
++# so no account detail stays.
++# TestUsageEndpoint_Contract compares a live answer's read fields with these.
++# It logs the live answer, and writes it into the directory LYM_USAGE_ENDPOINT_RECORD names.
++recordings:
++  five-hour-not-started.json:
++    rebuilt: false
++    source: >-
++      TestUsageEndpoint_Contract's live answer for a registered account of the operator's machine,
++      whose five-hour window had not started, so the endpoint answered it as null.
++    date: 2026-12-06
