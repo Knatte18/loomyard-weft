@@ -1,15 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T11:19:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T11:19:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## R1 codex-web-hook-probe
-
-- 12-06 11:19 board-write by ly:orch: changed R1 codex-web-hook-probe: depends_on
-- 12-06 11:18 board-write by ly:orch: created R1 codex-web-hook-probe (note)
 
 ## area-web-hook-log
 
+- 12-06 11:19 settle by ly:orch: resume
 - 12-06 11:18 settle by ly:orch: circling accept: Code-Bouncer round 1
 - 12-06 11:18 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 10:49 run-start by ly:DOBBY: started the run's first pass
@@ -20,6 +16,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:32 board-write by ly:orch: changed F5 area-web-hook-log: body, triage_skip
 - 12-05 17:07 board-write by ly:orch: changed F5 area-web-hook-log: triage_skip, because triage line #6049: closed-area design notes stay notes
 - 12-05 16:46 board-write by ly:orch: created F5 area-web-hook-log (note)
+
+## R1 codex-web-hook-probe
+
+- 12-06 11:19 board-write by ly:orch: changed R1 codex-web-hook-probe: depends_on
+- 12-06 11:18 board-write by ly:orch: created R1 codex-web-hook-probe (note)
 
 ## area-session-fol-ruling-36c58f
 
