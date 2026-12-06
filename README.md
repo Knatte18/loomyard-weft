@@ -36,11 +36,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`autonomy`](design-autonomy.md) · Age 1d · Owner `neve`
 
-## [P3 Fast tests: a fabricengine-style rewrite of the slowest packages and a cheaper gate call](project-test-speed.md) (6)
+## [P3 Fast tests: a fabricengine-style rewrite of the slowest packages and a cheaper gate call](project-test-speed.md) (7)
 
 [`test-speed`](design-test-speed.md) · Age 0m · Owner `neve`
 
-### Draft (6)
+### Draft (7)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -50,6 +50,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T10 | `draft` **Fast tests for internal/battencli** | [`ts-battencli`](design-ts-battencli.md) | darn · solid |  |  |  | 0m<br>0m | batten |
 | T11 | `draft` **Fast tests for internal/beamcli** | [`ts-beamcli`](design-ts-beamcli.md) | darn · light |  |  |  | 0m<br>0m | dobby, cli |
 | T12 | `draft` **Fast tests for internal/boardengine** | [`ts-boardengine`](design-ts-boardengine.md) | darn · light |  |  |  | 0m<br>0m | board |
+| T13 | `draft` **Fast tests for internal/reedengine and internal/reedcli** | [`ts-reed`](design-ts-reed.md) | darn · solid |  |  |  | 0m<br>0m | reed |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (1)
 

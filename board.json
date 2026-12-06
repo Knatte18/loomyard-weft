@@ -503,6 +503,27 @@
       "revised": "2026-12-06T14:06:40Z",
       "profile": "light",
       "project": "test-speed"
+    },
+    {
+      "id": 2441,
+      "handle": "T13",
+      "slug": "ts-reed",
+      "title": "Fast tests for internal/reedengine and internal/reedcli",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "reed"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Package\n\n`internal/reedengine` (tier2 32-45 s) and `internal/reedcli` (tier2 37-41 s); target 15 s each.\nReal tmux tests of 15-22 s each: `TestOwnWindow_RealTmux`, `TestWindowOrder_RealTmux`, `TestWatchdogDaemon`, `TestSmokeLifecycle`.\nKeep one tmux test per behaviour tmux alone can show, and test the window decisions without tmux.\n\n## Aim\n\nThe operator wants fast tests: a task's gate of two minutes is far too slow (operator, 2026-12-05).\n`internal/fabricengine` went from about 2 min to under 20 s at tier1 by the rewrite in `docs/research/speed/fabric-engine-redesign-2026-12.md`;\ndo the same here, as `docs/research/speed/test-time-remeasure-2026-12-06/report.md` ranks it in its section \"Packages worth a fabricengine-style rewrite\".\n\n## How\n\n- Move the package's decisions into code that does no I/O and test them as table rows at tier0.\n- Keep few broad tests over one shared rig for what only a live rig shows; the operator wants few broad tests, never every corner one by one.\n- Keep every behaviour the old tests pinned covered, at the cheapest tier that can show it.\n- Measure before and after with `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./\u003cpkg\u003e -- -count=1 -v`, two runs each, and give both in the change description.",
+      "status": "draft",
+      "created": "2026-12-06T14:06:42Z",
+      "revised": "2026-12-06T14:06:42Z",
+      "profile": "solid",
+      "project": "test-speed"
     }
   ],
   "prime_owner": "neve",
