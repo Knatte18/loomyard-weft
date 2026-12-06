@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:09:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:10:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-loomcli
+
+- 12-06 14:10 settle by ly:orch: decision add: Before and after measurement calls granted, because The task body asks for before and after times with two runs each; the calls are bounded and stay local so farm load does not skew them.
+- 12-06 14:07 run-start by ly:DOBBY: started the run's first pass
+- 12-06 14:07 board-write by ly:orch: changed T8 ts-loomcli: released, status draft → none
+- 12-06 14:06 board-write by ly:orch: created T8 ts-loomcli (task)
 
 ## ts-fabriccli
 
@@ -55,12 +62,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 14:07 board-write by ly:orch: changed T12 ts-boardengine: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: created T12 ts-boardengine (task)
-
-## ts-loomcli
-
-- 12-06 14:07 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:07 board-write by ly:orch: changed T8 ts-loomcli: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T8 ts-loomcli (task)
 
 ## T11 ts-beamcli
 
