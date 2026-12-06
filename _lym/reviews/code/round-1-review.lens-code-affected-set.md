@@ -3,38 +3,45 @@ lens: code-affected-set
 outcome: reported
 ```
 
-I reviewed the code-affected-set lens. One finding: `internal/gatecli/farmdoc.go` was not updated and now misdescribes the farm.
+Lens: code-affected-set. I found what each change in the diff forces outside its own lines and checked whether the diff covers it.
 
-**What each change reaches, and whether the diff covers it**
-- **`uv-python` and `uv-lock` kinds:** `toolchainKindNames` and `dependencyKindNames` in langtable list them. The registries list them too: `hubToolchains`, `serverToolchains`, `dependencyLayouts`, `hubDependencyKinds` and `serverDependencyKinds`. The `docs/languages.md` kinds table has both lines. Covered.
-- **Python row's farm block:** the langtable tests, farmserve `TestRunSettings`, the `TestFindToolchain` and `TestBeginProvisionRefusesWhatItCannotMeet` rows (moved to `cobol`), `docs/languages.md`, `docs/gate-farm.md`, `docs/overview.md` and the `toolchains` comment in `internal/gateslot/template.yaml` are all updated. Covered.
-- **Signature changes** (`WorktreeDependencies` gains a toolchain argument; `hubToolchain.callerToolchain` takes the programs list; `hubDependencies` gains a toolchain argument and `localCause`): every caller in gatecli farmchoice.go and farmattempt.go is updated, and so are the farmlisten tests. Covered.
-- **`State.Provisioned`, `State.Held`, `ToolchainCause`:** written in run.go and accept.go, read in farmattempt.go `Toolchain` and in the socket.go run-start check. The `farmlisten/doc.go` state-record paragraph and Provision paragraph are updated. Covered.
-- **`listenerDrainCause` drains on a changed anchor toolchain:** the `lym gate farm listen` Long text (farm.go:67), `docs/gate-farm.md` and `docs/overview.md` are updated. The `gatecli/farmdoc.go` drain list (lines 92–94) is not.
-- **`farmBar` gains the dependency-cause bar; the farm attempt falls back on an unprovisioned toolchain:** `docs/gate-farm.md`, `docs/python-hub.md` and the farmroute.go doc comment are updated. The farmdoc.go paragraphs on placement and dependencies (lines 115–173) are not.
-- **Wheel-root layout and held marker:** the `farmwire/doc.go` and `farmserve/doc.go` receive, missing and trim paragraphs are updated, and `pattern/PATTERN-sole-parsers.md` gains its entry. Covered.
-- **`lymdirs` constants:** used by farmserve python.go, gatecli `farmWheelDir` and the tests. Covered.
-- **Declared PATTERN changes:** the directive declares none, so there is nothing to check.
-- **Commit trailers:** the two `Loosened-Check:` trailers name rows or tests this branch added itself (`TestEvalMarker` is new in the range). There are no `Pattern-Departure:` or `Root-Cause:` trailers, so the range has none to check.
-- **Stencils and specs:** none in the range, and none carries farm-language wording.
+**Per change: the affected set, and whether it is covered**
+
+- `hold(farm, toolchains, conn)` signature: its one caller, `accept.go:122`, passes `hello.Toolchains`. `drop` clears `Held`. The farmlisten `doc.go` state paragraph names both fields. Covered.
+- `WorktreeDependencies(..., toolchain)` and the new `LocalCause`: callers are `farmchoice.go:246` and `:255`. The test is `TestWorktreeDependencies`. Docs are `farmlisten/doc.go`, `farmdoc.go:172-177` and the gate-farm.md local causes. Covered.
+- `hubToolchain.callerToolchain(programs []string)`, `carriedFiles` and `anchorWayForward`: all implementations in `language.go` are updated, and `provision.go:72` calls through `row.callerToolchain`. `writeToolchainRoot` consumes `carriedFiles`, and the docs list for the toolchain kinds names `uv-python`. Covered.
+- `listenerDrainCause` with toolchain parameters: its one caller is in `farm.go`. Tests are in `TestListenerDrainCause`. Docs are farm.go's help text, `farmdoc.go:95`, `gate-farm.md:189-190` and `overview.md:1170`. Covered.
+- The socket.go run-start check now admits a toolchain the farm's Hello reports holding: `farmlisten/doc.go:39-41` is updated. Covered.
+- `worktreeTree.Toolchain` gives a `toolchainStaysLocal` fallback: `runFarmAttempt`'s doc and `farmdoc.go:177` describe it. Covered.
+- `farmBar` checks `dependencyCause`: the farmBar doc comment, `farmdoc.go:175-176` and a `TestFarmBar` row. Covered.
+- New `langtable` kinds `uv-python` and `uv-lock`: they are in the name lists, in all five registries, in the `docs/languages.md` kinds table, in the langtable tests and in the PATTERN-language-table registry list, which is unchanged and still correct. Covered.
+- The python row's farm block: covered by `TestShipped_FarmBlocksOfEachFarmLanguage`, `TestRunSettings` and the docs. One gap: the docs leave `UV_PYTHON_DOWNLOADS` out (finding 3).
+- New lymdirs constants `FarmPythonWheelsDirName` and `FarmFetchedWheelsDirName`: used by `farmserve` and `gatecli`. Their doc comments misattribute the fetch (finding 1).
+- The new trim item kind `itemHeldWheels`: `removeItem` handles it, `farmserve/doc.go` describes it, and trim tests cover it. Covered.
+- Wheel-root layout in farmwire: `dependencyLayouts` entry, `farmwire/doc.go`, `farmserve/doc.go` and the `TestHeldFiles` / `TestIsDependencyFile` rows. Covered. The change description is stale on the layout (finding 2).
+- PATTERN-sole-parsers gains the held-marker entry. The directive declares no PATTERN changes, so nothing is required to land. Covered.
+- `template.yaml` comment on `farm.toolchains` names python. Covered.
+- File-length cap: every changed production file is under 1000 lines (`run.go` 989, `farmattempt.go` 820). Covered.
+- Commit trailers: two `Loosened-Check:` trailers, in c17a1de98 and 86f094168. I left judging them to the tests lens and the handler. The range has no `Pattern-Departure:` trailer.
 
 **Findings**
 
-1. **MEDIUM, consistency, `internal/gatecli/farmdoc.go:94` (also lines 120 and 164–171).** The package doc for the farm verbs is stale after this diff, in three places:
-   - Line 120 still says `gate.scoper` names the farm language as ".NET under `dotnet` and Go under any other". Python is now a farm language.
-   - Lines 92–94 list the drain causes without the new one: the anchor worktree's toolchain resolving to another version.
-   - Lines 163–171 name only Go's go.sum and .NET's lock and assets dependencies. They don't mention Python's uv.lock wheels, or the new reasons a run stays here: an unsendable uv.lock, and a worktree toolchain the farm neither holds nor is provisioned with.
-
-   Evidence: farmdoc.go:92–94, 120, 163–173 against farm.go:67 and the `listenerDrainCause` change in farm.go, the `farmBar` dependency-cause case at farmroute.go:194, and the `runFarmAttempt` fallback at farmattempt.go:~496. The diff stat shows farmdoc.go untouched.
-
-   Fix: update those three paragraphs to match.
+1. LOW, consistency. `docs/gate-farm.md:197` (also `docs/python-hub.md:193`, `internal/lymdirs/dirs.go:245` and `:417`, `_lym/landing/summary.md:37`).
+   - The docs and the change description say the farm listener fetches and keeps the wheels. The fetch runs in the gate-call process: `runFarmAttempt` calls `tree.Dependencies` (`internal/gatecli/farmattempt.go:507` and `:520`), which calls `DependencySource.Archive`, which calls `holdWheels`/`fetchWheel` (`internal/farmlisten/uvlock.go`).
+   - Fix: say "this machine" or "the gate call" fetches the wheels.
+2. LOW, consistency. `_lym/landing/summary.md:38`.
+   - The change description gives the marker path as `held/&lt;normalized name&gt;/&lt;version&gt;`. Since ebc46e72d it is `held/&lt;name&gt;/&lt;version&gt;/&lt;cpXY&gt;`, one marker per CPython (`internal/farmwire/dependency.go`, `WheelHeldFile`, which returns `wheelHeldDir + "/" + name + "/" + version + "/" + pythonTag`).
+   - Fix: update the description to name the per-CPython marker.
+3. NIT, consistency. `docs/languages.md:66-67` (also `docs/python-hub.md:304-305`, `internal/farmserve/doc.go:307-308`).
+   - Each of these lists the python row's run settings but leaves out `UV_PYTHON_DOWNLOADS=never`, which the row sets (`internal/langtable/languages.yaml`, in the python `run_settings`).
+   - Fix: name it, or say "such as" in front of the list.
 
 **Tool calls**
-- Bash: searched docs and the gatecli, farmserve, farmlisten and gateslot docs plus the pattern files for stale "Go or .NET" farm wording, which the manifest did not cover.
-- Bash: searched for drain wording and toolchain-distribution prose in the docs, to find drain descriptions outside the diff.
-- Bash: read the drain and toolchain lines of `gatecli/doc.go`, `farmlisten/doc.go` and `docs/gate-farm.md`, to find doc readers of the changed drain and fallback behaviour.
-- Bash: grepped `gatecli/farmdoc.go` and checked its diff stat; that file was outside the manifest.
-- Read: `gatecli/farmdoc.go` lines 88–185, to check its drain, placement and dependency paragraphs.
-- Bash: searched the stencils and `contracts` for farm-language wording, which the manifest did not cover.
 
-I created no throwaway repositories.
+1. grep of the docs, package `doc.go` files, lymdirs, the template, PATTERN and the summary for stale language-list and fetch wording: my context had not searched those docs.
+2. `wc -l` of the changed production Go files: I needed the file-length cap check.
+3. grep of the gatecli and gate-farm toolchain refusal and drain wording, plus the callers of the changed signatures: my context lacked call sites outside the diff.
+4. grep of drain wording in docs, overview and package docs: to check the drain-cause docs are complete.
+5. grep of the docs for the hub `.lym/farm` layout listing: to check whether a layout table needed the new wheels directory.
+
+I created no throwaway repository.
