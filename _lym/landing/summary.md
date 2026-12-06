@@ -1,74 +1,68 @@
-# Faster loomcli tests: pure decisions and flows on shared hubs
+# loomcli: move verb decisions into loomcore, share one hub per flow
 
-`internal/loomcli`'s tests spent most of their time building hubs and tmux servers per case.
-This change moves the decisions those tests pinned into pure functions with tier0 table rows.
-It runs the real-git and real-tmux cases as a few broad flows, each on one shared hub copy.
+Each flow test of `internal/loomcli` built its own wired hub, and each tier2 smoke test built a hub and a tmux server.
+This change moves the verbs' decisions out of the code that reads the hub and tests them as tier0 table rows.
+The flow tests that remain share one wired hub per flow.
 
-## What changed
+## What changes
 
-- **New package `internal/loomcore`.**
-  It holds `lym loom` verbs' decisions as functions from plain facts, imports only the standard library and does no I/O.
-  It holds the stored-record start gate, the disagreeing-seed refusal, a peer's recipe and status row,
-  a beam's member pairs and decision receivers, the oldest held records commit and the replaced decision record.
-  `loomcli` reads the hub, fills the facts and acts on the result.
-- **Decisions of other packages stay in those packages, made pure there:**
-  - `internal/landingshed`: the finalize queue's action on an outcome, whether a run leads a batch,
-    how a built chain marks its runs, the step after a bisection, the records a landed prefix holds,
-    and the wording of a refused merge of the task's own work (`HeadAheadWording`).
-  - `internal/runpusher`: the parent step's choice of tip to push and its refusals (`decideParentPush`, `parentOwnedRefusal`).
-  Each has tier0 rows in its own package; the methods that did the I/O call the pure functions, behaviour unchanged.
-- **tier1 flows.**
-  The finalize queue, parent push, local landing, ahead-await, parked goto, landing seams, record history
-  and pre-bootstrap tests run their real-git cases as sequential steps on one hub copy per flow.
-  Before, each case had a copy of its own.
-  The 16-pair leave-out hub is gone; its causes are `landingshed`'s member rows.
-- **In-process verbs.**
-  The pre-bootstrap and stored-record tests drive the loom verbs in process through `clihelp.ExecuteIn`.
-  One `lym` subprocess is kept, for the resume whose warning only a real process shows ahead of its refusal.
-- **tier2 flows.**
-  The provider-free tier2 scenarios run as parallel subtests, one pair each, on one hub copy and its one tmux server.
-  The parked reed-down and parked resume checks share one hub.
-  The origin-record self-heal and the resume refusal with no live driver need no pane and moved to tier1.
-- **tier0 fixture.**
-  `hubLocation` copies stencils seeded once per test binary instead of reconciling them per call,
-  and the wiring tests wire one hub per config shape.
+New package `internal/loomcore` holds decisions as functions from plain facts to a result.
+It imports only the standard library, runs no git or process and touches no file.
+Its decisions:
+
+- `MemberPairNames` and `ReceiverWorktrees`: which worktrees a decision on a project record reaches.
+- `OldestHeldRecords`: which commit a push of a run's records stops at.
+- `NewestReplacedRecordCommit`: which commit replaced a record.
+- `PeerRecipe` and `ProducerRow`: peer recipe choice and the producer's row.
+- `StoredRecordStartRefusal`: whether a stored record may start a run.
+- `DisagreeingSeedRefusal`: the refusal wording for a seed that disagrees with the recorded parent.
+
+`internal/loomcli`, `internal/landingshed` and `internal/runpusher` now read the facts and call these decisions or their own pure functions:
+
+- `landingshed`: `leadFacts.mayLead`, `decideLead`, `chainFacts.leaderFate`, `chainFacts.memberFate`, `stepAfterBisection`, `markRecords` and `decideQueueAction` choose the finalize queue's steps.
+  `HeadAheadWording` words the refusal of a merge whose task head is not an ancestor of the parent's upstream tip.
+- `runpusher`: `decideParentPush`, `parentOwnedRefusal`, `ownerBlocker`, `dropLanding` and `settleLandingOwedElsewhere` hold what `pushParent` and the settle step decided inline.
+  `pushParent` reads the facts into `pushCandidate` values and acts on the result.
+
+The decisions keep their previous behaviour; the refusal and way-forward texts are unchanged.
+
+The tests move with them:
+
+- The finalize queue flows split into a batch, a bisect and a landing flow, each over one shared hub.
+- The local landing, ahead-await, parked goto, landing seam, parent push, landing deps and pre-bootstrap tests share a hub per flow instead of building one per case.
+- The provider-free tier2 scenarios run as parallel subtests.
+- The refused resume with no live driver needs no pane and runs at tier1.
+- Tier0 rows now cover the decisions above, so the live tests assert what only a live rig shows.
+
+`docs/overview.md` and `pattern/PATTERN-leaf-packages.md` list `internal/loomcore`.
 
 ## Design decisions
 
-- Decisions take facts structs the deciding package declares, never fakes of another module's seams,
-  so no test stands in for a repository module.
-- `loomcore` repeats no other package's constant: a caller passes in names such as the default and project recipe.
-- Weaker or dropped checks, each named in its commit's `Loosened-Check` trailer:
-  - The resume refusal at tier1 reads reed's state file absent instead of asking a tmux server for the session.
-  - The local landing flow's `PushNow` flag on the landing key is already set by an earlier landing.
-  - "A fast-forward conflicting with the leader builds no chain" is no longer asserted over a live hub.
-  - The budget-only bisection and the memory-pressure stops are pinned by `judgeBatchGate` and `stepAfterBisection` rows,
-    not over a live hub.
-- The wait, halt and owed-parent cases of the parent push state stay as live steps in the local landing flow,
-  since no pure `landingshed` row pins them yet.
+- The decisions take plain facts and return a result, so the verb keeps all the reading and acting.
+  A fact a decision does not yet need holds its zero value, which never counts as a reason to act (`leadFacts`, `outcomeFacts`).
+- Behaviour the old tests pinned stays covered at the cheapest tier that can show it.
+  A live assertion moved to rows only where a pure decision now owns the behaviour; "Check by hand" lists the ones loosened.
 
-## Times
+## Check by hand
 
-Each figure is the package time on go's `ok` line, from `lym gate test --wait --no-carry --host local --tier <n> ./internal/loomcli -- -count=1 -v`.
-The machine has 12 threads; load is the one-minute `/proc/loadavg` at the call's start.
-The tier1 run covers tiers 0 and 1, and the tier2 run covers tiers 0 to 2.
-
-| Run | Before (base `86523fd83`) | After |
-|---|---|---|
-| tier0 | 11.5 s (load 38.5) | 2.5 s (load 16.9) |
-| tier1, first | 47.9 s (load 40.5) | 30.9 s (load 18.7) |
-| tier1, second | 110.1 s (load 31.4) | 49.3 s (load 14.9) |
-| tier2, first | 78.2 s (load 40.4) | 53.2 s (load 18.7) |
-| tier2, second | 140.0 s (load 32.7) | 47.6 s (load 20.4) |
-
-- The after runs ran under about half the load of the before runs, so part of the drop is load.
-- The targets of 15 s at tier1 and 30 s at tier2 are not met.
-- The longest tests now are the sequential flows:
-  `TestParentPush_PlainRunsOnThePrime` (about 40 s) and the finalize queue flows (21 to 37 s each).
-  The finalize flows add a pair per phase, each with a board push.
-  The done-write scenarios of the parent push spend 7 to 9 s in git's remote retries.
+- **No before and after times are given, so this change makes no claim that the tests got faster.**
+  The aim was tier1 at 15 s and tier2 at 30 s for `./internal/loomcli`, from a range of 25–59 s and 77–130 s.
+  Run `lym gate test --wait --no-carry --host local --tier <n> ./internal/loomcli -- -count=1 -v` twice each for tier1 and tier2, on the base and on this branch, and compare against those targets.
+  The targets may not be met.
+- **Loosened checks.**
+  These live assertions are now pinned by rows or by a smaller live step:
+  - `TestFinalizeQueue_LandsABatch`: a fast-forward conflicting with the leader builds no chain is no longer asserted over a live hub.
+  - `TestFinalizeQueue_BisectsAFailedBatch`: the budget-only bisection prefix and the two memory-pressure stops are no longer driven over a live hub.
+  - `TestLocalLanding_FlowOverOneHub`: the landing key's `PushNow` flag is asserted after a later landing, when an earlier landing already set it.
+  - The disagreeing-seed refusal wording and the dropped-landing refusal wording are no longer asserted live in full; the `internal/loomcore` rows and `decideParentPush` rows pin the text, and `TestLoomVerbsOverABadReedPair` and `TestParentPush_PlainRunsOnThePrime` pin the way forward.
+  - `TestLoomResumeReconcilesThenRefusesWithoutLiveDriver` now reads reed's state file as absent instead of asking a live tmux server for the session.
+- **Finalize queue flows.**
+  Check `internal/loomcli/finalize_queue_*_test.go` for any loosened check above that you do not accept as pinned elsewhere.
 
 ## Merge danger
 
+The change rewrites control flow in `internal/landingshed` (finalize queue and parent merge), `internal/runpusher` (parent push) and `internal/loomcli`, and adds `internal/loomcore`.
+It changes no record or board format, deletes no data and pushes nothing, so a revert of the landing commit restores the old code.
+
 **Door:** two-way
-**Blast radius:** landing
+**Blast radius:** loom
