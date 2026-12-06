@@ -1,6 +1,6 @@
 # Fast tests for internal/beamcli
 
-`ts-beamcli` · Task · enhancement, dobby, cli · starting · Open-IDE
+`ts-beamcli` · Task · enhancement, dobby, cli · running · Record-Write
 
 ## Package
 
