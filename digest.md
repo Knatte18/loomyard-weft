@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:00:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:01:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## B1 orch-resume-carryover
 
+- 12-06 14:01 board-write by ly:orch: changed B1 orch-resume-carryover: body
 - 12-06 14:00 board-write by ly:orch: created B1 orch-resume-carryover (note)
 
 ## E4 raddle-proposal-ruling-56d48b

@@ -2084,3 +2084,4 @@
 {"time":"2026-12-06T13:58:26.181647772Z","id":"33975a07eebf8aaf","machine":"neve","actor":"ly:orch","kind":"config-change","what":"shuttle.deny_python absent → false in the default layer","why":""}
 {"time":"2026-12-06T14:00:14.878790236Z","id":"5b68b066620c6c26","machine":"neve","actor":"ly:orch","handle":"E4","slug":"raddle-proposal-ruling-56d48b","kind":"board-write","what":"removed E4 raddle-proposal-ruling-56d48b","why":""}
 {"time":"2026-12-06T14:00:21.288396522Z","id":"932076a4980c531b","machine":"neve","actor":"ly:orch","handle":"B1","slug":"orch-resume-carryover","kind":"board-write","what":"created B1 orch-resume-carryover (note)","why":""}
+{"time":"2026-12-06T14:01:36.377322757Z","id":"ede6aaafa1f1256c","machine":"neve","actor":"ly:orch","handle":"B1","slug":"orch-resume-carryover","kind":"board-write","what":"changed B1 orch-resume-carryover: body","why":""}
