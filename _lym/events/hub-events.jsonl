@@ -2011,3 +2011,4 @@
 {"time":"2026-12-06T11:40:58.695835427Z","id":"24b5ce1f21b9d725","machine":"neve","actor":"ly:orch","handle":"F1","slug":"typescript-support","kind":"board-write","what":"created F1 typescript-support (note)","why":""}
 {"time":"2026-12-06T11:41:00.814109377Z","id":"a66c8f27aee2d458","machine":"neve","actor":"ly:orch","handle":"F1","slug":"typescript-support","kind":"board-write","what":"changed F1 typescript-support: depends_on","why":""}
 {"time":"2026-12-06T11:56:01.642930236Z","id":"72fb7fc32728b822","machine":"neve","actor":"operator","kind":"board-write","what":"changed T3 python-gate-plans: depends_on; removed T1 go-kind-literal-reach","why":""}
+{"time":"2026-12-06T11:56:10.419855561Z","id":"6530deebe6391f74","machine":"neve","actor":"ly:DOBBY","slug":"go-kind-literal-reach","kind":"landing","what":"go-kind-literal-reach: landed as 5f75979850e1","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
