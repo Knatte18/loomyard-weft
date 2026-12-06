@@ -1,0 +1,16 @@
+docs/overview.md
+internal/areacli/attach.go
+internal/areacli/cli_test.go
+internal/areacli/doc.go
+internal/areacli/session.go
+internal/areacli/session_test.go
+internal/areaengine/doc.go
+internal/areaengine/restrict_linux_test.go
+internal/areaengine/session.go
+internal/areaengine/session_test.go
+internal/hubgeom/areaboot.go
+internal/shuttleengine/accountrelaunch.go
+internal/shuttleengine/areasession.go
+internal/shuttleengine/open.go
+internal/shuttleengine/relaunch.go
+internal/shuttleengine/run.go
