@@ -1,0 +1,18 @@
+{
+  "slug": "farm-start-sends-build",
+  "handle": "T6",
+  "title": "Farm start sends the caller build to a farm whose installed build fails its probe, and the hub prunes old farm builds",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "281edd55b0983130c75afa0ab0a7a370ad48ba86",
+  "landing_time": "2026-12-06T14:25:03Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
