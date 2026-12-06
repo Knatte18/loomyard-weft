@@ -3,6 +3,10 @@
 The important events of the 24 hours up to 2026-12-06T15:21:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## E1 ts-loomcli-ruling-aea04b
+
+- 12-06 15:21 board-write by operator: created E1 ts-loomcli-ruling-aea04b (note)
+
 ## ts-loomcli
 
 - 12-06 15:21 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
