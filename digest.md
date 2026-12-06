@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:34:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:37:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-reed
+
+- 12-06 14:37 run-start by ly:DOBBY: started the run's first pass
+- 12-06 14:27 board-write by ly:orch: changed T13 ts-reed: body
+- 12-06 14:07 board-write by ly:orch: changed T13 ts-reed: released, status draft → none
+- 12-06 14:06 board-write by ly:orch: created T13 ts-reed (task)
 
 ## area-session-daemon-domain
 
@@ -81,12 +88,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:27 board-write by ly:orch: changed T14 ts-hubreconcile: body
 - 12-06 14:07 board-write by ly:orch: changed T14 ts-hubreconcile: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: created T14 ts-hubreconcile (task)
-
-## T13 ts-reed
-
-- 12-06 14:27 board-write by ly:orch: changed T13 ts-reed: body
-- 12-06 14:07 board-write by ly:orch: changed T13 ts-reed: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T13 ts-reed (task)
 
 ## T7 ts-gatecli
 
@@ -1075,7 +1076,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 15:02 landing by ly:DOBBY: area-restrict-hygiene: landed as f5da785ec7dd
 - 12-05 15:01 board-write by operator: removed T9 area-restrict-hygiene
-- 12-05 14:36 settle by ly:orch: decision add: Drop the Go telemetry half, because The writer found that cmd/go reads the telemetry mode only from its mode file; TEST_TELEMETRY_DIR leans on a test hook and 'go telemetry off' rewrites the operator's host file, so neither fits.
 
 ## beam-start-kills-own-orch
 
