@@ -1,0 +1,1107 @@
+diff --git a/contracts/specs/raddle-proposal-spec.md b/contracts/specs/raddle-proposal-spec.md
+index f5a558547..a374b6c68 100644
+--- a/contracts/specs/raddle-proposal-spec.md
++++ b/contracts/specs/raddle-proposal-spec.md
+@@ -58,6 +58,7 @@ A part holds:
+   The Sketch's own record keeps its bullets.
+ - `expected_cost_usd` — a number, or null when a cell the figure rests on reads "too few runs".
+ - `cost_line` — one line saying what the figure rests on and why the part's split stands.
++  It states the sum of the part's package sizes as `<N> changed lines`, `N` in digits with or without thousands commas.
+ 
+ `cost` holds:
+ 
+@@ -82,6 +83,7 @@ The gate, `raddle-propose` and `raddle-approve` run the checks of the proposal a
+ - `criterion-uncarried`, `risk-uncarried` — an Acceptance criterion or Open risk bullet of the record that no part carries;
+   an Open risk bullet `settled_risks` lists is exempt.
+ - `criterion-unknown`, `risk-unknown` — a bullet a part carries that the record does not hold.
++- `criterion-cut`, `risk-cut` — a carried text that is only the start of a record bullet, such as one that stops before the bullet's later paragraph; it is reported instead of `criterion-unknown` or `risk-unknown`.
+ - `risk-settled-invalid` — a `settled_risks` entry whose `risk` is no Open risks bullet of the record or is carried by a part too,
+   whose `landed` is empty or lists a slug the bullet does not set in backticks,
+   or whose bullet sets in backticks a task or project open on the board, the run's own entry aside.
+@@ -96,6 +98,11 @@ The gate, `raddle-propose` and `raddle-approve` run the checks of the proposal a
+ - `board-unchecked` — an open task or project, other than the run's own entry, that carries a module label the Sketch carries and is absent from `board_checked`.
+ - `depends-cycle` — a cycle in `depends_on`.
+ - `depends-unknown` — a `depends_on` that names no part, no board entry and no `board_checked` entry; a `board_checked` entry that is gone from the board passes as landed.
++- `depends-landed` — a `depends_on` that names a task or project done on the board.
++- `depends-missing` — a part that lists a package an open task on the board also changes, when no `depends_on` path from the part reaches that task, a path through a board task's own `depends_on` included, and the part's `cost_line` does not name its slug.
++  A task changes the files its run in flight has changed since it forked, and the packages its part lists in another Sketch's approved proposal in the raddle store, a draft's included.
++  A file changes a package when it lies directly in the package's directory.
++  The run's own entry is never weighed.
+ - `packages-shared` — two parts with no `depends_on` path between them that list a common package.
+ - `recipe-invalid` — a recipe that is neither `arras` nor `darn`; for a part naming `tapestry` the finding names `arras` as the recipe of a part filed from a Sketch.
+ - `profile-unknown` — a profile that `profiles.yaml` does not hold, or holds without a block for the part's recipe.
+@@ -109,6 +116,10 @@ The gate, `raddle-propose` and `raddle-approve` run the checks of the proposal a
+ - `slug-invalid` — a filed slug the board's slug rules refuse: one over the board's slug length limit, the reserved `root`, or one the pair slug rule refuses, which `lym board` writes and pair creation apply; its way forward is a slug the board admits.
+ - `shape-invalid` — a `tapestry` shape with other than one part or with a part that does not build every decision, a `project` or `beam` shape with no project, or another shape with one.
+ - `cost-missing` — a missing proposal cost line or next-best cost line.
++- `cost-line-sum` — a part whose `cost_line` states no `<N> changed lines` equal to the sum of its package sizes.
++- `darn-over-size` — a `darn` part whose package sizes sum past 2,000 changed lines.
++
++Raddle-File runs every check but `depends-landed`, `depends-missing` and `cost-line-sum`, which weigh the board and the cost line as the approval saw them.
+ 
+ The re-check against the board runs at `raddle-approve` and in Raddle-File, which runs it before its first step and again inside its board write.
+ It passes only when it names none of these failures:
+@@ -152,7 +163,7 @@ Auto mode files with no approval match.
+       "criteria": ["D1 and D2: every session leaves one record file"],
+       "pattern_changes": [],
+       "expected_cost_usd": null,
+-      "cost_line": "the arras cell reads too few runs; one part, since the work changes a single package"
++      "cost_line": "the arras cell reads too few runs; 120 changed lines in one part, since the work changes a single package"
+     }
+   ],
+   "cost": {
+diff --git a/contracts/stencils/raddle/raddle-template-agent.md b/contracts/stencils/raddle/raddle-template-agent.md
+index 85d6866a1..63bbd8b90 100644
+--- a/contracts/stencils/raddle/raddle-template-agent.md
++++ b/contracts/stencils/raddle/raddle-template-agent.md
+@@ -56,8 +56,9 @@ Put no design question to the operator before the proposal passes the spec's che
+   Merge into one part the work that changes the same packages, or that must run in series anyway.
+   Split only where the parts can run in parallel on different packages,
+   or where one part would exceed what one run builds:
+-  a `darn` part past about 2,000 changed lines, tests included and deleted lines left out,
++  a `darn` part past 2,000 changed lines, tests included and deleted lines left out,
+   or past about eight packages, cut into chained darns wherever a seam holds.
++  The checks refuse a `darn` part past 2,000 changed lines: where no seam holds, it is an `arras` part.
+   Weigh each part's fixed run cost against its size, and say in each part's `cost_line` why its split stands.
+ - Keep work in one `arras` part only when it shares one interface or data shape that a single plan must fix,
+   and name that interface in the part's `cost_line`.
+@@ -83,7 +84,12 @@ Put no design question to the operator before the proposal passes the spec's che
+   changes behaviour the part reads, or builds what an open risk of the record names.
+   A part that renames or moves names across the repository depends on every released task that is not done.
+   Leave an edge out only when the overlap is a few lines that merge by hand,
+-  or when the other task removes what the part builds on, and tell the operator which and why.
++  or when the other task removes what the part builds on.
++  Then name the other task's slug in the part's `cost_line` with the reason:
++  the checks refuse a part that shares a package with an open task
++  when neither a `depends_on` path nor its `cost_line` reaches that task.
++  Tell the operator which edge you left out and why.
++  Give no part an edge to a task that is done; the checks refuse it.
+   A Sketch whose raddle run has filed nothing yet can take no edge:
+   name it and the packages the two share in the part's `cost_line`.
+ - Check every task an open risk of the record names against the board and the main branch's history.
+@@ -115,7 +121,7 @@ Put no design question to the operator before the proposal passes the spec's che
+ - When a live `PATTERN.md` entry absorbs a PATTERN change the Sketch declares, map the change with the part's `pattern_clusters`, so the part's record declares the live entry; a contract line that folds it in is not enough.
+ - Weigh the next-best split too, since the proposal states its cost beside the chosen one.
+ - Write each cost line so it says when a cell it rests on reads "too few runs", and never guess a figure for such a cell.
+-- The line count a `cost_line` states is the sum of that part's package sizes.
++- A `cost_line` states the sum of that part's package sizes as `<N> changed lines`, which the checks compare with the sum.
+   A package's size counts every line the part adds or writes anew there:
+   production code, its tests and test data, which land about as many lines as the code,
+   and the lines a move or a rewrite writes anew.
+@@ -126,7 +132,7 @@ Put no design question to the operator before the proposal passes the spec's che
+ Write `{{.proposal_path}}` in the format `{{.specs_dir}}/raddle/raddle-proposal-spec.md` defines.
+ That spec is authoritative, and this prompt restates none of it.
+ 
+-A part carries a criterion or an open risk only as the record's whole bullet.
++A part carries a criterion or an open risk only as the record's whole bullet, a paragraph after a blank line in it included.
+ When a bullet is cut short by the record's layout, or a later decision supersedes it,
+ ask your parent to replace it in the record before you ask for approval.
+ Until then, state the full or later rule in the part's `contract.takes`, and say so to the operator.
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 5fb8bce84..8b74975fa 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -331,7 +331,7 @@ and leaves the rest of the report as it was.
+ - [raddle-split-quality.md](raddle/raddle-split-quality.md) — what operators, orchs and the split perch revised in raddle splits, and the stencil changes that follow.
+   Outcome: the proposed stencil and rubric changes were taken in (`9acc400f8`), and the size and `solid` rules were later tightened toward fewer, larger parts (`8c2df4358`, `raddle-and-lens-cost`).
+ - [raddle-stencil-tune.md](raddle/raddle-stencil-tune.md) — every raddle split's faults before and after filing, the stencil passage behind each, what would stop each, what a second review seat must check, and two trial calls of the tuned stencil.
+-  Outcome: the six stencil changes were taken into `contracts/stencils/raddle/raddle-template-agent.md` (`raddle-stencil-tune`); the second review seat it specifies is not built.
++  Outcome: the six stencil changes were taken into `contracts/stencils/raddle/raddle-template-agent.md` (`raddle-stencil-tune`); the mechanical checks were built into `internal/raddleparser` and `lym board merge` (`raddle-proposal-checks`); the second review seat it specifies is not built.
+ 
+ ## reed — panes and Claude Code hooks
+ 
+diff --git a/docs/research/raddle/raddle-stencil-tune.md b/docs/research/raddle/raddle-stencil-tune.md
+index 166c263d6..c366270c6 100644
+--- a/docs/research/raddle/raddle-stencil-tune.md
++++ b/docs/research/raddle/raddle-stencil-tune.md
+@@ -7,6 +7,7 @@ by: raddle-stencil-tune, darn writer on claude-opus-5-5
+ status: acted-on
+ outcome: >-
+   the six stencil changes were taken into `contracts/stencils/raddle/raddle-template-agent.md` (`raddle-stencil-tune`);
++  the mechanical checks were built into `internal/raddleparser` and `lym board merge` (`raddle-proposal-checks`);
+   the second review seat it specifies is not built.
+ ```
+ 
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index bf65b6c88..e7bdd3f0e 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -402,9 +402,15 @@ func RemoveCommand(slug string) string {
+ // setStatus carries the pre-resolved task selector and status value;
+ // pass nil to skip the status step.
+ // A status update that targets a missing task fails the entire merge, and the in-memory mutation is discarded.
++// A merge that would leave a decision id of a removed raddle part in no part's record is refused.
+ // It also returns the siblings the merge created.
+ func (b *Board) MergeTasks(removeSlugs []string, upsert map[string]any, setStatus *MergeStatusUpdate) (Task, []Sibling, error) {
+ 	result, siblings, err := b.writeReportingSiblings(func(store *Store) (any, error) {
++		if kept, ok := upsert["slug"].(string); ok {
++			if err := store.checkMergeKeepsDecisionIDs(removeSlugs, kept); err != nil {
++				return nil, err
++			}
++		}
+ 		task, err := store.MergeTasks(removeSlugs, upsert, setStatus)
+ 		return mergeResult{task: task}, err
+ 	})
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 848bc42d0..e7ba9dc43 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -448,6 +448,11 @@
+ // A board commit from a machine that had not yet pulled the store can land an entry under a held slug on origin;
+ // only a raddle entry is caught, by batten's start guard.
+ //
++// Board.MergeTasks refuses a merge that removes an open entry a Sketch filed while losing a decision id of its record.
++// Such an id is lost when no record of an entry the Sketch filed and the merge leaves on the board holds it.
++// The entry the merge keeps counts as one, whatever Sketch filed it.
++// The decision ids are read through internal/discussionparser.
++//
+ // A raddle run writes the board through these Board methods, each one write under the board lock.
+ // FileRaddle files a Sketch's approved entries.
+ // It writes nothing when its done marker is present.
+diff --git a/internal/boardengine/raddlefile_test.go b/internal/boardengine/raddlefile_test.go
+index bb31c4122..dafc343a6 100644
+--- a/internal/boardengine/raddlefile_test.go
++++ b/internal/boardengine/raddlefile_test.go
+@@ -1,5 +1,5 @@
+ // raddlefile_test.go — the board writes of a raddle run:
+-// FileRaddle's one write with the raddle store, and EndRaddleEntry.
++// FileRaddle's one write with the raddle store, the merge rule over its filed parts, and EndRaddleEntry.
+ 
+ package boardengine
+ 
+@@ -400,6 +400,90 @@ func TestFileRaddle(t *testing.T) {
+ 	})
+ }
+ 
++// TestMergeKeepsFiledDecisionIDs covers the merge rule over a Sketch's filed parts:
++// a merge that removes a part passes only while each decision id of its record stays in a record the merge keeps.
++func TestMergeKeepsFiledDecisionIDs(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	record := func(ids ...string) []byte {
++		text := "## Decisions\n"
++		for _, id := range ids {
++			text += "\n### " + id + " — Call\n\nThe call.\n"
++		}
++		return []byte(text)
++	}
++	part := func(slug string, ids ...string) RaddleEntry {
++		filed := raddlePart(slug)
++		filed.Record = record(ids...)
++		return filed
++	}
++
++	tests := []struct {
++		name  string
++		parts []RaddleEntry
++		// setup, when set, writes the board once the parts are filed.
++		setup       func(t *testing.T, b *Board)
++		removeSlugs []string
++		// wantLost is the decision id the refusal names, empty when the merge passes.
++		wantLost string
++	}{
++		{name: "KeptRecordLacksTheRemovedPartsDecision", parts: []RaddleEntry{part("plan-a", "D1"), part("plan-b", "D2")}, removeSlugs: []string{"plan-b"}, wantLost: "D2"},
++		{name: "AnotherFiledPartHoldsTheRemovedDecision", parts: []RaddleEntry{part("plan-a", "D1"), part("plan-b", "D2"), part("plan-c", "D2")}, removeSlugs: []string{"plan-b"}},
++		{name: "SiblingRemovedInTheSameMergeHoldsNothing", parts: []RaddleEntry{part("plan-a", "D1"), part("plan-b", "D2"), part("plan-c", "D2")}, removeSlugs: []string{"plan-b", "plan-c"}, wantLost: "D2"},
++		{
++			name: "KeptRecordStoredWithTheRemovedDecision", parts: []RaddleEntry{part("plan-a", "D1"), part("plan-b", "D2")}, removeSlugs: []string{"plan-b"},
++			setup: func(t *testing.T, b *Board) {
++				if err := b.StoreDecisionRecord("plan-a", record("D1", "D2")); err != nil {
++					t.Fatalf("StoreDecisionRecord() error = %v; want nil", err)
++				}
++			},
++		},
++		{
++			name: "AnEntryNoSketchFiledMerges", parts: []RaddleEntry{part("plan-a", "D1")}, removeSlugs: []string{"loose"},
++			setup: func(t *testing.T, b *Board) {
++				upsertForRaddle(t, b, map[string]any{"slug": "loose", "title": "Loose", "kind": "task", "labels": []string{"bug"}})
++				if err := b.StoreDecisionRecord("loose", record("D7")); err != nil {
++					t.Fatalf("StoreDecisionRecord() error = %v; want nil", err)
++				}
++			},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			b, _ := newRaddleTestBoard(t)
++			run := startRaddleRun(t, b, "plan", "")
++			filing := RaddleFiling{
++				Sketch: "plan", Created: run.Created, Hash: "hash-1", RunEntry: "plan", Parts: tt.parts,
++				Proposal: []byte("proposal\n"), ColdProposal: []byte("cold\n"), SketchRecord: []byte("sketch record\n"),
++				Check: func([]Task, RaddleStore) error { return nil },
++			}
++			if err := b.FileRaddle(filing); err != nil {
++				t.Fatalf("FileRaddle() error = %v; want nil", err)
++			}
++			if tt.setup != nil {
++				tt.setup(t, b)
++			}
++
++			_, _, err := b.MergeTasks(tt.removeSlugs, map[string]any{"slug": "plan-a"}, nil)
++
++			if tt.wantLost == "" {
++				if err != nil {
++					t.Errorf("MergeTasks(%v into plan-a) error = %v; want nil", tt.removeSlugs, err)
++				}
++				return
++			}
++			if err == nil || !strings.Contains(err.Error(), "holds its "+tt.wantLost+";") || !strings.Contains(err.Error(), "--record-file") {
++				t.Errorf("MergeTasks(%v into plan-a) error = %v; want a refusal naming %s and the record upsert", tt.removeSlugs, err, tt.wantLost)
++			}
++			if _, found, _ := b.GetTask(tt.removeSlugs[0]); !found {
++				t.Errorf("GetTask(%q) found = false after a refused merge; want the entry kept", tt.removeSlugs[0])
++			}
++		})
++	}
++}
++
+ func TestHoldsRaddleFiling(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/boardengine/raddlestore.go b/internal/boardengine/raddlestore.go
+index 047ee71b8..3ea417ac6 100644
+--- a/internal/boardengine/raddlestore.go
++++ b/internal/boardengine/raddlestore.go
+@@ -1,5 +1,6 @@
+ // raddlestore.go holds the raddle store on the Bolt: one directory per Sketch a raddle run filed.
+ // Its store.json records what the run filed, and the reads here answer which slugs the store holds.
++// It also holds the merge rule that keeps every decision id of a Sketch's filed parts in some part's record.
+ 
+ package boardengine
+ 
+@@ -11,7 +12,10 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
++	"strings"
+ 	"time"
++
++	"github.com/Knatte18/loomyard/internal/discussionparser"
+ )
+ 
+ const (
+@@ -80,6 +84,69 @@ func (b *Board) RaddleProposal(slug string) ([]byte, bool, error) {
+ 	return proposal, true, nil
+ }
+ 
++// checkMergeKeepsDecisionIDs refuses a merge into kept that would lose a decision id of a removed filed entry.
++// The removed entry is open and filed by a Sketch, and the id is lost when no record the merge keeps holds it.
++// A kept record is kept's own, or that of another entry the Sketch filed that the merge leaves on the board.
++// The removed entry loses its record file in the merge, so its decisions would reach no run.
++func (s *Store) checkMergeKeepsDecisionIDs(removeSlugs []string, kept string) error {
++	store, err := ReadRaddleStore(s.boardDir)
++	if err != nil {
++		return err
++	}
++	for _, slug := range removeSlugs {
++		task, found := s.GetTask(slug)
++		entry, filed := store.Holds(slug)
++		if slug == kept || !found || isDone(task) || !filed || entry.Sketch == slug {
++			continue
++		}
++		ids, err := s.recordDecisionIDs(slug)
++		if err != nil {
++			return err
++		}
++		var held []string
++		for _, holder := range append([]string{kept}, entry.Filed...) {
++			if holder != kept && slices.Contains(removeSlugs, holder) {
++				continue
++			}
++			holderIDs, err := s.recordDecisionIDs(holder)
++			if err != nil {
++				return err
++			}
++			held = append(held, holderIDs...)
++		}
++		var lost []string
++		for _, id := range ids {
++			if !slices.Contains(held, id) {
++				lost = append(lost, id)
++			}
++		}
++		if len(lost) > 0 {
++			return fmt.Errorf("the merge removes %q, which the Sketch %q filed, and no decision record the merge keeps holds its %s; "+
++				"way forward: store a decision record that holds them on an entry the merge keeps, "+
++				"with `lym board upsert '{\"slug\":\"<slug>\"}' --record-file <record.md>`, then merge again",
++				slug, entry.Sketch, strings.Join(lost, ", "))
++		}
++	}
++	return nil
++}
++
++// recordDecisionIDs returns the decision ids of the entry slug's decision record.
++// An entry that is not on the board, is not flagged discussed or has no record file holds none.
++func (s *Store) recordDecisionIDs(slug string) ([]string, error) {
++	task, found := s.GetTask(slug)
++	if !found || !task.Discussed {
++		return nil, nil
++	}
++	record, err := os.ReadFile(filepath.Join(s.boardDir, DecisionFileName(slug)))
++	if errors.Is(err, fs.ErrNotExist) {
++		return nil, nil
++	}
++	if err != nil {
++		return nil, fmt.Errorf("read the decision record of %q: %w", slug, err)
++	}
++	return discussionparser.DecisionIDs(record), nil
++}
++
+ // RaddleStoreDir returns the store directory of the Sketch sketch under boardDir.
+ func RaddleStoreDir(boardDir, sketch string) string {
+ 	return filepath.Join(boardDir, raddleStoreDirName, sketch)
+diff --git a/internal/discussionparser/partsplice.go b/internal/discussionparser/partsplice.go
+index 90590e1a6..4eb81b5bb 100644
+--- a/internal/discussionparser/partsplice.go
++++ b/internal/discussionparser/partsplice.go
+@@ -33,10 +33,12 @@ type PartSplice struct {
+ 
+ // SectionBullets returns the top-level bullets of the record's `## <heading>` section, in order.
+ // The heading is given without its `## `.
+-// A bullet is its text without the marker, followed by its continuation lines, each trimmed and joined by a newline;
+-// a continuation line follows it with no blank line between.
+-// It is either indented, or unindented and none of these: an ATX heading, a thematic break, a blockquote,
++// A bullet is its text without the marker, followed by its continuation lines, each trimmed and joined by a newline.
++// A continuation line that follows with no blank line between is indented or a lazy unindented line.
++// An unindented line is none of these: an ATX heading, a thematic break, a blockquote,
+ // or the start of an HTML block that can interrupt a paragraph.
++// An indented line after blank lines continues the bullet too, as markdown reads a list item's later paragraph;
++// the blank lines before it read as one empty line of the bullet.
+ // A bullet inside a fenced block is not read.
+ // Neither is a bullet inside a `<!-- lym:carry-over … -->` block of the `## Open risks` section.
+ // A record without the section returns none.
+@@ -52,11 +54,14 @@ func SectionBullets(record []byte, heading string) []string {
+ 
+ 	var bullets []string
+ 	var current []string
++	// afterBlank is set while blank lines follow the current bullet.
++	afterBlank := false
+ 	flush := func() {
+ 		if current != nil {
+ 			bullets = append(bullets, strings.Join(current, "\n"))
+ 			current = nil
+ 		}
++		afterBlank = false
+ 	}
+ 	for i := first; i < end; i++ {
+ 		line := strings.TrimRight(lines[i], " \t\r")
+@@ -66,7 +71,12 @@ func SectionBullets(record []byte, heading string) []string {
+ 		case isBulletLine(line):
+ 			flush()
+ 			current = []string{bulletBody(line)}
+-		case current != nil && continuesItem(line):
++		case current != nil && line == "":
++			afterBlank = true
++		case current != nil && afterBlank && (line[0] == ' ' || line[0] == '\t'):
++			current = append(current, "", strings.TrimSpace(line))
++			afterBlank = false
++		case current != nil && !afterBlank && continuesItem(line):
+ 			current = append(current, strings.TrimSpace(line))
+ 		default:
+ 			flush()
+@@ -226,17 +236,19 @@ func listedPatternBullets(content string, ids []string) ([]string, error) {
+ 	return bullets, nil
+ }
+ 
+-// renderBullets renders each text as a bullet, with its continuation lines indented.
++// renderBullets renders each text as a bullet, with its continuation lines indented and its empty lines left blank.
+ // Each bullet follows the previous one with no blank line between.
+ func renderBullets(texts []string) string {
+ 	var rendered []string
+ 	for _, text := range texts {
+-		first, rest, _ := strings.Cut(text, "\n")
+-		bullet := "- " + first
+-		if rest != "" {
+-			bullet += "\n  " + strings.ReplaceAll(rest, "\n", "\n  ")
++		lines := strings.Split(text, "\n")
++		lines[0] = "- " + lines[0]
++		for i := 1; i < len(lines); i++ {
++			if lines[i] != "" {
++				lines[i] = "  " + lines[i]
++			}
+ 		}
+-		rendered = append(rendered, bullet)
++		rendered = append(rendered, strings.Join(lines, "\n"))
+ 	}
+ 	return strings.Join(rendered, "\n")
+ }
+diff --git a/internal/discussionparser/partsplice_test.go b/internal/discussionparser/partsplice_test.go
+index 3690a3642..d131f70eb 100644
+--- a/internal/discussionparser/partsplice_test.go
++++ b/internal/discussionparser/partsplice_test.go
+@@ -58,6 +58,8 @@ Decision: late.
+ 
+ - Risk one
+   continues here.
++
++  A later paragraph of risk one.
+ - Risk two
+ 
+ <!-- lym:carry-over code -->
+@@ -77,7 +79,7 @@ for every call.
+ - §PATTERN-two§ — changes: Two rule.
+ `)
+ 
+-// TestSectionBullets covers plain bullets and their indented and unindented continuation lines.
++// TestSectionBullets covers plain bullets and their continuation lines, indented, unindented and after a blank line.
+ // It covers a fenced bullet, a carry-over block and an absent heading.
+ // It covers each kind of unindented line that ends a bullet: heading, thematic break, blockquote and HTML block.
+ // It also covers lines that only resemble a heading or an HTML block, which continue the bullet.
+@@ -94,6 +96,8 @@ func TestSectionBullets(t *testing.T) {
+ 		{"PlainBullets", "## Open risks\n\n- a\n- b\n\n## Acceptance criteria\n\n- c\n", "Open risks", []string{"a", "b"}},
+ 		{"ContinuationLines", "## Open risks\n\n- a\n  more\n  - nested\n- b\n", "Open risks", []string{"a\nmore\n- nested", "b"}},
+ 		{"UnindentedContinuationLine", "## Acceptance criteria\n\n- D6: the client attaches\nonly inside the area.\n- D7: b\n", "Acceptance criteria", []string{"D6: the client attaches\nonly inside the area.", "D7: b"}},
++		{"IndentedParagraphAfterBlankLinesContinues", "## Open risks\n\n- a\n  - nested\n\n\n  later\n- b\n", "Open risks", []string{"a\n- nested\n\nlater", "b"}},
++		{"UnindentedLineAfterABlankLineEndsBullet", "## Open risks\n\n- a\n\nprose\n- b\n", "Open risks", []string{"a", "b"}},
+ 		{"IssueNumberContinues", "## Open risks\n\n- a\n#123 b\n- c\n", "Open risks", []string{"a\n#123 b", "c"}},
+ 		{"PlaceholderContinues", "## Open risks\n\n- a\n<slug> b\n- c\n", "Open risks", []string{"a\n<slug> b", "c"}},
+ 		{"HeadingEndsBullet", "## Open risks\n\n- a\n### Note\n- b\n", "Open risks", []string{"a", "b"}},
+@@ -175,7 +179,7 @@ func TestSplicePart(t *testing.T) {
+ 		Goal:           "Build the first part.",
+ 		Scope:          "Only the first part.",
+ 		Decisions:      []string{"D1", "D3"},
+-		OpenRisks:      []string{"Risk one\ncontinues here."},
++		OpenRisks:      []string{"Risk one\ncontinues here.\n\nA later paragraph of risk one."},
+ 		Criteria:       []string{"D1: first holds\nfor every call.", "D3: third holds."},
+ 		PatternChanges: []string{"PATTERN-two"},
+ 	}
+diff --git a/internal/loomcli/raddlecontext.go b/internal/loomcli/raddlecontext.go
+index 189a51f41..76d74e88c 100644
+--- a/internal/loomcli/raddlecontext.go
++++ b/internal/loomcli/raddlecontext.go
+@@ -1,5 +1,5 @@
+ // raddlecontext.go builds the board context that a raddle check reads.
+-// The context holds the run's Sketch, the board's entries, the raddle store's slugs,
++// The context holds the run's Sketch, the board's entries with the paths their work changes, the raddle store's slugs,
+ // and the board's type and module labels.
+ // It also holds the run profiles and the live PATTERN.md entries.
+ 
+@@ -10,12 +10,14 @@ import (
+ 	"fmt"
+ 	"io/fs"
+ 	"os"
++	"path/filepath"
+ 	"slices"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -28,6 +30,9 @@ import (
+ // The Sketch is the run's own entry, whose slug is the worktree's.
+ // Its module labels are the entry's labels that are not type labels.
+ // Entries holds every entry of the hub's board and Store the slugs the raddle store holds.
++// An open task other than the run's own carries the paths its work changes:
++// the files its run in flight changed since it forked, and the packages its part lists in a stored proposal.
++// A run whose changes cannot be read, such as one on another machine, adds no paths and is logged.
+ // TypeLabels holds the board config's type labels, and LabelVocabulary its module labels.
+ // Profiles names the profiles that hold a block for each recipe a part may name.
+ // LivePattern answers from the worktree's PATTERN.md, and a worktree with none holds no live entry.
+@@ -84,6 +89,7 @@ func raddleBoardContext(location *lymcwd.Location, filing bool) (raddleparser.Bo
+ 			return fabricengine.ValidatePairSlug(slug, fabricConfig.Dirs())
+ 		},
+ 	}
++	storedPackages := storedPartPackages(boardDir, store, sketch)
+ 	found := false
+ 	for _, task := range tasks {
+ 		if task.Slug == sketch {
+@@ -94,13 +100,25 @@ func raddleBoardContext(location *lymcwd.Location, filing bool) (raddleparser.Bo
+ 				}
+ 			}
+ 		}
+-		board.Entries = append(board.Entries, raddleparser.BoardEntry{
+-			Slug:    task.Slug,
+-			Kind:    task.Kind,
+-			Labels:  task.Labels,
+-			Open:    !boardengine.IsDoneStatus(task.Status),
+-			Revised: revisedStamp(task.Revised),
+-		})
++		entry := raddleparser.BoardEntry{
++			Slug:      task.Slug,
++			Kind:      task.Kind,
++			Labels:    task.Labels,
++			Open:      !boardengine.IsDoneStatus(task.Status),
++			Revised:   revisedStamp(task.Revised),
++			DependsOn: task.DependsOn,
++		}
++		if entry.Open && task.Kind == boardengine.KindTask && task.Slug != sketch {
++			entry.Paths = storedPackages(task.Slug)
++			if boardengine.RunHolds(task) {
++				line := readPeerLine(location, task.Slug)
++				if len(line.Unreadable) > 0 {
++					logger.Warn("loomcli: read a run in flight's changed paths", "slug", task.Slug, "unreadable", line.Unreadable)
++				}
++				entry.Paths = append(entry.Paths, line.ChangedPaths...)
++			}
++		}
++		board.Entries = append(board.Entries, entry)
+ 	}
+ 	if !found {
+ 		return raddleparser.BoardContext{}, fmt.Errorf("the board holds no entry for the run's Sketch %q; way forward: restore the entry with \"lym board upsert\", then run the check again", sketch)
+@@ -117,6 +135,57 @@ func raddleBoardContext(location *lymcwd.Location, filing bool) (raddleparser.Bo
+ 	return board, nil
+ }
+ 
++// storedPartPackages returns a reader of the package paths a filed slug's part lists in its Sketch's stored proposal.
++// The reader answers none for a slug the raddle store holds as no other Sketch's filed part.
++// It also answers none for a stored proposal it cannot read or parse, which it logs.
++// It reads each Sketch's proposal once.
++func storedPartPackages(boardDir string, store boardengine.RaddleStore, sketch string) func(slug string) []string {
++	proposals := map[string]*raddleparser.Proposal{}
++	return func(slug string) []string {
++		entry, held := store.Holds(slug)
++		if !held || entry.Sketch == slug || entry.Sketch == sketch {
++			return nil
++		}
++		proposal, read := proposals[entry.Sketch]
++		if !read {
++			proposal = readStoredProposal(boardDir, entry.Sketch)
++			proposals[entry.Sketch] = proposal
++		}
++		if proposal == nil {
++			return nil
++		}
++		for _, part := range proposal.Parts {
++			if part.Slug != slug {
++				continue
++			}
++			paths := make([]string, len(part.Packages))
++			for i, pkg := range part.Packages {
++				paths[i] = pkg.Path
++			}
++			return paths
++		}
++		return nil
++	}
++}
++
++// readStoredProposal returns the approved proposal the raddle store keeps for the Sketch.
++// It returns nil when the proposal cannot be read or parsed.
++// A proposal an older build wrote can hold keys the parser no longer knows, so a failure is logged and not returned.
++func readStoredProposal(boardDir, sketch string) *raddleparser.Proposal {
++	path := filepath.Join(boardDir, filepath.FromSlash(boardengine.RaddleProposalRel(sketch)))
++	data, err := os.ReadFile(path)
++	if err != nil {
++		logger.Warn("loomcli: read a stored raddle proposal", "path", path, "error", err)
++		return nil
++	}
++	proposal, err := raddleparser.Parse(data)
++	if err != nil {
++		logger.Warn("loomcli: parse a stored raddle proposal", "path", path, "error", err)
++		return nil
++	}
++	return &proposal
++}
++
+ // revisedStamp renders a board entry's revised time as RFC 3339, empty for an entry that records none.
+ func revisedStamp(revised time.Time) string {
+ 	if revised.IsZero() {
+diff --git a/internal/loomcli/raddlecontext_integration_test.go b/internal/loomcli/raddlecontext_integration_test.go
+index 7333221a0..4925bc839 100644
+--- a/internal/loomcli/raddlecontext_integration_test.go
++++ b/internal/loomcli/raddlecontext_integration_test.go
+@@ -34,7 +34,8 @@ func TestRaddleBoardContext(t *testing.T) {
+ 	board := `{"version":1,"entries":[` +
+ 		`{"id":1,"slug":"` + sketch + `","title":"Sketch","kind":"task","recipe":"raddle","labels":["sketch","mod-a"],"revised":"2026-11-01T09:00:00Z"},` +
+ 		`{"id":2,"slug":"open-other","title":"Open","kind":"task","labels":["bug"],"revised":"2026-11-01T10:00:00Z"},` +
+-		`{"id":3,"slug":"done-one","title":"Done","kind":"task","labels":["bug"],"status":"done"}]}`
++		`{"id":3,"slug":"done-one","title":"Done","kind":"task","labels":["bug"],"status":"done"},` +
++		`{"id":4,"slug":"old-part","title":"Old part","kind":"task","labels":["bug"],"status":"draft"}]}`
+ 	if err := os.WriteFile(filepath.Join(hub.BoardDir(), "board.json"), []byte(board), 0o644); err != nil {
+ 		t.Fatalf("write board.json: %v", err)
+ 	}
+@@ -48,6 +49,10 @@ func TestRaddleBoardContext(t *testing.T) {
+ 	if err := os.WriteFile(filepath.Join(storeDir, "store.json"), []byte(`{"hash":"h","filed":["old-part"]}`), 0o644); err != nil {
+ 		t.Fatalf("write store.json: %v", err)
+ 	}
++	storedProposal := `{"sketch":"old-sketch","parts":[{"slug":"old-part","packages":[{"path":"internal/x","size":5},{"path":"docs","size":2}]}]}`
++	if err := os.WriteFile(filepath.Join(storeDir, "proposal.yaml"), []byte(storedProposal), 0o644); err != nil {
++		t.Fatalf("write the stored proposal: %v", err)
++	}
+ 	location, err := lymcwd.ResolveWorktree(hub.PairCodeWorktree(sketch))
+ 	if err != nil {
+ 		t.Fatalf("ResolveWorktree() error = %v; want nil", err)
+@@ -85,13 +90,17 @@ func TestRaddleBoardContext(t *testing.T) {
+ 	for _, entry := range got.Entries {
+ 		open[entry.Slug] = entry.Open
+ 	}
+-	if want := map[string]bool{sketch: true, "open-other": true, "done-one": false}; !equalOpenness(open, want) {
++	if want := map[string]bool{sketch: true, "open-other": true, "done-one": false, "old-part": true}; !equalOpenness(open, want) {
+ 		t.Errorf("entries open = %v; want %v", open, want)
+ 	}
+ 	for _, entry := range got.Entries {
+ 		if entry.Slug == "open-other" && entry.Revised != "2026-11-01T10:00:00Z" {
+ 			t.Errorf("open-other revised = %q; want its RFC 3339 stamp", entry.Revised)
+ 		}
++		wantPaths := map[string][]string{"old-part": {"internal/x", "docs"}}[entry.Slug]
++		if !slices.Equal(entry.Paths, wantPaths) {
++			t.Errorf("%s paths = %v; want %v, the packages its stored part lists", entry.Slug, entry.Paths, wantPaths)
++		}
+ 	}
+ 	if want := []string{"old-sketch", "old-part"}; !slices.Equal(got.Store, want) {
+ 		t.Errorf("Store = %v; want %v", got.Store, want)
+diff --git a/internal/loomcli/raddleverbs_test.go b/internal/loomcli/raddleverbs_test.go
+index fc1d783b7..4b3095113 100644
+--- a/internal/loomcli/raddleverbs_test.go
++++ b/internal/loomcli/raddleverbs_test.go
+@@ -38,7 +38,7 @@ func raddleTestProposal(t *testing.T, costLine string, checked ...raddleparser.B
+ 		Parts: []raddleparser.Part{{
+ 			Slug: "part-a", Title: "Part A", Type: "enhancement", Labels: []string{"mod-a"}, Recipe: raddleparser.RecipeArras, Profile: "standard",
+ 			Decisions: []string{"D1"}, Packages: []raddleparser.Package{{Path: "internal/a", Size: 10}},
+-			Criteria: []string{"D1: first holds."}, CostLine: "one tapestry part",
++			Criteria: []string{"D1: first holds."}, CostLine: "10 changed lines",
+ 		}},
+ 		Cost: raddleparser.Cost{Line: costLine, NextBest: raddleparser.NextBest{Split: "two parts", Line: "two tapestry parts"}},
+ 	})
+diff --git a/internal/loomshed/raddlecheck_test.go b/internal/loomshed/raddlecheck_test.go
+index 9eb17e1b0..b64cfeff3 100644
+--- a/internal/loomshed/raddlecheck_test.go
++++ b/internal/loomshed/raddlecheck_test.go
+@@ -55,13 +55,13 @@ func validRaddleProposal() raddleparser.Proposal {
+ 				Slug: "part-a", Title: "Part A", Type: "feature", Labels: []string{"mod-a"}, Recipe: raddleparser.RecipeArras, Profile: "standard",
+ 				Decisions: []string{"D1"}, Packages: []raddleparser.Package{{Path: "internal/a", Size: 10}},
+ 				OpenRisks: []string{"Risk one"}, Criteria: []string{"D1: first holds."}, PatternChanges: []string{"PATTERN-a"},
+-				CostLine: "one tapestry part",
++				CostLine: "10 changed lines",
+ 			},
+ 			{
+ 				Slug: "part-b", Title: "Part B", Type: "feature", Labels: []string{"mod-a", "mod-b"}, Recipe: raddleparser.RecipeArras, Profile: "standard",
+ 				Decisions: []string{"D2"}, Packages: []raddleparser.Package{{Path: "internal/b", Size: 10}}, DependsOn: []string{"part-a"},
+ 				OpenRisks: []string{"Risk two"}, Criteria: []string{"D2: second holds."}, PatternChanges: []string{"PATTERN-b"},
+-				CostLine: "one tapestry part",
++				CostLine: "10 changed lines",
+ 			},
+ 		},
+ 		Cost: raddleparser.Cost{Line: "two tapestry parts", NextBest: raddleparser.NextBest{Split: "one part", Line: "one tapestry part"}},
+diff --git a/internal/loomshed/raddlefile.go b/internal/loomshed/raddlefile.go
+index cb2a6c248..b911ca24f 100644
+--- a/internal/loomshed/raddlefile.go
++++ b/internal/loomshed/raddlefile.go
+@@ -507,7 +507,7 @@ func raddleProjectLabels(parts []raddleparser.Part) []string {
+ func raddleBoardEntries(tasks []boardengine.Task) []raddleparser.BoardEntry {
+ 	entries := make([]raddleparser.BoardEntry, len(tasks))
+ 	for i, task := range tasks {
+-		entries[i] = raddleparser.BoardEntry{Slug: task.Slug, Kind: task.Kind, Labels: task.Labels, Open: !boardengine.IsDoneStatus(task.Status)}
++		entries[i] = raddleparser.BoardEntry{Slug: task.Slug, Kind: task.Kind, Labels: task.Labels, Open: !boardengine.IsDoneStatus(task.Status), DependsOn: task.DependsOn}
+ 		if !task.Revised.IsZero() {
+ 			entries[i].Revised = task.Revised.UTC().Format(time.RFC3339)
+ 		}
+diff --git a/internal/raddleparser/check.go b/internal/raddleparser/check.go
+index 7bc140906..529101388 100644
+--- a/internal/raddleparser/check.go
++++ b/internal/raddleparser/check.go
+@@ -5,8 +5,10 @@ package raddleparser
+ 
+ import (
+ 	"fmt"
++	"path"
+ 	"regexp"
+ 	"slices"
++	"strconv"
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/discussionparser"
+@@ -18,8 +20,10 @@ const (
+ 	CheckDecisionUnknown        = "decision-unknown"
+ 	CheckCriterionUncarried     = "criterion-uncarried"
+ 	CheckCriterionUnknown       = "criterion-unknown"
++	CheckCriterionCut           = "criterion-cut"
+ 	CheckRiskUncarried          = "risk-uncarried"
+ 	CheckRiskUnknown            = "risk-unknown"
++	CheckRiskCut                = "risk-cut"
+ 	CheckRiskSettledInvalid     = "risk-settled-invalid"
+ 	CheckPatternUncarried       = "pattern-uncarried"
+ 	CheckPatternShared          = "pattern-shared"
+@@ -32,6 +36,8 @@ const (
+ 	CheckBoardUnchecked         = "board-unchecked"
+ 	CheckDependsCycle           = "depends-cycle"
+ 	CheckDependsUnknown         = "depends-unknown"
++	CheckDependsLanded          = "depends-landed"
++	CheckDependsMissing         = "depends-missing"
+ 	CheckPackagesShared         = "packages-shared"
+ 	CheckRecipeInvalid          = "recipe-invalid"
+ 	CheckProfileUnknown         = "profile-unknown"
+@@ -45,9 +51,17 @@ const (
+ 	CheckSlugInvalid            = "slug-invalid"
+ 	CheckShapeInvalid           = "shape-invalid"
+ 	CheckCostMissing            = "cost-missing"
++	CheckCostLineSum            = "cost-line-sum"
++	CheckDarnOverSize           = "darn-over-size"
+ 	CheckRevisedMoved           = "revised-moved"
+ )
+ 
++// darnSizeCut is the most changed lines a darn part's package sizes may sum to: about what one darn run builds.
++const darnSizeCut = 2000
++
++// changedLinesPattern matches a line count a cost line states, such as `1,440 changed lines`.
++var changedLinesPattern = regexp.MustCompile(`\b(\d{1,3}(?:,\d{3})+|\d+)\s+changed lines\b`)
++
+ // The board entry kinds the checks count as work another proposal could collide with.
+ const (
+ 	KindTask    = "task"
+@@ -75,12 +89,17 @@ type Finding struct {
+ // Kind is the entry's kind, such as task or project.
+ // Open is false for a done entry.
+ // Revised is the entry's `revised` stamp in RFC 3339.
++// Paths are the repository paths the entry's work changes, each a file or a package directory:
++// the files its run in flight has changed, and the packages its part lists in an approved raddle proposal.
++// DependsOn are the slugs the entry depends on.
+ type BoardEntry struct {
+-	Slug    string
+-	Kind    string
+-	Labels  []string
+-	Open    bool
+-	Revised string
++	Slug      string
++	Kind      string
++	Labels    []string
++	Open      bool
++	Revised   string
++	Paths     []string
++	DependsOn []string
+ }
+ 
+ // BoardContext is what the checks read of the board, built by the caller.
+@@ -91,6 +110,7 @@ type BoardEntry struct {
+ // LabelVocabulary holds the board's module labels, the configured labels that are not type labels.
+ // Profiles maps each part recipe to the profiles of `profiles.yaml` that hold a block for it.
+ // Filing is true at Raddle-File's run, where a dependency on an entry gone from the board is dropped.
++// A filing run skips the edge checks and the cost-line sum check, which the approval already weighed.
+ // LivePattern reports whether the run's PATTERN.md holds the entry id.
+ // ValidateSlug returns the refusal of a filed slug by the board's slug rules and the pair slug rule.
+ // It returns nil for a slug they admit, and a nil ValidateSlug checks nothing.
+@@ -129,11 +149,13 @@ func Check(p Proposal, record []byte, board BoardContext) []Finding {
+ 		findings = append(findings, Finding{Check: CheckBoardUnchecked, Detail: fmt.Sprintf("the open entry %q carries a module label of the Sketch and is not in board_checked", slug)})
+ 	}
+ 	findings = append(findings, c.dependencies()...)
++	findings = append(findings, c.missingDependencies()...)
+ 	findings = append(findings, c.sharedPackages()...)
+ 	findings = append(findings, c.vocabulary()...)
+ 	findings = append(findings, c.slugs()...)
+ 	findings = append(findings, c.shape()...)
+ 	findings = append(findings, c.costLines()...)
++	findings = append(findings, c.partSizes()...)
+ 	return findings
+ }
+ 
+@@ -151,6 +173,7 @@ func partBuilds(parts []Part, id string) bool {
+ }
+ 
+ // coverage reports the decisions, criteria, risks and PATTERN changes the parts leave out or invent.
++// A carried text that is only the start of a record bullet is reported as cut short instead of invented.
+ // A risk the proposal lists as settled is never reported as left out.
+ // It also reports a PATTERN change that more than one part carries.
+ func (c *checker) coverage() []Finding {
+@@ -173,12 +196,12 @@ func (c *checker) coverage() []Finding {
+ 		return slices.ContainsFunc(c.proposal.SettledRisks, func(risk SettledRisk) bool { return risk.Risk == bullet })
+ 	}
+ 	carried := []struct {
+-		section, uncarried, unknown string
+-		texts                       func(Part) []string
+-		exempt                      func(string) bool
++		section, uncarried, unknown, cut string
++		texts                            func(Part) []string
++		exempt                           func(string) bool
+ 	}{
+-		{sectionCriteria, CheckCriterionUncarried, CheckCriterionUnknown, func(part Part) []string { return part.Criteria }, func(string) bool { return false }},
+-		{sectionOpenRisks, CheckRiskUncarried, CheckRiskUnknown, func(part Part) []string { return part.OpenRisks }, settled},
++		{sectionCriteria, CheckCriterionUncarried, CheckCriterionUnknown, CheckCriterionCut, func(part Part) []string { return part.Criteria }, func(string) bool { return false }},
++		{sectionOpenRisks, CheckRiskUncarried, CheckRiskUnknown, CheckRiskCut, func(part Part) []string { return part.OpenRisks }, settled},
+ 	}
+ 	for _, kind := range carried {
+ 		bullets := discussionparser.SectionBullets(c.record, kind.section)
+@@ -192,9 +215,15 @@ func (c *checker) coverage() []Finding {
+ 		}
+ 		for _, part := range parts {
+ 			for _, text := range kind.texts(part) {
+-				if !slices.Contains(bullets, text) {
+-					findings = append(findings, Finding{Check: kind.unknown, Part: part.Slug, Detail: fmt.Sprintf("carries %q, which is no %s bullet of the decision record", text, kind.section)})
++				if slices.Contains(bullets, text) {
++					continue
++				}
++				whole := slices.IndexFunc(bullets, func(bullet string) bool { return text != "" && strings.HasPrefix(bullet, text) })
++				if whole >= 0 {
++					findings = append(findings, Finding{Check: kind.cut, Part: part.Slug, Detail: fmt.Sprintf("carries %q, only the start of the %s bullet %q; way forward: carry the bullet whole, as the decision record holds it, then run lym loom raddle-propose again", text, kind.section, bullets[whole])})
++					continue
+ 				}
++				findings = append(findings, Finding{Check: kind.unknown, Part: part.Slug, Detail: fmt.Sprintf("carries %q, which is no %s bullet of the decision record", text, kind.section)})
+ 			}
+ 		}
+ 	}
+@@ -350,20 +379,26 @@ func (c *checker) criteriaNameDecisions() []Finding {
+ }
+ 
+ // reachable returns the slugs that slug depends on, directly or through a chain of depends_on entries.
++// The chain runs through the proposal's parts, and through the board's entries for a slug that names no part.
+ func (c *checker) reachable(slug string) map[string]bool {
+ 	seen := map[string]bool{}
+ 	var visit func(string)
+ 	visit = func(from string) {
+-		for _, part := range c.proposal.Parts {
+-			if part.Slug != from {
+-				continue
+-			}
+-			for _, dep := range part.DependsOn {
+-				if !seen[dep] {
+-					seen[dep] = true
+-					visit(dep)
++		var deps []string
++		if c.isPart(from) {
++			for _, part := range c.proposal.Parts {
++				if part.Slug == from {
++					deps = append(deps, part.DependsOn...)
+ 				}
+ 			}
++		} else if entry := slices.IndexFunc(c.board.Entries, func(entry BoardEntry) bool { return entry.Slug == from }); entry >= 0 {
++			deps = c.board.Entries[entry].DependsOn
++		}
++		for _, dep := range deps {
++			if !seen[dep] {
++				seen[dep] = true
++				visit(dep)
++			}
+ 		}
+ 	}
+ 	visit(slug)
+@@ -392,6 +427,8 @@ func uncheckedEntries(p Proposal, board BoardContext) []string {
+ 
+ // dependencies reports a depends_on cycle and a depends_on that names no part, no board entry and no board_checked entry.
+ // A board_checked entry gone from the board passes as landed, whether or not the run is filing.
++// Outside a filing run it also reports a depends_on on a task or project that is done on the board.
++// An edge to landed work holds nothing back.
+ func (c *checker) dependencies() []Finding {
+ 	var findings []Finding
+ 	parts := c.proposal.Parts
+@@ -441,12 +478,68 @@ func (c *checker) dependencies() []Finding {
+ 			case isPart:
+ 			case entry < 0 && !checked:
+ 				findings = append(findings, Finding{Check: CheckDependsUnknown, Part: part.Slug, Detail: fmt.Sprintf("depends_on names %q, which is no part, no board entry and no board_checked entry", dep)})
++			case entry >= 0 && !c.board.Filing && landed(c.board.Entries[entry]):
++				findings = append(findings, Finding{Check: CheckDependsLanded, Part: part.Slug, Detail: fmt.Sprintf("depends_on names %q, which is done on the board; way forward: drop %q from depends_on, then run lym loom raddle-propose again", dep, dep)})
++			}
++		}
++	}
++	return findings
++}
++
++// landed reports whether entry is a task or project that is done.
++func landed(entry BoardEntry) bool {
++	return !entry.Open && (entry.Kind == KindTask || entry.Kind == KindProject)
++}
++
++// missingDependencies reports a part that shares a package with an open task it has no depends_on path to.
++// The task's paths are the files its run in flight changed and the packages its approved raddle part lists.
++// A part whose cost_line names the task's slug passes: the line says why no edge is kept.
++// The run's own entry is never weighed, and a filing run reports nothing.
++func (c *checker) missingDependencies() []Finding {
++	if c.board.Filing {
++		return nil
++	}
++	var findings []Finding
++	for _, part := range c.proposal.Parts {
++		reachable := c.reachable(part.Slug)
++		for _, entry := range c.board.Entries {
++			if !entry.Open || entry.Kind != KindTask || entry.Slug == c.board.Entry || c.isPart(entry.Slug) ||
++				reachable[entry.Slug] || slugNamed(part.CostLine, entry.Slug) {
++				continue
++			}
++			if pkg, shared := sharedPackage(part.Packages, entry.Paths); shared {
++				findings = append(findings, Finding{Check: CheckDependsMissing, Part: part.Slug, Detail: fmt.Sprintf("changes the package %s, which the open task %q also changes, and no depends_on path reaches %q; way forward: add %q to depends_on, or name %q in the part's cost_line with why no edge is kept, then run lym loom raddle-propose again", pkg, entry.Slug, entry.Slug, entry.Slug, entry.Slug)})
+ 			}
+ 		}
+ 	}
+ 	return findings
+ }
+ 
++// isPart reports whether slug is the slug of a part of the proposal.
++func (c *checker) isPart(slug string) bool {
++	return slices.ContainsFunc(c.proposal.Parts, func(part Part) bool { return part.Slug == slug })
++}
++
++// sharedPackage returns the first of packages that one of paths falls in, and whether there is one.
++// A path falls in a package when it is the package's directory or a file directly inside it.
++func sharedPackage(packages []Package, paths []string) (string, bool) {
++	for _, pkg := range packages {
++		dir := path.Clean(pkg.Path)
++		for _, changed := range paths {
++			changed = path.Clean(changed)
++			if changed == dir || path.Dir(changed) == dir {
++				return dir, true
++			}
++		}
++	}
++	return "", false
++}
++
++// slugNamed reports whether text names slug as a whole word, bounded by no letter, digit or hyphen.
++func slugNamed(text, slug string) bool {
++	return regexp.MustCompile(`(^|[^A-Za-z0-9-])` + regexp.QuoteMeta(slug) + `($|[^A-Za-z0-9-])`).MatchString(text)
++}
++
+ // sharedPackages reports two parts with no depends_on path between them that list a common package.
+ func (c *checker) sharedPackages() []Finding {
+ 	var findings []Finding
+@@ -600,3 +693,34 @@ func (c *checker) costLines() []Finding {
+ 	}
+ 	return findings
+ }
++
++// partSizes reports a part whose cost_line states no `<N> changed lines` equal to the sum of its package sizes.
++// A filing run skips that report, since a proposal approved with another cost_line form must still file.
++// It also reports a darn part whose package sizes sum past the darn size cut.
++func (c *checker) partSizes() []Finding {
++	var findings []Finding
++	for _, part := range c.proposal.Parts {
++		sum := 0
++		for _, pkg := range part.Packages {
++			sum += pkg.Size
++		}
++		var stated []string
++		statesSum := false
++		for _, match := range changedLinesPattern.FindAllStringSubmatch(part.CostLine, -1) {
++			stated = append(stated, match[1])
++			count, err := strconv.Atoi(strings.ReplaceAll(match[1], ",", ""))
++			statesSum = statesSum || (err == nil && count == sum)
++		}
++		switch {
++		case statesSum, c.board.Filing:
++		case len(stated) == 0:
++			findings = append(findings, Finding{Check: CheckCostLineSum, Part: part.Slug, Detail: fmt.Sprintf("the cost_line states no line count in the form \"<N> changed lines\"; way forward: state the sum of the part's package sizes as \"%d changed lines\", then run lym loom raddle-propose again", sum)})
++		default:
++			findings = append(findings, Finding{Check: CheckCostLineSum, Part: part.Slug, Detail: fmt.Sprintf("the cost_line states %s changed lines, and the part's package sizes sum to %d; way forward: state the sum as \"%d changed lines\", or correct the package sizes, then run lym loom raddle-propose again", strings.Join(stated, " and "), sum, sum)})
++		}
++		if part.Recipe == RecipeDarn && sum > darnSizeCut {
++			findings = append(findings, Finding{Check: CheckDarnOverSize, Part: part.Slug, Detail: fmt.Sprintf("the darn part's package sizes sum to %d changed lines, past the darn cut of %d; way forward: cut the part at a seam into chained darns, or make it an arras part when no seam holds, then run lym loom raddle-propose again", sum, darnSizeCut)})
++		}
++	}
++	return findings
++}
+diff --git a/internal/raddleparser/check_test.go b/internal/raddleparser/check_test.go
+index f138d3baa..051cc396a 100644
+--- a/internal/raddleparser/check_test.go
++++ b/internal/raddleparser/check_test.go
+@@ -56,6 +56,7 @@ func TestCheck(t *testing.T) {
+ 		{"DecisionUnknown", func(p *Proposal, _ *BoardContext) { p.Parts[0].Decisions = append(p.Parts[0].Decisions, "D9") }, []string{CheckDecisionUnknown}},
+ 		{"CriterionUncarried", func(p *Proposal, _ *BoardContext) { p.Parts[1].Criteria = nil }, []string{CheckCriteriaMissDecision, CheckCriterionUncarried}},
+ 		{"CriterionUnknown", func(p *Proposal, _ *BoardContext) { p.Parts[0].Criteria = append(p.Parts[0].Criteria, "D1: invented.") }, []string{CheckCriterionUnknown}},
++		{"CriterionCutShort", func(p *Proposal, _ *BoardContext) { p.Parts[0].Criteria = []string{"D1: first"} }, []string{CheckCriterionCut, CheckCriterionUncarried}},
+ 		{"RiskUncarried", func(p *Proposal, _ *BoardContext) { p.Parts[1].OpenRisks = nil }, []string{CheckRiskUncarried}},
+ 		{"RiskUnknown", func(p *Proposal, _ *BoardContext) { p.Parts[0].OpenRisks = append(p.Parts[0].OpenRisks, "Risk nine") }, []string{CheckRiskUnknown}},
+ 		{"SettledRiskPasses", func(p *Proposal, _ *BoardContext) { settleRiskOnDoneTask(p) }, nil},
+@@ -101,6 +102,33 @@ func TestCheck(t *testing.T) {
+ 			dependOnGoneEntry(p)
+ 			b.Filing = true
+ 		}, nil},
++		{"DependsOnALandedTask", func(p *Proposal, _ *BoardContext) { p.Parts[1].DependsOn = append(p.Parts[1].DependsOn, "done-task") }, []string{CheckDependsLanded}},
++		{"OpenTaskChangesAPartsPackageWithNoEdge", func(_ *Proposal, b *BoardContext) {
++			b.Entries = append(b.Entries, BoardEntry{Slug: "draft-elsewhere", Kind: KindTask, Labels: []string{"mod-z"}, Open: true, Paths: []string{"internal/b"}})
++		}, []string{CheckDependsMissing}},
++		{"RunInFlightChangesAPartsPackageWithNoEdge", func(_ *Proposal, b *BoardContext) {
++			b.Entries[slices.IndexFunc(b.Entries, func(entry BoardEntry) bool { return entry.Slug == "peer-run" })].Paths = []string{"internal/a/a.go"}
++		}, []string{CheckDependsMissing}},
++		{"EdgeThroughAnEarlierPartPasses", func(p *Proposal, b *BoardContext) {
++			b.Entries = append(b.Entries, BoardEntry{Slug: "draft-elsewhere", Kind: KindTask, Labels: []string{"mod-z"}, Open: true, Paths: []string{"internal/a", "internal/b"}})
++			p.Parts[0].DependsOn = []string{"draft-elsewhere"}
++		}, nil},
++		{"EdgeThroughABoardTasksOwnEdgePasses", func(p *Proposal, b *BoardContext) {
++			b.Entries = append(b.Entries,
++				BoardEntry{Slug: "draft-elsewhere", Kind: KindTask, Labels: []string{"mod-z"}, Open: true, Paths: []string{"internal/a"}},
++				BoardEntry{Slug: "gate-task", Kind: KindTask, Labels: []string{"mod-z"}, Open: true, DependsOn: []string{"draft-elsewhere"}})
++			p.Parts[0].DependsOn = []string{"gate-task"}
++		}, nil},
++		{"OverlapNamedInTheCostLinePasses", func(p *Proposal, b *BoardContext) {
++			b.Entries = append(b.Entries, BoardEntry{Slug: "draft-elsewhere", Kind: KindTask, Labels: []string{"mod-z"}, Open: true, Paths: []string{"internal/b/b.go"}})
++			p.Parts[1].CostLine += "; draft-elsewhere's overlap is a few lines that merge by hand"
++		}, nil},
++		{"EdgeChecksSkippedWhileFiling", func(p *Proposal, b *BoardContext) {
++			p.Parts[0].CostLine = "about 12 changed lines"
++			b.Entries = append(b.Entries, BoardEntry{Slug: "draft-elsewhere", Kind: KindTask, Labels: []string{"mod-z"}, Open: true, Paths: []string{"internal/b"}})
++			p.Parts[1].DependsOn = append(p.Parts[1].DependsOn, "done-task")
++			b.Filing = true
++		}, nil},
+ 		{"PackagesSharedWithNoPathBetween", func(p *Proposal, _ *BoardContext) {
+ 			p.Parts[1].DependsOn = nil
+ 			p.Parts[1].Packages = p.Parts[0].Packages
+@@ -111,6 +139,18 @@ func TestCheck(t *testing.T) {
+ 			p.Parts[0].Recipe = RecipeDarn
+ 			p.Parts[0].Profile = "quick"
+ 		}, nil},
++		{"DarnPartPastTheSizeCut", func(p *Proposal, _ *BoardContext) {
++			p.Parts[0].Recipe = RecipeDarn
++			p.Parts[0].Profile = "quick"
++			p.Parts[0].Packages = []Package{{Path: "internal/a", Size: 1500}, {Path: "internal/a2", Size: 501}}
++			p.Parts[0].CostLine = "2,001 changed lines"
++		}, []string{CheckDarnOverSize}},
++		{"ArrasPartPastTheDarnCutPasses", func(p *Proposal, _ *BoardContext) {
++			p.Parts[0].Packages = []Package{{Path: "internal/a", Size: 3000}}
++			p.Parts[0].CostLine = "3000 changed lines"
++		}, nil},
++		{"CostLineStatesAnotherSum", func(p *Proposal, _ *BoardContext) { p.Parts[0].CostLine = "about 12 changed lines" }, []string{CheckCostLineSum}},
++		{"CostLineStatesNoLineCount", func(p *Proposal, _ *BoardContext) { p.Parts[0].CostLine = "0.1 hundred lines" }, []string{CheckCostLineSum}},
+ 		{"ProfileUnknown", func(p *Proposal, _ *BoardContext) { p.Parts[0].Profile = "ghost" }, []string{CheckProfileUnknown}},
+ 		{"PartTypedSketch", func(p *Proposal, _ *BoardContext) { p.Parts[0].Type = TypeSketch }, []string{CheckTypeInvalid}},
+ 		{"PartWithNoModuleLabel", func(p *Proposal, _ *BoardContext) { p.Parts[0].Labels = nil }, []string{CheckLabelsMissing}},
+@@ -128,7 +168,7 @@ func TestCheck(t *testing.T) {
+ 		}, []string{CheckSlugTaken}},
+ 		{"SlugEqualToTheSketchs", func(p *Proposal, _ *BoardContext) { p.Parts[1].Slug = "sketch-x" }, []string{CheckSlugSketch}},
+ 		{"SlugFiledTwice", func(p *Proposal, _ *BoardContext) {
+-			p.Parts = append(p.Parts, Part{Slug: "part-b", Type: "feature", Labels: []string{"mod-a"}, Recipe: RecipeArras, Profile: "standard", Packages: []Package{{Path: "internal/c", Size: 1}}})
++			p.Parts = append(p.Parts, Part{Slug: "part-b", Type: "feature", Labels: []string{"mod-a"}, Recipe: RecipeArras, Profile: "standard", Packages: []Package{{Path: "internal/c", Size: 1}}, CostLine: "1 changed lines"})
+ 		}, []string{CheckSlugDuplicate}},
+ 		{"SlugTheBoardRefuses", func(p *Proposal, _ *BoardContext) { p.Parts[1].Slug = refusedSlug }, []string{CheckSlugInvalid}},
+ 		{"ProjectSlugTheBoardRefuses", func(p *Proposal, _ *BoardContext) {
+diff --git a/internal/raddleparser/doc.go b/internal/raddleparser/doc.go
+index 3dd0d477a..6903de78f 100644
+--- a/internal/raddleparser/doc.go
++++ b/internal/raddleparser/doc.go
+@@ -17,5 +17,8 @@
+ // Check refuses a part's `pattern_clusters` mapping the filing could not write.
+ // An Open risks bullet the proposal lists under `settled_risks` needs no part to carry it.
+ // Check refuses such an entry while a task the bullet names in backticks is open on the board.
++// The BoardContext names the paths each board entry's work changes.
++// Check refuses a part that shares a package with an open task it has no depends_on path to.
++// Check also refuses a part whose cost line misstates the sum of its package sizes, and a darn part past the darn cut.
+ // RecheckBoard is the second look at the board at approval and at filing.
+ package raddleparser
+diff --git a/internal/raddleparser/fixture_test.go b/internal/raddleparser/fixture_test.go
+index af27361b9..5043dd0df 100644
+--- a/internal/raddleparser/fixture_test.go
++++ b/internal/raddleparser/fixture_test.go
+@@ -49,13 +49,13 @@ func validProposal() Proposal {
+ 				Slug: "part-a", Title: "Part A", Type: "feature", Labels: []string{"mod-a"}, Recipe: RecipeArras, Profile: "standard",
+ 				Decisions: []string{"D1"}, Packages: []Package{{Path: "internal/a", Size: 10}},
+ 				OpenRisks: []string{"Risk one"}, Criteria: []string{"D1: first holds."}, PatternChanges: []string{"PATTERN-a"},
+-				CostLine: "one tapestry part",
++				CostLine: "about 10 changed lines in one package",
+ 			},
+ 			{
+ 				Slug: "part-b", Title: "Part B", Type: "feature", Labels: []string{"mod-b"}, Recipe: RecipeArras, Profile: "standard",
+ 				Decisions: []string{"D2"}, Packages: []Package{{Path: "internal/b", Size: 10}}, DependsOn: []string{"part-a"},
+ 				OpenRisks: []string{riskOnDoneTask}, Criteria: []string{"D2: second holds."}, PatternChanges: []string{"PATTERN-b"},
+-				CostLine: "one tapestry part",
++				CostLine: "about 10 changed lines in one package",
+ 			},
+ 		},
+ 		Cost: Cost{Line: "two tapestry parts", NextBest: NextBest{Split: "one part", Line: "one tapestry part"}},
+@@ -67,6 +67,7 @@ const riskOnDoneTask = "Risk two waits on `done-task`."
+ 
+ // validBoard returns a board context in which the fixture proposal passes.
+ // The Sketch is the run's own entry, the other open entry is weighed, and done-task has landed.
++// The run in flight peer-run changes a package no part lists.
+ func validBoard() BoardContext {
+ 	return BoardContext{
+ 		Sketch:       "sketch-x",
+@@ -76,6 +77,7 @@ func validBoard() BoardContext {
+ 			{Slug: "sketch-x", Kind: KindTask, Labels: []string{"mod-a", "sketch"}, Open: true, Revised: "2026-11-01T09:00:00Z"},
+ 			{Slug: "other-open", Kind: KindTask, Labels: []string{"mod-z"}, Open: true, Revised: "2026-11-01T10:00:00Z"},
+ 			{Slug: "done-task", Kind: KindTask, Labels: []string{"mod-a"}, Open: false, Revised: "2026-11-01T11:00:00Z"},
++			{Slug: "peer-run", Kind: KindTask, Labels: []string{"mod-z"}, Open: true, Paths: []string{"internal/z/z.go", "internal/a/sub/x.go"}},
+ 		},
+ 		TypeLabels:      []string{"feature", "fix", "sketch"},
+ 		LabelVocabulary: []string{"mod-a", "mod-b", "mod-z"},
