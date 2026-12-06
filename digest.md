@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:45:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:45:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 arbiter-rulings-off-board
 
+- 12-06 15:45 board-write by ly:orch: changed T1 arbiter-rulings-off-board: depends_on
 - 12-06 15:45 board-write by ly:orch: created T1 arbiter-rulings-off-board (task)
 
 ## gate-call-fixed-cost
