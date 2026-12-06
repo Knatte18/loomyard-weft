@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T10:49:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T10:54:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-switch-ease
+
+- 12-06 10:54 run-start by ly:DOBBY: started the run's first pass
+- 12-05 20:24 board-write by ly:orch: changed T2 area-switch-ease: released, status draft → none
+- 12-05 20:24 board-write by ly:orch: created T2 area-switch-ease (task); merged F1 beam-start-boots-area into area-switch-ease; merged E7 area-config-from-host into area-switch-ease; merged E12 area-enabled-swi-ruling-e75a71 into area-switch-ease
 
 ## orch-role-cut-further
 
@@ -360,11 +366,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:29 board-write by ly:orch: changed T3 readme-shows-parked: released, status draft → none
 - 12-05 19:29 board-write by ly:orch: changed T3 readme-shows-parked: depends_on
 - 12-05 19:29 board-write by ly:orch: created T3 readme-shows-parked (task)
-
-## T2 area-switch-ease
-
-- 12-05 20:24 board-write by ly:orch: changed T2 area-switch-ease: released, status draft → none
-- 12-05 20:24 board-write by ly:orch: created T2 area-switch-ease (task); merged F1 beam-start-boots-area into area-switch-ease; merged E7 area-config-from-host into area-switch-ease; merged E12 area-enabled-swi-ruling-e75a71 into area-switch-ease
 
 ## E12 area-enabled-swi-ruling-e75a71
 
@@ -1236,17 +1237,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:09 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-05 11:09 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 11:09 settle by ly:farm-shared-build-store:arbiter: circling accept: Code-Bouncer round 1
-- 12-05 10:51 settle by ly:orch: decision add: Two farm measurement calls, because Same measurement leave as the earlier task's record; two calls bound the cost and show the gain.
-- 12-05 10:51 settle by ly:orch: decision add: Shared caches for test farms only, because The finding shared-build-store-not-built from gatecli-farm-shared-toolchain meant the test farms, whose own RAM roots make every own-farm test build cold; production already shares the caches, so the narrower reading is the right one under full autonomy.
 
 ## E2 farm-slots-reach-running-server
 
 - 12-05 10:59 board-write by ly:orch: created E2 farm-slots-reach-running-server (note), because seen while raising septim slots 2026-12-05
-
-## gocache-trim-auto
-
-- 12-05 10:51 landing by ly:DOBBY: gocache-trim-auto: landed as 85bfd4c7d176
-- 12-05 10:51 board-write by operator: removed T1 gocache-trim-auto
 
 ## Events with no entry
 
