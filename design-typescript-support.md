@@ -19,3 +19,5 @@ The sizing above can start from them.
 ## Operator decision (2026-12-06)
 
 The quarry TypeScript glyph alphabet starts now: the ly orch asked quarry's orch to build it, as quarry built the Python one.
+Quarry filed and released its motif task `ts-glyphs` (2026-12-06), carrying lym's Python needs;
+its Discussion settles the extensions and the module unit's name, and quarry posts again once it lands and is tagged after v0.5.0.
