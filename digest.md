@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T13:46:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T13:47:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 account-reading-self-taken
+
+- 12-06 13:47 board-write by ly:orch: changed T2 account-reading-self-taken: handle E1 → T2, kind note → task, status none → draft
+- 12-06 09:19 board-write by ly:orch: created E1 account-reading-self-taken (note)
 
 ## T1 autonomy-module
 
@@ -345,10 +350,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: profile none → light
 - 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: depends_on, handle B3 → T7, kind note → task, status none → draft
 - 12-05 18:32 board-write by ly:orch: created B3 orch-restart-reread-owed (note)
-
-## E1 account-reading-self-taken
-
-- 12-06 09:19 board-write by ly:orch: created E1 account-reading-self-taken (note)
 
 ## E4 area-session-fol-ruling-0648bf
 
