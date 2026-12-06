@@ -38,4 +38,13 @@ the Bolt checkout parts it reads, the toolchains, and the module and build cache
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - narrowed-session-keeps-write-on-area-temp-root (class design, severity MEDIUM, open in rounds 1, 2)
+  - prime-sessions-keep-whole-hub-domain (class design, severity MEDIUM, open in rounds 1, 2)
+  - strand-stored-without-wrap-resumes-unnarrowed (class design, severity MEDIUM, open in rounds 1, 2)
+  - whole-bolt-checkout-granted-with-write (class design, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
