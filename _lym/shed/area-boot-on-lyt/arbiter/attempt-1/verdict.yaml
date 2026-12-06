@@ -1,0 +1,14 @@
+verdict: resume
+reason: |-
+  Cause decision, round 1, below the hard cap. The only decision finding is F1. The board entry asks for write on the host Claude config directories, and the diff grants none.
+  F1 is ruled as an accepted gap that stays inside the entry's goal. The goal is that an agent inside can log in to Claude. Already inside a closed area, claudeengine.accountLaunch (internal/shuttleengine/claudeengine/accountenv.go:261) exports every account's CLAUDE_CONFIG_DIR under the area's own directory in the hub, the default account's included, and the hub write grant covers it.
+  A write grant on ~/.claude, ~/.claude-account<n> or ~/.claude.json would also break docs/area-contract.md's refusal of a write grant on a file outside the hub that host programs read or run. The doc already states that nothing grants the user's own Claude folders.
+  The ruling leaves no fixer work. The round holds no open BLOCKING finding (the brief lists none, and every ledger entry is MEDIUM or LOW), and live_red is false.
+  The round's fixer already committed F3 (e6e8e5f9d), F4, F5 and F6. F2 took the fallback its own fix allowed. So the round is accepted.
+verbs:
+  - |-
+    lym loom circling accept area-boot-on-lyt --why "Arbiter ruling F1: keep the narrowing that grants no host Claude config directory. Inside a closed area claudeengine.accountLaunch exports every account's config directory under the hub, and docs/area-contract.md refuses a write grant on a file outside the hub that host programs read or run. The round has no open BLOCKING finding and no red live gate. Its fixer already committed F3 to F6, and F2 used the fallback its own fix allowed."
+rulings:
+  - finding: F1
+    call: Keep the narrowing. The area grants no write on ~/.claude, ~/.claude-account<n> or ~/.claude.json, because area sessions keep their Claude config under the hub through accountLaunch, and the area contract refuses write on host-read files outside the hub.
+    follow_up: The F3 subtest TheShortcutFromAHostShellIsNotRefusedAsAHostVerb in TestArea has not run yet. This kernel has Landlock ABI 3 and the test needs ABI 9. Run lym gate test --tier 2 ./internal/areacli on a host with ABI 9 to confirm that lym s is not refused over an area hub and does not hang at attach.
