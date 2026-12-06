@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T15:05:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T15:05:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 ts-beamcli
+
+- 12-06 15:05 board-write by operator: removed T11 ts-beamcli
+- 12-06 14:52 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-06 14:52 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-06 14:51 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling: F3 in scope. The board entry's How asks in its first point to move the package's decisions into I/O-free code tested as tier0 table rows, and the summary waives that on an unverified 'most' with no record entry behind it. The fixer names each decision the remaining tier1 tests drive that no tier0 table row covers, moves it into an I/O-free function in internal/beamcli with rows in its tier0 table test, or names in the summary why a decision needs a live rig. F1 and F2 were verified closed.
+- 12-06 14:30 run-start by ly:DOBBY: started the run's first pass
+- 12-06 14:27 board-write by ly:orch: changed T11 ts-beamcli: body
+- 12-06 14:07 board-write by ly:orch: changed T11 ts-beamcli: released, status draft → none
+- 12-06 14:06 board-write by ly:orch: created T11 ts-beamcli (task)
 
 ## ts-configsync
 
@@ -41,16 +52,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:27 board-write by ly:orch: changed T14 ts-hubreconcile: body
 - 12-06 14:07 board-write by ly:orch: changed T14 ts-hubreconcile: released, status draft → none
 - 12-06 14:06 board-write by ly:orch: created T14 ts-hubreconcile (task)
-
-## ts-beamcli
-
-- 12-06 14:52 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 14:52 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 14:51 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling: F3 in scope. The board entry's How asks in its first point to move the package's decisions into I/O-free code tested as tier0 table rows, and the summary waives that on an unverified 'most' with no record entry behind it. The fixer names each decision the remaining tier1 tests drive that no tier0 table row covers, moves it into an I/O-free function in internal/beamcli with rows in its tier0 table test, or names in the summary why a decision needs a live rig. F1 and F2 were verified closed.
-- 12-06 14:30 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:27 board-write by ly:orch: changed T11 ts-beamcli: body
-- 12-06 14:07 board-write by ly:orch: changed T11 ts-beamcli: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T11 ts-beamcli (task)
 
 ## E1 ts-beamcli-ruling-8ce21e
 
