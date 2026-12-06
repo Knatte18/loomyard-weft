@@ -1,10 +1,10 @@
 # Card 10 — dobby-autonomy-wiring
 
 **Create:**
-- `plan:internal/beamcli#dobbyAutonomy` -> `func dobbyAutonomy(prime, worktree *lymcwd.Location, geom dobbyengine.Geometry, autonomy *runAutonomyStamps, record dobbyengine.EventRecorder, runs func() ([]dobbyengine.RunView, error)) (*autonomyengine.Module, error)`
-- `plan:internal/beamcli#handRunLine` -> `func handRunLine(module *autonomyengine.Module, kind autonomyengine.Kind, direct func(ctx context.Context, slug, line string) error) func(ctx context.Context, slug, line string) error`
-- `plan:internal/beamcli#handDobbyLine` -> `func handDobbyLine(module *autonomyengine.Module, kind autonomyengine.Kind, direct func(ctx context.Context, line string) error) func(ctx context.Context, line string) error`
-- `plan:internal/beamcli#TestHubDobbyDeps_TicksStartThePrimesPushersAndRunEveryModule` -> `func TestHubDobbyDeps_TicksStartThePrimesPushersAndRunEveryModule(t *testing.T)`
+- `internal/beamcli#dobbyAutonomy`
+- `internal/beamcli#handRunLine`
+- `internal/beamcli#handDobbyLine`
+- `internal/beamcli#TestHubDobbyDeps_TicksStartThePrimesPushersAndRunEveryModule`
 
 **Edit:**
 - `internal/beamcli#hubDobbyDepsStarting`

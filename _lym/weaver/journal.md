@@ -106,3 +106,20 @@ Reads:
 - `internal/creelengine/chase.go` lines 140-235: The chase clock: ageChases, stepChases and the chaser's two chases before a no-reply settle.
 - `internal/creelengine/fallback.go` lines 20-70: Store.MarkHeld and the fallback candidate rule.
 - `internal/creelcli/goclient.go` lines 95-215: The GoClient calls the Creel interface mirrors.
+
+## Batch 10-dobby-autonomy-wiring, attempt 1
+
+The card gate's cold fixer trimmed the `lym creel post` help in `internal/creelcli/cli.go` (over the 2000-byte help cap)
+and made `TestDobby_ReexecsOntoAReplacedBinary` start the in-process creel daemon through `beamcli.StartCreelDaemon` in `internal/beamcli/export_test.go`:
+a dobby's module now connects to creel at its tick, so a test that ticks a dobby without a daemon leaks a spawned one.
+Any later test that builds `hubDobbyDeps` and ticks it needs `startCreelDaemon` first.
+The module's `Deps.Runs` answers the last listing that succeeded when a listing fails (`lastListedRunSlugs`), since an empty answer would settle every forwarded question as "run gone".
+A dobby line's `Item.Sender` is empty, so a forward file's quote opens "Message from , quoted as data".
+A test that makes the module write a forward file seeds the hub's stencils with `stencilkit.SeedInto(t, fabriclayout.StencilsDir(hubPath))`.
+`dobbydeps.go` sits at 1424 lines, its ratchet entry in `cmd/lym/filelength_test.go`.
+
+Reads:
+- `internal/beamcli/dobbydeps.go` lines 412-700: hubDobbyDepsStarting, where the module is built and every seam's post is wrapped
+- `internal/beamcli/dobbynoticestamp_integration_test.go`: TestHubDobbyDeps_RunMailsCarryTheRunsAutonomy over a hub with a live prime orch on an in-process creel daemon
+- `internal/autonomyengine/module.go`: Deps, Module.Hand and dispatch, the module's seams and its per-item decision
+- `internal/autonomyengine/forward.go` lines 32-64: writeForward, the forward file's first line, instruction and quoted original

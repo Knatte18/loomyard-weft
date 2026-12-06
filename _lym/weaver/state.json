@@ -1,7 +1,7 @@
 {
   "runGuid": "a59e32af902c73ad9d0e3d452e195696",
   "planRecordsCommit": "f3a32ac33d8c1393edb1339b2bd532569f93478e",
-  "planFingerprint": "a32c8875fcb2ed7be29ed458c6a671ebad5c6377f1c9571118cce1ab67cdb611",
+  "planFingerprint": "2c506511c50d9aa4f9d431e2191bc0cf3147212433f92ae19889913c618affc7",
   "planFileHashes": {
     "00-overview.md": "7d75edfc830fa16fe576590d26daef0dea38adaf37c946bccd046515003b3b5e",
     "01-autonomy-route-row.md": "dcb2b47c024b41f98c734ae79892ec7457ae7400d79d1d8a21299346fdfd918f",
@@ -13,7 +13,7 @@
     "07-autonomy-forward-file.md": "6e21f5e2c6a40e627ed75541b63be1c4fe36acb37f6b7dc8d0e34eed182df9de",
     "08-dobby-question-chase-id.md": "dfaac2e44b2fbf870220d55f94a63a5b56e118c9836ac04a21065f2aed421251",
     "09-autonomy-module.md": "39cc96a469421665837baa6ef20ad35698337d04bbe48bd70ec0f606870bab6d",
-    "10-dobby-autonomy-wiring.md": "2581f797479c19ab265ab1f265ece3ec52425a3fe0864c5ccd513ed0e0dae94f"
+    "10-dobby-autonomy-wiring.md": "c11fbb0112cd22c26b75995e1645f7944eabed65982a2bf7ad79bb16db5b352c"
   },
   "planOverviewFrameHash": "31093e8f205444a7e081d4774d16091c51aad7901954d4e262244ae4fc1ec396",
   "partition": [
@@ -410,6 +410,37 @@
         "303b2bba98685fb13bcafd0e0e86c0ff0b7c669b"
       ]
     },
+    "10": {
+      "slug": "dobby-autonomy-wiring",
+      "cards": [
+        "10-dobby-autonomy-wiring"
+      ],
+      "cardHashes": {
+        "10-dobby-autonomy-wiring": "c11fbb0112cd22c26b75995e1645f7944eabed65982a2bf7ad79bb16db5b352c"
+      },
+      "startSha": "f7963b28604173e19180192bbd0f7ea753bd4e6c",
+      "kind": "strand",
+      "spawnedAt": "2026-12-06T17:18:50Z",
+      "begunAt": "2026-12-06T17:18:50Z",
+      "endedAt": "2026-12-06T17:30:15Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "10-dobby-autonomy-wiring",
+        "status": "done",
+        "head_sha": "6ae1c509ee6dcb0b87265e226a0fe17f5f78f1f4",
+        "deviations": [
+          "internal/beamcli/dobbyautonomy.go",
+          "internal/beamcli/dobbynoticestamp_integration_test.go",
+          "internal/beamcli/dobbyreexec_unix_integration_test.go",
+          "internal/beamcli/export_test.go",
+          "internal/creelcli/cli.go"
+        ]
+      },
+      "cardShas": [
+        "6ae1c509ee6dcb0b87265e226a0fe17f5f78f1f4"
+      ]
+    },
     "2": {
       "slug": "autonomy-tick-record",
       "cards": [
@@ -663,10 +694,21 @@
       "strandName": "ly:autonomy-core:weaver",
       "outcome": "done",
       "beganAt": "2026-12-06T17:04:05Z"
+    },
+    {
+      "batch": 10,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-core/_lym/weaver/reports/10-dobby-autonomy-wiring-a1.yaml",
+      "strandGuid": "01471db2e0dbf823e87e2ed675ade267",
+      "strandName": "ly:autonomy-core:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-06T17:18:50Z"
     }
   ],
   "batchEnds": {
     "1": "303b2bba98685fb13bcafd0e0e86c0ff0b7c669b",
+    "10": "6ae1c509ee6dcb0b87265e226a0fe17f5f78f1f4",
     "2": "17ced3efa5d128885f104f6d309e68e6d530dcc3",
     "3": "c44b1de208dc7d7e5a02b1ec61db0da8cc927c6b",
     "4": "2bd2a253ccd577c9497002bb6df3e415c08d0e6b",
@@ -674,5 +716,5 @@
     "7": "13a65ae0fc58672cd6a1f33ae5ac9a16d1ffcb8d",
     "9": "f7963b28604173e19180192bbd0f7ea753bd4e6c"
   },
-  "lastEnd": "f7963b28604173e19180192bbd0f7ea753bd4e6c"
+  "lastEnd": "6ae1c509ee6dcb0b87265e226a0fe17f5f78f1f4"
 }
