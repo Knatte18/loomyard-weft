@@ -1,0 +1,16 @@
+{
+  "slug": "ts-configsync",
+  "handle": "T15",
+  "title": "Fast tier0 tests for internal/configsync",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "bb218d079e33254d5a020a6bde2e6c3fdbe4299d",
+  "landing_time": "2026-12-06T15:33:10Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
