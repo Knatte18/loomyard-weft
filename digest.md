@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T14:19:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-06T14:19:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## account-reading-self-taken
 
+- 12-06 14:19 settle by ly:orch: circling continue: Code-Bouncer round 2, because Parent rulings. F10: choice (b), accept the gap: the hand-written both-windows.json stays as a stand-in marked rebuilt with its source, as the board policy allows until the tier3 contract test records the endpoint again; the fixer only rewrites line 34 to '// 2026-12-06T17:00:00Z and 2026-12-10T08:00:00Z, the rebuilt answer's resets rounded to the second.' F11: choice (a), accept the gap: the hand-written credentials file in loginWithToken is acceptable, since no recording of a real credentials file can be kept without its live secret; the code stays as it is and no further round raises F11 again. The operator prefers accept over narrower test seams.
 - 12-06 14:19 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-06 14:08 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 14:08 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
