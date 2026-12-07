@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T12:01:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T12:09:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## sync-never-stops
@@ -55,7 +55,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: body
 - 12-06 16:11 board-write by ly:orch: changed F1 typescript-support: body
 - 12-06 16:07 board-write by ly:orch: changed F1 typescript-support: body
-- 12-06 12:04 board-write by ly:triage: changed F1 typescript-support: triage_skip, because Note F1 is not for now: the operator defers it until Python lands (triage rule: skip a note not for now).
 
 ## area-outside-needs-survey
 
@@ -898,6 +897,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-07 12:09 board-write by operator: changed T3 pyt-septim-farm-trial: depends_on; created P4 typescript (project); created T1 counter-kind-registry (task); created T6 glyph-alphabet-neutral (task); created T13 import-closure-node-dist (task); created T14 typescript-scope-row (task); created T15 npm-lock-dependency-kind (task); created T16 typescript-red-first-docs (task); created T17 quarry-typescript-alphabet (task)
 - 12-07 12:00 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `python-rename-to-followup-f1b2d0`; notes waiting: `farm-pair-per-host`, `nudge-reply-read-by-lym`; notes gone: none, because The three notes touch different packages (farm, config, dobby) and none is due, so no group forms; E1 is skipped because its work is a hub-wide config write from the prime that no run can make.
 - 12-07 11:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-07 11:47 settle by ly:AUTONOMY: dropped ly:area-outside-needs-survey:darn's reply #6569, because its forward has no entry in the relay record
@@ -972,5 +972,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:16 board-write by operator: changed T17 gate-call-fixed-cost: depends_on; removed T4 farm-setup-no-logon-task
 - 12-06 14:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `python-gate-plan-ruling-cf51e3`, `python-farm-roundtrip-test`; notes waiting: `orch-resume-carryover`; notes gone: none, because E3 and F2 both need a session where Python is allowed (shuttle.deny_python false), which a darn run cannot have, so each got a triage_skip. B1 is a group of one that is new, not due, so it waits for a later line.
 - 12-06 13:25 board-write by operator: changed T5 python-farm: depends_on; removed T3 python-gate-plans
-- 12-06 12:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `typescript-support`; notes waiting: `area-session-daemon-domain`, `area-switch-ease-ruling-4ae4b2`; notes gone: none, because E2 and E3 touch different packages (hub daemons versus the area config verb), so each is a group of one, and neither is due, so both wait for a later line. F1 is skipped: the operator defers it until Python lands.
 
