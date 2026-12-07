@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:33:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:33:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T7 gate-poll-tree-change-restart
+## gate-poll-tree-change-restart
 
+- 12-07 15:33 landing by ly:DOBBY: gate-poll-tree-change-restart: landed as 1183a61e24ba
 - 12-07 15:33 board-write by operator: removed T7 gate-poll-tree-change-restart
 - 12-07 13:38 run-start by ly:DOBBY: started the run's first pass
 - 12-07 13:34 board-write by ly:orch: changed T7 gate-poll-tree-change-restart: released, status draft → none
