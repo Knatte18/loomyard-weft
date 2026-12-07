@@ -1,6 +1,6 @@
 # Claude Code's status line starts a lym process on every refresh
 
-`claude-statusline-cost` · Task · enhancement, claude · running · Code-Bouncer
+`claude-statusline-cost` · Task · enhancement, claude · running · Describe
 
 ## Goal
 

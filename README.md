@@ -60,7 +60,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Claude Code's status line starts a lym process on every refresh** | [`claude-statusline-cost`](design-claude-statusline-cost.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 1h<br>32m | claude |
+| T3 | **Claude Code's status line starts a lym process on every refresh** | [`claude-statusline-cost`](design-claude-statusline-cost.md) | darn · solid | Describe | neve | `B [2]` | 1h<br>32m | claude |
 
 ### Layer A (1)
 
