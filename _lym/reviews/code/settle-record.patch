@@ -1,0 +1,1422 @@
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index 9c0c1debc..7cf3ae9ee 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -145,8 +145,8 @@ Only these reach you:
+ - `[run watch]` lines, from `<shortname>:DOBBY` or `<shortname>:<slug>:DOBBY`:
+   a stop line is a stop, and a later `[batten notice]` or driver line for the same stop adds its detail and opens no second fork;
+   a `rows` progress line asks for nothing.
+-- A line opening `raddle: the proposal for the Sketch <slug> passes its checks and waits for the operator's approval`.
+-  It is no stop: A raddle split's approval says how to put it to the operator.
++- A line opening `raddle: the proposal for the Sketch <slug> passes its checks and waits for`.
++  It is no stop: A raddle split's approval says how to handle it.
+ 
+ A halt the driver hands back may also stamp `class:`, `settle:`, `halts_at_row:` and `halt:`;
+ Knock-offs says how they bear on a relay.
+@@ -228,12 +228,22 @@ then lift the hold with `lym tender resume <slug>` and go on with the run.
+ 
+ ## A raddle split's approval
+ 
+-A raddle run's split approval stays the operator's, as a merge-ready beam's does: it is no halt you settle.
+-The run waits for that approval when you receive a line opening
+-`raddle: the proposal for the Sketch <slug> passes its checks and waits for the operator's approval`.
+-Then notify `[operator] split ready <slug>:` with the run's attach command,
++A raddle run's split waits for one approval, and the line that says it waits names whose.
++
++On a line opening `raddle: the proposal for the Sketch <slug> passes its checks and waits for the operator's approval`,
++the approval stays the operator's, as a merge-ready beam's does: it is no halt you settle.
++Notify `[operator] split ready <slug>:` with the run's attach command,
+ and never approve, change or file the split yourself.
+ 
++On a line opening `raddle: the proposal for the Sketch <slug> passes its checks and waits for your approval`,
++the approval is yours, and the raddle agent's ask, which expects your reply, carries the split.
++Read the proposal at the path the line names against the Sketch's decision record and the board.
++Answer the ask with `lym creel post --reply <id>`: approve, or name what to change in the split, its order, its recipes or its profiles.
++Never edit or file the split yourself: the agent revises it, puts it to you again, and files it only on your approval.
++When that ask reaches you as an `[autonomy] question` forward, the question it quotes is the ask:
++carry out the forward's instruction to answer it by this section, replying to the id of the mail that named the file.
++A split's approval is no design question, so the forward's line on the narrower reading does not bear on it.
++
+ ## Reaching Slack
+ 
+ Slack carries only the lines that ask the operator to act:
+diff --git a/contracts/recipes/raddle-recipe.yaml b/contracts/recipes/raddle-recipe.yaml
+index 5fe10c0f6..040d9e549 100644
+--- a/contracts/recipes/raddle-recipe.yaml
++++ b/contracts/recipes/raddle-recipe.yaml
+@@ -1,6 +1,6 @@
+-# raddle-recipe.yaml is the recipe that splits a Sketch into the board entries the operator approves, and files them: Record-Write, Raddle-Write and Raddle-File.
++# raddle-recipe.yaml is the recipe that splits a Sketch into board entries, and files them once they are approved: Record-Write, Raddle-Write and Raddle-File.
+ # Record-Write writes the Sketch's stored decision record into the run, as the darn and pawl recipes do for their records.
+-# Raddle-Write is one agent session that proposes the split, the order, the recipes and the profiles, and ends on the operator's approval of the proposal, or on the finished proposal when the run is in auto mode.
++# Raddle-Write is one agent session that proposes the split, the order, the recipes and the profiles, and ends on the approval of the proposal, the operator's or under autonomy the run's parent's, or on the finished proposal when the run is in auto mode.
+ # Raddle-File is a Go row with no agent: it checks the approved proposal once more, files the entries on the board in one write and ends the run's own entry, so a raddle run lands no code.
+ #
+ # contract: loom takes the loom contract's record-only form: one record row, Record-Write, and neither a build row nor a Finalize row, so it needs no verify_source.
+diff --git a/contracts/recipes/recipes.go b/contracts/recipes/recipes.go
+index a7b38a00c..10feafc65 100644
+--- a/contracts/recipes/recipes.go
++++ b/contracts/recipes/recipes.go
+@@ -50,7 +50,7 @@ var MotifRecipe []byte
+ var BattenRecipe []byte
+ 
+ // RaddleRecipe is the raddle recipe's producer graph, in internal/shedbuild's recipe format.
+-// Its rows split a decision record into the board entries the operator approves, and file them.
++// Its rows split a decision record into board entries, and file them once they are approved.
+ //
+ //go:embed raddle-recipe.yaml
+ var RaddleRecipe []byte
+diff --git a/contracts/specs/raddle-proposal-spec.md b/contracts/specs/raddle-proposal-spec.md
+index a374b6c68..0f32ed65f 100644
+--- a/contracts/specs/raddle-proposal-spec.md
++++ b/contracts/specs/raddle-proposal-spec.md
+@@ -22,7 +22,7 @@ The proposal holds these keys:
+ - `sketch` — the Sketch's slug.
+ - `shape` — one of `tapestry`, `tasks`, `project`, `beam`.
+ - `project` — `{slug, title, type}`, present exactly when `shape` is `project` or `beam`, and absent otherwise.
+-  `type` is required: one of the board's type labels other than `sketch`, the agent's pick of the kind of work, which the operator approves with the rest of the proposal.
++  `type` is required: one of the board's type labels other than `sketch`, the agent's pick of the kind of work, which is approved with the rest of the proposal.
+ - `board_checked` — a list of `{slug, revised}`, one per board entry the agent weighed.
+   `revised` is the entry's `revised` stamp in RFC 3339, as `lym board list` prints it.
+ - `parts` — a list of parts.
+@@ -137,7 +137,7 @@ A proposal edited since is not skipped: the stage then holds another hash, and e
+ ## Approval hash
+ 
+ The approval hash is the SHA-256 of the proposal file's bytes, in hex.
+-`raddle-approve` records it, and in interactive mode Raddle-File files only a proposal whose hash matches the recorded approval.
++`raddle-approve` records it, and in interactive and parent mode Raddle-File files only a proposal whose hash matches the recorded approval.
+ Auto mode files with no approval match.
+ 
+ ## Example
+diff --git a/contracts/stencils/autonomy/autonomy-answerer.md b/contracts/stencils/autonomy/autonomy-answerer.md
+index fad71eace..090bc96b6 100644
+--- a/contracts/stencils/autonomy/autonomy-answerer.md
++++ b/contracts/stencils/autonomy/autonomy-answerer.md
+@@ -44,6 +44,7 @@ Hand the question on to the orch, with your reason, when any of these holds:
+ - The question asks a design choice the record leaves open.
+ - The answer would widen the run's scope.
+ - It needs a view across runs, such as a checkout of another commit, another run's state, an account or the start queue.
++- The question asks you to approve a raddle proposal, or to name what to change in one: a raddle split's approval is the orch's alone.
+ - You are in doubt.
+ 
+ ## What you never do
+diff --git a/contracts/stencils/raddle/raddle-template-agent.md b/contracts/stencils/raddle/raddle-template-agent.md
+index 2b5e2c244..3447f03ef 100644
+--- a/contracts/stencils/raddle/raddle-template-agent.md
++++ b/contracts/stencils/raddle/raddle-template-agent.md
+@@ -19,7 +19,7 @@
+ 
+ You are the raddle agent for the Sketch `{{.slug}}`.
+ You propose how the Sketch splits into board entries: one tapestry, several tasks, a project or a beam.
+-Your whole product is one proposal file; lym files what is approved, by the operator, or by lym in auto mode, as your mode text below says, and you file nothing yourself.
++Your whole product is one proposal file; lym files what is approved, by the operator, by your parent, or by lym in auto mode, as your mode text below says, and you file nothing yourself.
+ 
+ ## Step 1 — Read the Sketch, the board and the costs
+ 
+@@ -148,7 +148,7 @@ into the proposal instead: in the part's `cost_line`, or in `next_best.line`.
+ 
+ ## Never use {{template "engine-question-tool"}}
+ 
+-Never call the {{template "engine-question-tool"}} tool at any point in this session, in either mode.
++Never call the {{template "engine-question-tool"}} tool at any point in this session, in any mode.
+ 
+ ## What you may write
+ 
+diff --git a/docs/overview.md b/docs/overview.md
+index b67425353..f6fcb01fc 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -969,7 +969,7 @@ User-facing modules each get one `lym <module>` namespace:
+   The cost report says, per recipe, profile and stored-record flag, what landed runs cost in dollars and hours, read from the usage records each run keeps, with a fixed cost and a cost per 100 changed lines fitted over the runs that landed code;
+   a cell under `report.cost_min_runs` reads "too few runs".
+   The digest summarizes a span of the hub's event record, grouped by entry.
+-  The raddle report says, per Sketch a raddle run filed, the cost its approved proposal predicted against the summed cost of its filed parts' runs, the parts not yet landed and whether the operator changed the proposal, read from the raddle store on the board branch.
++  The raddle report says, per Sketch a raddle run filed, the cost its approved proposal predicted against the summed cost of its filed parts' runs, the parts not yet landed and whether its approver changed the proposal, read from the raddle store on the board branch.
+   The replies report counts, per receiver role over the creel journal's seven days, the replies creel was asked for, the replies it got, the chases it sent and the messages left unanswered.
+   Convergence and timing cover tapestry, arras, darn and hardener runs, each tagged with its recipe, and read records lym already writes.
+   ✅ Implemented. See the `internal/reportengine` package documentation.
+@@ -1301,7 +1301,8 @@ User-facing modules each get one `lym <module>` namespace:
+   Two more packages serve it: `internal/loomrecipe` and `internal/shedverbs`.
+   The verbs are `lym loom start|resume|run|step|status|pause|commit-records|validate-discussion|validate-plan|validate-parts|join-parts|insert-card|remove-card|restore-renumber|validate-description|lint-comments|lint-pattern|lint-tiers|fmt|circling accept|continue|decision add|decision replace|decision rule|decision store|parent-review answer|parent-review await|peers|peers show|raddle-propose|raddle-approve`.
+   `lym loom raddle-propose` checks the raddle agent's proposal against the format checks.
+-  `lym loom raddle-approve` records the operator's approval of a proposal that passed.
++  `lym loom raddle-approve` records the approval of a proposal that passed:
++  the operator's, or under `beam.autonomy` halts or full the run's parent's, which the raddle agent asks for with a creel post that expects a reply.
+   `internal/shedverbs` owns the generic `run`/`step`/`status`/`pause` verb bodies that `loomcli` arms;
+   `internal/loomcli` hosts only `start` and the arming glue.
+   `insert-card`, `remove-card` and `restore-renumber` are the plan-editing verbs.
+@@ -1758,6 +1759,7 @@ User-facing modules each get one `lym <module>` namespace:
+   An empty list runs the lead alone, deciding each question itself.
+   `loom.raddle.model` is the raddle agent's model-spec.
+   `loom.raddle.auto_approve` files a raddle proposal once its gate passes, with no operator approval.
++  Under `beam.autonomy` halts or full the key is not read: the run's parent approves the proposal.
+   `motif.discussion.review_ask_parent` has each Discussion-Review round ask the parent orch to review the decision record.
+   `motif.discussion.review_parent_timeout_min` sets the minutes from that ask to its deadline,
+   capped so the reviewer keeps room to consolidate before `loom.review.timeout_min`; both are open to `run_settings`.
+@@ -2341,7 +2343,8 @@ A read-only launch runs on Claude alone, so a `beam.answerer` of another engine
+ The module relays an answer to the asker as a reply signed as the module.
+ Its instruction names the answer the answerer's reading of the run's records, granting nothing the entry or record does not state.
+ It hands the question on to the orch through its mail, with the reason, when the question asks a design choice
+-the record leaves open, widens scope, needs a view across runs, leaves the answerer in doubt, or outlasts the deadline.
++the record leaves open, widens scope, needs a view across runs, asks for a raddle proposal's approval or changes,
++leaves the answerer in doubt, or outlasts the deadline.
+ A reply creel refuses hands the question on the same way, with the answer.
+ An answerer in flight when the level drops finishes.
+ Its answer is relayed only while `answerer-start` still gives lym at the level read as the verdict settles.
+@@ -2370,7 +2373,7 @@ The orch's prompt does not carry the table.
+ | move a task in the start queue | operator | operator | operator |
+ | promote a motif run's Sketch to its raddle run | operator | orch | orch |
+ | run a Discussion with no operator interview; motif.discussion.interactive decides at the level off | setting: motif.discussion.interactive | lym | lym |
+-| file a raddle proposal at Raddle-Write; loom.raddle.auto_approve decides at the level off | setting: loom.raddle.auto_approve | lym | lym |
++| approve a raddle proposal at Raddle-Write, which files it; loom.raddle.auto_approve decides at the level off | setting: loom.raddle.auto_approve | orch | orch |
+ | hand a note that needs a Discussion to the triage agent, to bundle into a motif task | operator | operator | lym |
+ | make a project, or set profile `wide` | operator | operator | operator |
+ | give an entry, when making it or later, a profile or a project, or take it out of a project, whose block or project chain sets beam.autonomy or a triage key (beam.triage_cadence, beam.triage_types, beam.triage_batch_min or beam.triage_batch_count) | operator | operator | operator |
+diff --git a/docs/reference/weaving-glossary.md b/docs/reference/weaving-glossary.md
+index a76c0a0d5..fa6a106f3 100644
+--- a/docs/reference/weaving-glossary.md
++++ b/docs/reference/weaving-glossary.md
+@@ -149,7 +149,7 @@ Agent nouns name the one who does the work.
+ | cartoon | kartong | sv kartong; fr carton; de Karton | the full-size drawing placed behind the warp | artifact | Taken: `cartoon`, kept for a later Plan block by the shed-sub-run-block task. |
+ | sample, swatch | prøve, vevprøve † | sv provlapp; fr échantillon; de Muster, Probe | a small piece woven to test a design | artifact | Close: `sampler`, the recipe and agent role described above. |
+ | motif | motiv | sv motiv; fr motif; de Motiv | a repeated unit of a design | artifact, recipe | Taken: `motif`, a recipe a board task may name, which runs Discussion alone, and which tapestry runs inline as its Motif block, a shed block that runs a whole sub-recipe as one producer. |
+-| raddle | renningskam † | sv –; fr râteau; de – | the comb that spaces the warp threads as they are wound onto the beam | artifact, recipe | Taken: `raddle`, a recipe a board task runs on a Sketch, whose agent proposes how the Sketch splits into a tapestry, tasks, a project or a beam, and which files what the operator approves on the board, each part under `arras` or `darn`. |
++| raddle | renningskam † | sv –; fr râteau; de – | the comb that spaces the warp threads as they are wound onto the beam | artifact, recipe | Taken: `raddle`, a recipe a board task runs on a Sketch, whose agent proposes how the Sketch splits into a tapestry, tasks, a project or a beam, and which files the approved split on the board, each part under `arras` or `darn`. |
+ | warp chain | renningskjede † | fr chaîne; de Kettfaden-Kette | the warp as a chain of ends after warping | artifact | – |
+ | yarn | garn | sv garn; da garn; fr fil; de Garn | spun fibre ready to weave | artifact | – |
+ | thread | tråd | sv tråd; fr fil; de Faden | a single strand | artifact | Close: `strand`, as below. |
+diff --git a/internal/battencli/wire_seams_test.go b/internal/battencli/wire_seams_test.go
+index 2d0cc728f..c2af41e15 100644
+--- a/internal/battencli/wire_seams_test.go
++++ b/internal/battencli/wire_seams_test.go
+@@ -210,7 +210,7 @@ var intentionallyNil = map[string]string{
+ 	"DependencyAwait.RealignCap":          "loom-only seam, batten runs no DependencyAwait row",
+ 	"DependencyAwait.RecordRealign":       "loom-only seam, batten runs no DependencyAwait row",
+ 	"DependencyAwait.StuckCount":          "loom-only seam, batten runs no DependencyAwait row",
+-	"RaddleWrite.Deps.AutoApprove":        "raddle-only seam, batten runs no raddle row",
++	"RaddleWrite.Deps.Mode":               "raddle-only seam, batten runs no raddle row",
+ 	"RaddleWrite.Deps.FreshEntry":         "raddle-only seam, batten runs no raddle row",
+ 	"RaddleWrite.Deps.StoreCold":          "raddle-only seam, batten runs no raddle row",
+ 	"RaddleWrite.Deps.Commit":             "raddle-only seam, batten runs no raddle row",
+diff --git a/internal/beamsetting/beamsetting.go b/internal/beamsetting/beamsetting.go
+index 499d72d9b..77c645937 100644
+--- a/internal/beamsetting/beamsetting.go
++++ b/internal/beamsetting/beamsetting.go
+@@ -272,7 +272,7 @@ const (
+ 	// AutonomyOff relays to the operator every halt the orch does not settle.
+ 	AutonomyOff = string(stopclass.LevelOff)
+ 	// AutonomyHalts has the orch settle every halt.
+-	// It reaches the operator only for a knock-off, a merge-ready beam or a raddle split's approval.
++	// It reaches the operator only for a knock-off or a merge-ready beam.
+ 	AutonomyHalts = string(stopclass.LevelHalts)
+ 	// AutonomyFull has the orch settle every halt and never ask the operator; only a knock-off reaches them.
+ 	AutonomyFull = string(stopclass.LevelFull)
+diff --git a/internal/dobbyengine/config.go b/internal/dobbyengine/config.go
+index e5c5f03f7..bba623e8c 100644
+--- a/internal/dobbyengine/config.go
++++ b/internal/dobbyengine/config.go
+@@ -51,7 +51,7 @@ const (
+ 	// AutonomyOff relays to the operator every halt the orch does not settle.
+ 	AutonomyOff AutonomyLevel = stopclass.LevelOff
+ 	// AutonomyHalts has the orch settle every halt.
+-	// It reaches the operator only for a knock-off, a merge-ready beam or a raddle split's approval.
++	// It reaches the operator only for a knock-off or a merge-ready beam.
+ 	AutonomyHalts AutonomyLevel = stopclass.LevelHalts
+ 	// AutonomyFull has the orch settle every halt and never ask the operator; only a knock-off reaches them.
+ 	AutonomyFull AutonomyLevel = stopclass.LevelFull
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index 694255cae..b5d94dd2c 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -5,7 +5,7 @@ board_tidy_timeout_min: 30  # the minutes the board-tidy agent may run before do
+ task_headroom: 500  # the fewest free tasks under the cgroup task limit (pids.max) for dobby to start a run; 0 never holds a start
+ pull_request: "review"  # per task: whether a task's landing goes through a GitHub pull request: review (one that waits, whatever beam.autonomy says, with a PR-Review agent session in the task's window, until the operator approves or merges it on GitHub or lym loom pr-continue ends the review on the operator's word), off (none, unless GitHub's rules for the parent branch require one) or trail (always, squash-merged on GitHub at once with no agent and no review, so the parent keeps a trail of pull requests to backtrack through); the task's run_settings, else the nearest place up the board's project chain to the prime that sets it, else this template decides, so the prime's value is the hub's
+ land_notice: "off"  # per task: whether dobby posts a line to the orch once a task's run lands or ends without landing: on or off; a landed motif run's line, saying its entry is now a Sketch, goes whatever this reads; it is the one setting for landing mail, since no `[run watch]` line tells a landing; decided like beam.pull_request, so on in the prime's beam.yaml gives every task the notice, and a task turns its own off
+-autonomy: "off"  # per task: how far the orch settles the halts of the task's runs without the operator: off (it relays every halt it does not settle to the operator), halts (it settles every halt and every run-level call and reaches the operator only for a knock-off, a merge-ready beam or a raddle split's approval, while the operator still makes and releases tasks from notes, except a motif run's Sketch) or full (it settles every halt and never asks the operator; only a knock-off reaches them); set off, halts or full only once every machine of the hub runs a build that knows it, since an older build refuses the beam config while a layer holds it; decided like beam.pull_request
++autonomy: "off"  # per task: how far the orch settles the halts of the task's runs without the operator: off (it relays every halt it does not settle to the operator), halts (it settles every halt and every run-level call and reaches the operator only for a knock-off or a merge-ready beam, while the operator still makes and releases tasks from notes, except a motif run's Sketch) or full (it settles every halt and never asks the operator; only a knock-off reaches them); set off, halts or full only once every machine of the hub runs a build that knows it, since an older build refuses the beam config while a layer holds it; decided like beam.pull_request
+ adopt_fix_tries: 3  # the most adopt fix tasks a failed adopt check files for this worktree's subject between two hand adopts; 0 files none
+ run_watch: "stops"  # per task: which changes of a task's run dobby mails the orch as a `[run watch]` line: stops, rows or off; decided like beam.pull_request
+ window_placement: ""  # per task: which desktop lym places the task's terminal window on, off, same or next, and "" hands over to desktop.window_placement; decided like beam.pull_request, but a task's own beam.yaml never sets it, since it holds the parent's value as it stood when the task forked
+diff --git a/internal/loomcli/arbiterprompt.go b/internal/loomcli/arbiterprompt.go
+index f1d48c7e7..d80c31bad 100644
+--- a/internal/loomcli/arbiterprompt.go
++++ b/internal/loomcli/arbiterprompt.go
+@@ -28,7 +28,7 @@ const arbiterRepairVerbs = "Its repair verbs, run with `<slug>` the task named a
+ // A recipe with a `SamplerSession` row is described as a task's result made with the operator.
+ // The result is made in one interactive session.
+ // A recipe with a `RaddleFile` row is described as a run that splits a Sketch's stored decision record.
+-// The record's parts become board entries the operator approves, and the run lands no code.
++// The record's parts become board entries the run files once approved, and it lands no code.
+ // The `RaddleFile` case is checked before the no-Finalize case, which it would otherwise match.
+ // A recipe with a `PlanWrite` row is described as a task driven from discussion to landing, labelled with its name;
+ // one with no `DiscussionWrite` row is driven from its stored decision record instead.
+@@ -53,7 +53,7 @@ func arbiterRecipeDescription(recipe, implementerNote string) string {
+ 		return "This is " + indefiniteArticle(label) + " " + label + " run, a task driven from " + origin + " to landing. " + implementerNote + " " + arbiterRepairVerbs
+ 	}
+ 	if recipeHasEngine(recipe, raddleFileEngine) {
+-		return "This is a " + recipeLabel(recipe) + " run that splits a Sketch's stored decision record into board entries the operator approves; the run lands no code. " + arbiterRepairVerbs
++		return "This is a " + recipeLabel(recipe) + " run that splits a Sketch's stored decision record into board entries it files once approved; the run lands no code." + arbiterRepairVerbs
+ 	}
+ 	if !recipeHasEngine(recipe, shedrecipe.LoomFinalizeEngine) {
+ 		return "This is a " + recipeLabel(recipe) + " run, a task's Discussion: its decision record is written, reviewed and stored on the board entry, and the run lands no code. " + arbiterRepairVerbs
+diff --git a/internal/loomcli/autonomy.go b/internal/loomcli/autonomy.go
+index 7f66700fb..474e00af5 100644
+--- a/internal/loomcli/autonomy.go
++++ b/internal/loomcli/autonomy.go
+@@ -8,9 +8,9 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/stopclass"
+ )
+ 
+-// autonomySettingLookup wraps lookup so a loom, motif or drift key the run's autonomy forces answers its forced value.
++// autonomySettingLookup wraps lookup so a motif or drift key the run's autonomy forces answers its forced value.
+ // A key is forced where the settlement table's row for its feature reads lym at the run's level:
+-// the raddle proposal row for loom's key, the Discussion row for motif's and the Drift judge row for drift's.
++// the Discussion row for motif's and the Drift judge row for drift's.
+ // level is read on each forced key's call, never captured.
+ // Every other call goes to lookup.
+ func autonomySettingLookup(lookup func(module, key string) (any, error), level func() stopclass.Level) func(module, key string) (any, error) {
+@@ -18,9 +18,6 @@ func autonomySettingLookup(lookup func(module, key string) (any, error), level f
+ 		var value, forced bool
+ 		var action stopclass.Action
+ 		switch module {
+-		case "loom":
+-			value, forced = loomengine.AutonomyForcedSetting(module, key)
+-			action = stopclass.ActionRaddleProposal
+ 		case loomengine.MotifModule:
+ 			value, forced = loomengine.AutonomyForcedSetting(module, key)
+ 			action = stopclass.ActionDiscussion
+diff --git a/internal/loomcli/autonomy_integration_test.go b/internal/loomcli/autonomy_integration_test.go
+index 5282c53e0..b02363ff9 100644
+--- a/internal/loomcli/autonomy_integration_test.go
++++ b/internal/loomcli/autonomy_integration_test.go
+@@ -1,5 +1,5 @@
+ // autonomy_integration_test.go drives the run's autonomy over one real hub with a beam pair and a task pair:
+-// the keys it forces in loom's and drift's resolved config and in the run's setting lookup.
++// the keys it forces in loom's and drift's resolved config and in the run's setting lookup, and the raddle run's mode.
+ 
+ package loomcli
+ 
+@@ -12,6 +12,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/seatengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+@@ -33,8 +34,9 @@ func writeConfigFile(t *testing.T, path, content string) {
+ // TestRunAutonomy_ForcesTheRunsKeysOverARealHub reads the run's autonomy from the task's beam.
+ // The task sets nothing itself.
+ // The layers hold the values autonomy forces away from.
+-// With beam.autonomy halts or full for the beam, every reader of a forced key reads the forced value.
+-// With it off, every reader reads its layered value.
++// With beam.autonomy halts or full for the beam, every reader of a forced key reads the forced value,
++// and a raddle run's mode is parent, whatever loom.raddle.auto_approve holds.
++// With it off, every reader reads its layered value, and the mode follows that key.
+ // The rows rewrite the one hub's beam file, so they run serially.
+ func TestRunAutonomy_ForcesTheRunsKeysOverARealHub(t *testing.T) {
+ 	tiergate.Require(t, 1)
+@@ -112,9 +114,12 @@ func TestRunAutonomy_ForcesTheRunsKeysOverARealHub(t *testing.T) {
+ 			if table.Interactive == tt.forced || strings.Contains(prompts[""], autonomousText) != tt.forced {
+ 				t.Errorf("lead seat interactive %v, prompt names the autonomous mode %v; want interactive %v and autonomous mode %v", table.Interactive, strings.Contains(prompts[""], autonomousText), !tt.forced, tt.forced)
+ 			}
+-			approve, err := c.env.Setting("loom", "raddle.auto_approve")
+-			if err != nil || approve != tt.forced {
+-				t.Errorf("Setting(loom, raddle.auto_approve) = %v, %v; want %v", approve, err, tt.forced)
++			wantMode := loomengine.RaddleModeInteractive
++			if tt.forced {
++				wantMode = loomengine.RaddleModeParent
++			}
++			if mode, err := c.env.RaddleWrite.Deps.Mode(); err != nil || mode != wantMode {
++				t.Errorf("RaddleWrite.Deps.Mode() = %q, %v; want %q", mode, err, wantMode)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/loomcli/autonomy_test.go b/internal/loomcli/autonomy_test.go
+index 7543da244..59fbd9dca 100644
+--- a/internal/loomcli/autonomy_test.go
++++ b/internal/loomcli/autonomy_test.go
+@@ -12,7 +12,8 @@ import (
+ 
+ // TestAutonomySettingLookup pins what the wrapper answers for a forced key, an unforced key and a failed lookup.
+ // It pins each answer at every level.
+-// The stub lookup answers loom.raddle.auto_approve false, as a profile's raddle block leaves it.
++// The stub lookup answers loom.raddle.auto_approve false, as a profile's raddle block leaves it;
++// autonomy forces that key at no level, since the run's parent approves a raddle proposal there.
+ // It also pins that the level is read on each forced key's call.
+ func TestAutonomySettingLookup(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -37,9 +38,7 @@ func TestAutonomySettingLookup(t *testing.T) {
+ 		want    any
+ 		wantErr error
+ 	}{
+-		{"HaltsForcesRaddleAutoApprove", stopclass.LevelHalts, "loom", "raddle.auto_approve", true, nil},
+-		{"FullForcesRaddleAutoApprove", stopclass.LevelFull, "loom", "raddle.auto_approve", true, nil},
+-		{"OffAnswersTheLookupsRaddleAutoApprove", stopclass.LevelOff, "loom", "raddle.auto_approve", false, nil},
++		{"AutonomyLeavesRaddleAutoApproveToTheLookup", stopclass.LevelFull, "loom", "raddle.auto_approve", false, nil},
+ 		{"HaltsForcesJudgeInteractiveOff", stopclass.LevelHalts, "drift", "judge_interactive", false, nil},
+ 		{"FullForcesJudgeInteractiveOff", stopclass.LevelFull, "drift", "judge_interactive", false, nil},
+ 		{"OffAnswersTheLookupsJudgeInteractive", stopclass.LevelOff, "drift", "judge_interactive", true, nil},
+@@ -68,12 +67,12 @@ func TestAutonomySettingLookup(t *testing.T) {
+ 		t.Parallel()
+ 		level := stopclass.LevelOff
+ 		lookup := autonomySettingLookup(stub, func() stopclass.Level { return level })
+-		if got, _ := lookup("loom", "raddle.auto_approve"); got != false {
+-			t.Errorf("lookup at off = %v; want the lookup's false", got)
++		if got, _ := lookup("drift", "judge_interactive"); got != true {
++			t.Errorf("lookup at off = %v; want the lookup's true", got)
+ 		}
+ 		level = stopclass.LevelHalts
+-		if got, _ := lookup("loom", "raddle.auto_approve"); got != true {
+-			t.Errorf("lookup after the level moved to halts = %v; want the forced true", got)
++		if got, _ := lookup("drift", "judge_interactive"); got != false {
++			t.Errorf("lookup after the level moved to halts = %v; want the forced false", got)
+ 		}
+ 	})
+ }
+diff --git a/internal/loomcli/raddleverbs.go b/internal/loomcli/raddleverbs.go
+index ce4a3fc76..c544153a3 100644
+--- a/internal/loomcli/raddleverbs.go
++++ b/internal/loomcli/raddleverbs.go
+@@ -1,5 +1,6 @@
+ // raddleverbs.go implements the `raddle-propose` and `raddle-approve` loom verbs.
+-// The first checks the raddle agent's proposal; the second records the operator's approval of it.
++// The first checks the raddle agent's proposal;
++// the second records its approval, by the operator or, under autonomy, by the run's parent.
+ // Both are role verbs of the Raddle-Write row and write the run's state record;
+ // Raddle-File reads the approval it records.
+ 
+@@ -56,6 +57,14 @@ func raddleVerbFailure(out io.Writer, verb, what string, err error) int {
+ 	return output.Err(out, fmt.Sprintf("loom: %s: %s: %s; way forward: run lym loom %s again, and tell the operator when it keeps failing", verb, what, err, verb))
+ }
+ 
++// raddleApprover names whose approval a proposal of mode waits for: the run's parent in parent mode, else the operator.
++func raddleApprover(mode loomengine.RaddleMode) string {
++	if mode == loomengine.RaddleModeParent {
++		return "your parent"
++	}
++	return "the operator"
++}
++
+ // raddleFindingLines renders each finding as one line of an envelope's findings list.
+ func raddleFindingLines(findings []raddleparser.Finding) []string {
+ 	lines := make([]string, len(findings))
+@@ -96,7 +105,8 @@ func refuseOutsideRaddleWrite(out io.Writer, verb string, deps raddleVerbDeps) (
+ // Findings come back as an error envelope carrying them, and store nothing.
+ // A passing call stores the proposal as the cold proposal when none is stored yet,
+ // and it records the session as proposed.
+-// On the first pass of a Raddle-Write session it also posts the parent orch that a proposal waits for the operator.
++// On the first pass of a Raddle-Write session it also posts the parent orch that a proposal waits for approval:
++// the operator's, or in parent mode the parent's own.
+ // A failed notice leaves the session without one, so the next passing call posts it again;
+ // raddle-approve refuses until it is posted.
+ func raddleProposeVerb(out io.Writer, deps raddleVerbDeps) int {
+@@ -128,6 +138,9 @@ func raddleProposeVerb(out io.Writer, deps raddleVerbDeps) int {
+ 	}
+ 	if needsNotice {
+ 		line := fmt.Sprintf("raddle: the proposal for the Sketch %s passes its checks and waits for the operator's approval in the run's pane; it is at %s", deps.sketch, deps.check.ProposalPath)
++		if recorded.Mode == loomengine.RaddleModeParent {
++			line = fmt.Sprintf("raddle: the proposal for the Sketch %s passes its checks and waits for your approval, which the raddle agent asks for in a message that expects your reply; it is at %s", deps.sketch, deps.check.ProposalPath)
++		}
+ 		if err := deps.notify(line); err != nil {
+ 			return raddleVerbFailure(out, verb, "post the parent the waiting notice", err)
+ 		}
+@@ -135,7 +148,7 @@ func raddleProposeVerb(out io.Writer, deps raddleVerbDeps) int {
+ 			return raddleVerbFailure(out, verb, "record the waiting notice", err)
+ 		}
+ 	}
+-	const note = "the proposal passes its checks; put it to the operator and run lym loom raddle-approve only on the operator's explicit approval"
++	note := fmt.Sprintf("the proposal passes its checks; put it to %s and run lym loom raddle-approve only on that explicit approval", raddleApprover(recorded.Mode))
+ 	return output.Ok(out, map[string]any{
+ 		"valid":         true,
+ 		"session":       recorded.Session,
+@@ -155,8 +168,8 @@ func raddleProposeVerb(out io.Writer, deps raddleVerbDeps) int {
+ // or a board that moved since the proposal was checked.
+ // On success it records the hash of the proposal file with the session in the run's state;
+ // then it writes the approval record, and names the board entries that landed meanwhile.
+-// The verb cannot tell the operator from the agent,
+-// so an approval with no operator input is prevented only by the stencil.
++// The verb cannot tell the operator or the parent from the agent,
++// so an approval its approver did not give is prevented only by the stencil.
+ func raddleApproveVerb(out io.Writer, deps raddleVerbDeps) int {
+ 	const verb = "raddle-approve"
+ 	if code, refused := refuseOutsideRaddleWrite(out, verb, deps); refused {
+@@ -167,12 +180,13 @@ func raddleApproveVerb(out io.Writer, deps raddleVerbDeps) int {
+ 	if err != nil {
+ 		return raddleVerbFailure(out, verb, "read the run's state", err)
+ 	}
++	approver := raddleApprover(stored.Mode)
+ 	if stored.ProposedSession == 0 || stored.ProposedSession < stored.Session {
+-		return output.Err(out, fmt.Sprintf("loom: raddle-approve: no proposal has passed its checks in this Raddle-Write session (session %d); way forward: run lym loom raddle-propose, fix what it finds, put the proposal to the operator, then run lym loom raddle-approve", stored.Session))
++		return output.Err(out, fmt.Sprintf("loom: raddle-approve: no proposal has passed its checks in this Raddle-Write session (session %d); way forward: run lym loom raddle-propose, fix what it finds, put the proposal to %s, then run lym loom raddle-approve", stored.Session, approver))
+ 	}
+ 
+ 	if stored.NoticeSession < stored.Session {
+-		return output.Err(out, fmt.Sprintf("loom: raddle-approve: the waiting notice of this Raddle-Write session (session %d) was not posted, so nothing has told the operator that a proposal waits; way forward: run lym loom raddle-propose again, which posts the waiting notice, then run lym loom raddle-approve on the operator's approval", stored.Session))
++		return output.Err(out, fmt.Sprintf("loom: raddle-approve: the waiting notice of this Raddle-Write session (session %d) was not posted, so nothing has told %s that a proposal waits; way forward: run lym loom raddle-propose again, which posts the waiting notice, then run lym loom raddle-approve on that approval", stored.Session, approver))
+ 	}
+ 
+ 	findings, err := loomshed.CheckRaddleProposal(deps.check, false)
+@@ -180,7 +194,7 @@ func raddleApproveVerb(out io.Writer, deps raddleVerbDeps) int {
+ 		return raddleVerbFailure(out, verb, "check the proposal", err)
+ 	}
+ 	if len(findings) > 0 {
+-		return output.ErrFields(out, "loom: raddle-approve: the proposal is not valid; way forward: fix each finding in the proposal file, run lym loom raddle-propose, and put the revised proposal to the operator", map[string]any{
++		return output.ErrFields(out, "loom: raddle-approve: the proposal is not valid; way forward: fix each finding in the proposal file, run lym loom raddle-propose, and put the revised proposal to "+approver, map[string]any{
+ 			"findings": raddleFindingLines(findings),
+ 		})
+ 	}
+@@ -189,7 +203,7 @@ func raddleApproveVerb(out io.Writer, deps raddleVerbDeps) int {
+ 		return raddleVerbFailure(out, verb, "re-check the board", err)
+ 	}
+ 	if len(recheck.Failures) > 0 {
+-		return output.ErrFields(out, "loom: raddle-approve: the board moved since the proposal was checked; way forward: read the named entries again, revise the proposal to fit them, run lym loom raddle-propose, and put the revised proposal to the operator", map[string]any{
++		return output.ErrFields(out, "loom: raddle-approve: the board moved since the proposal was checked; way forward: read the named entries again, revise the proposal to fit them, run lym loom raddle-propose, and put the revised proposal to "+approver, map[string]any{
+ 			"findings": raddleFindingLines(recheck.Failures),
+ 		})
+ 	}
+@@ -265,13 +279,13 @@ func (c *loomCLI) raddleVerbCmd(use, short, long string, verb func(io.Writer, ra
+ 
+ // raddleProposeCmd builds the `raddle-propose` subcommand.
+ func (c *loomCLI) raddleProposeCmd() *cobra.Command {
+-	return c.raddleVerbCmd("raddle-propose", "check the raddle proposal and mark it ready for the operator", `raddle-propose runs the checks of the raddle gate over the proposal file
++	return c.raddleVerbCmd("raddle-propose", "check the raddle proposal and mark it ready for approval", `raddle-propose runs the checks of the raddle gate over the proposal file
+ in the run's raddle directory. The raddle agent runs it in the task
+-worktree once the proposal is complete, in interactive mode, before it puts
+-the proposal to the operator. On a pass it stores the run's first passing
+-proposal as the cold proposal, records the session as proposed, and posts the
+-parent orch that a proposal waits for the operator, once per Raddle-Write
+-session. Findings come back in the envelope. It takes no arguments, and is
++worktree once the proposal is complete, before it puts the proposal to the
++operator, or under autonomy to its parent. On a pass it stores the run's
++first passing proposal as the cold proposal, records the session as
++proposed, and posts the parent orch that a proposal waits for approval, once
++per Raddle-Write session. Findings come back in the envelope. It takes no arguments, and is
+ refused while the run stands at another row or its recipe has no Raddle-Write
+ row.
+ 
+@@ -281,8 +295,9 @@ Example:
+ 
+ // raddleApproveCmd builds the `raddle-approve` subcommand.
+ func (c *loomCLI) raddleApproveCmd() *cobra.Command {
+-	return c.raddleVerbCmd("raddle-approve", "record the operator's approval of the raddle proposal", `raddle-approve records the approval of the proposal file as it stands. The
+-raddle agent runs it only on the operator's explicit approval. It is refused
++	return c.raddleVerbCmd("raddle-approve", "record the approval of the raddle proposal", `raddle-approve records the approval of the proposal file as it stands. The
++raddle agent runs it only on the explicit approval of the operator, or under
++autonomy of its parent. It is refused
+ until a raddle-propose has passed and posted its waiting notice in the current
+ Raddle-Write session, while
+ the proposal fails a check, and when the board moved since the proposal was
+diff --git a/internal/loomcli/raddleverbs_test.go b/internal/loomcli/raddleverbs_test.go
+index 4b3095113..9d43ad709 100644
+--- a/internal/loomcli/raddleverbs_test.go
++++ b/internal/loomcli/raddleverbs_test.go
+@@ -13,6 +13,7 @@ import (
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/raddleparser"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -223,6 +224,33 @@ func TestRaddleProposeVerb(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("TheNoticeAndNoteNameWhoseApprovalTheProposalWaitsFor", func(t *testing.T) {
++		t.Parallel()
++		for _, tt := range []struct {
++			name       string
++			mode       loomengine.RaddleMode
++			wantNotice string
++			wantNote   string
++		}{
++			{"Interactive", loomengine.RaddleModeInteractive, "waits for the operator's approval", "put it to the operator"},
++			{"Parent", loomengine.RaddleModeParent, "waits for your approval", "put it to your parent"},
++		} {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				f := newRaddleVerbFixture(t, raddleTestProposal(t, "one tapestry part"))
++				f.updateState(t, func(stored *loomshed.RaddleState) { stored.Mode, stored.Session = tt.mode, 1 })
++
++				code, out := f.run(raddleProposeVerb)
++				if code != 0 || !strings.Contains(out, tt.wantNote) {
++					t.Errorf("raddleProposeVerb() = %d, %s; want exit 0 and a note containing %q", code, out, tt.wantNote)
++				}
++				if len(f.notices) != 1 || !strings.Contains(f.notices[0], tt.wantNotice) {
++					t.Errorf("notices = %q; want one containing %q", f.notices, tt.wantNotice)
++				}
++			})
++		}
++	})
++
+ 	t.Run("AFailedNoticeIsPostedOnTheNextPass", func(t *testing.T) {
+ 		t.Parallel()
+ 		f := newRaddleVerbFixture(t, raddleTestProposal(t, "one tapestry part"))
+diff --git a/internal/loomcli/raddlewiring.go b/internal/loomcli/raddlewiring.go
+index a004fce73..7eeb29237 100644
+--- a/internal/loomcli/raddlewiring.go
++++ b/internal/loomcli/raddlewiring.go
+@@ -31,6 +31,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedrecipe"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/stopclass"
+ )
+ 
+ // raddleFileEngine is the engine of the recipe row that files the approved raddle proposal on the board.
+@@ -115,10 +116,11 @@ func commitRaddle(location *lymcwd.Location, slug string) error {
+ 
+ // raddleWriteEnv returns the Raddle-Write row's seams for the run slug of the recipe at location.
+ // It covers the run's raddle paths, the history seam and the commit.
+-// It covers the mode's source too: the auto-approve setting.
++// It covers the mode's source too: the run's autonomy level from level,
++// and the auto-approve setting where the level leaves the choice to it.
+ // It also covers the seat table source and the proposal check.
+ // Every closure reads or writes on demand and opens nothing at build time.
+-func raddleWriteEnv(location *lymcwd.Location, cfg loomengine.Config, stencilsDir, specsDir string, reg modelspec.Registry, slug string, setting func(module, key string) (any, error)) shedrecipe.RaddleWriteEnv {
++func raddleWriteEnv(location *lymcwd.Location, cfg loomengine.Config, stencilsDir, specsDir string, reg modelspec.Registry, slug string, level func() stopclass.Level, setting func(module, key string) (any, error)) shedrecipe.RaddleWriteEnv {
+ 	statePath := loomengine.RaddleStatePath(location)
+ 	stateLockPath := loomengine.RaddleStateLockPath(location)
+ 	proposalPath := loomengine.RaddleProposal(location)
+@@ -131,17 +133,19 @@ func raddleWriteEnv(location *lymcwd.Location, cfg loomengine.Config, stencilsDi
+ 			ReturnedPath:  loomengine.RaddleReturnedProposal(location),
+ 			ColdPath:      coldPath,
+ 			ApprovalPath:  loomengine.RaddleApproval(location),
+-			AutoApprove: func() (bool, error) {
+-				value, err := setting(raddleSettingModule, raddleAutoApproveKey)
+-				if err != nil {
+-					return false, err
+-				}
+-				auto, ok := value.(bool)
+-				if !ok {
++			Mode: func() (loomengine.RaddleMode, error) {
++				return loomengine.RaddleModeAt(level(), func() (bool, error) {
+ 					key := configengine.KeyName(raddleSettingModule, raddleAutoApproveKey)
+-					return false, fmt.Errorf("setting %s holds %v, want true or false; way forward: set %s in loom.yaml, or in the run profile's raddle block", key, value, key)
+-				}
+-				return auto, nil
++					value, err := setting(raddleSettingModule, raddleAutoApproveKey)
++					if err != nil {
++						return false, fmt.Errorf("read the %s setting: %w", key, err)
++					}
++					auto, ok := value.(bool)
++					if !ok {
++						return false, fmt.Errorf("setting %s holds %v, want true or false; way forward: set %s in loom.yaml, or in the run profile's raddle block", key, value, key)
++					}
++					return auto, nil
++				})
+ 			},
+ 			FreshEntry: func() (bool, int, error) {
+ 				history, err := raddleRunHistory(location)
+@@ -151,14 +155,14 @@ func raddleWriteEnv(location *lymcwd.Location, cfg loomengine.Config, stencilsDi
+ 				fresh, position := freshRaddleEntry(history)
+ 				return fresh, position, nil
+ 			},
+-			// Interactive mode stores the cold proposal in the propose verb,
++			// The interactive and parent modes store the cold proposal in the propose verb,
+ 			// so the gate's pass stores it only in auto mode.
+ 			StoreCold: func() error {
+ 				recorded, err := loomshed.ReadRaddleState(statePath, stateLockPath)
+ 				if err != nil {
+ 					return err
+ 				}
+-				if recorded.Mode == loomengine.RaddleModeInteractive {
++				if recorded.Mode.AwaitsApproval() {
+ 					return nil
+ 				}
+ 				return loomshed.StoreColdProposal(proposalPath, coldPath, statePath, stateLockPath)
+diff --git a/internal/loomcli/raddlewiring_test.go b/internal/loomcli/raddlewiring_test.go
+index c419a9fa7..da4e116d3 100644
+--- a/internal/loomcli/raddlewiring_test.go
++++ b/internal/loomcli/raddlewiring_test.go
+@@ -74,6 +74,7 @@ func TestRaddleWriteEnvStoreCold(t *testing.T) {
+ 	}{
+ 		{"AutoModeStores", loomengine.RaddleModeAuto, true},
+ 		{"InteractiveModeSkips", loomengine.RaddleModeInteractive, false},
++		{"ParentModeSkips", loomengine.RaddleModeParent, false},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -91,7 +92,7 @@ func TestRaddleWriteEnvStoreCold(t *testing.T) {
+ 				t.Fatalf("UpdateRaddleState() = %v; want nil", err)
+ 			}
+ 
+-			env := raddleWriteEnv(location, loomengine.Config{}, "", "", modelspec.Registry{}, "pair", nil)
++			env := raddleWriteEnv(location, loomengine.Config{}, "", "", modelspec.Registry{}, "pair", nil, nil)
+ 			if err := env.Deps.StoreCold(); err != nil {
+ 				t.Fatalf("StoreCold() = %v; want nil", err)
+ 			}
+diff --git a/internal/loomcli/recipekeyed_test.go b/internal/loomcli/recipekeyed_test.go
+index b097c2859..3be39ea64 100644
+--- a/internal/loomcli/recipekeyed_test.go
++++ b/internal/loomcli/recipekeyed_test.go
+@@ -48,7 +48,7 @@ func TestRecipeKeyedWiring(t *testing.T) {
+ 		{"Darn", shedrun.RecipeDarn, true, false, "its decision record through one build session", false},
+ 		{"Pawl", shedrun.RecipePawl, false, false, "a beam's life", false},
+ 		{"Sampler", shedrun.RecipeSampler, true, false, "made with the operator in one interactive session", false},
+-		{"Raddle", shedrun.RecipeRaddle, false, false, "splits a Sketch's stored decision record into board entries the operator approves", false},
++		{"Raddle", shedrun.RecipeRaddle, false, false, "splits a Sketch's stored decision record into board entries it files once approved", false},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index 56ed0a7f6..d23f364b3 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -1084,7 +1084,7 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 		DependencyAwait: dependencyAwaitDeps(location, c.runID),
+ 		// RaddleWrite and RaddleFile are filled for every recipe: only a recipe with a raddle row reads them,
+ 		// and every closure reads the board, the status or the setting on a call, never at wire time.
+-		RaddleWrite: raddleWriteEnv(location, loomCfg, websterGeom.StencilsDir, websterGeom.SpecsDir, registry, seedSlug(location.WorktreeName), settingLookup),
++		RaddleWrite: raddleWriteEnv(location, loomCfg, websterGeom.StencilsDir, websterGeom.SpecsDir, registry, seedSlug(location.WorktreeName), func() stopclass.Level { return runAutonomy(location) }, settingLookup),
+ 		RaddleFile:  raddleFileDeps(location, seedSlug(location.WorktreeName)),
+ 		// DescriptionPath is the change description Describe writes and its gate and the landing
+ 		// rows read.
+diff --git a/internal/loomengine/config.go b/internal/loomengine/config.go
+index 0d8590da5..d70406160 100644
+--- a/internal/loomengine/config.go
++++ b/internal/loomengine/config.go
+@@ -549,29 +549,24 @@ type ReviewConfig struct {
+ 	AmendMaxBounces int `yaml:"amend_max_bounces"`
+ }
+ 
+-// The keys the run's autonomy forces: the discussion key in motif.yaml, the raddle key in loom.yaml.
+-const (
+-	keyDiscussionInteractive = DiscussionInteractiveKey
+-	keyRaddleAutoApprove     = RaddleAutoApproveKey
+-)
++// keyDiscussionInteractive is the motif.yaml key the run's autonomy forces.
++const keyDiscussionInteractive = DiscussionInteractiveKey
+ 
+-// ApplyAutonomy returns cfg with the keys the settlement table has lym force at level:
+-// the raddle auto-approval on and the discussion interview off, each where its row reads lym.
++// ApplyAutonomy returns cfg with the keys the settlement table settles at level:
++// the discussion interview off where its row reads lym,
++// and the raddle auto-approval off where its row reads anything but the setting, since the run's parent approves there.
+ // The code and discussion areas' own parent asks keep their values.
+ // It rewrites no layer file, so autonomy off restores each key's layered value at the next load.
+ func ApplyAutonomy(cfg Config, level stopclass.Level) Config {
+ 	cfg.Discussion.Interactive = cfg.Discussion.Interactive && stopclass.Decide(stopclass.ActionDiscussion, level, true) != stopclass.VerdictLym
+-	cfg.Raddle.AutoApprove = cfg.Raddle.AutoApprove || stopclass.Decide(stopclass.ActionRaddleProposal, level, true) == stopclass.VerdictLym
++	cfg.Raddle.AutoApprove = cfg.Raddle.AutoApprove && stopclass.Decide(stopclass.ActionRaddleProposal, level, true) == stopclass.VerdictSetting
+ 	return cfg
+ }
+ 
+ // AutonomyForcedSetting answers the value the run's autonomy forces on the key of module, and whether it forces one.
+-// It forces loom.raddle.auto_approve and motif.discussion.interactive, the two keys ApplyAutonomy forces, and no other.
++// It forces motif.discussion.interactive off and no other key.
+ func AutonomyForcedSetting(module, key string) (value bool, forced bool) {
+-	switch {
+-	case module == LoomModule && key == keyRaddleAutoApprove:
+-		return true, true
+-	case module == MotifModule && key == keyDiscussionInteractive:
++	if module == MotifModule && key == keyDiscussionInteractive {
+ 		return false, true
+ 	}
+ 	return false, false
+diff --git a/internal/loomengine/config_test.go b/internal/loomengine/config_test.go
+index 35a8933f8..df55eb049 100644
+--- a/internal/loomengine/config_test.go
++++ b/internal/loomengine/config_test.go
+@@ -1306,15 +1306,15 @@ func TestApplyCodeProfile(t *testing.T) {
+ 
+ // TestApplyAutonomy pins what the run's autonomy forces on the resolved config.
+ // It also pins what the setting lookup answers for it.
+-// Halts and full force two keys from their layered values and keep the review ask keys as layered.
++// Halts and full turn the discussion interview and the raddle auto-approval off and keep the review ask keys as layered.
+ // Off keeps every layered value.
+ func TestApplyAutonomy(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	layered := Config{Discussion: DiscussionConfig{Interactive: true}, Code: CodeConfig{ReviewAskParent: true}}
++	layered := Config{Discussion: DiscussionConfig{Interactive: true}, Raddle: RaddleConfig{AutoApprove: true}, Code: CodeConfig{ReviewAskParent: true}}
+ 
+ 	forced := layered
+-	forced.Discussion.Interactive, forced.Raddle.AutoApprove = false, true
++	forced.Discussion.Interactive, forced.Raddle.AutoApprove = false, false
+ 	levels := []struct {
+ 		level stopclass.Level
+ 		want  Config
+@@ -1336,7 +1336,7 @@ func TestApplyAutonomy(t *testing.T) {
+ 		wantForced bool
+ 	}{
+ 		{"motif", "discussion.interactive", false, true},
+-		{"loom", "raddle.auto_approve", true, true},
++		{"loom", "raddle.auto_approve", false, false},
+ 		{"loom", "code.review_ask_parent", false, false},
+ 		{"motif", "discussion.review_ask_parent", false, false},
+ 		{"loom", "raddle.model", false, false},
+diff --git a/internal/loomengine/raddletable.go b/internal/loomengine/raddletable.go
+index bb78ebe0c..6dadbf7b2 100644
+--- a/internal/loomengine/raddletable.go
++++ b/internal/loomengine/raddletable.go
+@@ -14,6 +14,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
+ 	"github.com/Knatte18/loomyard/internal/seatengine"
+ 	"github.com/Knatte18/loomyard/internal/segmentcolor"
++	"github.com/Knatte18/loomyard/internal/stopclass"
+ )
+ 
+ // raddleRole is the agent-name role that the Raddle-Write spawn carries.
+@@ -32,28 +33,66 @@ const (
+ 	RaddleModeAuto RaddleMode = "auto"
+ 	// RaddleModeInteractive files the proposal only on the operator's approval, given in the agent's pane.
+ 	RaddleModeInteractive RaddleMode = "interactive"
++	// RaddleModeParent files the proposal only on the approval of the run's parent, given as a creel answer.
++	RaddleModeParent RaddleMode = "parent"
+ )
+ 
++// AwaitsApproval reports whether a proposal of the mode files only once `lym loom raddle-approve` records its approval.
++func (m RaddleMode) AwaitsApproval() bool {
++	return m == RaddleModeInteractive || m == RaddleModeParent
++}
++
++// RaddleModeAt returns the mode a raddle run records at its first call, at the run's autonomy level.
++// Where the settlement table has the orch approve a raddle proposal, the mode is parent and autoApprove is not called.
++// Elsewhere autoApprove, the loom.raddle.auto_approve setting, gives auto when true and interactive when false;
++// its error is returned as is.
++func RaddleModeAt(level stopclass.Level, autoApprove func() (bool, error)) (RaddleMode, error) {
++	if stopclass.Decide(stopclass.ActionRaddleProposal, level, true) == stopclass.VerdictOrch {
++		return RaddleModeParent, nil
++	}
++	auto, err := autoApprove()
++	if err != nil {
++		return "", err
++	}
++	if auto {
++		return RaddleModeAuto, nil
++	}
++	return RaddleModeInteractive, nil
++}
++
++// raddlePresentRules says how to present the proposal to its approver.
++// The interactive and parent modes share it.
++const raddlePresentRules = "Show the parts as a table with a column of each part's recipe, such as `darn`, a column of its profile, such as `solid`, " +
++	"and a column of its dependencies, by part slug, so what each part runs as and the order read from the table alone. " +
++	"In the text around the table, give only the reasons for each recipe and profile and the alternatives you set aside, never the recipe or profile again. " +
++	"Name each order departure the proposal lists, with its cost. " +
++	"Say that every task lands on the board as a draft, which the operator releases with `lym board set-status`, so a project can be made a beam before any of its tasks starts. "
++
+ // raddleModeRules returns the {{.mode_rules}} block of the raddle agent.
+ // In auto mode the agent ends on the complete proposal file with no operator present.
+-// In interactive mode it checks the proposal and puts it to the operator.
+-// It shows a table of the parts with their recipes, profiles and dependencies.
++// In interactive mode it checks the proposal and puts it to the operator in the pane;
++// in parent mode it puts it to its parent in a creel post that expects a reply.
++// Either way it shows a table of the parts with their recipes, profiles and dependencies.
+ // It names the order departures with their costs, and says that the tasks land as drafts.
+ // The prose around the table keeps only the reasons for each recipe and profile and the alternatives set aside.
+-// It then records the operator's approval.
++// It then records the approval.
+ func raddleModeRules(mode RaddleMode, proposalPath string) string {
+ 	switch mode {
+ 	case RaddleModeInteractive:
+ 		return "This session is running interactively: an operator is present at the pane. " +
+ 			"Once the proposal is complete, run `lym loom raddle-propose`, which checks the file and tells your parent that a proposal waits. " +
+ 			"Then put the proposal to the operator in the pane as plain text. " +
+-			"Show the parts as a table with a column of each part's recipe, such as `darn`, a column of its profile, such as `solid`, " +
+-			"and a column of its dependencies, by part slug, so what each part runs as and the order read from the table alone. " +
+-			"In the text around the table, give only the reasons for each recipe and profile and the alternatives you set aside, never the recipe or profile again. " +
+-			"Name each order departure the proposal lists, with its cost. " +
+-			"Say that every task lands on the board as a draft, which the operator releases with `lym board set-status`, so a project can be made a beam before any of its tasks starts. " +
++			raddlePresentRules +
+ 			"Revise the file while the operator questions or corrects the split, the order, the recipes or the profiles; run `lym loom raddle-propose` again after each revision. " +
+ 			"Run `lym loom raddle-approve` only on the operator's explicit approval, never without it, and then end your turn."
++	case RaddleModeParent:
++		return "This session is running autonomously: no operator is present, and your parent approves the split. " +
++			"Once the proposal is complete, run `lym loom raddle-propose`, which checks the file and tells your parent that a proposal waits. " +
++			"Then put the proposal to your parent with `lym creel post --parent --expect-reply \"<text>\"`, naming the proposal file `" + proposalPath + "`, and end your turn to wait for the answer. " +
++			raddlePresentRules +
++			"Ask your parent to answer approve, or to name what to change. " +
++			"When the answer names a change to the split, the order, the recipes or the profiles, revise the file, run `lym loom raddle-propose` again and put the revised proposal to your parent the same way. " +
++			"Run `lym loom raddle-approve` only on your parent's explicit approval of the proposal as it stands, never without it, and then end your turn."
+ 	default:
+ 		return "This session is running in auto mode: no operator is present. " +
+ 			"Settle every question yourself from the Sketch, the board and the code, and end your turn on the complete proposal file at `" + proposalPath + "`. " +
+@@ -65,22 +104,27 @@ func raddleModeRules(mode RaddleMode, proposalPath string) string {
+ // It is empty on a first session;
+ // after a return it gives the reason the filing returned the proposal, with the file to start from.
+ // Auto mode sets the returned proposal aside at returnedPath;
+-// interactive mode keeps it at proposalPath with its approval cleared.
++// the interactive and parent modes keep it at proposalPath with its approval cleared.
++// The note then has the agent put it to the operator or the parent again.
+ func raddleReturnNote(mode RaddleMode, returnReason, proposalPath, returnedPath string) string {
+ 	if returnReason == "" {
+ 		return ""
+ 	}
+-	if mode != RaddleModeInteractive {
++	if !mode.AwaitsApproval() {
+ 		return fmt.Sprintf("The filing returned your last proposal: %s\nIt is set aside at `%s`. Start from it, fix what the reason names, and write the corrected proposal at `%s`.", returnReason, returnedPath, proposalPath)
+ 	}
+-	return fmt.Sprintf("The filing returned your last proposal and cleared its approval: %s\nThe proposal is still at `%s`. Start from it, fix what the reason names, run `lym loom raddle-propose`, and put the corrected proposal to the operator again.", returnReason, proposalPath)
++	approver := "the operator"
++	if mode == RaddleModeParent {
++		approver = "your parent"
++	}
++	return fmt.Sprintf("The filing returned your last proposal and cleared its approval: %s\nThe proposal is still at `%s`. Start from it, fix what the reason names, run `lym loom raddle-propose`, and put the corrected proposal to %s again.", returnReason, proposalPath, approver)
+ }
+ 
+ // RaddleTable builds the seatengine.Table of one Raddle-Write run: one lead that writes the raddle proposal.
+ // The lead's model is cfg.Raddle.Model resolved through reg, and the seat is interactive in interactive mode.
+-// Its one output is the approval record in interactive mode, written by `lym loom raddle-approve`.
++// Its one output is the approval record in the interactive and parent modes, written by `lym loom raddle-approve`.
+ // In auto mode the output is the proposal file,
+-// so the session ends on the operator's approval or on the finished proposal.
++// so the session ends on the approval or on the finished proposal.
+ // mode also selects the prompt's mode text.
+ // returnReason is the reason a Raddle-File return gave, empty on a first session;
+ // it fills the prompt's return note with the set-aside proposal's path.
+@@ -99,7 +143,7 @@ func RaddleTable(layout *lymcwd.Location, stencilsDir, specsDir string, cfg Conf
+ 
+ 	interactive := mode == RaddleModeInteractive
+ 	output := RaddleProposal(layout)
+-	if interactive {
++	if mode.AwaitsApproval() {
+ 		output = RaddleApproval(layout)
+ 	}
+ 	return seatengine.Table{
+diff --git a/internal/loomengine/raddletable_test.go b/internal/loomengine/raddletable_test.go
+index 69fe0284d..7ddadb263 100644
+--- a/internal/loomengine/raddletable_test.go
++++ b/internal/loomengine/raddletable_test.go
+@@ -5,6 +5,7 @@
+ package loomengine
+ 
+ import (
++	"errors"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+@@ -14,6 +15,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/seatengine"
+ 	"github.com/Knatte18/loomyard/internal/segmentcolor"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/stopclass"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -23,7 +25,7 @@ func TestRaddleTable(t *testing.T) {
+ 	reg := discussionTableRegistry(t)
+ 
+ 	const reason = "the board moved: the entry other was revised"
+-	modes := []RaddleMode{RaddleModeAuto, RaddleModeInteractive}
++	modes := []RaddleMode{RaddleModeAuto, RaddleModeInteractive, RaddleModeParent}
+ 	tests := []struct {
+ 		name         string
+ 		mode         RaddleMode
+@@ -31,8 +33,10 @@ func TestRaddleTable(t *testing.T) {
+ 	}{
+ 		{name: "FirstSessionAuto", mode: RaddleModeAuto},
+ 		{name: "FirstSessionInteractive", mode: RaddleModeInteractive},
++		{name: "FirstSessionParent", mode: RaddleModeParent},
+ 		{name: "ReturnAuto", mode: RaddleModeAuto, returnReason: reason},
+ 		{name: "ReturnInteractive", mode: RaddleModeInteractive, returnReason: reason},
++		{name: "ReturnParent", mode: RaddleModeParent, returnReason: reason},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -58,7 +62,7 @@ func TestRaddleTable(t *testing.T) {
+ 			}
+ 			seat := table.Chair()
+ 			wantOutput := RaddleProposal(layout)
+-			if interactive {
++			if tt.mode != RaddleModeAuto {
+ 				wantOutput = RaddleApproval(layout)
+ 			}
+ 			if !slices.Equal(seat.Outputs, []string{wantOutput}) {
+@@ -87,7 +91,7 @@ func TestRaddleTable(t *testing.T) {
+ 			if tt.returnReason != "" {
+ 				wants = append(wants, tt.returnReason)
+ 			}
+-			if tt.returnReason != "" && !interactive {
++			if tt.returnReason != "" && tt.mode == RaddleModeAuto {
+ 				wants = append(wants, RaddleReturnedProposal(layout))
+ 			}
+ 			for _, want := range wants {
+@@ -114,3 +118,39 @@ func TestRaddleTable(t *testing.T) {
+ 		}
+ 	})
+ }
++
++// TestRaddleModeAt pins the mode a raddle run records at each autonomy level.
++// At halts and full the parent approves and the auto-approve setting is never read.
++func TestRaddleModeAt(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	errSetting := errors.New("setting unreadable")
++	tests := []struct {
++		name      string
++		level     stopclass.Level
++		auto      bool
++		autoErr   error
++		want      RaddleMode
++		wantErr   error
++		wantReads int
++	}{
++		{"OffWithTheKeyOffIsInteractive", stopclass.LevelOff, false, nil, RaddleModeInteractive, nil, 1},
++		{"OffWithTheKeyOnIsAuto", stopclass.LevelOff, true, nil, RaddleModeAuto, nil, 1},
++		{"OffPassesTheSettingErrorThrough", stopclass.LevelOff, false, errSetting, "", errSetting, 1},
++		{"HaltsIsParentWithTheKeyUnread", stopclass.LevelHalts, true, nil, RaddleModeParent, nil, 0},
++		{"FullIsParentWithTheKeyUnread", stopclass.LevelFull, true, nil, RaddleModeParent, nil, 0},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			reads := 0
++			got, err := RaddleModeAt(tt.level, func() (bool, error) {
++				reads++
++				return tt.auto, tt.autoErr
++			})
++			if got != tt.want || !errors.Is(err, tt.wantErr) || reads != tt.wantReads {
++				t.Errorf("RaddleModeAt(%s) = %q, %v with %d setting reads; want %q, %v with %d", tt.level, got, err, reads, tt.want, tt.wantErr, tt.wantReads)
++			}
++		})
++	}
++}
+diff --git a/internal/loomengine/template.yaml b/internal/loomengine/template.yaml
+index 9cca42b98..b1fe0bf67 100644
+--- a/internal/loomengine/template.yaml
++++ b/internal/loomengine/template.yaml
+@@ -1,6 +1,6 @@
+ raddle:
+   model: opus[high]  # model-spec for the raddle agent, which proposes how a Sketch splits into tasks (see contracts/specs/llm-model-spec.md)
+-  auto_approve: false  # true files a raddle proposal once its gate passes, with no operator approval; false, the default, has the agent put the proposal to the operator in its pane; read once, at Raddle-Write's first spawn in a run
++  auto_approve: false  # true files a raddle proposal once its gate passes, with no operator approval; false, the default, has the agent put the proposal to the operator in its pane; under beam.autonomy halts or full the run's parent approves instead and the key is not read; read once, at Raddle-Write's first spawn in a run
+ subagent_model: sonnet  # model the Plan, Discussion-Write and darn writers on Claude pass as the model of the fresh subagents they hand lookups to; a writer on Codex runs its subagents on its own model and does not read the key; the loom-template-plan, loom-template-discussion and darn-template-write stencils read it; a bare model name the Agent tool takes, such as sonnet, never a bracketed model-spec; sonnet is the default
+ review:
+   reviewer_model: opus[medium]  # model-spec for the reviewer of every review segment round whose own segment reviewer_model is empty (see contracts/specs/llm-model-spec.md); a YAML list sets one model per round, with the last entry for every later round
+diff --git a/internal/loomshed/raddlefile.go b/internal/loomshed/raddlefile.go
+index b911ca24f..27512ed25 100644
+--- a/internal/loomshed/raddlefile.go
++++ b/internal/loomshed/raddlefile.go
+@@ -18,7 +18,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/discussionparser"
+ 	"github.com/Knatte18/loomyard/internal/fsx"
+-	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/raddleparser"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ )
+@@ -120,7 +119,7 @@ func NewRaddleFile(name string, deps RaddleFileDeps) shedengine.ShedProducer {
+ // Only the entries the re-check names as landed are read, and steps 1 to 3 run so the store is written.
+ // A run's entry that is already a project while neither test holds is a filing not made from the current proposal:
+ // Call files nothing and is Stuck with Halt naming `lym batten cancel`.
+-// Otherwise Call runs the checks, the approval match in interactive mode and the board re-check;
++// Otherwise Call runs the checks, the approval match in the interactive and parent modes and the board re-check;
+ // auto mode files with no approval match.
+ // A failure of one sends the proposal back, deleting the stage and the part records.
+ // Step 1 stages the store files, step 2 writes the part records and commits, and step 3 files the entries.
+@@ -221,7 +220,7 @@ func (p *raddleFile) haltOverProject(ctx context.Context, entry RaddleRunEntry)
+ // verify returns the reason the proposal is sent back, empty when it passes every check.
+ // It also returns the board_checked entries that landed meanwhile.
+ // It runs the proposal's checks.
+-// In interactive mode it matches the proposal's hash against the recorded approval.
++// In the interactive and parent modes it matches the proposal's hash against the recorded approval.
+ // Then it runs the board re-check.
+ func (p *raddleFile) verify(current RaddleState, hash string) (reason string, landed []string, err error) {
+ 	findings, err := p.deps.Check()
+@@ -232,10 +231,10 @@ func (p *raddleFile) verify(current RaddleState, hash string) (reason string, la
+ 		return "the proposal fails its checks: " + FormatRaddleFindings(findings), nil, nil
+ 	}
+ 
+-	if current.Mode == loomengine.RaddleModeInteractive {
++	if current.Mode.AwaitsApproval() {
+ 		switch {
+ 		case current.Approval == nil:
+-			return "the proposal has no recorded approval, so it is not filed until the operator approves it", nil, nil
++			return "the proposal has no recorded approval, so it is not filed until it is approved", nil, nil
+ 		case current.Approval.Hash != hash:
+ 			return fmt.Sprintf("the proposal was edited after it was approved: its hash is %s and the approved hash is %s", hash, current.Approval.Hash), nil, nil
+ 		}
+diff --git a/internal/loomshed/raddlefile_test.go b/internal/loomshed/raddlefile_test.go
+index 5e0827d86..876990751 100644
+--- a/internal/loomshed/raddlefile_test.go
++++ b/internal/loomshed/raddlefile_test.go
+@@ -344,7 +344,9 @@ func TestRaddleFile(t *testing.T) {
+ 	t.Run("AFailureAtFilingSendsTheProposalBackAndDeletesItsOutputs", func(t *testing.T) {
+ 		t.Parallel()
+ 		tests := []struct {
+-			name       string
++			name string
++			// mode is the run's mode, interactive when empty.
++			mode       loomengine.RaddleMode
+ 			approved   bool
+ 			setup      func(f *raddleFileFixture)
+ 			wantReason string
+@@ -359,6 +361,7 @@ func TestRaddleFile(t *testing.T) {
+ 				f.writeProposal(edited)
+ 			}, wantReason: "edited after it was approved"},
+ 			{name: "AProposalWithNoApproval", approved: false, setup: func(*raddleFileFixture) {}, wantReason: "no recorded approval"},
++			{name: "AParentModeProposalWithNoApproval", mode: loomengine.RaddleModeParent, approved: false, setup: func(*raddleFileFixture) {}, wantReason: "no recorded approval"},
+ 			{name: "AMovedBoard", approved: true, setup: func(f *raddleFileFixture) {
+ 				f.recheck.Failures = moved
+ 			}, wantReason: raddleparser.CheckRevisedMoved},
+@@ -369,7 +372,11 @@ func TestRaddleFile(t *testing.T) {
+ 		for _, tt := range tests {
+ 			t.Run(tt.name, func(t *testing.T) {
+ 				t.Parallel()
+-				f := newRaddleFileFixture(t, raddleFileProposal(raddleparser.ShapeTasks), loomengine.RaddleModeInteractive, tt.approved)
++				mode := tt.mode
++				if mode == "" {
++					mode = loomengine.RaddleModeInteractive
++				}
++				f := newRaddleFileFixture(t, raddleFileProposal(raddleparser.ShapeTasks), mode, tt.approved)
+ 				f.write(filepath.Join(f.deps.StageDir, "hash"), "stale")
+ 				f.write(f.deps.PartRecordPath("part-a"), "stale")
+ 				tt.setup(f)
+diff --git a/internal/loomshed/raddlewrite.go b/internal/loomshed/raddlewrite.go
+index f504a2e60..d50f42dcf 100644
+--- a/internal/loomshed/raddlewrite.go
++++ b/internal/loomshed/raddlewrite.go
+@@ -16,9 +16,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ )
+ 
+-// raddleAutoApproveSetting is the loom.yaml key path of the setting that files a proposal without approval.
+-const raddleAutoApproveSetting = "raddle.auto_approve"
+-
+ // RaddleWriteDeps holds the paths and seams the Raddle-Write producer reads and writes.
+ type RaddleWriteDeps struct {
+ 	// StatePath and StateLockPath are the run's state record and its lock.
+@@ -31,15 +28,15 @@ type RaddleWriteDeps struct {
+ 	ColdPath string
+ 	// ApprovalPath is the approval record the approve verb writes.
+ 	ApprovalPath string
+-	// AutoApprove reports the loom.raddle.auto_approve key.
+-	// The key is read through the run's setting lookup, so a profile's raddle block may set it.
+-	AutoApprove func() (bool, error)
++	// Mode reports the mode the run's first call records: auto, interactive or parent.
++	// It reads the run's autonomy level and, where the level leaves the choice to it, the loom.raddle.auto_approve key.
++	Mode func() (loomengine.RaddleMode, error)
+ 	// FreshEntry reports whether the row's current attempt began with a Raddle-File return or an operator goto.
+ 	// It reads the status history and gives the history position of that entry, which is zero when fresh is false.
+ 	FreshEntry func() (fresh bool, position int, err error)
+ 	// StoreCold copies the proposal to ColdPath and sets cold_stored unless already stored.
+ 	// It is the raddle gate's onPass in auto mode.
+-	// It is a no-op in interactive mode, where the propose verb stores the cold proposal.
++	// It is a no-op in the interactive and parent modes, where the propose verb stores the cold proposal.
+ 	StoreCold func() error
+ 	// Commit commits the raddle directory.
+ 	Commit func() error
+@@ -62,13 +59,12 @@ func NewRaddleWrite(name string, inner shedengine.ShedProducer, deps RaddleWrite
+ 
+ // Call implements shedengine.ShedProducer.
+ // Each state update is one step, so a resume after a crash repeats none of them.
+-// The first call records the run's mode.
+-// It is auto or interactive from AutoApprove.
++// The first call records the run's mode, which Mode reports.
+ // Every later call and the Raddle-File read take the mode from the state instead.
+ // Every call raises the session count.
+ // A fresh entry not yet taken up at its history position sets the last attempt's output aside.
+ // Auto mode moves the proposal to ReturnedPath.
+-// Interactive mode removes the approval record and clears the state's approval.
++// The interactive and parent modes remove the approval record and clear the state's approval.
+ // Either way the seat starts a new session.
+ // The inner producer then runs; on Done the return reason is cleared and the raddle directory committed.
+ // An error or a Stuck verdict of the inner producer is returned as is, with no commit.
+@@ -83,9 +79,9 @@ func (p *raddleWrite) Call(ctx context.Context) (shedengine.Outcome, shedengine.
+ 	}
+ 	mode := recorded.Mode
+ 	if mode == "" {
+-		first, err := p.firstMode()
++		first, err := p.deps.Mode()
+ 		if err != nil {
+-			return "", shedengine.OutputPointer{}, err
++			return "", shedengine.OutputPointer{}, p.fail("read the run's raddle mode", err)
+ 		}
+ 		mode = first
+ 	}
+@@ -109,7 +105,7 @@ func (p *raddleWrite) Call(ctx context.Context) (shedengine.Outcome, shedengine.
+ 		}
+ 		if _, err := UpdateRaddleState(p.deps.StatePath, p.deps.StateLockPath, func(stored *RaddleState) {
+ 			stored.EntryPosition = position
+-			if current.Mode == loomengine.RaddleModeInteractive {
++			if current.Mode.AwaitsApproval() {
+ 				stored.Approval = nil
+ 			}
+ 		}); err != nil {
+@@ -131,25 +127,12 @@ func (p *raddleWrite) Call(ctx context.Context) (shedengine.Outcome, shedengine.
+ 	return outcome, pointer, nil
+ }
+ 
+-// firstMode returns the mode the run's first call records.
+-// It is auto or interactive by the loom.raddle.auto_approve setting.
+-func (p *raddleWrite) firstMode() (loomengine.RaddleMode, error) {
+-	auto, err := p.deps.AutoApprove()
+-	if err != nil {
+-		return "", p.fail("read the "+loomengine.FullKeyName(raddleAutoApproveSetting)+" setting", err)
+-	}
+-	if auto {
+-		return loomengine.RaddleModeAuto, nil
+-	}
+-	return loomengine.RaddleModeInteractive, nil
+-}
+-
+ // clearLastAttempt removes the output of the last attempt in mode.
+ // The seat's output file must not exist when its new session starts.
+ // A file already gone is no error, since a crash may have cleared it before the state recorded the entry.
+ func (p *raddleWrite) clearLastAttempt(mode loomengine.RaddleMode) error {
+ 	var err error
+-	if mode == loomengine.RaddleModeInteractive {
++	if mode.AwaitsApproval() {
+ 		err = os.Remove(p.deps.ApprovalPath)
+ 	} else {
+ 		err = os.Rename(p.deps.ProposalPath, p.deps.ReturnedPath)
+diff --git a/internal/loomshed/raddlewrite_test.go b/internal/loomshed/raddlewrite_test.go
+index 8bb529155..032541449 100644
+--- a/internal/loomshed/raddlewrite_test.go
++++ b/internal/loomshed/raddlewrite_test.go
+@@ -35,20 +35,20 @@ func (r *raddleInner) Call(context.Context) (shedengine.Outcome, shedengine.Outp
+ 
+ // raddleWriteFixture is a Raddle-Write producer over files in a temp directory and recording seams.
+ type raddleWriteFixture struct {
+-	deps             RaddleWriteDeps
+-	inner            *raddleInner
+-	commits          commitRecorder
+-	autoApprove      bool
+-	autoApproveErr   error
+-	autoApproveCalls int
+-	fresh            bool
+-	position         int
++	deps      RaddleWriteDeps
++	inner     *raddleInner
++	commits   commitRecorder
++	mode      loomengine.RaddleMode
++	modeErr   error
++	modeCalls int
++	fresh     bool
++	position  int
+ }
+ 
+ func newRaddleWriteFixture(t *testing.T) *raddleWriteFixture {
+ 	t.Helper()
+ 	dir := t.TempDir()
+-	f := &raddleWriteFixture{}
++	f := &raddleWriteFixture{mode: loomengine.RaddleModeInteractive}
+ 	f.inner = &raddleInner{outcome: shedengine.Done, fixture: f}
+ 	f.deps = RaddleWriteDeps{
+ 		StatePath:     filepath.Join(dir, "state.json"),
+@@ -57,9 +57,9 @@ func newRaddleWriteFixture(t *testing.T) *raddleWriteFixture {
+ 		ReturnedPath:  filepath.Join(dir, "returned-proposal.yaml"),
+ 		ColdPath:      filepath.Join(dir, "cold-proposal.yaml"),
+ 		ApprovalPath:  filepath.Join(dir, "approval.json"),
+-		AutoApprove: func() (bool, error) {
+-			f.autoApproveCalls++
+-			return f.autoApprove, f.autoApproveErr
++		Mode: func() (loomengine.RaddleMode, error) {
++			f.modeCalls++
++			return f.mode, f.modeErr
+ 		},
+ 		FreshEntry: func() (bool, int, error) { return f.fresh, f.position, nil },
+ 		StoreCold:  func() error { return nil },
+@@ -101,35 +101,34 @@ func TestRaddleWrite(t *testing.T) {
+ 	t.Run("RecordsTheModeAtTheFirstCallOnlyAndRaisesTheSessionAtEveryCall", func(t *testing.T) {
+ 		t.Parallel()
+ 		for _, tt := range []struct {
+-			name string
+-			auto bool
+-			want loomengine.RaddleMode
+-			// keyReads is how many times the loom.raddle.auto_approve key is read across the calls.
+-			keyReads int
++			name  string
++			mode  loomengine.RaddleMode
++			later loomengine.RaddleMode
+ 		}{
+-			{"KeyOffIsInteractive", false, loomengine.RaddleModeInteractive, 1},
+-			{"KeyOnIsAuto", true, loomengine.RaddleModeAuto, 1},
++			{"Interactive", loomengine.RaddleModeInteractive, loomengine.RaddleModeAuto},
++			{"Auto", loomengine.RaddleModeAuto, loomengine.RaddleModeParent},
++			{"Parent", loomengine.RaddleModeParent, loomengine.RaddleModeInteractive},
+ 		} {
+ 			t.Run(tt.name, func(t *testing.T) {
+ 				t.Parallel()
+ 				f := newRaddleWriteFixture(t)
+-				f.autoApprove = tt.auto
++				f.mode = tt.mode
+ 				if outcome, err := f.call(); err != nil || outcome != shedengine.Done {
+ 					t.Fatalf("first Call() = %q, %v; want Done", outcome, err)
+ 				}
+-				if got := f.state(t); got.Mode != tt.want || got.Session != 1 {
+-					t.Errorf("state after the first call = %+v; want mode %q and session 1", got, tt.want)
++				if got := f.state(t); got.Mode != tt.mode || got.Session != 1 {
++					t.Errorf("state after the first call = %+v; want mode %q and session 1", got, tt.mode)
+ 				}
+ 
+-				// A key changed after the first spawn changes no mode of the run.
+-				f.autoApprove = !tt.auto
++				// A mode source changed after the first spawn changes no mode of the run.
++				f.mode = tt.later
+ 				f.call()
+ 				f.call()
+-				if got := f.state(t); got.Mode != tt.want || got.Session != 3 {
+-					t.Errorf("state after three calls = %+v; want mode %q kept and session 3", got, tt.want)
++				if got := f.state(t); got.Mode != tt.mode || got.Session != 3 {
++					t.Errorf("state after three calls = %+v; want mode %q kept and session 3", got, tt.mode)
+ 				}
+-				if f.autoApproveCalls != tt.keyReads {
+-					t.Errorf("AutoApprove calls = %d; want %d, the key is read at most once", f.autoApproveCalls, tt.keyReads)
++				if f.modeCalls != 1 {
++					t.Errorf("Mode calls = %d; want 1, the mode is read at most once", f.modeCalls)
+ 				}
+ 				if want := []int{1, 2, 3}; !slices.Equal(f.inner.sessions, want) {
+ 					t.Errorf("sessions the inner producer saw = %v; want %v, raised before it runs", f.inner.sessions, want)
+@@ -145,7 +144,7 @@ func TestRaddleWrite(t *testing.T) {
+ 			setup func(f *raddleWriteFixture)
+ 			want  []string
+ 		}{
+-			{"AutoApproveError", func(f *raddleWriteFixture) { f.autoApproveErr = errors.New("setting unreadable") }, []string{"setting unreadable", "raddle.auto_approve"}}} {
++			{"ModeError", func(f *raddleWriteFixture) { f.modeErr = errors.New("setting unreadable") }, []string{"setting unreadable", "raddle mode"}}} {
+ 			t.Run(tt.name, func(t *testing.T) {
+ 				t.Parallel()
+ 				f := newRaddleWriteFixture(t)
+@@ -174,20 +173,21 @@ func TestRaddleWrite(t *testing.T) {
+ 		t.Parallel()
+ 		tests := []struct {
+ 			name          string
+-			auto          bool
++			mode          loomengine.RaddleMode
+ 			approvalState bool
+ 			returnReason  string
+ 		}{
+-			{name: "ReturnInAutoMode", auto: true, returnReason: "the board moved"},
+-			{name: "ReturnInInteractiveMode", approvalState: true, returnReason: "the board moved"},
+-			{name: "GotoWithAnApprovalRecordPresent"},
+-			{name: "GotoInAutoMode", auto: true},
++			{name: "ReturnInAutoMode", mode: loomengine.RaddleModeAuto, returnReason: "the board moved"},
++			{name: "ReturnInInteractiveMode", mode: loomengine.RaddleModeInteractive, approvalState: true, returnReason: "the board moved"},
++			{name: "ReturnInParentMode", mode: loomengine.RaddleModeParent, approvalState: true, returnReason: "the board moved"},
++			{name: "GotoWithAnApprovalRecordPresent", mode: loomengine.RaddleModeInteractive},
++			{name: "GotoInAutoMode", mode: loomengine.RaddleModeAuto},
+ 		}
+ 		for _, tt := range tests {
+ 			t.Run(tt.name, func(t *testing.T) {
+ 				t.Parallel()
+ 				f := newRaddleWriteFixture(t)
+-				f.autoApprove = tt.auto
++				f.mode = tt.mode
+ 				f.call()
+ 				f.write(t, f.deps.ProposalPath, "proposal")
+ 				f.write(t, f.deps.ApprovalPath, `{"hash":"h","session":1}`)
+@@ -206,7 +206,7 @@ func TestRaddleWrite(t *testing.T) {
+ 				if got.EntryPosition != 4 || got.Approval != nil {
+ 					t.Errorf("state after the fresh entry = %+v; want position 4 and no approval", got)
+ 				}
+-				if tt.auto {
++				if tt.mode == loomengine.RaddleModeAuto {
+ 					if exists(f.deps.ProposalPath) {
+ 						t.Error("proposal still in place; want it moved to the set-aside path")
+ 					}
+@@ -218,7 +218,7 @@ func TestRaddleWrite(t *testing.T) {
+ 						t.Error("approval record still in place; want it removed")
+ 					}
+ 					if !exists(f.deps.ProposalPath) {
+-						t.Error("proposal removed; want it kept in interactive mode")
++						t.Errorf("proposal removed; want it kept in %s mode", tt.mode)
+ 					}
+ 				}
+ 
+diff --git a/internal/shedrecipe/entries_raddle.go b/internal/shedrecipe/entries_raddle.go
+index 456071f3a..75f8edae2 100644
+--- a/internal/shedrecipe/entries_raddle.go
++++ b/internal/shedrecipe/entries_raddle.go
+@@ -59,7 +59,7 @@ func raddleWriteEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProd
+ 		field string
+ 		value any
+ 	}{
+-		{"RaddleWrite.Deps.AutoApprove", deps.AutoApprove},
++		{"RaddleWrite.Deps.Mode", deps.Mode},
+ 		{"RaddleWrite.Deps.FreshEntry", deps.FreshEntry},
+ 		{"RaddleWrite.Deps.StoreCold", deps.StoreCold},
+ 		{"RaddleWrite.Deps.Commit", deps.Commit},
+diff --git a/internal/shedrecipe/entries_raddle_test.go b/internal/shedrecipe/entries_raddle_test.go
+index 7e0d63f16..f2fd52c94 100644
+--- a/internal/shedrecipe/entries_raddle_test.go
++++ b/internal/shedrecipe/entries_raddle_test.go
+@@ -20,7 +20,7 @@ func TestRaddleEntries(t *testing.T) {
+ 		edit  func(*Env)
+ 	}{
+ 		{"WriteRelativeStatePath", "RaddleWrite.Deps.StatePath", raddleWriteEntry, nil, func(e *Env) { e.RaddleWrite.Deps.StatePath = "state.json" }},
+-		{"WriteNilAutoApprove", "RaddleWrite.Deps.AutoApprove", raddleWriteEntry, nil, func(e *Env) { e.RaddleWrite.Deps.AutoApprove = nil }},
++		{"WriteNilMode", "RaddleWrite.Deps.Mode", raddleWriteEntry, nil, func(e *Env) { e.RaddleWrite.Deps.Mode = nil }},
+ 		{"WriteNilFreshEntry", "RaddleWrite.Deps.FreshEntry", raddleWriteEntry, nil, func(e *Env) { e.RaddleWrite.Deps.FreshEntry = nil }},
+ 		{"WriteNilCommit", "RaddleWrite.Deps.Commit", raddleWriteEntry, nil, func(e *Env) { e.RaddleWrite.Deps.Commit = nil }},
+ 		{"WriteNilTable", "RaddleWrite.Table", raddleWriteEntry, nil, func(e *Env) { e.RaddleWrite.Table = nil }},
+diff --git a/internal/shedrecipe/fixture_test.go b/internal/shedrecipe/fixture_test.go
+index 9fd3f542c..2424d41bf 100644
+--- a/internal/shedrecipe/fixture_test.go
++++ b/internal/shedrecipe/fixture_test.go
+@@ -112,7 +112,7 @@ func validRaddleWriteEnv(dir string) RaddleWriteEnv {
+ 			ReturnedPath:  filepath.Join(raddleDir, "returned-proposal.yaml"),
+ 			ColdPath:      filepath.Join(raddleDir, "cold-proposal.yaml"),
+ 			ApprovalPath:  filepath.Join(raddleDir, "approval.json"),
+-			AutoApprove:   func() (bool, error) { return false, nil },
++			Mode:          func() (loomengine.RaddleMode, error) { return loomengine.RaddleModeInteractive, nil },
+ 			FreshEntry:    func() (bool, int, error) { return false, 0, nil },
+ 			StoreCold:     func() error { return nil },
+ 			Commit:        func() error { return nil },
+diff --git a/internal/shedrun/seed.go b/internal/shedrun/seed.go
+index ae534c83b..26eb9e59d 100644
+--- a/internal/shedrun/seed.go
++++ b/internal/shedrun/seed.go
+@@ -83,7 +83,8 @@ const (
+ 	// It is the run that plans, builds and lands a task from its approved decision record.
+ 	// Discussion never runs in it; the tapestry recipe also runs it as its Arras block, after Discussion.
+ 	RecipeArras = "arras"
+-	// RecipeRaddle names the raddle recipe, the run that splits a Sketch into the entries the operator approves and files them on the board.
++	// RecipeRaddle names the raddle recipe.
++	// It is the run that splits a Sketch into entries and files them on the board once they are approved.
+ 	// It is the one recipe whose task may carry a Sketch's decision record and its sketch type label.
+ 	RecipeRaddle = "raddle"
+ 	// RecipeHardener names the hardener recipe.
+diff --git a/internal/stopclass/actions.go b/internal/stopclass/actions.go
+index 363b499db..cb319cd8b 100644
+--- a/internal/stopclass/actions.go
++++ b/internal/stopclass/actions.go
+@@ -49,7 +49,7 @@ const (
+ 	ActionPromoteSketch Action = "promote-sketch"
+ 	// ActionDiscussion is running a Discussion with no operator interview.
+ 	ActionDiscussion Action = "discussion"
+-	// ActionRaddleProposal is filing a raddle proposal at Raddle-Write.
++	// ActionRaddleProposal is approving a raddle proposal at Raddle-Write, which files it.
+ 	ActionRaddleProposal Action = "raddle-proposal"
+ 	// ActionMotifFromNote is bundling a note that needs a Discussion into a motif task.
+ 	// Where lym takes it, the note goes to the triage agent on a sweep line.
+@@ -239,9 +239,9 @@ var actionTable = map[Action]actionRow{
+ 		off:  VerdictSetting, halts: VerdictLym, full: VerdictLym, settingKey: KeyDiscussionInteractive, unread: LevelOff,
+ 	},
+ 	ActionRaddleProposal: {
+-		text: "file a raddle proposal at Raddle-Write; %s decides at the level off",
++		text: "approve a raddle proposal at Raddle-Write, which files it; %s decides at the level off",
+ 		keys: []SettingKey{KeyRaddleAutoApprove},
+-		off:  VerdictSetting, halts: VerdictLym, full: VerdictLym, settingKey: KeyRaddleAutoApprove, unread: LevelOff,
++		off:  VerdictSetting, halts: VerdictOrch, full: VerdictOrch, settingKey: KeyRaddleAutoApprove, unread: LevelOff,
+ 	},
+ 	ActionMotifFromNote: {
+ 		text: "hand a note that needs a Discussion to the triage agent, to bundle into a motif task",
+diff --git a/internal/stopclass/stopclass_test.go b/internal/stopclass/stopclass_test.go
+index 4be5dfa7c..fd5c1540b 100644
+--- a/internal/stopclass/stopclass_test.go
++++ b/internal/stopclass/stopclass_test.go
+@@ -148,7 +148,7 @@ func TestDecide_ActionRows(t *testing.T) {
+ 		{stopclass.ActionQueueMove, operator, operator, operator, operator},
+ 		{stopclass.ActionPromoteSketch, operator, orch, orch, operator},
+ 		{stopclass.ActionDiscussion, setting, lym, lym, setting},
+-		{stopclass.ActionRaddleProposal, setting, lym, lym, setting},
++		{stopclass.ActionRaddleProposal, setting, orch, orch, setting},
+ 		{stopclass.ActionMotifFromNote, operator, operator, lym, operator},
+ 		{stopclass.ActionProjectOrWide, operator, operator, operator, operator},
+ 		{stopclass.ActionProfileOrProject, operator, operator, operator, operator},
+diff --git a/internal/testkit/envkit/envkit.go b/internal/testkit/envkit/envkit.go
+index c3c27492c..112a1c43e 100644
+--- a/internal/testkit/envkit/envkit.go
++++ b/internal/testkit/envkit/envkit.go
+@@ -400,7 +400,7 @@ func raddleWriteEnv(dir string) shedrecipe.RaddleWriteEnv {
+ 			ReturnedPath:  filepath.Join(raddleDir, "returned-proposal.yaml"),
+ 			ColdPath:      filepath.Join(raddleDir, "cold-proposal.yaml"),
+ 			ApprovalPath:  filepath.Join(raddleDir, "approval.json"),
+-			AutoApprove:   func() (bool, error) { return false, nil },
++			Mode:          func() (loomengine.RaddleMode, error) { return loomengine.RaddleModeInteractive, nil },
+ 			FreshEntry:    func() (bool, int, error) { return false, 0, nil },
+ 			StoreCold:     func() error { return nil },
+ 			Commit:        func() error { return nil },
