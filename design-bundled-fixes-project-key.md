@@ -1,6 +1,6 @@
 # Board config names the bundled-fixes project in a structured key
 
-`bundled-fixes-project-key` · Task · enhancement, dobby · landing · Finalize
+`bundled-fixes-project-key` · Task · enhancement, dobby · running · Friction-Reflect
 
 ## What was seen (2026-12-07)
 
