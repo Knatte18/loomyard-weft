@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T16:19:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T16:23:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## proc-cgroup-reads
+
+- 12-07 16:23 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:57 board-write by ly:orch: changed T10 proc-cgroup-reads: released, status draft → none
+- 12-07 15:57 board-write by ly:orch: changed T10 proc-cgroup-reads: profile none → light
+- 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:57 board-write by ly:orch: changed T10 proc-cgroup-reads: handle B2 → T10, kind note → task, status none → draft
+- 12-07 15:46 board-write by ly:orch: created B2 proc-cgroup-reads (note)
 
 ## T13 autonomy-mail-noise
 
@@ -74,14 +83,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 15:57 board-write by ly:orch: changed T11 area-claude-state-home: handle E2 → T11, kind note → task, status none → draft
 - 12-07 15:51 board-write by ly:orch: changed E2 area-claude-state-home: depends_on
 - 12-07 15:51 board-write by ly:orch: created E2 area-claude-state-home (note)
-
-## T10 proc-cgroup-reads
-
-- 12-07 15:57 board-write by ly:orch: changed T10 proc-cgroup-reads: released, status draft → none
-- 12-07 15:57 board-write by ly:orch: changed T10 proc-cgroup-reads: profile none → light
-- 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-07 15:57 board-write by ly:orch: changed T10 proc-cgroup-reads: handle B2 → T10, kind note → task, status none → draft
-- 12-07 15:46 board-write by ly:orch: created B2 proc-cgroup-reads (note)
 
 ## python
 
