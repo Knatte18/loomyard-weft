@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T10:09:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T10:11:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 python-rename-tool-runnable
+
+- 12-07 10:11 board-write by ly:orch: changed T1 python-rename-tool-runnable: body
+- 12-07 10:00 board-write by ly:orch: changed T1 python-rename-tool-runnable: released, status draft → none
+- 12-07 09:59 board-write by ly:orch: changed T1 python-rename-tool-runnable: profile none → light
+- 12-07 09:59 board-write by ly:orch: changed T1 python-rename-tool-runnable: handle B1 → T1, kind note → task, status none → draft
+- 12-07 09:59 board-write by ly:orch: changed B1 python-rename-tool-runnable: project none → python
 
 ## T12 sync-never-stops
 
@@ -21,13 +29,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: depends_on
 - 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: body
 - 12-06 15:35 board-write by ly:orch: changed T5 autonomy-executors: released, status draft → none
-
-## T1 python-rename-tool-runnable
-
-- 12-07 10:00 board-write by ly:orch: changed T1 python-rename-tool-runnable: released, status draft → none
-- 12-07 09:59 board-write by ly:orch: changed T1 python-rename-tool-runnable: profile none → light
-- 12-07 09:59 board-write by ly:orch: changed T1 python-rename-tool-runnable: handle B1 → T1, kind note → task, status none → draft
-- 12-07 09:59 board-write by ly:orch: changed B1 python-rename-tool-runnable: project none → python
 
 ## paused-run-commits-unpushed
 
