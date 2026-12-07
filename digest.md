@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T12:36:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T12:36:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-outside-needs-survey
 
+- 12-07 12:36 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-07 12:36 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: the disclosed third, partial walk is accepted as a gap; the runner restarted the call on a file change, the report discloses it and keeps its records out of the tables, and no change to the diff can undo it, so it leaves no fixer work. The round continues because the judge's verdict is CONTINUE on gating finding F1, whose fix (commits 3ed1ad455, 4c914a617) round 2 re-reviews with F3-F6.
 - 12-07 12:35 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-07 11:45 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
@@ -913,7 +914,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 12:48 board-write by operator: removed T1 web-log-file-path-dead
 - 12-06 12:39 settle by ly:orch: decision add: No test seam: dead code removal, because Dead code has no seam a new test could reach; the reachability guard already pins it.
 - 12-06 12:37 run-start by ly:DOBBY: started the run's first pass
-- 12-06 12:36 run-start by ly:DOBBY: started the run's first pass
 
 ## raddle-stencil-tune
 
