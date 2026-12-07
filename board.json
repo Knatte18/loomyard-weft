@@ -471,9 +471,9 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen (2026-12-07)\n\nIn one walk of a hub's life inside its closed area, lym read `/proc/\u003cn\u003e/cgroup` about 3.3 million times,\nthe creel daemon over half of them (`docs/research/area-outside-needs-survey.md`, data in\n`docs/research/platform/area-outside-needs-survey/data/walk-1/`).\n\n## Idea\n\nFind which loop reads every process's cgroup, and read it once per process, or only on a change,\nso the daemons stop spending CPU on it.\n",
-      "status": "draft",
       "created": "2026-12-07T15:46:31Z",
       "revised": "2026-12-07T15:46:31Z",
+      "released": "2026-12-07T15:57:28Z",
       "profile": "light"
     },
     {
@@ -516,7 +516,8 @@
       "body": "## What was seen (2026-12-07)\n\nThe configured area grant list (task `area-shell-bashrc`) was to ship a default giving an area's Claude Code session\na state home under the hub's area directory, since Claude cannot create `~/.local/state/claude` inside the area.\nClaude finds that directory through `XDG_STATE_HOME`, and lym inside the area resolves its own per-user state\n(hub registry, claude-accounts) from the same variable.\nSetting it on a Claude session would move lym's state for every lym call Claude's tools run, so the default was left out.\n\n## Idea\n\nGive an area's Claude session its own state home without moving lym's:\neither lym inside an area resolves its state dir without `XDG_STATE_HOME`,\nor the grant uses a Claude-specific setting, then ship it as an entry of the area grant list.\n",
       "status": "draft",
       "created": "2026-12-07T15:51:37Z",
-      "revised": "2026-12-07T15:51:38Z"
+      "revised": "2026-12-07T15:51:38Z",
+      "profile": "light"
     },
     {
       "id": 2517,

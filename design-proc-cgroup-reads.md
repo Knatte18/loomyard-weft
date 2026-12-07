@@ -1,6 +1,6 @@
 # lym reads /proc/<n>/cgroup millions of times, the creel daemon most
 
-`proc-cgroup-reads` · Task · bug, creel · draft
+`proc-cgroup-reads` · Task · bug, creel
 
 ## What was seen (2026-12-07)
 
