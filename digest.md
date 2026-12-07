@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T11:23:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T11:23:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T7 autonomy-draft-release-orch
 
+- 12-07 11:23 board-write by ly:orch: changed T7 autonomy-draft-release-orch: released, status draft → none
 - 12-07 11:23 board-write by ly:orch: created T7 autonomy-draft-release-orch (task)
 
 ## overrun-chase-live-gate
