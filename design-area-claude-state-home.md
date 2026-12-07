@@ -1,6 +1,6 @@
 # An area Claude session gets its own state home without moving lym state
 
-`area-claude-state-home` · Task · enhancement, reed · running · Friction-Reflect
+`area-claude-state-home` · Task · enhancement, reed · done
 
 ## What was seen (2026-12-07)
 
