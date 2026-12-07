@@ -1,0 +1,847 @@
+diff --git a/docs/languages.md b/docs/languages.md
+index 39c9bd10d..5c6330ac5 100644
+--- a/docs/languages.md
++++ b/docs/languages.md
+@@ -59,6 +59,8 @@ The `plan` group, each key absent for a language whose plans have none:
+ 
+ - `glyph_alphabet` is quarry's name for the alphabet a plan's refs parse in.
+   A row without one turns a plan's glyph checks off.
++  The `typescript` row names quarry's `typescript` alphabet, whose unit is a file's repository-relative path:
++  a file's self glyph is the file, and a member glyph such as `src/shop/cart.ts#Cart.add` names a declaration in it.
+ - `test_files` names the language's test files by `name_suffixes`, suffixes of a file's base name,
+   `name_prefixes`, prefixes of a source file's base name,
+   and `dir_suffixes`, suffixes of a directory a source file of the language sits under.
+diff --git a/docs/typescript-hub.md b/docs/typescript-hub.md
+index 04ec0b6d4..6368a91dc 100644
+--- a/docs/typescript-hub.md
++++ b/docs/typescript-hub.md
+@@ -24,7 +24,7 @@ Any other bare specifier is a package and names no file.
+ The closure starts from the changed source files and adds every file that imports one in the set.
+ A test file in the closure is selected.
+ A narrowed tier run renders `{targets}` as the selected files' paths relative to the tier's `dir`.
+-A `--card` scope starts from the files the plan's cards name by path.
++A `--card` scope starts from the files the plan's cards name by path or by a glyph, whose unit is the file's path.
+ 
+ A change the derivation cannot reason about runs whole, naming the reason on stderr, as in these cases:
+ 
+diff --git a/go.mod b/go.mod
+index 0c39a8ff0..e923de03e 100644
+--- a/go.mod
++++ b/go.mod
+@@ -4,7 +4,7 @@ go 1.26
+ 
+ require (
+ 	github.com/BurntSushi/toml v1.6.0
+-	github.com/Knatte18/quarry v0.5.0
++	github.com/Knatte18/quarry v0.6.0
+ 	github.com/coder/websocket v1.8.15
+ 	github.com/fsnotify/fsnotify v1.9.0
+ 	github.com/go-git/go-billy/v5 v5.9.0
+@@ -43,6 +43,7 @@ require (
+ 	github.com/tree-sitter/tree-sitter-c-sharp v0.23.5 // indirect
+ 	github.com/tree-sitter/tree-sitter-go v0.25.0 // indirect
+ 	github.com/tree-sitter/tree-sitter-python v0.25.0 // indirect
++	github.com/tree-sitter/tree-sitter-typescript v0.23.2 // indirect
+ 	github.com/xanzy/ssh-agent v0.3.3 // indirect
+ 	golang.org/x/crypto v0.50.0 // indirect
+ 	golang.org/x/net v0.53.0 // indirect
+diff --git a/go.sum b/go.sum
+index adb8b4120..96321fe30 100644
+--- a/go.sum
++++ b/go.sum
+@@ -2,8 +2,8 @@ dario.cat/mergo v1.0.0 h1:AGCNq9Evsj31mOgNPcLyXc+4PNABt905YmuqPYYpBWk=
+ dario.cat/mergo v1.0.0/go.mod h1:uNxQE+84aUszobStD9th8a29P2fMDhsBdgRYvZOxGmk=
+ github.com/BurntSushi/toml v1.6.0 h1:dRaEfpa2VI55EwlIW72hMRHdWouJeRF7TPYhI+AUQjk=
+ github.com/BurntSushi/toml v1.6.0/go.mod h1:ukJfTF/6rtPPRCnwkur4qwRxa8vTRFBF0uk2lLoLwho=
+-github.com/Knatte18/quarry v0.5.0 h1:DQtTCWDZBtC5zlh2mTh9GJHIUlNljMm+lr6UoYNcOqg=
+-github.com/Knatte18/quarry v0.5.0/go.mod h1:aYPuPXwIvD8T2nCH4BbPu7+S+wJF4QpdrPvhqS/G858=
++github.com/Knatte18/quarry v0.6.0 h1:S75wfO+FjNzDL3kVJj8MURigevSvFa4DMjuhEdxNpFA=
++github.com/Knatte18/quarry v0.6.0/go.mod h1:QnsFRrR13enh62fqZoZh7kuAmOtmMcHeqrZSHvVsbuA=
+ github.com/Microsoft/go-winio v0.5.2/go.mod h1:WpS1mjBmmwHBEWmogvA2mj8546UReBk4v8QkMxJ6pZY=
+ github.com/Microsoft/go-winio v0.6.2 h1:F2VQgta7ecxGYO8k3ZZz3RS8fVIXVxONVUPlNERoyfY=
+ github.com/Microsoft/go-winio v0.6.2/go.mod h1:yd8OoFMLzJbo9gZq8j5qaps8bJ9aShtEA8Ipt1oGCvU=
+@@ -120,6 +120,8 @@ github.com/tree-sitter/tree-sitter-ruby v0.23.1 h1:T/NKHUA+iVbHM440hFx+lzVOzS4dV
+ github.com/tree-sitter/tree-sitter-ruby v0.23.1/go.mod h1:kUS4kCCQloFcdX6sdpr8p6r2rogbM6ZjTox5ZOQy8cA=
+ github.com/tree-sitter/tree-sitter-rust v0.23.2 h1:6AtoooCW5GqNrRpfnvl0iUhxTAZEovEmLKDbyHlfw90=
+ github.com/tree-sitter/tree-sitter-rust v0.23.2/go.mod h1:hfeGWic9BAfgTrc7Xf6FaOAguCFJRo3RBbs7QJ6D7MI=
++github.com/tree-sitter/tree-sitter-typescript v0.23.2 h1:/Odvphn18PniVixb9e97X0DbNVsU6Qocv9mfkyzdXwU=
++github.com/tree-sitter/tree-sitter-typescript v0.23.2/go.mod h1:zjzMXT/Ulffel2xfOcAkQQkiAkmgnbtPGlFQw/5X4xA=
+ github.com/xanzy/ssh-agent v0.3.3 h1:+/15pJfg/RsTxqYcX6fHqOXZwwMP+2VyYWJeWM2qQFM=
+ github.com/xanzy/ssh-agent v0.3.3/go.mod h1:6dzNDKs0J9rVPHPhaGCukekBHKqfl+L3KghI1Bc68Uw=
+ go.yaml.in/yaml/v3 v3.0.4/go.mod h1:DhzuOOF2ATzADvBadXxruRBLzYTpT36CKvDb3+aBEFg=
+diff --git a/internal/langtable/langtable_test.go b/internal/langtable/langtable_test.go
+index 792c4807e..1b730724f 100644
+--- a/internal/langtable/langtable_test.go
++++ b/internal/langtable/langtable_test.go
+@@ -106,7 +106,7 @@ func TestShipped_PlanFactsResolveEachPlanLanguage(t *testing.T) {
+ 		{"dotnet", planFacts{"dotnet", "csharp", langtable.PlanCSharp, langtable.FormatterNone}},
+ 		{"csharp", planFacts{"dotnet", "csharp", langtable.PlanCSharp, langtable.FormatterNone}},
+ 		{"python", planFacts{"python", "python", langtable.PlanPython, langtable.FormatterNone}},
+-		{"typescript", planFacts{"typescript", "", langtable.PlanNone, langtable.FormatterNone}},
++		{"typescript", planFacts{"typescript", "typescript", langtable.PlanNone, langtable.FormatterNone}},
+ 	}
+ 	for _, tt := range tests {
+ 		row, ok := langtable.Shipped().PlanRow(tt.language)
+diff --git a/internal/langtable/languages.yaml b/internal/langtable/languages.yaml
+index 928ab6359..81e6384e6 100644
+--- a/internal/langtable/languages.yaml
++++ b/internal/langtable/languages.yaml
+@@ -189,12 +189,14 @@ languages:
+       build_cache: none
+       extras: none
+     plan:
++      # quarry's TypeScript alphabet, whose unit is a file's path, so a file's self glyph is the file.
++      glyph_alphabet: typescript
+       # vitest's default test file names, the .test and .spec forms of each source extension.
+       test_files:
+         name_prefixes: []
+         name_suffixes: [.test.ts, .spec.ts, .test.tsx, .spec.tsx, .test.mts, .spec.mts, .test.cts, .spec.cts]
+         dir_suffixes: []
+-      # A card names a TypeScript file by its path, which the none kind seeds.
++      # A card names a TypeScript file by its path or by a glyph whose unit is that path; the none kind seeds that file.
+       kind: none
+       formatter: none
+     farm:
+diff --git a/internal/planglyph/alphabet.go b/internal/planglyph/alphabet.go
+index 888416447..0648d4c9b 100644
+--- a/internal/planglyph/alphabet.go
++++ b/internal/planglyph/alphabet.go
+@@ -73,8 +73,8 @@ var alphabetCodes = map[glyph.Language]alphabetCode{
+ 	},
+ 	glyph.Python: {
+ 		displayName:       "Python",
+-		declarationOwner:  pythonOwner,
+-		renameDeclaration: pythonRenameDeclaration,
++		declarationOwner:  dottedOwner,
++		renameDeclaration: headRenameDeclaration,
+ 		interfaceMethod:   noInterfaceMethod,
+ 		resignAccepted:    resignNamesTarget,
+ 		resignWay:         pythonResignWay,
+@@ -82,6 +82,17 @@ var alphabetCodes = map[glyph.Language]alphabetCode{
+ 		rejectedBodyWay:   "spell the handle plan:<module>#<owner.member> in the Python alphabet, with no parameter list",
+ 		selfGlyphHolds:    pythonModuleHolds,
+ 	},
++	glyph.TypeScript: {
++		displayName:       "TypeScript",
++		declarationOwner:  dottedOwner,
++		renameDeclaration: typeScriptRenameDeclaration,
++		interfaceMethod:   noInterfaceMethod,
++		resignAccepted:    resignNamesTarget,
++		resignWay:         typeScriptResignWay,
++		nameFailureWay:    noNameFailureWay,
++		rejectedBodyWay:   "spell the handle plan:<file path>#<owner.member> in the TypeScript alphabet, with no parameter list",
++		selfGlyphHolds:    noUnitHold,
++	},
+ }
+ 
+ // codeOf returns the code of the glyph alphabet lang.
+@@ -99,8 +110,9 @@ func noDeclarationOwner(glyph.Glyph, string) string {
+ 	return ""
+ }
+ 
+-// pythonOwner returns g's owner chain dotted, the classes a Python def or class head sits in.
+-func pythonOwner(g glyph.Glyph, _ string) string {
++// dottedOwner returns g's owner chain dotted, the declarations a head sits in, such as Python or TypeScript classes.
++// It serves an alphabet whose head never states its own owner.
++func dottedOwner(g glyph.Glyph, _ string) string {
+ 	return strings.Join(g.Owner, ".")
+ }
+ 
+@@ -133,7 +145,12 @@ func pythonResignWay(*planparser.Plan, glyph.Glyph, string, quarry.NameResult) s
+ 	return "write the member's new def or class line, without its class, which the member's glyph supplies"
+ }
+ 
+-// noUnitHold reports false: a Go unit is a path, which a file scope covers,
++// typeScriptResignWay is the way forward for a TypeScript re-sign head that does not name its member.
++func typeScriptResignWay(*planparser.Plan, glyph.Glyph, string, quarry.NameResult) string {
++	return "write the member's new declaration head, without its class, which the member's glyph supplies"
++}
++
++// noUnitHold reports false: a Go or TypeScript unit is a path, which a file scope covers,
+ // and a C# namespace spans files across directories, so it holds no member by its unit.
+ func noUnitHold(glyph.Glyph, glyph.Glyph) bool {
+ 	return false
+diff --git a/internal/planglyph/alphabetscan_enforcement_test.go b/internal/planglyph/alphabetscan_enforcement_test.go
+index 1d5f025df..27609887d 100644
+--- a/internal/planglyph/alphabetscan_enforcement_test.go
++++ b/internal/planglyph/alphabetscan_enforcement_test.go
+@@ -26,8 +26,9 @@ const minScannedAlphabetFiles = 500
+ // scannedAlphabets maps the name of each of quarry's alphabet constants the scan flags to the alphabet it names.
+ // The Go constant stays out: quarry spells every path in the Go unit alphabet whatever the language.
+ var scannedAlphabets = map[string]glyph.Language{
+-	"CSharp": glyph.CSharp,
+-	"Python": glyph.Python,
++	"CSharp":     glyph.CSharp,
++	"Python":     glyph.Python,
++	"TypeScript": glyph.TypeScript,
+ }
+ 
+ // alphabetExemptions are the files that may name a scanned alphabet constant.
+diff --git a/internal/planglyph/glyphchain_typescript_test.go b/internal/planglyph/glyphchain_typescript_test.go
+new file mode 100644
+index 000000000..1668d2050
+--- /dev/null
++++ b/internal/planglyph/glyphchain_typescript_test.go
+@@ -0,0 +1,210 @@
++// glyphchain_typescript_test.go drives typescript plans over a TypeScript fixture through the glyph chain:
++// resolve, both plan gates, the done-checks, drift detection and the scope guard.
++
++package planglyph
++
++import (
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/planparser"
++	"github.com/Knatte18/loomyard/internal/testkit/plankit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/quarry/quarry"
++)
++
++// cartFile is the fixture file that declares the Cart class and the total function.
++const cartFile = "src/shop/cart.ts"
++
++// TestGlyphChain_TypeScript runs typescript plans over a copy of the TypeScript fixture.
++// It asserts the exact findings of each step.
++// A TypeScript glyph parses, resolves, names a handle and is judged through its own alphabet.
++// Its unit is the file's repository-relative path, so a file's self glyph is the file.
++func TestGlyphChain_TypeScript(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	notFound := []findingKey{{"glyph-not-found", "1-card1", SeverityBlocking}}
++
++	t.Run("gates and done-checks", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name         string
++			cards        []string
++			sections     []plankit.Section
++			planFindings []findingKey
++			dispatch     []findingKey
++			// canonical is the handle card 1's file must hold once the plan gate has canonicalized it, when set.
++			canonical string
++			// build is the code change the cards describe, applied to the fixture copy after both gates.
++			build []codeEdit
++			// doneChecks is the exact finding set DoneChecks reports over every card once build is applied.
++			// DoneChecks runs when either field is set.
++			doneChecks []findingKey
++		}{
++			{
++				name:  "a class member, a class and a file function resolve found",
++				cards: []string{editCard(cartFile+"#Cart.add", cartFile+"#Cart", cartFile+"#total")},
++			},
++			{
++				name:  "a file resolves found as a path and as a self glyph",
++				cards: []string{editCard(cartFile, "src/shop/price.ts#")},
++			},
++			{
++				name:         "a member its class does not declare is glyph-not-found at both gates",
++				cards:        []string{editCard(cartFile + "#Cart.missing")},
++				planFindings: notFound,
++				dispatch:     notFound,
++			},
++			{
++				name:      "a Create handle of a method canonicalizes to a method of its class and passes its done-check once built",
++				cards:     []string{createCard(&createLeg{draft: "plan:" + cartFile + "#Cart.draft", head: "remove(item: string): void"})},
++				canonical: "plan:" + cartFile + "#Cart.remove",
++				build: []codeEdit{replaceText(cartFile, "  count(): number {",
++					"  remove(item: string): void {\n    this.items = this.items.filter((kept) => kept !== item);\n  }\n\n  count(): number {")},
++			},
++			{
++				name:         "a Create handle body the TypeScript alphabet rejects is handle-name-failed",
++				cards:        []string{createCard(&createLeg{draft: "plan:" + cartFile + "#Cart.remove(string)", head: "remove(item: string): void"})},
++				planFindings: []findingKey{{"handle-name-failed", "1-card1", SeverityBlocking}},
++				dispatch:     []findingKey{{"handle-name-failed", "1-card1", SeverityBlocking}},
++			},
++			{
++				name:      "a method renames to the canonical handle in its class and passes its done-check once renamed",
++				cards:     []string{renameCard(cartFile+"#Cart.add", "plan:"+cartFile+"#put")},
++				sections:  []plankit.Section{renameMechanic},
++				canonical: "plan:" + cartFile + "#Cart.put",
++				build:     []codeEdit{replaceText(cartFile, "add(item: string): void {", "put(item: string): void {")},
++			},
++			{
++				name:      "a method whose name ends in $ renames",
++				cards:     []string{renameCard(cartFile+"#Cart.items$", "plan:"+cartFile+"#entries$")},
++				sections:  []plankit.Section{renameMechanic},
++				canonical: "plan:" + cartFile + "#Cart.entries$",
++			},
++			{
++				name:      "a decorated method whose decorator holds its name renames the method",
++				cards:     []string{renameCard(cartFile+"#Cart.clear", "plan:"+cartFile+"#empty")},
++				sections:  []plankit.Section{renameMechanic},
++				canonical: "plan:" + cartFile + "#Cart.empty",
++			},
++			{
++				name:       "a file function still declared is delete-not-done",
++				cards:      []string{deleteCard(cartFile + "#total")},
++				doneChecks: []findingKey{{"delete-not-done", "1-card1", SeverityBlocking}},
++			},
++			{
++				name:  "a method re-signed with an arrow validates clean",
++				cards: []string{resignCard(resignLeg{cartFile + "#Cart.add", "add(item: string, count: number): void"})},
++			},
++			{
++				name:         "a method re-signed with a head that renames it is resign-head-mismatch at both gates",
++				cards:        []string{resignCard(resignLeg{cartFile + "#Cart.add", "put(item: string): void"})},
++				planFindings: []findingKey{{"resign-head-mismatch", "1-card1", SeverityBlocking}},
++				dispatch:     []findingKey{{"resign-head-mismatch", "1-card1", SeverityBlocking}},
++			},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				root := copyTypeScriptChainFixture(t)
++				dir, plan := writeLanguagePlan(t, "typescript", tt.cards, tt.sections...)
++				assertPlanGate(t, plan, root, tt.planFindings)
++				assertDispatch(t, plan, root, tt.dispatch)
++				if tt.canonical != "" {
++					if got := readCardFile(t, dir, 1, "card1"); !strings.Contains(got, "`"+tt.canonical+"`") {
++						t.Errorf("card 1 lacks the canonical handle %q: %s", tt.canonical, got)
++					}
++				}
++				if tt.build == nil && tt.doneChecks == nil {
++					return
++				}
++				applyEdits(t, root, tt.build)
++				canonical, err := planparser.ParsePlan(dir)
++				if err != nil {
++					t.Fatalf("ParsePlan(%q) after canonicalization returned error: %v", dir, err)
++				}
++				findings, err := DoneChecks(canonical, canonical.Cards, root)
++				if err != nil {
++					t.Fatalf("DoneChecks(...) returned error: %v", err)
++				}
++				want := tt.doneChecks
++				if want == nil {
++					want = []findingKey{}
++				}
++				if got := sortedKeys(findings); !slices.Equal(got, want) {
++					t.Errorf("DoneChecks findings = %+v; want %+v", got, want)
++				}
++			})
++		}
++	})
++
++	t.Run("drift", func(t *testing.T) {
++		t.Parallel()
++		root := copyTypeScriptChainFixture(t)
++		applyEdits(t, root, []codeEdit{replaceText(cartFile, "add(item: string): void {", "put(item: string): void {")})
++		dir, plan := writeLanguagePlan(t, "typescript", []string{editCard(cartFile + "#Cart.add")})
++		delta := quarry.DeltaAnswer{Renamed: []quarry.RenamedPair{{
++			From: quarry.Symbol{ID: cartFile + "#Cart.add", File: cartFile},
++			To:   quarry.Symbol{ID: cartFile + "#Cart.put", File: cartFile},
++		}}}
++		findings, err := DetectDrift(plan, plan, dir, root, quarry.GitDeltaAnswer{DeltaAnswer: delta}, nil, "deadbeef", driftTestTimestamp)
++		if err != nil {
++			t.Fatalf("DetectDrift(...) returned error: %v", err)
++		}
++		if got := sortedKeys(findings); len(got) != 0 {
++			t.Errorf("DetectDrift findings = %+v; want none", got)
++		}
++		if got := readCardFile(t, dir, 1, "card1"); !strings.Contains(got, "`"+cartFile+"#Cart.put`") {
++			t.Errorf("card 1 = %q; want it rewritten to `%s#Cart.put`", got, cartFile)
++		}
++	})
++
++	t.Run("scope guard", func(t *testing.T) {
++		t.Parallel()
++		created := quarry.Symbol{ID: cartFile + "#Cart.remove", File: cartFile}
++		tests := []struct {
++			name    string
++			targets []string
++			// want is the files of the scope-outside-plan findings, nil when the targets cover the created symbol.
++			want []string
++		}{
++			{name: "the method's own glyph covers it", targets: []string{cartFile + "#Cart.remove"}},
++			{name: "its file path covers it", targets: []string{cartFile}},
++			{name: "its file self glyph covers it", targets: []string{cartFile + "#"}},
++			{name: "its directory self glyph covers it", targets: []string{"src/shop#"}},
++			{name: "another member of its file does not cover it", targets: []string{cartFile + "#total"}, want: []string{cartFile}},
++			{name: "another file does not cover it", targets: []string{"src/shop/price.ts#"}, want: []string{cartFile}},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				delta := quarry.GitDeltaAnswer{DeltaAnswer: quarry.DeltaAnswer{Created: []quarry.Symbol{created}}}
++				cards := []planparser.Card{{Number: 1, Slug: "one", Targets: tt.targets}}
++				var got []string
++				for _, f := range ScopeGuard(&planparser.Plan{Language: "typescript"}, cards, delta) {
++					if f.Check != "scope-outside-plan" || f.Severity != SeverityInformational {
++						t.Errorf("finding = %+v; want an informational scope-outside-plan", f)
++					}
++					got = append(got, f.File)
++				}
++				if !slices.Equal(got, tt.want) {
++					t.Errorf("ScopeGuard files = %v; want %v", got, tt.want)
++				}
++			})
++		}
++	})
++}
++
++// copyTypeScriptChainFixture copies the committed TypeScript fixture into a fresh temporary directory and returns it.
++func copyTypeScriptChainFixture(t *testing.T) string {
++	t.Helper()
++	dst := t.TempDir()
++	if err := os.CopyFS(dst, os.DirFS(filepath.Join("testdata", "typescriptchain"))); err != nil {
++		t.Fatalf("CopyFS(typescriptchain fixture) failed: %v", err)
++	}
++	return dst
++}
+diff --git a/internal/planglyph/handle.go b/internal/planglyph/handle.go
+index f56aa353e..562ecd18a 100644
+--- a/internal/planglyph/handle.go
++++ b/internal/planglyph/handle.go
+@@ -10,10 +10,10 @@ package planglyph
+ import (
+ 	"errors"
+ 	"fmt"
+-	"regexp"
+ 	"sort"
+ 	"strings"
+-	"sync"
++	"unicode"
++	"unicode/utf8"
+ 
+ 	"github.com/Knatte18/loomyard/internal/planindex"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+@@ -31,19 +31,28 @@ type declSource struct {
+ 	decl   quarry.Declaration
+ }
+ 
+-// identifierPattern caches one compiled word-boundary matcher per identifier, so renameSignature
+-// does not recompile the same pattern for every Rename pair in a plan.
+-var identifierPattern sync.Map // string -> *regexp.Regexp
++// isIdentifierRune reports whether r can be part of an identifier: a letter, a digit, `_` or `$`.
++func isIdentifierRune(r rune) bool {
++	return r == '_' || r == '$' || unicode.IsLetter(r) || unicode.IsDigit(r)
++}
+ 
+-// identifierMatcher returns a matcher for name as a whole word, so a declaration whose receiver
+-// type merely CONTAINS the identifier is not mistaken for the identifier itself.
+-func identifierMatcher(name string) *regexp.Regexp {
+-	if cached, ok := identifierPattern.Load(name); ok {
+-		return cached.(*regexp.Regexp)
++// indexIdentifier returns the offset of the first occurrence of name in text that is a whole identifier, or -1.
++// An occurrence is whole when no identifier rune stands right before or after it.
++func indexIdentifier(text, name string) int {
++	for from := 0; ; {
++		found := strings.Index(text[from:], name)
++		if found == -1 {
++			return -1
++		}
++		start := from + found
++		// Decoding past either end of text yields utf8.RuneError, which is no identifier rune.
++		before, _ := utf8.DecodeLastRuneInString(text[:start])
++		after, _ := utf8.DecodeRuneInString(text[start+len(name):])
++		if !isIdentifierRune(before) && !isIdentifierRune(after) {
++			return start
++		}
++		from = start + 1
+ 	}
+-	re := regexp.MustCompile(`\b` + regexp.QuoteMeta(name) + `\b`)
+-	identifierPattern.Store(name, re)
+-	return re
+ }
+ 
+ // renameSignature rewrites signature's own declared identifier from oldName to newName, and reports
+@@ -55,7 +64,7 @@ func identifierMatcher(name string) *regexp.Regexp {
+ // than at the declared name: "func (c *Counter) Count() int" renamed to Tally became
+ // "func (c *Counter.Tallyer) Count() int", which no method could survive. Two rules fix that: the
+ // search starts after the receiver clause when one is present, and it matches the identifier only
+-// as a whole word.
++// as a whole identifier.
+ func renameSignature(signature, oldName, newName string) (string, bool) {
+ 	searchFrom := 0
+ 	if strings.HasPrefix(signature, "func (") {
+@@ -66,12 +75,12 @@ func renameSignature(signature, oldName, newName string) (string, bool) {
+ 		}
+ 	}
+ 
+-	loc := identifierMatcher(oldName).FindStringIndex(signature[searchFrom:])
+-	if loc == nil {
++	found := indexIdentifier(signature[searchFrom:], oldName)
++	if found == -1 {
+ 		return "", false
+ 	}
+-	start, end := searchFrom+loc[0], searchFrom+loc[1]
+-	return signature[:start] + newName + signature[end:], true
++	start := searchFrom + found
++	return signature[:start] + newName + signature[start+len(oldName):], true
+ }
+ 
+ // renameDeclSource derives a Rename pair's to-side declaration from the Old side's declaration renameOldSymbol finds.
+@@ -124,21 +133,39 @@ func goRenameDeclaration(_ *planparser.Plan, card, oldRef, newHandle string, sym
+ 	return quarry.Declaration{Lang: sym.Glyph.Lang, Unit: sym.Glyph.Unit, Decl: decl}, Finding{}, true
+ }
+ 
+-// pythonRenameDeclaration derives a Python Rename pair's to-side declaration from sym, the old side's declaration.
+-// It takes sym's def or class head verbatim, with its declared identifier swapped for the new handle's.
+-// The declaration sits under sym's own unit and the classes sym sits in.
++// headRenameDeclaration derives a Rename pair's to-side declaration from sym, the old side's declaration.
++// It serves an alphabet whose head never states its owner, such as Python's def or class line.
++// It takes sym's head verbatim, with its declared identifier swapped for the new handle's.
++// The declaration sits under sym's own unit and the declarations sym sits in.
+ // It reports ok false with a rename-old-unresolved Finding when the new handle carries no member name.
+ // It does the same when sym's head does not hold sym's identifier.
+-func pythonRenameDeclaration(_ *planparser.Plan, card, oldRef, newHandle string, sym quarry.Symbol) (quarry.Declaration, Finding, bool) {
++func headRenameDeclaration(_ *planparser.Plan, card, oldRef, newHandle string, sym quarry.Symbol) (quarry.Declaration, Finding, bool) {
++	return renameHeadFrom(card, oldRef, newHandle, sym, 0)
++}
++
++// typeScriptRenameDeclaration derives the to-side declaration of a TypeScript Rename pair from sym, its old side.
++// It takes sym's head verbatim, with its declared identifier swapped for the new handle's.
++// A head opens at its first decorator, so the identifier is searched past the leading decorators, which may hold it too.
++// It reports ok false with a rename-old-unresolved Finding when the new handle carries no member name.
++// It does the same when sym's head does not hold sym's identifier past its decorators.
++func typeScriptRenameDeclaration(_ *planparser.Plan, card, oldRef, newHandle string, sym quarry.Symbol) (quarry.Declaration, Finding, bool) {
++	return renameHeadFrom(card, oldRef, newHandle, sym, typeScriptDecoratorsEnd(sym.Signature))
++}
++
++// renameHeadFrom derives a Rename pair's to-side declaration by swapping sym's identifier in sym's head.
++// The identifier is searched from the offset searchFrom, and the head before it is kept as it is.
++// The declaration sits under sym's own unit and the declarations sym sits in.
++func renameHeadFrom(card, oldRef, newHandle string, sym quarry.Symbol, searchFrom int) (quarry.Declaration, Finding, bool) {
+ 	identifier, finding, ok := renameIdentifier(card, newHandle)
+ 	if !ok {
+ 		return quarry.Declaration{}, finding, false
+ 	}
+-	decl, renamed := renameSignature(sym.Signature, sym.Glyph.Name, identifier)
++	tail, renamed := renameSignature(sym.Signature[searchFrom:], sym.Glyph.Name, identifier)
+ 	if !renamed {
+ 		return quarry.Declaration{}, renameSignatureUnrenamed(card, oldRef, sym), false
+ 	}
+-	return quarry.Declaration{Lang: sym.Glyph.Lang, Unit: sym.Glyph.Unit, Owner: pythonOwner(sym.Glyph, decl), Decl: decl}, Finding{}, true
++	decl := sym.Signature[:searchFrom] + tail
++	return quarry.Declaration{Lang: sym.Glyph.Lang, Unit: sym.Glyph.Unit, Owner: dottedOwner(sym.Glyph, decl), Decl: decl}, Finding{}, true
+ }
+ 
+ // csharpRenameDeclaration derives a C# Rename pair's to-side declaration from sym, the old side's declaration:
+diff --git a/internal/planglyph/handle_test.go b/internal/planglyph/handle_test.go
+index 95ca9bd2c..1a77c5768 100644
+--- a/internal/planglyph/handle_test.go
++++ b/internal/planglyph/handle_test.go
+@@ -200,9 +200,10 @@ func TestCanonicalizeHandles_OneDraftTwoCanonicalsRewritesNothing(t *testing.T)
+ 	}
+ }
+ 
+-// TestRenameSignature covers the receiver-clause hazard.
++// TestRenameSignature covers which occurrence of the old name a rename swaps.
+ // quarry's Symbol.Signature carries a method's receiver verbatim,
+ // so the first textual occurrence of the declared identifier is frequently in the receiver TYPE, not at its declaration.
++// A longer identifier that holds the name, with `$` as part of it, is no occurrence.
+ func TestRenameSignature(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	cases := []struct {
+@@ -268,6 +269,22 @@ func TestRenameSignature(t *testing.T) {
+ 			newName:   "Renamed",
+ 			wantOK:    false,
+ 		},
++		{
++			name:      "identifier opens with a dollar sign",
++			signature: "$reset(): void",
++			oldName:   "$reset",
++			newName:   "$clear",
++			want:      "$clear(): void",
++			wantOK:    true,
++		},
++		{
++			name:      "a dollar sign continues an identifier",
++			signature: "reset$(reset: boolean): void",
++			oldName:   "reset",
++			newName:   "clear",
++			want:      "reset$(clear: boolean): void",
++			wantOK:    true,
++		},
+ 	}
+ 
+ 	for _, tc := range cases {
+@@ -283,6 +300,37 @@ func TestRenameSignature(t *testing.T) {
+ 	}
+ }
+ 
++// TestTypeScriptDecoratorsEnd pins where a TypeScript head's leading decorators end.
++// Each row's want is the head from that offset on.
++func TestTypeScriptDecoratorsEnd(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		head string
++		want string
++	}{
++		{"no decorator", "click(): void", "click(): void"},
++		{"a member named export", "export(): void", "export(): void"},
++		{"several decorators and comments", "@a.b\n  // click\n  @c(d(1), 2) /* click */ click(): void", "click(): void"},
++		{"brackets inside strings", "@a(')', \"\\\")\", `)`) click(): void", "click(): void"},
++		{"brackets and quotes inside a regular expression", "@Matches(/[/)']\\)/) pattern: string", "pattern: string"},
++		{"a division is no regular expression", "@a(4 / 2) click(): void", "click(): void"},
++		{"type arguments holding an arrow", "@a<() => void>() click(): void", "click(): void"},
++		{"a parenthesized decorator", "@(make()) click(): void", "click(): void"},
++		{"decorator after export", "export default @sealed class Cart", "class Cart"},
++		{"unclosed argument list", "@a(", ""},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := tt.head[typeScriptDecoratorsEnd(tt.head):]; got != tt.want {
++				t.Errorf("typeScriptDecoratorsEnd(%q) leaves %q; want %q", tt.head, got, tt.want)
++			}
++		})
++	}
++}
++
+ // TestRenameCSharpDecl pins the exact heads a C# rename derives.
+ // The glyph-chain rows see those heads only through the minted id.
+ func TestRenameCSharpDecl(t *testing.T) {
+diff --git a/internal/planglyph/status_enforcement_test.go b/internal/planglyph/status_enforcement_test.go
+index bb28c6297..5547d73ec 100644
+--- a/internal/planglyph/status_enforcement_test.go
++++ b/internal/planglyph/status_enforcement_test.go
+@@ -77,7 +77,7 @@ var allowedStatusConsumers = []scankit.Entry{
+ 	{Key: "internal/planglyph/deleteorder.go:answerSymbols", Why: "fail-closed status reader"},
+ 	{Key: "internal/planglyph/handle.go:renameOldSymbol", Why: "fail-closed status reader"},
+ 	{Key: "internal/planglyph/handle.go:goRenameDeclaration", Why: "reads glyph.Glyph.Unit, a name-shape match for the status vocabulary's Unit selector that is no resolve status"},
+-	{Key: "internal/planglyph/handle.go:pythonRenameDeclaration", Why: "reads glyph.Glyph.Unit, a name-shape match for the status vocabulary's Unit selector that is no resolve status"},
++	{Key: "internal/planglyph/handle.go:renameHeadFrom", Why: "reads glyph.Glyph.Unit, a name-shape match for the status vocabulary's Unit selector that is no resolve status"},
+ 	{Key: "internal/planglyph/handle.go:csharpRenameDeclaration", Why: "reads glyph.Glyph.Unit, a name-shape match for the status vocabulary's Unit selector that is no resolve status"},
+ 	{Key: "internal/planglyph/resign.go:RebindResigns", Why: "fail-closed status reader: only found passes, every other answer is resign-not-done"},
+ 	{
+diff --git a/internal/planglyph/testdata/typescriptchain/src/shop/cart.ts b/internal/planglyph/testdata/typescriptchain/src/shop/cart.ts
+new file mode 100644
+index 000000000..bfd9fffda
+--- /dev/null
++++ b/internal/planglyph/testdata/typescriptchain/src/shop/cart.ts
+@@ -0,0 +1,24 @@
++export class Cart {
++  private items: string[] = [];
++
++  add(item: string): void {
++    this.items.push(item);
++  }
++
++  count(): number {
++    return this.items.length;
++  }
++
++  items$(): string[] {
++    return this.items;
++  }
++
++  @logged("clear")
++  clear(): void {
++    this.items = [];
++  }
++}
++
++export function total(prices: number[]): number {
++  return prices.reduce((sum, price) => sum + price, 0);
++}
+diff --git a/internal/planglyph/testdata/typescriptchain/src/shop/price.ts b/internal/planglyph/testdata/typescriptchain/src/shop/price.ts
+new file mode 100644
+index 000000000..119ad9f58
+--- /dev/null
++++ b/internal/planglyph/testdata/typescriptchain/src/shop/price.ts
+@@ -0,0 +1,3 @@
++export interface Price {
++  amount: number;
++}
+diff --git a/internal/planglyph/typescript_decorators.go b/internal/planglyph/typescript_decorators.go
+new file mode 100644
+index 000000000..558476021
+--- /dev/null
++++ b/internal/planglyph/typescript_decorators.go
+@@ -0,0 +1,139 @@
++// typescript_decorators.go finds where the leading decorators of a TypeScript declaration head end.
++
++package planglyph
++
++import (
++	"regexp"
++	"strings"
++	"unicode"
++	"unicode/utf8"
++)
++
++// exportBeforeDecorator matches the export keywords that may stand before a declaration's decorator.
++// A member may itself be named export, so the keyword counts only when a decorator follows it.
++var exportBeforeDecorator = regexp.MustCompile(`^export\s+(default\s+)?@`)
++
++// typeScriptDecoratorsEnd returns the offset in head past its leading decorators and the comments among them.
++// It is len(head) when a decorator or comment never closes.
++func typeScriptDecoratorsEnd(head string) int {
++	at := 0
++	for {
++		at = skipTypeScriptTrivia(head, at)
++		if keywords := exportBeforeDecorator.FindString(head[at:]); keywords != "" {
++			at += len(keywords) - 1
++		}
++		if !strings.HasPrefix(head[at:], "@") {
++			return at
++		}
++		at = skipTypeScriptDecorator(head, at)
++	}
++}
++
++// skipTypeScriptTrivia returns the offset of the first byte at or after at that is neither whitespace nor in a comment.
++func skipTypeScriptTrivia(source string, at int) int {
++	for at < len(source) {
++		r, size := utf8.DecodeRuneInString(source[at:])
++		switch {
++		case unicode.IsSpace(r):
++			at += size
++		case strings.HasPrefix(source[at:], "//"):
++			at = skipPast(source, at+2, "\n")
++		case strings.HasPrefix(source[at:], "/*"):
++			at = skipPast(source, at+2, "*/")
++		default:
++			return at
++		}
++	}
++	return at
++}
++
++// skipPast returns the offset past the first end at or after from, or len(source) when there is none.
++func skipPast(source string, from int, end string) int {
++	found := strings.Index(source[from:], end)
++	if found == -1 {
++		return len(source)
++	}
++	return from + found + len(end)
++}
++
++// skipTypeScriptDecorator returns the offset past the decorator whose `@` stands at at:
++// its dotted name, then any type argument and argument lists.
++// The `@(expression)` form has an empty name.
++func skipTypeScriptDecorator(source string, at int) int {
++	at++
++	for at < len(source) {
++		r, size := utf8.DecodeRuneInString(source[at:])
++		if r != '.' && !isIdentifierRune(r) {
++			break
++		}
++		at += size
++	}
++	for {
++		next := skipTypeScriptTrivia(source, at)
++		switch {
++		case strings.HasPrefix(source[next:], "("):
++			at = skipTypeScriptList(source, next, '(', ')')
++		case strings.HasPrefix(source[next:], "<"):
++			at = skipTypeScriptList(source, next, '<', '>')
++		default:
++			return at
++		}
++	}
++}
++
++// skipTypeScriptList returns the offset past the closing byte that balances the opening byte at at.
++// Bytes in strings, regular expressions and comments do not count.
++func skipTypeScriptList(source string, at int, opening, closing byte) int {
++	depth := 0
++	// previous is the last byte of code read, which tells a regular expression's `/` from a division.
++	var previous byte
++	for at < len(source) {
++		at = skipTypeScriptTrivia(source, at)
++		if at == len(source) {
++			break
++		}
++		current := source[at]
++		switch {
++		case current == '\'' || current == '"' || current == '`':
++			at = skipTypeScriptLiteral(source, at, current)
++		case current == '/' && strings.IndexByte("(,=:[!&|?{;+-*%<>~^", previous) >= 0:
++			at = skipTypeScriptLiteral(source, at, current)
++		case strings.HasPrefix(source[at:], "=>"):
++			// An arrow's `>` closes no type argument list.
++			at += 2
++			current = '>'
++		default:
++			at++
++			switch current {
++			case opening:
++				depth++
++			case closing:
++				depth--
++				if depth == 0 {
++					return at
++				}
++			}
++		}
++		previous = current
++	}
++	return len(source)
++}
++
++// skipTypeScriptLiteral returns the offset past the string or regular expression that end opens at at.
++// A backslash escapes the next byte, and a `/` inside a regular expression's character class does not close it.
++func skipTypeScriptLiteral(source string, at int, end byte) int {
++	inClass := false
++	for at++; at < len(source); at++ {
++		switch current := source[at]; {
++		case current == '\\':
++			at++
++		case end == '/' && current == '[':
++			inClass = true
++		case end == '/' && current == ']':
++			inClass = false
++		case current == end && !inClass:
++			return at + 1
++		}
++	}
++	return len(source)
++}
+diff --git a/internal/planparser/doc.go b/internal/planparser/doc.go
+index 5df85aa39..e7ac2803b 100644
+--- a/internal/planparser/doc.go
++++ b/internal/planparser/doc.go
+@@ -122,7 +122,7 @@
+ // The row's plan kind picks the code a plan runs beside the shared glyph checks.
+ // That code sits in this package's registry of plan kinds.
+ //
+-// Under csharp and python, ParseRef returns a ref the plan's alphabet accepts as that alphabet's glyph.
++// Under csharp, python and typescript, ParseRef returns a ref the plan's alphabet accepts as that alphabet's glyph.
+ // It returns a ref only the Go alphabet accepts only when it is a self glyph.
+ // It returns any other ref as the plan alphabet's parse error.
+ // A slash-free self glyph such as `Glyphchain.Sharp#` reads as a namespace under csharp and as a module under python.
+@@ -135,8 +135,10 @@
+ // Plan.ResignsMembers is true under a row of the csharp plan kind, whose re-signed members get minted glyphs.
+ // Plan.ParseMintedID parses such a minted id in the alphabet the plan's kind mints it in.
+ // A plan of the python kind runs no check of its own; its kind seeds a Python test scoper from its cards.
+-// A plan of the none kind runs no glyph check;
+-// its cards seed a test scoper through the seeder of the hub row's plan kind, or by path on a hub whose kind is none too.
++// A plan of the none kind runs no check of its own, and no glyph check under a row with no glyph alphabet;
++// its cards seed a test scoper through the seeder of the hub row's plan kind.
++// A hub whose kind is none too has them seed it by path.
++// There a glyph or `plan:` handle seeds the file its unit names, when that is a source file of the hub's row.
+ //
+ // plan-language-mismatch refuses a plan whose Targets name only files of another row with a glyph alphabet;
+ // a member glyph, a `plan:` handle or an extensionless self glyph lifts the refusal.
+diff --git a/internal/planparser/seed_test.go b/internal/planparser/seed_test.go
+index 85a4d60af..1d28a3982 100644
+--- a/internal/planparser/seed_test.go
++++ b/internal/planparser/seed_test.go
+@@ -151,9 +151,15 @@ func TestCardSeeds(t *testing.T) {
+ 			},
+ 		},
+ 		{
+-			name: "ATypeScriptPlanSeedsByPathOnATypeScriptHub", hub: "typescript", language: "typescript",
+-			cards: edit("src/lib/math.ts"),
+-			want:  []planparser.Seed{{Ref: "src/lib/math.ts", File: "src/lib/math.ts"}},
++			name: "ATypeScriptPlanSeedsTheFileOfAPathOrAGlyphOnATypeScriptHub", hub: "typescript", language: "typescript",
++			cards: edit("src/lib/math.ts", "src/lib/math.ts#Calculator.add", "src/view.tsx#", "plan:src/lib/math.ts#draft", "src/lib#"),
++			want: []planparser.Seed{
++				{Ref: "src/lib/math.ts", File: "src/lib/math.ts"},
++				{Ref: "src/lib/math.ts#Calculator.add", File: "src/lib/math.ts"},
++				{Ref: "src/view.tsx#", File: "src/view.tsx"},
++				{Ref: "plan:src/lib/math.ts#draft", File: "src/lib/math.ts"},
++				{Ref: "src/lib#"},
++			},
+ 		},
+ 	}
+ 	for _, tt := range tests {
