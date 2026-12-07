@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T12:12:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T12:17:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## overrun-chase-live-gate
@@ -876,7 +876,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 13:09 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 13:09 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 13:09 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F5: accept the gap; class, parametrized-id and other-module matching in junitNamesTest stay without a recorded JUnit file, since no run agent can run pytest to record one. Round 1's fixer already answered BLOCKING F1, F2, F3 and F4 in commits 74bdbcb83..1473fa2bd; the judge's verdict was CONTINUE, so round 2 re-reviews them.
-- 12-06 12:14 run-start by ly:DOBBY: started the run's first pass
 
 ## test-time-remeasure
 
@@ -907,11 +906,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E3 area-switch-ease-ruling-4ae4b2
 
 - 12-06 12:20 board-write by ly:orch: removed E3 area-switch-ease-ruling-4ae4b2
-
-## area-switch-ease
-
-- 12-06 12:14 landing by ly:DOBBY: area-switch-ease: landed as 9967557709e3
-- 12-06 12:14 board-write by operator: removed T2 area-switch-ease
 
 ## Events with no entry
 
