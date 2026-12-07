@@ -1,6 +1,6 @@
 # The npm-lock dependency kind, hub and farm side, with the run-preparation seam
 
-`npm-lock-dependency-kind` · Task · feature, farm, gate, pattern · running · Code-Burler-Fix
+`npm-lock-dependency-kind` · Task · feature, farm, gate, pattern · running · Code-Bouncer
 
 Decision record: [Sketch](decision-npm-lock-dependency-kind.md)
 
