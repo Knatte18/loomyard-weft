@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T09:55:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T09:59:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## paused-run-commits-unpushed
@@ -879,12 +879,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 10:08 landing by ly:DOBBY: heddle-shipped-tighten: landed as 097c6409c9e3
 
-## cancelled-pair-holds-run-place
-
-- 12-06 09:55 landing by ly:DOBBY: cancelled-pair-holds-run-place: landed as abf85362cff2
-
 ## Events with no entry
 
+- 12-07 09:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-07 09:52 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 09:49 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 09:29 board-write by operator: changed T8 farm-dotnet-clr-crash: depends_on; removed T3 gatecli-speed-rest
