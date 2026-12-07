@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T10:40:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T10:59:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## paused-run-commits-unpushed
@@ -854,7 +854,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 11:23 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 11:23 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: option (a). The board entry exempts lym config area from the guard so the switch can be flipped while the hub is stopped; that decision reaches the switch flip only, not host-side git in the agent-written Bolt checkout, which the guard exists to close. The fixer narrows the host-shell exemption to a plain --set enabled=true|false (no --layer, --unset, --print, --resolved, editor or reconcile), writes the area module's board file without following links under the hub and runs no git commit or push from outside the area, leaving the commit to the next board sync, and refuses every other form of lym config area from a host shell over an area hub.
 - 12-06 11:01 settle by ly:orch: decision add: beam start from a host shell runs inside the area through a supervisor verb, because One verb starts a hub with or without an area only if the host shell shows the same outcome either way; the smaller form leaves the result in a log and the orch pane, which an operator at a host shell does not see.
-- 12-06 10:54 run-start by ly:DOBBY: started the run's first pass
 
 ## go-kind-literal-reach
 
@@ -867,7 +866,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 11:19 settle by ly:orch: resume
 - 12-06 11:18 settle by ly:orch: circling accept: Code-Bouncer round 1
 - 12-06 11:18 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 10:49 run-start by ly:DOBBY: started the run's first pass
 
 ## area-session-fol-ruling-36c58f
 
@@ -879,7 +877,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 11:12 landing by ly:DOBBY: farm-nonroot-start-probe: landed as 9a08616735e1
 - 12-06 11:11 board-write by operator: removed T3 farm-nonroot-start-probe
-- 12-06 10:48 settle by ly:orch: decision add: No test seam, because septim is offline, so its facts cannot be read now; the entry's guessed cause does not hold, and the real cause needs the lost first error.
 
 ## T21 python-plan-glyphs
 
@@ -915,18 +912,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 11:03 landing by ly:DOBBY: language-literal-sweep: landed as 32eb35a4b91f
 
-## area-relay-daemon-start
-
-- 12-06 10:54 landing by ly:DOBBY: area-relay-daemon-start: landed as fcdb040cce34
-- 12-06 10:54 board-write by operator: removed T8 area-relay-daemon-start
-
-## orch-role-cut-further
-
-- 12-06 10:49 landing by ly:DOBBY: orch-role-cut-further: landed as 114439078ed7
-- 12-06 10:49 board-write by operator: removed T16 orch-role-cut-further
-
 ## Events with no entry
 
+- 12-07 10:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-07 10:40 board-write by operator: changed T12 sync-never-stops: depends_on; removed T4 paused-run-commits-unpushed
 - 12-07 10:32 settle by ly:triage: the triage agent settled its line: tasks made: `codex-web-hook-probe` (`codex-web-hook-probe`); notes skipped: `area-trial-lyt`; notes waiting: none; notes gone: none, because R1 codex-web-hook-probe was due and alone in its codex/claude group, so it became one light darn task. R2 area-trial-lyt is an orch-driven, step-by-step trial on lyt that needs the operator, so it got triage_skip.
 - 12-07 10:31 board-write by operator: changed T6 autonomy-answerer: depends_on; changed T13 bundled-fixes-project-key: depends_on; removed T5 autonomy-executors

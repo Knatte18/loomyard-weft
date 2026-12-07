@@ -2718,3 +2718,4 @@
 {"time":"2026-12-07T10:39:49.910704142Z","id":"5a37332d0f0b1950","machine":"neve","actor":"ly:DOBBY","slug":"python-rename-tool-runnable","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-07T10:40:24.777905833Z","id":"3ba66551573c4ab0","machine":"neve","actor":"operator","kind":"board-write","what":"changed T12 sync-never-stops: depends_on; removed T4 paused-run-commits-unpushed","why":""}
 {"time":"2026-12-07T10:40:27.330283994Z","id":"04f534d63d9986e7","machine":"neve","actor":"ly:DOBBY","slug":"paused-run-commits-unpushed","kind":"landing","what":"paused-run-commits-unpushed: landed as 3da2d33cb3b8","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-07T10:59:37.858451487Z","id":"3400dac6e9762691","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
