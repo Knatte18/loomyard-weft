@@ -1,0 +1,16 @@
+{
+  "slug": "ts-remeasure",
+  "handle": "T3",
+  "title": "Measure the test-speed gains again, before and after side by side",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "239b08d26b0c914593db8ff7169e995624072353",
+  "landing_time": "2026-12-07T07:56:47Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
