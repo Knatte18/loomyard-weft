@@ -28,6 +28,12 @@ Operator decision (2026-12-07): this machine is never quiet, so measure under th
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-07): No further split; report the work-bound finding
+
+Decision: Make no further split and skip the second batch of 6 calls. Commit the report: after the cut no serial flow exceeds 15 s, the package wall is bound by total test work over the parallel slots, and the next cut is less fixture work per flow (fewer pair and hub setups), not more splits.
+
+Rationale: The 6 calls show no serial chain over 15 s; splitting the queued-Finalize flows adds hub copies and more total work, and with no new commit a second batch measures nothing new.
+
 ## Constraints
 
 ## Auto-mode assumptions
