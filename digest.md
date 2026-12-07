@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T08:00:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T08:00:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-remeasure
+
+- 12-07 08:00 landing by ly:DOBBY: ts-remeasure: landed as 239b08d26b0c
+- 12-07 07:23 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 07:23 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6404 to ly:ts-remeasure:darn, because the orch answered the forward of the question
+- 12-07 07:23 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 07:21 run-start by ly:DOBBY: started the run's first pass
+- 12-06 19:44 board-write by ly:orch: changed T3 ts-remeasure: depends_on
+- 12-06 18:27 board-write by ly:orch: changed T3 ts-remeasure: depends_on
+- 12-06 15:23 board-write by ly:orch: changed T3 ts-remeasure: released, status draft → none
+- 12-06 15:23 board-write by ly:orch: changed T3 ts-remeasure: depends_on
+- 12-06 15:23 board-write by ly:orch: created T3 ts-remeasure (task)
 
 ## T2 py-planglyph-methods
 
@@ -51,18 +64,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E2 farm-pair-per-host
 
 - 12-07 07:41 board-write by ly:orch: created E2 farm-pair-per-host (note)
-
-## ts-remeasure
-
-- 12-07 07:23 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 07:23 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6404 to ly:ts-remeasure:darn, because the orch answered the forward of the question
-- 12-07 07:23 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 07:21 run-start by ly:DOBBY: started the run's first pass
-- 12-06 19:44 board-write by ly:orch: changed T3 ts-remeasure: depends_on
-- 12-06 18:27 board-write by ly:orch: changed T3 ts-remeasure: depends_on
-- 12-06 15:23 board-write by ly:orch: changed T3 ts-remeasure: released, status draft → none
-- 12-06 15:23 board-write by ly:orch: changed T3 ts-remeasure: depends_on
-- 12-06 15:23 board-write by ly:orch: created T3 ts-remeasure (task)
 
 ## ts-gatecli-farm
 
