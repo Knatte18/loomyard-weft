@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "60ceb7e7f13966343623680ca967cb54fbbe7e03",
+  "added_decisions": [
+    {
+      "title": "No further split; report the work-bound finding",
+      "digest": "75f0cfe1d465a86202da7d299c5916e48f8196b6b751528c9a7752827e5fa431"
+    }
+  ]
+}
