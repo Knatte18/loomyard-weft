@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T11:27:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T11:28:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T11 trial-profile-sonnet-driver
 
+- 12-07 11:28 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: body, profile solid → light, title
 - 12-07 11:27 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: body, title
 - 12-07 11:27 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: released, status draft → none
 - 12-07 11:27 board-write by ly:orch: created T11 trial-profile-sonnet-driver (task)
