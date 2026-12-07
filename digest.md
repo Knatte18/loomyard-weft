@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T18:37:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T18:37:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 farm-uv-go-tiers
+
+- 12-07 18:37 board-write by ly:orch: changed T4 farm-uv-go-tiers: body
+- 12-07 18:27 board-write by ly:orch: changed T4 farm-uv-go-tiers: body, issues, title; merged B3 farm-gate-capability-skips into farm-uv-go-tiers, because Full autonomy: issue #420 is the same farm-skip handling in placeRun as T4, which has not started
+- 12-07 17:31 board-write by ly:orch: changed T4 farm-uv-go-tiers: released, status draft → none, because Full autonomy release: it keeps Neve overloaded; no operator hold
+- 12-07 17:31 board-write by ly:orch: created T4 farm-uv-go-tiers (task), because Full autonomy: gate bug doubling every tier1/tier2 run onto Neve
 
 ## R3 reed-bar-load-after
 
@@ -40,12 +47,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 18:28 board-write by ly:orch: changed T2 gate-budget-host-load: body, because Issue #420 part moved to farm-uv-go-tiers, which covers the same farm-skip handling
 - 12-07 18:27 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-07 18:27 board-write by ly:triage: changed T2 gate-budget-host-load: body, handle B1 → T2, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E2 redfirst-dotnet-followup-6eba2d into gate-budget-host-load, because Triage: notes B1 gate-budget-host-load, B3 farm-gate-capability-skips and E2 redfirst-dotnet-followup-6eba2d all touch lym gate test (internal/gatecli), so they form one package group of three, which becomes one darn task.
-
-## T4 farm-uv-go-tiers
-
-- 12-07 18:27 board-write by ly:orch: changed T4 farm-uv-go-tiers: body, issues, title; merged B3 farm-gate-capability-skips into farm-uv-go-tiers, because Full autonomy: issue #420 is the same farm-skip handling in placeRun as T4, which has not started
-- 12-07 17:31 board-write by ly:orch: changed T4 farm-uv-go-tiers: released, status draft → none, because Full autonomy release: it keeps Neve overloaded; no operator hold
-- 12-07 17:31 board-write by ly:orch: created T4 farm-uv-go-tiers (task), because Full autonomy: gate bug doubling every tier1/tier2 run onto Neve
 
 ## proc-cgroup-reads
 
