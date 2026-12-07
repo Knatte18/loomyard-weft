@@ -1,0 +1,16 @@
+verdict: resume
+reason: |-
+  The round-1 escalation (cause decision) holds one decision finding, F1: four npm and vitest facts are unobserved, and the reviewer asks for Choice A (install Node now and observe them) or Choice B (leave them unpinned until the D11, D13 and D14 tests run, with the record stating a fallback for each).
+  The record and the board entry already settle this as Choice B.
+  The record defers these observations to its acceptance tests (Constraints), and its Open risks leave Node's install on this machine to the parent before the Weave row.
+  The board entry runs this as a motif now and calls TypeScript not urgent.
+  Choice A also needs a machine-wide Node install that no run agent can make.
+  I recorded Choice B as an arbiter decision, naming each fact's fallback: a farm run kept local with a named cause, sending the foreign-platform tarballs too, or D10's existing unjudged bound.
+  Each fallback stays within the task's goal and the record's existing bound patterns.
+  An accept is held at full autonomy while F1 is an open BLOCKING ledger entry, and the fixer still has to write the fallbacks into the record.
+  Round 1 is below the hard cap, so I continued the segment.
+verbs:
+  - |-
+    lym loom decision add typescript-support --by arbiter --title "F1: the four npm and vitest facts stay unpinned until the D11, D13 and D14 tests run" --decision "…" --rationale "…"
+  - |-
+    lym loom circling continue typescript-support --why "F1 settled by the arbiter's recorded decision (Choice B: facts stay unpinned until the D11, D13 and D14 tests run, the record states each fallback); round 1 is below the hard cap and its fixer must write those fallbacks into the record"
