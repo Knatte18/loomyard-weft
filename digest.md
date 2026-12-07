@@ -1,20 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T08:25:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T08:25:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T8 farm-dotnet-clr-crash
-
-- 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: profile none → light
-- 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: depends_on, handle B1 → T8, kind note → task, status none → draft
 
 ## T7 tmux-control-mode-probe
 
+- 12-07 08:25 board-write by ly:orch: changed T7 tmux-control-mode-probe: released, status draft → none
 - 12-07 08:24 board-write by ly:orch: changed T7 tmux-control-mode-probe: profile none → research
 - 12-07 08:24 board-write by ly:orch: changed T7 tmux-control-mode-probe: handle R3 → T7, kind note → task, status none → draft
 - 12-07 08:24 board-write by ly:orch: changed R3 tmux-control-mode-probe: body
 - 12-06 16:00 board-write by ly:orch: changed R3 tmux-control-mode-probe: body
 - 12-06 15:58 board-write by ly:orch: created R3 tmux-control-mode-probe (note)
+
+## T8 farm-dotnet-clr-crash
+
+- 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: profile none → light
+- 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: depends_on, handle B1 → T8, kind note → task, status none → draft
 
 ## gatecli-speed-rest
 
