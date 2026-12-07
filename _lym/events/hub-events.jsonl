@@ -3086,3 +3086,4 @@
 {"time":"2026-12-07T17:40:30.534638416Z","id":"f91971c7ac428105","machine":"neve","actor":"operator","kind":"board-write","what":"changed R2 area-trial-lyt: depends_on; changed T11 area-claude-state-home: depends_on; removed T2 area-shell-bashrc","why":""}
 {"time":"2026-12-07T17:40:49.071325327Z","id":"98c42fbf9230cc66","machine":"neve","actor":"ly:DOBBY","slug":"area-shell-bashrc","kind":"landing","what":"area-shell-bashrc: landed as 9a1d2a46c7a8","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-07T17:42:46.356452519Z","id":"183418da1ef37483","machine":"neve","actor":"ly:orch","handle":"E3","slug":"area-to-tenter","kind":"board-write","what":"changed E3 area-to-tenter: body","why":"tenter froze loomyard at 9a1d2a46c7a8"}
+{"time":"2026-12-07T17:49:57.496248359Z","id":"a3e2022d38fa91c7","machine":"neve","actor":"ly:DOBBY","slug":"autonomy-mail-noise","kind":"run-start","what":"started the run's first pass","why":""}

@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T17:42:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T17:49:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-mail-noise
+
+- 12-07 17:49 run-start by ly:DOBBY: started the run's first pass
+- 12-07 16:19 board-write by ly:orch: changed T13 autonomy-mail-noise: body, title; merged E1 quiet-notice-before-nudge into autonomy-mail-noise
+- 12-07 16:10 board-write by ly:orch: changed T13 autonomy-mail-noise: title
+- 12-07 16:10 board-write by ly:orch: changed T13 autonomy-mail-noise: released, status draft → none
+- 12-07 16:10 board-write by ly:orch: changed T13 autonomy-mail-noise: depends_on
+- 12-07 16:10 board-write by ly:orch: created T13 autonomy-mail-noise (task)
 
 ## E3 area-to-tenter
 
@@ -200,14 +209,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 15:57 board-write by ly:orch: changed T5 import-closure-n-followup-2745ef: profile none → light
 - 12-07 15:57 board-write by ly:orch: changed T5 import-closure-n-followup-2745ef: handle E1 → T5, kind note → task, status none → draft
 - 12-07 15:40 board-write by operator: created E1 import-closure-n-followup-2745ef (note)
-
-## T13 autonomy-mail-noise
-
-- 12-07 16:19 board-write by ly:orch: changed T13 autonomy-mail-noise: body, title; merged E1 quiet-notice-before-nudge into autonomy-mail-noise
-- 12-07 16:10 board-write by ly:orch: changed T13 autonomy-mail-noise: title
-- 12-07 16:10 board-write by ly:orch: changed T13 autonomy-mail-noise: released, status draft → none
-- 12-07 16:10 board-write by ly:orch: changed T13 autonomy-mail-noise: depends_on
-- 12-07 16:10 board-write by ly:orch: created T13 autonomy-mail-noise (task)
 
 ## area-claude-login-print
 
@@ -755,7 +756,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 18:15 landing by ly:DOBBY: overview-weave-batches: landed as 33a4c0623bd9
 - 12-06 18:15 board-write by operator: removed T2 overview-weave-batches
-- 12-06 17:43 settle by ly:orch: decision add: Webster runs get the same overview, because Operator, 2026-12-06, in chat.
 
 ## autonomy-core
 
