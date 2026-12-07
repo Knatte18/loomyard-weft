@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Cause decision at round 1, below the hard cap; the one decision finding is F1, whether the diff may loosen the PATTERN-cwd-resolution background so that `lym loom fmt`, a verb that writes files, calls `ResolveWithin`.\nThe board entry names two routes and its first is to let `lym loom fmt` and `lym loom lint-comments` resolve the code worktree from a weft anchor; that route needs fmt as a `ResolveWithin` caller, so the loosening is the route's own consequence, not a scope change.\nThe new text stays narrow: fmt rewrites only files its caller names whose resolved path lies strictly inside the worktree, which the review's focus checks confirmed.\nThe scope is closed, so the call is a ruling to keep the change in the diff (option a), recorded under rulings.\nThe ruling leaves no fixer work. F2 to F5 were fixed in round 1 (commits 78abdb305, 55ce9b758, 94a1f4c37) with a red check for each test and a green internal/loomcli tier 1 run.\nThe round holds no BLOCKING finding, the live gate is not red and every input read, so I accepted the round; the accept verb answered ok.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept weft-anchor-verb-dirs --why \"Arbiter ruling F1: keep the loosened PATTERN-cwd-resolution background (option a); the board entry's first route has fmt and lint-comments resolve the code checkout from a weft anchor, which needs fmt as a ResolveWithin caller, and the new text bounds it to rewriting only caller-named files inside the worktree. Rulings leave no fixer work; F2-F5 fixed in round 1 with a green tier-1 run; no BLOCKING finding, live gate not red.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/weft-anchor-verb-dirs/_lym/shed/weft-anchor-verb-dirs/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/weft-anchor-verb-dirs/_lym/shed/weft-anchor-verb-dirs/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step weft-anchor-verb-dirs --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Keep option (a). The loosened PATTERN-cwd-resolution background, the ResolveWithin doc comment and the two docs stand as written, because the board entry's first route (fmt and lint-comments resolve the code worktree from a weft anchor) needs fmt as a ResolveWithin caller, and the new text limits it to rewriting only files its caller names inside the worktree."
+    }
+  ]
+}

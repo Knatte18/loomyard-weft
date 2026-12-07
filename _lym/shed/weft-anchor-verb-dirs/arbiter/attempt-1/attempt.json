@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-07T10:41:03.570417887+01:00",
+  "deadline": "2026-12-07T11:11:03.570417887+01:00",
+  "strand_guid": "382afdf3d6cdc49372eb871d883ba51f",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/weft-anchor-verb-dirs/_lym/shed/weft-anchor-verb-dirs/drive-reports/drive-envelope-20261207-104103-24e2.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/weft-anchor-verb-dirs/_lym/shed/weft-anchor-verb-dirs/drive-reports/drive-report-20261207-104103-3b37.md",
+  "snapshot": {
+    "head": "94a1f4c3758bb2eb0cc95eb8e51d667295595691",
+    "branch": "weft-anchor-verb-dirs",
+    "dirty": {}
+  }
+}
