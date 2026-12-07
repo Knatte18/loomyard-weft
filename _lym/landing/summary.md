@@ -1,46 +1,41 @@
-# Push a paused run's commits, say why a push stays owed, refuse amends
+# Push a paused run's commits and say why a push stays owed
 
-A run's background pusher used to stop at any live pause of its run and stay stopped until the resume.
-A run paused overnight kept committing, its commits never reached origin, and nothing but the status bar's sync minutes showed it.
-The hub's push summary did post after its threshold, but it said "lym retries by itself" for a branch no pusher was trying, and gave no reason.
-The pause itself came from the pusher's own pre-push check: the session had amended a commit it had already pushed, so the branch diverged from origin.
+A paused run could keep committing while its pusher stayed down, so the commits never reached origin.
+The owed-push summary gave a reason only for a refused push or a gone worktree,
+and `lym loom pusher --push-now` exited without a word.
+A pause of a run stops its agents, not the safety copy of its work.
 
-## What changes
-
-- **A pause of a run no longer stops its push.** A pair's pusher yields only to a hub pause or a Bolt hold of its run (`runpusher.readPause`).
-  Its pre-push check now runs under a pause of the run too (`loomcli.newPusherPrePushCheck`), so a diverged or origin-ended branch still stops the push.
-  A stop of that check is written to the push ledger as a check stop; while a pause of the run stands, that stop holds the next start, until the resume.
-  A check stop on a run that a pause already covers pauses nothing again.
-- **The pusher says why it leaves a push unpushed.** `runpusher.Run` now returns the reason, and logs it.
-  It also writes that reason, or the failure that ended it, into the owed target's ledger entry (`Declined`, `CheckStop`).
-  Each attempt records its failure (`LastFailure`), cleared by a landed push.
-  The start writes a refused push, a hand-over mark or a holding pause the same way, logging only when the reason changes.
-  `lym loom pusher` prints the reason in a `declined` field, so a `--push-now` that exits at once, as at a held lock, says why.
-- **The push summary names since when and why.** Each owed line gives the time the push became owed and its minutes,
-  then why its pusher does not push it: a refused push with its way forward, a gone worktree, the ledger's reason, the last failure, or no attempt yet.
-  It says "lym retries by itself" only when every owed branch is retried; otherwise it says the other branches need the step their reason names.
-- **`git commit --amend` is refused in every run session.** A new shell-guard row, `amend`, denies it with a new commit as the way forward.
-  A static row cannot tell a pushed commit from an unpushed one, so every amend is refused.
-  The heredoc patterns move from `internal/shellguard/rows.go` to `heredoc.go` to keep that file under its line ratchet, now 1003.
+- **A paused run is still pushed.**
+  A pair's pusher now yields only to a hub pause or a Bolt hold of its run.
+- **A declined push says why.**
+  The pusher logs the reason and prints it in a `declined` field; a stop of the pre-push check is printed as an error.
+  The pusher and its start write the reason into the target's push-ledger entry, and each failed attempt records its failure.
+- **The owed-push summary explains each branch.**
+  This summary is the notice sent to the orchestrator once pushes have been owed past a threshold.
+  Each owed line gives when the push became owed, how long ago, and the recorded reason or last failure, if any.
+  A branch that diverged, and so paused its run, is listed with the check's reason.
+  The closing sentence says retries are automatic only when every owed branch is retried.
+- **`git commit --amend` is refused in every session the shell guard covers.**
+  A writer amended an already pushed commit, the branch diverged from origin, and the pusher paused the run.
 
 ## Design decisions
 
-- A pause is meant to stop agents, not the copy of their work on origin, so the push goes on.
-  The one pause that keeps holding the push is one following a stop of the pre-push check, since that check found the push unsafe.
-  The other way, keeping "a pause stops pushes" and refusing commits in a paused worktree, would need a git hook calling lym on every commit; it was not taken.
-- A hub pause and a Bolt hold still hold a pair's push, as the board's pusher already yields to a hub pause.
-- The check-stop reason is kept in the ledger over a later, plainer reason, such as a hub pause, so the summary keeps naming the underlying cause.
-
-## Tests
-
-- `runpusher`: `TestReadPause_HoldsThePushOnlyOnAHubPauseOrABoltHold` pins that a pause of the run alone holds no push.
-  `TestStart` gains rows for a run pause, a check stop under a pause and after the resume, and each recorded reason.
-  `TestRun` checks the returned reason and the ledger entry for each stop, and that a serving pusher clears an earlier check stop.
-- `loomcli`: the pusher verb's held-lock output, and that the pusher's check runs on a paused pair while the commit's check skips it.
-- `dobbyengine`: the summary's owed-since times, reasons and closing sentence.
-- `shellguard` and `claudeengine`: denied and allowed `amend` payloads, the installed hook entry and the regenerated settings golden.
+- The pusher's pre-push check now runs under a pause of the run too, so a diverged or origin-ended branch still stops the push.
+  The check at the other commits and pushes is still skipped under a pause.
+- A stop of that check on an already paused run adds no second pause, and its notice says "already paused".
+- A stop of the check is stored as `check_stop` in the ledger.
+  While a pause of the run stands, it holds the next pusher start until the resume, so a diverged branch is not retried.
+- The amend deny refuses every amend, since a static pattern cannot tell a pushed commit from an unpushed one.
+  It has no config key.
+  It is a guardrail only: a script file, a git alias, `eval` or a flag spelled through a variable gets past it.
+  It also falsely denies `--amend` as the unquoted value of another flag.
+- The push ledger gains the `declined`, `check_stop` and `last_failure` fields.
+- The summary's threshold and its one notice per owed period are unchanged.
+  A branch whose reason changes after that notice is not announced again by the summary.
 
 ## Merge danger
 
-**Door:** two-way
-**Blast radius:** pusher
+**Door:** one-way
+**Blast radius:** hub
+
+The door is one-way because commits of paused runs are now pushed to origin, and a revert does not take them back.
