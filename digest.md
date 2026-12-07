@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T09:54:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T09:55:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## paused-run-commits-unpushed
 
+- 12-07 09:55 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6504 to ly:paused-run-commits-unpushed:darn, because the orch answered the forward of the question
 - 12-07 09:54 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-07 09:52 settle by ly:orch: decision add: The pause cause was a diverged branch, because The body blamed an external pause; the creel journal and the pusher trace show the pusher paused the run on divergence.
 - 12-07 09:46 run-start by ly:DOBBY: started the run's first pass
@@ -882,10 +883,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 09:55 landing by ly:DOBBY: cancelled-pair-holds-run-place: landed as abf85362cff2
 
-## stale-5h-reading-caps-account
-
-- 12-06 09:54 landing by ly:DOBBY: stale-5h-reading-caps-account: landed as 8f473cdbc11d
-
 ## Events with no entry
 
 - 12-07 09:52 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
@@ -957,5 +954,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 10:26 board-write by operator: changed T10 area-web-hook-log: depends_on; changed T11 area-contract-show: depends_on; changed T2 area-switch-ease: depends_on; changed T6 area-session-fol-ruling-36c58f: depends_on; removed T5 area-session-folders
 - 12-06 10:08 board-write by operator: changed T12 heddle-md-entry-once: depends_on; removed T7 heddle-shipped-tighten
 - 12-06 10:04 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `area-session-daemon-domain`, `stale-5h-reading-ruling-8d2b15`; notes gone: none, because Each note is alone in its group (E2 touches session and daemon start-up, E3 the account fallback cap) and neither is marked due, so both wait for a later line; no write was made.
-- 12-06 09:54 board-write by operator: removed T3 stale-5h-reading-caps-account; removed T4 cancelled-pair-holds-run-place
 
