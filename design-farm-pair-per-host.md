@@ -1,6 +1,6 @@
 # Pair the gate farm once per host machine, not per hub
 
-`farm-pair-per-host` · Task · enhancement, farm, gate · draft
+`farm-pair-per-host` · Task · enhancement, farm, gate
 
 ## What was seen
 
