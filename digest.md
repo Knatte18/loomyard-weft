@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T08:43:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T08:43:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 area-outside-needs-survey
+
+- 12-07 08:43 board-write by ly:orch: created T10 area-outside-needs-survey (task)
 
 ## loomcli-tier1-speed
 
