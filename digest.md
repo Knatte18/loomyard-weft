@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T13:32:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T13:33:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 agent-rc-on
+
+- 12-07 13:33 board-write by ly:orch: changed T4 agent-rc-on: handle B1 → T4, kind note → task, status none → draft
+- 12-07 12:30 board-write by ly:orch: created B1 agent-rc-on (note)
 
 ## P3 test-speed
 
@@ -122,10 +127,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 11:15 run-start by ly:DOBBY: started the run's first pass
 - 12-07 10:09 board-write by ly:orch: changed T12 sync-never-stops: released, status draft → none
 - 12-07 10:09 board-write by ly:orch: created T12 sync-never-stops (task)
-
-## B1 agent-rc-on
-
-- 12-07 12:30 board-write by ly:orch: created B1 agent-rc-on (note)
 
 ## overrun-chase-live-gate
 
