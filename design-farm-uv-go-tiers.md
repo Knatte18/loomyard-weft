@@ -1,6 +1,6 @@
 # Stop farm tiers rerunning in full locally when a test is skipped for a missing tool or capability
 
-`farm-uv-go-tiers` · Task · bug, gate · halted · Code-Bouncer
+`farm-uv-go-tiers` · Task · bug, gate · running · Code-Bouncer
 
 ## What was seen (2026-12-07)
 
