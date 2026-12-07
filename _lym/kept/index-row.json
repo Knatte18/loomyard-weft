@@ -1,0 +1,16 @@
+{
+  "slug": "shellguard-interpreter-edit",
+  "handle": "T3",
+  "title": "Shell guard lets a Python heredoc script edit source files",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "70df838fef316ffc6f87bf47820ad9ece373f6e8",
+  "landing_time": "2026-12-07T20:33:29Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
