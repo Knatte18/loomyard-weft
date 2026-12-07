@@ -1,6 +1,6 @@
 # The autonomy module and the dobby stop spending the orch and piecers on stops with nothing to settle
 
-`autonomy-mail-noise` · Task · bug, dobby · starting · Worktree-Create
+`autonomy-mail-noise` · Task · bug, dobby · starting · Open-IDE
 
 Depends on: [`nudge-reply-read-by-lym`](design-nudge-reply-read-by-lym.md)
 
