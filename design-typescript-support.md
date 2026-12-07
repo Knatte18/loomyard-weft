@@ -1,6 +1,6 @@
 # TypeScript support in lym through the language table
 
-`typescript-support` · Task · feature, gate, farm, quarry · starting · Worktree-Create
+`typescript-support` · Task · feature, gate, farm, quarry · running · Discussion-Write
 
 ## Seen (operator, 2026-12-06)
 
