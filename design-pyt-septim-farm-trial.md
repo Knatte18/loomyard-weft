@@ -1,6 +1,6 @@
 # Trial a Python hub gate run on the septim farm
 
-`pyt-septim-farm-trial` · Task · research, farm, gate · running · Code-Bouncer
+`pyt-septim-farm-trial` · Task · research, farm, gate · running · Describe
 
 ## What was seen (2026-12-07)
 
