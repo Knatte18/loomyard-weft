@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "304e83c2535b9c4c5b128340a57f324e",
+    "sessionId": "a6ee4502-c9f1-48e0-8b44-25e48fb72073",
+    "engine": "claude",
+    "spawnedAt": "2026-12-07T11:30:18Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/overrun-chase-live-gate/.lym/shuttle/6e36a2dd7d36cbe3e14c9ef1e61b9dbf",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/overrun-chase-live-gate/.lym/shuttle/6e36a2dd7d36cbe3e14c9ef1e61b9dbf/events.jsonl",
+    "eventsOffset": 2135,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/overrun-chase-live-gate/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/overrun-chase-live-gate/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-07T11:42:52Z",
+    "verdict": "passed"
+  }
+]
