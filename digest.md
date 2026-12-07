@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T08:58:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T08:58:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-outside-needs-survey
+
+- 12-07 08:58 run-start by ly:DOBBY: started the run's first pass
+- 12-07 08:44 board-write by ly:orch: changed T10 area-outside-needs-survey: released, status draft → none
+- 12-07 08:43 board-write by ly:orch: created T10 area-outside-needs-survey (task)
 
 ## loomcli-tier1-speed
 
@@ -48,11 +54,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 07:55 board-write by ly:orch: changed T4 py-module-scope-as-path: labels
 - 12-07 07:55 board-write by ly:orch: changed T4 py-module-scope-as-path: profile none → light
 - 12-07 07:55 board-write by ly:orch: changed T4 py-module-scope-as-path: depends_on, handle B5 → T4, kind note → task, status none → draft
-
-## T10 area-outside-needs-survey
-
-- 12-07 08:44 board-write by ly:orch: changed T10 area-outside-needs-survey: released, status draft → none
-- 12-07 08:43 board-write by ly:orch: created T10 area-outside-needs-survey (task)
 
 ## E1 loomcli-tier1-sp-followup-4f9a06
 

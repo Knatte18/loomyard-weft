@@ -2570,3 +2570,4 @@
 {"time":"2026-12-07T08:58:42.458506196Z","id":"fe57562c79f1702b","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 5 batched events to the orch: 036d3d57435b1799, ef7ac8e75993496a, 63483a20237054a8, 1b3af9983a6c362a, a3983c6a739ebdea","why":""}
 {"time":"2026-12-07T08:58:50.756009959Z","id":"44176954e9663c6e","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #413","why":""}
 {"time":"2026-12-07T08:58:52.46756609Z","id":"c5c9f9c72338c815","machine":"neve","actor":"ly:AUTONOMY","slug":"loomcli-tier1-speed","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-07T08:58:54.931053564Z","id":"644e4188064f22ac","machine":"neve","actor":"ly:DOBBY","slug":"area-outside-needs-survey","kind":"run-start","what":"started the run's first pass","why":""}
