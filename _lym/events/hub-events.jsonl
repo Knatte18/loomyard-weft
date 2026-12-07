@@ -2794,3 +2794,4 @@
 {"time":"2026-12-07T12:09:52.394162662Z","id":"b36839c5b5ff0cb1","machine":"neve","actor":"operator","handle":"T4","slug":"typescript-support","kind":"board-write","what":"removed T4 typescript-support","why":""}
 {"time":"2026-12-07T12:09:54.898730661Z","id":"9cfb7954ff77780b","machine":"neve","actor":"ly:DOBBY","slug":"typescript-support","kind":"landing","what":"typescript-support: landed, commit unknown","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-07T12:09:56.606159512Z","id":"4910c529eb90b264","machine":"neve","actor":"ly:DOBBY","slug":"autonomy-draft-release-orch","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-07T12:12:24.105782628Z","id":"e431f7c7f30b16a6","machine":"neve","actor":"ly:DOBBY","slug":"trial-profile-sonnet-driver","kind":"run-start","what":"started the run's first pass","why":""}
