@@ -1,8 +1,6 @@
 # Stop farm tiers rerunning in full locally when a test is skipped for a missing tool or capability
 
-`farm-uv-go-tiers` · Task · bug, gate · starting · Worktree-Create
-
-Depends on: [`farm-pair-venv-warning`](design-farm-pair-venv-warning.md)
+`farm-uv-go-tiers` · Task · bug, gate · running · Darn-Write
 
 ## What was seen (2026-12-07)
 

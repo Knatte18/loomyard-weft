@@ -177,7 +177,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `typescript-support`.\n\nTakes: lymdirs' per-kind dependency roots from counter-kind-registry; the typescript row and its run_settings from typescript-scope-row. Node 20 or later and npm on this machine for the recorded lock and the real-npm test (first Open risk). If a pinned npm fact proves false, the record's added F1 decision states the fallback: npm-lock's farm side keeps runs local with a cause naming the missing metadata, or D13 sends foreign-platform optional tarballs too.\nDelivers: D13 whole: npm-lock's hub side in farmlisten reading package-lock.json version 2 or 3 through its packages map at any node_modules/ depth, skipping the root, workspace, link and inBundle entries and entries whose os, cpu or libc exclude the farm, requiring an https resolved URL and a sha512 integrity, local causes for an absent or version 1 lock, a non-registry source, no sha512, and a 401 or 403 fetch; the farmwire function folding version and hex digest into Version; fetching into npm-lock's fetch directory with its sha512 check; recorded lock cuts named in a sources file. D14 whole: npm-lock's server side in farmserve laying each tarball at _cacache/content-v2/sha512/\u003chex 0-2\u003e/\u003chex 2-4\u003e/\u003crest\u003e, the content file as held marker for markUsed and trim, the run-preparation method on server dependency kinds creating \u003ctemp\u003e/npm-cache/_cacache with its content-v2 link and returning npm_config_cache, empty settings, the usageMarker marking; the kind declared in langtable and the typescript row's farm dependencies set to npm-lock. PATTERN-sole-parsers' background lists the package-lock.json parser.\nExports: npm-lock's hub and server kinds, called through farmlisten's hubDependencyKinds and farmserve's serverDependencyKinds registries in this part; the run-preparation method, called by farmserve's run setup in runsession.go in this part; the farmwire npm version fold, called by farmlisten's npm-lock fetch and farmserve's npm-lock layout in this part.\n\nThe part changes these packages:\n\n- internal/farmlisten (about 820 changed lines)\n- internal/farmwire (about 45 changed lines)\n- internal/langtable (about 35 changed lines)\n- internal/farmserve (about 870 changed lines)\n- internal/gatecli (about 30 changed lines)\n- pattern (about 5 changed lines)\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-07T12:09:42Z",
       "revised": "2026-12-07T15:57:35Z",
       "released": "2026-12-07T12:09:50Z",
@@ -268,29 +268,6 @@
       "profile": "light"
     },
     {
-      "id": 2517,
-      "handle": "T12",
-      "slug": "farm-pair-venv-warning",
-      "title": "Farm pair warns when a Python hub prime has no venv to read the toolchain from",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "gate",
-        "farm"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## What was seen (2026-12-07)\n\nPairing the Python hub `pyt` with the septim farm, `lym gate farm pair` succeeded while the hub's prime had no `.venv`.\nWithout it the listener reads no Python toolchain, so every tier run would have stayed on the local host with no word why.\npyt:orch found it only by reading `python-hub.md` and built the venv with `gate.build`'s own command.\n\n## Idea\n\n`lym gate farm pair`, and a gate call that keeps a tier local for the same reason,\nnames the missing toolchain source for a farm language and the command that makes it.\n",
-      "status": "done",
-      "created": "2026-12-07T15:55:31Z",
-      "revised": "2026-12-07T15:57:45Z",
-      "released": "2026-12-07T15:57:33Z",
-      "profile": "light",
-      "project": "python"
-    },
-    {
       "id": 2518,
       "handle": "T13",
       "slug": "autonomy-mail-noise",
@@ -329,7 +306,6 @@
         "npm-lock-dependency-kind",
         "typescript-red-first-docs",
         "quarry-typescript-alphabet",
-        "farm-pair-venv-warning",
         "farm-uv-go-tiers"
       ],
       "isolated": false,
@@ -392,13 +368,11 @@
       "issues": [
         420
       ],
-      "depends_on": [
-        "farm-pair-venv-warning"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## What was seen (2026-12-07)\n\nOn loomyard's own hub every tier1 and tier2 gate call that includes `internal/gatecli` ran twice:\nfirst on the septim farm, then in full on Neve.\nThe farm run skipped `TestFarmRunOfAPythonFixtureReadsTheJUnitFileTheFarmReturns` because `uv is not on PATH` there,\nand `placeRun` (`internal/gatecli/farmroute.go`) reruns the whole tier locally when a farm run skipped tests for a missing program.\nThe farm sends `uv` only with a Python hub's toolchain, so a Go hub's tiers never have it.\nWith several runs in flight this kept Neve at a load of 40 to 76 on 12 cores while septim stood idle.\n\nThe operator installed `uv` in septim's `/usr/local/bin` by hand as a stopgap (2026-12-07).\nThe same happened with `node` right after:\n`TestVitestJUnitContract` (internal/gatecli) and `TestNPMLockInstallsOfflineFromTheRunsOwnCache` (internal/farmserve)\nskipped on the farm for `node is not on PATH`, and each sent its whole tier back to Neve.\n\nIn a second case (issue #420), `lym gate test` on a farm host answered green while `TestArea` was skipped there,\nsince the host has Landlock ABI 3; only `--host local` showed the test failing.\nA gate on a host unable to run a test reported the same green as one that ran it.\n\n## Idea\n\n- The farm sends every program a tier's tests need, `uv` and `node` included, whatever the hub's language,\n  so a Go hub's tier finds them on septim without a hand install.\n- A farm run that skipped tests for a missing program or a missing host capability, such as a Landlock ABI,\n  reruns only those tests locally, never the whole tier, and the gate's answer names the tests it moved.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-07T17:31:30Z",
       "revised": "2026-12-07T18:37:28Z",
       "released": "2026-12-07T17:31:33Z",
@@ -446,7 +420,6 @@
         "npm-lock-dependency-kind",
         "typescript-red-first-docs",
         "quarry-typescript-alphabet",
-        "farm-pair-venv-warning",
         "test-dash-core-dumps",
         "farm-uv-go-tiers"
       ],
