@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T17:01:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T17:04:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## proc-cgroup-reads
+
+- 12-07 17:04 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F5 (decision, MEDIUM): the claim of fewer reads stands as structural; the change description already says no before/after counts were taken and that N scans per pass become at most one, and the survey's outcome lines state what the code does without a measured figure, so no fixer work is left. F1, the round's only BLOCKING finding, was confirmed fixed by the verifier; the live gate is green.
+- 12-07 16:23 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:57 board-write by ly:orch: changed T10 proc-cgroup-reads: released, status draft → none
+- 12-07 15:57 board-write by ly:orch: changed T10 proc-cgroup-reads: profile none → light
+- 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:57 board-write by ly:orch: changed T10 proc-cgroup-reads: handle B2 → T10, kind note → task, status none → draft
+- 12-07 15:46 board-write by ly:orch: created B2 proc-cgroup-reads (note)
 
 ## typescript-scope-row
 
@@ -91,15 +101,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 15:57 board-write by ly:orch: changed T5 import-closure-n-followup-2745ef: profile none → light
 - 12-07 15:57 board-write by ly:orch: changed T5 import-closure-n-followup-2745ef: handle E1 → T5, kind note → task, status none → draft
 - 12-07 15:40 board-write by operator: created E1 import-closure-n-followup-2745ef (note)
-
-## proc-cgroup-reads
-
-- 12-07 16:23 run-start by ly:DOBBY: started the run's first pass
-- 12-07 15:57 board-write by ly:orch: changed T10 proc-cgroup-reads: released, status draft → none
-- 12-07 15:57 board-write by ly:orch: changed T10 proc-cgroup-reads: profile none → light
-- 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-07 15:57 board-write by ly:orch: changed T10 proc-cgroup-reads: handle B2 → T10, kind note → task, status none → draft
-- 12-07 15:46 board-write by ly:orch: created B2 proc-cgroup-reads (note)
 
 ## T13 autonomy-mail-noise
 
@@ -728,7 +729,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E1 python-real-pyte-ruling-cfc173
 
 - 12-06 17:18 board-write by ly:orch: removed E1 python-real-pyte-ruling-cfc173
-- 12-06 17:04 board-write by operator: created E1 python-real-pyte-ruling-cfc173 (note)
 
 ## gate-cost-post-landing-measure
 
@@ -742,8 +742,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 17:17 landing by ly:DOBBY: area-usage-other-hubs: landed as ee02d3bfc81f
 - 12-06 17:04 run-start by ly:DOBBY: started the run's first pass
-- 12-06 17:04 board-write by ly:orch: changed T8 area-usage-other-hubs: released, status draft → none
-- 12-06 17:04 board-write by ly:orch: created T8 area-usage-other-hubs (task)
 
 ## python-real-pytest
 
@@ -751,13 +749,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 17:12 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 17:12 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-06 17:12 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1: option (b), accept the farm round-trip test as landed. It passed in gate run 20261206T165349Z, and the diff since c79f57a57 changes only requireManagedPython's skip/fatal branch and an added len(records)==0 guard, paths a passing run never takes. No fixer work: the Describe row rewrites the change description from the diff as it stands and lists F1 as a manual check. F2 (BLOCKING) was closed by 5356f5d66 and confirmed by the verifier; the ledger holds no open BLOCKING entry and the live gate is not red.
-- 12-06 17:04 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 17:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 17:04 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: accept the gap — the farm round-trip test lands with its unrun state stated in the summary's Verification section, inside the orch's 4-run measurement cap; no fixer work. Continue rather than accept: the ledger still holds F1 open as BLOCKING (fixed in 3cae73a33, F3/F4 fixed in b7a043c33), so round 2 reviews those fixes; an accept would be held at full.
-
-## E1 area-boot-on-lyt-ruling-d6c452
-
-- 12-06 17:03 board-write by ly:orch: removed E1 area-boot-on-lyt-ruling-d6c452
 
 ## Events with no entry
 
