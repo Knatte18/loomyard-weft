@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T10:26:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T10:26:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T7 loomcli-tier1-sp-followup-4f9a06
+## loomcli-tier1-sp-followup-4f9a06
 
+- 12-07 10:26 landing by ly:DOBBY: loomcli-tier1-sp-followup-4f9a06: landed as 4bf44c65bd7a
 - 12-07 10:26 board-write by operator: removed T7 loomcli-tier1-sp-followup-4f9a06
 - 12-07 10:18 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6528 to ly:loomcli-tier1-sp-followup-4f9a06:darn, because the orch answered the forward of the question
 - 12-07 10:18 settle by ly:orch: decision add: No further split; report the work-bound finding, because The 6 calls show no serial chain over 15 s; splitting the queued-Finalize flows adds hub copies and more total work, and with no new commit a second batch measures nothing new.
