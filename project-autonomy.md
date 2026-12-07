@@ -1,6 +1,6 @@
 # P2 Full autonomy: lym and the orch settle stops without the operator
 
-Rendered 2026-12-07 16:15 UTC; every age below is as of then.
+Rendered 2026-12-07 16:16 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`autonomy`](design-autonomy.md) · Age 2d · Owner `neve`
@@ -28,4 +28,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **The quiet run notice still starts a piecer before the dobby nudge** | [`quiet-notice-before-nudge`](design-quiet-notice-before-nudge.md) | T7 |  | 0m<br>0m |  |
+| E1 |  | **The quiet run notice still starts a piecer before the dobby nudge** | [`quiet-notice-before-nudge`](design-quiet-notice-before-nudge.md) | T7 |  | 1m<br>1m |  |
