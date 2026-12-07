@@ -1,6 +1,6 @@
 # Glyph chain test for Python plans in planglyph
 
-`python-glyph-chain-test` · Task · enhancement, quarry, parsers · starting · Worktree-Create
+`python-glyph-chain-test` · Task · enhancement, quarry, parsers · starting · Seed-Child
 
 ## What was seen
 
