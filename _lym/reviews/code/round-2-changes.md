@@ -1,0 +1,12 @@
+internal/envconfig/template.yaml
+internal/hubgeom/hubgeom.go
+internal/languageconfig/config.go
+internal/languageconfig/doc.go
+internal/languageconfig/renamecheck.go
+internal/languageconfig/renamecheck_run_test.go
+internal/languageconfig/renamecheck_test.go
+internal/languageconfig/template.go
+internal/loomcli/wiring.go
+internal/webstercli/wiring.go
+internal/websterengine/keynames.go
+internal/websterengine/renametooling.go
