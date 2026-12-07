@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated at cause decision. Its one decision finding, F3 (redfirst-build-trigger-wider-than-d10), reads how far D10 reaches, so it falls under the arbiter's open rulings. The board entry delivers \"the worktree build when the linked directory is missing\", and the link reads the worktree root and each fitting tier's dir: packageDirs does, as linkVirtualEnvironments already did on main. A root-only trigger would run the build and then refuse on a hub whose packages sit in a tier's dir. The code's root-or-tier-dir trigger is therefore the right reading of D10, and docs/python-hub.md and docs/typescript-hub.md already state it. The ruling leaves no fixer work. The round holds no open BLOCKING finding: the verifier closed F1 (commits 0b109e125 and 4a94cade2), and the bouncer reports open=[]. The escalation reports live_red false and no unreadable input, so the round was accepted.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept typescript-red-first-docs --why \"Arbiter ruling on F3 (redfirst-build-trigger-wider-than-d10): keep the root-or-tier-dir build trigger. The board entry names the worktree build as running 'when the linked directory is missing', and the link reads the worktree root and each tier's dir, as linkVirtualEnvironments already did on main. A root-only trigger would build, then fail on a hub whose packages sit in a tier's dir. The docs already say the same, so no fixer work is left. F1, the only BLOCKING finding, is closed by the verifier, and the live gate is not red.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/typescript-red-first-docs/_lym/shed/typescript-red-first-docs/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/typescript-red-first-docs/_lym/shed/typescript-red-first-docs/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step typescript-red-first-docs --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F3",
+      "call": "Keep the root-or-tier-dir trigger in ensurePackages: D10's \"worktree root\" reads as the linked package directory, which the board entry names and the link reads from the root and each tier's dir; the docs already match, so no change is needed."
+    }
+  ]
+}
