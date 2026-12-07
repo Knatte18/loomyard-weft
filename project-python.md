@@ -35,16 +35,16 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Glyph chain test for Python plans in planglyph**<br>• One broad TestGlyphChain_Python like the CSharp one | [`python-glyph-chain-test`](design-python-glyph-chain-test.md) | darn · light | Describe | neve | `B [2]` | 13h<br>13m | quarry, parsers |
+| T1 | **Glyph chain test for Python plans in planglyph**<br>• One broad TestGlyphChain_Python like the CSharp one | [`python-glyph-chain-test`](design-python-glyph-chain-test.md) | darn · light | landing · Finalize | neve | `B [2]` | 13h<br>14m | quarry, parsers |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Fix Python method and handle naming in planglyph**<br>• Method owners, interface-method reading and rejected-handle wording for Python plans | [`py-planglyph-methods`](design-py-planglyph-methods.md) | darn · solid | T1 |  |  | 7m<br>0m | parsers, quarry |
+| T2 | **Fix Python method and handle naming in planglyph**<br>• Method owners, interface-method reading and rejected-handle wording for Python plans | [`py-planglyph-methods`](design-py-planglyph-methods.md) | darn · solid | T1 |  |  | 8m<br>1m | parsers, quarry |
 
 ## Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **RefScope reads a dotted Python module self glyph as a path**<br>• shapes.circle# scopes a file named shapes.circle, and a one-segment module scopes a directory | [`py-module-scope-as-path`](design-py-module-scope-as-path.md) | darn · light | T1<br>T2 |  |  | 7m<br>0m | parsers |
+| T4 | **RefScope reads a dotted Python module self glyph as a path**<br>• shapes.circle# scopes a file named shapes.circle, and a one-segment module scopes a directory | [`py-module-scope-as-path`](design-py-module-scope-as-path.md) | darn · light | T1<br>T2 |  |  | 8m<br>1m | parsers |
