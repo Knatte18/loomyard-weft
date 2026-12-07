@@ -1,6 +1,6 @@
 # Shell guard lets a Python heredoc script edit source files
 
-`shellguard-interpreter-edit` · Task · bug, process, shuttle · running · Preflight
+`shellguard-interpreter-edit` · Task · bug, process, shuttle · running · Darn-Write
 
 Imported from [issue #424](https://github.com/Knatte18/loomyard/issues/424).
 
