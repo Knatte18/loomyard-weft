@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T17:39:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T17:40:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T5 reed-status-bar-cost
@@ -764,6 +764,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-07 17:40 board-write by operator: changed R2 area-trial-lyt: depends_on; changed T11 area-claude-state-home: depends_on; removed T2 area-shell-bashrc
 - 12-07 17:26 settle by ly:triage: the triage agent settled its line: tasks made: `test-dash-core-dumps` (`test-dash-core-dumps`, `gate-report-test-counts`); notes skipped: `area-to-tenter`; notes waiting: `nudge-reply-read-followup-5daf36`; notes gone: none, because The two gate notes became one draft darn task, profile solid; area-to-tenter waits on tenter outside this hub, so it got triage_skip; nudge-reply-read-followup-5daf36 is a lone new dobby note and waits for a later line.
 - 12-07 17:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-07 17:11 board-write by operator: removed T1 reed-typing-lag; removed T6 raddle-parent-approval
