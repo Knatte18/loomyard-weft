@@ -93,3 +93,7 @@ Rationale: The run has already run long; full autonomy takes the narrower readin
 <!-- lym:ruling arbiter-r1-f22262 -->
 - Ruled by arbiter on 2026-12-07, on finding F2, at round 1 at Code-Bouncer of run area-outside-needs-survey: Accepted as a gap: the third, partial walk was a runner restart nobody intended, it was stopped at darn-run, the report says it happened and keeps its records out of the tables, and no change to the diff can undo it; the report and the code stay as they are.
 <!-- /lym:ruling arbiter-r1-f22262 -->
+
+<!-- lym:ruling arbiter-r2-e59353 -->
+- Ruled by arbiter on 2026-12-07, on finding F1, at round 2 at Code-Bouncer of run area-outside-needs-survey: Keep the gap as accepted by rulings parent-9aa0d1 and arbiter-r1-f22262. The third, partial walk was a runner restart nobody intended and was stopped at darn-run. The report says it happened and keeps its records out of the tables, so the report and the code stay as they are.
+<!-- /lym:ruling arbiter-r2-e59353 -->
