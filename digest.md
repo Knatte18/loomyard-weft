@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T13:33:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T13:33:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T6 gate-wait-session-limit
+## gate-wait-session-limit
 
+- 12-07 13:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-07 13:33 board-write by ly:orch: changed T6 gate-wait-session-limit: profile none → solid
 - 12-07 13:33 board-write by ly:orch: changed T6 gate-wait-session-limit: handle B2 → T6, kind note → task, status none → draft
 
