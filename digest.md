@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T11:15:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T11:15:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## sync-never-stops
+
+- 12-07 11:15 run-start by ly:DOBBY: started the run's first pass
+- 12-07 10:09 board-write by ly:orch: changed T12 sync-never-stops: released, status draft → none
+- 12-07 10:09 board-write by ly:orch: created T12 sync-never-stops (task)
 
 ## T4 typescript-support
 
@@ -202,11 +208,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:58 run-start by ly:DOBBY: started the run's first pass
 - 12-07 08:44 board-write by ly:orch: changed T10 area-outside-needs-survey: released, status draft → none
 - 12-07 08:43 board-write by ly:orch: created T10 area-outside-needs-survey (task)
-
-## T12 sync-never-stops
-
-- 12-07 10:09 board-write by ly:orch: changed T12 sync-never-stops: released, status draft → none
-- 12-07 10:09 board-write by ly:orch: created T12 sync-never-stops (task)
 
 ## weft-anchor-verb-dirs
 
