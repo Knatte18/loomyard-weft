@@ -1,0 +1,18 @@
+{
+  "slug": "reed-status-bar-cost",
+  "handle": "T5",
+  "title": "Stop reed status bars starting a lym process on every refresh",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "59ce71b62b568a971993d59ed70258f767b59f0b",
+  "landing_time": "2026-12-07T19:18:01Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
