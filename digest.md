@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T17:11:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T17:11:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-pair-venv-warning
+
+- 12-07 17:11 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: depends_on
+- 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: released, status draft → none
+- 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: profile none → light
+- 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: handle E4 → T12, kind note → task, status none → draft
+- 12-07 15:55 board-write by ly:orch: created E4 farm-pair-venv-warning (note)
 
 ## pyt-septim-farm-trial
 
@@ -163,14 +172,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 16:10 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-
-## T12 farm-pair-venv-warning
-
-- 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: depends_on
-- 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: released, status draft → none
-- 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: profile none → light
-- 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: handle E4 → T12, kind note → task, status none → draft
-- 12-07 15:55 board-write by ly:orch: created E4 farm-pair-venv-warning (note)
 
 ## T15 npm-lock-dependency-kind
 
