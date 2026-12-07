@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T17:01:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T17:01:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## typescript-scope-row
 
+- 12-07 17:01 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-07 17:01 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F5 (decision, LOW): keep the baseUrl resolution of an unmatched bare specifier in pathMapping.targets, since D9 says the reader follows the resolution the gate.build type check enforces, TypeScript resolves a non-relative name against baseUrl when set, and the addition only adds edges so a baseUrl-relative import cannot narrow the scope past its file. The ruling leaves no fixer work; the round holds no BLOCKING finding and its live gate is not red; F1-F4, F6 and F7 were fixed in round 1's fixer commits.
 - 12-07 16:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-07 15:46 run-start by ly:DOBBY: started the run's first pass
