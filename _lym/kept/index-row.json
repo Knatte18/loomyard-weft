@@ -1,0 +1,17 @@
+{
+  "slug": "paused-run-commits-unpushed",
+  "handle": "T4",
+  "title": "Push a paused run and alarm the orch when a hub owes origin too long",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "3da2d33cb3b8df7d5ec01aa65823fb3be18b65db",
+  "landing_time": "2026-12-07T10:39:41Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
