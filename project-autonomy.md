@@ -1,6 +1,6 @@
 # P2 Full autonomy: lym and the orch settle stops without the operator
 
-Rendered 2026-12-07 12:17 UTC; every age below is as of then.
+Rendered 2026-12-07 12:18 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`autonomy`](design-autonomy.md) · Age 1d · Owner `neve`
@@ -16,7 +16,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **The autonomy module offers draft releases to the orch instead of releasing them** | [`autonomy-draft-release-orch`](design-autonomy-draft-release-orch.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 54m<br>54m | dobby, orch, stencil |
+| T7 | **The autonomy module offers draft releases to the orch instead of releasing them** | [`autonomy-draft-release-orch`](design-autonomy-draft-release-orch.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 55m<br>55m | dobby, orch, stencil |
 
 ## Enhancements (7)
 
