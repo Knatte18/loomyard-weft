@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T16:36:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T16:37:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-shell-bashrc
 
+- 12-07 16:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-07 16:36 settle by ly:orch: hold: Operator (2026-12-07): the closed area moves out of lym into tenter; held until the operator decides cancel or land, because tenter takes over the area's grant list
 - 12-07 15:51 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6644 to ly:area-shell-bashrc:darn, because the orch answered the forward of the question
 - 12-07 15:51 settle by ly:orch: decision add: Default 4, the Claude Code state home, leaves this run, because Setting XDG_STATE_HOME on a Claude session also moves lym's own state dir for every lym call Claude's tools run, so it breaks the session; how Claude gets its own state home is a design choice the record does not make, and under full autonomy the narrower reading wins.
@@ -766,11 +767,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E2 autonomy-orch-prompt
 
 - 12-06 16:49 board-write by ly:orch: changed E2 autonomy-orch-prompt: handle T9 → E2, kind task → note
-
-## orch-resume-carryover
-
-- 12-06 16:37 landing by ly:DOBBY: orch-resume-carryover: landed as 8e6eae2a500b
-- 12-06 16:37 board-write by operator: removed T10 orch-resume-carryover
 
 ## Events with no entry
 
