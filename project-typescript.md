@@ -1,6 +1,6 @@
 # P4 TypeScript support in lym through the language table
 
-Rendered 2026-12-07 15:59 UTC; every age below is as of then.
+Rendered 2026-12-07 16:01 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`typescript`](design-typescript.md) · Age 3h · Owner `neve`
@@ -20,13 +20,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Make node-dist's bin/npm and bin/npx run on the farm** | [`import-closure-n-followup-2745ef`](design-import-closure-n-followup-2745ef.md) | darn · light |  | 1 |  | 18m<br>18m | farm |
+| T5 | **Make node-dist's bin/npm and bin/npx run on the farm** | [`import-closure-n-followup-2745ef`](design-import-closure-n-followup-2745ef.md) | darn · light |  | 1 |  | 20m<br>20m | farm |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | **The npm-lock dependency kind, hub and farm side, with the run-preparation seam** | [`npm-lock-dependency-kind`](design-npm-lock-dependency-kind.md)<br>[Sketch](decision-npm-lock-dependency-kind.md) | darn · light | T14<br>T5 |  |  | 3h<br>1m | farm, gate, pattern |
+| T15 | **The npm-lock dependency kind, hub and farm side, with the run-preparation seam** | [`npm-lock-dependency-kind`](design-npm-lock-dependency-kind.md)<br>[Sketch](decision-npm-lock-dependency-kind.md) | darn · light | T14<br>T5 |  |  | 3h<br>3m | farm, gate, pattern |
 
 ## Layer B (1)
 
