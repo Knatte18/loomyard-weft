@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T20:10:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T20:13:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-dash-core-dumps
+
+- 12-07 20:13 run-start by ly:DOBBY: started the run's first pass
+- 12-07 17:31 board-write by ly:orch: changed T1 test-dash-core-dumps: depends_on, because Both change gate packages
+- 12-07 17:27 board-write by ly:orch: changed T1 test-dash-core-dumps: released, status draft → none, because Draft offer: no operator hold in body
+- 12-07 17:27 board-write by ly:orch: changed T1 test-dash-core-dumps: depends_on, because Draft offer: no operator hold in body; wait on gate-label tasks running or released
+- 12-07 17:26 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 17:26 board-write by ly:triage: changed T1 test-dash-core-dumps: body, handle B1 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E2 gate-report-test-counts into test-dash-core-dumps, because Notes test-dash-core-dumps and gate-report-test-counts both touch the gate package; a group of two becomes one bundled darn task, profile solid.
+- 12-07 16:39 board-write by ly:orch: created B1 test-dash-core-dumps (note)
 
 ## shellguard-interpreter-edit
 
@@ -284,15 +294,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E2 redfirst-dotnet-followup-6eba2d
 
 - 12-07 17:36 board-write by operator: created E2 redfirst-dotnet-followup-6eba2d (note)
-
-## T1 test-dash-core-dumps
-
-- 12-07 17:31 board-write by ly:orch: changed T1 test-dash-core-dumps: depends_on, because Both change gate packages
-- 12-07 17:27 board-write by ly:orch: changed T1 test-dash-core-dumps: released, status draft → none, because Draft offer: no operator hold in body
-- 12-07 17:27 board-write by ly:orch: changed T1 test-dash-core-dumps: depends_on, because Draft offer: no operator hold in body; wait on gate-label tasks running or released
-- 12-07 17:26 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-07 17:26 board-write by ly:triage: changed T1 test-dash-core-dumps: body, handle B1 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E2 gate-report-test-counts into test-dash-core-dumps, because Notes test-dash-core-dumps and gate-report-test-counts both touch the gate package; a group of two becomes one bundled darn task, profile solid.
-- 12-07 16:39 board-write by ly:orch: created B1 test-dash-core-dumps (note)
 
 ## R2 area-trial-lyt
 
