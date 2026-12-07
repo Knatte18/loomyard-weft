@@ -41,6 +41,12 @@ Decision: This run measures and reports; it makes no fix. The report names the c
 
 Rationale: The entry's Idea ends with the report naming the fix to make; a research profile run writes a report. The fix is a later task once the cause is known.
 
+### Added after Discussion (parent, 2026-12-07): No bug fixed: this run reports the typing lag and fixes nothing
+
+Decision: The run commits a study test and a report only; no fix lands, so no red-first test is required.
+
+Rationale: The operator asked for an agent to find the cause of the lag; the fix is a later task once the report names it.
+
 ## Constraints
 
 ## Auto-mode assumptions
