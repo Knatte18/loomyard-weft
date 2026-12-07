@@ -1,6 +1,6 @@
 # Measure lym's tmux polling against tmux control mode events
 
-`tmux-control-mode-probe` · Task · research, reed, process · running · PR-Review
+`tmux-control-mode-probe` · Task · research, reed, process · landing · Finalize
 
 ## Seen (orch, 2026-12-06)
 
