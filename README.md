@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-07 10:24 UTC; every age below is as of then.
+Rendered 2026-12-07 10:25 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -46,7 +46,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Autonomy module executors: ruling-note prune, tidy removals, note bundling and release, held rounds** | [`autonomy-executors`](design-autonomy-executors.md)<br>[Sketch](decision-autonomy-executors.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 18h<br>18h | dobby, arbiter, docs, stencil, orch |
+| T5 | **Autonomy module executors: ruling-note prune, tidy removals, note bundling and release, held rounds** | [`autonomy-executors`](design-autonomy-executors.md)<br>[Sketch](decision-autonomy-executors.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 18h<br>18h | dobby, arbiter, docs, stencil, orch |
 
 ### Layer A (2)
 
