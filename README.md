@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-07 17:52 UTC; every age below is as of then.
+Rendered 2026-12-07 17:53 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -46,7 +46,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Lym-side nudge-and-await for the stops the dobby does not nudge first** | [`nudge-reply-read-followup-5daf36`](design-nudge-reply-read-followup-5daf36.md) |  | 44m<br>44m | dobby, creel |
+| E1 |  | **Lym-side nudge-and-await for the stops the dobby does not nudge first** | [`nudge-reply-read-followup-5daf36`](design-nudge-reply-read-followup-5daf36.md) |  | 45m<br>45m | dobby, creel |
 
 ## [P4 TypeScript support in lym through the language table](project-typescript.md) (4)
 
@@ -96,13 +96,13 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **TestGateRedFirst_Dotnet fails on an Internal CLR error in the fixture build**<br>• Upkeep tier1: the base build exited 134 before any test ran | [`redfirst-dotnet-clr-crash`](design-redfirst-dotnet-clr-crash.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 2h<br>2h | gate, dotnet |
 | T10 | **lym reads /proc/<n>/cgroup millions of times, the creel daemon most** | [`proc-cgroup-reads`](design-proc-cgroup-reads.md) | darn · light | landing · Finalize | neve | `B [2]` | 2h<br>2h | creel |
-| T11 | **An area Claude session gets its own state home without moving lym state** | [`area-claude-state-home`](design-area-claude-state-home.md) | darn · light | Drift-Verify | neve | `B [2]` | 2h<br>30m | reed |
+| T11 | **An area Claude session gets its own state home without moving lym state** | [`area-claude-state-home`](design-area-claude-state-home.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 2h<br>31m | reed |
 
 ### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Stop reed status bars starting a lym process on every refresh** | [`reed-status-bar-cost`](design-reed-status-bar-cost.md) | darn · solid |  | 1 |  | 19m<br>13m | reed |
+| T5 | **Stop reed status bars starting a lym process on every refresh** | [`reed-status-bar-cost`](design-reed-status-bar-cost.md) | darn · solid |  | 1 |  | 20m<br>13m | reed |
 
 ### Layer A (1)
 
@@ -126,5 +126,5 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Rerun a crashed shared build in lym gate test** | [`redfirst-dotnet-followup-6eba2d`](design-redfirst-dotnet-followup-6eba2d.md) |  | 16m<br>16m | gate |
-| E3 |  | **Take the area kernel out of lym and call tenter** | [`area-to-tenter`](design-area-to-tenter.md) |  | 29m<br>9m | reed |
+| E2 |  | **Rerun a crashed shared build in lym gate test** | [`redfirst-dotnet-followup-6eba2d`](design-redfirst-dotnet-followup-6eba2d.md) |  | 17m<br>17m | gate |
+| E3 |  | **Take the area kernel out of lym and call tenter** | [`area-to-tenter`](design-area-to-tenter.md) |  | 30m<br>10m | reed |
