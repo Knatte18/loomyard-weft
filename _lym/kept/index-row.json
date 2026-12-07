@@ -1,0 +1,16 @@
+{
+  "slug": "dead-code-after-answerer",
+  "handle": "T4",
+  "title": "Remove the six functions no main reaches since autonomy-answerer",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "49252a6843f29939174b2d7b2e680408418adc1a",
+  "landing_time": "2026-12-07T13:13:49Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
