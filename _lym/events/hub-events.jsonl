@@ -2821,3 +2821,4 @@
 {"time":"2026-12-07T12:36:46.991113992Z","id":"4bc2f39b1bb0fe3a","machine":"neve","actor":"arbiter","slug":"area-outside-needs-survey","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-07T12:36:47.124474831Z","id":"32471774b35c7a34","machine":"neve","actor":"arbiter","slug":"area-outside-needs-survey","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-07T12:39:16.828376809Z","id":"658b03dd7aaf2cc9","machine":"neve","actor":"ly:orch","handle":"E4","slug":"area-design-round","kind":"board-write","what":"created E4 area-design-round (note)","why":""}
+{"time":"2026-12-07T12:40:25.815999537Z","id":"3efc0d3894dec987","machine":"neve","actor":"ly:orch","handle":"E4","slug":"area-design-round","kind":"board-write","what":"changed E4 area-design-round: parked","why":""}
