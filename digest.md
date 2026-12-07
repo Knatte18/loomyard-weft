@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T20:42:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T20:42:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gate-budget-host-load
@@ -811,6 +811,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-07 20:42 board-write by operator: changed T2 gate-budget-host-load: depends_on; removed T1 test-dash-core-dumps
 - 12-07 20:28 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 20:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-07 20:14 board-write by operator: changed T1 test-dash-core-dumps: depends_on; changed T2 gate-budget-host-load: depends_on; removed T17 quarry-typescript-alphabet
