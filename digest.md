@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:46:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:47:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## raddle-parent-approval
+
+- 12-07 15:47 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:46 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:46 board-write by ly:orch: changed T6 raddle-parent-approval: released, status draft → none
+- 12-07 15:46 board-write by ly:orch: created T6 raddle-parent-approval (task)
 
 ## import-closure-node-dist
 
@@ -10,12 +17,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 15:40 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-07 15:40 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F1 accepts the gap, since the diff sends bin/npm and bin/npx resolved as D12 asks and no row names node-dist yet; making them run on the farm is filed as follow-up work for the npm-lock part, which first runs npm there. F3 accepts the omission: importimpact holds no row literal and the exempt list's stale check refuses an entry that matches nothing. The round's other findings (F2, F4-F7) are fixed, no BLOCKING finding is open and the gate is green.
 - 12-07 13:54 run-start by ly:DOBBY: started the run's first pass
-
-## raddle-parent-approval
-
-- 12-07 15:46 run-start by ly:DOBBY: started the run's first pass
-- 12-07 15:46 board-write by ly:orch: changed T6 raddle-parent-approval: released, status draft → none
-- 12-07 15:46 board-write by ly:orch: created T6 raddle-parent-approval (task)
 
 ## B2 proc-cgroup-reads
 
