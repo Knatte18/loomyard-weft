@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T16:24:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T16:25:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## import-closure-n-followup-2745ef
@@ -777,6 +777,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-07 16:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-07 16:23 board-write by operator: changed T15 npm-lock-dependency-kind: depends_on; removed T5 import-closure-n-followup-2745ef
 - 12-07 16:16 board-write by operator: changed R1 codex-web-hook-probe: depends_on; changed R2 area-trial-lyt: depends_on; removed T9 area-claude-login-print
 - 12-07 15:46 board-write by operator: changed T14 typescript-scope-row: depends_on; changed T15 npm-lock-dependency-kind: depends_on; changed T16 typescript-red-first-docs: depends_on; changed T17 quarry-typescript-alphabet: depends_on; removed T13 import-closure-node-dist
