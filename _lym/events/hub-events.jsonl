@@ -2573,3 +2573,4 @@
 {"time":"2026-12-07T08:58:54.931053564Z","id":"644e4188064f22ac","machine":"neve","actor":"ly:DOBBY","slug":"area-outside-needs-survey","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-07T08:59:06.131629142Z","id":"6f17deb735b3be60","machine":"neve","actor":"operator","handle":"T1","slug":"loomcli-tier1-speed","kind":"board-write","what":"removed T1 loomcli-tier1-speed","why":""}
 {"time":"2026-12-07T08:59:08.585394212Z","id":"81b80ecf8c417d12","machine":"neve","actor":"ly:DOBBY","slug":"loomcli-tier1-speed","kind":"landing","what":"loomcli-tier1-speed: landed as 83b144d637a5","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-07T08:59:08.798074487Z","id":"95d2eb004670e353","machine":"neve","actor":"ly:intake","handle":"B1","slug":"weft-anchor-verb-dirs","kind":"intake-import","what":"imported issue #413 as note B1 weft-anchor-verb-dirs","why":""}
