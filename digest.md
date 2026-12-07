@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T20:09:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T20:09:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 burler-fix-gate-halt-reason
+## burler-fix-gate-halt-reason
 
+- 12-07 20:09 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-07 20:09 board-write by ly:orch: changed T4 burler-fix-gate-halt-reason: handle B2 → T4, kind note → task, status none → draft
 
 ## shellguard-interpreter-edit
