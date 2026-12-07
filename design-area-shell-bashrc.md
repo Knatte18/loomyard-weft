@@ -2,7 +2,7 @@
 
 `area-shell-bashrc` · Task · bug, reed, process
 
-Depends on: [`area-outside-needs-survey`](design-area-outside-needs-survey.md), [`autonomy-answerer`](design-autonomy-answerer.md)
+Depends on: [`area-outside-needs-survey`](design-area-outside-needs-survey.md)
 
 ## What was seen (operator, 2026-12-07)
 

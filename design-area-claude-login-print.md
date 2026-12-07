@@ -2,7 +2,7 @@
 
 `area-claude-login-print` · Task · bug, claude, process, reed
 
-Depends on: [`area-shell-bashrc`](design-area-shell-bashrc.md), [`autonomy-answerer`](design-autonomy-answerer.md)
+Depends on: [`area-shell-bashrc`](design-area-shell-bashrc.md)
 
 ## What was seen (operator, 2026-12-07)
 

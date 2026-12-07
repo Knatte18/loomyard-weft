@@ -2,7 +2,7 @@
 
 `codex-web-hook-probe` · Task · research, codex, claude
 
-Depends on: [`autonomy-answerer`](design-autonomy-answerer.md), [`area-claude-login-print`](design-area-claude-login-print.md)
+Depends on: [`area-claude-login-print`](design-area-claude-login-print.md)
 
 ## Seen
 
