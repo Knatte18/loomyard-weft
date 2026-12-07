@@ -1,0 +1,314 @@
+diff --git a/contracts/stencils/raddle/raddle-template-agent.md b/contracts/stencils/raddle/raddle-template-agent.md
+index 63bbd8b90..2b5e2c244 100644
+--- a/contracts/stencils/raddle/raddle-template-agent.md
++++ b/contracts/stencils/raddle/raddle-template-agent.md
+@@ -77,6 +77,7 @@ Put no design question to the operator before the proposal passes the spec's che
+ - Put the docs a part's change makes stale in that part, and the docs on the split's work as a whole in its last code part.
+   File a part that only writes docs only for docs no code part of the split touches.
+   A part that only writes docs takes `docs`, and one that only measures or studies takes `research`.
++  A part that only runs things, such as a trial, walk or test drive against a real hub, takes `driver`.
+ - Order the parts by what each takes from the others, and keep two parts with no order between them off the same package.
+ - Compare each part's packages with the changed paths of every run in flight, with every released task,
+   and with the packages of every draft task another raddle run filed, which `lym board raddle <slug>` prints.
+diff --git a/docs/overview.md b/docs/overview.md
+index 9feca1bb3..024386a88 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -597,7 +597,7 @@ User-facing modules each get one `lym <module>` namespace:
+   A task's `profile` names a run profile in the hub-wide, seed-only `profiles.yaml`.
+   Seed-Child writes the profile's block for the task's recipe under the task's `run_settings`.
+   A task naming no profile takes its recipe's default profile.
+-  The starting profiles are the ladder `speed`, `light`, `solid` and `wide`, plus the darn-only `docs` for documentation changes and `research` for studies, whose writer commits a report under `docs/research`.
++  The starting profiles are the ladder `speed`, `light`, `solid` and `wide`, plus the darn-only `docs` for documentation changes, `research` for studies, whose writer commits a report under `docs/research`, and `driver` for trials, walks and test drives against a real hub, whose Sonnet writer commits a report of what it ran and recorded there.
+   No starting profile or default covers `pawl`, a beam's run, whose rows hold no review perch a block could tune.
+   `lym config profiles --set <name>='<json object>'` adds or replaces one whole profile,
+   and a dotted key such as `docs.darn.loom.code.max_bounces=0` sets one value inside it.
+diff --git a/internal/battenshed/doc.go b/internal/battenshed/doc.go
+index b6c0f6fc9..4542b7c50 100644
+--- a/internal/battenshed/doc.go
++++ b/internal/battenshed/doc.go
+@@ -113,7 +113,7 @@
+ //
+ // Worktree-Teardown has two halves, session shutdown and worktree removal,
+ // which call the pair-teardown composite (internal/pairteardown) as its EndSession and RemovePair phases.
+-// The push first removes the bench pairs a research bench's darn writer made, so none outlives the run.
++// The push first removes the bench pairs the run's darn writer made, so none outlives the run.
+ // That removal holds no prime lock.
+ // A pair of which nothing remains is the done post-condition for both halves.
+ // The row pushes nothing itself: between two holds of the prime lock it hands the pair's push on, with no lock held.
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index 1982ee301..e6587c240 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -505,6 +505,9 @@ Example:
+ one block per recipe, each module name to config keys, the shape of a task's run_settings.
+ Seed-Child writes only the block of the recipe the task runs. An empty list prints as [].
+ defaults maps a recipe to the profile a task of that recipe takes when it names none. Takes no payload.
++Of the starting darn-only profiles, docs is for documentation that writes no report,
++research for studies, benches and spikes, whose Opus writer commits a report,
++and driver for trials, walks and test drives against a real hub, whose Sonnet writer reports what it ran and recorded.
+ Edit the profiles with "lym config profiles".
+ 
+ Output:
+diff --git a/internal/boardcli/verbs_test.go b/internal/boardcli/verbs_test.go
+index 62e2c6618..c35a2320d 100644
+--- a/internal/boardcli/verbs_test.go
++++ b/internal/boardcli/verbs_test.go
+@@ -1194,7 +1194,7 @@ func stepProfiles(t *testing.T, f *cliFixture) {
+ 			t.Errorf("profile %q has no settings; got %v", name, profile)
+ 		}
+ 	}
+-	if want := []string{"docs", "light", "research", "solid", "speed", "wide"}; !slices.Equal(names, want) {
++	if want := []string{"docs", "driver", "light", "research", "solid", "speed", "wide"}; !slices.Equal(names, want) {
+ 		t.Errorf("profile names = %v, want %v", names, want)
+ 	}
+ 	if want := map[string]any{"tapestry": "solid", "motif": "solid", "arras": "solid", "darn": "light", "raddle": "light"}; !reflect.DeepEqual(result["defaults"], want) {
+@@ -1241,7 +1241,7 @@ func stepRunSettings(t *testing.T, f *cliFixture) {
+ 		{name: "a shape mismatch", payload: `{"slug":"bad","run_settings":{"loom":{"review":{"max_bounces":{"a":1}}}}}`, wantErr: []string{"loom", "review.max_bounces"}},
+ 		{name: "a closed key", payload: `{"slug":"bad","run_settings":{"motif":{"discussion":{"advisors":[{"name":"critic","model":"sonnet[low]"}]}}}}`, wantErr: []string{"motif", "discussion.advisors"}},
+ 		{name: "a profile that is not a string", payload: `{"slug":"bad","profile":3}`, wantErr: []string{"profile must be a string"}},
+-		{name: "an unknown profile", payload: `{"slug":"bad","profile":"heavy"}`, wantErr: []string{`"heavy"`, "known: docs, light, research, solid, speed, wide", "lym config profiles --set heavy="}},
++		{name: "an unknown profile", payload: `{"slug":"bad","profile":"heavy"}`, wantErr: []string{`"heavy"`, "known: docs, driver, light, research, solid, speed, wide", "lym config profiles --set heavy="}},
+ 	}
+ 	for _, tt := range refusals {
+ 		t.Run("refuses "+tt.name, func(t *testing.T) {
+@@ -1280,7 +1280,7 @@ func stepRunSettings(t *testing.T, f *cliFixture) {
+ 		t.Run(tt.name+" refuses an unknown profile", func(t *testing.T) {
+ 			result := runJSON(t, 1, tt.verb, tt.payload)
+ 			message, _ := result["error"].(string)
+-			for _, want := range []string{`"heavy"`, "known: docs, light, research, solid, speed, wide"} {
++			for _, want := range []string{`"heavy"`, "known: docs, driver, light, research, solid, speed, wide"} {
+ 				if !strings.Contains(message, want) {
+ 					t.Errorf("error %q lacks %q", message, want)
+ 				}
+diff --git a/internal/fabriccli/doc.go b/internal/fabriccli/doc.go
+index 905834cc4..fe69b4a29 100644
+--- a/internal/fabriccli/doc.go
++++ b/internal/fabriccli/doc.go
+@@ -177,8 +177,8 @@
+ // The guard judges the directory the verb acts in: the cwd or a clone's `--into` destination.
+ // The same verb aimed at any other hub is refused.
+ //
+-// A darn writer on a run with the research profile adds and removes its own bench pairs on the real hub,
+-// so a research bench makes the pairs it measures in without handing each step to the orch.
++// A darn writer on a run with the research or driver profile adds and removes its own bench pairs on the real hub,
++// so a bench or trial makes the pairs it measures in without handing each step to the orch.
+ // A bench pair's slug is the task's slug, `-b` and a positive number.
+ // The writer runs `add` and `remove` from its task worktree or its records sibling,
+ // and an `add` takes neither `--parent` nor `--adopt-local`, so the pair forks from the task branch.
+diff --git a/internal/fabriccli/roleguard.go b/internal/fabriccli/roleguard.go
+index 381b58ff5..84bafb5dc 100644
+--- a/internal/fabriccli/roleguard.go
++++ b/internal/fabriccli/roleguard.go
+@@ -1,7 +1,7 @@
+ // roleguard.go refuses the mutating `lym fabric` verbs from a sandboxed task-session role.
+ // It classifies each subcommand as a reader that a sandboxed role may run, or as a verb it may not.
+ // A merge task's writer may also run the merge verbs.
+-// A research run's darn writer may add and remove its own bench pairs.
++// A research or driver run's darn writer may add and remove its own bench pairs.
+ // Any sandboxed role may run every verb in a hub under its own worktree's sandbox root.
+ // A push carrying the hidden path flags passes only for the role's own pair, a pair under that root,
+ // or a bench pair its darn writer's run may touch.
+@@ -160,8 +160,12 @@ func isOwnPairPath(dir string, name agentname.Name) bool {
+ 	return ok
+ }
+ 
++// benchPairProfiles are the run profiles whose darn writer makes its own bench pairs.
++// Such a writer's work runs things on a real hub.
++var benchPairProfiles = []string{runprofile.ResearchProfile, runprofile.DriverProfile}
++
+ // benchPairAdmitted reports whether the run of the task worktree at task may touch the bench pair benchSlug.
+-// It may when the run's identity record there names the darn recipe and the research profile,
++// It may when the run's identity record there names the darn recipe and the research or driver profile,
+ // and no batten run directory on the prime names benchSlug, which would make the pair another run's.
+ // The run's seed writes the record with the profile the run took, the entry's own or the recipe's default.
+ // The board is not read, so a slug that only a board entry names is not caught.
+@@ -171,7 +175,7 @@ func benchPairAdmitted(task *lymcwd.Location, benchSlug string) (bool, error) {
+ 	if err != nil {
+ 		return false, err
+ 	}
+-	if !found || run.Recipe != shedrun.RecipeDarn || run.Profile != runprofile.ResearchProfile {
++	if !found || run.Recipe != shedrun.RecipeDarn || !slices.Contains(benchPairProfiles, run.Profile) {
+ 		return false, nil
+ 	}
+ 	prime, err := hubgeom.PrimeWithoutGit(task)
+@@ -222,7 +226,7 @@ func isBenchPairPath(dir string, name agentname.Name) bool {
+ 
+ // injectedPathsAreOwn reports whether the strand may push every non-empty path a detached push of cmd names.
+ // It may push its own worktree, that worktree's records sibling and a path under its own worktree's sandbox root.
+-// A darn writer on a research run may also push a bench pair of its task or that pair's records sibling.
++// A darn writer on a research or driver run may also push a bench pair of its task or that pair's records sibling.
+ // A relative path is read against the directory the invocation acts in.
+ func injectedPathsAreOwn(cmd *cobra.Command, name agentname.Name, paths ...string) bool {
+ 	cwd, err := lymcwd.CwdFrom(cmd.Context())
+@@ -283,7 +287,7 @@ func benchPairVerb(cmd *cobra.Command, name agentname.Name) (bool, error) {
+ func benchPairWayForward(taskSlug string) string {
+ 	return fmt.Sprintf("; a darn writer on a run with profile %s adds and removes its own bench pairs itself: "+
+ 		"a slug of the form %s<N> such as %s1, run from its task worktree, as `lym fabric add %s1` with no --parent or --adopt-local",
+-		runprofile.ResearchProfile, taskSlug+darnengine.BenchPairSlugInfix, taskSlug+darnengine.BenchPairSlugInfix, taskSlug+darnengine.BenchPairSlugInfix)
++		strings.Join(benchPairProfiles, " or "), taskSlug+darnengine.BenchPairSlugInfix, taskSlug+darnengine.BenchPairSlugInfix, taskSlug+darnengine.BenchPairSlugInfix)
+ }
+ 
+ // taskSessionRefusal is the refusal of `lym fabric <verb>` from the task session strandName, naming its ways forward.
+@@ -336,8 +340,8 @@ func readerVerb(cmd *cobra.Command) bool {
+ // or a path under the role's own sandbox root; a path flag on any other subcommand is refused.
+ // The hidden teardown child a removal spawns inherits the strand name the same way, so it passes too.
+ // A merge task's writer passes on the verbs its work is, since the merge of the parent branch is that task.
+-// A darn writer on a research run passes on adding and removing its own bench pairs from its task worktree.
+-// It also passes on a push of such a pair, so a research bench makes its pairs without the orch.
++// A darn writer on a research or driver run passes on adding and removing its own bench pairs from its task worktree.
++// It also passes on a push of such a pair, so a bench or trial makes its pairs without the orch.
+ // Any verb passes when the directory it acts in lies under the sandbox root of the role's own worktree,
+ // so a hardener round drives its own sandbox hubs while a verb aimed at the real hub stays refused.
+ // The guard reads the strand name and the paths the call names, so it stops a mistaken call.
+diff --git a/internal/fabriccli/roleguard_test.go b/internal/fabriccli/roleguard_test.go
+index 4b84abad8..45d5bd4c8 100644
+--- a/internal/fabriccli/roleguard_test.go
++++ b/internal/fabriccli/roleguard_test.go
+@@ -2,7 +2,7 @@
+ // which subcommands a task-session role may run.
+ // It also pins which strand names the guard lets through.
+ // It pins which directories a task role may run a mutating verb in.
+-// It pins which bench pairs a research run's darn writer may add, remove and push.
++// It pins which bench pairs a research or driver run's darn writer may add, remove and push.
+ // It drives the built command tree against directories that hold no hub.
+ // A passing verb stops at its own worktree-resolution error and spawns nothing.
+ 
+@@ -425,9 +425,10 @@ func TestSandboxedRoleGuard(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("a research run's darn writer adds and removes only its own bench pairs, from its task worktree", func(t *testing.T) {
++	t.Run("a research or driver run's darn writer adds and removes only its own bench pairs, from its task worktree", func(t *testing.T) {
+ 		const writer = "ly:slug:darn"
+ 		research := benchTaskWorktree(t, shedrun.RecipeDarn, runprofile.ResearchProfile)
++		driver := benchTaskWorktree(t, shedrun.RecipeDarn, runprofile.DriverProfile)
+ 		if err := os.MkdirAll(research+weftname.Suffix, 0o755); err != nil {
+ 			t.Fatal(err)
+ 		}
+@@ -462,6 +463,7 @@ func TestSandboxedRoleGuard(t *testing.T) {
+ 			reason string
+ 		}{
+ 			{"AddFromTaskWorktree", writer, research, []string{"add", "slug-b1"}, false, ""},
++			{"AddFromDriverRun", writer, driver, []string{"add", "slug-b1"}, false, ""},
+ 			{"RemoveFromTaskWorktree", writer, research, []string{"remove", "slug-b2"}, false, ""},
+ 			{"AddFromRecordsSibling", writer, research + weftname.Suffix, []string{"add", "slug-b1"}, false, ""},
+ 			{"NumberedWriter", "ly:slug:darn-2", research, []string{"add", "slug-b1"}, false, ""},
+diff --git a/internal/heddleengine/board-policy.md b/internal/heddleengine/board-policy.md
+index c42f71047..b071c1de2 100644
+--- a/internal/heddleengine/board-policy.md
++++ b/internal/heddleengine/board-policy.md
+@@ -44,7 +44,9 @@ A rule under "This repository's instructions" at the end of this skill is this h
+ - Fewer, larger tasks: one run for notes whose fixes touch the same packages;
+   notes about different packages stay apart, whatever theme they share.
+ - Leave `recipe` empty for the hub's `default_recipe`, `darn` unless changed; never set `recipe: tapestry`.
+-- A darn task's `profile`: `research` for studies, benches, spikes and trials, whose writer commits a report;
++- A darn task's `profile`: `driver` for work that runs things, trials, walks and test drives against a real hub,
++  whose Sonnet writer commits its own report of what it ran and recorded;
++  `research` for studies, benches, spikes and the analysis of a driver's report, whose writer commits a report;
+   `docs` for documentation that writes no report; else `solid` for data risk, a wide change, a bundle or several bugs;
+   else `light`.
+   A part that looks large raises the task's profile and stays in it.
+@@ -56,7 +58,8 @@ A rule under "This repository's instructions" at the end of this skill is this h
+   Never change raddle's choice of a part's recipe, arras or darn, on your own judgment; the operator may name darn.
+ - A rename is a task of its own, mechanical and by script, with nothing else in it and no other run in flight:
+   it depends on every task released before it, and every task made before it lands depends on it.
+-- An approved bench, spike or other exploration is a `research` task in its own worktree, its report landing as a commit.
++- An approved bench, spike, trial or other exploration is a `research` or `driver` task in its own worktree,
++  its report landing as a commit.
+   Its body states an exact cap on runs, inputs, models, efforts and repeats by number,
+   one or two inputs unless the operator names more, never an open word such as "many".
+   It states who runs each trial program from which directory, the writer from its pane or the operator from a host shell;
+diff --git a/internal/runprofile/doc.go b/internal/runprofile/doc.go
+index 3e2b0fa7e..b21e0fc32 100644
+--- a/internal/runprofile/doc.go
++++ b/internal/runprofile/doc.go
+@@ -27,7 +27,10 @@
+ // `docs` is a darn-only profile for documentation changes and config value edits that write no report.
+ // `research` is a darn-only profile for studies, benches and spikes:
+ // an Opus writer commits the study's report under `docs/research`.
+-// When that directory's index defines a report preamble, the report opens with it.
++// `driver` is a darn-only profile for work that runs things: trials, walks and test drives against a real hub.
++// It is `research` with a Sonnet writer, which commits its own report of what it ran and recorded under `docs/research`.
++// Any analysis of that report afterwards is a task of its own on `research`.
++// When that directory's index defines a report preamble, a report opens with it.
+ // No starting profile or default covers the `pawl` recipe.
+ // It is a beam's run, whose rows hold no review perch a block could tune.
+ // A pawl run naming no profile runs on the hub's own config.
+diff --git a/internal/runprofile/runprofile.go b/internal/runprofile/runprofile.go
+index 7f8dff959..eca08fe7f 100644
+--- a/internal/runprofile/runprofile.go
++++ b/internal/runprofile/runprofile.go
+@@ -56,6 +56,10 @@ const DocsProfile = "docs"
+ // Its writer commits the study's report under the research directory.
+ const ResearchProfile = "research"
+ 
++// DriverProfile names the template's darn-only profile for trials, walks and test drives against a real hub.
++// Its Sonnet writer commits a report of what it ran and recorded under the research directory.
++const DriverProfile = "driver"
++
+ //go:embed template.yaml
+ var configTemplate string
+ 
+diff --git a/internal/runprofile/runprofile_test.go b/internal/runprofile/runprofile_test.go
+index 68b62bece..9ee429459 100644
+--- a/internal/runprofile/runprofile_test.go
++++ b/internal/runprofile/runprofile_test.go
+@@ -43,8 +43,8 @@ func TestLoad(t *testing.T) {
+ 		wantRefusal  []string
+ 	}{
+ 		{
+-			name:         "no file reads the template's ladder, docs, research and defaults",
+-			wantNames:    []string{"docs", "light", "research", "solid", "speed", "wide"},
++			name:         "no file reads the template's ladder, docs, research, driver and defaults",
++			wantNames:    []string{"docs", "driver", "light", "research", "solid", "speed", "wide"},
+ 			wantDefaults: map[string]string{"tapestry": "solid", "motif": "solid", "arras": "solid", "darn": "light", "raddle": "light"},
+ 		},
+ 		{
+@@ -225,11 +225,12 @@ func areaRounds(settings any, area string) map[string]int {
+ 	return map[string]int{"max": keys["max_bounces"].(int), "hard": keys["hard_max_bounces"].(int)}
+ }
+ 
+-// TestTemplateDarnOnlyProfiles pins the template's darn-only profiles, docs and research.
++// TestTemplateDarnOnlyProfiles pins the template's darn-only profiles, docs, research and driver.
+ // Each has one solo Code round with its hard cap, an Opus medium reviewer, and drift scope off.
+-// Drift scope is off since neither a docs task nor a study changes a captured value.
++// Drift scope is off since neither a docs task, a study nor a trial changes a captured value.
+ // docs has a Sonnet medium writer and asks for no report;
+-// research has an Opus medium writer that commits its report under docs/research.
++// research has an Opus medium writer that commits its report under docs/research;
++// driver has a Sonnet medium writer that commits its report under docs/research.
+ //
+ //testtiming:keep pins the darn-only blocks' full settings maps, including loom.code.reviewer_model, which the lookup tests over a fixture file cannot see
+ func TestTemplateDarnOnlyProfiles(t *testing.T) {
+@@ -245,6 +246,7 @@ func TestTemplateDarnOnlyProfiles(t *testing.T) {
+ 	}{
+ 		{runprofile.DocsProfile, map[string]any{"writer": "sonnet[medium]"}},
+ 		{runprofile.ResearchProfile, map[string]any{"writer": "opus[medium]", "report_dir": "docs/research"}},
++		{runprofile.DriverProfile, map[string]any{"writer": "sonnet[medium]", "report_dir": "docs/research"}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.profile, func(t *testing.T) {
+diff --git a/internal/runprofile/template.yaml b/internal/runprofile/template.yaml
+index 1b2500d5d..214901f9d 100644
+--- a/internal/runprofile/template.yaml
++++ b/internal/runprofile/template.yaml
+@@ -10,6 +10,9 @@
+ # Every darn block sets loom.code.reviewer_model to an Opus model-spec:
+ # a darn run's Code-Review perch is its only review,
+ # so it judges the entry's work items, decisions and acceptance steps as well as the diff.
++# The darn-only profiles: docs for documentation that writes no report;
++# research for studies, benches and spikes, whose Opus writer commits a report under docs/research;
++# driver for trials, walks and test drives against a real hub, whose Sonnet writer commits a report of what it ran and recorded.
+ #
+ # Seeded once when this file is absent; after that it is operator-owned.
+ # The hub reconcile after a lym upgrade carries a template change into it only where it still holds lym's earlier value, kept in profiles.template-base beside it:
+@@ -100,3 +103,8 @@ research:
+     darn: {writer: "opus[medium]", report_dir: "docs/research"}
+     drift: {scope: "off"}
+     loom: {code: {max_bounces: 1, hard_max_bounces: 2, reviewer_fan: "", reviewer_model: "opus[medium]"}}
++driver:
++  darn:
++    darn: {writer: "sonnet[medium]", report_dir: "docs/research"}
++    drift: {scope: "off"}
++    loom: {code: {max_bounces: 1, hard_max_bounces: 2, reviewer_fan: "", reviewer_model: "opus[medium]"}}
