@@ -38,3 +38,10 @@ A gate on a host unable to run a test reported the same green as one that ran it
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-1e9e5f -->
+- Ruled by arbiter on 2026-12-07, on finding F2, at round 1 at Code-Bouncer of run farm-uv-go-tiers: Accept the gap: the documented route, where a hub whose tests run uv or node names python and typescript in gate.farm.toolchains, is this run's deliverable for the entry's first idea; no code or config change is asked of the fixer.
+  Follow-up work outside the run, filed as the board note farm-uv-go-tiers-followup-1e9e5f (Set gate.farm.toolchains to send uv and node on the loomyard hub).
+<!-- /lym:ruling arbiter-r1-1e9e5f -->
