@@ -2888,3 +2888,4 @@
 {"time":"2026-12-07T13:33:59.655800491Z","id":"bacd4a0237ca7dc8","machine":"neve","actor":"ly:DOBBY","slug":"agent-rc-on","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-07T13:34:01.424880687Z","id":"096d8dbc90fd516f","machine":"neve","actor":"ly:orch","handle":"T7","slug":"gate-poll-tree-change-restart","kind":"board-write","what":"changed T7 gate-poll-tree-change-restart: released, status draft → none","why":""}
 {"time":"2026-12-07T13:34:03.317414311Z","id":"27d3ec209baddfb0","machine":"neve","actor":"ly:DOBBY","slug":"gate-wait-session-limit","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-07T13:38:01.373187114Z","id":"107a6d2487a69e48","machine":"neve","actor":"ly:DOBBY","slug":"gate-poll-tree-change-restart","kind":"run-start","what":"started the run's first pass","why":""}
