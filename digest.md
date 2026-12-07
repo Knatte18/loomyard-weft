@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T19:26:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T19:26:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E5 reed-status-bar-followup-458f2e
+
+- 12-07 19:26 board-write by ly:triage: changed E5 reed-status-bar-followup-458f2e: triage_skip, because Triage: E5 needs manual measurement on the hub by the operator, so it takes a skip write.
+- 12-07 19:00 board-write by operator: created E5 reed-status-bar-followup-458f2e (note)
 
 ## claude-statusline-cost
 
@@ -62,10 +67,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## typescript-red-first-docs
 
 - 12-07 19:04 run-start by ly:DOBBY: started the run's first pass
-
-## E5 reed-status-bar-followup-458f2e
-
-- 12-07 19:00 board-write by operator: created E5 reed-status-bar-followup-458f2e (note)
 
 ## E4 reed-status-bar-followup-1469d0
 
