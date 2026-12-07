@@ -1,0 +1,16 @@
+{
+  "slug": "python-glyph-chain-test",
+  "handle": "T1",
+  "title": "Glyph chain test for Python plans in planglyph",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e804c4c1c02e080d3e99e47e9ed3440d0bcd581a",
+  "landing_time": "2026-12-07T07:56:47Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
