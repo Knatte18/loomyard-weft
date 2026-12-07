@@ -1,0 +1,16 @@
+internal/gatecli/cardfixer.go
+internal/gatecli/detachfront.go
+internal/gatecli/detachrun.go
+internal/gatecli/detachspans.go
+internal/gatecli/detachspans_test.go
+internal/gatecli/doc.go
+internal/gatecli/strandrig_test.go
+internal/gatefixer/await.go
+internal/gatefixer/await_test.go
+internal/gatefixer/doc.go
+internal/gatefixer/fixture_test.go
+internal/gatefixer/spawn.go
+internal/loomcli/wiring_seams_test.go
+internal/shuttleengine/gatewaits.go
+internal/shuttleengine/run.go
+internal/webstercli/wiring_test.go
