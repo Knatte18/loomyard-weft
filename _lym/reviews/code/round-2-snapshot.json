@@ -7,5 +7,6 @@
       "title": "The pause cause was a diverged branch",
       "digest": "4987bb31758ee127466ea325acf8eede3611517645025824a2d286b91fc10f42"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
