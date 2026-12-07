@@ -349,7 +349,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Goal\n\nEvery Claude Code session lym launches runs `lym claude statusline` as its status line command,\non each status line event and at its refresh interval.\nMake that status line start no lym process on each refresh, or one that costs close to nothing.\n\n## Background\n\nThe run `reed-status-bar-cost` measured one call at about 44 ms wall and 58 ms CPU on Neve (20 calls, 2026-12-07),\nmost of it process start.\nWith many sessions in flight this is a steady stream of short-lived lym processes,\nlike the one reed's tmux bars caused before they were pushed from the watchdog.\nThat run left this command alone: Claude Code invokes it directly, so a tmux option cannot replace it.\nIts arbiter ruled finding F5 of round 1 at Code-Bouncer that work on Claude Code's status line is left to a separate task.\n\n## What to do\n\n- Look at whether the usage sampling the command does can run less often or through a cheaper command.\n- Where the status line shows run state, read that state from the records the dobby and creel keep.\n- The same observation on 2026-12-07 also showed short-lived `lym gate status` processes.\n  Reed does not run that verb, so find which loop polls it and cut its cost the same way where it is cheap to do.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-07T18:36:44Z",
       "revised": "2026-12-07T19:26:49Z",
       "released": "2026-12-07T19:27:02Z",
