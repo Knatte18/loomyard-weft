@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T12:09:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T12:09:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T18 readme-parked-tag
+
+- 12-07 12:09 board-write by ly:orch: changed T18 readme-parked-tag: released, status draft → none
+- 12-07 12:09 board-write by ly:orch: created T18 readme-parked-tag (task)
 
 ## T4 typescript-support
 
@@ -30,10 +35,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: body
 - 12-06 16:11 board-write by ly:orch: changed F1 typescript-support: body
 - 12-06 16:07 board-write by ly:orch: changed F1 typescript-support: body
-
-## T18 readme-parked-tag
-
-- 12-07 12:09 board-write by ly:orch: created T18 readme-parked-tag (task)
 
 ## sync-never-stops
 
