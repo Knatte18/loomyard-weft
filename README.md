@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-07 11:01 UTC; every age below is as of then.
+Rendered 2026-12-07 11:02 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -30,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Implementer prompt tells the agent to rename Python symbols with rope, but nothing provides rope or says how to run it** | [`python-rename-tool-runnable`](design-python-rename-tool-runnable.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 1h<br>50m | webster, stencil, profiles |
+| T1 | **Implementer prompt tells the agent to rename Python symbols with rope, but nothing provides rope or says how to run it** | [`python-rename-tool-runnable`](design-python-rename-tool-runnable.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 1h<br>51m | webster, stencil, profiles |
 
 ### Layer A (1)
 
@@ -94,14 +94,14 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) | motif | Discussion-Bouncer | neve | `B [2]` | 23h<br>1h | gate, farm, quarry |
+| T11 | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) | motif | halted · Discussion-Bouncer | neve | `B [2]` | 23h<br>1h | gate, farm, quarry |
 
 ### Ready (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **Overrun chase sends a piecer while the run waits on a live gate** | [`overrun-chase-live-gate`](design-overrun-chase-live-gate.md) | darn · light |  | 2 |  | 50m<br>50m | dobby |
-| T12 | **A diverged branch pushes to a rescue branch instead of stopping sync** | [`sync-never-stops`](design-sync-never-stops.md) | darn · solid |  | 1 |  | 51m<br>51m | fabric, tender |
+| T12 | **A diverged branch pushes to a rescue branch instead of stopping sync** | [`sync-never-stops`](design-sync-never-stops.md) | darn · solid |  | 1 |  | 52m<br>52m | fabric, tender |
 
 ### Layer C (1)
 
