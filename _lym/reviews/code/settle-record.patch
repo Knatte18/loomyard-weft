@@ -1,0 +1,79 @@
+diff --git a/internal/planglyph/alphabet.go b/internal/planglyph/alphabet.go
+index b203fefba..4ffb63ae6 100644
+--- a/internal/planglyph/alphabet.go
++++ b/internal/planglyph/alphabet.go
+@@ -139,10 +139,11 @@ func noUnitHold(glyph.Glyph, glyph.Glyph) bool {
+ }
+ 
+ // pythonModuleHolds reports whether the Python self glyph target names member's module,
+-// or the package that module sits directly in.
+-// A module is one file and a package one directory,
+-// so this matches a file or directory scope with no source root to map the unit through.
+-// A package does not hold the modules of its subpackages.
++// or the package one dotted segment above that module.
++// It compares units alone, with no source root to map them to files.
++// A package therefore holds the symbols of a direct subpackage's own `__init__.py`.
++// Python imports that subpackage as one of the package's modules.
++// A package does not hold the modules inside its subpackages.
+ func pythonModuleHolds(target, member glyph.Glyph) bool {
+ 	if member.Unit == target.Unit {
+ 		return true
+diff --git a/internal/planglyph/glyphchain_python_test.go b/internal/planglyph/glyphchain_python_test.go
+index 8bd13630a..a037fc70d 100644
+--- a/internal/planglyph/glyphchain_python_test.go
++++ b/internal/planglyph/glyphchain_python_test.go
+@@ -256,11 +256,13 @@ func TestGlyphChain_Python(t *testing.T) {
+ 
+ 	t.Run("scope guard", func(t *testing.T) {
+ 		t.Parallel()
+-		created := quarry.GitDeltaAnswer{DeltaAnswer: quarry.DeltaAnswer{Created: []quarry.Symbol{{ID: "shapes.circle#Circle.perimeter", File: circleFile}}}}
++		perimeter := quarry.Symbol{ID: "shapes.circle#Circle.perimeter", File: circleFile}
+ 		tests := []struct {
+ 			name    string
+ 			targets []string
+-			// want is the files of the scope-outside-plan findings, nil when the targets cover the created method.
++			// created is the symbol the delta creates, the circle's perimeter method when zero.
++			created quarry.Symbol
++			// want is the files of the scope-outside-plan findings, nil when the targets cover the created symbol.
+ 			want []string
+ 		}{
+ 			{name: "the method's own glyph covers it", targets: []string{"shapes.circle#Circle.perimeter"}},
+@@ -272,13 +274,23 @@ func TestGlyphChain_Python(t *testing.T) {
+ 			{name: "another function of its module does not cover it", targets: []string{"shapes.circle#area"}, want: []string{circleFile}},
+ 			{name: "another module does not cover it", targets: []string{"shapes.geo.square#"}, want: []string{circleFile}},
+ 			{name: "a subpackage of its package does not cover it", targets: []string{"shapes.geo#"}, want: []string{circleFile}},
++			{
++				name:    "a package self glyph covers a direct subpackage's init",
++				targets: []string{"shapes#"},
++				created: quarry.Symbol{ID: "shapes.geo#tile", File: "src/shapes/geo/__init__.py"},
++			},
+ 		}
+ 		for _, tt := range tests {
+ 			t.Run(tt.name, func(t *testing.T) {
+ 				t.Parallel()
++				created := tt.created
++				if created.ID == "" {
++					created = perimeter
++				}
++				delta := quarry.GitDeltaAnswer{DeltaAnswer: quarry.DeltaAnswer{Created: []quarry.Symbol{created}}}
+ 				cards := []planparser.Card{{Number: 1, Slug: "one", Targets: tt.targets}}
+ 				var got []string
+-				for _, f := range ScopeGuard(&planparser.Plan{Language: "python"}, cards, created) {
++				for _, f := range ScopeGuard(&planparser.Plan{Language: "python"}, cards, delta) {
+ 					if f.Check != "scope-outside-plan" || f.Severity != SeverityInformational {
+ 						t.Errorf("finding = %+v; want an informational scope-outside-plan", f)
+ 					}
+diff --git a/internal/planglyph/scope.go b/internal/planglyph/scope.go
+index 5a510d644..752ad97ba 100644
+--- a/internal/planglyph/scope.go
++++ b/internal/planglyph/scope.go
+@@ -44,7 +44,8 @@ func targetGlyphUnion(cards []planparser.Card) map[string]bool {
+ // A symbol with several files is covered only when every one is.
+ // A Python unit is no path, so under python a self glyph covers by the symbol's own glyph instead.
+ // A module self glyph covers every symbol of that module.
+-// A package self glyph covers every symbol of a module directly in that package, never one of a subpackage's module.
++// A package self glyph covers every symbol of a module directly in that package.
++// It also covers a direct subpackage's own `__init__.py`, never a module inside a subpackage.
+ // A renamed symbol is covered when each of its old and new sides is, by its file or by its glyph's unit.
+ //
+ // It also reports, at file level, each entry of delta.Files that no symbol of the delta lives in, every disposition included, unless some card target covers it.
