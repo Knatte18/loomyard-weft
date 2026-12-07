@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T20:34:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T20:34:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T3 shellguard-interpreter-edit
+## shellguard-interpreter-edit
 
+- 12-07 20:34 landing by ly:DOBBY: shellguard-interpreter-edit: landed as 70df838fef31
 - 12-07 20:34 board-write by operator: removed T3 shellguard-interpreter-edit
 - 12-07 20:10 run-start by ly:DOBBY: started the run's first pass
 - 12-07 20:09 run-start by ly:DOBBY: started the run's first pass
