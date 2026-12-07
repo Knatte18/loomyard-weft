@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated with cause decision on one finding, F2 (MEDIUM, decision class): every relayed answer starts a held-turn wait, not only one that tells the agent to wait.\nThe board entry and the decision record do not settle how a \"wait\" answer is told; the record holds no decisions and no interview.\nRulings are open at full and the scope is closed, so I ruled F2 myself, keeping the change in the diff.\nThe entry's second Work bullet names no way to tell a wait answer, and the module reads no answer's words.\nNarrowing the trigger would need a new classifier of answers, which is a design the entry does not ask for and which would widen the task.\nThe broader trigger contains the case the entry asks for. It is bounded: heldWaitBound (one hour) sends a batched notice on to the orch, any post of the agent's own ends the wait, a run that leaves the dobby drops it, and a level that does not give lym the item ends it too.\nThe answerer's answer is relayed in the orch's stead for the question the agent asked (relayAnswer in answerer.go), so it is the agent's expected reply as much as the orch's own.\nThe change description's design decisions already record this choice.\nF1, the round's only BLOCKING finding, is closed: round-1-verification.md confirms the fix in d7f4ec414, and the ledger marks it resolved.\nThe escalation reads live_red false and unreadable false, and the brief names no refusal.\nThe ruling leaves no fixer work and no BLOCKING finding is open, so the round is accepted as the rulings rule says. The remaining non-BLOCKING findings F3 to F7 were all fixed or fixed differently in this round's fixer commits, and their gates passed.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept autonomy-mail-noise --why \"Arbiter ruling on F2: keep the trigger that starts a wait on every relayed answer, orch's or answerer's; the entry names no way to tell a wait answer, the bound and an agent post end the wait. F1, the only BLOCKING finding, is closed by the verifier; the live gate is green; the ruling leaves no fixer work.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/autonomy-mail-noise/_lym/shed/autonomy-mail-noise/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/autonomy-mail-noise/_lym/shed/autonomy-mail-noise/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step autonomy-mail-noise --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "Keep the change. Any answer the module relays to an agent's question, from the orch or from the answerer, starts that agent's wait. heldWaitBound, a post of the agent's own, the run leaving the dobby, or a level that does not give lym the item ends the wait, and the module reads no answer's words."
+    }
+  ]
+}
