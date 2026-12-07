@@ -2907,3 +2907,4 @@
 {"time":"2026-12-07T15:26:54.489172335Z","id":"32e7338ff6e54614","machine":"neve","actor":"ly:DOBBY","slug":"reed-typing-lag","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-07T15:27:34.876247562Z","id":"aa9c1bacbe65e330","machine":"neve","actor":"operator","handle":"T4","slug":"agent-rc-on","kind":"board-write","what":"removed T4 agent-rc-on","why":""}
 {"time":"2026-12-07T15:27:50.743957942Z","id":"4356bc465cb733fa","machine":"neve","actor":"ly:DOBBY","slug":"agent-rc-on","kind":"landing","what":"agent-rc-on: landed as b343282e98da","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-07T15:30:28.181952122Z","id":"e385b11b87fef754","machine":"neve","actor":"ly:board-tidy","handle":"B1","slug":"redfirst-dotnet-clr-crash","kind":"board-write","what":"created B1 redfirst-dotnet-clr-crash (note)","why":""}
