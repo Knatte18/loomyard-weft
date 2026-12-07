@@ -3091,3 +3091,4 @@
 {"time":"2026-12-07T17:52:27.137413775Z","id":"51883bb64d1d4925","machine":"neve","actor":"ly:DOBBY","slug":"nudge-reply-read-by-lym","kind":"landing","what":"nudge-reply-read-by-lym: landed as 866ce68f4c73","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-07T17:52:38.970951702Z","id":"c84e6d467cfe6f5e","machine":"neve","actor":"ly:board-tidy","handle":"R2","slug":"area-trial-lyt","kind":"board-write","what":"changed R2 area-trial-lyt: body","why":""}
 {"time":"2026-12-07T17:53:16.544125612Z","id":"1019f83bfd198c59","machine":"neve","actor":"ly:DOBBY","slug":"pyt-septim-farm-trial","kind":"landing","what":"pyt-septim-farm-trial: landed as e54c26cf74de","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-07T18:04:16.537677223Z","id":"695dc4c600142ffc","machine":"neve","actor":"ly:DOBBY","slug":"npm-lock-dependency-kind","kind":"run-start","what":"started the run's first pass","why":""}

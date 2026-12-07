@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T17:53:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T18:04:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## npm-lock-dependency-kind
+
+- 12-07 18:04 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:57 board-write by ly:orch: changed T15 npm-lock-dependency-kind: depends_on
 
 ## pyt-septim-farm-trial
 
@@ -230,10 +235,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 16:10 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-
-## T15 npm-lock-dependency-kind
-
-- 12-07 15:57 board-write by ly:orch: changed T15 npm-lock-dependency-kind: depends_on
 
 ## python
 
@@ -733,7 +734,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 18:41 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 18:41 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F12 (decision, LOW): the narrow reading stands — the operator decision's 'no Decision for <slug>: note is filed by anyone' covers closed-scope calls; the pre-record Decision-for note route (orch-role.md:249, read by darn-template-write.md:50 and loom-template-discussion.md:59) stays, since no decision record exists then. No fixer work; round 1 holds no BLOCKING finding and no red live gate; the fixer fixed F1-F11 and F13-F16 with green package gates.
 - 12-06 18:40 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-06 18:01 run-start by ly:DOBBY: started the run's first pass
 
 ## ts-gatecli
 
@@ -758,10 +758,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 18:15 landing by ly:DOBBY: overview-weave-batches: landed as 33a4c0623bd9
 - 12-06 18:15 board-write by operator: removed T2 overview-weave-batches
-
-## autonomy-core
-
-- 12-06 18:01 landing by ly:DOBBY: autonomy-core: landed as 035f9901d12e
 
 ## Events with no entry
 
@@ -842,5 +838,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 18:06 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: none; notes gone: `darn-write-no-test-tier`, because B1 `darn-write-no-test-tier` is already a draft task (T4), not a note, so the board no longer loads it as a note; I wrote nothing.
 - 12-06 18:06 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-06 18:05 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-06 18:01 board-write by operator: changed T5 autonomy-executors: depends_on; changed T1 arbiter-rulings-off-board: depends_on; removed T4 autonomy-core
 
