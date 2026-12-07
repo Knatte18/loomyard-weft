@@ -1,6 +1,6 @@
 # A stop the arbiter holds still reaches the orch
 
-`arbiter-held-stop-notice` · Task · bug, arbiter, dobby, orch · running · Friction-Reflect
+`arbiter-held-stop-notice` · Task · bug, arbiter, dobby, orch · done
 
 ## What was seen (2026-12-07)
 
