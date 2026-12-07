@@ -433,7 +433,7 @@
       "isolated": false,
       "brief": "No test row or doc comment covers a package self glyph over a direct subpackage __init__.py",
       "body": "## What was seen (board tidy, 2026-12-07)\n\nThe commit a76e88ffd states that no test row covers a Python package self glyph covering a direct subpackage `__init__.py`, and that the doc comments on `ScopeGuard` and `pythonModuleHolds` do not mention that case.\n\n## Idea\n\nDecide whether a package self glyph covers its direct subpackage `__init__.py`, add one row to the scope guard table test that pins it, and say so in both doc comments.",
-      "status": "running · Record-Write",
+      "status": "running · Darn-Write",
       "created": "2026-12-07T08:48:52Z",
       "revised": "2026-12-07T08:48:52Z",
       "released": "2026-12-07T08:48:59Z",
