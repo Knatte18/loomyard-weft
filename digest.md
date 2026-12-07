@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T17:27:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T17:31:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 farm-uv-go-tiers
+
+- 12-07 17:31 board-write by ly:orch: created T4 farm-uv-go-tiers (task), because Full autonomy: gate bug doubling every tier1/tier2 run onto Neve
 
 ## T1 test-dash-core-dumps
 
