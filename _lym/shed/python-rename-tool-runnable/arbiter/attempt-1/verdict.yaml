@@ -1,0 +1,25 @@
+verdict: resume
+reason: |-
+  Round 1 of Code-Bouncer escalated with cause decision on the one decision finding, F3, and the brief names no refusal.
+  The ledger shows F1, the only BLOCKING finding, closed by the verifier (d22335959), the escalation reads live_red false and unreadable false, and round 1 is below the hard cap.
+  The board entry asks lym to check that the configured rename tool is runnable and to report it before the card starts.
+  The diff checks only when language.rename_checks lists a command, so on a hub with a rename rule and no check, the Python hub where the issue came up among them, nothing is reported.
+  The entry's ask for a report settles option (b) of F3 and keeps it within the entry's goal.
+  Option (a) rests on a hub-wide config write from the prime, which no run agent can make, so it is left as a follow-up note and not as the fix.
+  A notice and not a refusal: a refusal would stop every symbol-Rename batch on every existing hub that lists a rename rule until the operator adds a check, which the entry does not ask for.
+  Because the ruling leaves fixer work, the segment continues with F3 ruled in scope.
+verbs:
+  - |-
+    lym loom circling continue python-rename-tool-runnable --in-scope F3 --why "Arbiter ruling F3: option (b) in scope ..."
+rulings:
+  - finding: F3
+    call: |-
+      In scope, option (b) as a notice: when language.rename_tools lists a rule, language.rename_checks is empty and a card holds a symbol Rename pair, the batch goes ahead but begin-batch, recover-batch and Weaver (before its first strand) report a warning that the rename tool was not checked, naming language.rename_checks (rendered through languageconfig.RenameChecksKeyName) and the way to set it with "lym config language" from the prime. This warning does not refuse the batch.
+    follow_up:
+      title: |-
+        Set the Python hub's rename tool rule and rename check
+      body: |-
+        The F3 ruling of run python-rename-tool-runnable has lym warn when a hub lists a rename rule but no rename check. The Python hub still holds its old rope rule and no check, and a task session cannot write hub-wide config. From the prime, set language.rename_tools to the rule docs/python-hub.md shows (rope through `uv run --no-project --with rope python <script>` from the worktree root) and language.rename_checks to `uv run --no-project --with rope python -c "import rope"`.
+      labels:
+        - config
+        - profiles
