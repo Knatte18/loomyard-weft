@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T18:30:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T18:35:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-mail-noise
+
+- 12-07 18:35 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F2: keep the trigger that starts a wait on every relayed answer, orch's or answerer's; the entry names no way to tell a wait answer, the bound and an agent post end the wait. F1, the only BLOCKING finding, is closed by the verifier; the live gate is green; the ruling leaves no fixer work.
+- 12-07 17:49 run-start by ly:DOBBY: started the run's first pass
+- 12-07 16:19 board-write by ly:orch: changed T13 autonomy-mail-noise: body, title; merged E1 quiet-notice-before-nudge into autonomy-mail-noise
+- 12-07 16:10 board-write by ly:orch: changed T13 autonomy-mail-noise: title
+- 12-07 16:10 board-write by ly:orch: changed T13 autonomy-mail-noise: released, status draft → none
+- 12-07 16:10 board-write by ly:orch: changed T13 autonomy-mail-noise: depends_on
+- 12-07 16:10 board-write by ly:orch: created T13 autonomy-mail-noise (task)
 
 ## redfirst-dotnet-clr-crash
 
@@ -114,15 +124,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 15:57 board-write by ly:orch: changed T7 nudge-reply-read-by-lym: profile none → light
 - 12-07 15:57 board-write by ly:orch: changed T7 nudge-reply-read-by-lym: handle E3 → T7, kind note → task, status none → draft
 - 12-07 11:25 board-write by ly:orch: created E3 nudge-reply-read-by-lym (note)
-
-## autonomy-mail-noise
-
-- 12-07 17:49 run-start by ly:DOBBY: started the run's first pass
-- 12-07 16:19 board-write by ly:orch: changed T13 autonomy-mail-noise: body, title; merged E1 quiet-notice-before-nudge into autonomy-mail-noise
-- 12-07 16:10 board-write by ly:orch: changed T13 autonomy-mail-noise: title
-- 12-07 16:10 board-write by ly:orch: changed T13 autonomy-mail-noise: released, status draft → none
-- 12-07 16:10 board-write by ly:orch: changed T13 autonomy-mail-noise: depends_on
-- 12-07 16:10 board-write by ly:orch: created T13 autonomy-mail-noise (task)
 
 ## E3 area-to-tenter
 
@@ -731,7 +732,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 19:02 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-06 18:45 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6358 to ly:ts-gatecli-nonfarm:darn, because the orch answered the forward of the question
 - 12-06 18:44 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-06 18:34 run-start by ly:DOBBY: started the run's first pass
 
 ## area-claude-first-boot
 
@@ -747,10 +747,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 18:41 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 18:41 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F12 (decision, LOW): the narrow reading stands — the operator decision's 'no Decision for <slug>: note is filed by anyone' covers closed-scope calls; the pre-record Decision-for note route (orch-role.md:249, read by darn-template-write.md:50 and loom-template-discussion.md:59) stays, since no decision record exists then. No fixer work; round 1 holds no BLOCKING finding and no red live gate; the fixer fixed F1-F11 and F13-F16 with green package gates.
 - 12-06 18:40 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-
-## ts-gatecli
-
-- 12-06 18:34 landing by ly:DOBBY: ts-gatecli: landed as 84d4f84c1088
 
 ## Events with no entry
 
@@ -833,5 +829,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 19:03 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-06 18:59 board-write by operator: changed T5 autonomy-executors: depends_on; removed T1 arbiter-rulings-off-board
 - 12-06 18:46 settle by ly:AUTONOMY: dropped ly:ts-gatecli-nonfarm:darn's reply #6362, because its forward has no entry in the relay record
-- 12-06 18:34 board-write by operator: changed T3 ts-remeasure: depends_on; changed T2 ts-gatecli-nonfarm: depends_on; removed T7 ts-gatecli
 
