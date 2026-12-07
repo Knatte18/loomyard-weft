@@ -1,6 +1,6 @@
 # Language-neutral card seeds, the typescript-test-files scope kind and the typescript row
 
-`typescript-scope-row` · Task · feature, gate, parsers · running · Code-Burler-Review
+`typescript-scope-row` · Task · feature, gate, parsers · running · Code-Burler-Fix
 
 Decision record: [Sketch](decision-typescript-scope-row.md)
 
