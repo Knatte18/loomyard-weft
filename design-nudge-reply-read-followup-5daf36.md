@@ -4,8 +4,11 @@
 
 The change has the dobby nudge an agent and read its reply only before idle and row-overrun chases.
 Every other stop still sends a piecer that nudges through its nudge verb and reads the creel journal for the reply:
-the quiet run notice and the driver, arbiter, gate, verify and unsettled stalls.
-Two ways to close the gap: bring the quiet run notice under nudgeFirst before offerPiecer in runNotice (internal/dobbyengine/runnotice.go),
+the driver, arbiter, gate, verify and unsettled stalls.
+The quiet run notice is partly covered since `autonomy-mail-noise` (687d73433):
+while the dobby's nudge will take the idle stall, `runNotice` holds the quiet notice back from every piecer,
+and the episode reaches a piecer through its stall once the nudge has gone unheeded.
+Two ways to close the rest of the gap: bring the remaining stalls under nudgeFirst before offerPiecer,
 or give the piecer's nudge verb (internal/dobbyengine/piecer.go, ActionPiecerNudge) a bounded wait that reads the reply and prints it.
 The ruling on F3 in nudge-reply-read-by-lym left this work outside that run.
 
