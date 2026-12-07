@@ -1,6 +1,6 @@
 # An area Claude session gets its own state home without moving lym state
 
-`area-claude-state-home` · Task · enhancement, reed · running · Describe
+`area-claude-state-home` · Task · enhancement, reed · running · PR-Review
 
 ## What was seen (2026-12-07)
 
