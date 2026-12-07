@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T12:58:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T12:58:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-outside-needs-survey
@@ -932,11 +932,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 13:18 landing by ly:DOBBY: test-time-remeasure: landed as cbea167128db
 - 12-06 13:18 board-write by operator: removed T4 test-time-remeasure
-
-## area-contract-show
-
-- 12-06 12:58 landing by ly:DOBBY: area-contract-show: landed as 0f974e236333
-- 12-06 12:58 board-write by operator: removed T11 area-contract-show
 
 ## Events with no entry
 
