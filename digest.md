@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T08:59:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T08:59:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## B1 weft-anchor-verb-dirs
@@ -887,6 +887,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-07 08:59 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `farm-pair-per-host`, `loomcli-tier1-sp-followup-4f9a06`, `weft-anchor-verb-dirs`; notes gone: none, because Each note falls in its own group (farm pairing; loomcli tier1 re-measure in the test-speed project; weft-anchor verb directories in the loom verbs and stencil prompts), and none is due, so each waits for a later line; no writes made.
 - 12-07 08:59 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-07 08:58 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-07 08:48 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
