@@ -1,6 +1,6 @@
 # Bounce-budget halt hides the failed Code-Burler-Fix gate behind it
 
-`burler-fix-gate-halt-reason` · Task · bug, shed, burler · running · Darn-Write
+`burler-fix-gate-halt-reason` · Task · bug, shed, burler · running · Code-Burler-Review
 
 Imported from [issue #422](https://github.com/Knatte18/loomyard/issues/422).
 

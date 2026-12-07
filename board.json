@@ -140,34 +140,6 @@
       "record_body_sha256": "ad400959069440fae695a7a61fe5a61958efeff16666f6e19dd66380c6ba553f"
     },
     {
-      "id": 2503,
-      "handle": "T17",
-      "slug": "quarry-typescript-alphabet",
-      "title": "Plans cite TypeScript through quarry v0.6.0",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "quarry",
-        "parsers",
-        "gate",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `typescript-support`.\n\nTakes: quarry's v0.6.0 tag (second Open risk); the typescript row from typescript-scope-row and D4's seeding by path. The part reads quarry's changes from v0.5.0 to v0.6.0 when it bumps the pin and adapts to any it finds.\nDelivers: D15 whole: go.mod and go.sum's quarry pin from v0.5.0 to v0.6.0, alphabetCodes' entry for quarry's typescript alphabet whose units are file paths and whose self glyph is the file, with no minted ids and no re-sign, the typescript row's plan.glyph_alphabet (the last D2 value), and docs/languages.md's row naming the alphabet.\nExports: alphabetCodes' typescript entry, read by planglyph's codeOf through the row's plan.glyph_alphabet in this part.\n\nThe part changes these packages:\n\n- internal/planglyph (about 90 changed lines)\n- internal/planparser (about 40 changed lines)\n- internal/langtable (about 5 changed lines)\n- docs (about 5 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-07T12:09:42Z",
-      "revised": "2026-12-07T12:09:50Z",
-      "released": "2026-12-07T12:09:50Z",
-      "profile": "light",
-      "project": "typescript",
-      "discussed": true,
-      "record_body_sha256": "0cacffe5ce111b9041d47373de6a69c70b0c2ee22d94bb7c17f6983478576625"
-    },
-    {
       "id": 2519,
       "handle": "T1",
       "slug": "test-dash-core-dumps",
@@ -180,13 +152,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "quarry-typescript-alphabet"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Two gate fixes bundled by triage.\n\n## Core dumps from shells killed in runs\n\n### What was seen (2026-12-07)\n\nOn Neve, `coredumpctl list --since -3h` held 65 core dumps of `/usr/bin/dash`, SIGSEGV and SIGABRT in pairs,\nwhile lym runs and their gate calls ran;\nKDE's crash handler (`drkonqi-coredump-launcher`, 16 processes at once)\nand systemd-coredump processed each one, at a load average of 55 on 12 cores.\n\n### Idea\n\nFind which test or lym path kills a shell with SIGSEGV or SIGABRT,\nand run test children with core dumps off (`RLIMIT_CORE` 0),\nso a deliberate kill leaves no core for the desktop's crash handler to process.\n\n## Per-call test counts in `lym gate report`\n\n### What was seen (2026-12-07)\n\nAfter pyt's farm trial landed, the pass and fail counts of its pytest calls could not be read back:\n`lym gate report` gives runs and times per call,\nand the traces holding the counts lived in the task worktree, which teardown removed.\n\n### Idea\n\nRecord each gate call's test counts where `lym gate report` reads them, so a landed run's counts survive its worktree.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-07T16:39:43Z",
       "revised": "2026-12-07T17:31:36Z",
       "released": "2026-12-07T17:27:04Z",
@@ -229,7 +199,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "quarry-typescript-alphabet",
         "test-dash-core-dumps"
       ],
       "isolated": false,
@@ -258,7 +227,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #422](https://github.com/Knatte18/loomyard/issues/422).\n\n## What happened\n\nThe `Code-Burler-Fix` gate failed, and the row returned `stuck` and routed to `Code-Bouncer`.\n`Code-Bouncer` found round 1 seeded with no report and halted the run:\n\n```\nlevel=WARN msg=\"shedadapters: burler fix's gate did not pass\" producer=Code-Burler-Fix engine=burler-fix round=1 attempts=1\nlevel=INFO msg=\"shed: step done\" producer=Code-Burler-Fix outcome=stuck state=running next=Code-Bouncer reason=\"\"\nlevel=WARN msg=\"shedadapters: bouncer segment already seeded; round producer returned no report\" producer=Code-Bouncer engine=bouncer round=1\nlevel=INFO msg=\"shed: step done\" producer=Code-Bouncer outcome=stuck state=blocked next=Code-Bouncer reason=\"bounce budget exhausted for Code-Bouncer; way forward: run \\\"lym loom resume\\\" in the task worktree: ...\"\n```\n\n## Why it is abnormal\n\nThe halt reason and the halt note name only the spent bounce budget, never the failed gate that caused it.\nThe `Code-Burler-Fix` step records an empty reason, so a parent has to search the traces to learn what stopped the run.\n\"Round producer returned no report\" also misleads: the fixer had written its report, and the report was set aside under a timestamped name after the gate failed.\n\n## What to do\n\nGive the `Code-Burler-Fix` `stuck` outcome a reason that names the gate failure and its log,\nand carry that reason into the `Code-Bouncer` halt.\n\nProvenance: task `typescript-scope-row`, note `loom-halt.md`.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-07T18:26:07Z",
       "revised": "2026-12-07T18:26:07Z",
       "released": "2026-12-07T20:09:42Z",
