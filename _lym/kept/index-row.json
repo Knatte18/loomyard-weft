@@ -1,0 +1,18 @@
+{
+  "slug": "counter-kind-registry",
+  "handle": "T1",
+  "title": "The test counter becomes a declared concern, with the vitest counter, and farm dependency dirs belong to their kind",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a1c7eff954565820b16dfadddec9e4d5ce00c24b",
+  "landing_time": "2026-12-07T13:54:31Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
