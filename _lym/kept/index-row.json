@@ -1,0 +1,17 @@
+{
+  "slug": "npm-lock-dependency-kind",
+  "handle": "T15",
+  "title": "The npm-lock dependency kind, hub and farm side, with the run-preparation seam",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8805758c1f90f9787ba57911a3cffe70bf29dc04",
+  "landing_time": "2026-12-07T19:04:01Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
