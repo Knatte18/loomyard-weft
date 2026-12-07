@@ -1,0 +1,9 @@
+internal/gatecli/farmattempt_integration_linux_test.go
+internal/gatecli/farmattempt_test.go
+internal/gatecli/farmchoice_test.go
+internal/gatecli/farmroute_integration_linux_test.go
+internal/gatecli/farmrun_integration_linux_test.go
+internal/gatecli/heavytree_test.go
+internal/gatecli/pair_integration_linux_test.go
+internal/gatecli/scopes_integration_test.go
+internal/gatecli/test_integration_test.go
