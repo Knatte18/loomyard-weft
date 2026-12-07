@@ -1,0 +1,294 @@
+diff --git a/contracts/orchrole/role-triage.md b/contracts/orchrole/role-triage.md
+index 04c8e2eca..74908771c 100644
+--- a/contracts/orchrole/role-triage.md
++++ b/contracts/orchrole/role-triage.md
+@@ -42,7 +42,7 @@ lym releases every draft task, the agent's and yours.
+   When it now carries `outsider_text`, leave the bundle a note.
+ - The task's recipe is `darn`, or `motif` for a note that needs a Discussion,
+   and its profile `light` for one note and `solid` for a bundle, as `ly:board-policy` picks profiles.
+-- It stays in the project of the kept note, or the project the hub's board rules name for bundled fixes.
++- It stays in the project of the kept note, or the project `board.bundled_fixes_project` names for bundled fixes.
+ - Set no `depends_on` and release nothing: lym does both.
+ - Every one of these writes carries a `why` naming the notes bundled and the rule that made the task.
+ - A note you leave out of every bundle because it needs much manual input from the operator, or is not for now,
+diff --git a/contracts/stencils/beam/beam-template-triage-agent.md b/contracts/stencils/beam/beam-template-triage-agent.md
+index cfd84e3bd..56b1762ce 100644
+--- a/contracts/stencils/beam/beam-template-triage-agent.md
++++ b/contracts/stencils/beam/beam-template-triage-agent.md
+@@ -43,7 +43,7 @@ Bug, enhancement and feature notes are covered whatever the hub's triage types n
+ 5. Set no `depends_on` and release nothing: every task you make stays draft,
+    and lym sets its `depends_on` and releases it.
+ 6. Keep the task in the kept note's project or a merged note's project,
+-   or in the project the hub's board rules name for bundled fixes.
++   or in the project `board.bundled_fixes_project` names for bundled fixes, which `lym config board --print` shows.
+ 7. Give every write a `"why"` naming the notes and the rule that made it.
+ 8. Set `triage_skip` on a note you leave out because it needs much manual input from the operator or is not for now,
+    or because its work waits on something outside this machine's agents, such as another machine or a credential.
+diff --git a/docs/overview.md b/docs/overview.md
+index 9be2ec8a5..9feca1bb3 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -501,6 +501,8 @@ User-facing modules each get one `lym <module>` namespace:
+   `board.types` and `board.labels` are maps from label to description;
+   `lym board labels` prints both in file order.
+   `board.default_recipe` names the recipe a task with no recipe field runs, `darn` in the template.
++  `board.bundled_fixes_project` names the project bundled fixes go to, none in the template;
++  the autonomy module releases each draft task in it on its own.
+   A Sketch, or any discussed note whose decision record is stored, becomes a task only as a raddle run's entry.
+   A plain `lym board promote` of it makes that entry.
+   `lym board raddle <slug>` prints the approved proposal from the raddle store on the Bolt.
+@@ -2311,7 +2313,8 @@ At `off` it still drains its mailbox, each item going to the orch.
+ 
+ At `full`, each dobby's autonomy module releases every draft task under its worktree that stands under no park.
+ It sets each task's `depends_on` to the running or released tasks sharing one of its module labels,
+-and releases a task of a project other than a done project or a beam only through its project, once every draft member qualifies.
++and releases a task of a project other than a done project, a beam or the project `board.bundled_fixes_project` names
++only through its project, once every draft member qualifies.
+ It mails the orch one `released <slug>:` line per release, for information.
+ The module also holds a run, with `lym tender pause --hold`, over a review round no accept or continue passes,
+ posting one `[operator] held <slug>:` line to Slack, and over a halt stamped `settle: operator`, whose knock-off already stands.
+diff --git a/internal/autonomyengine/doc.go b/internal/autonomyengine/doc.go
+index 756aa6504..d60668c08 100644
+--- a/internal/autonomyengine/doc.go
++++ b/internal/autonomyengine/doc.go
+@@ -50,7 +50,8 @@
+ //
+ // Tick also releases the draft tasks under the module's worktree where the release-draft row gives lym the release.
+ // It skips a parked draft.
+-// A task of a project other than a done project or a beam goes only through its project.
++// A task of a done project or a beam goes on its own, as does one of the project board.bundled_fixes_project names.
++// A task of any other project goes only through its project.
+ // The project goes once every draft member qualifies.
+ // Before each release it writes the task's depends_on.
+ // That adds every task sharing one of its module labels that runs or stands released.
+diff --git a/internal/autonomyengine/module.go b/internal/autonomyengine/module.go
+index 5eb8240d5..52720d704 100644
+--- a/internal/autonomyengine/module.go
++++ b/internal/autonomyengine/module.go
+@@ -54,9 +54,9 @@ type Deps struct {
+ 	// Record appends a hub event.
+ 	// Nil records none.
+ 	Record func(hubevents.Draft)
+-	// Board opens the hub's board, its writes signed as Sender, with the board's label vocabulary.
++	// Board opens the hub's board, its writes signed as Sender, with the board config it was opened from.
+ 	// The module releases draft tasks through it; nil releases none.
+-	Board func() (*boardengine.Board, boardengine.Vocabulary, error)
++	Board func() (*boardengine.Board, boardengine.Config, error)
+ 	// Beam is the slug of the dobby's beam, empty for the prime's dobby; the module releases only the draft tasks under it.
+ 	Beam string
+ 	// Hold holds the run slug with a hold whose reason is note, as `lym tender pause --hold` does.
+diff --git a/internal/autonomyengine/release.go b/internal/autonomyengine/release.go
+index 00c1ae166..7c7329c15 100644
+--- a/internal/autonomyengine/release.go
++++ b/internal/autonomyengine/release.go
+@@ -34,13 +34,14 @@ type releaseUnit struct {
+ // The empty beam is the prime.
+ // A draft task qualifies when it stands under no park and releases answers true for it.
+ // A task in no project, in a done project, in a beam project or in a project the reading lacks is released on its own.
++// So is a task in the project bundledFixes names.
+ // A task in any other project is released only through its project:
+ // once the project carries no status, stands under no park, and every draft member task qualifies.
+ // Each released task's depends_on gains every task that shares a module label with it and runs or stands released.
+ // It also gains each such task this plan releases ahead of it.
+ // A task that waits on it already is left out, since the board refuses a cycle.
+ // It waits directly or through other entries, a project waiting on its member tasks and projects.
+-func planReleases(tasks []boardengine.Task, vocabulary boardengine.Vocabulary, beam string, releases func(slug string) bool) []releaseUnit {
++func planReleases(tasks []boardengine.Task, vocabulary boardengine.Vocabulary, bundledFixes, beam string, releases func(slug string) bool) []releaseUnit {
+ 	bySlug := make(map[string]boardengine.Task, len(tasks))
+ 	for _, task := range tasks {
+ 		bySlug[task.Slug] = task
+@@ -61,7 +62,7 @@ func planReleases(tasks []boardengine.Task, vocabulary boardengine.Vocabulary, b
+ 			continue
+ 		}
+ 		project, found := bySlug[task.Project]
+-		onItsOwn := task.Project == "" || !found || project.Kind != boardengine.KindProject ||
++		onItsOwn := task.Project == "" || task.Project == bundledFixes || !found || project.Kind != boardengine.KindProject ||
+ 			boardengine.IsDoneStatus(project.Status) || project.Beam
+ 		if onItsOwn {
+ 			if qualifies(task) {
+@@ -160,7 +161,7 @@ func (m *Module) releaseDrafts(ctx context.Context) error {
+ 	if m.deps.Board == nil {
+ 		return nil
+ 	}
+-	board, vocabulary, err := m.deps.Board()
++	board, config, err := m.deps.Board()
+ 	if err != nil {
+ 		return fmt.Errorf("open the board: %w", err)
+ 	}
+@@ -172,7 +173,7 @@ func (m *Module) releaseDrafts(ctx context.Context) error {
+ 		level, read := m.deps.Level(slug)
+ 		return stopclass.Decide(stopclass.ActionReleaseDraft, level, read) == stopclass.VerdictLym
+ 	}
+-	for _, unit := range planReleases(tasks, vocabulary, m.deps.Beam, releases) {
++	for _, unit := range planReleases(tasks, config.Vocabulary(), config.BundledFixesProject, m.deps.Beam, releases) {
+ 		m.release(ctx, board, unit)
+ 	}
+ 	return nil
+diff --git a/internal/autonomyengine/release_test.go b/internal/autonomyengine/release_test.go
+index 80c936a61..d95d38e8f 100644
+--- a/internal/autonomyengine/release_test.go
++++ b/internal/autonomyengine/release_test.go
+@@ -78,19 +78,23 @@ func TestModule_ReleasesTheDraftTasksAtFull(t *testing.T) {
+ 		// follower shares raced's module label, and gains an edge of its own in the same interval.
+ 		`{"id":15,"slug":"raced","title":"Raced","kind":"task","labels":["bug","orch"],"depends_on":[],"status":"draft"}`,
+ 		`{"id":16,"slug":"follower","title":"Follower","kind":"task","labels":["feature","orch"],"depends_on":[],"status":"draft"}`,
++		// fixes is the bundled-fixes project, so lone goes while slow does not qualify.
++		`{"id":17,"slug":"fixes","title":"Fixes","kind":"project","labels":["bug"],"depends_on":[]}`,
++		`{"id":18,"slug":"lone","title":"Lone","kind":"task","labels":["bug"],"depends_on":[],"status":"draft","project":"fixes"}`,
++		`{"id":19,"slug":"slow","title":"Slow","kind":"task","labels":["bug"],"depends_on":[],"status":"draft","project":"fixes"}`,
+ 	)
+-	board := boardengine.New(boardengine.Config{
+-		Path: boardDir, Readme: "Home.md", DesignPrefix: "proposal-", SkipGit: true, StrandName: moduleSender,
++	config := boardengine.Config{
++		Path: boardDir, Readme: "Home.md", DesignPrefix: "proposal-", BundledFixesProject: "fixes", SkipGit: true, StrandName: moduleSender,
+ 		Types:  []boardengine.Label{{Name: "feature"}, {Name: "bug"}},
+ 		Labels: []boardengine.Label{{Name: "dobby"}, {Name: "creel"}, {Name: "loom"}, {Name: "tender"}, {Name: "reed"}, {Name: "orch"}},
+-	})
+-	vocabulary := boardengine.Vocabulary{Types: []string{"feature", "bug"}, Labels: []string{"dobby", "creel", "loom", "tender", "reed", "orch"}}
++	}
++	board := boardengine.New(config)
+ 
+ 	store := openModuleStore(t, root)
+ 	stencilsDir := filepath.Join(root, "stencils")
+ 	stencilkit.SeedInto(t, stencilsDir)
+-	// second's own level reads halts, so the project waits until it reads full.
+-	levels := map[string]stopclass.Level{"second": stopclass.LevelHalts}
++	// second's and slow's own levels read halts, so each waits until its level reads full.
++	levels := map[string]stopclass.Level{"second": stopclass.LevelHalts, "slow": stopclass.LevelHalts}
+ 	var events []hubevents.Draft
+ 	module := autonomyengine.New(autonomyengine.Deps{
+ 		Creel:  storeCreel{store: store, sender: creelengine.ProgramSender(moduleSender), refuseReplies: new(bool)},
+@@ -114,7 +118,7 @@ func TestModule_ReleasesTheDraftTasksAtFull(t *testing.T) {
+ 		StencilsDir: stencilsDir,
+ 		Paths:       autonomyengine.PathsAt(filepath.Join(root, "worktree")),
+ 		Record:      func(draft hubevents.Draft) { events = append(events, draft) },
+-		Board:       func() (*boardengine.Board, boardengine.Vocabulary, error) { return board, vocabulary, nil },
++		Board:       func() (*boardengine.Board, boardengine.Config, error) { return board, config, nil },
+ 	})
+ 	tick := func() {
+ 		t.Helper()
+@@ -136,6 +140,12 @@ func TestModule_ReleasesTheDraftTasksAtFull(t *testing.T) {
+ 			t.Errorf("%s = status %q while second does not qualify; want the whole project still draft", slug, status)
+ 		}
+ 	}
++	if lone, _ := statusOf(t, board, "lone"); lone != "" {
++		t.Errorf("lone = status %q while slow does not qualify; want it released on its own in the bundled-fixes project", lone)
++	}
++	if slow, _ := statusOf(t, board, "slow"); slow != boardengine.StatusDraft {
++		t.Errorf("slow = status %q; want it still draft", slow)
++	}
+ 
+ 	// A running task that waits on the draft, directly or through its project, is left out.
+ 	for _, slug := range []string{"member", "blocked", "after"} {
+@@ -152,6 +162,7 @@ func TestModule_ReleasesTheDraftTasksAtFull(t *testing.T) {
+ 	}
+ 
+ 	levels["second"] = stopclass.LevelFull
++	levels["slow"] = stopclass.LevelFull
+ 	tick()
+ 
+ 	dropped := slices.DeleteFunc(slices.Clone(events), func(event hubevents.Draft) bool { return event.What != "dropped the release of dangling" })
+@@ -174,7 +185,7 @@ func TestModule_ReleasesTheDraftTasksAtFull(t *testing.T) {
+ 			released = append(released, message.Run)
+ 		}
+ 	}
+-	if want := []string{"draft", "grp", "blocked", "after", "follower", "proj"}; !slices.Equal(released, want) {
++	if want := []string{"draft", "grp", "blocked", "after", "follower", "lone", "proj", "slow"}; !slices.Equal(released, want) {
+ 		t.Errorf("release lines to the orch name %v; want %v", released, want)
+ 	}
+ 	if !slices.ContainsFunc(events, func(event hubevents.Draft) bool { return strings.HasPrefix(event.What, "released draft:") }) {
+diff --git a/internal/beamcli/dobbyautonomy.go b/internal/beamcli/dobbyautonomy.go
+index 0aae5fa77..81a00a9b2 100644
+--- a/internal/beamcli/dobbyautonomy.go
++++ b/internal/beamcli/dobbyautonomy.go
+@@ -141,18 +141,19 @@ func heldRoundReading(prime *lymcwd.Location, autonomy *runAutonomyStamps) func(
+ }
+ 
+ // moduleBoard returns an opener of the hub's board at boardDir for the autonomy module signed as sender.
+-// The board config is read from worktree's layers at each open, so a changed label vocabulary reaches the next tick.
+-func moduleBoard(prime, worktree *lymcwd.Location, boardDir, sender string) func() (*boardengine.Board, boardengine.Vocabulary, error) {
+-	return func() (*boardengine.Board, boardengine.Vocabulary, error) {
++// The board config is read from worktree's layers at each open,
++// so a changed label vocabulary or bundled-fixes project reaches the next tick.
++func moduleBoard(prime, worktree *lymcwd.Location, boardDir, sender string) func() (*boardengine.Board, boardengine.Config, error) {
++	return func() (*boardengine.Board, boardengine.Config, error) {
+ 		cfg, err := boardengine.LoadConfig(fabricengine.ConfigDirs(worktree), "board")
+ 		if err != nil {
+-			return nil, boardengine.Vocabulary{}, err
++			return nil, boardengine.Config{}, err
+ 		}
+ 		cfg.Path = boardDir
+ 		cfg.ParentOf = func(slug string) (string, error) { return hubgeom.ParentOf(prime, slug) }
+ 		cfg = boardengine.ApplySkipEnv(cfg)
+ 		cfg.StrandName = sender
+-		return boardengine.New(cfg), cfg.Vocabulary(), nil
++		return boardengine.New(cfg), cfg, nil
+ 	}
+ }
+ 
+diff --git a/internal/boardengine/config.go b/internal/boardengine/config.go
+index bc3463b0a..116288f33 100644
+--- a/internal/boardengine/config.go
++++ b/internal/boardengine/config.go
+@@ -31,6 +31,9 @@ type Config struct {
+ 	DesignPrefix string `yaml:"design_prefix"`
+ 	// DefaultRecipe is the recipe a task with no recipe field runs.
+ 	DefaultRecipe string `yaml:"default_recipe"`
++	// BundledFixesProject is the slug of the project bundled fixes go to, "" for none.
++	// A draft task in it is released on its own, never waiting for the project's other draft members.
++	BundledFixesProject string `yaml:"bundled_fixes_project"`
+ 	// Types are the type labels;
+ 	// Labels are every other configured label, both in board.yaml order.
+ 	// LoadConfig decodes them from the yaml node tree,
+@@ -152,6 +155,9 @@ func (v Vocabulary) Known(label string) bool {
+ // DefaultRecipeKey is the board.yaml key naming the recipe a task with no recipe field runs.
+ const DefaultRecipeKey = "default_recipe"
+ 
++// BundledFixesProjectKey is the board.yaml key naming the project bundled fixes go to.
++const BundledFixesProjectKey = "bundled_fixes_project"
++
+ // ConfigSpec returns the board's layered-load spec.
+ // Every key names the board's vocabulary or files, so none may be set in the local layer.
+ func ConfigSpec() configengine.Spec {
+@@ -161,11 +167,12 @@ func ConfigSpec() configengine.Spec {
+ 		OpenMaps: ConfigOpenMaps(),
+ 		HubWide:  true,
+ 		Categories: map[string]configengine.Category{
+-			"readme":         configengine.CategoryCrossPair,
+-			"design_prefix":  configengine.CategoryCrossPair,
+-			DefaultRecipeKey: configengine.CategoryCrossPair,
+-			"types":          configengine.CategoryCrossPair,
+-			"labels":         configengine.CategoryCrossPair,
++			"readme":               configengine.CategoryCrossPair,
++			"design_prefix":        configengine.CategoryCrossPair,
++			DefaultRecipeKey:       configengine.CategoryCrossPair,
++			BundledFixesProjectKey: configengine.CategoryCrossPair,
++			"types":                configengine.CategoryCrossPair,
++			"labels":               configengine.CategoryCrossPair,
+ 		},
+ 	}
+ }
+diff --git a/internal/boardengine/template.yaml b/internal/boardengine/template.yaml
+index a5bd1f073..5f41e4a7f 100644
+--- a/internal/boardengine/template.yaml
++++ b/internal/boardengine/template.yaml
+@@ -1,6 +1,7 @@
+ readme: ${env:LYM_README:-README.md}   # readme page file name; relative to board dir
+ design_prefix: ${env:LYM_DESIGN_PREFIX:-design-}   # prefix for design-doc files
+ default_recipe: darn   # recipe a task with no recipe field runs
++bundled_fixes_project: ""   # slug of the project bundled fixes go to, whose draft tasks are released one by one; "" names none
+ types:   # type labels with their descriptions: a note carries exactly one, a task one or more
+   bug: Something is broken or behaves wrongly
+   enhancement: A new capability or an improvement to an existing one
+diff --git a/internal/boardengine/template_test.go b/internal/boardengine/template_test.go
+index 77852fb2a..e8fda93c4 100644
+--- a/internal/boardengine/template_test.go
++++ b/internal/boardengine/template_test.go
+@@ -35,6 +35,7 @@ func TestConfigTemplate_ResolvesToDefaults(t *testing.T) {
+ 	}{
+ 		{"readme", "README.md"},
+ 		{"design_prefix", "design-"},
++		{"bundled_fixes_project", ""},
+ 		{"types", map[string]any{
+ 			"bug":         "Something is broken or behaves wrongly",
+ 			"enhancement": "A new capability or an improvement to an existing one",
