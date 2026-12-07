@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T09:00:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T09:06:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-outside-needs-survey
+
+- 12-07 09:06 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:58 run-start by ly:DOBBY: started the run's first pass
+- 12-07 08:44 board-write by ly:orch: changed T10 area-outside-needs-survey: released, status draft → none
+- 12-07 08:43 board-write by ly:orch: created T10 area-outside-needs-survey (task)
 
 ## T9 area-claude-login-print
 
@@ -45,12 +52,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:15 run-start by ly:DOBBY: started the run's first pass
 - 12-07 08:15 board-write by ly:orch: changed T1 loomcli-tier1-speed: released, status draft → none
 - 12-07 08:15 board-write by ly:orch: created T1 loomcli-tier1-speed (task)
-
-## area-outside-needs-survey
-
-- 12-07 08:58 run-start by ly:DOBBY: started the run's first pass
-- 12-07 08:44 board-write by ly:orch: changed T10 area-outside-needs-survey: released, status draft → none
-- 12-07 08:43 board-write by ly:orch: created T10 area-outside-needs-survey (task)
 
 ## tmux-control-mode-probe
 
@@ -733,7 +734,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 11:01 run-start by ly:DOBBY: started the run's first pass
 - 12-06 10:04 board-write by ly:orch: changed T1 go-kind-literal-reach: released, status draft → none
 - 12-06 10:04 board-write by ly:orch: changed T1 go-kind-literal-reach: depends_on
-- 12-06 09:03 board-write by ly:triage: changed T1 go-kind-literal-reach: body, handle E1 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E3 language-literal-ruling-939346 into go-kind-literal-reach, because E1 and E3 form one group (same work, E3 is the ruling deferring E1); merged by the triage rule that a group of two or more notes becomes one task.
 
 ## area-web-hook-log
 
@@ -960,5 +960,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 09:29 board-write by operator: changed T8 area-relay-daemon-start: depends_on; changed T16 orch-role-cut-further: depends_on; removed T7 orch-restart-reread-owed
 - 12-06 09:15 settle by ly:triage: the triage agent settled its line: tasks made: `area-session-fol-ruling-36c58f` (`area-session-fol-ruling-36c58f`, `area-session-fol-ruling-e6dba8`, `area-session-fol-ruling-0648bf`); notes skipped: none; notes waiting: `area-session-daemon-domain`; notes gone: none, because The three area-session-folders rulings (E1, E3, E4) are doc changes in one area, so I merged them into one draft darn task, profile solid. E2 is a design idea of its own, alone in its group and not due, so it waits for a later line.
 - 12-06 09:07 board-write by operator: changed T18 python-farm-toolchain: depends_on; removed T4 farm-dotnet-shm-skip
-- 12-06 09:04 settle by ly:triage: the triage agent settled its line: tasks made: `go-kind-literal-reach` (`go-kind-literal-reach`, `language-literal-ruling-939346`); notes skipped: none; notes waiting: `area-session-daemon-domain`; notes gone: none, because E1 and E3 are one group (E3 is the ruling that deferred E1's work), so I merged them into draft darn task go-kind-literal-reach, profile solid, kept in project python. E2 is a group of one, new and not due, so it waits for a later line.
 
