@@ -330,6 +330,78 @@
       "body": "## What was seen\n\n`lym gate farm pair` pairs one hub with a farm:\nit writes a per-hub `.lym/farm/lymfarm-setup.cmd`, which the operator runs on the farm host by hand.\nA second hub on the same machine needs its own script run on the farm host again,\nthough what the farm host must trust is the same for both: one SSH key per machine.\nThe per-hub parts, the farm token, the listen address and the packages, could travel over that SSH link.\n\n## Idea\n\nPair once per host machine:\nthe farm host trusts the machine's SSH key once, through one setup script run by hand.\nA new hub on a paired machine reuses that pairing and sets up its own token, listener and packages over SSH,\nwith no new script on the farm host.\n`docs/gate-farm.md` then describes the per-machine pairing and the per-hub step.\n",
       "created": "2026-12-07T07:41:45Z",
       "revised": "2026-12-07T07:41:45Z"
+    },
+    {
+      "id": 2472,
+      "handle": "B2",
+      "slug": "py-glyph-method-owner",
+      "title": "Python method Create and re-sign heads lose their class",
+      "kind": "note",
+      "labels": [
+        "bug"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "A Python Create or re-sign head reaches quarry.Name with no Owner, so a method names as a module function",
+      "body": "## What was seen\n\nA python plan whose Create handle names a method, such as `plan:shapes.circle#Circle.draft` -\u003e `def perimeter(self):`, canonicalizes to `plan:shapes.circle#perimeter`: the class is dropped, and the done-check fails once the method is built.\nAn Edit re-sign arrow on a method, `shapes.circle#Circle.scale` -\u003e `def scale(self, by, about):`, is resign-head-mismatch for the same reason.\n\n## Cause\n\n`CanonicalizeHandles` and the re-sign naming build a `quarry.Declaration` with an Owner only for C#; a Python head carries no owner of its own, so quarry names it at module level.\n\n## Work\n\n- Pass the handle or glyph owner chain as the Declaration Owner for Python.\n- Turn the two known-gap rows of `TestGlyphChain_Python` into clean rows.",
+      "created": "2026-12-07T07:48:26Z",
+      "revised": "2026-12-07T07:48:26Z",
+      "project": "python"
+    },
+    {
+      "id": 2473,
+      "handle": "B3",
+      "slug": "py-glyph-interface-method",
+      "title": "isInterfaceMethod reads every Python method as a Go interface method",
+      "kind": "note",
+      "labels": [
+        "bug"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "A Python method rename is handle-name-failed and a re-sign is resign-interface-method",
+      "body": "## What was seen\n\nIn a python plan, `shapes.circle#Circle.scale` -\u003e `plan:shapes.circle#Circle.resize` is handle-name-failed, and a re-sign arrow on that method is resign-interface-method at the plan gate.\n\n## Cause\n\n`isInterfaceMethod` in `internal/planglyph/plangate.go` takes any non-C# KindMethod whose signature does not open `func (` as a Go interface method, so a Python `def` qualifies; the rename head then gets a Go receiver, `func (Circle) def scale(self, by):`, which quarry cannot name.\n\n## Work\n\n- Limit the interface-method reading to Go symbols.\n- Turn the method-rename and method re-sign known-gap rows of `TestGlyphChain_Python` into clean rows.",
+      "created": "2026-12-07T07:48:26Z",
+      "revised": "2026-12-07T07:48:26Z",
+      "project": "python"
+    },
+    {
+      "id": 2474,
+      "handle": "B4",
+      "slug": "py-handle-named-as-go",
+      "title": "A handle body the Python alphabet rejects is named as Go",
+      "kind": "note",
+      "labels": [
+        "bug"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "createDeclarationLanguage falls back to Go for a rejected Python body and adds create-new-unit",
+      "body": "## What was seen\n\nIn a python plan, a Create handle `plan:shapes.circle#Circle.draw(int)` is handle-name-failed with a Go naming error, plus an informational create-new-unit for a Go directory `shapes.circle`.\n\n## Cause\n\n`createDeclarationLanguage` in `internal/planglyph/handle.go` answers a C# parse error with a C#-worded finding and every other parse error with Go.\n\n## Work\n\n- Answer a body the Python alphabet rejects with a Python-worded handle-name-failed and no create-new-unit.\n- Update the known-gap row of `TestGlyphChain_Python`.",
+      "created": "2026-12-07T07:48:27Z",
+      "revised": "2026-12-07T07:48:27Z",
+      "project": "python"
+    },
+    {
+      "id": 2475,
+      "handle": "B5",
+      "slug": "py-module-scope-as-path",
+      "title": "RefScope reads a dotted Python module self glyph as a path",
+      "kind": "note",
+      "labels": [
+        "bug"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "shapes.circle# scopes a file named shapes.circle, and a one-segment module scopes a directory",
+      "body": "## What was seen\n\nUnder a python plan, `ScopeGuard` reports a method created in `src/shapes/circle.py` as outside the plan when the card targets `shapes.circle#`.\n\n## Cause\n\n`planparser.RefScope` and `RefFile` take a glyph unit as a path: a dotted module has a dot, so it reads as a file named `shapes.circle`, and a one-segment module such as `circle#` reads as a directory. Neither is the file the module is, which depends on the source root.\n\n## Work\n\n- Map a Python module unit to its file or package directory, or treat it as covering no path, as a C# namespace does, and say which in the scope guard contract.\n- Update the module self glyph known-gap row of `TestGlyphChain_Python`.",
+      "created": "2026-12-07T07:48:27Z",
+      "revised": "2026-12-07T07:48:27Z",
+      "project": "python"
     }
   ],
   "prime_owner": "neve",
