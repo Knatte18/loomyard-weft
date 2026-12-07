@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T08:18:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T08:24:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R3 tmux-control-mode-probe
+
+- 12-07 08:24 board-write by ly:orch: changed R3 tmux-control-mode-probe: body
+- 12-06 16:00 board-write by ly:orch: changed R3 tmux-control-mode-probe: body
+- 12-06 15:58 board-write by ly:orch: created R3 tmux-control-mode-probe (note)
 
 ## gatecli-speed-rest
 
@@ -336,11 +342,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 16:05 board-write by ly:orch: removed E3 ts-reed-ruling-6fdacb
 - 12-06 15:30 board-write by operator: created E3 ts-reed-ruling-6fdacb (note)
-
-## R3 tmux-control-mode-probe
-
-- 12-06 16:00 board-write by ly:orch: changed R3 tmux-control-mode-probe: body
-- 12-06 15:58 board-write by ly:orch: created R3 tmux-control-mode-probe (note)
 
 ## ts-reed
 
