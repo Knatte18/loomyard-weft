@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T10:18:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T10:18:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E1 bundled-fixes-project-key
+
+- 12-07 10:18 board-write by ly:orch: created E1 bundled-fixes-project-key (note)
 
 ## loomcli-tier1-sp-followup-4f9a06
 
