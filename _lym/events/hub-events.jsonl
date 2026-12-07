@@ -2746,3 +2746,4 @@
 {"time":"2026-12-07T11:23:30.052247086Z","id":"e94c56b3b75f4573","machine":"neve","actor":"ly:orch","handle":"T9","slug":"area-claude-login-print","kind":"board-write","what":"changed T9 area-claude-login-print: parked","why":""}
 {"time":"2026-12-07T11:23:32.415238152Z","id":"0588d847f2d51cad","machine":"neve","actor":"ly:orch","handle":"T3","slug":"pyt-septim-farm-trial","kind":"board-write","what":"changed T3 pyt-septim-farm-trial: parked","why":""}
 {"time":"2026-12-07T11:23:35.104448862Z","id":"909651246e415c20","machine":"neve","actor":"ly:orch","handle":"T5","slug":"codex-web-hook-probe","kind":"board-write","what":"changed T5 codex-web-hook-probe: parked","why":""}
+{"time":"2026-12-07T11:25:21.041712476Z","id":"f7de764cbc029bc8","machine":"neve","actor":"ly:AUTONOMY","slug":"overrun-chase-live-gate","kind":"settle","what":"mailed ly:orch the question item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}

@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T11:23:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T11:25:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## overrun-chase-live-gate
+
+- 12-07 11:25 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 11:21 run-start by ly:DOBBY: started the run's first pass
+- 12-07 10:11 board-write by ly:orch: changed T8 overrun-chase-live-gate: released, status draft → none
+- 12-07 10:11 board-write by ly:orch: changed T8 overrun-chase-live-gate: profile none → light
+- 12-07 10:11 board-write by ly:orch: changed T8 overrun-chase-live-gate: handle B1 → T8, kind note → task, status none → draft
+- 12-07 10:11 board-write by ly:orch: created B1 overrun-chase-live-gate (note)
 
 ## T5 codex-web-hook-probe
 
@@ -42,14 +51,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 11:23 board-write by ly:orch: changed T7 autonomy-draft-release-orch: released, status draft → none
 - 12-07 11:23 board-write by ly:orch: created T7 autonomy-draft-release-orch (task)
-
-## overrun-chase-live-gate
-
-- 12-07 11:21 run-start by ly:DOBBY: started the run's first pass
-- 12-07 10:11 board-write by ly:orch: changed T8 overrun-chase-live-gate: released, status draft → none
-- 12-07 10:11 board-write by ly:orch: changed T8 overrun-chase-live-gate: profile none → light
-- 12-07 10:11 board-write by ly:orch: changed T8 overrun-chase-live-gate: handle B1 → T8, kind note → task, status none → draft
-- 12-07 10:11 board-write by ly:orch: created B1 overrun-chase-live-gate (note)
 
 ## sync-never-stops
 
@@ -871,14 +872,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E3 area-switch-ease-ruling-4ae4b2
 
 - 12-06 12:20 board-write by ly:orch: removed E3 area-switch-ease-ruling-4ae4b2
-- 12-06 11:23 board-write by operator: created E3 area-switch-ease-ruling-4ae4b2 (note)
 
 ## area-switch-ease
 
 - 12-06 12:14 landing by ly:DOBBY: area-switch-ease: landed as 9967557709e3
 - 12-06 12:14 board-write by operator: removed T2 area-switch-ease
-- 12-06 11:23 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 11:23 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 
 ## go-kind-literal-reach
 
