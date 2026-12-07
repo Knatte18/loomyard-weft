@@ -1,0 +1,27 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated with cause decision for one decision finding, F2 (MEDIUM): the entry's first idea, that the farm sends uv and node to a Go hub's tiers, is built only as documentation of the gate.farm.toolchains route, and this hub's key still lists only dotnet.\nThe decision record holds no decisions and the support log no interview, so neither settles F2; the task's scope is closed, so I ruled it under my open rulings.\nThe diff's code is correct without the key: the farm sends a language's toolchain (uv with python, node and npm with typescript) once the hub names it, and the second idea, built here, already keeps a farm skip from rerunning the whole tier.\nSetting the hub-wide key is an action no run agent may take, and the work is named as a follow-up board note.\nF2 leaves no fixer work, but the round still holds open BLOCKING F1 and gating MEDIUM F4 and F5 (judge verdict CONTINUE).\nAn accept would be held there, so I recorded a bare continue below the hard cap.\nThe fixer has already committed fixes for F1 and F3 to F11 (fa9ad0812 to 3da1dbad2), which round 2 re-reviews under its focus file.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue farm-uv-go-tiers --why \"Arbiter ruling on F2: the documented route (a Go hub names python and typescript in gate.farm.toolchains) is the run's deliverable for the entry's first idea; setting this hub's hub-wide key is follow-up work outside the run. F2 leaves no fixer work. Round 1 still holds open BLOCKING F1 and gating F4/F5, which the fixer has already addressed in commits fa9ad0812..3da1dbad2, so round 2 re-reviews them.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/farm-uv-go-tiers/_lym/shed/farm-uv-go-tiers/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/farm-uv-go-tiers/_lym/shed/farm-uv-go-tiers/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step farm-uv-go-tiers --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "Accept the gap: the documented route, where a hub whose tests run uv or node names python and typescript in gate.farm.toolchains, is this run's deliverable for the entry's first idea; no code or config change is asked of the fixer.",
+      "follow_up": {
+        "title": "Set gate.farm.toolchains to send uv and node on the loomyard hub",
+        "body": "Task farm-uv-go-tiers documents that a Go hub whose tests run uv or node names python and typescript in gate.farm.toolchains, which sends the hub machine's uv with its CPython, and node and npm, to the farm.\nThe loomyard hub's key still lists only dotnet, so its tiers still find uv and node on septim only through the operator's hand install of 2026-12-07.\nThe key is hub-wide config that no run agent may write: apply `lym config gate --set farm.toolchains=[dotnet,python,typescript]` from the prime worktree, then run `lym gate farm pair`, and check that a tier including internal/gatecli no longer skips TestFarmRunOfAPythonFixtureReadsTheJUnitFileTheFarmReturns or TestVitestJUnitContract on the farm.\nThe prime needs a uv-managed CPython for the python entry, such as `uv python install` makes.",
+        "labels": [
+          "gate"
+        ]
+      }
+    }
+  ]
+}

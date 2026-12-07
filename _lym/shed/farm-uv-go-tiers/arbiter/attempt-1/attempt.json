@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-07T20:06:52.739835901+01:00",
+  "deadline": "2026-12-07T20:36:52.739835901+01:00",
+  "strand_guid": "f5b89f5dfced25f732ab7524ab26ff01",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/farm-uv-go-tiers/_lym/shed/farm-uv-go-tiers/drive-reports/drive-envelope-20261207-200652-3c39.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/farm-uv-go-tiers/_lym/shed/farm-uv-go-tiers/drive-reports/drive-report-20261207-200652-7f69.md",
+  "snapshot": {
+    "head": "3da1dbad283de06dcc0005367fbac83773e0a5ce",
+    "branch": "farm-uv-go-tiers",
+    "dirty": {}
+  }
+}
