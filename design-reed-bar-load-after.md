@@ -2,8 +2,6 @@
 
 `reed-bar-load-after` · Note · research
 
-Depends on: [`reed-status-bar-cost`](design-reed-status-bar-cost.md)
-
 Once `reed-status-bar-cost` lands and its `lym` is installed, measure the load again with the same number of runs in flight as before (about eight on Neve).
 
 Before figures, taken on Neve on 2026-12-07 with the old binary, 20 calls each, wall and CPU (user+sys) per call:

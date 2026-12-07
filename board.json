@@ -306,27 +306,6 @@
       "profile": "solid"
     },
     {
-      "id": 2524,
-      "handle": "T5",
-      "slug": "reed-status-bar-cost",
-      "title": "Stop reed status bars starting a lym process on every refresh",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "reed"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## What was seen (2026-12-07)\n\nOn Neve, with about eight runs in flight, `ps` showed a steady stream of short-lived lym processes started by reed's tmux status bars:\n`lym claude statusline`, `lym beam autonomy-bar`, `lym slack bar`, `lym fabric sync-status` and `lym gate status`.\nEach one took 50 to 130 % of a core for its short life, and 118 lym processes ran at once.\nTyping lagged badly in reed's panes, while Claude Code in Bash, Konsole and a plain tmux without reed did not lag (operator, 2026-12-07).\n\n## Design\n\nMake a status-bar refresh cost close to nothing:\n\n- Measure first what one call of each bar command spends its time on: process start, config and hub loading, git, board or creel reads.\n- Operator decision (2026-12-07): the bars are pushed, never polled.\n  reed's watchdog (`lym reed watchdog`, one per hub) computes each bar's text and sets it in tmux variables\n  when its source changes; the status line only shows those variables, so a refresh starts no lym process.\n  The watchdog reads run state from the records the dobby and creel keep; the dobby keeps to driving runs.\n- Report the load before and after with the same number of runs.\n",
-      "status": "done",
-      "created": "2026-12-07T17:33:19Z",
-      "revised": "2026-12-07T17:39:41Z",
-      "released": "2026-12-07T17:33:21Z",
-      "profile": "solid"
-    },
-    {
       "id": 2526,
       "handle": "T2",
       "slug": "gate-budget-host-load",
@@ -388,9 +367,7 @@
         "research"
       ],
       "issues": [],
-      "depends_on": [
-        "reed-status-bar-cost"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Once `reed-status-bar-cost` lands and its `lym` is installed, measure the load again with the same number of runs in flight as before (about eight on Neve).\n\nBefore figures, taken on Neve on 2026-12-07 with the old binary, 20 calls each, wall and CPU (user+sys) per call:\n\n- `lym fabric sync-status`: 27 ms wall, 36 ms CPU\n- `lym slack bar --dir \u003cprime\u003e`: 47 ms wall, 46 ms CPU; with an empty dir 21 ms wall, 26 ms CPU\n- `lym beam autonomy-bar --dir \u003cprime\u003e`: 47 ms wall, 60 ms CPU; with an empty dir 40 ms wall, 49 ms CPU\n- `lym claude statusline default`: 44 ms wall, 58 ms CPU\n\nThe old bar ran the first three as `#()` jobs per attached client at every 5 s redraw.\n\nAfter: count the lym processes reed starts per minute (expect none from the bar) and the watchdog's CPU time, and note any lym processes still started per refresh.",
