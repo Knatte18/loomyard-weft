@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "6cdd8c92fff3197d23ddf97248c6e589656f3064",
+  "added_decisions": [
+    {
+      "title": "Unobserved npm and vitest facts stay unpinned",
+      "digest": "cd87d605aa208134301e3a68c2b80063eeee42fbd50c2775b3cfb7e3cfecd0ad"
+    },
+    {
+      "title": "F1: the four npm and vitest facts stay unpinned until the D11, D13 and D14 tests run",
+      "digest": "93ab449c7d9f1d08eb2ffd0fd537c489585b4c1b8be5fa6659882b5908eeb2bb"
+    }
+  ]
+}
