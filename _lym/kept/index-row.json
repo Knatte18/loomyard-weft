@@ -1,0 +1,17 @@
+{
+  "slug": "autonomy-mail-noise",
+  "handle": "T13",
+  "title": "The autonomy module and the dobby stop spending the orch and piecers on stops with nothing to settle",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "687d73433072f8a5c0d3dab94905f13c580586ca",
+  "landing_time": "2026-12-07T18:57:51Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
