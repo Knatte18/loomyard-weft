@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T09:32:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T09:33:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-dotnet-clr-crash
 
+- 12-07 09:33 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6489 to ly:farm-dotnet-clr-crash:darn, because the orch answered the forward of the question
 - 12-07 09:32 settle by ly:orch: decision add: No test seam, because Under full autonomy the narrower reading wins; a repro loop spends gate time on a cause that may not show, while diagnostics catch it on its next natural occurrence
 - 12-07 09:32 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-07 09:29 run-start by ly:DOBBY: started the run's first pass
