@@ -3,6 +3,12 @@
 The important events of the 24 hours up to 2026-12-07T10:32:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## R2 area-trial-lyt
+
+- 12-07 10:32 board-write by ly:triage: changed R2 area-trial-lyt: triage_skip, because triage: R2 area-trial-lyt needs much manual input from the operator and orch, so the skip rule applies
+- 12-07 08:32 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
+- 12-06 15:54 board-write by ly:orch: created R2 area-trial-lyt (note)
+
 ## codex-web-hook-probe
 
 - 12-07 10:32 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
@@ -260,11 +266,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 07:55 board-write by ly:orch: changed T4 py-module-scope-as-path: labels
 - 12-07 07:55 board-write by ly:orch: changed T4 py-module-scope-as-path: profile none → light
 - 12-07 07:55 board-write by ly:orch: changed T4 py-module-scope-as-path: depends_on, handle B5 → T4, kind note → task, status none → draft
-
-## R2 area-trial-lyt
-
-- 12-07 08:32 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
-- 12-06 15:54 board-write by ly:orch: created R2 area-trial-lyt (note)
 
 ## py-planglyph-methods
 
