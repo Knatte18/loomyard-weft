@@ -38,7 +38,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Set the Python hub's rename tool rule and rename check** | [`python-rename-to-followup-f1b2d0`](design-python-rename-to-followup-f1b2d0.md) |  | 1h<br>1h | config, profiles |
 
-## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (7)
+## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (8)
 
 [`autonomy`](design-autonomy.md) · Age 1d · Owner `neve`
 
@@ -48,7 +48,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **The autonomy module offers draft releases to the orch instead of releasing them** | [`autonomy-draft-release-orch`](design-autonomy-draft-release-orch.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 54m<br>54m | dobby, orch, stencil |
 
-### Enhancements (6)
+### Enhancements (7)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -58,6 +58,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | E6 |  | **Dead code: stopclass rowNames.cell has no caller from a main** | [`dead-stopclass-rownames-cell`](design-dead-stopclass-rownames-cell.md) |  | 0m<br>0m | orch |
 | E7 |  | **Dead code: driftengine.JudgeAskParentKeyName has no caller from a main** | [`dead-drift-judge-ask-keyname`](design-dead-drift-judge-ask-keyname.md) |  | 0m<br>0m | drift |
 | E8 |  | **Dead code: loomengine.DiscussionInteractiveKeyName has no caller from a main** | [`dead-loom-discussion-keyname`](design-dead-loom-discussion-keyname.md) |  | 0m<br>0m | loom |
+| E9 |  | **Dead code: loomengine.RaddleAutoApproveKeyName has no caller from a main** | [`dead-loom-raddle-approve-keyname`](design-dead-loom-raddle-approve-keyname.md) |  | 0m<br>0m | loom |
 
 ## [P3 Fast tests: a fabricengine-style rewrite of the slowest packages and a cheaper gate call](project-test-speed.md) (0)
 
