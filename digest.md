@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T11:03:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T11:09:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## python-rename-tool-runnable
+
+- 12-07 11:09 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 10:39 run-start by ly:DOBBY: started the run's first pass
+- 12-07 10:11 board-write by ly:orch: changed T1 python-rename-tool-runnable: body
+- 12-07 10:00 board-write by ly:orch: changed T1 python-rename-tool-runnable: released, status draft → none
+- 12-07 09:59 board-write by ly:orch: changed T1 python-rename-tool-runnable: profile none → light
+- 12-07 09:59 board-write by ly:orch: changed T1 python-rename-tool-runnable: handle B1 → T1, kind note → task, status none → draft
+- 12-07 09:59 board-write by ly:orch: changed B1 python-rename-tool-runnable: project none → python
 
 ## typescript-support
 
@@ -36,15 +46,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 09:46 run-start by ly:DOBBY: started the run's first pass
 - 12-07 09:24 board-write by ly:orch: changed T4 paused-run-commits-unpushed: released, status draft → none
 - 12-07 09:24 board-write by ly:orch: created T4 paused-run-commits-unpushed (task)
-
-## python-rename-tool-runnable
-
-- 12-07 10:39 run-start by ly:DOBBY: started the run's first pass
-- 12-07 10:11 board-write by ly:orch: changed T1 python-rename-tool-runnable: body
-- 12-07 10:00 board-write by ly:orch: changed T1 python-rename-tool-runnable: released, status draft → none
-- 12-07 09:59 board-write by ly:orch: changed T1 python-rename-tool-runnable: profile none → light
-- 12-07 09:59 board-write by ly:orch: changed T1 python-rename-tool-runnable: handle B1 → T1, kind note → task, status none → draft
-- 12-07 09:59 board-write by ly:orch: changed B1 python-rename-tool-runnable: project none → python
 
 ## R2 area-trial-lyt
 
@@ -882,36 +883,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 11:12 landing by ly:DOBBY: farm-nonroot-start-probe: landed as 9a08616735e1
 - 12-06 11:11 board-write by operator: removed T3 farm-nonroot-start-probe
 
-## T21 python-plan-glyphs
-
-- 12-06 11:09 board-write by ly:orch: changed T21 python-plan-glyphs: released, status draft → none
-- 12-06 11:08 board-write by ly:orch: changed T21 python-plan-glyphs: body, labels
-
-## T20 python-hub-docs
-
-- 12-06 11:09 board-write by ly:orch: changed T20 python-hub-docs: released, status draft → none
-- 12-06 11:08 board-write by ly:orch: changed T20 python-hub-docs: body
-
-## T19 python-farm-deps
-
-- 12-06 11:09 board-write by ly:orch: changed T19 python-farm-deps: released, status draft → none
-- 12-06 11:08 board-write by ly:orch: changed T19 python-farm-deps: body
-
-## T18 python-farm-toolchain
-
-- 12-06 11:08 board-write by ly:orch: changed T18 python-farm-toolchain: released, status draft → none
-- 12-06 11:08 board-write by ly:orch: changed T18 python-farm-toolchain: body, labels
-
-## T17 python-red-first
-
-- 12-06 11:08 board-write by ly:orch: changed T17 python-red-first: released, status draft → none
-- 12-06 11:08 board-write by ly:orch: changed T17 python-red-first: body, labels
-
-## E4 area-relay-daemo-ruling-737bd2
-
-- 12-06 11:07 board-write by ly:orch: removed E4 area-relay-daemo-ruling-737bd2
-- 12-06 11:04 board-write by ly:triage: changed E4 area-relay-daemo-ruling-737bd2: triage_skip, because Note area-relay-daemo-ruling-737bd2 records a closed ruling with no work; skip rule: not for now.
-
 ## Events with no entry
 
 - 12-07 10:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
@@ -986,5 +957,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 11:56 board-write by operator: changed T3 python-gate-plans: depends_on; removed T1 go-kind-literal-reach
 - 12-06 11:39 board-write by operator: changed R1 codex-web-hook-probe: depends_on; removed T10 area-web-hook-log
 - 12-06 11:29 board-write by operator: changed T11 area-contract-show: depends_on; removed T6 area-session-fol-ruling-36c58f
-- 12-06 11:04 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `area-relay-daemo-ruling-737bd2`; notes waiting: `area-session-daemon-domain`; notes gone: none, because E4 records an arbiter ruling that accepts a gap and needs no code, so I set triage_skip on it. E2 is a single note that is not due, so it waits for a later line.
 
