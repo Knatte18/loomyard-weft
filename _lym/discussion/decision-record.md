@@ -64,6 +64,12 @@ Decision: Up to 6 shakedown calls with the area off, no Landlock and no strace, 
 
 Rationale: The entry caps the walks at 2 and a new rig needs debugging; 6 is the narrower bound
 
+### Added after Discussion (parent, 2026-12-07): Slack step
+
+Decision: The relay gets HTTPS_PROXY pointing at a local CONNECT proxy the test runs, which records the host and port asked for and refuses; no message reaches Slack
+
+Rationale: The Slack base URL is fixed and the entry allows no production change
+
 ## Constraints
 
 ## Auto-mode assumptions
