@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T09:38:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T09:39:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E1 loomcli-tier1-sp-followup-4f9a06
+
+- 12-07 09:39 board-write by ly:orch: changed E1 loomcli-tier1-sp-followup-4f9a06: body, title
+- 12-07 08:44 board-write by operator: created E1 loomcli-tier1-sp-followup-4f9a06 (note)
 
 ## F1 typescript-support
 
@@ -137,10 +142,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 07:55 board-write by ly:orch: changed T4 py-module-scope-as-path: labels
 - 12-07 07:55 board-write by ly:orch: changed T4 py-module-scope-as-path: profile none → light
 - 12-07 07:55 board-write by ly:orch: changed T4 py-module-scope-as-path: depends_on, handle B5 → T4, kind note → task, status none → draft
-
-## E1 loomcli-tier1-sp-followup-4f9a06
-
-- 12-07 08:44 board-write by operator: created E1 loomcli-tier1-sp-followup-4f9a06 (note)
 
 ## R2 area-trial-lyt
 
