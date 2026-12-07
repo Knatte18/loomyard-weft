@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -166,6 +166,64 @@
       "output": "",
       "at": "2026-12-07T18:22:08Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/area-claude-state-home/_lym/landing/summary.md",
+      "at": "2026-12-07T18:23:21Z",
+      "started_at": "2026-12-07T18:22:08Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-07T18:22:37.968769221Z",
+          "end": "2026-12-07T18:22:37.982772473Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-07T18:23:20.631221879Z",
+          "end": "2026-12-07T18:23:20.647522658Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-07T18:22:38.389644318Z",
+          "end": "2026-12-07T18:22:38.38969859Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-07T18:23:20.694524049Z",
+          "end": "2026-12-07T18:23:20.69456178Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-07T18:22:38.457324809Z",
+          "end": "2026-12-07T18:22:38.457410298Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-12-07T18:22:38.483812892Z",
+          "end": "2026-12-07T18:23:11.788635672Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "rework",
+          "start": "2026-12-07T18:23:12.221505555Z",
+          "end": "2026-12-07T18:23:20.257360606Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-07T18:23:20.737251477Z",
+          "end": "2026-12-07T18:23:20.737266104Z"
+        }
+      ]
     }
   ],
   "product": {
