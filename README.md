@@ -22,15 +22,15 @@ As read on `neve`.
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (1)
+## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (0)
 
 [`autonomy`](design-autonomy.md) · Age 2d · Owner `neve`
 
-### Running (1)
+### Done (1)
 
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Lym-side nudge-and-await for the stops the dobby does not nudge first** | [`nudge-reply-read-followup-5daf36`](design-nudge-reply-read-followup-5daf36.md) | darn · light | Friction-Reflect | neve | `B [2]` | 2h<br>40m | dobby, creel |
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T4 | **Lym-side nudge-and-await for the stops the dobby does not nudge first** | [`nudge-reply-read-followup-5daf36`](design-nudge-reply-read-followup-5daf36.md) |  | 2h<br>40m | dobby, creel |
 
 ## [P4 TypeScript support in lym through the language table](project-typescript.md) (1)
 
