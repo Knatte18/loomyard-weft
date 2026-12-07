@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T10:31:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T10:32:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## autonomy-executors
