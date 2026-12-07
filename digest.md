@@ -1,7 +1,26 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T10:59:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T11:02:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## typescript-support
+
+- 12-07 11:02 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 10:26 run-start by ly:DOBBY: started the run's first pass
+- 12-07 09:40 board-write by ly:orch: changed T11 typescript-support: released, status draft → none
+- 12-07 09:40 board-write by ly:orch: changed T11 typescript-support: recipe none → motif
+- 12-07 09:40 board-write by ly:orch: changed T11 typescript-support: handle F1 → T11, kind note → task, status none → draft
+- 12-07 09:40 board-write by ly:orch: changed F1 typescript-support: body, triage_skip
+- 12-07 09:40 board-write by ly:orch: changed F1 typescript-support: depends_on
+- 12-07 09:38 board-write by ly:orch: changed F1 typescript-support: depends_on
+- 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: depends_on
+- 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: depends_on
+- 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: body
+- 12-06 16:11 board-write by ly:orch: changed F1 typescript-support: body
+- 12-06 16:07 board-write by ly:orch: changed F1 typescript-support: body
+- 12-06 12:04 board-write by ly:triage: changed F1 typescript-support: triage_skip, because Note F1 is not for now: the operator defers it until Python lands (triage rule: skip a note not for now).
+- 12-06 11:41 board-write by ly:orch: changed F1 typescript-support: depends_on
+- 12-06 11:40 board-write by ly:orch: created F1 typescript-support (note)
 
 ## paused-run-commits-unpushed
 
@@ -124,24 +143,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: handle E1 → T7, kind note → task, status none → draft
 - 12-07 09:39 board-write by ly:orch: changed E1 loomcli-tier1-sp-followup-4f9a06: body, title
 - 12-07 08:44 board-write by operator: created E1 loomcli-tier1-sp-followup-4f9a06 (note)
-
-## typescript-support
-
-- 12-07 10:26 run-start by ly:DOBBY: started the run's first pass
-- 12-07 09:40 board-write by ly:orch: changed T11 typescript-support: released, status draft → none
-- 12-07 09:40 board-write by ly:orch: changed T11 typescript-support: recipe none → motif
-- 12-07 09:40 board-write by ly:orch: changed T11 typescript-support: handle F1 → T11, kind note → task, status none → draft
-- 12-07 09:40 board-write by ly:orch: changed F1 typescript-support: body, triage_skip
-- 12-07 09:40 board-write by ly:orch: changed F1 typescript-support: depends_on
-- 12-07 09:38 board-write by ly:orch: changed F1 typescript-support: depends_on
-- 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: depends_on
-- 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: depends_on
-- 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: body
-- 12-06 16:11 board-write by ly:orch: changed F1 typescript-support: body
-- 12-06 16:07 board-write by ly:orch: changed F1 typescript-support: body
-- 12-06 12:04 board-write by ly:triage: changed F1 typescript-support: triage_skip, because Note F1 is not for now: the operator defers it until Python lands (triage rule: skip a note not for now).
-- 12-06 11:41 board-write by ly:orch: changed F1 typescript-support: depends_on
-- 12-06 11:40 board-write by ly:orch: created F1 typescript-support (note)
 
 ## T13 bundled-fixes-project-key
 
@@ -853,12 +854,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 11:23 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 11:23 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 11:23 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: option (a). The board entry exempts lym config area from the guard so the switch can be flipped while the hub is stopped; that decision reaches the switch flip only, not host-side git in the agent-written Bolt checkout, which the guard exists to close. The fixer narrows the host-shell exemption to a plain --set enabled=true|false (no --layer, --unset, --print, --resolved, editor or reconcile), writes the area module's board file without following links under the hub and runs no git commit or push from outside the area, leaving the commit to the next board sync, and refuses every other form of lym config area from a host shell over an area hub.
-- 12-06 11:01 settle by ly:orch: decision add: beam start from a host shell runs inside the area through a supervisor verb, because One verb starts a hub with or without an area only if the host shell shows the same outcome either way; the smaller form leaves the result in a log and the orch pane, which an operator at a host shell does not see.
 
 ## go-kind-literal-reach
 
 - 12-06 11:56 landing by ly:DOBBY: go-kind-literal-reach: landed as 5f75979850e1
-- 12-06 11:01 run-start by ly:DOBBY: started the run's first pass
 
 ## area-web-hook-log
 
