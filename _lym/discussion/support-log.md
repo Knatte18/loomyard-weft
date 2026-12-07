@@ -120,6 +120,17 @@ The fixer made these choices:
   vitest's docs do not settle its JUnit recording of a file that fails to load, so D10 states that bound.
 - F14: D12 states the self-contained-binary bound rather than reading the ELF dynamic section.
 
+### Round 2
+
+- F1 (a farm hub's worktree never gets `node_modules`): of the review's two choices, red-first runs `gate.build` in the worktree when its linked directory is missing,
+  for `node_modules` and Python's root `.venv` alike, rather than naming a `--host local` call as the way forward.
+  A way forward that each fresh worktree of a farm hub must take by hand before its first red-first check is friction the check can remove itself;
+  D2 and D17 still name `--host local` as the other route.
+- F2 (`npm ci` deletes `node_modules` under a concurrent call): D2's build reinstalls only when `package.json` or `package-lock.json`
+  is newer than npm's hidden lock, `node_modules/.package-lock.json`; D14's real-npm test pins that npm writes it,
+  and the lock-change race stays a stated bound.
+  The self-check added `package.json` to the guard, so a `package.json` out of step with the lock fails on this machine as on the farm.
+
 ## Question ledger
 
 - Q1 (auto-pick): which package manager and runner? npm with vitest (D1).
