@@ -54,7 +54,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Bounce-budget halt hides the failed Code-Burler-Fix gate behind it** | [`burler-fix-gate-halt-reason`](design-burler-fix-gate-halt-reason.md) | darn · light | starting · Seed-IDE | neve |  | 1h<br>1h | shed, burler |
+| T4 | **Bounce-budget halt hides the failed Code-Burler-Fix gate behind it** | [`burler-fix-gate-halt-reason`](design-burler-fix-gate-halt-reason.md) | darn · light | starting · Open-IDE | neve |  | 1h<br>1h | shed, burler |
 
 ### Ready (1)
 
