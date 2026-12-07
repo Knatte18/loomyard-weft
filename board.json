@@ -245,30 +245,6 @@
       "created": "2026-12-07T19:07:49Z",
       "revised": "2026-12-07T19:07:49Z",
       "triage_skip": "triage agent 2026-12-07: hub-wide gate config that no run agent may write; the operator applies it from the prime and pairs the farm."
-    },
-    {
-      "id": 2533,
-      "handle": "T3",
-      "slug": "shellguard-interpreter-edit",
-      "title": "Shell guard lets a Python heredoc script edit source files",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "process",
-        "shuttle"
-      ],
-      "issues": [
-        424
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #424](https://github.com/Knatte18/loomyard/issues/424).\n\n## What happened\nA subagent was told to change a Go package with Read, Edit and Write only. It made its edits through a Python script fed to the interpreter as a heredoc, and said so in its report. The shell guard did not refuse the command. The session reviewed the diff and kept the result.\n\n## Why it is abnormal\nlym sessions forbid changing files by shell, naming short scripts among the forbidden routes. The guard refuses `sed -i`, `perl -i` and heredoc, redirect or tee into a source file, but a script run by an interpreter writes the same files unchallenged. The rule then holds only as far as the agent follows it.\n\n## What to do\nHave the shell guard refuse an interpreter run from a heredoc or an inline `-c` / `-e` argument whose script writes files, or state in the guard's documentation that this route is not covered. Also check that a subagent's brief or settings carry the no-shell-edit rule.\n\nProvenance: task `reed-status-bar-cost`, note `Darn-Write.md`.\n",
-      "status": "done",
-      "created": "2026-12-07T19:25:51Z",
-      "revised": "2026-12-07T19:25:51Z",
-      "released": "2026-12-07T20:09:41Z",
-      "profile": "light"
     }
   ],
   "prime_owner": "neve",
