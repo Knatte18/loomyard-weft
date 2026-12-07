@@ -1,0 +1,16 @@
+{
+  "slug": "loomcli-tier1-sp-followup-4f9a06",
+  "handle": "T7",
+  "title": "Re-measure internal/loomcli tier1 under load and cut what still misses",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "4bf44c65bd7a06fddecb9e2526d33cbdd4cff0b7",
+  "landing_time": "2026-12-07T10:25:52Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
