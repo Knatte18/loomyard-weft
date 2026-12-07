@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T19:07:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T19:07:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-uv-go-tiers
 
+- 12-07 19:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-07 19:07 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: the documented route (a Go hub names python and typescript in gate.farm.toolchains) is the run's deliverable for the entry's first idea; setting this hub's hub-wide key is follow-up work outside the run. F2 leaves no fixer work. Round 1 still holds open BLOCKING F1 and gating F4/F5, which the fixer has already addressed in commits fa9ad0812..3da1dbad2, so round 2 re-reviews them.
 - 12-07 18:47 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 18:39 run-start by ly:DOBBY: started the run's first pass
