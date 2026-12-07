@@ -44,3 +44,7 @@ A divergence raises an alarm; it never stops pushes and never pauses the run.
 <!-- lym:ruling parent-a59f97 -->
 - Ruled by parent on 2026-12-07, on finding F7: Option (b): the non-pusher pre-push check stops its push without pausing when the verdict names sides to rescue; operator decision 2026-12-07: a divergence never pauses the run.
 <!-- /lym:ruling parent-a59f97 -->
+
+<!-- lym:ruling parent-faa516 -->
+- Ruled by parent on 2026-12-07, on finding F8: Option (a): accept that a push may be cut by a suspend and is retried after wake; narrower reading, and a held pusher would stop sync.
+<!-- /lym:ruling parent-faa516 -->
