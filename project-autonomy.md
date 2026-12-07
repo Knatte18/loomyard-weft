@@ -1,6 +1,6 @@
 # P2 Full autonomy: lym and the orch settle stops without the operator
 
-Rendered 2026-12-07 19:48 UTC; every age below is as of then.
+Rendered 2026-12-07 19:53 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`autonomy`](design-autonomy.md) · Age 2d · Owner `neve`
@@ -16,4 +16,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Lym-side nudge-and-await for the stops the dobby does not nudge first** | [`nudge-reply-read-followup-5daf36`](design-nudge-reply-read-followup-5daf36.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 2h<br>25m | dobby, creel |
+| T4 | **Lym-side nudge-and-await for the stops the dobby does not nudge first** | [`nudge-reply-read-followup-5daf36`](design-nudge-reply-read-followup-5daf36.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 2h<br>29m | dobby, creel |
