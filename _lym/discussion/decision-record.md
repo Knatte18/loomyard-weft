@@ -97,6 +97,16 @@ Rationale: The record already defers these observations to its acceptance tests 
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F1 (class decision, severity MEDIUM, open in rounds 1)
+  - F3 (class decision, severity MEDIUM, open in rounds 1)
+  - importimpact-missing-from-literal-scan-exempt-set (class decision, severity MEDIUM, open in rounds 1)
+  - node-dist-dependency-program-not-npm (class design, severity MEDIUM, open in rounds 1)
+  - node-dist-resolved-npm-npx-cannot-load (class decision, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D8: `internal/pythonimpact`'s existing tests pass unchanged on the shared core.
