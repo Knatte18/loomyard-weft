@@ -1,0 +1,1398 @@
+diff --git a/cmd/lym/verifiedtree_test.go b/cmd/lym/verifiedtree_test.go
+index bf649109e..b6ab6c0df 100644
+--- a/cmd/lym/verifiedtree_test.go
++++ b/cmd/lym/verifiedtree_test.go
+@@ -28,8 +28,9 @@ var planVerifySites = []string{
+ 
+ // verifyRunAllowed names the files outside internal/verifytree that may call verifyrun.Run, each with its reason.
+ var verifyRunAllowed = map[string]string{
+-	"internal/cardverify/runner.go": "reruns a card's own **Verify:** command, which is not a plan-verify site",
+-	"internal/battencli/land.go":    "runs the landing config's deploy command in the prime after a pull and the Command rows' commands, neither of which verifies a tree",
++	"internal/cardverify/runner.go":          "reruns a card's own **Verify:** command, which is not a plan-verify site",
++	"internal/battencli/land.go":             "runs the landing config's deploy command in the prime after a pull and the Command rows' commands, neither of which verifies a tree",
++	"internal/languageconfig/renamecheck.go": "runs the language config's rename check commands, which prove a rename tool runs and verify no tree",
+ }
+ 
+ const retiredMarkerName = "verify-pending"
+diff --git a/contracts/specs/loom-plan-spec.md b/contracts/specs/loom-plan-spec.md
+index 57c5a9135..f7d4f2c81 100644
+--- a/contracts/specs/loom-plan-spec.md
++++ b/contracts/specs/loom-plan-spec.md
+@@ -250,6 +250,10 @@ The section is reproduced verbatim:
+ ```
+ 
+ A hub with an empty `language.rename_tools` list cannot run a symbol pair (`rename-tool-missing`).
++Before a batch holding a symbol pair begins, each `language.rename_checks` command runs from the worktree root;
++one that exits non-zero refuses the batch, naming the command and its output.
++An empty `language.rename_checks` list runs no check.
++With a rename tool listed, the batch then goes ahead with a warning that the tool was not checked.
+ 
+ ## Plan: handles
+ 
+diff --git a/contracts/stencils/webster/webster-template-master.md b/contracts/stencils/webster/webster-template-master.md
+index 77fe20d18..97ccf6c02 100644
+--- a/contracts/stencils/webster/webster-template-master.md
++++ b/contracts/stencils/webster/webster-template-master.md
+@@ -183,7 +183,7 @@ You message your parent only on the `waiting` rung below and under "A parent dec
+ - `recover-batch <NN>` refuses with `{"recovery_exhausted": true}` → the batch has had its two recoveries, so no third can run.
+   Write `outcome: stuck` to `{{.outcome_path}}`, with a `stuck_reason` quoting the refusal's message, and stop.
+   Do NOT call `recover-batch` for that batch again, and do NOT begin the next batch.
+-- `begin-batch <NN>` or `recover-batch <NN>` refuses with `{"rename_tool_missing": true}` → the batch holds a symbol Rename pair and the hub lists no rename tool, which is the operator's to set.
++- `begin-batch <NN>` or `recover-batch <NN>` refuses with `{"rename_tool_missing": true}` → the batch holds a symbol Rename pair and the hub lists no rename tool, or a `language.rename_checks` command fails on this machine; either is the operator's to set.
+   Write `outcome: stuck` to `{{.outcome_path}}`, with a `stuck_reason` quoting the refusal's message, and stop.
+ - `recover-batch <NN>` refuses with `{"audit_not_acceptable": true}` → the batch failed on read-only fabric references that `recover-batch` would accept in line, but its evidence does not hold, such as a worktree with changes.
+   Master cannot clean the tree: write `outcome: stuck` to `{{.outcome_path}}`, with a `stuck_reason` quoting the refusal's message, and stop.
+diff --git a/docs/overview.md b/docs/overview.md
+index b28a68f4e..98000af4e 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -379,7 +379,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/driftengine/         regression around a task: the hub-wide `drift.yaml` config, the drift paths and records, the capture and compare runs and the Drift rows' producers
+ ├── internal/driftcli/            the `lym drift` commands (`check`, `amend`, `capture`, `defer`, `status` and the hidden `capture-child`) and their worktree wiring over `internal/driftengine`
+ ├── internal/envconfig/           the hub-wide `env.yaml` config: the environment variables lym exports to gate tiers and the shared build, Drift capture and compare, and agent sessions, with a machine layer that wins name by name
+-├── internal/languageconfig/      the hub-wide `language.yaml` config: the skills every code role loads after its own, the verify tiers the plan, review and implementer prompts render, and the hub's structure-aware rename tools the Webster implementer prompt renders
++├── internal/languageconfig/      the hub-wide `language.yaml` config: the skills every code role loads after its own, the verify tiers the plan, review and implementer prompts render, the hub's structure-aware rename tools the implementer prompts render, and the commands that prove those tools run before a batch with a symbol rename begins
+ ├── internal/langtable/           lym's shipped language table: one row per language with its files and gate facts and the adapter kinds behind them, the closed set of kinds per concern, and the sole parser of the embedded table file
+ ├── internal/lenses/              the `lenses.yaml` config: the lens and fan library burler, tapestry and darn read, holding only the names a repo tuned while the template, with the language layer a hub picks laid over it, supplies the rest, and the fan key grammar tapestry and darn share
+ ├── internal/mergeresolve/        the merge-in and LLM conflict-resolution engine that the producers of `internal/landingshed` call
+diff --git a/docs/python-hub.md b/docs/python-hub.md
+index 395c74eae..3acd1973d 100644
+--- a/docs/python-hub.md
++++ b/docs/python-hub.md
+@@ -154,15 +154,25 @@ It steers the agent to `lym gate test`.
+ 
+ ## Skills, rename tools and Python in agent sessions
+ 
+-A Python hub's code-writing and reviewing roles load the Python skills through `language.skills`,
+-and `language.rename_tools` names rope as the hub's structure-aware rename tool:
++A Python hub's code-writing and reviewing roles load the Python skills through `language.skills`.
++`language.rename_tools` names rope as the hub's structure-aware rename tool and the uv invocation that runs it.
++`language.rename_checks` holds a command that proves the invocation runs on this machine:
+ 
+ ```yaml
+ skills: [scribe:python-comments, scribe:python-testing, scribe:python-build]
+ rename_tools:
+-  - For a Python symbol, rename it with rope from the worktree root, one rope rename per symbol pair.
++  - For a Python symbol, rename it with rope through `uv run --no-project --with rope python <script>` from the worktree root, one rope rename per symbol pair.
++rename_checks:
++  - uv run --no-project --with rope python -c "import rope"
+ ```
+ 
++`uv run --no-project --with rope` runs Python with rope in a cached environment of uv's own,
++so rope needs no install and neither `pyproject.toml` nor `uv.lock` changes.
++Before a Webster or Weaver batch holding a symbol Rename pair begins, each check runs from the worktree root.
++A check that exits non-zero refuses the batch, naming the command and its output.
++The run then stops before an agent is told to run a tool this machine cannot run.
++An empty `language.rename_checks` list runs no check, and the batch goes ahead with a warning that the tool was not checked.
++
+ `shuttle.deny_python` refuses `python` and `python3` in an agent's shell commands, which a Python hub's agents need.
+ Set it to `false` in the hub's `shuttle.yaml`.
+ The gate's own pytest runs are no agent shell command, so the setting never reaches them.
+diff --git a/internal/battencli/wire_seams_test.go b/internal/battencli/wire_seams_test.go
+index 24c698728..78880334f 100644
+--- a/internal/battencli/wire_seams_test.go
++++ b/internal/battencli/wire_seams_test.go
+@@ -307,6 +307,7 @@ var intentionallyNil = map[string]string{
+ //lym:seam internal/weaverengine#RunDeps
+ //lym:seam internal/websterengine#Config
+ //lym:seam internal/websterengine#Geometry
++//lym:seam internal/websterengine#RenameTooling
+ //lym:seam internal/websterengine#RunDeps
+ func TestWire_EverySeamFilled(t *testing.T) {
+ 	tiergate.Require(t, 0)
+diff --git a/internal/envconfig/template.yaml b/internal/envconfig/template.yaml
+index ab58e56eb..232763254 100644
+--- a/internal/envconfig/template.yaml
++++ b/internal/envconfig/template.yaml
+@@ -1,4 +1,4 @@
+-# Environment variables lym exports to every process it starts for the hub: gate tiers and the shared build, Drift capture and compare, and agent sessions.
++# Environment variables lym exports to every process it starts for the hub: gate tiers and the shared build, Drift capture and compare, rename checks, and agent sessions.
+ # Variable name to value, such as a path to a sibling checkout; a name is letters, digits and underscores, starts with no digit, is not PATH and never starts with LYM_, in any letter case.
+ # A gate.tiers.<tier>.env or gate.build.env entry beats a name here, and a name here beats the environment lym inherits.
+ # Set a hub-wide value from the prime with lym config env --set vars.NAME=value, and this machine's own with lym config env --layer machine --set vars.NAME=value; the machine value wins name by name.
+diff --git a/internal/hubgeom/hubgeom.go b/internal/hubgeom/hubgeom.go
+index 86e4f0d73..a1c515933 100644
+--- a/internal/hubgeom/hubgeom.go
++++ b/internal/hubgeom/hubgeom.go
+@@ -140,6 +140,16 @@ func paneEnv(l *lymcwd.Location) func() (map[string]string, error) {
+ 	}
+ }
+ 
++// EnvEntries returns a closure that loads the hub's env config variables for l's worktree as NAME=value entries.
++// It serves a command run outside a strand pane that must see what an agent in one sees.
++// The module is loaded with this machine's override on each call.
++func EnvEntries(l *lymcwd.Location) func() ([]string, error) {
++	return func() ([]string, error) {
++		cfg, err := envconfig.LoadConfig(fabricengine.ConfigDirs(l))
++		return cfg.Entries(), err
++	}
++}
++
+ // BurlerGeometry builds a burlerengine.Geometry for l, passing the resolved Location's paths through untouched.
+ // It performs no os.Getwd, no git discovery and no path resolution of its own.
+ // The Cwd Resolution Invariant keeps internal/lymcwd the sole owner of cwd resolution.
+diff --git a/internal/languageconfig/config.go b/internal/languageconfig/config.go
+index 86b26325f..fabfe71ac 100644
+--- a/internal/languageconfig/config.go
++++ b/internal/languageconfig/config.go
+@@ -21,6 +21,14 @@ const retiredVerifyTiersKey = "verify_tiers"
+ // renameToolsKey is the key holding the hub's structure-aware rename tools.
+ const renameToolsKey = "rename_tools"
+ 
++// renameChecksKey is the key holding the commands that prove the hub's rename tools run.
++const renameChecksKey = "rename_checks"
++
++// RenameChecksKeyName returns the full name of the language.yaml key holding the rename checks, as a refusal cites it.
++func RenameChecksKeyName() string {
++	return configengine.KeyName(moduleName, renameChecksKey)
++}
++
+ // wayForward is the clause every content failure ends with.
+ const wayForward = `; way forward: fix it with "lym config language" from the prime`
+ 
+@@ -29,8 +37,9 @@ var ErrUnusable = errors.New("language config unusable")
+ 
+ // config holds language.yaml's list keys as raw nodes, so Load can check their YAML shape.
+ type config struct {
+-	Skills      yaml.Node `yaml:"skills"`
+-	RenameTools yaml.Node `yaml:"rename_tools"`
++	Skills       yaml.Node `yaml:"skills"`
++	RenameTools  yaml.Node `yaml:"rename_tools"`
++	RenameChecks yaml.Node `yaml:"rename_checks"`
+ }
+ 
+ // Language is the hub's resolved language.yaml.
+@@ -40,18 +49,23 @@ type Language struct {
+ 	Skills []string
+ 	// RenameTools are the hub's structure-aware rename tools, one rule per language naming the tool and how to run it.
+ 	RenameTools []string
++	// RenameChecks are shell commands that each exit 0 only when a rename tool the rules name runs on this machine.
++	RenameChecks []string
+ }
+ 
+ // ConfigSpec returns the language module's layered-load spec.
+-// Every key is classed as configengine.CategoryGuard, so a local override holding one is refused.
++// The skill and rename tool lists are classed as configengine.CategoryGuard,
++// and the rename checks, which run commands, as configengine.CategoryExecutable,
++// so a local override holding any key is refused.
+ func ConfigSpec() configengine.Spec {
+ 	return configengine.Spec{
+ 		Name:     moduleName,
+ 		Template: []byte(ConfigTemplate()),
+ 		HubWide:  true,
+ 		Categories: map[string]configengine.Category{
+-			skillsKey:      configengine.CategoryGuard,
+-			renameToolsKey: configengine.CategoryGuard,
++			skillsKey:       configengine.CategoryGuard,
++			renameToolsKey:  configengine.CategoryGuard,
++			renameChecksKey: configengine.CategoryExecutable,
+ 		},
+ 		RetiredKeys: map[string]configengine.Category{
+ 			retiredVerifyTiersKey: configengine.CategoryGuard,
+@@ -70,7 +84,7 @@ func ConfigSpec() configengine.Spec {
+ // Any other failure, such as an unreadable file, is returned unwrapped.
+ func Load(dirs configengine.Dirs) (Language, error) {
+ 	if dirs.Board == "" {
+-		return Language{Skills: []string{}, RenameTools: []string{}}, nil
++		return Language{Skills: []string{}, RenameTools: []string{}, RenameChecks: []string{}}, nil
+ 	}
+ 	resolved, err := configengine.LoadOrTemplate(dirs, ConfigSpec())
+ 	if err != nil {
+@@ -98,7 +112,11 @@ func Load(dirs configengine.Dirs) (Language, error) {
+ 			return Language{}, unusable(renameToolsKey, fmt.Sprintf("entry %q holds a line break", entry))
+ 		}
+ 	}
+-	return Language{Skills: skills, RenameTools: tools}, nil
++	checks, err := stringList(renameChecksKey, cfg.RenameChecks)
++	if err != nil {
++		return Language{}, err
++	}
++	return Language{Skills: skills, RenameTools: tools, RenameChecks: checks}, nil
+ }
+ 
+ // stringList returns node's entries in order when it is a list of non-empty strings without surrounding whitespace.
+diff --git a/internal/languageconfig/config_test.go b/internal/languageconfig/config_test.go
+index cf4b644d6..d0320919a 100644
+--- a/internal/languageconfig/config_test.go
++++ b/internal/languageconfig/config_test.go
+@@ -36,6 +36,8 @@ func TestLoad_ResolvesSkills(t *testing.T) {
+ 		noBoard         bool
+ 		want            []string
+ 		wantRenameTools []string
++		// wantRenameChecks is the rename checks Load resolves; nil stands for the empty list.
++		wantRenameChecks []string
+ 	}{
+ 		{
+ 			name:    "no board dir ignores a worktree file",
+@@ -68,12 +70,13 @@ func TestLoad_ResolvesSkills(t *testing.T) {
+ 			wantRenameTools: []string{},
+ 		},
+ 		{
+-			name: "board file listing both keys keeps each in file order",
++			name: "board file listing every key keeps each in file order",
+ 			seed: func(t *testing.T, board, _ string) {
+-				writeFile(t, configengine.ConfigFile(board, "language"), "skills:\n  - scribe:a\nrename_tools:\n  - rename b\n  - rename a\n")
++				writeFile(t, configengine.ConfigFile(board, "language"), "skills:\n  - scribe:a\nrename_tools:\n  - rename b\n  - rename a\nrename_checks:\n  - check b\n  - check a\n")
+ 			},
+-			want:            []string{"scribe:a"},
+-			wantRenameTools: []string{"rename b", "rename a"},
++			want:             []string{"scribe:a"},
++			wantRenameTools:  []string{"rename b", "rename a"},
++			wantRenameChecks: []string{"check b", "check a"},
+ 		},
+ 		{
+ 			name: "board file still setting the retired verify_tiers loads without it",
+@@ -106,6 +109,9 @@ func TestLoad_ResolvesSkills(t *testing.T) {
+ 			if got.RenameTools == nil || !slices.Equal(got.RenameTools, tt.wantRenameTools) {
+ 				t.Errorf("Load rename tools = %#v, want non-nil %q", got.RenameTools, tt.wantRenameTools)
+ 			}
++			if got.RenameChecks == nil || !slices.Equal(got.RenameChecks, tt.wantRenameChecks) {
++				t.Errorf("Load rename checks = %#v, want non-nil %q", got.RenameChecks, tt.wantRenameChecks)
++			}
+ 		})
+ 	}
+ }
+@@ -130,6 +136,19 @@ func TestLoad_InvalidFailsNamingKey(t *testing.T) {
+ 		{"rename_tools scalar value", boardFile("rename_tools: gopls\n"), "rename_tools", true},
+ 		{"rename_tools empty entry", boardFile(`rename_tools: [""]` + "\n"), "rename_tools", true},
+ 		{"rename_tools entry with a line break", boardFile(`rename_tools: ["a\nb"]` + "\n"), "rename_tools", true},
++		{"rename_checks scalar value", boardFile("rename_checks: \"true\"\n"), "rename_checks", true},
++		{
++			name: "local override holding rename_checks",
++			seed: func(t *testing.T, board, anchor string) {
++				writeFile(t, configengine.ConfigFile(board, "language"), languageconfig.ConfigTemplate())
++				if err := os.MkdirAll(configengine.ConfigDir(anchor), 0o755); err != nil {
++					t.Fatal(err)
++				}
++				writeFile(t, configengine.LocalFile(anchor, "language"), "rename_checks:\n  - \"true\"\n")
++			},
++			key:          "rename_checks",
++			wantUnusable: true,
++		},
+ 		{
+ 			name: "local override holding skills",
+ 			seed: func(t *testing.T, board, anchor string) {
+@@ -201,7 +220,7 @@ func TestLoad_InvalidFailsNamingKey(t *testing.T) {
+ 				t.Errorf("error %q lacks the key %q", err, tt.key)
+ 			}
+ 			if tt.key == "" {
+-				for _, key := range []string{"skills", "rename_tools"} {
++				for _, key := range []string{"skills", "rename_tools", "rename_checks"} {
+ 					if strings.Contains(err.Error(), key) {
+ 						t.Errorf("error %q names %q, want no key", err, key)
+ 					}
+diff --git a/internal/languageconfig/doc.go b/internal/languageconfig/doc.go
+index d1b905b16..ae974de58 100644
+--- a/internal/languageconfig/doc.go
++++ b/internal/languageconfig/doc.go
+@@ -1,9 +1,11 @@
+-// Package languageconfig owns the hub-wide _lym/config/language.yaml:
+-// the skills every code-writing or code-reviewing role loads after its agents.yaml list,
+-// and the hub's structure-aware rename tools.
+-//
+-// The module has two keys, language.skills and language.rename_tools, each an ordered list of strings.
+-// Each is classified Guard, so a worktree's local override cannot set it.
++// Package languageconfig owns the hub-wide _lym/config/language.yaml.
++// It holds the skills every code-writing or code-reviewing role loads after its agents.yaml list.
++// It also holds the hub's structure-aware rename tools and the commands that prove those tools run.
++//
++// The module has three keys: language.skills, language.rename_tools and language.rename_checks.
++// Each is an ordered list of strings.
++// The first two are classified Guard and language.rename_checks is classified Executable.
++// So a worktree's local override cannot set any of them.
+ // lym hard-codes no language: the template's lists are empty, and the operator names the hub's skills and rename tools.
+ //
+ // A `verify_tiers` key is Guard-classified:
+@@ -29,7 +31,21 @@
+ //
+ //   - For a Go symbol, run `gopls rename -w <file>:#<offset> <new name>` for each symbol pair from the worktree root.
+ //
++// A Python hub runs rope through uv, which puts rope in a cached environment of its own.
++// The project's dependencies stay unchanged, and rope needs no install:
++//
++//   - For a Python symbol, rename it with rope through `uv run --no-project --with rope python <script>`.
++//     Run it from the worktree root, one rope rename per symbol pair.
++//
+ // A Python-based rename tool needs shuttle.deny_python off, since the shell guard's python row refuses it otherwise.
+ //
++// Each language.rename_checks entry is a shell command that exits 0 only when a tool the rules name runs.
++// For the rule above it is `uv run --no-project --with rope python -c "import rope"`.
++// CheckRenameTools runs them in order before a batch holding a symbol Rename pair begins,
++// and the first that fails refuses the batch, naming the command and its output.
++// The empty list runs no check.
++// When language.rename_tools lists a rule, such a batch then goes ahead with a warning that the tool was not checked.
++// In a hub a check runs with the variables of the env module, as the implementer that runs the tool does.
++//
+ // Load never resolves cwd itself: the caller hands it the directories (see PATTERN-cwd-resolution).
+ package languageconfig
+diff --git a/internal/languageconfig/renamecheck.go b/internal/languageconfig/renamecheck.go
+new file mode 100644
+index 000000000..dd41ed62f
+--- /dev/null
++++ b/internal/languageconfig/renamecheck.go
+@@ -0,0 +1,103 @@
++// renamecheck.go runs the language.rename_checks commands that prove the hub's rename tools run on this machine.
++
++package languageconfig
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"fmt"
++	"os"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/verifyrun"
++)
++
++// renameCheckTimeout bounds one rename check command.
++// A first run may fetch the tool and an interpreter for it before it answers.
++const renameCheckTimeout = 10 * time.Minute
++
++// renameCheckOutputTail is the most bytes of a failed check's output a refusal quotes, counted from the end.
++// It is small enough that a stop reason clipped to a few hundred bytes still shows the output's last lines.
++const renameCheckOutputTail = 200
++
++// ErrRenameToolUnrunnable marks a rename check command that did not exit 0.
++var ErrRenameToolUnrunnable = errors.New("the hub's rename tool does not run on this machine")
++
++// RenameCheckRunner runs one rename check command with dir as its working directory.
++// It returns the command's exit code and its combined output;
++// err is non-nil only when the command could not run to an exit, as on a failed start or a timeout.
++// An exit code of -1 with a nil err means a signal killed the command.
++type RenameCheckRunner func(command, dir string) (exitCode int, output string, err error)
++
++// RunRenameCheck runs command through the platform shell from dir, with the parent's environment.
++// It stops the command's process group once the command outruns its timeout and returns the timeout as err.
++func RunRenameCheck(command, dir string) (int, string, error) {
++	return runRenameCheckIn(nil, command, dir)
++}
++
++// RenameCheckRunnerWithEnv returns a runner whose commands get the parent's environment and the entries of vars.
++// Each entry is NAME=value and replaces an inherited one of its name.
++// The .NET build-server switches are set last, so a check that builds leaves no build server behind.
++// vars is called before each command, and its error is returned as err without running the command.
++// The command is bounded by the same timeout as one run with the parent's environment alone.
++func RenameCheckRunnerWithEnv(vars func() ([]string, error)) RenameCheckRunner {
++	return func(command, dir string) (int, string, error) {
++		entries, err := vars()
++		if err != nil {
++			return -1, "", fmt.Errorf("load the check's environment: %w", err)
++		}
++		env := append(os.Environ(), entries...)
++		for _, v := range proc.BuildServerOffEnv {
++			env = append(env, v.Name+"="+v.Value)
++		}
++		return runRenameCheckIn(env, command, dir)
++	}
++}
++
++// runRenameCheckIn runs command from dir under the timeout, with env as verifyrun.Run takes it.
++func runRenameCheckIn(env []string, command, dir string) (int, string, error) {
++	ctx, cancel := context.WithTimeout(context.Background(), renameCheckTimeout)
++	defer cancel()
++	var out bytes.Buffer
++	code, err := verifyrun.Run(ctx, command, dir, env, &out)
++	return code, out.String(), err
++}
++
++// CheckRenameTools runs each of checks in order through run from dir and stops at the first that fails.
++// A check fails when it exits non-zero or cannot run to an exit.
++// Its error wraps ErrRenameToolUnrunnable and names the command, the directory and the exit code or cause.
++// For a non-zero exit it also quotes the tail of the command's output.
++// It does the same for an exit code of -1 with no error, which it words as a kill by a signal.
++// An empty checks runs nothing and returns nil.
++func CheckRenameTools(checks []string, dir string, run RenameCheckRunner) error {
++	key := RenameChecksKeyName()
++	for _, command := range checks {
++		code, output, err := run(command, dir)
++		if err != nil {
++			return fmt.Errorf("%w: %s command `%s` from %s did not run to an exit: %w", ErrRenameToolUnrunnable, key, command, dir, err)
++		}
++		if code == -1 {
++			return fmt.Errorf("%w: %s command `%s` from %s was killed by a signal: %s", ErrRenameToolUnrunnable, key, command, dir, outputTail(output))
++		}
++		if code != 0 {
++			return fmt.Errorf("%w: %s command `%s` from %s exited %d: %s", ErrRenameToolUnrunnable, key, command, dir, code, outputTail(output))
++		}
++	}
++	return nil
++}
++
++// outputTail returns output trimmed of surrounding whitespace and cut to its last renameCheckOutputTail bytes.
++// A cut output opens with an ellipsis, and an output with nothing left reads "no output".
++func outputTail(output string) string {
++	output = strings.TrimSpace(output)
++	if output == "" {
++		return "no output"
++	}
++	if len(output) > renameCheckOutputTail {
++		output = "…" + strings.ToValidUTF8(output[len(output)-renameCheckOutputTail:], "")
++	}
++	return output
++}
+diff --git a/internal/languageconfig/renamecheck_run_test.go b/internal/languageconfig/renamecheck_run_test.go
+new file mode 100644
+index 000000000..7730403c5
+--- /dev/null
++++ b/internal/languageconfig/renamecheck_run_test.go
+@@ -0,0 +1,54 @@
++// renamecheck_run_test.go verifies the rename check runners against a real shell:
++// the directory, exit code, output and environment of a run.
++
++package languageconfig_test
++
++import (
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/languageconfig"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestRunRenameCheck(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	tests := []struct {
++		name    string
++		command string
++		want    int
++		// wantOutput is the output the run reports, trimmed of surrounding whitespace; "{dir}" stands for the directory.
++		wantOutput string
++		// vars are the entries added to the environment; nil runs with the parent's environment alone.
++		vars []string
++	}{
++		{"a passing command runs from the directory", "pwd", 0, "{dir}", nil},
++		{"a failing command reports its exit code and its standard error", "echo no rope >&2; exit 3", 3, "no rope", nil},
++		{"an added variable reaches the command", `echo "$RENAME_CHECK_PROBE"`, 0, "added", []string{"RENAME_CHECK_PROBE=added"}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			dir := t.TempDir()
++
++			run := languageconfig.RunRenameCheck
++			if tt.vars != nil {
++				run = languageconfig.RenameCheckRunnerWithEnv(func() ([]string, error) { return tt.vars, nil })
++			}
++
++			code, output, err := run(tt.command, dir)
++
++			if err != nil {
++				t.Fatalf("RunRenameCheck(%q) error = %v; want nil", tt.command, err)
++			}
++			if code != tt.want {
++				t.Errorf("RunRenameCheck(%q) code = %d; want %d", tt.command, code, tt.want)
++			}
++			want := strings.ReplaceAll(tt.wantOutput, "{dir}", dir)
++			if got := strings.TrimSpace(output); got != want {
++				t.Errorf("RunRenameCheck(%q) output = %q; want %q", tt.command, got, want)
++			}
++		})
++	}
++}
+diff --git a/internal/languageconfig/renamecheck_test.go b/internal/languageconfig/renamecheck_test.go
+new file mode 100644
+index 000000000..74c3536e5
+--- /dev/null
++++ b/internal/languageconfig/renamecheck_test.go
+@@ -0,0 +1,124 @@
++// renamecheck_test.go verifies CheckRenameTools's order, stop and refusal text over a scripted runner.
++// It spawns no process.
++
++package languageconfig_test
++
++import (
++	"errors"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/languageconfig"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// scriptedRun is one scripted answer of a rename check runner.
++type scriptedRun struct {
++	code   int
++	output string
++	err    error
++}
++
++func TestCheckRenameTools(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	errTimeout := errors.New("context deadline exceeded")
++	tests := []struct {
++		name   string
++		checks []string
++		// answers maps a command to its scripted answer; a command it lacks exits 0 with no output.
++		answers map[string]scriptedRun
++		// wantRan lists the commands run, in order.
++		wantRan []string
++		// wantText lists what the error names; nil wants no error.
++		wantText []string
++		// wantCause is a cause the error must wrap besides ErrRenameToolUnrunnable; nil for none.
++		wantCause error
++	}{
++		{
++			name: "no checks runs nothing",
++		},
++		{
++			name:    "every check passing runs each in order",
++			checks:  []string{"check a", "check b"},
++			wantRan: []string{"check a", "check b"},
++		},
++		{
++			name:     "a check exiting non-zero refuses, quoting its output, and stops the rest",
++			checks:   []string{"check a", "import rope", "check c"},
++			answers:  map[string]scriptedRun{"import rope": {code: 1, output: "\nModuleNotFoundError: No module named 'rope'\n"}},
++			wantRan:  []string{"check a", "import rope"},
++			wantText: []string{"language.rename_checks command `import rope` from /worktree exited 1: ModuleNotFoundError: No module named 'rope'"},
++		},
++		{
++			name:     "a check exiting non-zero with no output says so",
++			checks:   []string{"check a"},
++			answers:  map[string]scriptedRun{"check a": {code: 127}},
++			wantRan:  []string{"check a"},
++			wantText: []string{"exited 127: no output"},
++		},
++		{
++			name:     "a long output is quoted by its tail",
++			checks:   []string{"check a"},
++			answers:  map[string]scriptedRun{"check a": {code: 2, output: "head " + strings.Repeat("x", 2000) + " tail"}},
++			wantRan:  []string{"check a"},
++			wantText: []string{"exited 2: …" + strings.Repeat("x", 195) + " tail"},
++		},
++		{
++			name:     "a check killed by a signal says so, quoting its output",
++			checks:   []string{"check a"},
++			answers:  map[string]scriptedRun{"check a": {code: -1, output: "fetching rope"}},
++			wantRan:  []string{"check a"},
++			wantText: []string{"command `check a` from /worktree was killed by a signal: fetching rope"},
++		},
++		{
++			name:      "a check that cannot run to an exit refuses naming the cause",
++			checks:    []string{"check a"},
++			answers:   map[string]scriptedRun{"check a": {code: -1, err: errTimeout}},
++			wantRan:   []string{"check a"},
++			wantText:  []string{"command `check a` from /worktree did not run to an exit: context deadline exceeded"},
++			wantCause: errTimeout,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			var ran []string
++			run := func(command, dir string) (int, string, error) {
++				if dir != "/worktree" {
++					t.Errorf("runner dir = %q; want /worktree", dir)
++				}
++				ran = append(ran, command)
++				answer := tt.answers[command]
++				return answer.code, answer.output, answer.err
++			}
++
++			err := languageconfig.CheckRenameTools(tt.checks, "/worktree", run)
++
++			if !slices.Equal(ran, tt.wantRan) {
++				t.Errorf("commands run = %q; want %q", ran, tt.wantRan)
++			}
++			if tt.wantText == nil {
++				if err != nil {
++					t.Errorf("CheckRenameTools() = %v; want nil", err)
++				}
++				return
++			}
++			if !errors.Is(err, languageconfig.ErrRenameToolUnrunnable) {
++				t.Fatalf("CheckRenameTools() = %v; want ErrRenameToolUnrunnable", err)
++			}
++			if tt.wantCause != nil && !errors.Is(err, tt.wantCause) {
++				t.Errorf("CheckRenameTools() = %v; want it to wrap %v", err, tt.wantCause)
++			}
++			for _, want := range tt.wantText {
++				if !strings.Contains(err.Error(), want) {
++					t.Errorf("CheckRenameTools() = %q; want it to contain %q", err, want)
++				}
++			}
++			if strings.Contains(err.Error(), "head ") {
++				t.Errorf("CheckRenameTools() = %q; want the output's head cut", err)
++			}
++		})
++	}
++}
+diff --git a/internal/languageconfig/template.go b/internal/languageconfig/template.go
+index e0ea99291..cf94954f8 100644
+--- a/internal/languageconfig/template.go
++++ b/internal/languageconfig/template.go
+@@ -10,7 +10,7 @@ import _ "embed"
+ var configTemplate string
+ 
+ // ConfigTemplate returns the default language.yaml template:
+-// an empty language.skills list and an empty language.rename_tools list.
++// empty language.skills, language.rename_tools and language.rename_checks lists.
+ func ConfigTemplate() string {
+ 	return configTemplate
+ }
+diff --git a/internal/languageconfig/template.yaml b/internal/languageconfig/template.yaml
+index eadcda9f8..2d8e5a5ab 100644
+--- a/internal/languageconfig/template.yaml
++++ b/internal/languageconfig/template.yaml
+@@ -1,2 +1,3 @@
+ skills: [] # skills every code-writing or code-reviewing role (the darn writer, the Webster master, recovery strand and fixers, the merge conflict and merge fixer sessions, the PR reviewer, the Burler seats of a code round) loads after its agents.skills list, in load order; comment and testing skills such as scribe:golang-comments and scribe:golang-testing are the expected content; a build skill such as scribe:golang-build or scribe:csharp-build, whose raw commands bypass the hub's own build and test route, belongs only in a hub that has no such route
+ rename_tools: [] # each entry names the hub's structure-aware rename tool for one language and how to run it, rendered verbatim into the Webster implementer prompt; the empty list means no tool, so a plan with a symbol Rename pair is refused
++rename_checks: [] # shell commands that prove a rename tool the language.rename_tools entries name runs on this machine, such as one importing the tool; before a Webster or Weaver batch holding a symbol Rename pair begins, each runs in order from the worktree root and must exit 0, or the batch is refused naming the command and its output; the empty list runs no check, and when language.rename_tools lists a rule such a batch goes ahead with a warning that the tool was not checked
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index 49ed04dc7..07fdcefd3 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -901,7 +901,7 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 		// Deliver sends a Weaver strand the decision entries recorded since it began.
+ 		Deliver:        weaverDeliver(location),
+ 		LanguageSkills: languageSkills,
+-		RenameTools:    language.RenameTools,
++		Rename:         websterengine.RenameTooling{Tools: language.RenameTools, Checks: language.RenameChecks, Run: languageconfig.RenameCheckRunnerWithEnv(hubgeom.EnvEntries(location))},
+ 		FrictionDir:    frictionDir,
+ 	}
+ 	// implementerSeam reads the run's implementer state; every closure reads on demand.
+diff --git a/internal/loomcli/wiring_beam_test.go b/internal/loomcli/wiring_beam_test.go
+index 8a5a3b40e..9d4c22ead 100644
+--- a/internal/loomcli/wiring_beam_test.go
++++ b/internal/loomcli/wiring_beam_test.go
+@@ -62,6 +62,7 @@ import (
+ //lym:seam internal/weaverengine#RunDeps
+ //lym:seam internal/websterengine#Config
+ //lym:seam internal/websterengine#Geometry
++//lym:seam internal/websterengine#RenameTooling
+ //lym:seam internal/websterengine#RunDeps
+ func TestWire_BeamRecipe(t *testing.T) {
+ 	tiergate.Require(t, 0)
+diff --git a/internal/loomcli/wiring_darn_test.go b/internal/loomcli/wiring_darn_test.go
+index 73520eba2..1514ad5eb 100644
+--- a/internal/loomcli/wiring_darn_test.go
++++ b/internal/loomcli/wiring_darn_test.go
+@@ -80,6 +80,7 @@ const wantDarnWriteCall = "lym gate test --wait --gate darn-write --stop-on-fail
+ //lym:seam internal/weaverengine#RunDeps
+ //lym:seam internal/websterengine#Config
+ //lym:seam internal/websterengine#Geometry
++//lym:seam internal/websterengine#RenameTooling
+ //lym:seam internal/websterengine#RunDeps
+ func TestWire_DarnRecipe(t *testing.T) {
+ 	tiergate.Require(t, 0)
+diff --git a/internal/loomcli/wiring_seams_test.go b/internal/loomcli/wiring_seams_test.go
+index 1fbffad9c..64c40fa93 100644
+--- a/internal/loomcli/wiring_seams_test.go
++++ b/internal/loomcli/wiring_seams_test.go
+@@ -216,6 +216,7 @@ var intentionallyNil = map[string]string{
+ //lym:seam internal/weaverengine#RunDeps
+ //lym:seam internal/websterengine#Config
+ //lym:seam internal/websterengine#Geometry
++//lym:seam internal/websterengine#RenameTooling
+ //lym:seam internal/websterengine#RunDeps
+ func TestWire_EverySeamFilled(t *testing.T) {
+ 	tiergate.Require(t, 0)
+diff --git a/internal/testkit/envkit/envkit.go b/internal/testkit/envkit/envkit.go
+index 399ce5245..c3c27492c 100644
+--- a/internal/testkit/envkit/envkit.go
++++ b/internal/testkit/envkit/envkit.go
+@@ -132,6 +132,7 @@ var nilLegal = map[string]bool{
+ 	"WeaverDeps.DropPass":          true,
+ 	"WeaverDeps.Clock":             true,
+ 	"WeaverDeps.ParentBranch":      true,
++	"WeaverDeps.Rename.Run":        true,
+ 	"WeaverDeps.Geom.Git":          true,
+ 	"WeaverDeps.Geom.GateSlots":    true,
+ 	"WeaverDeps.Geom.GateConfig":   true,
+diff --git a/internal/testkit/envkit/envkit_test.go b/internal/testkit/envkit/envkit_test.go
+index 7363fceff..575f6c6c2 100644
+--- a/internal/testkit/envkit/envkit_test.go
++++ b/internal/testkit/envkit/envkit_test.go
+@@ -62,6 +62,7 @@ import (
+ //lym:seam internal/weaverengine#RunDeps
+ //lym:seam internal/websterengine#Config
+ //lym:seam internal/websterengine#Geometry
++//lym:seam internal/websterengine#RenameTooling
+ //lym:seam internal/websterengine#RunDeps
+ func TestFullEnv_FillsEverySeam(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -147,6 +148,7 @@ func TestFullEnv_FillsEverySeam(t *testing.T) {
+ //lym:seam internal/weaverengine#RunDeps
+ //lym:seam internal/websterengine#Config
+ //lym:seam internal/websterengine#Geometry
++//lym:seam internal/websterengine#RenameTooling
+ //lym:seam internal/websterengine#RunDeps
+ func TestNilSeams_ReportsExactPaths(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -205,6 +207,7 @@ func TestNilSeams_ReportsExactPaths(t *testing.T) {
+ //lym:seam internal/weaverengine#RunDeps
+ //lym:seam internal/websterengine#Config
+ //lym:seam internal/websterengine#Geometry
++//lym:seam internal/websterengine#RenameTooling
+ //lym:seam internal/websterengine#RunDeps
+ func TestNilSeams_SkipsNilLegalPaths(t *testing.T) {
+ 	tiergate.Require(t, 0)
+diff --git a/internal/verifyrun/run.go b/internal/verifyrun/run.go
+index 4a117a498..65a3e9973 100644
+--- a/internal/verifyrun/run.go
++++ b/internal/verifyrun/run.go
+@@ -1,6 +1,7 @@
+ // Package verifyrun runs one shell command in-process and reports its exit code.
+ //
+-// It is the one shell runner for plan-verify (through internal/verifytree) and the per-card `**Verify:**` rerun.
++// It is the one shell runner for a command lym runs from a plan or the hub's config.
++// Plan-verify, through internal/verifytree, is one of them.
+ // So shell selection lives in one place.
+ // The quoting of one literal argument for that shell, QuoteArg, sits beside the shell choice so the two cannot differ.
+ // It cannot live in internal/shell: that package is stdlib-only under the Shell Mechanics Seam,
+diff --git a/internal/weaverengine/run.go b/internal/weaverengine/run.go
+index c82ab1b5b..d218320e2 100644
+--- a/internal/weaverengine/run.go
++++ b/internal/weaverengine/run.go
+@@ -24,6 +24,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/runplan"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/summaryparser"
++	"github.com/Knatte18/loomyard/internal/websterengine"
+ )
+ 
+ // runLockName is the run lock's filename inside the scratch directory.
+@@ -402,6 +403,12 @@ func runBatch(deps RunDeps, st *State, plan *planparser.Plan, batch batcher.Batc
+ 	if record == nil {
+ 		return batchEnd{}, fmt.Errorf("weaver: batch %s has no record", label)
+ 	}
++	if err := websterengine.CheckRenameTooling(plan, batch.Cards, deps.Rename, geom.WorktreeRoot); err != nil {
++		return batchEnd{}, fmt.Errorf("%w, then %s", err, stepOrDefault(deps.ReentryStep))
++	}
++	if notice := websterengine.RenameCheckNotice(plan, batch.Cards, deps.Rename); notice != "" {
++		logger.Warn("weaver: "+notice, "batch", label)
++	}
+ 	gate, err := geom.GateConfig()
+ 	if err != nil {
+ 		return batchEnd{}, fmt.Errorf("weaver: read the gate config: %w", err)
+@@ -472,7 +479,7 @@ func runBatch(deps RunDeps, st *State, plan *planparser.Plan, batch batcher.Batc
+ 			FailureDigest:      failureDigest,
+ 			UncommittedPaths:   uncommitted,
+ 			GateTiers:          gate.TiersValue(),
+-			RenameTools:        deps.RenameTools,
++			RenameTools:        deps.Rename.Tools,
+ 			ParentName:         geom.ParentName,
+ 			NotePath:           frictionNotePath(deps, label, attemptNumber),
+ 		})
+diff --git a/internal/weaverengine/run_test.go b/internal/weaverengine/run_test.go
+index 30c0fb501..08ad3bfd4 100644
+--- a/internal/weaverengine/run_test.go
++++ b/internal/weaverengine/run_test.go
+@@ -19,11 +19,13 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/planindex"
+ 	"github.com/Knatte18/loomyard/internal/runplan"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/plankit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/shuttlefake"
+ 	"github.com/Knatte18/loomyard/internal/testkit/stencilkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/verifytree"
+ 	"github.com/Knatte18/loomyard/internal/weaverengine"
++	"github.com/Knatte18/loomyard/internal/websterengine"
+ )
+ 
+ // mustRun runs the fixture's deps and fails the test on an error.
+@@ -85,6 +87,33 @@ func TestRun(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
++	t.Run("AFailedRenameCheckStopsTheRowBeforeAnyStrand", func(t *testing.T) {
++		t.Parallel()
++		fx := newRunFixture(t, 1, "one")
++		plankit.Write(t, fx.deps.Geom.PlanDir, plankit.Plan{Approved: true, Language: "none", Framing: "A test plan.", Cards: []plankit.Card{
++			{Number: 1, Slug: "one", Groups: []plankit.Group{{Label: "Rename", Targets: []string{"`sub#Foo` -> `plan:sub#Bar`"}}}},
++		}})
++		var ranFrom string
++		fx.deps.Rename = websterengine.RenameTooling{
++			Tools:  []string{"rename Python symbols with rope"},
++			Checks: []string{"import rope"},
++			Run: func(_, dir string) (int, string, error) {
++				ranFrom = dir
++				return 1, "No module named 'rope'", nil
++			},
++		}
++
++		result := mustRun(t, fx)
++
++		requireStuck(t, result, "01-one", "`import rope`", "exited 1: No module named 'rope'", "make the rename tool run on this machine")
++		if ranFrom != fx.deps.Geom.WorktreeRoot {
++			t.Errorf("the rename check ran from %q; want the worktree root %q", ranFrom, fx.deps.Geom.WorktreeRoot)
++		}
++		if got := len(fx.runner.specs); got != 0 {
++			t.Errorf("strands started = %d; want 0, since the check refuses before the first attempt", got)
++		}
++	})
++
+ 	t.Run("ThreeCardPlanRunsTwoBatchesInOrderAndIsDone", func(t *testing.T) {
+ 		t.Parallel()
+ 		fx := newRunFixture(t, 2, "one", "two", "three")
+diff --git a/internal/weaverengine/verify.go b/internal/weaverengine/verify.go
+index 3b8f0fe8c..9e5425c5e 100644
+--- a/internal/weaverengine/verify.go
++++ b/internal/weaverengine/verify.go
+@@ -80,8 +80,8 @@ type RunDeps struct {
+ 	Deliver func(strandName string, delivered []string) ([]string, error)
+ 	// LanguageSkills are the hub's language skills, loaded after the implementer role's own.
+ 	LanguageSkills []string
+-	// RenameTools are the hub's structure-aware rename tools the batch prompt lists.
+-	RenameTools []string
++	// Rename is the hub's rename tools, which the batch prompt lists, and the checks that run before a batch's attempts.
++	Rename websterengine.RenameTooling
+ 	// FrictionDir is the friction directory, empty when friction capture is off.
+ 	FrictionDir string
+ 	// ReentryStep is the step that re-enters the run, and an empty one means defaultReentryStep.
+diff --git a/internal/webstercli/beginbatch.go b/internal/webstercli/beginbatch.go
+index 1fc05fa7d..0692932b3 100644
+--- a/internal/webstercli/beginbatch.go
++++ b/internal/webstercli/beginbatch.go
+@@ -52,12 +52,26 @@ func (c *websterCLI) beginDeps(plan *planparser.Plan, batches []batcher.Batch, s
+ 		Geom:        c.geom,
+ 		FrictionDir: c.frictionDir,
+ 		GateTiers:   c.gateTiers,
+-		RenameTools: c.renameTools,
++		Rename:      c.rename,
+ 		Gate:        gate,
+ 		CardFixer:   cardFixerOn(gate, c.pairSlug()),
+ 	}, nil
+ }
+ 
++// renameCheckWarnings returns the envelope warnings for an unchecked rename tool on the batch numbered batchNumber.
++// It returns nil when no warning is due.
++func (c *websterCLI) renameCheckWarnings(plan *planparser.Plan, batches []batcher.Batch, batchNumber int) []string {
++	for _, b := range batches {
++		if len(b.Cards) == 0 || b.Cards[0].Number != batchNumber {
++			continue
++		}
++		if notice := websterengine.RenameCheckNotice(plan, b.Cards, c.rename); notice != "" {
++			return []string{notice}
++		}
++	}
++	return nil
++}
++
+ // cardFixerOn reports whether a failed card gate call goes through a cold fixer first:
+ // the pair has a slug and the gate config's `card` key carries a non-empty `fixer`.
+ func cardFixerOn(gate gateslot.Config, slug string) bool {
+@@ -236,7 +250,7 @@ Example:
+ 				"batch":       result.BatchName,
+ 				"prompt_path": result.PromptPath,
+ 				"start_sha":   result.StartSHA,
+-				"warnings":    ownerlessRunWarnings(c.geom.ScratchDir, nil),
++				"warnings":    ownerlessRunWarnings(c.geom.ScratchDir, c.renameCheckWarnings(plan, batches, batchNumber)),
+ 				"advisories":  result.Advisories,
+ 			}
+ 			if result.ArchivedReport != "" {
+diff --git a/internal/webstercli/cli.go b/internal/webstercli/cli.go
+index f3a6a369f..5a6e6acad 100644
+--- a/internal/webstercli/cli.go
++++ b/internal/webstercli/cli.go
+@@ -140,9 +140,9 @@ type websterCLI struct {
+ 	// wireHub and wireStandalone load them once per process from gate.yaml; an absent file renders none.
+ 	gateTiers string
+ 
+-	// renameTools are the hub's structure-aware rename tools the fork and recovery prompts render.
++	// rename is the hub's rename tools the fork and recovery prompts render and the checks run before each spawns.
+ 	// wireHub loads them once per process from the hub's language.yaml; wireStandalone leaves them empty.
+-	renameTools []string
++	rename websterengine.RenameTooling
+ 
+ 	// frictionDir is the absolute friction directory in hub mode, resolved tolerantly from loom's own config in wireHub.
+ 	// It is empty in standalone.
+diff --git a/internal/webstercli/recoverbatch.go b/internal/webstercli/recoverbatch.go
+index d4ddaeaf9..db8a5ef7b 100644
+--- a/internal/webstercli/recoverbatch.go
++++ b/internal/webstercli/recoverbatch.go
+@@ -111,7 +111,7 @@ func (c *websterCLI) recoverDeps(plan *planparser.Plan, batches []batcher.Batch,
+ 		ParentBranch:   c.parentBranch,
+ 		LanguageSkills: c.languageSkills,
+ 		GateTiers:      c.gateTiers,
+-		RenameTools:    c.renameTools,
++		Rename:         c.rename,
+ 		Gate:           gate,
+ 		CardFixer:      cardFixerOn(gate, c.pairSlug()),
+ 	}, nil
+@@ -355,7 +355,7 @@ Example:
+ 				refuse(err, nil)
+ 				return nil
+ 			}
+-			result.Warnings = append(recheckWarnings, result.Warnings...)
++			result.Warnings = append(append(c.renameCheckWarnings(plan, batches, batchNumber), recheckWarnings...), result.Warnings...)
+ 
+ 			if result.Digest != nil {
+ 				terminalLock, err := websterengine.AcquireStateMutation(c.geom.ScratchDir)
+diff --git a/internal/webstercli/wiring.go b/internal/webstercli/wiring.go
+index 7bc7e9d63..153edd719 100644
+--- a/internal/webstercli/wiring.go
++++ b/internal/webstercli/wiring.go
+@@ -247,7 +247,7 @@ func (c *websterCLI) wireHub(loc *lymcwd.Location, stencilsDir, planDir, targetD
+ 	c.batcher = activeBatcher
+ 	c.languageSkills = languageSkills
+ 	c.gateTiers = gateTiers
+-	c.renameTools = language.RenameTools
++	c.rename = websterengine.RenameTooling{Tools: language.RenameTools, Checks: language.RenameChecks, Run: languageconfig.RenameCheckRunnerWithEnv(hubgeom.EnvEntries(loc))}
+ 	return nil
+ }
+ 
+diff --git a/internal/webstercli/wiring_test.go b/internal/webstercli/wiring_test.go
+index 388e8a237..a049f1db8 100644
+--- a/internal/webstercli/wiring_test.go
++++ b/internal/webstercli/wiring_test.go
+@@ -766,6 +766,7 @@ func TestWireHub_LanguageSkills(t *testing.T) {
+ 		fileContents string
+ 		wantSkills   []string
+ 		wantRename   []string
++		wantChecks   []string
+ 		wantRefusal  bool
+ 		// noGate leaves the hub without a gate.yaml; wantGateRefusal writes one wire cannot load.
+ 		noGate          bool
+@@ -773,9 +774,10 @@ func TestWireHub_LanguageSkills(t *testing.T) {
+ 	}{
+ 		{
+ 			name:         "ListedSkillsAndRenameToolsReachRunBeginAndRecoverDepsAndGateTiersRenderFromGateYaml",
+-			fileContents: "skills:\n  - scribe:golang-comments\n  - scribe:golang-testing\nverify_tiers:\n  - a retired key still set\nrename_tools:\n  - rename Go symbols with gopls rename\n",
++			fileContents: "skills:\n  - scribe:golang-comments\n  - scribe:golang-testing\nverify_tiers:\n  - a retired key still set\nrename_tools:\n  - rename Go symbols with gopls rename\nrename_checks:\n  - gopls version\n",
+ 			wantSkills:   []string{"scribe:golang-comments", "scribe:golang-testing"},
+ 			wantRename:   []string{"rename Go symbols with gopls rename"},
++			wantChecks:   []string{"gopls version"},
+ 		},
+ 		{
+ 			name:         "EntryWithLeadingSpaceIsRefused",
+@@ -880,14 +882,16 @@ func TestWireHub_LanguageSkills(t *testing.T) {
+ 			if recovered.GateTiers != c.gateTiers {
+ 				t.Errorf("recoverDeps().GateTiers = %q; want %q", recovered.GateTiers, c.gateTiers)
+ 			}
+-			if !slices.Equal(c.renameTools, tt.wantRename) {
+-				t.Errorf("c.renameTools = %v; want %v", c.renameTools, tt.wantRename)
+-			}
+-			if !slices.Equal(begin.RenameTools, tt.wantRename) {
+-				t.Errorf("beginDeps().RenameTools = %v; want %v", begin.RenameTools, tt.wantRename)
+-			}
+-			if !slices.Equal(recovered.RenameTools, tt.wantRename) {
+-				t.Errorf("recoverDeps().RenameTools = %v; want %v", recovered.RenameTools, tt.wantRename)
++			for _, got := range []struct {
++				site   string
++				rename websterengine.RenameTooling
++			}{{"c.rename", c.rename}, {"beginDeps().Rename", begin.Rename}, {"recoverDeps().Rename", recovered.Rename}} {
++				if !slices.Equal(got.rename.Tools, tt.wantRename) {
++					t.Errorf("%s.Tools = %v; want %v", got.site, got.rename.Tools, tt.wantRename)
++				}
++				if !slices.Equal(got.rename.Checks, tt.wantChecks) {
++					t.Errorf("%s.Checks = %v; want %v", got.site, got.rename.Checks, tt.wantChecks)
++				}
+ 			}
+ 			if _, err := begin.Gate.TierList("batch"); err != nil {
+ 				t.Errorf("beginDeps().Gate.TierList(batch) = %v; want the seeded gate config", err)
+diff --git a/internal/websterengine/beginbatch.go b/internal/websterengine/beginbatch.go
+index 4ad057fe2..08710a253 100644
+--- a/internal/websterengine/beginbatch.go
++++ b/internal/websterengine/beginbatch.go
+@@ -9,7 +9,6 @@
+ package websterengine
+ 
+ import (
+-	"errors"
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
+@@ -109,8 +108,8 @@ type BeginDeps struct {
+ 	// it is "none" when no tier is declared.
+ 	GateTiers string
+ 
+-	// RenameTools are the hub's structure-aware rename tools the fork prompt renders; empty for none.
+-	RenameTools []string
++	// Rename is the hub's rename tools, which the fork prompt renders, and the checks that run before the fork.
++	Rename RenameTooling
+ 
+ 	// Gate is the hub's gate config, from which the fork prompt renders its card and batch gate calls.
+ 	Gate gateslot.Config
+@@ -138,29 +137,6 @@ type BeginResult struct {
+ 	ArchivedReport string
+ }
+ 
+-// ErrRenameToolMissing is the sentinel error a refusal wraps.
+-// It applies when a batch holds a symbol Rename pair and the hub lists no rename tool.
+-var ErrRenameToolMissing = errors.New("webster: the batch holds a symbol Rename pair and the hub lists no rename tool")
+-
+-// renameToolRefusal refuses a batch holding a symbol Rename pair when renameTools is empty.
+-// The fork has no tool to run the rename with.
+-// It returns nil when renameTools is non-empty or the batch holds only file pairs.
+-// verb names the webster verb that the way forward re-runs.
+-func renameToolRefusal(plan *planparser.Plan, batch batcher.Batch, renameTools []string, verb string) error {
+-	if len(renameTools) > 0 {
+-		return nil
+-	}
+-	number, slug := runplan.BatchIdentity(batch)
+-	for _, card := range batch.Cards {
+-		pairs := planparser.SymbolRenamePairs(plan, []planparser.Card{card})
+-		if len(pairs) == 0 {
+-			continue
+-		}
+-		return fmt.Errorf("%w: batch %02d-%s, symbol pair %s -> %s on card %s; way forward: set %s with \"lym config language\" from the prime, or recast the card, then re-run `lym webster %s %d`", ErrRenameToolMissing, number, slug, pairs[0].Old, pairs[0].New, card.ID(), renameToolsKeyName(), verb, number)
+-	}
+-	return nil
+-}
+-
+ // digestSummaryLine renders d as the one-line summary a fork prompt takes as its previous digest.
+ // A nil d renders as the empty string.
+ func digestSummaryLine(d *Digest) string {
+@@ -289,7 +265,7 @@ func BeginBatch(deps BeginDeps, batchNumber int) (*BeginResult, error) {
+ 
+ 	// An unknown batch falls through to the findBatch refusal below.
+ 	if requested, findErr := findBatch(deps.Batches, batchNumber); findErr == nil {
+-		if err := renameToolRefusal(deps.Plan, requested, deps.RenameTools, "begin-batch"); err != nil {
++		if err := renameToolRefusal(deps.Plan, requested, deps.Rename, deps.Geom.WorktreeRoot, "begin-batch"); err != nil {
+ 			return nil, err
+ 		}
+ 	}
+@@ -385,7 +361,7 @@ func BeginBatch(deps BeginDeps, batchNumber int) (*BeginResult, error) {
+ 	if err != nil {
+ 		return nil, fmt.Errorf("webster: resolve prompt path: %w", err)
+ 	}
+-	prompt, err := RenderForkPrompt(batch, cardGates, batchGate, prevDigest, reportPath, deps.Geom.PlanDir, deps.Geom.PaneCwd, deps.Geom.StencilsDir, deps.Engine, deps.Geom.SpecsDir, deps.GateTiers, deps.RenameTools, OutcomePath(deps.Geom.WebsterDir), summaryparser.Path(deps.Geom.WebsterDir), deps.Config.SelfFixCap, notePath, deps.CardFixer)
++	prompt, err := RenderForkPrompt(batch, cardGates, batchGate, prevDigest, reportPath, deps.Geom.PlanDir, deps.Geom.PaneCwd, deps.Geom.StencilsDir, deps.Engine, deps.Geom.SpecsDir, deps.GateTiers, deps.Rename.Tools, OutcomePath(deps.Geom.WebsterDir), summaryparser.Path(deps.Geom.WebsterDir), deps.Config.SelfFixCap, notePath, deps.CardFixer)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+diff --git a/internal/websterengine/beginbatch_test.go b/internal/websterengine/beginbatch_test.go
+index fcd5c542d..67c699577 100644
+--- a/internal/websterengine/beginbatch_test.go
++++ b/internal/websterengine/beginbatch_test.go
+@@ -22,6 +22,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/batcher"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/languageconfig"
+ 	"github.com/Knatte18/loomyard/internal/planglyph"
+ 	"github.com/Knatte18/loomyard/internal/planindex"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+@@ -75,17 +76,57 @@ func TestBeginBatch_Refusals(t *testing.T) {
+ 			},
+ 		},
+ 		{
+-			name: "a symbol Rename pair under a listed rename tool passes the check",
++			name: "a symbol Rename pair whose rename check fails refuses naming the check and records no batch",
+ 			prepare: func(t *testing.T, fx *beginFixture) {
+ 				fx.Deps.Batches[0].Cards[0].Pairs = []planparser.MovePair{{Old: "sub#Foo", New: "plan:sub#Bar"}}
+-				fx.Deps.RenameTools = []string{"rename Go symbols with `gopls rename`"}
++				fx.Deps.Rename = websterengine.RenameTooling{
++					Tools:  []string{"rename Python symbols with rope"},
++					Checks: []string{"import rope"},
++					Run: func(string, string) (int, string, error) {
++						return 1, "ModuleNotFoundError: No module named 'rope'\n", nil
++					},
++				}
++			},
++			wantIs: websterengine.ErrRenameToolMissing,
++			wantText: []string{
++				"sub#Foo", "1-json-flag", "language.rename_checks command `import rope`", "exited 1: ModuleNotFoundError: No module named 'rope'",
++				`way forward: make the rename tool run on this machine, or correct language.rename_checks with "lym config language"`,
++				"lym webster begin-batch 1",
++			},
++			check: func(t *testing.T, fx *beginFixture) {
++				if len(fx.Deps.State.Batches) != 0 {
++					t.Errorf("state batches = %v; want none recorded", fx.Deps.State.Batches)
++				}
++			},
++		},
++		{
++			name: "a symbol Rename pair under a listed rename tool whose checks pass from the worktree root passes the check",
++			prepare: func(t *testing.T, fx *beginFixture) {
++				fx.Deps.Batches[0].Cards[0].Pairs = []planparser.MovePair{{Old: "sub#Foo", New: "plan:sub#Bar"}}
++				fx.Deps.Rename = websterengine.RenameTooling{
++					Tools:  []string{"rename Go symbols with `gopls rename`"},
++					Checks: []string{"gopls version"},
++					Run: func(command, dir string) (int, string, error) {
++						if dir != fx.Deps.Geom.WorktreeRoot {
++							t.Errorf("check %q ran from %q; want the worktree root %q", command, dir, fx.Deps.Geom.WorktreeRoot)
++						}
++						return 0, "", nil
++					},
++				}
+ 			},
+ 			proceeds: true,
+ 		},
+ 		{
+-			name: "a file Rename pair under an empty rename tool list passes the check",
++			name: "a file Rename pair under an empty rename tool list passes the check and runs no rename check",
+ 			prepare: func(t *testing.T, fx *beginFixture) {
+ 				fx.Deps.Batches[0].Cards[0].Pairs = []planparser.MovePair{{Old: "internal/a/old.go#", New: "internal/a/new.go#"}}
++				fx.Deps.Rename = websterengine.RenameTooling{
++					Checks: []string{"import rope"},
++					Run: func(command, _ string) (int, string, error) {
++						t.Errorf("check %q ran for a batch holding only a file pair", command)
++						return 1, "", nil
++					},
++				}
+ 			},
+ 			proceeds: true,
+ 		},
+@@ -299,6 +340,11 @@ func TestBeginBatch_Refusals(t *testing.T) {
+ 			if tt.wantIs != nil && !errors.Is(err, tt.wantIs) {
+ 				t.Errorf("BeginBatch() error = %v; want errors.Is(err, %v)", err, tt.wantIs)
+ 			}
++			// Of the refused rows, only the one that scripts a rename check runner refuses on a failed check.
++			wantUnrunnable := fx.Deps.Rename.Run != nil
++			if got := errors.Is(err, languageconfig.ErrRenameToolUnrunnable); got != wantUnrunnable {
++				t.Errorf("errors.Is(BeginBatch() error, ErrRenameToolUnrunnable) = %v; want %v", got, wantUnrunnable)
++			}
+ 			for _, want := range tt.wantText {
+ 				if !strings.Contains(err.Error(), want) {
+ 					t.Errorf("BeginBatch() error = %q; want it to name %q", err, want)
+@@ -505,7 +551,7 @@ func TestBeginBatch_PromptFile(t *testing.T) {
+ 		{
+ 			name: "the hub's rename tools render",
+ 			prepare: func(t *testing.T, fx *beginFixture) {
+-				fx.Deps.RenameTools = []string{"rename Go symbols with `gopls rename`"}
++				fx.Deps.Rename.Tools = []string{"rename Go symbols with `gopls rename`"}
+ 			},
+ 			number: 1,
+ 			want:   []string{"- rename Go symbols with `gopls rename`\n"},
+diff --git a/internal/websterengine/recoverbatch.go b/internal/websterengine/recoverbatch.go
+index f02f6d49c..b02eac28e 100644
+--- a/internal/websterengine/recoverbatch.go
++++ b/internal/websterengine/recoverbatch.go
+@@ -86,8 +86,8 @@ type RecoverDeps struct {
+ 	// It reads "none" when no tier is declared.
+ 	GateTiers string
+ 
+-	// RenameTools are the hub's structure-aware rename tools the recovery prompt renders; empty for none.
+-	RenameTools []string
++	// Rename is the hub's rename tools, which the recovery prompt renders, and the checks that run before the spawn.
++	Rename RenameTooling
+ 
+ 	// Gate is the hub's gate config, from which the recovery prompt renders its card and batch gate calls.
+ 	Gate gateslot.Config
+@@ -277,7 +277,7 @@ func rendersNewAmendment(prior *BatchState) bool {
+ func recoverSpawn(deps RecoverDeps, batch batcher.Batch, prior *BatchState, prevDigest string, clk Clock) (*BatchState, error) {
+ 	number, slug := runplan.BatchIdentity(batch)
+ 
+-	if err := renameToolRefusal(deps.Plan, batch, deps.RenameTools, "recover-batch"); err != nil {
++	if err := renameToolRefusal(deps.Plan, batch, deps.Rename, deps.Geom.WorktreeRoot, "recover-batch"); err != nil {
+ 		return nil, err
+ 	}
+ 
+@@ -349,7 +349,7 @@ func recoverSpawn(deps RecoverDeps, batch batcher.Batch, prior *BatchState, prev
+ 	if answer := strings.TrimSpace(deps.Answer); answer != "" && waitsOnParent(prior) {
+ 		answers = append(answers, ParentAnswer{Need: waitingNeed(prior), Answer: answer})
+ 	}
+-	prompt, err := RenderRecoveryPrompt(batch, cardGates, batchGate, prevDigest, failureDigestBlock(prior), parentAnswersBlock(answers), uncommittedPaths, reportPath, deps.Geom.WorktreeRoot, deps.Geom.PlanDir, deps.Geom.PaneCwd, deps.Geom.StencilsDir, engine, deps.Geom.SpecsDir, deps.GateTiers, deps.RenameTools, patternChanges, deps.Config.SelfFixCap, notePath, deps.Geom.ParentName, deps.CardFixer)
++	prompt, err := RenderRecoveryPrompt(batch, cardGates, batchGate, prevDigest, failureDigestBlock(prior), parentAnswersBlock(answers), uncommittedPaths, reportPath, deps.Geom.WorktreeRoot, deps.Geom.PlanDir, deps.Geom.PaneCwd, deps.Geom.StencilsDir, engine, deps.Geom.SpecsDir, deps.GateTiers, deps.Rename.Tools, patternChanges, deps.Config.SelfFixCap, notePath, deps.Geom.ParentName, deps.CardFixer)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+diff --git a/internal/websterengine/recoverbatch_test.go b/internal/websterengine/recoverbatch_test.go
+index ff637fd83..924c74409 100644
+--- a/internal/websterengine/recoverbatch_test.go
++++ b/internal/websterengine/recoverbatch_test.go
+@@ -26,6 +26,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/discussionparser"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/languageconfig"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/planglyph"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+@@ -1555,6 +1556,34 @@ func TestRecoverSpawnOrAttach(t *testing.T) {
+ 				}
+ 			},
+ 		},
++		{
++			name: "a batch holding a symbol Rename pair whose rename check fails refuses before any strand starts",
++			setup: func(fx *recoverFixture) {
++				fx.Deps.Batches[0].Cards[0].Pairs = []planparser.MovePair{{Old: "sub#Foo", New: "plan:sub#Bar"}}
++				fx.Deps.State.Batches[1] = failedRecord("correctness finding")
++				fx.Deps.Rename = websterengine.RenameTooling{
++					Tools:  []string{"rename Python symbols with rope"},
++					Checks: []string{"import rope"},
++					Run:    func(string, string) (int, string, error) { return 1, "No module named 'rope'", nil },
++				}
++			},
++			check: func(t *testing.T, fx *recoverFixture, bs *websterengine.BatchState, spawned bool, err error) {
++				if !errors.Is(err, websterengine.ErrRenameToolMissing) || !errors.Is(err, languageconfig.ErrRenameToolUnrunnable) {
++					t.Fatalf("RecoverSpawnOrAttach() error = %v; want ErrRenameToolMissing and ErrRenameToolUnrunnable", err)
++				}
++				for _, want := range []string{"exited 1: No module named 'rope'", "lym webster recover-batch 1"} {
++					if !strings.Contains(err.Error(), want) {
++						t.Errorf("error %q lacks %q", err, want)
++					}
++				}
++				if spawned || fx.Engine.PrepareCalls != 0 {
++					t.Errorf("spawned = %v, prepareCalls = %d; want no strand started", spawned, fx.Engine.PrepareCalls)
++				}
++				if rec := fx.Deps.State.Batches[1]; !rec.Terminal || rec.Status != websterengine.DigestStatusFailed || rec.StrandGUID != "" {
++					t.Errorf("record changed: %+v", rec)
++				}
++			},
++		},
+ 		{
+ 			name: "a batch holding only a file Rename pair under an empty rename tool list spawns",
+ 			setup: func(fx *recoverFixture) {
+@@ -2012,7 +2041,7 @@ func TestRecoverSpawnOrAttach(t *testing.T) {
+ 		{
+ 			name: "the prompt carries the hub's rename tools and the rendered gate calls",
+ 			setup: func(fx *recoverFixture) {
+-				fx.Deps.RenameTools = []string{"rename Go symbols with `gopls rename`"}
++				fx.Deps.Rename.Tools = []string{"rename Go symbols with `gopls rename`"}
+ 			},
+ 			check: func(t *testing.T, fx *recoverFixture, bs *websterengine.BatchState, spawned bool, err error) {
+ 				requireSpawned(t, spawned, err)
+diff --git a/internal/websterengine/renametooling.go b/internal/websterengine/renametooling.go
+new file mode 100644
+index 000000000..8906a3201
+--- /dev/null
++++ b/internal/websterengine/renametooling.go
+@@ -0,0 +1,82 @@
++// renametooling.go holds the rename-tool check a batch holding a symbol Rename pair passes before it begins,
++// and the warning for a hub that lists a rename tool and no check of it.
++
++package websterengine
++
++import (
++	"errors"
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/batcher"
++	"github.com/Knatte18/loomyard/internal/languageconfig"
++	"github.com/Knatte18/loomyard/internal/planparser"
++	"github.com/Knatte18/loomyard/internal/runplan"
++)
++
++// ErrRenameToolMissing is the sentinel error a rename-tool refusal wraps.
++// It applies when a batch holds a symbol Rename pair and the hub lists no rename tool or a rename check fails.
++var ErrRenameToolMissing = errors.New("the batch holds a symbol Rename pair and the hub has no runnable rename tool")
++
++// RenameTooling is the hub's structure-aware rename tools and the checks that prove they run on this machine.
++type RenameTooling struct {
++	// Tools are the language.rename_tools rules an implementer prompt renders; empty for none.
++	Tools []string
++	// Checks are the language.rename_checks commands; empty for none.
++	Checks []string
++	// Run runs one check; nil runs it through the platform shell.
++	Run languageconfig.RenameCheckRunner
++}
++
++// CheckRenameTooling refuses cards holding a symbol Rename pair unless rename lists a tool and every check passes.
++// The checks run from dir, and only when a card holds a symbol pair.
++// So an implementer is never told to run a tool this machine cannot run.
++// A refusal wraps ErrRenameToolMissing and names the first symbol pair and its card.
++// It ends with a way forward the caller extends with the step that re-runs it.
++// A failed check's refusal also wraps languageconfig.ErrRenameToolUnrunnable.
++func CheckRenameTooling(plan *planparser.Plan, cards []planparser.Card, rename RenameTooling, dir string) error {
++	for _, card := range cards {
++		pairs := planparser.SymbolRenamePairs(plan, []planparser.Card{card})
++		if len(pairs) == 0 {
++			continue
++		}
++		if len(rename.Tools) == 0 {
++			return fmt.Errorf("%w: symbol pair %s -> %s on card %s; way forward: set %s with \"lym config language\" from the prime, or recast the card", ErrRenameToolMissing, pairs[0].Old, pairs[0].New, card.ID(), renameToolsKeyName())
++		}
++		run := rename.Run
++		if run == nil {
++			run = languageconfig.RunRenameCheck
++		}
++		if err := languageconfig.CheckRenameTools(rename.Checks, dir, run); err != nil {
++			// The pair follows the cause, so a stop reason that clips the text keeps the quoted output.
++			return fmt.Errorf("%w: %w (symbol pair %s -> %s on card %s); way forward: make the rename tool run on this machine, or correct %s with \"lym config language\" from the prime, after fixing any config file the cause names", ErrRenameToolMissing, err, pairs[0].Old, pairs[0].New, card.ID(), languageconfig.RenameChecksKeyName())
++		}
++		return nil
++	}
++	return nil
++}
++
++// RenameCheckNotice returns a warning that the rename tool was not checked, or the empty string when none is due.
++// It is due when rename lists a tool and no check, and a card holds a symbol Rename pair.
++// The warning names the first such pair and its card, and refuses nothing.
++func RenameCheckNotice(plan *planparser.Plan, cards []planparser.Card, rename RenameTooling) string {
++	if len(rename.Tools) == 0 || len(rename.Checks) > 0 {
++		return ""
++	}
++	for _, card := range cards {
++		if pairs := planparser.SymbolRenamePairs(plan, []planparser.Card{card}); len(pairs) > 0 {
++			return fmt.Sprintf("the rename tool was not checked for symbol pair %s -> %s on card %s: %s is empty; set it with \"lym config language\" from the prime", pairs[0].Old, pairs[0].New, card.ID(), languageconfig.RenameChecksKeyName())
++		}
++	}
++	return ""
++}
++
++// renameToolRefusal runs CheckRenameTooling over batch from dir and names the batch in a refusal.
++// The refusal's way forward ends in a re-run of the webster verb that verb names.
++func renameToolRefusal(plan *planparser.Plan, batch batcher.Batch, rename RenameTooling, dir, verb string) error {
++	err := CheckRenameTooling(plan, batch.Cards, rename, dir)
++	if err == nil {
++		return nil
++	}
++	number, slug := runplan.BatchIdentity(batch)
++	return fmt.Errorf("webster: batch %02d-%s: %w, then re-run `lym webster %s %d`", number, slug, err, verb, number)
++}
+diff --git a/internal/websterengine/renametooling_test.go b/internal/websterengine/renametooling_test.go
+new file mode 100644
+index 000000000..9385e0830
+--- /dev/null
++++ b/internal/websterengine/renametooling_test.go
+@@ -0,0 +1,46 @@
++// renametooling_test.go covers when the unchecked rename tool warning is due.
++
++package websterengine_test
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/planparser"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/websterengine"
++)
++
++func TestRenameCheckNotice(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	symbolPair := planparser.MovePair{Old: "sub#Foo", New: "plan:sub#Bar"}
++	filePair := planparser.MovePair{Old: "internal/a/old.go#", New: "internal/a/new.go#"}
++	tools := []string{"rename Python symbols with rope"}
++
++	tests := []struct {
++		name   string
++		pair   planparser.MovePair
++		rename websterengine.RenameTooling
++		want   string
++	}{
++		{
++			name:   "ToolAndNoCheck",
++			pair:   symbolPair,
++			rename: websterengine.RenameTooling{Tools: tools},
++			want:   `the rename tool was not checked for symbol pair sub#Foo -> plan:sub#Bar on card 1-json-flag: language.rename_checks is empty; set it with "lym config language" from the prime`,
++		},
++		{name: "ChecksSet", pair: symbolPair, rename: websterengine.RenameTooling{Tools: tools, Checks: []string{"import rope"}}},
++		{name: "FilePairOnly", pair: filePair, rename: websterengine.RenameTooling{Tools: tools}},
++		{name: "NoTool", pair: symbolPair},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			cards := []planparser.Card{{Number: 1, Slug: "json-flag", Pairs: []planparser.MovePair{tt.pair}}}
++			if got := websterengine.RenameCheckNotice(&planparser.Plan{}, cards, tt.rename); got != tt.want {
++				t.Errorf("RenameCheckNotice() = %q; want %q", got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/pattern/PATTERN-gate-slot.md b/pattern/PATTERN-gate-slot.md
+index cccfb20ed..3eca8c895 100644
+--- a/pattern/PATTERN-gate-slot.md
++++ b/pattern/PATTERN-gate-slot.md
+@@ -166,6 +166,8 @@ the `landing` gate's at Parent-Align, Finalize, Code-Burler-Fix and Darn-Write.
+   It is no plan-verify site.
+ - `internal/battencli/land.go` runs the `landing.deploy` command through `verifyrun` directly.
+   It is no plan-verify site: it verifies no tree.
++- `internal/languageconfig/renamecheck.go` runs each `language.rename_checks` command through `verifyrun` directly.
++  It is no plan-verify site: it proves a rename tool runs and verifies no tree.
+ 
+ #### Enforcement
+ 
