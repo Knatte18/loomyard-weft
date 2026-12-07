@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T12:09:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T12:09:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-draft-release-orch
+
+- 12-07 12:09 run-start by ly:DOBBY: started the run's first pass
+- 12-07 11:23 board-write by ly:orch: changed T7 autonomy-draft-release-orch: released, status draft → none
+- 12-07 11:23 board-write by ly:orch: created T7 autonomy-draft-release-orch (task)
 
 ## typescript-support
 
@@ -169,11 +175,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: profile none → light
 - 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: handle B1 → T2, kind note → task, status none → draft
 - 12-07 08:31 board-write by ly:orch: created B1 area-shell-bashrc (note)
-
-## T7 autonomy-draft-release-orch
-
-- 12-07 11:23 board-write by ly:orch: changed T7 autonomy-draft-release-orch: released, status draft → none
-- 12-07 11:23 board-write by ly:orch: created T7 autonomy-draft-release-orch (task)
 
 ## paused-run-commits-unpushed
 

@@ -2793,3 +2793,4 @@
 {"time":"2026-12-07T12:09:51.562465293Z","id":"a068b6ada47e27b3","machine":"neve","actor":"ly:AUTONOMY","slug":"typescript","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-07T12:09:52.394162662Z","id":"b36839c5b5ff0cb1","machine":"neve","actor":"operator","handle":"T4","slug":"typescript-support","kind":"board-write","what":"removed T4 typescript-support","why":""}
 {"time":"2026-12-07T12:09:54.898730661Z","id":"9cfb7954ff77780b","machine":"neve","actor":"ly:DOBBY","slug":"typescript-support","kind":"landing","what":"typescript-support: landed, commit unknown","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-07T12:09:56.606159512Z","id":"4910c529eb90b264","machine":"neve","actor":"ly:DOBBY","slug":"autonomy-draft-release-orch","kind":"run-start","what":"started the run's first pass","why":""}
