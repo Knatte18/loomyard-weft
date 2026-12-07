@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T19:04:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T19:04:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## npm-lock-dependency-kind
+
+- 12-07 19:04 landing by ly:DOBBY: npm-lock-dependency-kind: landed as 8805758c1f90
+- 12-07 18:56 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 18:56 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 18:56 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-07 18:56 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: accept the substitution of vitest 5.1.2's @rolldown/binding-* and lightningcss-* platform packages for D13's named esbuild and rollup entries; they test the same farm-platform selection rule, so the criterion's intent holds. F1, the round's one BLOCKING finding, is fixed in f2fc57ce6 and closed by the verifier; F3-F7 are fixed in 3a0b718a7..cbf5e854e. No fixer work remains.
+- 12-07 18:07 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6725 to ly:npm-lock-dependency-kind:darn, because the orch answered the forward of the question
+- 12-07 18:07 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 18:06 settle by ly:AUTONOMY: handed question #6725 on to ly:orch, because the answerer escalated: The records do not settle it; the asker needs the orch. Open risks gives the step to the parent: "the parent arranges an official Node distribution on the machine before the Weave row". The arbiter's F1 entry ("once the parent has arranged the official Node 20+ distribution before the Weave row") says the same, and it says no run agent makes a machine-wide Node install. The run is in Darn-Write and Node is still missing, so the condition the record assumes does not hold. Option (a) needs the parent to install Node, which an answerer cannot arrange or promise. Option (b) changes the record's acceptance criteria: D13's recorded lock (PATTERN-test-stand-ins) and D14's real-npm test would be held or deferred. F1 states fallbacks for false npm facts, not for missing Node. Two cases hold: the choice between (a) and (b) is a design choice the record leaves open, and (b) would cut the acceptance the run's scope names. Only the orch can install Node or record the deferral.
+- 12-07 18:06 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 18:06 settle by ly:AUTONOMY: started an answerer for question #6725 from ly:npm-lock-dependency-kind:darn, because the answerer-start row gives lym the start at the run's level
+- 12-07 18:04 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:57 board-write by ly:orch: changed T15 npm-lock-dependency-kind: depends_on
 
 ## reed-status-bar-cost
 
@@ -41,20 +56,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 16:10 board-write by ly:orch: changed T13 autonomy-mail-noise: released, status draft → none
 - 12-07 16:10 board-write by ly:orch: changed T13 autonomy-mail-noise: depends_on
 - 12-07 16:10 board-write by ly:orch: created T13 autonomy-mail-noise (task)
-
-## npm-lock-dependency-kind
-
-- 12-07 18:56 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-07 18:56 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-07 18:56 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-07 18:56 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: accept the substitution of vitest 5.1.2's @rolldown/binding-* and lightningcss-* platform packages for D13's named esbuild and rollup entries; they test the same farm-platform selection rule, so the criterion's intent holds. F1, the round's one BLOCKING finding, is fixed in f2fc57ce6 and closed by the verifier; F3-F7 are fixed in 3a0b718a7..cbf5e854e. No fixer work remains.
-- 12-07 18:07 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6725 to ly:npm-lock-dependency-kind:darn, because the orch answered the forward of the question
-- 12-07 18:07 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 18:06 settle by ly:AUTONOMY: handed question #6725 on to ly:orch, because the answerer escalated: The records do not settle it; the asker needs the orch. Open risks gives the step to the parent: "the parent arranges an official Node distribution on the machine before the Weave row". The arbiter's F1 entry ("once the parent has arranged the official Node 20+ distribution before the Weave row") says the same, and it says no run agent makes a machine-wide Node install. The run is in Darn-Write and Node is still missing, so the condition the record assumes does not hold. Option (a) needs the parent to install Node, which an answerer cannot arrange or promise. Option (b) changes the record's acceptance criteria: D13's recorded lock (PATTERN-test-stand-ins) and D14's real-npm test would be held or deferred. F1 states fallbacks for false npm facts, not for missing Node. Two cases hold: the choice between (a) and (b) is a design choice the record leaves open, and (b) would cut the acceptance the run's scope names. Only the orch can install Node or record the deferral.
-- 12-07 18:06 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 18:06 settle by ly:AUTONOMY: started an answerer for question #6725 from ly:npm-lock-dependency-kind:darn, because the answerer-start row gives lym the start at the run's level
-- 12-07 18:04 run-start by ly:DOBBY: started the run's first pass
-- 12-07 15:57 board-write by ly:orch: changed T15 npm-lock-dependency-kind: depends_on
 
 ## area-claude-state-home
 
