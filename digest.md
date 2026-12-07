@@ -3,6 +3,10 @@
 The important events of the 24 hours up to 2026-12-07T17:07:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## E1 nudge-reply-read-followup-5daf36
+
+- 12-07 17:07 board-write by operator: created E1 nudge-reply-read-followup-5daf36 (note)
+
 ## nudge-reply-read-by-lym
 
 - 12-07 17:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
