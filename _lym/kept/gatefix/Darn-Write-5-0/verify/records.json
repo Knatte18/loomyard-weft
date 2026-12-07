@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "a369b8b001e021ebc0c5d153826a6357",
+    "sessionId": "7ad1c179-eb5a-4c0b-8139-10b83bf3e417",
+    "engine": "claude",
+    "spawnedAt": "2026-12-07T10:52:19Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/python-rename-tool-runnable/.lym/shuttle/1aecf452837ef1b9880af4a86bfbb847",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/python-rename-tool-runnable/.lym/shuttle/1aecf452837ef1b9880af4a86bfbb847/events.jsonl",
+    "eventsOffset": 2167,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/python-rename-tool-runnable/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/python-rename-tool-runnable/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-07T10:53:59Z",
+    "verdict": "handed-back"
+  }
+]
