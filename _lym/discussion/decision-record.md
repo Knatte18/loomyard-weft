@@ -83,3 +83,9 @@ Rationale: The run has already run long; full autonomy takes the narrower readin
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling parent-9aa0d1 -->
+- Ruled by parent on 2026-12-07, on finding F2: Accept the disclosed third, partial walk as it stands: the report states it and keeps its records out of the tables, so no result rests on it.
+<!-- /lym:ruling parent-9aa0d1 -->
