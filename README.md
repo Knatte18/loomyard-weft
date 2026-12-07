@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-07 13:31 UTC; every age below is as of then.
+Rendered 2026-12-07 13:32 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -41,10 +41,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E3 |  | **lym reads a nudge reply itself instead of a piecer reading the creel journal** | [`nudge-reply-read-by-lym`](design-nudge-reply-read-by-lym.md) |  | 2h<br>2h | dobby, creel |
-
-## [P3 Fast tests: a fabricengine-style rewrite of the slowest packages and a cheaper gate call](project-test-speed.md) (0)
-
-[`test-speed`](design-test-speed.md) · Age 23h · Owner `neve`
 
 ## [P4 TypeScript support in lym through the language table](project-typescript.md) (6)
 

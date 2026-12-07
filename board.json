@@ -106,25 +106,6 @@
       "parked": "Operator hold (2026-12-07): Codex is disabled"
     },
     {
-      "id": 2434,
-      "handle": "P3",
-      "slug": "test-speed",
-      "title": "Fast tests: a fabricengine-style rewrite of the slowest packages and a cheaper gate call",
-      "kind": "project",
-      "labels": [
-        "enhancement",
-        "gate",
-        "testkit"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Built from `docs/research/speed/test-time-remeasure-2026-12-06/report.md`. The operator wants every package's tests fast (operator, 2026-12-05): fabricengine went from about 2 min to under 20 s, and the other slow packages follow.",
-      "created": "2026-12-06T14:06:26Z",
-      "revised": "2026-12-06T14:06:26Z"
-    },
-    {
       "id": 2461,
       "handle": "R2",
       "slug": "area-trial-lyt",
