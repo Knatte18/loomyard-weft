@@ -1,15 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T12:09:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T12:09:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## typescript
+## T4 typescript-support
 
-- 12-07 12:09 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-07 12:09 settle by ly:AUTONOMY: released typescript: the project with its draft member tasks counter-kind-registry, glyph-alphabet-neutral, import-closure-node-dist, typescript-scope-row, npm-lock-dependency-kind, typescript-red-first-docs, quarry-typescript-alphabet; typescript-scope-row waits on counter-kind-registry, glyph-alphabet-neutral; npm-lock-dependency-kind waits on counter-kind-registry, glyph-alphabet-neutral, import-closure-node-dist; typescript-red-first-docs waits on autonomy-draft-release-orch, trial-profile-sonnet-driver, counter-kind-registry, import-closure-node-dist, typescript-scope-row; quarry-typescript-alphabet waits on counter-kind-registry, glyph-alphabet-neutral, import-closure-node-dist, typescript-scope-row, npm-lock-dependency-kind, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
-
-## typescript-support
-
+- 12-07 12:09 board-write by operator: removed T4 typescript-support
 - 12-07 12:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 12:09 board-write by operator: changed T4 typescript-support: status running · Raddle-File → done
 - 12-07 11:57 run-start by ly:DOBBY: started the run's first pass
@@ -36,6 +32,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: body
 - 12-06 16:11 board-write by ly:orch: changed F1 typescript-support: body
 - 12-06 16:07 board-write by ly:orch: changed F1 typescript-support: body
+
+## typescript
+
+- 12-07 12:09 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 12:09 settle by ly:AUTONOMY: released typescript: the project with its draft member tasks counter-kind-registry, glyph-alphabet-neutral, import-closure-node-dist, typescript-scope-row, npm-lock-dependency-kind, typescript-red-first-docs, quarry-typescript-alphabet; typescript-scope-row waits on counter-kind-registry, glyph-alphabet-neutral; npm-lock-dependency-kind waits on counter-kind-registry, glyph-alphabet-neutral, import-closure-node-dist; typescript-red-first-docs waits on autonomy-draft-release-orch, trial-profile-sonnet-driver, counter-kind-registry, import-closure-node-dist, typescript-scope-row; quarry-typescript-alphabet waits on counter-kind-registry, glyph-alphabet-neutral, import-closure-node-dist, typescript-scope-row, npm-lock-dependency-kind, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
 
 ## T18 readme-parked-tag
 
