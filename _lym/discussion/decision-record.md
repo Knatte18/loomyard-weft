@@ -40,3 +40,7 @@ A divergence raises an alarm; it never stops pushes and never pauses the run.
 <!-- lym:ruling parent-524fb4 -->
 - Ruled by parent on 2026-12-07, on finding F6: Option (b): build the rescue for beams too; operator decision 2026-12-07 in the entry: nothing may stop sync, so no beam carve-out.
 <!-- /lym:ruling parent-524fb4 -->
+
+<!-- lym:ruling parent-a59f97 -->
+- Ruled by parent on 2026-12-07, on finding F7: Option (b): the non-pusher pre-push check stops its push without pausing when the verdict names sides to rescue; operator decision 2026-12-07: a divergence never pauses the run.
+<!-- /lym:ruling parent-a59f97 -->
