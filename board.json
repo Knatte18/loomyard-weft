@@ -288,7 +288,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen (2026-12-07)\n\nOn 2026-12-06 a darn writer amended a commit its pusher had already pushed.\nThe branch and origin diverged, the pusher paused the run, and no commit of that run reached origin for about three hours.\n`paused-run-commits-unpushed` keeps a run's pusher going under a pause and adds an alarm to the orch,\nbut a diverged or origin-ended branch still stops that run's pushes.\n\n## Operator decision (2026-12-07)\n\nNothing may stop a run's commits from reaching origin: halting sync is an extreme weakness, since work off origin can be lost.\nA divergence raises an alarm; it never stops pushes and never pauses the run.\n\n## Work\n\n- On a diverged or origin-ended branch, the pusher pushes the local tip to a rescue branch on origin,\n  named from the branch and the time, and keeps it current each cycle until the divergence is settled.\n- It never forces the run's own branch and never pauses the run for this.\n- The orch alarm names the rescue branch and the way to settle the divergence.\n- Any other place where a pusher declines to push (a hub pause, a Bolt hold, a hand-over) is listed,\n  and each one either keeps pushing or is shown to keep the commits on origin another way.\n",
-      "status": "running · Friction-Reflect",
+      "status": "done",
       "created": "2026-12-07T10:09:57Z",
       "revised": "2026-12-07T10:09:57Z",
       "released": "2026-12-07T10:09:59Z",
