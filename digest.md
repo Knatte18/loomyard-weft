@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T18:56:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T18:57:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## reed-status-bar-cost
+
+- 12-07 18:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 18:20 run-start by ly:DOBBY: started the run's first pass
+- 12-07 17:39 board-write by ly:orch: changed T5 reed-status-bar-cost: body, because Operator decision: reed watchdog pushes the bars
+- 12-07 17:33 board-write by ly:orch: changed T5 reed-status-bar-cost: released, status draft → none, because Operator go-ahead: Ja, slipp det
+- 12-07 17:33 board-write by ly:orch: created T5 reed-status-bar-cost (task), because Operator approved: status bars load Neve and lag typing in reed
 
 ## npm-lock-dependency-kind
 
@@ -101,13 +109,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-07 15:57 board-write by ly:orch: changed T10 proc-cgroup-reads: handle B2 → T10, kind note → task, status none → draft
 - 12-07 15:46 board-write by ly:orch: created B2 proc-cgroup-reads (note)
-
-## reed-status-bar-cost
-
-- 12-07 18:20 run-start by ly:DOBBY: started the run's first pass
-- 12-07 17:39 board-write by ly:orch: changed T5 reed-status-bar-cost: body, because Operator decision: reed watchdog pushes the bars
-- 12-07 17:33 board-write by ly:orch: changed T5 reed-status-bar-cost: released, status draft → none, because Operator go-ahead: Ja, slipp det
-- 12-07 17:33 board-write by ly:orch: created T5 reed-status-bar-cost (task), because Operator approved: status bars load Neve and lag typing in reed
 
 ## typescript-scope-row
 
