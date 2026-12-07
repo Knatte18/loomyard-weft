@@ -18,9 +18,14 @@ The agent found its own way: `uv run --no-project --with rope python <script>`, 
 lym prescribes a tool it neither provides nor checks for.
 Each agent that gets a Python rename has to work out how to run it, and one could instead add rope to the project's dependencies or rename by hand.
 
+## Operator decision (2026-12-07)
+
+uv is the Python tool: the operator uses neither venv nor poetry.
+The rename instruction names a runnable uv invocation, `uv run --no-project --with rope python`, which leaves the project's dependencies unchanged.
+
 ## What to do
 
-Have the Python rename instruction name a runnable invocation, such as the `uv run --no-project --with rope python` form for a uv project,
-or have lym check that the configured rename tool is runnable and report it before the card starts.
+- Have the Python rename instruction name that uv invocation.
+- Have lym check that the configured rename tool is runnable and report it before the card starts.
 
 Provenance: task `tally-tally-methods`, note `01-rename-word-frequencies.md`.
