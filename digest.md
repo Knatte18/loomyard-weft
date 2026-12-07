@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T20:34:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T20:42:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gate-budget-host-load
+
+- 12-07 20:42 run-start by ly:DOBBY: started the run's first pass
+- 12-07 18:28 board-write by ly:orch: changed T2 gate-budget-host-load: released, status draft → none, because Draft offer: no operator hold in body
+- 12-07 18:28 board-write by ly:orch: changed T2 gate-budget-host-load: depends_on, because Draft offer: no operator hold in body; wait on gate-label tasks
+- 12-07 18:28 board-write by ly:orch: changed T2 gate-budget-host-load: body, because Issue #420 part moved to farm-uv-go-tiers, which covers the same farm-skip handling
+- 12-07 18:27 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 18:27 board-write by ly:triage: changed T2 gate-budget-host-load: body, handle B1 → T2, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E2 redfirst-dotnet-followup-6eba2d into gate-budget-host-load, because Triage: notes B1 gate-budget-host-load, B3 farm-gate-capability-skips and E2 redfirst-dotnet-followup-6eba2d all touch lym gate test (internal/gatecli), so they form one package group of three, which becomes one darn task.
 
 ## shellguard-interpreter-edit
 
@@ -200,14 +209,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 15:57 board-write by ly:orch: changed T8 redfirst-dotnet-clr-crash: profile none → light
 - 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-07 15:57 board-write by ly:orch: changed T8 redfirst-dotnet-clr-crash: handle B1 → T8, kind note → task, status none → draft
-
-## T2 gate-budget-host-load
-
-- 12-07 18:28 board-write by ly:orch: changed T2 gate-budget-host-load: released, status draft → none, because Draft offer: no operator hold in body
-- 12-07 18:28 board-write by ly:orch: changed T2 gate-budget-host-load: depends_on, because Draft offer: no operator hold in body; wait on gate-label tasks
-- 12-07 18:28 board-write by ly:orch: changed T2 gate-budget-host-load: body, because Issue #420 part moved to farm-uv-go-tiers, which covers the same farm-skip handling
-- 12-07 18:27 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-07 18:27 board-write by ly:triage: changed T2 gate-budget-host-load: body, handle B1 → T2, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E2 redfirst-dotnet-followup-6eba2d into gate-budget-host-load, because Triage: notes B1 gate-budget-host-load, B3 farm-gate-capability-skips and E2 redfirst-dotnet-followup-6eba2d all touch lym gate test (internal/gatecli), so they form one package group of three, which becomes one darn task.
 
 ## proc-cgroup-reads
 
