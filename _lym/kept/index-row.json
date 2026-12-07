@@ -1,0 +1,16 @@
+{
+  "slug": "reed-typing-lag",
+  "handle": "T1",
+  "title": "Typing through reed and tmux 3.6 lags on Ubuntu 26",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "52575e07a7d39b2be37e10b52e917066079c5ad2",
+  "landing_time": "2026-12-07T16:52:07Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
