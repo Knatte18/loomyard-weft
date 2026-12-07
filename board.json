@@ -312,7 +312,7 @@
       "isolated": false,
       "brief": "shapes.circle# scopes a file named shapes.circle, and a one-segment module scopes a directory",
       "body": "## What was seen\n\nUnder a python plan, `ScopeGuard` reports a method created in `src/shapes/circle.py` as outside the plan when the card targets `shapes.circle#`.\n\n## Cause\n\n`planparser.RefScope` and `RefFile` take a glyph unit as a path: a dotted module has a dot, so it reads as a file named `shapes.circle`, and a one-segment module such as `circle#` reads as a directory. Neither is the file the module is, which depends on the source root.\n\n## Work\n\n- Map a Python module unit to its file or package directory, or treat it as covering no path, as a C# namespace does, and say which in the scope guard contract.\n- Update the module self glyph known-gap row of `TestGlyphChain_Python`.",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-07T07:48:27Z",
       "revised": "2026-12-07T07:55:26Z",
       "released": "2026-12-07T07:55:29Z",
