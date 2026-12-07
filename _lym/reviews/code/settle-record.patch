@@ -1,0 +1,150 @@
+diff --git a/cmd/lym/testonlycode_linux_test.go b/cmd/lym/testonlycode_linux_test.go
+index 92eaf06de..c1cea110a 100644
+--- a/cmd/lym/testonlycode_linux_test.go
++++ b/cmd/lym/testonlycode_linux_test.go
+@@ -64,6 +64,9 @@ var testOnlyCodeAllowed = []scankit.Entry{
+ 	{Key: "internal/proc.memoryCapCoversTreePlatform", Why: "the per-platform half of internal/proc.MemoryCapCoversTree, for the same tests"},
+ 	{Key: "internal/gitrepo.SetRemoteRefsWaitHook", Why: "installs gitrepo's own remote-refs lock wait hook for internal/fabricengine's lock interleaving tests"},
+ 	{Key: "internal/stopclass.RenderActions", Why: "renders the package's own settlement table for internal/orchengine's test of the overview's copy"},
++	{Key: "internal/stopclass.rowNames.name", Why: "fills a row's text and cells for internal/stopclass.RenderActions, for the same test"},
++	{Key: "internal/stopclass.rowNames.text", Why: "fills a row's text and cells for internal/stopclass.RenderActions, for the same test"},
++	{Key: "internal/stopclass.rowNames.cell", Why: "fills a row's text and cells for internal/stopclass.RenderActions, for the same test"},
+ }
+ 
+ // testOnlyCodeMinFunctions is the vacuous-scan floor for the functions of production files the guard examines.
+diff --git a/internal/driftengine/config.go b/internal/driftengine/config.go
+index 9c51b9f81..9f94e4496 100644
+--- a/internal/driftengine/config.go
++++ b/internal/driftengine/config.go
+@@ -32,11 +32,6 @@ func ConfigTemplate() string {
+ // ConfigModule is the config module name drift.yaml is loaded under.
+ const ConfigModule = "drift"
+ 
+-// JudgeAskParentKeyName returns the full name of the key that has the judge rule with the run's parent.
+-func JudgeAskParentKeyName() string {
+-	return configengine.KeyName(ConfigModule, KeyJudgeAskParent)
+-}
+-
+ // expectModelKey is the drift.yaml key holding the model-spec of the session that seals a task's expectation.
+ const expectModelKey = "expect_model"
+ 
+diff --git a/internal/driftengine/doc.go b/internal/driftengine/doc.go
+index 21314421e..6059be87f 100644
+--- a/internal/driftengine/doc.go
++++ b/internal/driftengine/doc.go
+@@ -94,7 +94,6 @@
+ // The entry passes only on an answer to those rulings, a timeout, or an ask that never reached the parent.
+ // A judgement changed after the ask gets a new ask.
+ // Bound: the entry checks that the judge changed its rulings after the parent's findings, not that it took each one.
+-// JudgeAskParentKeyName spells that key in full for a caller that renders its name.
+ //
+ // Where the settlement table has lym take the judge's ruling at the run's level, Config.Autonomous is set.
+ // ApplyAutonomy then turns two keys:
+diff --git a/internal/loomengine/config.go b/internal/loomengine/config.go
+index efb4d8ca4..0d8590da5 100644
+--- a/internal/loomengine/config.go
++++ b/internal/loomengine/config.go
+@@ -551,8 +551,8 @@ type ReviewConfig struct {
+ 
+ // The keys the run's autonomy forces: the discussion key in motif.yaml, the raddle key in loom.yaml.
+ const (
+-	keyDiscussionInteractive = discussionInteractiveKey
+-	keyRaddleAutoApprove     = raddleAutoApproveKey
++	keyDiscussionInteractive = DiscussionInteractiveKey
++	keyRaddleAutoApprove     = RaddleAutoApproveKey
+ )
+ 
+ // ApplyAutonomy returns cfg with the keys the settlement table has lym force at level:
+diff --git a/internal/loomengine/keys.go b/internal/loomengine/keys.go
+index b047a7531..cb2a3e24a 100644
+--- a/internal/loomengine/keys.go
++++ b/internal/loomengine/keys.go
+@@ -33,16 +33,6 @@ func RunBudgetKeyName() string {
+ 	return FullKeyName(reviewbudget.RunSoftKey)
+ }
+ 
+-// DiscussionInteractiveKeyName returns the full name of the key that has a Discussion interview the operator.
+-func DiscussionInteractiveKeyName() string {
+-	return FullKeyName(discussionInteractiveKey)
+-}
+-
+-// RaddleAutoApproveKeyName returns the full name of the key that has a raddle proposal approve itself.
+-func RaddleAutoApproveKeyName() string {
+-	return FullKeyName(raddleAutoApproveKey)
+-}
+-
+ // shuttleRunTimeoutName returns the full name of the shuttle.yaml key bounding a run that sets no timeout of its own.
+ func shuttleRunTimeoutName() string {
+ 	return configengine.KeyName("shuttle", "run_timeout_min")
+@@ -132,7 +122,6 @@ const (
+ const (
+ 	discussionModelKey               = areaDiscussion + "." + leafModel
+ 	discussionTimeoutMinKey          = areaDiscussion + "." + leafTimeoutMin
+-	discussionInteractiveKey         = areaDiscussion + "." + leafInteractive
+ 	discussionAdvisorsKey            = areaDiscussion + "." + leafAdvisors
+ 	discussionLensesKey              = areaDiscussion + "." + leafLenses
+ 	discussionGateFixerKey           = areaDiscussion + "." + leafGateFixer
+@@ -140,7 +129,6 @@ const (
+ 	codeAutoAcceptKey                = areaCode + "." + leafAutoAccept
+ 	codeReviewParentTimeoutKey       = areaCode + "." + leafReviewParentTimeoutMin
+ 	raddleModelKey                   = areaRaddle + "." + leafModel
+-	raddleAutoApproveKey             = areaRaddle + "." + leafAutoApprove
+ 	frictionModelKey                 = areaFriction + "." + leafModel
+ 	frictionTimeoutMinKey            = areaFriction + "." + leafTimeoutMin
+ 	reviewReviewerModelKey           = areaReview + "." + leafReviewerModel
+@@ -155,6 +143,12 @@ const (
+ 	stepIdleTimeoutMinKey            = "step_idle_timeout_min"
+ 	// subagentModelKey names the writers' lookup subagent model; its value fills the stencil marker of the same name.
+ 	subagentModelKey = "subagent_model"
++
++	// DiscussionInteractiveKey is the motif.yaml path of the key that has a Discussion interview the operator.
++	// RaddleAutoApproveKey is the loom.yaml path of the key that has a raddle proposal approve itself.
++	// The run's autonomy forces both, and the autonomy table names them in full.
++	DiscussionInteractiveKey = areaDiscussion + "." + leafInteractive
++	RaddleAutoApproveKey     = areaRaddle + "." + leafAutoApprove
+ )
+ 
+ // The arras.yaml paths.
+diff --git a/internal/loomengine/motif.go b/internal/loomengine/motif.go
+index 0ca07fa0d..e696ca65d 100644
+--- a/internal/loomengine/motif.go
++++ b/internal/loomengine/motif.go
+@@ -52,7 +52,7 @@ func motifMovedKeys() map[string]string {
+ 	discussion := string(PerchDiscussion)
+ 	return map[string]string{
+ 		"discussion_timeout_min":               discussionTimeoutMinKey,
+-		"discussion_interactive":               discussionInteractiveKey,
++		"discussion_interactive":               DiscussionInteractiveKey,
+ 		"discussion_advisors":                  discussionAdvisorsKey,
+ 		"discussion_lenses":                    discussionLensesKey,
+ 		"discussion_gate_fixer":                discussionGateFixerKey,
+diff --git a/internal/loomengine/movedkeys.go b/internal/loomengine/movedkeys.go
+index 04bbfd3b1..c0b7257d8 100644
+--- a/internal/loomengine/movedkeys.go
++++ b/internal/loomengine/movedkeys.go
+@@ -38,7 +38,7 @@ func loomMovedKeys() map[string]string {
+ 		"code_review_parent_timeout_min": codeReviewParentTimeoutKey,
+ 
+ 		"raddle":               raddleModelKey,
+-		"raddle_auto_approve":  raddleAutoApproveKey,
++		"raddle_auto_approve":  RaddleAutoApproveKey,
+ 		"friction":             frictionModelKey,
+ 		"friction_timeout_min": frictionTimeoutMinKey,
+ 
+diff --git a/internal/orchengine/autonomytable_test.go b/internal/orchengine/autonomytable_test.go
+index 3f46d4041..1cb112bc1 100644
+--- a/internal/orchengine/autonomytable_test.go
++++ b/internal/orchengine/autonomytable_test.go
+@@ -26,9 +26,9 @@ func autonomyTableKeys() map[stopclass.SettingKey]string {
+ 		stopclass.KeyTriageTypes:           beamKey(beamsetting.TriageTypesKey),
+ 		stopclass.KeyTriageBatchMin:        beamKey(beamsetting.TriageBatchMinKey),
+ 		stopclass.KeyTriageBatchCount:      beamKey(beamsetting.TriageBatchCountKey),
+-		stopclass.KeyDiscussionInteractive: loomengine.DiscussionInteractiveKeyName(),
+-		stopclass.KeyRaddleAutoApprove:     loomengine.RaddleAutoApproveKeyName(),
+-		stopclass.KeyDriftJudgeAskParent:   driftengine.JudgeAskParentKeyName(),
++		stopclass.KeyDiscussionInteractive: loomengine.FullKeyName(loomengine.DiscussionInteractiveKey),
++		stopclass.KeyRaddleAutoApprove:     loomengine.FullKeyName(loomengine.RaddleAutoApproveKey),
++		stopclass.KeyDriftJudgeAskParent:   configengine.KeyName(driftengine.ConfigModule, driftengine.KeyJudgeAskParent),
+ 		stopclass.KeyOrchWakeBatched:       beamKey(beamsetting.OrchWakeBatchedKey),
+ 		stopclass.KeyReportBatchMin:        beamKey(beamsetting.ReportBatchMinKey),
+ 	}
