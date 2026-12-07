@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T18:06:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T18:06:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## npm-lock-dependency-kind
 
+- 12-07 18:06 settle by ly:AUTONOMY: started an answerer for question #6725 from ly:npm-lock-dependency-kind:darn, because the answerer-start row gives lym the start at the run's level
 - 12-07 18:04 run-start by ly:DOBBY: started the run's first pass
 - 12-07 15:57 board-write by ly:orch: changed T15 npm-lock-dependency-kind: depends_on
 
@@ -749,10 +750,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 18:25 landing by ly:DOBBY: darn-write-no-test-tier: landed as 2a00aa921583
 - 12-06 18:25 board-write by operator: removed T4 darn-write-no-test-tier
-- 12-06 18:06 run-start by ly:DOBBY: started the run's first pass
-- 12-06 18:06 board-write by ly:orch: changed T4 darn-write-no-test-tier: released, status draft → none
-- 12-06 18:06 board-write by ly:orch: changed T4 darn-write-no-test-tier: labels, profile none → light
-- 12-06 18:06 board-write by ly:orch: changed T4 darn-write-no-test-tier: handle B1 → T4, kind note → task, status none → draft
 
 ## overview-weave-batches
 
@@ -836,5 +833,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 18:46 settle by ly:AUTONOMY: dropped ly:ts-gatecli-nonfarm:darn's reply #6362, because its forward has no entry in the relay record
 - 12-06 18:34 board-write by operator: changed T3 ts-remeasure: depends_on; changed T2 ts-gatecli-nonfarm: depends_on; removed T7 ts-gatecli
 - 12-06 18:16 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-06 18:06 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: none; notes gone: `darn-write-no-test-tier`, because B1 `darn-write-no-test-tier` is already a draft task (T4), not a note, so the board no longer loads it as a note; I wrote nothing.
 
