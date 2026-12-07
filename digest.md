@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T11:34:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T11:34:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## python-rename-tool-runnable
+## T1 python-rename-tool-runnable
 
+- 12-07 11:34 board-write by operator: removed T1 python-rename-tool-runnable
 - 12-07 11:34 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 11:10 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-07 11:10 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
@@ -880,7 +881,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 12:36 landing by ly:DOBBY: raddle-stencil-tune: landed as 4acf814cfe44
 - 12-06 12:36 board-write by operator: removed T9 raddle-stencil-tune
 - 12-06 11:40 run-start by ly:DOBBY: started the run's first pass
-- 12-06 11:34 board-write by ly:orch: changed T9 raddle-stencil-tune: body
 
 ## E3 area-switch-ease-ruling-4ae4b2
 
