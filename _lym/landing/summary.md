@@ -1,50 +1,42 @@
-# Name a missing farm toolchain and the build command that makes it
+# Say why a farm gets no toolchain, and how to make one
 
-A Python hub whose anchor worktree had no `.venv` paired with its farm without a word.
-The listener read no Python toolchain there, so it provisioned the farm with none, and every tier run would have stayed on the hub's machine.
-The only trace was a warning in the listener's log, and the command that makes the `.venv` was in the docs alone.
+`lym gate farm pair` succeeded on a Python hub whose anchor worktree had no `.venv`.
+The farm listener then read no Python toolchain, and nothing at pairing said that tier runs would stay local.
+Pairing and gate calls now name the unread toolchain and the way forward.
 
-## What changes
-
-- **`lym gate farm pair`** reads this machine's toolchain of the hub's farm language in the anchor worktree once the listener is started.
-  When the read fails, it prints a line saying the farm is provisioned with none, so the hub's tier runs stay on this machine.
-  The line names the failed read, the way forward and that the listener then drains, so the next gate call provisions it.
-  The JSON envelope carries the same text as `toolchain_unread`, empty when the read succeeds.
-- **Way forward per toolchain kind.**
-  The hub-side toolchain kinds in `internal/farmlisten` now own a `wayForward(worktree, build)` in place of the fixed anchor-only text.
-  For a uv-managed CPython it names the worktree's `.venv` and the hub's `gate.build` command that makes it,
-  or `uv venv` when the hub declares no build step.
-  Go and .NET name their program on `PATH`; .NET names the worktree's `global.json` SDK; node-dist names an official tarball, nvm or fnm.
-  `farmlisten.UnreadToolchainCause` composes the failed read and that way forward, and is the one place that does.
-- **A gate call** whose worktree resolves no toolchain of the hub's farm language now stays local with that same cause.
-  `farmBar` checks this before the dependency check and reports the cause as printed whatever `beam.gate_host` says.
-  Before, it printed nothing on an `auto` call, and the cause named no build command.
-- **The listener's anchor cause** (`State.ToolchainCause`, for a worktree whose toolchain the listener does not provision because it read none in the anchor) now names the build command too.
-  It takes the hub's build command as a new argument.
-  The listener's log warnings for an unread own or extra toolchain log the composed cause.
+- `lym gate farm pair` still succeeds, and adds a line when it cannot read the hub's farm-language toolchain
+  in the anchor worktree.
+  Its JSON result gains `toolchain_unread`, which is empty when there is nothing to report.
+- A gate call whose worktree toolchain cannot be read keeps the run local and prints why,
+  on an `auto` call as on a `farm` one.
+- The farm listener's warnings, and the cause for an anchor toolchain the listener could not read,
+  carry the same kind of way forward.
+- For Python the way forward is `uv python install`, then the hub's `gate.build` command, or `uv venv` when it has none.
+- `docs/gate-farm.md` and `docs/python-hub.md` describe this.
 
 ## Design decisions
 
-- A toolchain read's error now states the cause alone.
-  The way-forward clause moved out of `uvInstallOf`'s error and out of the node-dist errors, so the composed cause names a way forward once rather than twice.
-  The node-dist test no longer asserts that `NodeDistRoot`'s error names an official Node tarball.
-  `TestUnreadToolchainCause` asserts that way forward instead, as an exact string.
-- Pair reads the toolchain itself rather than the listener's state record.
-  A live listener on the same address and token is not restarted, so its record can predate a `.venv` made since.
-- Pair covers the hub's own farm language only.
-  An extra language in `gate.farm.toolchains` that cannot be read still only logs a warning, which now holds the composed cause.
-  The listener does not drain when an extra becomes readable, so a pair line could not promise a re-provision for it.
-- `farmBar` now reads the worktree's toolchain at placement on every hub with the farm on, once per call, as it is cached.
-  On a Go hub that is one `go env` the farm attempt ran anyway.
+- `farmlisten.UnreadToolchainCause` words the failed read, and each toolchain kind supplies its own way forward.
+  The node read errors therefore no longer embed one.
+- `uv python install` comes first because uv falls back to a system Python while it manages none,
+  so re-running the build step alone could remake the same unusable `.venv`.
+- `buildCommandLine` renders the build step as a POSIX shell line.
+  When the step has env, or its directory differs from the one the user is told to run the line in,
+  the command is wrapped in a subshell.
+  The directory and env then reach every part of a compound command and do not stay in the user's shell.
+  A step with no directory of its own runs in the anchor directory.
+- A cancelled call's failed toolchain read is not reported as an unread toolchain.
 
-## Tests
+## To check by hand
 
-- `TestUnreadToolchainCause` (farmlisten) pins the exact cause for each toolchain kind, the Python rows with and without a build command.
-- `TestToolchainCause`'s unread-anchor row now also asserts the build command in the way forward.
-- `TestFarmBar_AnUnreadableToolchainStaysLocalNamingTheBuildStep` pins the bar's exact text and that it is printed whatever the host.
-- Pair's new line has no test of its own: it is `CallerToolchain` plus `UnreadToolchainCause`, and a pair test that fails that read would need a hub whose toolchain is unreadable.
+- The Python way forward for a `.venv` made from a system CPython
+  (`uvPythonToolchain.wayForward` in `internal/farmlisten/language.go`):
+  confirm that `uv python install` followed by the build command yields a uv-managed `.venv`.
+  Following it was not tried.
+- `buildCommandLine` in `internal/gatecli/build.go`: no test pins the forms with a directory or env.
+  The line is not shaped for Windows, where the build step runs under `cmd`.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** farm
+**Blast radius:** gate
