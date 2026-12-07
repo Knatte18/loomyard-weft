@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T07:42:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T07:42:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 python-glyph-chain-test
+## python-glyph-chain-test
 
+- 12-07 07:42 run-start by ly:DOBBY: started the run's first pass
 - 12-07 07:42 board-write by ly:orch: changed T1 python-glyph-chain-test: released, status draft → none
 - 12-07 07:42 board-write by ly:orch: changed T1 python-glyph-chain-test: profile none → light, triage_skip
 - 12-07 07:42 board-write by ly:orch: changed T1 python-glyph-chain-test: handle E1 → T1, kind note → task, status none → draft
