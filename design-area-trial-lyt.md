@@ -9,6 +9,22 @@
   and the README still says the closed area is not supported.
 - A fault the tests miss could lock a hub's every session, so the area is tried on the sandbox hub `lyt` before any real hub turns it on (operator, 2026-12-06).
 
+## Since (board tidy, 2026-12-07)
+
+- The trial stopped at its first step, with a denied `~/.bashrc` and a failing `lym claude login`.
+- The failing `lym claude login` is fixed in 10fa3286f: Claude started in print mode because the verb handed it the summary writer's pipe, not the terminal.
+  The closed area was not its cause.
+- The survey `area-outside-needs-survey` landed in cf2d150fd.
+  Its report, `docs/research/area-outside-needs-survey.md`, lists every denial and outside need of a hub's life in the area.
+- 9a1d2a46c (`area-shell-bashrc`) fixed the denials the survey found:
+  the area's outside access is now the grant list `area.grants` in `area.yaml`, described in `docs/area-contract.md`.
+  bash panes start from an rc file the area owns, so the denied `~/.bashrc` is gone;
+  `/dev/tty`, `~/.ssh/config` and `~/.ssh/*.pub` are granted;
+  and `lym area start` writes the machine id on the host before the area starts,
+  which removes the blocker where no run could start on a machine with no machine id.
+- Claude Code still has no state home of its own inside the area (left out of 9a1d2a46c).
+- The survey also proposes reaching the darn run of step 3 with one `lym beam start` and stop from a host shell before the area is turned on.
+
 ## Plan
 
 The ly orch drives the trial on `lyt` step by step, from a shell outside every area, and stops at the first red step.

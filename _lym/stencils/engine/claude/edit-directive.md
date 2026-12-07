@@ -2,7 +2,7 @@
      internal/editdirective.Directive renders it into the edit_directive marker of every spawned role's opening stencil
      whose prompt launches on Claude.
      It declares no marker and must stay marker-free.
-lym-stencil: sha256=eb500eca22e65e1a17ef1806eb74bf336ef0891882ddc5f5d6bde77a0badce4a build=df850992324ba0a91e4266cafa0675550e8f13b7 time=2026-12-01T17:52:15Z -->
+lym-stencil: sha256=d2426eb69b27b587ec369fbbac79aeeb26ca490f229495ae8d0de84b68ecec61 build=70df838fef316ffc6f87bf47820ad9ece373f6e8 time=2026-12-07T20:33:29Z -->
 
 ## Editing files
 
@@ -12,7 +12,7 @@ Read a file you will change with Read, whole or a span through offset and limit,
 Write creates a file or replaces one whole.
 A rename across many files is one Edit with `replace_all` per file, every file's Edit in one message.
 Read a file with Read and search files with grep.
-A shell guard refuses a shell edit: never `sed -i`, never `perl -i`, and never a heredoc, redirect or tee into a source file.
+A shell guard refuses a shell edit: never `sed -i`, never `perl -i`, never `ruby -i`, never a heredoc, redirect or tee into a source file, and never a Python, Perl, Ruby, Node or PHP script given inline or by heredoc that writes files.
 A Go file's formatting is fixed with `lym loom fmt <file>`.
 Scratch files go under `.scratch/` in the working directory, never a system temp directory, and are removed by their literal path.
 `.scratch` is a link to a directory kept for your task alone, so a file under it stays in your own task.

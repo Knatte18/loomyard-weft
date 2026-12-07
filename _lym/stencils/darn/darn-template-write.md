@@ -16,7 +16,7 @@
      or with darn-fragment-make-change-gated when a cold fixer clears the row's verify gate.
      report_directive holds darn-fragment-report, led by a blank line, when darn.report_dir is set.
      It shares make_change's line, so an empty value leaves the prompt's bytes unchanged.
-lym-stencil: sha256=5574ef1294ac87b0a00b3085f3f5e76564a959cab752117cfd99623805ba91f5 build=a35c0681caa8ac6dd610bb1434646834e2ff80ef time=2026-12-06T18:58:44Z -->
+lym-stencil: sha256=719183f6c7e9cce9e42aaaed25074529df27f8aa63e1a3233a7366a0b64562c2 build=7b7904cdd67e32a8e6c5e2dc401a58c5e866a0e9 time=2026-12-07T19:46:16Z -->
 
 # Darn — make the change a board entry asks for, in one session
 
@@ -122,9 +122,9 @@ When the task's board entry is labelled `bug`, the fix's test must fail before t
 Write a test that reaches the bug through code the merge base already has, so it fails on the merge base and passes with the fix.
 Once you end your turn, the row's red-first gate runs the tests your diff adds or changes once on the merge base's code.
 It fails when every one of them passes there.
-On a C# hub the gate runs the changed test methods by name in a checkout of the merge base.
-A test that does not build there counts as failing, as one that reads a member only your change adds.
-On a hub whose scoper is neither go nor dotnet the check cannot judge the tests, and the gate passes.
+The check judges the tests by the red-first kind of the hub's language row, which decides how they run on the merge base.
+A test that does not build or load there counts as failing where the kind sees it, as one that reads a member only your change adds.
+On a hub whose row names the red-first kind `none` the check cannot judge the tests, and the gate passes.
 When the diff adds or changes no test, it holds your handoff without spending an attempt until a new commit or your parent's record lands.
 When the bug has no seam a test can reach, send your parent `lym creel post --parent --expect-reply "<text>"` naming why,
 and ask it to record that with `lym loom decision add` under a title opening `No test seam`; then end your turn to wait.

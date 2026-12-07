@@ -1,992 +1,898 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-06T20:06:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T20:50:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## ts-gatecli-farm
-
-- 12-06 20:01 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6394 to ly:ts-gatecli-farm:darn, because the orch answered the forward of the question
-- 12-06 20:00 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-06 19:59 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6389 to ly:ts-gatecli-farm:darn, because the orch answered the forward of the question
-- 12-06 19:58 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-06 19:47 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6383 to ly:ts-gatecli-farm:darn, because the orch answered the forward of the question
-- 12-06 19:46 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-06 19:45 run-start by ly:DOBBY: started the run's first pass
-- 12-06 19:44 board-write by ly:orch: changed T1 ts-gatecli-farm: released, status draft → none
-- 12-06 19:44 board-write by ly:orch: created T1 ts-gatecli-farm (task)
-
-## E2 arbiter-rulings-ruling-58a2e6
-
-- 12-06 19:46 board-write by ly:orch: removed E2 arbiter-rulings-ruling-58a2e6
-- 12-06 19:06 board-write by ly:triage: changed E2 arbiter-rulings-ruling-58a2e6: triage_skip, because E2 is a ruling record stating the code stays; triage skip rule for a note not for now.
-- 12-06 18:41 board-write by operator: created E2 arbiter-rulings-ruling-58a2e6 (note)
-
-## ts-gatecli-nonfarm
-
-- 12-06 19:45 landing by ly:DOBBY: ts-gatecli-nonfarm: landed as e7e532502d5b
-- 12-06 19:18 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6377 to ly:ts-gatecli-nonfarm:darn, because the orch answered the forward of the question
-- 12-06 19:18 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-06 19:03 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6366 to ly:ts-gatecli-nonfarm:darn, because the orch answered the forward of the question
-- 12-06 19:02 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-06 18:45 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6358 to ly:ts-gatecli-nonfarm:darn, because the orch answered the forward of the question
-- 12-06 18:44 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-06 18:34 run-start by ly:DOBBY: started the run's first pass
-- 12-06 18:27 board-write by ly:orch: changed T2 ts-gatecli-nonfarm: released, status draft → none
-- 12-06 18:27 board-write by ly:orch: created T2 ts-gatecli-nonfarm (task)
-
-## T3 ts-remeasure
-
-- 12-06 19:44 board-write by ly:orch: changed T3 ts-remeasure: depends_on
-- 12-06 18:27 board-write by ly:orch: changed T3 ts-remeasure: depends_on
-- 12-06 15:23 board-write by ly:orch: changed T3 ts-remeasure: released, status draft → none
-- 12-06 15:23 board-write by ly:orch: changed T3 ts-remeasure: depends_on
-- 12-06 15:23 board-write by ly:orch: created T3 ts-remeasure (task)
-
-## area-claude-first-boot
-
-- 12-06 19:17 landing by ly:DOBBY: area-claude-first-boot: landed as 2305fcea99f7
-- 12-06 19:17 board-write by operator: removed T8 area-claude-first-boot
-- 12-06 19:02 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-06 18:09 run-start by ly:DOBBY: started the run's first pass
-- 12-06 18:09 board-write by ly:orch: changed T8 area-claude-first-boot: released, status draft → none
-- 12-06 18:09 board-write by ly:orch: created T8 area-claude-first-boot (task)
-
-## autonomy-executors
-
-- 12-06 19:13 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-06 19:13 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-06 18:58 run-start by ly:DOBBY: started the run's first pass
-- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: record_body_sha256; replaced the decision record of T5 autonomy-executors
-- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: depends_on
-- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: body
-- 12-06 15:35 board-write by ly:orch: changed T5 autonomy-executors: released, status draft → none
-
-## E1 python-glyph-chain-test
-
-- 12-06 19:05 board-write by ly:triage: changed E1 python-glyph-chain-test: triage_skip, because E1 states it waits for the pyt trial report; triage skip rule for a note not for now.
-- 12-06 18:25 board-write by ly:orch: created E1 python-glyph-chain-test (note)
-
-## arbiter-rulings-off-board
-
-- 12-06 18:59 landing by ly:DOBBY: arbiter-rulings-off-board: landed as a35c0681caa8
-- 12-06 18:58 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-06 18:41 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 18:41 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 18:41 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F12 (decision, LOW): the narrow reading stands — the operator decision's 'no Decision for <slug>: note is filed by anyone' covers closed-scope calls; the pre-record Decision-for note route (orch-role.md:249, read by darn-template-write.md:50 and loom-template-discussion.md:59) stays, since no decision record exists then. No fixer work; round 1 holds no BLOCKING finding and no red live gate; the fixer fixed F1-F11 and F13-F16 with green package gates.
-- 12-06 18:40 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-06 18:01 run-start by ly:DOBBY: started the run's first pass
-- 12-06 15:45 board-write by ly:orch: changed T1 arbiter-rulings-off-board: released, status draft → none
-- 12-06 15:45 board-write by ly:orch: changed T1 arbiter-rulings-off-board: depends_on
-- 12-06 15:45 board-write by ly:orch: created T1 arbiter-rulings-off-board (task)
-
-## ts-gatecli
-
-- 12-06 18:34 landing by ly:DOBBY: ts-gatecli: landed as 84d4f84c1088
-- 12-06 18:28 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-06 18:28 settle by ly:orch: resume
-- 12-06 18:28 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-06 18:28 settle by ly:orch: circling accept: Code-Bouncer round 2
-- 12-06 18:28 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 18:27 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-06 17:16 run-start by ly:DOBBY: started the run's first pass
-- 12-06 15:20 board-write by ly:orch: changed T7 ts-gatecli: depends_on
-- 12-06 14:27 board-write by ly:orch: changed T7 ts-gatecli: body
-- 12-06 14:07 board-write by ly:orch: changed T7 ts-gatecli: released, status draft → none
-- 12-06 14:07 board-write by ly:orch: changed T7 ts-gatecli: depends_on
-- 12-06 14:06 board-write by ly:orch: created T7 ts-gatecli (task)
-
-## darn-write-no-test-tier
-
-- 12-06 18:25 landing by ly:DOBBY: darn-write-no-test-tier: landed as 2a00aa921583
-- 12-06 18:25 board-write by operator: removed T4 darn-write-no-test-tier
-- 12-06 18:06 run-start by ly:DOBBY: started the run's first pass
-- 12-06 18:06 board-write by ly:orch: changed T4 darn-write-no-test-tier: released, status draft → none
-- 12-06 18:06 board-write by ly:orch: changed T4 darn-write-no-test-tier: labels, profile none → light
-- 12-06 18:06 board-write by ly:orch: changed T4 darn-write-no-test-tier: handle B1 → T4, kind note → task, status none → draft
-
-## overview-weave-batches
+## P4 typescript
+
+- 12-07 20:50 board-write by ly:orch: removed P4 typescript
+- 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 12:09 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 12:09 settle by ly:AUTONOMY: released typescript: the project with its draft member tasks counter-kind-registry, glyph-alphabet-neutral, import-closure-node-dist, typescript-scope-row, npm-lock-dependency-kind, typescript-red-first-docs, quarry-typescript-alphabet; typescript-scope-row waits on counter-kind-registry, glyph-alphabet-neutral; npm-lock-dependency-kind waits on counter-kind-registry, glyph-alphabet-neutral, import-closure-node-dist; typescript-red-first-docs waits on autonomy-draft-release-orch, trial-profile-sonnet-driver, counter-kind-registry, import-closure-node-dist, typescript-scope-row; quarry-typescript-alphabet waits on counter-kind-registry, glyph-alphabet-neutral, import-closure-node-dist, typescript-scope-row, npm-lock-dependency-kind, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
+
+## P2 autonomy
+
+- 12-07 20:50 board-write by ly:orch: removed P2 autonomy
+- 12-07 19:45 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 16:10 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+
+## test-dash-core-dumps
 
-- 12-06 18:15 landing by ly:DOBBY: overview-weave-batches: landed as 33a4c0623bd9
-- 12-06 18:15 board-write by operator: removed T2 overview-weave-batches
-- 12-06 17:43 settle by ly:orch: decision add: Webster runs get the same overview, because Operator, 2026-12-06, in chat.
-- 12-06 17:42 run-start by ly:DOBBY: started the run's first pass
-- 12-06 17:42 board-write by ly:orch: changed T2 overview-weave-batches: released, status draft → none
-- 12-06 17:42 board-write by ly:orch: created T2 overview-weave-batches (task)
-
-## autonomy-core
-
-- 12-06 18:01 landing by ly:DOBBY: autonomy-core: landed as 035f9901d12e
-- 12-06 15:56 board-write by operator: replaced the decision record of T4 autonomy-core
-- 12-06 15:56 settle by ly:orch: decision add: D1 dobby acceptance test lives in beamcli; autonomyengine module test at tier0, because The hand-off is wired in beamcli's unexported hubDobbyDepsStarting, and dobbyengine cannot import autonomyengine.; It spawns nothing, and PATTERN-test-speed puts a test at the lowest tier that fits.
-- 12-06 15:35 run-start by ly:DOBBY: started the run's first pass
-- 12-06 15:35 board-write by ly:orch: changed T4 autonomy-core: released, status draft → none
-
-## testonly-stale-shortcut-load
-
-- 12-06 17:26 landing by ly:DOBBY: testonly-stale-shortcut-load: landed as 8928b1198822
-- 12-06 17:26 board-write by operator: removed T2 testonly-stale-shortcut-load
-- 12-06 17:21 settle by ly:orch: decision add: No test seam: the defect is stale data in the guard test itself, because b3486264d made Load reachable from main through exemptOverAreaHub; the guard test failing on the merge base is the red evidence.
-- 12-06 17:19 run-start by ly:DOBBY: started the run's first pass
-- 12-06 17:19 board-write by ly:orch: changed T2 testonly-stale-shortcut-load: released, status draft → none
-- 12-06 17:19 board-write by ly:orch: changed T2 testonly-stale-shortcut-load: profile none → speed
-- 12-06 17:19 board-write by ly:orch: changed T2 testonly-stale-shortcut-load: handle B1 → T2, kind note → task, status none → draft
-
-## E2 python-real-pyte-ruling-fcd189
-
-- 12-06 17:18 board-write by ly:orch: removed E2 python-real-pyte-ruling-fcd189
-- 12-06 17:12 board-write by operator: created E2 python-real-pyte-ruling-fcd189 (note)
-
-## E1 python-real-pyte-ruling-cfc173
-
-- 12-06 17:18 board-write by ly:orch: removed E1 python-real-pyte-ruling-cfc173
-- 12-06 17:04 board-write by operator: created E1 python-real-pyte-ruling-cfc173 (note)
-
-## gate-cost-post-landing-measure
-
-- 12-06 17:17 landing by ly:DOBBY: gate-cost-post-landing-measure: landed as ca6711c31d5f
-- 12-06 17:05 run-start by ly:DOBBY: started the run's first pass
-- 12-06 17:05 board-write by ly:orch: changed T9 gate-cost-post-landing-measure: released, status draft → none
-- 12-06 17:05 board-write by ly:orch: changed T9 gate-cost-post-landing-measure: labels, profile none → light
-- 12-06 17:05 board-write by ly:orch: changed T9 gate-cost-post-landing-measure: handle E2 → T9, kind note → task, status none → draft
-
-## area-usage-other-hubs
-
-- 12-06 17:17 landing by ly:DOBBY: area-usage-other-hubs: landed as ee02d3bfc81f
-- 12-06 17:04 run-start by ly:DOBBY: started the run's first pass
-- 12-06 17:04 board-write by ly:orch: changed T8 area-usage-other-hubs: released, status draft → none
-- 12-06 17:04 board-write by ly:orch: created T8 area-usage-other-hubs (task)
-
-## python-real-pytest
-
-- 12-06 17:17 landing by ly:DOBBY: python-real-pytest: landed as 3faabea7fbb8
-- 12-06 17:12 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 17:12 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-06 17:12 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1: option (b), accept the farm round-trip test as landed. It passed in gate run 20261206T165349Z, and the diff since c79f57a57 changes only requireManagedPython's skip/fatal branch and an added len(records)==0 guard, paths a passing run never takes. No fixer work: the Describe row rewrites the change description from the diff as it stands and lists F1 as a manual check. F2 (BLOCKING) was closed by 5356f5d66 and confirmed by the verifier; the ledger holds no open BLOCKING entry and the live gate is not red.
-- 12-06 17:04 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 17:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 17:04 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: accept the gap — the farm round-trip test lands with its unrun state stated in the summary's Verification section, inside the orch's 4-run measurement cap; no fixer work. Continue rather than accept: the ledger still holds F1 open as BLOCKING (fixed in 3cae73a33, F3/F4 fixed in b7a043c33), so round 2 reviews those fixes; an accept would be held at full.
-- 12-06 16:35 run-start by ly:DOBBY: started the run's first pass
-- 12-06 15:20 board-write by ly:orch: changed T2 python-real-pytest: depends_on
-- 12-06 15:20 board-write by ly:orch: changed T2 python-real-pytest: released, status draft → none
-- 12-06 15:20 board-write by ly:orch: created T2 python-real-pytest (task); merged E3 python-gate-plan-ruling-cf51e3 into python-real-pytest; merged F2 python-farm-roundtrip-test into python-real-pytest
-
-## E1 area-boot-on-lyt-ruling-d6c452
-
-- 12-06 17:03 board-write by ly:orch: removed E1 area-boot-on-lyt-ruling-d6c452
-- 12-06 16:45 board-write by operator: created E1 area-boot-on-lyt-ruling-d6c452 (note)
-
-## tackler-strand-ends
-
-- 12-06 16:53 landing by ly:DOBBY: tackler-strand-ends: landed as 1c79bd680810
-- 12-06 16:53 board-write by operator: removed T8 tackler-strand-ends
-- 12-06 16:36 run-start by ly:DOBBY: started the run's first pass
-- 12-06 16:36 board-write by ly:orch: changed T8 tackler-strand-ends: released, status draft → none
-- 12-06 16:36 board-write by ly:orch: created T8 tackler-strand-ends (task)
-
-## area-boot-on-lyt
-
-- 12-06 16:49 landing by ly:DOBBY: area-boot-on-lyt: landed as b3486264d280
-- 12-06 16:49 board-write by operator: removed T11 area-boot-on-lyt
-- 12-06 16:45 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 16:45 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 16:45 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the narrowing that grants no host Claude config directory. Inside a closed area claudeengine.accountLaunch exports every account's config directory under the hub, and docs/area-contract.md refuses a write grant on a file outside the hub that host programs read or run. The round has no open BLOCKING finding and no red live gate. Its fixer already committed F3 to F6, and F2 used the fallback its own fix allowed.
-- 12-06 16:10 run-start by ly:DOBBY: started the run's first pass
-- 12-06 16:10 board-write by ly:orch: changed T11 area-boot-on-lyt: released, status draft → none
-- 12-06 16:10 board-write by ly:orch: created T11 area-boot-on-lyt (task); merged B1 area-lym-s-from-host into area-boot-on-lyt
-
-## T6 autonomy-answerer
-
-- 12-06 16:49 board-write by ly:orch: merged E2 autonomy-orch-prompt into autonomy-answerer
-- 12-06 16:49 board-write by ly:orch: changed T6 autonomy-answerer: body, labels, profile light → solid, record_body_sha256, title; replaced the decision record of T6 autonomy-answerer
-- 12-06 15:35 board-write by ly:orch: changed T6 autonomy-answerer: released, status draft → none
-
-## E2 autonomy-orch-prompt
-
-- 12-06 16:49 board-write by ly:orch: changed E2 autonomy-orch-prompt: handle T9 → E2, kind task → note
-- 12-06 15:35 board-write by ly:orch: changed T9 autonomy-orch-prompt: released, status draft → none
-
-## orch-resume-carryover
-
-- 12-06 16:37 landing by ly:DOBBY: orch-resume-carryover: landed as 8e6eae2a500b
-- 12-06 16:37 board-write by operator: removed T10 orch-resume-carryover
-- 12-06 16:05 run-start by ly:DOBBY: started the run's first pass
-- 12-06 16:05 run-start by ly:DOBBY: started the run's first pass
-- 12-06 16:05 board-write by ly:orch: changed T10 orch-resume-carryover: released, status draft → none
-- 12-06 16:05 board-write by ly:orch: changed T10 orch-resume-carryover: profile none → light
-- 12-06 16:05 board-write by ly:orch: changed T10 orch-resume-carryover: handle B1 → T10, kind note → task, status none → draft
-- 12-06 14:01 board-write by ly:orch: changed B1 orch-resume-carryover: body
-- 12-06 14:00 board-write by ly:orch: created B1 orch-resume-carryover (note)
-
-## farm-ssh-config-owner
-
-- 12-06 16:35 landing by ly:DOBBY: farm-ssh-config-owner: landed as bf54a3bdda60
-- 12-06 16:04 run-start by ly:DOBBY: started the run's first pass
-- 12-06 15:20 board-write by ly:orch: changed T18 farm-ssh-config-owner: depends_on
-- 12-06 14:12 board-write by ly:orch: changed T18 farm-ssh-config-owner: project test-speed → none
-- 12-06 14:12 board-write by ly:orch: changed T18 farm-ssh-config-owner: released, status draft → none
-- 12-06 14:12 board-write by ly:orch: changed T18 farm-ssh-config-owner: profile none → light, project none → test-speed
-- 12-06 14:12 board-write by ly:orch: changed T18 farm-ssh-config-owner: handle B2 → T18, kind note → task, status none → draft
-- 12-06 14:12 board-write by ly:orch: changed B2 farm-ssh-config-owner: body
-- 12-06 14:06 board-write by ly:orch: created B2 farm-ssh-config-owner (note)
-
-## review-cites-missing-test-times
-
-- 12-06 16:19 landing by ly:DOBBY: review-cites-missing-test-times: landed as 3f9ec1bf9ad2
-- 12-06 16:19 board-write by operator: removed T8 review-cites-missing-test-times
-- 12-06 16:11 settle by ly:orch: decision add: No test seam: the fix is rubric prose only, because A removed case's per-test time exists only in a run of the review base, which the fixer never runs; a test asserting rubric prose would itself be a test-economy finding under that rubric.
-- 12-06 16:06 run-start by ly:DOBBY: started the run's first pass
-- 12-06 16:05 run-start by ly:DOBBY: started the run's first pass
-- 12-06 16:05 board-write by ly:orch: changed T8 review-cites-missing-test-times: released, status draft → none
-- 12-06 16:05 board-write by ly:orch: changed T8 review-cites-missing-test-times: handle B1 → T8, kind note → task, status none → draft
-- 12-06 16:05 board-write by ly:orch: changed B1 review-cites-missing-test-times: profile none → light
-
-## F1 typescript-support
-
-- 12-06 16:11 board-write by ly:orch: changed F1 typescript-support: body
-- 12-06 16:07 board-write by ly:orch: changed F1 typescript-support: body
-- 12-06 12:04 board-write by ly:triage: changed F1 typescript-support: triage_skip, because Note F1 is not for now: the operator defers it until Python lands (triage rule: skip a note not for now).
-- 12-06 11:41 board-write by ly:orch: changed F1 typescript-support: depends_on
-- 12-06 11:40 board-write by ly:orch: created F1 typescript-support (note)
-
-## B1 area-lym-s-from-host
-
-- 12-06 16:09 board-write by ly:orch: created B1 area-lym-s-from-host (note)
-
-## gate-call-fixed-cost
-
-- 12-06 16:06 landing by ly:DOBBY: gate-call-fixed-cost: landed as 066ab848e580
-- 12-06 15:41 settle by ly:orch: decision add: No after figures in this task, because Installing the branch's lym is a production change, and a branch build against the live hub writes the hub's config writer file. The task ts-remeasure measures the gate call after this lands.
-- 12-06 15:27 settle by ly:orch: decision add: Drop item 3, the repeated go vet, because go vet caches its results, so a repeat costs only 0.14-0.29 s on internal/gatecli; a new per-tier config key and a reinterpretation of every hub's commands costs far more than it saves.
-- 12-06 15:16 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:27 board-write by ly:orch: changed T17 gate-call-fixed-cost: body
-- 12-06 14:07 board-write by ly:orch: changed T17 gate-call-fixed-cost: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: changed T17 gate-call-fixed-cost: depends_on
-- 12-06 14:06 board-write by ly:orch: created T17 gate-call-fixed-cost (task)
-
-## planholdwrite-dead-code
-
-- 12-06 16:05 landing by ly:DOBBY: planholdwrite-dead-code: landed as f1296515a10f
-- 12-06 15:50 run-start by ly:DOBBY: started the run's first pass
-- 12-06 15:50 board-write by ly:orch: changed T8 planholdwrite-dead-code: released, status draft → none
-- 12-06 15:50 board-write by ly:orch: changed T8 planholdwrite-dead-code: profile none → light
-- 12-06 15:50 board-write by ly:orch: changed T8 planholdwrite-dead-code: handle E6 → T8, kind note → task, status none → draft
-
-## E3 ts-reed-ruling-6fdacb
-
-- 12-06 16:05 board-write by ly:orch: removed E3 ts-reed-ruling-6fdacb
-- 12-06 15:30 board-write by operator: created E3 ts-reed-ruling-6fdacb (note)
-
-## R3 tmux-control-mode-probe
-
-- 12-06 16:00 board-write by ly:orch: changed R3 tmux-control-mode-probe: body
-- 12-06 15:58 board-write by ly:orch: created R3 tmux-control-mode-probe (note)
-
-## ts-reed
-
-- 12-06 15:55 landing by ly:DOBBY: ts-reed: landed as 7e2b7b888357
-- 12-06 15:30 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 15:30 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 15:29 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: accept internal/reedcli tier2 against the board entry's 15 s target as it stands, with no further test cuts, since its light-load run took 7.4 s and its loaded runs (21 s at load 32-42) follow machine load and still beat the before figures taken at half that load. Fixer work: on the final commit, re-run the two tier2 runs per package that the board entry's measurement calls grant, one at a time in the foreground (lym gate test --wait --no-carry --host local --tier 2 ./internal/reedcli -- -count=1 -v, and the same for ./internal/reedengine), replace the change description's tier2 figures that predate the review round with them and their load averages, and state there that the 15 s target was accepted for reedcli on its light-load run because its times follow machine load. F1 and F2 were fixed by round 1's fixer; round 2 re-reviews them.
-- 12-06 14:37 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:27 board-write by ly:orch: changed T13 ts-reed: body
-- 12-06 14:07 board-write by ly:orch: changed T13 ts-reed: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T13 ts-reed (task)
+- 12-07 20:42 landing by ly:DOBBY: test-dash-core-dumps: landed as 03fd198054b9
+- 12-07 20:30 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 20:13 run-start by ly:DOBBY: started the run's first pass
+- 12-07 17:31 board-write by ly:orch: changed T1 test-dash-core-dumps: depends_on, because Both change gate packages
+- 12-07 17:27 board-write by ly:orch: changed T1 test-dash-core-dumps: released, status draft → none, because Draft offer: no operator hold in body
+- 12-07 17:27 board-write by ly:orch: changed T1 test-dash-core-dumps: depends_on, because Draft offer: no operator hold in body; wait on gate-label tasks running or released
+- 12-07 17:26 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 17:26 board-write by ly:triage: changed T1 test-dash-core-dumps: body, handle B1 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E2 gate-report-test-counts into test-dash-core-dumps, because Notes test-dash-core-dumps and gate-report-test-counts both touch the gate package; a group of two becomes one bundled darn task, profile solid.
+- 12-07 16:39 board-write by ly:orch: created B1 test-dash-core-dumps (note)
+
+## gate-budget-host-load
+
+- 12-07 20:42 run-start by ly:DOBBY: started the run's first pass
+- 12-07 18:28 board-write by ly:orch: changed T2 gate-budget-host-load: released, status draft → none, because Draft offer: no operator hold in body
+- 12-07 18:28 board-write by ly:orch: changed T2 gate-budget-host-load: depends_on, because Draft offer: no operator hold in body; wait on gate-label tasks
+- 12-07 18:28 board-write by ly:orch: changed T2 gate-budget-host-load: body, because Issue #420 part moved to farm-uv-go-tiers, which covers the same farm-skip handling
+- 12-07 18:27 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 18:27 board-write by ly:triage: changed T2 gate-budget-host-load: body, handle B1 → T2, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E2 redfirst-dotnet-followup-6eba2d into gate-budget-host-load, because Triage: notes B1 gate-budget-host-load, B3 farm-gate-capability-skips and E2 redfirst-dotnet-followup-6eba2d all touch lym gate test (internal/gatecli), so they form one package group of three, which becomes one darn task.
+
+## shellguard-interpreter-edit
+
+- 12-07 20:34 landing by ly:DOBBY: shellguard-interpreter-edit: landed as 70df838fef31
+- 12-07 20:34 board-write by operator: removed T3 shellguard-interpreter-edit
+- 12-07 20:10 run-start by ly:DOBBY: started the run's first pass
+- 12-07 20:09 run-start by ly:DOBBY: started the run's first pass
+- 12-07 20:09 board-write by ly:orch: changed T3 shellguard-interpreter-edit: released, status draft → none
+- 12-07 20:09 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 20:09 board-write by ly:orch: changed T3 shellguard-interpreter-edit: profile none → light
+- 12-07 20:09 board-write by ly:orch: changed T3 shellguard-interpreter-edit: handle B1 → T3, kind note → task, status none → draft
+
+## burler-fix-gate-halt-reason
+
+- 12-07 20:27 landing by ly:DOBBY: burler-fix-gate-halt-reason: landed as 54c5fd73f1a7
+- 12-07 20:27 board-write by operator: removed T4 burler-fix-gate-halt-reason
+- 12-07 20:09 run-start by ly:DOBBY: started the run's first pass
+- 12-07 20:09 board-write by ly:orch: changed T4 burler-fix-gate-halt-reason: released, status draft → none
+- 12-07 20:09 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 20:09 board-write by ly:orch: changed T4 burler-fix-gate-halt-reason: profile none → light
+- 12-07 20:09 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 20:09 board-write by ly:orch: changed T4 burler-fix-gate-halt-reason: handle B2 → T4, kind note → task, status none → draft
+
+## quarry-typescript-alphabet
+
+- 12-07 20:14 landing by ly:DOBBY: quarry-typescript-alphabet: landed as 2881ea1a2206
+- 12-07 19:46 run-start by ly:DOBBY: started the run's first pass
+
+## R3 reed-bar-load-after
+
+- 12-07 20:09 board-write by ly:orch: merged E5 reed-status-bar-followup-458f2e into reed-bar-load-after
+- 12-07 18:37 board-write by ly:triage: changed R3 reed-bar-load-after: triage_skip, because R3 reed-bar-load-after: triage_skip rule, the note waits on an install and live load conditions outside this machine's agents.
+
+## nudge-reply-read-followup-5daf36
+
+- 12-07 20:05 landing by ly:DOBBY: nudge-reply-read-followup-5daf36: landed as 6154d214e0d2
+- 12-07 19:45 run-start by ly:DOBBY: started the run's first pass
+- 12-07 19:45 board-write by ly:orch: changed T4 nudge-reply-read-followup-5daf36: released, status draft → none
+- 12-07 19:45 board-write by ly:orch: changed T4 nudge-reply-read-followup-5daf36: profile none → light
+- 12-07 19:45 board-write by ly:orch: changed T4 nudge-reply-read-followup-5daf36: handle E1 → T4, kind note → task, status none → draft
+- 12-07 17:07 board-write by operator: created E1 nudge-reply-read-followup-5daf36 (note)
+
+## claude-statusline-cost
+
+- 12-07 20:04 landing by ly:DOBBY: claude-statusline-cost: landed as 31ac2c92c399
+- 12-07 19:49 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 19:27 run-start by ly:DOBBY: started the run's first pass
+- 12-07 19:27 board-write by ly:orch: changed T3 claude-statusline-cost: released, status draft → none
+- 12-07 19:26 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 19:26 board-write by ly:triage: changed T3 claude-statusline-cost: body, handle E2 → T3, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E4 reed-status-bar-followup-1469d0 into claude-statusline-cost, because Triage: E2 claude-statusline-cost and E4 reed-status-bar-followup-1469d0 describe the same work in the claude status line command, so the group of two becomes one bundled darn task.
+
+## typescript-red-first-docs
+
+- 12-07 19:47 landing by ly:DOBBY: typescript-red-first-docs: landed as 7b7904cdd67e
+- 12-07 19:36 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 19:36 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 19:36 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-07 19:36 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F3 (redfirst-build-trigger-wider-than-d10): keep the root-or-tier-dir build trigger. The board entry names the worktree build as running 'when the linked directory is missing', and the link reads the worktree root and each tier's dir, as linkVirtualEnvironments already did on main. A root-only trigger would build, then fail on a hub whose packages sit in a tier's dir. The docs already say the same, so no fixer work is left. F1, the only BLOCKING finding, is closed by the verifier, and the live gate is not red.
+- 12-07 19:04 run-start by ly:DOBBY: started the run's first pass
+
+## P1 python
+
+- 12-07 19:28 board-write by ly:orch: removed P1 python
+- 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 10:32 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 10:32 settle by ly:AUTONOMY: released python: the project with its draft member tasks pyt-septim-farm-trial, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
+- 12-07 10:32 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 10:32 settle by ly:AUTONOMY: released python: the project with its draft member tasks pyt-septim-farm-trial; pyt-septim-farm-trial waits on typescript-support, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
+
+## E6 farm-uv-go-tiers-followup-1e9e5f
+
+- 12-07 19:26 board-write by ly:triage: changed E6 farm-uv-go-tiers-followup-1e9e5f: triage_skip, because Triage: E6 needs the operator to set hub-wide config and pair the farm, so it takes a skip write.
+- 12-07 19:07 board-write by operator: created E6 farm-uv-go-tiers-followup-1e9e5f (note)
+
+## E5 reed-status-bar-followup-458f2e
+
+- 12-07 19:26 board-write by ly:triage: changed E5 reed-status-bar-followup-458f2e: triage_skip, because Triage: E5 needs manual measurement on the hub by the operator, so it takes a skip write.
+- 12-07 19:00 board-write by operator: created E5 reed-status-bar-followup-458f2e (note)
+
+## farm-uv-go-tiers
+
+- 12-07 19:23 landing by ly:DOBBY: farm-uv-go-tiers: landed as 201c69ff8cee
+- 12-07 19:16 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 19:16 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 19:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-07 19:16 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling on F12: accept the gap, as ruling arbiter-r1-1e9e5f already does; the documented gate.farm.toolchains route is the run's deliverable for the entry's first idea, and setting the hub-wide key is the follow-up board note farm-uv-go-tiers-followup-1e9e5f. F12 leaves no fixer work. BLOCKING F13 and F14 are closed by 8cf3297af and 930280fe7 (verified: run.go 999 lines, tierrun.go 1064 at its ratchet entry; report names the same host), and the live gate is not red.
+- 12-07 19:07 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 19:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-07 19:07 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: the documented route (a Go hub names python and typescript in gate.farm.toolchains) is the run's deliverable for the entry's first idea; setting this hub's hub-wide key is follow-up work outside the run. F2 leaves no fixer work. Round 1 still holds open BLOCKING F1 and gating F4/F5, which the fixer has already addressed in commits fa9ad0812..3da1dbad2, so round 2 re-reviews them.
+- 12-07 18:47 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 18:39 run-start by ly:DOBBY: started the run's first pass
+- 12-07 18:37 board-write by ly:orch: changed T4 farm-uv-go-tiers: body
+- 12-07 18:27 board-write by ly:orch: changed T4 farm-uv-go-tiers: body, issues, title; merged B3 farm-gate-capability-skips into farm-uv-go-tiers, because Full autonomy: issue #420 is the same farm-skip handling in placeRun as T4, which has not started
+- 12-07 17:31 board-write by ly:orch: changed T4 farm-uv-go-tiers: released, status draft → none, because Full autonomy release: it keeps Neve overloaded; no operator hold
+- 12-07 17:31 board-write by ly:orch: created T4 farm-uv-go-tiers (task), because Full autonomy: gate bug doubling every tier1/tier2 run onto Neve
+
+## reed-status-bar-cost
+
+- 12-07 19:18 landing by ly:DOBBY: reed-status-bar-cost: landed as 59ce71b62b56
+- 12-07 19:04 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 19:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-07 19:04 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 APPROVED, no BLOCKING finding, gate green. Rulings: F1 keeps the narrowing to reed's tmux bars per ruling arbiter-r1-1469d0 (follow-up note filed); F2 accepts the missing after-load figure per ruling arbiter-r1-458f2e (follow-up note filed). Neither leaves fixer work.
+- 12-07 19:00 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 19:00 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-07 19:00 settle by arbiter: circling continue: Code-Bouncer round 1
+- 12-07 18:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 18:20 run-start by ly:DOBBY: started the run's first pass
+- 12-07 17:39 board-write by ly:orch: changed T5 reed-status-bar-cost: body, because Operator decision: reed watchdog pushes the bars
+- 12-07 17:33 board-write by ly:orch: changed T5 reed-status-bar-cost: released, status draft → none, because Operator go-ahead: Ja, slipp det
+- 12-07 17:33 board-write by ly:orch: created T5 reed-status-bar-cost (task), because Operator approved: status bars load Neve and lag typing in reed
+
+## npm-lock-dependency-kind
+
+- 12-07 19:04 landing by ly:DOBBY: npm-lock-dependency-kind: landed as 8805758c1f90
+- 12-07 18:56 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 18:56 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 18:56 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-07 18:56 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: accept the substitution of vitest 5.1.2's @rolldown/binding-* and lightningcss-* platform packages for D13's named esbuild and rollup entries; they test the same farm-platform selection rule, so the criterion's intent holds. F1, the round's one BLOCKING finding, is fixed in f2fc57ce6 and closed by the verifier; F3-F7 are fixed in 3a0b718a7..cbf5e854e. No fixer work remains.
+- 12-07 18:07 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6725 to ly:npm-lock-dependency-kind:darn, because the orch answered the forward of the question
+- 12-07 18:07 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 18:06 settle by ly:AUTONOMY: handed question #6725 on to ly:orch, because the answerer escalated: The records do not settle it; the asker needs the orch. Open risks gives the step to the parent: "the parent arranges an official Node distribution on the machine before the Weave row". The arbiter's F1 entry ("once the parent has arranged the official Node 20+ distribution before the Weave row") says the same, and it says no run agent makes a machine-wide Node install. The run is in Darn-Write and Node is still missing, so the condition the record assumes does not hold. Option (a) needs the parent to install Node, which an answerer cannot arrange or promise. Option (b) changes the record's acceptance criteria: D13's recorded lock (PATTERN-test-stand-ins) and D14's real-npm test would be held or deferred. F1 states fallbacks for false npm facts, not for missing Node. Two cases hold: the choice between (a) and (b) is a design choice the record leaves open, and (b) would cut the acceptance the run's scope names. Only the orch can install Node or record the deferral.
+- 12-07 18:06 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 18:06 settle by ly:AUTONOMY: started an answerer for question #6725 from ly:npm-lock-dependency-kind:darn, because the answerer-start row gives lym the start at the run's level
+- 12-07 18:04 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:57 board-write by ly:orch: changed T15 npm-lock-dependency-kind: depends_on
+
+## E4 reed-status-bar-followup-1469d0
+
+- 12-07 19:00 board-write by operator: created E4 reed-status-bar-followup-1469d0 (note)
+
+## autonomy-mail-noise
+
+- 12-07 18:59 landing by ly:DOBBY: autonomy-mail-noise: landed as 687d73433072
+- 12-07 18:59 board-write by operator: removed T13 autonomy-mail-noise
+- 12-07 18:35 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 18:35 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 18:35 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-07 18:35 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F2: keep the trigger that starts a wait on every relayed answer, orch's or answerer's; the entry names no way to tell a wait answer, the bound and an agent post end the wait. F1, the only BLOCKING finding, is closed by the verifier; the live gate is green; the ruling leaves no fixer work.
+- 12-07 17:49 run-start by ly:DOBBY: started the run's first pass
+- 12-07 16:19 board-write by ly:orch: changed T13 autonomy-mail-noise: body, title; merged E1 quiet-notice-before-nudge into autonomy-mail-noise
+- 12-07 16:10 board-write by ly:orch: changed T13 autonomy-mail-noise: title
+- 12-07 16:10 board-write by ly:orch: changed T13 autonomy-mail-noise: released, status draft → none
+- 12-07 16:10 board-write by ly:orch: changed T13 autonomy-mail-noise: depends_on
+- 12-07 16:10 board-write by ly:orch: created T13 autonomy-mail-noise (task)
+
+## area-claude-state-home
+
+- 12-07 18:51 landing by ly:DOBBY: area-claude-state-home: landed as 03cb07113b8a
+- 12-07 18:51 board-write by operator: removed T11 area-claude-state-home
+- 12-07 17:39 run-start by ly:DOBBY: started the run's first pass
+- 12-07 17:22 board-write by ly:orch: changed T11 area-claude-state-home: body, because tenter D7 leaves Claude state home on lym side; record the design ten:orch sent
+- 12-07 15:57 board-write by ly:orch: changed T11 area-claude-state-home: released, status draft → none
+- 12-07 15:57 board-write by ly:orch: changed T11 area-claude-state-home: profile none → light
+- 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:57 board-write by ly:orch: changed T11 area-claude-state-home: handle E2 → T11, kind note → task, status none → draft
+- 12-07 15:51 board-write by ly:orch: changed E2 area-claude-state-home: depends_on
+- 12-07 15:51 board-write by ly:orch: created E2 area-claude-state-home (note)
+
+## farm-pair-venv-warning
+
+- 12-07 18:39 landing by ly:DOBBY: farm-pair-venv-warning: landed as 3c4a5e53e0bd
+- 12-07 18:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 17:11 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: depends_on
+- 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: released, status draft → none
+- 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: profile none → light
+- 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: handle E4 → T12, kind note → task, status none → draft
+- 12-07 15:55 board-write by ly:orch: created E4 farm-pair-venv-warning (note)
+
+## redfirst-dotnet-clr-crash
+
+- 12-07 18:30 landing by ly:DOBBY: redfirst-dotnet-clr-crash: landed as 0577e3f5334a
+- 12-07 17:36 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 17:36 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 17:36 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-07 17:35 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: revert the gate-wide rerun of a crashed shared build to main's single build run; keep the red-first crash wording (noTestRanReason, crashSignalOf), its unit-test row and TestGateRedFirst_Dotnet's crash check. The board entry asks the test to tell a crashed toolchain from a wrong verdict, which those parts do alone; the rerun changes lym gate test on every hub and a PATTERN entry with no recorded decision, so it is filed as a follow-up note for the operator.
+- 12-07 16:15 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:57 board-write by ly:orch: changed T8 redfirst-dotnet-clr-crash: released, status draft → none
+- 12-07 15:57 board-write by ly:orch: changed T8 redfirst-dotnet-clr-crash: profile none → light
+- 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:57 board-write by ly:orch: changed T8 redfirst-dotnet-clr-crash: handle B1 → T8, kind note → task, status none → draft
+
+## proc-cgroup-reads
+
+- 12-07 18:21 landing by ly:DOBBY: proc-cgroup-reads: landed as 5bb86c1bd240
+- 12-07 18:21 board-write by operator: removed T10 proc-cgroup-reads
+- 12-07 17:04 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 17:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-07 17:04 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F5 (decision, MEDIUM): the claim of fewer reads stands as structural; the change description already says no before/after counts were taken and that N scans per pass become at most one, and the survey's outcome lines state what the code does without a measured figure, so no fixer work is left. F1, the round's only BLOCKING finding, was confirmed fixed by the verifier; the live gate is green.
+- 12-07 16:23 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:57 board-write by ly:orch: changed T10 proc-cgroup-reads: released, status draft → none
+- 12-07 15:57 board-write by ly:orch: changed T10 proc-cgroup-reads: profile none → light
+- 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:57 board-write by ly:orch: changed T10 proc-cgroup-reads: handle B2 → T10, kind note → task, status none → draft
+- 12-07 15:46 board-write by ly:orch: created B2 proc-cgroup-reads (note)
+
+## typescript-scope-row
+
+- 12-07 18:06 landing by ly:DOBBY: typescript-scope-row: landed as cc6d70794083
+- 12-07 17:01 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 17:01 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 17:01 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-07 17:01 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F5 (decision, LOW): keep the baseUrl resolution of an unmatched bare specifier in pathMapping.targets, since D9 says the reader follows the resolution the gate.build type check enforces, TypeScript resolves a non-relative name against baseUrl when set, and the addition only adds edges so a baseUrl-relative import cannot narrow the scope past its file. The ruling leaves no fixer work; the round holds no BLOCKING finding and its live gate is not red; F1-F4, F6 and F7 were fixed in round 1's fixer commits.
+- 12-07 16:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 15:46 run-start by ly:DOBBY: started the run's first pass
+
+## pyt-septim-farm-trial
+
+- 12-07 17:53 landing by ly:DOBBY: pyt-septim-farm-trial: landed as e54c26cf74de
+- 12-07 17:10 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
+- 12-07 16:27 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 16:26 settle by piecer: the piecer settled the run-notice quiet|running|1796658898255475619 with nudge, because The dobby reported run pyt-septim-farm-trial idle 30m at Darn-Write. I nudged ly:pyt-septim-farm-trial:darn for its state; it answered (#6676) that it is waiting on ly:orch by design for the septim farm trial outcome, and the run status no longer shows a wait. The run is not broken; the wait is for orch to forward results.
+- 12-07 15:55 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:51 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6643 to ly:pyt-septim-farm-trial:darn, because the orch answered the forward of the question
+- 12-07 15:51 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:50 settle by ly:AUTONOMY: handed question #6643 on to ly:orch, because the answerer escalated: The question needs another hub's state, which no record of this run holds. It asks for the trial's outcome: pyt:orch's final report, the lym faults it posted, and the python-project tasks the ly orch filed for them. The entry's Work list assigns those steps to pyt:orch and the ly orch ("pyt:orch posts every lym fault it meets, and a final report ..."; "The ly orch files each fault as a task in the `python` project"). This run's records carry none of it: the decision record restates the entry, its Scope, Decisions and Acceptance criteria sections are empty, the support log holds no interview, and the run has no plan. Whether the pyt darn run has started, finished or cannot run lives in pyt's hub and the ly orch's creel, so only the orch can send the outcome or tell the writer to name the runs as not yet made.
+- 12-07 15:50 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:50 settle by ly:AUTONOMY: started an answerer for question #6643 from ly:pyt-septim-farm-trial:darn, because the answerer-start row gives lym the start at the run's level
+- 12-07 15:49 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:49 board-write by ly:orch: changed T3 pyt-septim-farm-trial: body
+- 12-07 15:48 board-write by ly:orch: changed T3 pyt-septim-farm-trial: depends_on
+- 12-07 15:48 board-write by ly:orch: changed T3 pyt-septim-farm-trial: parked
+- 12-07 11:23 board-write by ly:orch: changed T3 pyt-septim-farm-trial: parked
+- 12-07 10:32 board-write by ly:orch: changed T3 pyt-septim-farm-trial: status none → draft
+- 12-07 09:38 board-write by ly:orch: created T3 pyt-septim-farm-trial (task)
+
+## nudge-reply-read-by-lym
+
+- 12-07 17:52 landing by ly:DOBBY: nudge-reply-read-by-lym: landed as 866ce68f4c73
+- 12-07 17:07 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 17:07 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 17:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-07 17:07 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F3: keep the change's scope as built. The dobby nudges and reads the reply for idle and row-overrun chases, which covers the reported case. The board entry's Idea leaves 'in the dobby or the piecer verbs' open. The quiet run notice and other piecer-taken stops are filed as follow-up work. The verifier closed F1 and F2. No BLOCKING finding is open and the live gate is green.
+- 12-07 16:02 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:57 board-write by ly:orch: changed T7 nudge-reply-read-by-lym: released, status draft → none
+- 12-07 15:57 board-write by ly:orch: changed T7 nudge-reply-read-by-lym: profile none → light
+- 12-07 15:57 board-write by ly:orch: changed T7 nudge-reply-read-by-lym: handle E3 → T7, kind note → task, status none → draft
+- 12-07 11:25 board-write by ly:orch: created E3 nudge-reply-read-by-lym (note)
+
+## E3 area-to-tenter
+
+- 12-07 17:42 board-write by ly:orch: changed E3 area-to-tenter: body, because tenter froze loomyard at 9a1d2a46c7a8
+- 12-07 17:26 board-write by ly:triage: changed E3 area-to-tenter: triage_skip, because Note area-to-tenter waits on something outside this machine's agents (tenter's release), so triage sets triage_skip.
+- 12-07 17:25 board-write by ly:orch: changed E3 area-to-tenter: body, because Operator: tenter reuses lym Landlock code
+- 12-07 17:22 board-write by ly:orch: created E3 area-to-tenter (note), because Operator 2026-12-07: loomyard itself removes the area code tenter takes over
+
+## area-shell-bashrc
+
+- 12-07 17:40 landing by ly:DOBBY: area-shell-bashrc: landed as 9a1d2a46c7a8
+- 12-07 16:39 settle by ly:orch: hold lift
+- 12-07 16:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 16:36 settle by ly:orch: hold: Operator (2026-12-07): the closed area moves out of lym into tenter; held until the operator decides cancel or land, because tenter takes over the area's grant list
+- 12-07 15:51 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6644 to ly:area-shell-bashrc:darn, because the orch answered the forward of the question
+- 12-07 15:51 settle by ly:orch: decision add: Default 4, the Claude Code state home, leaves this run, because Setting XDG_STATE_HOME on a Claude session also moves lym's own state dir for every lym call Claude's tools run, so it breaks the session; how Claude gets its own state home is a design choice the record does not make, and under full autonomy the narrower reading wins.
+- 12-07 15:51 settle by ly:AUTONOMY: handed question #6644 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open, and one option narrows the run's scope. The entry's Work line "Ship entries 1 to 6 as defaults" and default 4 ("An area session gets a Claude Code state home under the hub's area directory") require entry 4 to ship, but neither the entry nor the decision record says how Claude's state home is set when XDG_STATE_HOME also moves lym's own state dir; the record's Decisions and Constraints sections are empty. Deferring entry 4 behind a board note, or dropping it, departs from that Work line, and other routes (a Claude-specific variable, or lym resolving its state dir without XDG_STATE_HOME inside an area) are design choices the records do not make. The orch or operator has to choose.
+- 12-07 15:51 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:50 settle by ly:AUTONOMY: started an answerer for question #6644 from ly:area-shell-bashrc:darn, because the answerer-start row gives lym the start at the run's level
+- 12-07 15:46 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:46 board-write by ly:orch: changed T2 area-shell-bashrc: body, parked, profile light → solid, title
+- 12-07 11:23 board-write by ly:orch: changed T2 area-shell-bashrc: parked
+- 12-07 10:32 board-write by ly:orch: changed T2 area-shell-bashrc: status none → draft
+- 12-07 09:00 board-write by ly:orch: changed T2 area-shell-bashrc: body
+- 12-07 08:44 board-write by ly:orch: changed T2 area-shell-bashrc: depends_on
+- 12-07 08:43 board-write by ly:orch: changed T2 area-shell-bashrc: status none → draft
+- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: released, status draft → none
+- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: profile none → light
+- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: handle B1 → T2, kind note → task, status none → draft
+- 12-07 08:31 board-write by ly:orch: created B1 area-shell-bashrc (note)
+
+## E2 redfirst-dotnet-followup-6eba2d
+
+- 12-07 17:36 board-write by operator: created E2 redfirst-dotnet-followup-6eba2d (note)
 
 ## R2 area-trial-lyt
 
-- 12-06 15:54 board-write by ly:orch: created R2 area-trial-lyt (note)
-
-## E5 ts-scenario-spli-ruling-06ae53
-
-- 12-06 15:50 board-write by ly:orch: removed E5 ts-scenario-spli-ruling-06ae53
-- 12-06 15:36 board-write by operator: created E5 ts-scenario-spli-ruling-06ae53 (note)
-
-## E4 ts-loomcli-ruling-b18aaa
-
-- 12-06 15:50 board-write by ly:orch: removed E4 ts-loomcli-ruling-b18aaa
-- 12-06 15:32 board-write by operator: created E4 ts-loomcli-ruling-b18aaa (note)
-
-## E2 ts-hubreconcile-ruling-4da8d0
-
-- 12-06 15:50 board-write by ly:orch: removed E2 ts-hubreconcile-ruling-4da8d0
-- 12-06 15:25 board-write by operator: created E2 ts-hubreconcile-ruling-4da8d0 (note)
-
-## E1 ts-loomcli-ruling-aea04b
-
-- 12-06 15:50 board-write by ly:orch: removed E1 ts-loomcli-ruling-aea04b
-- 12-06 15:21 board-write by operator: created E1 ts-loomcli-ruling-aea04b (note)
-
-## ts-loomcli
-
-- 12-06 15:50 landing by ly:DOBBY: ts-loomcli: landed as 7a25dac71516
-- 12-06 15:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 15:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-06 15:31 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 converged with no BLOCKING finding and a green live gate. Arbiter ruling on decision finding F1 (carries round 1's F7): the measured after-figures (tier1 30.9 s and 49.3 s, tier2 53.2 s and 47.6 s, against 47.9-110.1 s and 78.2-140.0 s before) are accepted as the task's result; the missed 15 s tier1 and 30 s tier2 targets are a gap left to a new task, so F1 leaves the fixer no work. F2 (consistency, MEDIUM, non-gating) was fixed in 2e93675d7 except the reed-session loosened check, which passes as unconverged.
-- 12-06 15:21 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 15:21 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 15:21 settle by arbiter: circling continue: Code-Bouncer round 1, because Round 1's fixer committed fixes for F1-F6 and F8-F19 (F1's dedicated test deleted in 285c5da7a), and the ledger still holds BLOCKING F1 open, so round 2 re-reviews them. Arbiter ruling on decision finding F7: the measured after-figures are accepted as the task's result; the missed 15 s tier1 and 30 s tier2 targets are a gap left to a new task, so F7 leaves the fixer no work.
-- 12-06 14:39 settle by ly:orch: decision add: Fix-up gate calls granted, because The rewrite must be green before its times mean anything; the calls are bounded.
-- 12-06 14:10 settle by ly:orch: decision add: Before and after measurement calls granted, because The task body asks for before and after times with two runs each; the calls are bounded and stay local so farm load does not skew them.
-- 12-06 14:07 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:07 board-write by ly:orch: changed T8 ts-loomcli: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T8 ts-loomcli (task)
-
-## ts-scenario-splits
-
-- 12-06 15:47 landing by ly:DOBBY: ts-scenario-splits: landed as 2aa18c23a978
-- 12-06 15:36 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 15:36 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 15:35 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1 (decision, LOW): keep the three per-test rigs; each tier2 test is a broad test over one rig shared by its steps, and the per-test hubs let the three run in parallel, which serves the board entry's speed aim. No fixer work, no BLOCKING finding, live gate not red; F2 already fixed by the round's fixer.
-- 12-06 15:13 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:27 board-write by ly:orch: changed T16 ts-scenario-splits: body
-- 12-06 14:07 board-write by ly:orch: changed T16 ts-scenario-splits: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T16 ts-scenario-splits (task)
-
-## ts-hubreconcile
-
-- 12-06 15:41 landing by ly:DOBBY: ts-hubreconcile: landed as 2f804cb62896
-- 12-06 15:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 15:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 15:25 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: accept the missed 5 s tier1 target (the board entry names it a target, and its How requires every pinned behaviour kept, which F1-F3 restored); the fixer re-measures two runs per tier on the final commit, as the board entry's measurement calls grant, and replaces the after rows. Continue also re-reviews the round-1 fixes of the gating F1-F3 per the judge's CONTINUE verdict.
-- 12-06 14:53 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:27 board-write by ly:orch: changed T14 ts-hubreconcile: body
-- 12-06 14:07 board-write by ly:orch: changed T14 ts-hubreconcile: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T14 ts-hubreconcile (task)
-
-## autonomy-module
-
-- 12-06 15:35 landing by ly:DOBBY: autonomy-module: landed, commit unknown
-- 12-06 15:35 board-write by operator: removed T1 autonomy-module
-- 12-06 15:34 board-write by operator: changed T1 autonomy-module: status running · Raddle-File → done
-- 12-06 15:24 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:30 board-write by ly:orch: changed T1 autonomy-module: handle S1 → T1, kind note → task, recipe none → raddle, released
-- 12-06 14:30 board-write by ly:orch: changed S1 autonomy-module: project none → autonomy
-- 12-06 14:30 landing by ly:DOBBY: autonomy-module: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get autonomy-module shows it
-- 12-06 14:29 board-write by operator: changed S1 autonomy-module: handle T1 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-06 14:29 board-write by operator: changed T1 autonomy-module: discussed, record_body_sha256
-- 12-06 13:47 run-start by ly:DOBBY: started the run's first pass
-- 12-06 13:47 board-write by ly:orch: changed T1 autonomy-module: released, status draft → none
-- 12-06 13:46 board-write by ly:orch: created T1 autonomy-module (task)
-
-## ts-configsync
-
-- 12-06 15:33 landing by ly:DOBBY: ts-configsync: landed as bb218d079e33
-- 12-06 15:04 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:27 board-write by ly:orch: changed T15 ts-configsync: body
-- 12-06 14:07 board-write by ly:orch: changed T15 ts-configsync: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T15 ts-configsync (task)
-
-## R2 septim-farm-trial
-
-- 12-06 15:29 board-write by ly:orch: removed R2 septim-farm-trial
-
-## ts-boardengine
-
-- 12-06 15:24 landing by ly:DOBBY: ts-boardengine: landed as b1feb707ac09
-- 12-06 14:33 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:27 board-write by ly:orch: changed T12 ts-boardengine: body
-- 12-06 14:07 board-write by ly:orch: changed T12 ts-boardengine: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T12 ts-boardengine (task)
-
-## E2 ts-battencli-ruling-294d31
-
-- 12-06 15:20 board-write by ly:orch: removed E2 ts-battencli-ruling-294d31
-- 12-06 15:01 board-write by operator: created E2 ts-battencli-ruling-294d31 (note)
-
-## E1 ts-beamcli-ruling-8ce21e
-
-- 12-06 15:20 board-write by ly:orch: removed E1 ts-beamcli-ruling-8ce21e
-- 12-06 14:52 board-write by operator: created E1 ts-beamcli-ruling-8ce21e (note)
-
-## python-farm
-
-- 12-06 15:18 landing by ly:DOBBY: python-farm: landed as 985b02190ad1
-- 12-06 13:49 settle by ly:orch: decision add: Python farm round-trip test deferred to a note, because This machine has no uv-managed CPython, the test needs a local wheel index, and shuttle.deny_python refuses every Python run here, so the test would skip everywhere and could never be checked.
-- 12-06 13:25 run-start by ly:DOBBY: started the run's first pass
-- 12-06 11:40 board-write by ly:orch: changed T5 python-farm: released, status draft → none
-- 12-06 11:40 board-write by ly:orch: changed T5 python-farm: depends_on
-- 12-06 11:40 board-write by ly:orch: created T5 python-farm (task); merged T18 python-farm-toolchain into python-farm; merged T19 python-farm-deps into python-farm; merged T20 python-hub-docs into python-farm
-
-## ts-battencli
-
-- 12-06 15:17 landing by ly:DOBBY: ts-battencli: landed as 4c02f204a82d
-- 12-06 15:01 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 15:01 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 15:01 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on decision finding F4: the board entry's How asks that the package's decisions move into code that does no I/O and be tested as tier0 rows, so F4's second option is work the record already asks for and is ruled in scope. The fixer splits HubSlots' leave-out rules (dobbyreads.go:170-203) into a pure function over the read run, entry, owner and lock facts, pins them as tier0 table rows, and moves any other hub-backed row whose assertions such a function carries to tier0; it runs no measurement call beyond the record's grants, and the change description keeps its measured figures and says the 10 s target is not met. F1, F2, F3 and F5 were fixed in round 1 and go to round 2's review.
-- 12-06 14:46 settle by ly:orch: decision add: Two more tier1 measurement calls, because The first 8 calls found a serial-phase template build that skewed tier1; the final commit needs a clean measurement.
-- 12-06 14:26 settle by ly:orch: decision add: Before and after measurement calls granted, because The task body asks for before and after times with two runs each; the calls are bounded and stay local so farm load does not skew them.
-- 12-06 14:25 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:07 board-write by ly:orch: changed T10 ts-battencli: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T10 ts-battencli (task)
-
-## ts-beamcli
-
-- 12-06 15:05 landing by ly:DOBBY: ts-beamcli: landed as b7fffd2591f0
-- 12-06 15:05 board-write by operator: removed T11 ts-beamcli
-- 12-06 14:52 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 14:52 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 14:51 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling: F3 in scope. The board entry's How asks in its first point to move the package's decisions into I/O-free code tested as tier0 table rows, and the summary waives that on an unverified 'most' with no record entry behind it. The fixer names each decision the remaining tier1 tests drive that no tier0 table row covers, moves it into an I/O-free function in internal/beamcli with rows in its tier0 table test, or names in the summary why a decision needs a live rig. F1 and F2 were verified closed.
-- 12-06 14:30 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:27 board-write by ly:orch: changed T11 ts-beamcli: body
-- 12-06 14:07 board-write by ly:orch: changed T11 ts-beamcli: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T11 ts-beamcli (task)
-
-## ts-fabriccli
-
-- 12-06 14:54 landing by ly:DOBBY: ts-fabriccli: landed as 12bd72102690
-- 12-06 14:54 board-write by operator: removed T9 ts-fabriccli
-- 12-06 14:26 settle by ly:orch: decision add: Correctness passes granted, because The rewrite must be green before its times mean anything; the calls are bounded.
-- 12-06 14:09 settle by ly:orch: decision add: Before and after measurement calls granted, because The task body asks for before and after times with two runs each; the calls are bounded and stay local so farm load does not skew them.
-- 12-06 14:07 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:07 board-write by ly:orch: changed T9 ts-fabriccli: released, status draft → none
-- 12-06 14:06 board-write by ly:orch: created T9 ts-fabriccli (task)
-
-## E2 account-reading-ruling-cb4403
-
-- 12-06 14:43 board-write by ly:orch: removed E2 account-reading-ruling-cb4403
-- 12-06 14:27 board-write by operator: created E2 account-reading-ruling-cb4403 (note)
-
-## E1 account-reading-ruling-bc55c7
-
-- 12-06 14:43 board-write by ly:orch: removed E1 account-reading-ruling-bc55c7
-- 12-06 14:08 board-write by operator: created E1 account-reading-ruling-bc55c7 (note)
-
-## account-reading-self-taken
-
-- 12-06 14:39 landing by ly:DOBBY: account-reading-self-taken: landed as 2e995d350b5e
-- 12-06 14:39 board-write by operator: removed T2 account-reading-self-taken
-- 12-06 14:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 14:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-3
-- 12-06 14:27 settle by arbiter: circling continue: Code-Bouncer round 3, its segment's extra round past the hard cap granted, because Arbiter: round 3 at the hard cap; F1 is fixed in d16b37572 and the verifier closed it, leaving F2 alone open. Ruling on F2: choice (b). In selfreading_contract_test.go#TestUsageEndpoint_Contract, for each registered account whose config directory holds credentialsFileName, decode the file and fail with t.Errorf when claudeAiOauth.accessToken is not a non-empty string or claudeAiOauth.expiresAt is not a JSON number, the two fields accountAccessToken reads; skip only when no registered account holds the file; loginWithToken's doc comment then says its file takes the shape that contract test checks. A real credentials file holds a live secret and cannot be recorded, so a contract test holding the fields lym reads is PATTERN-test-stand-ins' own check for a stand-in. One focused test-only fixer change closes it, so the one extra round is granted.
-- 12-06 14:19 settle by ly:orch: resume
-- 12-06 14:19 settle by ly:orch: circling continue: Code-Bouncer round 2, because Parent rulings. F10: choice (b), accept the gap: the hand-written both-windows.json stays as a stand-in marked rebuilt with its source, as the board policy allows until the tier3 contract test records the endpoint again; the fixer only rewrites line 34 to '// 2026-12-06T17:00:00Z and 2026-12-10T08:00:00Z, the rebuilt answer's resets rounded to the second.' F11: choice (a), accept the gap: the hand-written credentials file in loginWithToken is acceptable, since no recording of a real credentials file can be kept without its live secret; the code stays as it is and no further round raises F11 again. The operator prefers accept over narrower test seams.
-- 12-06 14:19 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-06 14:08 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 14:08 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 14:08 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: keep TestUsageEndpoint_Contract at tier3 (option a) and add one doc-comment sentence saying it takes tier3 because it spends the operator's real Claude login against an undocumented beta endpoint, so running it is the operator's call; tier4 is the GitHub network tier Finalize runs automatically, and an unstable endpoint must not gate landings. Continue so round 2 reviews the round-1 fixes (F1 lock path among them) and the F4 sentence.
-- 12-06 13:47 run-start by ly:DOBBY: started the run's first pass
-- 12-06 13:47 board-write by ly:orch: changed T2 account-reading-self-taken: released, status draft → none
-- 12-06 13:47 board-write by ly:orch: changed T2 account-reading-self-taken: labels, profile none → solid, triage_skip
-- 12-06 13:47 board-write by ly:orch: changed T2 account-reading-self-taken: handle E1 → T2, kind note → task, status none → draft
-- 12-06 09:19 board-write by ly:orch: created E1 account-reading-self-taken (note)
-
-## area-session-daemon-domain
-
-- 12-06 14:34 landing by ly:DOBBY: area-session-daemon-domain: landed as 94bcd75c9229
-- 12-06 13:47 run-start by ly:DOBBY: started the run's first pass
-- 12-06 13:47 board-write by ly:orch: changed T3 area-session-daemon-domain: released, status draft → none
-- 12-06 13:47 board-write by ly:orch: changed T3 area-session-daemon-domain: labels, profile none → solid
-- 12-06 13:47 board-write by ly:orch: changed T3 area-session-daemon-domain: handle E2 → T3, kind note → task, status none → draft
-
-## farm-start-sends-build
-
-- 12-06 14:26 landing by ly:DOBBY: farm-start-sends-build: landed as 281edd55b098
-- 12-06 13:55 run-start by ly:DOBBY: started the run's first pass
-- 12-06 13:55 board-write by ly:orch: changed T6 farm-start-sends-build: released, status draft → none
-- 12-06 13:55 board-write by ly:orch: created T6 farm-start-sends-build (task)
-
-## farm-setup-no-logon-task
-
-- 12-06 14:16 landing by ly:DOBBY: farm-setup-no-logon-task: landed as b9e6bc38f736
-- 12-06 13:55 run-start by ly:DOBBY: started the run's first pass
-- 12-06 13:52 board-write by ly:orch: changed T4 farm-setup-no-logon-task: body
-- 12-06 13:50 board-write by ly:orch: changed T4 farm-setup-no-logon-task: released, status draft → none
-- 12-06 13:50 board-write by ly:orch: created T4 farm-setup-no-logon-task (task)
-
-## P3 test-speed
-
-- 12-06 14:06 board-write by ly:orch: created P3 test-speed (project)
-
-## F2 python-farm-roundtrip-test
-
-- 12-06 14:05 board-write by ly:triage: changed F2 python-farm-roundtrip-test: triage_skip, because Skip of F2: needs operator-provided Python environment, not for a darn run; triage rule 7.
-- 12-06 13:49 board-write by ly:orch: changed F2 python-farm-roundtrip-test: depends_on
-- 12-06 13:49 board-write by ly:orch: created F2 python-farm-roundtrip-test (note)
-
-## E3 python-gate-plan-ruling-cf51e3
-
-- 12-06 14:05 board-write by ly:triage: changed E3 python-gate-plan-ruling-cf51e3: triage_skip, because Skip of E3: needs operator setup (deny_python false) and a real pytest run; triage rule 7.
-- 12-06 13:09 board-write by operator: created E3 python-gate-plan-ruling-cf51e3 (note)
-
-## E4 raddle-proposal-ruling-56d48b
-
-- 12-06 14:00 board-write by ly:orch: removed E4 raddle-proposal-ruling-56d48b
-- 12-06 13:29 board-write by operator: created E4 raddle-proposal-ruling-56d48b (note)
-
-## raddle-proposal-checks
-
-- 12-06 13:35 landing by ly:DOBBY: raddle-proposal-checks: landed as 86523fd83ec2
-- 12-06 13:35 board-write by operator: removed T1 raddle-proposal-checks
-- 12-06 13:29 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 13:29 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 13:29 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the cost_line escape in depends-missing; it is how the stencil's existing allowance to leave an edge out (few lines that merge by hand, or the other task removes what the part builds on) stays reachable once the check refuses a missing edge, and the stencil already records a no-edge overlap in the part's cost_line. No fixer work; no BLOCKING finding; live gate green; F2-F7 fixed by the round's fixer.
-- 12-06 13:05 run-start by ly:DOBBY: started the run's first pass
-- 12-06 13:05 board-write by ly:orch: changed T1 raddle-proposal-checks: released, status draft → none
-- 12-06 13:05 board-write by ly:orch: created T1 raddle-proposal-checks (task)
-
-## E4 python-gate-plan-ruling-eeb86c
-
-- 12-06 13:29 board-write by ly:orch: removed E4 python-gate-plan-ruling-eeb86c
-- 12-06 13:19 board-write by operator: created E4 python-gate-plan-ruling-eeb86c (note)
-
-## python-gate-plans
-
-- 12-06 13:25 landing by ly:DOBBY: python-gate-plans: landed as f18ec1b47e05
-- 12-06 13:19 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 13:19 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-06 13:19 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F2: accept the gap; junitNamesTest's class, parametrized-id and other-module matching stay without a recorded JUnit file, since recording one needs a real pytest run no run agent can make (same ruling as round 1's F5). BLOCKING F1 is fixed by 7757b4048 and 5d5382a6a: internal/gatecli/doc.go is 999 lines, no ratchet entry, and the verifier closed it; no BLOCKING entry is open and the live gate is green.
-- 12-06 13:09 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 13:09 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 13:09 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F5: accept the gap; class, parametrized-id and other-module matching in junitNamesTest stay without a recorded JUnit file, since no run agent can run pytest to record one. Round 1's fixer already answered BLOCKING F1, F2, F3 and F4 in commits 74bdbcb83..1473fa2bd; the judge's verdict was CONTINUE, so round 2 re-reviews them.
-- 12-06 12:14 run-start by ly:DOBBY: started the run's first pass
-- 12-06 11:40 board-write by ly:orch: changed T3 python-gate-plans: released, status draft → none
-- 12-06 11:40 board-write by ly:orch: changed T3 python-gate-plans: depends_on
-- 12-06 11:40 board-write by ly:orch: changed T18 python-farm-toolchain: depends_on; created T3 python-gate-plans (task); merged T17 python-red-first into python-gate-plans; merged T21 python-plan-glyphs into python-gate-plans
-
-## test-time-remeasure
-
-- 12-06 13:18 landing by ly:DOBBY: test-time-remeasure: landed as cbea167128db
-- 12-06 13:18 board-write by operator: removed T4 test-time-remeasure
-- 12-06 11:21 run-start by ly:DOBBY: started the run's first pass
-- 12-06 10:29 board-write by ly:orch: changed T4 test-time-remeasure: body
-- 12-06 10:28 board-write by ly:orch: changed T4 test-time-remeasure: released, status draft → none
-- 12-06 10:28 board-write by ly:orch: created T4 test-time-remeasure (task)
-
-## area-contract-show
-
-- 12-06 12:58 landing by ly:DOBBY: area-contract-show: landed as 0f974e236333
-- 12-06 12:58 board-write by operator: removed T11 area-contract-show
-- 12-06 11:38 run-start by ly:DOBBY: started the run's first pass
-- 12-06 10:04 board-write by ly:orch: changed T11 area-contract-show: depends_on
-
-## web-log-file-path-dead
-
-- 12-06 12:48 landing by ly:DOBBY: web-log-file-path-dead: landed as cbd43f89b2e6
-- 12-06 12:48 board-write by operator: removed T1 web-log-file-path-dead
-- 12-06 12:39 settle by ly:orch: decision add: No test seam: dead code removal, because Dead code has no seam a new test could reach; the reachability guard already pins it.
-- 12-06 12:37 run-start by ly:DOBBY: started the run's first pass
-- 12-06 12:36 run-start by ly:DOBBY: started the run's first pass
-- 12-06 12:20 board-write by ly:orch: changed T1 web-log-file-path-dead: released, status draft → none
-- 12-06 12:19 board-write by ly:orch: changed T1 web-log-file-path-dead: profile none → speed
-- 12-06 12:19 board-write by ly:orch: changed T1 web-log-file-path-dead: handle B1 → T1, kind note → task, status none → draft
-
-## raddle-stencil-tune
-
-- 12-06 12:36 landing by ly:DOBBY: raddle-stencil-tune: landed as 4acf814cfe44
-- 12-06 12:36 board-write by operator: removed T9 raddle-stencil-tune
-- 12-06 11:40 run-start by ly:DOBBY: started the run's first pass
-- 12-06 11:34 board-write by ly:orch: changed T9 raddle-stencil-tune: body
-- 12-06 11:33 board-write by ly:orch: changed T9 raddle-stencil-tune: released, status draft → none
-- 12-06 11:33 board-write by ly:orch: changed T9 raddle-stencil-tune: body, labels, profile light → research, run_settings
-- 12-05 21:21 board-write by ly:orch: renamed raddle-review-seat to raddle-stencil-tune
-
-## E3 area-switch-ease-ruling-4ae4b2
-
-- 12-06 12:20 board-write by ly:orch: removed E3 area-switch-ease-ruling-4ae4b2
-- 12-06 11:23 board-write by operator: created E3 area-switch-ease-ruling-4ae4b2 (note)
-
-## area-switch-ease
-
-- 12-06 12:14 landing by ly:DOBBY: area-switch-ease: landed as 9967557709e3
-- 12-06 12:14 board-write by operator: removed T2 area-switch-ease
-- 12-06 11:23 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 11:23 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 11:23 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: option (a). The board entry exempts lym config area from the guard so the switch can be flipped while the hub is stopped; that decision reaches the switch flip only, not host-side git in the agent-written Bolt checkout, which the guard exists to close. The fixer narrows the host-shell exemption to a plain --set enabled=true|false (no --layer, --unset, --print, --resolved, editor or reconcile), writes the area module's board file without following links under the hub and runs no git commit or push from outside the area, leaving the commit to the next board sync, and refuses every other form of lym config area from a host shell over an area hub.
-- 12-06 11:01 settle by ly:orch: decision add: beam start from a host shell runs inside the area through a supervisor verb, because One verb starts a hub with or without an area only if the host shell shows the same outcome either way; the smaller form leaves the result in a log and the orch pane, which an operator at a host shell does not see.
-- 12-06 10:54 run-start by ly:DOBBY: started the run's first pass
-- 12-05 20:24 board-write by ly:orch: changed T2 area-switch-ease: released, status draft → none
-- 12-05 20:24 board-write by ly:orch: created T2 area-switch-ease (task); merged F1 beam-start-boots-area into area-switch-ease; merged E7 area-config-from-host into area-switch-ease; merged E12 area-enabled-swi-ruling-e75a71 into area-switch-ease
-
-## go-kind-literal-reach
-
-- 12-06 11:56 landing by ly:DOBBY: go-kind-literal-reach: landed as 5f75979850e1
-- 12-06 11:01 run-start by ly:DOBBY: started the run's first pass
-- 12-06 10:04 board-write by ly:orch: changed T1 go-kind-literal-reach: released, status draft → none
-- 12-06 10:04 board-write by ly:orch: changed T1 go-kind-literal-reach: depends_on
-- 12-06 09:03 board-write by ly:triage: changed T1 go-kind-literal-reach: body, handle E1 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E3 language-literal-ruling-939346 into go-kind-literal-reach, because E1 and E3 form one group (same work, E3 is the ruling deferring E1); merged by the triage rule that a group of two or more notes becomes one task.
-
-## area-web-hook-log
-
-- 12-06 11:39 landing by ly:DOBBY: area-web-hook-log: landed as fefb80ffb66d
-- 12-06 11:19 settle by ly:orch: resume
-- 12-06 11:18 settle by ly:orch: circling accept: Code-Bouncer round 1
-- 12-06 11:18 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 10:49 run-start by ly:DOBBY: started the run's first pass
-
-## area-session-fol-ruling-36c58f
-
-- 12-06 11:29 landing by ly:DOBBY: area-session-fol-ruling-36c58f: landed as 3f15b7ef498d
-- 12-06 11:12 run-start by ly:DOBBY: started the run's first pass
-- 12-06 11:11 run-start by ly:DOBBY: started the run's first pass
-- 12-06 10:04 board-write by ly:orch: changed T6 area-session-fol-ruling-36c58f: released, status draft → none
-- 12-06 10:04 board-write by ly:orch: changed T6 area-session-fol-ruling-36c58f: depends_on
-- 12-06 09:15 board-write by ly:triage: changed T6 area-session-fol-ruling-36c58f: body, handle E1 → T6, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E3 area-session-fol-ruling-e6dba8 into area-session-fol-ruling-36c58f; merged E4 area-session-fol-ruling-0648bf into area-session-fol-ruling-36c58f, because Notes E1, E3 and E4 are three rulings of run area-session-folders, all doc changes to the area paragraph of docs/overview.md and doc comments of one package; group of two or more becomes one task.
-- 12-06 09:12 board-write by operator: created E1 area-session-fol-ruling-36c58f (note)
+- 12-07 17:22 board-write by ly:orch: changed R2 area-trial-lyt: parked, because Operator said R2 waits long since tenter takes over
+- 12-07 10:32 board-write by ly:triage: changed R2 area-trial-lyt: triage_skip, because triage: R2 area-trial-lyt needs much manual input from the operator and orch, so the skip rule applies
+- 12-07 08:32 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
+
+## E2 gate-report-test-counts
+
+- 12-07 17:12 board-write by ly:orch: created E2 gate-report-test-counts (note), because Finding from pyt septim farm trial final report
+
+## raddle-parent-approval
+
+- 12-07 17:12 landing by ly:DOBBY: raddle-parent-approval: landed as 5324626c1929
+- 12-07 17:10 settle by piecer: the piecer settled the run-notice quiet|running|1796660510274428879 with none, because The dobby stop said run raddle-parent-approval was running at Finalize with no agent activity for 47m32s. `lym loom status` now shows it at step 13 of 13 in Friction-Reflect as current producer, with last step "Finalize → done", state running, no error, no pause and no hand-back, so the run has moved on and the stop no longer holds. No verb was run.
+- 12-07 15:47 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:46 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:46 board-write by ly:orch: changed T6 raddle-parent-approval: released, status draft → none
+- 12-07 15:46 board-write by ly:orch: created T6 raddle-parent-approval (task)
+
+## reed-typing-lag
+
+- 12-07 17:11 landing by ly:DOBBY: reed-typing-lag: landed as 52575e07a7d3
+- 12-07 16:33 settle by ly:orch: decision add: No bug fixed: this run reports the typing lag and fixes nothing, because The operator asked for an agent to find the cause of the lag; the fix is a later task once the report names it.
+- 12-07 16:32 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:37 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6630 to ly:reed-typing-lag:darn, because the orch answered the forward of the question
+- 12-07 15:36 settle by ly:orch: decision add: Report only, no bug fixed, because The entry's Idea ends with the report naming the fix to make; a research profile run writes a report. The fix is a later task once the cause is known.
+- 12-07 15:36 settle by ly:AUTONOMY: handed question #6630 on to ly:orch, because the answerer escalated: The decision record holds only the entry's body under Goal; its Scope, Decisions, Constraints and Acceptance criteria are empty, and the run has no plan. (1) Runner: the Idea asks for latency "drawn by an outer terminal" and names no runner. Measuring with a pty client that stands in for Konsole, and whether the operator runs a Konsole script on Neve, is a design choice the record leaves open. (2) Call budget: the Idea states the cases (1)-(4), "3 repeats of 200 keys" and "the 1-minute load recorded per call", but no number of gate calls or host; granting 5-6 calls with --host local would grant what the record does not state. (3) The entry is labelled bug and its Idea ends "The report names the case and the option that adds the lag, and the fix to make", which reads as report-only, but recording a "No bug fixed" decision is outside what an answerer may do, and whether to make the fix in this run would change the run's scope. Cases that hold: design choice left open, scope, and a decision to record.
+- 12-07 15:36 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:36 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:35 settle by ly:AUTONOMY: started an answerer for question #6630 from ly:reed-typing-lag:darn, because the answerer-start row gives lym the start at the run's level
+- 12-07 15:26 run-start by ly:DOBBY: started the run's first pass
+- 12-07 14:11 board-write by ly:orch: changed T1 reed-typing-lag: body
+- 12-07 14:11 board-write by ly:orch: changed T1 reed-typing-lag: body
+- 12-07 14:10 board-write by ly:orch: changed T1 reed-typing-lag: released, status draft → none
+- 12-07 14:10 board-write by ly:orch: created T1 reed-typing-lag (task)
+
+## farm-pair-per-host
+
+- 12-07 16:54 landing by ly:DOBBY: farm-pair-per-host: landed as 867a6a1da07b
+- 12-07 15:37 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:37 board-write by ly:orch: changed T4 farm-pair-per-host: released, status draft → none
+- 12-07 15:37 board-write by ly:orch: changed T4 farm-pair-per-host: profile none → light
+- 12-07 15:37 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:37 board-write by ly:orch: changed T4 farm-pair-per-host: handle E2 → T4, kind note → task, status none → draft
+- 12-07 07:41 board-write by ly:orch: created E2 farm-pair-per-host (note)
+
+## import-closure-n-followup-2745ef
+
+- 12-07 16:23 landing by ly:DOBBY: import-closure-n-followup-2745ef: landed as eacf7df42dfb
+- 12-07 16:02 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:57 board-write by ly:orch: changed T5 import-closure-n-followup-2745ef: released, status draft → none
+- 12-07 15:57 board-write by ly:orch: changed T5 import-closure-n-followup-2745ef: profile none → light
+- 12-07 15:57 board-write by ly:orch: changed T5 import-closure-n-followup-2745ef: handle E1 → T5, kind note → task, status none → draft
+- 12-07 15:40 board-write by operator: created E1 import-closure-n-followup-2745ef (note)
+
+## area-claude-login-print
+
+- 12-07 16:16 landing by ly:DOBBY: area-claude-login-print: landed as 10fa3286fa0f
+- 12-07 15:46 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:46 board-write by ly:orch: changed T9 area-claude-login-print: depends_on
+- 12-07 15:46 board-write by ly:orch: changed T9 area-claude-login-print: body, parked, title
+- 12-07 11:23 board-write by ly:orch: changed T9 area-claude-login-print: parked
+- 12-07 10:32 board-write by ly:orch: changed T9 area-claude-login-print: status none → draft
+- 12-07 09:00 board-write by ly:orch: changed T9 area-claude-login-print: body
+- 12-07 08:43 board-write by ly:orch: changed T9 area-claude-login-print: status none → draft
+- 12-07 08:32 board-write by ly:orch: changed T9 area-claude-login-print: depends_on
+- 12-07 08:32 board-write by ly:orch: changed T9 area-claude-login-print: released, status draft → none
+- 12-07 08:32 board-write by ly:orch: created T9 area-claude-login-print (task)
 
 ## R1 codex-web-hook-probe
 
-- 12-06 11:19 board-write by ly:orch: changed R1 codex-web-hook-probe: depends_on
-- 12-06 11:18 board-write by ly:orch: created R1 codex-web-hook-probe (note)
-
-## farm-nonroot-start-probe
-
-- 12-06 11:12 landing by ly:DOBBY: farm-nonroot-start-probe: landed as 9a08616735e1
-- 12-06 11:11 board-write by operator: removed T3 farm-nonroot-start-probe
-- 12-06 10:48 settle by ly:orch: decision add: No test seam, because septim is offline, so its facts cannot be read now; the entry's guessed cause does not hold, and the real cause needs the lost first error.
-- 12-06 10:38 run-start by ly:DOBBY: started the run's first pass
-- 12-06 10:25 board-write by ly:orch: changed T3 farm-nonroot-start-probe: released
-- 12-06 10:25 board-write by ly:orch: changed T3 farm-nonroot-start-probe: released, status draft → none
-- 12-06 10:25 board-write by ly:orch: created T3 farm-nonroot-start-probe (task)
-
-## T21 python-plan-glyphs
-
-- 12-06 11:09 board-write by ly:orch: changed T21 python-plan-glyphs: released, status draft → none
-- 12-06 11:08 board-write by ly:orch: changed T21 python-plan-glyphs: body, labels
-- 12-05 20:10 board-write by operator: changed T21 python-plan-glyphs: parked
-
-## T20 python-hub-docs
-
-- 12-06 11:09 board-write by ly:orch: changed T20 python-hub-docs: released, status draft → none
-- 12-06 11:08 board-write by ly:orch: changed T20 python-hub-docs: body
-- 12-05 20:10 board-write by operator: changed T20 python-hub-docs: parked
-
-## T19 python-farm-deps
-
-- 12-06 11:09 board-write by ly:orch: changed T19 python-farm-deps: released, status draft → none
-- 12-06 11:08 board-write by ly:orch: changed T19 python-farm-deps: body
-- 12-05 20:10 board-write by operator: changed T19 python-farm-deps: parked
-
-## T18 python-farm-toolchain
-
-- 12-06 11:08 board-write by ly:orch: changed T18 python-farm-toolchain: released, status draft → none
-- 12-06 11:08 board-write by ly:orch: changed T18 python-farm-toolchain: body, labels
-- 12-05 20:10 board-write by operator: changed T18 python-farm-toolchain: parked
-
-## T17 python-red-first
-
-- 12-06 11:08 board-write by ly:orch: changed T17 python-red-first: released, status draft → none
-- 12-06 11:08 board-write by ly:orch: changed T17 python-red-first: body, labels
-- 12-06 10:04 board-write by ly:orch: changed T17 python-red-first: depends_on
-- 12-05 20:10 board-write by operator: changed T17 python-red-first: parked
-
-## E4 area-relay-daemo-ruling-737bd2
-
-- 12-06 11:07 board-write by ly:orch: removed E4 area-relay-daemo-ruling-737bd2
-- 12-06 11:04 board-write by ly:triage: changed E4 area-relay-daemo-ruling-737bd2: triage_skip, because Note area-relay-daemo-ruling-737bd2 records a closed ruling with no work; skip rule: not for now.
-- 12-06 10:04 board-write by operator: created E4 area-relay-daemo-ruling-737bd2 (note)
-
-## language-literal-sweep
-
-- 12-06 11:03 landing by ly:DOBBY: language-literal-sweep: landed as 32eb35a4b91f
-- 12-06 09:45 settle by ly:orch: resume
-- 12-06 09:45 settle by ly:orch: goto Darn-Write
-- 12-06 09:30 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
-- 12-05 21:43 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-05 21:43 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-05 21:42 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: accept the gap. The goal's go-kind bullet is a check with a report; the change description reports the four sites reached outside their kind and board note go-kind-literal-reach carries their gating. Each site gives a conservative or no-op answer on a python or C# hub (no _test.go or .go files there), so none lands a wrong result. The fixer fixed F1 and F3-F7, the round holds no BLOCKING finding and its live gate is green.
-- 12-05 21:09 run-start by ly:DOBBY: started the run's first pass
-- 12-05 20:10 board-write by ly:orch: changed T14 language-literal-sweep: run_settings
-- 12-05 20:08 board-write by ly:orch: changed T14 language-literal-sweep: body, labels, title
-
-## area-relay-daemon-start
-
-- 12-06 10:54 landing by ly:DOBBY: area-relay-daemon-start: landed as fcdb040cce34
-- 12-06 10:54 board-write by operator: removed T8 area-relay-daemon-start
-- 12-06 10:04 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 10:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 10:04 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1 (relay-caller-level-test-missing): accept the gap. No seam lets a test in orchcli, fabriccli or beamcli run relayStarter, StartRelay or ensureSlackRelay as inside an area (productionStarter's inside answer is areaengine's real host check), the daemon start is a required argument every caller passes, and TestEnsureRelay's inside-an-area starter rows stand in for the caller test. No BLOCKING finding is open; F2 was fixed by the round's fixer.
-- 12-06 09:28 run-start by ly:DOBBY: started the run's first pass
-
-## orch-role-cut-further
-
-- 12-06 10:49 landing by ly:DOBBY: orch-role-cut-further: landed as 114439078ed7
-- 12-06 10:49 board-write by operator: removed T16 orch-role-cut-further
-- 12-06 09:28 run-start by ly:DOBBY: started the run's first pass
-- 12-05 20:24 board-write by ly:orch: changed T16 orch-role-cut-further: released, status draft → none
-- 12-05 20:24 board-write by ly:orch: changed T16 orch-role-cut-further: profile none → light
-- 12-05 20:24 board-write by ly:orch: changed T16 orch-role-cut-further: depends_on, handle E9 → T16, kind note → task, status none → draft
-- 12-05 20:19 board-write by ly:orch: changed E9 orch-role-cut-further: depends_on
-- 12-05 20:19 board-write by ly:orch: created E9 orch-role-cut-further (note)
-
-## heddle-md-entry-once
-
-- 12-06 10:40 landing by ly:DOBBY: heddle-md-entry-once: landed as 1e6a8c045280
-- 12-06 10:40 board-write by operator: removed T12 heddle-md-entry-once
-- 12-06 10:08 run-start by ly:DOBBY: started the run's first pass
-- 12-06 09:42 board-write by ly:orch: changed T12 heddle-md-entry-once: depends_on
-- 12-06 09:42 board-write by ly:orch: changed T12 heddle-md-entry-once: released, status draft → none
-- 12-06 09:42 board-write by ly:orch: created T12 heddle-md-entry-once (task)
-
-## area-session-folders
-
-- 12-06 10:26 landing by ly:DOBBY: area-session-folders: landed as 6ac7bdcb87d8
-- 12-06 09:12 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 09:12 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 09:11 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at decision escalation, round 1 (below hard cap; F1/F2 BLOCKING still open in the ledger, so no accept). F5: accept the gap; document in docs/overview.md's area paragraph that a strand stored before its hub's area was on, or before this change, resumes unnarrowed until launched afresh; no revival-time wrapping. F6: keep every prime session hub-wide; name the reason in NarrowsToPair's doc comment and docs/overview.md: a prime session's verbs create, start, land and remove the hub's task worktrees and act across them, so they need the hub's domain; narrowing single prime roles is a later task. F7: keep the whole-Bolt-checkout write grant, since task sessions write the board, Bolt's git directory, logs, run-process records and gate slots there; state in SessionPlaces.Bolt's doc and docs/overview.md that a narrowed session can still rewrite what hub-wide sessions read from the Bolt checkout; a read-only Bolt grant with named write subpaths is a later task.
-- 12-05 21:09 run-start by ly:DOBBY: started the run's first pass
-
-## E3 stale-5h-reading-ruling-8d2b15
-
-- 12-06 10:12 board-write by ly:orch: removed E3 stale-5h-reading-ruling-8d2b15
-- 12-06 09:32 board-write by operator: created E3 stale-5h-reading-ruling-8d2b15 (note)
-
-## heddle-shipped-tighten
-
-- 12-06 10:08 landing by ly:DOBBY: heddle-shipped-tighten: landed as 097c6409c9e3
-- 12-06 09:38 board-write by ly:orch: changed T7 heddle-shipped-tighten: run_settings
-- 12-06 09:37 run-start by ly:DOBBY: started the run's first pass
-- 12-06 09:37 board-write by ly:orch: changed T7 heddle-shipped-tighten: released, status draft → none
-- 12-06 09:37 board-write by ly:orch: created T7 heddle-shipped-tighten (task)
-
-## cancelled-pair-holds-run-place
-
-- 12-06 09:55 landing by ly:DOBBY: cancelled-pair-holds-run-place: landed as abf85362cff2
-- 12-06 09:15 run-start by ly:DOBBY: started the run's first pass
-- 12-06 09:15 board-write by ly:orch: changed T4 cancelled-pair-holds-run-place: released, status draft → none
-- 12-06 09:15 board-write by ly:orch: changed T4 cancelled-pair-holds-run-place: profile none → light
-- 12-06 09:15 board-write by ly:orch: changed T4 cancelled-pair-holds-run-place: handle B2 → T4, kind note → task, status none → draft
-
-## stale-5h-reading-caps-account
-
-- 12-06 09:54 landing by ly:DOBBY: stale-5h-reading-caps-account: landed as 8f473cdbc11d
-- 12-06 09:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 09:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 09:32 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F2: keep the code. An account with a seven-day reading and no five-hour reading keeps the fallback cap; the record's lift rests on a reset five-hour window, which the forecast reads as 0% used, and a plan lacking that window has no five-hour forecast to bound it. No fixer work, no BLOCKING finding, live gate green; F1 already fixed in f02fc1871.
-- 12-06 09:19 settle by ly:orch: decision add: A reset five-hour window lifts the fallback cap; lym takes no reading itself, because The forecast already reads a reset window as 0% used with its whole length left, so the cap guards nothing once the window has reset. A reading taken by lym needs a new call to Claude's usage endpoint with the account's login, a new external boundary that this bug fix does not need once (a) holds.
-- 12-06 09:15 run-start by ly:DOBBY: started the run's first pass
-- 12-06 09:15 board-write by ly:orch: changed T3 stale-5h-reading-caps-account: released
-- 12-06 09:15 run-start by ly:DOBBY: started the run's first pass
-- 12-06 09:15 board-write by ly:orch: changed T3 stale-5h-reading-caps-account: released, status draft → none
-- 12-06 09:15 board-write by ly:orch: changed T3 stale-5h-reading-caps-account: profile none → light
-- 12-06 09:15 board-write by ly:orch: changed T3 stale-5h-reading-caps-account: handle B1 → T3, kind note → task, status none → draft
-
-## orch-restart-reread-owed
-
-- 12-06 09:29 landing by ly:DOBBY: orch-restart-reread-owed: landed as 0acc342e714d
-- 12-05 21:10 run-start by ly:DOBBY: started the run's first pass
-- 12-05 21:09 run-start by ly:DOBBY: started the run's first pass
-- 12-05 20:28 board-write by ly:orch: changed T7 orch-restart-reread-owed: body
-
-## E4 area-session-fol-ruling-0648bf
-
-- 12-06 09:12 board-write by operator: created E4 area-session-fol-ruling-0648bf (note)
-
-## E3 area-session-fol-ruling-e6dba8
-
-- 12-06 09:12 board-write by operator: created E3 area-session-fol-ruling-e6dba8 (note)
-
-## farm-dotnet-shm-skip
-
-- 12-06 09:07 landing by ly:DOBBY: farm-dotnet-shm-skip: landed as 60e98a509eb0
-- 12-05 21:09 run-start by ly:DOBBY: started the run's first pass
-
-## gate-pass-reuse
-
-- 12-05 21:45 landing by ly:DOBBY: gate-pass-reuse: landed as 62de674f06ca
-- 12-05 21:45 board-write by operator: removed T13 gate-pass-reuse
-- 12-05 21:11 settle by tackler: driver restep at blocked of Worktree-Create: tackler resume, to Worktree-Create
-- 12-05 21:09 run-start by ly:DOBBY: started the run's first pass
-- 12-05 20:24 board-write by ly:orch: changed T13 gate-pass-reuse: released, status draft → none
-- 12-05 20:24 board-write by ly:orch: changed T13 gate-pass-reuse: profile none → solid
-- 12-05 20:24 board-write by ly:orch: changed T13 gate-pass-reuse: depends_on, handle E6 → T13, kind note → task, status none → draft
-
-## E3 language-literal-ruling-939346
-
-- 12-05 21:43 board-write by operator: created E3 language-literal-ruling-939346 (note)
-
-## T9 raddle-review-seat
-
-- 12-05 21:21 board-write by ly:orch: changed T9 raddle-review-seat: body, brief, labels, title
-- 12-05 21:21 settle by ly:orch: cancel --remove
-- 12-05 21:21 board-write by operator: changed T9 raddle-review-seat: status running · Darn-Write → draft
-- 12-05 21:10 run-start by ly:DOBBY: started the run's first pass
-- 12-05 21:09 run-start by ly:DOBBY: started the run's first pass
-- 12-05 20:24 board-write by ly:orch: changed T9 raddle-review-seat: released, status draft → none
-- 12-05 20:24 board-write by ly:orch: changed T9 raddle-review-seat: profile none → light
-- 12-05 20:24 board-write by ly:orch: changed T9 raddle-review-seat: depends_on, handle E2 → T9, kind note → task, status none → draft
-
-## areafile-dead-code
-
-- 12-05 21:19 landing by ly:DOBBY: areafile-dead-code: landed as 5329c196f286
-- 12-05 21:19 board-write by operator: removed T1 areafile-dead-code
-- 12-05 21:12 settle by ly:orch: decision add: No test seam: the unchanged dead-code guard is the failing test, because The guard already reproduces the bug at tier 1; a new test that fails on the base could only duplicate it.
-- 12-05 21:09 run-start by ly:DOBBY: started the run's first pass
-- 12-05 21:05 board-write by ly:orch: changed T1 areafile-dead-code: released, status draft → none
-- 12-05 21:05 board-write by ly:orch: changed T1 areafile-dead-code: profile none → speed
-- 12-05 21:05 board-write by ly:orch: changed T1 areafile-dead-code: depends_on, handle B1 → T1, kind note → task, status none → draft
-- 12-05 21:05 board-write by ly:orch: created B1 areafile-dead-code (note)
-
-## E5 area-enabled-swi-ruling-ced822
-
-- 12-05 21:11 board-write by ly:orch: removed E5 area-enabled-swi-ruling-ced822
-- 12-05 20:23 board-write by ly:triage: changed E5 area-enabled-swi-ruling-ced822: triage_skip, because triage agent: note area-enabled-swi-ruling-ced822 is an arbiter ruling record with nothing of its own for a darn run; skip rule for a note that is not for now or needs the operator
-- 12-05 20:16 board-write by operator: created E5 area-enabled-swi-ruling-ced822 (note)
-
-## E4 area-enabled-swi-ruling-1237b4
-
-- 12-05 21:11 board-write by ly:orch: removed E4 area-enabled-swi-ruling-1237b4
-- 12-05 20:23 board-write by ly:triage: changed E4 area-enabled-swi-ruling-1237b4: triage_skip, because triage agent: note area-enabled-swi-ruling-1237b4 is an arbiter ruling record with nothing of its own for a darn run; skip rule for a note that is not for now or needs the operator
-- 12-05 20:16 board-write by operator: created E4 area-enabled-swi-ruling-1237b4 (note)
-
-## E1 area-enabled-swi-ruling-4737cf
-
-- 12-05 21:11 board-write by ly:orch: removed E1 area-enabled-swi-ruling-4737cf
-- 12-05 20:23 board-write by ly:triage: changed E1 area-enabled-swi-ruling-4737cf: triage_skip, because triage agent: note area-enabled-swi-ruling-4737cf is an arbiter ruling record with nothing of its own for a darn run; skip rule for a note that is not for now or needs the operator
-- 12-05 20:16 board-write by operator: created E1 area-enabled-swi-ruling-4737cf (note)
-
-## rename-jacquard-to-arras
-
-- 12-05 21:10 landing by ly:DOBBY: rename-jacquard-to-arras: landed as 92a35f33aeae
-- 12-05 20:33 run-start by ly:DOBBY: started the run's first pass
-- 12-05 20:28 board-write by ly:orch: changed T6 rename-jacquard-to-arras: body
-- 12-05 20:11 board-write by ly:orch: changed T6 rename-jacquard-to-arras: depends_on
-
-## area-enabled-switch
-
-- 12-05 20:34 landing by ly:DOBBY: area-enabled-switch: landed as bc2cee2e2cfe
-- 12-05 20:22 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-05 20:22 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-05 20:22 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter rulings at round 2 (cause decision, hard cap): F1 closed by the verifier (commit 0b6d56a41); F2 accepted, option (a), beam start from a host shell keeps refusing and names lym area start and lym reed attach; F3 accepted, option (a), under the operator decision off by default now; F4 accepted, option (a), the cost the change description records. No fixer work, no open BLOCKING finding, live gate not red.
-- 12-05 20:16 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-05 20:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-05 20:16 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at round 1 (cause decision): F2 in scope, option (a): the board entry asks for area.enabled in the hub's config, set by lym config like any hub key, so the fixer rewrites PATTERN-config-layers' Local files bullet to admit the one hub-wide area.enabled switch, read by internal/areaengine with no symbolic link followed. F7 accepted, option (a): the hub's tmux server boots only through the supervisor inside its area, and from a host shell the refusal names lym area start and lym reed attach. F8 accepted, option (a), under the operator decision 'off by default now'. F14 accepted, option (a): the guard keeps host-shell writes out of an area hub's agent-written tree, and the area file's removal or a pane write turns the area off.
-
-## farm-ssh-without-root
-
-- 12-05 20:31 landing by ly:DOBBY: farm-ssh-without-root: landed as 653960392765
-
-## E13 area-enabled-swi-ruling-e9c548
-
-- 12-05 20:29 board-write by ly:orch: removed E13 area-enabled-swi-ruling-e9c548
-- 12-05 20:23 board-write by ly:triage: changed E13 area-enabled-swi-ruling-e9c548: triage_skip, because triage agent: note area-enabled-swi-ruling-e9c548 is an arbiter ruling record with nothing of its own for a darn run; skip rule for a note that is not for now or needs the operator
-- 12-05 20:22 board-write by operator: created E13 area-enabled-swi-ruling-e9c548 (note)
-
-## E11 area-enabled-swi-ruling-da9cef
-
-- 12-05 20:29 board-write by ly:orch: removed E11 area-enabled-swi-ruling-da9cef
-- 12-05 20:23 board-write by ly:triage: changed E11 area-enabled-swi-ruling-da9cef: triage_skip, because triage agent: note area-enabled-swi-ruling-da9cef is an arbiter ruling record with nothing of its own for a darn run; skip rule for a note that is not for now or needs the operator
-- 12-05 20:22 board-write by operator: created E11 area-enabled-swi-ruling-da9cef (note)
-
-## E10 orch-role-render-ruling-0594ea
-
-- 12-05 20:29 board-write by ly:orch: removed E10 orch-role-render-ruling-0594ea
-- 12-05 20:23 board-write by ly:triage: changed E10 orch-role-render-ruling-0594ea: triage_skip, because triage agent: note orch-role-render-ruling-0594ea is an arbiter ruling record with nothing of its own for a darn run; skip rule for a note that is not for now or needs the operator
-- 12-05 20:19 board-write by operator: created E10 orch-role-render-ruling-0594ea (note)
-
-## E8 orch-role-render-ruling-066a9e
-
-- 12-05 20:28 board-write by ly:orch: removed E8 orch-role-render-ruling-066a9e
-- 12-05 20:23 board-write by ly:triage: changed E8 orch-role-render-ruling-066a9e: triage_skip, because triage agent: note orch-role-render-ruling-066a9e is an arbiter ruling record with nothing of its own for a darn run; skip rule for a note that is not for now or needs the operator
-- 12-05 20:17 board-write by operator: created E8 orch-role-render-ruling-066a9e (note)
-
-## E3 area-enabled-swi-ruling-98bf44
-
-- 12-05 20:28 board-write by ly:orch: removed E3 area-enabled-swi-ruling-98bf44
-- 12-05 20:23 board-write by ly:triage: changed E3 area-enabled-swi-ruling-98bf44: triage_skip, because triage agent: note area-enabled-swi-ruling-98bf44 is an arbiter ruling record with nothing of its own for a darn run; skip rule for a note that is not for now or needs the operator
-- 12-05 20:16 board-write by operator: created E3 area-enabled-swi-ruling-98bf44 (note)
-
-## orch-role-render-active
-
-- 12-05 20:24 landing by ly:DOBBY: orch-role-render-active: landed as a0a6413e723f
-- 12-05 20:19 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-05 20:19 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-05 20:19 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling on F1 (decision, carries round 1's F6): accept the reached role size (orch-role.md 44,672 to 36,553 bytes, role-autonomy.md 22,472 to 20,545 bytes before rows are left out), which the board entry's own rule to render a request pointer when its key may be set per task makes the most this change can cut; the Bounds give the halving as an aim, and further cuts go to a new task. The ruling leaves no fixer work; round 2 holds no open BLOCKING finding, its live gate is green, and the judge's verdict is CONVERGED.
-- 12-05 20:17 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-05 20:17 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-05 20:16 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F6 (decision): accept the reached role size as the board entry's own per-task pointer rule makes it; the half-the-bytes figure is an aim, and further cuts go to a new task. F6 leaves no fixer work. Continue because the round's BLOCKING F1, F2 and gating design F3, F4, F5 were fixed in commits after the review and need a fresh round to verify them; an accept now would be held over the open BLOCKING ledger entries.
-
-## readme-shows-parked
-
-- 12-05 20:24 landing by ly:DOBBY: readme-shows-parked: landed as 5bdcb9b269d6
-- 12-05 20:11 board-write by ly:orch: changed T3 readme-shows-parked: released
-- 12-05 20:11 run-start by ly:DOBBY: started the run's first pass
-- 12-05 20:11 board-write by ly:orch: changed T3 readme-shows-parked: depends_on
-
-## E12 area-enabled-swi-ruling-e75a71
-
-- 12-05 20:22 board-write by operator: created E12 area-enabled-swi-ruling-e75a71 (note)
-
-## E7 area-config-from-host
-
-- 12-05 20:16 board-write by ly:orch: changed E7 area-config-from-host: project none → closed-area
-- 12-05 20:16 board-write by ly:orch: changed E7 area-config-from-host: depends_on
-- 12-05 20:16 board-write by ly:orch: created E7 area-config-from-host (note)
-
-## F1 beam-start-boots-area
-
-- 12-05 20:16 board-write by ly:orch: changed F1 beam-start-boots-area: project none → closed-area
-- 12-05 20:16 board-write by ly:orch: changed F1 beam-start-boots-area: depends_on
-- 12-05 20:16 board-write by ly:orch: created F1 beam-start-boots-area (note)
-
-## arras-remove
-
-- 12-05 20:09 landing by ly:DOBBY: arras-remove: landed as 28130794a10f
-
-## csharp-seeds-by-plan-kind
-
-- 12-05 20:07 landing by ly:DOBBY: csharp-seeds-by-plan-kind: landed as 7e73b20f1481
+- 12-07 15:55 board-write by ly:orch: changed R1 codex-web-hook-probe: handle T5 → R1, kind task → note, priority
+- 12-07 15:46 board-write by ly:orch: changed T5 codex-web-hook-probe: parked
+- 12-07 11:23 board-write by ly:orch: changed T5 codex-web-hook-probe: parked
+- 12-07 10:32 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 10:32 settle by ly:AUTONOMY: released codex-web-hook-probe: a draft task; codex-web-hook-probe waits on autonomy-answerer, area-claude-login-print, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
+- 12-07 10:32 board-write by ly:triage: changed T5 codex-web-hook-probe: handle R1 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: R1 codex-web-hook-probe is due and alone in its codex/claude group, so it becomes one light darn task; Codex is logged in on this machine, so a run can probe a real session
+
+## import-closure-node-dist
+
+- 12-07 15:46 landing by ly:DOBBY: import-closure-node-dist: landed as de2e1585c773
+- 12-07 15:40 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 15:40 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-07 15:40 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F1 accepts the gap, since the diff sends bin/npm and bin/npx resolved as D12 asks and no row names node-dist yet; making them run on the farm is filed as follow-up work for the npm-lock part, which first runs npm there. F3 accepts the omission: importimpact holds no row literal and the exempt list's stale check refuses an entry that matches nothing. The round's other findings (F2, F4-F7) are fixed, no BLOCKING finding is open and the gate is green.
+- 12-07 13:54 run-start by ly:DOBBY: started the run's first pass
+
+## E4 area-design-round
+
+- 12-07 15:46 board-write by ly:orch: removed E4 area-design-round
+- 12-07 12:40 board-write by ly:orch: changed E4 area-design-round: parked
+- 12-07 12:39 board-write by ly:orch: created E4 area-design-round (note)
+
+## gate-wait-session-limit
+
+- 12-07 15:40 landing by ly:DOBBY: gate-wait-session-limit: landed as 72bcc63a6a84
+- 12-07 15:40 board-write by operator: removed T6 gate-wait-session-limit
+- 12-07 15:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 14:16 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 14:16 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 14:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-07 14:16 settle by arbiter: circling continue: Code-Bouncer round 2, because budget stop at round 2: the one open BLOCKING finding F7 (has-gate-waits-test-only-unlisted) is not deferred and the accept is closed at full; the fixer disputed it with a passing run of the test-only-code guard at a1c7cfd5c (Runner.HasGateWaits is reached, so an allowlist entry would be stale), so one more round lets the review verify the dispute and close F7
+- 12-07 13:34 run-start by ly:DOBBY: started the run's first pass
+- 12-07 13:33 board-write by ly:orch: changed T6 gate-wait-session-limit: released, status draft → none
+- 12-07 13:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 13:33 board-write by ly:orch: changed T6 gate-wait-session-limit: profile none → solid
+- 12-07 13:33 board-write by ly:orch: changed T6 gate-wait-session-limit: handle B2 → T6, kind note → task, status none → draft
+
+## gate-poll-tree-change-restart
+
+- 12-07 15:33 landing by ly:DOBBY: gate-poll-tree-change-restart: landed as 1183a61e24ba
+- 12-07 15:33 board-write by operator: removed T7 gate-poll-tree-change-restart
+- 12-07 13:38 run-start by ly:DOBBY: started the run's first pass
+- 12-07 13:34 board-write by ly:orch: changed T7 gate-poll-tree-change-restart: released, status draft → none
+- 12-07 13:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 13:33 board-write by ly:orch: changed T7 gate-poll-tree-change-restart: profile none → light
+- 12-07 13:33 board-write by ly:orch: changed T7 gate-poll-tree-change-restart: handle B3 → T7, kind note → task, status none → draft
+
+## agent-rc-on
+
+- 12-07 15:27 landing by ly:DOBBY: agent-rc-on: landed as b343282e98da
+- 12-07 15:27 board-write by operator: removed T4 agent-rc-on
+- 12-07 13:33 run-start by ly:DOBBY: started the run's first pass
+- 12-07 13:33 board-write by ly:orch: changed T4 agent-rc-on: released, status draft → none
+- 12-07 13:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 13:33 board-write by ly:orch: changed T4 agent-rc-on: profile none → light
+- 12-07 13:33 board-write by ly:orch: changed T4 agent-rc-on: handle B1 → T4, kind note → task, status none → draft
+- 12-07 12:30 board-write by ly:orch: created B1 agent-rc-on (note)
+
+## counter-kind-registry
+
+- 12-07 13:55 landing by ly:DOBBY: counter-kind-registry: landed as a1c7eff95456
+- 12-07 13:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 13:09 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6607 to ly:counter-kind-registry:darn, because the orch answered the forward of the question
+- 12-07 13:08 settle by ly:AUTONOMY: handed question #6607 on to ly:orch, because the answerer escalated: Both options the asker offers need the orch. The record's Takes line says "the parent arranges the official Node distribution before this part's Weave row", and the arbiter's Added after Discussion entry on F1 says the D11 tests pin the vitest facts "once the parent has arranged the official Node 20+ distribution before the Weave row". So installing Node 20+ and naming its bin path is the parent's own step, outside the run's records, which is the case of needing a view across runs (a machine-wide install no run agent makes). Option (b), moving D11's recordings and their two tests to a later task, changes what the Delivers line promises ("D11 whole: ... recorded vitest JUnit files named in testdata/junit/sources.txt") and is a design choice the record leaves open; an answerer may not record that decision.
+- 12-07 13:08 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 13:07 settle by ly:AUTONOMY: started an answerer for question #6607 from ly:counter-kind-registry:darn, because the answerer-start row gives lym the start at the run's level
+- 12-07 12:48 run-start by ly:DOBBY: started the run's first pass
+
+## arbiter-held-stop-notice
+
+- 12-07 13:38 landing by ly:DOBBY: arbiter-held-stop-notice: landed as 4403ead51948
+- 12-07 13:38 board-write by operator: removed T8 arbiter-held-stop-notice
+- 12-07 13:28 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 13:07 run-start by ly:DOBBY: started the run's first pass
+- 12-07 12:46 board-write by ly:orch: changed T8 arbiter-held-stop-notice: released, status draft → none
+- 12-07 12:46 board-write by ly:orch: changed T8 arbiter-held-stop-notice: profile none → light
+- 12-07 12:46 board-write by ly:orch: changed T8 arbiter-held-stop-notice: handle B2 → T8, kind note → task, status none → draft
+- 12-07 12:42 board-write by ly:orch: created B2 arbiter-held-stop-notice (note)
+
+## P3 test-speed
+
+- 12-07 13:32 board-write by ly:orch: removed P3 test-speed
+
+## glyph-alphabet-neutral
+
+- 12-07 13:28 landing by ly:DOBBY: glyph-alphabet-neutral: landed as 6233971e81af
+- 12-07 12:50 run-start by ly:DOBBY: started the run's first pass
+
+## dead-code-after-answerer
+
+- 12-07 13:14 landing by ly:DOBBY: dead-code-after-answerer: landed as 49252a6843f2
+- 12-07 13:14 board-write by operator: removed T4 dead-code-after-answerer
+- 12-07 12:57 run-start by ly:DOBBY: started the run's first pass
+- 12-07 12:18 board-write by ly:orch: changed T4 dead-code-after-answerer: released, status draft → none
+- 12-07 12:18 board-write by ly:orch: created T4 dead-code-after-answerer (task); merged E4 dead-stopclass-rownames-name into dead-code-after-answerer; merged E5 dead-stopclass-rownames-text into dead-code-after-answerer; merged E6 dead-stopclass-rownames-cell into dead-code-after-answerer; merged E7 dead-drift-judge-ask-keyname into dead-code-after-answerer; merged E8 dead-loom-discussion-keyname into dead-code-after-answerer; merged E9 dead-loom-raddle-approve-keyname into dead-code-after-answerer
+
+## readme-parked-tag
+
+- 12-07 13:07 landing by ly:DOBBY: readme-parked-tag: landed as c4654b896b29
+- 12-07 13:07 board-write by operator: removed T18 readme-parked-tag
+- 12-07 12:34 run-start by ly:DOBBY: started the run's first pass
+- 12-07 12:09 board-write by ly:orch: changed T18 readme-parked-tag: released, status draft → none
+- 12-07 12:09 board-write by ly:orch: created T18 readme-parked-tag (task)
+
+## E1 python-rename-to-followup-f1b2d0
+
+- 12-07 13:00 board-write by ly:orch: removed E1 python-rename-to-followup-f1b2d0
+- 12-07 12:00 board-write by ly:triage: changed E1 python-rename-to-followup-f1b2d0: triage_skip, because Triage of E1, E2, E3: E1 is left out by the skip rule because its work waits on a prime-side config write no run can make.
+- 12-07 11:10 board-write by operator: created E1 python-rename-to-followup-f1b2d0 (note)
+
+## area-outside-needs-survey
+
+- 12-07 12:59 landing by ly:DOBBY: area-outside-needs-survey: landed as cf2d150fdc3f
+- 12-07 12:58 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 12:41 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 12:41 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-07 12:41 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1 (carried F2): the disclosed third, partial walk stays accepted as a gap, as rulings parent-9aa0d1 and arbiter-r1-f22262 already hold; the report says it ran and keeps its records out of the tables, no change to the diff can undo a run that happened, so it leaves no fixer work. Round 2 is at the hard cap with no BLOCKING finding, a judge verdict of CONVERGED and no red live gate.
+- 12-07 12:41 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 12:40 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 12:36 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 12:36 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-07 12:36 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: the disclosed third, partial walk is accepted as a gap; the runner restarted the call on a file change, the report discloses it and keeps its records out of the tables, and no change to the diff can undo it, so it leaves no fixer work. The round continues because the judge's verdict is CONTINUE on gating finding F1, whose fix (commits 3ed1ad455, 4c914a617) round 2 re-reviews with F3-F6.
+- 12-07 12:35 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 11:45 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 11:42 settle by ly:orch: decision add: No further walk call, because The run has already run long; full autonomy takes the narrower reading; a further walk is new trial work for the driver profile, not this research run.
+- 12-07 11:42 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6562 to ly:area-outside-needs-survey:darn, because the orch answered the forward of the question
+- 12-07 11:42 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 10:11 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
+- 12-07 09:07 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6479 to ly:area-outside-needs-survey:darn, because the orch answered the forward of the question
+- 12-07 09:07 settle by ly:orch: decision add: Slack step, because The Slack base URL is fixed and the entry allows no production change
+- 12-07 09:07 settle by ly:orch: decision add: Shakedown calls, because The entry caps the walks at 2 and a new rig needs debugging; 6 is the narrower bound
+- 12-07 09:07 settle by ly:orch: decision add: Real claude at login, because Only the real binary shows why Claude reads stdin as no terminal in the area; stopping at the login screen bills nothing
+- 12-07 09:06 settle by ly:orch: decision add: Walk tier, because Under strace it is far over the package budget, writes study data, and launches the real claude binary; the operator approved this survey, which covers running it
+- 12-07 09:06 settle by ly:orch: decision add: Walk runner, because The entry names no runner; a local call keeps the farm out
+- 12-07 09:06 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:58 run-start by ly:DOBBY: started the run's first pass
+- 12-07 08:44 board-write by ly:orch: changed T10 area-outside-needs-survey: released, status draft → none
+- 12-07 08:43 board-write by ly:orch: created T10 area-outside-needs-survey (task)
+
+## trial-profile-sonnet-driver
+
+- 12-07 12:58 landing by ly:DOBBY: trial-profile-sonnet-driver: landed as 3bc76f95a296
+- 12-07 12:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 12:26 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 12:26 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-07 12:26 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the bench-pair guard widening for driver runs; the operator decision makes driver the research profile with a Sonnet writer for trials against a real hub, so parity with research's bench-pair admission stays within the entry's goal. F2-F5 are already fixed by the round's fixer; no BLOCKING finding, live gate green.
+- 12-07 12:26 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 12:12 run-start by ly:DOBBY: started the run's first pass
+- 12-07 11:29 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: body
+- 12-07 11:28 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: body, profile solid → light, title
+- 12-07 11:27 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: body, title
+- 12-07 11:27 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: released, status draft → none
+- 12-07 11:27 board-write by ly:orch: created T11 trial-profile-sonnet-driver (task)
+
+## autonomy-draft-release-orch
+
+- 12-07 12:48 landing by ly:DOBBY: autonomy-draft-release-orch: landed as 2fa83ff7ad63
+- 12-07 12:25 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 12:09 run-start by ly:DOBBY: started the run's first pass
+- 12-07 11:23 board-write by ly:orch: changed T7 autonomy-draft-release-orch: released, status draft → none
+- 12-07 11:23 board-write by ly:orch: created T7 autonomy-draft-release-orch (task)
+
+## sync-never-stops
+
+- 12-07 12:35 landing by ly:DOBBY: sync-never-stops: landed as 194d5740085f
+- 12-07 12:35 board-write by operator: removed T12 sync-never-stops
+- 12-07 12:34 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 12:01 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 12:01 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-07 12:01 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings on the decision findings, from the board entry's operator decision (2026-12-07) that nothing may stop a run's commits from reaching origin and a divergence never pauses the run: F6 build the rescue for beam pairs (option b); F7 the non-pusher pre-push checks stop their push without pausing the run when the verdict names sides to rescue (option b); F8 keep the hub-pause exemption and accept that a push started after hibernate's confirmation may be cut by the suspend and is retried after wake (option a), named in the change description. BLOCKING F1 and F2 are fixed in round 1's commits and are re-reviewed next round.
+- 12-07 11:59 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 11:15 run-start by ly:DOBBY: started the run's first pass
+- 12-07 10:09 board-write by ly:orch: changed T12 sync-never-stops: released, status draft → none
+- 12-07 10:09 board-write by ly:orch: created T12 sync-never-stops (task)
+
+## overrun-chase-live-gate
+
+- 12-07 12:12 landing by ly:DOBBY: overrun-chase-live-gate: landed as dc7be30fbeab
+- 12-07 12:12 board-write by operator: removed T8 overrun-chase-live-gate
+- 12-07 11:26 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6552 to ly:overrun-chase-live-gate:darn, because the orch answered the forward of the question
+- 12-07 11:25 settle by ly:orch: decision add: Idea 2 leaves this fix, because Idea 2 is a separate feature with its own design, and with idea 1 the case no longer sends a piecer.
+- 12-07 11:25 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 11:21 run-start by ly:DOBBY: started the run's first pass
+- 12-07 10:11 board-write by ly:orch: changed T8 overrun-chase-live-gate: released, status draft → none
+- 12-07 10:11 board-write by ly:orch: changed T8 overrun-chase-live-gate: profile none → light
+- 12-07 10:11 board-write by ly:orch: changed T8 overrun-chase-live-gate: handle B1 → T8, kind note → task, status none → draft
+- 12-07 10:11 board-write by ly:orch: created B1 overrun-chase-live-gate (note)
+
+## typescript-support
+
+- 12-07 12:09 landing by ly:DOBBY: typescript-support: landed, commit unknown
+- 12-07 12:09 board-write by operator: removed T4 typescript-support
+- 12-07 12:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 12:09 board-write by operator: changed T4 typescript-support: status running · Raddle-File → done
+- 12-07 11:57 run-start by ly:DOBBY: started the run's first pass
+- 12-07 11:15 board-write by ly:orch: changed T4 typescript-support: handle S1 → T4, kind note → task, recipe none → raddle, released
+- 12-07 11:15 landing by ly:DOBBY: typescript-support: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get typescript-support shows it
+- 12-07 11:14 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 11:14 board-write by operator: changed S1 typescript-support: handle T11 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-07 11:14 board-write by operator: changed T11 typescript-support: discussed, record_body_sha256
+- 12-07 11:03 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-07 11:03 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-07 11:03 settle by arbiter: circling continue: Discussion-Bouncer round 1, because F1 settled by the arbiter's recorded decision (Choice B: facts stay unpinned until the D11, D13 and D14 tests run, the record states each fallback); round 1 is below the hard cap and its fixer must write those fallbacks into the record
+- 12-07 11:03 settle by arbiter: decision add: F1: the four npm and vitest facts stay unpinned until the D11, D13 and D14 tests run, because The record already defers these observations to its acceptance tests and leaves Node's install on this machine to the parent before the Weave row; the board entry runs this as a motif now and calls TypeScript not urgent. Choice A needs a machine-wide Node install that no run agent makes. Each fallback keeps the task inside its goal: a run kept local through a named cause is the record's existing bound pattern (D12, D13, D14), sending more tarballs changes only npm-lock's selection, and the vitest case is D10's stated bound.
+- 12-07 11:02 settle by ly:orch: decision add: Unobserved npm and vitest facts stay unpinned, because Installing Node on the operator's machine is a step outside lym the motif does not need; the later tests observe the facts, and a stated fallback per fact keeps the design sound either way.
+- 12-07 11:02 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 10:26 run-start by ly:DOBBY: started the run's first pass
+- 12-07 09:40 board-write by ly:orch: changed T11 typescript-support: released, status draft → none
+- 12-07 09:40 board-write by ly:orch: changed T11 typescript-support: recipe none → motif
+- 12-07 09:40 board-write by ly:orch: changed T11 typescript-support: handle F1 → T11, kind note → task, status none → draft
+- 12-07 09:40 board-write by ly:orch: changed F1 typescript-support: body, triage_skip
+- 12-07 09:40 board-write by ly:orch: changed F1 typescript-support: depends_on
+- 12-07 09:38 board-write by ly:orch: changed F1 typescript-support: depends_on
+- 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: depends_on
+- 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: depends_on
+- 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: body
+
+## bundled-fixes-project-key
+
+- 12-07 11:58 landing by ly:DOBBY: bundled-fixes-project-key: landed as 38f837f3f018
+- 12-07 11:58 board-write by operator: removed T13 bundled-fixes-project-key
+- 12-07 11:42 run-start by ly:DOBBY: started the run's first pass
+- 12-07 10:18 board-write by ly:orch: changed T13 bundled-fixes-project-key: released, status draft → none
+- 12-07 10:18 board-write by ly:orch: changed T13 bundled-fixes-project-key: profile none → light
+- 12-07 10:18 board-write by ly:orch: changed T13 bundled-fixes-project-key: handle E1 → T13, kind note → task, status none → draft
+- 12-07 10:18 board-write by ly:orch: changed E1 bundled-fixes-project-key: depends_on
+- 12-07 10:18 board-write by ly:orch: created E1 bundled-fixes-project-key (note)
+
+## autonomy-answerer
+
+- 12-07 11:43 landing by ly:DOBBY: autonomy-answerer: landed as 3822522595f7
+- 12-07 10:31 run-start by ly:DOBBY: started the run's first pass
+
+## python-rename-tool-runnable
+
+- 12-07 11:34 landing by ly:DOBBY: python-rename-tool-runnable: landed as a6e3e38ab143
+- 12-07 11:34 board-write by operator: removed T1 python-rename-tool-runnable
+- 12-07 11:34 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 11:10 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 11:10 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-07 11:10 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F3: option (b) in scope, as the board entry asks lym to check the configured rename tool and report before the card starts; when language.rename_tools lists a rule and language.rename_checks is empty, CheckRenameTooling's callers report a non-refusing warning naming language.rename_checks on begin-batch, recover-batch and Weaver before the first strand. Round 1 is below the hard cap; F1 is closed and no BLOCKING finding is open.
+- 12-07 11:09 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 10:39 run-start by ly:DOBBY: started the run's first pass
+- 12-07 10:11 board-write by ly:orch: changed T1 python-rename-tool-runnable: body
+- 12-07 10:00 board-write by ly:orch: changed T1 python-rename-tool-runnable: released, status draft → none
+- 12-07 09:59 board-write by ly:orch: changed T1 python-rename-tool-runnable: profile none → light
+- 12-07 09:59 board-write by ly:orch: changed T1 python-rename-tool-runnable: handle B1 → T1, kind note → task, status none → draft
+- 12-07 09:59 board-write by ly:orch: changed B1 python-rename-tool-runnable: project none → python
+
+## paused-run-commits-unpushed
+
+- 12-07 10:40 landing by ly:DOBBY: paused-run-commits-unpushed: landed as 3da2d33cb3b8
+- 12-07 09:55 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6504 to ly:paused-run-commits-unpushed:darn, because the orch answered the forward of the question
+- 12-07 09:54 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 09:52 settle by ly:orch: decision add: The pause cause was a diverged branch, because The body blamed an external pause; the creel journal and the pusher trace show the pusher paused the run on divergence.
+- 12-07 09:46 run-start by ly:DOBBY: started the run's first pass
+- 12-07 09:24 board-write by ly:orch: changed T4 paused-run-commits-unpushed: released, status draft → none
+- 12-07 09:24 board-write by ly:orch: created T4 paused-run-commits-unpushed (task)
+
+## closed-area
+
+- 12-07 10:32 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 10:32 settle by ly:AUTONOMY: released closed-area: the project with its draft member tasks area-shell-bashrc, area-claude-login-print, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
+- 12-07 10:32 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 10:32 settle by ly:AUTONOMY: released closed-area: the project with its draft member tasks area-shell-bashrc, area-claude-login-print; area-shell-bashrc waits on autonomy-answerer; area-claude-login-print waits on autonomy-answerer, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
+
+## autonomy-executors
+
+- 12-07 10:31 landing by ly:DOBBY: autonomy-executors: landed as ceefcc4c0279
+- 12-07 10:31 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 10:26 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 10:26 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-07 10:25 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap, cause decision. Its one finding F1 (MEDIUM, decision, carries F7) is already settled by the parent's ruling parent-d9d2cd in the decision record: accept the dropped bundled-fixes exception; the structured key is filed as board task bundled-fixes-project-key. No BLOCKING finding is open, the live gate is green, the review is APPROVED and the judge CONVERGED.
+- 12-07 10:25 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 10:25 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 10:19 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 10:19 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-07 10:19 settle by arbiter: circling continue: Code-Bouncer round 1, because F7 is settled by the parent's recorded ruling parent-d9d2cd (accept the dropped bundled-fixes exception; the structured key is board note bundled-fixes-project-key), which leaves no fixer work. The judge's verdict is CONTINUE over open MEDIUM design findings F1-F5, round 1 is below the hard cap and no BLOCKING finding is open, so round 2 re-reviews the fixer's round-1 fixes.
+- 12-07 10:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 10:14 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 10:03 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 10:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 10:03 settle by ly:orch: goto Run-Shed
+- 12-07 10:02 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
+
+## loomcli-tier1-sp-followup-4f9a06
+
+- 12-07 10:26 landing by ly:DOBBY: loomcli-tier1-sp-followup-4f9a06: landed as 4bf44c65bd7a
+- 12-07 10:26 board-write by operator: removed T7 loomcli-tier1-sp-followup-4f9a06
+- 12-07 10:18 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6528 to ly:loomcli-tier1-sp-followup-4f9a06:darn, because the orch answered the forward of the question
+- 12-07 10:18 settle by ly:orch: decision add: No further split; report the work-bound finding, because The 6 calls show no serial chain over 15 s; splitting the queued-Finalize flows adds hub copies and more total work, and with no new commit a second batch measures nothing new.
+- 12-07 10:18 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 10:13 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 10:13 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6516 to ly:loomcli-tier1-sp-followup-4f9a06:darn, because the orch answered the forward of the question
+- 12-07 10:13 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 10:11 run-start by ly:DOBBY: started the run's first pass
+- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: released, status draft → none
+- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: profile none → research
+- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: handle E1 → T7, kind note → task, status none → draft
+- 12-07 09:39 board-write by ly:orch: changed E1 loomcli-tier1-sp-followup-4f9a06: body, title
+- 12-07 08:44 board-write by operator: created E1 loomcli-tier1-sp-followup-4f9a06 (note)
+
+## farm-dotnet-clr-crash
+
+- 12-07 10:11 landing by ly:DOBBY: farm-dotnet-clr-crash: landed as 9ad177766e11
+- 12-07 10:11 board-write by operator: removed T8 farm-dotnet-clr-crash
+- 12-07 09:33 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6489 to ly:farm-dotnet-clr-crash:darn, because the orch answered the forward of the question
+- 12-07 09:32 settle by ly:orch: decision add: No test seam, because Under full autonomy the narrower reading wins; a repro loop spends gate time on a cause that may not show, while diagnostics catch it on its next natural occurrence
+- 12-07 09:32 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 09:29 run-start by ly:DOBBY: started the run's first pass
+- 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: released, status draft → none
+- 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: profile none → light
+- 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: depends_on, handle B1 → T8, kind note → task, status none → draft
+
+## weft-anchor-verb-dirs
+
+- 12-07 09:47 landing by ly:DOBBY: weft-anchor-verb-dirs: landed as 0fe00c12ccfc
+- 12-07 09:47 board-write by operator: removed T1 weft-anchor-verb-dirs
+- 12-07 09:46 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 09:42 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 09:42 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-07 09:41 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the loosened PATTERN-cwd-resolution background (option a); the board entry's first route has fmt and lint-comments resolve the code checkout from a weft anchor, which needs fmt as a ResolveWithin caller, and the new text bounds it to rewriting only caller-named files inside the worktree. Rulings leave no fixer work; F2-F5 fixed in round 1 with a green tier-1 run; no BLOCKING finding, live gate not red.
+- 12-07 09:41 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 09:22 run-start by ly:DOBBY: started the run's first pass
+- 12-07 08:59 board-write by ly:orch: changed T1 weft-anchor-verb-dirs: released, status draft → none
+- 12-07 08:59 board-write by ly:orch: changed T1 weft-anchor-verb-dirs: handle B1 → T1, kind note → task, status none → draft
+- 12-07 08:59 board-write by ly:orch: changed B1 weft-anchor-verb-dirs: profile none → light
+
+## gatecli-speed-rest
+
+- 12-07 09:29 landing by ly:DOBBY: gatecli-speed-rest: landed as 34b2b4896756
+- 12-07 08:43 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6454 to ly:gatecli-speed-rest:darn, because the orch answered the forward of the question
+- 12-07 08:43 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:42 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:18 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:18 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6432 to ly:gatecli-speed-rest:darn, because the orch answered the forward of the question
+- 12-07 08:17 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:15 run-start by ly:DOBBY: started the run's first pass
+- 12-07 08:15 board-write by ly:orch: changed T3 gatecli-speed-rest: released, status draft → none
+- 12-07 08:15 board-write by ly:orch: created T3 gatecli-speed-rest (task)
+
+## py-self-glyph-subpackage-row
+
+- 12-07 09:23 landing by ly:DOBBY: py-self-glyph-subpackage-row: landed as a1f5138d6079
+- 12-07 09:23 board-write by operator: removed T4 py-self-glyph-subpackage-row
+- 12-07 09:11 run-start by ly:DOBBY: started the run's first pass
+- 12-07 08:49 board-write by ly:orch: changed T4 py-self-glyph-subpackage-row: released, status draft → none
+- 12-07 08:48 board-write by ly:orch: changed T4 py-self-glyph-subpackage-row: profile none → speed
+- 12-07 08:48 board-write by ly:orch: changed T4 py-self-glyph-subpackage-row: handle E3 → T4, kind note → task, status none → draft
+- 12-07 08:48 board-write by ly:orch: created E3 py-self-glyph-subpackage-row (note)
+
+## tmux-control-mode-probe
+
+- 12-07 09:11 landing by ly:DOBBY: tmux-control-mode-probe: landed as e121e820552a
+- 12-07 09:11 board-write by operator: removed T7 tmux-control-mode-probe
+- 12-07 08:51 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:51 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6467 to ly:tmux-control-mode-probe:darn, because the orch answered the forward of the question
+- 12-07 08:50 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:43 run-start by ly:DOBBY: started the run's first pass
+- 12-07 08:25 board-write by ly:orch: changed T7 tmux-control-mode-probe: released, status draft → none
+- 12-07 08:24 board-write by ly:orch: changed T7 tmux-control-mode-probe: profile none → research
+- 12-07 08:24 board-write by ly:orch: changed T7 tmux-control-mode-probe: handle R3 → T7, kind note → task, status none → draft
+- 12-07 08:24 board-write by ly:orch: changed R3 tmux-control-mode-probe: body
+
+## loomcli-tier1-speed
+
+- 12-07 08:59 landing by ly:DOBBY: loomcli-tier1-speed: landed as 83b144d637a5
+- 12-07 08:59 board-write by operator: removed T1 loomcli-tier1-speed
+- 12-07 08:58 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:44 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 08:43 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-07 08:43 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F1 keep the diff and accept the departure from the entry's named methods (decisions already moved to tier0 in 7a25dac71; measured tier1 time was waits and serial chains; each split flow still shares one hub across its phases at 0.09-0.62 s setup). F3 accept the measurements as they stand, with a follow-up to re-measure on a quiet machine. No BLOCKING finding open, live gate green; F2/F4/F5/F6 fixed in round 1.
+- 12-07 08:42 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 08:30 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:27 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6445 to ly:loomcli-tier1-speed:darn, because the orch answered the forward of the question
+- 12-07 08:26 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:17 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:17 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6429 to ly:loomcli-tier1-speed:darn, because the orch answered the forward of the question
+- 12-07 08:16 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:15 run-start by ly:DOBBY: started the run's first pass
+- 12-07 08:15 board-write by ly:orch: changed T1 loomcli-tier1-speed: released, status draft → none
+- 12-07 08:15 board-write by ly:orch: created T1 loomcli-tier1-speed (task)
+
+## py-module-scope-as-path
+
+- 12-07 08:44 landing by ly:DOBBY: py-module-scope-as-path: landed as a76e88ffd904
+- 12-07 08:26 run-start by ly:DOBBY: started the run's first pass
+- 12-07 07:55 board-write by ly:orch: changed T4 py-module-scope-as-path: released, status draft → none
+- 12-07 07:55 board-write by ly:orch: changed T4 py-module-scope-as-path: labels
+- 12-07 07:55 board-write by ly:orch: changed T4 py-module-scope-as-path: profile none → light
+- 12-07 07:55 board-write by ly:orch: changed T4 py-module-scope-as-path: depends_on, handle B5 → T4, kind note → task, status none → draft
+
+## py-planglyph-methods
+
+- 12-07 08:27 landing by ly:DOBBY: py-planglyph-methods: landed as 140f1dfc1ac1
+- 12-07 08:00 board-write by ly:orch: changed T2 py-planglyph-methods: body
+- 12-07 08:00 run-start by ly:DOBBY: started the run's first pass
+- 12-07 07:58 board-write by ly:orch: changed T2 py-planglyph-methods: body, brief, title
+- 12-07 07:55 board-write by ly:orch: changed T2 py-planglyph-methods: released, status draft → none
+- 12-07 07:55 board-write by ly:orch: changed T2 py-planglyph-methods: depends_on
+- 12-07 07:55 board-write by ly:orch: created T2 py-planglyph-methods (task); merged B2 py-glyph-method-owner into py-planglyph-methods; merged B3 py-glyph-interface-method into py-planglyph-methods; merged B4 py-handle-named-as-go into py-planglyph-methods
+
+## python-glyph-chain-test
+
+- 12-07 08:00 landing by ly:DOBBY: python-glyph-chain-test: landed as e804c4c1c02e
+- 12-07 07:48 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6420 to ly:python-glyph-chain-test:darn, because the orch answered the forward of the question
+- 12-07 07:48 settle by ly:orch: decision add: Trial report and the six Python gaps, because Full autonomy takes the narrower reading: the task is the test; the fixes touch other code and get their own runs.
+- 12-07 07:47 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 07:42 board-write by ly:orch: changed T1 python-glyph-chain-test: brief
+- 12-07 07:42 run-start by ly:DOBBY: started the run's first pass
+- 12-07 07:42 board-write by ly:orch: changed T1 python-glyph-chain-test: released, status draft → none
+- 12-07 07:42 board-write by ly:orch: changed T1 python-glyph-chain-test: profile none → light, triage_skip
+- 12-07 07:42 board-write by ly:orch: changed T1 python-glyph-chain-test: handle E1 → T1, kind note → task, status none → draft
+
+## ts-remeasure
+
+- 12-07 08:00 landing by ly:DOBBY: ts-remeasure: landed as 239b08d26b0c
+- 12-07 07:23 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 07:23 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6404 to ly:ts-remeasure:darn, because the orch answered the forward of the question
+- 12-07 07:23 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 07:21 run-start by ly:DOBBY: started the run's first pass
+
+## R4 pyt-tapestry-trial
+
+- 12-07 07:57 board-write by ly:orch: changed R4 pyt-tapestry-trial: depends_on
+- 12-07 07:57 board-write by ly:orch: created R4 pyt-tapestry-trial (note)
+
+## ts-gatecli-farm
+
+- 12-07 07:22 landing by ly:DOBBY: ts-gatecli-farm: landed as 741be82441e4
 
 ## Events with no entry
 
-- 12-06 20:06 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `farm-dotnet-clr-crash`; notes gone: none, because The one listed note is alone in its group and is marked new, not due, so it waits for a later line; nothing was written to the board.
-- 12-06 20:05 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-06 20:02 settle by ly:AUTONOMY: dropped ly:ts-gatecli-farm:darn's reply #6398, because its forward has no entry in the relay record
-- 12-06 19:59 settle by ly:AUTONOMY: dropped ly:ts-gatecli-farm:darn's reply #6393, because its forward has no entry in the relay record
-- 12-06 19:47 settle by ly:AUTONOMY: dropped ly:ts-gatecli-farm:darn's reply #6388, because its forward has no entry in the relay record
-- 12-06 19:46 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-06 19:45 board-write by operator: changed T3 ts-remeasure: depends_on; changed T1 ts-gatecli-farm: depends_on; removed T2 ts-gatecli-nonfarm
-- 12-06 19:44 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-06 19:19 settle by ly:AUTONOMY: dropped ly:ts-gatecli-nonfarm:darn's reply #6381, because its forward has no entry in the relay record
-- 12-06 19:06 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `python-glyph-chain-test`, `arbiter-rulings-ruling-58a2e6`; notes waiting: none; notes gone: none, because The two notes touch different packages, so neither formed a group, and neither was due. Both got `triage_skip`: E1 waits for the pyt Python trial report, and E2 records a ruling that leaves the code unchanged.
-- 12-06 19:05 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-06 19:04 settle by ly:AUTONOMY: dropped ly:ts-gatecli-nonfarm:darn's reply #6371, because its forward has no entry in the relay record
-- 12-06 19:03 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-06 18:59 board-write by operator: changed T5 autonomy-executors: depends_on; removed T1 arbiter-rulings-off-board
-- 12-06 18:46 settle by ly:AUTONOMY: dropped ly:ts-gatecli-nonfarm:darn's reply #6362, because its forward has no entry in the relay record
-- 12-06 18:34 board-write by operator: changed T3 ts-remeasure: depends_on; changed T2 ts-gatecli-nonfarm: depends_on; removed T7 ts-gatecli
-- 12-06 18:16 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-06 18:06 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: none; notes gone: `darn-write-no-test-tier`, because B1 `darn-write-no-test-tier` is already a draft task (T4), not a note, so the board no longer loads it as a note; I wrote nothing.
-- 12-06 18:06 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
-- 12-06 18:05 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-06 18:01 board-write by operator: changed T5 autonomy-executors: depends_on; changed T1 arbiter-rulings-off-board: depends_on; removed T4 autonomy-core
-- 12-06 17:16 board-write by operator: changed T7 ts-gatecli: depends_on; removed T2 python-real-pytest; removed T8 area-usage-other-hubs; removed T9 gate-cost-post-landing-measure
-- 12-06 17:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `python-real-pyte-ruling-cfc173`; notes gone: `gate-cost-post-landing-measure`, because E2 is already a draft task, so it no longer loads as a note. E1 is the only note left, forms a group of one, and is not marked due, so it waits for a later line.
-- 12-06 16:35 board-write by operator: changed T2 python-real-pytest: depends_on; removed T18 farm-ssh-config-owner
-- 12-06 16:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `review-cites-missing-test-times`; notes gone: none, because B1 is a lone note in its group and not marked due, so it waits for a later line; no write was made.
-- 12-06 16:05 board-write by operator: changed T18 farm-ssh-config-owner: depends_on; changed T7 ts-gatecli: depends_on; changed T2 python-real-pytest: depends_on; changed T3 ts-remeasure: depends_on; removed T17 gate-call-fixed-cost; removed T8 planholdwrite-dead-code
-- 12-06 15:55 board-write by operator: changed T3 ts-remeasure: depends_on; removed T13 ts-reed
-- 12-06 15:50 board-write by operator: changed T3 ts-remeasure: depends_on; removed T8 ts-loomcli
-- 12-06 15:47 board-write by operator: changed T3 ts-remeasure: depends_on; removed T16 ts-scenario-splits
-- 12-06 15:41 board-write by operator: changed T3 ts-remeasure: depends_on; removed T14 ts-hubreconcile
-- 12-06 15:34 board-write by operator: created T4 autonomy-core (task); created T5 autonomy-executors (task); created T6 autonomy-answerer (task); created T9 autonomy-orch-prompt (task)
-- 12-06 15:33 board-write by operator: changed T3 ts-remeasure: depends_on; removed T15 ts-configsync
-- 12-06 15:24 board-write by operator: changed T3 ts-remeasure: depends_on; removed T12 ts-boardengine
-- 12-06 15:17 board-write by operator: changed F1 typescript-support: depends_on; changed F2 python-farm-roundtrip-test: depends_on; changed T17 gate-call-fixed-cost: depends_on; removed T5 python-farm; removed T10 ts-battencli
-- 12-06 15:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `orch-resume-carryover`, `ts-beamcli-ruling-8ce21e`, `ts-battencli-ruling-294d31`; notes gone: none, because Each note falls in its own package group (shuttleengine/orchcli, beamcli, battencli) and none is marked due, so no group reaches two notes or a due note; all three wait for a later line. E1 and E2 read as arbiter rulings for runs that are still going; the orch may want to check they belong in triage at all.
-- 12-06 14:34 board-write by operator: changed T17 gate-call-fixed-cost: depends_on; removed T3 area-session-daemon-domain
-- 12-06 14:26 board-write by operator: changed T17 gate-call-fixed-cost: depends_on; removed T6 farm-start-sends-build
-- 12-06 14:16 board-write by operator: changed T17 gate-call-fixed-cost: depends_on; removed T4 farm-setup-no-logon-task
-- 12-06 14:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `python-gate-plan-ruling-cf51e3`, `python-farm-roundtrip-test`; notes waiting: `orch-resume-carryover`; notes gone: none, because E3 and F2 both need a session where Python is allowed (shuttle.deny_python false), which a darn run cannot have, so each got a triage_skip. B1 is a group of one that is new, not due, so it waits for a later line.
-- 12-06 13:25 board-write by operator: changed T5 python-farm: depends_on; removed T3 python-gate-plans
-- 12-06 12:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `typescript-support`; notes waiting: `area-session-daemon-domain`, `area-switch-ease-ruling-4ae4b2`; notes gone: none, because E2 and E3 touch different packages (hub daemons versus the area config verb), so each is a group of one, and neither is due, so both wait for a later line. F1 is skipped: the operator defers it until Python lands.
-- 12-06 11:56 board-write by operator: changed T3 python-gate-plans: depends_on; removed T1 go-kind-literal-reach
-- 12-06 11:39 board-write by operator: changed R1 codex-web-hook-probe: depends_on; removed T10 area-web-hook-log
-- 12-06 11:29 board-write by operator: changed T11 area-contract-show: depends_on; removed T6 area-session-fol-ruling-36c58f
-- 12-06 11:04 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `area-relay-daemo-ruling-737bd2`; notes waiting: `area-session-daemon-domain`; notes gone: none, because E4 records an arbiter ruling that accepts a gap and needs no code, so I set triage_skip on it. E2 is a single note that is not due, so it waits for a later line.
-- 12-06 11:03 board-write by operator: changed T17 python-red-first: depends_on; changed T1 go-kind-literal-reach: depends_on; removed T14 language-literal-sweep
-- 12-06 10:26 board-write by operator: changed T10 area-web-hook-log: depends_on; changed T11 area-contract-show: depends_on; changed T2 area-switch-ease: depends_on; changed T6 area-session-fol-ruling-36c58f: depends_on; removed T5 area-session-folders
-- 12-06 10:08 board-write by operator: changed T12 heddle-md-entry-once: depends_on; removed T7 heddle-shipped-tighten
-- 12-06 10:04 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `area-session-daemon-domain`, `stale-5h-reading-ruling-8d2b15`; notes gone: none, because Each note is alone in its group (E2 touches session and daemon start-up, E3 the account fallback cap) and neither is marked due, so both wait for a later line; no write was made.
-- 12-06 09:54 board-write by operator: removed T3 stale-5h-reading-caps-account; removed T4 cancelled-pair-holds-run-place
-- 12-06 09:29 board-write by operator: changed T8 area-relay-daemon-start: depends_on; changed T16 orch-role-cut-further: depends_on; removed T7 orch-restart-reread-owed
-- 12-06 09:15 settle by ly:triage: the triage agent settled its line: tasks made: `area-session-fol-ruling-36c58f` (`area-session-fol-ruling-36c58f`, `area-session-fol-ruling-e6dba8`, `area-session-fol-ruling-0648bf`); notes skipped: none; notes waiting: `area-session-daemon-domain`; notes gone: none, because The three area-session-folders rulings (E1, E3, E4) are doc changes in one area, so I merged them into one draft darn task, profile solid. E2 is a design idea of its own, alone in its group and not due, so it waits for a later line.
-- 12-06 09:07 board-write by operator: changed T18 python-farm-toolchain: depends_on; removed T4 farm-dotnet-shm-skip
-- 12-06 09:04 settle by ly:triage: the triage agent settled its line: tasks made: `go-kind-literal-reach` (`go-kind-literal-reach`, `language-literal-ruling-939346`); notes skipped: none; notes waiting: `area-session-daemon-domain`; notes gone: none, because E1 and E3 are one group (E3 is the ruling that deferred E1's work), so I merged them into draft darn task go-kind-literal-reach, profile solid, kept in project python. E2 is a group of one, new and not due, so it waits for a later line.
-- 12-05 21:10 board-write by operator: changed T5 area-session-folders: depends_on; changed T4 farm-dotnet-shm-skip: depends_on; changed T7 orch-restart-reread-owed: depends_on; changed T9 raddle-review-seat: depends_on; changed T14 language-literal-sweep: depends_on; changed T13 gate-pass-reuse: depends_on; changed T16 orch-role-cut-further: depends_on; changed T2 area-switch-ease: depends_on; changed T1 areafile-dead-code: depends_on; removed T6 rename-jacquard-to-arras
-- 12-05 20:34 board-write by operator: changed T5 area-session-folders: depends_on; changed T11 area-contract-show: depends_on; changed T6 rename-jacquard-to-arras: depends_on; changed T2 area-switch-ease: depends_on; removed T12 area-enabled-switch
-- 12-05 20:31 board-write by operator: changed T18 python-farm-toolchain: depends_on; changed T6 rename-jacquard-to-arras: depends_on; changed T4 farm-dotnet-shm-skip: depends_on; changed T13 gate-pass-reuse: depends_on; removed T15 farm-ssh-without-root
-- 12-05 20:24 board-write by operator: changed T6 rename-jacquard-to-arras: depends_on; changed T7 orch-restart-reread-owed: depends_on; changed T16 orch-role-cut-further: depends_on; removed T1 orch-role-render-active; removed T3 readme-shows-parked
-- 12-05 20:09 board-write by operator: changed T21 python-plan-glyphs: depends_on; changed T6 rename-jacquard-to-arras: depends_on; changed E2 raddle-review-seat: depends_on; removed T9 arras-remove
-- 12-05 20:07 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `raddle-review-seat`, `gate-pass-reuse`; notes gone: none, because raddle-review-seat (loom raddle recipe) and gate-pass-reuse (gate) fall in different groups of one note each, and neither is marked due, so both wait for a later line and no board write was made.
-- 12-05 20:07 board-write by operator: changed T17 python-red-first: depends_on; changed T6 rename-jacquard-to-arras: depends_on; changed T14 language-literal-sweep: depends_on; removed T13 csharp-seeds-by-plan-kind
+- 12-07 20:42 board-write by operator: changed T2 gate-budget-host-load: depends_on; removed T1 test-dash-core-dumps
+- 12-07 20:28 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 20:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
+- 12-07 20:14 board-write by operator: changed T1 test-dash-core-dumps: depends_on; changed T2 gate-budget-host-load: depends_on; removed T17 quarry-typescript-alphabet
+- 12-07 20:04 board-write by operator: removed T4 nudge-reply-read-followup-5daf36; removed T3 claude-statusline-cost
+- 12-07 19:47 board-write by operator: changed T17 quarry-typescript-alphabet: depends_on; changed T1 test-dash-core-dumps: depends_on; changed T2 gate-budget-host-load: depends_on; removed T16 typescript-red-first-docs
+- 12-07 19:27 settle by ly:triage: the triage agent settled its line: tasks made: `claude-statusline-cost` (`claude-statusline-cost`, `reed-status-bar-followup-1469d0`); notes skipped: `reed-status-bar-followup-458f2e`, `farm-uv-go-tiers-followup-1e9e5f`; notes waiting: `nudge-reply-read-followup-5daf36`, `burler-fix-gate-halt-reason`, `shellguard-interpreter-edit`; notes gone: none, because E2 and E4 ask for the same change to the Claude Code status line command, so I merged them into one draft darn task with profile solid. E5 and E6 need the operator's own hands on the hub, so they are skipped. E1, B2 and B1 each stand alone in their package and none is due, so they wait for a later line.
+- 12-07 19:26 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
+- 12-07 19:25 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 19:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
+- 12-07 19:23 board-write by operator: changed T1 test-dash-core-dumps: depends_on; changed T2 gate-budget-host-load: depends_on; removed T4 farm-uv-go-tiers
+- 12-07 19:18 board-write by operator: changed R3 reed-bar-load-after: depends_on; removed T5 reed-status-bar-cost
+- 12-07 19:04 board-write by operator: changed T16 typescript-red-first-docs: depends_on; changed T17 quarry-typescript-alphabet: depends_on; changed T1 test-dash-core-dumps: depends_on; changed T2 gate-budget-host-load: depends_on; removed T15 npm-lock-dependency-kind
+- 12-07 18:48 settle by ly:AUTONOMY: dropped ly:orch's reply #6745, because its forward has no entry in the relay record
+- 12-07 18:42 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 18:39 board-write by operator: changed T1 test-dash-core-dumps: depends_on; changed T4 farm-uv-go-tiers: depends_on; changed T2 gate-budget-host-load: depends_on; removed T12 farm-pair-venv-warning
+- 12-07 18:37 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `reed-bar-load-after`; notes waiting: none; notes gone: none, because R3 reed-bar-load-after is a live load measurement on Neve, not a code change, and it waits on reed-status-bar-cost landing, the operator installing that lym and a load of about eight runs, so it got a triage_skip instead of a task.
+- 12-07 18:29 board-write by operator: changed T1 test-dash-core-dumps: depends_on; changed T2 gate-budget-host-load: depends_on; removed T8 redfirst-dotnet-clr-crash
+- 12-07 18:27 settle by ly:triage: the triage agent settled its line: tasks made: `gate-budget-host-load` (`redfirst-dotnet-followup-6eba2d`, `gate-budget-host-load`, `farm-gate-capability-skips`); notes skipped: none; notes waiting: `nudge-reply-read-followup-5daf36`, `burler-fix-gate-halt-reason`; notes gone: none, because B1, B3 and E2 all change lym gate test in internal/gatecli, so I merged them into one draft darn task, solid, kept as B1's slug (now T2). E1 (dobby) and B2 (shed/burler) each stand alone in their package and are not due, so they wait for a later line. The merged task records issues 421 and 423 only; B3's issue 420 was not carried over, though the board says a merge carries it, so the orch may want to add it.
+- 12-07 18:26 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
+- 12-07 18:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
+- 12-07 18:08 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 18:08 settle by ly:AUTONOMY: dropped ly:npm-lock-dependency-kind:darn's reply #6731, because its forward has no entry in the relay record
+- 12-07 18:06 board-write by operator: changed T15 npm-lock-dependency-kind: depends_on; changed T16 typescript-red-first-docs: depends_on; changed T17 quarry-typescript-alphabet: depends_on; changed T1 test-dash-core-dumps: depends_on; removed T14 typescript-scope-row
+- 12-07 17:51 board-write by operator: changed T13 autonomy-mail-noise: depends_on; changed T1 test-dash-core-dumps: depends_on; removed T3 pyt-septim-farm-trial; removed T7 nudge-reply-read-by-lym
+- 12-07 17:40 board-write by operator: changed R2 area-trial-lyt: depends_on; changed T11 area-claude-state-home: depends_on; removed T2 area-shell-bashrc
+- 12-07 17:26 settle by ly:triage: the triage agent settled its line: tasks made: `test-dash-core-dumps` (`test-dash-core-dumps`, `gate-report-test-counts`); notes skipped: `area-to-tenter`; notes waiting: `nudge-reply-read-followup-5daf36`; notes gone: none, because The two gate notes became one draft darn task, profile solid; area-to-tenter waits on tenter outside this hub, so it got triage_skip; nudge-reply-read-followup-5daf36 is a lone new dobby note and waits for a later line.
+- 12-07 17:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
+- 12-07 17:11 board-write by operator: removed T1 reed-typing-lag; removed T6 raddle-parent-approval
+- 12-07 16:53 board-write by operator: changed T12 farm-pair-venv-warning: depends_on; removed T4 farm-pair-per-host
+- 12-07 16:25 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 16:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
+- 12-07 16:23 board-write by operator: changed T15 npm-lock-dependency-kind: depends_on; removed T5 import-closure-n-followup-2745ef
+- 12-07 16:16 board-write by operator: changed R1 codex-web-hook-probe: depends_on; changed R2 area-trial-lyt: depends_on; removed T9 area-claude-login-print
+- 12-07 15:46 board-write by operator: changed T14 typescript-scope-row: depends_on; changed T15 npm-lock-dependency-kind: depends_on; changed T16 typescript-red-first-docs: depends_on; changed T17 quarry-typescript-alphabet: depends_on; removed T13 import-closure-node-dist
+- 12-07 15:30 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 14:00 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
+- 12-07 13:55 board-write by operator: changed T13 import-closure-node-dist: depends_on; changed T14 typescript-scope-row: depends_on; changed T15 npm-lock-dependency-kind: depends_on; changed T16 typescript-red-first-docs: depends_on; changed T17 quarry-typescript-alphabet: depends_on; removed T1 counter-kind-registry
+- 12-07 13:28 board-write by operator: changed T13 import-closure-node-dist: depends_on; changed T14 typescript-scope-row: depends_on; changed T15 npm-lock-dependency-kind: depends_on; changed T17 quarry-typescript-alphabet: depends_on; removed T6 glyph-alphabet-neutral
+- 12-07 13:12 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 13:01 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `farm-pair-per-host`, `nudge-reply-read-by-lym`, `agent-rc-on`, `gate-wait-session-limit`, `gate-poll-tree-change-restart`; notes gone: none, because Each note touches a package no other listed note touches (farm pairing, dobby nudge, orch rc-on, shed session limit, gate test polling), so every group holds one note, and none is marked due, so every note waits for a later line.
+- 12-07 13:00 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
+- 12-07 12:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
+- 12-07 12:58 board-write by operator: changed T2 area-shell-bashrc: depends_on; changed T16 typescript-red-first-docs: depends_on; removed T10 area-outside-needs-survey; removed T11 trial-profile-sonnet-driver
+- 12-07 12:48 board-write by operator: changed T16 typescript-red-first-docs: depends_on; removed T7 autonomy-draft-release-orch
+- 12-07 12:18 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 12:09 board-write by operator: changed T3 pyt-septim-farm-trial: depends_on; created P4 typescript (project); created T1 counter-kind-registry (task); created T6 glyph-alphabet-neutral (task); created T13 import-closure-node-dist (task); created T14 typescript-scope-row (task); created T15 npm-lock-dependency-kind (task); created T16 typescript-red-first-docs (task); created T17 quarry-typescript-alphabet (task)
+- 12-07 12:00 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `python-rename-to-followup-f1b2d0`; notes waiting: `farm-pair-per-host`, `nudge-reply-read-by-lym`; notes gone: none, because The three notes touch different packages (farm, config, dobby) and none is due, so no group forms; E1 is skipped because its work is a hub-wide config write from the prime that no run can make.
+- 12-07 11:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
+- 12-07 11:47 settle by ly:AUTONOMY: dropped ly:area-outside-needs-survey:darn's reply #6569, because its forward has no entry in the relay record
+- 12-07 11:43 board-write by operator: changed T5 codex-web-hook-probe: depends_on; changed T2 area-shell-bashrc: depends_on; changed T9 area-claude-login-print: depends_on; removed T6 autonomy-answerer
+- 12-07 11:18 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 11:15 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 10:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
+- 12-07 10:40 board-write by operator: changed T12 sync-never-stops: depends_on; removed T4 paused-run-commits-unpushed
+- 12-07 10:32 settle by ly:triage: the triage agent settled its line: tasks made: `codex-web-hook-probe` (`codex-web-hook-probe`); notes skipped: `area-trial-lyt`; notes waiting: none; notes gone: none, because R1 codex-web-hook-probe was due and alone in its codex/claude group, so it became one light darn task. R2 area-trial-lyt is an orch-driven, step-by-step trial on lyt that needs the operator, so it got triage_skip.
+- 12-07 10:31 board-write by operator: changed T6 autonomy-answerer: depends_on; changed T13 bundled-fixes-project-key: depends_on; removed T5 autonomy-executors
+- 12-07 10:13 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 10:00 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `farm-pair-per-host`; notes gone: `python-rename-tool-runnable`, because python-rename-tool-runnable is already a draft task (T1), so it is no longer a note and is gone from this line. farm-pair-per-host is alone in its farm/gate group and not due, so it waits for a later line.
+- 12-07 09:59 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
+- 12-07 09:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
+- 12-07 09:52 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 09:49 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 09:29 board-write by operator: changed T8 farm-dotnet-clr-crash: depends_on; removed T3 gatecli-speed-rest
+- 12-07 09:16 board-write by ly:orch: changed F1 typescript-support: depends_on; removed R4 pyt-tapestry-trial
+- 12-07 08:59 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `farm-pair-per-host`, `loomcli-tier1-sp-followup-4f9a06`, `weft-anchor-verb-dirs`; notes gone: none, because Each note falls in its own group (farm pairing; loomcli tier1 re-measure in the test-speed project; weft-anchor verb directories in the loom verbs and stencil prompts), and none is due, so each waits for a later line; no writes made.
+- 12-07 08:59 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
+- 12-07 08:58 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
+- 12-07 08:48 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 08:44 board-write by operator: changed F1 typescript-support: depends_on; changed R4 pyt-tapestry-trial: depends_on; removed T4 py-module-scope-as-path
+- 12-07 08:26 board-write by operator: changed F1 typescript-support: depends_on; changed T4 py-module-scope-as-path: depends_on; removed T2 py-planglyph-methods
+- 12-07 08:17 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 08:00 board-write by operator: changed F1 typescript-support: depends_on; changed T4 py-module-scope-as-path: depends_on; changed T2 py-planglyph-methods: depends_on; removed T3 ts-remeasure; removed T1 python-glyph-chain-test
+- 12-07 07:59 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `farm-dotnet-clr-crash`, `farm-pair-per-host`; notes gone: none, because The two notes touch different packages: the CLR crash lies in the farm's .NET toolchain handling (internal/farmserve), the per-host pairing in `lym gate farm pair` and its setup script (internal/gatecli, docs/gate-farm.md). Each forms a group of one and neither is due, so both wait for a later line and no write was made.
+- 12-07 07:58 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
+- 12-07 07:31 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 07:24 settle by ly:AUTONOMY: dropped ly:ts-remeasure:darn's reply #6410, because its forward has no entry in the relay record
+- 12-07 07:24 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 07:22 board-write by operator: changed T3 ts-remeasure: depends_on; removed T1 ts-gatecli-farm
+- 12-07 06:59 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 06:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 

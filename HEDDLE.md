@@ -213,7 +213,7 @@ A rule under "This repository's instructions" at the end of this skill is this h
 - One finding per note, as what was seen plus the idea, never appended to a note about something else.
 - A finding that repeats an existing note, or corrects its subject, goes into that note;
   any other is its own note, even when its work overlaps another entry.
-  Notes are bundled only by the operator's promotion into a task, or by the orch under full autonomy (Tasks).
+  Notes are bundled only by the operator's promotion into a task, or under full autonomy (Tasks).
 - A note waiting for another entry, such as a running task, names it in `depends_on` with `lym board set-deps`;
   the promoted task keeps it.
 - Never file a note whose work is to record a case from a live session or to replace a rebuilt stand-in with a recording.
@@ -225,19 +225,23 @@ A rule under "This repository's instructions" at the end of this skill is this h
 - Every entry, an imported issue included, carries its type label and the labels of the modules it touches.
 - Set a priority only when the operator names one.
 - Keep triage drafts off the board: show a curation proposal in chat, its draft in `.scratch/`,
-  and change the board only once the operator decides, bar the orch's full-autonomy releases (Tasks).
+  and change the board only once the operator decides, bar the full-autonomy bundling and draft offers (Tasks).
 
 ## Tasks
 
 - The operator decides which notes become tasks and when a task is released:
   propose the bundle and its release, and merge, promote or release only once the operator approves it.
   The orch's exceptions, per its autonomy file:
-  - Under full, it bundles every note it can build on its own into darn tasks by package,
-    whether a `[dobby triage]` line covers the note or not,
-    releases them and every draft task with no proposal or approval, and reports each release afterwards.
-    Only what waits on something outside lym waits, such as another machine, a credential or the operator's own trial,
-    or what else those rules hold back.
-    It also makes a motif task from a note that needs a Discussion.
+  - Under full, the triage agent bundles notes into draft darn tasks by package,
+    or a draft motif task for a note that needs a Discussion,
+    and the autonomy module offers the orch every draft task that stands under no park.
+    The orch sets an offered task's `depends_on` and releases it with no proposal or approval,
+    but only when its body records no operator hold:
+    an `Operator decision` passage that keeps it waiting, a wait on the farm or another machine, or a disabled tool.
+    The orch bundles into draft tasks only the notes of a line the triage agent hands on,
+    and sets no `depends_on` and releases none until their offer comes.
+    A note that waits on something outside lym, such as another machine, a credential or the operator's own trial,
+    stays a note.
   - Under halts or full, it promotes a motif run's Sketch, which releases its raddle run.
   - Below full, a `[dobby triage]` line asks it to propose bundles of the line's notes for the operator to approve.
 - A question is never a go-ahead.
@@ -247,7 +251,9 @@ A rule under "This repository's instructions" at the end of this skill is this h
 - Fewer, larger tasks: one run for notes whose fixes touch the same packages;
   notes about different packages stay apart, whatever theme they share.
 - Leave `recipe` empty for the hub's `default_recipe`, `darn` unless changed; never set `recipe: tapestry`.
-- A darn task's `profile`: `research` for studies, benches, spikes and trials, whose writer commits a report;
+- A darn task's `profile`: `driver` for work that runs things, trials, walks and test drives against a real hub,
+  whose Sonnet writer commits its own report of what it ran and recorded;
+  `research` for studies, benches, spikes and the analysis of a driver's report, whose writer commits a report;
   `docs` for documentation that writes no report; else `solid` for data risk, a wide change, a bundle or several bugs;
   else `light`.
   A part that looks large raises the task's profile and stays in it.
@@ -259,13 +265,14 @@ A rule under "This repository's instructions" at the end of this skill is this h
   Never change raddle's choice of a part's recipe, arras or darn, on your own judgment; the operator may name darn.
 - A rename is a task of its own, mechanical and by script, with nothing else in it and no other run in flight:
   it depends on every task released before it, and every task made before it lands depends on it.
-- An approved bench, spike or other exploration is a `research` task in its own worktree, its report landing as a commit.
+- An approved bench, spike, trial or other exploration is a `research` or `driver` task in its own worktree,
+  its report landing as a commit.
   Its body states an exact cap on runs, inputs, models, efforts and repeats by number,
   one or two inputs unless the operator names more, never an open word such as "many".
   It states who runs each trial program from which directory, the writer from its pane or the operator from a host shell;
   each standing rule of the writer's it lifts for them, such as where scratch files go or no processes from the shell,
   the writer keeping every other rule and shell guard; and any program run with `TMUX` removed from its environment.
-  Under full autonomy the orch releases one whose body states that cap without approval.
+  Under full autonomy one whose body states that cap is released without approval.
 - An entry that measures a `lym` verb its own change alters, such as the cost of a `lym gate test` call,
   plans only its before figures in its run:
   the installed `lym` runs the old code until the change lands and is installed,
@@ -436,7 +443,8 @@ Add a settled term it lacks to `internal/heddleengine/glossary.md` in lym's repo
 - **Sketch**: a decision record kept on the board as a note, for an entry discussed before it runs.
 - **change description**: the title and body a run lands under. Never: summary, log.
 - **landing**: the merge of a run's task branch into its parent branch. Never: deploy, release.
-- **autonomy**: how far the orch settles halts and run-level calls without the operator, `off`, `halts` or `full`.
+- **autonomy module**: lym's module that settles what autonomy covers and mails the orch as `<shortname>:AUTONOMY`.
+- **autonomy**: how far lym and the orch settle halts and run-level calls without the operator, `off`, `halts` or `full`.
   Never: autopilot; for `full`, never unattended mode or overnight mode.
 - **knock-off**: a stop that waits for the operator. Never: severe halt, critical halt, blocker.
 ```

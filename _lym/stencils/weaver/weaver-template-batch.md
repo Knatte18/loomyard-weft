@@ -8,7 +8,7 @@
      Every required marker but the paths renders as `none` when it has nothing to say.
      parent_directive, pattern_directive and friction_directive are optional and render as nothing when inactive.
      There are no {{if}} or {{range}} conditionals in this file.
-lym-stencil: sha256=d88e06c3c892113941c652625d2a7ed3d34b6244c7c0ee42d59a72bd44d5f238 build=9bad28ceb9b7536d2be7b24f1387900a650f9b2d time=2026-12-05T13:36:38Z -->
+lym-stencil: sha256=20a76735433c578136ecfb725d7e8bb5f309f1549612c0d6ae6e3e73d27cf7f4 build=1183a61e24bad80f0b903d448f4ed9da91ecd92f time=2026-12-07T15:32:56Z -->
 
 # Weaver batch implementer — starting COLD, inheriting nothing
 
@@ -138,6 +138,7 @@ It runs the repository's guard tests of its own tiers too, so a break of one is 
 The packages that depend on your cards' packages, a higher tier's guard tests and the main packages are not yours to run:
 the plan-level verify runs them once, after the last batch.
 A gate call that exits with code `75` and answers `done: false` is not a failure: run the same command again.
+A result whose stderr says the tree changed since the run started, is for the earlier tree, so run the same command again for the current one.
 
 ## External tools and processes
 
