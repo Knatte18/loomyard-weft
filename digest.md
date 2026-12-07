@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T16:53:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T16:54:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-pair-per-host
+
+- 12-07 16:54 landing by ly:DOBBY: farm-pair-per-host: landed as 867a6a1da07b
+- 12-07 15:37 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:37 board-write by ly:orch: changed T4 farm-pair-per-host: released, status draft → none
+- 12-07 15:37 board-write by ly:orch: changed T4 farm-pair-per-host: profile none → light
+- 12-07 15:37 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:37 board-write by ly:orch: changed T4 farm-pair-per-host: handle E2 → T4, kind note → task, status none → draft
+- 12-07 07:41 board-write by ly:orch: created E2 farm-pair-per-host (note)
 
 ## typescript-scope-row
 
@@ -209,15 +219,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 13:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-07 13:33 board-write by ly:orch: changed T6 gate-wait-session-limit: profile none → solid
 - 12-07 13:33 board-write by ly:orch: changed T6 gate-wait-session-limit: handle B2 → T6, kind note → task, status none → draft
-
-## farm-pair-per-host
-
-- 12-07 15:37 run-start by ly:DOBBY: started the run's first pass
-- 12-07 15:37 board-write by ly:orch: changed T4 farm-pair-per-host: released, status draft → none
-- 12-07 15:37 board-write by ly:orch: changed T4 farm-pair-per-host: profile none → light
-- 12-07 15:37 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-07 15:37 board-write by ly:orch: changed T4 farm-pair-per-host: handle E2 → T4, kind note → task, status none → draft
-- 12-07 07:41 board-write by ly:orch: created E2 farm-pair-per-host (note)
 
 ## gate-poll-tree-change-restart
 
