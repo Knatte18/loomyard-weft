@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T18:27:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T18:27:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gate-budget-host-load
@@ -758,6 +758,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-07 18:27 settle by ly:triage: the triage agent settled its line: tasks made: `gate-budget-host-load` (`redfirst-dotnet-followup-6eba2d`, `gate-budget-host-load`, `farm-gate-capability-skips`); notes skipped: none; notes waiting: `nudge-reply-read-followup-5daf36`, `burler-fix-gate-halt-reason`; notes gone: none, because B1, B3 and E2 all change lym gate test in internal/gatecli, so I merged them into one draft darn task, solid, kept as B1's slug (now T2). E1 (dobby) and B2 (shed/burler) each stand alone in their package and are not due, so they wait for a later line. The merged task records issues 421 and 423 only; B3's issue 420 was not carried over, though the board says a merge carries it, so the orch may want to add it.
 - 12-07 18:26 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-07 18:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-07 18:08 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
