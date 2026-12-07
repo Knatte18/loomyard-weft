@@ -2600,3 +2600,4 @@
 {"time":"2026-12-07T09:24:44.516607005Z","id":"8f5753475e745933","machine":"neve","actor":"ly:orch","handle":"T4","slug":"paused-run-commits-unpushed","kind":"board-write","what":"created T4 paused-run-commits-unpushed (task)","why":""}
 {"time":"2026-12-07T09:24:46.813468682Z","id":"361b515c434266b7","machine":"neve","actor":"ly:orch","handle":"T4","slug":"paused-run-commits-unpushed","kind":"board-write","what":"changed T4 paused-run-commits-unpushed: released, status draft → none","why":""}
 {"time":"2026-12-07T09:29:33.486257745Z","id":"37f3685b0ab7b0f3","machine":"neve","actor":"ly:DOBBY","slug":"farm-dotnet-clr-crash","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-07T09:29:40.698561217Z","id":"669832614df62a5c","machine":"neve","actor":"operator","kind":"board-write","what":"changed T8 farm-dotnet-clr-crash: depends_on; removed T3 gatecli-speed-rest","why":""}
