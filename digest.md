@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-07T11:14:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T11 typescript-support
+## S1 typescript-support
 
+- 12-07 11:14 board-write by operator: changed S1 typescript-support: handle T11 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-07 11:14 board-write by operator: changed T11 typescript-support: discussed, record_body_sha256
 - 12-07 11:03 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-07 11:03 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
