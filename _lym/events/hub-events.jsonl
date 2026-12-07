@@ -2987,3 +2987,4 @@
 {"time":"2026-12-07T15:57:27.818310717Z","id":"c969865edef8c260","machine":"neve","actor":"ly:orch","handle":"T10","slug":"proc-cgroup-reads","kind":"board-write","what":"changed T10 proc-cgroup-reads: profile none → light","why":""}
 {"time":"2026-12-07T15:57:28.894589619Z","id":"f1e5df087cc82f90","machine":"neve","actor":"ly:orch","handle":"T10","slug":"proc-cgroup-reads","kind":"board-write","what":"changed T10 proc-cgroup-reads: released, status draft → none","why":""}
 {"time":"2026-12-07T15:57:30.290956448Z","id":"90a7662d8833cad9","machine":"neve","actor":"ly:orch","handle":"T11","slug":"area-claude-state-home","kind":"board-write","what":"changed T11 area-claude-state-home: profile none → light","why":""}
+{"time":"2026-12-07T15:57:31.430941271Z","id":"efc448f0093f8c57","machine":"neve","actor":"ly:orch","handle":"T11","slug":"area-claude-state-home","kind":"board-write","what":"changed T11 area-claude-state-home: released, status draft → none","why":""}
