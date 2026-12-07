@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-07 19:03 UTC; every age below is as of then.
+Rendered 2026-12-07 19:04 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -48,5 +48,5 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | E2 |  | **Claude Code's status line starts a lym process on every refresh** | [`claude-statusline-cost`](design-claude-statusline-cost.md) |  | 27m<br>27m |  |
 | E3 |  | **Take the area kernel out of lym and call tenter** | [`area-to-tenter`](design-area-to-tenter.md) |  | 1h<br>1h | reed |
-| E4 |  | **Cut the per-refresh cost of Claude Code's status line** | [`reed-status-bar-followup-1469d0`](design-reed-status-bar-followup-1469d0.md) |  | 2m<br>2m | claude, reed |
-| E5 |  | **Measure hub load before and after the pushed reed status bars** | [`reed-status-bar-followup-458f2e`](design-reed-status-bar-followup-458f2e.md) |  | 2m<br>2m | reed |
+| E4 |  | **Cut the per-refresh cost of Claude Code's status line** | [`reed-status-bar-followup-1469d0`](design-reed-status-bar-followup-1469d0.md) |  | 3m<br>3m | claude, reed |
+| E5 |  | **Measure hub load before and after the pushed reed status bars** | [`reed-status-bar-followup-458f2e`](design-reed-status-bar-followup-458f2e.md) |  | 3m<br>3m | reed |
