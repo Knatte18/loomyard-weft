@@ -1,0 +1,16 @@
+{
+  "slug": "py-planglyph-methods",
+  "handle": "T2",
+  "title": "Per-language behaviour in planglyph, no C#-else-Go branches",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "140f1dfc1ac1b90d23ff919768aeef49a136c9f2",
+  "landing_time": "2026-12-07T08:26:20Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
