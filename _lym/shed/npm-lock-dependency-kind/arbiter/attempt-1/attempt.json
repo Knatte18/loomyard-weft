@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-07T19:55:41.822629202+01:00",
+  "deadline": "2026-12-07T20:25:41.822629202+01:00",
+  "strand_guid": "95416e7181084929a83401709f961418",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/npm-lock-dependency-kind/_lym/shed/npm-lock-dependency-kind/drive-reports/drive-envelope-20261207-195541-1a4f.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/npm-lock-dependency-kind/_lym/shed/npm-lock-dependency-kind/drive-reports/drive-report-20261207-195541-303e.md",
+  "snapshot": {
+    "head": "cbf5e854ea710151ee0f1458e1afe0aced3764e8",
+    "branch": "npm-lock-dependency-kind",
+    "dirty": {}
+  }
+}

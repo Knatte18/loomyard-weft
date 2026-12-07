@@ -1,0 +1,18 @@
+verdict: resume
+reason: |-
+  Round 1 escalated with cause decision. Its one decision finding is F2. The scope is closed, and rulings are open at full.
+  F1, the round's one BLOCKING finding, is fixed in f2fc57ce6: sources.txt, the vitest-workspace fixture project and a tier1 TestNPMLockContract against real npm. The verifier closed it, and the ledger shows it resolved.
+  The escalation's frontmatter reads live_red false and unreadable false.
+  The LOW and NIT findings F3 to F7 are fixed in 3a0b718a7 through cbf5e854e.
+  F2 asks whether the tier0 test may pin vitest 5.1.2's @rolldown/binding-* and lightningcss-* platform packages in place of D13's named esbuild and rollup entries.
+  The recording holds no esbuild or rollup entry because current vitest no longer reaches them.
+  The test pins the farm platform's linux x64 and arm64 binding packages and excludes the foreign-platform ones, which is the selection rule D13's criterion asks for. D14's Bound names esbuild and rollup only as examples of binaries that ship as platform packages.
+  Re-recording against an older vitest would only swap package names, so the ruling reads the criterion as covering any platform-binary packages, which keeps the task inside its goal.
+  The ruling leaves no fixer work, no BLOCKING finding is open and the gate is green, so the round is accepted.
+verbs:
+  - |-
+    lym loom circling accept npm-lock-dependency-kind --why "Arbiter ruling F2: accept the substitution of vitest 5.1.2's @rolldown/binding-* and lightningcss-* platform packages for D13's named esbuild and rollup entries; they test the same farm-platform selection rule, so the criterion's intent holds. F1, the round's one BLOCKING finding, is fixed in f2fc57ce6 and closed by the verifier; F3-F7 are fixed in 3a0b718a7..cbf5e854e. No fixer work remains."
+rulings:
+  - finding: F2
+    call: |-
+      Accept the substitution: D13's tier0 criterion is met by the recording's farm-platform @rolldown/binding-linux-* and lightningcss-linux-* entries, which vitest 5.1.2 reaches in place of esbuild and rollup and which test the same selection rule; no re-recording.
