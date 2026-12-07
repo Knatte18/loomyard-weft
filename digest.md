@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:57:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:57:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 import-closure-n-followup-2745ef
+
+- 12-07 15:57 board-write by ly:orch: changed T5 import-closure-n-followup-2745ef: profile none → light
+- 12-07 15:57 board-write by ly:orch: changed T5 import-closure-n-followup-2745ef: handle E1 → T5, kind note → task, status none → draft
+- 12-07 15:40 board-write by operator: created E1 import-closure-n-followup-2745ef (note)
 
 ## autonomy
 
@@ -31,11 +37,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 15:57 board-write by ly:orch: changed T7 nudge-reply-read-by-lym: handle E3 → T7, kind note → task, status none → draft
 - 12-07 11:25 board-write by ly:orch: created E3 nudge-reply-read-by-lym (note)
-
-## T5 import-closure-n-followup-2745ef
-
-- 12-07 15:57 board-write by ly:orch: changed T5 import-closure-n-followup-2745ef: handle E1 → T5, kind note → task, status none → draft
-- 12-07 15:40 board-write by operator: created E1 import-closure-n-followup-2745ef (note)
 
 ## pyt-septim-farm-trial
 
