@@ -1,0 +1,1865 @@
+diff --git a/docs/languages.md b/docs/languages.md
+index 3ca0c86e8..631008e8c 100644
+--- a/docs/languages.md
++++ b/docs/languages.md
+@@ -111,7 +111,7 @@ bar the scope kinds' packages, the test kits and lym's own Go tooling that runs
+ | red-first | `none` leaves the tests unjudged; `go-overlay` runs them under an overlay of the base's production files; `dotnet-checkout` runs them in a checkout of the base; `python-checkout` runs them by node id in a checkout of the base, with the worktree's `.venv` linked in, and judges each tier run from its JUnit file | `redFirstKinds` in `internal/gatecli/redfirst.go` |
+ | gate extras | `none` adds no step; `go` adds the guard step, the `//lym:only` markers, the comment lint of the row's source files, the carry-over of a green package entry and the tmux tier's prebuild | `goExtrasByKind` in `internal/gateslot/language.go` |
+ | build cache | `none` keeps no cache; `go` trims the go command's build cache | `trims` in `internal/buildcache/buildcache.go` |
+-| farm toolchain | `go-env` reads the toolchain `go env` names and keeps its build cache on the farm; `dotnet-sdk` reads the SDK `dotnet --version` names, sends that one SDK of the distribution and sets `DOTNET_ROOT` from the program a run uses; `uv-python` reads the uv-managed CPython install the interpreter `uv python find` prints resolves into, and sends it with this machine's `uv` in its `bin` | `hubToolchains` in `internal/farmlisten/language.go`; `serverToolchains` in `internal/farmserve/language.go` |
++| farm toolchain | `go-env` reads the toolchain `go env` names and keeps its build cache on the farm; `dotnet-sdk` reads the SDK `dotnet --version` names, sends that one SDK of the distribution and sets `DOTNET_ROOT` from the program a run uses; `uv-python` reads the uv-managed CPython install the interpreter `uv python find` prints resolves into, and sends it with this machine's `uv` in its `bin`; `node-dist` reads the official Node.js tarball two levels above the resolved `node`, keeps a system node, a version manager's shim or another layout local, and sends `node`, `npm`, `npx` and npm's package alone | `hubToolchains` in `internal/farmlisten/language.go`; `serverToolchains` in `internal/farmserve/language.go` |
+ | plan | `none` runs no check of its own and seeds a C# or Python `--card` scope from the files a card names by path; `go` runs the checks that read Go source or the Go toolchain, the method signature check among them; `csharp` rebinds a re-signed C# member to its minted glyph, and a re-sign draws a batch boundary; `python` runs no check of its own and seeds a `--card` scope from the Python files and modules a card names | `planKinds` in `internal/planparser/plankind.go` |
+ | formatter | `none` ships no formatter, so `lym loom fmt` refuses the file; `go-format` rewrites a Go file to its go/format form | `formatters` in `internal/loomcli/fmtverb.go` |
+ | farm dependencies | `none` names none; `go-sum` sends the module versions of the go.sum into the farm's module cache; `nuget-lock` sends the NuGet packages of the lock and assets files into the farm's global packages folder; `uv-lock` sends the wheels that fit the farm of the registry packages an install from the worktree's `uv.lock` reaches, fetched from the lock's URLs, into the farm's flat wheel directory | `dependencyLayouts` in `internal/farmwire/dependency.go`; `hubDependencyKinds` in `internal/farmlisten/language.go`; `serverDependencyKinds` in `internal/farmserve/language.go` |
+diff --git a/docs/overview.md b/docs/overview.md
+index 7376798e4..40810205f 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -444,7 +444,8 @@ github.com/Knatte18/loomyard/
+ ├── internal/testcover/          the per-test coverage engine of `cmd/testtiming -redundancy`: runs each test of a package alone under a coverage binary and judges contained and removable tests
+ ├── internal/testreach/          the tests a diff adds or changes, found from the file contents of both sides; runs no git
+ ├── internal/dotnetimpact/       the `dotnet` scoper's derivation: the test projects and test classes a C# diff or a card's targets reach, by type-name closure over the source, or a fallback reason to run the tier whole
+-├── internal/pythonimpact/       the `python` scoper's derivation: the pytest test files a Python diff reaches, by import closure over the source with its own lexer, or a fallback reason to run the tier whole
++├── internal/importimpact/       the import closure every import-reading scope kind shares: a diff's or seeds' test files by the hub's row and a language's import reader, the drops of tool output and the whole fallbacks
++├── internal/pythonimpact/       the `python` scoper's import reader over `internal/importimpact`: the modules a Python file imports, read with its own lexer, and the pytest test functions a diff changes
+ ├── internal/runplan/            the run-plan state and batch machinery an implementer embeds and calls: plan fingerprint and file hashes, recorded partition, batch records, the batch report contract, dispatch re-resolution and plan-conflict record, post-batch checks, suspect-path checks, digest, card gates, report await and verify-failure record, told its paths and each refusal's way forward by the implementer
+ ├── internal/weaverengine/       Weaver, the cold-start implementer with model escalation
+ ├── internal/weavercli/          Weaver's cobra module, mounted on the root: `lym weaver reset`
+@@ -1207,7 +1208,7 @@ User-facing modules each get one `lym <module>` namespace:
+   Each `gate.scoper` value names a row of lym's language table in `internal/langtable`, which every choice that differs by the hub's language reads;
+   `docs/languages.md` says what a row holds and how a language is added.
+   The `dotnet` scoper narrows a C# hub's computed, `--base` and `--card` scopes to the test projects and classes that name a changed type, rendered into the tier's `{filter}` placeholder (`internal/dotnetimpact`),
+-  the `python` scoper narrows a computed, `--base` or `--card` scope to the pytest test files the diff's imports reach, a `--card` scope starting from the cards' Python files and modules (`internal/pythonimpact`),
++  the `python` scoper narrows a computed, `--base` or `--card` scope to the pytest test files the diff's imports reach, a `--card` scope starting from the cards' Python files and modules (`internal/pythonimpact` over `internal/importimpact`),
+   and a hub's `build` step runs once per call inside the slots of the first tier that sets `shared_build`, with its own summary line and run record,
+   and once per call on the farm, as the first command of the call's first such tier run sent there, whose built tree the farm keeps for the call's later runs.
+   `gate.inert_paths` makes a diff of files no test reads run no tier,
+diff --git a/docs/python-hub.md b/docs/python-hub.md
+index 96d242da5..cac171503 100644
+--- a/docs/python-hub.md
++++ b/docs/python-hub.md
+@@ -11,7 +11,7 @@ A project that must be built or installed to be imported, such as one with C ext
+ ## The python scoper
+ 
+ `gate.scoper: python` makes a computed, `--base` or `--card` scope the pytest test files a change can reach.
+-`internal/pythonimpact` derives them from Python source alone.
++`internal/pythonimpact` reads Python's imports, and `internal/importimpact` derives the test files from them, from Python source alone.
+ It runs no interpreter and reads no pytest configuration.
+ A test file is a `.py` file named `test_*.py` or `*_test.py`, pytest's default.
+ The derivation reads every `import` and `from ... import` statement of a file, wherever it stands,
+diff --git a/internal/farmlisten/doc.go b/internal/farmlisten/doc.go
+index 751cef3b8..c21dafd3e 100644
+--- a/internal/farmlisten/doc.go
++++ b/internal/farmlisten/doc.go
+@@ -27,9 +27,14 @@
+ // It is the install the interpreter `uv python find` prints resolves into.
+ // Its version is the interpreter's, `+uv` and uv's, so a change of either provisions again.
+ // An interpreter outside that directory, such as a system Python, is no toolchain a farm can be sent.
++// A node-dist toolchain is the official Node.js distribution two levels above the node program on PATH, resolved.
++// Its version is what `node --version` prints.
++// A root of /usr or /usr/local, a root not laid out as the official tarball, or a version manager's shim is none.
++// The read then names an official Node tarball, nvm or fnm as the way forward.
+ // When the farm's Hello lacks that toolchain, this machine's distribution of it follows as a tar stream.
+ // A .NET distribution travels with that one SDK of its sdk directory's SDKs.
+ // A CPython install travels with the uv on this machine's PATH in its bin directory.
++// A Node distribution travels with bin/node, bin/npm, bin/npx and npm's package alone.
+ // Every symbolic link in it is resolved, so a link's target content travels under the link's name.
+ // The farm's answer goes to the state record.
+ // A farm that failed to provision is held but given no lease, and its failure is the record's down reason.
+diff --git a/internal/farmlisten/export_test.go b/internal/farmlisten/export_test.go
+index 81ecec86a..8cf234c0a 100644
+--- a/internal/farmlisten/export_test.go
++++ b/internal/farmlisten/export_test.go
+@@ -1,6 +1,7 @@
+ // export_test.go exposes to the external tests the rules that send a farm a toolchain distribution.
+ // It also exposes the stream the farm is sent and the parser of the toolchain listing.
+ // It exposes the read of a uv-managed CPython and the read of a uv.lock for a farm target too.
++// It exposes the read of an official Node.js distribution's root too.
+ 
+ package farmlisten
+ 
+@@ -10,6 +11,7 @@ var (
+ 	DotnetRoot         = dotnetRoot
+ 	UVInstallOf        = uvInstallOf
+ 	UVPythonVersion    = uvPythonVersion
++	NodeDistRoot       = nodeDistRoot
+ )
+ 
+ // ReachedWheels returns the file names of the wheels that fit a target of each registry package an install reaches.
+diff --git a/internal/farmlisten/language.go b/internal/farmlisten/language.go
+index 27ef1187b..971c1ceb4 100644
+--- a/internal/farmlisten/language.go
++++ b/internal/farmlisten/language.go
+@@ -40,6 +40,7 @@ var hubToolchains = map[langtable.ToolchainKind]hubToolchain{
+ 	langtable.ToolchainGoEnv:     goEnvToolchain{},
+ 	langtable.ToolchainDotnetSDK: dotnetSDKToolchain{},
+ 	langtable.ToolchainUVPython:  uvPythonToolchain{},
++	langtable.ToolchainNodeDist:  nodeDistToolchain{},
+ }
+ 
+ // hubDependencies is what the hub reads and sends of one dependency kind.
+diff --git a/internal/farmlisten/node.go b/internal/farmlisten/node.go
+new file mode 100644
+index 000000000..5ccc59f96
+--- /dev/null
++++ b/internal/farmlisten/node.go
+@@ -0,0 +1,112 @@
++// node.go holds the hub's code for the node-dist toolchain kind: an official Node.js Linux distribution.
++// The kind reads it from the node program on PATH and sends it with node and npm alone.
++
++package farmlisten
++
++import (
++	"context"
++	"fmt"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++)
++
++// npmPackageDir is the slash path of npm's package in an official Node.js distribution.
++const npmPackageDir = "lib/node_modules/npm"
++
++// nodeDistLayout are the slash paths an official Node.js Linux tarball holds, which a node-dist root must hold.
++// Node's install script puts node in bin and npm's package under lib/node_modules,
++// and the binary target of Node's Makefile copies LICENSE to the top level.
++var nodeDistLayout = []string{"bin/node", npmPackageDir, "LICENSE"}
++
++// keptNodeDistEntries are the slash paths of a node-dist distribution that travel to a farm.
++// Everything below each travels too.
++// bin/npm and bin/npx link into npm's package, and travel resolved.
++var keptNodeDistEntries = []string{"bin/node", "bin/npm", "bin/npx", npmPackageDir}
++
++// systemNodeRoots are the roots where a system package installs node beside the machine's other programs.
++var systemNodeRoots = []string{"/usr", "/usr/local"}
++
++// nodeDistWayForward is the way forward when the node program on PATH is no node-dist toolchain.
++const nodeDistWayForward = "way forward: put on the PATH the hub's gate calls run with the bin directory of an official Node tarball " +
++	"from nodejs.org, or the node that nvm or fnm installs from one"
++
++// nodeDistToolchain is an official Node.js Linux distribution, laid out as nodejs.org's tarball.
++// Its farm block's first program is node's.
++type nodeDistToolchain struct{}
++
++// callerToolchain implements hubToolchain.
++// The version is what `node --version` prints, such as v20.11.1.
++// The root is the distribution two levels above the node program on PATH, resolved through its links.
++func (nodeDistToolchain) callerToolchain(ctx context.Context, language farmwire.Language, programs []string, dir string) (farmwire.Toolchain, string, error) {
++	found, err := exec.LookPath(programs[0])
++	if err != nil {
++		return farmwire.Toolchain{}, "", fmt.Errorf("farmlisten: find %s: %w; %s", programs[0], err, nodeDistWayForward)
++	}
++	resolved, err := filepath.EvalSymlinks(found)
++	if err != nil {
++		return farmwire.Toolchain{}, "", fmt.Errorf("farmlisten: resolve %s: %w", found, err)
++	}
++	root, err := nodeDistRoot(programs[0], resolved)
++	if err != nil {
++		return farmwire.Toolchain{}, "", err
++	}
++	version, err := runToolchain(ctx, dir, resolved, "--version")
++	if err != nil {
++		return farmwire.Toolchain{}, "", err
++	}
++	return farmwire.Toolchain{Language: language, Version: strings.TrimSpace(version)}, root, nil
++}
++
++// nodeDistRoot returns the root of the official Node.js distribution whose node program resolves to resolved.
++// program is node's name, and resolved the path the program on PATH resolves to through its links.
++// It returns an error, naming the way forward, for a root of /usr or /usr/local, where a system package installs node.
++// The name the program resolves to there does not matter, so a Debian system's nodejs gets this error too.
++// It does so too for a version manager's shim: a program elsewhere that resolves to another name.
++// It does so too for a root not laid out as the tarball, such as the directory of a shim script.
++// Bound: the layout does not prove node self-contained.
++// A build laid out alike whose node links libraries the farm lacks fails on the farm instead of staying local.
++func nodeDistRoot(program, resolved string) (string, error) {
++	root := filepath.Dir(filepath.Dir(resolved))
++	if slices.Contains(systemNodeRoots, root) {
++		return "", fmt.Errorf("farmlisten: %s lies in %s, where a system package installs node; %s", resolved, root, nodeDistWayForward)
++	}
++	if filepath.Base(resolved) != program {
++		return "", fmt.Errorf("farmlisten: %s resolves to %s, a version manager's shim rather than node itself; %s", program, resolved, nodeDistWayForward)
++	}
++	for _, entry := range nodeDistLayout {
++		if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(entry))); err != nil {
++			return "", fmt.Errorf("farmlisten: %s lacks %s, so it is not laid out as an official Node tarball, as a version manager's shim is not; %s",
++				root, entry, nodeDistWayForward)
++		}
++	}
++	return root, nil
++}
++
++// keepsDistributionEntry implements hubToolchain: node, npm and npx, npm's package, and the directories above them.
++func (nodeDistToolchain) keepsDistributionEntry(farmwire.Toolchain) func(string) bool {
++	return func(name string) bool {
++		return slices.ContainsFunc(keptNodeDistEntries, func(kept string) bool {
++			return name == kept || strings.HasPrefix(kept, name+"/") || strings.HasPrefix(name, kept+"/")
++		})
++	}
++}
++
++// carriedFiles implements hubToolchain: a Node distribution carries nothing from outside it.
++func (nodeDistToolchain) carriedFiles([]string) (map[string]string, error) {
++	return nil, nil
++}
++
++// dependencyProgram implements hubToolchain: the npm program on PATH.
++func (nodeDistToolchain) dependencyProgram(string) string {
++	return "npm"
++}
++
++// anchorWayForward implements hubToolchain.
++func (nodeDistToolchain) anchorWayForward() string {
++	return "put node from an official Node tarball, or one nvm or fnm installs, on the PATH the hub's gate calls run with"
++}
+diff --git a/internal/farmlisten/node_test.go b/internal/farmlisten/node_test.go
+new file mode 100644
+index 000000000..e0e2a6c55
+--- /dev/null
++++ b/internal/farmlisten/node_test.go
+@@ -0,0 +1,121 @@
++// node_test.go covers which node program's distribution a farm can be sent under the node-dist toolchain kind.
++// It also holds the node-dist fixtures the stream tests share.
++
++package farmlisten_test
++
++import (
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/farmlisten"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// nodeTable is a language table whose one row's farm block names the node-dist toolchain kind.
++const nodeTable = `
++languages:
++  - name: node
++    files:
++      source_extensions: [.js]
++      fixture_dirs: []
++      tool_paths: []
++      shell_guard_extensions: []
++      build_config:
++        base_names: []
++        extensions: []
++    gate:
++      scope: whole
++      own_as_diff: true
++      card_as_diff: false
++      test_unit: ""
++      red_first: none
++      red_first_shared_build: false
++      build_cache: none
++      extras: none
++    farm:
++      toolchain: node-dist
++      programs: [node, npm]
++      version_pattern: '^v[0-9]+\.[0-9]+\.[0-9]+$'
++      program_path: bin/node
++      run_settings: []
++      go_flags: []
++      prebuilds: false
++      system_packages: []
++      dependencies: none
++`
++
++// writeNodeDist lays out an official Node.js Linux tarball under root, its npm and npx links into npm's package included.
++// Without npm it leaves npm's package and the links out.
++func writeNodeDist(t *testing.T, root string, npm bool) {
++	t.Helper()
++	files := map[string]string{
++		"bin/node":                            "node binary",
++		"include/node/node.h":                 "header",
++		"share/doc/node/gdbinit":              "doc",
++		"lib/node_modules/corepack/dist/a.js": "corepack",
++		"LICENSE":                             "license",
++		"README.md":                           "readme",
++	}
++	if npm {
++		files["lib/node_modules/npm/bin/npm-cli.js"] = "npm cli"
++		files["lib/node_modules/npm/bin/npx-cli.js"] = "npx cli"
++		files["lib/node_modules/npm/package.json"] = "{}"
++	}
++	for rel, text := range files {
++		file := filepath.Join(root, filepath.FromSlash(rel))
++		mustDo(t, os.MkdirAll(filepath.Dir(file), 0o755))
++		mustDo(t, os.WriteFile(file, []byte(text), 0o755))
++	}
++	mustDo(t, os.Symlink("../lib/node_modules/corepack/dist/a.js", filepath.Join(root, "bin", "corepack")))
++	if npm {
++		mustDo(t, os.Symlink("../lib/node_modules/npm/bin/npm-cli.js", filepath.Join(root, "bin", "npm")))
++		mustDo(t, os.Symlink("../lib/node_modules/npm/bin/npx-cli.js", filepath.Join(root, "bin", "npx")))
++	}
++}
++
++func TestNodeDistRoot(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	dir, err := filepath.EvalSymlinks(t.TempDir())
++	mustDo(t, err)
++	official := filepath.Join(dir, "node-v20.11.1-linux-x64")
++	writeNodeDist(t, official, true)
++	noNpm := filepath.Join(dir, "node-without-npm")
++	writeNodeDist(t, noNpm, false)
++	shim := filepath.Join(dir, "volta", "bin", "volta-shim")
++	mustDo(t, os.MkdirAll(filepath.Dir(shim), 0o755))
++	mustDo(t, os.WriteFile(shim, []byte("shim"), 0o755))
++
++	tests := []struct {
++		name     string
++		resolved string
++		// wantRoot is the root returned for a node a farm can be sent; empty wants a refusal.
++		wantRoot string
++		// wantCause is a text the refusal holds.
++		wantCause string
++	}{
++		{"AnOfficialTarball", filepath.Join(official, "bin", "node"), official, ""},
++		{"ARootWithoutNpmsPackage", filepath.Join(noNpm, "bin", "node"), "", "lacks lib/node_modules/npm"},
++		{"ARootOfUsr", "/usr/bin/node", "", "where a system package installs node"},
++		{"ARootOfUsrLocal", "/usr/local/bin/node", "", "where a system package installs node"},
++		{"ADebianNodeReachedThroughItsAlternativesLink", "/usr/bin/nodejs", "", "where a system package installs node"},
++		{"AVersionManagersShim", shim, "", "a version manager's shim"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			root, err := farmlisten.NodeDistRoot("node", tt.resolved)
++			if tt.wantRoot != "" {
++				if err != nil || root != tt.wantRoot {
++					t.Errorf("NodeDistRoot(node, %q) = %q, %v; want %q", tt.resolved, root, err, tt.wantRoot)
++				}
++				return
++			}
++			if err == nil || !strings.Contains(err.Error(), tt.wantCause) || !strings.Contains(err.Error(), "official Node tarball") {
++				t.Errorf("NodeDistRoot(node, %q) error = %v; want one holding %q and naming an official Node tarball", tt.resolved, err, tt.wantCause)
++			}
++		})
++	}
++}
+diff --git a/internal/farmlisten/provision.go b/internal/farmlisten/provision.go
+index 587a31063..f1989f2f9 100644
+--- a/internal/farmlisten/provision.go
++++ b/internal/farmlisten/provision.go
+@@ -64,6 +64,9 @@ func (p Provision) extraToolchains() []farmwire.Toolchain {
+ // It is the install the interpreter `uv python find` prints in dir resolves into.
+ // Its version is the interpreter's, `+uv` and uv's, such as 3.12.7+uv0.13.9.
+ // An interpreter outside that directory, such as a system Python, fails the read.
++// The node-dist toolchain is the official Node.js distribution two levels above the node program on PATH.
++// Its version is what `node --version` prints.
++// A system node, a version manager's shim or a root not laid out as the official tarball fails the read.
+ func CallerToolchain(ctx context.Context, languages langtable.Table, language farmwire.Language, dir string) (farmwire.Toolchain, string, error) {
+ 	row, err := hubLanguageOf(languages, language)
+ 	if err != nil {
+@@ -177,6 +180,7 @@ func (h *hub) provision(held *heldFarm, hello farmwire.Hello) {
+ // writeToolchainRoot writes the distribution of toolchain at root to w as a tar stream of regular files and directories.
+ // A .NET distribution travels with the SDK of toolchain's version alone of its sdk directory's SDKs.
+ // A uv-managed CPython travels with the uv on this machine's PATH in its bin directory, after the install's own entries.
++// A Node.js distribution travels with node, npm and npx and npm's package alone.
+ // Every symbolic link is resolved: its target's content travels under the link's own name.
+ // It refuses a link that leads back to a directory it is within, whose stream would never end.
+ // It refuses a toolchain of a language that languages gives no farm block.
+diff --git a/internal/farmlisten/provision_test.go b/internal/farmlisten/provision_test.go
+index f860dbcd0..34340fed5 100644
+--- a/internal/farmlisten/provision_test.go
++++ b/internal/farmlisten/provision_test.go
+@@ -192,6 +192,34 @@ func TestWriteToolchainRoot(t *testing.T) {
+ 			t.Errorf("WriteToolchainRoot() error = %v; want a refusal of the loop", err)
+ 		}
+ 	})
++
++	t.Run("ANodeDistributionKeepsNodeAndNpmAlone", func(t *testing.T) {
++		t.Parallel()
++		root := filepath.Join(t.TempDir(), "node-v20.11.1-linux-x64")
++		writeNodeDist(t, root, true)
++		table, err := langtable.Parse([]byte(nodeTable))
++		mustDo(t, err)
++
++		var stream bytes.Buffer
++		mustDo(t, farmlisten.WriteToolchainRoot(&stream, table, farmwire.Toolchain{Language: "node", Version: "v20.11.1"}, root))
++
++		want := []entry{
++			{"bin/", tar.TypeDir, ""},
++			{"bin/node", tar.TypeReg, "node binary"},
++			{"bin/npm", tar.TypeReg, "npm cli"},
++			{"bin/npx", tar.TypeReg, "npx cli"},
++			{"lib/", tar.TypeDir, ""},
++			{"lib/node_modules/", tar.TypeDir, ""},
++			{"lib/node_modules/npm/", tar.TypeDir, ""},
++			{"lib/node_modules/npm/bin/", tar.TypeDir, ""},
++			{"lib/node_modules/npm/bin/npm-cli.js", tar.TypeReg, "npm cli"},
++			{"lib/node_modules/npm/bin/npx-cli.js", tar.TypeReg, "npx cli"},
++			{"lib/node_modules/npm/package.json", tar.TypeReg, "{}"},
++		}
++		if got := entriesOf(t, stream.Bytes()); !slices.Equal(got, want) {
++			t.Errorf("WriteToolchainRoot() entries = %+v; want %+v", got, want)
++		}
++	})
+ }
+ 
+ // TestWriteToolchainRoot_APythonInstallCarriesTheUVOnPath is not parallel: it sets PATH, which the send reads uv from.
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index 757092870..ab39cc4bf 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -166,6 +166,8 @@
+ // Its version is the interpreter's, `+uv` and uv's, such as 3.12.7+uv0.13.9.
+ // Its dependency cache is a wheel root: a flat wheel directory, and a marker per package version and CPython.
+ // A marker lists the wheels of its package version that fit its CPython.
++// The node-dist toolchain is an official Node.js distribution with node at the row's program path, and npm beside it.
++// Its version is what `node --version` prints, such as v20.11.1, and it keeps no cache of its own.
+ // A dependency kind that keeps its files in the dependency root keeps them in a directory named after the kind.
+ // uv-lock's wheel root is such a directory.
+ // The server's start sweeps away a cache directory no kind names any more, such as the wheel root's old place.
+diff --git a/internal/farmserve/language.go b/internal/farmserve/language.go
+index ce2ec7982..7fc7b58e7 100644
+--- a/internal/farmserve/language.go
++++ b/internal/farmserve/language.go
+@@ -38,6 +38,7 @@ var serverToolchains = map[langtable.ToolchainKind]serverToolchain{
+ 	langtable.ToolchainGoEnv:     goEnvToolchain{},
+ 	langtable.ToolchainDotnetSDK: dotnetSDKToolchain{},
+ 	langtable.ToolchainUVPython:  uvPythonToolchain{},
++	langtable.ToolchainNodeDist:  nodeDistToolchain{},
+ }
+ 
+ // serverDependencies is what the farm keeps and sets for one dependency kind.
+diff --git a/internal/farmserve/node.go b/internal/farmserve/node.go
+new file mode 100644
+index 000000000..5b9c32e0e
+--- /dev/null
++++ b/internal/farmserve/node.go
+@@ -0,0 +1,33 @@
++// node.go holds the farm's code for the node-dist toolchain kind: an official Node.js Linux distribution.
++
++package farmserve
++
++// nodeDistToolchain is an official Node.js Linux distribution, kept with node and npm alone.
++// Its farm block's program_path finds its node, and its version_pattern names the versions a farm keeps.
++// It keeps no cache and no home directory of its own.
++type nodeDistToolchain struct{}
++
++// cacheDirNames implements serverToolchain: none.
++func (nodeDistToolchain) cacheDirNames() []string {
++	return nil
++}
++
++// homeDirs implements serverToolchain: none.
++func (nodeDistToolchain) homeDirs() []string {
++	return nil
++}
++
++// settings implements serverToolchain: none.
++func (nodeDistToolchain) settings(string, string, string) []string {
++	return nil
++}
++
++// crashReportPattern implements serverToolchain: none.
++func (nodeDistToolchain) crashReportPattern() string {
++	return ""
++}
++
++// cacheItems implements serverToolchain: none.
++func (nodeDistToolchain) cacheItems(string) ([]cacheItem, error) {
++	return nil, nil
++}
+diff --git a/internal/gatecli/pythonscope.go b/internal/gatecli/pythonscope.go
+index 3874ed311..c61bdc1ad 100644
+--- a/internal/gatecli/pythonscope.go
++++ b/internal/gatecli/pythonscope.go
+@@ -23,7 +23,7 @@ func pythonScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Loca
+ 	if form == scopeCard {
+ 		shares := map[int]tierScope{}
+ 		for _, group := range groupByDir(cfg, keptTiers(cfg, request)) {
+-			derived, err := pythonimpact.DeriveCards(ctx, root, group.dir, seeds, cfg.Inert)
++			derived, err := pythonimpact.DeriveCards(ctx, root, group.dir, seeds, cfg.Language(), cfg.Inert)
+ 			if err != nil {
+ 				return scope{}, fmt.Errorf("gate test: cannot derive the test files of the cards: %w; way forward: re-run the same command", err)
+ 			}
+@@ -32,7 +32,7 @@ func pythonScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Loca
+ 		return scope{form: form, tiers: shares}, nil
+ 	}
+ 	return diffScopeByDir(ctx, cfg, location, root, request, form, green, func(ctx context.Context, dir, base string) (derivedShare, error) {
+-		derived, err := pythonimpact.DeriveDiff(ctx, root, dir, base, cfg.Inert)
++		derived, err := pythonimpact.DeriveDiff(ctx, root, dir, base, cfg.Language(), cfg.Inert)
+ 		return pythonShare(dir, derived), err
+ 	})
+ }
+diff --git a/internal/gatecli/redfirstpython.go b/internal/gatecli/redfirstpython.go
+index 2669401cc..db478567b 100644
+--- a/internal/gatecli/redfirstpython.go
++++ b/internal/gatecli/redfirstpython.go
+@@ -178,7 +178,7 @@ func (c pythonRedFirstCall) keepHeadTestSide(checkout string) (int, error) {
+ 	row := c.cfg.Language()
+ 	kept := 0
+ 	for _, rel := range c.changed {
+-		if !isTestSide(row, rel) {
++		if !(pythonimpact.Reader{}).TestSide(row, rel) {
+ 			continue
+ 		}
+ 		if err := keepWorkingTreeText(c.root, checkout, rel); err != nil {
+@@ -189,18 +189,6 @@ func (c pythonRedFirstCall) keepHeadTestSide(checkout string) (int, error) {
+ 	return kept, nil
+ }
+ 
+-// isTestSide reports whether rel, a worktree-relative slash path, belongs to the tests rather than the code they test.
+-// It does when row names it a test file, when it is a conftest file, or when it lies under a test directory of row.
+-// A test directory is one whose name ends in one of row's test directory suffixes, and every file under it counts.
+-func isTestSide(row langtable.Row, rel string) bool {
+-	if row.IsTestFile(rel) || path.Base(rel) == pythonimpact.ConftestName {
+-		return true
+-	}
+-	return slices.ContainsFunc(strings.Split(path.Dir(rel), "/"), func(dir string) bool {
+-		return slices.ContainsFunc(row.Plan.TestFiles.DirSuffixes, func(suffix string) bool { return strings.HasSuffix(dir, suffix) })
+-	})
+-}
+-
+ // linkVirtualEnvironments links into checkout the virtual environments of the worktree root and of tiers' directories.
+ // A directory that holds no virtual environment, or whose checkout already holds the name, gets none.
+ // The checkout holds only what git tracks, so its tests reach their interpreter and packages through the link.
+diff --git a/internal/importimpact/closure.go b/internal/importimpact/closure.go
+new file mode 100644
+index 000000000..29b4e1cb8
+--- /dev/null
++++ b/internal/importimpact/closure.go
+@@ -0,0 +1,77 @@
++// closure.go declares the import closure, which selects the test files a narrowed run takes from the scanned sources.
++
++package importimpact
++
++import (
++	"maps"
++	"path"
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/langtable"
++)
++
++// closure returns the Scope of seeds over sources.
++// dir is the tier's directory, slash-separated and relative to the worktree.
++// sources maps each scanned source file, relative to the tier's dir, to its text.
++// seeds are the changed source files relative to the tier's dir, deleted and renamed-away paths included.
++// The closure starts from the seeds and adds every source file that imports a file already in it, until nothing changes.
++// A seed absent from sources still resolves as a file, so a file that imports it joins the closure.
++// A test file of sources in the closure is selected.
++// So is every test file of sources in the directory, or below it, of a file in the closure the reader says selects below.
++func closure[S any](dir string, sources map[string][]byte, seeds []string, row langtable.Row, reader Reader[S]) Scope {
++	files := slices.Sorted(maps.Keys(sources))
++	known := slices.Clone(files)
++	for _, seed := range seeds {
++		if _, scanned := sources[seed]; !scanned {
++			known = append(known, seed)
++		}
++	}
++	resolve := reader.Resolver(dir, known)
++	importers := map[string][]string{}
++	for _, file := range files {
++		for _, specifier := range reader.Imports(file, sources[file]) {
++			for _, target := range resolve(specifier) {
++				importers[target] = append(importers[target], file)
++			}
++		}
++	}
++
++	reached := map[string]bool{}
++	selectingDirs := map[string]bool{}
++	queue := slices.Clone(seeds)
++	for len(queue) > 0 {
++		file := queue[0]
++		queue = queue[1:]
++		if reached[file] {
++			continue
++		}
++		reached[file] = true
++		if reader.SelectsBelow(file) {
++			selectingDirs[path.Dir(file)] = true
++		}
++		queue = append(queue, importers[file]...)
++	}
++
++	var selected []string
++	for _, file := range files {
++		if row.NamesTestFile(file) && (reached[file] || underSelectingDir(file, selectingDirs)) {
++			selected = append(selected, file)
++		}
++	}
++	if len(selected) == 0 {
++		return Scope{NoTestFile: true}
++	}
++	return Scope{Files: selected}
++}
++
++// underSelectingDir reports whether a directory of selectingDirs is the directory of file or a directory above it.
++func underSelectingDir(file string, selectingDirs map[string]bool) bool {
++	for dir := path.Dir(file); ; dir = path.Dir(dir) {
++		if selectingDirs[dir] {
++			return true
++		}
++		if dir == "." {
++			return false
++		}
++	}
++}
+diff --git a/internal/importimpact/derive.go b/internal/importimpact/derive.go
+new file mode 100644
+index 000000000..7ade681c7
+--- /dev/null
++++ b/internal/importimpact/derive.go
+@@ -0,0 +1,229 @@
++// derive.go declares the derivations from a diff and from a plan's seeds, the path drops and the scan of the tier's tree.
++
++package importimpact
++
++import (
++	"context"
++	"fmt"
++	"io/fs"
++	"maps"
++	"os"
++	"path"
++	"path/filepath"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/impactset"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++)
++
++// skippedDirs are the directory names the scan never enters, beside the row's tool paths.
++var skippedDirs = []string{".git", lymdirs.LymDirName, lymdirs.DotLymDirName, ".scratch"}
++
++// Seed is one target of a plan's card that a derivation starts from.
++type Seed struct {
++	// Ref is the target as the card spells it, which a fallback names.
++	Ref string
++	// File is the worktree-relative slash path the target names, empty for a target that names none.
++	File string
++	// Name is a name the language resolves to files, such as a module's, empty for a target that names none.
++	Name string
++}
++
++// DeriveDiff derives the Scope of the diff between base and the working tree in worktree, untracked files included.
++// dir is the tier's directory, relative to worktree, and row the hub's language row.
++// inert reports whether a worktree-relative path is inert.
++// A fallback is the Whole Scope with its reason and is no error;
++// the one error is a cancelled context, checked before each git read.
++func DeriveDiff[S any](ctx context.Context, worktree, dir, base string, row langtable.Row, reader Reader[S], inert func(rel string) bool) (Scope, error) {
++	if base == "" {
++		return wholeScope("no base commit to diff from"), nil
++	}
++	if err := ctx.Err(); err != nil {
++		return Scope{}, err
++	}
++	resolved, ancestor := impactset.AncestorBase(worktree, base)
++	if !ancestor {
++		return wholeScope(fmt.Sprintf("base %s is not an ancestor of HEAD", base)), nil
++	}
++	changed, err := impactset.ChangedPaths(ctx, worktree, resolved)
++	if err != nil {
++		if ctxErr := ctx.Err(); ctxErr != nil {
++			return Scope{}, ctxErr
++		}
++		return wholeScope(fmt.Sprintf("read failed: %v", err)), nil
++	}
++	return DeriveChanges(worktree, dir, changed, row, reader, inert), nil
++}
++
++// DeriveChanges derives the Scope of the changed worktree-relative paths over the files of worktree.
++// dir is the tier's directory, relative to worktree, and row the hub's language row.
++// A path that holds a deleted or renamed-away file is a change like any other.
++// It drops the paths the language's tools write, then the inert paths.
++// A change left empty is the empty scope, read before the scan.
++// It returns the Whole Scope, naming the reason, when a path left is not a source file of the row.
++// It does so too when the reader says such a file forces a whole run, when it lies outside dir, or when the scan fails.
++func DeriveChanges[S any](worktree, dir string, changed []string, row langtable.Row, reader Reader[S], inert func(rel string) bool) Scope {
++	dir = path.Clean(filepath.ToSlash(dir))
++	var seeds []string
++	for _, changedPath := range changed {
++		if isToolOutput(worktree, changedPath, row, reader) || inert(changedPath) {
++			continue
++		}
++		rel, fallback := seedFile(dir, changedPath, row, reader)
++		if fallback != "" {
++			return wholeScope(fallback)
++		}
++		seeds = append(seeds, rel)
++	}
++	if len(seeds) == 0 {
++		return Scope{}
++	}
++	slices.Sort(seeds)
++	sources, err := scanTree(filepath.Join(worktree, filepath.FromSlash(dir)), row, reader)
++	if err != nil {
++		return wholeScope(fmt.Sprintf("scan failed: %v", err))
++	}
++	return closure(dir, sources, slices.Compact(seeds), row, reader)
++}
++
++// DeriveSeeds derives the Scope of a plan's seeds.
++// dir is the tier's directory, relative to worktree, and row the hub's language row.
++// inert reports whether a worktree-relative path is inert; a seed whose file is inert is dropped.
++// resolveName returns the files, relative to dir, that a seed's name names among the scanned files,
++// or the reason the name resolves to none.
++// The closure then starts from the seeds' files as it does from a diff's changed files.
++// It reads no git;
++// a seed list that is empty, or whose seeds are all dropped as inert, is the empty scope.
++// It returns the Whole Scope, naming the reason, when a seed names neither a file nor a name;
++// that reason calls a seed's name a module.
++// It does so too when a seed's file is not a source file of the row, forces a whole run or lies outside dir.
++// It does so too when a seed's name resolves to no file, or when the scan of dir fails.
++// The one error is a cancelled context.
++func DeriveSeeds[S any](ctx context.Context, worktree, dir string, seeds []Seed, row langtable.Row, reader Reader[S],
++	inert func(rel string) bool, resolveName func(name string, scanned []string) ([]string, string)) (Scope, error) {
++	dir = path.Clean(filepath.ToSlash(dir))
++	if err := ctx.Err(); err != nil {
++		return Scope{}, err
++	}
++	var files, names []string
++	for _, seed := range seeds {
++		switch {
++		case seed.File != "":
++			if inert(seed.File) {
++				continue
++			}
++			rel, fallback := seedFile(dir, seed.File, row, reader)
++			if fallback != "" {
++				return wholeScope(fallback), nil
++			}
++			files = append(files, rel)
++		case seed.Name != "":
++			names = append(names, seed.Name)
++		default:
++			return wholeScope(fmt.Sprintf("%s names neither a file nor a module", seed.Ref)), nil
++		}
++	}
++	if len(files) == 0 && len(names) == 0 {
++		return Scope{}, nil
++	}
++	sources, err := scanTree(filepath.Join(worktree, filepath.FromSlash(dir)), row, reader)
++	if err != nil {
++		return wholeScope(fmt.Sprintf("scan failed: %v", err)), nil
++	}
++	scanned := slices.Sorted(maps.Keys(sources))
++	for _, name := range names {
++		named, fallback := resolveName(name, scanned)
++		if fallback != "" {
++			return wholeScope(fallback), nil
++		}
++		files = append(files, named...)
++	}
++	slices.Sort(files)
++	return closure(dir, sources, slices.Compact(files), row, reader), nil
++}
++
++// seedFile returns the changed or seeded worktree-relative path rel relative to the tier's dir.
++// It returns the reason the derivation runs whole instead when rel is not a source file of the row.
++// It does so too when the reader says rel forces a whole run, or when rel lies outside dir.
++func seedFile[S any](dir, rel string, row langtable.Row, reader Reader[S]) (string, string) {
++	if !slices.Contains(row.Files.SourceExtensions, path.Ext(rel)) {
++		return "", fmt.Sprintf("%s is neither inert nor a %s file", rel, strings.Join(row.Files.SourceExtensions, " or "))
++	}
++	if reader.ForcesWhole(rel) {
++		return "", fmt.Sprintf("%s forces a whole run", rel)
++	}
++	inDir, inside := relativeToDir(dir, rel)
++	if !inside {
++		return "", fmt.Sprintf("%s lies outside %s", rel, dir)
++	}
++	return inDir, ""
++}
++
++// isToolOutput reports whether the worktree-relative path is a file the language's tools write.
++// The reader may drop the file itself.
++// It is tool output too below a directory of worktree that the row's tool paths name or the reader drops.
++func isToolOutput[S any](worktree, rel string, row langtable.Row, reader Reader[S]) bool {
++	if reader.DropsFile(rel) {
++		return true
++	}
++	parts := strings.Split(rel, "/")
++	for i, part := range parts[:len(parts)-1] {
++		if slices.Contains(row.Files.ToolPaths, part) {
++			return true
++		}
++		if reader.DropsDir(filepath.Join(worktree, filepath.FromSlash(strings.Join(parts[:i+1], "/")))) {
++			return true
++		}
++	}
++	return false
++}
++
++// relativeToDir returns the path relative to the tier's dir, and whether the path lies inside it.
++func relativeToDir(dir, rel string) (string, bool) {
++	if dir == "." {
++		return rel, true
++	}
++	return strings.CutPrefix(rel, dir+"/")
++}
++
++// wholeScope returns the Whole Scope with its reason.
++func wholeScope(reason string) Scope {
++	return Scope{Whole: true, Fallback: reason}
++}
++
++// scanTree reads every source file of the row under dir, keyed by its slash-separated path relative to dir.
++// It skips the directories named in skippedDirs or the row's tool paths, and every directory below dir the reader drops;
++// an unreadable file or directory is returned as the error.
++func scanTree[S any](dir string, row langtable.Row, reader Reader[S]) (map[string][]byte, error) {
++	sources := map[string][]byte{}
++	err := filepath.WalkDir(dir, func(p string, entry fs.DirEntry, walkErr error) error {
++		if walkErr != nil {
++			return walkErr
++		}
++		if entry.IsDir() {
++			if p == dir {
++				return nil
++			}
++			if slices.Contains(skippedDirs, entry.Name()) || slices.Contains(row.Files.ToolPaths, entry.Name()) || reader.DropsDir(p) {
++				return filepath.SkipDir
++			}
++			return nil
++		}
++		if !slices.Contains(row.Files.SourceExtensions, filepath.Ext(p)) {
++			return nil
++		}
++		rel, err := filepath.Rel(dir, p)
++		if err != nil {
++			return err
++		}
++		data, err := os.ReadFile(p)
++		if err != nil {
++			return err
++		}
++		sources[filepath.ToSlash(rel)] = data
++		return nil
++	})
++	return sources, err
++}
+diff --git a/internal/importimpact/derive_test.go b/internal/importimpact/derive_test.go
+new file mode 100644
+index 000000000..db65abecd
+--- /dev/null
++++ b/internal/importimpact/derive_test.go
+@@ -0,0 +1,143 @@
++// derive_test.go covers the shared derivation through a toy language's reader, over fixture trees on disk.
++// Python's reader covers the closure over a real language in internal/pythonimpact.
++
++package importimpact_test
++
++import (
++	"os"
++	"path"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/importimpact"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// toyRow is the row of the toy language: two source extensions, a tool path and a test-file suffix.
++var toyRow = langtable.Row{
++	Name:  "toy",
++	Files: langtable.Files{SourceExtensions: []string{".x", ".y"}, ToolPaths: []string{"out"}},
++	Plan:  langtable.Plan{TestFiles: langtable.TestFiles{NameSuffixes: []string{".test.x"}, DirSuffixes: []string{"specs"}}},
++}
++
++// toyReader reads the toy language: a line `use <path>` imports the file at path, relative to the importing file.
++// A file named config.x forces a whole run, and one named setup.x selects every test file below it.
++// The toy's tools write .tmp files and directories that hold a cache.marker file.
++type toyReader struct{}
++
++func (toyReader) Imports(file string, source []byte) []string {
++	var specifiers []string
++	for line := range strings.Lines(string(source)) {
++		if used, ok := strings.CutPrefix(strings.TrimSpace(line), "use "); ok {
++			specifiers = append(specifiers, path.Join(path.Dir(file), used))
++		}
++	}
++	return specifiers
++}
++
++func (toyReader) Resolver(_ string, files []string) func(string) []string {
++	return func(specifier string) []string {
++		if slices.Contains(files, specifier) {
++			return []string{specifier}
++		}
++		return nil
++	}
++}
++
++func (toyReader) ForcesWhole(rel string) bool { return path.Base(rel) == "config.x" }
++
++func (toyReader) SelectsBelow(file string) bool { return path.Base(file) == "setup.x" }
++
++func (toyReader) TestSide(row langtable.Row, rel string) bool { return row.IsTestFile(rel) }
++
++func (toyReader) DropsFile(rel string) bool { return path.Ext(rel) == ".tmp" }
++
++func (toyReader) DropsDir(dir string) bool {
++	_, err := os.Stat(filepath.Join(dir, "cache.marker"))
++	return err == nil
++}
++
++// toyTree writes the toy project under the tier directory app and returns the worktree.
++func toyTree(t *testing.T) string {
++	t.Helper()
++	worktree := t.TempDir()
++	files := map[string]string{
++		"app/lib/core.x":             "",
++		"app/lib/shape.y":            "use core.x\n",
++		"app/lib/config.x":           "",
++		"app/lib/shape.test.x":       "use shape.y\n",
++		"app/specs/setup.x":          "",
++		"app/specs/helper.x":         "use ../lib/core.x\n",
++		"app/specs/area.test.x":      "",
++		"app/specs/deep/edge.test.x": "",
++		"app/out/core.test.x":        "use ../lib/core.x\n",
++		"app/gen/cache.marker":       "",
++		"app/gen/core.test.x":        "use ../lib/core.x\n",
++	}
++	for rel, text := range files {
++		file := filepath.Join(worktree, filepath.FromSlash(rel))
++		if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.WriteFile(file, []byte(text), 0o644); err != nil {
++			t.Fatal(err)
++		}
++	}
++	return worktree
++}
++
++// isMarkdown is the inert predicate of the tests: a Markdown file is inert.
++func isMarkdown(rel string) bool {
++	return strings.HasSuffix(rel, ".md")
++}
++
++func TestDeriveChanges(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	worktree := toyTree(t)
++	tests := []struct {
++		name    string
++		changed []string
++		want    importimpact.Scope
++	}{
++		{
++			name:    "ChangedFile_SelectsTransitiveImporters_NotThoseInToolOutput",
++			changed: []string{"app/lib/core.x"},
++			want:    importimpact.Scope{Files: []string{"lib/shape.test.x"}},
++		},
++		{
++			name:    "FileThatSelectsBelow_SelectsEveryTestFileBelowIt_ButNoFileATestDirectoryHolds",
++			changed: []string{"app/specs/setup.x"},
++			want:    importimpact.Scope{Files: []string{"specs/area.test.x", "specs/deep/edge.test.x"}},
++		},
++		{
++			name:    "ToolPathsAndReaderDrops_EmptyScope",
++			changed: []string{"app/out/core.x", "app/gen/core.x", "app/lib/core.tmp", "docs/readme.md"},
++			want:    importimpact.Scope{},
++		},
++		{
++			name:    "ReaderForcesWhole_Whole",
++			changed: []string{"app/lib/core.x", "app/lib/config.x"},
++			want:    importimpact.Scope{Whole: true, Fallback: "app/lib/config.x forces a whole run"},
++		},
++		{
++			name:    "NonSourcePath_WholeNamingEverySourceExtension",
++			changed: []string{"app/build.cfg"},
++			want:    importimpact.Scope{Whole: true, Fallback: "app/build.cfg is neither inert nor a .x or .y file"},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got := importimpact.DeriveChanges(worktree, "app", tt.changed, toyRow, toyReader{}, isMarkdown)
++			if diff := cmp.Diff(tt.want, got); diff != "" {
++				t.Errorf("DeriveChanges(%q) mismatch (-want +got):\n%s", tt.changed, diff)
++			}
++		})
++	}
++}
+diff --git a/internal/importimpact/doc.go b/internal/importimpact/doc.go
+new file mode 100644
+index 000000000..463cf9aea
+--- /dev/null
++++ b/internal/importimpact/doc.go
+@@ -0,0 +1,36 @@
++// Package importimpact derives the test files a narrowed gate tier runs, by import closure over a language's source.
++// A scope kind that narrows by imports supplies a Reader of its language and the hub's language row;
++// the package holds what every such kind shares, and reads no file format of its own.
++// It is told absolute paths and resolves no cwd.
++//
++// A derivation starts from a diff's changed files or from a plan's seeded files.
++// DeriveDiff diffs a base to the working tree, untracked files included, and DeriveChanges takes the changed paths.
++// Both first drop the paths a language's tools write.
++// Such a path lies below a directory the row's tool paths name, or one the reader drops, or is a file the reader drops.
++// They drop the inert paths next, and a change left empty is the empty scope.
++// DeriveSeeds starts from a plan's seeds.
++// A seed's file is a changed file, and its caller resolves a seed's name to files.
++// It drops an inert seed file, and seeds left empty are the empty scope.
++//
++// The closure starts from the changed files, deleted and renamed-away paths included.
++// It adds every scanned file that imports a file in it, until nothing changes.
++// A file imports what the reader's specifiers of it resolve to, among the scanned files and the changed paths.
++// A test file is one whose base name the row's test-file patterns name; a test file in the closure is selected.
++// A file in the closure that the reader says selects below selects every test file in its directory and below.
++// A non-empty change that selects no test file sets NoTestFile.
++//
++// A derivation returns the Whole scope, with the reason, when:
++// the base is empty or is not an ancestor of HEAD;
++// a changed path or seed file is neither inert nor of one of the row's source extensions;
++// the reader says a changed source file forces a whole run;
++// a changed source file lies outside the tier's `dir`;
++// a seed names neither a file nor a name, or a seed's name resolves to no file;
++// or a git read, the scan or a source read fails.
++// The scan reads the source files below the tier's `dir`.
++// It skips the row's tool paths, the directories the reader drops, `.git`, `_lym`, `.lym` and `.scratch`.
++// Git runs through `impactset` only, and the package spawns nothing else.
++// A cancelled ctx is the one error, checked before each git read.
++//
++// Bound: the closure misses a file imported only through a computed name, and a file a test reads by path.
++// The whole gates catch those.
++package importimpact
+diff --git a/internal/importimpact/reader.go b/internal/importimpact/reader.go
+new file mode 100644
+index 000000000..e961bbadd
+--- /dev/null
++++ b/internal/importimpact/reader.go
+@@ -0,0 +1,40 @@
++// reader.go declares the Reader a language supplies to the derivation, and the Scope a derivation answers with.
++
++package importimpact
++
++import "github.com/Knatte18/loomyard/internal/langtable"
++
++// Scope is the answer of a derivation.
++type Scope struct {
++	// Whole is set when the derivation cannot narrow the run, and Fallback says why.
++	Whole    bool
++	Fallback string
++	// Files are the selected test files, relative to the tier's dir, sorted.
++	Files []string
++	// NoTestFile is set when a non-empty change selected no test file.
++	NoTestFile bool
++}
++
++// Reader is a language's import reader: what the derivation needs of a language beyond its row's facts.
++// S is the reader's specifier, one import as the reader reads it from a source file.
++type Reader[S any] interface {
++	// Imports returns the specifiers the source of file imports, in source order.
++	// file is the file's slash path from the root of the scanned tree.
++	Imports(file string, source []byte) []S
++	// Resolver returns the resolution of a specifier to the files it names among files.
++	// files are slash paths from the root of the scanned tree.
++	// dir is that root's slash path from the worktree, "." for the worktree itself.
++	Resolver(dir string, files []string) func(specifier S) []string
++	// ForcesWhole reports whether a changed source file, by worktree-relative slash path, makes the derivation run whole.
++	ForcesWhole(rel string) bool
++	// SelectsBelow reports whether file, once in the closure, selects every test file in its directory and below.
++	// file is a slash path from the root of the scanned tree.
++	SelectsBelow(file string) bool
++	// TestSide reports whether rel, a worktree-relative slash path, belongs to the tests rather than the code they test.
++	// A run of a diff's changed tests on the diff's base keeps the working-tree text of such a file.
++	TestSide(row langtable.Row, rel string) bool
++	// DropsFile reports whether the file at the worktree-relative slash path rel is one the language's tools write.
++	DropsFile(rel string) bool
++	// DropsDir reports whether the directory at the absolute path dir holds only what the language's tools write.
++	DropsDir(dir string) bool
++}
+diff --git a/internal/importimpact/testmain_test.go b/internal/importimpact/testmain_test.go
+new file mode 100644
+index 000000000..b5c0ea956
+--- /dev/null
++++ b/internal/importimpact/testmain_test.go
+@@ -0,0 +1,18 @@
++// testmain_test.go runs the test binary under the hermetic git environment and tmux isolation.
++// It carries no build tag, so it compiles into every tag set.
++
++package importimpact_test
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++)
++
++// TestMain installs the hermetic git environment and runs the tests under tmuxkit.Main.
++func TestMain(m *testing.M) {
++	gitkit.HermeticGitEnv()
++	os.Exit(tmuxkit.Main(m))
++}
+diff --git a/internal/langtable/langtable.go b/internal/langtable/langtable.go
+index b5894a0c8..54ce300a3 100644
+--- a/internal/langtable/langtable.go
++++ b/internal/langtable/langtable.go
+@@ -105,10 +105,14 @@ const (
+ 	// ToolchainUVPython is a uv-managed CPython install: the one whose interpreter uv finds in a worktree.
+ 	// A distribution sent to a farm carries the caller's uv in its bin directory.
+ 	ToolchainUVPython
++	// ToolchainNodeDist is an official Node.js Linux distribution, laid out as nodejs.org's tarball:
++	// the root two levels above the resolved `node` program.
++	// A distribution sent to a farm keeps `node` and npm alone.
++	ToolchainNodeDist
+ )
+ 
+ // toolchainKindNames are the toolchain kinds' names in the table file, indexed by kind.
+-var toolchainKindNames = []string{"go-env", "dotnet-sdk", "uv-python"}
++var toolchainKindNames = []string{"go-env", "dotnet-sdk", "uv-python", "node-dist"}
+ 
+ // DependencyKind names the code that finds the dependencies a worktree names, sends them and keeps them on a farm.
+ type DependencyKind int
+@@ -401,23 +405,32 @@ func (r Row) DeclaresTestFiles() bool {
+ // A row that names no pattern reads every path as a test file.
+ // A cap built on it then over-covers rather than lets a test edit through.
+ func (r Row) IsTestFile(p string) bool {
+-	if !r.DeclaresTestFiles() {
+-		return true
+-	}
+-	hasSuffixIn := func(name string, suffixes []string) bool {
+-		return slices.ContainsFunc(suffixes, func(suffix string) bool { return strings.HasSuffix(name, suffix) })
+-	}
+-	base := path.Base(p)
+-	if hasSuffixIn(base, r.Plan.TestFiles.NameSuffixes) {
++	if !r.DeclaresTestFiles() || r.NamesTestFile(p) {
+ 		return true
+ 	}
+ 	if !slices.Contains(r.Files.SourceExtensions, path.Ext(p)) {
+ 		return false
+ 	}
+-	if slices.ContainsFunc(r.Plan.TestFiles.NamePrefixes, func(prefix string) bool { return strings.HasPrefix(base, prefix) }) {
++	return slices.ContainsFunc(strings.Split(path.Dir(p), "/"), func(dir string) bool { return hasSuffixIn(dir, r.Plan.TestFiles.DirSuffixes) })
++}
++
++// NamesTestFile reports whether the base name of p, a slash-separated path, names a test file of the row's language.
++// It does when the base name ends in a name suffix.
++// It does too when p has one of the row's source extensions and its base name opens with a name prefix.
++// The directories that hold p count for nothing, so a test runner's own name rule reads the same.
++// A row that names no pattern names no file.
++func (r Row) NamesTestFile(p string) bool {
++	base := path.Base(p)
++	if hasSuffixIn(base, r.Plan.TestFiles.NameSuffixes) {
+ 		return true
+ 	}
+-	return slices.ContainsFunc(strings.Split(path.Dir(p), "/"), func(dir string) bool { return hasSuffixIn(dir, r.Plan.TestFiles.DirSuffixes) })
++	return slices.Contains(r.Files.SourceExtensions, path.Ext(p)) &&
++		slices.ContainsFunc(r.Plan.TestFiles.NamePrefixes, func(prefix string) bool { return strings.HasPrefix(base, prefix) })
++}
++
++// hasSuffixIn reports whether name ends in one of suffixes.
++func hasSuffixIn(name string, suffixes []string) bool {
++	return slices.ContainsFunc(suffixes, func(suffix string) bool { return strings.HasSuffix(name, suffix) })
+ }
+ 
+ // Table is lym's language table, its rows in file order.
+diff --git a/internal/pythonimpact/changedtests.go b/internal/pythonimpact/changedtests.go
+index 34ff0d21c..07fe5c789 100644
+--- a/internal/pythonimpact/changedtests.go
++++ b/internal/pythonimpact/changedtests.go
+@@ -5,10 +5,17 @@ package pythonimpact
+ import (
+ 	"bytes"
+ 	"fmt"
++	"path"
+ 	"slices"
+ 	"strings"
+ )
+ 
++// isTestFile reports whether the slash-separated path names a file pytest collects under its default `python_files`.
++func isTestFile(file string) bool {
++	base := path.Base(file)
++	return path.Ext(base) == ".py" && (strings.HasPrefix(base, "test_") || strings.HasSuffix(base, "_test.py"))
++}
++
+ // The name prefixes of the functions and classes pytest collects as tests by default.
+ const (
+ 	testFunctionPrefix = "test"
+diff --git a/internal/pythonimpact/derive.go b/internal/pythonimpact/derive.go
+index b73a44b3a..0ef0cf84d 100644
+--- a/internal/pythonimpact/derive.go
++++ b/internal/pythonimpact/derive.go
+@@ -1,65 +1,36 @@
+-// derive.go declares DeriveDiff, which reads a diff from git, and the derivation over the worktree's files.
++// derive.go declares the Python derivations: DeriveDiff from a diff git reads, and DeriveCards from a plan's card seeds.
+ 
+ package pythonimpact
+ 
+ import (
+ 	"context"
+ 	"fmt"
+-	"io/fs"
+-	"maps"
+-	"os"
+ 	"path"
+ 	"path/filepath"
+-	"slices"
+ 	"strings"
+ 
+-	"github.com/Knatte18/loomyard/internal/impactset"
++	"github.com/Knatte18/loomyard/internal/importimpact"
++	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+ )
+ 
+ // VenvDirName is the directory a Python worktree keeps its virtual environment in, at its root or in a tier's directory.
+ const VenvDirName = ".venv"
+ 
+-// toolOutputDirs are the names of the directories a Python tool writes; no test reads them and the scan skips them.
+-var toolOutputDirs = []string{VenvDirName, "__pycache__", ".pytest_cache"}
+-
+-// skippedDirs are the directory names the tree scan never enters.
+-var skippedDirs = append(slices.Clone(toolOutputDirs), ".git", "_lym", ".lym", ".scratch")
+-
+-// venvMarker is the file whose presence makes a directory a virtual environment.
+-const venvMarker = "pyvenv.cfg"
+-
+-// compiledExtension is the extension of a compiled Python module, which the interpreter writes.
+-const compiledExtension = ".pyc"
++// Scope is the answer of a derivation.
++type Scope = importimpact.Scope
+ 
+ // DeriveDiff derives the Scope of the diff between base and the working tree in worktree, untracked files included.
+-// dir is the tier's directory, relative to worktree.
++// dir is the tier's directory, relative to worktree, and row the hub's language row.
+ // inert reports whether a worktree-relative path is inert.
+ // A fallback is the Whole Scope with its reason and is no error;
+ // the one error is a cancelled context, checked before each git read.
+-func DeriveDiff(ctx context.Context, worktree, dir, base string, inert func(rel string) bool) (Scope, error) {
+-	if base == "" {
+-		return wholeScope("no base commit to diff from"), nil
+-	}
+-	if err := ctx.Err(); err != nil {
+-		return Scope{}, err
+-	}
+-	resolved, ancestor := impactset.AncestorBase(worktree, base)
+-	if !ancestor {
+-		return wholeScope(fmt.Sprintf("base %s is not an ancestor of HEAD", base)), nil
+-	}
+-	changed, err := impactset.ChangedPaths(ctx, worktree, resolved)
+-	if err != nil {
+-		if ctxErr := ctx.Err(); ctxErr != nil {
+-			return Scope{}, ctxErr
+-		}
+-		return wholeScope(fmt.Sprintf("read failed: %v", err)), nil
+-	}
+-	return deriveChanges(worktree, dir, changed, inert), nil
++func DeriveDiff(ctx context.Context, worktree, dir, base string, row langtable.Row, inert func(rel string) bool) (Scope, error) {
++	return importimpact.DeriveDiff(ctx, worktree, dir, base, row, Reader{}, inert)
+ }
+ 
+ // DeriveCards derives the Scope of the card targets in seeds.
+-// dir is the tier's directory, relative to worktree.
++// dir is the tier's directory, relative to worktree, and row the hub's language row.
+ // inert reports whether a worktree-relative path is inert; a seed whose file is inert is dropped.
+ // A seed's module names every scanned file whose module path ends in it, as an absolute import of it does.
+ // The closure then starts from the seeds' files as it does from a diff's changed files.
+@@ -69,149 +40,17 @@ func DeriveDiff(ctx context.Context, worktree, dir, base string, inert func(rel
+ // It does so too when a seed's file is not a `.py` file or lies outside dir.
+ // It does so too when a seed's module names no scanned file, or when the scan of dir fails.
+ // The one error is a cancelled context.
+-func DeriveCards(ctx context.Context, worktree, dir string, seeds []planparser.PythonSeed, inert func(rel string) bool) (Scope, error) {
++func DeriveCards(ctx context.Context, worktree, dir string, seeds []planparser.PythonSeed, row langtable.Row, inert func(rel string) bool) (Scope, error) {
+ 	dir = path.Clean(filepath.ToSlash(dir))
+-	if err := ctx.Err(); err != nil {
+-		return Scope{}, err
+-	}
+-	var files, modules []string
+-	for _, seed := range seeds {
+-		switch {
+-		case seed.File != "":
+-			if inert(seed.File) {
+-				continue
+-			}
+-			if path.Ext(seed.File) != ".py" {
+-				return wholeScope(fmt.Sprintf("%s is neither inert nor a .py file", seed.File)), nil
+-			}
+-			rel, inside := relativeToDir(dir, seed.File)
+-			if !inside {
+-				return wholeScope(fmt.Sprintf("%s lies outside %s", seed.File, dir)), nil
+-			}
+-			files = append(files, rel)
+-		case seed.Module != "":
+-			modules = append(modules, seed.Module)
+-		default:
+-			return wholeScope(fmt.Sprintf("%s names neither a file nor a module", seed.Ref)), nil
+-		}
++	shared := make([]importimpact.Seed, len(seeds))
++	for i, seed := range seeds {
++		shared[i] = importimpact.Seed{Ref: seed.Ref, File: seed.File, Name: seed.Module}
+ 	}
+-	if len(files) == 0 && len(modules) == 0 {
+-		return Scope{}, nil
+-	}
+-	sources, err := scanTree(filepath.Join(worktree, filepath.FromSlash(dir)))
+-	if err != nil {
+-		return wholeScope(fmt.Sprintf("scan failed: %v", err)), nil
+-	}
+-	index := newModuleIndex(dir, slices.Sorted(maps.Keys(sources)))
+-	for _, module := range modules {
+-		named := index.bySuffix[strings.ReplaceAll(module, ".", "/")]
++	return importimpact.DeriveSeeds(ctx, worktree, dir, shared, row, Reader{}, inert, func(module string, scanned []string) ([]string, string) {
++		named := newModuleIndex(dir, scanned).bySuffix[strings.ReplaceAll(module, ".", "/")]
+ 		if len(named) == 0 {
+-			return wholeScope(fmt.Sprintf("module %s names no .py file under %s", module, dir)), nil
+-		}
+-		files = append(files, named...)
+-	}
+-	slices.Sort(files)
+-	return narrow(dir, sources, slices.Compact(files)), nil
+-}
+-
+-// deriveChanges derives the Scope of the changed worktree-relative paths over the files of worktree.
+-// A path that holds a deleted or renamed-away file is a change like any other.
+-// It drops the paths a Python tool writes, then the inert paths.
+-// A change left empty is the empty scope, read before the scan.
+-// It returns the Whole Scope, naming the reason, in three cases.
+-// A path left is not a `.py` file, a `.py` file lies outside dir, or the scan of dir fails.
+-func deriveChanges(worktree, dir string, changed []string, inert func(rel string) bool) Scope {
+-	dir = path.Clean(filepath.ToSlash(dir))
+-	var seeds []string
+-	for _, changedPath := range changed {
+-		if isToolOutput(worktree, changedPath) || inert(changedPath) {
+-			continue
+-		}
+-		if path.Ext(changedPath) != ".py" {
+-			return wholeScope(fmt.Sprintf("%s is neither inert nor a .py file", changedPath))
+-		}
+-		rel, inside := relativeToDir(dir, changedPath)
+-		if !inside {
+-			return wholeScope(fmt.Sprintf("%s lies outside %s", changedPath, dir))
+-		}
+-		seeds = append(seeds, rel)
+-	}
+-	if len(seeds) == 0 {
+-		return Scope{}
+-	}
+-	slices.Sort(seeds)
+-	sources, err := scanTree(filepath.Join(worktree, filepath.FromSlash(dir)))
+-	if err != nil {
+-		return wholeScope(fmt.Sprintf("scan failed: %v", err))
+-	}
+-	return narrow(dir, sources, slices.Compact(seeds))
+-}
+-
+-// isToolOutput reports whether the worktree-relative path is a file a Python tool writes.
+-// Such a file is a compiled module or lies below a tool output directory or a virtual environment of worktree.
+-func isToolOutput(worktree, rel string) bool {
+-	if path.Ext(rel) == compiledExtension {
+-		return true
+-	}
+-	parts := strings.Split(rel, "/")
+-	for i, part := range parts[:len(parts)-1] {
+-		if slices.Contains(toolOutputDirs, part) {
+-			return true
+-		}
+-		if _, err := os.Stat(filepath.Join(worktree, filepath.FromSlash(strings.Join(parts[:i+1], "/")), venvMarker)); err == nil {
+-			return true
+-		}
+-	}
+-	return false
+-}
+-
+-// relativeToDir returns the path relative to the tier's dir, and whether the path lies inside it.
+-func relativeToDir(dir, rel string) (string, bool) {
+-	if dir == "." {
+-		return rel, true
+-	}
+-	return strings.CutPrefix(rel, dir+"/")
+-}
+-
+-// wholeScope returns the Whole Scope with its reason.
+-func wholeScope(reason string) Scope {
+-	return Scope{Whole: true, Fallback: reason}
+-}
+-
+-// scanTree reads every `.py` file under dir, keyed by its slash-separated path relative to dir.
+-// It skips the directories named in skippedDirs and every directory below dir that holds a virtual environment's marker;
+-// an unreadable file or directory is returned as the error.
+-func scanTree(dir string) (map[string][]byte, error) {
+-	sources := map[string][]byte{}
+-	err := filepath.WalkDir(dir, func(p string, entry fs.DirEntry, walkErr error) error {
+-		if walkErr != nil {
+-			return walkErr
+-		}
+-		if entry.IsDir() {
+-			if p == dir {
+-				return nil
+-			}
+-			if slices.Contains(skippedDirs, entry.Name()) {
+-				return filepath.SkipDir
+-			}
+-			if _, err := os.Stat(filepath.Join(p, venvMarker)); err == nil {
+-				return filepath.SkipDir
+-			}
+-			return nil
+-		}
+-		if filepath.Ext(p) != ".py" {
+-			return nil
+-		}
+-		rel, err := filepath.Rel(dir, p)
+-		if err != nil {
+-			return err
+-		}
+-		data, err := os.ReadFile(p)
+-		if err != nil {
+-			return err
++			return nil, fmt.Sprintf("module %s names no .py file under %s", module, dir)
+ 		}
+-		sources[filepath.ToSlash(rel)] = data
+-		return nil
++		return named, ""
+ 	})
+-	return sources, err
+ }
+diff --git a/internal/pythonimpact/derive_integration_test.go b/internal/pythonimpact/derive_integration_test.go
+index 0669efaa2..6341839fb 100644
+--- a/internal/pythonimpact/derive_integration_test.go
++++ b/internal/pythonimpact/derive_integration_test.go
+@@ -84,7 +84,7 @@ func TestDeriveDiff(t *testing.T) {
+ 				base = tt.base
+ 			}
+ 
+-			got, err := DeriveDiff(context.Background(), worktree, treeDir, base, isMarkdown)
++			got, err := DeriveDiff(context.Background(), worktree, treeDir, base, pythonRow, isMarkdown)
+ 			if err != nil {
+ 				t.Fatalf("DeriveDiff() error = %v; want nil", err)
+ 			}
+diff --git a/internal/pythonimpact/derive_test.go b/internal/pythonimpact/derive_test.go
+index 5f188d8ba..c481456d7 100644
+--- a/internal/pythonimpact/derive_test.go
++++ b/internal/pythonimpact/derive_test.go
+@@ -116,7 +116,7 @@ func TestDeriveChanges(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			worktree := plankit.Repo(t, pyTree())
+-			got := deriveChanges(worktree, treeDir, tt.changed, isMarkdown)
++			got := deriveChanges(worktree, treeDir, tt.changed, pythonRow, isMarkdown)
+ 			if diff := cmp.Diff(tt.want, got); diff != "" {
+ 				t.Errorf("deriveChanges(%q) mismatch (-want +got):\n%s", tt.changed, diff)
+ 			}
+@@ -186,7 +186,7 @@ func TestDeriveCards(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			got, err := DeriveCards(context.Background(), worktree, treeDir, tt.seeds, isMarkdown)
++			got, err := DeriveCards(context.Background(), worktree, treeDir, tt.seeds, pythonRow, isMarkdown)
+ 			if err != nil {
+ 				t.Fatalf("DeriveCards(%+v) error = %v; want nil", tt.seeds, err)
+ 			}
+diff --git a/internal/pythonimpact/doc.go b/internal/pythonimpact/doc.go
+index c5a61ad5b..4a17ee2ad 100644
+--- a/internal/pythonimpact/doc.go
++++ b/internal/pythonimpact/doc.go
+@@ -1,6 +1,6 @@
+ // Package pythonimpact derives the pytest test files that a `lym gate test` run over a Python tier must cover.
+ // It serves the `python` scoper, is told absolute paths and resolves no cwd.
+-// The derivation starts from a diff's changed files, or from the files and modules a plan's cards seed.
++// Reader is Python's import reader, through which `importimpact` derives a diff's or a plan's test files.
+ // ChangedTests names the test functions a diff adds or changes, which red-first runs on the diff's base by node id.
+ //
+ // It reads Python source itself, with no interpreter, and reads no pytest configuration.
+@@ -19,33 +19,17 @@
+ // The files matched are the scanned ones and the changed `.py` paths the working tree no longer holds.
+ // So a file that still imports a deleted or renamed module names its old path.
+ //
+-// The closure starts from the changed `.py` files.
+-// It adds every scanned file that imports a file in it, until nothing changes.
+-// A test file is a `.py` file named `test_*.py` or `*_test.py`, pytest's default.
+-// A test file in the closure is selected.
++// A test file is one the python row's test-file name patterns name: pytest's default `test_*.py` and `*_test.py`.
+ // A `conftest.py` in the closure selects every test file in its directory and below.
++// Beside the row's tool paths, the derivation drops a `.pyc` file and a path under a directory holding `pyvenv.cfg`,
++// and the scan skips such a directory.
++// No Python source file forces a whole run of itself; a changed `pyproject.toml` or `uv.lock` does as a non-source path.
++// The test side of a diff, whose working-tree text red-first keeps, is a test file of the row, a `conftest.py`,
++// and every file under a directory whose name ends in one of the row's test directory suffixes.
+ //
+-// DeriveDiff diffs a base to the working tree, untracked files included.
+-// It first drops the paths a Python tool writes.
+-// Those are a `.pyc` file and a path under a `.venv`, `__pycache__` or `.pytest_cache` directory.
+-// A path under a directory holding `pyvenv.cfg` is one too.
+-// It drops the inert paths next, and a change left empty is the empty scope.
+-// A non-empty change that selects no test file sets NoTestFile.
+-// It returns the Whole scope, with the reason, when:
+-// the base is empty or is not an ancestor of HEAD;
+-// a changed path is neither inert nor a `.py` file, such as `pyproject.toml` or `uv.lock`;
+-// a changed `.py` file lies outside the tier's `dir`;
+-// or a git read, the scan or a source read fails.
+-// The scan reads the tier's `dir` and skips the tool output directories, `.git`, `_lym`, `.lym` and `.scratch`.
+-// Git runs through `impactset` only, and the package spawns nothing else.
+-// A cancelled ctx is the one error, checked before each git read.
+-//
+-// DeriveCards starts the closure from `planparser.CardPythonSeeds` instead, and reads no git.
++// DeriveCards starts the closure from `planparser.CardPythonSeeds`.
+ // A seed's file is a changed file; a seed's dotted module names every scanned file an absolute import of it names.
+-// It drops an inert seed file, and seeds left empty are the empty scope.
+-// It returns the Whole scope, with the reason, when a seed names neither a file nor a module.
+-// It does so too when a seed's file is not a `.py` file or lies outside the tier's `dir`.
+-// It does so too when a seed's module names no scanned file, or when the scan fails.
++// It returns the Whole scope, with the reason, when a seed's module names no scanned file.
+ //
+ // ChangedTests reads the changed test files of two trees through readers the caller gives, and reads no git.
+ // A test is a function named `test*` at module level or in a class named `Test*`, as pytest collects by default.
+diff --git a/internal/pythonimpact/fixture_test.go b/internal/pythonimpact/fixture_test.go
+index f3152a3f3..8b5af8470 100644
+--- a/internal/pythonimpact/fixture_test.go
++++ b/internal/pythonimpact/fixture_test.go
+@@ -3,7 +3,12 @@
+ 
+ package pythonimpact
+ 
+-import "strings"
++import (
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/importimpact"
++	"github.com/Knatte18/loomyard/internal/langtable"
++)
+ 
+ // treeDir is the tier directory the shared tree sits under.
+ const treeDir = "app"
+@@ -55,3 +60,11 @@ var conftestTests = []string{
+ func isMarkdown(rel string) bool {
+ 	return strings.HasSuffix(rel, ".md")
+ }
++
++// pythonRow is the shipped python row, whose files and test-file facts the derivation reads.
++var pythonRow, _ = langtable.Shipped().Lookup("python")
++
++// deriveChanges derives the Scope of changed paths over the files of worktree, with Python's reader.
++func deriveChanges(worktree, dir string, changed []string, row langtable.Row, inert func(rel string) bool) Scope {
++	return importimpact.DeriveChanges(worktree, dir, changed, row, Reader{}, inert)
++}
+diff --git a/internal/pythonimpact/lex.go b/internal/pythonimpact/lex.go
+index 164d0f2da..0c7f48fd5 100644
+--- a/internal/pythonimpact/lex.go
++++ b/internal/pythonimpact/lex.go
+@@ -21,13 +21,13 @@ type Import struct {
+ // pytestPluginsName is the module-level variable whose string items name the plugin modules pytest imports.
+ const pytestPluginsName = "pytest_plugins"
+ 
+-// Imports returns the modules the Python source of file imports, in source order.
++// importsOf returns the modules the Python source of file imports, in source order.
+ // file is the file's slash-separated path from the root of the scanned tree, which a relative import resolves against.
+ // It reads every `import a.b` and `from a.b import c` statement anywhere in the file, nested blocks included,
+ // and the string items of a `pytest_plugins` assignment.
+ // `from a.b import c` gives both `a/b` and `a/b/c`, since c may be a submodule.
+ // A relative import that climbs above the tree's root is left out.
+-func Imports(file string, source []byte) []Import {
++func importsOf(file string, source []byte) []Import {
+ 	tokens := tokenize(source)
+ 	var imports []Import
+ 	start := true
+diff --git a/internal/pythonimpact/narrow.go b/internal/pythonimpact/narrow.go
+deleted file mode 100644
+index daadbb18a..000000000
+--- a/internal/pythonimpact/narrow.go
++++ /dev/null
+@@ -1,147 +0,0 @@
+-// narrow.go declares the import closure, which selects the test files a narrowed run takes from the scanned sources.
+-
+-package pythonimpact
+-
+-import (
+-	"maps"
+-	"path"
+-	"slices"
+-	"strings"
+-)
+-
+-// Scope is the answer of a derivation.
+-type Scope struct {
+-	// Whole is set when the derivation cannot narrow the run, and Fallback says why.
+-	Whole    bool
+-	Fallback string
+-	// Files are the selected test files, relative to the tier's dir, sorted.
+-	Files []string
+-	// NoTestFile is set when a non-empty change selected no test file.
+-	NoTestFile bool
+-}
+-
+-// ConftestName is the base name of the pytest file whose fixtures reach every test file in its directory and below.
+-const ConftestName = "conftest.py"
+-
+-// isTestFile reports whether the slash-separated path names a file pytest collects under its default `python_files`.
+-func isTestFile(file string) bool {
+-	base := path.Base(file)
+-	return path.Ext(base) == ".py" && (strings.HasPrefix(base, "test_") || strings.HasSuffix(base, "_test.py"))
+-}
+-
+-// moduleIndex finds the files an imported module names, by the module path each file's path spells.
+-type moduleIndex struct {
+-	// bySuffix maps each trailing part, cut at a slash, of a file's worktree-relative module path to such files.
+-	bySuffix map[string][]string
+-	// byPath maps a file's module path from the root of the scanned tree to the files that spell it.
+-	byPath map[string][]string
+-}
+-
+-// newModuleIndex indexes files, slash-separated `.py` paths from the root of the scanned tree.
+-// dir is that root's slash-separated path relative to the worktree, "." for the worktree itself.
+-// A file `a/b.py` spells module path `a/b`, and `a/b/__init__.py` spells `a/b`.
+-// The `__init__.py` of the tree's root spells module path "." from that root, and the trailing parts of dir.
+-// The indexed files are named as files names them.
+-func newModuleIndex(dir string, files []string) moduleIndex {
+-	index := moduleIndex{bySuffix: map[string][]string{}, byPath: map[string][]string{}}
+-	for _, file := range files {
+-		module := strings.TrimSuffix(file, ".py")
+-		if path.Base(file) == "__init__.py" {
+-			module = path.Dir(file)
+-		}
+-		index.byPath[module] = append(index.byPath[module], file)
+-		fromWorktree := path.Join(dir, module)
+-		if fromWorktree == "." {
+-			continue
+-		}
+-		for suffix := fromWorktree; ; {
+-			index.bySuffix[suffix] = append(index.bySuffix[suffix], file)
+-			_, rest, found := strings.Cut(suffix, "/")
+-			if !found {
+-				break
+-			}
+-			suffix = rest
+-		}
+-	}
+-	return index
+-}
+-
+-// filesOf returns the files that imported names: the module's own file and those of each package above it.
+-// Importing a submodule runs every enclosing package's `__init__.py`.
+-func (index moduleIndex) filesOf(imported Import) []string {
+-	var files []string
+-	for module := imported.Module; module != "." && module != ""; module = path.Dir(module) {
+-		if imported.Anchored {
+-			files = append(files, index.byPath[module]...)
+-		} else {
+-			files = append(files, index.bySuffix[module]...)
+-		}
+-	}
+-	// A relative import runs the `__init__.py` of the tree's root too.
+-	if imported.Anchored {
+-		files = append(files, index.byPath["."]...)
+-	}
+-	return files
+-}
+-
+-// narrow returns the Scope of seeds over sources.
+-// dir is the tier's directory, slash-separated and relative to the worktree.
+-// sources maps each scanned `.py` file, relative to the tier's dir, to its text.
+-// seeds are the changed `.py` files relative to the tier's dir, deleted and renamed-away paths included.
+-// The closure starts from the seeds and adds every source file that imports a file already in it, until nothing changes.
+-// A seed absent from sources still names its module, so a file that imports it joins the closure.
+-// A test file of sources in the closure is selected.
+-// So is every test file of sources in the directory, or below it, of a `conftest.py` in the closure.
+-func narrow(dir string, sources map[string][]byte, seeds []string) Scope {
+-	files := slices.Sorted(maps.Keys(sources))
+-	known := slices.Clone(files)
+-	for _, seed := range seeds {
+-		if _, scanned := sources[seed]; !scanned {
+-			known = append(known, seed)
+-		}
+-	}
+-	index := newModuleIndex(dir, known)
+-	importers := map[string][]string{}
+-	for _, file := range files {
+-		for _, imported := range Imports(file, sources[file]) {
+-			for _, target := range index.filesOf(imported) {
+-				importers[target] = append(importers[target], file)
+-			}
+-		}
+-	}
+-
+-	closure := map[string]bool{}
+-	queue := slices.Clone(seeds)
+-	for len(queue) > 0 {
+-		file := queue[0]
+-		queue = queue[1:]
+-		if closure[file] {
+-			continue
+-		}
+-		closure[file] = true
+-		queue = append(queue, importers[file]...)
+-	}
+-
+-	var selected []string
+-	for _, file := range files {
+-		if isTestFile(file) && (closure[file] || underClosedConftest(file, closure)) {
+-			selected = append(selected, file)
+-		}
+-	}
+-	if len(selected) == 0 {
+-		return Scope{NoTestFile: true}
+-	}
+-	return Scope{Files: selected}
+-}
+-
+-// underClosedConftest reports whether a `conftest.py` of closure lies in the directory of file or a directory above it.
+-func underClosedConftest(file string, closure map[string]bool) bool {
+-	for dir := path.Dir(file); ; dir = path.Dir(dir) {
+-		if closure[path.Join(dir, ConftestName)] {
+-			return true
+-		}
+-		if dir == "." {
+-			return false
+-		}
+-	}
+-}
+diff --git a/internal/pythonimpact/reader.go b/internal/pythonimpact/reader.go
+new file mode 100644
+index 000000000..3cd500f59
+--- /dev/null
++++ b/internal/pythonimpact/reader.go
+@@ -0,0 +1,128 @@
++// reader.go declares Reader, Python's import reader, and the module index that resolves an import to files.
++
++package pythonimpact
++
++import (
++	"os"
++	"path"
++	"path/filepath"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/importimpact"
++	"github.com/Knatte18/loomyard/internal/langtable"
++)
++
++// ConftestName is the base name of the pytest file whose fixtures reach every test file in its directory and below.
++const ConftestName = "conftest.py"
++
++// venvMarker is the file whose presence makes a directory a virtual environment.
++const venvMarker = "pyvenv.cfg"
++
++// compiledExtension is the extension of a compiled Python module, which the interpreter writes.
++const compiledExtension = ".pyc"
++
++// Reader is Python's import reader.
++// Its specifiers are the modules a file's import statements and `pytest_plugins` name.
++type Reader struct{}
++
++var _ importimpact.Reader[Import] = Reader{}
++
++// Imports implements importimpact.Reader: the modules the Python source of file imports, in source order.
++func (Reader) Imports(file string, source []byte) []Import {
++	return importsOf(file, source)
++}
++
++// Resolver implements importimpact.Reader: an import names its module's files and those of each package above it.
++func (Reader) Resolver(dir string, files []string) func(Import) []string {
++	return newModuleIndex(dir, files).filesOf
++}
++
++// ForcesWhole implements importimpact.Reader: no Python source file forces a whole run.
++func (Reader) ForcesWhole(string) bool {
++	return false
++}
++
++// SelectsBelow implements importimpact.Reader: a conftest file, whose fixtures reach every test file below it.
++func (Reader) SelectsBelow(file string) bool {
++	return path.Base(file) == ConftestName
++}
++
++// TestSide implements importimpact.Reader.
++// rel is test-side when row names it a test file, or when it is a conftest file.
++// It is too when it lies under a test directory of row.
++// A test directory is one whose name ends in one of row's test directory suffixes, and every file under it counts.
++func (Reader) TestSide(row langtable.Row, rel string) bool {
++	if row.IsTestFile(rel) || path.Base(rel) == ConftestName {
++		return true
++	}
++	return slices.ContainsFunc(strings.Split(path.Dir(rel), "/"), func(dir string) bool {
++		return slices.ContainsFunc(row.Plan.TestFiles.DirSuffixes, func(suffix string) bool { return strings.HasSuffix(dir, suffix) })
++	})
++}
++
++// DropsFile implements importimpact.Reader: a compiled module, which the interpreter writes.
++func (Reader) DropsFile(rel string) bool {
++	return path.Ext(rel) == compiledExtension
++}
++
++// DropsDir implements importimpact.Reader: a virtual environment, a directory that holds its marker.
++func (Reader) DropsDir(dir string) bool {
++	_, err := os.Stat(filepath.Join(dir, venvMarker))
++	return err == nil
++}
++
++// moduleIndex finds the files an imported module names, by the module path each file's path spells.
++type moduleIndex struct {
++	// bySuffix maps each trailing part, cut at a slash, of a file's worktree-relative module path to such files.
++	bySuffix map[string][]string
++	// byPath maps a file's module path from the root of the scanned tree to the files that spell it.
++	byPath map[string][]string
++}
++
++// newModuleIndex indexes files, slash-separated `.py` paths from the root of the scanned tree.
++// dir is that root's slash-separated path relative to the worktree, "." for the worktree itself.
++// A file `a/b.py` spells module path `a/b`, and `a/b/__init__.py` spells `a/b`.
++// The `__init__.py` of the tree's root spells module path "." from that root, and the trailing parts of dir.
++// The indexed files are named as files names them.
++func newModuleIndex(dir string, files []string) moduleIndex {
++	index := moduleIndex{bySuffix: map[string][]string{}, byPath: map[string][]string{}}
++	for _, file := range files {
++		module := strings.TrimSuffix(file, ".py")
++		if path.Base(file) == "__init__.py" {
++			module = path.Dir(file)
++		}
++		index.byPath[module] = append(index.byPath[module], file)
++		fromWorktree := path.Join(dir, module)
++		if fromWorktree == "." {
++			continue
++		}
++		for suffix := fromWorktree; ; {
++			index.bySuffix[suffix] = append(index.bySuffix[suffix], file)
++			_, rest, found := strings.Cut(suffix, "/")
++			if !found {
++				break
++			}
++			suffix = rest
++		}
++	}
++	return index
++}
++
++// filesOf returns the files that imported names: the module's own file and those of each package above it.
++// Importing a submodule runs every enclosing package's `__init__.py`.
++func (index moduleIndex) filesOf(imported Import) []string {
++	var files []string
++	for module := imported.Module; module != "." && module != ""; module = path.Dir(module) {
++		if imported.Anchored {
++			files = append(files, index.byPath[module]...)
++		} else {
++			files = append(files, index.bySuffix[module]...)
++		}
++	}
++	// A relative import runs the `__init__.py` of the tree's root too.
++	if imported.Anchored {
++		files = append(files, index.byPath["."]...)
++	}
++	return files
++}
+diff --git a/pattern/PATTERN-language-table.md b/pattern/PATTERN-language-table.md
+index 70da83281..de58b023a 100644
+--- a/pattern/PATTERN-language-table.md
++++ b/pattern/PATTERN-language-table.md
+@@ -37,6 +37,9 @@ Rule: Code that a row cannot say as data sits behind a kind the row names, and a
+ - A counter kind is named by a hub's tier, not by a row, whatever row the hub names.
+   Its declaration states the results format its tier sets, whether it may keep a test cache,
+   and the facts farm placement reads, so tier validation and placement read the declaration and never a kind's name.
++- An import-reading scope kind is a language's import reader in the kind's own package, such as `internal/pythonimpact`.
++  It runs over `internal/importimpact`, which holds the closure every such kind shares.
++  The closure reads the hub's row for the source extensions, tool paths and test-file names.
+ - A farm kind's code spans both ends of a farm run, so it has one registry in each farm package that holds code for it.
+ - A new kind is a new name in `internal/langtable` and a new entry in its concern's registry.
+ - A row's glyph alphabet keys the code of the glyph checks, since quarry supplies the closed set of alphabets:
