@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-07 16:02 UTC; every age below is as of then.
+Rendered 2026-12-07 16:03 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -30,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Trial a Python hub gate run on the septim farm**<br>• One darn run on pyt with its gate calls on the real septim farm | [`pyt-septim-farm-trial`](design-pyt-septim-farm-trial.md) | darn · research | Darn-Write | neve | `B [2]` | 6h<br>13m | farm, gate |
+| T3 | **Trial a Python hub gate run on the septim farm**<br>• One darn run on pyt with its gate calls on the real septim farm | [`pyt-septim-farm-trial`](design-pyt-septim-farm-trial.md) | darn · research | Darn-Write | neve | `B [2]` | 6h<br>14m | farm, gate |
 
 ### Layer A (1)
 
@@ -46,23 +46,18 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **lym reads a nudge reply itself instead of a piecer reading the creel journal** | [`nudge-reply-read-by-lym`](design-nudge-reply-read-by-lym.md) | darn · light |  | 2 |  | 4h<br>4h | dobby, creel |
+| T7 | **lym reads a nudge reply itself instead of a piecer reading the creel journal** | [`nudge-reply-read-by-lym`](design-nudge-reply-read-by-lym.md) | darn · light |  | 1 |  | 4h<br>4h | dobby, creel |
 
 ## [P4 TypeScript support in lym through the language table](project-typescript.md) (5)
 
 [`typescript`](design-typescript.md) · Age 3h · Owner `neve`
 
-### Running (1)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T5 | **Make node-dist's bin/npm and bin/npx run on the farm** | [`import-closure-n-followup-2745ef`](design-import-closure-n-followup-2745ef.md) | darn · light | starting · Worktree-Create | neve |  | 22m<br>22m | farm |
 | T14 | **Language-neutral card seeds, the typescript-test-files scope kind and the typescript row** | [`typescript-scope-row`](design-typescript-scope-row.md)<br>[Sketch](decision-typescript-scope-row.md) | darn · light | Darn-Write | neve | `B [2]` | 3h<br>3h | gate, parsers |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Make node-dist's bin/npm and bin/npx run on the farm** | [`import-closure-n-followup-2745ef`](design-import-closure-n-followup-2745ef.md) | darn · light |  | 1 |  | 21m<br>21m | farm |
 
 ### Layer A (1)
 
@@ -115,8 +110,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **TestGateRedFirst_Dotnet fails on an Internal CLR error in the fixture build**<br>• Upkeep tier1: the base build exited 134 before any test ran | [`redfirst-dotnet-clr-crash`](design-redfirst-dotnet-clr-crash.md) | darn · light |  | 3 |  | 32m<br>32m | gate, dotnet |
-| T10 | **lym reads /proc/<n>/cgroup millions of times, the creel daemon most** | [`proc-cgroup-reads`](design-proc-cgroup-reads.md) | darn · light |  | 4 |  | 16m<br>16m | creel |
+| T8 | **TestGateRedFirst_Dotnet fails on an Internal CLR error in the fixture build**<br>• Upkeep tier1: the base build exited 134 before any test ran | [`redfirst-dotnet-clr-crash`](design-redfirst-dotnet-clr-crash.md) | darn · light |  | 2 |  | 32m<br>32m | gate, dotnet |
+| T10 | **lym reads /proc/<n>/cgroup millions of times, the creel daemon most** | [`proc-cgroup-reads`](design-proc-cgroup-reads.md) | darn · light |  | 3 |  | 16m<br>16m | creel |
 
 ### Layer A (1)
 
