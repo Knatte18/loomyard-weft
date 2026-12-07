@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T08:43:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T08:43:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gatecli-speed-rest
 
+- 12-07 08:43 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6454 to ly:gatecli-speed-rest:darn, because the orch answered the forward of the question
 - 12-07 08:43 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 08:42 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-07 08:18 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
