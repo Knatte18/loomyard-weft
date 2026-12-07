@@ -1,6 +1,6 @@
 # TypeScript support in lym through the language table
 
-`typescript-support` · Task · sketch, gate, farm, quarry
+`typescript-support` · Task · sketch, gate, farm, quarry · starting · Worktree-Create
 
 Decision record: [Sketch](decision-typescript-support.md)
 
