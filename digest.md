@@ -3,16 +3,9 @@
 The important events of the 24 hours up to 2026-12-07T19:00:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E5 reed-status-bar-followup-458f2e
-
-- 12-07 19:00 board-write by operator: created E5 reed-status-bar-followup-458f2e (note)
-
-## E4 reed-status-bar-followup-1469d0
-
-- 12-07 19:00 board-write by operator: created E4 reed-status-bar-followup-1469d0 (note)
-
 ## reed-status-bar-cost
 
+- 12-07 19:00 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-07 19:00 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-07 19:00 settle by arbiter: circling continue: Code-Bouncer round 1
 - 12-07 18:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
@@ -20,6 +13,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 17:39 board-write by ly:orch: changed T5 reed-status-bar-cost: body, because Operator decision: reed watchdog pushes the bars
 - 12-07 17:33 board-write by ly:orch: changed T5 reed-status-bar-cost: released, status draft → none, because Operator go-ahead: Ja, slipp det
 - 12-07 17:33 board-write by ly:orch: created T5 reed-status-bar-cost (task), because Operator approved: status bars load Neve and lag typing in reed
+
+## E5 reed-status-bar-followup-458f2e
+
+- 12-07 19:00 board-write by operator: created E5 reed-status-bar-followup-458f2e (note)
+
+## E4 reed-status-bar-followup-1469d0
+
+- 12-07 19:00 board-write by operator: created E4 reed-status-bar-followup-1469d0 (note)
 
 ## autonomy-mail-noise
 
