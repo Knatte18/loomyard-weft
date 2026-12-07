@@ -176,7 +176,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `autonomy-module`.\n\n## Operator decision (2026-12-06)\n\nThe parts `autonomy-answerer` and `autonomy-orch-prompt` are merged into this one task, to save one run's fixed cost (D14 in the stored record).\n\n## Work\n\nTakes: autonomy-core's dispatch and D4 relay, and autonomy-executors' rows, executors and the Go and stencil seats of the level-bound rules.\n\n- D11 whole: the answerer, a guarded cold agent that answers a run's question at full within the run's records, or hands it to the orch with its reason.\n- D12 whole: a level change applies to the next item, the drain at off, and an answerer's verdict relayed only when `answerer-start` still gives lym.\n- D5 but its release re-read clause: one orch prompt at every level; `role-autonomy.md`, `role-autonomy-levels.md` and `role-cold-agents.md` removed, their level-free rules moved into `orch-role.md` and their full-stamped triage rules into the triage agent's stencil.\n- D13 whole, both PATTERN changes, and the overview's Autonomy prose.\n\nDelivers: at full a run's question is answered by a guarded cold agent or handed on with its reason;\na level change applies to the next item;\nthe orch's prompt is the same at every level, and the docs, glossaries and PATTERN describe the autonomy module.\n\nThe stored record lists every package and its size, about 1,900 changed lines in all.\n",
-      "status": "running · Describe",
+      "status": "running · PR-Review",
       "created": "2026-12-06T15:34:44Z",
       "revised": "2026-12-06T16:49:32Z",
       "released": "2026-12-06T15:35:05Z",
