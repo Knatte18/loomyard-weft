@@ -1,0 +1,26 @@
+# A diverged branch pushes to a rescue branch instead of stopping sync
+
+`sync-never-stops` · Task · bug, fabric, tender
+
+Depends on: [`paused-run-commits-unpushed`](design-paused-run-commits-unpushed.md)
+
+## What was seen (2026-12-07)
+
+On 2026-12-06 a darn writer amended a commit its pusher had already pushed.
+The branch and origin diverged, the pusher paused the run, and no commit of that run reached origin for about three hours.
+`paused-run-commits-unpushed` keeps a run's pusher going under a pause and adds an alarm to the orch,
+but a diverged or origin-ended branch still stops that run's pushes.
+
+## Operator decision (2026-12-07)
+
+Nothing may stop a run's commits from reaching origin: halting sync is an extreme weakness, since work off origin can be lost.
+A divergence raises an alarm; it never stops pushes and never pauses the run.
+
+## Work
+
+- On a diverged or origin-ended branch, the pusher pushes the local tip to a rescue branch on origin,
+  named from the branch and the time, and keeps it current each cycle until the divergence is settled.
+- It never forces the run's own branch and never pauses the run for this.
+- The orch alarm names the rescue branch and the way to settle the divergence.
+- Any other place where a pusher declines to push (a hub pause, a Bolt hold, a hand-over) is listed,
+  and each one either keeps pushing or is shown to keep the commits on origin another way.
