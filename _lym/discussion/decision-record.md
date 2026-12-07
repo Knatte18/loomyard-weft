@@ -167,6 +167,13 @@ The orch's flip to `halts` and back defeated that hold and took an operator-only
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - F1 (class decision, severity MEDIUM, open in rounds 2)
+  - bundled-fixes-project-exception-dropped (class decision, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - Review: the change adds no `ruling-note-prune` row, no prune list and no ruling-note removal. (D6)
