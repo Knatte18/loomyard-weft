@@ -483,6 +483,27 @@
       "body": "Imported from [issue #421](https://github.com/Knatte18/loomyard/issues/421).\n\n## What happened\n\nGate runs with `--host local` waited a long time for a gate slot.\nUnder that load, `internal/areacli` went over its 60 s budget although every test in it passed.\n\n## Why it is abnormal\n\nThe budget overrun came from load on the machine and not from a failing test,\nso the gate result depends on what else is running.\n\n## What to do\n\nMake the per-package time budget tolerant of host load, for example by scaling it or by reporting a load-induced overrun apart from a test failure.\n\nProvenance: task `area-shell-bashrc`, note `burler-code-r1.md`.\n\n\n## From issue #423\n\nImported from [issue #423](https://github.com/Knatte18/loomyard/issues/423).\n\n## What happened\n\nThe `Code-Burler-Fix` gate failed on a time budget finding alone (\"other failures: none\"):\n\n```\ngate test: tier1 ran github.com/Knatte18/loomyard/internal/gatecli over its time budget, and the change touches it; running it once more alone with the test cache off\nok  \tgithub.com/Knatte18/loomyard/internal/gatecli\t205.128s\ngate test: budget finding: tier1 github.com/Knatte18/loomyard/internal/gatecli took 117.1s on neve and 205.1s on neve in its re-run, over its budget of 110s, its exemption; slowest tests: TestFarmWorktreeFlowsOnOneLiveFarm 114.7s, TestFarmListenAuthenticatesTheFarm 90.5s, TestFarmLeaseFlowsOnOneLiveFarm 88.3s, TestGateTest_DetachedRun_FrontLifeCycle 82.5s, TestFarmRunOfAPythonFixtureReadsTheJUnitFileTheFarmReturns 79.7s\n```\n\nThe run then halted `blocked` at `Code-Bouncer`.\n\n## Why it is abnormal\n\nThe re-run that should confirm the finding took far longer than the first run (205s against 117s) on the same host.\nThat spread suggests the wall time follows the host's load more than the change, though the load was not measured.\nEvery test passed.\n\n## What to do\n\nCheck whether `internal/gatecli` is over its budget on an idle host.\nIf it is, cut its tests as PATTERN-test-speed asks.\nIf it is not, make the confirming re-run discount or refuse a measurement taken on a loaded host.\n\nProvenance: task `typescript-scope-row`, note `loom-halt.md`.\n",
       "created": "2026-12-07T18:25:56Z",
       "revised": "2026-12-07T18:26:01Z"
+    },
+    {
+      "id": 2527,
+      "handle": "B2",
+      "slug": "burler-fix-gate-halt-reason",
+      "title": "Bounce-budget halt hides the failed Code-Burler-Fix gate behind it",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "shed",
+        "burler"
+      ],
+      "issues": [
+        422
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #422](https://github.com/Knatte18/loomyard/issues/422).\n\n## What happened\n\nThe `Code-Burler-Fix` gate failed, and the row returned `stuck` and routed to `Code-Bouncer`.\n`Code-Bouncer` found round 1 seeded with no report and halted the run:\n\n```\nlevel=WARN msg=\"shedadapters: burler fix's gate did not pass\" producer=Code-Burler-Fix engine=burler-fix round=1 attempts=1\nlevel=INFO msg=\"shed: step done\" producer=Code-Burler-Fix outcome=stuck state=running next=Code-Bouncer reason=\"\"\nlevel=WARN msg=\"shedadapters: bouncer segment already seeded; round producer returned no report\" producer=Code-Bouncer engine=bouncer round=1\nlevel=INFO msg=\"shed: step done\" producer=Code-Bouncer outcome=stuck state=blocked next=Code-Bouncer reason=\"bounce budget exhausted for Code-Bouncer; way forward: run \\\"lym loom resume\\\" in the task worktree: ...\"\n```\n\n## Why it is abnormal\n\nThe halt reason and the halt note name only the spent bounce budget, never the failed gate that caused it.\nThe `Code-Burler-Fix` step records an empty reason, so a parent has to search the traces to learn what stopped the run.\n\"Round producer returned no report\" also misleads: the fixer had written its report, and the report was set aside under a timestamped name after the gate failed.\n\n## What to do\n\nGive the `Code-Burler-Fix` `stuck` outcome a reason that names the gate failure and its log,\nand carry that reason into the `Code-Bouncer` halt.\n\nProvenance: task `typescript-scope-row`, note `loom-halt.md`.\n",
+      "created": "2026-12-07T18:26:07Z",
+      "revised": "2026-12-07T18:26:07Z"
     }
   ],
   "prime_owner": "neve",
