@@ -1,6 +1,6 @@
 # lym reads /proc/<n>/cgroup millions of times, the creel daemon most
 
-`proc-cgroup-reads` · Task · bug, creel · running · Code-Burler-Review
+`proc-cgroup-reads` · Task · bug, creel · running · Code-Burler-Fix
 
 ## What was seen (2026-12-07)
 
