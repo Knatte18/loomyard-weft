@@ -9,7 +9,9 @@ Both machines now run Ubuntu 26 with Plasma 6 on Wayland, Konsole 25.12 and tmux
 The lag was not there on OSL-1046 before its move from Ubuntu 24.04 (tmux 3.4) to Ubuntu 26.
 The operator tested on Neve: typing in bash in a plain Konsole does not lag,
 and neither does a Claude Code session started straight in Konsole with no tmux.
-So the lag comes from tmux 3.6, or from the server, options, status line or hooks reed gives it.
+Nor does Claude Code in a plain tmux 3.6 server with no config, started from Konsole (`tmux -L lagtest new claude`).
+So the lag comes from the server, options, status line or hooks reed gives tmux, not from tmux 3.6 itself.
+Case (1) below is the baseline, known to be fine by feel.
 
 Candidates seen in the code, unproven:
 
