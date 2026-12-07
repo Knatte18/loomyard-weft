@@ -1,0 +1,14 @@
+cmd/lym/filelength_test.go
+cmd/lym/tiersleep_test.go
+docs/overview.md
+internal/hubgeom/autonomy.go
+internal/reedcli/barpush.go
+internal/reedcli/barpush_test.go
+internal/reedcli/doc.go
+internal/reedcli/watchdog.go
+internal/reedengine/bar.go
+internal/reedengine/buttonrow.go
+internal/reedengine/buttonrow_test.go
+internal/reedengine/doc.go
+internal/reedengine/watchdog.go
+pattern/PATTERN-daemon-wakeups.md
