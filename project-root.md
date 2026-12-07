@@ -27,7 +27,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Gate package time budget fails under host load with every test passing** | [`gate-budget-host-load`](design-gate-budget-host-load.md) | darn · solid | T16<br>T17<br>T1<br>T4 |  |  | 1h<br>35m | gate, farm |
+| T2 | **Gate package time budget fails under host load with every test passing** | [`gate-budget-host-load`](design-gate-budget-host-load.md) | darn · solid | T16<br>T17<br>T1<br>T4 |  |  | 1h<br>36m | gate, farm |
 
 ## Research (2)
 

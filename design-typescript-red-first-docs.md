@@ -1,6 +1,6 @@
 # The typescript-checkout red-first kind on a shared helper, row-neutral stencils, and the TypeScript docs
 
-`typescript-red-first-docs` · Task · feature, gate, loom, stencil, darn, docs
+`typescript-red-first-docs` · Task · feature, gate, loom, stencil, darn, docs · starting · Worktree-Create
 
 Decision record: [Sketch](decision-typescript-red-first-docs.md)
 
