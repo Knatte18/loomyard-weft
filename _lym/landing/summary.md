@@ -1,40 +1,38 @@
-# fmt and lint-comments reach the code checkout from the records sibling
+# loom: run fmt and lint-comments on the code checkout from the weft
 
-A session whose working directory is a worktree's records sibling (`<name>-weft`) could not use `lym loom fmt` or `lym loom lint-comments` on the code it edits.
-Both verbs resolved their cwd through `lymcwd.Resolve`, which takes the records sibling for a worktree of its own:
-`fmt` refused every code file as outside the worktree,
-and `lint-comments` linted the records sibling against a base commit it does not hold.
-Nothing told the session to run them from the code checkout instead.
+A session anchored at a worktree's records sibling (the weft) could not use `lym loom fmt` or `lym loom lint-comments`.
+Both took the sibling as their own worktree:
+`fmt` refused the code files as outside it, and `lint-comments` linted the sibling against a base it does not hold.
 
-## What changes
+Both verbs now run from the anchored directory, any directory below it, or anywhere in the records sibling,
+and act on the same code checkout from each.
 
-- `loomCLI.arm` resolves `fmt` and `lint-comments` through `lymcwd.ResolveWithin`.
-  A cwd at the anchored directory, below it, or anywhere in the records sibling now reaches the same code checkout.
-  Every other loom verb keeps the strict `Resolve` gate.
-- `fmt` resolves a relative path against the directory the caller stands in, as its help already promised;
-  before, the cwd it used was always the anchored directory.
-- The `fmt` refusal's way forward names the worktree it checks paths against,
-  so a caller who names a file outside it sees which directory the verb meant.
-- `lint-comments` help says where it runs from; its clean answer already names the worktree it linted.
+- `fmt` still resolves a relative path against the caller's directory.
+  From the records sibling, name a code file by its absolute path.
+- A `fmt` refusal now names the worktree it checks files against.
+- A `lint-comments` findings answer now carries the `worktree` field.
+
+Closes #413
 
 ## Design decisions
 
-- The fix is in the verbs, not in prompt text telling a session which directory each verb wants:
-  a verb that reaches the right checkout from either directory needs no instruction to get right.
-- `PATTERN-cwd-resolution` limited `ResolveWithin` to read-only verbs, and `fmt` writes files.
-  The background now admits a verb that rewrites only the files its caller names inside the worktree, as `fmt` does;
-  `fmt` still refuses any path outside the worktree root, and writes no run state.
-  `lymcwd.ResolveWithin`'s doc comment, `docs/overview.md` and `docs/shared-libs/lymcwd.md` say the same.
-- `lym creel post` refusing a cwd other than the session's anchor is left as it is:
-  the requested fix names only `fmt` and `lint-comments`.
+- `loomCLI.arm` and the pre-run reconcile resolve these two verbs through `lymcwd.ResolveWithin`.
+  Every other loom verb it arms keeps the strict `lymcwd.Resolve`.
+  `verbActsOnWorktreeFiles` is the one list of the verbs that differ.
+- `PATTERN-cwd-resolution` is loosened to allow this.
+  `ResolveWithin` was limited to read-only verbs;
+  it now also admits a verb that rewrites only files its caller names inside the worktree, as `fmt` does.
+- `lym creel post` is unchanged and no prompt text is added.
 
-## Tests
+## To check by hand
 
-- `TestArm_WorktreeFileVerbsFromTheRecordsSibling` (tier 1) builds a checkout and its records sibling,
-  arms each verb from the records sibling, and runs it:
-  `fmt` rewrites a checkout file named by its absolute path, and `lint-comments` reports the checkout as its worktree.
-  Both fail on the old resolver.
-- `TestFmtCmd`'s refusal rows pin the way forward naming the worktree.
+- The wider caller rule for `ResolveWithin` loosens a pattern:
+  confirm the wording in `pattern/PATTERN-cwd-resolution.md`, the `ResolveWithin` doc comment in `internal/lymcwd/lymcwd.go`,
+  `docs/overview.md` and `docs/shared-libs/lymcwd.md`.
+- Caller-directory path resolution in `fmt`, in `internal/loomcli/armwithin_integration_test.go`:
+  the case arms `fmt` in a subdirectory of the code checkout with the same file name at the anchor,
+  and expects only the subdirectory's file to be rewritten.
+  Check that this is enough coverage; no case passes a relative path from the records sibling.
 
 ## Merge danger
 
