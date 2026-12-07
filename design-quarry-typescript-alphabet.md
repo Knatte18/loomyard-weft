@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-quarry-typescript-alphabet.md)
 
-Depends on: [`typescript-red-first-docs`](design-typescript-red-first-docs.md), [`typescript-scope-row`](design-typescript-scope-row.md), [`npm-lock-dependency-kind`](design-npm-lock-dependency-kind.md)
+Depends on: [`typescript-red-first-docs`](design-typescript-red-first-docs.md), [`npm-lock-dependency-kind`](design-npm-lock-dependency-kind.md)
 
 Filed from the Sketch `typescript-support`.
 

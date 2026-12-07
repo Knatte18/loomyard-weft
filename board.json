@@ -160,32 +160,6 @@
       "record_body_sha256": "ad400959069440fae695a7a61fe5a61958efeff16666f6e19dd66380c6ba553f"
     },
     {
-      "id": 2500,
-      "handle": "T14",
-      "slug": "typescript-scope-row",
-      "title": "Language-neutral card seeds, the typescript-test-files scope kind and the typescript row",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "gate",
-        "parsers"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `typescript-support`.\n\nTakes: importimpact's derivation and Reader from import-closure-node-dist; the node-dist kind; the vitest counter. D4's criterion seeds on the typescript row, so this part also writes the row of D1 and D2's values but three, which typescript-red-first-docs, npm-lock-dependency-kind and quarry-typescript-alphabet set: red_first stays none until typescript-red-first-docs sets typescript-checkout, farm dependencies stay none until npm-lock-dependency-kind sets npm-lock, and plan.glyph_alphabet stays unset until quarry-typescript-alphabet adds it (D15). typescript-red-first-docs lists D1 and D2 and carries their criterion once the row is whole.\nDelivers: D4 whole: a plan kind's registry entry may supply a seeder; seedsCSharp and seedsPython go, the csharp and python entries keep their mapping as their seeder; a none-kind plan seeds through the hub row's plan kind or by path; deriveDotnetScope and derivePythonScope read the one seed shape. D9 whole: internal/typescriptimpact (new) reading import, export-from, side-effect import, literal import() and require() specifiers with comments and other strings dropped, bundler resolution with extension substitution and index files, compilerOptions.paths through baseUrl and the extends chain, bare specifiers as packages, test files by the row's suffixes, and the Whole cases for runner configs, a package-extending or nested paths/baseUrl tsconfig, and a root package.json with imports or workspaces; the test-side rule for test, tests and __tests__ directories; the typescript-test-files scope kind in langtable and gatecli's scope registry; typescriptimpact in the literal scan's exempt set. D1 and D2 in part: the typescript row in languages.yaml with its files, gate (scope typescript-test-files, own_as_diff, card_as_diff, test_unit, red_first_shared_build false, build_cache none, extras none), plan (kind none, formatter none, test_files) and farm (toolchain node-dist, programs, version_pattern, program_path, run_settings) values.\nExports: typescriptimpact's reader, called by gatecli typescriptscope.go in this part; the plan kind seeder field, called by gatecli scopekind.go's scope derivation in this part; the typescript row, read by langtable's table load and every registry's coverage test in this part.\n\nThe part changes these packages:\n\n- internal/typescriptimpact (about 1300 changed lines)\n- internal/gatecli (about 255 changed lines)\n- internal/planparser (about 115 changed lines)\n- internal/langtable (about 90 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-07T12:09:42Z",
-      "revised": "2026-12-07T12:09:49Z",
-      "released": "2026-12-07T12:09:50Z",
-      "profile": "light",
-      "project": "typescript",
-      "discussed": true,
-      "record_body_sha256": "632634ec9399c50bb738067ea6bc5c1de12766899ce787bcfa8f2b0d495982f5"
-    },
-    {
       "id": 2501,
       "handle": "T15",
       "slug": "npm-lock-dependency-kind",
@@ -199,9 +173,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "typescript-scope-row"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `typescript-support`.\n\nTakes: lymdirs' per-kind dependency roots from counter-kind-registry; the typescript row and its run_settings from typescript-scope-row. Node 20 or later and npm on this machine for the recorded lock and the real-npm test (first Open risk). If a pinned npm fact proves false, the record's added F1 decision states the fallback: npm-lock's farm side keeps runs local with a cause naming the missing metadata, or D13 sends foreign-platform optional tarballs too.\nDelivers: D13 whole: npm-lock's hub side in farmlisten reading package-lock.json version 2 or 3 through its packages map at any node_modules/ depth, skipping the root, workspace, link and inBundle entries and entries whose os, cpu or libc exclude the farm, requiring an https resolved URL and a sha512 integrity, local causes for an absent or version 1 lock, a non-registry source, no sha512, and a 401 or 403 fetch; the farmwire function folding version and hex digest into Version; fetching into npm-lock's fetch directory with its sha512 check; recorded lock cuts named in a sources file. D14 whole: npm-lock's server side in farmserve laying each tarball at _cacache/content-v2/sha512/\u003chex 0-2\u003e/\u003chex 2-4\u003e/\u003crest\u003e, the content file as held marker for markUsed and trim, the run-preparation method on server dependency kinds creating \u003ctemp\u003e/npm-cache/_cacache with its content-v2 link and returning npm_config_cache, empty settings, the usageMarker marking; the kind declared in langtable and the typescript row's farm dependencies set to npm-lock. PATTERN-sole-parsers' background lists the package-lock.json parser.\nExports: npm-lock's hub and server kinds, called through farmlisten's hubDependencyKinds and farmserve's serverDependencyKinds registries in this part; the run-preparation method, called by farmserve's run setup in runsession.go in this part; the farmwire npm version fold, called by farmlisten's npm-lock fetch and farmserve's npm-lock layout in this part.\n\nThe part changes these packages:\n\n- internal/farmlisten (about 820 changed lines)\n- internal/farmwire (about 45 changed lines)\n- internal/langtable (about 35 changed lines)\n- internal/farmserve (about 870 changed lines)\n- internal/gatecli (about 30 changed lines)\n- pattern (about 5 changed lines)\n",
@@ -231,8 +203,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "npm-lock-dependency-kind",
-        "typescript-scope-row"
+        "npm-lock-dependency-kind"
       ],
       "isolated": false,
       "brief": "",
@@ -262,7 +233,6 @@
       "recipe": "darn",
       "depends_on": [
         "typescript-red-first-docs",
-        "typescript-scope-row",
         "npm-lock-dependency-kind"
       ],
       "isolated": false,
@@ -399,7 +369,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "typescript-scope-row",
         "npm-lock-dependency-kind",
         "typescript-red-first-docs",
         "quarry-typescript-alphabet",

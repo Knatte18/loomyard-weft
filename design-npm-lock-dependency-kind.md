@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-npm-lock-dependency-kind.md)
 
-Depends on: [`typescript-scope-row`](design-typescript-scope-row.md)
-
 Filed from the Sketch `typescript-support`.
 
 Takes: lymdirs' per-kind dependency roots from counter-kind-registry; the typescript row and its run_settings from typescript-scope-row. Node 20 or later and npm on this machine for the recorded lock and the real-npm test (first Open risk). If a pinned npm fact proves false, the record's added F1 decision states the fallback: npm-lock's farm side keeps runs local with a cause naming the missing metadata, or D13 sends foreign-platform optional tarballs too.
