@@ -2949,3 +2949,4 @@
 {"time":"2026-12-07T15:48:52.146404071Z","id":"5b9fd79b3c8a24f1","machine":"neve","actor":"ly:orch","handle":"T3","slug":"pyt-septim-farm-trial","kind":"board-write","what":"changed T3 pyt-septim-farm-trial: parked","why":""}
 {"time":"2026-12-07T15:48:53.833822644Z","id":"e5cad019cb30c52c","machine":"neve","actor":"ly:orch","handle":"T3","slug":"pyt-septim-farm-trial","kind":"board-write","what":"changed T3 pyt-septim-farm-trial: depends_on","why":""}
 {"time":"2026-12-07T15:49:03.103521101Z","id":"24ad019337d1845b","machine":"neve","actor":"ly:orch","handle":"T3","slug":"pyt-septim-farm-trial","kind":"board-write","what":"changed T3 pyt-septim-farm-trial: body","why":""}
+{"time":"2026-12-07T15:49:06.737993944Z","id":"62ad62795c56d433","machine":"neve","actor":"ly:DOBBY","slug":"pyt-septim-farm-trial","kind":"run-start","what":"started the run's first pass","why":""}

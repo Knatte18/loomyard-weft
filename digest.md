@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:49:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:49:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T3 pyt-septim-farm-trial
+## pyt-septim-farm-trial
 
+- 12-07 15:49 run-start by ly:DOBBY: started the run's first pass
 - 12-07 15:49 board-write by ly:orch: changed T3 pyt-septim-farm-trial: body
 - 12-07 15:48 board-write by ly:orch: changed T3 pyt-septim-farm-trial: depends_on
 - 12-07 15:48 board-write by ly:orch: changed T3 pyt-septim-farm-trial: parked
