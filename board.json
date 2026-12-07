@@ -548,6 +548,26 @@
       "revised": "2026-12-07T17:31:30Z",
       "released": "2026-12-07T17:31:33Z",
       "profile": "solid"
+    },
+    {
+      "id": 2524,
+      "handle": "T5",
+      "slug": "reed-status-bar-cost",
+      "title": "Stop reed status bars starting a lym process on every refresh",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "reed"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## What was seen (2026-12-07)\n\nOn Neve, with about eight runs in flight, `ps` showed a steady stream of short-lived lym processes started by reed's tmux status bars:\n`lym claude statusline`, `lym beam autonomy-bar`, `lym slack bar`, `lym fabric sync-status` and `lym gate status`.\nEach one took 50 to 130 % of a core for its short life, and 118 lym processes ran at once.\nTyping lagged badly in reed's panes, while Claude Code in Bash, Konsole and a plain tmux without reed did not lag (operator, 2026-12-07).\n\n## Idea\n\nMake a status-bar refresh cost close to nothing:\n\n- Measure first what one call of each bar command spends its time on: process start, config and hub loading, git, board or creel reads.\n- Compute each bar's text once per hub in a process that already runs, such as the dobby or the creel daemon,\n  and have tmux read the stored text, so a refresh starts no lym process.\n- Refresh a bar only when its source changes, or at a much longer interval, never once per pane per tick.\n- Report the load before and after with the same number of runs.\n",
+      "status": "draft",
+      "created": "2026-12-07T17:33:19Z",
+      "revised": "2026-12-07T17:33:19Z",
+      "profile": "solid"
     }
   ],
   "prime_owner": "neve",
