@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-07 11:13 UTC; every age below is as of then.
+Rendered 2026-12-07 11:14 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -36,13 +36,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Trial a Python hub gate run on the septim farm**<br>• One darn run on pyt with its gate calls on the real septim farm | [`pyt-septim-farm-trial`](design-pyt-septim-farm-trial.md) | darn · research | T11 |  |  | 1h<br>41m | farm, gate |
+| T3 | **Trial a Python hub gate run on the septim farm**<br>• One darn run on pyt with its gate calls on the real septim farm | [`pyt-septim-farm-trial`](design-pyt-septim-farm-trial.md) | darn · research | S1 |  |  | 1h<br>42m | farm, gate |
 
 ### Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Set the Python hub's rename tool rule and rename check** | [`python-rename-to-followup-f1b2d0`](design-python-rename-to-followup-f1b2d0.md) |  | 3m<br>3m | config, profiles |
+| E1 |  | **Set the Python hub's rename tool rule and rename check** | [`python-rename-to-followup-f1b2d0`](design-python-rename-to-followup-f1b2d0.md) |  | 4m<br>4m | config, profiles |
 
 ## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (2)
 
@@ -58,7 +58,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **Board config names the bundled-fixes project in a structured key** | [`bundled-fixes-project-key`](design-bundled-fixes-project-key.md) | darn · light |  | 3 |  | 55m<br>55m | dobby |
+| T13 | **Board config names the bundled-fixes project in a structured key** | [`bundled-fixes-project-key`](design-bundled-fixes-project-key.md) | darn · light |  | 3 |  | 56m<br>56m | dobby |
 
 ## [P3 Fast tests: a fabricengine-style rewrite of the slowest packages and a cheaper gate call](project-test-speed.md) (0)
 
@@ -78,13 +78,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **A shell in the closed area reads the host bashrc and is denied**<br>• Area panes print bashrc permission denied; give area shells their own rc | [`area-shell-bashrc`](design-area-shell-bashrc.md) | darn · light | T10<br>T6 |  |  | 2h<br>41m | reed, process |
+| T2 | **A shell in the closed area reads the host bashrc and is denied**<br>• Area panes print bashrc permission denied; give area shells their own rc | [`area-shell-bashrc`](design-area-shell-bashrc.md) | darn · light | T10<br>T6 |  |  | 2h<br>42m | reed, process |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Claude in the closed area starts in print mode, so login fails**<br>• lym claude login inside the area: Claude reads stdin as no terminal | [`area-claude-login-print`](design-area-claude-login-print.md) | darn · solid | T2<br>T6 |  |  | 2h<br>41m | claude, process, reed |
+| T9 | **Claude in the closed area starts in print mode, so login fails**<br>• lym claude login inside the area: Claude reads stdin as no terminal | [`area-claude-login-print`](design-area-claude-login-print.md) | darn · solid | T2<br>T6 |  |  | 2h<br>42m | claude, process, reed |
 
 ### Research (1)
 
@@ -95,12 +95,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 ## [P0 Root: entries under no project](project-root.md) (5)
 
 Owner `neve`
-
-### Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) | motif | Discussion-Bouncer | neve | `B [2]` | 23h<br>1h | gate, farm, quarry |
 
 ### Ready (2)
 
@@ -113,7 +107,13 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Probe a Codex session web call before a Codex web hook** | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) | darn · light | T6<br>T9 |  |  | 23h<br>41m | codex, claude |
+| T5 | **Probe a Codex session web call before a Codex web hook** | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) | darn · light | T6<br>T9 |  |  | 23h<br>42m | codex, claude |
+
+### Sketches (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| S1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md)<br>[Sketch](decision-typescript-support.md) |  | 23h<br>0m | gate, farm, quarry |
 
 ### Enhancements (1)
 

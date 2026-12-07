@@ -107,26 +107,26 @@
     },
     {
       "id": 2424,
-      "handle": "T11",
+      "handle": "S1",
       "slug": "typescript-support",
       "title": "TypeScript support in lym through the language table",
-      "kind": "task",
+      "kind": "note",
       "labels": [
-        "feature",
+        "sketch",
         "gate",
         "farm",
         "quarry"
       ],
       "issues": [],
-      "recipe": "motif",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator, 2026-12-06)\n\nThe operator wants TypeScript as a lym language.\nThe language table makes a language one row when its kinds already exist; each new kind (red-first, toolchain, dependency, plan) is code.\n\n## Idea\n\nList which of TypeScript's kinds lym already has and which are new (a Node toolchain, a lockfile dependency kind, a test runner and its counter, a quarry glyph alphabet), and size the work from that.\nThe uv-python toolchain, uv.lock wheels and `docs/python-hub.md` from `python-farm` are the model to start from.\n\n## Quarry\n\nQuarry built the TypeScript glyph alphabet in its `ts-alphabet` project (on quarry main from 2ead2d3 to 548bf08, 2026-12-07).\nQuarry tags it v0.6.0 after its real-checkout round trip passes; lym then bumps its quarry pin from v0.5.0.\nThe motif needs no tag; the first part raddle files bumps the pin once the tag exists.\n\n## Operator decisions (2026-12-07)\n\n- Run this as a motif now. It no longer waits for the Python farm trial, which waits for the farm.\n- TypeScript is not urgent.\n- After Python, adding TypeScript must be far less work: mostly a language table row and quarry's alphabet.\n  Discussion lists every place where TypeScript needs code beyond new kinds and its table row,\n  and treats each such place as a defect in the language table, fixed so the next language needs no such code.\n",
-      "status": "running · Discussion-Bouncer",
       "created": "2026-12-06T11:40:58Z",
-      "revised": "2026-12-07T09:40:18Z",
-      "released": "2026-12-07T09:40:20Z"
+      "revised": "2026-12-07T11:14:49Z",
+      "released": "2026-12-07T09:40:20Z",
+      "discussed": true,
+      "record_body_sha256": "7bed776f8daebe8bc5d85c1a31dff45c08a4544d19a81da734f21997e1c46598"
     },
     {
       "id": 2434,

@@ -1,6 +1,8 @@
 # TypeScript support in lym through the language table
 
-`typescript-support` · Task · feature, gate, farm, quarry · running · Discussion-Bouncer
+`typescript-support` · Note · sketch, gate, farm, quarry
+
+Decision record: [Sketch](decision-typescript-support.md)
 
 ## Seen (operator, 2026-12-06)
 
