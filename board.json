@@ -294,30 +294,6 @@
       "triage_skip": "triage agent 2026-12-07: the work is a hub-wide config write from the prime (language.rename_tools and language.rename_checks), which a task session cannot make; the operator or orch sets it with lym config language."
     },
     {
-      "id": 2493,
-      "handle": "T7",
-      "slug": "autonomy-draft-release-orch",
-      "title": "The autonomy module offers draft releases to the orch instead of releasing them",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "dobby",
-        "orch",
-        "stencil"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## What was seen (2026-12-07)\n\nAt `beam.autonomy: full` the autonomy module's release pass (`internal/autonomyengine/release.go`) released every draft task under the prime on its own,\nwith no orch in the loop:\n`area-shell-bashrc` and `area-claude-login-print`, which the operator held as drafts until a research report and a design round;\n`pyt-septim-farm-trial`, held until the septim farm is on;\nand `codex-web-hook-probe`, while Codex is disabled.\nThe orch set them back to draft, and the pass released them again within seconds.\nOnly a park stops the pass, and only the operator sets a park.\n\n## Operator decision (2026-12-07)\n\nA draft task stands as a draft for a reason.\nThe autonomy module never releases one mechanically: an LLM, the orch, judges each release.\n\n## Work\n\n- The release pass no longer writes a release.\n  It mails the orch each draft task it finds releasable, with what the task waits on, and the orch releases it or leaves it.\n- A draft the orch leaves is not offered again until the entry changes, so the orch is not asked every tick.\n- The orch's autonomy rules say the orch releases a draft only when its body records no operator hold,\n  and what counts as one: an \"Operator decision\" passage that keeps it waiting, a wait on the farm or another machine, a disabled tool.\n- Triage at full autonomy keeps making draft tasks from notes; those drafts reach the orch through the same mail.\n",
-      "status": "done",
-      "created": "2026-12-07T11:23:16Z",
-      "revised": "2026-12-07T11:23:16Z",
-      "released": "2026-12-07T11:23:18Z",
-      "profile": "solid",
-      "project": "autonomy"
-    },
-    {
       "id": 2494,
       "handle": "E3",
       "slug": "nudge-reply-read-by-lym",
@@ -409,7 +385,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `typescript-support`.\n\nTakes: The record as it stands. The vitest JUnit recordings of D11, which this part's D3 farm test and D10's later test read, need Node 20 or later and vitest on this machine, the first Open risk that npm-lock-dependency-kind carries; the parent arranges the official Node distribution before this part's Weave row. D6 runs before pyt-septim-farm-trial, which trials D6's changed Python farm path, as the third Open risk says.\nDelivers: D3 whole: counter kinds go-json, vstest, pytest and vitest declared in internal/langtable with results format, test-cache and farm-placement facts; gateslot tier validation from the declarations; the gatecli counterKinds registry replacing newCounter's switch, conflictingResultsWord, the pytest --junit-xml= word for every JUnit tier, the pytestCounter assertions and counterVSTest comparisons; farmwire's JUnitResults boolean replaced by the results format by name with ProtocolVersion raised by one; farmcore.RunFacts carrying the declared facts. D11 whole: the vitest counter kind with its --reporter=default --reporter=junit --outputFile.junit= word, --passWithNoTests on narrowed invocations only, counting through junit.go, and recorded vitest JUnit files named in testdata/junit/sources.txt. D6 whole: one farm dependency root and one hub fetch root in lymdirs with per-kind subdirectories, uv-lock's settings setting UV_FIND_LINKS in place of the python row's run_settings, neutral names for the farm wheel dir, DependencySource.Cache and the held-wheels trim item, removal of the old pythonwheels and wheels dirs.\nExports: langtable counter-kind declarations, read by gateslot's tier validation and by gatecli's counterKinds in this part; gatecli counterKinds, called by tierrun.go, farmattempt.go, trx.go and invocationresults.go in this part; the farmwire run message's results format field, set by gatecli farmattempt.go and read by farmserve runner.go and runsession.go in this part; farmcore.RunFacts declared facts, set by gatecli farmroute.go and read by RunBar in this part; lymdirs' farm dependency root and hub fetch root, read by farmserve's uv-lock kind and gatecli's farm fetch in this part; uv-lock's UV_FIND_LINKS settings, called by farmserve language.go's settings builder in this part.\n\nThe part changes these packages:\n\n- internal/langtable (about 135 changed lines)\n- internal/gateslot (about 80 changed lines)\n- internal/gatecli (about 730 changed lines)\n- internal/farmcore (about 55 changed lines)\n- internal/farmwire (about 25 changed lines)\n- internal/farmserve (about 210 changed lines)\n- internal/farmlisten (about 25 changed lines)\n- internal/lymdirs (about 15 changed lines)\n",
-      "status": "starting · Open-Window",
+      "status": "running · Darn-Write",
       "created": "2026-12-07T12:09:42Z",
       "revised": "2026-12-07T12:09:42Z",
       "released": "2026-12-07T12:09:50Z",
@@ -553,7 +529,6 @@
       "recipe": "darn",
       "depends_on": [
         "npm-lock-dependency-kind",
-        "autonomy-draft-release-orch",
         "trial-profile-sonnet-driver",
         "counter-kind-registry",
         "import-closure-node-dist",
