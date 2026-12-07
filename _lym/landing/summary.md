@@ -1,31 +1,36 @@
-# Add a Python glyph chain test to planglyph
+# planglyph: add a Python glyph chain test over a Python fixture
 
 `internal/planglyph` had chain tests for Go and C# plans but none for Python.
-`TestGlyphChain_Python` runs python plans over a small Python fixture through resolve, both plan gates, the done-checks, drift detection and the scope guard.
+This adds `TestGlyphChain_Python`, which runs `language: python` plans over `testdata/pythonchain`
+through resolve, both plan gates, the done-checks, drift detection and the scope guard.
+It covers module, package and member glyphs, file glyphs, `plan:` handles, and Create, Rename, Delete and re-sign cards.
+Only test code and fixtures change.
 
-## What changed
+## Known gaps the test pins
 
-- `internal/planglyph/testdata/pythonchain` is a Python project with a `src` source root holding no `__init__.py`, so `src/shapes/circle.py` is the module `shapes.circle`.
-  It also holds a nested package `shapes.geo` and a test module under `tests/`.
-- `TestGlyphChain_Python` is one untagged test with three tables:
-  - gates and done-checks: module, package and member glyphs (a function, a method, a property with a setter, a nested class), file paths and file self glyphs, a non-source file, unresolved glyphs, Create handles, renames, a Delete and re-sign arrows.
-    A row with a build edit applies it to the fixture copy after both gates and asserts the exact `DoneChecks` findings.
-  - drift: an exact-tier method rename that rewrites the card, and a deleted function a card still edits.
-  - scope guard: which targets cover a method created in `src/shapes/circle.py`.
-- `applyEdits` moves out of `commitEdits` into the shared helper file, so the untagged test can change a fixture copy without a commit.
+The test asserts current behavior where Python is handled wrongly, and none of it is fixed here.
+Each such row logs a `known gap:` line, and a fix has to update the row's expected result.
+
+- A method's Create handle drops its class, so the done-check fails after the method is built.
+- A method re-sign is refused with `resign-head-mismatch`, and the plan gate also reports `resign-interface-method`.
+- A method rename fails with `handle-name-failed`, because a Python method reads as a Go interface method.
+- A handle body the Python alphabet rejects is named as Go.
+- The scope guard treats neither a module nor a package self glyph as covering its own files.
 
 ## Design decisions
 
-- The Python fixture is its own directory rather than files added to `testdata/glyphchain`, so no Go row's findings can change.
-- The test pins five Python defects as known gaps, the way the Go shape table pins `shapes#Struct.Field`: each row asserts today's findings and logs the defect.
-  The fixes touch production code outside this change, so each root cause is filed as its own follow-up instead:
-  - a Python Create or re-sign head is named with no owner, so a method's handle drops its class;
-  - `isInterfaceMethod` reads every Python method as a Go interface method, so a method rename is `handle-name-failed` and a re-sign is `resign-interface-method`;
-  - a handle body the Python alphabet rejects is named as Go and adds a `create-new-unit` finding;
-  - `RefScope` reads a dotted module self glyph as a file named after the module, so `shapes.circle#` covers no file in the scope guard.
-- A rename not yet made reports `rename-not-done` once for the old side still declared and once for the new side missing; the row pins both, as the done-check contract states.
+- It is one broad test with table-driven subtests, like the C# chain test.
+- `applyEdits` moves from `commitEdits` into `glyphchain_helper_test.go`,
+  so the Python test can edit a fixture copy without a git repository.
+
+## To check by hand
+
+- In the "gates and done-checks" table of `glyphchain_python_test.go`, check that each `canonical` assertion can fail:
+  the expected handle must differ from the one the card was drafted with.
+- In the "scope guard" table of the same file, check that the package self glyph gap (`shapes#`) is pinned
+  alongside the module self glyph gap.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** tests
+**Blast radius:** planglyph
