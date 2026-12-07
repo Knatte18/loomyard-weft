@@ -1,6 +1,6 @@
 # The test counter becomes a declared concern, with the vitest counter, and farm dependency dirs belong to their kind
 
-`counter-kind-registry` · Task · feature, gate, farm, cwd · running · Describe
+`counter-kind-registry` · Task · feature, gate, farm, cwd · running · PR-Review
 
 Decision record: [Sketch](decision-counter-kind-registry.md)
 
