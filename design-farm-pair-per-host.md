@@ -1,6 +1,6 @@
 # Pair the gate farm once per host machine, not per hub
 
-`farm-pair-per-host` · Task · enhancement, farm, gate · running · Friction-Reflect
+`farm-pair-per-host` · Task · enhancement, farm, gate · done
 
 ## What was seen
 
