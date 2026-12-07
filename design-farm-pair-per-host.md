@@ -1,6 +1,6 @@
 # Pair the gate farm once per host machine, not per hub
 
-`farm-pair-per-host` · Task · enhancement, farm, gate
+`farm-pair-per-host` · Task · enhancement, farm, gate · starting · Worktree-Create
 
 ## What was seen
 
