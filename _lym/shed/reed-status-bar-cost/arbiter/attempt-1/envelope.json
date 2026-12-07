@@ -1,0 +1,39 @@
+{
+  "verdict": "resume",
+  "reason": "Decision escalation at round 1, below the hard cap, with no refusal named.\nThe round's BLOCKING finding F1 (stale push cache for a recreated session) is open on the ledger; the round's fixer reports it fixed (commits 9747b7cc8 and f1e9a8457: the discover signal and a per-entry number drop the pushed state), along with F2-F4 and F7-F10.\nAn accept over an open BLOCKING entry is held at full, so the segment continues and a fresh round re-reviews the fixes.\nThe two decision findings are ruled below. Neither leaves fixer work, so the continue carries no --in-scope.\nF5: the board entry's goal is reed's tmux status bars. Its design (the watchdog sets tmux variables and the status line only shows them) applies to the bars tmux redraws. Claude Code runs its own status line command on its own refresh, and a tmux option cannot replace that command. No pushed reed bar shows run state, so the clause about reading run state from the dobby's and creel's records constrains no field this change pushes.\nF6: a before and after load figure taken with the same number of runs in flight needs this binary installed and running on the hub, and no run agent can do that before landing. The change description records the per-call costs of the old verbs and states that the after figure is taken once the binary is installed.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue reed-status-bar-cost"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/reed-status-bar-cost/_lym/shed/reed-status-bar-cost/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/reed-status-bar-cost/_lym/shed/reed-status-bar-cost/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step reed-status-bar-cost --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F5",
+      "call": "Keep the narrowing to reed's tmux bars. Claude Code's own status line is started by Claude Code and can't be pushed through a tmux option, and no pushed bar shows run state. Work on Claude Code's status line is left to a separate task.",
+      "follow_up": {
+        "title": "Cut the per-refresh cost of Claude Code's status line",
+        "body": "Each lym-launched Claude Code session runs `lym claude statusline` on every status-line refresh. The run reed-status-bar-cost measured it at about 44 ms wall time and 58 ms CPU per call, and with many sessions this adds to the stream of short-lived lym processes seen on 2026-12-07. That run pushed reed's tmux bars from the watchdog but left this command alone, because Claude Code invokes it directly and a tmux option cannot replace it. The new task should find a way for this status line to start no lym process on each refresh (or one that costs close to nothing). If it shows run state, it should read that state from the records the dobby and creel keep.",
+        "labels": [
+          "claude",
+          "reed"
+        ]
+      }
+    },
+    {
+      "finding": "F6",
+      "call": "Accept the missing after figure for landing. The load with the same number of runs in flight is measured before and after once this binary is installed on the hub. No run agent can take that measurement before the merge.",
+      "follow_up": {
+        "title": "Measure hub load before and after the pushed reed status bars",
+        "body": "The board entry of reed-status-bar-cost asks for the load before and after the change, with the same number of runs in flight. That run could record only per-call costs of the removed bar verbs, because the after figure needs its binary installed on the hub and running there. Once it is installed, count lym processes and the CPU they use with a fixed number of runs in flight, once on the old binary and once on the new one, and record both figures.",
+        "labels": [
+          "reed"
+        ]
+      }
+    }
+  ]
+}
