@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:57:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:57:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-claude-state-home
+
+- 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:57 board-write by ly:orch: changed T11 area-claude-state-home: handle E2 → T11, kind note → task, status none → draft
+- 12-07 15:51 board-write by ly:orch: changed E2 area-claude-state-home: depends_on
+- 12-07 15:51 board-write by ly:orch: created E2 area-claude-state-home (note)
 
 ## proc-cgroup-reads
 
@@ -35,12 +42,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: handle E4 → T12, kind note → task, status none → draft
 - 12-07 15:55 board-write by ly:orch: created E4 farm-pair-venv-warning (note)
-
-## T11 area-claude-state-home
-
-- 12-07 15:57 board-write by ly:orch: changed T11 area-claude-state-home: handle E2 → T11, kind note → task, status none → draft
-- 12-07 15:51 board-write by ly:orch: changed E2 area-claude-state-home: depends_on
-- 12-07 15:51 board-write by ly:orch: created E2 area-claude-state-home (note)
 
 ## T7 nudge-reply-read-by-lym
 
