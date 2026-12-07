@@ -390,7 +390,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #413](https://github.com/Knatte18/loomyard/issues/413).\n\n## What happened\n\nAn agent's session was anchored at the weft worktree while the code lived in the sibling code worktree.\nThe lym verbs disagreed on which directory they run from:\n\n- `lym creel post` refused from any directory but the session's anchor.\n- `lym loom fmt` run from the weft refused the code files as outside the worktree.\n- `lym loom lint-comments` run from the weft either refused the code files that way or linted the weft against a base it does not hold.\n\nRunning `lym loom fmt` and `lym loom lint-comments` through `env -C \u003ccode worktree\u003e` worked.\n\n## Why it is abnormal\n\nNothing in the agent's prompt says which verb wants which directory, so the agent learns it from refusals.\n\n## What to do\n\nEither let `lym loom fmt` and `lym loom lint-comments` resolve the code worktree from a weft anchor,\nor state in the prompt which directory each verb runs from.\nA refusal from these verbs could also name the directory to run from.\n\nProvenance: task `ts-lossy-files`, note `Darn-Write.md`.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-07T08:59:08Z",
       "revised": "2026-12-07T08:59:08Z",
       "released": "2026-12-07T08:59:59Z",
