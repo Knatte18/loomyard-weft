@@ -3233,3 +3233,4 @@
 {"time":"2026-12-07T20:34:20.143791549Z","id":"7abfdac258b9264f","machine":"neve","actor":"ly:DOBBY","slug":"shellguard-interpreter-edit","kind":"landing","what":"shellguard-interpreter-edit: landed as 70df838fef31","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-07T20:42:08.721392991Z","id":"f57152055b7e7599","machine":"neve","actor":"ly:DOBBY","slug":"gate-budget-host-load","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-07T20:42:31.377677204Z","id":"07cc4590fd604617","machine":"neve","actor":"operator","kind":"board-write","what":"changed T2 gate-budget-host-load: depends_on; removed T1 test-dash-core-dumps","why":""}
+{"time":"2026-12-07T20:42:33.67712551Z","id":"6bce2ba476608ccd","machine":"neve","actor":"ly:DOBBY","slug":"test-dash-core-dumps","kind":"landing","what":"test-dash-core-dumps: landed as 03fd198054b9","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
