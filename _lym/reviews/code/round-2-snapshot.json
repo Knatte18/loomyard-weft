@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "d1cadcd627db4e5de771ed7588bb5294abae5bf0",
+  "added_decisions": [
+    {
+      "title": "The pause cause was a diverged branch",
+      "digest": "4987bb31758ee127466ea325acf8eede3611517645025824a2d286b91fc10f42"
+    }
+  ]
+}
