@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T09:52:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T09:52:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## paused-run-commits-unpushed
+
+- 12-07 09:52 settle by ly:orch: decision add: The pause cause was a diverged branch, because The body blamed an external pause; the creel journal and the pusher trace show the pusher paused the run on divergence.
+- 12-07 09:46 run-start by ly:DOBBY: started the run's first pass
+- 12-07 09:24 board-write by ly:orch: changed T4 paused-run-commits-unpushed: released, status draft → none
+- 12-07 09:24 board-write by ly:orch: created T4 paused-run-commits-unpushed (task)
 
 ## weft-anchor-verb-dirs
 
@@ -16,12 +23,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:59 board-write by ly:orch: changed T1 weft-anchor-verb-dirs: released, status draft → none
 - 12-07 08:59 board-write by ly:orch: changed T1 weft-anchor-verb-dirs: handle B1 → T1, kind note → task, status none → draft
 - 12-07 08:59 board-write by ly:orch: changed B1 weft-anchor-verb-dirs: profile none → light
-
-## paused-run-commits-unpushed
-
-- 12-07 09:46 run-start by ly:DOBBY: started the run's first pass
-- 12-07 09:24 board-write by ly:orch: changed T4 paused-run-commits-unpushed: released, status draft → none
-- 12-07 09:24 board-write by ly:orch: created T4 paused-run-commits-unpushed (task)
 
 ## T11 typescript-support
 
