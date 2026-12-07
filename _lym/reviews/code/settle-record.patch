@@ -1,0 +1,498 @@
+diff --git a/internal/farmlisten/relay_test.go b/internal/farmlisten/relay_test.go
+index b212263a0..1206cd95d 100644
+--- a/internal/farmlisten/relay_test.go
++++ b/internal/farmlisten/relay_test.go
+@@ -5,6 +5,7 @@ package farmlisten
+ import (
+ 	"context"
+ 	"io"
++	"strconv"
+ 	"strings"
+ 	"testing"
+ 
+@@ -40,7 +41,7 @@ func TestLeaseOfAFarmOfAnotherProtocolIsRefused(t *testing.T) {
+ 	if relay != nil || err == nil {
+ 		t.Fatalf("lease() = %+v, %v; want a refusal", relay, err)
+ 	}
+-	for _, want := range []string{"speaks protocol 1", "this listener protocol 10", "`lym gate farm pair`"} {
++	for _, want := range []string{"speaks protocol 1", "this listener protocol " + strconv.Itoa(farmwire.ProtocolVersion), "`lym gate farm pair`"} {
+ 		if !strings.Contains(err.Error(), want) {
+ 			t.Errorf("lease() error = %q; want it to name %q", err, want)
+ 		}
+diff --git a/internal/farmlisten/socket_test.go b/internal/farmlisten/socket_test.go
+index cbb8346af..80d5d062b 100644
+--- a/internal/farmlisten/socket_test.go
++++ b/internal/farmlisten/socket_test.go
+@@ -10,6 +10,7 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"runtime"
++	"strconv"
+ 	"strings"
+ 	"sync/atomic"
+ 	"testing"
+@@ -92,8 +93,8 @@ func TestSocket(t *testing.T) {
+ 
+ 		answer := message.LeaseAnswer
+ 		if answer == nil || answer.Granted || !strings.Contains(answer.Refusal, "protocol 1") ||
+-			!strings.Contains(answer.Refusal, "protocol 10") {
+-			t.Errorf("answer = %+v; want a refusal naming protocols 1 and 10", answer)
++			!strings.Contains(answer.Refusal, "protocol "+strconv.Itoa(farmwire.ProtocolVersion)) {
++			t.Errorf("answer = %+v; want a refusal naming protocols 1 and %d", answer, farmwire.ProtocolVersion)
+ 		}
+ 	})
+ 
+diff --git a/internal/farmlisten/state_test.go b/internal/farmlisten/state_test.go
+index 7adfae4a9..2d37e5fe0 100644
+--- a/internal/farmlisten/state_test.go
++++ b/internal/farmlisten/state_test.go
+@@ -4,6 +4,7 @@
+ package farmlisten_test
+ 
+ import (
++	"strconv"
+ 	"strings"
+ 	"testing"
+ 
+@@ -33,7 +34,7 @@ func TestDownReason(t *testing.T) {
+ 		{"Draining", farmlisten.State{Farms: connected, Draining: true, DrainCause: "a new binary"}, true,
+ 			"draining: a new binary; way forward: once it has ended, a later `lym gate test` call starts a new listener"},
+ 		{"SocketCause", farmlisten.State{Farms: connected, SocketCause: "no socket"}, true, "no socket"},
+-		{"AnotherProtocol", farmlisten.State{Farms: otherProtocol}, true, "the farm on septim speaks protocol 1 and this lym protocol 10"},
++		{"AnotherProtocol", farmlisten.State{Farms: otherProtocol}, true, "the farm on septim speaks protocol 1 and this lym protocol " + strconv.Itoa(farmwire.ProtocolVersion)},
+ 		{"AFailedInstall", farmlisten.State{Farms: down}, true, "the farm on septim takes no run of this hub: the farm could not install jq"},
+ 		{"AnUpdateOfAFarmOfAnotherProtocol", farmlisten.State{Farms: updating}, true, "takes no run of this hub: the farm runs lymfarm build aaaa"},
+ 		{"Up", farmlisten.State{Farms: connected}, true, ""},
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index df561f974..8df0bd433 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -150,6 +150,9 @@
+ // It also names the added Go flags, whether a run prebuilds, the system packages, a toolchain kind and a dependency kind.
+ // The toolchain kind owns its caches in the RAM root and the settings it derives at run time.
+ // .NET's DOTNET_ROOT is one, resolved from the program the run uses.
++// The toolchain kind also names the crash reports its runtime writes in a run's temp directory, if any.
++// Once a run's commands end, the runner copies such reports into the run's output and names them in the result.
++// It bounds how many it takes, so the result still fits in its one frame.
+ // The toolchain kind also names the directories its program needs in a run's home, which every run's home holds:
+ // .NET's is the runtime's shared-memory directory, which runtimes that start at once in a fresh home race to create.
+ // The dependency kind owns the dependency cache, the settings that point a run at it and the walk of its items.
+@@ -306,6 +309,7 @@
+ // They put the CLI's home in the run's HOME and name the global packages folder as NUGET_PACKAGES.
+ // They keep NuGet's other caches in the run's temp directory.
+ // They also turn off telemetry, first-run notices, the developer certificate, workload notices and build node reuse.
++// A .NET runtime that crashes writes a crash report of its threads' stacks in the run's temp directory, and no dump.
+ // A .NET restore so takes its packages from the global packages folder alone, since the run reaches no feed.
+ // A Python run's settings make uv offline, with the run's interpreter, its cache in the run's temp directory,
+ // and the wheel root's wheel directory as its find-links directory, so an install takes its wheels from there alone.
+diff --git a/internal/farmserve/dotnet.go b/internal/farmserve/dotnet.go
+index 4158311ef..2e22406ab 100644
+--- a/internal/farmserve/dotnet.go
++++ b/internal/farmserve/dotnet.go
+@@ -33,14 +33,33 @@ func (dotnetSDKToolchain) homeDirs() []string {
+ 	return []string{dotnetSharedMemoryDir}
+ }
+ 
+-// settings implements serverToolchain: DOTNET_ROOT, the directory of the host program the run uses.
++// dotnetCrashDumpPrefix opens the name of each dump a crashed .NET runtime of a run writes in the run's temp directory.
++// The runtime puts the crashed process's pid after it, and names the crash report of the dump `<dump>.crashreport.json`.
++const dotnetCrashDumpPrefix = "dotnet-crash-"
++
++// settings implements serverToolchain: DOTNET_ROOT and the runtime's crash report.
++// DOTNET_ROOT is the directory of the host program the run uses.
+ // A host program on PATH is often a link into its distribution, whose directory is the root the host needs.
+-func (dotnetSDKToolchain) settings(_, toolchain string) []string {
++// A runtime that crashes, as on an internal CLR error, writes a JSON crash report of its threads' stacks in temp.
++// It writes no dump beside it; a runtime too old for the report-only setting writes a mini dump too.
++func (dotnetSDKToolchain) settings(temp, _, toolchain string) []string {
+ 	resolved, err := filepath.EvalSymlinks(toolchain)
+ 	if err != nil {
+ 		resolved = toolchain
+ 	}
+-	return []string{"DOTNET_ROOT=" + filepath.Dir(resolved)}
++	return []string{
++		"DOTNET_ROOT=" + filepath.Dir(resolved),
++		"DOTNET_DbgEnableMiniDump=1",
++		"DOTNET_DbgMiniDumpType=1",
++		"DOTNET_DbgMiniDumpName=" + filepath.Join(temp, dotnetCrashDumpPrefix+"%p"),
++		"DOTNET_EnableCrashReport=1",
++		"DOTNET_EnableCrashReportOnly=1",
++	}
++}
++
++// crashReportPattern implements serverToolchain: the crash report of each dump the runtime's settings name.
++func (dotnetSDKToolchain) crashReportPattern() string {
++	return dotnetCrashDumpPrefix + "*.crashreport.json"
+ }
+ 
+ // cacheItems implements serverToolchain: none.
+diff --git a/internal/farmserve/golang.go b/internal/farmserve/golang.go
+index f06326b13..af257baab 100644
+--- a/internal/farmserve/golang.go
++++ b/internal/farmserve/golang.go
+@@ -29,10 +29,15 @@ func (goEnvToolchain) homeDirs() []string {
+ 
+ // settings implements serverToolchain.
+ // The build cache sits in the RAM root, so runs of trees at different paths share it.
+-func (goEnvToolchain) settings(root, _ string) []string {
++func (goEnvToolchain) settings(_, root, _ string) []string {
+ 	return []string{"GOCACHE=" + filepath.Join(root, lymdirs.FarmGoCacheDirName)}
+ }
+ 
++// crashReportPattern implements serverToolchain: none.
++func (goEnvToolchain) crashReportPattern() string {
++	return ""
++}
++
+ // cacheItems implements serverToolchain: each file of the build cache.
+ func (goEnvToolchain) cacheItems(root string) ([]cacheItem, error) {
+ 	return fileItems(filepath.Join(root, lymdirs.FarmGoCacheDirName))
+diff --git a/internal/farmserve/language.go b/internal/farmserve/language.go
+index 22442583e..ce2ec7982 100644
+--- a/internal/farmserve/language.go
++++ b/internal/farmserve/language.go
+@@ -24,8 +24,11 @@ type serverToolchain interface {
+ 	// Every run's home holds them, whatever its language, since a run of one language may start another's program.
+ 	homeDirs() []string
+ 	// settings returns the entries the kind sets over every build and command of a run.
+-	// root is the RAM root and toolchain the toolchain program the run uses.
+-	settings(root, toolchain string) []string
++	// temp is the run's temp directory, root the RAM root and toolchain the toolchain program the run uses.
++	settings(temp, root, toolchain string) []string
++	// crashReportPattern is the glob, below a run's temp directory, of the crash reports the kind's runtime writes.
++	// It is empty for a kind whose runtime writes none.
++	crashReportPattern() string
+ 	// cacheItems returns the items of the kind's caches in the RAM root at root, which a trim may remove.
+ 	cacheItems(root string) ([]cacheItem, error)
+ }
+@@ -132,7 +135,7 @@ func (l *language) cachePath(name string) string {
+ // home and temp are the run's own, root is the RAM root and toolchain the toolchain program the run uses.
+ // None of them points outside the run or the shared caches.
+ func (l *language) runSettings(home, temp, root, toolchain string) []string {
+-	return slices.Concat(l.toolchain.settings(root, toolchain), l.dependencies.settings(root), l.farm.Settings(home, temp, root, toolchain))
++	return slices.Concat(l.toolchain.settings(temp, root, toolchain), l.dependencies.settings(root), l.farm.Settings(home, temp, root, toolchain))
+ }
+ 
+ // goFlags returns what is appended to GOFLAGS of every build and command of a run; empty for none.
+diff --git a/internal/farmserve/language_test.go b/internal/farmserve/language_test.go
+index 2fa9e85b2..296ddf91b 100644
+--- a/internal/farmserve/language_test.go
++++ b/internal/farmserve/language_test.go
+@@ -179,6 +179,8 @@ func TestRunSettings(t *testing.T) {
+ 				return []string{
+ 					"DOTNET_ROOT=" + distribution, "DOTNET_CLI_HOME=" + home,
+ 					"NUGET_PACKAGES=" + filepath.Join(root, "nugetpackages"),
++					"DOTNET_DbgEnableMiniDump=1", "DOTNET_EnableCrashReportOnly=1",
++					"DOTNET_DbgMiniDumpName=" + filepath.Join(temp, "dotnet-crash-%p"),
+ 				}
+ 			}, nil},
+ 		{"DotnetRootIsTheDirectoryOfAProgramThatIsNoLink", "dotnet", false,
+diff --git a/internal/farmserve/python.go b/internal/farmserve/python.go
+index 8d9fed46c..dc4389b2e 100644
+--- a/internal/farmserve/python.go
++++ b/internal/farmserve/python.go
+@@ -31,10 +31,15 @@ func (uvPythonToolchain) homeDirs() []string {
+ }
+ 
+ // settings implements serverToolchain: none, since the python row's run settings state each of uv's settings.
+-func (uvPythonToolchain) settings(string, string) []string {
++func (uvPythonToolchain) settings(string, string, string) []string {
+ 	return nil
+ }
+ 
++// crashReportPattern implements serverToolchain: none.
++func (uvPythonToolchain) crashReportPattern() string {
++	return ""
++}
++
+ // cacheItems implements serverToolchain: none.
+ func (uvPythonToolchain) cacheItems(string) ([]cacheItem, error) {
+ 	return nil, nil
+diff --git a/internal/farmserve/runner.go b/internal/farmserve/runner.go
+index efbbd6aff..d728b3b43 100644
+--- a/internal/farmserve/runner.go
++++ b/internal/farmserve/runner.go
+@@ -3,6 +3,7 @@
+ package farmserve
+ 
+ import (
++	"bytes"
+ 	"context"
+ 	"encoding/json"
+ 	"fmt"
+@@ -210,7 +211,100 @@ func runRequest(ctx context.Context, opts RunnerOptions, request farmwire.RunReq
+ 		// The server keeps the copy once the run ends, so later runs of the key start from the build's output.
+ 		attempt.FirstPassed = func() { keepBuiltTree(tree, opts.RunDir) }
+ 	}
+-	return wireResult(gaterun.RunAttempt(ctx, attempt, opts.Output)), nil
++	result := wireResult(gaterun.RunAttempt(ctx, attempt, opts.Output))
++	patterns := []string{lang.toolchain.crashReportPattern()}
++	for _, extra := range extras {
++		patterns = append(patterns, extra.lang.toolchain.crashReportPattern())
++	}
++	result.CrashReports = copyCrashReportsToOutput(opts.Output, temp, patterns)
++	return result, nil
++}
++
++// maxCrashReportBytes bounds the bytes of one crash report that the runner copies into a run's output.
++const maxCrashReportBytes = 256 << 10
++
++// maxCrashReports bounds the crash reports of one run that the runner copies and names.
++// The run's result travels as one frame, which too many names would overflow.
++const maxCrashReports = 16
++
++// copyCrashReportsToOutput copies into output the crash reports below temp that patterns match.
++// It returns the copied reports' names.
++// An empty pattern matches none.
++// It takes the first maxCrashReports matches, and a line in output counts those it leaves out.
++// A report's copy opens and closes with a line naming it, and one longer than maxCrashReportBytes is cut there.
++// A report that cannot be read, or is no regular file, is named with the reason in place of its text.
++func copyCrashReportsToOutput(output io.Writer, temp string, patterns []string) []string {
++	var paths []string
++	for _, pattern := range patterns {
++		if pattern == "" {
++			continue
++		}
++		matches, err := filepath.Glob(filepath.Join(temp, pattern))
++		if err != nil {
++			panic(fmt.Sprintf("farmserve: the crash report pattern %q is malformed: %v", pattern, err))
++		}
++		paths = append(paths, matches...)
++	}
++	leftOut := max(len(paths)-maxCrashReports, 0)
++	var names []string
++	for _, path := range paths[:len(paths)-leftOut] {
++		name := filepath.Base(path)
++		names = append(names, name)
++		logger.Warn("farmserve: a crashed runtime of the run wrote a crash report", "report", name)
++		if _, err := output.Write(crashReportText(path, name)); err != nil {
++			logger.Warn("farmserve: a crash report did not reach the run's output", "report", name, "err", err)
++		}
++	}
++	if leftOut > 0 {
++		logger.Warn("farmserve: left crash reports of the run out of its output", "count", leftOut)
++		if _, err := fmt.Fprintf(output, "farm runner: crash reports left out past the first %d: %d\n", maxCrashReports, leftOut); err != nil {
++			logger.Warn("farmserve: the count of left out crash reports did not reach the run's output", "err", err)
++		}
++	}
++	return names
++}
++
++// crashReportText returns the copy of the crash report at path, named name, that the run's output gets.
++func crashReportText(path, name string) []byte {
++	var text bytes.Buffer
++	fmt.Fprintf(&text, "farm runner: the crash report %s a crashed runtime of the run wrote:\n", name)
++	writeCrashReportBody(&text, path, name)
++	fmt.Fprintf(&text, "farm runner: end of the crash report %s\n", name)
++	return text.Bytes()
++}
++
++// writeCrashReportBody writes into text the content of the crash report at path, named name, or why it is left out.
++// It opens a regular file alone: the run's code owns the directory, and opening a FIFO blocks until a writer comes.
++func writeCrashReportBody(text *bytes.Buffer, path, name string) {
++	info, err := os.Lstat(path)
++	if err == nil && !info.Mode().IsRegular() {
++		fmt.Fprintf(text, "farm runner: the crash report %s is not a regular file\n", name)
++		return
++	}
++	var file *os.File
++	if err == nil {
++		file, err = os.Open(path)
++	}
++	if err != nil {
++		fmt.Fprintf(text, "farm runner: the crash report %s cannot be read: %v\n", name, err)
++		return
++	}
++	defer file.Close()
++	content, err := io.ReadAll(io.LimitReader(file, maxCrashReportBytes+1))
++	cut := len(content) > maxCrashReportBytes
++	if cut {
++		content = content[:maxCrashReportBytes]
++	}
++	text.Write(content)
++	if len(content) > 0 && content[len(content)-1] != '\n' {
++		text.WriteByte('\n')
++	}
++	switch {
++	case err != nil:
++		fmt.Fprintf(text, "farm runner: the crash report %s could not be read whole: %v\n", name, err)
++	case cut:
++		fmt.Fprintf(text, "farm runner: the crash report %s is cut at %d bytes\n", name, maxCrashReportBytes)
++	}
+ }
+ 
+ // findToolchain returns the language of toolchain and the program a run of toolchain uses.
+diff --git a/internal/farmserve/runner_integration_linux_test.go b/internal/farmserve/runner_integration_linux_test.go
+index 05fbde46e..dd553281b 100644
+--- a/internal/farmserve/runner_integration_linux_test.go
++++ b/internal/farmserve/runner_integration_linux_test.go
+@@ -588,3 +588,62 @@ func TestRunnerMode(t *testing.T) {
+ 		}
+ 	})
+ }
++
++// TestRunnerCopiesTheCrashReportOfACrashedDotnetRuntime runs a C# program that fails fast in a .NET run.
++// The runtime writes a crash report from inside the run's namespaces and filter,
++// and the runner copies it into the run's output and names it in the result.
++// The run builds the program offline, with the SDK's own targeting pack.
++//
++//lym:only upkeep
++func TestRunnerCopiesTheCrashReportOfACrashedDotnetRuntime(t *testing.T) {
++	tiergate.Require(t, 2)
++	t.Parallel()
++	dotnet, err := exec.LookPath("dotnet")
++	if err != nil {
++		t.Skip("dotnet is not on PATH")
++	}
++	probe := exec.Command(dotnet, "--version")
++	probe.Env = append(os.Environ(), "DOTNET_CLI_HOME="+t.TempDir(), "DOTNET_NOLOGO=1", "DOTNET_CLI_TELEMETRY_OPTOUT=1")
++	version, err := probe.Output()
++	if err != nil {
++		t.Fatalf("dotnet --version: %v", err)
++	}
++	major, _, _ := strings.Cut(strings.TrimSpace(string(version)), ".")
++	bin := lymbin.BuildFarm(t)
++	runDir := newRunDirectory(t, t.TempDir(), "ab12")
++	for file, content := range map[string]string{
++		".gitignore":   "bin/\nobj/\nout/\n",
++		"nuget.config": "<configuration><packageSources><clear /></packageSources></configuration>\n",
++		"probe.csproj": `<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType>` +
++			`<TargetFramework>net` + major + `.0</TargetFramework><UseAppHost>false</UseAppHost>` +
++			`<UseSharedCompilation>false</UseSharedCompilation></PropertyGroup></Project>` + "\n",
++		"Program.cs": "System.Environment.FailFast(\"farm crash report probe\");\n",
++	} {
++		if err := os.WriteFile(filepath.Join(runDir, lymdirs.FarmRunTreeName, file), []byte(content), 0o644); err != nil {
++			t.Fatal(err)
++		}
++	}
++	request := runRequestOf(runDir, "dotnet build -nologo -v q -o out && dotnet out/probe.dll")
++	request.Toolchain = farmwire.Toolchain{Language: "dotnet"}
++
++	output, result := completedRun(t, bin, runDir, request)
++
++	if result.ExitCode != 134 || len(result.CrashReports) != 1 {
++		t.Fatalf("run = %+v; want exit 134 and one crash report\n%s", result, output)
++	}
++	report := result.CrashReports[0]
++	if !strings.HasPrefix(report, "dotnet-crash-") || !strings.HasSuffix(report, ".crashreport.json") {
++		t.Errorf("crash report = %q; want dotnet-crash-<pid>.crashreport.json", report)
++	}
++	opening := "farm runner: the crash report " + report + " a crashed runtime of the run wrote:\n"
++	closing := "farm runner: end of the crash report " + report + "\n"
++	_, afterOpening, opened := strings.Cut(output, opening)
++	text, _, closed := strings.Cut(afterOpening, closing)
++	if !opened || !closed {
++		t.Fatalf("output holds no %q followed by %q:\n%s", opening, closing, output)
++	}
++	// The probe's report is far below the bound on a copy, so the copy holds it whole.
++	if !json.Valid([]byte(text)) {
++		t.Errorf("the copied report = %q; want the report's JSON", text)
++	}
++}
+diff --git a/internal/farmwire/doc.go b/internal/farmwire/doc.go
+index 8f5b4d525..5696e6797 100644
+--- a/internal/farmwire/doc.go
++++ b/internal/farmwire/doc.go
+@@ -76,6 +76,8 @@
+ // A RunRequest that names a build key runs the caller's build as its first command.
+ // The farm keeps the tree as that build left it.
+ // A later run of the same key starts from that tree and skips the build, and its RunResult reports the reuse.
++// A RunResult names a bounded number of the crash reports the run's crashed runtimes wrote.
++// The run's output carries what the farm could read of them.
+ // The messages travel as JSON, and a listener's unix socket wraps them in a SocketMessage.
+ // A change to their shape bumps ProtocolVersion.
+ //
+diff --git a/internal/farmwire/messages.go b/internal/farmwire/messages.go
+index ec1ab89fc..971b0286c 100644
+--- a/internal/farmwire/messages.go
++++ b/internal/farmwire/messages.go
+@@ -3,7 +3,7 @@
+ package farmwire
+ 
+ // ProtocolVersion is the version of the protocol past its frozen part.
+-const ProtocolVersion = 10
++const ProtocolVersion = 11
+ 
+ // HandshakeVersion is the version of the frozen part: the handshake, a stored pairing and a handoff.
+ const HandshakeVersion = 1
+diff --git a/internal/farmwire/pairing_test.go b/internal/farmwire/pairing_test.go
+index 91ed58333..f530a9948 100644
+--- a/internal/farmwire/pairing_test.go
++++ b/internal/farmwire/pairing_test.go
+@@ -202,6 +202,7 @@ func TestDecodePairing(t *testing.T) {
+ 			{farmwire.RunResult{}, []string{
+ 				"started", "exit_code", "guard_kills", "process_cap", "memory_cap", "timed_out", "stray_files",
+ 				"low_free_space", "refusal", "unpack_seconds", "prebuild_seconds", "command_seconds", "build_reused,omitempty",
++				"crash_reports,omitempty",
+ 			}},
+ 			{farmwire.QueueHolder{}, []string{"run_id", "worktree", "tier", "priority", "since", "slots", "expected_seconds"}},
+ 			{farmwire.QueueReport{}, []string{"slots", "holders", "queued", "hold,omitempty"}},
+diff --git a/internal/farmwire/runmessages.go b/internal/farmwire/runmessages.go
+index b5c10b6f9..681d36ce9 100644
+--- a/internal/farmwire/runmessages.go
++++ b/internal/farmwire/runmessages.go
+@@ -181,6 +181,9 @@ type RunResult struct {
+ 	CommandSeconds  float64 `json:"command_seconds"`
+ 	// BuildReused reports that the run started from the tree a kept build left, and skipped its build.
+ 	BuildReused bool `json:"build_reused,omitempty"`
++	// CrashReports names the crash reports of the run's crashed runtimes that the run's output holds.
++	// The farm bounds how many it takes, so there may be more than it names.
++	CrashReports []string `json:"crash_reports,omitempty"`
+ }
+ 
+ // QueueHolder is one run that holds or waits for slots on the farm.
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index e204ac953..894d0f1dd 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -79,6 +79,7 @@
+ // The markers are `resource temporarily unavailable`, `failed to create new OS thread` and `cannot fork`.
+ // The second is a run that reports no failing test and exits 128 plus a crash signal number.
+ // That code is what a shell reports when a runtime aborted and crashed its test runner.
++// A farm run copies a bounded number of a crashed runtime's crash reports into its output, and a stderr line names them.
+ // The third is a run whose only stops were the memory guard's slice-pressure kills.
+ // Such a run has no failing test and no failed package but those whose test binary was killed.
+ // The rerun's result is the tier's.
+diff --git a/internal/gatecli/farmattempt.go b/internal/gatecli/farmattempt.go
+index 66983e0ba..a5934dafd 100644
+--- a/internal/gatecli/farmattempt.go
++++ b/internal/gatecli/farmattempt.go
+@@ -687,6 +687,13 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 			markToolchainCrash(&farm, request.stderr, tierName(run.number), answer.Machine, marker)
+ 		}
+ 	}
++	if len(result.CrashReports) > 0 {
++		line := fmt.Sprintf("gate test: %s on the farm machine %s: a crashed runtime of the run wrote crash reports, "+
++			"copied into the run's output: %s", tierName(run.number), answer.Machine, strings.Join(result.CrashReports, ", "))
++		printLine(request.stderr, line)
++		farm.log = append(farm.log, line+"\n"...)
++		farm.causes = append(farm.causes, line)
++	}
+ 	farm.record.Host = answer.Machine
+ 	farm.record.TransferSec = transfer.Seconds()
+ 	if dependenciesSent {
+diff --git a/internal/gatecli/farmattempt_test.go b/internal/gatecli/farmattempt_test.go
+index 579d4ab95..d154b78dc 100644
+--- a/internal/gatecli/farmattempt_test.go
++++ b/internal/gatecli/farmattempt_test.go
+@@ -143,6 +143,20 @@ func TestRunFarmAttemptJudgesOnTheCallersSide(t *testing.T) {
+ 				}
+ 			},
+ 		},
++		{
++			name: "the crash reports of a crashed runtime are named",
++			lease: endedLease{
++				output: "Fatal error.\nInternal CLR error. (0x80131506)\n",
++				result: farmwire.RunResult{Started: true, ExitCode: 134, CrashReports: []string{"dotnet-crash-7.crashreport.json", "dotnet-crash-9.crashreport.json"}},
++			},
++			check: func(t *testing.T, got tierResult, stderr string) {
++				want := "gate test: tier6 on the farm machine septim: a crashed runtime of the run wrote crash reports, " +
++					"copied into the run's output: dotnet-crash-7.crashreport.json, dotnet-crash-9.crashreport.json"
++				if !strings.Contains(stderr, want+"\n") || !strings.Contains(string(got.log), want+"\n") || !slices.Contains(got.causes, want) {
++					t.Errorf("stderr %q, log %q, causes %q; want each to hold %q", stderr, got.log, got.causes, want)
++				}
++			},
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
