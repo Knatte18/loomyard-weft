@@ -2931,3 +2931,4 @@
 {"time":"2026-12-07T15:40:53.17206458Z","id":"ec06201633a754d7","machine":"neve","actor":"arbiter","slug":"import-closure-node-dist","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-07T15:40:53.264509672Z","id":"abfbceb87ee56327","machine":"neve","actor":"operator","handle":"E1","slug":"import-closure-n-followup-2745ef","kind":"board-write","what":"created E1 import-closure-n-followup-2745ef (note)","why":""}
 {"time":"2026-12-07T15:40:53.325482919Z","id":"9ac6062850ff53c2","machine":"neve","actor":"arbiter","slug":"import-closure-node-dist","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
+{"time":"2026-12-07T15:46:20.266171088Z","id":"6e7fbdfe5dfab1a8","machine":"neve","actor":"ly:DOBBY","slug":"typescript-scope-row","kind":"run-start","what":"started the run's first pass","why":""}

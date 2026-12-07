@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:40:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:46:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## typescript-scope-row
+
+- 12-07 15:46 run-start by ly:DOBBY: started the run's first pass
 
 ## import-closure-node-dist
 
@@ -369,8 +373,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 19:13 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-06 18:58 run-start by ly:DOBBY: started the run's first pass
 - 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: record_body_sha256; replaced the decision record of T5 autonomy-executors
-- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: depends_on
-- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: body
 
 ## loomcli-tier1-sp-followup-4f9a06
 
@@ -570,9 +572,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 18:41 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F12 (decision, LOW): the narrow reading stands — the operator decision's 'no Decision for <slug>: note is filed by anyone' covers closed-scope calls; the pre-record Decision-for note route (orch-role.md:249, read by darn-template-write.md:50 and loom-template-discussion.md:59) stays, since no decision record exists then. No fixer work; round 1 holds no BLOCKING finding and no red live gate; the fixer fixed F1-F11 and F13-F16 with green package gates.
 - 12-06 18:40 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-06 18:01 run-start by ly:DOBBY: started the run's first pass
-- 12-06 15:45 board-write by ly:orch: changed T1 arbiter-rulings-off-board: released, status draft → none
-- 12-06 15:45 board-write by ly:orch: changed T1 arbiter-rulings-off-board: depends_on
-- 12-06 15:45 board-write by ly:orch: created T1 arbiter-rulings-off-board (task)
 
 ## ts-gatecli
 
@@ -716,7 +715,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## gate-call-fixed-cost
 
 - 12-06 16:06 landing by ly:DOBBY: gate-call-fixed-cost: landed as 066ab848e580
-- 12-06 15:41 settle by ly:orch: decision add: No after figures in this task, because Installing the branch's lym is a production change, and a branch build against the live hub writes the hub's config writer file. The task ts-remeasure measures the gate call after this lands.
 
 ## planholdwrite-dead-code
 
@@ -757,10 +755,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## ts-scenario-splits
 
 - 12-06 15:47 landing by ly:DOBBY: ts-scenario-splits: landed as 2aa18c23a978
-
-## ts-hubreconcile
-
-- 12-06 15:41 landing by ly:DOBBY: ts-hubreconcile: landed as 2f804cb62896
 
 ## Events with no entry
 
@@ -839,5 +833,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:55 board-write by operator: changed T3 ts-remeasure: depends_on; removed T13 ts-reed
 - 12-06 15:50 board-write by operator: changed T3 ts-remeasure: depends_on; removed T8 ts-loomcli
 - 12-06 15:47 board-write by operator: changed T3 ts-remeasure: depends_on; removed T16 ts-scenario-splits
-- 12-06 15:41 board-write by operator: changed T3 ts-remeasure: depends_on; removed T14 ts-hubreconcile
 
