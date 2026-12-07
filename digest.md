@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T11:29:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T11:34:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## python-rename-tool-runnable
+
+- 12-07 11:34 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 11:10 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 11:10 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-07 11:10 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F3: option (b) in scope, as the board entry asks lym to check the configured rename tool and report before the card starts; when language.rename_tools lists a rule and language.rename_checks is empty, CheckRenameTooling's callers report a non-refusing warning naming language.rename_checks on begin-batch, recover-batch and Weaver before the first strand. Round 1 is below the hard cap; F1 is closed and no BLOCKING finding is open.
+- 12-07 11:09 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 10:39 run-start by ly:DOBBY: started the run's first pass
+- 12-07 10:11 board-write by ly:orch: changed T1 python-rename-tool-runnable: body
+- 12-07 10:00 board-write by ly:orch: changed T1 python-rename-tool-runnable: released, status draft → none
+- 12-07 09:59 board-write by ly:orch: changed T1 python-rename-tool-runnable: profile none → light
+- 12-07 09:59 board-write by ly:orch: changed T1 python-rename-tool-runnable: handle B1 → T1, kind note → task, status none → draft
+- 12-07 09:59 board-write by ly:orch: changed B1 python-rename-tool-runnable: project none → python
 
 ## T11 trial-profile-sonnet-driver
 
@@ -100,19 +114,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 12:04 board-write by ly:triage: changed F1 typescript-support: triage_skip, because Note F1 is not for now: the operator defers it until Python lands (triage rule: skip a note not for now).
 - 12-06 11:41 board-write by ly:orch: changed F1 typescript-support: depends_on
 - 12-06 11:40 board-write by ly:orch: created F1 typescript-support (note)
-
-## python-rename-tool-runnable
-
-- 12-07 11:10 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-07 11:10 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-07 11:10 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F3: option (b) in scope, as the board entry asks lym to check the configured rename tool and report before the card starts; when language.rename_tools lists a rule and language.rename_checks is empty, CheckRenameTooling's callers report a non-refusing warning naming language.rename_checks on begin-batch, recover-batch and Weaver before the first strand. Round 1 is below the hard cap; F1 is closed and no BLOCKING finding is open.
-- 12-07 11:09 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-07 10:39 run-start by ly:DOBBY: started the run's first pass
-- 12-07 10:11 board-write by ly:orch: changed T1 python-rename-tool-runnable: body
-- 12-07 10:00 board-write by ly:orch: changed T1 python-rename-tool-runnable: released, status draft → none
-- 12-07 09:59 board-write by ly:orch: changed T1 python-rename-tool-runnable: profile none → light
-- 12-07 09:59 board-write by ly:orch: changed T1 python-rename-tool-runnable: handle B1 → T1, kind note → task, status none → draft
-- 12-07 09:59 board-write by ly:orch: changed B1 python-rename-tool-runnable: project none → python
 
 ## E1 python-rename-to-followup-f1b2d0
 
@@ -880,8 +881,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 12:36 board-write by operator: removed T9 raddle-stencil-tune
 - 12-06 11:40 run-start by ly:DOBBY: started the run's first pass
 - 12-06 11:34 board-write by ly:orch: changed T9 raddle-stencil-tune: body
-- 12-06 11:33 board-write by ly:orch: changed T9 raddle-stencil-tune: released, status draft → none
-- 12-06 11:33 board-write by ly:orch: changed T9 raddle-stencil-tune: body, labels, profile light → research, run_settings
 
 ## E3 area-switch-ease-ruling-4ae4b2
 
@@ -899,10 +898,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## area-web-hook-log
 
 - 12-06 11:39 landing by ly:DOBBY: area-web-hook-log: landed as fefb80ffb66d
-
-## area-session-fol-ruling-36c58f
-
-- 12-06 11:29 landing by ly:DOBBY: area-session-fol-ruling-36c58f: landed as 3f15b7ef498d
 
 ## Events with no entry
 
@@ -979,5 +974,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 12:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `typescript-support`; notes waiting: `area-session-daemon-domain`, `area-switch-ease-ruling-4ae4b2`; notes gone: none, because E2 and E3 touch different packages (hub daemons versus the area config verb), so each is a group of one, and neither is due, so both wait for a later line. F1 is skipped: the operator defers it until Python lands.
 - 12-06 11:56 board-write by operator: changed T3 python-gate-plans: depends_on; removed T1 go-kind-literal-reach
 - 12-06 11:39 board-write by operator: changed R1 codex-web-hook-probe: depends_on; removed T10 area-web-hook-log
-- 12-06 11:29 board-write by operator: changed T11 area-contract-show: depends_on; removed T6 area-session-fol-ruling-36c58f
 
