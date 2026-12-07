@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-07 07:48 UTC; every age below is as of then.
+Rendered 2026-12-07 07:49 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -30,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Glyph chain test for Python plans in planglyph**<br>• One broad TestGlyphChain_Python like the CSharp one | [`python-glyph-chain-test`](design-python-glyph-chain-test.md) | darn · light | Darn-Write | neve | `B [2]` | 13h<br>6m | quarry, parsers |
+| T1 | **Glyph chain test for Python plans in planglyph**<br>• One broad TestGlyphChain_Python like the CSharp one | [`python-glyph-chain-test`](design-python-glyph-chain-test.md) | darn · light | Code-Bouncer | neve | `B [2]` | 13h<br>6m | quarry, parsers |
 
 ### Bugs (4)
 
@@ -98,7 +98,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Pair the gate farm once per host machine, not per hub**<br>• One SSH pairing per machine; a new hub reuses it and sets up its own token and listener over SSH | [`farm-pair-per-host`](design-farm-pair-per-host.md) |  | 6m<br>6m | farm, gate |
+| E2 |  | **Pair the gate farm once per host machine, not per hub**<br>• One SSH pairing per machine; a new hub reuses it and sets up its own token and listener over SSH | [`farm-pair-per-host`](design-farm-pair-per-host.md) |  | 7m<br>7m | farm, gate |
 
 ### Features (1)
 
