@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T13:55:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T13:55:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## counter-kind-registry
+
+- 12-07 13:55 landing by ly:DOBBY: counter-kind-registry: landed as a1c7eff95456
+- 12-07 13:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 13:09 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6607 to ly:counter-kind-registry:darn, because the orch answered the forward of the question
+- 12-07 13:08 settle by ly:AUTONOMY: handed question #6607 on to ly:orch, because the answerer escalated: Both options the asker offers need the orch. The record's Takes line says "the parent arranges the official Node distribution before this part's Weave row", and the arbiter's Added after Discussion entry on F1 says the D11 tests pin the vitest facts "once the parent has arranged the official Node 20+ distribution before the Weave row". So installing Node 20+ and naming its bin path is the parent's own step, outside the run's records, which is the case of needing a view across runs (a machine-wide install no run agent makes). Option (b), moving D11's recordings and their two tests to a later task, changes what the Delivers line promises ("D11 whole: ... recorded vitest JUnit files named in testdata/junit/sources.txt") and is a design choice the record leaves open; an answerer may not record that decision.
+- 12-07 13:08 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 13:07 settle by ly:AUTONOMY: started an answerer for question #6607 from ly:counter-kind-registry:darn, because the answerer-start row gives lym the start at the run's level
+- 12-07 12:48 run-start by ly:DOBBY: started the run's first pass
 
 ## import-closure-node-dist
 
@@ -60,15 +70,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 12:57 run-start by ly:DOBBY: started the run's first pass
 - 12-07 12:18 board-write by ly:orch: changed T4 dead-code-after-answerer: released, status draft → none
 - 12-07 12:18 board-write by ly:orch: created T4 dead-code-after-answerer (task); merged E4 dead-stopclass-rownames-name into dead-code-after-answerer; merged E5 dead-stopclass-rownames-text into dead-code-after-answerer; merged E6 dead-stopclass-rownames-cell into dead-code-after-answerer; merged E7 dead-drift-judge-ask-keyname into dead-code-after-answerer; merged E8 dead-loom-discussion-keyname into dead-code-after-answerer; merged E9 dead-loom-raddle-approve-keyname into dead-code-after-answerer
-
-## counter-kind-registry
-
-- 12-07 13:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 13:09 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6607 to ly:counter-kind-registry:darn, because the orch answered the forward of the question
-- 12-07 13:08 settle by ly:AUTONOMY: handed question #6607 on to ly:orch, because the answerer escalated: Both options the asker offers need the orch. The record's Takes line says "the parent arranges the official Node distribution before this part's Weave row", and the arbiter's Added after Discussion entry on F1 says the D11 tests pin the vitest facts "once the parent has arranged the official Node 20+ distribution before the Weave row". So installing Node 20+ and naming its bin path is the parent's own step, outside the run's records, which is the case of needing a view across runs (a machine-wide install no run agent makes). Option (b), moving D11's recordings and their two tests to a later task, changes what the Delivers line promises ("D11 whole: ... recorded vitest JUnit files named in testdata/junit/sources.txt") and is a design choice the record leaves open; an answerer may not record that decision.
-- 12-07 13:08 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 13:07 settle by ly:AUTONOMY: started an answerer for question #6607 from ly:counter-kind-registry:darn, because the answerer-start row gives lym the start at the run's level
-- 12-07 12:48 run-start by ly:DOBBY: started the run's first pass
 
 ## readme-parked-tag
 
@@ -904,9 +905,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## farm-start-sends-build
 
 - 12-06 14:26 landing by ly:DOBBY: farm-start-sends-build: landed as 281edd55b098
-- 12-06 13:55 run-start by ly:DOBBY: started the run's first pass
-- 12-06 13:55 board-write by ly:orch: changed T6 farm-start-sends-build: released, status draft → none
-- 12-06 13:55 board-write by ly:orch: created T6 farm-start-sends-build (task)
 
 ## farm-setup-no-logon-task
 
