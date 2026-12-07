@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T19:16:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T19:18:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-uv-go-tiers
@@ -771,15 +771,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 19:45 landing by ly:DOBBY: ts-gatecli-nonfarm: landed as e7e532502d5b
 - 12-06 19:18 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6377 to ly:ts-gatecli-nonfarm:darn, because the orch answered the forward of the question
-- 12-06 19:18 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-
-## area-claude-first-boot
-
-- 12-06 19:17 landing by ly:DOBBY: area-claude-first-boot: landed as 2305fcea99f7
-- 12-06 19:17 board-write by operator: removed T8 area-claude-first-boot
 
 ## Events with no entry
 
+- 12-07 19:18 board-write by operator: changed R3 reed-bar-load-after: depends_on; removed T5 reed-status-bar-cost
 - 12-07 19:04 board-write by operator: changed T16 typescript-red-first-docs: depends_on; changed T17 quarry-typescript-alphabet: depends_on; changed T1 test-dash-core-dumps: depends_on; changed T2 gate-budget-host-load: depends_on; removed T15 npm-lock-dependency-kind
 - 12-07 18:48 settle by ly:AUTONOMY: dropped ly:orch's reply #6745, because its forward has no entry in the relay record
 - 12-07 18:42 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row

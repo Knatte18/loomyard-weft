@@ -3168,3 +3168,4 @@
 {"time":"2026-12-07T19:16:51.456709579Z","id":"9c29cdd2abc7fad8","machine":"neve","actor":"arbiter","slug":"farm-uv-go-tiers","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2","why":""}
 {"time":"2026-12-07T19:16:51.523305698Z","id":"2702df891c649215","machine":"neve","actor":"arbiter","slug":"farm-uv-go-tiers","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-07T19:16:51.786844631Z","id":"6a56380744438586","machine":"neve","actor":"ly:AUTONOMY","slug":"farm-uv-go-tiers","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-07T19:18:40.694820022Z","id":"40c9614f796e2782","machine":"neve","actor":"operator","kind":"board-write","what":"changed R3 reed-bar-load-after: depends_on; removed T5 reed-status-bar-cost","why":""}
