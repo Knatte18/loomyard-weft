@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T13:14:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T13:28:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## arbiter-held-stop-notice
+
+- 12-07 13:28 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 13:07 run-start by ly:DOBBY: started the run's first pass
+- 12-07 12:46 board-write by ly:orch: changed T8 arbiter-held-stop-notice: released, status draft → none
+- 12-07 12:46 board-write by ly:orch: changed T8 arbiter-held-stop-notice: profile none → light
+- 12-07 12:46 board-write by ly:orch: changed T8 arbiter-held-stop-notice: handle B2 → T8, kind note → task, status none → draft
+- 12-07 12:42 board-write by ly:orch: created B2 arbiter-held-stop-notice (note)
 
 ## dead-code-after-answerer
 
@@ -27,14 +36,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 12:34 run-start by ly:DOBBY: started the run's first pass
 - 12-07 12:09 board-write by ly:orch: changed T18 readme-parked-tag: released, status draft → none
 - 12-07 12:09 board-write by ly:orch: created T18 readme-parked-tag (task)
-
-## arbiter-held-stop-notice
-
-- 12-07 13:07 run-start by ly:DOBBY: started the run's first pass
-- 12-07 12:46 board-write by ly:orch: changed T8 arbiter-held-stop-notice: released, status draft → none
-- 12-07 12:46 board-write by ly:orch: changed T8 arbiter-held-stop-notice: profile none → light
-- 12-07 12:46 board-write by ly:orch: changed T8 arbiter-held-stop-notice: handle B2 → T8, kind note → task, status none → draft
-- 12-07 12:42 board-write by ly:orch: created B2 arbiter-held-stop-notice (note)
 
 ## E1 python-rename-to-followup-f1b2d0
 
@@ -808,7 +809,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 15:18 landing by ly:DOBBY: python-farm: landed as 985b02190ad1
 - 12-06 13:49 settle by ly:orch: decision add: Python farm round-trip test deferred to a note, because This machine has no uv-managed CPython, the test needs a local wheel index, and shuttle.deny_python refuses every Python run here, so the test would skip everywhere and could never be checked.
-- 12-06 13:25 run-start by ly:DOBBY: started the run's first pass
 
 ## ts-battencli
 
@@ -925,19 +925,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E4 python-gate-plan-ruling-eeb86c
 
 - 12-06 13:29 board-write by ly:orch: removed E4 python-gate-plan-ruling-eeb86c
-- 12-06 13:19 board-write by operator: created E4 python-gate-plan-ruling-eeb86c (note)
-
-## python-gate-plans
-
-- 12-06 13:25 landing by ly:DOBBY: python-gate-plans: landed as f18ec1b47e05
-- 12-06 13:19 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 13:19 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-06 13:19 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F2: accept the gap; junitNamesTest's class, parametrized-id and other-module matching stay without a recorded JUnit file, since recording one needs a real pytest run no run agent can make (same ruling as round 1's F5). BLOCKING F1 is fixed by 7757b4048 and 5d5382a6a: internal/gatecli/doc.go is 999 lines, no ratchet entry, and the verifier closed it; no BLOCKING entry is open and the live gate is green.
-
-## test-time-remeasure
-
-- 12-06 13:18 landing by ly:DOBBY: test-time-remeasure: landed as cbea167128db
-- 12-06 13:18 board-write by operator: removed T4 test-time-remeasure
 
 ## Events with no entry
 
@@ -1022,5 +1009,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:26 board-write by operator: changed T17 gate-call-fixed-cost: depends_on; removed T6 farm-start-sends-build
 - 12-06 14:16 board-write by operator: changed T17 gate-call-fixed-cost: depends_on; removed T4 farm-setup-no-logon-task
 - 12-06 14:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `python-gate-plan-ruling-cf51e3`, `python-farm-roundtrip-test`; notes waiting: `orch-resume-carryover`; notes gone: none, because E3 and F2 both need a session where Python is allowed (shuttle.deny_python false), which a darn run cannot have, so each got a triage_skip. B1 is a group of one that is new, not due, so it waits for a later line.
-- 12-06 13:25 board-write by operator: changed T5 python-farm: depends_on; removed T3 python-gate-plans
 
