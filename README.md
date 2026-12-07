@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-07 12:00 UTC; every age below is as of then.
+Rendered 2026-12-07 12:01 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -36,7 +36,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Set the Python hub's rename tool rule and rename check** | [`python-rename-to-followup-f1b2d0`](design-python-rename-to-followup-f1b2d0.md) |  | 50m<br>50m | config, profiles |
+| E1 |  | **Set the Python hub's rename tool rule and rename check** | [`python-rename-to-followup-f1b2d0`](design-python-rename-to-followup-f1b2d0.md) |  | 51m<br>51m | config, profiles |
 
 ## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (2)
 
@@ -46,13 +46,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **The autonomy module offers draft releases to the orch instead of releasing them** | [`autonomy-draft-release-orch`](design-autonomy-draft-release-orch.md) | darn · solid |  | 1 |  | 37m<br>37m | dobby, orch, stencil |
+| T7 | **The autonomy module offers draft releases to the orch instead of releasing them** | [`autonomy-draft-release-orch`](design-autonomy-draft-release-orch.md) | darn · solid |  | 1 |  | 38m<br>38m | dobby, orch, stencil |
 
 ### Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **lym reads a nudge reply itself instead of a piecer reading the creel journal** | [`nudge-reply-read-by-lym`](design-nudge-reply-read-by-lym.md) |  | 34m<br>34m | dobby, creel |
+| E3 |  | **lym reads a nudge reply itself instead of a piecer reading the creel journal** | [`nudge-reply-read-by-lym`](design-nudge-reply-read-by-lym.md) |  | 35m<br>35m | dobby, creel |
 
 ## [P3 Fast tests: a fabricengine-style rewrite of the slowest packages and a cheaper gate call](project-test-speed.md) (0)
 
@@ -94,15 +94,15 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md)<br>[Sketch](decision-typescript-support.md) | raddle | Raddle-Write | neve | `B [2]` | 1d<br>44m | gate, farm, quarry |
-| T8 | **Overrun chase sends a piecer while the run waits on a live gate** | [`overrun-chase-live-gate`](design-overrun-chase-live-gate.md) | darn · light | Describe | neve | `B [2]` | 1h<br>1h | dobby |
-| T12 | **A diverged branch pushes to a rescue branch instead of stopping sync** | [`sync-never-stops`](design-sync-never-stops.md) | darn · solid | halted · Code-Bouncer | neve | `B [2]` | 1h<br>1h | fabric, tender |
+| T4 | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md)<br>[Sketch](decision-typescript-support.md) | raddle | Raddle-Write | neve | `B [2]` | 1d<br>46m | gate, farm, quarry |
+| T8 | **Overrun chase sends a piecer while the run waits on a live gate** | [`overrun-chase-live-gate`](design-overrun-chase-live-gate.md) | darn · light | landing · Finalize | neve | `B [2]` | 1h<br>1h | dobby |
+| T12 | **A diverged branch pushes to a rescue branch instead of stopping sync** | [`sync-never-stops`](design-sync-never-stops.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 1h<br>1h | fabric, tender |
 
 ### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Ship a driver profile: research with a Sonnet writer** | [`trial-profile-sonnet-driver`](design-trial-profile-sonnet-driver.md) | darn · light |  | 2 |  | 33m<br>31m | profiles, darn, heddle |
+| T11 | **Ship a driver profile: research with a Sonnet writer** | [`trial-profile-sonnet-driver`](design-trial-profile-sonnet-driver.md) | darn · light |  | 2 |  | 34m<br>32m | profiles, darn, heddle |
 
 ### Layer C (1)
 
