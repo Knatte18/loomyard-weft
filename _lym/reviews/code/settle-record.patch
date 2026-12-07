@@ -1,0 +1,1229 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 254ecfdf5..03b4ca17c 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -343,6 +343,8 @@ and leaves the rest of the report as it was.
+   Outcome: lym runs each agent as its own `claude` in a pane with `--session-id` and a `Stop` hook, not under the native supervisor; it denied the Agent tool (`ecb89ed63`) until that deny was lifted (`1ceaa0275`).
+ - [tmux-control-mode-probe](reed/tmux-control-mode-probe/report.md) — which tmux reads lym makes on timers, what they cost a hub server against one tmux control-mode client, measured with [its test](reed/tmux-control-mode-probe/probe_linux_test.go), and how far psmux supports control mode.
+   Outcome: open; nothing has yet acted on the study.
++- [typing-lag](reed/typing-lag/report.md) — key-to-echo time through plain tmux 3.6 and a reed server, with reed's options taken away one at a time and with busy sibling panes, measured with [its test](reed/typing-lag/typinglag_linux_test.go), and what a live hub's tmux server spends its CPU on and waits for.
++  Outcome: open; nothing has yet acted on the study.
+ 
+ ## retro — audits of landed runs
+ 
+diff --git a/docs/research/reed/typing-lag/report.md b/docs/research/reed/typing-lag/report.md
+new file mode 100644
+index 000000000..c8e82d1c7
+--- /dev/null
++++ b/docs/research/reed/typing-lag/report.md
+@@ -0,0 +1,208 @@
++# Typing lag through reed and tmux 3.6
++
++```yaml
++date: 2026-12-07
++commit: b343282e9
++by: reed-typing-lag, darn writer on claude-opus-5-5
++status: open
++outcome: >-
++  open; nothing has yet acted on the study.
++```
++
++Typing into a Claude Code session through `lym reed attach` lags visibly on Neve and on OSL-1046,
++both on Ubuntu 26 with Plasma 6 on Wayland, Konsole 25.12 and tmux 3.6a.
++The operator found no lag in bash in a plain Konsole,
++in Claude Code started straight in Konsole,
++or in Claude Code under a plain tmux 3.6 server with no config (`tmux -L lagtest new claude`).
++This study measures where the time goes.
++
++## Verdict
++
++No option, hook or status job that reed sets adds a measurable delay to a key's echo.
++Through a stand-in terminal, reed as it boots, reed with the mouse off,
++reed with eight more sessions and reed with its status `#()` jobs removed
++all echo a key in a median of 0.5 to 0.8 ms across their measurements, against 1.4 ms for plain tmux.
++Every case's range overlaps plain's, and the tails follow the machine's load, not the case.
++A key's echo was 1070 bytes under reed, with one measurement at 1074, and 1070 to 1071 under plain tmux.
++
++The measurements point to the hub's tmux server being short of CPU on a busy machine.
++Measured: busy sibling panes raise a key's p99 echo time in plain tmux and reed alike,
++and the live hub's server waits for CPU in a scope it shares with the hub's work.
++Inferred and not measured: that this wait causes the lag the operator feels,
++and that the shared scope is why the operator's plain tmux did not lag.
++On Neve during the study, the hub's server used 26 % of a core
++while reading 7 MB/s, about 4 MB/s of it its panes' output, most of that from three Claude Code sessions at work.
++It waited on the run queue for a third of the wall time.
++Its cgroup is a Konsole tab scope that it shares with `lym` processes using 1.8 cores,
++while the agent panes run in 24 scopes of their own, each at the default CPU weight.
++The machine's 1-minute load stood at 11 to 56 on 12 cores.
++In the measurement, four hidden windows redrawing like working agents raised a key's p99 echo time
++to 90 to 900 ms, in plain tmux and in reed alike.
++The operator's plain tmux test had neither busy sibling panes nor a cgroup shared with the hub's work.
++Load alone also gives plain tmux long tails:
++the test's plain server, outside the hub's scope and with no busy panes,
++reached p99s of 216 and 175 ms at load 42 and 43 in the last call.
++
++The fix to make is to give reed's tmux server CPU ahead of the work around it:
++start the server in a systemd user scope of its own with a CPU weight above the default,
++through the same route reed already takes to put each pane in a memory-capped scope;
++see [The fix to make](#the-fix-to-make).
++Nothing here measured that fix; its trial is part of it.
++
++## The measurement
++
++The study test is [typinglag_linux_test.go](typinglag_linux_test.go), `TestTypingLag`,
++with the pane programs in [typist_test.go](typist_test.go).
++It runs only by hand, one call per repeat:
++
++```sh
++lym gate test --tier 2 --host local ./docs/research/reed/typing-lag -- -run '^TestTypingLag$' -v
++```
++
++- **The pane program.** It reads keys in raw mode.
++  For each key it redraws its screen the way Claude Code's Ink renderer does:
++  inside one synchronized update (mode 2026) it erases the previous frame line by line from the bottom,
++  then writes an eight-line frame of status line, input box holding the typed text, mode line and a token line.
++  The token is six letters that all change with every key, so the test can find a key's echo in tmux's output.
++- **The outer terminal.** A pty 200 columns by 50 rows.
++  It sets `TERM=xterm-256color` and `COLORTERM=truecolor`, as Konsole does.
++  The test writes a key to the pty master and times it until the read that completes the key's token.
++  It answers none of the queries tmux sends, so tmux detects no terminal feature from a reply.
++- **Plain.** A tmux server with no config but the test kit's four lines (shell, `exit-empty off` and a marker option),
++  with one session running the pane program, attached with `tmux attach-session`.
++- **Reed.** A copied fixture hub, the built `lym`, `lym reed add --cmd <pane program> --name typist --focus`,
++  and `lym reed attach` on the pty: every option, hook, binding and status job reed sets, as it sets them.
++  Reed's status format holds 12 `#()` jobs, three distinct commands:
++  `lym slack bar`, `lym beam autonomy-bar` and `lym fabric sync-status`, at `status-interval` 5.
++- **The reed variants**, each on the same server and client, each taking one thing away or adding one:
++  `reed_mouse_off` sets `mouse off`;
++  `reed_sessions` adds eight sessions, so the status line's session loops have a hub's worth to walk;
++  `reed_no_jobs` sets the three status-format lines with every `#()` job cut out;
++  `reed_busy` and `plain_busy` open four hidden windows running the busy program.
++  It redraws a 50-line frame in many colours every 25 ms, 3 MB/s from the four together,
++  standing in for the live hub's working agents (below).
++- **One repeat** types 200 keys per case, 30 ms after each echo.
++  It runs plain, then the reed variants in one order and in the reverse order.
++  Then it runs plain again with the reed server down, so a drift over the call weighs on every case alike.
++  Each case records the 1-minute load, the server's CPU time, the processes the server started
++  and, in the last repeats, the bytes the server read per second.
++
++The gate's time budget re-ran each call once, so each call gave two repeats.
++Three calls gave six repeats of the first five cases;
++the busy cases came with the last call, in two repeats.
++Two earlier calls that tried the test out are not counted.
++The machine ran tmux 3.6, not 3.6a.
++
++## Results
++
++Each case's median, p99, maximum and mean echo time, over its measurements,
++as the median across measurements with the range in parentheses:
++
++| case | n | load1 | median ms | p99 ms | max ms | mean ms | bytes to echo | server CPU ms |
++|---|---|---|---|---|---|---|---|---|
++| plain | 12 | 14–51 | 1.39 (0.37–9.29) | 71.48 (17.20–216.08) | 130.11 (46.78–376.77) | 7.21 (1.21–32.65) | 1070 | 90 |
++| reed | 12 | 17–54 | 0.53 (0.33–3.11) | 38.86 (4.97–215.20) | 53.43 (6.17–348.90) | 2.90 (0.67–19.56) | 1070 | 85 |
++| reed_mouse_off | 12 | 11–51 | 0.61 (0.34–8.39) | 35.86 (6.64–139.04) | 101.07 (12.57–187.86) | 3.90 (0.69–20.49) | 1070 | 85 |
++| reed_sessions | 12 | 12–56 | 0.81 (0.42–3.76) | 77.66 (5.59–115.42) | 101.40 (8.71–341.25) | 4.95 (0.73–13.85) | 1070 | 110 |
++| reed_no_jobs | 12 | 13–54 | 0.49 (0.34–15.04) | 47.03 (7.58–285.32) | 97.87 (23.48–343.28) | 3.81 (0.65–40.77) | 1070 | 80 |
++| plain_busy | 4 | 41–51 | 2.75 (0.94–12.02) | 358.87 (88.86–895.43) | 604.20 (194.02–1299.26) | 28.52 (9.74–63.87) | 1070 | 1445 |
++| reed_busy | 4 | 29–55 | 7.12 (1.20–15.72) | 256.34 (175.62–752.75) | 619.80 (444.87–1191.63) | 29.76 (18.61–48.09) | 1070 | 1650 |
++
++- **Reed against plain.** Reed's medians sit at or below plain's, and the ranges of every reed variant overlap plain's.
++  Every case had keys of 100 ms and more in some measurement, plain included;
++  the worst plain median was 9.3 ms and the worst plain p99, in another measurement, 216 ms.
++  The spread follows the load the machine had, which no case controls.
++- **The mouse, the sessions, the jobs.** None of the three moves the echo time out of reed's own spread.
++  With the jobs, the server reaped 3 to 15 processes per case.
++  It read 0.5 to 1.3 MB/s, against 15 to 140 kB/s without them;
++  those bytes are the reaped jobs' own reads, which Linux adds to the parent's counters when it reaps a child.
++  The server's own CPU time was the same with and without the jobs.
++  The stand-in sent no mouse report in any case that ran,
++  so `reed_mouse_off` measures only the server's side of the `mouse` option,
++  and the test does not log the mode changes the option sends to the client.
++- **Busy sibling panes.** Four hidden windows at 3 MB/s raised the server's CPU from about 90 ms a case to 1.2 to 1.9 s.
++  They raised the p99 of a key to 90 to 900 ms, in plain and in reed alike.
++  tmux parses every pane's output on its one thread, shown or not,
++  so a key's echo waits behind whatever pane output came first.
++- **What the terminal sees.** A key's echo is 1070 bytes in every measurement but two kinds.
++  Plain tmux's first case of each repeat took 1071, and one `reed_no_jobs` measurement took 1074.
++  tmux rewrites the frame's lines, not the whole screen, and wraps nothing in a synchronized update
++  for a terminal that answered no query.
++  The one difference in the modes tmux sets is the mouse:
++  reed's attach turns on mouse reporting `?1000h`, `?1002h` and `?1006h`, and plain tmux turns them off.
++  Neither turns on any-motion reporting (`?1003h`), so a terminal reports no mouse motion while nothing is pressed.
++
++## The live hub's tmux server
++
++Read on Neve from `/proc` and the cgroup files during the study, without any command to the server:
++
++- **CPU.** In 15 s the hub's server (`lym-loomyard-…`) ran for 3.8 s and waited on the run queue for 5.0 s,
++  over 5162 time slices, 0.98 ms of wait per slice on average.
++  The quarry hub's server, with few agents, ran for 50 ms in the same 15 s.
++- **Pane output.** The server's read counters rose by 125 MB in about 17 s, 7 MB/s,
++  in 2.5 million `read` calls, about 50 bytes each.
++  Those counters include the reads of every child the server reaped in that window,
++  as under [Results](#results), "The mouse, the sessions, the jobs".
++  It holds 29 panes.
++  The panes' own output was about 4.1 MB/s:
++  three Claude Code sessions wrote 3.0 MB/s, 0.84 MB/s and 0.28 MB/s, and every other pane wrote under 1 kB/s.
++  No tmux client process was caught connecting in 15 s of sampling every 100 ms.
++- **Its cgroup.** The server runs in `app-org.kde.konsole-3016.scope/tab(3037).scope`,
++  the Konsole tab it was first started from, at `cpu.weight` 100.
++  That scope holds 105 processes: 52 `lym`, 9 `code`, git and the server.
++  In 10 s its processes used 17.8 s of CPU.
++  `lym gate test`, `lym loom pusher`, `lym beam dobby` and `lym batten step` used the most.
++  Its `cpu.pressure` read `some avg10=41.49`: some task in it waited for CPU 41 % of the time.
++  The machine's own read `some avg10=53.45`.
++- **The agents' scopes.** Each strand pane runs in a `lym-pane-<pid>.scope` of its own, each at `cpu.weight` 100.
++  There were 24 of them.
++  Panes have run in memory-capped scopes since `10ae7e112`, 2026-11-23.
++  Under contention, the systemd user manager shares CPU between sibling scopes by weight,
++  so the Konsole scope holding the server's tab scope gets one share among the 59 scopes of `app.slice`.
++  The server's tab scope splits that share with that Konsole's other child scopes, such as any other tab,
++  and the server competes inside its tab scope with 1.8 cores' worth of `lym` work.
++  A plain tmux started from another Konsole tab sits in a tab scope of its own, away from that work.
++
++## tmux 3.5 and 3.6
++
++Read from the tmux change log for changes to what reed sets:
++
++- 3.5 reduced the default `escape-time` to 10 ms.
++  Reed does not set it, so reed and plain tmux both have the new default.
++- 3.5 ran `#()` jobs through `default-shell`, and 3.5a went back to `/bin/sh`.
++- 3.5 revamped extended keys and always requests mode 2 from the outer terminal; plain tmux and reed both do this.
++- 3.6 stopped the mouse wheel entering copy mode in the alternate screen.
++  It added nicer default second and third status lines; reed sets all three status lines itself.
++- 3.6a fixed a buffer overread and an infinite loop in format processing.
++
++None of these makes a key's echo cost more under reed's options than under plain tmux,
++and the measurement found no such cost.
++
++## The fix to make
++
++Start reed's tmux server in a systemd user scope of its own, with a `CPUWeight` above the default of 100,
++when a session boot finds no server answering.
++Reed already starts a transient scope for each pane through the user manager's `StartTransientUnit`,
++so the server can take the same route with `CPUWeight` among its properties.
++The server then wins the CPU over the hub's `lym` work and over each agent scope
++whenever a key or a pane's output wakes it, while it uses little CPU at rest.
++Lowering the agent pane scopes' `CPUWeight` below 100 works the same way from the other side,
++and keeps a busy agent's tool runs from crowding out the server.
++
++The fix needs a trial before it lands:
++read the server's run-queue wait per slice from `/proc/<pid>/schedstat`, as above, before and after, on a loaded hub,
++and have the operator type through `lym reed attach` with agents at work.
++The server's own parse load stays:
++while agents write MB/s, tmux spends its CPU parsing them whether their windows show or not.
++
++## What this does not measure
++
++- **Konsole's paint.** The stand-in reads tmux's bytes and paints nothing.
++  The bytes per key differ by a few at most between reed and plain tmux, so the paint should cost the same.
++  No measurement here shows that.
++- **The terminal's replies.** Konsole answers tmux's queries and the stand-in does not,
++  so tmux may turn on features toward Konsole, such as synchronized updates, that it did not turn on here.
++- **The tmux 3.4 baseline.** No machine with tmux 3.4 took part,
++  so the study cannot say what changed with the move from Ubuntu 24.04.
++  The pane scopes, the number of agents and the Claude Code version may each have changed since then too.
++- **tmux 3.6a.** The test ran tmux 3.6.
+diff --git a/docs/research/reed/typing-lag/testmain_test.go b/docs/research/reed/typing-lag/testmain_test.go
+new file mode 100644
+index 000000000..b278984c2
+--- /dev/null
++++ b/docs/research/reed/typing-lag/testmain_test.go
+@@ -0,0 +1,26 @@
++// testmain_test.go runs the test binary as the study's pane program when its environment asks for that role.
++// Otherwise it runs the tests under the hermetic git environment and tmuxkit.Main.
++
++package typinglag
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++)
++
++// TestMain runs the pane program typistEnv names when it is set, and the tests otherwise.
++// The tests copy a hub, which runs git, so they run under the hermetic git environment.
++// They run under tmuxkit.Main, which isolates every tmux server they start and sweeps it at the end.
++func TestMain(m *testing.M) {
++	switch os.Getenv(typistEnv) {
++	case typistRole:
++		os.Exit(runTypist())
++	case busyRole:
++		os.Exit(runBusy())
++	}
++	gitkit.HermeticGitEnv()
++	os.Exit(tmuxkit.Main(m))
++}
+diff --git a/docs/research/reed/typing-lag/typinglag_linux_test.go b/docs/research/reed/typing-lag/typinglag_linux_test.go
+new file mode 100644
+index 000000000..703259b03
+--- /dev/null
++++ b/docs/research/reed/typing-lag/typinglag_linux_test.go
+@@ -0,0 +1,771 @@
++// typinglag_linux_test.go measures the time from a key written to an outer terminal to its echo drawn back to it.
++// The outer terminal is a pty whose master the test reads, with a tmux client attached on its slave.
++// The pane runs the study's pane program, which redraws a screen on each key the way Claude Code does.
++// It compares a plain tmux server with a reed server, and the reed server with its options changed one at a time.
++// It opens the pty through /dev/ptmx and reads CPU times and the load from /proc, so it builds on Linux only.
++
++package typinglag
++
++import (
++	"bytes"
++	"fmt"
++	"math"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"regexp"
++	"slices"
++	"strconv"
++	"strings"
++	"syscall"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/shell"
++	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++	"golang.org/x/sys/unix"
++)
++
++const (
++	// keysPerCase is the number of keys each case types.
++	keysPerCase = 200
++
++	// interKeyGap is how long the test waits after a key's echo before it types the next key.
++	interKeyGap = 30 * time.Millisecond
++
++	// keyTimeout bounds the wait for one key's echo; a key not echoed by then counts as a timeout.
++	keyTimeout = 2 * time.Second
++
++	// readyTimeout bounds the wait for the pane program's first frame after the client attaches.
++	readyTimeout = 30 * time.Second
++
++	// settleTime is how long the test drains the terminal after an attach or an option change, before it types.
++	settleTime = time.Second
++
++	// lymTimeout bounds each lym verb the test runs.
++	lymTimeout = 60 * time.Second
++
++	// clientCols and clientRows are the outer terminal's size, a maximized terminal window on a laptop screen.
++	clientCols = 200
++	clientRows = 50
++
++	// outerTerm and outerColorTerm are the TERM and COLORTERM the outer terminal announces, as Konsole sets them.
++	outerTerm      = "xterm-256color"
++	outerColorTerm = "truecolor"
++
++	// plainSession is the session of the plain server.
++	plainSession = "typist"
++
++	// typistStrand is the role segment of the pane program's strand on the reed server.
++	typistStrand = "typist"
++
++	// statusLines is the number of status-format lines a reed server pins.
++	statusLines = 3
++
++	// extraSessions is the number of sessions the sessions case adds to the reed server, standing in for a hub's tasks.
++	extraSessions = 8
++
++	// extraSessionCommand is what each added session runs.
++	extraSessionCommand = "sleep 600"
++
++	// clockTicksPerSecond is the unit of the CPU times in /proc/<pid>/stat, USER_HZ, which Linux fixes at 100.
++	clockTicksPerSecond = 100
++
++	// sampleKey is the key whose bytes, from its write to its echo, each case logs.
++	sampleKey = keysPerCase / 2
++
++	// sampleLimit caps the logged sample, in bytes.
++	sampleLimit = 1500
++
++	// anyMotionTracking is the sequence that asks the outer terminal to report every mouse motion (mode 1003).
++	anyMotionTracking = "\x1b[?1003h"
++
++	// motionInterval is the interval between the mouse motion reports the motion case sends.
++	// They stand in for a pointer moving over the window.
++	motionInterval = 10 * time.Millisecond
++
++	// childSampleInterval is the interval at which a case samples the server's children.
++	childSampleInterval = 20 * time.Millisecond
++
++	// busyWindows is the number of busy program windows a busy case opens, standing in for agents at work.
++	busyWindows = 4
++)
++
++var (
++	// statusJobPattern matches a status-format `#()` job whose command is a user option's value, as every job reed pins is.
++	statusJobPattern = regexp.MustCompile(`#\(#\{E:@[a-z_]+\}\)`)
++
++	// privateModePattern matches a DEC private mode set or reset, such as a mouse tracking mode tmux turns on.
++	privateModePattern = regexp.MustCompile(`\x1b\[\?[0-9;]+[hl]`)
++)
++
++// privateModes returns the distinct DEC private mode sets and resets in raw, in the order they first appear.
++func privateModes(raw []byte) []string {
++	var modes []string
++	for _, mode := range privateModePattern.FindAll(raw, -1) {
++		if !slices.Contains(modes, string(mode)) {
++			modes = append(modes, string(mode))
++		}
++	}
++	return modes
++}
++
++// result is one case's measurement.
++type result struct {
++	// load1 is the 1-minute load average when the case started.
++	load1 string
++	// latencies holds each echoed key's time from its write to the read that completed its echo.
++	latencies []time.Duration
++	// timeouts counts the keys not echoed within keyTimeout.
++	timeouts int
++	// echoBytes sums the bytes read from each key's write to its echo.
++	// keyBytes sums those read from each key's write to the next key's.
++	echoBytes, keyBytes int
++	// syncUpdates counts the synchronized updates tmux opened toward the outer terminal.
++	syncUpdates int
++	// serverCPU and clientCPU are the CPU time the tmux server and the tmux client spent during the case.
++	serverCPU, clientCPU time.Duration
++	// sample is what tmux wrote to the outer terminal from sampleKey's write to its echo.
++	sample []byte
++	// modes holds the distinct DEC private mode sets and resets tmux wrote during the case.
++	modes []string
++	// childStarts counts the processes the server started during the case, such as its status jobs, as sampling saw them.
++	childStarts int
++	// serverRead is the bytes the server read per second during the case.
++	serverRead int64
++}
++
++// String renders r as the one log line the study's report reads.
++func (r result) String() string {
++	keys := len(r.latencies) + r.timeouts
++	sorted := slices.Sorted(slices.Values(r.latencies))
++	var sum time.Duration
++	for _, latency := range sorted {
++		sum += latency
++	}
++	percentile := func(p float64) time.Duration {
++		return sorted[max(0, int(math.Ceil(p*float64(len(sorted))))-1)]
++	}
++	ms := func(d time.Duration) string {
++		return strconv.FormatFloat(float64(d)/float64(time.Millisecond), 'f', 2, 64)
++	}
++	return fmt.Sprintf("load1 %s, echoed %d of %d, latency ms median %s p90 %s p99 %s max %s mean %s, "+
++		"bytes per key to echo %d, bytes per key %d, sync updates %d, server CPU %v, client CPU %v, server child starts %d, "+
++		"server reads %d B/s, modes %q",
++		r.load1, len(r.latencies), keys,
++		ms(percentile(0.5)), ms(percentile(0.9)), ms(percentile(0.99)), ms(sorted[len(sorted)-1]), ms(sum/time.Duration(len(sorted))),
++		r.echoBytes/keys, r.keyBytes/keys, r.syncUpdates, r.serverCPU.Round(time.Millisecond), r.clientCPU.Round(time.Millisecond),
++		r.childStarts, r.serverRead, r.modes)
++}
++
++// serverChildren returns the processes pid's threads have started and not yet reaped.
++func serverChildren(pid int) map[int]bool {
++	children := map[int]bool{}
++	tasks, _ := filepath.Glob("/proc/" + strconv.Itoa(pid) + "/task/*/children")
++	for _, task := range tasks {
++		listed, err := os.ReadFile(task)
++		if err != nil {
++			continue
++		}
++		for _, field := range strings.Fields(string(listed)) {
++			if child, err := strconv.Atoi(field); err == nil {
++				children[child] = true
++			}
++		}
++	}
++	return children
++}
++
++// countChildStarts samples pid's children every childSampleInterval until stop closes.
++// It then sends the number of children it saw that were not there at its start.
++func countChildStarts(pid int, stop <-chan struct{}, started chan<- int) {
++	seen := serverChildren(pid)
++	count := 0
++	ticker := time.NewTicker(childSampleInterval)
++	defer ticker.Stop()
++	for {
++		select {
++		case <-stop:
++			started <- count
++			return
++		case <-ticker.C:
++			for child := range serverChildren(pid) {
++				if !seen[child] {
++					seen[child] = true
++					count++
++				}
++			}
++		}
++	}
++}
++
++// chunk is one read from the outer terminal's pty master and the time it returned.
++type chunk struct {
++	at   time.Time
++	data []byte
++}
++
++// The states of textStripper.
++const (
++	stripText = iota
++	stripEscape
++	stripCSI
++	stripString
++	stripStringEscape
++	stripCharset
++)
++
++// textStripper drops terminal control sequences from a byte stream and keeps its printable text.
++// It keeps its state between feeds, so a sequence split across two reads is still dropped whole.
++type textStripper struct {
++	state int
++}
++
++// feed appends the printable text of data to text.
++func (s *textStripper) feed(data []byte, text *bytes.Buffer) {
++	for _, b := range data {
++		switch s.state {
++		case stripText:
++			switch {
++			case b == 0x1b:
++				s.state = stripEscape
++			case b >= 0x20 && b != 0x7f:
++				text.WriteByte(b)
++			}
++		case stripEscape:
++			switch b {
++			case '[':
++				s.state = stripCSI
++			case ']', 'P', '_', '^', 'X':
++				s.state = stripString
++			case '(', ')', '*', '+', '#', '%':
++				s.state = stripCharset
++			default:
++				s.state = stripText
++			}
++		case stripCSI:
++			if b >= 0x40 && b <= 0x7e {
++				s.state = stripText
++			}
++		case stripString:
++			switch b {
++			case 0x07:
++				s.state = stripText
++			case 0x1b:
++				s.state = stripStringEscape
++			}
++		case stripStringEscape:
++			if b == '\\' {
++				s.state = stripText
++			} else {
++				s.state = stripString
++			}
++		case stripCharset:
++			s.state = stripText
++		}
++	}
++}
++
++// outerTerminal is a tmux client running on a pty, standing in for the terminal emulator the operator types into.
++// It answers none of the queries the client sends, so tmux detects no terminal feature from a reply.
++type outerTerminal struct {
++	master *os.File
++	cmd    *exec.Cmd
++	// chunks carries every read from the master, in order, and is closed when a read fails.
++	chunks chan chunk
++	strip  textStripper
++	// raw holds the bytes consumed since the last reset.
++	raw bytes.Buffer
++	// typed counts the keys typed into the terminal, which is the count the pane program's token follows.
++	typed int
++}
++
++// startOuterTerminal opens a pty sized clientCols by clientRows.
++// It starts argv in dir with the pty as its controlling terminal.
++// The environment is the test's, without the engines' variables or an enclosing tmux client.
++// It carries the outer terminal's TERM and COLORTERM.
++// The process and the master are torn down in t.Cleanup.
++func startOuterTerminal(t *testing.T, dir string, argv []string) *outerTerminal {
++	t.Helper()
++	master, err := os.OpenFile("/dev/ptmx", os.O_RDWR, 0)
++	if err != nil {
++		t.Fatalf("open /dev/ptmx: %v", err)
++	}
++	fd := int(master.Fd())
++	if err := unix.IoctlSetPointerInt(fd, unix.TIOCSPTLCK, 0); err != nil {
++		master.Close()
++		t.Fatalf("clear the pty lock: %v", err)
++	}
++	number, err := unix.IoctlGetInt(fd, unix.TIOCGPTN)
++	if err != nil {
++		master.Close()
++		t.Fatalf("read the pty number: %v", err)
++	}
++	if err := unix.IoctlSetWinsize(fd, unix.TIOCSWINSZ, &unix.Winsize{Col: clientCols, Row: clientRows}); err != nil {
++		master.Close()
++		t.Fatalf("size the pty: %v", err)
++	}
++	slave, err := os.OpenFile("/dev/pts/"+strconv.Itoa(number), os.O_RDWR, 0)
++	if err != nil {
++		master.Close()
++		t.Fatalf("open the pty slave: %v", err)
++	}
++
++	cmd := exec.Command(argv[0], argv[1:]...)
++	cmd.Dir = dir
++	cmd.Stdin, cmd.Stdout, cmd.Stderr = slave, slave, slave
++	cmd.Env = append(slices.DeleteFunc(tmuxkit.ServerEnviron(os.Environ()), func(entry string) bool {
++		name, _, _ := strings.Cut(entry, "=")
++		return name == "TMUX" || name == "TMUX_PANE" || name == "TERM" || name == "COLORTERM"
++	}), "TERM="+outerTerm, "COLORTERM="+outerColorTerm)
++	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true, Setctty: true}
++	startErr := cmd.Start()
++	slave.Close()
++	if startErr != nil {
++		master.Close()
++		t.Fatalf("start %v on the pty: %v", argv, startErr)
++	}
++	t.Cleanup(func() {
++		_ = cmd.Process.Kill()
++		_, _ = cmd.Process.Wait()
++		_ = master.Close()
++	})
++
++	terminal := &outerTerminal{master: master, cmd: cmd, chunks: make(chan chunk, 4096)}
++	go func() {
++		defer close(terminal.chunks)
++		buf := make([]byte, 64*1024)
++		for {
++			n, err := master.Read(buf)
++			if n > 0 {
++				terminal.chunks <- chunk{at: time.Now(), data: bytes.Clone(buf[:n])}
++			}
++			if err != nil {
++				return
++			}
++		}
++	}()
++	return terminal
++}
++
++// consume records c in the terminal's raw bytes and appends its printable text to text.
++func (o *outerTerminal) consume(c chunk, text *bytes.Buffer) {
++	o.raw.Write(c.data)
++	o.strip.feed(c.data, text)
++}
++
++// waitForText reads the terminal until the text read since the call holds want, or until timeout passes.
++// It returns the time the read that completed want returned, the bytes read, the text read, and whether want arrived.
++func (o *outerTerminal) waitForText(want string, timeout time.Duration) (at time.Time, read int, text string, found bool) {
++	var printable bytes.Buffer
++	deadline := time.NewTimer(timeout)
++	defer deadline.Stop()
++	for {
++		select {
++		case c, open := <-o.chunks:
++			if !open {
++				return time.Time{}, read, printable.String(), false
++			}
++			read += len(c.data)
++			o.consume(c, &printable)
++			if strings.Contains(printable.String(), want) {
++				return c.at, read, printable.String(), true
++			}
++		case <-deadline.C:
++			return time.Time{}, read, printable.String(), false
++		}
++	}
++}
++
++// drainFor reads the terminal for d and returns the bytes read.
++func (o *outerTerminal) drainFor(d time.Duration) int {
++	var discard bytes.Buffer
++	read := 0
++	deadline := time.NewTimer(d)
++	defer deadline.Stop()
++	for {
++		select {
++		case c, open := <-o.chunks:
++			if !open {
++				return read
++			}
++			read += len(c.data)
++			o.consume(c, &discard)
++			discard.Reset()
++		case <-deadline.C:
++			return read
++		}
++	}
++}
++
++// awaitReady waits for the pane program's frame to reach the terminal, then drains it for settleTime.
++// It returns the distinct DEC private mode sets and resets tmux wrote from its start to then.
++func awaitReady(t *testing.T, terminal *outerTerminal) []string {
++	t.Helper()
++	if _, _, text, found := terminal.waitForText(readyText, readyTimeout); !found {
++		t.Fatalf("the pane program's frame never reached the outer terminal within %v; its text ends %q", readyTimeout, tail(text, 600))
++	}
++	terminal.drainFor(settleTime)
++	return privateModes(terminal.raw.Bytes())
++}
++
++// sendMouseMotion writes an SGR mouse motion report with no button held to the terminal every motionInterval.
++// It stops when stop closes.
++// The pointer sweeps across the middle row of the window.
++// It closes done when it returns.
++func sendMouseMotion(terminal *outerTerminal, stop <-chan struct{}, done chan<- struct{}) {
++	defer close(done)
++	ticker := time.NewTicker(motionInterval)
++	defer ticker.Stop()
++	for column := 0; ; column = (column + 1) % clientCols {
++		select {
++		case <-stop:
++			return
++		case <-ticker.C:
++			if _, err := fmt.Fprintf(terminal.master, "\x1b[<35;%d;%dM", column+1, clientRows/2); err != nil {
++				return
++			}
++		}
++	}
++}
++
++// tail returns at most the last n bytes of s.
++func tail(s string, n int) string {
++	return s[max(0, len(s)-n):]
++}
++
++// measureTyping types keysPerCase keys into the terminal, one after another, and measures each key's echo.
++// serverPID is the tmux server's process.
++// With motion set, the terminal reports a mouse moving over the window all through the case.
++func measureTyping(t *testing.T, terminal *outerTerminal, serverPID int, motion bool) result {
++	t.Helper()
++	r := result{load1: load1(t)}
++	terminal.raw.Reset()
++	serverStart, clientStart := processCPU(t, serverPID), processCPU(t, terminal.cmd.Process.Pid)
++	readStart, began := serverReadBytes(t, serverPID), time.Now()
++	stopSampling, childStarts := make(chan struct{}), make(chan int)
++	go countChildStarts(serverPID, stopSampling, childStarts)
++	if motion {
++		stop, done := make(chan struct{}), make(chan struct{})
++		go sendMouseMotion(terminal, stop, done)
++		defer func() {
++			close(stop)
++			<-done
++		}()
++	}
++	for k := range keysPerCase {
++		sampleStart := terminal.raw.Len()
++		sent := time.Now()
++		if _, err := terminal.master.Write([]byte{byte('a' + terminal.typed%26)}); err != nil {
++			t.Fatalf("type key %d: %v", k, err)
++		}
++		terminal.typed++
++		at, read, _, found := terminal.waitForText(tokenFor(terminal.typed), keyTimeout)
++		r.echoBytes += read
++		r.keyBytes += read
++		if k == sampleKey {
++			r.sample = bytes.Clone(terminal.raw.Bytes()[sampleStart:])
++		}
++		if !found {
++			r.timeouts++
++			continue
++		}
++		r.latencies = append(r.latencies, at.Sub(sent))
++		r.keyBytes += terminal.drainFor(interKeyGap)
++	}
++	close(stopSampling)
++	r.childStarts = <-childStarts
++	r.serverRead = int64(float64(serverReadBytes(t, serverPID)-readStart) / time.Since(began).Seconds())
++	r.serverCPU = processCPU(t, serverPID) - serverStart
++	r.clientCPU = processCPU(t, terminal.cmd.Process.Pid) - clientStart
++	r.syncUpdates = bytes.Count(terminal.raw.Bytes(), []byte(syncBegin))
++	r.modes = privateModes(terminal.raw.Bytes())
++	if len(r.latencies) == 0 || r.timeouts > keysPerCase/10 {
++		t.Fatalf("%d of %d keys were not echoed within %v", r.timeouts, keysPerCase, keyTimeout)
++	}
++	return r
++}
++
++// logResult logs r as the case's line and its sample key's bytes.
++func logResult(t *testing.T, name string, r result) {
++	t.Helper()
++	t.Logf("%s: %s", name, r)
++	t.Logf("%s: key %d wrote %d bytes before its echo, first %d: %q", name, sampleKey, len(r.sample), min(len(r.sample), sampleLimit), r.sample[:min(len(r.sample), sampleLimit)])
++}
++
++// load1 returns the 1-minute load average.
++func load1(t *testing.T) string {
++	t.Helper()
++	loadavg, err := os.ReadFile("/proc/loadavg")
++	if err != nil {
++		t.Fatalf("read the load average: %v", err)
++	}
++	return strings.Fields(string(loadavg))[0]
++}
++
++// processCPU returns the user and system CPU time pid has spent so far.
++func processCPU(t *testing.T, pid int) time.Duration {
++	t.Helper()
++	stat, err := os.ReadFile("/proc/" + strconv.Itoa(pid) + "/stat")
++	if err != nil {
++		t.Fatalf("read the stat of %d: %v", pid, err)
++	}
++	// The command name in parentheses may hold spaces, so the fields are counted from its closing parenthesis.
++	// After it come state, then 10 fields, then utime and stime.
++	_, rest, _ := strings.Cut(string(stat), ") ")
++	fields := strings.Fields(rest)
++	utime, uerr := strconv.ParseInt(fields[11], 10, 64)
++	stime, serr := strconv.ParseInt(fields[12], 10, 64)
++	if uerr != nil || serr != nil {
++		t.Fatalf("parse the CPU times of %d: %v %v", pid, uerr, serr)
++	}
++	return time.Duration(utime+stime) * time.Second / clockTicksPerSecond
++}
++
++// tmuxOn runs one tmux command on the server key and returns its output, failing t when it fails.
++func tmuxOn(t *testing.T, tmux, key string, args ...string) string {
++	t.Helper()
++	cmd := exec.Command(tmux, append([]string{"-L", key}, args...)...)
++	cmd.Env = slices.DeleteFunc(tmuxkit.ServerEnviron(os.Environ()), func(entry string) bool {
++		return strings.HasPrefix(entry, "TMUX=") || strings.HasPrefix(entry, "TMUX_PANE=")
++	})
++	out, err := cmd.CombinedOutput()
++	if err != nil {
++		t.Fatalf("tmux %s: %v\n%s", strings.Join(args, " "), err, out)
++	}
++	return string(out)
++}
++
++// serverPID returns the process of the tmux server on key.
++func serverPID(t *testing.T, tmux, key string) int {
++	t.Helper()
++	pid, err := strconv.Atoi(strings.TrimSpace(tmuxOn(t, tmux, key, "display-message", "-p", "#{pid}")))
++	if err != nil {
++		t.Fatalf("parse the server pid: %v", err)
++	}
++	return pid
++}
++
++// runLym runs the lym binary with args in dir and fails t unless it exits zero.
++func runLym(t *testing.T, lym, dir string, args ...string) {
++	t.Helper()
++	out, code, err := lymbin.Run(lym, dir, lymTimeout, args...)
++	if err != nil || code != 0 {
++		t.Fatalf("lym %s = %d, %v; output: %s", strings.Join(args, " "), code, err, out)
++	}
++}
++
++// paneProgramCommand returns the shell line that runs this test binary as the pane program role names.
++func paneProgramCommand(t *testing.T, role string) string {
++	t.Helper()
++	exe, err := os.Executable()
++	if err != nil {
++		t.Fatalf("resolve the test binary: %v", err)
++	}
++	sh := shell.ForGOOS()
++	return sh.WithEnv(typistEnv, role, sh.Invoke(exe))
++}
++
++// serverReadBytes returns the bytes pid has read so far, most of them a tmux server's panes' output.
++func serverReadBytes(t *testing.T, pid int) int64 {
++	t.Helper()
++	io, err := os.ReadFile("/proc/" + strconv.Itoa(pid) + "/io")
++	if err != nil {
++		t.Fatalf("read the io of %d: %v", pid, err)
++	}
++	for _, line := range strings.Split(string(io), "\n") {
++		if value, found := strings.CutPrefix(line, "rchar: "); found {
++			read, err := strconv.ParseInt(value, 10, 64)
++			if err != nil {
++				t.Fatalf("parse the rchar of %d: %v", pid, err)
++			}
++			return read
++		}
++	}
++	t.Fatalf("the io of %d holds no rchar", pid)
++	return 0
++}
++
++// startBusyWindows opens busyWindows windows running the busy program in the session, none of them shown.
++func startBusyWindows(t *testing.T, tmux, key, session, busy string) {
++	t.Helper()
++	for i := range busyWindows {
++		tmuxOn(t, tmux, key, "new-window", "-d", "-t", "="+session+":", "-n", fmt.Sprintf("busy-%d", i), busy)
++	}
++}
++
++// stopBusyWindows closes the windows startBusyWindows opened in the session.
++func stopBusyWindows(t *testing.T, tmux, key, session string) {
++	t.Helper()
++	for i := range busyWindows {
++		tmuxOn(t, tmux, key, "kill-window", "-t", fmt.Sprintf("=%s:busy-%d", session, i))
++	}
++}
++
++// statusFormats returns the server's status-format lines, as tmux holds them.
++func statusFormats(t *testing.T, tmux, key string) []string {
++	t.Helper()
++	formats := make([]string, statusLines)
++	for line := range statusLines {
++		option := fmt.Sprintf("status-format[%d]", line)
++		formats[line] = strings.TrimSuffix(tmuxOn(t, tmux, key, "show-options", "-gv", option), "\n")
++		if !strings.HasPrefix(formats[line], "#[") {
++			t.Fatalf("%s reads %q; want the format itself, unquoted", option, tail(formats[line], 200))
++		}
++	}
++	return formats
++}
++
++// setStatusFormats sets the server's status-format lines to formats.
++func setStatusFormats(t *testing.T, tmux, key string, formats []string) {
++	t.Helper()
++	for line, format := range formats {
++		tmuxOn(t, tmux, key, "set-option", "-g", fmt.Sprintf("status-format[%d]", line), format)
++	}
++}
++
++// reedVariant is one change to the reed server a case measures, and the step that takes it back.
++type reedVariant struct {
++	name           string
++	apply, restore func()
++}
++
++// TestTypingLag types into a pane program through a plain tmux server and through a reed server.
++// It logs each case's echo times, and the terminal modes each attach turned on.
++// The reed cases share one server and one attached client, and each changes one thing:
++// reed as it boots, the mouse off, extraSessions more sessions, the status line's `#()` jobs removed, and busy windows.
++// The busy windows are busyWindows hidden windows running the busy program.
++// They run in one order and then in the reverse order, so a drift over the call weighs on every case alike.
++// The plain case runs first and, after the reed server is down, last, each time without and with the busy windows.
++// When the reed attach turned on any-motion mouse tracking, a further case types while a mouse moves over the window.
++// The terminal then reports the motion, as a terminal in that mode does.
++// Each call measures every case twice; the study's repeats are separate calls.
++// It runs only by hand.
++// Its cases run one after another, since a case measured beside another would count the other's load.
++//
++//lym:only darn-write
++func TestTypingLag(t *testing.T) {
++	tiergate.Require(t, 2)
++	tmux, err := exec.LookPath("tmux")
++	if err != nil {
++		t.Skip("tmux not on PATH")
++	}
++	t.Logf("tmux %s", strings.TrimSpace(mustOutput(t, tmux, "-V")))
++	typist := paneProgramCommand(t, typistRole)
++	busy := paneProgramCommand(t, busyRole)
++	start := time.Now()
++	measure := func(name string, terminal *outerTerminal, pid int, motion bool) {
++		t.Helper()
++		t.Logf("%s starts at +%v", name, time.Since(start).Round(time.Second))
++		logResult(t, name, measureTyping(t, terminal, pid, motion))
++	}
++
++	plainKey := tmuxkit.Socket(t, tmux)
++	tmuxOn(t, tmux, plainKey, "new-session", "-d", "-s", plainSession, "-x", strconv.Itoa(clientCols), "-y", strconv.Itoa(clientRows), typist)
++	plain := startOuterTerminal(t, "", []string{tmux, "-L", plainKey, "attach-session", "-t", "=" + plainSession})
++	t.Logf("plain attach modes: %q", awaitReady(t, plain))
++	plainPID := serverPID(t, tmux, plainKey)
++	measure("plain_1", plain, plainPID, false)
++	startBusyWindows(t, tmux, plainKey, plainSession, busy)
++	plain.drainFor(settleTime)
++	measure("plain_busy_1", plain, plainPID, false)
++	stopBusyWindows(t, tmux, plainKey, plainSession)
++
++	lym := lymbin.Build(t)
++	hub := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	prime := hub.PrimeWorktree()
++	key := reedengine.ServerName(hub.Path)
++	tmuxkit.KillOnCleanup(t, tmux, key)
++	t.Cleanup(func() { _, _, _ = lymbin.Run(lym, prime, lymTimeout, "reed", "down") })
++	runLym(t, lym, prime, "reed", "add", "--cmd", typist, "--name", typistStrand, "--focus")
++	reed := startOuterTerminal(t, prime, []string{lym, "reed", "attach"})
++	attachModes := awaitReady(t, reed)
++	t.Logf("reed attach modes: %q", attachModes)
++	pid := serverPID(t, tmux, key)
++	for _, line := range strings.Split(tmuxOn(t, tmux, key, "show-options", "-g"), "\n") {
++		if strings.HasPrefix(line, "mouse ") || strings.HasPrefix(line, "status") || (strings.HasPrefix(line, "@lym_") && strings.Contains(line, "_command ")) {
++			t.Logf("reed server option: %s", line)
++		}
++	}
++	formats := statusFormats(t, tmux, key)
++	jobs := 0
++	stripped := make([]string, len(formats))
++	for line, format := range formats {
++		jobs += len(statusJobPattern.FindAllString(format, -1))
++		stripped[line] = statusJobPattern.ReplaceAllString(format, "")
++	}
++	if jobs == 0 {
++		t.Fatal("the reed server's status-format lines hold no #() job; want the jobs reed pins")
++	}
++	t.Logf("the reed server's status-format lines hold %d #() jobs", jobs)
++
++	if slices.Contains(attachModes, anyMotionTracking) {
++		measure("reed_mouse_motion", reed, pid, true)
++	} else {
++		t.Logf("the reed attach turned on no any-motion mouse tracking, so no motion case runs")
++	}
++
++	variants := []reedVariant{
++		{name: "reed", apply: func() {}, restore: func() {}},
++		{
++			name:    "reed_mouse_off",
++			apply:   func() { tmuxOn(t, tmux, key, "set-option", "-g", "mouse", "off") },
++			restore: func() { tmuxOn(t, tmux, key, "set-option", "-g", "mouse", "on") },
++		},
++		{
++			name: "reed_sessions",
++			apply: func() {
++				for i := range extraSessions {
++					tmuxOn(t, tmux, key, "new-session", "-d", "-s", fmt.Sprintf("extra-%d", i),
++						"-x", strconv.Itoa(clientCols), "-y", strconv.Itoa(clientRows), extraSessionCommand)
++				}
++			},
++			restore: func() {
++				for i := range extraSessions {
++					tmuxOn(t, tmux, key, "kill-session", "-t", fmt.Sprintf("=extra-%d", i))
++				}
++			},
++		},
++		{
++			name:    "reed_no_jobs",
++			apply:   func() { setStatusFormats(t, tmux, key, stripped) },
++			restore: func() { setStatusFormats(t, tmux, key, formats) },
++		},
++		{
++			name:    "reed_busy",
++			apply:   func() { startBusyWindows(t, tmux, key, reedengine.SessionName(prime), busy) },
++			restore: func() { stopBusyWindows(t, tmux, key, reedengine.SessionName(prime)) },
++		},
++	}
++	reversed := slices.Clone(variants)
++	slices.Reverse(reversed)
++	order := slices.Concat(variants, reversed)
++	for i, variant := range order {
++		variant.apply()
++		reed.drainFor(settleTime)
++		measure(fmt.Sprintf("%s_%d", variant.name, i/len(variants)+1), reed, pid, false)
++		variant.restore()
++	}
++
++	runLym(t, lym, prime, "reed", "down")
++	startBusyWindows(t, tmux, plainKey, plainSession, busy)
++	plain.drainFor(settleTime)
++	measure("plain_busy_2", plain, plainPID, false)
++	stopBusyWindows(t, tmux, plainKey, plainSession)
++	plain.drainFor(settleTime)
++	measure("plain_2", plain, plainPID, false)
++}
++
++// mustOutput runs name with args and returns its output, failing t when it fails.
++func mustOutput(t *testing.T, name string, args ...string) string {
++	t.Helper()
++	out, err := exec.Command(name, args...).Output()
++	if err != nil {
++		t.Fatalf("%s %s: %v", name, strings.Join(args, " "), err)
++	}
++	return string(out)
++}
+diff --git a/docs/research/reed/typing-lag/typist_test.go b/docs/research/reed/typing-lag/typist_test.go
+new file mode 100644
+index 000000000..a4c9cacd9
+--- /dev/null
++++ b/docs/research/reed/typing-lag/typist_test.go
+@@ -0,0 +1,187 @@
++// typist_test.go holds the study's pane programs.
++// The typist echoes each key it reads by redrawing a screen the way Claude Code does.
++// The busy program redraws a large screen many times a second, as a working Claude Code session does.
++// It also derives the token each typist redraw shows, by which the measurement finds a key's echo.
++
++package typinglag
++
++import (
++	"bytes"
++	"fmt"
++	"os"
++	"strings"
++	"time"
++	"unicode/utf8"
++
++	"golang.org/x/term"
++)
++
++const (
++	// typistEnv is the environment variable that runs the test binary as a pane program, named by its value.
++	typistEnv = "TYPINGLAG_TYPIST"
++
++	// typistRole and busyRole are the values of typistEnv that run the typist and the busy program.
++	typistRole = "typist"
++	busyRole   = "busy"
++
++	// busyFrameInterval is the interval between the busy program's frames.
++	busyFrameInterval = 25 * time.Millisecond
++
++	// busyLines is the height of the busy program's frame, and busyLineCells the width of each of its lines.
++	busyLines     = 50
++	busyLineCells = 190
++
++	// busyRunCells is the number of cells between two colour changes on a busy line.
++	busyRunCells = 10
++
++	// readyText is drawn in every frame, so the measurement knows the program runs and its frame reached the terminal.
++	readyText = "typing-lag ready"
++
++	// tokenLength is the number of letters in a frame's token.
++	tokenLength = 6
++
++	// tokenLetterStep is the distance in the alphabet between a token's neighbouring letters.
++	tokenLetterStep = 7
++
++	// frameMaxWidth caps the frame's width, as Claude Code's input box does in a wide terminal.
++	frameMaxWidth = 120
++
++	// endOfTransmission, Ctrl-D, ends the program.
++	endOfTransmission = 0x04
++
++	// syncBegin and syncEnd open and close a synchronized update (mode 2026), which Claude Code wraps each redraw in.
++	syncBegin = "\x1b[?2026h"
++	syncEnd   = "\x1b[?2026l"
++
++	hideCursor = "\x1b[?25l"
++	eraseLine  = "\x1b[2K"
++	cursorUp   = "\x1b[1A"
++	cursorLeft = "\x1b[G"
++)
++
++// tokenFor returns the token of the frame drawn after keys keys: tokenLength distinct letters.
++// Every letter differs from the one the frame before showed in the same cell,
++// so a terminal multiplexer that skips unchanged cells still writes the whole token.
++// Tokens repeat every 26 keys.
++func tokenFor(keys int) string {
++	token := make([]byte, tokenLength)
++	for i := range token {
++		token[i] = byte('A' + (keys+i*tokenLetterStep)%26)
++	}
++	return string(token)
++}
++
++// runTypist runs the pane program until its input ends or reads Ctrl-D, and returns the process exit code.
++// It puts the terminal in raw mode and draws one frame at start and one after each key it reads.
++func runTypist() int {
++	stdin := int(os.Stdin.Fd())
++	state, err := term.MakeRaw(stdin)
++	if err != nil {
++		fmt.Fprintf(os.Stderr, "typist: raw mode: %v\n", err)
++		return 1
++	}
++	defer term.Restore(stdin, state)
++
++	width := frameMaxWidth
++	if cols, _, err := term.GetSize(int(os.Stdout.Fd())); err == nil {
++		width = min(width, cols-1)
++	}
++	var typed []byte
++	keys, height := 0, 0
++	draw := func() bool {
++		frame := typistFrame(width, typed, keys)
++		_, err := os.Stdout.Write(redrawFrame(height, frame))
++		height = len(frame) + 1
++		return err == nil
++	}
++	if _, err := os.Stdout.WriteString(hideCursor); err != nil || !draw() {
++		return 1
++	}
++	buf := make([]byte, 256)
++	for {
++		n, err := os.Stdin.Read(buf)
++		for _, b := range buf[:n] {
++			if b == endOfTransmission {
++				return 0
++			}
++			typed = append(typed, b)
++			keys++
++			if !draw() {
++				return 1
++			}
++		}
++		if err != nil {
++			return 0
++		}
++	}
++}
++
++// runBusy runs the busy program until writing to its terminal fails, and returns the process exit code.
++// Every busyFrameInterval it redraws a frame busyLines tall whose every line changes, each in many colours.
++func runBusy() int {
++	ticker := time.NewTicker(busyFrameInterval)
++	defer ticker.Stop()
++	height := 0
++	for frameIndex := 0; ; frameIndex++ {
++		frame := make([]string, busyLines)
++		for line := range frame {
++			var text strings.Builder
++			for cell := range busyLineCells {
++				if cell%busyRunCells == 0 {
++					fmt.Fprintf(&text, "\x1b[38;5;%dm", 16+(frameIndex+line+cell)%216)
++				}
++				text.WriteByte(byte('a' + (frameIndex+line+cell)%26))
++			}
++			text.WriteString("\x1b[39m")
++			frame[line] = text.String()
++		}
++		if _, err := os.Stdout.Write(redrawFrame(height, frame)); err != nil {
++			return 0
++		}
++		height = len(frame) + 1
++		<-ticker.C
++	}
++}
++
++// redrawFrame returns the bytes that replace the previous frame with frame.
++// The previous frame is prevHeight lines tall, counting the line the cursor ends on.
++// It erases the previous frame's lines from the bottom up, then writes frame.
++// It wraps both in one synchronized update, as the Ink renderer Claude Code draws with does.
++func redrawFrame(prevHeight int, frame []string) []byte {
++	var out bytes.Buffer
++	out.WriteString(syncBegin)
++	for i := range prevHeight {
++		out.WriteString(eraseLine)
++		if i < prevHeight-1 {
++			out.WriteString(cursorUp)
++		}
++	}
++	if prevHeight > 0 {
++		out.WriteString(cursorLeft)
++	}
++	out.WriteString(strings.Join(frame, "\r\n"))
++	out.WriteString("\r\n")
++	out.WriteString(syncEnd)
++	return out.Bytes()
++}
++
++// typistFrame returns the lines of the frame drawn after keys keys, for a terminal width columns wide:
++// a status line, an input box holding the end of typed, a mode line, and the line holding readyText and the token.
++func typistFrame(width int, typed []byte, keys int) []string {
++	inner := width - 2
++	shown := typed
++	if room := inner - 4; len(shown) > room {
++		shown = shown[len(shown)-room:]
++	}
++	padding := inner - 3 - utf8.RuneCount(shown)
++	return []string{
++		"",
++		"\x1b[38;5;174m✻\x1b[39m Thinking… \x1b[2m(esc to interrupt)\x1b[22m",
++		"",
++		"\x1b[2m╭" + strings.Repeat("─", inner) + "╮\x1b[22m",
++		"\x1b[2m│\x1b[22m > " + string(shown) + strings.Repeat(" ", padding) + "\x1b[2m│\x1b[22m",
++		"\x1b[2m╰" + strings.Repeat("─", inner) + "╯\x1b[22m",
++		"  \x1b[38;5;211m⏵⏵ bypass permissions on\x1b[39m \x1b[2m(shift+tab to cycle)\x1b[22m",
++		"  " + readyText + " " + tokenFor(keys),
++	}
++}
