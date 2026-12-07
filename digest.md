@@ -1,7 +1,25 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T10:25:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T10:26:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## typescript-support
+
+- 12-07 10:26 run-start by ly:DOBBY: started the run's first pass
+- 12-07 09:40 board-write by ly:orch: changed T11 typescript-support: released, status draft → none
+- 12-07 09:40 board-write by ly:orch: changed T11 typescript-support: recipe none → motif
+- 12-07 09:40 board-write by ly:orch: changed T11 typescript-support: handle F1 → T11, kind note → task, status none → draft
+- 12-07 09:40 board-write by ly:orch: changed F1 typescript-support: body, triage_skip
+- 12-07 09:40 board-write by ly:orch: changed F1 typescript-support: depends_on
+- 12-07 09:38 board-write by ly:orch: changed F1 typescript-support: depends_on
+- 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: depends_on
+- 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: depends_on
+- 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: body
+- 12-06 16:11 board-write by ly:orch: changed F1 typescript-support: body
+- 12-06 16:07 board-write by ly:orch: changed F1 typescript-support: body
+- 12-06 12:04 board-write by ly:triage: changed F1 typescript-support: triage_skip, because Note F1 is not for now: the operator defers it until Python lands (triage rule: skip a note not for now).
+- 12-06 11:41 board-write by ly:orch: changed F1 typescript-support: depends_on
+- 12-06 11:40 board-write by ly:orch: created F1 typescript-support (note)
 
 ## autonomy-executors
 
@@ -116,23 +134,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:59 board-write by ly:orch: changed T1 weft-anchor-verb-dirs: released, status draft → none
 - 12-07 08:59 board-write by ly:orch: changed T1 weft-anchor-verb-dirs: handle B1 → T1, kind note → task, status none → draft
 - 12-07 08:59 board-write by ly:orch: changed B1 weft-anchor-verb-dirs: profile none → light
-
-## T11 typescript-support
-
-- 12-07 09:40 board-write by ly:orch: changed T11 typescript-support: released, status draft → none
-- 12-07 09:40 board-write by ly:orch: changed T11 typescript-support: recipe none → motif
-- 12-07 09:40 board-write by ly:orch: changed T11 typescript-support: handle F1 → T11, kind note → task, status none → draft
-- 12-07 09:40 board-write by ly:orch: changed F1 typescript-support: body, triage_skip
-- 12-07 09:40 board-write by ly:orch: changed F1 typescript-support: depends_on
-- 12-07 09:38 board-write by ly:orch: changed F1 typescript-support: depends_on
-- 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: depends_on
-- 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: depends_on
-- 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: body
-- 12-06 16:11 board-write by ly:orch: changed F1 typescript-support: body
-- 12-06 16:07 board-write by ly:orch: changed F1 typescript-support: body
-- 12-06 12:04 board-write by ly:triage: changed F1 typescript-support: triage_skip, because Note F1 is not for now: the operator defers it until Python lands (triage rule: skip a note not for now).
-- 12-06 11:41 board-write by ly:orch: changed F1 typescript-support: depends_on
-- 12-06 11:40 board-write by ly:orch: created F1 typescript-support (note)
 
 ## T3 pyt-septim-farm-trial
 
