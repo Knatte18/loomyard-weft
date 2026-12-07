@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "194ffa2cc0ad40e850e39aca504089ac",
+    "sessionId": "73217a6a-38bb-4de9-9f79-7afc0335a8f6",
+    "engine": "claude",
+    "spawnedAt": "2026-12-07T19:42:46Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/claude-statusline-cost/.lym/shuttle/8e60d4372499d30140981f25b1009781",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/claude-statusline-cost/.lym/shuttle/8e60d4372499d30140981f25b1009781/events.jsonl",
+    "eventsOffset": 2127,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/claude-statusline-cost/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/claude-statusline-cost/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-07T19:45:03Z",
+    "verdict": "passed"
+  }
+]
