@@ -21,6 +21,12 @@ Go and C# each have a chain test, `TestGlyphChain_CSharp` among them.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-07): Trial report and the six Python gaps
+
+Decision: The pyt trial reported no lym faults; its runs were darn and never ran the glyph chain, so there is nothing to fold in: hand off without trial cases. Leave faults [a]-[f] pinned as known gaps in TestGlyphChain_Python and fix none in this task. File each root cause as its own board note (kind note, labels bug plus parsers or quarry): [a]+[c] method Create head and re-sign without an Owner, [b] isInterfaceMethod on Python methods, [d] rejected Python handle named as Go, [e]+[f] ScopeGuard/RefScope reading dotted module self glyphs as paths.
+
+Rationale: Full autonomy takes the narrower reading: the task is the test; the fixes touch other code and get their own runs.
+
 ## Constraints
 
 ## Auto-mode assumptions
