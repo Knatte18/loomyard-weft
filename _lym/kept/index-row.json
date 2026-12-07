@@ -1,0 +1,17 @@
+{
+  "slug": "gatecli-speed-rest",
+  "handle": "T3",
+  "title": "Cut internal/gatecli tier1 and tier2 test time to their targets",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "34b2b48967569368fc0c7487af0f6059edc294d3",
+  "landing_time": "2026-12-07T09:29:21Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
