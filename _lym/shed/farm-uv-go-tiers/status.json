@@ -1,12 +1,11 @@
 {
-  "current_producer": "Code-Bouncer",
+  "current_producer": "Code-Burler-Review",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Bouncer",
-    "last": "Code-Bouncer → awaiting",
+    "now": "Code-Burler-Review",
+    "last": "Code-Bouncer → bounced to Code-Burler-Review",
     "wait": ""
   },
   "history": [
@@ -160,6 +159,15 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/farm-uv-go-tiers/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-07T19:06:52Z",
       "started_at": "2026-12-07T19:06:28Z"
+    },
+    {
+      "producer": "Code-Bouncer",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/farm-uv-go-tiers/_lym/reviews/code/round-1-bouncer-ledger.md",
+      "at": "2026-12-07T19:07:50Z",
+      "started_at": "2026-12-07T19:07:50Z",
+      "routed_to": "Code-Burler-Review",
+      "by": "shed"
     }
   ],
   "product": {
