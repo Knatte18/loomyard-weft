@@ -2602,3 +2602,4 @@
 {"time":"2026-12-07T09:29:33.486257745Z","id":"37f3685b0ab7b0f3","machine":"neve","actor":"ly:DOBBY","slug":"farm-dotnet-clr-crash","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-07T09:29:40.698561217Z","id":"669832614df62a5c","machine":"neve","actor":"operator","kind":"board-write","what":"changed T8 farm-dotnet-clr-crash: depends_on; removed T3 gatecli-speed-rest","why":""}
 {"time":"2026-12-07T09:29:42.819996166Z","id":"a38f49b786b9acb3","machine":"neve","actor":"ly:DOBBY","slug":"gatecli-speed-rest","kind":"landing","what":"gatecli-speed-rest: landed as 34b2b4896756","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-07T09:32:40.436906224Z","id":"91aa9fe58479fe72","machine":"neve","actor":"ly:AUTONOMY","slug":"farm-dotnet-clr-crash","kind":"settle","what":"mailed ly:orch the question item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}

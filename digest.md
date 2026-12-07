@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T09:29:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T09:32:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-dotnet-clr-crash
+
+- 12-07 09:32 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 09:29 run-start by ly:DOBBY: started the run's first pass
+- 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: released, status draft → none
+- 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: profile none → light
+- 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: depends_on, handle B1 → T8, kind note → task, status none → draft
 
 ## gatecli-speed-rest
 
@@ -15,13 +23,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:15 run-start by ly:DOBBY: started the run's first pass
 - 12-07 08:15 board-write by ly:orch: changed T3 gatecli-speed-rest: released, status draft → none
 - 12-07 08:15 board-write by ly:orch: created T3 gatecli-speed-rest (task)
-
-## farm-dotnet-clr-crash
-
-- 12-07 09:29 run-start by ly:DOBBY: started the run's first pass
-- 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: released, status draft → none
-- 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: profile none → light
-- 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: depends_on, handle B1 → T8, kind note → task, status none → draft
 
 ## T4 paused-run-commits-unpushed
 
@@ -821,7 +822,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 11:03 landing by ly:DOBBY: language-literal-sweep: landed as 32eb35a4b91f
 - 12-06 09:45 settle by ly:orch: resume
 - 12-06 09:45 settle by ly:orch: goto Darn-Write
-- 12-06 09:30 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
 
 ## area-relay-daemon-start
 
@@ -852,7 +852,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E3 stale-5h-reading-ruling-8d2b15
 
 - 12-06 10:12 board-write by ly:orch: removed E3 stale-5h-reading-ruling-8d2b15
-- 12-06 09:32 board-write by operator: created E3 stale-5h-reading-ruling-8d2b15 (note)
 
 ## heddle-shipped-tighten
 
@@ -869,9 +868,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## stale-5h-reading-caps-account
 
 - 12-06 09:54 landing by ly:DOBBY: stale-5h-reading-caps-account: landed as 8f473cdbc11d
-- 12-06 09:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 09:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 09:32 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F2: keep the code. An account with a seven-day reading and no five-hour reading keeps the fallback cap; the record's lift rests on a reset five-hour window, which the forecast reads as 0% used, and a plan lacking that window has no five-hour forecast to bound it. No fixer work, no BLOCKING finding, live gate green; F1 already fixed in f02fc1871.
 
 ## Events with no entry
 
