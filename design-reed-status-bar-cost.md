@@ -1,6 +1,6 @@
 # Stop reed status bars starting a lym process on every refresh
 
-`reed-status-bar-cost` · Task · bug, reed · running · Code-Burler-Review
+`reed-status-bar-cost` · Task · bug, reed · running · Code-Burler-Fix
 
 ## What was seen (2026-12-07)
 

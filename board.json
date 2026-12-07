@@ -350,7 +350,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen (2026-12-07)\n\nOn Neve, with about eight runs in flight, `ps` showed a steady stream of short-lived lym processes started by reed's tmux status bars:\n`lym claude statusline`, `lym beam autonomy-bar`, `lym slack bar`, `lym fabric sync-status` and `lym gate status`.\nEach one took 50 to 130 % of a core for its short life, and 118 lym processes ran at once.\nTyping lagged badly in reed's panes, while Claude Code in Bash, Konsole and a plain tmux without reed did not lag (operator, 2026-12-07).\n\n## Design\n\nMake a status-bar refresh cost close to nothing:\n\n- Measure first what one call of each bar command spends its time on: process start, config and hub loading, git, board or creel reads.\n- Operator decision (2026-12-07): the bars are pushed, never polled.\n  reed's watchdog (`lym reed watchdog`, one per hub) computes each bar's text and sets it in tmux variables\n  when its source changes; the status line only shows those variables, so a refresh starts no lym process.\n  The watchdog reads run state from the records the dobby and creel keep; the dobby keeps to driving runs.\n- Report the load before and after with the same number of runs.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-07T17:33:19Z",
       "revised": "2026-12-07T17:39:41Z",
       "released": "2026-12-07T17:33:21Z",
