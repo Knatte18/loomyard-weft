@@ -48,11 +48,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **lym reads a nudge reply itself instead of a piecer reading the creel journal** | [`nudge-reply-read-by-lym`](design-nudge-reply-read-by-lym.md) | darn · light | Darn-Write | neve | `B [2]` | 4h<br>4h | dobby, creel |
 
-### Draft (1)
+### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | `draft` **The autonomy module stops mailing the orch stale draft offers and waiting agents turn ends** | [`autonomy-mail-noise`](design-autonomy-mail-noise.md) | darn · light | T7 |  |  | 0m<br>0m | dobby |
+| T13 | **The autonomy module stops mailing the orch stale draft offers and waiting agents turn ends** | [`autonomy-mail-noise`](design-autonomy-mail-noise.md) | darn · light | T7 |  |  | 0m<br>0m | dobby |
 
 ## [P4 TypeScript support in lym through the language table](project-typescript.md) (5)
 

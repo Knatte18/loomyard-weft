@@ -1,6 +1,6 @@
 # The autonomy module stops mailing the orch stale draft offers and waiting agents turn ends
 
-`autonomy-mail-noise` · Task · bug, dobby · draft
+`autonomy-mail-noise` · Task · bug, dobby
 
 Depends on: [`nudge-reply-read-by-lym`](design-nudge-reply-read-by-lym.md)
 
