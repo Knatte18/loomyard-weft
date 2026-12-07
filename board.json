@@ -354,7 +354,7 @@
       "isolated": false,
       "brief": "loomcli tier1 still 25-29 s after the test-speed cuts",
       "body": "## What was seen\n\n`docs/research/speed/test-speed-remeasure-2026-12-07/report.md` measured `internal/loomcli` at tier1\nat 25.1 and 25.0 s before the test-speed changes and 25.9 and 28.7 s after, against a target of 15 s:\nthe earlier cut (`7a25dac71`) lowered its tier2 time but not its tier1 time.\n\n## Work\n\n- Find where `internal/loomcli`'s tier1 tests spend their time: per test, rig setup against the run itself.\n- Cut it as `internal/fabricengine` was cut: move the decisions tier1 tests drive through live rigs into I/O-free code tested as tier0 rows,\n  share one rig across the tests that need one, and keep only a few broad tests for what a live rig alone shows.\n- Measure on the final commit with `lym gate test --wait --no-carry --host local --tier 1 ./internal/loomcli -- -count=1 -v`,\n  two runs against the base and two after, back to back, and give both in the change description.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-07T08:15:11Z",
       "revised": "2026-12-07T08:15:11Z",
       "released": "2026-12-07T08:15:13Z",
@@ -384,6 +384,28 @@
       "released": "2026-12-07T08:15:14Z",
       "profile": "solid",
       "project": "test-speed"
+    },
+    {
+      "id": 2480,
+      "handle": "T2",
+      "slug": "area-shell-bashrc",
+      "title": "A shell in the closed area reads the host bashrc and is denied",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "reed",
+        "process"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Area panes print bashrc permission denied; give area shells their own rc",
+      "body": "## What was seen (operator, 2026-12-07)\n\nOn the sandbox hub `lyt`, `lym reed attach` in the prime opens a pane inside the closed area whose shell prints\n`bash: /home/knatte/.bashrc: permission denied`.\nThe area's Landlock domain denies the operator's home, and the pane's bash still tries to read the host's `~/.bashrc`.\n\n## Idea\n\nStart every shell in the area with an rc file the area owns, or with `--norc`,\nso a pane opens with no denied read and with the environment the area means it to have.\n",
+      "created": "2026-12-07T08:31:00Z",
+      "revised": "2026-12-07T08:31:00Z",
+      "released": "2026-12-07T08:31:10Z",
+      "profile": "light",
+      "project": "closed-area"
     }
   ],
   "prime_owner": "neve",
