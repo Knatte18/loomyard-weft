@@ -1,15 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T12:09:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T12:09:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T18 readme-parked-tag
+## typescript-support
 
-- 12-07 12:09 board-write by ly:orch: changed T18 readme-parked-tag: released, status draft → none
-- 12-07 12:09 board-write by ly:orch: created T18 readme-parked-tag (task)
-
-## T4 typescript-support
-
+- 12-07 12:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 12:09 board-write by operator: changed T4 typescript-support: status running · Raddle-File → done
 - 12-07 11:57 run-start by ly:DOBBY: started the run's first pass
 - 12-07 11:15 board-write by ly:orch: changed T4 typescript-support: handle S1 → T4, kind note → task, recipe none → raddle, released
@@ -35,6 +31,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: body
 - 12-06 16:11 board-write by ly:orch: changed F1 typescript-support: body
 - 12-06 16:07 board-write by ly:orch: changed F1 typescript-support: body
+
+## T18 readme-parked-tag
+
+- 12-07 12:09 board-write by ly:orch: changed T18 readme-parked-tag: released, status draft → none
+- 12-07 12:09 board-write by ly:orch: created T18 readme-parked-tag (task)
 
 ## sync-never-stops
 
