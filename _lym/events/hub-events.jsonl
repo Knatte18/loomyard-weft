@@ -2536,3 +2536,4 @@
 {"time":"2026-12-07T08:31:08.227313461Z","id":"c96837a51aef73f3","machine":"neve","actor":"ly:orch","handle":"T2","slug":"area-shell-bashrc","kind":"board-write","what":"changed T2 area-shell-bashrc: profile none → light","why":""}
 {"time":"2026-12-07T08:31:10.273448183Z","id":"b4f4b447563841fd","machine":"neve","actor":"ly:orch","handle":"T2","slug":"area-shell-bashrc","kind":"board-write","what":"changed T2 area-shell-bashrc: released, status draft → none","why":""}
 {"time":"2026-12-07T08:32:45.874725817Z","id":"bf166e7267b74d16","machine":"neve","actor":"ly:orch","handle":"T9","slug":"area-claude-login-print","kind":"board-write","what":"created T9 area-claude-login-print (task)","why":""}
+{"time":"2026-12-07T08:32:47.128079484Z","id":"777f748ae2f34cda","machine":"neve","actor":"ly:orch","handle":"T9","slug":"area-claude-login-print","kind":"board-write","what":"changed T9 area-claude-login-print: released, status draft → none","why":""}
