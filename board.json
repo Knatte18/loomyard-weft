@@ -374,32 +374,6 @@
       "project": "test-speed"
     },
     {
-      "id": 2485,
-      "handle": "T1",
-      "slug": "weft-anchor-verb-dirs",
-      "title": "Weft-anchored session: lym verbs want different directories and the prompt does not say which",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "loom",
-        "lint",
-        "stencil",
-        "cwd"
-      ],
-      "issues": [
-        413
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #413](https://github.com/Knatte18/loomyard/issues/413).\n\n## What happened\n\nAn agent's session was anchored at the weft worktree while the code lived in the sibling code worktree.\nThe lym verbs disagreed on which directory they run from:\n\n- `lym creel post` refused from any directory but the session's anchor.\n- `lym loom fmt` run from the weft refused the code files as outside the worktree.\n- `lym loom lint-comments` run from the weft either refused the code files that way or linted the weft against a base it does not hold.\n\nRunning `lym loom fmt` and `lym loom lint-comments` through `env -C \u003ccode worktree\u003e` worked.\n\n## Why it is abnormal\n\nNothing in the agent's prompt says which verb wants which directory, so the agent learns it from refusals.\n\n## What to do\n\nEither let `lym loom fmt` and `lym loom lint-comments` resolve the code worktree from a weft anchor,\nor state in the prompt which directory each verb runs from.\nA refusal from these verbs could also name the directory to run from.\n\nProvenance: task `ts-lossy-files`, note `Darn-Write.md`.\n",
-      "status": "done",
-      "created": "2026-12-07T08:59:08Z",
-      "revised": "2026-12-07T08:59:08Z",
-      "released": "2026-12-07T08:59:59Z",
-      "profile": "light"
-    },
-    {
       "id": 2486,
       "handle": "T4",
       "slug": "paused-run-commits-unpushed",
@@ -416,7 +390,7 @@
       "isolated": false,
       "brief": "A paused run kept committing with no push for hours, and nothing told the orch",
       "body": "## What was seen (operator, 2026-12-07)\n\nRun `autonomy-executors` was paused at 2026-12-06 20:13 by EXTERNAL and never resumed.\nIts darn writer still made three code commits on 2026-12-07 between 08:00 and 08:04.\nThe pusher stops on a pause, so none of them reached origin.\nThe hub's status bar showed `sync: 142m`, and nothing else said so: no notice reached the orch.\n`lym loom pusher --push-now`, run by hand, exited at once and wrote no log line.\n\nOperator decision (2026-12-07): a hub must sync continuously, since work that sits off origin can be lost;\nand a hub that has owed origin for long must raise an alarm that reaches the orch, so the orch finds out why.\n\n## Work\n\n- Keep pushing a paused run's commits, since a pause stops agents and not the safety copy;\n  or, if a pause must stop pushes, refuse commits in a paused worktree.\n- The dobby posts a notice to the orch when the hub's sync field passes a threshold,\n  naming each target that owes origin, since when, and why its pusher does not push it.\n- A pusher that declines to push says why in its output and its log.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-07T09:24:44Z",
       "revised": "2026-12-07T09:24:44Z",
       "released": "2026-12-07T09:24:46Z",
