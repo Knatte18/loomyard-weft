@@ -1,6 +1,6 @@
 # TestGateRedFirst_Dotnet fails on an Internal CLR error in the fixture build
 
-`redfirst-dotnet-clr-crash` · Task · bug, gate, dotnet · running · Friction-Reflect
+`redfirst-dotnet-clr-crash` · Task · bug, gate, dotnet · done
 
 ## What was seen (board tidy upkeep, 2026-12-07)
 
