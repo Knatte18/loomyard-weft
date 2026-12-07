@@ -2,6 +2,8 @@
 
 `area-trial-lyt` · Note · research, shed, creel, slack, farm
 
+Depends on: [`area-claude-login-print`](design-area-claude-login-print.md), [`area-shell-bashrc`](design-area-shell-bashrc.md)
+
 ## Seen (orch, 2026-12-06)
 
 - Every task of P7 has landed, and `TestArea` boots an area with a real Landlock domain on Neve (ABI 11).
