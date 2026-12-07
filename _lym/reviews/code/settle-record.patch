@@ -1,0 +1,964 @@
+diff --git a/docs/area-contract.md b/docs/area-contract.md
+index 1461ca5bb..446577726 100644
+--- a/docs/area-contract.md
++++ b/docs/area-contract.md
+@@ -42,6 +42,11 @@ The Claude account folder is the one exception:
+ lym outside the area reads its records to pick an account, and runs nothing from them.
+ Nothing grants the user's own Claude folders, `~/.claude` and `~/.claude-account<n>`:
+ an agent session inside logs in and keeps its settings in the area's own Claude folders, under the hub.
++Claude Code finds its state folder through `XDG_STATE_HOME`,
++so a session's launch sets it, for Claude's process alone, to `claude-state` in the hub's area folder.
++lym reads its own per-user state ahead of that from `LYM_STATE_HOME`, which the area sets to the host's state base,
++so a lym call that the session's tools run still finds the host's lym state.
++In an area that sets no `LYM_STATE_HOME`, one still running from before it did, the launch leaves `XDG_STATE_HOME` alone.
+ A terminal pane's shell inside reads none of the host's startup files.
+ bash starts from an rc file of the area's own with `--rcfile`, zsh with `--no-rcs`, fish with `--no-config`.
+ Those files live in the home folder, which no grant covers, and one may export a token the area keeps out.
+@@ -71,6 +76,7 @@ A grant has a `kind`:
+   The path is absolute, or opens with `~` for the home folder, `{area}` for the hub's area folder,
+   `{lym_config}` for lym's per-user config folder, or `{creel_root}` for the folder of every hub's message socket.
+   A `*` in its last element matches files, and a path that does not exist on the machine gets no rule.
++  The start creates the folder of a write grant in `{area}` first, so that grant always gets its rule.
+ - `shell_rc` starts an area shell from the area's own rc file, with its `prompt` and its `history` file.
+ - `machine_id` has the start write this machine's id on the host, so lym inside only reads the machine record.
+ - `path_from_exec` builds the area's `PATH` from the host's folders that lie within an execute grant or hold one.
+@@ -81,6 +87,7 @@ A grant has a `kind`:
+ The defaults grant `/dev/tty`, so a passphrase prompt works, the user's git configuration,
+ `~/.ssh/config`, `~/.ssh/known_hosts` and `~/.ssh/*.pub`, the machine record and connect on every hub's message socket,
+ so an orchestrator posts mail to every hub that trusts it.
++They grant write on `{area}/claude-state`, where an agent session's Claude Code keeps its own state.
+ They also start the area shell from the area's rc file, have the start write the machine id, build `PATH`,
+ and keep `LYM_LOG_LEVEL` and `LYM_TRACE`.
+ Any other `LYM_` variable, `LYM_REED_TMUX_CONF` among them, reaches the area only through an `env_keep` grant the hub adds.
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 3b4136f7c..625145071 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -29,7 +29,7 @@ starts the hub's listener and writes the farm machine's setup script, whose path
+ The hub's machine pairs with a farm machine once: the setup script is one per farm machine,
+ shared by every hub on the hub's machine that reaches the farm machine at that SSH host and port.
+ It sits at `farm-machines/<host>-<port>/lymfarm-setup.cmd` under the per-user lym state directory,
+-`~/.local/state/lym` unless `XDG_STATE_HOME` names another base,
++`lym` under an absolute `LYM_STATE_HOME`, else an absolute `XDG_STATE_HOME`, else `~/.local/state`,
+ and installs the packages of every hub that paired with the farm machine.
+ The verb refuses while no identity file `ssh` offers at the destination has a public key file beside it;
+ `ssh-keygen -t ed25519` makes one.
+diff --git a/internal/areacli/area_test.go b/internal/areacli/area_test.go
+index 5955055aa..a41f1228d 100644
+--- a/internal/areacli/area_test.go
++++ b/internal/areacli/area_test.go
+@@ -660,6 +660,11 @@ func TestArea(t *testing.T) {
+ 			}
+ 		}
+ 		rig.refuses(t, []string{"area", "exec", "--supervisor", "1"}, "socket")
++		// The start ran with the rig's XDG_STATE_HOME, which is the host's state base the area hands on.
++		idleEnviron, err := os.ReadFile(fmt.Sprintf("/proc/%d/environ", idle))
++		if want := "LYM_STATE_HOME=" + rig.stateDir; err != nil || !slices.Contains(strings.Split(string(idleEnviron), "\x00"), want) {
++			t.Errorf("the pane's environment, read with error %v, lacks %q", err, want)
++		}
+ 
+ 		supervisor := rig.supervisorPID(t)
+ 		resolvedCarried, err := filepath.EvalSymlinks(carried)
+diff --git a/internal/areacli/beneath_linux.go b/internal/areacli/beneath_linux.go
+index 1cd2b9a8e..590c388d5 100644
+--- a/internal/areacli/beneath_linux.go
++++ b/internal/areacli/beneath_linux.go
+@@ -63,6 +63,19 @@ func mkdirBeneath(root, rel string) error {
+ 	return directory.Close()
+ }
+ 
++// mkdirPrivateBeneath creates the directory rel under root as mkdirBeneath does, and sets its own mode to 0700.
++func mkdirPrivateBeneath(root, rel string) error {
++	if err := mkdirBeneath(root, rel); err != nil {
++		return err
++	}
++	directory, err := areaengine.OpenBeneath(root, rel, os.O_RDONLY|unix.O_DIRECTORY, 0)
++	if err != nil {
++		return err
++	}
++	defer directory.Close()
++	return directory.Chmod(0o700)
++}
++
+ // replaceBeneath writes data to the file rel under root, creating it with mode when absent.
+ // It writes a temp file beside rel and renames it over rel, so a reader never sees the file half written.
+ // It follows no symbolic link on the way.
+diff --git a/internal/areacli/beneath_other.go b/internal/areacli/beneath_other.go
+index f4b9fd6ce..0ae62f146 100644
+--- a/internal/areacli/beneath_other.go
++++ b/internal/areacli/beneath_other.go
+@@ -16,6 +16,11 @@ func mkdirBeneath(root, rel string) error {
+ 	return errors.ErrUnsupported
+ }
+ 
++// mkdirPrivateBeneath refuses with errors.ErrUnsupported, since no area runs on this platform.
++func mkdirPrivateBeneath(root, rel string) error {
++	return errors.ErrUnsupported
++}
++
+ // replaceBeneath refuses with errors.ErrUnsupported, since no area runs on this platform.
+ func replaceBeneath(root, rel string, data []byte, mode uint32) error {
+ 	return errors.ErrUnsupported
+diff --git a/internal/areacli/geometry.go b/internal/areacli/geometry.go
+index 147294173..07ecc6245 100644
+--- a/internal/areacli/geometry.go
++++ b/internal/areacli/geometry.go
+@@ -30,9 +30,6 @@ const (
+ 	goModCacheDirName   = "go-mod"
+ )
+ 
+-// globMeta is the one pattern character a path grant's last element may hold.
+-const globMeta = "*"
+-
+ // pseudoTerminalDir holds the pseudo-terminals.
+ const pseudoTerminalDir = "/dev/pts"
+ 
+@@ -274,7 +271,7 @@ func resolvePathGrants(cfg areaengine.Config, places areaengine.GrantPlaces) ([]
+ 			return nil, fmt.Errorf("area: the grant on %s %w", grant.Path, err)
+ 		}
+ 		matches := []string{path}
+-		if strings.Contains(filepath.Base(path), globMeta) {
++		if strings.Contains(filepath.Base(path), areaengine.GrantPathPattern) {
+ 			if matches, err = filepath.Glob(path); err != nil {
+ 				return nil, fmt.Errorf("area: the grant on %s holds no valid pattern: %w", grant.Path, err)
+ 			}
+diff --git a/internal/areacli/inside.go b/internal/areacli/inside.go
+index aa03e991f..e593079b9 100644
+--- a/internal/areacli/inside.go
++++ b/internal/areacli/inside.go
+@@ -27,6 +27,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/Knatte18/loomyard/internal/selfexec"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
+ )
+ 
+ // The names of the hidden verbs and their flags, as the supervisor and a start spell them.
+@@ -128,6 +129,10 @@ func supervise(ctx context.Context, hubPath string) error {
+ 	if err != nil {
+ 		return fmt.Errorf("area: find the running lym binary: %w", err)
+ 	}
++	stateHome, err := standalonestate.UserStateHome()
++	if err != nil {
++		return fmt.Errorf("area: the base of the per-user lym state directory does not resolve: %w; way forward: set HOME to an absolute path", err)
++	}
+ 	tmux, err := areaTmux(file)
+ 	if err != nil {
+ 		return err
+@@ -144,6 +149,7 @@ func supervise(ctx context.Context, hubPath string) error {
+ 			GoBuildCache:     geom.GoBuildCache,
+ 			GoModCache:       geom.GoModCache,
+ 			HubAreaDirectory: areaengine.HubAreaDir(hubPath),
++			StateHome:        stateHome,
+ 			GitHost:          gitHost,
+ 			LymBinary:        binary,
+ 			SSHAgentSocket:   geom.SSHAgentSocket,
+diff --git a/internal/areacli/start.go b/internal/areacli/start.go
+index 92c7fd82b..bb151c7fa 100644
+--- a/internal/areacli/start.go
++++ b/internal/areacli/start.go
+@@ -96,6 +96,10 @@ func start(hubPath string) error {
+ 			return fmt.Errorf("area: write this machine's id before the area starts: %w", err)
+ 		}
+ 	}
++	// Each write grant's directory in the hub's area directory exists before the geometry is gathered, so it takes a rule.
++	if err := makeAreaWriteDirs(hubPath, cfg); err != nil {
++		return err
++	}
+ 	geom, err := hostGeometry(hubPath, file, cfg)
+ 	if err != nil {
+ 		return err
+@@ -133,6 +137,22 @@ func start(hubPath string) error {
+ 	return awaitSupervisor(p.stateDir, pid)
+ }
+ 
++// makeAreaWriteDirs creates the directory of each write grant of cfg in the area directory of the hub at hubPath.
++// Each is left private to the user, one that already exists included, since it holds session state.
++// It follows no symbolic link under the hub, since agents write there.
++func makeAreaWriteDirs(hubPath string, cfg areaengine.Config) error {
++	for _, dir := range areaengine.AreaWriteDirs(cfg.Grants, areaengine.HubAreaDir(hubPath)) {
++		relative, err := filepath.Rel(hubPath, dir)
++		if err != nil {
++			return fmt.Errorf("area: name the write grant's directory %s under the hub: %w", dir, err)
++		}
++		if err := mkdirPrivateBeneath(hubPath, relative); err != nil {
++			return fmt.Errorf("area: create the write grant's directory %s: %w; way forward: remove the link or file on that path, then run `lym area start`", dir, err)
++		}
++	}
++	return nil
++}
++
+ // loadAreaFile reads the area file of p, and refuses an area hub that has none.
+ func loadAreaFile(p places) (areaengine.File, error) {
+ 	if _, err := os.Stat(p.areaFile()); errors.Is(err, fs.ErrNotExist) {
+diff --git a/internal/areaengine/doc.go b/internal/areaengine/doc.go
+index e64397f7d..5068ef634 100644
+--- a/internal/areaengine/doc.go
++++ b/internal/areaengine/doc.go
+@@ -39,6 +39,8 @@
+ // The defaults grant read on the user's git configuration, ssh config, known hosts and public keys.
+ // They also grant read on the machine record and connect on every hub's creel socket.
+ // On the caller's terminal `/dev/tty` they grant read, write and ioctl.
++// They grant write on Claude Code's state home in the hub's area directory, `claude-state`.
++// AreaWriteDirs names each write grant's directory in the hub's area directory, which the start creates.
+ // The other kinds are no path rule.
+ // A shell rc grant starts an area shell from an rc file of the area's own, ShellRC's content at ShellRCFile.
+ // A machine id grant has the start write the machine id on the host, so lym inside only reads the record.
+@@ -89,6 +91,8 @@
+ // The area's keeps only the LYM_ variables the grant list names.
+ // It may take a PATH built from its execute grants, and it names the area shell's rc file for reed.
+ // The area's carries SSH_AUTH_SOCK only as the agent socket its ruleset grants.
++// It sets LYM_STATE_HOME to the host's lym state base, which lym reads ahead of XDG_STATE_HOME.
++// So lym inside finds the host's per-user state whatever state home a provider's launch sets.
+ // The inside test alone decides whether a process is inside;
+ // the area directory variable only places the engines' config directories within the area's own grants.
+ //
+diff --git a/internal/areaengine/env.go b/internal/areaengine/env.go
+index 334b6819a..db3db2d7b 100644
+--- a/internal/areaengine/env.go
++++ b/internal/areaengine/env.go
+@@ -11,6 +11,7 @@ import (
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
+ )
+ 
+ // AreaDirEnv names the variable that carries the hub's area directory into the area.
+@@ -74,6 +75,8 @@ type EnvRoots struct {
+ 	GoModCache string
+ 	// HubAreaDirectory is the hub's area directory, which holds the area's engine config directories.
+ 	HubAreaDirectory string
++	// StateHome is the host's base of lym's per-user state directory, which lym inside reads its state under.
++	StateHome string
+ 	// GitHost is the host git takes its credential from the area's helper for.
+ 	GitHost string
+ 	// LymBinary is the path of the lym binary the credential helper runs.
+@@ -94,6 +97,8 @@ type EnvRoots struct {
+ // It drops LYM_LOG_FILE and the spawning process's trace and strand identity.
+ // It replaces PATH when roots names one.
+ // It sets the temp directories, the Go caches, the area directory and the git credential helper from roots.
++// It sets LYM_STATE_HOME to the state base roots names,
++// so a provider whose launch moves XDG_STATE_HOME moves no state of the lym calls its tools run.
+ // It names the area shell's rc file when roots names one.
+ // It sets SSH_AUTH_SOCK only to the agent socket roots names.
+ // So no bus variable or token the operator exports reaches a process of the area.
+@@ -102,7 +107,7 @@ func Env(host []string, roots EnvRoots) []string {
+ 	var kept []string
+ 	for _, entry := range host {
+ 		name, _, _ := strings.Cut(entry, "=")
+-		if name == AreaDirEnv || name == logFileEnv || !keepsInArea(name, roots.KeptNames) {
++		if name == AreaDirEnv || name == standalonestate.StateHomeEnv || name == logFileEnv || !keepsInArea(name, roots.KeptNames) {
+ 			continue
+ 		}
+ 		if name == pathEnv && roots.Path != "" {
+@@ -121,6 +126,7 @@ func Env(host []string, roots EnvRoots) []string {
+ 		goBuildCacheEnv+"="+roots.GoBuildCache,
+ 		goModCacheEnv+"="+roots.GoModCache,
+ 		AreaDirEnv+"="+roots.HubAreaDirectory,
++		standalonestate.StateHomeEnv+"="+roots.StateHome,
+ 	)
+ 	// The first value is empty, which resets the list of helpers the host's git configuration names.
+ 	helperKey := "credential.https://" + roots.GitHost + ".helper"
+diff --git a/internal/areaengine/env_test.go b/internal/areaengine/env_test.go
+index a709f86ed..98910a294 100644
+--- a/internal/areaengine/env_test.go
++++ b/internal/areaengine/env_test.go
+@@ -19,7 +19,7 @@ func TestEnv(t *testing.T) {
+ 		"PATH=/usr/bin", "GH_TOKEN=secret", "GITHUB_TOKEN=secret", "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus",
+ 		"XDG_RUNTIME_DIR=/run/user/1000", "SSH_AUTH_SOCK=/run/ssh", "ANTHROPIC_API_KEY=secret", "HOME=/home/u",
+ 		"LYM_LOG_FILE=/host/log", "LYM_TRACE_ID=abc", "LYM_STRAND_NAME=ly:task:driver", "LC_ALL=C", "LYM_LOG_LEVEL=debug",
+-		"LYM_REED_CLAUDE=/host/claude",
++		"LYM_REED_CLAUDE=/host/claude", "LYM_STATE_HOME=/host/state",
+ 	}
+ 	roots := areaengine.EnvRoots{
+ 		RunDirectory:     "/tmp/lyma-1000-0123abcd/run",
+@@ -27,6 +27,7 @@ func TestEnv(t *testing.T) {
+ 		GoBuildCache:     "/h/.lym/area/gocache",
+ 		GoModCache:       "/h/.lym/area/gomodcache",
+ 		HubAreaDirectory: "/h/.lym/area",
++		StateHome:        "/home/u/.local/state",
+ 		GitHost:          "github.com",
+ 		LymBinary:        "/opt/lym/bin/lym",
+ 		SSHAgentSocket:   "/run/user/1000/gcr/ssh",
+@@ -42,6 +43,7 @@ func TestEnv(t *testing.T) {
+ 			"LYM_AREA_SHELL_RC=/h/.lym/area/shell/bashrc",
+ 			"TMPDIR=/tmp/lyma-1000-0123abcd/run", "GOTMPDIR=/tmp/lyma-1000-0123abcd/run", "TMUX_TMPDIR=/tmp/lyma-1000-0123abcd",
+ 			"GOCACHE=/h/.lym/area/gocache", "GOMODCACHE=/h/.lym/area/gomodcache", "LYM_AREA_DIR=/h/.lym/area",
++			"LYM_STATE_HOME=/home/u/.local/state",
+ 			"GIT_CONFIG_COUNT=2",
+ 			"GIT_CONFIG_KEY_0=credential.https://github.com.helper", "GIT_CONFIG_VALUE_0=",
+ 			"GIT_CONFIG_KEY_1=credential.https://github.com.helper", "GIT_CONFIG_VALUE_1=!/opt/lym/bin/lym area git-credential",
+@@ -67,21 +69,26 @@ func TestEnv(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("AreaDirOverridesTheHostValue", func(t *testing.T) {
++	t.Run("TheRootsOverrideTheHostValue", func(t *testing.T) {
+ 		t.Parallel()
+-		got := areaengine.Env([]string{"LYM_AREA_DIR=/elsewhere"}, roots)
+-		count := 0
+-		for _, entry := range got {
+-			if entry == "LYM_AREA_DIR=/h/.lym/area" {
+-				count++
++		kept := roots
++		kept.KeptNames = []string{"LYM_AREA_DIR", "LYM_STATE_HOME"}
++		got := areaengine.Env([]string{"LYM_AREA_DIR=/elsewhere", "LYM_STATE_HOME=/elsewhere"}, kept)
++		for _, want := range []string{"LYM_AREA_DIR=/h/.lym/area", "LYM_STATE_HOME=/home/u/.local/state"} {
++			name, _, _ := strings.Cut(want, "=")
++			count := 0
++			for _, entry := range got {
++				if entry == want {
++					count++
++				}
++				if entry == name+"=/elsewhere" {
++					t.Errorf("Env() kept the host's %s: %v", name, got)
++				}
+ 			}
+-			if entry == "LYM_AREA_DIR=/elsewhere" {
+-				t.Errorf("Env() kept the host's LYM_AREA_DIR: %v", got)
++			if count != 1 {
++				t.Errorf("Env() holds %s %d times; want once", want, count)
+ 			}
+ 		}
+-		if count != 1 {
+-			t.Errorf("Env() holds LYM_AREA_DIR=/h/.lym/area %d times; want once", count)
+-		}
+ 	})
+ 
+ 	t.Run("ClientEnvKeepsTheTerminalVariablesOnly", func(t *testing.T) {
+diff --git a/internal/areaengine/grants.go b/internal/areaengine/grants.go
+index 3b6af60ea..4d88eb1ea 100644
+--- a/internal/areaengine/grants.go
++++ b/internal/areaengine/grants.go
+@@ -54,6 +54,9 @@ const (
+ 	CreelRootPlaceholder = "{creel_root}"
+ )
+ 
++// GrantPathPattern is the one pattern character a path grant's last element may hold, which matches files.
++const GrantPathPattern = "*"
++
+ // keptVariablePrefix opens the name of every variable an env_keep grant may keep.
+ const keptVariablePrefix = "LYM_"
+ 
+@@ -199,6 +202,25 @@ func GrantsOf(grants map[string]Grant, kind string) []Grant {
+ 	return found
+ }
+ 
++// AreaWriteDirs answers the expanded path of each write grant of grants that lies in areaDir, the hub's area directory.
++// It answers them in the order of the grants' names.
++// It leaves out a path whose last element holds a pattern, since that names files.
++// The area's start creates each, so the grant takes a rule from the first start on.
++func AreaWriteDirs(grants map[string]Grant, areaDir string) []string {
++	var dirs []string
++	for _, grant := range GrantsOf(grants, GrantKindPath) {
++		if GrantAccess(grant.Access)&accessWriteFile == 0 {
++			continue
++		}
++		path, err := ExpandGrantPath(grant.Path, GrantPlaces{AreaDir: areaDir})
++		if err != nil || !within(path, areaDir) || strings.Contains(filepath.Base(path), GrantPathPattern) {
++			continue
++		}
++		dirs = append(dirs, path)
++	}
++	return dirs
++}
++
+ // KeptNames answers every variable the env_keep grants of grants name, sorted and once each.
+ func KeptNames(grants map[string]Grant) []string {
+ 	var names []string
+diff --git a/internal/areaengine/grants_test.go b/internal/areaengine/grants_test.go
+index adddac8ef..84e3548e8 100644
+--- a/internal/areaengine/grants_test.go
++++ b/internal/areaengine/grants_test.go
+@@ -43,13 +43,28 @@ func TestGrants(t *testing.T) {
+ 		if diff := cmp.Diff(want, cfg.Grants["extra"]); diff != "" {
+ 			t.Errorf("LoadConfig() grant extra mismatch (-want +got):\n%s", diff)
+ 		}
+-		for _, name := range []string{"dev-tty", "ssh-config", "ssh-public-keys", "machine-id", "creel-approved-hubs", "shell-rc", "path-from-exec", "lym-variables"} {
++		for _, name := range []string{"dev-tty", "ssh-config", "ssh-public-keys", "machine-id", "creel-approved-hubs", "shell-rc", "path-from-exec", "lym-variables", "claude-state-home"} {
+ 			if _, found := cfg.Grants[name]; !found {
+ 				t.Errorf("LoadConfig() holds no default grant %s beside the hub's own", name)
+ 			}
+ 		}
+ 	})
+ 
++	t.Run("TheAreaWriteDirsAreTheWriteGrantsInTheAreaDirectory", func(t *testing.T) {
++		t.Parallel()
++		cfg, err := loadHubConfig(t, "grants:\n"+
++			"  area-logs:\n    kind: path\n    path: '{area}/logs/*.log'\n    access: [write]\n"+
++			"  area-notes:\n    kind: path\n    path: '{area}/notes'\n    access: [read]\n"+
++			"  outside:\n    kind: path\n    path: /srv/out\n    access: [write]\n")
++		if err != nil {
++			t.Fatalf("LoadConfig() error = %v; want nil", err)
++		}
++		want := []string{"/h/.lym/area/claude-state"}
++		if diff := cmp.Diff(want, areaengine.AreaWriteDirs(cfg.Grants, "/h/.lym/area")); diff != "" {
++			t.Errorf("AreaWriteDirs() mismatch (-want +got):\n%s", diff)
++		}
++	})
++
+ 	t.Run("AGrantTheCheckRefusesFailsTheLoad", func(t *testing.T) {
+ 		t.Parallel()
+ 		tests := []struct {
+diff --git a/internal/areaengine/template.yaml b/internal/areaengine/template.yaml
+index 89d301195..7b1972120 100644
+--- a/internal/areaengine/template.yaml
++++ b/internal/areaengine/template.yaml
+@@ -1,5 +1,5 @@
+ enabled: false  # whether the hub runs in its closed area; on, with the hub's area file, which `lym area init` writes, the hub's tmux server boots only inside the area through its supervisor, after `lym area start` from a host shell; on with no area file, a start outside the area refuses; off, the hub runs with no area; a change takes effect at the hub's next start, so an area that runs stays one until `lym area stop`
+-grants:  # what the area reaches outside the hub beyond the grants lym derives from its own layout, read by `lym area start` from a host shell and in effect from the area's next start; a map of names, so a hub's own file adds a grant under a new name, or replaces one of these under its name, and keeps every other; each grant has a kind: path gives its access, some of read, write, exec, ioctl and connect, on its path, whose last element may hold a `*` that matches files, and which opens with `/`, `~` for the home directory, {area} for the hub's area directory, {lym_config} for lym's per-user config directory or {creel_root} for the directory of every hub's creel socket, a path that does not exist getting no rule; shell_rc starts an area shell from an rc file of the area's own, with its prompt and history file; machine_id has the start write this machine's id on the host, so lym inside only reads it; path_from_exec builds the area's PATH from the host's directories that lie within an execute grant or hold one; env_keep keeps the LYM_ variables it names, and the area keeps no other
++grants:  # what the area reaches outside the hub beyond the grants lym derives from its own layout, read by `lym area start` from a host shell and in effect from the area's next start; a map of names, so a hub's own file adds a grant under a new name, or replaces one of these under its name, and keeps every other; each grant has a kind: path gives its access, some of read, write, exec, ioctl and connect, on its path, whose last element may hold a `*` that matches files, and which opens with `/`, `~` for the home directory, {area} for the hub's area directory, {lym_config} for lym's per-user config directory or {creel_root} for the directory of every hub's creel socket, a path that does not exist getting no rule, bar a write grant's directory in {area}, which the start creates; shell_rc starts an area shell from an rc file of the area's own, with its prompt and history file; machine_id has the start write this machine's id on the host, so lym inside only reads it; path_from_exec builds the area's PATH from the host's directories that lie within an execute grant or hold one; env_keep keeps the LYM_ variables it names, and the area keeps no other
+   dev-tty:
+     kind: path
+     path: /dev/tty
+@@ -43,3 +43,7 @@ grants:  # what the area reaches outside the hub beyond the grants lym derives f
+   lym-variables:
+     kind: env_keep
+     names: [LYM_LOG_LEVEL, LYM_TRACE]
++  claude-state-home:
++    kind: path
++    path: '{area}/claude-state'
++    access: [write]
+diff --git a/internal/shuttleengine/claudeengine/accountenv.go b/internal/shuttleengine/claudeengine/accountenv.go
+index ca798cce3..08019fa99 100644
+--- a/internal/shuttleengine/claudeengine/accountenv.go
++++ b/internal/shuttleengine/claudeengine/accountenv.go
+@@ -24,6 +24,14 @@ const launchedAccountFileName = "account.json"
+ // claudeTmpDirEnv names the variable that moves Claude Code's temp directory.
+ const claudeTmpDirEnv = "CLAUDE_CODE_TMPDIR"
+ 
++// stateHomeEnv names the XDG Base Directory variable Claude Code finds its state directory under.
++const stateHomeEnv = "XDG_STATE_HOME"
++
++// stateHomeAreaDirName names the directory a launch in a closed area exports as Claude Code's state home.
++// It lies in the area's own directory.
++// Claude Code cannot create its default one in the home directory there.
++const stateHomeAreaDirName = "claude-state"
++
+ // accountEnv is what a launch line does with CLAUDE_CONFIG_DIR.
+ // The zero value does nothing.
+ type accountEnv struct {
+@@ -32,12 +40,16 @@ type accountEnv struct {
+ 	// tmpDir is the temp directory the line exports beside dir; empty exports none.
+ 	// It is set only together with dir.
+ 	tmpDir string
++	// stateHome is the state home the line sets on the Claude command alone; empty sets none.
++	// It is set only together with tmpDir.
++	stateHome string
+ 	// unset makes the line remove the variable, for an account on Claude Code's default directory.
+ 	// Setting it there would move Claude Code's `.claude.json`.
+ 	unset bool
+ }
+ 
+-// statement returns the standalone statement that applies the environment, empty when it does nothing.
++// statement returns the standalone statement that applies the config and temp directories, empty when it does nothing.
++// It leaves the state home out, so the shell it runs in keeps its own.
+ func (e accountEnv) statement(sh shell.Shell) string {
+ 	switch {
+ 	case e.tmpDir != "":
+@@ -50,9 +62,18 @@ func (e accountEnv) statement(sh shell.Shell) string {
+ 	return ""
+ }
+ 
++// withStateHome returns cmd with the state home set for that command, and cmd itself when there is none.
++func (e accountEnv) withStateHome(sh shell.Shell, cmd string) string {
++	if e.stateHome == "" {
++		return cmd
++	}
++	return sh.WithEnv(stateHomeEnv, e.stateHome, cmd)
++}
++
+ // wrap returns cmd with the environment applied to it.
+ // An exported directory wraps the line outermost, and the unset runs as a statement ahead of it.
+ func (e accountEnv) wrap(sh shell.Shell, cmd string) string {
++	cmd = e.withStateHome(sh, cmd)
+ 	if e.tmpDir != "" {
+ 		cmd = sh.WithEnv(claudeTmpDirEnv, e.tmpDir, cmd)
+ 	}
+@@ -276,6 +297,9 @@ func (c *Claude) accountConfigDir(home string, number int) (dir string, inArea b
+ // A number whose directory resolves to the default one unsets the variable instead.
+ // Inside a closed area every number exports its directory under the area's own, the default account's included,
+ // and the launch exports Claude Code's temp directory at the area's temp root.
++// It also sets Claude Code's state home to the area's `claude-state`.
++// It does so only when the area's environment names lym's own state base.
++// Without one, every lym call a tool of the session runs would move its state there too.
+ // There it first marks Claude Code's onboarding done in that directory.
+ func (c *Claude) accountLaunch(number int) (accountEnv, launchedAccount, error) {
+ 	home, err := c.homeDir()
+@@ -295,7 +319,14 @@ func (c *Claude) accountLaunch(number int) (accountEnv, launchedAccount, error)
+ 		if err != nil {
+ 			return accountEnv{}, launchedAccount{}, fmt.Errorf("claudeengine: open the temp root for Claude Code's temp directory: %w", err)
+ 		}
+-		return accountEnv{dir: dir, tmpDir: root.Path()}, launched, nil
++		env := accountEnv{dir: dir, tmpDir: root.Path()}
++		if filepath.IsAbs(c.lymStateHome) {
++			env.stateHome, _, err = c.areaDir(stateHomeAreaDirName)
++			if err != nil {
++				return accountEnv{}, launchedAccount{}, fmt.Errorf("claudeengine: resolve the area's Claude state home: %w", err)
++			}
++		}
++		return env, launched, nil
+ 	}
+ 	defaultDir := filepath.Join(home, claudeConfigDirName)
+ 	if canonicalConfigDir(dir) == canonicalConfigDir(defaultDir) {
+diff --git a/internal/shuttleengine/claudeengine/accountenv_test.go b/internal/shuttleengine/claudeengine/accountenv_test.go
+index 9780d6ee0..6ea6eddb3 100644
+--- a/internal/shuttleengine/claudeengine/accountenv_test.go
++++ b/internal/shuttleengine/claudeengine/accountenv_test.go
+@@ -15,6 +15,7 @@ import (
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/areaengine"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/shell"
+@@ -40,6 +41,7 @@ func engineWithAccounts(t testing.TB, machineDocument string, worktree shuttleen
+ 	engine.home = t.TempDir()
+ 	engine.stateDir = t.TempDir()
+ 	engine.areaDir = nil
++	engine.lymStateHome = ""
+ 	registerNumbers(t, engine, numbers...)
+ 	return engine, board
+ }
+@@ -91,6 +93,8 @@ func TestPrepare_ExportsTheResolvedAccount(t *testing.T) {
+ 		// inArea makes the engine run inside a closed area whose directory is AREA, a temp directory.
+ 		// The area's directories claude, claude-1 and claude-2 then hold a login.
+ 		inArea bool
++		// noStateBase makes the area's environment name no lym state base, so the lines set no state home.
++		noStateBase bool
+ 		// areaWithoutLogin lists the area directories that hold no login.
+ 		areaWithoutLogin []string
+ 		// wantDir is the directory both lines export, under HOME; empty means both lines unset the variable.
+@@ -171,6 +175,10 @@ func TestPrepare_ExportsTheResolvedAccount(t *testing.T) {
+ 			name: "InsideAnAreaANumberedAccountExportsItsOwnAreaDirectory", registered: registeredOneTwo, worktree: &task, held: &accountRow{Value: "B", Letter: "B", Account: "2", Pinned: true}, inArea: true,
+ 			wantDir: "AREA/claude-2", wantRecord: launchedAccount{ConfigDir: "AREA/claude-2", Account: "2"}, wantStatusLine: "2",
+ 		},
++		{
++			name: "InsideAnAreaThatNamesNoLymStateBaseTheLinesLeaveTheStateHomeAlone", registered: registeredOneTwo, worktree: &task, held: &accountRow{Value: "B", Letter: "B", Account: "2", Pinned: true}, inArea: true, noStateBase: true,
++			wantDir: "AREA/claude-2", wantRecord: launchedAccount{ConfigDir: "AREA/claude-2", Account: "2"}, wantStatusLine: "2",
++		},
+ 		{
+ 			// The account's home directory holds a login, which no session inside the area reads.
+ 			name: "InsideAnAreaALetterWhoseAreaDirectoryHoldsNoLoginIsRefusedNamingTheLoginStepInTheArea", registered: registeredOneTwo, worktree: &task, setting: "B", inArea: true, areaWithoutLogin: []string{"claude-2"},
+@@ -194,6 +202,9 @@ func TestPrepare_ExportsTheResolvedAccount(t *testing.T) {
+ 			areaRoot := t.TempDir()
+ 			if tt.inArea {
+ 				engine.areaDir = func(name string) (string, bool, error) { return filepath.Join(areaRoot, name), true, nil }
++				if !tt.noStateBase {
++					engine.lymStateHome = t.TempDir()
++				}
+ 				for _, name := range []string{"claude", "claude-1", "claude-2"} {
+ 					if !slices.Contains(tt.areaWithoutLogin, name) {
+ 						writeClaudeLayer(t, filepath.Join(areaRoot, name, credentialsFileName), "{}")
+@@ -260,6 +271,19 @@ func TestPrepare_ExportsTheResolvedAccount(t *testing.T) {
+ 				}
+ 				wants = append(wants, envAssignment("CLAUDE_CODE_TMPDIR", root.Path()))
+ 			}
++			setsStateHome := tt.inArea && !tt.noStateBase
++			if setsStateHome {
++				stateHome := filepath.Join(areaRoot, "claude-state")
++				wants = append(wants, envAssignment("XDG_STATE_HOME", stateHome))
++				// The shipped area config must grant write on the very directory the lines name.
++				areaConfig, err := areaengine.HubConfig(t.TempDir())
++				if err != nil {
++					t.Fatalf("load the shipped area config: %v", err)
++				}
++				if granted := areaengine.AreaWriteDirs(areaConfig.Grants, areaRoot); !slices.Contains(granted, stateHome) {
++					t.Errorf("AreaWriteDirs() = %v; want it to hold the state home %s", granted, stateHome)
++				}
++			}
+ 			for label, line := range map[string]string{"Launch.Cmd": launch.Cmd, "Launch.ResumeCmd": launch.ResumeCmd} {
+ 				for _, want := range wants {
+ 					if !strings.Contains(line, want) {
+@@ -269,6 +293,9 @@ func TestPrepare_ExportsTheResolvedAccount(t *testing.T) {
+ 				if !tt.inArea && strings.Contains(line, "CLAUDE_CODE_TMPDIR") {
+ 					t.Errorf("%s = %q; want no CLAUDE_CODE_TMPDIR outside an area", label, line)
+ 				}
++				if !setsStateHome && strings.Contains(line, "XDG_STATE_HOME") {
++					t.Errorf("%s = %q; want no XDG_STATE_HOME", label, line)
++				}
+ 				if tt.inArea && strings.Contains(line, "elsewhere") {
+ 					t.Errorf("%s = %q; want the env module's directory ignored", label, line)
+ 				}
+diff --git a/internal/shuttleengine/claudeengine/claudeengine.go b/internal/shuttleengine/claudeengine/claudeengine.go
+index 2bcc76493..8c541bbb2 100644
+--- a/internal/shuttleengine/claudeengine/claudeengine.go
++++ b/internal/shuttleengine/claudeengine/claudeengine.go
+@@ -23,6 +23,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/selfexec"
+ 	"github.com/Knatte18/loomyard/internal/shell"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
+ )
+ 
+ // LymBinary resolves the absolute path of the lym binary that Prepare names in the python guard hook.
+@@ -78,6 +79,8 @@ type Claude struct {
+ 	// areaDir answers the directory called name inside a closed area, and whether this process is inside one.
+ 	// Nil reads as outside every area.
+ 	areaDir func(name string) (string, bool, error)
++	// lymStateHome is the process's LYM_STATE_HOME, lym's own state base; anything but an absolute path names none.
++	lymStateHome string
+ 	// usageEndpoint, when set, replaces Claude's account usage endpoint as the URL an account's own reading is taken from.
+ 	usageEndpoint string
+ }
+@@ -96,7 +99,7 @@ func New() *Claude {
+ 	return &Claude{
+ 		now: time.Now, submitSettleMS: defaultSubmitSettleMS, submitRedrawSettleMS: defaultSubmitRedrawSettleMS,
+ 		nameReads: &nameReadWarnings{}, nameScans: &transcriptNameScans{}, transcriptWait: defaultBatchingTranscriptWait(),
+-		areaDir: areaengine.EngineConfigDir,
++		areaDir: areaengine.EngineConfigDir, lymStateHome: os.Getenv(standalonestate.StateHomeEnv),
+ 	}
+ }
+ 
+@@ -108,6 +111,7 @@ func NewFromConfig(cfg shuttleengine.Config, dirs configengine.Dirs) *Claude {
+ 	return &Claude{
+ 		dirs: dirs, now: time.Now, submitSettleMS: cfg.SubmitSettleMS, submitRedrawSettleMS: cfg.SubmitRedrawSettleMS, nameReads: &nameReadWarnings{},
+ 		nameScans: &transcriptNameScans{}, transcriptWait: defaultBatchingTranscriptWait(), areaDir: areaengine.EngineConfigDir,
++		lymStateHome: os.Getenv(standalonestate.StateHomeEnv),
+ 	}
+ }
+ 
+diff --git a/internal/shuttleengine/claudeengine/command.go b/internal/shuttleengine/claudeengine/command.go
+index 4a4762f98..6f19518b0 100644
+--- a/internal/shuttleengine/claudeengine/command.go
++++ b/internal/shuttleengine/claudeengine/command.go
+@@ -347,6 +347,7 @@ func envFileContentFor(goos string) string {
+ // It wraps the finished line in the envFileKey assignment naming envFilePath, so that assignment leads the line.
+ // The account's environment is applied outermost, so it wins over a value the pane's own environment holds.
+ // An account that names a temp directory exports CLAUDE_CODE_TMPDIR with it.
++// One that names a state home exports XDG_STATE_HOME with it.
+ func buildLaunchCmd(sh shell.Shell, bin, pointer, settingsPath, sessionID, model, effort, appendPromptPath, envFilePath, promptCacheTTL, remoteControlName string, account accountEnv, resume, skipPermissions, forkSubagents bool) string {
+ 	sessionFlag := " --session-id "
+ 	if resume {
+@@ -543,6 +544,7 @@ func (c *Claude) OpenLaunch(dir string, spec shuttleengine.OpenSpec, cfg shuttle
+ 	bin := claudeBinary(claude)
+ 	fresh := buildOpenCmd(sh, bin, skillLoadMessage, sessionID, resolvedModel, spec.Effort, settingsPath, appendPromptPath, skipPermissions, false)
+ 	resumeLine := buildOpenCmd(sh, bin, "", sessionID, resolvedModel, spec.Effort, settingsPath, appendPromptPath, skipPermissions, true)
++	fresh, resumeLine = account.withStateHome(sh, fresh), account.withStateHome(sh, resumeLine)
+ 	exportTTL := sh.ExportEnv(promptCacheTTLEnvKey, promptCacheTTL)
+ 	exportSubagentTTL := sh.ExportEnv(subagentPromptCacheTTLEnvKey, subagentPromptCacheTTL)
+ 	accountStatement := account.statement(sh)
+diff --git a/internal/shuttleengine/claudeengine/command_test.go b/internal/shuttleengine/claudeengine/command_test.go
+index 7fa7dab85..c36b63872 100644
+--- a/internal/shuttleengine/claudeengine/command_test.go
++++ b/internal/shuttleengine/claudeengine/command_test.go
+@@ -14,6 +14,7 @@ import (
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/shell"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -427,6 +428,8 @@ func TestOpenLaunch(t *testing.T) {
+ 		entry *accountRow
+ 		// oneOnDefault makes account 1's directory a symlink to the default directory.
+ 		oneOnDefault bool
++		// inArea makes the engine run inside a closed area that names a lym state base.
++		inArea bool
+ 		// wantExport is the number of the account whose directory both lines export after the TTL exports; 0 means account 1.
+ 		// Both lines unset CLAUDE_CONFIG_DIR instead when oneOnDefault links the account's directory to the default one.
+ 		wantExport int
+@@ -468,6 +471,10 @@ func TestOpenLaunch(t *testing.T) {
+ 			name: "a registration with no worktree told exports the first logged-in account's directory", spec: shuttleengine.OpenSpec{Role: "explore"}, board: true, registered: registeredOneTwo,
+ 			wantRecord: &launchedAccount{ConfigDir: "HOME/.claude-account1", Account: "1"}, wantStatusLine: "1",
+ 		},
++		{
++			name: "inside an area the state home prefixes each claude command and is never exported", spec: shuttleengine.OpenSpec{Role: "explore"}, board: true, registered: registeredOneTwo,
++			entry: &accountRow{Value: "B", Letter: "B", Account: "2", Pinned: true}, inArea: true, wantStatusLine: "2",
++		},
+ 		{name: "a board refusal creates nothing", spec: shuttleengine.OpenSpec{Role: "explore", PermissionMode: "auto"}, board: true, wantErr: "invalid permission mode"},
+ 		{
+ 			name: "fresh line",
+@@ -613,6 +620,12 @@ func TestOpenLaunch(t *testing.T) {
+ 				boardDir = t.TempDir()
+ 				engine.dirs.Board = boardDir
+ 			}
++			areaRoot := t.TempDir()
++			if tt.inArea {
++				engine.areaDir = func(name string) (string, bool, error) { return filepath.Join(areaRoot, name), true, nil }
++				engine.lymStateHome = t.TempDir()
++				writeClaudeLayer(t, filepath.Join(areaRoot, "claude-2", credentialsFileName), "{}")
++			}
+ 			dir := filepath.Join(t.TempDir(), "open")
+ 			if tt.obstructAppendPrompt {
+ 				if err := os.MkdirAll(filepath.Join(dir, appendPromptFileName), 0o755); err != nil {
+@@ -657,7 +670,23 @@ func TestOpenLaunch(t *testing.T) {
+ 			if tt.oneOnDefault {
+ 				wantStatement = sh.UnsetEnv(claudeConfigDirEnv)
+ 			}
++			if tt.inArea {
++				root, err := lymtemp.ProcessRoot()
++				if err != nil {
++					t.Fatalf("open the temp root: %v", err)
++				}
++				wantStatement = sh.Chain(sh.ExportEnv(claudeConfigDirEnv, filepath.Join(areaRoot, "claude-2")), sh.ExportEnv("CLAUDE_CODE_TMPDIR", root.Path()))
++			}
+ 			fresh, resume := openLines(t, sh, launch, wantTTL, wantStatement)
++			if tt.inArea {
++				prefix := envAssignment("XDG_STATE_HOME", filepath.Join(areaRoot, "claude-state"))
++				if want := prefix + sh.Invoke("claude"); !strings.HasPrefix(fresh, want) {
++					t.Errorf("fresh line = %q; want it to start with %q", fresh, want)
++				}
++				if want := sh.OrElse(strings.Replace(fresh, "--session-id", "--resume", 1), fresh); resume != want {
++					t.Errorf("resume line = %q; want %q", resume, want)
++				}
++			}
+ 			if tt.wantRecord != nil {
+ 				got, found, err := readLaunchedAccount(dir)
+ 				want := launchedAccount{ConfigDir: strings.ReplaceAll(tt.wantRecord.ConfigDir, "HOME", engine.home), Account: tt.wantRecord.Account}
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index 96d227abf..3d8c93a66 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -237,6 +237,11 @@
+ // It is `claude` for the default account and `claude-<n>` for a numbered one.
+ // Every launch exports it, the default account's too.
+ // The same lines export `CLAUDE_CODE_TMPDIR` at the area's temp root.
++// They set `XDG_STATE_HOME`, on the Claude command alone, to the area's `claude-state`.
++// The area's grant list grants write on that directory.
++// lym reads its own per-user state from the area's `LYM_STATE_HOME` ahead of `XDG_STATE_HOME`,
++// so a lym call a session's tool runs keeps the host's lym state.
++// An area whose environment names no absolute `LYM_STATE_HOME` gets no `XDG_STATE_HOME`.
+ // The transcript reader and the user-setup source read only those area directories there.
+ // They never read `~/.claude` or the env module's value.
+ // The area's directories hold their own logins and plugins.
+diff --git a/internal/standalonegeom/doc.go b/internal/standalonegeom/doc.go
+index 8186fff57..36b6bf706 100644
+--- a/internal/standalonegeom/doc.go
++++ b/internal/standalonegeom/doc.go
+@@ -6,7 +6,7 @@
+ // It never calls standalonestate.Derive.
+ // The caller derives the standalone state directory and hash8 once, at the CLI argument boundary,
+ // and passes both down as plain strings.
+-// Derive reads the live XDG_STATE_HOME, HOME and LOCALAPPDATA,
++// Derive reads the live LYM_STATE_HOME, XDG_STATE_HOME, HOME and LOCALAPPDATA,
+ // so a builder that called it would resolve <state> to the operator's real home directory in every test that touched it.
+ //
+ // The one standalonestate call this package makes is standalonestate.Normalize, from ReedGeometry.
+diff --git a/internal/standalonestate/doc.go b/internal/standalonestate/doc.go
+index c2f6bc005..b06aa9acb 100644
+--- a/internal/standalonestate/doc.go
++++ b/internal/standalonestate/doc.go
+@@ -10,6 +10,10 @@
+ // UserStateDir returns the per-user `lym` directory that every state directory sits under.
+ // It reads the same environment as Derive and creates nothing.
+ // A record that belongs to the machine and to no target, such as the list of hubs, lives there.
++// On every platform but Windows both sit under a state base:
++// an absolute LYM_STATE_HOME, else an absolute XDG_STATE_HOME, else `~/.local/state`.
++// UserStateHome answers that base, which a closed area hands its processes as LYM_STATE_HOME,
++// so a program there that moves XDG_STATE_HOME for itself moves no lym state.
+ //
+ // UserConfigDir and AbsoluteUserConfigDir resolve the per-user `lym` config directory.
+ // The machine's credential files and its name file live there.
+diff --git a/internal/standalonestate/standalonestate.go b/internal/standalonestate/standalonestate.go
+index 942d20044..b7e0ad591 100644
+--- a/internal/standalonestate/standalonestate.go
++++ b/internal/standalonestate/standalonestate.go
+@@ -14,6 +14,15 @@ import (
+ 	"strings"
+ )
+ 
++// StateHomeEnv names the variable whose absolute path replaces XDG_STATE_HOME as the base of lym's state directory.
++// It counts on every platform but Windows.
++// A closed area sets it to the host's base,
++// so a program that moves XDG_STATE_HOME for itself moves no lym state of the lym calls it runs.
++const StateHomeEnv = "LYM_STATE_HOME"
++
++// xdgStateHomeEnv names the XDG Base Directory variable of the state base.
++const xdgStateHomeEnv = "XDG_STATE_HOME"
++
+ // errRelativeTarget is returned when target is not an absolute path.
+ var errRelativeTarget = errors.New("standalonestate: target must be absolute")
+ 
+@@ -47,7 +56,7 @@ var errRelativeStateDir = errors.New("standalonestate: derived state directory i
+ func Derive(target string) (stateDir string, hash8 string, err error) {
+ 	goos := runtime.GOOS
+ 	localAppData := os.Getenv("LOCALAPPDATA")
+-	xdgStateHome := os.Getenv("XDG_STATE_HOME")
++	xdgStateHome := stateHomeFromEnv()
+ 
+ 	// os.UserHomeDir is only consulted on the non-Windows branch of derive, so a failure here
+ 	// can never surface as an error on the Windows branch, which never reads home.
+@@ -135,7 +144,23 @@ func UserStateDir() (string, error) {
+ 	if goos != "windows" {
+ 		home, _ = os.UserHomeDir()
+ 	}
+-	return stateRootFor(goos, os.Getenv("LOCALAPPDATA"), os.Getenv("XDG_STATE_HOME"), home)
++	return stateRootFor(goos, os.Getenv("LOCALAPPDATA"), stateHomeFromEnv(), home)
++}
++
++// UserStateHome returns the state base the per-user `lym` state directory sits in on every platform but Windows.
++// It reads the environment the same way UserStateDir does, creates nothing, and answers an absolute path or an error.
++func UserStateHome() (string, error) {
++	home, _ := os.UserHomeDir()
++	return stateHomeFor(stateHomeFromEnv(), home)
++}
++
++// stateHomeFromEnv answers the state base the environment names for lym:
++// LYM_STATE_HOME when it is absolute, else XDG_STATE_HOME as it is set.
++func stateHomeFromEnv() string {
++	if lymStateHome := os.Getenv(StateHomeEnv); filepath.IsAbs(lymStateHome) {
++		return lymStateHome
++	}
++	return os.Getenv(xdgStateHomeEnv)
+ }
+ 
+ // stateRootFor returns the per-platform `lym` directory under the state base.
+@@ -150,12 +175,21 @@ func stateRootFor(goos, localAppData, xdgStateHome, home string) (string, error)
+ 		}
+ 		return filepath.Join(localAppData, "lym"), nil
+ 	}
++	base, err := stateHomeFor(xdgStateHome, home)
++	if err != nil {
++		return "", err
++	}
++	return filepath.Join(base, "lym"), nil
++}
+ 
++// stateHomeFor returns the state base of every platform but Windows:
++// xdgStateHome when absolute, else `.local/state` under home.
++func stateHomeFor(xdgStateHome, home string) (string, error) {
+ 	// A relative XDG_STATE_HOME is ignored rather than refused, as the XDG Base Directory specification requires.
+ 	// Ignoring it falls back to $HOME/.local/state, the safer answer:
+ 	// honoring a relative path would write lym state into the operator's repository.
+ 	if filepath.IsAbs(xdgStateHome) {
+-		return filepath.Join(xdgStateHome, "lym"), nil
++		return filepath.Clean(xdgStateHome), nil
+ 	}
+ 	if home == "" {
+ 		return "", errMissingStateHome
+@@ -163,7 +197,7 @@ func stateRootFor(goos, localAppData, xdgStateHome, home string) (string, error)
+ 	if !filepath.IsAbs(home) {
+ 		return "", fmt.Errorf("%w: %q", errRelativeHome, home)
+ 	}
+-	return filepath.Join(home, ".local", "state", "lym"), nil
++	return filepath.Join(home, ".local", "state"), nil
+ }
+ 
+ // UserConfigDir returns the per-user `lym` config directory.
+diff --git a/internal/standalonestate/standalonestate_test.go b/internal/standalonestate/standalonestate_test.go
+index 0c47ede9a..1ee112768 100644
+--- a/internal/standalonestate/standalonestate_test.go
++++ b/internal/standalonestate/standalonestate_test.go
+@@ -402,29 +402,35 @@ func TestUserConfigDir(t *testing.T) {
+ 	}
+ }
+ 
+-// TestUserStateDir pins where UserStateDir answers the `lym` directory.
+-// Under an absolute XDG_STATE_HOME it answers there; under a relative one, under HOME's .local/state.
++// TestUserStateDir pins where UserStateDir answers the `lym` directory, and UserStateHome the base it sits in.
++// An absolute LYM_STATE_HOME wins over XDG_STATE_HOME, and a relative one is ignored.
++// Under an absolute XDG_STATE_HOME they answer there; under a relative one, under HOME's .local/state.
+ // It sets process-global environment, so it is not parallel.
+ func TestUserStateDir(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 
+ 	base := t.TempDir()
++	lymBase := t.TempDir()
+ 	home := t.TempDir()
+ 	t.Setenv("LOCALAPPDATA", base)
+ 	t.Setenv("HOME", home)
+ 
+ 	tests := []struct {
+ 		name         string
++		lymStateHome string
+ 		xdgStateHome string
+-		want         string
++		wantHome     string
+ 	}{
+-		{"AbsoluteXDG", base, filepath.Join(base, "lym")},
+-		{"RelativeXDGFallsBackToHome", ".relstate", filepath.Join(home, ".local", "state", "lym")},
++		{"AbsoluteXDG", "", base, base},
++		{"RelativeXDGFallsBackToHome", "", ".relstate", filepath.Join(home, ".local", "state")},
++		{"AbsoluteLymStateHomeWinsOverXDG", lymBase, base, lymBase},
++		{"RelativeLymStateHomeIgnored", ".rellym", base, base},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
++			t.Setenv(StateHomeEnv, tt.lymStateHome)
+ 			t.Setenv("XDG_STATE_HOME", tt.xdgStateHome)
+-			want := tt.want
++			want := filepath.Join(tt.wantHome, "lym")
+ 			if runtime.GOOS == "windows" {
+ 				want = filepath.Join(base, "lym")
+ 			}
+@@ -435,6 +441,13 @@ func TestUserStateDir(t *testing.T) {
+ 			if got != want {
+ 				t.Errorf("UserStateDir() = %q; want %q", got, want)
+ 			}
++			if runtime.GOOS == "windows" {
++				return
++			}
++			gotHome, err := UserStateHome()
++			if err != nil || gotHome != tt.wantHome {
++				t.Errorf("UserStateHome() = %q, %v; want %q, nil", gotHome, err, tt.wantHome)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/testkit/tmuxkit/tmuxkit.go b/internal/testkit/tmuxkit/tmuxkit.go
+index e3aaa65a3..8a77d5b53 100644
+--- a/internal/testkit/tmuxkit/tmuxkit.go
++++ b/internal/testkit/tmuxkit/tmuxkit.go
+@@ -97,6 +97,10 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ )
+ 
++// lymStateHomeEnv names lym's own state base variable.
++// The state package's tests run through this kit, so the kit cannot import that package's constant.
++const lymStateHomeEnv = "LYM_STATE_HOME"
++
+ const (
+ 	// maxSocketPath is the longest usable socket path: sockaddr_un's 108-byte sun_path less its terminating NUL.
+ 	maxSocketPath = 107
+@@ -599,12 +603,14 @@ func checkSocketPath(dir string, uid int) error {
+ // `XDG_STATE_HOME` and `XDG_CONFIG_HOME`, and on Windows `LOCALAPPDATA`, point at dir too,
+ // so no process a test starts, a `lym creel daemon` included, writes the operator's per-user state or machine file;
+ // a test that sets the variable itself still wins.
++// It clears lym's own state base variable, which a closed area sets and which would win over `XDG_STATE_HOME`.
+ // `XDG_DESKTOP_DIR` points at dir on every platform.
+ // So no dobby a test starts writes a launcher on the operator's desktop.
+ func setTempEnv(dir string) {
+ 	os.Setenv("TMPDIR", dir)
+ 	os.Setenv("GIT_CEILING_DIRECTORIES", dir)
+ 	os.Setenv("XDG_STATE_HOME", dir)
++	os.Unsetenv(lymStateHomeEnv)
+ 	os.Setenv("XDG_CONFIG_HOME", dir)
+ 	os.Setenv("XDG_DESKTOP_DIR", dir)
+ 	if runtime.GOOS == "windows" {
+diff --git a/internal/testkit/tmuxkit/tmuxkit_test.go b/internal/testkit/tmuxkit/tmuxkit_test.go
+index bf74204d6..56a878353 100644
+--- a/internal/testkit/tmuxkit/tmuxkit_test.go
++++ b/internal/testkit/tmuxkit/tmuxkit_test.go
+@@ -54,6 +54,7 @@ func TestSetEnv(t *testing.T) {
+ 	t.Setenv("TMUX_PANE", "%3")
+ 	t.Setenv("LYM_REED_TMUX_CONF", "/operator/tmux.conf")
+ 	t.Setenv("TMUX_TMPDIR", "/elsewhere")
++	t.Setenv("LYM_STATE_HOME", "/host/state")
+ 	// TMP and TEMP are the Windows temp variables; setting them first has t.Setenv restore them.
+ 	for _, name := range []string{"TMPDIR", "TMP", "TEMP", "GIT_CEILING_DIRECTORIES", "XDG_STATE_HOME", "XDG_CONFIG_HOME", "XDG_DESKTOP_DIR", "LOCALAPPDATA"} {
+ 		t.Setenv(name, os.Getenv(name))
+@@ -76,7 +77,7 @@ func TestSetEnv(t *testing.T) {
+ 			t.Errorf("t.TempDir() = %q, want it under %q", got, dir)
+ 		}
+ 	})
+-	for _, name := range []string{"TMUX", "TMUX_PANE", "LYM_REED_TMUX_CONF"} {
++	for _, name := range []string{"TMUX", "TMUX_PANE", "LYM_REED_TMUX_CONF", "LYM_STATE_HOME"} {
+ 		if v, ok := os.LookupEnv(name); ok {
+ 			t.Errorf("%s still set to %q", name, v)
+ 		}
+diff --git a/pattern/PATTERN-test-isolation.md b/pattern/PATTERN-test-isolation.md
+index ffd16c736..fd2ff82ef 100644
+--- a/pattern/PATTERN-test-isolation.md
++++ b/pattern/PATTERN-test-isolation.md
+@@ -76,6 +76,7 @@ A test package never reaches the operator's global gitconfig or default tmux soc
+   `Main` also points `XDG_STATE_HOME`, and on Windows `LOCALAPPDATA`, at that directory,
+   so a test, or a `lym creel daemon` it spawns, never writes the operator's per-user state directory;
+   a test that sets the variable itself wins.
++  `Main` also clears `LYM_STATE_HOME`, which a closed area sets and which lym reads ahead of `XDG_STATE_HOME`.
+   `Main` also points `XDG_DESKTOP_DIR` at that directory on every platform,
+   so no dobby a test starts writes a launcher on the operator's desktop.
+   A test binary re-executed as a helper inherits that directory,
