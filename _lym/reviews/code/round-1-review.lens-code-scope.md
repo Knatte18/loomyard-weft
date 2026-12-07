@@ -3,33 +3,51 @@ lens: code-scope
 outcome: reported
 ```
 
-**Lens: code-scope.** I traced each change in the diff to the Goal points of the board entry and to the record's `Added after Discussion` entries.
+Lens: code-scope. I traced each change in the diff to the board entry's Goal points and the record's two `Added after Discussion` entries, then listed scope findings.
 
-**Per change:**
-1. **Card seeding:** `planparser` `seed.go`, `plankind.go`, `csharpseed.go`, `pythonseed.go`, `doc.go`, `seed_test.go`, with `csharpseed_test.go` and `pythonseed_test.go` deleted. Traces to D4 (seeder field, flags gone, none-kind through the hub row or by path, one seed shape).
-2. **One seed shape in the closure packages:** `dotnetimpact/derive.go` and its test, `pythonimpact/derive.go`, its test and `doc.go`, and `importimpact.DeriveSeeds` taking `planparser.Seed`. Traces to D4 ("deriveDotnetScope and derivePythonScope read the one seed shape").
-3. **gatecli wiring:** `cardSeeds`, `deriveDotnetScope`, the new `importscope.go` with `pythonscope.go` deleted, and the `scopeKinds` entry for `ScopeTypeScriptTestFiles`. Traces to D4 and to D9 ("the typescript-test-files scope kind in … gatecli's scope registry"). The Goal's Exports line names `gatecli typescriptscope.go`; the call lives in `importscope.go` and `scopekind.go` instead. That is a file-name difference only; the export is consumed.
-4. **`importimpact.SkipsDir` export:** forced by change 5, since `typescriptimpact/tsconfig.go:195` needs it.
-5. **`internal/typescriptimpact` (new):** traces to D9 (reader, resolution, paths and extends, whole cases, test-side rule).
-6. **`langtable`:** the scope kind name, the `typescript` row in `languages.yaml`, the row facts in `langtable_test.go`, and the exempt entry in `literalscan_enforcement_test.go`. Traces to D9 (scope kind in langtable, exempt set) and to D1 and D2 in part (the row).
-7. **Docs and comments:** `docs/languages.md`, `docs/overview.md`, `gatecli/doc.go` and the `scope.go` comment. Forced by changes 1, 3 and 5.
+**Per change, the decision it traces to**
 
-**Per decision:**
-- **D4 whole:** built by changes 1, 2 and 3.
-- **D9 whole:** built by changes 3, 5 and 6. One departure, finding F1.
-- **D1 and D2 in part (row values, with red_first none, farm dependencies none and no glyph alphabet):** built by change 6. Every listed value is present at `languages.yaml:171-216`.
-- **Added after Discussion (parent) and (arbiter), the npm and vitest facts left unpinned:** they ask for record text and for tests in the D11, D13 and D14 parts. This part's diff has nothing to build for them, and that is no finding.
+| Change | Traces to |
+|---|---|
+| C1: `planparser` `seed.go` (`Seed`, `seeder`, `CardSeeds`, `seedByPath`), the `plankind.go` `seed` field replacing `seedsCSharp`/`seedsPython`, and `csharpseed.go`/`pythonseed.go` turned into seeders | Goal "D4 whole" |
+| C2: `seed_test.go` replacing `csharpseed_test.go` and `pythonseed_test.go` | D4 acceptance criterion, and forced by C1 |
+| C3: `dotnetimpact.DeriveCards` taking `planparser.Seed` (`Types` becomes `Names`), and its test | D4 ("read the one seed shape") |
+| C4: `importimpact.Seed` removed and `DeriveSeeds` taking `planparser.Seed` | D4 |
+| C5: `pythonimpact.DeriveCards` on `planparser.Seed`, its test and `doc.go` | D4 |
+| C6: `gatecli` `cardSeeds`, `deriveDotnetScope` rewritten, `pythonscope.go` and `derivePythonScope` replaced by the generic `importscope.go` (`deriveImportScope`, `importScope`), and the `scopeKinds` entries for python and typescript | D4 (one seed shape), plus D9 ("typescript-test-files scope kind in … gatecli's scope registry") |
+| C7: `importimpact.SkipsDir` exported | forced by C8's tsconfig walk |
+| C8: the new package `internal/typescriptimpact` (lexer, reader, resolver, tsconfig, derive, tests, doc) | D9 |
+| C9: `langtable` `ScopeTypeScriptTestFiles` kind and name | D9 |
+| C10: `languages.yaml` typescript row, plus the shipped-row tests | Goal "D1 and D2 in part". The values match the Goal's list: `red_first` none, `dependencies` none, no glyph alphabet, `card_as_diff` false, `build_cache`/`extras` none, `red_first_shared_build` false, plan kind and formatter none, `test_files`, toolchain `node-dist`, programs, `version_pattern`, `program_path`, `run_settings`. |
+| C11: `literalscan_enforcement_test.go` exempt entry | D9 ("typescriptimpact in the literal scan's exempt set") |
+| C12: `docs/languages.md`, `docs/overview.md`, `gatecli/doc.go`, `planparser/doc.go`, `gatecli/scope.go` comments | forced by C1, C6 and C8 |
 
-**Findings:**
+**Per decision, the changes that build it**
 
-**F1** — LOW — class `scope` — `internal/typescriptimpact/resolve.go:141-143` (also `doc.go:19`)
-- **Summary:** With `baseUrl` set, every bare specifier that matches no `paths` pattern also resolves against `baseUrl`. The Goal asks for "compilerOptions.paths through baseUrl and the extends chain, bare specifiers as packages", so any other bare specifier should add no edge. No `Pattern-Departure:` trailer explains the difference. The change only adds edges, so it can select more tests and never fewer.
-- **Evidence:** `resolve.go:141` `if m.hasBaseURL { targets = append(targets, path.Join(m.baseURL, specifier)) }`. The Goal's Delivers line in `decision-record.md`. `_lym/landing/summary.md` lists it under "Design decisions" as the writer's own call.
-- **Fix:** Either drop the `baseUrl` fallback for bare specifiers that match no `paths` pattern, or defer to the parent for a ruling that keeps it.
+- **Goal "Takes" line:** context only; it asks for nothing beyond D4 and D9. Built: C4, C6, C8.
+- **D4 whole:** C1–C6. The seeder field, the dropped flags, the csharp/python mappings kept as seeders, the none-kind seeding through the hub kind or by path, `go` seeding nothing, and the one seed shape are all built.
+- **D9 whole:**
+  - Reader: C8 (`lex.go`, `reader.go`, `resolve.go`, `tsconfig.go`).
+  - Whole cases: C8 (`derive.go`, `tsconfig.go`).
+  - Test-side rule: C8 (`reader.go` `TestSide`).
+  - Scope kind in `langtable` and `gatecli`: C6 and C9.
+  - Exempt set: C11.
+  - Built, with the additions in F1–F3.
+- **D1/D2 in part (the row):** C10. Built.
+- **Exports line:** the reader is called by `gatecli` (C6), but from `importscope.go`/`scopekind.go`, not the named `typescriptscope.go` (F4). The seeder field is used by `scopekind.go` through `CardSeeds` (C1, C6). The row is read by the table load and the coverage tests (C10).
+- **Added entry (parent): unobserved npm and vitest facts stay unpinned.** It asks for no code in this part; it concerns the D11, D13 and D14 tests and the record's own text. No change needed, none made.
+- **Added entry (arbiter): F1, the four facts stay unpinned.** Same: no code in this diff. None needed, none made.
 
-**Considered and not raised:**
-- **The `.jsx` → `.tsx` substitution and the `.d.*` declaration tries:** the Goal licenses them through "bundler resolution with extension substitution", which they follow.
-- **Chain-read tsconfig files exempt from the nested-paths fallback:** the Goal asks for paths "through … the extends chain". Making a base file in the tier dir run whole would defeat that, so "nested paths/baseUrl tsconfig" reads as one outside the chain.
-- **An inert-only change on a workspaces root staying empty:** it falls under D8's shared inert case. The Goal's workspaces whole case governs a narrowing derivation.
+**Findings**
+
+1. **MEDIUM, scope.** `internal/typescriptimpact/resolve.go:1004-1006` (`pathMapping.targets`), the doc at `doc.go:328` and `tsconfig.go:81-83` resolve a bare specifier that matches no `paths` pattern against `baseUrl`. D9 says a specifier resolves through `baseUrl` only when it matches a `compilerOptions.paths` pattern, and "any other bare specifier is a package and adds no edge" (`decision-record.md:45-49`).
+   - The change summary owns this as a design decision ("as TypeScript does", `summary.md`, Design decisions), but no `Added after Discussion` entry or ruling licenses it.
+   - It only adds edges, so it can only widen the selection.
+   - Fix: drop the baseUrl-only resolution so unmatched bare specifiers stay packages, or defer to the parent for a ruling.
+2. **LOW, scope.** `internal/typescriptimpact/resolve.go:883` adds a `.jsx` → `.tsx` substitution. D9's list is `.js` → `.ts`/`.tsx`, `.mjs` → `.mts`, `.cjs` → `.cts` (`decision-record.md:42-43`). The summary says it adds this unrequested. It is additive only.
+3. **LOW, scope.** `internal/typescriptimpact/resolve.go:888-889` and `938-944` also try declaration files (`.d.ts`, `index.d.ts`) for the as-written stem, every extension, index and substitution. D9's resolution names only the path as written, each source extension, the `index` file and the substitution table (`decision-record.md:40-44`). It is additive only and unlicensed.
+4. **NIT, scope.** The Goal's Exports line (`decision-record.md:7`) says `gatecli typescriptscope.go` calls typescriptimpact's reader. The diff adds no such file: it routes the kind through the generic `deriveImportScope` in `internal/gatecli/importscope.go` and `scopekind.go:230-232`, and removes `pythonscope.go`. The behaviour is equivalent; only the named file differs.
+
+No other change lacks a decision: every remaining hunk traces to D4, D9 or the row, or is forced by them. No range commit carries a `Pattern-Departure:` trailer. One reading checked and rejected: exempting the files of the tier's own `extends` chain from the "other `tsconfig*.json` sets paths" Whole case (`tsconfig.go:206`) is needed for D9's own "a `paths` alias through `extends`" acceptance criterion, so it is not a finding.
 
 Tool calls: none. I created no throwaway repositories.
