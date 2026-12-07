@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T17:12:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T17:22:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 area-claude-state-home
+
+- 12-07 17:22 board-write by ly:orch: changed T11 area-claude-state-home: body, because tenter D7 leaves Claude state home on lym side; record the design ten:orch sent
+- 12-07 15:57 board-write by ly:orch: changed T11 area-claude-state-home: released, status draft → none
+- 12-07 15:57 board-write by ly:orch: changed T11 area-claude-state-home: profile none → light
+- 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:57 board-write by ly:orch: changed T11 area-claude-state-home: handle E2 → T11, kind note → task, status none → draft
+- 12-07 15:51 board-write by ly:orch: changed E2 area-claude-state-home: depends_on
+- 12-07 15:51 board-write by ly:orch: created E2 area-claude-state-home (note)
 
 ## E2 gate-report-test-counts
 
@@ -182,15 +192,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T15 npm-lock-dependency-kind
 
 - 12-07 15:57 board-write by ly:orch: changed T15 npm-lock-dependency-kind: depends_on
-
-## T11 area-claude-state-home
-
-- 12-07 15:57 board-write by ly:orch: changed T11 area-claude-state-home: released, status draft → none
-- 12-07 15:57 board-write by ly:orch: changed T11 area-claude-state-home: profile none → light
-- 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-07 15:57 board-write by ly:orch: changed T11 area-claude-state-home: handle E2 → T11, kind note → task, status none → draft
-- 12-07 15:51 board-write by ly:orch: changed E2 area-claude-state-home: depends_on
-- 12-07 15:51 board-write by ly:orch: created E2 area-claude-state-home (note)
 
 ## python
 
@@ -706,7 +707,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 18:28 settle by ly:orch: circling accept: Code-Bouncer round 2
 - 12-06 18:28 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 18:27 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-06 17:16 run-start by ly:DOBBY: started the run's first pass
 
 ## darn-write-no-test-tier
 
@@ -734,35 +734,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 17:26 landing by ly:DOBBY: testonly-stale-shortcut-load: landed as 8928b1198822
 - 12-06 17:26 board-write by operator: removed T2 testonly-stale-shortcut-load
-- 12-06 17:21 settle by ly:orch: decision add: No test seam: the defect is stale data in the guard test itself, because b3486264d made Load reachable from main through exemptOverAreaHub; the guard test failing on the merge base is the red evidence.
-- 12-06 17:19 run-start by ly:DOBBY: started the run's first pass
-- 12-06 17:19 board-write by ly:orch: changed T2 testonly-stale-shortcut-load: released, status draft → none
-- 12-06 17:19 board-write by ly:orch: changed T2 testonly-stale-shortcut-load: profile none → speed
-- 12-06 17:19 board-write by ly:orch: changed T2 testonly-stale-shortcut-load: handle B1 → T2, kind note → task, status none → draft
-
-## E2 python-real-pyte-ruling-fcd189
-
-- 12-06 17:18 board-write by ly:orch: removed E2 python-real-pyte-ruling-fcd189
-- 12-06 17:12 board-write by operator: created E2 python-real-pyte-ruling-fcd189 (note)
-
-## E1 python-real-pyte-ruling-cfc173
-
-- 12-06 17:18 board-write by ly:orch: removed E1 python-real-pyte-ruling-cfc173
-
-## gate-cost-post-landing-measure
-
-- 12-06 17:17 landing by ly:DOBBY: gate-cost-post-landing-measure: landed as ca6711c31d5f
-
-## area-usage-other-hubs
-
-- 12-06 17:17 landing by ly:DOBBY: area-usage-other-hubs: landed as ee02d3bfc81f
-
-## python-real-pytest
-
-- 12-06 17:17 landing by ly:DOBBY: python-real-pytest: landed as 3faabea7fbb8
-- 12-06 17:12 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 17:12 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-06 17:12 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1: option (b), accept the farm round-trip test as landed. It passed in gate run 20261206T165349Z, and the diff since c79f57a57 changes only requireManagedPython's skip/fatal branch and an added len(records)==0 guard, paths a passing run never takes. No fixer work: the Describe row rewrites the change description from the diff as it stands and lists F1 as a manual check. F2 (BLOCKING) was closed by 5356f5d66 and confirmed by the verifier; the ledger holds no open BLOCKING entry and the live gate is not red.
 
 ## Events with no entry
 
@@ -840,5 +811,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 18:06 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-06 18:05 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-06 18:01 board-write by operator: changed T5 autonomy-executors: depends_on; changed T1 arbiter-rulings-off-board: depends_on; removed T4 autonomy-core
-- 12-06 17:16 board-write by operator: changed T7 ts-gatecli: depends_on; removed T2 python-real-pytest; removed T8 area-usage-other-hubs; removed T9 gate-cost-post-landing-measure
 
