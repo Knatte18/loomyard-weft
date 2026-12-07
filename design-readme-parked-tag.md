@@ -1,6 +1,6 @@
 # The board README leads a parked entry's title with a parked tag
 
-`readme-parked-tag` · Task · enhancement, board · running · Friction-Reflect
+`readme-parked-tag` · Task · enhancement, board · done
 
 ## What was seen (2026-12-07)
 
