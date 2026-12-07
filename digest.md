@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T12:48:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T12:48:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-draft-release-orch
+
+- 12-07 12:48 landing by ly:DOBBY: autonomy-draft-release-orch: landed as 2fa83ff7ad63
+- 12-07 12:25 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 12:09 run-start by ly:DOBBY: started the run's first pass
+- 12-07 11:23 board-write by ly:orch: changed T7 autonomy-draft-release-orch: released, status draft → none
+- 12-07 11:23 board-write by ly:orch: created T7 autonomy-draft-release-orch (task)
 
 ## counter-kind-registry
 
@@ -81,13 +89,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 11:27 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: body, title
 - 12-07 11:27 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: released, status draft → none
 - 12-07 11:27 board-write by ly:orch: created T11 trial-profile-sonnet-driver (task)
-
-## autonomy-draft-release-orch
-
-- 12-07 12:25 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 12:09 run-start by ly:DOBBY: started the run's first pass
-- 12-07 11:23 board-write by ly:orch: changed T7 autonomy-draft-release-orch: released, status draft → none
-- 12-07 11:23 board-write by ly:orch: created T7 autonomy-draft-release-orch (task)
 
 ## T4 dead-code-after-answerer
 
