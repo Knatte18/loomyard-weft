@@ -1,17 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T10:31:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T10:31:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## autonomy-answerer
-
-- 12-07 10:31 run-start by ly:DOBBY: started the run's first pass
-- 12-06 16:49 board-write by ly:orch: merged E2 autonomy-orch-prompt into autonomy-answerer
-- 12-06 16:49 board-write by ly:orch: changed T6 autonomy-answerer: body, labels, profile light → solid, record_body_sha256, title; replaced the decision record of T6 autonomy-answerer
-- 12-06 15:35 board-write by ly:orch: changed T6 autonomy-answerer: released, status draft → none
 
 ## autonomy-executors
 
+- 12-07 10:31 landing by ly:DOBBY: autonomy-executors: landed as ceefcc4c0279
 - 12-07 10:31 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 10:26 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-07 10:26 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
@@ -34,6 +28,13 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: depends_on
 - 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: body
 - 12-06 15:35 board-write by ly:orch: changed T5 autonomy-executors: released, status draft → none
+
+## autonomy-answerer
+
+- 12-07 10:31 run-start by ly:DOBBY: started the run's first pass
+- 12-06 16:49 board-write by ly:orch: merged E2 autonomy-orch-prompt into autonomy-answerer
+- 12-06 16:49 board-write by ly:orch: changed T6 autonomy-answerer: body, labels, profile light → solid, record_body_sha256, title; replaced the decision record of T6 autonomy-answerer
+- 12-06 15:35 board-write by ly:orch: changed T6 autonomy-answerer: released, status draft → none
 
 ## loomcli-tier1-sp-followup-4f9a06
 
