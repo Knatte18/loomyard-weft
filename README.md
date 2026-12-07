@@ -36,7 +36,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Farm pair warns when a Python hub prime has no venv to read the toolchain from** | [`farm-pair-venv-warning`](design-farm-pair-venv-warning.md) | darn · light | T4 |  |  | 23m<br>20m | gate, farm |
+| T12 | **Farm pair warns when a Python hub prime has no venv to read the toolchain from** | [`farm-pair-venv-warning`](design-farm-pair-venv-warning.md) | darn · light | T4 |  |  | 23m<br>21m | gate, farm |
 
 ## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (3)
 
@@ -58,7 +58,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **The quiet run notice still starts a piecer before the dobby nudge** | [`quiet-notice-before-nudge`](design-quiet-notice-before-nudge.md) | T7 |  | 3m<br>3m |  |
+| E1 |  | **The quiet run notice still starts a piecer before the dobby nudge** | [`quiet-notice-before-nudge`](design-quiet-notice-before-nudge.md) | T7 |  | 4m<br>4m |  |
 
 ## [P4 TypeScript support in lym through the language table](project-typescript.md) (5)
 
@@ -68,7 +68,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Make node-dist's bin/npm and bin/npx run on the farm** | [`import-closure-n-followup-2745ef`](design-import-closure-n-followup-2745ef.md) | darn · light | landing · Finalize | neve | `B [2]` | 37m<br>37m | farm |
+| T5 | **Make node-dist's bin/npm and bin/npx run on the farm** | [`import-closure-n-followup-2745ef`](design-import-closure-n-followup-2745ef.md) | darn · light | landing · Finalize | neve | `B [2]` | 38m<br>38m | farm |
 | T14 | **Language-neutral card seeds, the typescript-test-files scope kind and the typescript row** | [`typescript-scope-row`](design-typescript-scope-row.md)<br>[Sketch](decision-typescript-scope-row.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 4h<br>4h | gate, parsers |
 
 ### Layer A (1)
@@ -97,7 +97,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **What lym under Landlock may reach outside its area is a configured list, extended per hub**<br>• Area panes print bashrc permission denied; give area shells their own rc | [`area-shell-bashrc`](design-area-shell-bashrc.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 7h<br>32m | reed, process |
+| T2 | **What lym under Landlock may reach outside its area is a configured list, extended per hub**<br>• Area panes print bashrc permission denied; give area shells their own rc | [`area-shell-bashrc`](design-area-shell-bashrc.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 7h<br>32m | reed, process |
 
 ### Research (1)
 
