@@ -1,46 +1,65 @@
-# Leave a session's own gate-call waits out of its run deadline
+# Leave a session's waits on its own gate calls out of its time limit
 
-A session whose work is long `gate test` runs spent its time limit blocked in its own capped gate calls.
-An agent can only poll such a call in the foreground, so a session with several runs of about 25 minutes was stopped as timed out while it did what it was told,
-and its row halted with a way forward that started the row over in a fresh session.
+A session whose work is long `lym gate test` runs spent most of its time polling them in the foreground,
+and that wait counted against the session's run deadline like agent work.
+A session behaving as instructed could so time out and halt its row, whose way forward starts the row over.
+The run deadline now leaves out the time a session spends waiting on its own capped gate calls,
+as it already leaves out machine sleeps, pauses and usage-limit waits.
 
-The shuttle run deadline already moves out by detected machine sleeps, pause coverage and usage-limit waits.
-It now also moves out by the spans in which the run's own strand had a detached gate call going.
+Closes #417
 
 ## What changes
 
-- `internal/gatecli`: a detached run's `request.json` now records `strand`, the full name of the strand whose call started the run.
-  `CallWaitsIn(anchorPath)` returns a reader of one strand's call spans in the worktree's detach directory.
-  A call runs from its request's write to its exit's write; a call with no exit yet runs until the earlier of now and its lease's deadline,
-  so a call its caller stopped polling stops counting once the lease lapses.
-  A run that ended before the window is skipped on a stat of its exit file, before its request is read.
-- `internal/shuttleengine`: `Runner.SetGateWaits` takes such a reader.
-  `observePause` adds the spans it reports for the run's strand, from the run's creation to now, to the union of excluded intervals that moves `deadline`.
-  A runner never told one excludes nothing, as before.
-- `internal/loomcli` and `internal/webstercli`: the hub runners of loom and Webster are wired with the reader for their worktree.
-- Package docs of `gatecli` and `shuttleengine` state the new exclusion.
+- **Recording waits (`internal/gatecli`).**
+  Each capped `lym gate test` call that starts or joins a detached run writes a record,
+  in a `waits/` subdirectory of that run's directory:
+  its strand, its start, its deadline (the call's own deadline plus the grace) and, once it returns, its end.
+  `CallWaitsIn(anchorPath)` reads back one strand's waits overlapping a window, sorted by start.
+  A wait with no recorded end runs until the earlier of the window's end and the call's deadline,
+  so a call killed before it wrote its end is still bounded.
+- **Excluding them (`internal/shuttleengine`).**
+  `Runner.SetGateWaits` hands a runner that reader.
+  `Run.observePause` adds the run's strand's gate-wait spans to the union of excluded time it moves the deadline by,
+  so overlapping sleeps, pauses and gate waits count once.
+  A runner never told reads no gate waits, as before.
+- **Wiring.**
+  `CallWaitsIn` for the worktree's anchor is wired into the loom runner (`internal/loomcli`),
+  webster's hub runner (`internal/webstercli`) and the card fixer's runner (`internal/gatecli/cardfixer.go`).
+  Wiring tests pin each with `Runner.HasGateWaits`.
+- **Gate fixer timeout (`internal/gatefixer`).**
+  `Await`'s timeout already left out the fixer run's usage-limit waits.
+  A new optional `WaitReader` capability of the `Starter` also leaves out the fixer's waits on its own gate calls,
+  so a fixer running long gate calls is not declared dead as timed out.
+  `*shuttleengine.Runner` implements it through `WaitedWithin`.
 
 ## Design decisions
 
-- The exclusion keys on lym's own record of a running call, the detach run directory, rather than on a provider transcript's pending tool call.
-  It is engine-neutral, and the lease bounds a call whose caller went away.
-- Spans are matched by the strand that started the run.
-  Bound: a call that joins a run another strand started adds no span; that run counts for its starting strand alone.
-  A request an older front wrote carries no strand and matches none.
-- `internal/shuttleengine/run.go`, `wait.go` and `internal/loomcli/wiring.go` are on the file-length ratchet, so they keep their line counts:
-  the setter and reader live in a new `shuttleengine/gatewaits.go`, the loom wiring in a new `loomcli/gatewaits.go`,
-  and the `Runner` type comment, which wrapped at a fixed column, is one line now.
-- Only the loom and hub Webster runners are wired, since their sessions are the ones that make long gate calls in a task worktree.
-  Other runners, such as the standalone Webster runner, keep counting the wait.
+- **Each caller counts for its own strand.**
+  A call that joins another strand's run records its own wait, and another strand's call never extends the starter's span.
+  A session is relieved only for the time it was itself blocked on a gate call.
+- **Exclude, don't extend.**
+  The wait is subtracted from the deadline through the same excluded-time union as pauses,
+  rather than raising the limit while a call is in progress,
+  so a session whose gate call ends resumes its deadline where it left off.
+- **Failed writes are logged, not fatal.**
+  A failed first write leaves the wait counted against the limit, as before this change;
+  a failed end write leaves it excluded up to the call's deadline.
 
-## Tests
+## Check by hand
 
-- `TestRun_Wait_DeadlineExcludesSleptAndPausedTime` gains a row in which a three-hour gate call of the run's own strand is excluded, so a one-hour run times out one counted hour later.
-  The row does not build on the parent, which has no `SetGateWaits`.
-- `TestCallWaitsIn` covers the reader: an ended call, a running call cut at the window, a lapsed lease, a run with neither lease nor exit,
-  another strand's call, calls outside the window, an empty strand and the start order of the result.
+- A `lym gate test --wait` call runs its tiers in its own process and records no wait,
+  so its time still counts against the session limit.
+  Confirm that bound is acceptable, since agent strands are capped without `--wait`.
+- This change adds no cleanup of the wait records under a run directory's `waits/` subdirectory.
+  Confirm that whatever removes detached run directories removes them too,
+  and that nothing that globs a run directory trips over the new subdirectory.
+- No live run with a gate call longer than the session limit was made.
+  A session whose gate calls together exceed its timeout should now finish rather than halt as timed out.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** shuttle
+**Blast radius:** sessions
+
+A mistake reaches the run deadline of every loom, webster and card-fixer session and the gate fixer's timeout verdict,
+and each capped gate call now writes into its detached run directory.
