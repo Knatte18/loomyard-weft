@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:57:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:57:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 nudge-reply-read-by-lym
+
+- 12-07 15:57 board-write by ly:orch: changed T7 nudge-reply-read-by-lym: handle E3 → T7, kind note → task, status none → draft
+- 12-07 11:25 board-write by ly:orch: created E3 nudge-reply-read-by-lym (note)
 
 ## T5 import-closure-n-followup-2745ef
 
@@ -362,10 +367,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 09:59 board-write by ly:orch: changed T1 python-rename-tool-runnable: profile none → light
 - 12-07 09:59 board-write by ly:orch: changed T1 python-rename-tool-runnable: handle B1 → T1, kind note → task, status none → draft
 - 12-07 09:59 board-write by ly:orch: changed B1 python-rename-tool-runnable: project none → python
-
-## E3 nudge-reply-read-by-lym
-
-- 12-07 11:25 board-write by ly:orch: created E3 nudge-reply-read-by-lym (note)
 
 ## paused-run-commits-unpushed
 
