@@ -1,0 +1,2112 @@
+diff --git a/docs/area-contract.md b/docs/area-contract.md
+index ca3ada610..1461ca5bb 100644
+--- a/docs/area-contract.md
++++ b/docs/area-contract.md
+@@ -25,12 +25,12 @@ The contract puts each path in one list, by the widest thing it allows:
+ 
+ - **read** — read files and list folders, nothing more.
+   The system's `/proc`, `/sys`, `/dev` and `/run`, the user's git configuration,
+-  the user's `~/.ssh/known_hosts`, so ssh can check an origin's host key,
++  the user's `~/.ssh/config`, `~/.ssh/known_hosts` and public keys, so ssh can check an origin's host key,
+   and the few lym records outside the hub the area needs.
+   No grant covers a private ssh key.
+ - **execute** — read and run programs, never change them.
+ - **write** — change files.
+-  The hub folder, the area's own temp folder and Go caches, and the terminals a session draws in.
++  The hub folder, the area's own temp folder and Go caches, and the terminals a session draws in, `/dev/tty` among them.
+   Also lym's machine-wide Claude account folder, `claude-accounts` in lym's per-user state folder,
+   where every agent session's launch reserves its account.
+ - **sockets** — make its own socket in one folder, where other hubs reach this hub's messages.
+@@ -42,17 +42,65 @@ The Claude account folder is the one exception:
+ lym outside the area reads its records to pick an account, and runs nothing from them.
+ Nothing grants the user's own Claude folders, `~/.claude` and `~/.claude-account<n>`:
+ an agent session inside logs in and keeps its settings in the area's own Claude folders, under the hub.
+-A terminal pane's shell inside starts with no startup file: bash with `--norc`, zsh with `--no-rcs`, fish with `--no-config`.
++A terminal pane's shell inside reads none of the host's startup files.
++bash starts from an rc file of the area's own with `--rcfile`, zsh with `--no-rcs`, fish with `--no-config`.
+ Those files live in the home folder, which no grant covers, and one may export a token the area keeps out.
+ tmux starts that line through the configured shell with `-c`, which bash reads no startup file for unless `BASH_ENV` names one;
+ zsh still reads `~/.zshenv` and fish its `config.fish` there.
++The area's rc file sets a prompt that opens with `(area)`, keeps the shell's history in the hub's area folder,
++and sets the area's `PATH`.
+ 
+-The grants of the known hosts file, the Claude account folder and the ssh agent's socket below are derived, as the hub folder's are;
+-none comes from the area file.
++lym derives the grants of the hub folder, the Claude account folder and the ssh agent's socket from its own layout.
++Every other grant outside the hub comes from the area's grant list, below, or from the area file.
+ 
+ The hub's owner adds paths beyond these through the area file's `read`, `write`, `exec` and `connect` rows,
+ and the contract lists them with the rest.
+ 
++### The grant list
++
++What the area reaches outside the hub beyond lym's own layout is a list:
++`area.grants`, in the hub-wide config file `area.yaml`.
++lym's template holds the default list, which every hub gets.
++Each grant has a name, and a hub's own `area.yaml` adds a grant under a new name, or replaces a default under its name;
++every grant it does not name stays as the template has it, so a hub never restates the defaults.
++The area takes the list at its next start, from a shell outside it.
++
++A grant has a `kind`:
++
++- `path` gives its `access`, some of `read`, `write`, `exec`, `ioctl` and `connect`, on its `path`.
++  The path is absolute, or opens with `~` for the home folder, `{area}` for the hub's area folder,
++  `{lym_config}` for lym's per-user config folder, or `{creel_root}` for the folder of every hub's message socket.
++  A `*` in its last element matches files, and a path that does not exist on the machine gets no rule.
++- `shell_rc` starts an area shell from the area's own rc file, with its `prompt` and its `history` file.
++- `machine_id` has the start write this machine's id on the host, so lym inside only reads the machine record.
++- `path_from_exec` builds the area's `PATH` from the host's folders that lie within an execute grant or hold one.
++  A lookup in a folder that only holds one may find a program the area cannot run beside the one it may.
++  When no folder is left, `PATH` is `/dev/null`, so a lookup finds nothing.
++- `env_keep` keeps the `LYM_` variables it `names` from the shell that starts the area; the area keeps no other.
++
++The defaults grant `/dev/tty`, so a passphrase prompt works, the user's git configuration,
++`~/.ssh/config`, `~/.ssh/known_hosts` and `~/.ssh/*.pub`, the machine record and connect on every hub's message socket,
++so an orchestrator posts mail to every hub that trusts it.
++They also start the area shell from the area's rc file, have the start write the machine id, build `PATH`,
++and keep `LYM_LOG_LEVEL` and `LYM_TRACE`.
++Any other `LYM_` variable, `LYM_REED_TMUX_CONF` among them, reaches the area only through an `env_keep` grant the hub adds.
++
++A hub adds a grant with an entry like this one in its `area.yaml`:
++
++```yaml
++grants:
++  nscd:
++    kind: path
++    path: /var/run/nscd/socket
++    access: [connect]
++```
++
++A path grant covers what its path resolves to, every symbolic link followed.
++A write grant passes the same check as an area file's write row;
++one on `/dev/tty`, `/dev/ptmx`, `/dev/null` or a terminal under `/dev/pts` is no write on a host input.
++Agents inside the area write the hub's config, so a grant they add takes effect at the operator's next start;
++`lym area show` lists every grant with the source `config` before that start.
++
+ ### Per session
+ 
+ An agent working on one task gets a narrower domain, nested below the hub's.
+diff --git a/docs/overview.md b/docs/overview.md
+index b67425353..daf30f89e 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -422,7 +422,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/hibernateconfig/     the hub-wide `hibernate.yaml` config: whether the wake from a `lym hibernate request` lifts the hub pause that request added
+ ├── internal/reportconfig/        the hub-wide `report.yaml` config: the run count a cell of `lym report cost` needs before it shows figures, and the days the hub's event record keeps a line
+ ├── internal/hubregistry/         the machine record of hubs and the area registry in the hub directory under the per-user state directory, which map a hub's shortname to its path, creel socket and repository, over `internal/state`, the Bolt shortname record and `internal/areaengine`
+-├── internal/areaengine/          a hub's closed area: its hub key, area file and scope names, the hub-wide `area.yaml` config with its switch `area.enabled`, the inside test over `/proc`, the Landlock ruleset and the restriction sequence, a task session's own ruleset nested below it, and the supervisor, its launcher and its client
++├── internal/areaengine/          a hub's closed area: its hub key, area file and scope names, the hub-wide `area.yaml` config with its switch `area.enabled` and its grant list `area.grants`, the inside test over `/proc`, the Landlock ruleset and the restriction sequence, a task session's own ruleset nested below it, and the supervisor, its launcher and its client
+ ├── internal/areacli/             the `lym area` commands (`init`, `show`, `start`, `stop` and the hidden `supervise`, `exec`, `boot-session`, `attach-client`, `git-credential` and `session`), their hub wiring, the area attach and the refusals over an area hub from outside
+ ├── internal/creelconfig/         the hub-wide `creel.yaml` config: the shortnames of the hubs whose orch this hub obeys
+ ├── internal/creelcli/            the `lym creel` commands (`post`, `inject`, `interrupt`, `forward`, `read`, `inbox`, `log`, `hold`, `release`, `hubs` and the hidden `daemon`, `hook-read` and `hook-wait`), their hub wiring, the delivery adapter over reed and shuttle, and the Go client with its reply probe
+@@ -1096,13 +1096,16 @@ User-facing modules each get one `lym <module>` namespace:
+   Off, the hub runs with no area, whether or not it has an area file;
+   with one, every verb that tells reed its geometry logs a warning naming the file and `lym config area --set enabled=true`.
+   The area file's keys `read`, `write`, `exec` and `connect` list the paths the area is granted beyond the ones lym derives.
+-  Outside the hub lym derives write on its machine-wide Claude account directory, read on `~/.ssh/known_hosts`
++  Outside the hub lym derives write on its machine-wide Claude account directory
+   and connect on the ssh agent's socket `SSH_AUTH_SOCK` names when the area starts, which the area's environment carries,
+-  so a session reserves its account and git pushes to an ssh origin;
++  so a session reserves its account and git pushes to an ssh origin.
++  What else the area reaches outside the hub beyond lym's own layout comes from the grant list `area.grants`
++  in the hub-wide `area.yaml`: lym's template holds the defaults, and a hub adds grants by name;
+   a session inside logs in to Claude through the area's own config directories, under the hub.
+   A launch there marks Claude's first-run setup done in its directory and judges the account's login by that directory;
+   with none it refuses, naming `lym claude login` in a shell of the area that `lym reed attach` opens,
+-  and a pane's shell inside starts with its flag that skips the startup file, since the home folder that holds them is not granted;
++  and a pane's bash inside starts from the area's own rc file with `--rcfile`,
++  while zsh and fish start with their flag that skips the startup file, since the home folder that holds them is not granted;
+   the area contract names what zsh and fish still read.
+   [area-contract.md](area-contract.md) walks through an area hub's first boot.
+   `tmux` names the tmux binary, `shortname` and `repository` name the hub,
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 254ecfdf5..70444493a 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -321,7 +321,7 @@ and leaves the rest of the report as it was.
+ - [area-access-probes-2026-12.md](platform/area-access-probes-2026-12.md) — whether Landlock's TCP port rule, a filter refusing UDP and raw sockets and one logging CONNECT proxy make the area's only network exit, and whether a session narrows itself to its own worktree inside the hub's domain, tried in [standalone probes](platform/area-access-probes/) on Neve.
+   Outcome: open; question 5 is acted on, as `lym area session` nests a task session's domain below the area's, and question 4 is acted on, as a background before-tool hook logs each Claude web search and fetch in the hub's web log, while the network exit is not built and Multipath TCP passing the port rule is unaddressed.
+ - [area-outside-needs-survey.md](area-outside-needs-survey.md) — every denial and every need outside the area that a hub's life meets inside a closed area, from two walks under `strace` on Neve, with a choice for each and the design questions, built by [its walk test](../../internal/areacli/survey_linux_test.go) and [its table builder](platform/area-outside-needs-survey/tables/main.go).
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: open; questions 1, 2, 3, 5 and 6 are acted on, as entries of the area's grant list `area.grants`: the area shell's own rc file, `/dev/tty`, the machine id written by `lym area start`, `~/.ssh/config` and the public keys, and a PATH built from the execute rows with LYM_ variables kept by name; question 4, Claude Code's state home, waits on its own task, and questions 7 to 9 are not acted on here.
+ 
+ ## quarry — code search
+ 
+diff --git a/docs/research/area-outside-needs-survey.md b/docs/research/area-outside-needs-survey.md
+index 1912c957d..7d86f17f8 100644
+--- a/docs/research/area-outside-needs-survey.md
++++ b/docs/research/area-outside-needs-survey.md
+@@ -6,7 +6,10 @@ commit: 83b144d63
+ by: area-outside-needs-survey, darn writer on claude-fable-5-2
+ status: open
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  open; questions 1, 2, 3, 5 and 6 are acted on, as entries of the area's grant list `area.grants`:
++  the area shell's own rc file, `/dev/tty`, the machine id written by `lym area start`,
++  `~/.ssh/config` and the public keys, and a PATH built from the execute rows with LYM_ variables kept by name;
++  question 4, Claude Code's state home, waits on its own task, and questions 7 to 9 are not acted on here.
+ ```
+ 
+ The trial of the closed area on the sandbox hub stopped at its first step:
+diff --git a/internal/areacli/area_test.go b/internal/areacli/area_test.go
+index b2636e67b..5955055aa 100644
+--- a/internal/areacli/area_test.go
++++ b/internal/areacli/area_test.go
+@@ -53,7 +53,8 @@ const gitIdentity = "[user]\n\tname = Test\n\temail = test@test.com\n"
+ 
+ // secretNames are host variables no process of an area may carry as the flow sets them.
+ // The flow's SSH_AUTH_SOCK names no socket, so the area takes no agent from it.
+-var secretNames = []string{"GH_TOKEN", "GITHUB_TOKEN", "DBUS_SESSION_BUS_ADDRESS", "XDG_RUNTIME_DIR", "SSH_AUTH_SOCK", "ANTHROPIC_API_KEY"}
++// LYM_UNLISTED is a LYM_ variable no grant keeps.
++var secretNames = []string{"GH_TOKEN", "GITHUB_TOKEN", "DBUS_SESSION_BUS_ADDRESS", "XDG_RUNTIME_DIR", "SSH_AUTH_SOCK", "ANTHROPIC_API_KEY", "LYM_UNLISTED"}
+ 
+ // areaRig is a hub with an area, a second hub outside every area, and what a test needs to look into both.
+ type areaRig struct {
+@@ -204,6 +205,11 @@ func (r *areaRig) wantProbe(t *testing.T, want string, args ...string) {
+ 	}
+ }
+ 
++// isUnder reports whether path is dir or lies below it.
++func isUnder(path, dir string) bool {
++	return path == dir || strings.HasPrefix(path, strings.TrimSuffix(dir, "/")+"/")
++}
++
+ // supervisorPID is the pid the area's supervisor recorded.
+ func (r *areaRig) supervisorPID(t *testing.T) int {
+ 	t.Helper()
+@@ -574,6 +580,14 @@ func TestArea(t *testing.T) {
+ 	file.Write = []string{rig.hub.CodeBare, rig.hub.RecordsBare}
+ 	rig.writeAreaFile(t, file)
+ 	rig.enableArea(t)
++	// A grant of the hub's own, beside the defaults, and the user's ssh files the defaults name.
++	granted, ungranted := filepath.Join(base, "granted"), filepath.Join(base, "ungranted")
++	writeFile(t, granted, "granted\n")
++	writeFile(t, ungranted, "ungranted\n")
++	rig.addHubGrant(t, "rig-granted", map[string]any{"kind": areaengine.GrantKindPath, "path": granted, "access": []string{"read"}})
++	sshConfig, publicKey := filepath.Join(rig.home, ".ssh", "config"), filepath.Join(rig.home, ".ssh", "id_rig.pub")
++	writeFile(t, sshConfig, "Host origin\n")
++	writeFile(t, publicKey, "ssh-ed25519 public\n")
+ 	t.Cleanup(func() {
+ 		rig.run(t, prime, "area", "stop")
+ 		rig.other.run(t, otherPrime, "reed", "down")
+@@ -585,7 +599,7 @@ func TestArea(t *testing.T) {
+ 	t.Run("StartBootsAServerInsideTheDomain", func(t *testing.T) {
+ 		withSecrets := *rig.areaHub
+ 		withSecrets.env = slices.Clone(rig.env)
+-		for _, name := range []string{"GH_TOKEN", "GITHUB_TOKEN", "SSH_AUTH_SOCK", "ANTHROPIC_API_KEY"} {
++		for _, name := range []string{"GH_TOKEN", "GITHUB_TOKEN", "SSH_AUTH_SOCK", "ANTHROPIC_API_KEY", "LYM_UNLISTED"} {
+ 			withSecrets.env = append(withSecrets.env, name+"=secret")
+ 		}
+ 		// The start holds a descriptor open for write on a file outside the area's grants, one an exec does not close.
+@@ -602,6 +616,11 @@ func TestArea(t *testing.T) {
+ 		start.Env = append(os.Environ(), withSecrets.env...)
+ 		// The descriptor lands above the one a start hands its supervisor.
+ 		start.ExtraFiles = []*os.File{nil, nil, carriedFile}
++		// The record holds no id yet, so the one a later step reads is the start's own write.
++		record, err := os.ReadFile(filepath.Join(rig.configDir, "lym", "machine.json"))
++		if (err != nil && !os.IsNotExist(err)) || strings.Contains(string(record), `"id"`) {
++			t.Fatalf("the machine record before the start is %s, %v; want it to hold no id", record, err)
++		}
+ 		if output, err := start.CombinedOutput(); err != nil {
+ 			t.Fatalf("lym area start: %v: %s", err, output)
+ 		}
+@@ -702,6 +721,60 @@ func TestArea(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("APaneStartsFromTheAreasShellAndTakesTheGrantList", func(t *testing.T) {
++		primeSession := ""
++		for _, line := range strings.Split(rig.tmuxRun(t, "list-sessions", "-F", "#{@lym_prime_session} #{session_name}"), "\n") {
++			if mark, name, _ := strings.Cut(line, " "); mark == "1" {
++				primeSession = name
++			}
++		}
++		if primeSession == "" {
++			t.Fatal("the area's server holds no prime session")
++		}
++		// A new window takes the session's own shell line, as every pane an operator opens does.
++		shellPane := rig.tmuxRun(t, "new-window", "-d", "-P", "-F", "#{pane_id}", "-t", "="+primeSession+":")
++		said := filepath.Join(hub, "probe", "shell-said")
++		rig.tmuxRun(t, "send-keys", "-t", shellPane, `echo "$HISTFILE|$PS1" > '`+said+`'`, "Enter")
++		var answer []byte
++		eventually(t, "the area shell's answer", func() bool {
++			var err error
++			answer, err = os.ReadFile(said)
++			return err == nil && strings.HasSuffix(string(answer), "\n")
++		})
++		wantHistory := filepath.Join(areaengine.HubAreaDir(hub), "shell", "history")
++		if got := strings.TrimSpace(string(answer)); !strings.HasPrefix(got, wantHistory+"|(area) ") {
++			t.Errorf("the area shell answered %q; want its history under the hub's area directory and the area's prompt", got)
++		}
++		if screen := rig.tmuxRun(t, "capture-pane", "-p", "-t", shellPane); strings.Contains(screen, "Permission denied") {
++			t.Errorf("the area shell's pane shows a denial:\n%s", screen)
++		}
++		rig.tmuxRun(t, "kill-pane", "-t", shellPane)
++
++		for _, path := range []string{granted, sshConfig, publicKey} {
++			if output, code := rig.pane(t, "cat '"+path+"'"); code != 0 {
++				t.Errorf("the pane reads %s as %d, %s; want the file", path, code, output)
++			}
++		}
++		if output, code := rig.pane(t, "cat '"+ungranted+"'"); code == 0 || !strings.Contains(output, "Permission denied") {
++			t.Errorf("the pane reads %s as %d, %s; want it denied", ungranted, code, output)
++		}
++		if output, code := rig.pane(t, "printf '' > /dev/tty"); code != 0 {
++			t.Errorf("the pane writes its terminal /dev/tty as %d, %s; want it written", code, output)
++		}
++		if record, err := os.ReadFile(filepath.Join(rig.configDir, "lym", "machine.json")); err != nil || !strings.Contains(string(record), `"id"`) {
++			t.Errorf("the machine record after the start is %s, %v; want it to hold the machine id", record, err)
++		}
++		execRows := rig.areaFile(t).Exec
++		// This reads the server's own environment.
++		// A pane takes the PATH of the tmux client that opens it, which here is the test's.
++		path := strings.TrimPrefix(rig.tmuxRun(t, "show-environment", "-g", "PATH"), "PATH=")
++		for _, dir := range filepath.SplitList(path) {
++			if !slices.ContainsFunc(execRows, func(row string) bool { return isUnder(dir, row) || isUnder(row, dir) }) {
++				t.Errorf("the pane's PATH %s holds %s, which no execute row of %v covers or holds", path, dir, execRows)
++			}
++		}
++	})
++
+ 	t.Run("APaneReachesOnlyTheGrantedSockets", func(t *testing.T) {
+ 		bus := filepath.Join(os.Getenv("XDG_RUNTIME_DIR"), "bus")
+ 		link := filepath.Join(hub, "probe", "bus")
+diff --git a/internal/areacli/cli_test.go b/internal/areacli/cli_test.go
+index 0a5c59aed..39b862370 100644
+--- a/internal/areacli/cli_test.go
++++ b/internal/areacli/cli_test.go
+@@ -12,6 +12,8 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"gopkg.in/yaml.v3"
++
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/areacli"
+ 	"github.com/Knatte18/loomyard/internal/areaengine"
+@@ -83,6 +85,32 @@ func (h *areaHub) enableArea(t *testing.T) {
+ 	}
+ }
+ 
++// addHubGrant adds grant under name to the grants of the hub's own area config, keeping what the file holds.
++// The area takes it at its next start.
++func (h *areaHub) addHubGrant(t *testing.T, name string, grant map[string]any) {
++	t.Helper()
++	path := configengine.ConfigFile(fabriclayout.BoltDir(h.hub.Path), areaengine.ConfigModule)
++	doc := map[string]any{}
++	if data, err := os.ReadFile(path); err == nil {
++		if err := yaml.Unmarshal(data, &doc); err != nil {
++			t.Fatal(err)
++		}
++	} else if !os.IsNotExist(err) {
++		t.Fatal(err)
++	}
++	grants, _ := doc[areaengine.GrantsKey].(map[string]any)
++	if grants == nil {
++		grants = map[string]any{}
++	}
++	grants[name] = grant
++	doc[areaengine.GrantsKey] = grants
++	data, err := yaml.Marshal(doc)
++	if err != nil {
++		t.Fatal(err)
++	}
++	writeFile(t, path, string(data))
++}
++
+ // run runs the built lym with args in dir under the user's environment.
+ func (h *areaHub) run(t *testing.T, dir string, args ...string) (string, int) {
+ 	t.Helper()
+@@ -222,6 +250,9 @@ func TestAreaCLI(t *testing.T) {
+ 			"is an area hub", "sets "+configengine.KeyName(areaengine.ConfigModule, areaengine.EnabledKey)+" alone")
+ 		bolt := fabriclayout.BoltDir(h.hub.Path)
+ 		headBefore := gitkit.Git(t, bolt, "rev-parse", "HEAD")
++		// The file holds the hub's own settings alone, so what the write adds to it shows.
++		writeFile(t, configengine.ConfigFile(bolt, areaengine.ConfigModule), areaengine.EnabledKey+": true\n")
++		h.addHubGrant(t, "hub-own", map[string]any{"kind": areaengine.GrantKindPath, "path": outside, "access": []string{"read"}})
+ 		h.mustRun(t, prime, "config", areaengine.ConfigModule, "--set", areaengine.EnabledKey+"=false")
+ 		if headAfter := gitkit.Git(t, bolt, "rev-parse", "HEAD"); headAfter != headBefore {
+ 			t.Errorf("the Bolt checkout's HEAD = %s after the host-shell set; want %s, since the host runs no git", headAfter, headBefore)
+@@ -230,6 +261,9 @@ func TestAreaCLI(t *testing.T) {
+ 		if err != nil || !strings.Contains(string(switchFile), areaengine.EnabledKey+": false") {
+ 			t.Errorf("the switch file holds %q, %v; want %s: false", switchFile, err, areaengine.EnabledKey)
+ 		}
++		if got := string(switchFile); !strings.Contains(got, "hub-own") || strings.Contains(got, "dev-tty") {
++			t.Errorf("the switch file holds %q; want the hub's grant hub-own and no grant of the template", got)
++		}
+ 		h.refuses(t, []string{"area", "start"}, "is an area hub", "--set "+areaengine.EnabledKey+"=true")
+ 		h.enableArea(t)
+ 	})
+diff --git a/internal/areacli/configarea.go b/internal/areacli/configarea.go
+index 6ee6b4cd7..cc83c550e 100644
+--- a/internal/areacli/configarea.go
++++ b/internal/areacli/configarea.go
+@@ -87,15 +87,16 @@ func switchValue(hubPath string, setPairs []string, otherFlags bool) (string, er
+ }
+ 
+ // writeSwitch sets the area switch in the file at path, under the hub at hubPath, to value.
+-// It keeps every other line of the file, and starts from the template for a file that is absent.
++// It keeps every other line of the file and adds none of the template's other keys,
++// so the hub's file keeps only what the hub tuned, and the grants of a later template reach it.
+ // It follows no symbolic link on the way, since agents write the hub.
+ func writeSwitch(hubPath, path, value string) error {
+ 	existing, err := readSwitchFile(hubPath, path)
+ 	if err != nil {
+ 		return err
+ 	}
+-	set, err := yamlengine.SetValues([]byte(areaengine.ConfigTemplate()), existing,
+-		[]yamlengine.KV{{Key: areaengine.EnabledKey, Value: value}}, nil, nil)
++	set, err := yamlengine.SetSparse([]byte(areaengine.ConfigTemplate()), existing,
++		[]yamlengine.KV{{Key: areaengine.EnabledKey, Value: value}}, areaengine.ConfigPerNameMaps(), nil)
+ 	if err != nil {
+ 		return fmt.Errorf("area: set %s in %s: %w; way forward: fix or remove the file from a host shell",
+ 			configengine.KeyName(areaengine.ConfigModule, areaengine.EnabledKey), path, err)
+diff --git a/internal/areacli/doc.go b/internal/areacli/doc.go
+index 41d3146a6..cc4be755a 100644
+--- a/internal/areacli/doc.go
++++ b/internal/areacli/doc.go
+@@ -24,9 +24,13 @@
+ // It starts nothing.
+ //
+ // start checks the area file and the kernel, and asks a live supervisor to boot.
++// It reads the hub's area config, whose grant list it resolves on the machine, with no symbolic link followed.
++// With a machine id grant it first writes this machine's id into the machine record on the host.
++// lym inside the area then only reads the record.
+ // With none, it refuses while a scope of the area holds a process or the hub has a process outside the area.
+ // Else it spawns the supervisor in a scope of its own.
+ // It writes only the creel directories and the area's token, Slack and cache directories.
++// With a shell rc grant it writes the area shell's rc file under the hub's area directory, following no link.
+ // It also creates lym's machine-wide Claude account directory when absent.
+ // Besides those it writes only the lock files of the hub records and the area root.
+ // It also writes only the area registry entry and the area state directory.
+@@ -92,6 +96,7 @@
+ // `lym config area` lets the operator turn the area on or off while the hub is stopped.
+ // ConfigAreaFromHost is that verb from a host shell over an area hub.
+ // It rewrites the switch file with no symbolic link followed and runs no git, since agents write the Bolt checkout.
++// It writes only the switch beside what the file holds, so the template's later grants still reach the hub.
+ // It takes a single `--set enabled=true` or `--set enabled=false` and refuses every other form.
+ //
+ // BeamStartFromHost is `lym beam start` from a host shell over a hub whose area is on.
+diff --git a/internal/areacli/geometry.go b/internal/areacli/geometry.go
+index db8793532..147294173 100644
+--- a/internal/areacli/geometry.go
++++ b/internal/areacli/geometry.go
+@@ -19,7 +19,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+-	"github.com/Knatte18/loomyard/internal/machinename"
+ 	"github.com/Knatte18/loomyard/internal/selfexec"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
+@@ -31,14 +30,16 @@ const (
+ 	goModCacheDirName   = "go-mod"
+ )
+ 
+-// Names of the user's own files and directories under the home directory.
+-const (
+-	gitConfigFileName = ".gitconfig"
+-	gitConfigDirPath  = ".config/git"
+-	knownHostsPath    = ".ssh/known_hosts"
+-)
++// globMeta is the one pattern character a path grant's last element may hold.
++const globMeta = "*"
++
++// pseudoTerminalDir holds the pseudo-terminals.
++const pseudoTerminalDir = "/dev/pts"
+ 
+-// userDirsRunByTheDesktop are the directories under the home directory whose content the user's session runs.
++// terminalAndSinkDevices are the device files outside pseudoTerminalDir that name a terminal or a sink.
++var terminalAndSinkDevices = []string{"/dev/tty", "/dev/ptmx", "/dev/null"}
++
++// userDirsRunByTheDesktopare the directories under the home directory whose content the user's session runs.
+ var userDirsRunByTheDesktop = []string{".config/autostart", ".config/systemd", ".local/bin"}
+ 
+ // Names of tmux's socket directory: the variable that places it, its default parent and the prefix before the user's id.
+@@ -68,12 +69,6 @@ type machine struct {
+ 	toolchain    goInstall
+ 	// lymDir is the directory of the lym binary the area executes, links resolved, and empty for none.
+ 	lymDir string
+-	// gitConfigFile, gitConfigDir and machineRecord are each empty when the file or directory does not exist.
+-	gitConfigFile string
+-	gitConfigDir  string
+-	machineRecord string
+-	// knownHosts is the user's ssh known hosts file, empty when it does not exist.
+-	knownHosts string
+ 	// sshAgentSocket is the ssh agent's socket SSH_AUTH_SOCK names, empty when it names no socket.
+ 	sshAgentSocket string
+ }
+@@ -108,17 +103,7 @@ func gatherMachineFor(lymBinary string) (machine, error) {
+ 		}
+ 		m.lymDir = filepath.Dir(resolved)
+ 	}
+-	m.gitConfigFile = ifExists(filepath.Join(home, gitConfigFileName))
+-	m.gitConfigDir = ifExists(filepath.Join(home, filepath.FromSlash(gitConfigDirPath)))
+-	m.knownHosts = ifExists(filepath.Join(home, filepath.FromSlash(knownHostsPath)))
+ 	m.sshAgentSocket = agentSocket()
+-	record, _, ok, err := machinename.FilePath()
+-	if err != nil {
+-		return machine{}, err
+-	}
+-	if ok {
+-		m.machineRecord = ifExists(record)
+-	}
+ 	return m, nil
+ }
+ 
+@@ -202,21 +187,21 @@ func hostTmuxDir() string {
+ 	return filepath.Join(parent, fmt.Sprintf("%s%d", tmuxDirPrefix, os.Getuid()))
+ }
+ 
+-// hostGeometry gathers the geometry of the area of the hub at hubPath, a canonical path, with the area file file.
+-// A git configuration file, git configuration directory, machine record or known hosts file that does not exist is empty.
+-// An ssh agent socket that SSH_AUTH_SOCK does not name is empty too.
++// hostGeometry gathers the geometry of the area of the hub at hubPath, a canonical path.
++// It takes the area file file and the area config cfg.
++// A path grant whose path does not exist gets no rule, and an ssh agent socket that SSH_AUTH_SOCK does not name is empty.
+ // It creates the lym temp root and the machine-wide Claude account directory when absent, and nothing in the hub.
+-func hostGeometry(hubPath string, file areaengine.File) (areaengine.Geometry, error) {
++func hostGeometry(hubPath string, file areaengine.File, cfg areaengine.Config) (areaengine.Geometry, error) {
+ 	m, err := gatherMachine()
+ 	if err != nil {
+ 		return areaengine.Geometry{}, err
+ 	}
+-	return hostGeometryOf(hubPath, file, m)
++	return hostGeometryOf(hubPath, file, cfg, m)
+ }
+ 
+ // hostGeometryOf gathers the geometry of the area of the hub at hubPath, a canonical path, on the machine m.
+ // It creates the lym temp root and the machine-wide Claude account directory when absent, and nothing in the hub.
+-func hostGeometryOf(hubPath string, file areaengine.File, m machine) (areaengine.Geometry, error) {
++func hostGeometryOf(hubPath string, file areaengine.File, cfg areaengine.Config, m machine) (areaengine.Geometry, error) {
+ 	p, err := placesOf(hubPath)
+ 	if err != nil {
+ 		return areaengine.Geometry{}, err
+@@ -251,21 +236,103 @@ func hostGeometryOf(hubPath string, file areaengine.File, m machine) (areaengine
+ 		HubDir:            hubregistry.HubDir(p.userStateDir),
+ 		TokenDir:          p.tokenDir(),
+ 		SlackDir:          filepath.Join(p.stateDir, lymdirs.SlackDirName),
+-		GitConfigFile:     m.gitConfigFile,
+-		GitConfigDir:      m.gitConfigDir,
+-		MachineRecord:     m.machineRecord,
+ 		ClaudeAccountsDir: claudeAccountsDir,
+-		KnownHostsFile:    m.knownHosts,
+ 		SSHAgentSocket:    m.sshAgentSocket,
+ 		Home:              m.home,
+ 	}
+ 	geom.Files = singleFiles(file)
++	if geom.Grants, err = resolvePathGrants(cfg, grantPlaces(hubPath, p, geom)); err != nil {
++		return areaengine.Geometry{}, err
++	}
+ 	if geom.HostInputs, err = hostInputs(geom, file, p, m, hubs); err != nil {
+ 		return areaengine.Geometry{}, err
+ 	}
+ 	return geom, nil
+ }
+ 
++// grantPlaces answers the directories the placeholders of a grant's path stand for.
++// They are those of the area of geom, which is the area of the hub at hubPath with the places p.
++func grantPlaces(hubPath string, p places, geom areaengine.Geometry) areaengine.GrantPlaces {
++	return areaengine.GrantPlaces{
++		Home:      geom.Home,
++		AreaDir:   areaengine.HubAreaDir(hubPath),
++		LymConfig: p.configDir,
++		CreelRoot: geom.CreelRoot,
++	}
++}
++
++// resolvePathGrants resolves the path grants of cfg on this machine, with places for their placeholders.
++// A path whose last element holds a `*` stands for every path it matches.
++// A path that does not exist gets no grant, so a default naming a file this machine lacks grants nothing.
++// A grant carries the path with every symbolic link resolved, which is what its rule covers,
++// so the write check judges a link's target.
++func resolvePathGrants(cfg areaengine.Config, places areaengine.GrantPlaces) ([]areaengine.PathGrant, error) {
++	var resolved []areaengine.PathGrant
++	for _, grant := range areaengine.GrantsOf(cfg.Grants, areaengine.GrantKindPath) {
++		path, err := areaengine.ExpandGrantPath(grant.Path, places)
++		if err != nil {
++			return nil, fmt.Errorf("area: the grant on %s %w", grant.Path, err)
++		}
++		matches := []string{path}
++		if strings.Contains(filepath.Base(path), globMeta) {
++			if matches, err = filepath.Glob(path); err != nil {
++				return nil, fmt.Errorf("area: the grant on %s holds no valid pattern: %w", grant.Path, err)
++			}
++		}
++		for _, match := range matches {
++			target, err := filepath.EvalSymlinks(match)
++			if err != nil {
++				continue
++			}
++			info, err := os.Stat(target)
++			if err != nil {
++				continue
++			}
++			resolved = append(resolved, areaengine.PathGrant{
++				Path:   target,
++				Named:  match,
++				Access: areaengine.GrantAccess(grant.Access),
++				Dir:    info.IsDir(),
++				Device: isTerminalOrSink(target, info.Mode()),
++			})
++		}
++	}
++	return resolved, nil
++}
++
++// isTerminalOrSink reports whether path, of the file mode mode, is a character device that names a terminal or a sink.
++func isTerminalOrSink(path string, mode fs.FileMode) bool {
++	if mode&fs.ModeCharDevice == 0 {
++		return false
++	}
++	return slices.Contains(terminalAndSinkDevices, path) || filepath.Dir(path) == pseudoTerminalDir
++}
++
++// areaPathOf answers the area's PATH from hostPath, the host's PATH, when cfg holds a path_from_exec grant.
++// It keeps the directories of hostPath that lie within, or hold, an execute row of file or an execute grant of geom.
++// With no such grant it answers empty, which keeps the host's PATH.
++func areaPathOf(cfg areaengine.Config, file areaengine.File, geom areaengine.Geometry, hostPath string) string {
++	if len(areaengine.GrantsOf(cfg.Grants, areaengine.GrantKindPathFromExec)) == 0 {
++		return ""
++	}
++	execRows := slices.Clone(file.Exec)
++	for _, grant := range geom.Grants {
++		if grant.Executes() {
++			// The host's PATH may spell the directory either way.
++			execRows = append(execRows, grant.Path, grant.Named)
++		}
++	}
++	return areaengine.AreaPath(hostPath, execRows)
++}
++
++// shellRCOf answers the area shell's rc file of the hub at hubPath when cfg holds a shell_rc grant, and empty otherwise.
++func shellRCOf(cfg areaengine.Config, hubPath string) string {
++	if len(areaengine.GrantsOf(cfg.Grants, areaengine.GrantKindShellRC)) == 0 {
++		return ""
++	}
++	return areaengine.ShellRCFile(hubPath)
++}
++
+ // singleFiles answers the paths among the rows of file that exist and are no directory.
+ func singleFiles(file areaengine.File) []string {
+ 	var files []string
+@@ -278,15 +345,20 @@ func singleFiles(file areaengine.File) []string {
+ }
+ 
+ // hostInputs lists every input of the programs outside the area that a write grant of geom and file must not reach.
+-// They are what the area only reads or executes outside the hub.
++// They are what the area only reads or executes outside the hub, the config's path grants that write nothing included.
+ // They are the directories on PATH and the home directory's dot entries.
+ // They are the other recorded hubs and their area roots, lym's own state, and the user's setup, tools and caches.
+ func hostInputs(geom areaengine.Geometry, file areaengine.File, p places, m machine, hubs []hubregistry.Entry) ([]string, error) {
+ 	inputs := []string{
+ 		"/proc", "/sys", "/dev", "/run",
+ 		geom.HubDir, geom.TokenDir, geom.SlackDir, p.areaFile(), p.stateDir, geom.HostTempRoot, hostTmuxDir(),
+-		filepath.Join(m.home, gitConfigFileName), filepath.Join(m.home, filepath.FromSlash(gitConfigDirPath)),
+-		geom.MachineRecord, m.lymDir, m.toolchain.Root, m.toolchain.BuildCache, m.toolchain.ModCache,
++		m.lymDir, m.toolchain.Root, m.toolchain.BuildCache, m.toolchain.ModCache,
++	}
++	for _, grant := range geom.Grants {
++		if !grant.Writes() {
++			// A write on the link's own place would change what the name leads to.
++			inputs = append(inputs, grant.Path, grant.Named)
++		}
+ 	}
+ 	for _, dir := range userDirsRunByTheDesktop {
+ 		inputs = append(inputs, filepath.Join(m.home, filepath.FromSlash(dir)))
+diff --git a/internal/areacli/init.go b/internal/areacli/init.go
+index c8421b745..6a8e0bc1a 100644
+--- a/internal/areacli/init.go
++++ b/internal/areacli/init.go
+@@ -137,7 +137,7 @@ func initialAreaFile(hubPath string, m machine) (areaengine.File, error) {
+ 		exec = append(exec, install.Programs...)
+ 	}
+ 	exec = append(exec, m.lymDir)
+-	read := []string{m.gitConfigFile, m.gitConfigDir, m.machineRecord}
++	var read []string
+ 	for _, dir := range m.marketplaces {
+ 		// An engine's own setup directory holds its login, and the area installs its own plugins.
+ 		inSetup := slices.ContainsFunc(m.installs, func(install shuttleengine.HostInstall) bool { return isWithin(dir, install.ConfigHome) })
+diff --git a/internal/areacli/inside.go b/internal/areacli/inside.go
+index 1ab6081dc..aa03e991f 100644
+--- a/internal/areacli/inside.go
++++ b/internal/areacli/inside.go
+@@ -108,7 +108,11 @@ func supervise(ctx context.Context, hubPath string) error {
+ 	if err != nil {
+ 		return err
+ 	}
+-	geom, err := hostGeometry(hubPath, file)
++	areaConfig, err := areaengine.HubConfig(hubPath)
++	if err != nil {
++		return err
++	}
++	geom, err := hostGeometry(hubPath, file, areaConfig)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -143,6 +147,9 @@ func supervise(ctx context.Context, hubPath string) error {
+ 			GitHost:          gitHost,
+ 			LymBinary:        binary,
+ 			SSHAgentSocket:   geom.SSHAgentSocket,
++			Path:             areaPathOf(areaConfig, file, geom, os.Getenv(pathEnv)),
++			KeptNames:        areaengine.KeptNames(areaConfig.Grants),
++			ShellRC:          shellRCOf(areaConfig, hubPath),
+ 		}),
+ 		Tmux:        tmux,
+ 		LymBinary:   binary,
+diff --git a/internal/areacli/measure.go b/internal/areacli/measure.go
+index 3fe824186..a4ebc7ac3 100644
+--- a/internal/areacli/measure.go
++++ b/internal/areacli/measure.go
+@@ -56,7 +56,11 @@ func RestrictionToMeasure(lymBinary string) (MeasuredRestriction, error) {
+ 	if err != nil {
+ 		return MeasuredRestriction{}, err
+ 	}
+-	geom, err := hostGeometryOf(hubPath, file, m)
++	cfg, err := areaengine.HubConfig(hubPath)
++	if err != nil {
++		return MeasuredRestriction{}, err
++	}
++	geom, err := hostGeometryOf(hubPath, file, cfg, m)
+ 	if err != nil {
+ 		return MeasuredRestriction{}, err
+ 	}
+diff --git a/internal/areacli/show.go b/internal/areacli/show.go
+index 0e49afe21..b904d8e33 100644
+--- a/internal/areacli/show.go
++++ b/internal/areacli/show.go
+@@ -127,11 +127,15 @@ func describeArea(hubPath, task string) (map[string]any, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	cfg, err := areaengine.HubConfig(hubPath)
++	if err != nil {
++		return nil, err
++	}
+ 	m, err := gatherMachine()
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	geom, err := hostGeometryOf(hubPath, file, m)
++	geom, err := hostGeometryOf(hubPath, file, cfg, m)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+diff --git a/internal/areacli/start.go b/internal/areacli/start.go
+index 201652b88..92c7fd82b 100644
+--- a/internal/areacli/start.go
++++ b/internal/areacli/start.go
+@@ -16,6 +16,7 @@ import (
+ 	"github.com/spf13/cobra"
+ 
+ 	"github.com/Knatte18/loomyard/internal/areaengine"
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/hubregistry"
+@@ -37,6 +38,8 @@ const (
+ )
+ 
+ const (
++	// pathEnv names the host's search path, from which the area's PATH is built.
++	pathEnv = "PATH"
+ 	// supervisorLogName is the file in the area state directory that takes the supervisor's output.
+ 	supervisorLogName = "supervisor.log"
+ 	// privateDirMode is the mode of a directory a start creates outside the hub.
+@@ -83,7 +86,17 @@ func start(hubPath string) error {
+ 	if err != nil {
+ 		return err
+ 	}
+-	geom, err := hostGeometry(hubPath, file)
++	cfg, err := areaengine.HubConfig(hubPath)
++	if err != nil {
++		return err
++	}
++	// The machine record exists before the geometry is gathered, so its read grant takes a rule.
++	if len(areaengine.GrantsOf(cfg.Grants, areaengine.GrantKindMachineID)) > 0 {
++		if _, err := boardengine.EnsureIdentity(); err != nil {
++			return fmt.Errorf("area: write this machine's id before the area starts: %w", err)
++		}
++	}
++	geom, err := hostGeometry(hubPath, file, cfg)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -110,7 +123,7 @@ func start(hubPath string) error {
+ 	if !outside.none() {
+ 		return fmt.Errorf("area: the hub has processes outside the area: %s; %s", outside.describe(), restartWayForward)
+ 	}
+-	if err := prepareStart(hubPath, file, geom, p); err != nil {
++	if err := prepareStart(hubPath, file, cfg, geom, p); err != nil {
+ 		return err
+ 	}
+ 	pid, err := spawnSupervisor(hubPath, p)
+@@ -189,9 +202,9 @@ func askBoot(client *areaengine.Client, worktree string) error {
+ }
+ 
+ // prepareStart creates what the ruleset grants and the area's readers need, opens the area root.
+-// It records the hub in the area registry.
++// It writes the area shell's rc file from cfg's shell rc grant, and records the hub in the area registry.
+ // It removes every socket left in the hub's creel directory, so the area starts with no outside daemon's socket in it.
+-func prepareStart(hubPath string, file areaengine.File, geom areaengine.Geometry, p places) error {
++func prepareStart(hubPath string, file areaengine.File, cfg areaengine.Config, geom areaengine.Geometry, p places) error {
+ 	socket := hubgeom.CreelSocketPath(geom.HostTempRoot, file.Shortname, hubPath)
+ 	const creelWayForward = "way forward: remove the directory, or give it to the user with mode 0700, then run `lym area start`"
+ 	if err := hubgeom.MakeCreelSocketDir(socket); err != nil {
+@@ -214,6 +227,9 @@ func prepareStart(hubPath string, file areaengine.File, geom areaengine.Geometry
+ 			return fmt.Errorf("area: create the cache %s: %w; way forward: remove the link or file on that path, then run `lym area start`", cache, err)
+ 		}
+ 	}
++	if err := writeShellRC(hubPath, cfg, file, geom, p); err != nil {
++		return err
++	}
+ 	records, err := hubregistry.Open(p.userStateDir)
+ 	if err != nil {
+ 		return err
+@@ -234,6 +250,35 @@ func prepareStart(hubPath string, file areaengine.File, geom areaengine.Geometry
+ 	})
+ }
+ 
++// writeShellRC writes the area shell's rc file under the hub at hubPath from the first shell rc grant of cfg.
++// The file sets the PATH the area's environment takes.
++// It writes nothing when cfg holds no shell rc grant.
++// It follows no symbolic link under the hub, since agents write it.
++func writeShellRC(hubPath string, cfg areaengine.Config, file areaengine.File, geom areaengine.Geometry, p places) error {
++	rcs := areaengine.GrantsOf(cfg.Grants, areaengine.GrantKindShellRC)
++	if len(rcs) == 0 {
++		return nil
++	}
++	history, err := areaengine.ExpandGrantPath(rcs[0].History, grantPlaces(hubPath, p, geom))
++	if err != nil {
++		return fmt.Errorf("area: the shell rc grant's history file %w", err)
++	}
++	rcFile := areaengine.ShellRCFile(hubPath)
++	relative, err := filepath.Rel(hubPath, rcFile)
++	if err != nil {
++		return fmt.Errorf("area: name the shell's rc file %s under the hub: %w", rcFile, err)
++	}
++	const wayForward = "way forward: remove the link or file on that path, then run `lym area start`"
++	if err := mkdirBeneath(hubPath, filepath.Dir(relative)); err != nil {
++		return fmt.Errorf("area: create the directory of the shell's rc file %s: %w; %s", rcFile, err, wayForward)
++	}
++	rc := areaengine.ShellRC(rcs[0].Prompt, history, areaPathOf(cfg, file, geom, os.Getenv(pathEnv)))
++	if err := replaceBeneath(hubPath, relative, []byte(rc), 0o644); err != nil {
++		return fmt.Errorf("area: write the shell's rc file %s: %w; %s", rcFile, err, wayForward)
++	}
++	return nil
++}
++
+ // spawnSupervisor starts `lym area supervise` detached, moves it into the supervisor's scope and then releases it,
+ // so no child of the supervisor starts outside that scope.
+ // It answers the supervisor's pid, and ends the child when no scope can be made.
+diff --git a/internal/areacli/survey_linux_test.go b/internal/areacli/survey_linux_test.go
+index 48ccd7b61..52fbfbdab 100644
+--- a/internal/areacli/survey_linux_test.go
++++ b/internal/areacli/survey_linux_test.go
+@@ -540,6 +540,8 @@ func (w *surveyWalk) startArea(t *testing.T) (bool, string) {
+ 	file.Write = []string{rig.hub.CodeBare, rig.hub.RecordsBare}
+ 	rig.writeAreaFile(t, file)
+ 	rig.enableArea(t)
++	// The walk's stand-in programs reach the area through these variables, which no default grant keeps.
++	rig.addHubGrant(t, "survey-stand-ins", map[string]any{"kind": areaengine.GrantKindEnvKeep, "names": []string{"LYM_REED_CLAUDE", "LYM_SHUTTLE_CLAUDE"}})
+ 	output, err := os.Create(filepath.Join(w.raw, "area-start.txt"))
+ 	if err != nil {
+ 		t.Fatal(err)
+diff --git a/internal/areaengine/config.go b/internal/areaengine/config.go
+index a1b8ae5ff..0dff7be35 100644
+--- a/internal/areaengine/config.go
++++ b/internal/areaengine/config.go
+@@ -1,4 +1,5 @@
+-// config.go owns the hub-wide area config module, whose one key area.enabled turns a hub's area on.
++// config.go owns the hub-wide area config module: the switch area.enabled that turns a hub's area on,
++// and the list area.grants of what the area reaches outside the hub.
+ // It also tells whether a hub's area is on, from that switch and the area file.
+ 
+ package areaengine
+@@ -7,7 +8,9 @@ import (
+ 	_ "embed"
+ 	"errors"
+ 	"fmt"
++	"maps"
+ 	"os"
++	"slices"
+ 
+ 	"gopkg.in/yaml.v3"
+ 
+@@ -24,6 +27,9 @@ const ConfigModule = "area"
+ // EnabledKey is the key of the switch that turns a hub's area on.
+ const EnabledKey = "enabled"
+ 
++// GrantsKey is the key of the list of what the area reaches outside the hub.
++const GrantsKey = "grants"
++
+ // SwitchNotice is what a write of the area config module tells the operator.
+ var SwitchNotice = configengine.KeyName(ConfigModule, EnabledKey) +
+ 	" takes effect at the hub's next start; way forward: stop the hub and start it again to apply it, with `lym area stop` from a host shell for a hub whose area runs"
+@@ -32,6 +38,8 @@ var SwitchNotice = configengine.KeyName(ConfigModule, EnabledKey) +
+ type Config struct {
+ 	// Enabled reports whether the hub runs in its closed area.
+ 	Enabled bool `yaml:"enabled"`
++	// Grants maps each grant's name to the grant: lym's defaults, with the hub's own grants added by name.
++	Grants map[string]Grant `yaml:"grants"`
+ }
+ 
+ // ConfigTemplate returns the default YAML template of the area config module.
+@@ -39,21 +47,32 @@ func ConfigTemplate() string {
+ 	return configTemplate
+ }
+ 
++// ConfigPerNameMaps returns the area.yaml keys whose entries merge name by name,
++// so a hub's file adds a grant to the template's list without restating it.
++func ConfigPerNameMaps() []string {
++	return []string{GrantsKey}
++}
++
+ // ConfigSpec returns the area module's layered-load spec.
+-// The module is hub-wide, and its switch turns the area's guard on or off, so the local layer refuses it.
++// The module is hub-wide.
++// Its switch turns the area's guard on or off, and its grants widen what the area reaches,
++// so the local layer refuses both.
+ func ConfigSpec() configengine.Spec {
+ 	return configengine.Spec{
+-		Name:     ConfigModule,
+-		Template: []byte(ConfigTemplate()),
+-		HubWide:  true,
++		Name:        ConfigModule,
++		Template:    []byte(ConfigTemplate()),
++		PerNameMaps: ConfigPerNameMaps(),
++		HubWide:     true,
+ 		Categories: map[string]configengine.Category{
+ 			EnabledKey: configengine.CategoryGuard,
++			GrantsKey:  configengine.CategoryGuard,
+ 		},
+ 	}
+ }
+ 
+ // LoadConfig loads the area module's configuration through the hub-wide layer stack under dirs.
+ // A hub whose base file is absent resolves the template, whose switch is off.
++// A grant the grant check refuses is an error naming the grant, marked configengine.ErrInvalid.
+ func LoadConfig(dirs configengine.Dirs) (Config, error) {
+ 	resolved, err := configengine.LoadOrTemplate(dirs, ConfigSpec())
+ 	if err != nil {
+@@ -63,20 +82,33 @@ func LoadConfig(dirs configengine.Dirs) (Config, error) {
+ 	if err := yaml.Unmarshal(resolved, &cfg); err != nil {
+ 		return Config{}, configengine.MarkInvalid(fmt.Errorf("unmarshal area config: %w", err))
+ 	}
++	for _, name := range slices.Sorted(maps.Keys(cfg.Grants)) {
++		if err := checkGrant(cfg.Grants[name]); err != nil {
++			return Config{}, configengine.MarkInvalid(fmt.Errorf("the grant %s %w",
++				configengine.KeyName(ConfigModule, GrantsKey+"."+name), err))
++		}
++	}
+ 	return cfg, nil
+ }
+ 
+-// Enabled reports whether area.enabled is on in the hub at hubPath, a canonical path.
++// HubConfig loads the area config of the hub at hubPath, a canonical path.
+ // It reads the hub's board config with no symbolic link followed under hubPath, since agents write that file.
+ // It fails everywhere but Linux once the hub holds a board config directory.
+-func Enabled(hubPath string) (bool, error) {
++func HubConfig(hubPath string) (Config, error) {
+ 	open := func(path string) (*os.File, error) { return OpenRegularBeneath(hubPath, path) }
+ 	cfg, err := LoadConfig(configengine.Dirs{Board: fabriclayout.BoltDir(hubPath), OpenLayer: &open})
+ 	if err != nil {
+-		return false, fmt.Errorf("area: read %s of the hub %s: %w; way forward: fix or remove %s from a host shell",
+-			configengine.KeyName(ConfigModule, EnabledKey), hubPath, err, configengine.ConfigFile(fabriclayout.BoltDir(hubPath), ConfigModule))
++		return Config{}, fmt.Errorf("area: read the area config of the hub %s: %w; way forward: fix or remove %s from a host shell",
++			hubPath, err, configengine.ConfigFile(fabriclayout.BoltDir(hubPath), ConfigModule))
+ 	}
+-	return cfg.Enabled, nil
++	return cfg, nil
++}
++
++// Enabled reports whether area.enabled is on in the hub at hubPath, a canonical path.
++// It reads the hub's area config as HubConfig does.
++func Enabled(hubPath string) (bool, error) {
++	cfg, err := HubConfig(hubPath)
++	return cfg.Enabled, err
+ }
+ 
+ // AreaOn reports whether the area of the hub at hubPath, a canonical path, is on:
+diff --git a/internal/areaengine/doc.go b/internal/areaengine/doc.go
+index 7466c21e7..e64397f7d 100644
+--- a/internal/areaengine/doc.go
++++ b/internal/areaengine/doc.go
+@@ -5,8 +5,9 @@
+ // A hub's area is keyed by its hub key, the tmux server name reed derives from the hub's canonical path.
+ // The hub's area file is `area-<hub key>.yaml` in the user's lym config directory.
+ // The area is on while that file exists and the hub's switch area.enabled is on.
+-// The switch is the one key of the hub-wide area config module, off in its template.
+-// Its one reader from a path, Enabled, opens the hub's board config with no symbolic link followed,
++// The switch is a key of the hub-wide area config module, off in its template.
++// The module's other key, area.grants, is the list of what the area reaches outside the hub.
++// Its reader from a path, HubConfig, opens the hub's board config with no symbolic link followed,
+ // so a process outside the area reads nothing else under the hub to tell whether its area is on.
+ // Every scope of an area is named with the hub key.
+ // The supervisor's is `lym-area-<hub key>.scope`.
+@@ -29,8 +30,20 @@
+ // so a switch turned off, or a file removed, ends an area that runs only once it stops.
+ //
+ // The ruleset is a pure function of the hub's geometry and its area file, which the caller gathers.
+-// Outside the hub it grants write on lym's machine-wide Claude account directory, where a session reserves its account.
+-// It grants read on the user's ssh known hosts and connect on the ssh agent's socket, so git reaches an ssh origin.
++// The geometry carries the path grants of the grant list, resolved to the paths that exist on the machine.
++// Outside the hub it derives write on lym's machine-wide Claude account directory, where a session reserves its account.
++// It derives connect on the ssh agent's socket, so git reaches an ssh origin through the agent.
++//
++// The grant list is a per-name map: lym's template holds the defaults, and a hub's own file adds a grant by name.
++// A path grant gives its access on a path that is absolute or opens with `~` or a placeholder.
++// The defaults grant read on the user's git configuration, ssh config, known hosts and public keys.
++// They also grant read on the machine record and connect on every hub's creel socket.
++// On the caller's terminal `/dev/tty` they grant read, write and ioctl.
++// The other kinds are no path rule.
++// A shell rc grant starts an area shell from an rc file of the area's own, ShellRC's content at ShellRCFile.
++// A machine id grant has the start write the machine id on the host, so lym inside only reads the record.
++// A path_from_exec grant builds the area's PATH with AreaPath, and an env_keep grant keeps LYM_ variables by name.
++// LoadConfig refuses a grant the check refuses, naming it.
+ // The checks that refuse a start, over write grants and over marketplace directories, are pure too.
+ // ContractOf states a ruleset as a plain contract, pure as well.
+ // Inside, it lists the paths a process may read, execute and write.
+@@ -73,6 +86,8 @@
+ //
+ // The area's processes and the attach client get environments built from allow lists.
+ // Neither is built from the host shell's environment.
++// The area's keeps only the LYM_ variables the grant list names.
++// It may take a PATH built from its execute grants, and it names the area shell's rc file for reed.
+ // The area's carries SSH_AUTH_SOCK only as the agent socket its ruleset grants.
+ // The inside test alone decides whether a process is inside;
+ // the area directory variable only places the engines' config directories within the area's own grants.
+diff --git a/internal/areaengine/env.go b/internal/areaengine/env.go
+index 877491189..334b6819a 100644
+--- a/internal/areaengine/env.go
++++ b/internal/areaengine/env.go
+@@ -33,7 +33,6 @@ const (
+ 	langEnv      = "LANG"
+ 	timeZoneEnv  = "TZ"
+ 	localePrefix = "LC_"
+-	lymPrefix    = "LYM_"
+ 
+ 	// logFileEnv names the file outside the area the logger writes to, which no area process takes.
+ 	logFileEnv = "LYM_LOG_FILE"
+@@ -81,12 +80,21 @@ type EnvRoots struct {
+ 	LymBinary string
+ 	// SSHAgentSocket is the ssh agent's socket the area may connect to, empty for none.
+ 	SSHAgentSocket string
++	// Path is the area's PATH, which replaces the host's; empty keeps the host's.
++	Path string
++	// KeptNames are the LYM_ variables the area keeps from the host.
++	KeptNames []string
++	// ShellRC is the rc file an area shell starts from, empty for none.
++	ShellRC string
+ }
+ 
+ // Env builds the environment of the area's processes from the host's environment host and the supervisor's roots.
+-// Of host it keeps only PATH, HOME, USER, LOGNAME, SHELL, TERM, COLORTERM, LANG, LC_*, TZ and LYM_*.
++// Of host it keeps only PATH, HOME, USER, LOGNAME, SHELL, TERM, COLORTERM, LANG, LC_* and TZ.
++// It also keeps the LYM_ variables roots keeps.
+ // It drops LYM_LOG_FILE and the spawning process's trace and strand identity.
++// It replaces PATH when roots names one.
+ // It sets the temp directories, the Go caches, the area directory and the git credential helper from roots.
++// It names the area shell's rc file when roots names one.
+ // It sets SSH_AUTH_SOCK only to the agent socket roots names.
+ // So no bus variable or token the operator exports reaches a process of the area.
+ // Of the ssh agent, only the socket the area is granted reaches it.
+@@ -94,12 +102,18 @@ func Env(host []string, roots EnvRoots) []string {
+ 	var kept []string
+ 	for _, entry := range host {
+ 		name, _, _ := strings.Cut(entry, "=")
+-		if name == AreaDirEnv || name == logFileEnv || !keepsInArea(name) {
++		if name == AreaDirEnv || name == logFileEnv || !keepsInArea(name, roots.KeptNames) {
+ 			continue
+ 		}
++		if name == pathEnv && roots.Path != "" {
++			entry = pathEnv + "=" + roots.Path
++		}
+ 		kept = append(kept, entry)
+ 	}
+ 	env := reedengine.StripSpawnIdentity(kept)
++	if roots.ShellRC != "" {
++		env = append(env, reedengine.AreaShellRCEnv+"="+roots.ShellRC)
++	}
+ 	env = append(env,
+ 		tempDirEnv+"="+roots.RunDirectory,
+ 		goTempDirEnv+"="+roots.RunDirectory,
+@@ -137,8 +151,9 @@ func ClientEnv(host []string) []string {
+ }
+ 
+ // keepsInArea reports whether the area's environment keeps the host variable name.
+-func keepsInArea(name string) bool {
+-	return slices.Contains(keptNames, name) || strings.HasPrefix(name, localePrefix) || strings.HasPrefix(name, lymPrefix)
++// lymNames are the LYM_ variables it keeps.
++func keepsInArea(name string, lymNames []string) bool {
++	return slices.Contains(keptNames, name) || strings.HasPrefix(name, localePrefix) || slices.Contains(lymNames, name)
+ }
+ 
+ // EngineConfigDir answers the directory of the engine called name inside an area, and whether this process is inside one.
+diff --git a/internal/areaengine/env_test.go b/internal/areaengine/env_test.go
+index 8979c3746..a709f86ed 100644
+--- a/internal/areaengine/env_test.go
++++ b/internal/areaengine/env_test.go
+@@ -3,6 +3,7 @@
+ package areaengine_test
+ 
+ import (
++	"strings"
+ 	"testing"
+ 
+ 	"github.com/google/go-cmp/cmp"
+@@ -18,6 +19,7 @@ func TestEnv(t *testing.T) {
+ 		"PATH=/usr/bin", "GH_TOKEN=secret", "GITHUB_TOKEN=secret", "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus",
+ 		"XDG_RUNTIME_DIR=/run/user/1000", "SSH_AUTH_SOCK=/run/ssh", "ANTHROPIC_API_KEY=secret", "HOME=/home/u",
+ 		"LYM_LOG_FILE=/host/log", "LYM_TRACE_ID=abc", "LYM_STRAND_NAME=ly:task:driver", "LC_ALL=C", "LYM_LOG_LEVEL=debug",
++		"LYM_REED_CLAUDE=/host/claude",
+ 	}
+ 	roots := areaengine.EnvRoots{
+ 		RunDirectory:     "/tmp/lyma-1000-0123abcd/run",
+@@ -28,12 +30,16 @@ func TestEnv(t *testing.T) {
+ 		GitHost:          "github.com",
+ 		LymBinary:        "/opt/lym/bin/lym",
+ 		SSHAgentSocket:   "/run/user/1000/gcr/ssh",
++		Path:             "/usr/bin:/opt/lym/bin",
++		KeptNames:        []string{"LYM_LOG_LEVEL", "LYM_TRACE"},
++		ShellRC:          "/h/.lym/area/shell/bashrc",
+ 	}
+ 
+ 	t.Run("AreaEnvKeepsTheAllowListAndSetsTheRoots", func(t *testing.T) {
+ 		t.Parallel()
+ 		want := []string{
+-			"PATH=/usr/bin", "HOME=/home/u", "LC_ALL=C", "LYM_LOG_LEVEL=debug",
++			"PATH=/usr/bin:/opt/lym/bin", "HOME=/home/u", "LC_ALL=C", "LYM_LOG_LEVEL=debug",
++			"LYM_AREA_SHELL_RC=/h/.lym/area/shell/bashrc",
+ 			"TMPDIR=/tmp/lyma-1000-0123abcd/run", "GOTMPDIR=/tmp/lyma-1000-0123abcd/run", "TMUX_TMPDIR=/tmp/lyma-1000-0123abcd",
+ 			"GOCACHE=/h/.lym/area/gocache", "GOMODCACHE=/h/.lym/area/gomodcache", "LYM_AREA_DIR=/h/.lym/area",
+ 			"GIT_CONFIG_COUNT=2",
+@@ -46,6 +52,21 @@ func TestEnv(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("NoPathKeepsTheHostsAndNoShellRCIsNamed", func(t *testing.T) {
++		t.Parallel()
++		bare := roots
++		bare.Path, bare.ShellRC = "", ""
++		got := areaengine.Env(host, bare)
++		if got[0] != "PATH=/usr/bin" {
++			t.Errorf("Env() with no PATH of its own starts %q; want the host's PATH=/usr/bin", got[0])
++		}
++		for _, entry := range got {
++			if strings.HasPrefix(entry, "LYM_AREA_SHELL_RC=") {
++				t.Errorf("Env() with no rc file holds %q", entry)
++			}
++		}
++	})
++
+ 	t.Run("AreaDirOverridesTheHostValue", func(t *testing.T) {
+ 		t.Parallel()
+ 		got := areaengine.Env([]string{"LYM_AREA_DIR=/elsewhere"}, roots)
+diff --git a/internal/areaengine/grants.go b/internal/areaengine/grants.go
+new file mode 100644
+index 000000000..3b6af60ea
+--- /dev/null
++++ b/internal/areaengine/grants.go
+@@ -0,0 +1,251 @@
++// grants.go is the pure core of the area's grant list: the kinds of grant, their check and the expansion of a path.
++// It also holds what the shell, PATH and variable grants make of the area.
++
++package areaengine
++
++import (
++	"errors"
++	"fmt"
++	"maps"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/shell"
++)
++
++// The kinds of an area grant.
++const (
++	// GrantKindPath grants its access on its path.
++	GrantKindPath = "path"
++	// GrantKindShellRC starts an area shell from an rc file of the area's own, with its prompt and history file.
++	GrantKindShellRC = "shell_rc"
++	// GrantKindMachineID has `lym area start` write the machine id on the host before the area starts.
++	GrantKindMachineID = "machine_id"
++	// GrantKindPathFromExec builds the area's PATH from the host's directories that lie within an execute grant or hold one.
++	GrantKindPathFromExec = "path_from_exec"
++	// GrantKindEnvKeep keeps the variables it names from the host's environment.
++	GrantKindEnvKeep = "env_keep"
++)
++
++// grantKinds is every kind a grant may have.
++var grantKinds = []string{GrantKindPath, GrantKindShellRC, GrantKindMachineID, GrantKindPathFromExec, GrantKindEnvKeep}
++
++// The access names a path grant takes, each with the Landlock rights it grants.
++// Write grants every right but executing and connecting.
++var grantAccess = map[string]uint64{
++	"read":    accessRead,
++	"write":   HandledAccess &^ AccessResolveUnix &^ accessExecute,
++	"exec":    accessReadExec,
++	"ioctl":   accessIoctlDev,
++	"connect": AccessResolveUnix,
++}
++
++// The placeholders that may open a path grant's path, each standing for a directory the start resolves.
++const (
++	// homePlaceholder is the user's home directory.
++	homePlaceholder = "~"
++	// AreaPlaceholder is the hub's area directory.
++	AreaPlaceholder = "{area}"
++	// LymConfigPlaceholder is the user's lym config directory.
++	LymConfigPlaceholder = "{lym_config}"
++	// CreelRootPlaceholder is the directory that holds every hub's creel socket directory on the machine.
++	CreelRootPlaceholder = "{creel_root}"
++)
++
++// keptVariablePrefix opens the name of every variable an env_keep grant may keep.
++const keptVariablePrefix = "LYM_"
++
++// shellDirName names the directory under the hub's area directory that holds the area shell's rc file.
++const shellDirName = "shell"
++
++// shellRCFileName names the area shell's rc file.
++const shellRCFileName = "bashrc"
++
++// Grant is one entry of the area's grant list.
++// Only the fields of its kind are set.
++// A path grant sets path and access, a shell rc sets prompt and history, and an env_keep grant sets names.
++type Grant struct {
++	// Kind is one of the GrantKind constants.
++	Kind string `yaml:"kind"`
++	// Path is the path a path grant covers.
++	// It is absolute, or opens with `~` or a placeholder, and a `*` in its last element matches files.
++	Path string `yaml:"path,omitempty"`
++	// Access lists the access names a path grant grants.
++	Access []string `yaml:"access,omitempty"`
++	// Prompt is the PS1 of an area shell.
++	Prompt string `yaml:"prompt,omitempty"`
++	// History is the history file of an area shell, as a path grant's path is written.
++	History string `yaml:"history,omitempty"`
++	// Names lists the LYM_ variables an env_keep grant keeps.
++	Names []string `yaml:"names,omitempty"`
++}
++
++// GrantPlaces carries the directories the placeholders of a grant's path stand for.
++type GrantPlaces struct {
++	// Home is the user's home directory.
++	Home string
++	// AreaDir is the hub's area directory.
++	AreaDir string
++	// LymConfig is the user's lym config directory.
++	LymConfig string
++	// CreelRoot is the directory that holds every hub's creel socket directory.
++	CreelRoot string
++}
++
++// PathGrant is a path grant resolved on the machine: one existing path and the Landlock rights it takes.
++type PathGrant struct {
++	// Path is the absolute path the grant covers, every symbolic link resolved.
++	Path string
++	// Named is the absolute path as the grant names it, which may pass through a link.
++	Named string
++	// Access is the mask of Landlock ABI 9 filesystem rights the grant gives.
++	Access uint64
++	// Dir reports whether Path is a directory.
++	Dir bool
++	// Device reports whether Path is a terminal or sink device, which a write grant may cover though it lies under /dev.
++	Device bool
++}
++
++// Writes reports whether the grant lets a process write files at its path.
++func (grant PathGrant) Writes() bool {
++	return grant.Access&accessWriteFile != 0
++}
++
++// Executes reports whether the grant lets a process execute files at its path.
++func (grant PathGrant) Executes() bool {
++	return grant.Access&accessExecute != 0
++}
++
++// checkGrant refuses a grant of an unknown kind.
++// It refuses a path grant with no access or an unknown access name.
++// It refuses a path grant or shell rc whose path is neither absolute nor opens with `~` or a placeholder.
++// It refuses an env_keep grant with no name, or a name that does not start with LYM_.
++func checkGrant(grant Grant) error {
++	switch grant.Kind {
++	case GrantKindPath:
++		if len(grant.Access) == 0 {
++			return fmt.Errorf("names no access; must hold some of %s", slices.Sorted(maps.Keys(grantAccess)))
++		}
++		for _, access := range grant.Access {
++			if _, known := grantAccess[access]; !known {
++				return fmt.Errorf("names the access %q; must be one of %s", access, slices.Sorted(maps.Keys(grantAccess)))
++			}
++		}
++		return checkGrantPath(grant.Path)
++	case GrantKindShellRC:
++		return checkGrantPath(grant.History)
++	case GrantKindEnvKeep:
++		if len(grant.Names) == 0 {
++			return errors.New("names no variable")
++		}
++		for _, name := range grant.Names {
++			if !strings.HasPrefix(name, keptVariablePrefix) {
++				return fmt.Errorf("names the variable %q, which does not start with %s", name, keptVariablePrefix)
++			}
++		}
++		return nil
++	case GrantKindMachineID, GrantKindPathFromExec:
++		return nil
++	}
++	return fmt.Errorf("has the kind %q; must be one of %s", grant.Kind, grantKinds)
++}
++
++// checkGrantPath refuses a path that is empty, or neither absolute nor opening with `~` or a placeholder.
++func checkGrantPath(path string) error {
++	_, err := ExpandGrantPath(path, GrantPlaces{Home: "/h", AreaDir: "/a", LymConfig: "/c", CreelRoot: "/r"})
++	return err
++}
++
++// ExpandGrantPath answers path with its opening `~` or placeholder replaced by the directory places names for it.
++// It fails for a path that is empty, or that is neither absolute nor opens with one of them as a whole path element.
++func ExpandGrantPath(path string, places GrantPlaces) (string, error) {
++	opening, rest, _ := strings.Cut(path, "/")
++	roots := map[string]string{
++		homePlaceholder:      places.Home,
++		AreaPlaceholder:      places.AreaDir,
++		LymConfigPlaceholder: places.LymConfig,
++		CreelRootPlaceholder: places.CreelRoot,
++	}
++	expanded := path
++	if root, known := roots[opening]; known {
++		expanded = filepath.Join(root, rest)
++	}
++	if !filepath.IsAbs(expanded) {
++		return "", fmt.Errorf("holds the path %q, which is neither absolute nor opens with ~, %s, %s or %s",
++			path, AreaPlaceholder, LymConfigPlaceholder, CreelRootPlaceholder)
++	}
++	return filepath.Clean(expanded), nil
++}
++
++// GrantAccess answers the Landlock rights the access names grant together.
++func GrantAccess(names []string) uint64 {
++	var access uint64
++	for _, name := range names {
++		access |= grantAccess[name]
++	}
++	return access
++}
++
++// GrantsOf answers the grants of grants whose kind is kind, in the order of their names.
++func GrantsOf(grants map[string]Grant, kind string) []Grant {
++	var found []Grant
++	for _, name := range slices.Sorted(maps.Keys(grants)) {
++		if grants[name].Kind == kind {
++			found = append(found, grants[name])
++		}
++	}
++	return found
++}
++
++// KeptNames answers every variable the env_keep grants of grants name, sorted and once each.
++func KeptNames(grants map[string]Grant) []string {
++	var names []string
++	for _, grant := range GrantsOf(grants, GrantKindEnvKeep) {
++		names = append(names, grant.Names...)
++	}
++	slices.Sort(names)
++	return slices.Compact(names)
++}
++
++// ShellRCFile answers the path of the area shell's rc file of the hub at hubPath, under the hub's area directory.
++func ShellRCFile(hubPath string) string {
++	return filepath.Join(HubAreaDir(hubPath), shellDirName, shellRCFileName)
++}
++
++// ShellRC answers the content of the area shell's rc file.
++// It sets the prompt prompt and the history file history, and the PATH path when path is not empty.
++// It reads none of the host's startup files.
++func ShellRC(prompt, history, path string) string {
++	posix := shell.Posix()
++	rc := "# The rc file of a shell inside this hub's closed area; the area's start writes it again.\n" +
++		"PS1=" + posix.Quote(prompt) + "\n" +
++		"HISTFILE=" + posix.Quote(history) + "\n"
++	if path != "" {
++		rc += "PATH=" + posix.Quote(path) + "\nexport PATH\n"
++	}
++	return rc
++}
++
++// AreaPath answers the area's PATH from hostPath, the host's PATH:
++// each of its directories that lies within an execute row of execRows, or holds one, in hostPath's order and once each.
++// A lookup in a directory that only holds a row may find a program the area cannot run beside the one it may.
++// With no directory left it answers os.DevNull, where a lookup finds nothing;
++// an empty PATH would have a shell search its working directory.
++func AreaPath(hostPath string, execRows []string) string {
++	var dirs []string
++	for _, dir := range filepath.SplitList(hostPath) {
++		if !filepath.IsAbs(dir) || slices.Contains(dirs, filepath.Clean(dir)) {
++			continue
++		}
++		dir = filepath.Clean(dir)
++		if slices.ContainsFunc(execRows, func(row string) bool { return within(dir, row) || within(row, dir) }) {
++			dirs = append(dirs, dir)
++		}
++	}
++	if len(dirs) == 0 {
++		return os.DevNull
++	}
++	return strings.Join(dirs, string(filepath.ListSeparator))
++}
+diff --git a/internal/areaengine/grants_test.go b/internal/areaengine/grants_test.go
+new file mode 100644
+index 000000000..adddac8ef
+--- /dev/null
++++ b/internal/areaengine/grants_test.go
+@@ -0,0 +1,137 @@
++// grants_test.go covers the area config's grant list: its load and check, and what a grant makes of the area.
++
++package areaengine_test
++
++import (
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/areaengine"
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// loadHubConfig writes body as the area config of a board under a new temp directory and loads it.
++func loadHubConfig(t *testing.T, body string) (areaengine.Config, error) {
++	t.Helper()
++	board := t.TempDir()
++	path := configengine.ConfigFile(board, areaengine.ConfigModule)
++	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	return areaengine.LoadConfig(configengine.Dirs{Board: board})
++}
++
++func TestGrants(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	t.Run("AHubGrantAddsToTheDefaults", func(t *testing.T) {
++		t.Parallel()
++		cfg, err := loadHubConfig(t, "grants:\n  extra:\n    kind: path\n    path: /srv/extra\n    access: [read]\n")
++		if err != nil {
++			t.Fatalf("LoadConfig() error = %v; want nil", err)
++		}
++		want := areaengine.Grant{Kind: areaengine.GrantKindPath, Path: "/srv/extra", Access: []string{"read"}}
++		if diff := cmp.Diff(want, cfg.Grants["extra"]); diff != "" {
++			t.Errorf("LoadConfig() grant extra mismatch (-want +got):\n%s", diff)
++		}
++		for _, name := range []string{"dev-tty", "ssh-config", "ssh-public-keys", "machine-id", "creel-approved-hubs", "shell-rc", "path-from-exec", "lym-variables"} {
++			if _, found := cfg.Grants[name]; !found {
++				t.Errorf("LoadConfig() holds no default grant %s beside the hub's own", name)
++			}
++		}
++	})
++
++	t.Run("AGrantTheCheckRefusesFailsTheLoad", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name  string
++			grant string
++		}{
++			{"UnknownKind", "kind: socket"},
++			{"PathWithNoAccess", "kind: path\n    path: /srv/x"},
++			{"UnknownAccess", "kind: path\n    path: /srv/x\n    access: [own]"},
++			{"RelativePath", "kind: path\n    path: srv/x\n    access: [read]"},
++			{"UnknownPlaceholder", "kind: path\n    path: '{hub}/x'\n    access: [read]"},
++			{"ShellRCWithRelativeHistory", "kind: shell_rc\n    history: history"},
++			{"KeptVariableOutsideLym", "kind: env_keep\n    names: [GH_TOKEN]"},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				_, err := loadHubConfig(t, "grants:\n  bad:\n    "+tt.grant+"\n")
++				if err == nil || !strings.Contains(err.Error(), "area.grants.bad") {
++					t.Errorf("LoadConfig() error = %v; want one naming area.grants.bad", err)
++				}
++			})
++		}
++	})
++
++	t.Run("ExpandGrantPath", func(t *testing.T) {
++		t.Parallel()
++		places := areaengine.GrantPlaces{Home: "/home/u", AreaDir: "/h/.lym/area", LymConfig: "/home/u/.config/lym", CreelRoot: "/tmp/lym-1000/creel"}
++		tests := []struct {
++			path    string
++			want    string
++			wantErr bool
++		}{
++			{"/dev/tty", "/dev/tty", false},
++			{"~/.ssh/config", "/home/u/.ssh/config", false},
++			{"~", "/home/u", false},
++			{"{area}/shell/history", "/h/.lym/area/shell/history", false},
++			{"{lym_config}/machine.json", "/home/u/.config/lym/machine.json", false},
++			{"{creel_root}", "/tmp/lym-1000/creel", false},
++			{"~u/.ssh", "", true},
++			{"{area}x/y", "", true},
++			{"", "", true},
++		}
++		for _, tt := range tests {
++			got, err := areaengine.ExpandGrantPath(tt.path, places)
++			if got != tt.want || (err != nil) != tt.wantErr {
++				t.Errorf("ExpandGrantPath(%q) = %q, %v; want %q and an error %v", tt.path, got, err, tt.want, tt.wantErr)
++			}
++		}
++	})
++
++	t.Run("AreaPathKeepsTheHostsExecutableDirectories", func(t *testing.T) {
++		t.Parallel()
++		host := "/usr/local/bin:/usr/bin:/home/u/go/bin:/home/u/.local/bin:relative:/usr/bin/"
++		got := areaengine.AreaPath(host, []string{"/usr", "/home/u/.local/bin/claude"})
++		if want := "/usr/local/bin:/usr/bin:/home/u/.local/bin"; got != want {
++			t.Errorf("AreaPath(%q) = %q; want %q", host, got, want)
++		}
++	})
++
++	t.Run("ShellRCSetsThePromptHistoryAndPath", func(t *testing.T) {
++		t.Parallel()
++		got := areaengine.ShellRC(`(area) \u:\w\$ `, "/h/.lym/area/shell/history", "/usr/bin:/opt/it's")
++		want := "# The rc file of a shell inside this hub's closed area; the area's start writes it again.\n" +
++			`PS1='(area) \u:\w\$ '` + "\n" +
++			"HISTFILE='/h/.lym/area/shell/history'\n" +
++			`PATH='/usr/bin:/opt/it'\''s'` + "\nexport PATH\n"
++		if got != want {
++			t.Errorf("ShellRC() = %q; want %q", got, want)
++		}
++	})
++
++	t.Run("KeptNamesJoinEveryEnvKeepGrant", func(t *testing.T) {
++		t.Parallel()
++		grants := map[string]areaengine.Grant{
++			"a": {Kind: areaengine.GrantKindEnvKeep, Names: []string{"LYM_TRACE", "LYM_LOG_LEVEL"}},
++			"b": {Kind: areaengine.GrantKindEnvKeep, Names: []string{"LYM_REED_CLAUDE", "LYM_TRACE"}},
++			"c": {Kind: areaengine.GrantKindPath, Path: "/srv", Access: []string{"read"}},
++		}
++		want := []string{"LYM_LOG_LEVEL", "LYM_REED_CLAUDE", "LYM_TRACE"}
++		if diff := cmp.Diff(want, areaengine.KeptNames(grants)); diff != "" {
++			t.Errorf("KeptNames() mismatch (-want +got):\n%s", diff)
++		}
++	})
++}
+diff --git a/internal/areaengine/ruleset.go b/internal/areaengine/ruleset.go
+index e048eeafd..f746b8dd1 100644
+--- a/internal/areaengine/ruleset.go
++++ b/internal/areaengine/ruleset.go
+@@ -1,5 +1,5 @@
+ // ruleset.go is the pure core of an area's Landlock ruleset: the paths it grants with which rights,
+-// and the area files and hubs the start refuses because a write grant would reach a host input.
++// and the write grants and hubs the start refuses because a write grant would reach a host input.
+ 
+ package areaengine
+ 
+@@ -37,12 +37,14 @@ const (
+ 	accessReadWrite = accessRead | accessWriteFile | accessIoctlDev
+ )
+ 
+-// The sources of a Rule: lym's geometry, or a row of the area file.
++// The sources of a Rule: lym's geometry, a row of the area file, or a grant of the area config.
+ const (
+ 	// SourceDerived marks a rule lym derives from its own geometry.
+ 	SourceDerived = "derived"
+ 	// SourceFile marks a rule that a row of the area file adds.
+ 	SourceFile = "file"
++	// SourceConfig marks a rule that a path grant of the area config adds.
++	SourceConfig = "config"
+ )
+ 
+ // Rule is one Landlock path rule of an area's ruleset.
+@@ -51,7 +53,7 @@ type Rule struct {
+ 	Path string
+ 	// Access is the mask of Landlock ABI 9 filesystem rights the rule grants.
+ 	Access uint64
+-	// Source is SourceDerived or SourceFile.
++	// Source is SourceDerived, SourceFile or SourceConfig.
+ 	Source string
+ 	// Dir reports whether Path is a directory, and not a single file.
+ 	Dir bool
+@@ -82,23 +84,17 @@ type Geometry struct {
+ 	TokenDir string
+ 	// SlackDir is the area's Slack directory under its state directory.
+ 	SlackDir string
+-	// GitConfigFile is `~/.gitconfig`, a single file.
+-	GitConfigFile string
+-	// GitConfigDir is `~/.config/git`.
+-	GitConfigDir string
+-	// MachineRecord is `~/.config/lym/machine.json`, a single file.
+-	MachineRecord string
+ 	// ClaudeAccountsDir is lym's machine-wide Claude account directory under the per-user lym state directory.
+ 	// Every session launch reserves its account in it.
+ 	ClaudeAccountsDir string
+-	// KnownHostsFile is `~/.ssh/known_hosts`, a single file, which ssh reads to verify an origin's host key.
+-	KnownHostsFile string
+ 	// SSHAgentSocket is the ssh agent's socket, through which ssh signs for an origin without reading a private key.
+ 	SSHAgentSocket string
+ 	// Home is the user's home directory.
+ 	Home string
+ 	// Files lists the paths among the area file's rows that are single files on disk, never directories.
+ 	Files []string
++	// Grants are the area config's path grants, resolved to the paths that exist on this machine.
++	Grants []PathGrant
+ 	// HostInputs lists every host input a write grant must not reach.
+ 	HostInputs []string
+ }
+@@ -108,8 +104,8 @@ var systemReadDirs = []string{"/proc", "/sys", "/dev", "/run"}
+ 
+ // Ruleset answers the Landlock path rules of the area of geom and file, in a fixed order.
+ // Only four kinds of rule carry AccessResolveUnix:
+-// the supervisor's socket, the creel root, the ssh agent's socket and each connect row.
+-// Nothing grants write on /tmp, $HOME, ~/.config or the host's Go caches.
++// the supervisor's socket, the ssh agent's socket, each connect row and each path grant that names connect.
++// Nothing derived grants write on /tmp, $HOME, ~/.config or the host's Go caches.
+ func Ruleset(geom Geometry, file File) []Rule {
+ 	builder := rulesBuilder{files: geom.Files}
+ 	for _, dir := range systemReadDirs {
+@@ -118,10 +114,6 @@ func Ruleset(geom Geometry, file File) []Rule {
+ 	builder.add(geom.HubDir, accessRead, SourceDerived, true)
+ 	builder.add(geom.TokenDir, accessRead, SourceDerived, true)
+ 	builder.add(geom.SlackDir, accessRead, SourceDerived, true)
+-	builder.add(geom.GitConfigFile, accessReadFile, SourceDerived, false)
+-	builder.add(geom.GitConfigDir, accessRead, SourceDerived, true)
+-	builder.add(geom.MachineRecord, accessReadFile, SourceDerived, false)
+-	builder.add(geom.KnownHostsFile, accessReadFile, SourceDerived, false)
+ 	for _, path := range file.Read {
+ 		builder.addFileRow(path, accessRead)
+ 	}
+@@ -144,11 +136,13 @@ func Ruleset(geom Geometry, file File) []Rule {
+ 	builder.add("/dev/ptmx", accessWriteFile|accessIoctlDev, SourceDerived, false)
+ 
+ 	builder.add(geom.SupervisorSocket, AccessResolveUnix, SourceDerived, false)
+-	builder.add(geom.CreelRoot, AccessResolveUnix, SourceDerived, true)
+ 	builder.add(geom.SSHAgentSocket, AccessResolveUnix, SourceDerived, false)
+ 	for _, path := range file.Connect {
+ 		builder.addFileRow(path, AccessResolveUnix)
+ 	}
++	for _, grant := range geom.Grants {
++		builder.add(grant.Path, grant.Access, SourceConfig, grant.Dir)
++	}
+ 	return builder.rules
+ }
+ 
+@@ -176,15 +170,22 @@ func (b *rulesBuilder) addFileRow(path string, access uint64) {
+ }
+ 
+ // CheckWrites refuses a write grant that lies on, under or above a host input, or on or above $HOME.
+-// The write grants are the file's write rows and the derived ones: the hub root, the area root, the area's Go caches.
++// The write grants are the file's write rows, the config's path grants that write on no terminal or sink device,
++// and the derived ones: the hub root, the area root, the area's Go caches.
+ // The hub's own creel socket directory is an exception: it sits in the host's lym temp root by design.
+ // So is lym's machine-wide Claude account directory, which sits in lym's state.
+ // lym on the host reads its records as data and runs nothing from them.
+-// So are the grants on /dev/null, /dev/pts and /dev/ptmx, which are no write grant of the file or the geometry.
++// So are the grants on /dev/null, /dev/pts and /dev/ptmx, and a config grant the geometry marks as such a device:
++// each names a terminal or a sink, no file a program outside the area reads.
+ // The error names the grant, the input it meets and the way forward.
+ func CheckWrites(geom Geometry, file File) error {
+ 	grants := []string{geom.HubRoot, geom.AreaRoot, geom.GoBuildCache, geom.GoModCache}
+ 	grants = append(grants, file.Write...)
++	for _, grant := range geom.Grants {
++		if grant.Writes() && !grant.Device {
++			grants = append(grants, grant.Path)
++		}
++	}
+ 	for _, grant := range grants {
+ 		if grant == "" {
+ 			continue
+diff --git a/internal/areaengine/ruleset_test.go b/internal/areaengine/ruleset_test.go
+index d182404b9..0dbc0040c 100644
+--- a/internal/areaengine/ruleset_test.go
++++ b/internal/areaengine/ruleset_test.go
+@@ -26,14 +26,15 @@ func geometryOfHub() areaengine.Geometry {
+ 		HubDir:            "/s/hubs",
+ 		TokenDir:          "/c/lym/area-token-lym-hub-0123abcd",
+ 		SlackDir:          "/s/area/lym-hub-0123abcd/slack",
+-		GitConfigFile:     "/home/u/.gitconfig",
+-		GitConfigDir:      "/home/u/.config/git",
+-		MachineRecord:     "/c/lym/machine.json",
+ 		ClaudeAccountsDir: "/s/claude-accounts",
+-		KnownHostsFile:    "/home/u/.ssh/known_hosts",
+ 		SSHAgentSocket:    "/run/user/1000/gcr/ssh",
+ 		Home:              "/home/u",
+ 		Files:             []string{"/usr/bin/tmux", "/run/area.sock"},
++		Grants: []areaengine.PathGrant{
++			{Path: "/dev/tty", Access: areaengine.GrantAccess([]string{"read", "write", "ioctl"}), Device: true},
++			{Path: "/home/u/.gitconfig", Access: areaengine.GrantAccess([]string{"read"})},
++			{Path: "/tmp/lym-1000/creel", Access: areaengine.GrantAccess([]string{"connect"}), Dir: true},
++		},
+ 		HostInputs: []string{
+ 			"/usr", "/opt/lym/bin", "/home/u/.claude", "/home/u/.codex", "/home/u/.config", "/home/u/.gitconfig", "/home/u/.local",
+ 			"/tmp/lym-1000", "/tmp/tmux-1000", "/s/hubs", "/s/area", "/c/lym", "/home/u/Code/other",
+@@ -55,6 +56,8 @@ func TestRuleset(t *testing.T) {
+ 		devPts   = read | 1<<1 | 1<<15
+ 		devNull  = readFile | 1<<1 | 1<<15
+ 		devPtmx  = 1<<1 | 1<<15
++		// A write grant on a file takes every file right but executing: write, read, truncate and ioctl.
++		devTTY = 1<<1 | 1<<2 | 1<<14 | 1<<15
+ 	)
+ 	file := areaengine.File{
+ 		Read:      []string{"/usr/share"},
+@@ -76,10 +79,6 @@ func TestRuleset(t *testing.T) {
+ 		{"/s/hubs", read, "derived", true},
+ 		{"/c/lym/area-token-lym-hub-0123abcd", read, "derived", true},
+ 		{"/s/area/lym-hub-0123abcd/slack", read, "derived", true},
+-		{"/home/u/.gitconfig", readFile, "derived", false},
+-		{"/home/u/.config/git", read, "derived", true},
+-		{"/c/lym/machine.json", readFile, "derived", false},
+-		{"/home/u/.ssh/known_hosts", readFile, "derived", false},
+ 		{"/usr/share", read, "file", true},
+ 		{"/usr/bin/tmux", readFile | 1<<0, "file", false},
+ 		{"/home/u/Code/hub", writable, "derived", true},
+@@ -93,10 +92,12 @@ func TestRuleset(t *testing.T) {
+ 		{"/dev/pts", devPts, "derived", true},
+ 		{"/dev/ptmx", devPtmx, "derived", false},
+ 		{"/s/area/lym-hub-0123abcd/supervisor.sock", areaengine.AccessResolveUnix, "derived", false},
+-		{"/tmp/lym-1000/creel", areaengine.AccessResolveUnix, "derived", true},
+ 		{"/run/user/1000/gcr/ssh", areaengine.AccessResolveUnix, "derived", false},
+ 		{"/run/area.sock", areaengine.AccessResolveUnix, "file", false},
+ 		{"/run/dir", areaengine.AccessResolveUnix, "file", true},
++		{"/dev/tty", devTTY, "config", false},
++		{"/home/u/.gitconfig", readFile, "config", false},
++		{"/tmp/lym-1000/creel", areaengine.AccessResolveUnix, "config", true},
+ 	}
+ 	var want []areaengine.Rule
+ 	for _, row := range rows {
+@@ -115,19 +116,19 @@ func TestRuleset(t *testing.T) {
+ 		wantInside := areaengine.InsideContract{
+ 			Read: []string{
+ 				"/proc", "/sys", "/dev", "/run", "/s/hubs", "/c/lym/area-token-lym-hub-0123abcd", "/s/area/lym-hub-0123abcd/slack",
+-				"/home/u/.gitconfig", "/home/u/.config/git", "/c/lym/machine.json", "/home/u/.ssh/known_hosts", "/usr/share",
++				"/usr/share", "/home/u/.gitconfig",
+ 			},
+ 			Execute: []string{"/usr/bin/tmux"},
+ 			Write: []string{
+ 				"/home/u/Code/hub", "/tmp/lyma-1000-0123abcd", "/home/u/Code/hub/state/area/gocache", "/home/u/Code/hub/state/area/gomodcache",
+-				"/s/claude-accounts", "/srv/scratch", "/dev/null", "/dev/pts", "/dev/ptmx",
++				"/s/claude-accounts", "/srv/scratch", "/dev/null", "/dev/pts", "/dev/ptmx", "/dev/tty",
+ 			},
+ 			Sockets: []string{"/tmp/lym-1000/creel/lym-hub-0123abcd"},
+ 		}
+ 		if diff := cmp.Diff(wantInside, contract.Inside); diff != "" {
+ 			t.Errorf("ContractOf().Inside mismatch (-want +got):\n%s", diff)
+ 		}
+-		wantConnect := []string{"/s/area/lym-hub-0123abcd/supervisor.sock", "/tmp/lym-1000/creel", "/run/user/1000/gcr/ssh", "/run/area.sock", "/run/dir"}
++		wantConnect := []string{"/s/area/lym-hub-0123abcd/supervisor.sock", "/run/user/1000/gcr/ssh", "/run/area.sock", "/run/dir", "/tmp/lym-1000/creel"}
+ 		if diff := cmp.Diff(wantConnect, contract.Outside.Connect); diff != "" {
+ 			t.Errorf("ContractOf().Outside.Connect mismatch (-want +got):\n%s", diff)
+ 		}
+@@ -160,14 +161,9 @@ func TestRuleset(t *testing.T) {
+ 	t.Run("EmptyHostPathGetsNoRule", func(t *testing.T) {
+ 		t.Parallel()
+ 		geom := geometryOfHub()
+-		geom.GitConfigFile = ""
+-		geom.GitConfigDir = ""
+-		geom.MachineRecord = ""
+-		geom.KnownHostsFile = ""
+ 		geom.SSHAgentSocket = ""
+ 		for _, rule := range areaengine.Ruleset(geom, file) {
+-			if rule.Path == "" || strings.HasSuffix(rule.Path, ".gitconfig") || strings.HasSuffix(rule.Path, "machine.json") ||
+-				strings.HasSuffix(rule.Path, "known_hosts") || strings.HasSuffix(rule.Path, "gcr/ssh") {
++			if rule.Path == "" || strings.HasSuffix(rule.Path, "gcr/ssh") {
+ 				t.Errorf("Ruleset() holds the rule %+v; want none for a path the geometry leaves empty", rule)
+ 			}
+ 		}
+@@ -179,33 +175,41 @@ func TestCheckWrites(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
++	gitconfigWrite := areaengine.PathGrant{Path: "/home/u/.gitconfig", Access: areaengine.GrantAccess([]string{"read", "write"})}
+ 	tests := []struct {
+ 		name    string
+ 		hubRoot string
+ 		write   []string
++		grants  []areaengine.PathGrant
+ 		wantErr string
+ 	}{
+-		{"WriteRowOnHome", "/home/u/Code/hub", []string{"/home/u"}, "/home/u"},
+-		{"WriteRowAboveHome", "/home/u/Code/hub", []string{"/home"}, "/home"},
+-		{"WriteRowOnDotConfig", "/home/u/Code/hub", []string{"/home/u/.config"}, "/home/u/.config"},
+-		{"WriteRowOnInstalledLymDirectory", "/home/u/Code/hub", []string{"/opt/lym/bin"}, "/opt/lym/bin"},
+-		{"WriteRowOnTmp", "/home/u/Code/hub", []string{"/tmp"}, "/tmp"},
+-		{"WriteRowOnHostTempRoot", "/home/u/Code/hub", []string{"/tmp/lym-1000"}, "/tmp/lym-1000"},
+-		{"WriteRowOnGitconfig", "/home/u/Code/hub", []string{"/home/u/.gitconfig"}, "/home/u/.gitconfig"},
+-		{"WriteRowOnLocalBin", "/home/u/Code/hub", []string{"/home/u/.local/bin"}, "/home/u/.local"},
+-		{"WriteRowUnderDotConfig", "/home/u/Code/hub", []string{"/home/u/.config/autostart"}, "/home/u/.config"},
+-		{"WriteRowOnAnotherHubRoot", "/home/u/Code/hub", []string{"/home/u/Code/other"}, "/home/u/Code/other"},
+-		{"WriteRowAboveAnotherHubRoot", "/home/u/Code/hub", []string{"/home/u/Code"}, "/home/u/Code/other"},
+-		{"HubRootAboveDotConfig", "/home/u", nil, "/home/u"},
+-		{"HubRootAboveAnotherHubRoot", "/home/u/Code", nil, "/home/u/Code/other"},
+-		{"NoWriteRowUnderCode", "/home/u/Code/hub", nil, ""},
+-		{"WriteRowBesideAnInput", "/home/u/Code/hub", []string{"/usrx"}, ""},
++		{"ConfigWriteGrantOnGitconfig", "/home/u/Code/hub", nil, []areaengine.PathGrant{gitconfigWrite}, "/home/u/.gitconfig"},
++		{"ConfigWriteGrantOnADeviceUnderDev", "/home/u/Code/hub", nil, nil, ""},
++		{"WriteRowOnHome", "/home/u/Code/hub", []string{"/home/u"}, nil, "/home/u"},
++		{"WriteRowAboveHome", "/home/u/Code/hub", []string{"/home"}, nil, "/home"},
++		{"WriteRowOnDotConfig", "/home/u/Code/hub", []string{"/home/u/.config"}, nil, "/home/u/.config"},
++		{"WriteRowOnInstalledLymDirectory", "/home/u/Code/hub", []string{"/opt/lym/bin"}, nil, "/opt/lym/bin"},
++		{"WriteRowOnTmp", "/home/u/Code/hub", []string{"/tmp"}, nil, "/tmp"},
++		{"WriteRowOnHostTempRoot", "/home/u/Code/hub", []string{"/tmp/lym-1000"}, nil, "/tmp/lym-1000"},
++		{"WriteRowOnGitconfig", "/home/u/Code/hub", []string{"/home/u/.gitconfig"}, nil, "/home/u/.gitconfig"},
++		{"WriteRowOnLocalBin", "/home/u/Code/hub", []string{"/home/u/.local/bin"}, nil, "/home/u/.local"},
++		{"WriteRowUnderDotConfig", "/home/u/Code/hub", []string{"/home/u/.config/autostart"}, nil, "/home/u/.config"},
++		{"WriteRowOnAnotherHubRoot", "/home/u/Code/hub", []string{"/home/u/Code/other"}, nil, "/home/u/Code/other"},
++		{"WriteRowAboveAnotherHubRoot", "/home/u/Code/hub", []string{"/home/u/Code"}, nil, "/home/u/Code/other"},
++		{"HubRootAboveDotConfig", "/home/u", nil, nil, "/home/u"},
++		{"HubRootAboveAnotherHubRoot", "/home/u/Code", nil, nil, "/home/u/Code/other"},
++		{"NoWriteRowUnderCode", "/home/u/Code/hub", nil, nil, ""},
++		{"WriteRowBesideAnInput", "/home/u/Code/hub", []string{"/usrx"}, nil, ""},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			geom := geometryOfHub()
+ 			geom.HubRoot = tt.hubRoot
++			geom.HostInputs = append(geom.HostInputs, "/dev")
++			if tt.grants != nil {
++				geom.Grants = tt.grants
++			}
+ 			file := areaengine.File{Write: tt.write, Shortname: "hub"}
+ 			err := areaengine.CheckWrites(geom, file)
+ 			if tt.wantErr == "" {
+diff --git a/internal/areaengine/template.yaml b/internal/areaengine/template.yaml
+index 467ff1408..89d301195 100644
+--- a/internal/areaengine/template.yaml
++++ b/internal/areaengine/template.yaml
+@@ -1 +1,45 @@
+ enabled: false  # whether the hub runs in its closed area; on, with the hub's area file, which `lym area init` writes, the hub's tmux server boots only inside the area through its supervisor, after `lym area start` from a host shell; on with no area file, a start outside the area refuses; off, the hub runs with no area; a change takes effect at the hub's next start, so an area that runs stays one until `lym area stop`
++grants:  # what the area reaches outside the hub beyond the grants lym derives from its own layout, read by `lym area start` from a host shell and in effect from the area's next start; a map of names, so a hub's own file adds a grant under a new name, or replaces one of these under its name, and keeps every other; each grant has a kind: path gives its access, some of read, write, exec, ioctl and connect, on its path, whose last element may hold a `*` that matches files, and which opens with `/`, `~` for the home directory, {area} for the hub's area directory, {lym_config} for lym's per-user config directory or {creel_root} for the directory of every hub's creel socket, a path that does not exist getting no rule; shell_rc starts an area shell from an rc file of the area's own, with its prompt and history file; machine_id has the start write this machine's id on the host, so lym inside only reads it; path_from_exec builds the area's PATH from the host's directories that lie within an execute grant or hold one; env_keep keeps the LYM_ variables it names, and the area keeps no other
++  dev-tty:
++    kind: path
++    path: /dev/tty
++    access: [read, write, ioctl]
++  git-config:
++    kind: path
++    path: ~/.gitconfig
++    access: [read]
++  git-config-dir:
++    kind: path
++    path: ~/.config/git
++    access: [read]
++  ssh-known-hosts:
++    kind: path
++    path: ~/.ssh/known_hosts
++    access: [read]
++  ssh-config:
++    kind: path
++    path: ~/.ssh/config
++    access: [read]
++  ssh-public-keys:
++    kind: path
++    path: ~/.ssh/*.pub
++    access: [read]
++  machine-record:
++    kind: path
++    path: '{lym_config}/machine.json'
++    access: [read]
++  machine-id:
++    kind: machine_id
++  creel-approved-hubs:
++    kind: path
++    path: '{creel_root}'
++    access: [connect]
++  shell-rc:
++    kind: shell_rc
++    prompt: '(area) \u@\h:\w\$ '
++    history: '{area}/shell/history'
++  path-from-exec:
++    kind: path_from_exec
++  lym-variables:
++    kind: env_keep
++    names: [LYM_LOG_LEVEL, LYM_TRACE]
+diff --git a/internal/configreg/configreg.go b/internal/configreg/configreg.go
+index d711d6773..c720eda04 100644
+--- a/internal/configreg/configreg.go
++++ b/internal/configreg/configreg.go
+@@ -158,7 +158,7 @@ func checkLoadNamed[T any](load func(configengine.Dirs, string) (T, error), modu
+ func Modules() []Module {
+ 	modules := []Module{
+ 		{Name: agentconfig.ModuleName, Template: agentconfig.ConfigTemplate, OpenMaps: agentconfig.ConfigOpenMaps(), HubWide: true, CheckLoad: checkLoad(agentconfig.Load), Reinterpretations: []Reinterpretation{{ID: agentconfig.BoardPolicySkillReinterpretationID, Rewrite: agentconfig.RenameBoardPolicySkill}}, Spec: agentconfig.ConfigSpec},
+-		{Name: areaengine.ConfigModule, Template: areaengine.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(areaengine.LoadConfig), WriteNotice: areaengine.SwitchNotice, Spec: areaengine.ConfigSpec},
++		{Name: areaengine.ConfigModule, Template: areaengine.ConfigTemplate, PerNameMaps: areaengine.ConfigPerNameMaps(), HubWide: true, CheckLoad: checkLoad(areaengine.LoadConfig), WriteNotice: areaengine.SwitchNotice, Spec: areaengine.ConfigSpec},
+ 		{Name: loomengine.ArrasModule, Template: loomengine.TapestryConfigTemplate, OpenMaps: loomengine.TapestryConfigOpenMaps(), CheckValues: loomengine.ValidateTapestryLocalValues, CheckLoad: checkLoadNamed(loomengine.LoadTapestryConfig, loomengine.ArrasModule), Spec: loomengine.TapestryConfigSpec},
+ 		{Name: "batcher", Template: batcher.ConfigTemplate, PerNameMaps: batcher.ConfigPerNameMaps(), CheckLoad: checkLoad(batcher.LoadProfiles), Reinterpretations: []Reinterpretation{{ID: batcher.RetiredActiveReinterpretationID, Rewrite: batcher.RetireActive}}, Spec: batcher.ConfigSpec},
+ 		{Name: "batten", Template: battenshed.ConfigTemplate, CheckValues: battenshed.ValidateLocalValues, CheckLoad: checkLoad(battenshed.LoadConfig), Spec: battenshed.ConfigSpec},
+diff --git a/internal/reedengine/attach_test.go b/internal/reedengine/attach_test.go
+index 5bb359ac4..88afea497 100644
+--- a/internal/reedengine/attach_test.go
++++ b/internal/reedengine/attach_test.go
+@@ -198,7 +198,7 @@ func TestAttachArgv_PreflightOnAKnownGoodSession(t *testing.T) {
+ 	wantShellPins := 0
+ 	if runtime.GOOS != "windows" {
+ 		e.cfg.Shell = "sh"
+-		wantShellPins = len(shellOptionArgvs("", "sh", false))
++		wantShellPins = len(shellOptionArgvs("", "sh", "sh"))
+ 	}
+ 
+ 	stateBefore, err := LoadState(e.stateDir())
+diff --git a/internal/reedengine/doc.go b/internal/reedengine/doc.go
+index 6c53dd502..0d3206d97 100644
+--- a/internal/reedengine/doc.go
++++ b/internal/reedengine/doc.go
+@@ -30,8 +30,10 @@
+ // BootArea starts the server alone: the boot holds the worktree's op lock,
+ // so a callback that waited for a session of that worktree would wait on its own caller.
+ // A server that answers there with no session is never reaped as stale.
+-// A session of such a hub starts every pane's shell with no startup file, through the flag noStartupFileFlags names:
+-// the area grants no read on the home folder those files live in, and a shell with no such flag starts as it is.
++// A session of such a hub starts every pane's shell, its first pane's included, with none of the host's startup files:
++// bash from the area's own rc file when AreaShellRCEnv names one, with `--rcfile`,
++// and every shell else through the flag noStartupFileFlags names.
++// The area grants no read on the home folder those files live in, and a shell with no such flag starts as it is.
+ // The wrapper tmux runs that line through reads no startup file under bash, unless BASH_ENV names one.
+ // Under zsh it still reads `~/.zshenv`, and under fish it still reads `config.fish`.
+ //
+diff --git a/internal/reedengine/lifecycle_test.go b/internal/reedengine/lifecycle_test.go
+index 6841cc94d..6f96be9e7 100644
+--- a/internal/reedengine/lifecycle_test.go
++++ b/internal/reedengine/lifecycle_test.go
+@@ -196,6 +196,17 @@ func TestServerSpawnArgv(t *testing.T) {
+ 			}
+ 		})
+ 	}
++
++	t.Run("AnAreaStartsTheFirstPaneFromItsRCFile", func(t *testing.T) {
++		t.Setenv(AreaShellRCEnv, "/h/.lym/area/shell/bashrc")
++		area := newTestEngine(t)
++		area.geom.BootArea = func() error { return nil }
++		area.cfg.Shell = "bash"
++		argv := area.serverSpawnArgv("linux", nil)
++		if got, want := argv[slices.Index(argv, ";")-1], "bash --rcfile '/h/.lym/area/shell/bashrc'"; got != want {
++			t.Errorf("serverSpawnArgv in an area starts the first pane with %q, want %q", got, want)
++		}
++	})
+ }
+ 
+ // TestStatus_ReadsPlacementAsUnreadWhenTheServerWideLookupFails pins how Status reads a failed server-wide pane lookup.
+diff --git a/internal/reedengine/selvagepane.go b/internal/reedengine/selvagepane.go
+index deaeb34eb..a5a8b1749 100644
+--- a/internal/reedengine/selvagepane.go
++++ b/internal/reedengine/selvagepane.go
+@@ -129,9 +129,10 @@ func (e *Engine) ensureSelvagePaneLocked(st *ReedState) error {
+ 		}
+ 	}
+ 
+-	// Selvage's split-window argument is e.cfg.Shell, the same command new-session uses for the session's first pane.
++	// The split starts the shell with the line a pane of the session takes, a closed area's rc file included:
++	// a split-window command bypasses the session's default-command.
+ 	// It is an ordinary interactive shell, never a re-exec of lym.
+-	paneID, err := e.splitSelvagePaneAtBottomLocked(live, e.cfg.Shell)
++	paneID, err := e.splitSelvagePaneAtBottomLocked(live, e.paneShellLine(e.cfg.Shell))
+ 	if err != nil {
+ 		return fmt.Errorf("split Selvage pane: %w", err)
+ 	}
+diff --git a/internal/reedengine/serverconfig_integration_test.go b/internal/reedengine/serverconfig_integration_test.go
+index 131493ef6..c4fc47d3e 100644
+--- a/internal/reedengine/serverconfig_integration_test.go
++++ b/internal/reedengine/serverconfig_integration_test.go
+@@ -152,7 +152,7 @@ func TestKitConfigSharesReedsShellPins(t *testing.T) {
+ 	}
+ 
+ 	var reedShellOptions []string
+-	for _, argv := range shellOptionArgvs("target", shell, false) {
++	for _, argv := range shellOptionArgvs("target", shell, shell) {
+ 		reedShellOptions = append(reedShellOptions, argv[3])
+ 	}
+ 	if strings.Join(kitShellOptions, ",") != strings.Join(reedShellOptions, ",") {
+diff --git a/internal/reedengine/spawnargv.go b/internal/reedengine/spawnargv.go
+index 93fd048d8..1bd997e84 100644
+--- a/internal/reedengine/spawnargv.go
++++ b/internal/reedengine/spawnargv.go
+@@ -14,7 +14,7 @@ import (
+ // a running server ignores the flag.
+ // `-c` pins new-session's pane default cwd to the told pane spawn directory;
+ // the server process's own cwd has moved to the logs directory.
+-// The configured shell is the first pane's trailing command.
++// The configured shell is the first pane's trailing command, started in a closed area as a later pane's shell is.
+ // Off Windows, three `set-option` commands chain after it in the same invocation.
+ // They pin the new session `destroy-unattached off`, tag it `@lym_reed_session`, and set `@lym_follow on`,
+ // so all of this happens before any operator config could act.
+@@ -30,7 +30,7 @@ func (e *Engine) serverSpawnArgv(goos string, debugArgs []string) []string {
+ 		"-c", e.geom.PaneCwd,
+ 		"-x", strconv.Itoa(e.cfg.Width),
+ 		"-y", strconv.Itoa(e.cfg.Height),
+-		e.cfg.Shell,
++		e.paneShellLine(e.cfg.Shell),
+ 	)
+ 	if goos == "windows" {
+ 		return argv
+diff --git a/internal/reedengine/windowsize.go b/internal/reedengine/windowsize.go
+index 40dd18dbe..b5803296b 100644
+--- a/internal/reedengine/windowsize.go
++++ b/internal/reedengine/windowsize.go
+@@ -7,10 +7,12 @@ package reedengine
+ 
+ import (
+ 	"fmt"
++	"os"
+ 	"os/exec"
+ 	"runtime"
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/shell"
+ )
+ 
+ // ResolveShellPath is the absolute path of the configured shell, found through the executable search path.
+@@ -24,6 +26,9 @@ func ResolveShellPath(shell string) (string, error) {
+ 	return path, nil
+ }
+ 
++// AreaShellRCEnv names the variable that carries the path of the area shell's rc file into a closed area.
++const AreaShellRCEnv = "LYM_AREA_SHELL_RC"
++
+ // noStartupFileFlags maps a shell's executable name to the flag that starts it interactive with no startup file read.
+ // A closed area grants no read on the home folder that holds those files,
+ // and a startup file may export a token the area's environment keeps out.
+@@ -32,25 +37,51 @@ func ResolveShellPath(shell string) (string, error) {
+ // Under zsh the wrapper still reads `~/.zshenv`, and under fish it still reads `config.fish`.
+ var noStartupFileFlags = map[string]string{"bash": "--norc", "zsh": "--no-rcs", "fish": "--no-config"}
+ 
++// bashShellName is the executable name of the one shell that starts from the area's own rc file.
++const bashShellName = "bash"
++
++// posixShell quotes the rc file's path in a pane's start line, which tmux runs through sh's dialect.
++var posixShell = shell.Posix()
++
++// shellStartLine returns the line that starts the shell at shell in a pane.
++// Outside an area, inArea false, it is shell alone.
++// In an area bash starts from rcFile with `--rcfile` when rcFile is not empty,
++// and every other shell with its noStartupFileFlags entry when it has one.
++// So zsh and fish take no prompt and no history file of the area's.
++func shellStartLine(shell string, inArea bool, rcFile string) string {
++	if !inArea {
++		return shell
++	}
++	name := shellBaseName(shell)
++	if name == bashShellName && rcFile != "" {
++		return shell + " --rcfile " + posixShell.Quote(rcFile)
++	}
++	if flag, known := noStartupFileFlags[name]; known {
++		return shell + " " + flag
++	}
++	return shell
++}
++
+ // shellOptionArgvs returns the two session-scoped pins that make tmux start a pane's shell without the login flag.
+-// They set `default-shell` to shellPath and `default-command` to the line that starts it.
+-// The line is shellPath, followed by the shell's noStartupFileFlags entry when noStartupFiles is set and it has one.
++// They set `default-shell` to shellPath and `default-command` to startLine, the line that starts it.
+ // They are never global, because one server serves every worktree of the hub.
+ // An empty shellPath yields no pins.
+-func shellOptionArgvs(target, shellPath string, noStartupFiles bool) [][]string {
++func shellOptionArgvs(target, shellPath, startLine string) [][]string {
+ 	if shellPath == "" {
+ 		return nil
+ 	}
+-	command := shellPath
+-	if flag, known := noStartupFileFlags[shellBaseName(shellPath)]; noStartupFiles && known {
+-		command += " " + flag
+-	}
+ 	return [][]string{
+ 		{"set-option", "-t", target, "default-shell", shellPath},
+-		{"set-option", "-t", target, "default-command", command},
++		{"set-option", "-t", target, "default-command", startLine},
+ 	}
+ }
+ 
++// paneShellLine returns the line that starts shell in a pane of this engine's session:
++// in a closed area from the rc file AreaShellRCEnv names, else shell alone.
++func (e *Engine) paneShellLine(shell string) string {
++	return shellStartLine(shell, e.geom.BootArea != nil, os.Getenv(AreaShellRCEnv))
++}
++
+ // primeGeometry reports whether this engine's geometry is the hub's prime session.
+ // A hub geometry has a non-empty DiscoverSignalPath, which a standalone geometry leaves empty.
+ // The prime session also has an empty NameSlug.
+@@ -120,7 +151,7 @@ func (e *Engine) pinGeometryOptionsLocked(target, shellPath string) {
+ 		logger.Warn("reed: failed to pin window-size latest", "socket", e.Socket(), "session", e.SessionName(), "option", "window-size", "err", err)
+ 	}
+ 
+-	for _, argv := range shellOptionArgvs(target, shellPath, e.geom.BootArea != nil) {
++	for _, argv := range shellOptionArgvs(target, shellPath, e.paneShellLine(shellPath)) {
+ 		if err := e.tmux.run(argv...); err != nil {
+ 			logger.Warn("reed: failed to pin a session shell option", "socket", e.Socket(), "session", e.SessionName(), "option", argv[3], "err", err)
+ 		}
+diff --git a/internal/reedengine/windowsize_test.go b/internal/reedengine/windowsize_test.go
+index b9b062587..e8dae53ef 100644
+--- a/internal/reedengine/windowsize_test.go
++++ b/internal/reedengine/windowsize_test.go
+@@ -126,21 +126,24 @@ func TestPinGeometryOptionsLocked(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("AnAreaSessionStartsItsShellWithNoStartupFile", func(t *testing.T) {
++	t.Run("AnAreaSessionStartsItsShellWithNoHostStartupFile", func(t *testing.T) {
+ 		tests := []struct {
+ 			name        string
+ 			shell       string
+ 			inArea      bool
++			rcFile      string
+ 			wantCommand string
+ 		}{
+-			{"BashInAnArea", "/usr/bin/bash", true, "/usr/bin/bash --norc"},
+-			{"ZshInAnArea", "/usr/bin/zsh", true, "/usr/bin/zsh --no-rcs"},
+-			{"FishInAnArea", "/usr/bin/fish", true, "/usr/bin/fish --no-config"},
+-			{"AShellWithNoSuchFlagInAnArea", "/bin/sh", true, "/bin/sh"},
+-			{"BashOutsideAnArea", "/usr/bin/bash", false, "/usr/bin/bash"},
++			{"BashInAnAreaWithItsRCFile", "/usr/bin/bash", true, "/h/.lym/area/shell/bashrc", "/usr/bin/bash --rcfile '/h/.lym/area/shell/bashrc'"},
++			{"BashInAnAreaWithNoRCFile", "/usr/bin/bash", true, "", "/usr/bin/bash --norc"},
++			{"ZshInAnAreaWithAnRCFile", "/usr/bin/zsh", true, "/h/.lym/area/shell/bashrc", "/usr/bin/zsh --no-rcs"},
++			{"FishInAnArea", "/usr/bin/fish", true, "", "/usr/bin/fish --no-config"},
++			{"AShellWithNoSuchFlagInAnArea", "/bin/sh", true, "", "/bin/sh"},
++			{"BashOutsideAnAreaWithAnRCFile", "/usr/bin/bash", false, "/h/.lym/area/shell/bashrc", "/usr/bin/bash"},
+ 		}
+ 		for _, tt := range tests {
+ 			t.Run(tt.name, func(t *testing.T) {
++				t.Setenv(AreaShellRCEnv, tt.rcFile)
+ 				e := newTestEngine(t)
+ 				if tt.inArea {
+ 					e.geom.BootArea = func() error { return nil }
+diff --git a/pattern/PATTERN-closed-area.md b/pattern/PATTERN-closed-area.md
+index 8e8c1a5d8..8793d5ae1 100644
+--- a/pattern/PATTERN-closed-area.md
++++ b/pattern/PATTERN-closed-area.md
+@@ -7,7 +7,9 @@ and a task session inside that area may narrow the ruleset's domain to its own p
+ 
+ Rule: Running a hub in an area: supervisor-booted; one Landlock ruleset per hub bars connects, grants set by `areaengine`; a task session narrows to its pair only via `lym area session`, minus the hub's tmux socket, and starts no hub-wide daemon; host exits are supervisor verbs.
+ 
+-- Grants set by `areaengine`: the ruleset's grants come from lym geometry and the area file.
++- Grants set by `areaengine`: the ruleset's grants come from lym geometry, the area file and the area config's grant list.
++  What the area reaches outside the hub beyond lym's own layout is an entry of `area.grants`, never a path in code:
++  the template holds the defaults, and a hub's own `area.yaml` adds grants by name.
+ - No hub-wide daemon: a narrowed session starts no daemon that needs more than its pair and the Bolt checkout.
+   Every process the session starts inherits its narrowed domain,
+   so such a daemon would serve the whole hub from one pair's folders and could not reach the hub's tmux socket.
+diff --git a/pattern/PATTERN-config-layers.md b/pattern/PATTERN-config-layers.md
+index 3816588c0..05f7d69dc 100644
+--- a/pattern/PATTERN-config-layers.md
++++ b/pattern/PATTERN-config-layers.md
+@@ -65,8 +65,9 @@ A key meeting no category is `CategoryNone` and the local layer may hold it.
+   the local layer must not widen it.
+ - A hub's area file, `~/.config/lym/area-<hub key>.yaml`, lies outside every layer.
+   Only `internal/areaengine` reads it, from outside the area.
+-  The one area setting a hub layer holds is the hub-wide `area` module's switch, `area.enabled`,
+-  which `internal/areaengine` reads with no symbolic link followed.
++  The area settings a hub layer holds are the hub-wide `area` module's switch, `area.enabled`,
++  and its grant list, `area.grants`, a per-name map the hub adds to;
++  `internal/areaengine` reads both with no symbolic link followed.
+   The area is on only while the area file exists and the switch is on.
+ 
+ ### Template overlay

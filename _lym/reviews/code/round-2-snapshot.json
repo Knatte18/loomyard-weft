@@ -2,6 +2,7 @@
   "fix_scope": "source",
   "target_paths": null,
   "target_id": "4f063ba20fe3c98422cd2fdfefc5b3a6e8cd8bc0",
+  "post_fix_target_id": "4f063ba20fe3c98422cd2fdfefc5b3a6e8cd8bc0",
   "added_decisions": [
     {
       "title": "Default 4, the Claude Code state home, leaves this run",
