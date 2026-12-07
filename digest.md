@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T09:59:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T09:59:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## B1 python-rename-tool-runnable
+## T1 python-rename-tool-runnable
 
+- 12-07 09:59 board-write by ly:orch: changed T1 python-rename-tool-runnable: handle B1 → T1, kind note → task, status none → draft
 - 12-07 09:59 board-write by ly:orch: changed B1 python-rename-tool-runnable: project none → python
 
 ## paused-run-commits-unpushed
