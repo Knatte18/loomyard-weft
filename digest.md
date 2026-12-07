@@ -3,6 +3,10 @@
 The important events of the 24 hours up to 2026-12-07T10:32:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## closed-area
+
+- 12-07 10:32 settle by ly:AUTONOMY: released closed-area: the project with its draft member tasks area-shell-bashrc, area-claude-login-print; area-shell-bashrc waits on autonomy-answerer; area-claude-login-print waits on autonomy-answerer, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
+
 ## autonomy-executors
 
 - 12-07 10:31 landing by ly:DOBBY: autonomy-executors: landed as ceefcc4c0279
