@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T13:07:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T13:07:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## counter-kind-registry
+
+- 12-07 13:07 settle by ly:AUTONOMY: started an answerer for question #6607 from ly:counter-kind-registry:darn, because the answerer-start row gives lym the start at the run's level
+- 12-07 12:48 run-start by ly:DOBBY: started the run's first pass
 
 ## readme-parked-tag
 
@@ -86,10 +91,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 12:09 run-start by ly:DOBBY: started the run's first pass
 - 12-07 11:23 board-write by ly:orch: changed T7 autonomy-draft-release-orch: released, status draft → none
 - 12-07 11:23 board-write by ly:orch: created T7 autonomy-draft-release-orch (task)
-
-## counter-kind-registry
-
-- 12-07 12:48 run-start by ly:DOBBY: started the run's first pass
 
 ## E4 area-design-round
 
