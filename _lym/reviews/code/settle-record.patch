@@ -1,0 +1,353 @@
+diff --git a/contracts/stencils/beam/beam-template-piecer.md b/contracts/stencils/beam/beam-template-piecer.md
+index 884fa44b5..64fb80009 100644
+--- a/contracts/stencils/beam/beam-template-piecer.md
++++ b/contracts/stencils/beam/beam-template-piecer.md
+@@ -7,7 +7,8 @@
+      {{.verbs}} the verbs the settlement table opened to the piecer, one list item each with its commands,
+      {{.verb_names}} the verb names a settled verdict may record, {{.verdict_path}} the one file the piecer writes,
+      {{.parent_directive}} the hand-back variant of the shared parent directive rendered by internal/parentdirective,
+-     and {{.edit_directive}} the edit directive of the engine the prompt launches on, rendered by internal/editdirective. -->
++     and {{.edit_directive}} the edit directive of the engine the prompt launches on, rendered by internal/editdirective.
++     The foreground-timeout engine block is written in place for that engine before the fill. -->
+ 
+ # Piecer for run `{{.slug}}`
+ 
+@@ -28,8 +29,11 @@ The dobby read {{.stop_class}}:
+ 
+ - `env -C {{.pair_dir}} lym loom status` for where the run stands now.
+ - The files and agents the stop's line names, and nothing beyond them.
+-- `lym creel log` for what the run's agents said last, when the stop is about an agent and its line does not already carry what came of the dobby's nudge.
+-  When it does, the agent was asked and its reply, or its lack of one, is in the line: nudge it again only for something new.
++- When the stop is about an agent and its line does not already carry what came of the dobby's nudge,
++  ask the agent with the `nudge` verb when it is among your verbs: it waits for the reply and prints it.
++  Without that verb, `lym creel log` shows what the run's agents said last.
++  When the line carries the nudge's outcome, the agent was asked and its reply, or its lack of one, is in the line:
++  nudge it again only for something new.
+ 
+ Read at most a few files.
+ When the stop is no longer as the line says, because the run has moved on, settle it with the verb `none`.
+@@ -40,6 +44,7 @@ Run only these verbs, each as written:
+ 
+ {{.verbs}}
+ 
++When `nudge` is among your verbs, run it in the foreground {{template "engine-foreground-timeout"}}, since it waits for the reply.
+ Give every verb that takes `--why` a why naming the stop and what you saw.
+ Read-only `lym` commands and reads are always open to you.
+ 
+diff --git a/docs/overview.md b/docs/overview.md
+index c6dccb438..2bc99c780 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -2281,6 +2281,8 @@ and each chase of an operational stall of the run's child, to a piecer in place
+ The piecer is a cold agent, one per stop, so stops settle in parallel.
+ Its model is the worktree-wide `beam.piecer`, `haiku` by default, read at each start, so a change to `sonnet` takes effect on the next stop.
+ `beam.piecer_timeout_min`, 10 by default, bounds its run.
++Its creel nudge waits for the agent's reply and prints it,
++for half of `beam.piecer_timeout_min`, capped at the piecer's keep-warm cap and at 55 minutes.
+ Its launch caps its context at 100k tokens, whatever the model:
+ Claude Code compacts the session before it fills that auto-compact window, and Codex compacts at a limit below the cap.
+ The settlement table's piecer rows open its verbs: `lym loom resume`, `lym loom start` or `lym tender revive`, a creel nudge, `lym loom goto` and `lym tender pause --hold`.
+diff --git a/internal/beamcli/dobbyagents.go b/internal/beamcli/dobbyagents.go
+index 34e3119b4..be11a86c0 100644
+--- a/internal/beamcli/dobbyagents.go
++++ b/internal/beamcli/dobbyagents.go
+@@ -11,15 +11,18 @@ import (
+ 	"regexp"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/battencli"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/landingshed"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ 	"github.com/Knatte18/loomyard/internal/summaryparser"
+ )
+ 
+@@ -59,10 +62,25 @@ func (s *runnerAgentShuttle) StartNamed(spec shuttleengine.Spec) (guid, name str
+ // autonomy reads each run's beam.autonomy level from the tick's board reading.
+ func dobbyPiecerDeps(worktree *lymcwd.Location, dirs configengine.Dirs, autonomy *runAutonomyStamps) dobbyengine.PiecerDeps {
+ 	return dobbyengine.PiecerDeps{
+-		Shuttle: &runnerAgentShuttle{worktree: worktree},
+-		Resolve: func(spec string) (shuttleengine.ModelChoice, error) { return resolveModel(dirs, spec) },
+-		Level:   autonomy.readLevelOrError,
++		Shuttle:     &runnerAgentShuttle{worktree: worktree},
++		Resolve:     func(spec string) (shuttleengine.ModelChoice, error) { return resolveModel(dirs, spec) },
++		Level:       autonomy.readLevelOrError,
++		KeepWarmCap: func(engine string) time.Duration { return piecerKeepWarmCap(worktree, dirs, engine) },
++	}
++}
++
++// piecerKeepWarmCap resolves the keep-warm cap of a piecer on engine in the hub of worktree.
++// dirs are the config layers of worktree.
++// A hub with no usable shortname takes the resolver's fallback cap.
++func piecerKeepWarmCap(worktree *lymcwd.Location, dirs configengine.Dirs, engine string) time.Duration {
++	shortname, _ := fabricengine.ReadShortname(fabriclayout.BoltDir(worktree.HubPath))
++	// The cap goes by role alone, so the name carries no run slug.
++	strand := agentname.Name{Shortname: shortname, Role: agentname.RolePiecer}.String()
++	answer := shuttleengines.KeepWarmOn(dirs, strand, engine)
++	if answer.Fallback != nil {
++		logger.Debug("beamcli: the piecer's keep-warm cap is the fallback", "error", answer.Fallback)
+ 	}
++	return answer.Cap
+ }
+ 
+ // beamDescribeDeps fills the description rewrite's seams for the beam slug over the hub of prime.
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 1571bc91c..2ecced498 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -258,6 +258,10 @@
+ //     on the model beam.piecer names, read from the dobby's own beam.yaml at each start, for beam.piecer_timeout_min.
+ //     Its launch caps its context at 100k tokens, so the provider compacts it before it grows past that bound.
+ //     Its prompt names only the verbs whose settlement-table piecer row answers lym at the run's level.
++//   - The piecer's nudge verb is a creel post that waits for the agent's reply and prints it,
++//     so the piecer reads no message journal for the reply.
++//     It waits half of beam.piecer_timeout_min,
++//     capped at the piecer's keep-warm cap, read through Piecer.KeepWarmCap, and at 55 minutes.
+ //   - A stop whose child has moved on is dropped before its piecer starts, and again before the stop goes on.
+ //   - The state record keeps each piecer in flight, so a re-exec settles it.
+ //     A chased stall gets no knock-off post while its piecer works.
+diff --git a/internal/dobbyengine/piecer.go b/internal/dobbyengine/piecer.go
+index dd85e4dc4..a2cfe49de 100644
+--- a/internal/dobbyengine/piecer.go
++++ b/internal/dobbyengine/piecer.go
+@@ -46,6 +46,10 @@ const (
+ 	// piecerContextCap is the most tokens a piecer's context holds.
+ 	// The provider compacts the session before its context reaches the cap, so a piecer stays under 100k tokens.
+ 	piecerContextCap = 100_000
++	// piecerNudgeWaitCeiling is the longest the nudge verb waits for a reply.
++	// The piecer runs the verb in the foreground, where its tool kills a command after one hour,
++	// so the wait ends in time for the command to print its outcome.
++	piecerNudgeWaitCeiling = 55 * time.Minute
+ )
+ 
+ // The verdicts a piecer writes.
+@@ -67,7 +71,7 @@ var piecerStallKinds = []string{
+ 
+ // piecerVerb is one verb a piecer may run.
+ // It holds the verb's name, the settlement-table row that decides it, and how the prompt words it.
+-// The wording's %[1]s is the run's task worktree and %[2]s its slug.
++// The wording's %[1]s is the run's task worktree, %[2]s its slug and %[3]s how long the nudge verb waits for a reply.
+ type piecerVerb struct {
+ 	name   string
+ 	action stopclass.Action
+@@ -78,13 +82,14 @@ type piecerVerb struct {
+ var piecerVerbs = []piecerVerb{
+ 	{"resume", stopclass.ActionPiecerResume, "`env -C %[1]s lym loom resume --why \"<why>\"` wakes the run's halted driver, or re-steps a halted run that has none."},
+ 	{"respawn", stopclass.ActionPiecerRespawn, "`env -C %[1]s lym loom start` brings a dead driver back; `lym tender revive %[2]s` gives each session of the run stalled on an API error its carry-on line."},
+-	{"nudge", stopclass.ActionPiecerNudge, "`lym creel post <agent> \"<text>\"` asks an agent of the run for its state, or tells it to carry on; it never answers a question about the run's content or design."},
++	{"nudge", stopclass.ActionPiecerNudge, "`lym creel post --wait-reply --timeout %[3]s <agent> \"<text>\"` asks an agent of the run for its state, or tells it to carry on, and prints its reply, or that none came within %[3]s; it never answers a question about the run's content or design."},
+ 	{"goto", stopclass.ActionPiecerGoto, "`env -C %[1]s lym loom goto --to <row> --why \"<why>\"` moves a halted run back onto the row it stands at or an earlier one and leaves it paused for a resume."},
+ 	{"hold", stopclass.ActionPiecerHold, "`lym tender pause %[2]s --hold \"<why>\"` holds the run when no other verb settles the stop and the run must not go on."},
+ }
+ 
+ // PiecerDeps are the seams of the piecer, which the hub wiring gives to every dobby.
+-// A nil Shuttle, Resolve or Level starts no piecer, and every run notice and chase goes to the orch as before.
++// A nil Shuttle, Resolve, Level or KeepWarmCap starts no piecer,
++// and every run notice and chase goes to the orch as before.
+ type PiecerDeps struct {
+ 	// Shuttle starts and stops the piecers.
+ 	Shuttle AgentShuttle
+@@ -92,6 +97,9 @@ type PiecerDeps struct {
+ 	Resolve func(spec string) (shuttleengine.ModelChoice, error)
+ 	// Level reads the beam.autonomy level of the run slug; a failed read is an error, never a level.
+ 	Level func(slug string) (AutonomyLevel, error)
++	// KeepWarmCap is the longest a piecer on engine may block on one wait and keep its prompt cache warm;
++	// zero means the engine keeps nothing warm.
++	KeepWarmCap func(engine string) time.Duration
+ }
+ 
+ // StopPlace is where a run's child stood when a piecer started on one of its stops.
+@@ -170,7 +178,8 @@ type PiecerPromptInput struct {
+ }
+ 
+ // PiecerPrompt composes a piecer's launch prompt for the engine named engine.
+-// It reads the piecer stencil from stencilsDir at call time and fills its markers from in.
++// It reads the piecer stencil from stencilsDir at call time, with its engine blocks worded for engine.
++// It fills the stencil's markers from in.
+ // The hand-back parent directive names in.Parent, since the verdict file is the piecer's channel to the orch.
+ // A stencil read or fill error is returned wrapped with the stencil's name.
+ func PiecerPrompt(stencilsDir, engine string, in PiecerPromptInput) (string, error) {
+@@ -182,7 +191,7 @@ func PiecerPrompt(stencilsDir, engine string, in PiecerPromptInput) (string, err
+ 	if err != nil {
+ 		return "", err
+ 	}
+-	template, err := stencilstore.Read(stencilsDir, piecerStencilName)
++	template, err := stencilstore.ReadForEngine(stencilsDir, engine, piecerStencilName)
+ 	if err != nil {
+ 		return "", fmt.Errorf("dobby: piecer prompt: read stencil %q: %w", piecerStencilName, err)
+ 	}
+@@ -228,7 +237,7 @@ func PiecerSpec(prompt, verdictPath, engine string, model shuttleengine.ModelCho
+ // Any failure to start reports false, so the stop goes to the orch as before.
+ func (d *daemon) offerPiecer(ctx context.Context, now time.Time, stop piecerStop) bool {
+ 	seams := d.deps.Piecer
+-	if seams.Shuttle == nil || seams.Resolve == nil || seams.Level == nil || stop.child.PairDir == "" {
++	if seams.Shuttle == nil || seams.Resolve == nil || seams.Level == nil || seams.KeepWarmCap == nil || stop.child.PairDir == "" {
+ 		return false
+ 	}
+ 	level, err := seams.Level(stop.slug)
+@@ -325,11 +334,17 @@ func (d *daemon) startPiecer(now time.Time, stop piecerStop, verbs []piecerVerb)
+ 		return err
+ 	}
+ 	verdictPath := filepath.Join(dir, piecerVerdictFile)
++	timeout := time.Duration(cfg.PiecerTimeoutMin) * time.Minute
++	// The nudge verb waits at most half the piecer's time for the reply, so the piecer keeps the rest to act on what it read.
++	nudgeWait := min(timeout/2, piecerNudgeWaitCeiling)
++	if keepWarm := seams.KeepWarmCap(engine); keepWarm > 0 {
++		nudgeWait = min(nudgeWait, keepWarm)
++	}
+ 	names := make([]string, len(verbs))
+ 	items := make([]string, len(verbs))
+ 	for i, verb := range verbs {
+ 		names[i] = verb.name
+-		items[i] = fmt.Sprintf("- `%s`: %s", verb.name, fmt.Sprintf(verb.how, stop.child.PairDir, stop.slug))
++		items[i] = fmt.Sprintf("- `%s`: %s", verb.name, fmt.Sprintf(verb.how, stop.child.PairDir, stop.slug, nudgeWait))
+ 	}
+ 	prompt, err := PiecerPrompt(d.deps.StencilsDir, engine, PiecerPromptInput{
+ 		Slug: stop.slug, PairDir: stop.child.PairDir, Class: piecerClassWords(stop.class), Line: stop.line,
+@@ -339,7 +354,6 @@ func (d *daemon) startPiecer(now time.Time, stop piecerStop, verbs []piecerVerb)
+ 	if err != nil {
+ 		return err
+ 	}
+-	timeout := time.Duration(cfg.PiecerTimeoutMin) * time.Minute
+ 	guid, err := seams.Shuttle.Start(PiecerSpec(prompt, verdictPath, engine, choice, timeout))
+ 	if err != nil {
+ 		return fmt.Errorf("start the piecer: %w", err)
+diff --git a/internal/dobbyengine/piecer_test.go b/internal/dobbyengine/piecer_test.go
+index 27af20951..022f344ba 100644
+--- a/internal/dobbyengine/piecer_test.go
++++ b/internal/dobbyengine/piecer_test.go
+@@ -46,7 +46,8 @@ func wirePiecer(t *testing.T, h *passHarness, level AutonomyLevel) *piecerFake {
+ 		Resolve: func(string) (shuttleengine.ModelChoice, error) {
+ 			return shuttleengine.ModelChoice{Engine: "claude"}, nil
+ 		},
+-		Level: readLevel,
++		Level:       readLevel,
++		KeepWarmCap: func(string) time.Duration { return 4 * time.Minute },
+ 	}
+ 	h.d.deps.Report.Level = readLevel
+ 	load := h.d.deps.LoadConfig
+@@ -309,6 +310,10 @@ func TestPiecer_RunNotice(t *testing.T) {
+ 				if spec.Role != PiecerRole || !strings.Contains(spec.Prompt, "[dobby notice] task: running at Plan-Write; driver strand is dead") {
+ 					t.Errorf("piecer spec role %q, prompt naming the notice %v; want %q and true", spec.Role, strings.Contains(spec.Prompt, "[dobby notice]"), PiecerRole)
+ 				}
++				// Half of the harness piecer's ten minutes is above its four-minute keep-warm cap, so the nudge verb waits four.
++				if want := "lym creel post --wait-reply --timeout 4m0s <agent>"; !strings.Contains(spec.Prompt, want) {
++					t.Errorf("piecer prompt holds %q = false; want true", want)
++				}
+ 				if spec.ContextCap != 100000 {
+ 					t.Errorf("piecer spec ContextCap = %d; want 100000", spec.ContextCap)
+ 				}
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index cfab66e28..379a0947d 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -20,7 +20,7 @@ intake_interval_min: 60  # while the prime's beam.autonomy is full, the minutes
+ orch_wake_batched: "landing,lym-settle"  # the event classes of a run under beam.autonomy full whose parent is this worktree that reach the orch in this worktree's dobby's batched report instead of waking it at once, as one comma-separated text of run-notice, landing and lym-settle; "" batches none; a hand-back, a chase, a gate-hold notice and a motif run's Sketch line always wake the orch; read from this worktree's beam.yaml alone, never a task's run_settings
+ report_batch_min: 60  # the minutes between two batched reports of this worktree's dobby; each lists every batched event of its runs not yet reported, and none goes while there is none; at least 1
+ piecer: "haiku"  # the model-spec of the piecer, the cold agent this worktree's dobby starts under beam.autonomy full for each run notice, bar a quiet one whose idle stall the dobby's nudge takes, and each chase of an operational stop of its runs, in place of waking the orch; a cheap model fits, since the piecer reads only its stop and never takes a content or design call; set sonnet here to give it a stronger model; read from this worktree's beam.yaml alone at each start
+-piecer_timeout_min: 10  # the minutes one piecer may run, not counting its waits at a usage limit, before dobby stops it and sends its stop on to the orch; at least 1
++piecer_timeout_min: 10  # the minutes one piecer may run, not counting its waits at a usage limit, before dobby stops it and sends its stop on to the orch; its nudge verb waits half of this for a reply, capped at the piecer's keep-warm cap and at 55 minutes; at least 1
+ triage_agent: "sonnet"  # the model-spec of the triage agent, the cold agent this worktree's dobby starts under beam.autonomy full for each `[dobby triage]` line, in place of posting the line to the orch; it groups a batch of notes by package and judges what a darn run can build, so it runs on sonnet rather than haiku; read from this worktree's beam.yaml alone at each start
+ triage_agent_timeout_min: 20  # the minutes one triage agent may run, not counting its waits at a usage limit, before dobby stops it and hands its line on to the orch; at least 1
+ answerer: "sonnet"  # the model-spec of the answerer, the cold agent this worktree's autonomy module starts under beam.autonomy full for each question a run's agent asks its parent, in place of the orch; it reads the run's board entry, decision record, plan and repository and answers only within them, so it runs on sonnet rather than haiku; it must be a Claude model, since a read-only launch runs on Claude alone, and any other leaves each question to the orch; read from this worktree's beam.yaml alone at each start
+diff --git a/internal/shuttleengines/keepwarm.go b/internal/shuttleengines/keepwarm.go
+index e511edf66..14146a5fd 100644
+--- a/internal/shuttleengines/keepwarm.go
++++ b/internal/shuttleengines/keepwarm.go
+@@ -3,6 +3,7 @@
+ package shuttleengines
+ 
+ import (
++	"cmp"
+ 	"strings"
+ 	"time"
+ 
+@@ -24,17 +25,26 @@ type KeepWarmAnswer struct {
+ }
+ 
+ // KeepWarm resolves the keep-warm caps of strand, the full agent name of the caller, over the config layers of dirs.
++// The caps are those of the engine shuttle.engine names.
+ // It answers the fallback, never an error, when the strand does not parse.
+ // It does the same when the shuttle config, the engine set or the engine's caps cannot be resolved:
+ // both caps are shuttleengine.DefaultAwaitCap, MaxReruns is 0 and Fallback holds the cause.
+ // It never logs; the caller logs a fallback at its own level.
+ func KeepWarm(dirs configengine.Dirs, strand string) KeepWarmAnswer {
+-	return keepWarmWith(dirs, strand, registeredConstructors())
++	return keepWarmWith(dirs, strand, "", registeredConstructors())
++}
++
++// KeepWarmOn resolves the keep-warm caps of strand on the engine named engine, over the config layers of dirs.
++// It is for a caller that sizes the wait of a session whose engine its model choice picks.
++// It answers the fallback, never an error, when the strand or the caps do not resolve, and never logs.
++func KeepWarmOn(dirs configengine.Dirs, strand, engine string) KeepWarmAnswer {
++	return keepWarmWith(dirs, strand, engine, registeredConstructors())
+ }
+ 
+ // keepWarmWith resolves the keep-warm caps of strand from the engines that constructors build.
++// An empty engineName takes the engine shuttle.engine names.
+ // A numbered role such as implementer-2 resolves as its base role.
+-func keepWarmWith(dirs configengine.Dirs, strand string, constructors map[string]constructor) KeepWarmAnswer {
++func keepWarmWith(dirs configengine.Dirs, strand, engineName string, constructors map[string]constructor) KeepWarmAnswer {
+ 	fallback := func(cause error) KeepWarmAnswer {
+ 		return KeepWarmAnswer{Cap: shuttleengine.DefaultAwaitCap, LongCap: shuttleengine.DefaultAwaitCap, Fallback: cause}
+ 	}
+@@ -50,7 +60,7 @@ func keepWarmWith(dirs configengine.Dirs, strand string, constructors map[string
+ 	if err != nil {
+ 		return fallback(err)
+ 	}
+-	engine, err := set.Lookup(cfg.Engine)
++	engine, err := set.Lookup(cmp.Or(engineName, cfg.Engine))
+ 	if err != nil {
+ 		return fallback(err)
+ 	}
+diff --git a/internal/shuttleengines/keepwarm_test.go b/internal/shuttleengines/keepwarm_test.go
+index 945ea9e82..89c9a0907 100644
+--- a/internal/shuttleengines/keepwarm_test.go
++++ b/internal/shuttleengines/keepwarm_test.go
+@@ -29,6 +29,8 @@ func TestKeepWarm(t *testing.T) {
+ 		claudeLocal  string
+ 		shuttleLocal string
+ 		strand       string
++		// engine names the engine to resolve on, empty for the one shuttle.engine names.
++		engine       string
+ 		want         KeepWarmAnswer
+ 		wantFallback bool
+ 	}{
+@@ -36,6 +38,7 @@ func TestKeepWarm(t *testing.T) {
+ 		{name: "numbered_role_takes_the_base_entry", claudeLocal: "keep_warm_cap_roles:\n  implementer: 120s\n", strand: "sh:slug:implementer-2", want: KeepWarmAnswer{Cap: 120 * time.Second, LongCap: 55 * time.Minute, MaxReruns: 10}},
+ 		{name: "prime_strand_takes_the_entry", claudeLocal: "keep_warm_cap_roles:\n  implementer: 120s\n", strand: "sh:implementer", want: KeepWarmAnswer{Cap: 120 * time.Second, LongCap: 55 * time.Minute, MaxReruns: 10}},
+ 		{name: "unmatched_suffix_is_its_own_role", claudeLocal: "keep_warm_cap_roles:\n  implementer: 120s\n", strand: "sh:slug:implementer-x", want: KeepWarmAnswer{Cap: 250 * time.Second, LongCap: 55 * time.Minute, MaxReruns: 10}},
++		{name: "a_named_engine_wins_over_the_configured_one", shuttleLocal: "engine: codex\n", strand: "sh:slug:implementer", engine: "claude", want: KeepWarmAnswer{Cap: 250 * time.Second, LongCap: 55 * time.Minute, MaxReruns: 10}},
+ 		{name: "empty_strand", strand: "", wantFallback: true},
+ 		{name: "unparsable_strand", strand: "not a strand", wantFallback: true},
+ 		{name: "invalid_claude_layer", claudeLocal: "binary: /x\n", strand: "sh:slug:implementer", wantFallback: true},
+@@ -52,7 +55,11 @@ func TestKeepWarm(t *testing.T) {
+ 			if tt.shuttleLocal != "" {
+ 				writeLocalLayer(t, anchor, "shuttle", tt.shuttleLocal)
+ 			}
+-			got := KeepWarm(configengine.Dirs{Anchor: anchor}, tt.strand)
++			dirs := configengine.Dirs{Anchor: anchor}
++			got := KeepWarm(dirs, tt.strand)
++			if tt.engine != "" {
++				got = KeepWarmOn(dirs, tt.strand, tt.engine)
++			}
+ 			if tt.wantFallback {
+ 				if !fallback(got) {
+ 					t.Errorf("KeepWarm(%q) = %+v; want the fallback with a cause", tt.strand, got)
+@@ -73,7 +80,7 @@ func TestKeepWarm(t *testing.T) {
+ 				return &shuttlefake.Engine{}
+ 			},
+ 		}
+-		got := keepWarmWith(configengine.Dirs{Anchor: t.TempDir()}, "sh:slug:implementer", constructors)
++		got := keepWarmWith(configengine.Dirs{Anchor: t.TempDir()}, "sh:slug:implementer", "", constructors)
+ 		if got.Fallback != nil || got.Cap != 0 {
+ 			t.Errorf("keepWarmWith over a fake engine = %+v; want a zero Cap and no fallback", got)
+ 		}
