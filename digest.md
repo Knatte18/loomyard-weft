@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:57:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:57:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 redfirst-dotnet-clr-crash
+
+- 12-07 15:57 board-write by ly:orch: changed T8 redfirst-dotnet-clr-crash: handle B1 → T8, kind note → task, status none → draft
 
 ## T7 nudge-reply-read-by-lym
 
