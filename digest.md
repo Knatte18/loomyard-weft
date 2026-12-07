@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T12:48:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T12:48:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## counter-kind-registry
@@ -930,13 +930,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 12:58 landing by ly:DOBBY: area-contract-show: landed as 0f974e236333
 - 12-06 12:58 board-write by operator: removed T11 area-contract-show
 
-## web-log-file-path-dead
-
-- 12-06 12:48 landing by ly:DOBBY: web-log-file-path-dead: landed as cbd43f89b2e6
-- 12-06 12:48 board-write by operator: removed T1 web-log-file-path-dead
-
 ## Events with no entry
 
+- 12-07 12:48 board-write by operator: changed T16 typescript-red-first-docs: depends_on; removed T7 autonomy-draft-release-orch
 - 12-07 12:18 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 12:09 board-write by operator: changed T3 pyt-septim-farm-trial: depends_on; created P4 typescript (project); created T1 counter-kind-registry (task); created T6 glyph-alphabet-neutral (task); created T13 import-closure-node-dist (task); created T14 typescript-scope-row (task); created T15 npm-lock-dependency-kind (task); created T16 typescript-red-first-docs (task); created T17 quarry-typescript-alphabet (task)
 - 12-07 12:00 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `python-rename-to-followup-f1b2d0`; notes waiting: `farm-pair-per-host`, `nudge-reply-read-by-lym`; notes gone: none, because The three notes touch different packages (farm, config, dobby) and none is due, so no group forms; E1 is skipped because its work is a hub-wide config write from the prime that no run can make.
