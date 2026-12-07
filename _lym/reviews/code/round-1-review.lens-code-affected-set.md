@@ -3,40 +3,72 @@ lens: code-affected-set
 outcome: reported
 ```
 
-Lens code-affected-set: I checked what the diff's changes force outside the lines it touches. Of the four changes that reach beyond their own lines, two leave something wrong: a log parser that reads the crashed build as the call's failure, and docs that still say the build is not rerun.
+Lens: code-affected-set. I traced each change the diff makes to everything that calls, reads, asserts or describes it.
 
-**Per change, the set found:**
-- **`runBuild` reruns a crashed build, writing a second build summary line and record.** These are the parts that read or describe it:
-  - `gateslot.FailedTier` (`internal/gateslot/runlog.go:999-1023`) and its callers (`internal/landingshed/verifygate.go:124`, `:584`; `internal/landingshed/fixerrun.go:117`): not covered, finding 1.
-  - `internal/gatecli/doc.go:96`: not covered, finding 2.
-  - `internal/gatecli/doc.go:286-291`: covered.
-  - `docs/dotnet-hub.md:68` and `docs/overview.md:1214-1215` ("runs once per call"): not covered, finding 3.
-  - The build-record count in `report.go:254`: covered, since it counts both builds as build runs.
-  - `detachwait.go` `callHost` and `ranEveryListedTier`: covered, since they skip build records.
-  - `buildFailedRun` reading a log that opens with the preface line: covered, since it keeps only the log's last lines.
-  - The live tests asserting `len(builds) == 1` (`test_integration_test.go:989`, `:1116`, `:1611`; `scopes_integration_test.go:705`): covered, since none of them crashes.
-- **Build records now carry `Rerun`.** The field's doc at `internal/gateslot/runlog.go:150-153` ("the record of a tier's one rerun") was left unchanged: finding 4. The record's readers in `run.go:797` take tier results only, so they are covered.
-- **`noTestRanReason` names the crash signal.** It is read by red-first's error envelope, the new unit row and the .NET integration test's new check: covered.
-- **`crashSignalOf` is extracted out of `tierrun.go`.** Its callers are `runnerCrash` and `build.go`, and the file-length ratchet entry for `tierrun.go` (1064) matches `wc -l`: covered.
-- **Commit messages:** the `Root-Cause:` trailer is present and no `Pattern-Departure:` trailer is used. No `PATTERN.md` changes are declared.
+**Per change, the set found, and whether the diff covers it**
 
-**Findings:**
+1. **`runBuild` runs a crashed build once more** (`internal/gatecli/build.go:45-75`).
+   - Callers `run.go:674`, `farmroute.go:474` and `farmroute.go:618`, plus the tests `tierrun_test.go:284`, `tierrun_spawn_test.go:329` and `tierrun_memorycap_linux_test.go:222`: the signature is unchanged. Covered.
+   - Docs updated by the diff: `docs/dotnet-hub.md:68-69`, `docs/overview.md:1214-1216`, `internal/gatecli/doc.go:96,286-290,462-463`, `pattern/PATTERN-gate-slot.md:25-26`, `internal/gateslot/config.go` (the `BuildStep` doc), `internal/gateslot/tiers.go` (the `SharedBuild` doc) and `internal/gateslot/template.yaml:56`. Covered.
+   - `internal/gatecli/doc.go:279` still says "run once per call here", but the build paragraph after it states the rerun. Covered.
+   - `internal/gateslot/template.yaml:17`, which describes the `shared_build` key, still says "once per call on this machine". **Not covered: F-A.**
+   - `internal/gatecli/cli.go:67` and `cli.go:178` describe `rerunDelay` as a tier's wait only, but the build rerun now uses it too. **Not covered: F-B.**
+   - The `buildDone` field doc at `internal/gatecli/run.go:546` says only that it is set once the shell starts. It now goes back to false when the rerun's shell cannot start (`build.go:62`). **Not covered: F-C.**
+   - Readers of build records:
+     - `gateslot/chooser.go:325` and `gatecli/detachwait.go:107,123,127` skip or exclude records with `Build` set.
+     - `report.go:254` counts both build runs and adds both walls to `buildSeconds`; both runs did take that time.
+     - `gateslot.FailedTier` and `landingshed/verifygate.go:124-126` read summary lines, and only the run whose exit decides prints one.
+     - Covered.
+   - Tests that set the build exit through `helperBuildExitEnv`: `scopes_integration_test.go:716` and `test_integration_test.go:1020` use 3, and `test_integration_test.go:1137` uses 1. None of these is a crash code, so they keep one build. Covered.
+2. **The build's exit code now comes from `gaterun.TierExitCode` instead of `exitCodeOf`.**
+   - `buildExit`, `reportBlocked` and the call's exit code now carry 128 plus the signal for a crash signal.
+   - A SIGKILL from the memory cap still reads as 1.
+   - `exitCodeOf` keeps its other callers in `run.go` and its test in `exitcode_integration_test.go`.
+   - Covered.
+3. **`noTestRanReason` adds a reason for a crash signal** (`redfirstdotnet.go:163-171`).
+   - The existing row asserts "before any test ran", which still holds.
+   - The integration test matches the new phrase "as its toolchain crashed" (`redfirstdotnet_integration_test.go:106`).
+   - No doc or spec quotes the reason.
+   - Covered.
+4. **`crashSignalOf` is extracted from `tierrun.go`.**
+   - The caller is `runnerCrash` at `tierrun.go:651`.
+   - The ratchet entry is 1064 and `wc -l internal/gatecli/tierrun.go` gives 1064, which matches `cmd/lym/filelength_test.go`.
+   - Covered.
+5. **`RunRecord.Rerun` doc** (`gateslot/runlog.go:150-154`).
+   - The only reader of `Rerun` is `run.go:797`, on tier records, and a build record never reaches `report`.
+   - Covered.
+6. **PATTERN declarations and trailers.**
+   - The directive declares no PATTERN changes.
+   - No commit in the range carries a `Pattern-Departure:` trailer.
+   - The edit to `PATTERN-gate-slot.md` follows the behaviour change.
+   - Covered.
 
-1. **BLOCKING, design.** Location: `internal/gatecli/build.go:136-137` (`runBuildOnce` prints `BuildSummaryLine` for the crashed first attempt).
-   - The gate's output now holds `gate test: build before tierN … exit 134` even when the rerun passed.
-   - `gateslot.FailedTier` returns the first non-zero summary line, so if a later tier then fails on its tests, it names the build.
-   - As a result, `verifygate.writeFailure` writes a landing failure record with `Build: true` and no failing tests (`internal/landingshed/verifygate.go:124-127`). The pr-review halt also says "the pr-review gate build failed" (`verifygate.go:584-587`).
-   - Tier reruns avoid this because the first attempt's record is written by `writeRecord` alone, with no summary line (`tierrun.go:704`).
-   - Evidence: `internal/gateslot/runlog.go:999-1023`, `internal/landingshed/verifygate.go:124-127` and `:584-587`.
+**Findings**
 
-2. **MEDIUM, consistency.** Location: `internal/gatecli/doc.go:96`. The package doc still says "The build step is not rerun.", which the diff makes false; the rerun is described only at `doc.go:289-290`. Evidence: `internal/gatecli/doc.go:95-96`.
+- **F-A**
+  - severity: LOW
+  - class: consistency
+  - location: `internal/gateslot/template.yaml:17`
+  - summary: The `shared_build` key's description still says the build runs "once per call on this machine", though a crashed local build now runs once more. The diff updated the `build` key's description on line 56 but left this sibling line stale.
+  - evidence: `internal/gateslot/template.yaml:17` against `:56`
 
-3. **LOW, consistency.** Location: `docs/dotnet-hub.md:68` and `docs/overview.md:1214`. Both say the hub's build "runs once per call" on this machine, with no mention of the crash rerun. The diff updated `build.go`'s header and `doc.go` but left these. Evidence: the grep output for `docs/dotnet-hub.md:68` and `docs/overview.md:1214-1215`.
+- **F-B**
+  - severity: LOW
+  - class: consistency
+  - location: `internal/gatecli/cli.go:67`, `internal/gatecli/cli.go:178`
+  - summary: `rerunDelay` is documented as "how long a tier waits before its one rerun after a resource shortage or a crashed test runner". `runBuild` now also waits it before the crashed build's rerun, so both docs leave out one of its uses.
+  - evidence: `internal/gatecli/cli.go:67,178` and `internal/gatecli/build.go:52-55`
 
-4. **LOW, consistency.** Location: `internal/gateslot/runlog.go:150-153`. The `Rerun` field's doc says it is set on "the record of a tier's one rerun" after "a runner crash, a resource shortage or a stop for a memory limit". Build records now carry it after a build crash, which the doc leaves out. Evidence: `internal/gateslot/runlog.go:150-154`.
+- **F-C**
+  - severity: LOW
+  - class: consistency
+  - location: `internal/gatecli/run.go:546`
+  - summary: The `buildDone` field doc says it "is set once the build step's shell starts". The diff now sets it back to false when the rerun's shell cannot start, after the first run set it, and the field doc does not say so.
+  - evidence: `internal/gatecli/run.go:546` and `internal/gatecli/build.go:61-63`
 
-I created no throwaway repository.
+**Tool calls**
 
-Tool calls:
-- `wc -l` on `tierrun.go` and `build.go`, plus a grep for `Rerun` and "rerun" in `gateslot`, `gatecli/doc.go` and `docs/`: to check the file-length ratchet value and the docs that describe the rerun, which the manifest lacked.
-- `sed` on `doc.go:75-97` and `:755-766`, plus a grep for `buildRecords` asserts: to read the doc passages describing reruns and the tests that count build records, which my context lacked.
+1. `wc -l` of `tierrun.go`, a grep for `helperBuildExitEnv` values in the tests, a grep for `rerunDelay` doc comments, and a list of the docs that name the shared build. My context had none of the line count, the other exit-code tests, the `rerunDelay` doc text or the full set of docs.
+2. A grep of the build wording in `python-hub.md`, `gate-farm.md`, `languages.md`, `gateslot/doc.go`, `PATTERN-leaf-packages.md` and `gatecli/doc.go`, plus the `buildDone` field doc in `run.go`. These were docs and a field doc the manifest had not read.
+
+I created no throwaway repositories.

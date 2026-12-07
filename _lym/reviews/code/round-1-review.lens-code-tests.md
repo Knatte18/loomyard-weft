@@ -3,24 +3,25 @@ lens: code-tests
 outcome: reported
 ```
 
-Task: the code-tests lens, covering tests of the diff's critical behaviours.
+Per critical behaviour, the test that pins it:
 
-**Per critical behaviour, the test that pins it:**
-1. A shared build that crashed once runs once more, its rerun record is marked `rerun`, and the opted-in tier runs after the rerun passes. Pinned by the new step `a build that crashes runs once more and the tiers that opt in run after its pass` in `TestGateTest_LiveFlowsOverOneHub` (internal/gatecli/test_integration_test.go:1063-1087). Its expected values are literals, so it is not tautological, and it is a subtest of the existing broad test.
-2. A build that fails without a crash signal is not rerun. Pinned by the existing step `a shared build whose shell exits while an orphan holds its output…`, which asserts `len(builds) != 1` (test_integration_test.go:1114-1116).
-3. A build that crashes in both runs still fails and blocks every opted-in tier. No test pins this. The stand-in only crashes once, because the marker is created on the first run (test_integration_test.go:356-364). No step drives a second crash and checks that the gate exits 134, that the tier is blocked and that there are two build records.
-4. A verify log from a call with a recovered build crash, followed by a failing tier, must be read as a tier failure and not a build failure (`gateslot.FailedTier`, used by landingshed's landing failure record). No test pins this. The only test of `FailedTier` is `SummaryLineRoundTripsThroughFailedTier` (internal/gateslot/runlog_test.go:157), which predates the diff and has no case with a failing build line followed by a passing one.
-5. Red-first's reason names the crash signal when a run ends with a crash exit before any test ran. Pinned by the new row `ARunWhoseToolchainCrashedBeforeAnyTestRanNamesTheCrash` in the existing table `TestDotnetRedFirstCallRun_RunsTheChangedTestMethodsInACheckoutOfTheBase` (redfirstdotnet_test.go:193-196). It is a row, not a narrow test.
-6. The red-first .NET integration test tells a toolchain crash apart from a wrong verdict. This is a new assertion inside the existing `TestGateRedFirst_Dotnet` (redfirstdotnet_integration_test.go:106-108). It is diagnostic only and needs no test of its own.
+1. **A shared build that a crash signal ended runs once more, and the opted-in tier runs after the rerun passes (the bug fix).** Pinned by `TestGateTest_LiveFlowsOverOneHub` / "a build that crashes runs once more and the tiers that opt in run after its pass", first call (`internal/gatecli/test_integration_test.go:1063-1077`). It checks exit 0, two build invocations and the tier invocation. Without the fix it fails on exit 134 and on no tier run.
+2. **The rerun's record is marked `rerun`, and its log opens with the announcement line.** Pinned by the same step (`test_integration_test.go:1083-1085`).
+3. **Exactly one build summary line, from the run whose exit decides.** Pinned by the same step (`test_integration_test.go:1086-1095`). Failure readers such as `gateslot.FailedTier` take the first non-zero summary line, so a stray failing line would misreport the call.
+4. **A build that crashes twice fails, and the opted-in tier is blocked on the rerun's log.** Pinned by the same step's second call (`test_integration_test.go:1097-1109`).
+5. **A shell that a crash signal ended reads as exit 128 plus the signal's number** (the build now calls `gaterun.TierExitCode` where it called `exitCodeOf`). Pinned by `exitcode_integration_test.go:32,39` (`kill -ABRT $$` → 134), and by `internal/gaterun/attempt_integration_test.go:97`.
+6. **The tier rerun's crash detection is unchanged by the `crashSignalOf` refactor in `runnerCrash`.** Pinned by the existing `tierrun_test.go` rerun table (`abort := 128 + int(syscall.SIGABRT)`, line 51) and `farmroute_test.go:224`.
+7. **Red-first's no-test-ran reason names the crash signal.** Pinned by the new row `ARunWhoseToolchainCrashedBeforeAnyTestRanNamesTheCrash` (`redfirstdotnet_test.go:214-217`). It is a row in the existing table test, not a new test, and its wording is read by code: `TestGateRedFirst_Dotnet` matches "as its toolchain crashed".
+8. **A rerun whose shell is refused leaves the build undone (`e.buildDone = false`), and a call cancelled during the rerun delay returns the first attempt.** No test pins either. Each is a single refusal or cancellation branch that lands no wrong code and corrupts no record, so the rubric counts neither as a finding.
+9. **The first crashed build's record stays on file beside the rerun's.** No test counts build run records: `buildRecords` counts stand-in invocations, not records. A lost first record only undercounts build runs in the timing report; that guards nothing critical, so it is no finding.
 
-**Narrow tests that one broad test could hold:** none. Every addition is a subtest step or table row in an existing broad test.
+Narrow tests: none. The new build behaviour is one subtest inside the broad `TestGateTest_LiveFlowsOverOneHub`, and the red-first case is a row in an existing table.
 
-**Findings:**
-- **MEDIUM · design** · internal/gatecli/test_integration_test.go:1063. No test pins that a shared build crashing in both its first run and its rerun still fails the call and blocks the opted-in tiers. If that path broke, for example a rerun result discarded so the first attempt decides, or `buildFailure` left unset, tiers would run on an unbuilt tree or the gate would pass wrongly. Evidence: the stand-in's crash-once marker at test_integration_test.go:356-364, and the failure branch at build.go:65-70, which no test drives after a rerun. Fix: give the stand-in a crash-always mode, or a second env value, and add assertions to the new step or a sibling step of the same broad test: exit 134, two build records, the tier blocked with `blocked_by` the rerun's log.
-- **MEDIUM · design** · internal/gateslot/runlog.go:1004. No test covers the verify-log shape this diff introduces: a failing build summary line (exit 134) followed by a passing rerun line and then a failing tier line. `FailedTier` returns the first non-zero line, so a later tier failure is attributed to the build, and landingshed's landing failure record is written with `Build` true and no failing tests (landingshed/verifygate.go:124-127). Evidence: runlog.go:999-1023, runlog_test.go:157. Fix: add a row to `SummaryLineRoundTripsThroughFailedTier` with that shape, together with the correctness fix the other lenses own.
+Findings: none.
+
+Outside this lens, for the handler or the scope lens: the new `Fatalf` in `TestGateRedFirst_Dotnet` (`redfirstdotnet_integration_test.go:106`) matches only the `noTestRanReason` crash wording. That wording is reached when the build crashes in both its run and its rerun. When the tier run crashes twice after a good build, `judgeDotnetRedFirst` (`redfirstdotnet.go:347-349`) sets `noTestRan` false, and the test still fails as a wrong verdict ("want exit 0").
 
 Tool calls:
-1. Grep for tests of `FailedTier`, the crash-once env, `noTestRanReason`, `crashSignalOf` and `buildRunRecordOf`: my context held none of the existing tests.
-2. Read of the `buildRunRecordOf` helper and the build-failure step in test_integration_test.go: to confirm which build line the helper reads and whether the no-rerun path is already pinned.
+1. grep for `TierExitCode`, `Signaled` and `SIGABRT` in the `gaterun` and `gatecli` tests: the manifest did not show whether a test drives a signalled shell through `TierExitCode`.
 
-No throwaway repositories created.
+Throwaway repositories created: none.

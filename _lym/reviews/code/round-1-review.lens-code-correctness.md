@@ -3,52 +3,36 @@ lens: code-correctness
 outcome: reported
 ```
 
-Code-correctness lens: I ran each changed function and branch by hand on concrete inputs.
+Lens: code-correctness. I traced each function and branch the diff adds or changes in `internal/gatecli` against concrete inputs.
 
-**Per function or branch, the case I ran, and the verdict**
-
-- **`runBuild`, first attempt refused** (shell missing, memory-cap start error): it returns the refusal before the build is marked done. Correct.
-- **`runBuild`, first attempt exits 0:** no crash signal, returns `ok`. Correct.
-- **`runBuild`, first attempt exits 1 (an ordinary build failure):** `crashSignalOf(1)` is `Signal(-127)`, which misses the map and gives `""`. No rerun; the build is recorded as failed and blocked. Correct.
-- **`runBuild`, first attempt exits 134, second exits 0:** the line is printed and the timer runs. The rerun has a preface, so `Rerun` is true and the record is written. The result is `ok`. Correct.
-- **`runBuild`, 134 then 134:** the second attempt is recorded as failed, and `buildFailure` names the rerun's log. Correct.
-- **`runBuild`, 134 and timed out:** `runBuildOnce` sets exit to 1 on a timeout, so a timeout never reaches the crash branch. The `!attempt.timedOut` guard is redundant but harmless. Correct.
-- **`runBuild`, ctx cancelled during the delay:** it falls through with the first attempt (134) and reports a build failure. This matches `retryTier`, which returns the first result. Correct.
-- **`runBuild`, ctx cancelled during the rerun build:** the guarded refusal branches are skipped, a record with `Abandoned` is written, and the result is a build failure. Same as before the diff. Correct.
-- **`runBuild`, 134 then the rerun refused** (shell gone or memory-cap start error): it returns the refusal, but `e.buildDone` is already true from the first attempt and `buildFailure` is `""`. **Incorrect**, see finding 1.
-- **`runBuild`, `rerunDelay` 0:** the timer fires at once. Correct.
-- **`runBuildOnce`, preface nil:** `bytes.NewBuffer(slices.Clone(nil))` gives an empty buffer and `Rerun` is false. Correct.
-- **`runBuildOnce`, non-nil preface:** the log opens with the line. Then come the build's output, any cap-kill line and any timeout line. The returned `log` includes the preface. Correct.
-- **`crashSignalOf`, with 0, 1, 127, 128, 134, 139, 137 and 255:**
-  - 134 gives SIGABRT and 139 gives SIGSEGV.
-  - 137 (SIGKILL, a memory-cap or guard kill) gives `""`, so no rerun.
-  - The rest give `""`.
-
-  Correct as written.
-- **Exit code that reaches `crashSignalOf` when the shell itself dies of the signal:** this happens when the shell execs the last command of its `-c` string. `exitCodeOf` reads that as 1, not 128 plus the signal. **Incorrect**, see finding 2.
-- **`runnerCrash` with `crashSignalOf`:** same mapping as the old inline lookup. Correct.
-- **`noTestRanReason`, exit 0, 1 and 134:** exit 0 means the filter selected no test, exit 1 gives the generic reason, and exit 134 names SIGABRT. Correct.
-- **Integration test check, `code != 0` and the envelope holding the crash text:** it fails with `Fatalf` and the toolchain message. Correct.
-- **Helper stand-in, marker missing then present:** the first run creates the marker and exits 134; the second goes on to the normal build path. Correct.
+**Cases run**
+- `runBuild`, first attempt refused (shell not started, or memory-cap kill at start): it returns before `e.buildDone = true`, so the build stays undone and the refusal is returned. Correct.
+- `runBuild`, first attempt exits 0: no rerun, one summary line, ok. Correct.
+- `runBuild`, first attempt exits 2 (compile error): `crashSignalOf(2)` returns "" (Signal(-126) is not in the map). No rerun; a failed run and a blocked tier are recorded. Correct.
+- `runBuild`, first attempt times out: exit is forced to 1 and `timedOut` is true, so there is no rerun. Correct.
+- `runBuild`, first attempt exits 134 and the call's ctx is already cancelled: the `e.ctx.Err() == nil` guard skips the rerun, and the build is reported failed with exit 134. Correct.
+- `runBuild`, first attempt exits 134 and ctx is cancelled during the delay: the select falls through with the first attempt kept. Its summary line prints, and the tier is blocked with 134 and `halt` set by `reportBlocked`. Correct.
+- `runBuild`, exit 134 and the rerun exits 0: the first record stays on file with outcome failed and `Rerun` false. The rerun record has `Rerun` true and its log opens with the announcement. One summary line, ok. Correct.
+- `runBuild`, exit 134 and the rerun exits 134: the rerun's summary line prints, `buildFailure` names the rerun's log, and the tier is blocked by that log. Correct.
+- `runBuild`, exit 134 and the rerun is refused: `buildDone` is reset to false and the refusal returned. `report` halts the call on any refusal, so the "next tier runs it" in the doc is never reached. That sentence is older than this diff, so no finding. The first attempt's failed record stays on disk with no summary line. Every build-record reader (`report.go:254`, `detachwait.go:107,123`, `chooser.go:325`) either skips build records or only counts them, so nothing misreads it. Correct.
+- `runBuildOnce`, preface nil vs non-nil: `bytes.NewBuffer(slices.Clone(nil))` gives an empty buffer and `Rerun` false; a non-nil preface opens the log and sets `Rerun`. Correct.
+- `runBuildOnce`, switch from `exitCodeOf` to `gaterun.TierExitCode`: a shell that execs its single command, which then dies of SIGABRT, now reads as 134 instead of 1. SIGKILL from a timeout or a memory-cap kill still reads as 1. `gatecore.TimedOut` only needs a non-zero exit, so it is unaffected. Correct.
+- `crashSignalOf` at the boundaries: 0, 1 and 255 give "", 134 gives SIGABRT, 139 gives SIGSEGV. Correct.
+- `runnerCrash` in `tierrun.go`: same mapping as before, through `crashSignalOf`. Correct.
+- `buildFailedRun` on a rerun log that opens with the preface: when the output is short, the announcement line shows among the report's unparsed lines. That is informative, not wrong. Correct.
+- `noTestRanReason(project, terms, 134)` names SIGABRT; `noTestRanReason(..., 1)` keeps the old text. Correct.
+- `TestGateRedFirst_Dotnet` crash check, build crashed twice: blocked tier with code 134, `FindRunnerCrash` finds nothing, `noTestRan` is set, the reason says "as its toolchain crashed", and the `Fatalf` fires. Correct.
+- `TestGateRedFirst_Dotnet` crash check, tier run (`dotnet test`) crashed in its run and its rerun: not handled. See the finding.
 
 **Findings**
 
-1. **MEDIUM, design. `internal/gatecli/build.go:59-61`.**
-   - **Summary:** a rerun that is refused returns the refusal with `e.buildDone` left true from the first attempt (`build.go:111`) and `e.buildFailure` empty. The doc comment at `build.go:38-39` says a refused build stays undone, and that no longer holds here.
-   - **Effect:** in the budget re-run path (`farmroute.go:439` → `rerunOnLocalSlots` → `farmroute.go:474-479`), a refusal becomes a cause and the call goes on. Every later opted-in tier then gets `buildPlan` Done=true and Failed=false (`build.go:173-176`). It runs its command on a tree whose build crashed and never rebuilt, so it is neither blocked nor rebuilt.
-   - **Fix:** on a rerun refusal, set `e.buildDone = false` before returning, as the comment promises.
-   - **Evidence:** `build.go:44-71` and `build.go:111`, `farmroute.go:474-479`, `run.go:546-547`.
+1. **MEDIUM, design**, `internal/gatecli/redfirstdotnet_integration_test.go:106`
+   - **Summary:** The crash check only recognises a toolchain crash in the shared build, not a crash in the tier run after a good build. Such a crash still fails the test as a wrong red-first verdict ("want exit 0"), which the board entry's Idea asks to tell apart.
+   - **Evidence:** When the tier run crashes in its run and its rerun, the call closes with `gateslot.RunnerCrashLine` (`internal/gateslot/runlog.go:418`). `judgeDotnetRedFirst` then finds it through `FindRunnerCrash` and sets `noTestRan` false (`internal/gatecli/redfirstdotnet.go:347-349`). So `noTestRanReason` is never reached, and the envelope is `redFirstVerdictExit`'s "the tiers exited 134 … judged none of" (`internal/gatecli/redfirst.go:301`). That text lacks "as its toolchain crashed", so the check at line 106 misses it and line 110 reports a wrong verdict.
+   - **Fix:** Also recognise the runner-crash closing line in the captured output, or the unjudged envelope with a crash exit, as a toolchain crash.
 
-2. **MEDIUM, design. `internal/gatecli/build.go:103` with `build.go:49`.**
-   - **Summary:** the build's exit code comes from `exitCodeOf` (`run.go:957-969`), which maps an `ExitError` with code -1 (the process was signalled) to 1.
-   - **Effect:** when the shell execs the build's last command and the toolchain aborts, the shell process itself dies of SIGABRT. The build then records exit 1, `crashSignalOf` returns `""` and no rerun happens. dash and bash both exec the last command of a `-c` string; the build runs as `sh -c coreDumpsOffPrelude+command` (`gaterun/child_unix.go:33-35`).
-   - **Mismatch with the tier rerun:** the tier path reads exits through `gaterun.TierExitCode` (`gaterun/attempt.go:193-210`), which maps a signalled process in `CrashSignals` to 128 plus the signal. The two reruns' conditions therefore differ.
-   - **When it bites:** the reported incident read exit 134, so the shell waited there. A hub whose build command is one simple command misses the rerun.
-   - **Fix:** read the build's exit through `gaterun.TierExitCode`, or through a mapping like it.
-   - **Evidence:** `run.go:957-969`, `gaterun/attempt.go:193-210`, `gaterun/child_unix.go:33-35`.
-
-**Tool calls**
-
-1. I grepped `gaterun.NewShellChild` and the `rerunOnLocalSlots` callers. My context did not show how the build's shell is invoked, nor whether the budget re-run path continues after a refusal.
+Tool calls:
+1. Read `FindRunnerCrash`, `gatecore.TimedOut` and `redFirstVerdictExit`, which the manifest lacked, to follow the red-first verdict path for a crashed tier run and the timeout facts for exit 134.
+2. Searched for every reader of `RunRecord.Build` beyond the manifest, to check that the failed first-build record left on file misleads none of them.
 
 I created no throwaway repositories.
