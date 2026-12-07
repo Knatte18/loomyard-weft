@@ -1,6 +1,6 @@
 # P4 TypeScript support in lym through the language table
 
-Rendered 2026-12-07 20:22 UTC; every age below is as of then.
+Rendered 2026-12-07 20:23 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`typescript`](design-typescript.md) · Age 8h · Owner `neve`
