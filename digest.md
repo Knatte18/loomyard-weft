@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T09:24:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T09:29:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-dotnet-clr-crash
+
+- 12-07 09:29 run-start by ly:DOBBY: started the run's first pass
+- 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: released, status draft → none
+- 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: profile none → light
+- 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: depends_on, handle B1 → T8, kind note → task, status none → draft
 
 ## T4 paused-run-commits-unpushed
 
@@ -129,12 +136,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 07:55 board-write by ly:orch: changed T2 py-planglyph-methods: released, status draft → none
 - 12-07 07:55 board-write by ly:orch: changed T2 py-planglyph-methods: depends_on
 - 12-07 07:55 board-write by ly:orch: created T2 py-planglyph-methods (task); merged B2 py-glyph-method-owner into py-planglyph-methods; merged B3 py-glyph-interface-method into py-planglyph-methods; merged B4 py-handle-named-as-go into py-planglyph-methods
-
-## T8 farm-dotnet-clr-crash
-
-- 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: released, status draft → none
-- 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: profile none → light
-- 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: depends_on, handle B1 → T8, kind note → task, status none → draft
 
 ## python-glyph-chain-test
 
@@ -828,13 +829,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 10:04 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 10:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 10:04 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1 (relay-caller-level-test-missing): accept the gap. No seam lets a test in orchcli, fabriccli or beamcli run relayStarter, StartRelay or ensureSlackRelay as inside an area (productionStarter's inside answer is areaengine's real host check), the daemon start is a required argument every caller passes, and TestEnsureRelay's inside-an-area starter rows stand in for the caller test. No BLOCKING finding is open; F2 was fixed by the round's fixer.
-- 12-06 09:28 run-start by ly:DOBBY: started the run's first pass
 
 ## orch-role-cut-further
 
 - 12-06 10:49 landing by ly:DOBBY: orch-role-cut-further: landed as 114439078ed7
 - 12-06 10:49 board-write by operator: removed T16 orch-role-cut-further
-- 12-06 09:28 run-start by ly:DOBBY: started the run's first pass
 
 ## heddle-md-entry-once
 
@@ -872,10 +871,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 09:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 09:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 09:32 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F2: keep the code. An account with a seven-day reading and no five-hour reading keeps the fallback cap; the record's lift rests on a reset five-hour window, which the forecast reads as 0% used, and a plan lacking that window has no five-hour forecast to bound it. No fixer work, no BLOCKING finding, live gate green; F1 already fixed in f02fc1871.
-
-## orch-restart-reread-owed
-
-- 12-06 09:29 landing by ly:DOBBY: orch-restart-reread-owed: landed as 0acc342e714d
 
 ## Events with no entry
 
@@ -946,5 +941,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 10:08 board-write by operator: changed T12 heddle-md-entry-once: depends_on; removed T7 heddle-shipped-tighten
 - 12-06 10:04 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `area-session-daemon-domain`, `stale-5h-reading-ruling-8d2b15`; notes gone: none, because Each note is alone in its group (E2 touches session and daemon start-up, E3 the account fallback cap) and neither is marked due, so both wait for a later line; no write was made.
 - 12-06 09:54 board-write by operator: removed T3 stale-5h-reading-caps-account; removed T4 cancelled-pair-holds-run-place
-- 12-06 09:29 board-write by operator: changed T8 area-relay-daemon-start: depends_on; changed T16 orch-role-cut-further: depends_on; removed T7 orch-restart-reread-owed
 
