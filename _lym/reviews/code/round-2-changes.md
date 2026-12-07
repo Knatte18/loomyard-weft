@@ -1,0 +1,13 @@
+docs/dotnet-hub.md
+docs/overview.md
+internal/gatecli/build.go
+internal/gatecli/cli.go
+internal/gatecli/doc.go
+internal/gatecli/redfirstdotnet_integration_test.go
+internal/gatecli/run.go
+internal/gatecli/test_integration_test.go
+internal/gateslot/config.go
+internal/gateslot/runlog.go
+internal/gateslot/template.yaml
+internal/gateslot/tiers.go
+pattern/PATTERN-gate-slot.md
