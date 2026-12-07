@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T18:04:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T18:06:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## npm-lock-dependency-kind
@@ -761,6 +761,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-07 18:06 board-write by operator: changed T15 npm-lock-dependency-kind: depends_on; changed T16 typescript-red-first-docs: depends_on; changed T17 quarry-typescript-alphabet: depends_on; changed T1 test-dash-core-dumps: depends_on; removed T14 typescript-scope-row
 - 12-07 17:51 board-write by operator: changed T13 autonomy-mail-noise: depends_on; changed T1 test-dash-core-dumps: depends_on; removed T3 pyt-septim-farm-trial; removed T7 nudge-reply-read-by-lym
 - 12-07 17:40 board-write by operator: changed R2 area-trial-lyt: depends_on; changed T11 area-claude-state-home: depends_on; removed T2 area-shell-bashrc
 - 12-07 17:26 settle by ly:triage: the triage agent settled its line: tasks made: `test-dash-core-dumps` (`test-dash-core-dumps`, `gate-report-test-counts`); notes skipped: `area-to-tenter`; notes waiting: `nudge-reply-read-followup-5daf36`; notes gone: none, because The two gate notes became one draft darn task, profile solid; area-to-tenter waits on tenter outside this hub, so it got triage_skip; nudge-reply-read-followup-5daf36 is a lone new dobby note and waits for a later line.
@@ -836,6 +837,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 18:34 board-write by operator: changed T3 ts-remeasure: depends_on; changed T2 ts-gatecli-nonfarm: depends_on; removed T7 ts-gatecli
 - 12-06 18:16 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-06 18:06 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: none; notes gone: `darn-write-no-test-tier`, because B1 `darn-write-no-test-tier` is already a draft task (T4), not a note, so the board no longer loads it as a note; I wrote nothing.
-- 12-06 18:06 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
-- 12-06 18:05 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
