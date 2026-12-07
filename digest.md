@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:57:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:57:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 area-claude-state-home
+
+- 12-07 15:57 board-write by ly:orch: changed T11 area-claude-state-home: handle E2 → T11, kind note → task, status none → draft
+- 12-07 15:51 board-write by ly:orch: changed E2 area-claude-state-home: depends_on
+- 12-07 15:51 board-write by ly:orch: created E2 area-claude-state-home (note)
 
 ## T10 proc-cgroup-reads
 
@@ -70,11 +76,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: profile none → light
 - 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: handle B1 → T2, kind note → task, status none → draft
 - 12-07 08:31 board-write by ly:orch: created B1 area-shell-bashrc (note)
-
-## E2 area-claude-state-home
-
-- 12-07 15:51 board-write by ly:orch: changed E2 area-claude-state-home: depends_on
-- 12-07 15:51 board-write by ly:orch: created E2 area-claude-state-home (note)
 
 ## raddle-parent-approval
 
