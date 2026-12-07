@@ -2550,3 +2550,4 @@
 {"time":"2026-12-07T08:43:42.612347063Z","id":"ce80ed8940e4de5d","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.autonomy changed in the local layer; its value is not recorded","why":""}
 {"time":"2026-12-07T08:43:43.620708073Z","id":"1447a226f973a8a6","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.autonomy changed in the local layer; its value is not recorded","why":""}
 {"time":"2026-12-07T08:43:58.12379758Z","id":"3e6c572447cc617c","machine":"neve","actor":"ly:orch","handle":"T10","slug":"area-outside-needs-survey","kind":"board-write","what":"created T10 area-outside-needs-survey (task)","why":""}
+{"time":"2026-12-07T08:43:59.999410797Z","id":"5a51808e23ddc3fb","machine":"neve","actor":"arbiter","slug":"loomcli-tier1-speed","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
