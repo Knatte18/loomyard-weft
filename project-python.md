@@ -35,10 +35,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Pin a package self glyph covering a subpackage init in the scope guard**<br>• No test row or doc comment covers a package self glyph over a direct subpackage __init__.py | [`py-self-glyph-subpackage-row`](design-py-self-glyph-subpackage-row.md) | darn · speed |  | 1 |  | 21m<br>21m | quarry, webster |
+| T4 | **Pin a package self glyph covering a subpackage init in the scope guard**<br>• No test row or doc comment covers a package self glyph over a direct subpackage __init__.py | [`py-self-glyph-subpackage-row`](design-py-self-glyph-subpackage-row.md) | darn · speed |  | 1 |  | 22m<br>22m | quarry, webster |
 
 ## Research (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R4 |  | **Tapestry trial on pyt to run the Python glyph chain on real code**<br>• One tapestry task on pyt that creates, re-signs and renames Python methods | [`pyt-tapestry-trial`](design-pyt-tapestry-trial.md) |  | 1h<br>22m | parsers, quarry |
+| R4 |  | **Tapestry trial on pyt to run the Python glyph chain on real code**<br>• One tapestry task on pyt that creates, re-signs and renames Python methods | [`pyt-tapestry-trial`](design-pyt-tapestry-trial.md) |  | 1h<br>23m | parsers, quarry |
