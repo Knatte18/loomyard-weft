@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T18:59:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T18:59:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T13 autonomy-mail-noise
+## autonomy-mail-noise
 
+- 12-07 18:59 landing by ly:DOBBY: autonomy-mail-noise: landed as 687d73433072
 - 12-07 18:59 board-write by operator: removed T13 autonomy-mail-noise
 - 12-07 18:35 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-07 18:35 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
