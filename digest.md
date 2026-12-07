@@ -1,23 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:55:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:55:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## R1 codex-web-hook-probe
-
-- 12-07 15:55 board-write by ly:orch: changed R1 codex-web-hook-probe: handle T5 → R1, kind task → note, priority
-- 12-07 15:46 board-write by ly:orch: changed T5 codex-web-hook-probe: parked
-- 12-07 11:23 board-write by ly:orch: changed T5 codex-web-hook-probe: parked
-- 12-07 10:32 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-07 10:32 settle by ly:AUTONOMY: released codex-web-hook-probe: a draft task; codex-web-hook-probe waits on autonomy-answerer, area-claude-login-print, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
-- 12-07 10:32 board-write by ly:triage: changed T5 codex-web-hook-probe: handle R1 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: R1 codex-web-hook-probe is due and alone in its codex/claude group, so it becomes one light darn task; Codex is logged in on this machine, so a run can probe a real session
-
-## E4 farm-pair-venv-warning
-
-- 12-07 15:55 board-write by ly:orch: created E4 farm-pair-venv-warning (note)
 
 ## pyt-septim-farm-trial
 
+- 12-07 15:55 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 15:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 15:51 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6643 to ly:pyt-septim-farm-trial:darn, because the orch answered the forward of the question
 - 12-07 15:51 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
@@ -31,6 +19,19 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 11:23 board-write by ly:orch: changed T3 pyt-septim-farm-trial: parked
 - 12-07 10:32 board-write by ly:orch: changed T3 pyt-septim-farm-trial: status none → draft
 - 12-07 09:38 board-write by ly:orch: created T3 pyt-septim-farm-trial (task)
+
+## R1 codex-web-hook-probe
+
+- 12-07 15:55 board-write by ly:orch: changed R1 codex-web-hook-probe: handle T5 → R1, kind task → note, priority
+- 12-07 15:46 board-write by ly:orch: changed T5 codex-web-hook-probe: parked
+- 12-07 11:23 board-write by ly:orch: changed T5 codex-web-hook-probe: parked
+- 12-07 10:32 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 10:32 settle by ly:AUTONOMY: released codex-web-hook-probe: a draft task; codex-web-hook-probe waits on autonomy-answerer, area-claude-login-print, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
+- 12-07 10:32 board-write by ly:triage: changed T5 codex-web-hook-probe: handle R1 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: R1 codex-web-hook-probe is due and alone in its codex/claude group, so it becomes one light darn task; Codex is logged in on this machine, so a run can probe a real session
+
+## E4 farm-pair-venv-warning
+
+- 12-07 15:55 board-write by ly:orch: created E4 farm-pair-venv-warning (note)
 
 ## area-shell-bashrc
 
@@ -766,10 +767,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 16:05 board-write by ly:orch: removed E3 ts-reed-ruling-6fdacb
 
-## ts-reed
-
-- 12-06 15:55 landing by ly:DOBBY: ts-reed: landed as 7e2b7b888357
-
 ## Events with no entry
 
 - 12-07 15:46 board-write by operator: changed T14 typescript-scope-row: depends_on; changed T15 npm-lock-dependency-kind: depends_on; changed T16 typescript-red-first-docs: depends_on; changed T17 quarry-typescript-alphabet: depends_on; removed T13 import-closure-node-dist
@@ -845,5 +842,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 16:35 board-write by operator: changed T2 python-real-pytest: depends_on; removed T18 farm-ssh-config-owner
 - 12-06 16:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `review-cites-missing-test-times`; notes gone: none, because B1 is a lone note in its group and not marked due, so it waits for a later line; no write was made.
 - 12-06 16:05 board-write by operator: changed T18 farm-ssh-config-owner: depends_on; changed T7 ts-gatecli: depends_on; changed T2 python-real-pytest: depends_on; changed T3 ts-remeasure: depends_on; removed T17 gate-call-fixed-cost; removed T8 planholdwrite-dead-code
-- 12-06 15:55 board-write by operator: changed T3 ts-remeasure: depends_on; removed T13 ts-reed
 
