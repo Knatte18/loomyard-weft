@@ -1,0 +1,757 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index 48c99ff03..366ecd1da 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -3,7 +3,7 @@
+ ## Code
+ 
+ - `PATTERN-code-conventions` — Writing code: a package's `doc.go` documents only that package; a name or path that can go stale is one named constant; no language, engine or code branch is hard-coded, and a branch lym owns in its records namespace is one named constant in fabric. — [background](pattern/PATTERN-code-conventions.md)
+-- `PATTERN-language-table` — Choosing behaviour by a hub's language: only `langtable`'s rows, from its one shipped file; code only behind a kind a row names, one registry per concern, each covering every kind its concern declares; no row's file-name literal elsewhere. (test) — [background](pattern/PATTERN-language-table.md)
++- `PATTERN-language-table` — Choosing behaviour by a hub's language: only `langtable`'s rows, from its one shipped file; code only behind a kind a row names, one registry per concern, each covering every kind its concern declares; no row's file-name literal or named glyph alphabet elsewhere. (test) — [background](pattern/PATTERN-language-table.md)
+ - `PATTERN-file-length` — Writing a production Go file under `internal/` or `cmd/`: at most 1000 lines; a file the ratchet lists may only shrink, its entry lowered as it does, and leaves the list at the cap. (test) — [background](pattern/PATTERN-file-length.md)
+ 
+ ## Docs
+diff --git a/internal/batcher/boundary.go b/internal/batcher/boundary.go
+index 02c5bf07f..01ef1321e 100644
+--- a/internal/batcher/boundary.go
++++ b/internal/batcher/boundary.go
+@@ -1,5 +1,5 @@
+ // boundary.go derives the batch boundaries two rules impose on a grouping batchifier:
+-// a later card renaming or deleting an earlier card's target; a later card using a C# member an earlier card re-signs.
++// a later card renaming or deleting an earlier card's target; a later card using a member an earlier card re-signs.
+ 
+ package batcher
+ 
+@@ -7,7 +7,6 @@ import (
+ 	"slices"
+ 
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+-	"github.com/Knatte18/quarry/glyph"
+ )
+ 
+ // renameBoundaries returns one entry per card: the index of the first later card that conflicts with it.
+@@ -15,9 +14,9 @@ import (
+ // A card's targets are the Refs of its Create, Edit, Extends and Delete groups and the New side of each Rename pair;
+ // a later card covers them with the Old side of each Rename pair and the Refs of each Delete group.
+ // Whether a cover reaches a target follows planparser's cover rule.
+-// A later card conflicts with a card when it covers one of the card's targets or names a C# member the card re-signs.
+-// A card re-signs a C# member with an Edit group arrow whose target parses as a C# glyph,
+-// and a later card names it with that target's exact string among its Targets or Uses.
++// A later card conflicts with a card when it covers one of the card's targets or names a member the card re-signs.
++// A card re-signs a member with an Edit group arrow under a plan whose language row re-signs members,
++// and a later card names it with that arrow's target's exact string among its Targets or Uses.
+ // The re-sign is rewritten to the member's new glyph only once its batch is recorded.
+ // The naming card therefore cannot share the batch.
+ // The rules only add batch boundaries:
+@@ -28,7 +27,7 @@ func renameBoundaries(plan *planparser.Plan, cards []planparser.Card) []int {
+ 	for i, card := range cards {
+ 		boundaries[i] = len(cards)
+ 		targets := cardTargets(card)
+-		resigned := csharpResignTargets(plan, card)
++		resigned := resignTargets(plan, card)
+ 		for j := i + 1; j < len(cards) && boundaries[i] == len(cards); j++ {
+ 			if conflictsWithEarlier(plan, cards[j], targets, resigned) {
+ 				boundaries[i] = j
+@@ -38,8 +37,8 @@ func renameBoundaries(plan *planparser.Plan, cards []planparser.Card) []int {
+ 	return boundaries
+ }
+ 
+-// conflictsWithEarlier reports whether later covers one of an earlier card's targets or names a C# member it re-signs.
+-// targets and resigned are the earlier card's cardTargets and csharpResignTargets.
++// conflictsWithEarlier reports whether later covers one of an earlier card's targets or names a member it re-signs.
++// targets and resigned are the earlier card's cardTargets and resignTargets.
+ func conflictsWithEarlier(plan *planparser.Plan, later planparser.Card, targets, resigned []string) bool {
+ 	for _, cover := range planparser.CardCovers(later) {
+ 		if coversAny(plan, cover, targets) {
+@@ -49,10 +48,10 @@ func conflictsWithEarlier(plan *planparser.Plan, later planparser.Card, targets,
+ 	return namesAny(later, resigned)
+ }
+ 
+-// csharpResignTargets returns the re-sign targets in card's Edit groups that plan's alphabet parses as C# glyphs.
++// resignTargets returns the re-sign targets in card's Edit groups.
+ // It returns none under a plan whose language row re-signs no member.
+ // Each target is kept as the card spells it.
+-func csharpResignTargets(plan *planparser.Plan, card planparser.Card) []string {
++func resignTargets(plan *planparser.Plan, card planparser.Card) []string {
+ 	if !plan.ResignsMembers() {
+ 		return nil
+ 	}
+@@ -62,9 +61,7 @@ func csharpResignTargets(plan *planparser.Plan, card planparser.Card) []string {
+ 			continue
+ 		}
+ 		for _, resign := range group.Resigns {
+-			if g, err := planparser.ParseRef(plan, resign.Target); err == nil && g.Lang == glyph.CSharp {
+-				targets = append(targets, resign.Target)
+-			}
++			targets = append(targets, resign.Target)
+ 		}
+ 	}
+ 	return targets
+diff --git a/internal/batcher/dag.go b/internal/batcher/dag.go
+index 85902b762..21508bf60 100644
+--- a/internal/batcher/dag.go
++++ b/internal/batcher/dag.go
+@@ -44,7 +44,7 @@ const unplaced = -1
+ // both target one ref;
+ // it holds a Delete or Rename group;
+ // it covers one of the earlier card's targets;
+-// or it names a C# member the earlier card re-signs.
++// or it names a member the earlier card re-signs.
+ // Two equal refs are shared.
+ // So are two members when one's chain holds the other's.
+ // So is a member with a file or package ref that covers it.
+@@ -53,7 +53,7 @@ const unplaced = -1
+ //
+ // The result holds every input card exactly once.
+ // No card lands in an earlier batch than a card it depends on,
+-// and a card never shares a batch with one it covers or whose C# re-sign it names.
++// and a card never shares a batch with one it covers or whose re-sign it names.
+ // Cards inside a batch keep plan order, so each dependency precedes its dependant.
+ // Batches come in the order they were formed.
+ // The k-th batch is the fork at position before + k, priced with base.
+@@ -206,7 +206,7 @@ func buildCardGraph(plan *planparser.Plan, cards []planparser.Card) cardGraph {
+ 	}
+ 	for i, earlier := range cards {
+ 		targets := cardTargets(earlier)
+-		resigned := csharpResignTargets(plan, earlier)
++		resigned := resignTargets(plan, earlier)
+ 		for j := i + 1; j < len(cards); j++ {
+ 			conflict := conflictsWithEarlier(plan, cards[j], targets, resigned)
+ 			// The plan's delete-order check lets an earlier card still reference what a later one removes.
+diff --git a/internal/batcher/doc.go b/internal/batcher/doc.go
+index 1278f0058..6dce41429 100644
+--- a/internal/batcher/doc.go
++++ b/internal/batcher/doc.go
+@@ -119,9 +119,9 @@
+ // A card's targets are its Create, Edit and Delete refs and the new side of each Rename pair;
+ // its covers are the old side of each Rename pair and its Delete refs;
+ // and planparser.RefCovers decides when a cover covers a target.
+-// A card that names a C# member an earlier card re-signs also starts a new batch, in addition to the cover rule.
+-// An earlier card re-signs a C# member with an Edit arrow whose target parses as a C# glyph,
+-// and the naming card names it with that target's exact string among its Targets or Uses.
++// A card that names a member an earlier card re-signs also starts a new batch, in addition to the cover rule.
++// An earlier card re-signs a member with an Edit arrow under a plan whose language row re-signs members,
++// and the naming card names it with that arrow's target's exact string among its Targets or Uses.
+ // The re-sign is rewritten to the member's minted id only once its batch is recorded.
+ // The naming card therefore cannot share the batch.
+ // The rules only add boundaries: they never merge batches, reorder cards or move a card across a dependency,
+diff --git a/internal/lenses/config_test.go b/internal/lenses/config_test.go
+index b361511bd..13b5b451c 100644
+--- a/internal/lenses/config_test.go
++++ b/internal/lenses/config_test.go
+@@ -491,6 +491,11 @@ func TestConfigTemplate_DecodesAndIsSelfConsistent(t *testing.T) {
+ 			}
+ 		}
+ 	}
++	for _, want := range []string{"go", "csharp", "python", "typescript"} {
++		if _, ok := lensSets()[want]; !ok {
++			t.Errorf("lensSets() lacks the %s layer", want)
++		}
++	}
+ 	for layerName, document := range lensSets() {
+ 		t.Run("layer "+layerName, func(t *testing.T) {
+ 			var raw map[string]any
+diff --git a/internal/lenses/sets/typescript.yaml b/internal/lenses/sets/typescript.yaml
+new file mode 100644
+index 000000000..73b2eaa00
+--- /dev/null
++++ b/internal/lenses/sets/typescript.yaml
+@@ -0,0 +1,42 @@
++# typescript.yaml — the TypeScript language layer of lenses.yaml, picked with lens_set: typescript.
++# Its lenses replace the base's by name.
++
++lenses:
++  error-handling: |
++    Focus on how failures are handled in TypeScript: promises neither awaited
++    nor given a rejection handler, catch blocks that swallow the error or read
++    it as a known type without narrowing unknown, null and undefined passed on
++    unchecked or silenced with the non-null assertion !, errors thrown as
++    strings or plain objects, and failure paths that leave state inconsistent.
++    Report anything else you notice too — emphasis, never exclusion.
++  test-gaps: |
++    Focus on test coverage in the vitest style, kept to few broad tests: a
++    behavior that broke before or guards something critical (a break that
++    lands wrong code, loses data, or corrupts a record or run state) with no
++    test that would catch its break, narrow tests one test.each table could
++    hold, async code tested without awaiting the result, mocks and timers left
++    installed between tests, and assertions weak enough to pass even if the
++    code under test regressed. A missing test for any other single case, branch
++    or edge is no finding. Report anything else you notice too — emphasis,
++    never exclusion.
++  performance: |
++    Focus on runtime performance: independent awaits run one after another
++    where Promise.all runs them together, quadratic work over growing arrays
++    such as includes or find inside a loop, arrays and objects copied by spread
++    on every iteration, synchronous file or network calls on a hot path, and
++    whole files or result sets loaded where a stream serves. Report anything
++    else you notice too — emphasis, never exclusion.
++  api-design: |
++    Focus on the public surface and its types: exported names and signatures
++    consistent with the rest of the module, any or a type assertion where a
++    precise type or a type guard fits, optional fields standing in for a
++    discriminated union, compatibility of a changed exported type for its
++    importers, and whether parameter shapes make the common call easy and
++    misuse hard. Report anything else you notice too — emphasis, never
++    exclusion.
++  concurrency: |
++    Focus on concurrency on the event loop: shared state changed across an
++    await by interleaved async calls, promises created and never awaited,
++    CPU-bound work that blocks the loop, races between a timer or event
++    handler and the code it interrupts, and an AbortSignal accepted but not
++    honored. Report anything else you notice too — emphasis, never exclusion.
+diff --git a/internal/planglyph/alphabet.go b/internal/planglyph/alphabet.go
+index 4ffb63ae6..888416447 100644
+--- a/internal/planglyph/alphabet.go
++++ b/internal/planglyph/alphabet.go
+@@ -28,9 +28,10 @@ type alphabetCode struct {
+ 	// interfaceMethod reports whether s is an interface method, whose own spec no head can re-sign.
+ 	interfaceMethod func(s quarry.Symbol) bool
+ 	// resignAccepted reports whether res, quarry's name for a re-sign head, names the member target re-signs.
+-	resignAccepted func(target glyph.Glyph, res quarry.NameResult) bool
++	// plan is the plan holding the arrow, whose kind parses a minted id.
++	resignAccepted func(plan *planparser.Plan, target glyph.Glyph, res quarry.NameResult) bool
+ 	// resignWay is the way forward for a re-sign head on target that res shows is not accepted.
+-	resignWay func(target glyph.Glyph, head string, res quarry.NameResult) string
++	resignWay func(plan *planparser.Plan, target glyph.Glyph, head string, res quarry.NameResult) string
+ 	// nameFailureWay is the way forward a handle-name-failed finding on handle adds, for a head res failed to name.
+ 	// Empty adds none.
+ 	nameFailureWay func(plan *planparser.Plan, handle, head string, res quarry.NameResult) string
+@@ -118,17 +119,17 @@ func noInterfaceMethod(quarry.Symbol) bool {
+ 
+ // resignNamesTarget reports whether res names target itself.
+ // It serves an alphabet whose member id holds no parameter list a re-sign could change.
+-func resignNamesTarget(target glyph.Glyph, res quarry.NameResult) bool {
++func resignNamesTarget(_ *planparser.Plan, target glyph.Glyph, res quarry.NameResult) bool {
+ 	return res.Error == "" && res.ID == target.String()
+ }
+ 
+ // goResignWay is the way forward for a Go re-sign head that does not name its member.
+-func goResignWay(glyph.Glyph, string, quarry.NameResult) string {
++func goResignWay(*planparser.Plan, glyph.Glyph, string, quarry.NameResult) string {
+ 	return "write the member's new declaration head, receiver included for a method"
+ }
+ 
+ // pythonResignWay is the way forward for a Python re-sign head that does not name its member.
+-func pythonResignWay(glyph.Glyph, string, quarry.NameResult) string {
++func pythonResignWay(*planparser.Plan, glyph.Glyph, string, quarry.NameResult) string {
+ 	return "write the member's new def or class line, without its class, which the member's glyph supplies"
+ }
+ 
+diff --git a/internal/planglyph/alphabetscan_enforcement_test.go b/internal/planglyph/alphabetscan_enforcement_test.go
+new file mode 100644
+index 000000000..1d5f025df
+--- /dev/null
++++ b/internal/planglyph/alphabetscan_enforcement_test.go
+@@ -0,0 +1,159 @@
++// alphabetscan_enforcement_test.go enforces PATTERN-language-table's glyph alphabet rule.
++// No production Go file outside the alphabet registry and the plan kinds names a quarry glyph alphabet other than Go.
++
++package planglyph_test
++
++import (
++	"go/ast"
++	"go/parser"
++	"go/token"
++	"slices"
++	"strconv"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/testkit/scankit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/quarry/glyph"
++)
++
++// glyphImportPath is the import path of quarry's glyph package, which declares the alphabet constants.
++const glyphImportPath = "github.com/Knatte18/quarry/glyph"
++
++// minScannedAlphabetFiles is the fewest production Go files the alphabet scan must read to be other than vacuous.
++const minScannedAlphabetFiles = 500
++
++// scannedAlphabets maps the name of each of quarry's alphabet constants the scan flags to the alphabet it names.
++// The Go constant stays out: quarry spells every path in the Go unit alphabet whatever the language.
++var scannedAlphabets = map[string]glyph.Language{
++	"CSharp": glyph.CSharp,
++	"Python": glyph.Python,
++}
++
++// alphabetExemptions are the files that may name a scanned alphabet constant.
++var alphabetExemptions = []scankit.Entry{
++	{Key: "internal/planglyph/alphabet.go", Why: "the glyph alphabet registry"},
++	{Key: "internal/planparser/plankind.go", Why: "the plan kind registry and the csharp kind's minted-id parse"},
++}
++
++// alphabetReference is one place naming a scanned alphabet constant.
++type alphabetReference struct {
++	pos      token.Pos
++	constant string
++}
++
++// alphabetReferences returns every place in file that names a scanned alphabet constant of quarry's glyph package.
++// It matches the package under every name file imports it by.
++// Under a dot import every unselected identifier spelled like such a constant counts, a declared or keyed one too:
++// the parse alone cannot tell them apart, and a false report is safer than a missed reference.
++func alphabetReferences(file *ast.File) []alphabetReference {
++	locals := map[string]bool{}
++	for _, spec := range file.Imports {
++		if importPath, err := strconv.Unquote(spec.Path.Value); err != nil || importPath != glyphImportPath {
++			continue
++		}
++		local := "glyph"
++		if spec.Name != nil {
++			local = spec.Name.Name
++		}
++		locals[local] = true
++	}
++	if len(locals) == 0 {
++		return nil
++	}
++	var found []alphabetReference
++	record := func(pos token.Pos, name string) {
++		if _, scanned := scannedAlphabets[name]; scanned {
++			found = append(found, alphabetReference{pos, name})
++		}
++	}
++	// A selected name belongs to what it is selected from, so a dot import does not supply it.
++	selected := map[*ast.Ident]bool{}
++	ast.Inspect(file, func(node ast.Node) bool {
++		switch node := node.(type) {
++		case *ast.SelectorExpr:
++			selected[node.Sel] = true
++			if pkg, ok := node.X.(*ast.Ident); ok && locals[pkg.Name] {
++				record(node.Pos(), node.Sel.Name)
++			}
++		case *ast.Ident:
++			if locals["."] && !selected[node] {
++				record(node.Pos(), node.Name)
++			}
++		}
++		return true
++	})
++	return found
++}
++
++// TestGlyphAlphabets_StayInTheAlphabetRegistryAndPlanKinds fails on a production file naming a glyph alphabet but Go.
++// A file the exemptions name may.
++// Such a reference is a language branch the next alphabet cannot reach.
++//
++//lym:guard
++func TestGlyphAlphabets_StayInTheAlphabetRegistryAndPlanKinds(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	t.Run("EveryRowAlphabetButGoIsScanned", func(t *testing.T) {
++		t.Parallel()
++		for _, row := range langtable.Shipped().Rows() {
++			alphabet := glyph.Language(row.Plan.GlyphAlphabet)
++			if alphabet == "" || alphabet == glyph.Go {
++				continue
++			}
++			scanned := false
++			for _, language := range scannedAlphabets {
++				scanned = scanned || language == alphabet
++			}
++			if !scanned {
++				t.Errorf("language row %q names the glyph alphabet %q, which scannedAlphabets lacks", row.Name, alphabet)
++			}
++		}
++	})
++
++	t.Run("Detector", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name   string
++			source string
++			want   []string
++		}{
++			{"TheCSharpConstant", "import \"" + glyphImportPath + "\"\n\nvar _ = glyph.CSharp\n", []string{"CSharp"}},
++			{"AnAliasedImport", "import q \"" + glyphImportPath + "\"\n\nvar _ = q.Python\n", []string{"Python"}},
++			{"ADotImport", "import . \"" + glyphImportPath + "\"\n\nvar _, _ = CSharp, other.Python\n", []string{"CSharp"}},
++			{"TwoNamesForOneImport", "import (\n\ta \"" + glyphImportPath + "\"\n\tb \"" + glyphImportPath + "\"\n)\n\nvar _, _ = a.CSharp, b.Python\n", []string{"CSharp", "Python"}},
++			{"TheGoConstant", "import \"" + glyphImportPath + "\"\n\nvar _ = glyph.Go\n", nil},
++			{"AnotherPackageNamedGlyph", "import \"example.com/glyph\"\n\nvar _ = glyph.CSharp\n", nil},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				file, err := parser.ParseFile(token.NewFileSet(), "p.go", "package p\n\n"+tt.source, parser.SkipObjectResolution)
++				if err != nil {
++					t.Fatalf("parse the snippet: %v", err)
++				}
++				var got []string
++				for _, found := range alphabetReferences(file) {
++					got = append(got, found.constant)
++				}
++				if !slices.Equal(got, tt.want) {
++					t.Errorf("alphabetReferences(%q) = %q; want %q", tt.source, got, tt.want)
++				}
++			})
++		}
++	})
++
++	exempt := scankit.NewAllowlist(alphabetExemptions)
++	scanned := scankit.Walk(t, scankit.Options{Roots: []string{"cmd", "internal"}}, func(f *scankit.File) {
++		for _, found := range alphabetReferences(f.AST(t, parser.SkipObjectResolution)) {
++			if exempt.Allowed(f.Rel) {
++				continue
++			}
++			t.Errorf("%s:%d: names the glyph alphabet constant glyph.%s; move the branch behind the plan kind that owns it or the alphabet registry",
++				f.Rel, f.FileSet().Position(found.pos).Line, found.constant)
++		}
++	})
++	exempt.RequireNoStale(t)
++	scankit.RequireFloor(t, scanned, minScannedAlphabetFiles, "production Go files under cmd/ and internal/")
++}
+diff --git a/internal/planglyph/resign.go b/internal/planglyph/resign.go
+index ae00aec75..92bba1e6a 100644
+--- a/internal/planglyph/resign.go
++++ b/internal/planglyph/resign.go
+@@ -79,8 +79,8 @@ func nameResigns(plan *planparser.Plan) ([]resignName, []Finding, error) {
+ 			})
+ 			continue
+ 		}
+-		if !codeOf(a.target.Lang).resignAccepted(a.target, res) {
+-			findings = append(findings, resignHeadMismatch(a.card, a.target, a.head, res))
++		if !codeOf(a.target.Lang).resignAccepted(plan, a.target, res) {
++			findings = append(findings, resignHeadMismatch(plan, a.card, a.target, a.head, res))
+ 			continue
+ 		}
+ 		names = append(names, resignName{card: a.card, target: a.target, head: a.head, id: res.ID})
+@@ -88,13 +88,14 @@ func nameResigns(plan *planparser.Plan) ([]resignName, []Finding, error) {
+ 	return names, findings, nil
+ }
+ 
+-// csharpResignAccepted reports whether res names the C# member target re-signs:
+-// the minted id is target's apart from the parameter list, with both written with parentheses or both without.
+-func csharpResignAccepted(target glyph.Glyph, res quarry.NameResult) bool {
++// csharpResignAccepted reports whether res names the C# member target re-signs.
++// It does when the minted id, parsed by plan's kind, is target's apart from the parameter list.
++// Both must be written with parentheses or both without.
++func csharpResignAccepted(plan *planparser.Plan, target glyph.Glyph, res quarry.NameResult) bool {
+ 	if res.Error != "" {
+ 		return false
+ 	}
+-	minted, err := planparser.ParseMintedCSharpID(res.ID)
++	minted, err := plan.ParseMintedID(res.ID)
+ 	return err == nil && sameMemberIgnoringParams(target, minted) && (minted.Params == nil) == (target.Params == nil)
+ }
+ 
+@@ -105,12 +106,12 @@ func sameMemberIgnoringParams(a, b glyph.Glyph) bool {
+ 
+ // resignHeadMismatch is the blocking resign-head-mismatch finding for a re-sign arrow whose head quarry.Name could not name, or named as a member other than the arrow's own glyph.
+ // Its detail names the way forward for the arrow's language and for how the head failed.
+-func resignHeadMismatch(card string, target glyph.Glyph, head string, res quarry.NameResult) Finding {
++func resignHeadMismatch(plan *planparser.Plan, card string, target glyph.Glyph, head string, res quarry.NameResult) Finding {
+ 	answer := fmt.Sprintf("answered %q", res.ID)
+ 	if res.Error != "" {
+ 		answer = fmt.Sprintf("failed: %s (%s)", res.Error, res.Reason)
+ 	}
+-	way := codeOf(target.Lang).resignWay(target, head, res)
++	way := codeOf(target.Lang).resignWay(plan, target, head, res)
+ 	return Finding{
+ 		Check:    "resign-head-mismatch",
+ 		Card:     card,
+@@ -121,7 +122,8 @@ func resignHeadMismatch(card string, target glyph.Glyph, head string, res quarry
+ }
+ 
+ // csharpResignWay is the way forward for a C# re-sign head that res shows is not accepted.
+-func csharpResignWay(target glyph.Glyph, head string, res quarry.NameResult) string {
++// plan's kind parses the minted id.
++func csharpResignWay(plan *planparser.Plan, target glyph.Glyph, head string, res quarry.NameResult) string {
+ 	if res.Error != "" {
+ 		way := "correct the head to one quarry names under the owner chain"
+ 		if res.Reason == quarry.NameReasonInvalidContainer {
+@@ -129,7 +131,7 @@ func csharpResignWay(target glyph.Glyph, head string, res quarry.NameResult) str
+ 		}
+ 		return way
+ 	}
+-	if minted, err := planparser.ParseMintedCSharpID(res.ID); err == nil && sameMemberIgnoringParams(target, minted) {
++	if minted, err := plan.ParseMintedID(res.ID); err == nil && sameMemberIgnoringParams(target, minted) {
+ 		return "keep the member's parameter list in the head, or change the member's kind through a Delete and a Create"
+ 	}
+ 	return "use a Rename pair for a name change, or write a head that declares the member"
+diff --git a/internal/planparser/doc.go b/internal/planparser/doc.go
+index 45243aabe..199290f6e 100644
+--- a/internal/planparser/doc.go
++++ b/internal/planparser/doc.go
+@@ -133,13 +133,17 @@
+ // It is the one test for the checks that read Go source or Go toolchain semantics.
+ // Those checks leave plans of every other kind alone.
+ // Plan.ResignsMembers is true under a row of the csharp plan kind, whose re-signed members get minted glyphs.
++// Plan.ParseMintedID parses such a minted id in the alphabet the plan's kind mints it in.
+ // A plan of the python kind runs no check of its own; its kind seeds a Python test scoper from its cards.
+ // A plan of the none kind runs no glyph check, and the files its cards name by path seed a C# or Python test scoper.
+ //
+ // plan-language-mismatch refuses a plan whose Targets name only files of another row with a glyph alphabet;
+ // a member glyph, a `plan:` handle or an extensionless self glyph lifts the refusal.
+-// Under csharp, rename-namespace-pair refuses a Rename pair of two self glyphs.
++// Some plan kinds, such as csharp, read a slash-free self glyph as a unit that names no path.
++// Under such a kind, rename-namespace-pair refuses a Rename pair of two self glyphs.
+ // It does so when the slash-free old side names nothing on disk.
++// glyph-malformed's hint names every other row whose glyph alphabet parses the malformed entry.
++// No code in this package outside the plan kind registry names one of quarry's glyph alphabets other than Go.
+ // rename-leaves-test refuses a symbol Rename pair while a card lists a test named after the symbol under Edit;
+ // that card has no Rename pair of its own.
+ package planparser
+diff --git a/internal/planparser/glyphref.go b/internal/planparser/glyphref.go
+index 0c6756f46..259f6f7c5 100644
+--- a/internal/planparser/glyphref.go
++++ b/internal/planparser/glyphref.go
+@@ -33,12 +33,6 @@ func ParseRef(plan *Plan, ref string) (glyph.Glyph, error) {
+ 	return glyph.Glyph{}, err
+ }
+ 
+-// ParseMintedCSharpID parses an id quarry minted for a C# member, which is a C# glyph whatever the plan around it says.
+-// A caller reading a quarry answer uses it so that it never chooses an alphabet itself.
+-func ParseMintedCSharpID(id string) (glyph.Glyph, error) {
+-	return glyph.Parse(glyph.CSharp, id)
+-}
+-
+ // PathEntryPath returns the worktree-relative path a canonicalized path entry names, and false when ref is not a self glyph.
+ // It reads ref in the Go alphabet whatever the plan's language, since quarry spells a path in the Go unit alphabet under every language.
+ // It is the one place a ref is read as a path regardless of language, so a caller that compares a ref's file extension never chooses an alphabet itself.
+diff --git a/internal/planparser/plankind.go b/internal/planparser/plankind.go
+index 2ceae6fad..163615222 100644
+--- a/internal/planparser/plankind.go
++++ b/internal/planparser/plankind.go
+@@ -1,9 +1,14 @@
+ // plankind.go holds the registry of the plan-language code behind each plan kind a language row names:
+-// its plan checks and the card-target seeding a test scoper reads.
++// its plan checks, its parse of a quarry-minted id and the card-target seeding a test scoper reads.
+ 
+ package planparser
+ 
+-import "github.com/Knatte18/loomyard/internal/langtable"
++import (
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/quarry/glyph"
++)
+ 
+ // planKind is the plan-language code one plan kind turns on:
+ // its plan checks, beside the checks every glyph alphabet shares, and the card-target seeding a test scoper reads.
+@@ -12,6 +17,12 @@ type planKind struct {
+ 	goToolchain bool
+ 	// resignsMembers turns on the rebinding of a re-signed member to its minted glyph and the batch boundary a re-sign draws.
+ 	resignsMembers bool
++	// slashFreeSelfNamesNoPath marks an alphabet whose slash-free self glyph names a unit, not a disk path.
++	// It turns on rename-namespace-pair, which refuses a Rename pair whose slash-free old side names nothing on disk.
++	slashFreeSelfNamesNoPath bool
++	// parseMintedID parses an id quarry minted for a member under the kind's alphabet.
++	// It is nil for a kind whose ids need no parse of their own.
++	parseMintedID func(id string) (glyph.Glyph, error)
+ 	// seedsCSharp turns on the mapping of card targets to the C# files and type names a test scoper starts from.
+ 	seedsCSharp bool
+ 	// seedsPython turns on the mapping of card targets to the Python files and modules a test scoper starts from.
+@@ -21,8 +32,30 @@ type planKind struct {
+ // planKinds maps each plan kind to its code.
+ var planKinds = map[langtable.PlanKind]planKind{
+ 	// A plan of the none kind names files by path alone, and those files seed a C# or Python test scoper.
+-	langtable.PlanNone:   {seedsCSharp: true, seedsPython: true},
+-	langtable.PlanGo:     {goToolchain: true},
+-	langtable.PlanCSharp: {resignsMembers: true, seedsCSharp: true},
++	langtable.PlanNone: {seedsCSharp: true, seedsPython: true},
++	langtable.PlanGo:   {goToolchain: true},
++	langtable.PlanCSharp: {
++		resignsMembers:           true,
++		slashFreeSelfNamesNoPath: true,
++		parseMintedID:            parseMintedCSharpID,
++		seedsCSharp:              true,
++	},
+ 	langtable.PlanPython: {seedsPython: true},
+ }
++
++// parseMintedCSharpID parses an id quarry minted for a C# member.
++// Such an id is a C# glyph whatever ref spelling the plan uses.
++func parseMintedCSharpID(id string) (glyph.Glyph, error) {
++	return glyph.Parse(glyph.CSharp, id)
++}
++
++// ParseMintedID parses id, an id quarry minted for a member, in the alphabet the plan's kind mints ids in.
++// A caller reading a quarry answer uses it so that it never chooses an alphabet itself.
++// It returns an error under a kind that parses no minted id of its own.
++func (p *Plan) ParseMintedID(id string) (glyph.Glyph, error) {
++	parse := p.kind().parseMintedID
++	if parse == nil {
++		return glyph.Glyph{}, fmt.Errorf("plan language %q parses no minted id %q", p.Language, id)
++	}
++	return parse(id)
++}
+diff --git a/internal/planparser/targetdirs.go b/internal/planparser/targetdirs.go
+index 816228e5e..035172921 100644
+--- a/internal/planparser/targetdirs.go
++++ b/internal/planparser/targetdirs.go
+@@ -298,7 +298,7 @@ func TargetHolds(plan *Plan, target, member, file string) bool {
+ 	}
+ 	memberGlyph, err := ParseRef(plan, member)
+ 	if err != nil {
+-		memberGlyph, err = ParseMintedCSharpID(member)
++		memberGlyph, err = plan.ParseMintedID(member)
+ 	}
+ 	targetGlyph, targetErr := ParseRef(plan, body)
+ 	if err != nil || targetErr != nil || memberGlyph.IsSelf() {
+diff --git a/internal/planparser/validate.go b/internal/planparser/validate.go
+index 7e3bfa689..f29170f21 100644
+--- a/internal/planparser/validate.go
++++ b/internal/planparser/validate.go
+@@ -520,12 +520,13 @@ func checkDirectoryTarget(plan *Plan) []ValidationError {
+ // A Targets or Uses entry that contains "#" but fails to parse as a glyph is a hard finding.
+ // Without this check, the plan would validate clean while carrying a target that no execution engine can act on,
+ // and the defect would surface only deep in a batch's done check, not at the plan gate.
+-// Under a go plan, an entry that the C# alphabet accepts gets a hint to set `language: csharp`.
++// An entry that another row's glyph alphabet accepts gets a hint naming each such row's `language:` value.
+ // The check is skipped when the plan's language does not enable the glyph alphabet, unrecognized languages included.
+ func checkGlyphMalformed(plan *Plan) []ValidationError {
+ 	var findings []ValidationError
+ 
+-	if _, ok := planLanguage(plan); !ok {
++	own, ok := planLanguage(plan)
++	if !ok {
+ 		return findings
+ 	}
+ 
+@@ -540,9 +541,7 @@ func checkGlyphMalformed(plan *Plan) []ValidationError {
+ 						"card %d entry %q looks like a glyph (contains \"#\") but fails to parse: %v",
+ 						c.Number, t, err,
+ 					)
+-					if _, csharpErr := glyph.Parse(glyph.CSharp, t); csharpErr == nil && plan.GoToolchain() {
+-						detail += "; it is a C# glyph, so set the plan's `language: csharp`"
+-					}
++					detail += otherAlphabetsHint(plan, own, t)
+ 					findings = append(findings, ValidationError{
+ 						Check:  "glyph-malformed",
+ 						Card:   cardID(c),
+@@ -556,6 +555,27 @@ func checkGlyphMalformed(plan *Plan) []ValidationError {
+ 	return findings
+ }
+ 
++// otherAlphabetsHint returns the way forward for entry, a ref the plan's own alphabet own rejects:
++// the `language:` value of every other row whose glyph alphabet parses entry, read from the plan's table.
++// It returns "" when no other alphabet parses entry.
++func otherAlphabetsHint(plan *Plan, own glyph.Language, entry string) string {
++	var values []string
++	for _, row := range plan.Languages().Rows() {
++		alphabet := glyph.Language(row.Plan.GlyphAlphabet)
++		value := "`language: " + row.Plan.GlyphAlphabet + "`"
++		if alphabet == "" || alphabet == own || slices.Contains(values, value) {
++			continue
++		}
++		if _, err := glyph.Parse(alphabet, entry); err == nil {
++			values = append(values, value)
++		}
++	}
++	if len(values) == 0 {
++		return ""
++	}
++	return fmt.Sprintf("; it parses as a glyph under %s, so set the plan's language to match", strings.Join(values, " or "))
++}
++
+ // checkRenameFormat implements rename-format: every card's non-well-formed "Rename:" sub-bullet yields one finding.
+ func checkRenameFormat(plan *Plan) []ValidationError {
+ 	var findings []ValidationError
+@@ -1377,17 +1397,18 @@ func checkPartSpotTarget(plan *Plan) []ValidationError {
+ }
+ 
+ // checkRenameNamespacePair implements rename-namespace-pair.
+-// Under csharp, a Rename pair of two self glyphs is refused when its old side is slash-free and names nothing on disk.
+-// Under csharp such a pair is a file pair that runs `git mv`,
++// It runs under a plan kind whose slash-free self glyph names a unit, such as a namespace, rather than a disk path.
++// There a Rename pair of two self glyphs is refused when its old side is slash-free and names nothing on disk.
++// Such a pair is a file pair that runs `git mv`,
+ // so a namespace pair such as `Glyphchain.Sharp# -> Glyphchain.Core#` would move a path that does not exist.
+-// A slash-free self glyph maps to no disk path under csharp, so the old side is read as a path entry instead.
++// The old side is read as a path entry instead, since its self glyph maps to no disk path.
+ // The check asks the disk rather than the file extension, since a dotted namespace also has an extension.
+ // A path that an earlier card creates or renames into is not reported.
+ // Dispatch validation drops a finding against a done card, so a pair whose `git mv` has landed is not rechecked.
+-// Under go, path-missing covers the same pair, so this check stays silent there.
++// Under any other kind, path-missing covers the same pair, so this check stays silent there.
+ func checkRenameNamespacePair(plan *Plan, worktreeRoot string) []ValidationError {
+ 	var findings []ValidationError
+-	if lang, ok := planLanguage(plan); !ok || lang != glyph.CSharp {
++	if !plan.kind().slashFreeSelfNamesNoPath {
+ 		return findings
+ 	}
+ 
+@@ -1406,8 +1427,8 @@ func checkRenameNamespacePair(plan *Plan, worktreeRoot string) []ValidationError
+ 				Card:  cardID(c),
+ 				Ref:   pair.Old,
+ 				Detail: fmt.Sprintf(
+-					"card %d Rename pair %q -> %q names no path on disk, and under csharp a pair of two self glyphs is a file pair that runs `git mv`, so a namespace cannot be renamed this way; rename the namespace through Edit cards on the files that declare it and the files that refer to it; when the old side is meant as a root file, correct it to a file that exists; or, when a later card creates the old side, move the pair to a card after it",
+-					c.Number, pair.Old, pair.New,
++					"card %d Rename pair %q -> %q names no path on disk, and under `language: %s` a pair of two self glyphs is a file pair that runs `git mv`, so a namespace cannot be renamed this way; rename the namespace through Edit cards on the files that declare it and the files that refer to it; when the old side is meant as a root file, correct it to a file that exists; or, when a later card creates the old side, move the pair to a card after it",
++					c.Number, pair.Old, pair.New, plan.Language,
+ 				),
+ 			})
+ 		}
+diff --git a/internal/planparser/validate_test.go b/internal/planparser/validate_test.go
+index 9522d67a8..0b85ea172 100644
+--- a/internal/planparser/validate_test.go
++++ b/internal/planparser/validate_test.go
+@@ -2405,20 +2405,22 @@ func TestValidate_GlyphMalformed(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("go: a C# member glyph is malformed and its detail names language csharp", func(t *testing.T) {
+-		t.Parallel()
+-		card := cardOfType(1, "a", planparser.CardTypeEdit, []string{"Glyphchain.Sharp#Renderer.Draw(int)"})
+-		plan := &planparser.Plan{Format: 5, Approved: true, Language: "go", Cards: []planparser.Card{card}}
+-		var malformed []planparser.ValidationError
+-		for _, f := range planparser.Validate(plan, t.TempDir()) {
+-			if f.Check == "glyph-malformed" {
+-				malformed = append(malformed, f)
++	for _, language := range []string{"go", "python"} {
++		t.Run(language+": a C# member glyph is malformed and its detail names language csharp", func(t *testing.T) {
++			t.Parallel()
++			card := cardOfType(1, "a", planparser.CardTypeEdit, []string{"Glyphchain.Sharp#Renderer.Draw(int)"})
++			plan := &planparser.Plan{Format: 5, Approved: true, Language: language, Cards: []planparser.Card{card}}
++			var malformed []planparser.ValidationError
++			for _, f := range planparser.Validate(plan, t.TempDir()) {
++				if f.Check == "glyph-malformed" {
++					malformed = append(malformed, f)
++				}
+ 			}
+-		}
+-		if len(malformed) != 1 || !strings.Contains(malformed[0].Detail, "language: csharp") {
+-			t.Errorf("glyph-malformed findings = %+v; want one whose detail names `language: csharp`", malformed)
+-		}
+-	})
++			if len(malformed) != 1 || !strings.Contains(malformed[0].Detail, "`language: csharp`") {
++				t.Errorf("glyph-malformed findings = %+v; want one whose detail names `language: csharp`", malformed)
++			}
++		})
++	}
+ 
+ 	t.Run("csharp: a slashed member glyph neither alphabet takes is malformed", func(t *testing.T) {
+ 		t.Parallel()
+diff --git a/pattern/PATTERN-language-table.md b/pattern/PATTERN-language-table.md
+index f33b1db14..afe6bb1d8 100644
+--- a/pattern/PATTERN-language-table.md
++++ b/pattern/PATTERN-language-table.md
+@@ -1,6 +1,6 @@
+ # PATTERN-language-table
+ 
+-Choosing behaviour by a hub's language: only `langtable`'s rows, from its one shipped file; code only behind a kind a row names, one registry per concern, each covering every kind its concern declares.
++Choosing behaviour by a hub's language: only `langtable`'s rows, from its one shipped file; code only behind a kind a row names, one registry per concern, each covering every kind its concern declares; no row's file-name literal or named glyph alphabet elsewhere.
+ 
+ ## The table
+ 
+@@ -50,3 +50,17 @@ Rule: A row's file-name facts are spelled only in the table and in the code behi
+   the packages that implement a scope kind, `internal/testkit/`, and lym's own Go tooling that runs only on lym's own repository;
+   `internal/langtable` spells its facts only in its YAML file, so it needs no entry.
+ - A site outside the set reads the rows instead, or moves behind a kind a row names.
++
++## Glyph alphabets
++
++Rule: A branch on one of quarry's named glyph alphabets other than Go sits only in the alphabet registry or a plan kind's code.
++
++- A tier0 scan in `internal/planglyph` fails on a reference to one of quarry's alphabet constants other than Go's,
++  in a non-test Go file under `internal/` or `cmd/`.
++- Its exempt set, each entry listed by path in the test, is `internal/planglyph/alphabet.go`
++  and the files that implement a plan kind.
++- The scan fails when an alphabet a row names, other than Go, is missing from its list of scanned constants.
++- A site outside the set reads the rows, as the `glyph-malformed` hint does, or asks the plan's kind,
++  as a parse of a quarry-minted id does.
++- Bound: the Go alphabet constant stays unscanned, since quarry spells every path in the Go unit alphabet whatever the language;
++  review, not the scan, catches a Go-only branch keyed on it.
