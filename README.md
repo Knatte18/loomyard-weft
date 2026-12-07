@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-07 08:21 UTC; every age below is as of then.
+Rendered 2026-12-07 08:24 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -30,19 +30,19 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Per-language behaviour in planglyph, no C#-else-Go branches**<br>• Replace planglyph C#-else-Go branches with per-language behaviour; fixes the three Python method faults | [`py-planglyph-methods`](design-py-planglyph-methods.md) | darn · solid | landing · Finalize | neve | `B [2]` | 33m<br>21m | parsers, quarry |
+| T2 | **Per-language behaviour in planglyph, no C#-else-Go branches**<br>• Replace planglyph C#-else-Go branches with per-language behaviour; fixes the three Python method faults | [`py-planglyph-methods`](design-py-planglyph-methods.md) | darn · solid | landing · Finalize | neve | `B [2]` | 36m<br>24m | parsers, quarry |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **RefScope reads a dotted Python module self glyph as a path**<br>• shapes.circle# scopes a file named shapes.circle, and a one-segment module scopes a directory | [`py-module-scope-as-path`](design-py-module-scope-as-path.md) | darn · light | T2 |  |  | 33m<br>26m | parsers |
+| T4 | **RefScope reads a dotted Python module self glyph as a path**<br>• shapes.circle# scopes a file named shapes.circle, and a one-segment module scopes a directory | [`py-module-scope-as-path`](design-py-module-scope-as-path.md) | darn · light | T2 |  |  | 36m<br>29m | parsers |
 
 ### Research (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R4 |  | **Tapestry trial on pyt to run the Python glyph chain on real code**<br>• One tapestry task on pyt that creates, re-signs and renames Python methods | [`pyt-tapestry-trial`](design-pyt-tapestry-trial.md) | T4 |  | 23m<br>23m | parsers, quarry |
+| R4 |  | **Tapestry trial on pyt to run the Python glyph chain on real code**<br>• One tapestry task on pyt that creates, re-signs and renames Python methods | [`pyt-tapestry-trial`](design-pyt-tapestry-trial.md) | T4 |  | 27m<br>27m | parsers, quarry |
 
 ## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (2)
 
@@ -68,8 +68,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Cut internal/loomcli tier1 test time to its 15 s target**<br>• loomcli tier1 still 25-29 s after the test-speed cuts | [`loomcli-tier1-speed`](design-loomcli-tier1-speed.md) | darn · solid | Darn-Write | neve | `B [2]` | 6m<br>6m | loom, testkit |
-| T3 | **Cut internal/gatecli tier1 and tier2 test time to their targets**<br>• gatecli still 34-51 s against 20 and 30 s targets; no remote farm | [`gatecli-speed-rest`](design-gatecli-speed-rest.md) | darn · solid | Darn-Write | neve | `B [2]` | 6m<br>6m | gate, farm, testkit |
+| T1 | **Cut internal/loomcli tier1 test time to its 15 s target**<br>• loomcli tier1 still 25-29 s after the test-speed cuts | [`loomcli-tier1-speed`](design-loomcli-tier1-speed.md) | darn · solid | Darn-Write | neve | `B [2]` | 9m<br>9m | loom, testkit |
+| T3 | **Cut internal/gatecli tier1 and tier2 test time to their targets**<br>• gatecli still 34-51 s against 20 and 30 s targets; no remote farm | [`gatecli-speed-rest`](design-gatecli-speed-rest.md) | darn · solid | Darn-Write | neve | `B [2]` | 9m<br>9m | gate, farm, testkit |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (1)
 
@@ -85,12 +85,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 Owner `neve`
 
-### Research (2)
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T7 | `draft` **Measure lym's tmux polling against tmux control mode events**<br>• How often lym asks tmux and reads panes, and whether a control-mode client would replace it | [`tmux-control-mode-probe`](design-tmux-control-mode-probe.md) | darn |  |  |  | 16h<br>0m | reed, process |
+
+### Research (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | R1 |  | **Probe a Codex session web call before a Codex web hook** | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  | 21h<br>21h | codex, claude |
-| R3 |  | **Measure lym's tmux polling against tmux control mode events**<br>• How often lym asks tmux and reads panes, and whether a control-mode client would replace it | [`tmux-control-mode-probe`](design-tmux-control-mode-probe.md) |  | 16h<br>16h | reed, process |
 
 ### Bugs (1)
 
@@ -102,10 +107,10 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Pair the gate farm once per host machine, not per hub**<br>• One SSH pairing per machine; a new hub reuses it and sets up its own token and listener over SSH | [`farm-pair-per-host`](design-farm-pair-per-host.md) |  | 40m<br>40m | farm, gate |
+| E2 |  | **Pair the gate farm once per host machine, not per hub**<br>• One SSH pairing per machine; a new hub reuses it and sets up its own token and listener over SSH | [`farm-pair-per-host`](design-farm-pair-per-host.md) |  | 43m<br>43m | farm, gate |
 
 ### Features (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) | T2<br>T4<br>R4 |  | 20h<br>23m | gate, farm, quarry |
+| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) | T2<br>T4<br>R4 |  | 20h<br>27m | gate, farm, quarry |
