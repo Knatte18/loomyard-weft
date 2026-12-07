@@ -1,0 +1,368 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index b67425353..50f8a7573 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -2572,6 +2572,7 @@ through `reedengine.NewOver`.
+ through the go-github client its replay hands `pullrequest.NewWithClient`.
+ `internal/testkit/kdekit` answers `kwinplace`'s placement checks from a recorded KDE Plasma session.
+ `internal/testkit/farmkit` starts a real farm listener in a test's process and connects a built farm server to it.
++`internal/testkit/ptykit` opens a pseudo-terminal, on Linux only, for a test whose subject must see a terminal.
+ 
+ ## Sandbox Hub
+ 
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 254ecfdf5..fe99265db 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -321,7 +321,7 @@ and leaves the rest of the report as it was.
+ - [area-access-probes-2026-12.md](platform/area-access-probes-2026-12.md) — whether Landlock's TCP port rule, a filter refusing UDP and raw sockets and one logging CONNECT proxy make the area's only network exit, and whether a session narrows itself to its own worktree inside the hub's domain, tried in [standalone probes](platform/area-access-probes/) on Neve.
+   Outcome: open; question 5 is acted on, as `lym area session` nests a task session's domain below the area's, and question 4 is acted on, as a background before-tool hook logs each Claude web search and fetch in the hub's web log, while the network exit is not built and Multipath TCP passing the port rule is unaddressed.
+ - [area-outside-needs-survey.md](area-outside-needs-survey.md) — every denial and every need outside the area that a hub's life meets inside a closed area, from two walks under `strace` on Neve, with a choice for each and the design questions, built by [its walk test](../../internal/areacli/survey_linux_test.go) and [its table builder](platform/area-outside-needs-survey/tables/main.go).
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: open; `lym claude login` now hands Claude the terminal as its standard output (`area-claude-login-print`), and nothing has yet acted on the denials.
+ 
+ ## quarry — code search
+ 
+diff --git a/docs/research/area-outside-needs-survey.md b/docs/research/area-outside-needs-survey.md
+index 1912c957d..5fcaa4f86 100644
+--- a/docs/research/area-outside-needs-survey.md
++++ b/docs/research/area-outside-needs-survey.md
+@@ -6,7 +6,8 @@ commit: 83b144d63
+ by: area-outside-needs-survey, darn writer on claude-fable-5-2
+ status: open
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  open; `lym claude login` now hands Claude the terminal as its standard output (`area-claude-login-print`);
++  nothing has yet acted on the denials or the design questions.
+ ```
+ 
+ The trial of the closed area on the sandbox hub stopped at its first step:
+diff --git a/internal/claudecli/doc.go b/internal/claudecli/doc.go
+index 81be1a0f7..62d698a7f 100644
+--- a/internal/claudecli/doc.go
++++ b/internal/claudecli/doc.go
+@@ -34,6 +34,8 @@
+ // The account is a letter or a number.
+ // A letter is the hub's, resolved to this machine's number through the keeper; a number names the account itself.
+ // The session runs in the foreground of the operator's terminal, and the verb exits with the session's exit code.
++// It takes that terminal itself as its standard output, never the readable summary's writer.
++// Claude takes an output that is no terminal for its print mode.
+ // login starts an account with no login; run refuses one, and passes the words after `--` to claude.
+ // Given no account, either verb lists the registered accounts and their hub letters on standard error.
+ // It then reads a letter or a number from standard input.
+diff --git a/internal/claudecli/machine.go b/internal/claudecli/machine.go
+index d585c3a5b..f20b83c56 100644
+--- a/internal/claudecli/machine.go
++++ b/internal/claudecli/machine.go
+@@ -224,7 +224,7 @@ func runOperatorSession(cmd *cobra.Command, verb string, given, claudeArgs []str
+ 		if err != nil {
+ 			return output.Err(out, err.Error())
+ 		}
+-		code, err := startOperatorSession(launch, number, cmd.InOrStdin(), cmd.OutOrStdout(), cmd.ErrOrStderr())
++		code, err := startOperatorSession(launch, number, cmd.InOrStdin(), clihelp.TerminalWriter(cmd.OutOrStdout()), cmd.ErrOrStderr())
+ 		if err != nil {
+ 			return output.Err(out, err.Error())
+ 		}
+diff --git a/internal/claudecli/operator_test.go b/internal/claudecli/operator_test.go
+index d304812b6..432edd810 100644
+--- a/internal/claudecli/operator_test.go
++++ b/internal/claudecli/operator_test.go
+@@ -11,11 +11,16 @@ import (
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/spf13/cobra"
++
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/testkit/ptykit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+ // TestOperatorVerbs_RegisterLoginAndRunOnAnAccount drives register, login and run outside a hub over a fake claude.
++// On Linux its last step logs in on a terminal under the readable summary.
++// There claude must see a terminal on both ends.
+ // It changes the home directory, the state directory, the PATH and the working directory.
+ // These are process-global state, so neither it nor its steps run in parallel.
+ func TestOperatorVerbs_RegisterLoginAndRunOnAnAccount(t *testing.T) {
+@@ -30,12 +35,19 @@ func TestOperatorVerbs_RegisterLoginAndRunOnAnAccount(t *testing.T) {
+ 
+ 	fakeDir := t.TempDir()
+ 	log := filepath.Join(t.TempDir(), "claude.log")
+-	script := "#!/bin/sh\nprintf '%s\\n' \"$CLAUDE_CONFIG_DIR\" >> \"$LYM_FAKE_CLAUDE_LOG\"\n"
++	terminalLog := filepath.Join(t.TempDir(), "terminal.log")
++	script := "#!/bin/sh\n" +
++		"printf '%s\\n' \"$CLAUDE_CONFIG_DIR\" >> \"$LYM_FAKE_CLAUDE_LOG\"\n" +
++		"in='no terminal'; out='no terminal'\n" +
++		"[ -t 0 ] && in=terminal\n" +
++		"[ -t 1 ] && out=terminal\n" +
++		"printf 'stdin %s, stdout %s\\n' \"$in\" \"$out\" > \"$LYM_FAKE_CLAUDE_TERMINAL_LOG\"\n"
+ 	if err := os.WriteFile(filepath.Join(fakeDir, "claude"), []byte(script), 0o755); err != nil {
+ 		t.Fatal(err)
+ 	}
+ 	t.Setenv("PATH", fakeDir+string(os.PathListSeparator)+os.Getenv("PATH"))
+ 	t.Setenv("LYM_FAKE_CLAUDE_LOG", log)
++	t.Setenv("LYM_FAKE_CLAUDE_TERMINAL_LOG", terminalLog)
+ 
+ 	// execute runs `lym claude <args>` on a standard input that is no terminal.
+ 	execute := func(args ...string) (int, string) {
+@@ -117,4 +129,34 @@ func TestOperatorVerbs_RegisterLoginAndRunOnAnAccount(t *testing.T) {
+ 	if got := sessions(); len(got) != 1 {
+ 		t.Errorf("claude sessions after the refused verbs = %q; want still one", got)
+ 	}
++
++	// A pseudo-terminal opens only on Linux.
++	if runtime.GOOS == "linux" {
++		// The root prints the readable summary as lym's root does,
++		// so the verb's output is a summary writer over the terminal.
++		_, terminal := ptykit.Open(t)
++		root := &cobra.Command{
++			Use: "lym",
++			PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
++				clihelp.UseReadableOutput(cmd, clihelp.WriterIsTerminal)
++				return nil
++			},
++		}
++		clihelp.InstallReadableOutput(root)
++		root.AddCommand(Command())
++		root.SetIn(terminal)
++		if code := clihelp.Execute(root, terminal, []string{"claude", "login", "3"}); code != 0 {
++			t.Fatalf("login 3 on a terminal = exit %d; want 0", code)
++		}
++		if got := sessions(); len(got) != 2 || got[1] != accountDir {
++			t.Errorf("claude sessions after login 3 on a terminal = %q; want a second one on %q", got, accountDir)
++		}
++		seen, err := os.ReadFile(terminalLog)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if got, want := string(seen), "stdin terminal, stdout terminal\n"; got != want {
++			t.Errorf("what claude saw on login 3 on a terminal = %q; want %q", got, want)
++		}
++	}
+ }
+diff --git a/internal/clihelp/exec.go b/internal/clihelp/exec.go
+index ec262cc1a..9f402954a 100644
+--- a/internal/clihelp/exec.go
++++ b/internal/clihelp/exec.go
+@@ -14,6 +14,8 @@
+ // Operator-audience commands print each JSON envelope line as a short summary when their output is a terminal;
+ // the global --envelope flag keeps the envelope there.
+ // An output that is no terminal, such as an agent's or a script's, always gets the envelope.
++// An interactive program such a command starts takes the terminal beneath the summary (TerminalWriter),
++// so it sees its output as a terminal.
+ //
+ // The command index appends a command's index note (IndexNoteAnnotation).
+ // It prints the note only in the audience that IndexNoteAudienceAnnotation names;
+diff --git a/internal/clihelp/readable.go b/internal/clihelp/readable.go
+index 2bb4ca445..3e6a06da0 100644
+--- a/internal/clihelp/readable.go
++++ b/internal/clihelp/readable.go
+@@ -57,3 +57,14 @@ func UseReadableOutput(cmd *cobra.Command, isTerminal func(io.Writer) bool) {
+ 	cmd.SetOut(summary)
+ 	onFinish(cmd.Context(), func() { _ = summary.Flush() })
+ }
++
++// TerminalWriter returns the writer an interactive program a command starts takes as its standard output.
++// Under a readable summary that is the terminal beneath the summary:
++// a program handed the summary writer gets a pipe, and takes its output for no terminal.
++// Any other writer is returned as it is.
++func TerminalWriter(w io.Writer) io.Writer {
++	if summary, ok := w.(*output.SummaryWriter); ok {
++		return summary.Underlying()
++	}
++	return w
++}
+diff --git a/internal/output/summarywriter.go b/internal/output/summarywriter.go
+index 053d50218..8e8691c77 100644
+--- a/internal/output/summarywriter.go
++++ b/internal/output/summarywriter.go
+@@ -57,6 +57,11 @@ func (s *SummaryWriter) Write(p []byte) (int, error) {
+ 	return total, nil
+ }
+ 
++// Underlying returns the writer the summaries and the passed-through text go to.
++func (s *SummaryWriter) Underlying() io.Writer {
++	return s.out
++}
++
+ // Flush writes a held line that never got its line break.
+ // It writes the line as its summary when it holds an envelope, and as written otherwise.
+ func (s *SummaryWriter) Flush() error {
+diff --git a/internal/reedengine/attachgeometry_integration_test.go b/internal/reedengine/attachgeometry_integration_test.go
+index 8d9358d99..c5e4b8e4e 100644
+--- a/internal/reedengine/attachgeometry_integration_test.go
++++ b/internal/reedengine/attachgeometry_integration_test.go
+@@ -3,8 +3,8 @@
+ // attachgeometry_integration_test.go holds the pty harness the tmux-tier suites attach their clients through.
+ // It holds no test function: the attach handover itself is driven by attach_integration_test.go.
+ //
+-// Linux-only: the pty harness below is built directly on golang.org/x/sys/unix's /dev/ptmx ioctls:
+-// TIOCSPTLCK, TIOCGPTN and TIOCSWINSZ, which have no portable equivalent.
++// Linux-only: the pty harness below needs a /dev/ptmx pseudo-terminal and sizes it with the TIOCSWINSZ ioctl.
++// Neither has a portable equivalent.
+ // psmux's behaviour under a real pty is unverified anywhere in this repo.
+ // This file must not attempt to compile off Linux.
+ 
+@@ -13,7 +13,6 @@ package reedengine
+ import (
+ 	"os"
+ 	"os/exec"
+-	"strconv"
+ 	"strings"
+ 	"sync"
+ 	"syscall"
+@@ -21,6 +20,8 @@ import (
+ 	"time"
+ 
+ 	"golang.org/x/sys/unix"
++
++	"github.com/Knatte18/loomyard/internal/testkit/ptykit"
+ )
+ 
+ // attachGeometryPTY is a running child process attached to a real pty of a fixed initial size.
+@@ -49,7 +50,7 @@ func (p *attachGeometryPTY) forget() {
+ 	p.output.Reset()
+ }
+ 
+-// startInPTY opens a fresh /dev/ptmx master sized to cols x rows and starts argv[0] with the pty
++// startInPTY opens a fresh pseudo-terminal sized to cols x rows and starts argv[0] with the pty
+ // slave as its stdin, stdout and stderr.
+ // It sets Setsid and Setctty, which make the slave the controlling terminal.
+ // Ctty's zero value names fd 0 in the child's descriptor table, and fd 0 is the slave because stdin is wired to it.
+@@ -60,37 +61,16 @@ func (p *attachGeometryPTY) forget() {
+ func startInPTY(t *testing.T, argv []string, cols, rows int) *attachGeometryPTY {
+ 	t.Helper()
+ 
+-	master, err := os.OpenFile("/dev/ptmx", os.O_RDWR, 0)
+-	if err != nil {
+-		t.Fatalf("open /dev/ptmx: %v", err)
+-	}
+-	fd := int(master.Fd())
++	master, slave := ptykit.Open(t)
+ 
+-	// Clear the slave's lock before it can be opened: /dev/ptmx starts every new pty locked.
+-	if err := unix.IoctlSetPointerInt(fd, unix.TIOCSPTLCK, 0); err != nil {
+-		master.Close()
+-		t.Fatalf("TIOCSPTLCK (clear pty lock): %v", err)
+-	}
+-	slaveNum, err := unix.IoctlGetInt(fd, unix.TIOCGPTN)
+-	if err != nil {
+-		master.Close()
+-		t.Fatalf("TIOCGPTN (resolve slave number): %v", err)
+-	}
+ 	// Size the pty before the child reads or writes it: TIOCSWINSZ on either end of a pty pair sets
+ 	// the size both sides observe.
+ 	// Setting it here makes the child's very first #{window_width} and #{window_height} match the test's size.
+-	if err := unix.IoctlSetWinsize(fd, unix.TIOCSWINSZ, &unix.Winsize{Col: uint16(cols), Row: uint16(rows)}); err != nil {
+-		master.Close()
++	size := &unix.Winsize{Col: uint16(cols), Row: uint16(rows)}
++	if err := unix.IoctlSetWinsize(int(master.Fd()), unix.TIOCSWINSZ, size); err != nil {
+ 		t.Fatalf("TIOCSWINSZ (%dx%d): %v", cols, rows, err)
+ 	}
+ 
+-	slavePath := "/dev/pts/" + strconv.Itoa(slaveNum)
+-	slave, err := os.OpenFile(slavePath, os.O_RDWR, 0)
+-	if err != nil {
+-		master.Close()
+-		t.Fatalf("open pty slave %s: %v", slavePath, err)
+-	}
+-
+ 	cmd := exec.Command(argv[0], argv[1:]...)
+ 	cmd.Stdin = slave
+ 	cmd.Stdout = slave
+@@ -102,14 +82,12 @@ func startInPTY(t *testing.T, argv []string, cols, rows int) *attachGeometryPTY
+ 	// The test needs only the master.
+ 	slave.Close()
+ 	if startErr != nil {
+-		master.Close()
+ 		t.Fatalf("start %v in pty: %v", argv, startErr)
+ 	}
+ 
+ 	t.Cleanup(func() {
+ 		_ = cmd.Process.Kill()
+ 		_, _ = cmd.Process.Wait()
+-		_ = master.Close()
+ 	})
+ 
+ 	pty := &attachGeometryPTY{master: master, cmd: cmd}
+diff --git a/internal/testkit/ptykit/doc.go b/internal/testkit/ptykit/doc.go
+new file mode 100644
+index 000000000..7aa18b57e
+--- /dev/null
++++ b/internal/testkit/ptykit/doc.go
+@@ -0,0 +1,5 @@
++// doc.go documents the package on every platform.
++
++// Package ptykit opens pseudo-terminals for tests whose subject must see a terminal.
++// A pseudo-terminal opens only on Linux.
++package ptykit
+diff --git a/internal/testkit/ptykit/ptykit_linux.go b/internal/testkit/ptykit/ptykit_linux.go
+new file mode 100644
+index 000000000..1aadfd5c1
+--- /dev/null
++++ b/internal/testkit/ptykit/ptykit_linux.go
+@@ -0,0 +1,40 @@
++//go:build linux
++
++// ptykit_linux.go opens a pseudo-terminal through Linux's /dev/ptmx ioctls.
++
++package ptykit
++
++import (
++	"os"
++	"strconv"
++	"testing"
++
++	"golang.org/x/sys/unix"
++)
++
++// Open returns both ends of a fresh pseudo-terminal: the master and the terminal end a program reads and writes.
++// Both ends close when the test ends, and a caller may close either one earlier.
++// It fails the test when no pseudo-terminal opens.
++func Open(t *testing.T) (master, terminal *os.File) {
++	t.Helper()
++	master, err := os.OpenFile("/dev/ptmx", os.O_RDWR, 0)
++	if err != nil {
++		t.Fatalf("open /dev/ptmx: %v", err)
++	}
++	t.Cleanup(func() { _ = master.Close() })
++	fd := int(master.Fd())
++	// A new pseudo-terminal starts locked, and its terminal end opens only once the lock is cleared.
++	if err := unix.IoctlSetPointerInt(fd, unix.TIOCSPTLCK, 0); err != nil {
++		t.Fatalf("clear the pseudo-terminal's lock: %v", err)
++	}
++	number, err := unix.IoctlGetInt(fd, unix.TIOCGPTN)
++	if err != nil {
++		t.Fatalf("read the pseudo-terminal's number: %v", err)
++	}
++	terminal, err = os.OpenFile("/dev/pts/"+strconv.Itoa(number), os.O_RDWR, 0)
++	if err != nil {
++		t.Fatalf("open the pseudo-terminal's terminal end: %v", err)
++	}
++	t.Cleanup(func() { _ = terminal.Close() })
++	return master, terminal
++}
+diff --git a/internal/testkit/ptykit/ptykit_other.go b/internal/testkit/ptykit/ptykit_other.go
+new file mode 100644
+index 000000000..ed3b98193
+--- /dev/null
++++ b/internal/testkit/ptykit/ptykit_other.go
+@@ -0,0 +1,18 @@
++//go:build !linux
++
++// ptykit_other.go keeps a caller compiling where no pseudo-terminal opens.
++
++package ptykit
++
++import (
++	"os"
++	"testing"
++)
++
++// Open fails the test, since a pseudo-terminal opens only on Linux.
++// A caller reaches it only behind a check that the platform is Linux.
++func Open(t *testing.T) (master, terminal *os.File) {
++	t.Helper()
++	t.Fatal("a pseudo-terminal opens only on Linux")
++	return nil, nil
++}
