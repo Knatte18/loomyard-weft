@@ -177,7 +177,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `typescript-support`.\n\nTakes: lymdirs' per-kind dependency roots from counter-kind-registry; the typescript row and its run_settings from typescript-scope-row. Node 20 or later and npm on this machine for the recorded lock and the real-npm test (first Open risk). If a pinned npm fact proves false, the record's added F1 decision states the fallback: npm-lock's farm side keeps runs local with a cause naming the missing metadata, or D13 sends foreign-platform optional tarballs too.\nDelivers: D13 whole: npm-lock's hub side in farmlisten reading package-lock.json version 2 or 3 through its packages map at any node_modules/ depth, skipping the root, workspace, link and inBundle entries and entries whose os, cpu or libc exclude the farm, requiring an https resolved URL and a sha512 integrity, local causes for an absent or version 1 lock, a non-registry source, no sha512, and a 401 or 403 fetch; the farmwire function folding version and hex digest into Version; fetching into npm-lock's fetch directory with its sha512 check; recorded lock cuts named in a sources file. D14 whole: npm-lock's server side in farmserve laying each tarball at _cacache/content-v2/sha512/\u003chex 0-2\u003e/\u003chex 2-4\u003e/\u003crest\u003e, the content file as held marker for markUsed and trim, the run-preparation method on server dependency kinds creating \u003ctemp\u003e/npm-cache/_cacache with its content-v2 link and returning npm_config_cache, empty settings, the usageMarker marking; the kind declared in langtable and the typescript row's farm dependencies set to npm-lock. PATTERN-sole-parsers' background lists the package-lock.json parser.\nExports: npm-lock's hub and server kinds, called through farmlisten's hubDependencyKinds and farmserve's serverDependencyKinds registries in this part; the run-preparation method, called by farmserve's run setup in runsession.go in this part; the farmwire npm version fold, called by farmlisten's npm-lock fetch and farmserve's npm-lock layout in this part.\n\nThe part changes these packages:\n\n- internal/farmlisten (about 820 changed lines)\n- internal/farmwire (about 45 changed lines)\n- internal/langtable (about 35 changed lines)\n- internal/farmserve (about 870 changed lines)\n- internal/gatecli (about 30 changed lines)\n- pattern (about 5 changed lines)\n",
-      "status": "running · Describe",
+      "status": "landing · Finalize",
       "created": "2026-12-07T12:09:42Z",
       "revised": "2026-12-07T15:57:35Z",
       "released": "2026-12-07T12:09:50Z",
@@ -245,28 +245,6 @@
       "project": "typescript",
       "discussed": true,
       "record_body_sha256": "0cacffe5ce111b9041d47373de6a69c70b0c2ee22d94bb7c17f6983478576625"
-    },
-    {
-      "id": 2518,
-      "handle": "T13",
-      "slug": "autonomy-mail-noise",
-      "title": "The autonomy module and the dobby stop spending the orch and piecers on stops with nothing to settle",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "dobby"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## What was seen (2026-12-07)\n\nUnder full autonomy the orch got two kinds of mail it had nothing to do with.\n\n- **Stale draft offers.** The orch promoted six notes and released each task at once with `lym board set-status`.\n  The autonomy module still mailed a `draft-offer` for each, and for their projects, after the release:\n  each offer named a task that was no longer a draft.\n- **Run posts for an agent that waits on purpose.** The writer of `pyt-septim-farm-trial` asked the orch for another hub's results,\n  got the answer \"wait, I will forward them\", and ended its turns while waiting.\n  Each turn end without output files became a LOOM shuttle notice, and the module mailed it to the orch as a `run-post`\n  with \"settle this yourself\", three times, though the orch had nothing to settle.\n- **A piecer before the nudge.** `nudge-reply-read-by-lym` has the dobby nudge the agent of an idle or row-overrun stall\n  and read the reply in Go before a piecer takes the chase.\n  At full, the quiet run notice of the same idle episode opens before the idle stall and is still offered to a piecer,\n  which may nudge the agent and read the creel journal as before.\n\n## Work\n\n- The module checks a draft offer against the board as it mails it, and drops an offer whose task is no longer a draft\n  or whose project has no draft member left.\n- A held agent whose last expected reply from its parent told it to wait, and that has no new question,\n  is not mailed to the orch again as a run post: the module records it as batched,\n  and it reaches the orch only when the wait outlasts a bound or the agent posts again.\n- The quiet run notice of a run whose idle stall the dobby nudge will take is left to that nudge,\n  so an idle episode spends no piecer until the nudge has gone unheeded.\n- One broad test covers the first two: a released draft yields no offer, and a held waiting agent yields no orch mail within the bound.\n",
-      "status": "done",
-      "created": "2026-12-07T16:10:02Z",
-      "revised": "2026-12-07T16:19:58Z",
-      "released": "2026-12-07T16:10:07Z",
-      "profile": "light",
-      "project": "autonomy"
     },
     {
       "id": 2519,
@@ -372,7 +350,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen (2026-12-07)\n\nOn Neve, with about eight runs in flight, `ps` showed a steady stream of short-lived lym processes started by reed's tmux status bars:\n`lym claude statusline`, `lym beam autonomy-bar`, `lym slack bar`, `lym fabric sync-status` and `lym gate status`.\nEach one took 50 to 130 % of a core for its short life, and 118 lym processes ran at once.\nTyping lagged badly in reed's panes, while Claude Code in Bash, Konsole and a plain tmux without reed did not lag (operator, 2026-12-07).\n\n## Design\n\nMake a status-bar refresh cost close to nothing:\n\n- Measure first what one call of each bar command spends its time on: process start, config and hub loading, git, board or creel reads.\n- Operator decision (2026-12-07): the bars are pushed, never polled.\n  reed's watchdog (`lym reed watchdog`, one per hub) computes each bar's text and sets it in tmux variables\n  when its source changes; the status line only shows those variables, so a refresh starts no lym process.\n  The watchdog reads run state from the records the dobby and creel keep; the dobby keeps to driving runs.\n- Report the load before and after with the same number of runs.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-07T17:33:19Z",
       "revised": "2026-12-07T17:39:41Z",
       "released": "2026-12-07T17:33:21Z",
