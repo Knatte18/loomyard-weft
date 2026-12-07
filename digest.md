@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T11:34:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T11:34:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 python-rename-tool-runnable
+## python-rename-tool-runnable
 
+- 12-07 11:34 landing by ly:DOBBY: python-rename-tool-runnable: landed as a6e3e38ab143
 - 12-07 11:34 board-write by operator: removed T1 python-rename-tool-runnable
 - 12-07 11:34 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 11:10 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
