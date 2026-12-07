@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T10:32:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T10:39:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## python-rename-tool-runnable
+
+- 12-07 10:39 run-start by ly:DOBBY: started the run's first pass
+- 12-07 10:11 board-write by ly:orch: changed T1 python-rename-tool-runnable: body
+- 12-07 10:00 board-write by ly:orch: changed T1 python-rename-tool-runnable: released, status draft → none
+- 12-07 09:59 board-write by ly:orch: changed T1 python-rename-tool-runnable: profile none → light
+- 12-07 09:59 board-write by ly:orch: changed T1 python-rename-tool-runnable: handle B1 → T1, kind note → task, status none → draft
+- 12-07 09:59 board-write by ly:orch: changed B1 python-rename-tool-runnable: project none → python
 
 ## R2 area-trial-lyt
 
@@ -164,14 +173,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:58 run-start by ly:DOBBY: started the run's first pass
 - 12-07 08:44 board-write by ly:orch: changed T10 area-outside-needs-survey: released, status draft → none
 - 12-07 08:43 board-write by ly:orch: created T10 area-outside-needs-survey (task)
-
-## T1 python-rename-tool-runnable
-
-- 12-07 10:11 board-write by ly:orch: changed T1 python-rename-tool-runnable: body
-- 12-07 10:00 board-write by ly:orch: changed T1 python-rename-tool-runnable: released, status draft → none
-- 12-07 09:59 board-write by ly:orch: changed T1 python-rename-tool-runnable: profile none → light
-- 12-07 09:59 board-write by ly:orch: changed T1 python-rename-tool-runnable: handle B1 → T1, kind note → task, status none → draft
-- 12-07 09:59 board-write by ly:orch: changed B1 python-rename-tool-runnable: project none → python
 
 ## T12 sync-never-stops
 
@@ -878,7 +879,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 11:12 landing by ly:DOBBY: farm-nonroot-start-probe: landed as 9a08616735e1
 - 12-06 11:11 board-write by operator: removed T3 farm-nonroot-start-probe
 - 12-06 10:48 settle by ly:orch: decision add: No test seam, because septim is offline, so its facts cannot be read now; the entry's guessed cause does not hold, and the real cause needs the lost first error.
-- 12-06 10:38 run-start by ly:DOBBY: started the run's first pass
 
 ## T21 python-plan-glyphs
 
