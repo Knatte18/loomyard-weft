@@ -1,4 +1,4 @@
-# The autonomy module stops mailing the orch stale draft offers and waiting agents turn ends
+# The autonomy module stops mailing the orch stale draft offers and a waiting agent's turn ends
 
 `autonomy-mail-noise` · Task · bug, dobby
 
