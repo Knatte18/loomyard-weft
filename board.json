@@ -103,7 +103,7 @@
       "revised": "2026-12-07T10:32:40Z",
       "released": "2026-12-07T10:32:40Z",
       "profile": "light",
-      "parked": "Operator hold (2026-12-07): Codex is disabled"
+      "parked": "Operator hold (2026-12-07): waits until Claude account A2 has run out; Codex is to be looked at then"
     },
     {
       "id": 2461,
@@ -192,6 +192,7 @@
       "isolated": false,
       "brief": "lym claude login inside the area: Claude reads stdin as no terminal",
       "body": "## What was seen (2026-12-07)\n\n`lym claude login \u003caccount\u003e` makes Claude exit at once with\n`Error: Input must be provided either through stdin or as a prompt argument when using --print`.\nThe survey `docs/research/area-outside-needs-survey.md` showed it fails the same with the closed area off:\nlym hands Claude a pipe as standard output on any terminal (`UseReadableOutput` in `internal/clihelp/readable.go`,\nused by `startOperatorSession` in `internal/claudecli/machine.go`), so Claude takes print mode.\n\n## Operator decision (2026-12-07)\n\nThis is the login verb's fault, not the area's; it is fixed outside the area.\n\n## Work\n\n- An operator verb that starts an interactive program, such as `lym claude login`, hands it the terminal itself,\n  not the readable-output pipe.\n- One broad test: an interactive program the verb starts sees its stdin and stdout as a terminal.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-07T08:32:45Z",
       "revised": "2026-12-07T15:46:28Z",
       "released": "2026-12-07T10:32:35Z",
@@ -480,6 +481,44 @@
       "created": "2026-12-07T15:40:53Z",
       "revised": "2026-12-07T15:40:53Z",
       "project": "typescript"
+    },
+    {
+      "id": 2514,
+      "handle": "B2",
+      "slug": "proc-cgroup-reads",
+      "title": "lym reads /proc/\u003cn\u003e/cgroup millions of times, the creel daemon most",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "creel"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## What was seen (2026-12-07)\n\nIn one walk of a hub's life inside its closed area, lym read `/proc/\u003cn\u003e/cgroup` about 3.3 million times,\nthe creel daemon over half of them (`docs/research/area-outside-needs-survey.md`, data in\n`docs/research/platform/area-outside-needs-survey/data/walk-1/`).\n\n## Idea\n\nFind which loop reads every process's cgroup, and read it once per process, or only on a change,\nso the daemons stop spending CPU on it.\n",
+      "created": "2026-12-07T15:46:31Z",
+      "revised": "2026-12-07T15:46:31Z"
+    },
+    {
+      "id": 2515,
+      "handle": "T6",
+      "slug": "raddle-parent-approval",
+      "title": "Under autonomy a raddle proposal waits for its parent's approval",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "loom"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## What was seen (2026-12-07)\n\nUnder `beam.autonomy: full`, `ApplyAutonomy` forces `loom.raddle.auto_approve` on,\nso a raddle run files its proposal as soon as the proposal's gate passes, with no one reviewing the split.\n\n## Operator decision (2026-12-07)\n\nRaddle is to be tuned until its splits are right; it gets no second seat.\nUntil it is trusted, the raddle agent posts its proposal to its parent and files it only after the parent approves.\n\n## Work\n\n- Under autonomy, a raddle proposal goes to the run's parent for approval instead of approving itself:\n  the parent answers approve or names what to change, and `lym loom raddle-approve` runs on that approval.\n- The operator's own approval keeps working as today when autonomy is off.\n",
+      "created": "2026-12-07T15:46:32Z",
+      "revised": "2026-12-07T15:46:32Z",
+      "released": "2026-12-07T15:46:33Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",
