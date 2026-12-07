@@ -1,6 +1,6 @@
 # P1 Python support in lym, with a Python glyph alphabet from quarry
 
-Rendered 2026-12-07 08:58 UTC; every age below is as of then.
+Rendered 2026-12-07 08:59 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`python`](design-python.md) · Age 1d · Owner `neve`
@@ -35,7 +35,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Pin a package self glyph covering a subpackage init in the scope guard**<br>• No test row or doc comment covers a package self glyph over a direct subpackage __init__.py | [`py-self-glyph-subpackage-row`](design-py-self-glyph-subpackage-row.md) | darn · speed |  | 2 |  | 9m<br>9m | quarry, webster |
+| T4 | **Pin a package self glyph covering a subpackage init in the scope guard**<br>• No test row or doc comment covers a package self glyph over a direct subpackage __init__.py | [`py-self-glyph-subpackage-row`](design-py-self-glyph-subpackage-row.md) | darn · speed |  | 1 |  | 10m<br>10m | quarry, webster |
 
 ## Research (1)
 

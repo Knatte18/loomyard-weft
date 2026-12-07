@@ -318,29 +318,6 @@
       "project": "python"
     },
     {
-      "id": 2478,
-      "handle": "T1",
-      "slug": "loomcli-tier1-speed",
-      "title": "Cut internal/loomcli tier1 test time to its 15 s target",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "loom",
-        "testkit"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "loomcli tier1 still 25-29 s after the test-speed cuts",
-      "body": "## What was seen\n\n`docs/research/speed/test-speed-remeasure-2026-12-07/report.md` measured `internal/loomcli` at tier1\nat 25.1 and 25.0 s before the test-speed changes and 25.9 and 28.7 s after, against a target of 15 s:\nthe earlier cut (`7a25dac71`) lowered its tier2 time but not its tier1 time.\n\n## Work\n\n- Find where `internal/loomcli`'s tier1 tests spend their time: per test, rig setup against the run itself.\n- Cut it as `internal/fabricengine` was cut: move the decisions tier1 tests drive through live rigs into I/O-free code tested as tier0 rows,\n  share one rig across the tests that need one, and keep only a few broad tests for what a live rig alone shows.\n- Measure on the final commit with `lym gate test --wait --no-carry --host local --tier 1 ./internal/loomcli -- -count=1 -v`,\n  two runs against the base and two after, back to back, and give both in the change description.\n",
-      "status": "done",
-      "created": "2026-12-07T08:15:11Z",
-      "revised": "2026-12-07T08:15:11Z",
-      "released": "2026-12-07T08:15:13Z",
-      "profile": "solid",
-      "project": "test-speed"
-    },
-    {
       "id": 2479,
       "handle": "T3",
       "slug": "gatecli-speed-rest",
@@ -430,6 +407,7 @@
       "isolated": false,
       "brief": "Walk the whole lyt trial in an area with tmux-tier tests and log what lym needs outside it",
       "body": "## What was seen (operator, 2026-12-07)\n\nThe trial of the closed area on the sandbox hub `lyt` stopped at its first step.\nInside the area the pane's bash is denied `~/.bashrc`, and `lym claude login B` exits with Claude's print-mode error,\nalthough lym passes no `--print`.\nThe operator judged that the area is not thought through: much of what lym runs needs things outside the area.\nFixing one denial at a time would find the next only at the next manual step.\n\nOperator decision (2026-12-07): survey the whole trial first, then hold one design round with the operator,\nthen make one combined fix.\n\n## Work\n\n- Walk every step of a hub's life inside a closed area, each as a tmux-tier test written for this study:\n  attach to the prime, the pane's shell and its rc files, `lym claude login \u003caccount\u003e`, `lym beam start`,\n  one darn run on a fixture task, its landing, a push to a local bare remote, a Slack post against a local stand-in,\n  and a gate call to a local farm.\n- Run each step once inside the area, with Landlock in a mode that logs a denial and lets the step go on where it can,\n  or else by stepping past each denial in turn.\n  Run the whole walk 2 times, 2 walks in all; no other runs.\n- Log every denied access: path or resource, the right asked for, the process that asked, and the step it broke.\n- Log every need outside the area that a step has even when nothing is denied:\n  binaries on PATH, the user's home and its dotfiles, `/dev/tty` and other devices, sockets, the session bus,\n  git and ssh config, Claude's config and account folders, network endpoints, and the processes the supervisor starts.\n- Read `internal/areaengine/ruleset.go` and the supervisor's code, and say for each need whether the area should grant it,\n  whether the supervisor outside should do the work for the area, or whether lym should stop needing it.\n\n## Report\n\nThe report under `docs/research/` holds the table of every denial and outside need, grouped by step,\nwith the choice above for each, and names the design questions the operator must answer.\nIt changes no code outside its test files and report.\nTasks `area-shell-bashrc` and `area-claude-login-print` wait in draft for the fix that follows the design round.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-07T08:43:58Z",
       "revised": "2026-12-07T08:43:58Z",
       "released": "2026-12-07T08:44:01Z",
