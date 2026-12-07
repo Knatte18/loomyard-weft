@@ -2,11 +2,10 @@
   "current_producer": "Run-Shed",
   "state": "running",
   "error": "",
-  "entered_row": "Run-Shed",
   "pause_requested": false,
   "activity": {
     "now": "Run-Shed",
-    "last": "Run-Shed → goto",
+    "last": "Run-Shed → bounced to Run-Shed",
     "wait": ""
   },
   "history": [
@@ -56,6 +55,36 @@
       "output": "",
       "at": "2026-12-07T10:03:09Z",
       "by": "orch"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → awaiting at Code-Bouncer",
+      "at": "2026-12-07T10:18:17Z",
+      "started_at": "2026-12-07T10:18:16Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child awaiting → running at Code-Burler-Review",
+      "at": "2026-12-07T10:19:25Z",
+      "started_at": "2026-12-07T10:19:25Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → awaiting at Code-Bouncer",
+      "at": "2026-12-07T10:25:37Z",
+      "started_at": "2026-12-07T10:25:37Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "machine": "neve"
     }
   ]
 }
