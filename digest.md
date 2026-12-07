@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T19:28:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T19:36:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## typescript-red-first-docs
+
+- 12-07 19:36 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F3 (redfirst-build-trigger-wider-than-d10): keep the root-or-tier-dir build trigger. The board entry names the worktree build as running 'when the linked directory is missing', and the link reads the worktree root and each tier's dir, as linkVirtualEnvironments already did on main. A root-only trigger would build, then fail on a hub whose packages sit in a tier's dir. The docs already say the same, so no fixer work is left. F1, the only BLOCKING finding, is closed by the verifier, and the live gate is not red.
+- 12-07 19:04 run-start by ly:DOBBY: started the run's first pass
 
 ## P1 python
 
@@ -75,10 +80,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 18:06 settle by ly:AUTONOMY: started an answerer for question #6725 from ly:npm-lock-dependency-kind:darn, because the answerer-start row gives lym the start at the run's level
 - 12-07 18:04 run-start by ly:DOBBY: started the run's first pass
 - 12-07 15:57 board-write by ly:orch: changed T15 npm-lock-dependency-kind: depends_on
-
-## typescript-red-first-docs
-
-- 12-07 19:04 run-start by ly:DOBBY: started the run's first pass
 
 ## E4 reed-status-bar-followup-1469d0
 
