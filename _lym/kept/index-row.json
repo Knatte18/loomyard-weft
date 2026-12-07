@@ -1,0 +1,18 @@
+{
+  "slug": "farm-pair-per-host",
+  "handle": "T4",
+  "title": "Pair the gate farm once per host machine, not per hub",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "867a6a1da07b32d8be8d70bcb157ed577b7aa01a",
+  "landing_time": "2026-12-07T16:52:00Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
