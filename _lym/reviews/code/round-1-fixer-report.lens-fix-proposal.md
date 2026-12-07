@@ -3,13 +3,17 @@ lens: fix-proposal
 outcome: reported
 ```
 
-Task: challenge the reviewer's proposals that the fixer carried out (fix-proposal lens).
+Task: fix-proposal lens, challenging the review's proposals for F1 and F3–F6 as carried out.
 
-- **LOW**: `_lym/landing/summary.md`, the new line "The crash was seen once, and the same tree passed later." (F9)
-  - **Problem:** F9's proposal rewords only that one paragraph, so the rest of the description still claims more than a single sighting.
-  - **Evidence:** line 3 says "A .NET build sometimes aborts", and Design decisions says "The crash is intermittent". Both contradict "seen once" and "no claim beyond that".
-  - **Also stale:** "fails with a message saying the host's dotnet crashed" and "so a host whose runtime keeps crashing still shows up" still put the cause on the host. The sentence that argued for that conclusion has been removed.
+no findings
 
-I built no breaking case for the proposals behind F1, F2, F3, F4, F7 and F8, from the code already in context.
+What I tried:
+- **F1:** `FindRunnerCrash` over `out.String()` gave no false positive. The runner-crash closing line is printed only when every failed run is marked as crashed. A shortage followed by a crash carries no crash mark, so the "and in its rerun" wording holds.
+- **F3:** The replacement text claims no more than `runBuild` does.
+- **F4 and F6:** Both match `build.go`: a timeout sets exit 1, so it is not rerun, and `buildDone` is cleared only on a refused rerun.
+- **F5:** The only waits on `rerunDelay` I saw in the parent's search are the tier rerun and the build rerun.
 
-I made no further tool calls and created no throwaway repository.
+Tool calls:
+- One `cat`/`grep`/`sed` call reading `build.go`, `retryTier` in `tierrun.go` and `closing.go`; my context held only search hits for them, and I needed them to check when the crash line prints and when `buildDone` is cleared.
+
+No throwaway repository was created.

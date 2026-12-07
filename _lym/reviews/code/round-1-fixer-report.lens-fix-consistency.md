@@ -3,25 +3,16 @@ lens: fix-consistency
 outcome: reported
 ```
 
-Task: fix-consistency check of the fix's change set against its siblings.
+Task: fix-consistency check of the change set (F1 and F3–F6 edits) against its surroundings.
 
-1. **MEDIUM**, `internal/gatecli/doc.go:462`, the twin of the rewritten rerun lines (doc.go:96 and 289-291).
-   - **Summary:** "The build step holds its slots for at most `gate.build.timeout_min`" no longer holds.
-   - **Evidence:** `runBuild` calls `runBuildOnce` twice inside the same tier holds. Each call makes a fresh `withTimeoutMin` from its own start, with `rerunDelay` between them. The bound is therefore up to twice `timeout_min` plus the delay. Neither the review nor the fix updated this line.
+**LOW**: `_lym/landing/summary.md`, "What changes", the bullet rewritten for F1.
+- **Summary:** the rewritten line is about 145 characters, over the limit of under 120, and has not been broken.
+- **Evidence:** the line reads "- When the build or the test run crashes in its run and its rerun, `TestGateRedFirst_Dotnet` fails with a message saying the host's dotnet crashed." The prose rule says "Keep each line under 120 characters of text", and the comma after "rerun" is a place to split it.
 
-2. **LOW**, `internal/gatecli/build.go`, `runBuild` doc comment, against the added `e.buildDone = false`.
-   - **Summary:** the comment still says "A build whose shell started is marked done, so no later tier runs it again". It ties "stays undone" only to "when the shell could not start".
-   - **Evidence:** on a refused rerun the first shell did start, yet the build is now left undone and a later tier runs it again.
+I found no other disagreement. The `shared_build` and `rerunDelay` wording, the `buildDone` comment and the new test condition agree with `doc.go`, `config.go`, `docs/overview.md`, `docs/dotnet-hub.md` and `PATTERN-gate-slot.md`.
 
-3. **LOW**, `_lym/landing/summary.md`, the F9 rewrite.
-   - **Summary:** the new "The crash was seen once, and the same tree passed later." sits under the untouched "A .NET build sometimes aborts…".
-   - **Evidence:** "sometimes aborts" claims recurrence that the rewritten line no longer supports. F9's fix asked for no claim beyond one sighting and a later pass.
-
-4. **LOW**, `_lym/landing/summary.md`, `## Tests`, first bullet.
-   - **Summary:** it still describes the live-flow step as only the crash-once flow.
-   - **Evidence:** the step now also asserts exactly one passing build summary line. It also drives a build that crashes twice: exit 134, two builds, no tier run, and tier0 blocked by the rerun's log.
+Throwaway repositories created: none.
 
 Tool calls:
-- `sed -n` on `internal/gatecli/doc.go` lines 458-466 and 542-548: my context held only grep hits for the build's slot and timeout bounds, not the surrounding text.
-
-No throwaway repositories created.
+1. Read the build passages of `doc.go`, `overview.md`, `dotnet-hub.md`, `PATTERN-gate-slot.md`, `config.go` and the `build.go` header, because my context held only grep hits or nothing for them.
+2. Read the `BuildStep` doc in `config.go`, because the first call showed only its first line.
