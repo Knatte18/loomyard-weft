@@ -40,3 +40,9 @@ Under full autonomy the orch got two kinds of mail it had nothing to do with.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-382c4d -->
+- Ruled by arbiter on 2026-12-07, on finding F2, at round 1 at Code-Bouncer of run autonomy-mail-noise: Keep the change. Any answer the module relays to an agent's question, from the orch or from the answerer, starts that agent's wait. heldWaitBound, a post of the agent's own, the run leaving the dobby, or a level that does not give lym the item ends the wait, and the module reads no answer's words.
+<!-- /lym:ruling arbiter-r1-382c4d -->
