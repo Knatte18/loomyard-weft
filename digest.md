@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T19:47:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T19:49:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## claude-statusline-cost
+
+- 12-07 19:49 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 19:27 run-start by ly:DOBBY: started the run's first pass
+- 12-07 19:27 board-write by ly:orch: changed T3 claude-statusline-cost: released, status draft → none
+- 12-07 19:26 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 19:26 board-write by ly:triage: changed T3 claude-statusline-cost: body, handle E2 → T3, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E4 reed-status-bar-followup-1469d0 into claude-statusline-cost, because Triage: E2 claude-statusline-cost and E4 reed-status-bar-followup-1469d0 describe the same work in the claude status line command, so the group of two becomes one bundled darn task.
 
 ## typescript-red-first-docs
 
@@ -38,13 +46,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 10:32 settle by ly:AUTONOMY: released python: the project with its draft member tasks pyt-septim-farm-trial, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
 - 12-07 10:32 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 10:32 settle by ly:AUTONOMY: released python: the project with its draft member tasks pyt-septim-farm-trial; pyt-septim-farm-trial waits on typescript-support, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
-
-## claude-statusline-cost
-
-- 12-07 19:27 run-start by ly:DOBBY: started the run's first pass
-- 12-07 19:27 board-write by ly:orch: changed T3 claude-statusline-cost: released, status draft → none
-- 12-07 19:26 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-07 19:26 board-write by ly:triage: changed T3 claude-statusline-cost: body, handle E2 → T3, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E4 reed-status-bar-followup-1469d0 into claude-statusline-cost, because Triage: E2 claude-statusline-cost and E4 reed-status-bar-followup-1469d0 describe the same work in the claude status line command, so the group of two becomes one bundled darn task.
 
 ## E6 farm-uv-go-tiers-followup-1e9e5f
 
