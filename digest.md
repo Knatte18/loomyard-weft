@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T18:35:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T18:35:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## autonomy-mail-noise
 
+- 12-07 18:35 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-07 18:35 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F2: keep the trigger that starts a wait on every relayed answer, orch's or answerer's; the entry names no way to tell a wait answer, the bound and an agent post end the wait. F1, the only BLOCKING finding, is closed by the verifier; the live gate is green; the ruling leaves no fixer work.
 - 12-07 17:49 run-start by ly:DOBBY: started the run's first pass
 - 12-07 16:19 board-write by ly:orch: changed T13 autonomy-mail-noise: body, title; merged E1 quiet-notice-before-nudge into autonomy-mail-noise
