@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-07 16:09 UTC; every age below is as of then.
+Rendered 2026-12-07 16:10 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -30,15 +30,15 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Trial a Python hub gate run on the septim farm**<br>• One darn run on pyt with its gate calls on the real septim farm | [`pyt-septim-farm-trial`](design-pyt-septim-farm-trial.md) | darn · research | Darn-Write | neve | `B [2]` | 6h<br>20m | farm, gate |
+| T3 | **Trial a Python hub gate run on the septim farm**<br>• One darn run on pyt with its gate calls on the real septim farm | [`pyt-septim-farm-trial`](design-pyt-septim-farm-trial.md) | darn · research | Darn-Write | neve | `B [2]` | 6h<br>21m | farm, gate |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Farm pair warns when a Python hub prime has no venv to read the toolchain from** | [`farm-pair-venv-warning`](design-farm-pair-venv-warning.md) | darn · light | T4 |  |  | 14m<br>11m | gate, farm |
+| T12 | **Farm pair warns when a Python hub prime has no venv to read the toolchain from** | [`farm-pair-venv-warning`](design-farm-pair-venv-warning.md) | darn · light | T4 |  |  | 14m<br>12m | gate, farm |
 
-## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (1)
+## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (2)
 
 [`autonomy`](design-autonomy.md) · Age 2d · Owner `neve`
 
@@ -48,34 +48,40 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **lym reads a nudge reply itself instead of a piecer reading the creel journal** | [`nudge-reply-read-by-lym`](design-nudge-reply-read-by-lym.md) | darn · light | Darn-Write | neve | `B [2]` | 4h<br>4h | dobby, creel |
 
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T13 | `draft` **The autonomy module stops mailing the orch stale draft offers and waiting agents turn ends** | [`autonomy-mail-noise`](design-autonomy-mail-noise.md) | darn · light | T7 |  |  | 0m<br>0m | dobby |
+
 ## [P4 TypeScript support in lym through the language table](project-typescript.md) (5)
 
-[`typescript`](design-typescript.md) · Age 3h · Owner `neve`
+[`typescript`](design-typescript.md) · Age 4h · Owner `neve`
 
 ### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Make node-dist's bin/npm and bin/npx run on the farm** | [`import-closure-n-followup-2745ef`](design-import-closure-n-followup-2745ef.md) | darn · light | Darn-Write | neve | `B [2]` | 28m<br>28m | farm |
-| T14 | **Language-neutral card seeds, the typescript-test-files scope kind and the typescript row** | [`typescript-scope-row`](design-typescript-scope-row.md)<br>[Sketch](decision-typescript-scope-row.md) | darn · light | Code-Bouncer | neve | `B [2]` | 3h<br>3h | gate, parsers |
+| T5 | **Make node-dist's bin/npm and bin/npx run on the farm** | [`import-closure-n-followup-2745ef`](design-import-closure-n-followup-2745ef.md) | darn · light | Darn-Write | neve | `B [2]` | 29m<br>29m | farm |
+| T14 | **Language-neutral card seeds, the typescript-test-files scope kind and the typescript row** | [`typescript-scope-row`](design-typescript-scope-row.md)<br>[Sketch](decision-typescript-scope-row.md) | darn · light | Code-Bouncer | neve | `B [2]` | 4h<br>4h | gate, parsers |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | **The npm-lock dependency kind, hub and farm side, with the run-preparation seam** | [`npm-lock-dependency-kind`](design-npm-lock-dependency-kind.md)<br>[Sketch](decision-npm-lock-dependency-kind.md) | darn · light | T14<br>T5 |  |  | 3h<br>12m | farm, gate, pattern |
+| T15 | **The npm-lock dependency kind, hub and farm side, with the run-preparation seam** | [`npm-lock-dependency-kind`](design-npm-lock-dependency-kind.md)<br>[Sketch](decision-npm-lock-dependency-kind.md) | darn · light | T14<br>T5 |  |  | 4h<br>12m | farm, gate, pattern |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T16 | **The typescript-checkout red-first kind on a shared helper, row-neutral stencils, and the TypeScript docs** | [`typescript-red-first-docs`](design-typescript-red-first-docs.md)<br>[Sketch](decision-typescript-red-first-docs.md) | darn · light | T15<br>T14 |  |  | 3h<br>3h | gate, loom, stencil, darn, docs |
+| T16 | **The typescript-checkout red-first kind on a shared helper, row-neutral stencils, and the TypeScript docs** | [`typescript-red-first-docs`](design-typescript-red-first-docs.md)<br>[Sketch](decision-typescript-red-first-docs.md) | darn · light | T15<br>T14 |  |  | 4h<br>4h | gate, loom, stencil, darn, docs |
 
 ### Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T17 | **Plans cite TypeScript through quarry v0.6.0** | [`quarry-typescript-alphabet`](design-quarry-typescript-alphabet.md)<br>[Sketch](decision-quarry-typescript-alphabet.md) | darn · light | T16<br>T14<br>T15 |  |  | 3h<br>3h | quarry, parsers, gate, docs |
+| T17 | **Plans cite TypeScript through quarry v0.6.0** | [`quarry-typescript-alphabet`](design-quarry-typescript-alphabet.md)<br>[Sketch](decision-quarry-typescript-alphabet.md) | darn · light | T16<br>T14<br>T15 |  |  | 4h<br>4h | quarry, parsers, gate, docs |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (3)
 
@@ -123,4 +129,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R1 | L | `parked` **Probe a Codex session web call before a Codex web hook**<br>• **Parked**: Operator hold (2026-12-07): waits until Claude account A2 has run out; Codex is to be looked at then | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) | T9 |  | 1d<br>13m | codex, claude |
+| R1 | L | `parked` **Probe a Codex session web call before a Codex web hook**<br>• **Parked**: Operator hold (2026-12-07): waits until Claude account A2 has run out; Codex is to be looked at then | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) | T9 |  | 1d<br>14m | codex, claude |

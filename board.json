@@ -545,6 +545,29 @@
       "released": "2026-12-07T15:57:33Z",
       "profile": "light",
       "project": "python"
+    },
+    {
+      "id": 2518,
+      "handle": "T13",
+      "slug": "autonomy-mail-noise",
+      "title": "The autonomy module stops mailing the orch stale draft offers and waiting agents turn ends",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "dobby"
+      ],
+      "issues": [],
+      "depends_on": [
+        "nudge-reply-read-by-lym"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## What was seen (2026-12-07)\n\nUnder full autonomy the orch got two kinds of mail it had nothing to do with.\n\n- **Stale draft offers.** The orch promoted six notes and released each task at once with `lym board set-status`.\n  The autonomy module still mailed a `draft-offer` for each, and for their projects, after the release:\n  each offer named a task that was no longer a draft.\n- **Run posts for an agent that waits on purpose.** The writer of `pyt-septim-farm-trial` asked the orch for another hub's results,\n  got the answer \"wait, I will forward them\", and ended its turns while waiting.\n  Each turn end without output files became a LOOM shuttle notice, and the module mailed it to the orch as a `run-post`\n  with \"settle this yourself\", three times, though the orch had nothing to settle.\n\n## Work\n\n- The module checks a draft offer against the board as it mails it, and drops an offer whose task is no longer a draft\n  or whose project has no draft member left.\n- A held agent whose last expected reply from its parent told it to wait, and that has no new question,\n  is not mailed to the orch again as a run post: the module records it as batched,\n  and it reaches the orch only when the wait outlasts a bound or the agent posts again.\n- One broad test covers both: a released draft yields no offer, and a held waiting agent yields no orch mail within the bound.\n",
+      "status": "draft",
+      "created": "2026-12-07T16:10:02Z",
+      "revised": "2026-12-07T16:10:04Z",
+      "profile": "light",
+      "project": "autonomy"
     }
   ],
   "prime_owner": "neve",
