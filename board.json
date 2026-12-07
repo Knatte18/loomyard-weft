@@ -113,7 +113,6 @@
       ],
       "issues": [],
       "depends_on": [
-        "py-module-scope-as-path",
         "pyt-tapestry-trial"
       ],
       "isolated": false,
@@ -250,7 +249,7 @@
       "isolated": false,
       "brief": "How often lym asks tmux and reads panes, and whether a control-mode client would replace it",
       "body": "## Seen (orch, 2026-12-06)\n\n- lym drives tmux by single commands, such as `new-window`, `send-keys` and `capture-pane`, and reads panes by asking tmux; it never uses tmux control mode (`tmux -C`/`-CC`).\n- Control mode streams events as they happen: output in a pane, a pane closing, a window change.\n\n## Work\n\n- Count from the code which tmux calls lym makes on a timer, such as for idle and stall detection, and at what interval per strand.\n- Measure what they cost with one tmux-tier test written for the study: a hub server with 4 strands, polled as lym polls for 60 s,\n  against one control-mode client reading the same events for 60 s; 2 runs of each, 4 runs in all.\n- Find out from psmux's own documentation and source whether psmux supports control mode, and how far\n  (`internal/reedengine/doc.go` names psmux as the Windows multiplexer); no Windows run.\n- The report says whether a control-mode client per hub server would pay, and what a graphical front end drawing panes from its events would need.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-06T15:58:26Z",
       "revised": "2026-12-07T08:24:55Z",
       "released": "2026-12-07T08:25:05Z",
@@ -299,28 +298,6 @@
       "revised": "2026-12-07T07:41:45Z"
     },
     {
-      "id": 2475,
-      "handle": "T4",
-      "slug": "py-module-scope-as-path",
-      "title": "RefScope reads a dotted Python module self glyph as a path",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "parsers"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "shapes.circle# scopes a file named shapes.circle, and a one-segment module scopes a directory",
-      "body": "## What was seen\n\nUnder a python plan, `ScopeGuard` reports a method created in `src/shapes/circle.py` as outside the plan when the card targets `shapes.circle#`.\n\n## Cause\n\n`planparser.RefScope` and `RefFile` take a glyph unit as a path: a dotted module has a dot, so it reads as a file named `shapes.circle`, and a one-segment module such as `circle#` reads as a directory. Neither is the file the module is, which depends on the source root.\n\n## Work\n\n- Map a Python module unit to its file or package directory, or treat it as covering no path, as a C# namespace does, and say which in the scope guard contract.\n- Update the module self glyph known-gap row of `TestGlyphChain_Python`.",
-      "status": "done",
-      "created": "2026-12-07T07:48:27Z",
-      "revised": "2026-12-07T07:55:26Z",
-      "released": "2026-12-07T07:55:29Z",
-      "profile": "light",
-      "project": "python"
-    },
-    {
       "id": 2477,
       "handle": "R4",
       "slug": "pyt-tapestry-trial",
@@ -332,9 +309,7 @@
         "quarry"
       ],
       "issues": [],
-      "depends_on": [
-        "py-module-scope-as-path"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "One tapestry task on pyt that creates, re-signs and renames Python methods",
       "body": "## What was seen\n\nThe first Python trial on the `pyt` hub (`/home/knatte/Code/lym-python-LYMHUB/lym-python`) ran three darn tasks and met no lym fault,\nbut darn has no Plan rows, so quarry resolve, the plan gate and the done check never ran on real Python code.\n`TestGlyphChain_Python` covers the chain on test data only.\n\n## Work\n\nOnce the Python glyph fixes have landed and pyt runs a lym that holds them,\nthe ly orch briefs pyt:orch over creel to file and release one tapestry task on pyt's `tally` package.\nIts plan must create a method on a class, re-sign an existing method, and rename a method,\nso the plan gate, quarry resolve and the done check each see Python method glyphs and a module self glyph.\nOne task, one run; pyt:orch posts every lym fault it meets and a final report.\nThe ly orch files each fault as a task in the `python` project.\n",
@@ -358,7 +333,7 @@
       "isolated": false,
       "brief": "loomcli tier1 still 25-29 s after the test-speed cuts",
       "body": "## What was seen\n\n`docs/research/speed/test-speed-remeasure-2026-12-07/report.md` measured `internal/loomcli` at tier1\nat 25.1 and 25.0 s before the test-speed changes and 25.9 and 28.7 s after, against a target of 15 s:\nthe earlier cut (`7a25dac71`) lowered its tier2 time but not its tier1 time.\n\n## Work\n\n- Find where `internal/loomcli`'s tier1 tests spend their time: per test, rig setup against the run itself.\n- Cut it as `internal/fabricengine` was cut: move the decisions tier1 tests drive through live rigs into I/O-free code tested as tier0 rows,\n  share one rig across the tests that need one, and keep only a few broad tests for what a live rig alone shows.\n- Measure on the final commit with `lym gate test --wait --no-carry --host local --tier 1 ./internal/loomcli -- -count=1 -v`,\n  two runs against the base and two after, back to back, and give both in the change description.\n",
-      "status": "halted · Code-Bouncer",
+      "status": "running · Describe",
       "created": "2026-12-07T08:15:11Z",
       "revised": "2026-12-07T08:15:11Z",
       "released": "2026-12-07T08:15:13Z",
@@ -401,12 +376,15 @@
         "process"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "area-outside-needs-survey"
+      ],
       "isolated": false,
       "brief": "Area panes print bashrc permission denied; give area shells their own rc",
       "body": "## What was seen (operator, 2026-12-07)\n\nOn the sandbox hub `lyt`, `lym reed attach` in the prime opens a pane inside the closed area whose shell prints\n`bash: /home/knatte/.bashrc: permission denied`.\nThe area's Landlock domain denies the operator's home, and the pane's bash still tries to read the host's `~/.bashrc`.\n\n## Idea\n\nStart every shell in the area with an rc file the area owns, or with `--norc`,\nso a pane opens with no denied read and with the environment the area means it to have.\n",
+      "status": "draft",
       "created": "2026-12-07T08:31:00Z",
-      "revised": "2026-12-07T08:31:00Z",
+      "revised": "2026-12-07T08:44:00Z",
       "released": "2026-12-07T08:31:10Z",
       "profile": "light",
       "project": "closed-area"
@@ -430,11 +408,58 @@
       "isolated": false,
       "brief": "lym claude login inside the area: Claude reads stdin as no terminal",
       "body": "## What was seen (operator, 2026-12-07)\n\nOn the sandbox hub `lyt`, `lym beam start` stops naming the login step, as `area-claude-first-boot` built it.\nThe operator attached to the prime (`lym reed attach`), whose pane runs inside the closed area,\nand ran `lym claude login B` there. Claude exited at once with:\n\n```\nError: Input must be provided either through stdin or as a prompt argument when using --print\n```\n\nlym passes no `--print`: the login launch is `claude --settings \u003cstatusLine\u003e` (`internal/claudecli/machine.go`, `startOperatorSession`),\nso Claude chose print mode itself, which it does when its standard input reads as no terminal.\nThe same pane also printed `bash: /home/knatte/.bashrc: permission denied` (task `area-shell-bashrc`),\nso the pane's shell starts without the operator's PATH, and `claude` may resolve to another binary than outside the area.\n\n## Leads\n\n- The area's Landlock rules (`internal/areaengine/ruleset.go`) grant `/dev/pts` and `/dev/ptmx` but not `/dev/tty`;\n  a check that opens `/dev/tty`, or an ioctl on a terminal the domain does not cover, would make stdin read as no terminal.\n- Which `claude` the area's PATH resolves to, and whether it is the one outside.\n\n## Work\n\n- Reproduce in a tmux-tier test inside an area, find why Claude reads stdin as no terminal there, and fix it,\n  so `lym claude login \u003caccount\u003e` inside the area opens Claude's interactive login.\n- Cover it with one broad test: an interactive program started in an area pane sees its stdin as a terminal.\n",
+      "status": "draft",
       "created": "2026-12-07T08:32:45Z",
       "revised": "2026-12-07T08:32:52Z",
       "released": "2026-12-07T08:32:47Z",
       "profile": "solid",
       "project": "closed-area"
+    },
+    {
+      "id": 2482,
+      "handle": "T10",
+      "slug": "area-outside-needs-survey",
+      "title": "Survey every denial and outside need of a hub in a closed area",
+      "kind": "task",
+      "labels": [
+        "research",
+        "shed"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Walk the whole lyt trial in an area with tmux-tier tests and log what lym needs outside it",
+      "body": "## What was seen (operator, 2026-12-07)\n\nThe trial of the closed area on the sandbox hub `lyt` stopped at its first step.\nInside the area the pane's bash is denied `~/.bashrc`, and `lym claude login B` exits with Claude's print-mode error,\nalthough lym passes no `--print`.\nThe operator judged that the area is not thought through: much of what lym runs needs things outside the area.\nFixing one denial at a time would find the next only at the next manual step.\n\nOperator decision (2026-12-07): survey the whole trial first, then hold one design round with the operator,\nthen make one combined fix.\n\n## Work\n\n- Walk every step of a hub's life inside a closed area, each as a tmux-tier test written for this study:\n  attach to the prime, the pane's shell and its rc files, `lym claude login \u003caccount\u003e`, `lym beam start`,\n  one darn run on a fixture task, its landing, a push to a local bare remote, a Slack post against a local stand-in,\n  and a gate call to a local farm.\n- Run each step once inside the area, with Landlock in a mode that logs a denial and lets the step go on where it can,\n  or else by stepping past each denial in turn.\n  Run the whole walk 2 times, 2 walks in all; no other runs.\n- Log every denied access: path or resource, the right asked for, the process that asked, and the step it broke.\n- Log every need outside the area that a step has even when nothing is denied:\n  binaries on PATH, the user's home and its dotfiles, `/dev/tty` and other devices, sockets, the session bus,\n  git and ssh config, Claude's config and account folders, network endpoints, and the processes the supervisor starts.\n- Read `internal/areaengine/ruleset.go` and the supervisor's code, and say for each need whether the area should grant it,\n  whether the supervisor outside should do the work for the area, or whether lym should stop needing it.\n\n## Report\n\nThe report under `docs/research/` holds the table of every denial and outside need, grouped by step,\nwith the choice above for each, and names the design questions the operator must answer.\nIt changes no code outside its test files and report.\nTasks `area-shell-bashrc` and `area-claude-login-print` wait in draft for the fix that follows the design round.\n",
+      "created": "2026-12-07T08:43:58Z",
+      "revised": "2026-12-07T08:43:58Z",
+      "released": "2026-12-07T08:44:01Z",
+      "run_settings": {
+        "darn": {
+          "writer": "fable[high]"
+        }
+      },
+      "profile": "research",
+      "project": "closed-area"
+    },
+    {
+      "id": 2483,
+      "handle": "E1",
+      "slug": "loomcli-tier1-sp-followup-4f9a06",
+      "title": "Re-measure internal/loomcli tier1 on a quiet machine",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "loom",
+        "testkit"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "The tier1 measurements of internal/loomcli for this change ran at loads of 15 to 34, where the spread within each side was wider than the cut, so whether the package now meets its 15 s target is not shown.\nRun `lym gate test --wait --no-carry --host local --tier 1 ./internal/loomcli -- -count=1 -v` twice at the base 239b08d26 and twice at the landed commit, back to back, at low load.\nIf the target is still missed, cut the remaining serial flows, the longest being TestParentPush_PlainRunsOnThePrime and the queued-Finalize flows.\n\nThe arbiter of run loomcli-tier1-speed left this work outside the run when it ruled finding F3 of round 1 at Code-Bouncer: Accept the measurements as they stand. The per-scenario cut from 7.3 s to 0.4-1.8 s is shown; the package-level figure against the 15 s target is left to a quiet-machine re-measure.\n",
+      "created": "2026-12-07T08:44:00Z",
+      "revised": "2026-12-07T08:44:00Z",
+      "project": "test-speed"
     }
   ],
   "prime_owner": "neve",

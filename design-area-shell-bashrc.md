@@ -1,6 +1,8 @@
 # A shell in the closed area reads the host bashrc and is denied
 
-`area-shell-bashrc` · Task · bug, reed, process
+`area-shell-bashrc` · Task · bug, reed, process · draft
+
+Depends on: [`area-outside-needs-survey`](design-area-outside-needs-survey.md)
 
 ## What was seen (operator, 2026-12-07)
 

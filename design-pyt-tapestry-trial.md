@@ -2,8 +2,6 @@
 
 `pyt-tapestry-trial` · Note · research, parsers, quarry
 
-Depends on: [`py-module-scope-as-path`](design-py-module-scope-as-path.md)
-
 ## What was seen
 
 The first Python trial on the `pyt` hub (`/home/knatte/Code/lym-python-LYMHUB/lym-python`) ran three darn tasks and met no lym fault,

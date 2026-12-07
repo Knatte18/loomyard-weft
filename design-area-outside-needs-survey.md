@@ -1,0 +1,37 @@
+# Survey every denial and outside need of a hub in a closed area
+
+`area-outside-needs-survey` · Task · research, shed
+
+## What was seen (operator, 2026-12-07)
+
+The trial of the closed area on the sandbox hub `lyt` stopped at its first step.
+Inside the area the pane's bash is denied `~/.bashrc`, and `lym claude login B` exits with Claude's print-mode error,
+although lym passes no `--print`.
+The operator judged that the area is not thought through: much of what lym runs needs things outside the area.
+Fixing one denial at a time would find the next only at the next manual step.
+
+Operator decision (2026-12-07): survey the whole trial first, then hold one design round with the operator,
+then make one combined fix.
+
+## Work
+
+- Walk every step of a hub's life inside a closed area, each as a tmux-tier test written for this study:
+  attach to the prime, the pane's shell and its rc files, `lym claude login <account>`, `lym beam start`,
+  one darn run on a fixture task, its landing, a push to a local bare remote, a Slack post against a local stand-in,
+  and a gate call to a local farm.
+- Run each step once inside the area, with Landlock in a mode that logs a denial and lets the step go on where it can,
+  or else by stepping past each denial in turn.
+  Run the whole walk 2 times, 2 walks in all; no other runs.
+- Log every denied access: path or resource, the right asked for, the process that asked, and the step it broke.
+- Log every need outside the area that a step has even when nothing is denied:
+  binaries on PATH, the user's home and its dotfiles, `/dev/tty` and other devices, sockets, the session bus,
+  git and ssh config, Claude's config and account folders, network endpoints, and the processes the supervisor starts.
+- Read `internal/areaengine/ruleset.go` and the supervisor's code, and say for each need whether the area should grant it,
+  whether the supervisor outside should do the work for the area, or whether lym should stop needing it.
+
+## Report
+
+The report under `docs/research/` holds the table of every denial and outside need, grouped by step,
+with the choice above for each, and names the design questions the operator must answer.
+It changes no code outside its test files and report.
+Tasks `area-shell-bashrc` and `area-claude-login-print` wait in draft for the fix that follows the design round.

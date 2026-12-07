@@ -1,6 +1,6 @@
 # Claude in the closed area starts in print mode, so login fails
 
-`area-claude-login-print` · Task · bug, claude, process, reed
+`area-claude-login-print` · Task · bug, claude, process, reed · draft
 
 Depends on: [`area-shell-bashrc`](design-area-shell-bashrc.md)
 
