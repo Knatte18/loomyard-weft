@@ -1,6 +1,6 @@
 # Ship a driver profile: research with a Sonnet writer
 
-`trial-profile-sonnet-driver` · Task · enhancement, profiles, darn, heddle · landing · Finalize
+`trial-profile-sonnet-driver` · Task · enhancement, profiles, darn, heddle · running · Friction-Reflect
 
 ## What was seen (2026-12-07)
 
