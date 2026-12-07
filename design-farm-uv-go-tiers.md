@@ -14,6 +14,9 @@ The farm sends `uv` only with a Python hub's toolchain, so a Go hub's tiers neve
 With several runs in flight this kept Neve at a load of 40 to 76 on 12 cores while septim stood idle.
 
 The operator installed `uv` in septim's `/usr/local/bin` by hand as a stopgap (2026-12-07).
+The same happened with `node` right after:
+`TestVitestJUnitContract` (internal/gatecli) and `TestNPMLockInstallsOfflineFromTheRunsOwnCache` (internal/farmserve)
+skipped on the farm for `node is not on PATH`, and each sent its whole tier back to Neve.
 
 In a second case (issue #420), `lym gate test` on a farm host answered green while `TestArea` was skipped there,
 since the host has Landlock ABI 3; only `--host local` showed the test failing.
@@ -21,7 +24,7 @@ A gate on a host unable to run a test reported the same green as one that ran it
 
 ## Idea
 
-- The farm sends every program a tier's tests need, `uv` included, whatever the hub's language,
-  so a Go hub's tier finds `uv` on septim without the hand install.
+- The farm sends every program a tier's tests need, `uv` and `node` included, whatever the hub's language,
+  so a Go hub's tier finds them on septim without a hand install.
 - A farm run that skipped tests for a missing program or a missing host capability, such as a Landlock ABI,
   reruns only those tests locally, never the whole tier, and the gate's answer names the tests it moved.
