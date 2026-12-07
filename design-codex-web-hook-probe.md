@@ -1,6 +1,6 @@
 # Probe a Codex session web call before a Codex web hook
 
-`codex-web-hook-probe` · Task · research, codex, claude
+`codex-web-hook-probe` · Note · research, codex, claude
 
 Depends on: [`area-claude-login-print`](design-area-claude-login-print.md)
 

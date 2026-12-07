@@ -82,10 +82,10 @@
     },
     {
       "id": 2420,
-      "handle": "T5",
+      "handle": "R1",
       "slug": "codex-web-hook-probe",
       "title": "Probe a Codex session web call before a Codex web hook",
-      "kind": "task",
+      "kind": "note",
       "labels": [
         "research",
         "codex",
@@ -93,6 +93,7 @@
       ],
       "issues": [],
       "recipe": "darn",
+      "priority": "low",
       "depends_on": [
         "area-claude-login-print"
       ],
@@ -100,7 +101,7 @@
       "brief": "",
       "body": "## Seen\n\n`area-web-hook-log` logs web lookups through a Claude hook on WebSearch and WebFetch only.\nIts review (F1, PATTERN-engine-parity) found Codex sessions get no web hook; the fixer found no source showing a Codex web tool that Codex hooks can see.\nThe change description states the gap as unconfirmed.\n\n## Idea\n\nProbe a real Codex session: make one web call and capture what its hooks receive.\nIf a hook sees it, build a Codex web hook and a WebLookupParser for Codex; if not, record that Codex web calls stay unlogged.",
       "created": "2026-12-06T11:18:59Z",
-      "revised": "2026-12-07T10:32:40Z",
+      "revised": "2026-12-07T15:55:42Z",
       "released": "2026-12-07T10:32:40Z",
       "profile": "light",
       "parked": "Operator hold (2026-12-07): waits until Claude account A2 has run out; Codex is to be looked at then"
