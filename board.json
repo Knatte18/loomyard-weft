@@ -352,39 +352,24 @@
     },
     {
       "id": 2529,
-      "handle": "E2",
+      "handle": "T3",
       "slug": "claude-statusline-cost",
       "title": "Claude Code's status line starts a lym process on every refresh",
-      "kind": "note",
-      "labels": [
-        "enhancement"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Every Claude Code session lym launches runs `lym claude statusline` as its status line command, on each status line event and at its refresh interval. One call costs about 44 ms wall and 58 ms CPU on Neve (20 calls, 2026-12-07), most of it process start. With many sessions in flight this is a steady stream of short-lived lym processes, like the one reed's status bar caused before it was pushed from the watchdog.\n\nIt is not a tmux bar, so the watchdog push does not reach it: Claude Code itself runs the command. Look at whether the usage sampling it does can run less often or through a cheaper command.\n\nThe same observation on 2026-12-07 also showed short-lived `lym gate status` processes; reed does not run that verb, so find which loop polls it.",
-      "created": "2026-12-07T18:36:44Z",
-      "revised": "2026-12-07T18:36:44Z"
-    },
-    {
-      "id": 2530,
-      "handle": "E4",
-      "slug": "reed-status-bar-followup-1469d0",
-      "title": "Cut the per-refresh cost of Claude Code's status line",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
-        "claude",
-        "reed"
+        "claude"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "Each lym-launched Claude Code session runs `lym claude statusline` on every status-line refresh. The run reed-status-bar-cost measured it at about 44 ms wall time and 58 ms CPU per call, and with many sessions this adds to the stream of short-lived lym processes seen on 2026-12-07. That run pushed reed's tmux bars from the watchdog but left this command alone, because Claude Code invokes it directly and a tmux option cannot replace it. The new task should find a way for this status line to start no lym process on each refresh (or one that costs close to nothing). If it shows run state, it should read that state from the records the dobby and creel keep.\n\nThe arbiter of run reed-status-bar-cost left this work outside the run when it ruled finding F5 of round 1 at Code-Bouncer: Keep the narrowing to reed's tmux bars. Claude Code's own status line is started by Claude Code and can't be pushed through a tmux option, and no pushed bar shows run state. Work on Claude Code's status line is left to a separate task.\n",
-      "created": "2026-12-07T19:00:53Z",
-      "revised": "2026-12-07T19:00:53Z"
+      "body": "## Goal\n\nEvery Claude Code session lym launches runs `lym claude statusline` as its status line command,\non each status line event and at its refresh interval.\nMake that status line start no lym process on each refresh, or one that costs close to nothing.\n\n## Background\n\nThe run `reed-status-bar-cost` measured one call at about 44 ms wall and 58 ms CPU on Neve (20 calls, 2026-12-07),\nmost of it process start.\nWith many sessions in flight this is a steady stream of short-lived lym processes,\nlike the one reed's tmux bars caused before they were pushed from the watchdog.\nThat run left this command alone: Claude Code invokes it directly, so a tmux option cannot replace it.\nIts arbiter ruled finding F5 of round 1 at Code-Bouncer that work on Claude Code's status line is left to a separate task.\n\n## What to do\n\n- Look at whether the usage sampling the command does can run less often or through a cheaper command.\n- Where the status line shows run state, read that state from the records the dobby and creel keep.\n- The same observation on 2026-12-07 also showed short-lived `lym gate status` processes.\n  Reed does not run that verb, so find which loop polls it and cut its cost the same way where it is cheap to do.\n",
+      "status": "draft",
+      "created": "2026-12-07T18:36:44Z",
+      "revised": "2026-12-07T19:26:49Z",
+      "profile": "solid"
     },
     {
       "id": 2531,
