@@ -3154,3 +3154,4 @@
 {"time":"2026-12-07T19:00:53.584988201Z","id":"d1466effea8f2ff7","machine":"neve","actor":"operator","handle":"E4","slug":"reed-status-bar-followup-1469d0","kind":"board-write","what":"created E4 reed-status-bar-followup-1469d0 (note)","why":""}
 {"time":"2026-12-07T19:00:53.797654112Z","id":"346fe2e667467b84","machine":"neve","actor":"operator","handle":"E5","slug":"reed-status-bar-followup-458f2e","kind":"board-write","what":"created E5 reed-status-bar-followup-458f2e (note)","why":""}
 {"time":"2026-12-07T19:00:53.940521893Z","id":"c2e7d15989c8eb20","machine":"neve","actor":"arbiter","slug":"reed-status-bar-cost","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
+{"time":"2026-12-07T19:04:10.133565333Z","id":"dd812658cf2ec839","machine":"neve","actor":"ly:DOBBY","slug":"typescript-red-first-docs","kind":"run-start","what":"started the run's first pass","why":""}

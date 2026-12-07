@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T19:00:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T19:04:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## typescript-red-first-docs
+
+- 12-07 19:04 run-start by ly:DOBBY: started the run's first pass
 
 ## reed-status-bar-cost
 
@@ -757,14 +761,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 19:45 landing by ly:DOBBY: ts-gatecli-nonfarm: landed as e7e532502d5b
 - 12-06 19:18 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6377 to ly:ts-gatecli-nonfarm:darn, because the orch answered the forward of the question
 - 12-06 19:18 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-06 19:03 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6366 to ly:ts-gatecli-nonfarm:darn, because the orch answered the forward of the question
-- 12-06 19:02 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 
 ## area-claude-first-boot
 
 - 12-06 19:17 landing by ly:DOBBY: area-claude-first-boot: landed as 2305fcea99f7
 - 12-06 19:17 board-write by operator: removed T8 area-claude-first-boot
-- 12-06 19:02 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
 ## Events with no entry
 
@@ -848,5 +849,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 19:06 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `python-glyph-chain-test`, `arbiter-rulings-ruling-58a2e6`; notes waiting: none; notes gone: none, because The two notes touch different packages, so neither formed a group, and neither was due. Both got `triage_skip`: E1 waits for the pyt Python trial report, and E2 records a ruling that leaves the code unchanged.
 - 12-06 19:05 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-06 19:04 settle by ly:AUTONOMY: dropped ly:ts-gatecli-nonfarm:darn's reply #6371, because its forward has no entry in the relay record
-- 12-06 19:03 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
