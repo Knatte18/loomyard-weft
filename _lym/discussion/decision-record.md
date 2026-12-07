@@ -64,11 +64,22 @@ the shape the uv-lock and nuget-lock kinds already serve; vitest writes JUnit an
   `npm_config_update_notifier=false` and `npm_config_logs_dir={temp}/npm-logs`.
 
 The plan kind is `none` because a TypeScript glyph's unit is the file's own path, so D4's path seeding covers its cards.
-The hub's `gate.build` command installs and type checks, `npm ci --ignore-scripts && npx tsc --noEmit`,
+The hub's `gate.build` command installs when `package.json` or the lock is newer than the last install, and type checks:
+`{ [ -f node_modules/.package-lock.json ] && [ ! package-lock.json -nt node_modules/.package-lock.json ] && [ ! package.json -nt node_modules/.package-lock.json ]; } || npm ci --ignore-scripts && npx tsc --noEmit`,
 with `shared_build: true` on the vitest tiers.
-Locally it makes the worktree's `node_modules`, which the tiers and D10's red-first link read;
-on the farm it installs offline from the run's npm cache (D14), so the farm needs no install step of its own.
-`npm ci` reinstalls on every call, the price of a `node_modules` that always matches the lock.
+`npm ci` removes `node_modules` before it installs, and gate calls of one worktree with different words run side by side;
+since npm writes `node_modules/.package-lock.json` as it installs, a call whose `package.json` and lock are not newer keeps the installed `node_modules`,
+so it never deletes the packages a concurrent call of the worktree reads.
+`package.json` is in the guard so that a `package.json` out of step with the lock fails `npm ci` on this machine as it does on the farm.
+Unverified: that `npm ci` writes that hidden lock, as npm 7 and later do; D14's real-npm test pins it,
+and if it does not, the guard never holds and every call reinstalls, as with a bare `npm ci`.
+Bound: a lock change while another gate call of the worktree runs reinstalls under that call:
+its vitest tiers fail, and a red-first test file that then fails to load can read red by D10 step 2, so its red-first check can pass falsely.
+A tier placed on this machine runs the build in the worktree, which makes the worktree's `node_modules` that the tiers and D10's red-first link read;
+a tier placed on the farm runs it in the farm run's tree instead, installing offline from the run's npm cache (D14),
+so the farm needs no install step of its own and the worktree gets no `node_modules` from that call.
+On a hub whose vitest tiers run on the farm, the worktree's `node_modules` comes from D10's red-first build
+or from a tier run on this machine, such as a call with `--host local` or a local rerun after a farm attempt.
 Bound: a vitest tier without `shared_build: true` gets no `node_modules` on the farm and fails there; D17's hub doc names the setting.
 The type check sits in the build since vitest strips types and a type error fails no test.
 
@@ -215,9 +226,13 @@ A workspaces hub runs every computed call whole.
 It runs the diff's changed test files the head still holds in a checkout of the base,
 the changed test-side files keeping their working-tree text, with the worktree's `node_modules` linked in,
 once per tier of the key that holds `{targets}` and has counter `vitest`.
-The worktree's `node_modules` is the one the hub's `gate.build` made (D2);
-when the worktree holds none, the check fails before it runs, with a cause naming the missing `node_modules`
-and a gate call whose tier runs the shared build as the way forward.
+The worktree's `node_modules` is the one the hub's `gate.build` made (D2).
+When the worktree root holds none, as a fresh worktree of a hub whose vitest tiers run on the farm does,
+the check first runs the hub's `gate.build` once on this machine in the worktree, not the checkout, and then links.
+When that build fails, the check fails with the build's failure as its cause;
+when the worktree still holds no `node_modules` after it, the check fails with a cause naming the missing `node_modules`
+and, as the way forward, a `gate.build` that installs the lock, as D17's hub doc gives it.
+Bound: the build and the run it serves meet D2's lock-change bound like any other gate call of the worktree.
 
 Today no code skips the build in a red-first checkout:
 `buildsFirst` (`internal/gatecli/build.go`) reads only the tier's `shared_build`,
@@ -225,8 +240,13 @@ and the checkout replaces the root the build's `dir` resolves against (`checkout
 so Python red-first runs `gate.build` in the checkout against the linked `.venv`,
 though `docs/python-hub.md`'s Red-first section says it does not.
 The check starts reading `red_first_shared_build`: a row whose field is false runs no shared build in the checkout,
-so `tsc` never judges the base, and Python red-first stops running its build, which makes that doc's claim true;
+so `tsc` never judges the base, and Python red-first stops running its build in the checkout, which makes that doc's claim true of the checkout;
 the `dotnet` row, whose field is true, keeps its build.
+That build is what gives a red-first run of a Python worktree with no `.venv` an environment today,
+since `linkVirtualEnvironments` (`internal/gatecli/redfirstpython.go`) links no `.venv` the worktree lacks;
+so `python-checkout` takes the rule above for the worktree root's `.venv`:
+when the root holds none, the check runs `gate.build` once on this machine in the worktree before it links,
+and fails with the build's failure, or with a cause naming the missing `.venv` and a `gate.build` that makes it, as `docs/python-hub.md` gives it.
 
 The tier's JUnit `classname`s are relative to the tier's `dir`, which must be vitest's root, and are joined to it
 before they are matched with the diff's worktree-relative paths.
@@ -242,7 +262,8 @@ The judgement, in order:
 3. no testcase of a changed file ran: unjudged;
 4. otherwise green.
 
-The checkout, link, per-tier run and JUnit judgement shared with `python-checkout` move to one neutral helper in
+The checkout, the worktree build when the linked directory is missing, the link, the per-tier run and the JUnit judgement
+shared with `python-checkout` move to one neutral helper in
 `internal/gatecli` that both kinds call; `python-checkout`'s selection by node id is unchanged.
 The helper takes the test-side rule from the language's import reader (D8), not from a Python constant:
 Python's reader names `conftest.py` and the row's `dir_suffixes` directories,
@@ -355,10 +376,15 @@ beside the Go, C# and Python sets, picked by a hub's `lenses.lens_set` as they a
 
 - `docs/typescript-hub.md` (new) sets up a TypeScript hub as `docs/python-hub.md` does a Python one:
   the scoper, a vitest tier with `counter: vitest`, `results: junit`, `{targets}` and `{args}` and its `dir` at vitest's root,
-  the `gate.build` install and type check, `npm ci --ignore-scripts && npx tsc --noEmit`, with `shared_build` on every vitest tier,
+  the `gate.build` install and type check of D2, whose guard reinstalls only when `package.json` or `package-lock.json` is newer than the last install,
+  with `shared_build` on every vitest tier, and its bound that a lock change fails the vitest tiers of a gate call already running
+  and can make its red-first check pass falsely;
+  that on a hub whose vitest tiers run on the farm, the worktree's `node_modules` comes from red-first's own build in the worktree
+  or from a call with `--host local`;
   red-first with its bounds on a file that fails to load and on a vitest root other than the tier's `dir`,
   the farm and its install-script bound, whole calls on a workspaces hub, the lens set, and that no rename tool ships.
 - `docs/languages.md` gains the row, the new kinds in its kinds table, the counter concern and D7's adding steps.
+- `docs/python-hub.md`'s Red-first section says the check runs `gate.build` in the worktree, before it links, when the root holds no `.venv` (D10).
 - `docs/gate-farm.md` covers the node-dist and npm-lock kinds, the per-kind dependency directories,
   the run-preparation seam and the install through the hub's build.
 
@@ -391,9 +417,10 @@ Rationale: The record already defers these observations to its acceptance tests 
   named with their tool versions in a sources file, as `internal/gatecli/testdata/junit/sources.txt` does.
 - The farm machine shares the hub's architecture, since the toolchain sent from the hub runs there
   (`internal/farmlisten/uvlock.go`'s machine rule).
-- Two npm facts no doc settles are pinned by D14's real-npm acceptance test:
+- npm facts no doc settles are pinned by D14's real-npm acceptance test:
   `npm ci --offline` fetches no registry metadata when every entry has its URL and integrity,
-  and it skips a foreign platform's optional entry whose tarball is absent.
+  it skips a foreign platform's optional entry whose tarball is absent,
+  and it writes `node_modules/.package-lock.json`, which D2's install guard reads.
 
 ## Auto-mode assumptions
 
@@ -437,7 +464,11 @@ Rationale: The record already defers these observations to its acceptance tests 
   is not the worktree root, among them D11's recording of a file that fails to load,
   and reports failed, red, unjudged and green, and the root cause on an unjudged run whose classnames match no selected file;
   the existing `python-checkout` test passes on the shared helper,
-  and a Python red-first run with a `shared_build` tier runs no build.
+  and a Python red-first run with a `shared_build` tier runs no build in the checkout.
+- D10: a `typescript-checkout` run whose worktree root holds no `node_modules`, as a fresh worktree of a farm hub has,
+  runs a stand-in `gate.build` on this machine that makes one in the worktree and links it,
+  fails with the build's failure when the build fails, and fails with the missing-`node_modules` cause when the build makes none;
+  a `python-checkout` run on a worktree with no root `.venv` runs the build in the worktree and links the `.venv` it made.
 - D12: a farm test provisions a node-dist toolchain from a distribution laid out as the official tarball,
   sends only its kept files, and keeps the run local for a root without npm's package and for a root of `/usr`.
 - D13: a tier0 test parses a recorded `package-lock.json` of a vitest project with a workspace,
@@ -448,15 +479,18 @@ Rationale: The record already defers these observations to its acceptance tests 
   lays them through the npm-lock server kind into a shared content directory it makes read-only,
   and runs the documented build's `npm ci --ignore-scripts` with the row's run settings, no network
   and the per-run cache the run-preparation seam makes;
-  `npm ci` succeeds and installs every package, skipping the lock's foreign-platform optional entry.
+  `npm ci` succeeds and installs every package, skipping the lock's foreign-platform optional entry,
+  and writes `node_modules/.package-lock.json` no older than `package.json` and the lock;
+  the documented build run again over the same lock leaves `node_modules` in place.
 - D15: `alphabetCodes`' coverage test passes with the `typescript` row's alphabet,
   a glyph chain test over a TypeScript fixture resolves a class member and a file self glyph through quarry,
   and D4's planparser test seeds a `none`-kind plan on the `typescript` row from a glyph target's file.
 - D16: a tier0 lenses test loads `lens_set: typescript` over the neutral base.
 - Review: D7 — the plan overview block, the darn write template, the darn recipe comment, `loomshed.NewRedFirstGate`'s comment
   and `internal/gateslot/template.yaml` name no fixed language list and no stale red-first claim.
-- Review: D17 — `docs/typescript-hub.md` (new) holds a working hub config for the scoper, a vitest tier, the `gate.build`
-  install and type check, red-first with its bounds and the farm with its install-script bound;
+- Review: D17 — `docs/typescript-hub.md` (new) holds a working hub config for the scoper, a vitest tier, D2's guarded `gate.build`
+  install and type check with its lock-change bound, red-first with its bounds, the farm with its install-script bound,
+  and where a farm hub's worktree gets its `node_modules`;
   `docs/languages.md` lists the row, every new kind and the counter concern, and its "Adding a language" lists every step;
   `docs/gate-farm.md` describes node-dist, npm-lock, the per-kind dependency directories,
   the run-preparation seam and the install through the hub's build.
