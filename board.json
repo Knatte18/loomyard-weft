@@ -247,7 +247,7 @@
       "isolated": false,
       "brief": "Internal CLR error 0x80131506, exit 134, on a warm second farm run of the C# fixture",
       "body": "## What was seen\n\n`dotnet test` of the C# fixture in `internal/gatecli`'s farm tests, run on a test farm, ended with:\n\n```\nFatal error.\nInternal CLR error. (0x80131506)\nAborted\n```\n\nThe gate reads exit 134 as a runner crash on the farm and reruns the tier on this machine, where it passes, so the farm test fails on the run's host.\n\n## How it was reached\n\n- `lym gate test --wait --no-carry --host local --tier \u003c1|2\u003e ./internal/gatecli -- -count=1 -v`, which runs the `//lym:only upkeep` .NET farm tests since it names no gate key.\n- `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks/TheFarmGetsWhatItLacksOnce...`: the second of its two farm runs, on a farm whose caches the first run filled, crashed in two of the five calls that reached it on the ts-gatecli-farm branch (once with that farm started under umask 077, once without); its first run passed each time.\n- ts-gatecli saw the same CLR crash in a tier2 .NET farm run.\n- No crash showed in four calls on main at e7e532502.\n\n## Open\n\nWhether the cause is the farm's handling of the kept .NET toolchain, two .NET farms of one test binary sharing the toolchain parent, or load on the host.",
-      "status": "starting · Open-IDE",
+      "status": "running · Darn-Write",
       "created": "2026-12-06T20:05:11Z",
       "revised": "2026-12-07T08:25:01Z",
       "released": "2026-12-07T08:25:07Z",
