@@ -2538,3 +2538,4 @@
 {"time":"2026-12-07T08:32:45.874725817Z","id":"bf166e7267b74d16","machine":"neve","actor":"ly:orch","handle":"T9","slug":"area-claude-login-print","kind":"board-write","what":"created T9 area-claude-login-print (task)","why":""}
 {"time":"2026-12-07T08:32:47.128079484Z","id":"777f748ae2f34cda","machine":"neve","actor":"ly:orch","handle":"T9","slug":"area-claude-login-print","kind":"board-write","what":"changed T9 area-claude-login-print: released, status draft → none","why":""}
 {"time":"2026-12-07T08:32:48.550944474Z","id":"e3c547b67a1031d6","machine":"neve","actor":"ly:orch","handle":"R2","slug":"area-trial-lyt","kind":"board-write","what":"changed R2 area-trial-lyt: depends_on","why":""}
+{"time":"2026-12-07T08:32:52.278749038Z","id":"15c0b61dd469fc4c","machine":"neve","actor":"ly:orch","handle":"T9","slug":"area-claude-login-print","kind":"board-write","what":"changed T9 area-claude-login-print: depends_on","why":""}
