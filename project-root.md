@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-07 10:39 UTC; every age below is as of then.
+Rendered 2026-12-07 10:40 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -21,7 +21,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **Overrun chase sends a piecer while the run waits on a live gate** | [`overrun-chase-live-gate`](design-overrun-chase-live-gate.md) | darn · light |  | 2 |  | 28m<br>28m | dobby |
-| T12 | **A diverged branch pushes to a rescue branch instead of stopping sync** | [`sync-never-stops`](design-sync-never-stops.md) | darn · solid |  | 1 |  | 29m<br>29m | fabric, tender |
+| T12 | **A diverged branch pushes to a rescue branch instead of stopping sync** | [`sync-never-stops`](design-sync-never-stops.md) | darn · solid |  | 1 |  | 30m<br>30m | fabric, tender |
 
 ## Layer C (1)
 
