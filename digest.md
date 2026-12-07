@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T10:31:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T10:31:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## autonomy-answerer
@@ -909,6 +909,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-07 10:31 board-write by operator: changed T6 autonomy-answerer: depends_on; changed T13 bundled-fixes-project-key: depends_on; removed T5 autonomy-executors
 - 12-07 10:13 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 10:00 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `farm-pair-per-host`; notes gone: `python-rename-tool-runnable`, because python-rename-tool-runnable is already a draft task (T1), so it is no longer a note and is gone from this line. farm-pair-per-host is alone in its farm/gate group and not due, so it waits for a later line.
 - 12-07 09:59 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
