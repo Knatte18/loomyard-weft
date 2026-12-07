@@ -2,8 +2,6 @@
 
 `farm-pair-venv-warning` · Task · enhancement, gate, farm
 
-Depends on: [`farm-pair-per-host`](design-farm-pair-per-host.md)
-
 ## What was seen (2026-12-07)
 
 Pairing the Python hub `pyt` with the septim farm, `lym gate farm pair` succeeded while the hub's prime had no `.venv`.

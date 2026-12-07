@@ -130,28 +130,6 @@
       "triage_skip": "triage agent 2026-12-07: the orch drives this trial on the sandbox hub lyt step by step with the operator, stopping at the first red step, and it waits on area-claude-login-print and area-shell-bashrc; it is no darn run"
     },
     {
-      "id": 2471,
-      "handle": "T4",
-      "slug": "farm-pair-per-host",
-      "title": "Pair the gate farm once per host machine, not per hub",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "farm",
-        "gate"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "One SSH pairing per machine; a new hub reuses it and sets up its own token and listener over SSH",
-      "body": "## What was seen\n\n`lym gate farm pair` pairs one hub with a farm:\nit writes a per-hub `.lym/farm/lymfarm-setup.cmd`, which the operator runs on the farm host by hand.\nA second hub on the same machine needs its own script run on the farm host again,\nthough what the farm host must trust is the same for both: one SSH key per machine.\nThe per-hub parts, the farm token, the listen address and the packages, could travel over that SSH link.\n\n## Idea\n\nPair once per host machine:\nthe farm host trusts the machine's SSH key once, through one setup script run by hand.\nA new hub on a paired machine reuses that pairing and sets up its own token, listener and packages over SSH,\nwith no new script on the farm host.\n`docs/gate-farm.md` then describes the per-machine pairing and the per-hub step.\n",
-      "status": "done",
-      "created": "2026-12-07T07:41:45Z",
-      "revised": "2026-12-07T07:41:45Z",
-      "released": "2026-12-07T15:37:14Z",
-      "profile": "light"
-    },
-    {
       "id": 2480,
       "handle": "T2",
       "slug": "area-shell-bashrc",
@@ -486,9 +464,7 @@
         "farm"
       ],
       "issues": [],
-      "depends_on": [
-        "farm-pair-per-host"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## What was seen (2026-12-07)\n\nPairing the Python hub `pyt` with the septim farm, `lym gate farm pair` succeeded while the hub's prime had no `.venv`.\nWithout it the listener reads no Python toolchain, so every tier run would have stayed on the local host with no word why.\npyt:orch found it only by reading `python-hub.md` and built the venv with `gate.build`'s own command.\n\n## Idea\n\n`lym gate farm pair`, and a gate call that keeps a tier local for the same reason,\nnames the missing toolchain source for a farm language and the command that makes it.\n",
