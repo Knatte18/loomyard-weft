@@ -1,11 +1,12 @@
 <!-- This is the board-tidy prompt's upkeep step for the prime's agent, whose worktree is on the main branch.
      internal/dobbyengine's TidyPrompt fills upkeep_call, the agent's call of the upkeep gate key rendered from the hub's gate config,
      and puts the step in the board-tidy stencil's upkeep marker.
-lym-stencil: sha256=b39947746da1c55039e3597755060bfc32c90d20c33628d5e15d54abe15eeaa7 build=ceefcc4c0279ed2458ae7ec94452fbae8bfa2f47 time=2026-12-07T10:31:31Z -->
+lym-stencil: sha256=3629a5dc25e1a27058cde59b6afcd04d190d39a1162c9fdc9f47fc496b6fa109 build=1183a61e24bad80f0b903d448f4ed9da91ecd92f time=2026-12-07T15:32:56Z -->
 
 3. Run the upkeep checks, the tests that need not stop a task, on this worktree:
    `{{.upkeep_call}}`.
    When the call answers `done: false`, run the same command again in a turn that does nothing else.
+   A result whose stderr says the tree changed since the run started, is for the earlier tree, so run the same command again for the current one.
    A line naming tests skipped for a program not on the farm's PATH is no failure of its own, whatever it advises:
    do not run the call again with another `--host`, and file no note for it but the one a bullet below may ask for.
    File a board note for each failure it reports, through `lym board upsert` with `kind` `note`, after you search the board with `lym board find`:

@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=a0ded6d9f748cac0aee9fc681b8df0ecdf0e80431c7cbd89ce41e2ab2691cdca build=9bad28ceb9b7536d2be7b24f1387900a650f9b2d time=2026-12-05T13:36:38Z -->
+<!-- lym-stencil: sha256=379373dd896c3bd6196aebdb44f2422161ba1ab4e1588d0bcc916ce257b36318 build=1183a61e24bad80f0b903d448f4ed9da91ecd92f time=2026-12-07T15:32:56Z -->
 
 # Webster implementer job — read your cards, implement, commit, report
 
@@ -146,6 +146,7 @@ A failure in those packages is yours to fix under the self-fix bound even when a
 
 A `lym gate test` or `lym gate card-verify` call that exits with code `75`, answering `done: false` with the run's phase and, while the run waits for slots, `slot_free: false` naming the slot holders, is not a failure: the run goes on.
 It costs no self-fix attempt, never makes the report `FAILED`, and you run the same command again in a turn that does nothing else, so the prompt cache stays warm between calls; the next call prints the run's result once it ended.
+A result whose stderr says the tree changed since the run started, is for the earlier tree, so run the same command again for the current one.
 
 The one route to a test run is `lym gate test` with a gate's tier list and a scope form, such as `--tier <n>` with `--card <card id>` or explicit packages, never a raw test command.
 A gate line saying a tier ran no test of a project means the project skipped its own tests, and the gate's pass covers none of them.

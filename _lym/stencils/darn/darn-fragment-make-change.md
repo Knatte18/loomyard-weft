@@ -5,7 +5,7 @@
      internal/darnengine's DarnTable reads it for the writer's engine,
      fills the {{.subagent_model}} marker its Claude engine block declares from loom.subagent_model,
      then fills the result whole into darn-template-write's make_change marker.
-lym-stencil: sha256=1f2a2354f95ed2e59466c49712faf0480dbf218060067850e16c93d8feb5ed65 build=a35c0681caa8ac6dd610bb1434646834e2ff80ef time=2026-12-06T18:58:44Z -->
+lym-stencil: sha256=089fa38adf662865e9474efdb9172ab75798d65770650bc2bd3ccb289050dbe8 build=1183a61e24bad80f0b903d448f4ed9da91ecd92f time=2026-12-07T15:32:56Z -->
 
 1. Edit the repository to make the change.
    Follow the existing patterns, and the PATTERN entries in this prompt.
@@ -15,6 +15,7 @@ lym-stencil: sha256=1f2a2354f95ed2e59466c49712faf0480dbf218060067850e16c93d8feb5
    Keep in this session the work that needs the overview: the design, a change that spans packages, the commits and the change description.
    Keep here too the measurement calls of an entry whose deliverable is gate measurements, under item 3's rule for them.
 3. Test with `lym gate test` after the last edit of each commit; it computes its scope from your changes, and when it answers `done: false` with exit 75 the run goes on, so run the same command again; never run a raw test command or a module-wide run.
+   A result whose stderr says the tree changed since the run started, is for the earlier tree, so run the same command again for the current one.
    A gate line saying a tier ran no test of a project means the project skipped its own tests, and the gate's pass covers none of them.
    When your change needs those tests and the hub's `gate.refuse_raw` does not list `dotnet test`, run them by hand as that line's way forward names, and check that the run's summary line reports them: this is the one raw test command you run.
    When `gate.refuse_raw` lists it, report the skipped tests to your parent, or with no parent name them in the change description.
