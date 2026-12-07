@@ -36,7 +36,13 @@ Cause: `createDeclarationLanguage` in `handle.go` answers a C# parse error with 
   looked up from the glyph alphabet: how a head's owner is passed to quarry, whether a method can be an interface method,
   how a re-sign is named and minted, and how a rejected handle is worded.
   Each of Go, C# and Python states its own behaviour; none is the default for another.
-- A plan whose language has no such behaviour is refused with a finding that names the missing language,
-  never handled as Go, so a new language such as TypeScript fails loud until its behaviour is written.
+- A language with a glyph alphabet but no such behaviour is never handled as Go:
+  a test pins that every alphabet the language table names has its behaviour,
+  so adding an alphabet without one fails the build's tests, not a run.
+- A language with no glyph alphabet stays fully supported, as plans were before glyphs:
+  its cards target whole files by path, the plan gate runs only its file-level checks,
+  and the scope guard and the test scoper read those paths.
+  `docs/languages.md` already says a row without `glyph_alphabet` turns glyph checks off;
+  make sure every path in `planglyph` and `planparser` honours that, and that no file-only plan reaches a Go branch.
 - Turn the matching known-gap rows of `TestGlyphChain_Python` into clean rows,
-  and add one row showing an alphabet without a behaviour is refused.
+  and add one broad test of a file-only plan in a language with no alphabet through the same chain.
