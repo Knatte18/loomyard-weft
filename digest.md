@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T17:07:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T17:07:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## E1 nudge-reply-read-followup-5daf36
-
-- 12-07 17:07 board-write by operator: created E1 nudge-reply-read-followup-5daf36 (note)
 
 ## nudge-reply-read-by-lym
 
+- 12-07 17:07 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-07 17:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-07 17:07 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F3: keep the change's scope as built. The dobby nudges and reads the reply for idle and row-overrun chases, which covers the reported case. The board entry's Idea leaves 'in the dobby or the piecer verbs' open. The quiet run notice and other piecer-taken stops are filed as follow-up work. The verifier closed F1 and F2. No BLOCKING finding is open and the live gate is green.
 - 12-07 16:02 run-start by ly:DOBBY: started the run's first pass
@@ -16,6 +13,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 15:57 board-write by ly:orch: changed T7 nudge-reply-read-by-lym: profile none → light
 - 12-07 15:57 board-write by ly:orch: changed T7 nudge-reply-read-by-lym: handle E3 → T7, kind note → task, status none → draft
 - 12-07 11:25 board-write by ly:orch: created E3 nudge-reply-read-by-lym (note)
+
+## E1 nudge-reply-read-followup-5daf36
+
+- 12-07 17:07 board-write by operator: created E1 nudge-reply-read-followup-5daf36 (note)
 
 ## proc-cgroup-reads
 
