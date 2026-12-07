@@ -1,6 +1,6 @@
 # Survey every denial and outside need of a hub in a closed area
 
-`area-outside-needs-survey` · Task · research, shed · running · Record-Write
+`area-outside-needs-survey` · Task · research, shed · running · Drift-Baseline
 
 ## What was seen (operator, 2026-12-07)
 
