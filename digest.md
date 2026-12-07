@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T08:44:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T08:44:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 area-outside-needs-survey
+
+- 12-07 08:44 board-write by ly:orch: changed T10 area-outside-needs-survey: released, status draft → none
+- 12-07 08:43 board-write by ly:orch: created T10 area-outside-needs-survey (task)
 
 ## loomcli-tier1-speed
 
@@ -31,10 +36,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: profile none → light
 - 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: handle B1 → T2, kind note → task, status none → draft
 - 12-07 08:31 board-write by ly:orch: created B1 area-shell-bashrc (note)
-
-## T10 area-outside-needs-survey
-
-- 12-07 08:43 board-write by ly:orch: created T10 area-outside-needs-survey (task)
 
 ## T9 area-claude-login-print
 
