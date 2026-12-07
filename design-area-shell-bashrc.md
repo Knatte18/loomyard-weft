@@ -2,8 +2,6 @@
 
 `area-shell-bashrc` · Task · bug, reed, process
 
-Depends on: [`area-outside-needs-survey`](design-area-outside-needs-survey.md)
-
 ## What was seen (operator, 2026-12-07)
 
 On the sandbox hub `lyt`, `lym reed attach` in the prime opens a pane inside the closed area whose shell prints

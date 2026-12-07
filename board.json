@@ -181,9 +181,7 @@
         "process"
       ],
       "issues": [],
-      "depends_on": [
-        "area-outside-needs-survey"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Area panes print bashrc permission denied; give area shells their own rc",
       "body": "## What was seen (operator, 2026-12-07)\n\nOn the sandbox hub `lyt`, `lym reed attach` in the prime opens a pane inside the closed area whose shell prints\n`bash: /home/knatte/.bashrc: permission denied`.\nThe area's Landlock domain denies the operator's home, and the pane's bash still tries to read the host's `~/.bashrc`.\n\n## Idea\n\nStart every shell in the area with an rc file the area owns, or with `--norc`,\nso a pane opens with no denied read and with the environment the area means it to have.\n\n## Operator decision (2026-12-07)\n\nThis task stays in draft until `area-outside-needs-survey` has reported and the operator has held its design round.\nIt is then rewritten into, or merged with, the one combined fix that round decides.\n",
@@ -219,33 +217,6 @@
       "profile": "solid",
       "project": "closed-area",
       "parked": "Operator hold (2026-12-07): waits for the T10 survey report and a design round"
-    },
-    {
-      "id": 2482,
-      "handle": "T10",
-      "slug": "area-outside-needs-survey",
-      "title": "Survey every denial and outside need of a hub in a closed area",
-      "kind": "task",
-      "labels": [
-        "research",
-        "shed"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Walk the whole lyt trial in an area with tmux-tier tests and log what lym needs outside it",
-      "body": "## What was seen (operator, 2026-12-07)\n\nThe trial of the closed area on the sandbox hub `lyt` stopped at its first step.\nInside the area the pane's bash is denied `~/.bashrc`, and `lym claude login B` exits with Claude's print-mode error,\nalthough lym passes no `--print`.\nThe operator judged that the area is not thought through: much of what lym runs needs things outside the area.\nFixing one denial at a time would find the next only at the next manual step.\n\nOperator decision (2026-12-07): survey the whole trial first, then hold one design round with the operator,\nthen make one combined fix.\n\n## Work\n\n- Walk every step of a hub's life inside a closed area, each as a tmux-tier test written for this study:\n  attach to the prime, the pane's shell and its rc files, `lym claude login \u003caccount\u003e`, `lym beam start`,\n  one darn run on a fixture task, its landing, a push to a local bare remote, a Slack post against a local stand-in,\n  and a gate call to a local farm.\n- Run each step once inside the area, with Landlock in a mode that logs a denial and lets the step go on where it can,\n  or else by stepping past each denial in turn.\n  Run the whole walk 2 times, 2 walks in all; no other runs.\n- Log every denied access: path or resource, the right asked for, the process that asked, and the step it broke.\n- Log every need outside the area that a step has even when nothing is denied:\n  binaries on PATH, the user's home and its dotfiles, `/dev/tty` and other devices, sockets, the session bus,\n  git and ssh config, Claude's config and account folders, network endpoints, and the processes the supervisor starts.\n- Read `internal/areaengine/ruleset.go` and the supervisor's code, and say for each need whether the area should grant it,\n  whether the supervisor outside should do the work for the area, or whether lym should stop needing it.\n\n## Report\n\nThe report under `docs/research/` holds the table of every denial and outside need, grouped by step,\nwith the choice above for each, and names the design questions the operator must answer.\nIt changes no code outside its test files and report.\nTasks `area-shell-bashrc` and `area-claude-login-print` wait in draft for the fix that follows the design round.\n",
-      "status": "done",
-      "created": "2026-12-07T08:43:58Z",
-      "revised": "2026-12-07T08:43:58Z",
-      "released": "2026-12-07T08:44:01Z",
-      "run_settings": {
-        "darn": {
-          "writer": "fable[high]"
-        }
-      },
-      "profile": "research",
-      "project": "closed-area"
     },
     {
       "id": 2487,
@@ -312,29 +283,6 @@
       "created": "2026-12-07T11:25:56Z",
       "revised": "2026-12-07T11:25:56Z",
       "project": "autonomy"
-    },
-    {
-      "id": 2495,
-      "handle": "T11",
-      "slug": "trial-profile-sonnet-driver",
-      "title": "Ship a driver profile: research with a Sonnet writer",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "profiles",
-        "darn",
-        "heddle"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## What was seen (2026-12-07)\n\nResearch task `area-outside-needs-survey` ran its darn writer on Fable.\nMost of its work drove real hubs through tier3 tests: it built a walk harness, ran shakedown calls and two walks, over two hours.\nFable is too costly and slow for driving tests.\n\n## Operator decision (2026-12-07)\n\nShip a new profile, `driver`, for work that runs things: trials, walks and test drives against a real hub.\nIt is the `research` profile with a Sonnet writer, as `docs` already has: `report_dir` `docs/research`, drift off,\nthe same review bounds, and `darn.writer` `sonnet[medium]`.\nA driver run writes its own report of what it ran and recorded.\nAny analysis afterwards is an ordinary darn task with the `research` profile and its default writer.\n\n## Work\n\n- Ship the profile `driver` in lym's shipped profiles, beside `research`.\n- `lym board profiles`, the profile docs and the board policy's profile list name `driver` and what it is for.\n",
-      "status": "done",
-      "created": "2026-12-07T11:27:08Z",
-      "revised": "2026-12-07T11:29:04Z",
-      "released": "2026-12-07T11:27:10Z",
-      "profile": "light"
     },
     {
       "id": 2496,
@@ -530,7 +478,6 @@
       "recipe": "darn",
       "depends_on": [
         "npm-lock-dependency-kind",
-        "trial-profile-sonnet-driver",
         "counter-kind-registry",
         "import-closure-node-dist",
         "typescript-scope-row"
