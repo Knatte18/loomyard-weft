@@ -2506,3 +2506,4 @@
 {"time":"2026-12-07T08:12:09.16454681Z","id":"8e1abe2756efb600","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.max_runs changed in the local layer; its value is not recorded","why":""}
 {"time":"2026-12-07T08:12:10.179769969Z","id":"fa71c37f5ee08324","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.hub_max_runs changed in the machine layer; its value is not recorded","why":""}
 {"time":"2026-12-07T08:15:11.941517495Z","id":"0295c43b0e15580c","machine":"neve","actor":"ly:orch","handle":"T1","slug":"loomcli-tier1-speed","kind":"board-write","what":"created T1 loomcli-tier1-speed (task)","why":""}
+{"time":"2026-12-07T08:15:12.89593135Z","id":"76f40e7245bdc87d","machine":"neve","actor":"ly:orch","handle":"T3","slug":"gatecli-speed-rest","kind":"board-write","what":"created T3 gatecli-speed-rest (task)","why":""}
