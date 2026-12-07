@@ -1,6 +1,6 @@
 # P2 Full autonomy: lym and the orch settle stops without the operator
 
-Rendered 2026-12-07 17:49 UTC; every age below is as of then.
+Rendered 2026-12-07 17:50 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`autonomy`](design-autonomy.md) · Age 2d · Owner `neve`
@@ -12,17 +12,17 @@ Group the work that makes full autonomy hold: the arbiter, tackler and piecer se
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Ready (1)
+## Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **The autonomy module and the dobby stop spending the orch and piecers on stops with nothing to settle** | [`autonomy-mail-noise`](design-autonomy-mail-noise.md) | darn · light |  | 1 |  | 1h<br>1h | dobby |
+| T13 | **The autonomy module and the dobby stop spending the orch and piecers on stops with nothing to settle** | [`autonomy-mail-noise`](design-autonomy-mail-noise.md) | darn · light | starting · Worktree-Create | neve |  | 1h<br>1h | dobby |
 
 ## Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Lym-side nudge-and-await for the stops the dobby does not nudge first** | [`nudge-reply-read-followup-5daf36`](design-nudge-reply-read-followup-5daf36.md) |  | 41m<br>41m | dobby, creel |
+| E1 |  | **Lym-side nudge-and-await for the stops the dobby does not nudge first** | [`nudge-reply-read-followup-5daf36`](design-nudge-reply-read-followup-5daf36.md) |  | 42m<br>42m | dobby, creel |
 
 ## Done (1)
 
