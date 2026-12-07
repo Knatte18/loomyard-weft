@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T10:03:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T10:09:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 sync-never-stops
+
+- 12-07 10:09 board-write by ly:orch: created T12 sync-never-stops (task)
 
 ## autonomy-executors
 
@@ -748,7 +752,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 12:58 landing by ly:DOBBY: area-contract-show: landed as 0f974e236333
 - 12-06 12:58 board-write by operator: removed T11 area-contract-show
 - 12-06 11:38 run-start by ly:DOBBY: started the run's first pass
-- 12-06 10:04 board-write by ly:orch: changed T11 area-contract-show: depends_on
 
 ## web-log-file-path-dead
 
@@ -789,8 +792,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 11:56 landing by ly:DOBBY: go-kind-literal-reach: landed as 5f75979850e1
 - 12-06 11:01 run-start by ly:DOBBY: started the run's first pass
-- 12-06 10:04 board-write by ly:orch: changed T1 go-kind-literal-reach: released, status draft → none
-- 12-06 10:04 board-write by ly:orch: changed T1 go-kind-literal-reach: depends_on
 
 ## area-web-hook-log
 
@@ -805,8 +806,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 11:29 landing by ly:DOBBY: area-session-fol-ruling-36c58f: landed as 3f15b7ef498d
 - 12-06 11:12 run-start by ly:DOBBY: started the run's first pass
 - 12-06 11:11 run-start by ly:DOBBY: started the run's first pass
-- 12-06 10:04 board-write by ly:orch: changed T6 area-session-fol-ruling-36c58f: released, status draft → none
-- 12-06 10:04 board-write by ly:orch: changed T6 area-session-fol-ruling-36c58f: depends_on
 
 ## R1 codex-web-hook-probe
 
@@ -847,13 +846,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 11:08 board-write by ly:orch: changed T17 python-red-first: released, status draft → none
 - 12-06 11:08 board-write by ly:orch: changed T17 python-red-first: body, labels
-- 12-06 10:04 board-write by ly:orch: changed T17 python-red-first: depends_on
 
 ## E4 area-relay-daemo-ruling-737bd2
 
 - 12-06 11:07 board-write by ly:orch: removed E4 area-relay-daemo-ruling-737bd2
 - 12-06 11:04 board-write by ly:triage: changed E4 area-relay-daemo-ruling-737bd2: triage_skip, because Note area-relay-daemo-ruling-737bd2 records a closed ruling with no work; skip rule: not for now.
-- 12-06 10:04 board-write by operator: created E4 area-relay-daemo-ruling-737bd2 (note)
 
 ## language-literal-sweep
 
@@ -863,9 +860,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 10:54 landing by ly:DOBBY: area-relay-daemon-start: landed as fcdb040cce34
 - 12-06 10:54 board-write by operator: removed T8 area-relay-daemon-start
-- 12-06 10:04 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 10:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 10:04 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1 (relay-caller-level-test-missing): accept the gap. No seam lets a test in orchcli, fabriccli or beamcli run relayStarter, StartRelay or ensureSlackRelay as inside an area (productionStarter's inside answer is areaengine's real host check), the daemon start is a required argument every caller passes, and TestEnsureRelay's inside-an-area starter rows stand in for the caller test. No BLOCKING finding is open; F2 was fixed by the round's fixer.
 
 ## orch-role-cut-further
 
@@ -876,7 +870,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 10:40 landing by ly:DOBBY: heddle-md-entry-once: landed as 1e6a8c045280
 - 12-06 10:40 board-write by operator: removed T12 heddle-md-entry-once
-- 12-06 10:08 run-start by ly:DOBBY: started the run's first pass
 
 ## area-session-folders
 
@@ -885,10 +878,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E3 stale-5h-reading-ruling-8d2b15
 
 - 12-06 10:12 board-write by ly:orch: removed E3 stale-5h-reading-ruling-8d2b15
-
-## heddle-shipped-tighten
-
-- 12-06 10:08 landing by ly:DOBBY: heddle-shipped-tighten: landed as 097c6409c9e3
 
 ## Events with no entry
 
@@ -962,6 +951,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 11:04 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `area-relay-daemo-ruling-737bd2`; notes waiting: `area-session-daemon-domain`; notes gone: none, because E4 records an arbiter ruling that accepts a gap and needs no code, so I set triage_skip on it. E2 is a single note that is not due, so it waits for a later line.
 - 12-06 11:03 board-write by operator: changed T17 python-red-first: depends_on; changed T1 go-kind-literal-reach: depends_on; removed T14 language-literal-sweep
 - 12-06 10:26 board-write by operator: changed T10 area-web-hook-log: depends_on; changed T11 area-contract-show: depends_on; changed T2 area-switch-ease: depends_on; changed T6 area-session-fol-ruling-36c58f: depends_on; removed T5 area-session-folders
-- 12-06 10:08 board-write by operator: changed T12 heddle-md-entry-once: depends_on; removed T7 heddle-shipped-tighten
-- 12-06 10:04 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `area-session-daemon-domain`, `stale-5h-reading-ruling-8d2b15`; notes gone: none, because Each note is alone in its group (E2 touches session and daemon start-up, E3 the account fallback cap) and neither is marked due, so both wait for a later line; no write was made.
 
