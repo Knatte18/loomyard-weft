@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T19:45:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T19:46:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## quarry-typescript-alphabet
+
+- 12-07 19:46 run-start by ly:DOBBY: started the run's first pass
 
 ## nudge-reply-read-followup-5daf36
 
@@ -779,15 +783,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 19:58 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-06 19:47 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6383 to ly:ts-gatecli-farm:darn, because the orch answered the forward of the question
 - 12-06 19:46 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-06 19:45 run-start by ly:DOBBY: started the run's first pass
 
 ## E2 arbiter-rulings-ruling-58a2e6
 
 - 12-06 19:46 board-write by ly:orch: removed E2 arbiter-rulings-ruling-58a2e6
-
-## ts-gatecli-nonfarm
-
-- 12-06 19:45 landing by ly:DOBBY: ts-gatecli-nonfarm: landed as e7e532502d5b
 
 ## Events with no entry
 
@@ -872,5 +871,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 19:59 settle by ly:AUTONOMY: dropped ly:ts-gatecli-farm:darn's reply #6393, because its forward has no entry in the relay record
 - 12-06 19:47 settle by ly:AUTONOMY: dropped ly:ts-gatecli-farm:darn's reply #6388, because its forward has no entry in the relay record
 - 12-06 19:46 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-06 19:45 board-write by operator: changed T3 ts-remeasure: depends_on; changed T1 ts-gatecli-farm: depends_on; removed T2 ts-gatecli-nonfarm
 
