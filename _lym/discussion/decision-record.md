@@ -31,3 +31,15 @@ Make a status-bar refresh cost close to nothing:
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-1469d0 -->
+- Ruled by arbiter on 2026-12-07, on finding F5, at round 1 at Code-Bouncer of run reed-status-bar-cost: Keep the narrowing to reed's tmux bars. Claude Code's own status line is started by Claude Code and can't be pushed through a tmux option, and no pushed bar shows run state. Work on Claude Code's status line is left to a separate task.
+  Follow-up work outside the run, filed as the board note reed-status-bar-followup-1469d0 (Cut the per-refresh cost of Claude Code's status line).
+<!-- /lym:ruling arbiter-r1-1469d0 -->
+
+<!-- lym:ruling arbiter-r1-458f2e -->
+- Ruled by arbiter on 2026-12-07, on finding F6, at round 1 at Code-Bouncer of run reed-status-bar-cost: Accept the missing after figure for landing. The load with the same number of runs in flight is measured before and after once this binary is installed on the hub. No run agent can take that measurement before the merge.
+  Follow-up work outside the run, filed as the board note reed-status-bar-followup-458f2e (Measure hub load before and after the pushed reed status bars).
+<!-- /lym:ruling arbiter-r1-458f2e -->
