@@ -1,12 +1,11 @@
 {
-  "current_producer": "Code-Bouncer",
+  "current_producer": "Code-Burler-Review",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Bouncer",
-    "last": "Code-Bouncer → awaiting",
+    "now": "Code-Burler-Review",
+    "last": "Code-Bouncer → bounced to Code-Burler-Review",
     "wait": ""
   },
   "history": [
@@ -222,6 +221,16 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/gate-wait-session-limit/_lym/reviews/code/round-2-bouncer-ledger.md",
       "at": "2026-12-07T14:15:42Z",
       "started_at": "2026-12-07T14:15:08Z"
+    },
+    {
+      "producer": "Code-Bouncer",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/gate-wait-session-limit/_lym/reviews/code/round-2-bouncer-ledger.md",
+      "at": "2026-12-07T14:16:30Z",
+      "started_at": "2026-12-07T14:16:30Z",
+      "budget_exempt": true,
+      "routed_to": "Code-Burler-Review",
+      "by": "shed"
     }
   ],
   "product": {
