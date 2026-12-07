@@ -1,47 +1,61 @@
-# Read every process's cgroup once per pass over the hub records
+# Read process cgroups once per area-hub walk and per hub-records pass
 
-The closed-area survey (`docs/research/area-outside-needs-survey.md`) traced 3.28 million opens of `/proc/<n>/cgroup` in one walk, the creel daemon over half of them, and many ended in `ENOENT`: whole-machine scans racing exiting processes.
+Telling that a directory with no area on is no area hub reads `/proc/<n>/cgroup` for every process on the machine.
+Callers that judge several directories or hubs at one moment repeated that scan for each.
+The area-hub ancestor walk, a read or write of the hub records and the Slack relay's live-hub list now each share one reading.
 
 ## Cause
 
-To tell that a hub with no area on is no area hub, `areaengine.Proc.IsAreaHub` falls through to `ScopeHoldsProcess`, which reads the cgroup file of every process on the machine.
-`hubregistry` judged each listed hub with a call of its own, so one pass over the area registry or the machine record scanned `/proc` once per hub whose area file is absent.
-The creel daemon makes such a pass on every `Lookup`, `Find`, `Live` and record write, and the registry the survey ran against carried many stale entries for hubs with no area file.
-The area-hub ancestor walk in `areacli` (`findAreaHub`) did the same, scanning once per ancestor directory.
+The outside-needs survey (`docs/research/area-outside-needs-survey.md`) counted about 3.3 million cgroup opens in one walk of a hub's life inside a closed area, over half of them by the creel daemon.
+The loop behind them is the area-hub ancestor walk in `findAreaHub`, which judged a directory and each of its ancestors with a scan of its own.
+This rests on the survey's committed tables and on the code, not on a raw trace:
+inside the area, each absent area file went with about 550 cgroup opens, and the absent files were those of directories.
+The tables name a reader only by executable, so the creel daemon's share is tied to this walk by the code alone.
 
-## Change
+Passes over the hub records had the same pattern, one scan for each listed hub with no area file.
 
-- `areaengine` gains `AreaJudge`, from `Proc.NewAreaJudge`.
-  It answers `IsAreaHub` the same way. For all the hubs it judges, it reads the processes at most once, and only when some hub's area file and switch leave the answer open.
-  `Proc.IsAreaHub` is now a judge used once. It moves from `file.go` to `inside.go`, beside the scans.
-  The `/proc` iteration is shared by `processesIn` and the new `heldScopes` through `eachScope`.
-- `hubregistry.Records.AreaOff` becomes `func() AreaCheck`. Each read or write of the records asks for one check, so one pass costs at most one scan.
-  `Live` shares one check between the area registry and the machine record.
-- `areacli.findAreaHub` uses one judge for the whole ancestor walk.
-- `claudeengine.recordedHubAccountDirs` takes a live hub's `Area` mark from `Live` instead of judging each hub again.
-  Outside an area, `Live` lists only area-registry entries, marked `Area`, and hubs it has already judged to be no area hub, so the answer is the same.
-- The survey's preamble and index entry record that question 8 is acted on.
+## What changes
+
+- `areaengine.AreaJudge` reads the processes at most once, and only when an area file and switch leave the answer open.
+  It replaces `Proc.IsAreaHub`.
+- The ancestor walk uses one judge for the whole walk.
+- `hubregistry.Records.AreaOff` is now a factory of an `AreaCheck`, and each read or write of the records asks for one.
+- `hubgeom.SlackGeometryOf` takes a judge, and the Slack relay shares one across its live hubs.
+- `claudeengine` takes a live hub's area mark from the record instead of judging the hub again.
+- The survey and the research index record its question 8 as acted on.
 
 ## Design decisions
 
-- One judge serves one pass and is then dropped. It holds no reading across passes.
-  That keeps the guard that a hub stays an area hub while a process of its area lives, whose file was removed or whose switch was turned off, as current as each pass.
-- No time-based cache was added, and stale registry entries are not pruned on read.
-  Inside an area the registry is read-only, and a cache would delay the end of an area.
-- No before/after counts of the reads were taken.
-  The change is structural: N scans per pass become at most one.
+- A judge's later answers stand on its first reading, so it is made for one pass and then dropped.
+  Nothing is cached across passes.
+- The bound is one scan per ancestor walk or records pass, not one per creel daemon operation.
+  A cross-hub receive and each outbound attempt still make several records passes.
 
-## Tests
+## To check by hand
 
-`TestProcScopeHoldsProcess`'s new `AreaJudge_JudgesEveryHubByOneReadingOfTheProcesses` row shows that a judge answers from its one reading:
-a process that joins a hub's scope after that reading is not seen by the judge, while a fresh judge sees it.
-The existing `IsAreaHub`, `TestAreaOff` and records tests cover the unchanged answers. Their stubs now return a check per pass.
+- **No after count was taken.**
+  The survey walk was not re-run, so the drop in cgroup opens is argued from the code and not measured.
+- **The walk's loop** (`findAreaHub`, `internal/areacli/hub.go`): the diagnosis above is not confirmed by a trace.
+  The records passes (`areaCheck`, `internal/hubregistry/hubregistry.go`) are not what the survey counted,
+  since its registry listed only the one hub under test.
+  The message of the first commit on the branch still blames them.
+- **A creel daemon operation still scans several times** (`internal/creelcli/hubdirectory.go`):
+  `Lookup`, `Geometry`, `RepositoryName` and `Startable` each open a pass of their own.
+- **Per-hub scans remain** in the `hubs` verb of creel (`internal/creelcli/hubsverb.go`),
+  and in `areaEntry`'s callers in `internal/machinecli` (`hubs.go`, `start.go`).
+- **The claim of fewer reads has no before and after figures** (the survey's outcome lines and the research index).
+  It is a statement about the code's structure.
+- **Test coverage of one check per pass** (`internal/hubregistry/area_test.go`):
+  `Live`, `Record` and `RecordArea` are pinned.
+  The ancestor walk and the Slack relay's hub list have no test that fails if they go back to one judge per item.
+- **The Slack relay's live-hub loop** (`liveHubGeometries`, `internal/slackcli/wiring.go`) now shares one judge.
+  How often the relay runs it was not measured.
+- **Integration tests** in `cmd/lym` and `internal/machinecli` changed for the new `AreaOff` signature; confirm they pass.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** creel
+**Blast radius:** machine
 
-The change touches only in-process judgement; no record format moves.
-If it is wrong, a hub is judged an area hub, or not, wrongly, which would misroute creel mail across hubs or the area guard's refusals.
-`docs/research/area-outside-needs-survey.md` and `docs/research/README.md` are also edited by a concurrent change to the same survey, so their outcome lines may conflict at merge.
+A wrong area judgement reaches every hub on the machine through the hub records, the area guard and the Claude usage reads.
+No record format changes.
