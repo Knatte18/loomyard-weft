@@ -272,10 +272,10 @@
     },
     {
       "id": 2466,
-      "handle": "E1",
+      "handle": "T1",
       "slug": "python-glyph-chain-test",
       "title": "Glyph chain test for Python plans in planglyph",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "quarry",
@@ -286,10 +286,11 @@
       "isolated": false,
       "brief": "One broad TestGlyphChain_Python like the CSharp one; waits for the pyt trial report",
       "body": "## What was seen\n\n`internal/planparser` tests how Python glyphs parse and seed (`TestCardPythonSeeds`, `TestPlanGlyphLanguage`),\nbut `internal/planglyph` has no Python case for the glyph chain:\nquarry resolve, the plan gate, the done checks, drift and the scope guard.\nGo and C# each have a chain test, `TestGlyphChain_CSharp` among them.\n\n## Work\n\n- Add one broad `TestGlyphChain_Python`, built like `TestGlyphChain_CSharp`, on a small Python fixture under `internal/planglyph/testdata`.\n  It covers module and member glyphs, file glyphs, a handle and a rename through the same chain.\n- One broad test, never one test per corner.\n- Wait for the Python trial on the sandbox hub `pyt` to report:\n  fold every glyph-chain fault it finds into this test's cases.\n",
+      "status": "draft",
       "created": "2026-12-06T18:25:55Z",
       "revised": "2026-12-06T18:25:55Z",
-      "project": "python",
-      "triage_skip": "triage agent 2026-12-06: waits for the pyt Python trial report, so not for now."
+      "profile": "light",
+      "project": "python"
     },
     {
       "id": 2470,
