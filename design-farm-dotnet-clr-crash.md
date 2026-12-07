@@ -2,8 +2,6 @@
 
 `farm-dotnet-clr-crash` · Task · bug, farm, dotnet · starting · Worktree-Create
 
-Depends on: [`gatecli-speed-rest`](design-gatecli-speed-rest.md)
-
 ## What was seen
 
 `dotnet test` of the C# fixture in `internal/gatecli`'s farm tests, run on a test farm, ended with:
