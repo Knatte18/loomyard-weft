@@ -1,6 +1,6 @@
 # loom: waiting on a long gate run counts against the seat's session time limit and halts the run
 
-`gate-wait-session-limit` · Task · bug, shed, gate, loom
+`gate-wait-session-limit` · Task · bug, shed, gate, loom · starting · Worktree-Create
 
 Imported from [issue #417](https://github.com/Knatte18/loomyard/issues/417).
 
