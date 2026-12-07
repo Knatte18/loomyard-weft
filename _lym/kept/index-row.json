@@ -1,0 +1,16 @@
+{
+  "slug": "arbiter-held-stop-notice",
+  "handle": "T8",
+  "title": "A stop the arbiter holds still reaches the orch",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "4403ead519484f67e9b1f60c977cb790ff644c82",
+  "landing_time": "2026-12-07T13:37:46Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
