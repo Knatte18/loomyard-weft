@@ -2886,3 +2886,4 @@
 {"time":"2026-12-07T13:33:57.387551111Z","id":"eb1fd3fa9a4adede","machine":"neve","actor":"ly:orch","handle":"T4","slug":"agent-rc-on","kind":"board-write","what":"changed T4 agent-rc-on: released, status draft → none","why":""}
 {"time":"2026-12-07T13:33:59.428949113Z","id":"ac66bc2cadd8584b","machine":"neve","actor":"ly:orch","handle":"T6","slug":"gate-wait-session-limit","kind":"board-write","what":"changed T6 gate-wait-session-limit: released, status draft → none","why":""}
 {"time":"2026-12-07T13:33:59.655800491Z","id":"bacd4a0237ca7dc8","machine":"neve","actor":"ly:DOBBY","slug":"agent-rc-on","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-07T13:34:01.424880687Z","id":"096d8dbc90fd516f","machine":"neve","actor":"ly:orch","handle":"T7","slug":"gate-poll-tree-change-restart","kind":"board-write","what":"changed T7 gate-poll-tree-change-restart: released, status draft → none","why":""}
