@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:46:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:46:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-claude-login-print
+
+- 12-07 15:46 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:46 board-write by ly:orch: changed T9 area-claude-login-print: depends_on
+- 12-07 15:46 board-write by ly:orch: changed T9 area-claude-login-print: body, parked, title
+- 12-07 11:23 board-write by ly:orch: changed T9 area-claude-login-print: parked
+- 12-07 10:32 board-write by ly:orch: changed T9 area-claude-login-print: status none → draft
+- 12-07 09:00 board-write by ly:orch: changed T9 area-claude-login-print: body
+- 12-07 08:43 board-write by ly:orch: changed T9 area-claude-login-print: status none → draft
+- 12-07 08:32 board-write by ly:orch: changed T9 area-claude-login-print: depends_on
+- 12-07 08:32 board-write by ly:orch: changed T9 area-claude-login-print: released, status draft → none
+- 12-07 08:32 board-write by ly:orch: created T9 area-claude-login-print (task)
 
 ## T5 codex-web-hook-probe
 
@@ -16,18 +29,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 15:46 board-write by ly:orch: removed E4 area-design-round
 - 12-07 12:40 board-write by ly:orch: changed E4 area-design-round: parked
 - 12-07 12:39 board-write by ly:orch: created E4 area-design-round (note)
-
-## T9 area-claude-login-print
-
-- 12-07 15:46 board-write by ly:orch: changed T9 area-claude-login-print: depends_on
-- 12-07 15:46 board-write by ly:orch: changed T9 area-claude-login-print: body, parked, title
-- 12-07 11:23 board-write by ly:orch: changed T9 area-claude-login-print: parked
-- 12-07 10:32 board-write by ly:orch: changed T9 area-claude-login-print: status none → draft
-- 12-07 09:00 board-write by ly:orch: changed T9 area-claude-login-print: body
-- 12-07 08:43 board-write by ly:orch: changed T9 area-claude-login-print: status none → draft
-- 12-07 08:32 board-write by ly:orch: changed T9 area-claude-login-print: depends_on
-- 12-07 08:32 board-write by ly:orch: changed T9 area-claude-login-print: released, status draft → none
-- 12-07 08:32 board-write by ly:orch: created T9 area-claude-login-print (task)
 
 ## area-shell-bashrc
 
