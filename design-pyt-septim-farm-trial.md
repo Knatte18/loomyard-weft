@@ -1,6 +1,6 @@
 # Trial a Python hub gate run on the septim farm
 
-`pyt-septim-farm-trial` · Task · research, farm, gate · starting · Worktree-Create
+`pyt-septim-farm-trial` · Task · research, farm, gate · running · Drift-Baseline
 
 ## What was seen (2026-12-07)
 
