@@ -1,6 +1,6 @@
 # Gate package time budget fails under host load with every test passing
 
-`gate-budget-host-load` · Task · bug, enhancement, gate, farm · draft
+`gate-budget-host-load` · Task · bug, enhancement, gate, farm
 
 Depends on: [`npm-lock-dependency-kind`](design-npm-lock-dependency-kind.md), [`typescript-red-first-docs`](design-typescript-red-first-docs.md), [`quarry-typescript-alphabet`](design-quarry-typescript-alphabet.md), [`redfirst-dotnet-clr-crash`](design-redfirst-dotnet-clr-crash.md), [`farm-pair-venv-warning`](design-farm-pair-venv-warning.md), [`test-dash-core-dumps`](design-test-dash-core-dumps.md), [`farm-uv-go-tiers`](design-farm-uv-go-tiers.md)
 

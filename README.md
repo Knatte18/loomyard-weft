@@ -104,11 +104,11 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Shells killed in runs leave core dumps the desktop crash handler processes** | [`test-dash-core-dumps`](design-test-dash-core-dumps.md) | darn · solid | T15<br>T16<br>T17<br>T8<br>T12<br>T4 |  |  | 1h<br>56m | gate |
 
-### Draft (1)
+### Layer D (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | `draft` **Gate package time budget fails under host load with every test passing** | [`gate-budget-host-load`](design-gate-budget-host-load.md) | darn · solid | T15<br>T16<br>T17<br>T8<br>T12<br>T1<br>T4 |  |  | 52m<br>0m | gate, farm |
+| T2 | **Gate package time budget fails under host load with every test passing** | [`gate-budget-host-load`](design-gate-budget-host-load.md) | darn · solid | T15<br>T16<br>T17<br>T8<br>T12<br>T1<br>T4 |  |  | 52m<br>0m | gate, farm |
 
 ### Research (1)
 
