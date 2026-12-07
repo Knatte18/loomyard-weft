@@ -169,7 +169,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `autonomy-module`.\n\n## Operator decision (2026-12-06)\n\nThe parts `autonomy-answerer` and `autonomy-orch-prompt` are merged into this one task, to save one run's fixed cost (D14 in the stored record).\n\n## Work\n\nTakes: autonomy-core's dispatch and D4 relay, and autonomy-executors' rows, executors and the Go and stencil seats of the level-bound rules.\n\n- D11 whole: the answerer, a guarded cold agent that answers a run's question at full within the run's records, or hands it to the orch with its reason.\n- D12 whole: a level change applies to the next item, the drain at off, and an answerer's verdict relayed only when `answerer-start` still gives lym.\n- D5 but its release re-read clause: one orch prompt at every level; `role-autonomy.md`, `role-autonomy-levels.md` and `role-cold-agents.md` removed, their level-free rules moved into `orch-role.md` and their full-stamped triage rules into the triage agent's stencil.\n- D13 whole, both PATTERN changes, and the overview's Autonomy prose.\n\nDelivers: at full a run's question is answered by a guarded cold agent or handed on with its reason;\na level change applies to the next item;\nthe orch's prompt is the same at every level, and the docs, glossaries and PATTERN describe the autonomy module.\n\nThe stored record lists every package and its size, about 1,900 changed lines in all.\n",
-      "status": "starting · Open-Window",
+      "status": "starting · Seed-IDE",
       "created": "2026-12-06T15:34:44Z",
       "revised": "2026-12-06T16:49:32Z",
       "released": "2026-12-06T15:35:05Z",
@@ -235,15 +235,15 @@
       ],
       "issues": [],
       "depends_on": [
-        "area-outside-needs-survey"
+        "area-outside-needs-survey",
+        "autonomy-answerer"
       ],
       "isolated": false,
       "brief": "Area panes print bashrc permission denied; give area shells their own rc",
       "body": "## What was seen (operator, 2026-12-07)\n\nOn the sandbox hub `lyt`, `lym reed attach` in the prime opens a pane inside the closed area whose shell prints\n`bash: /home/knatte/.bashrc: permission denied`.\nThe area's Landlock domain denies the operator's home, and the pane's bash still tries to read the host's `~/.bashrc`.\n\n## Idea\n\nStart every shell in the area with an rc file the area owns, or with `--norc`,\nso a pane opens with no denied read and with the environment the area means it to have.\n\n## Operator decision (2026-12-07)\n\nThis task stays in draft until `area-outside-needs-survey` has reported and the operator has held its design round.\nIt is then rewritten into, or merged with, the one combined fix that round decides.\n",
-      "status": "draft",
       "created": "2026-12-07T08:31:00Z",
-      "revised": "2026-12-07T09:00:47Z",
-      "released": "2026-12-07T08:31:10Z",
+      "revised": "2026-12-07T10:32:20Z",
+      "released": "2026-12-07T10:32:20Z",
       "profile": "light",
       "project": "closed-area"
     },
@@ -261,15 +261,15 @@
       ],
       "issues": [],
       "depends_on": [
-        "area-shell-bashrc"
+        "area-shell-bashrc",
+        "autonomy-answerer"
       ],
       "isolated": false,
       "brief": "lym claude login inside the area: Claude reads stdin as no terminal",
       "body": "## What was seen (operator, 2026-12-07)\n\nOn the sandbox hub `lyt`, `lym beam start` stops naming the login step, as `area-claude-first-boot` built it.\nThe operator attached to the prime (`lym reed attach`), whose pane runs inside the closed area,\nand ran `lym claude login B` there. Claude exited at once with:\n\n```\nError: Input must be provided either through stdin or as a prompt argument when using --print\n```\n\nlym passes no `--print`: the login launch is `claude --settings \u003cstatusLine\u003e` (`internal/claudecli/machine.go`, `startOperatorSession`),\nso Claude chose print mode itself, which it does when its standard input reads as no terminal.\nThe same pane also printed `bash: /home/knatte/.bashrc: permission denied` (task `area-shell-bashrc`),\nso the pane's shell starts without the operator's PATH, and `claude` may resolve to another binary than outside the area.\n\n## Leads\n\n- The area's Landlock rules (`internal/areaengine/ruleset.go`) grant `/dev/pts` and `/dev/ptmx` but not `/dev/tty`;\n  a check that opens `/dev/tty`, or an ioctl on a terminal the domain does not cover, would make stdin read as no terminal.\n- Which `claude` the area's PATH resolves to, and whether it is the one outside.\n\n## Work\n\n- Reproduce in a tmux-tier test inside an area, find why Claude reads stdin as no terminal there, and fix it,\n  so `lym claude login \u003caccount\u003e` inside the area opens Claude's interactive login.\n- Cover it with one broad test: an interactive program started in an area pane sees its stdin as a terminal.\n\n## Operator decision (2026-12-07)\n\nThis task stays in draft until `area-outside-needs-survey` has reported and the operator has held its design round.\nIt is then rewritten into, or merged with, the one combined fix that round decides.\n",
-      "status": "draft",
       "created": "2026-12-07T08:32:45Z",
-      "revised": "2026-12-07T09:00:49Z",
-      "released": "2026-12-07T08:32:47Z",
+      "revised": "2026-12-07T10:32:20Z",
+      "released": "2026-12-07T10:32:20Z",
       "profile": "solid",
       "project": "closed-area"
     },
