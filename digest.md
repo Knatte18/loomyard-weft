@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T11:14:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T11:15:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## typescript-support
@@ -888,6 +888,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-07 11:15 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 10:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-07 10:40 board-write by operator: changed T12 sync-never-stops: depends_on; removed T4 paused-run-commits-unpushed
 - 12-07 10:32 settle by ly:triage: the triage agent settled its line: tasks made: `codex-web-hook-probe` (`codex-web-hook-probe`); notes skipped: `area-trial-lyt`; notes waiting: none; notes gone: none, because R1 codex-web-hook-probe was due and alone in its codex/claude group, so it became one light darn task. R2 area-trial-lyt is an orch-driven, step-by-step trial on lyt that needs the operator, so it got triage_skip.
