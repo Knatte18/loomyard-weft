@@ -2743,3 +2743,4 @@
 {"time":"2026-12-07T11:23:16.612842198Z","id":"0b726e82678d5c5e","machine":"neve","actor":"ly:orch","handle":"T7","slug":"autonomy-draft-release-orch","kind":"board-write","what":"created T7 autonomy-draft-release-orch (task)","why":""}
 {"time":"2026-12-07T11:23:18.451888611Z","id":"b0c36d10e5b6effe","machine":"neve","actor":"ly:orch","handle":"T7","slug":"autonomy-draft-release-orch","kind":"board-write","what":"changed T7 autonomy-draft-release-orch: released, status draft → none","why":""}
 {"time":"2026-12-07T11:23:27.979054028Z","id":"edd60f906e16252c","machine":"neve","actor":"ly:orch","handle":"T2","slug":"area-shell-bashrc","kind":"board-write","what":"changed T2 area-shell-bashrc: parked","why":""}
+{"time":"2026-12-07T11:23:30.052247086Z","id":"e94c56b3b75f4573","machine":"neve","actor":"ly:orch","handle":"T9","slug":"area-claude-login-print","kind":"board-write","what":"changed T9 area-claude-login-print: parked","why":""}
