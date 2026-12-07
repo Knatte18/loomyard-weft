@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T13:33:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T13:33:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 agent-rc-on
+## agent-rc-on
 
+- 12-07 13:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-07 13:33 board-write by ly:orch: changed T4 agent-rc-on: profile none → light
 - 12-07 13:33 board-write by ly:orch: changed T4 agent-rc-on: handle B1 → T4, kind note → task, status none → draft
 - 12-07 12:30 board-write by ly:orch: created B1 agent-rc-on (note)
