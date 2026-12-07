@@ -2552,3 +2552,4 @@
 {"time":"2026-12-07T08:43:58.12379758Z","id":"3e6c572447cc617c","machine":"neve","actor":"ly:orch","handle":"T10","slug":"area-outside-needs-survey","kind":"board-write","what":"created T10 area-outside-needs-survey (task)","why":""}
 {"time":"2026-12-07T08:43:59.999410797Z","id":"5a51808e23ddc3fb","machine":"neve","actor":"arbiter","slug":"loomcli-tier1-speed","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-07T08:44:00.111656028Z","id":"b501e62e75bd149e","machine":"neve","actor":"ly:orch","handle":"T2","slug":"area-shell-bashrc","kind":"board-write","what":"changed T2 area-shell-bashrc: depends_on","why":""}
+{"time":"2026-12-07T08:44:00.294403459Z","id":"49a324559cb0db3a","machine":"neve","actor":"operator","handle":"E1","slug":"loomcli-tier1-sp-followup-4f9a06","kind":"board-write","what":"created E1 loomcli-tier1-sp-followup-4f9a06 (note)","why":""}
