@@ -1,6 +1,6 @@
 # TypeScript support in lym through the language table
 
-`typescript-support` · Task · sketch, gate, farm, quarry · running · Raddle-File
+`typescript-support` · Task · sketch, gate, farm, quarry · done
 
 Decision record: [Sketch](decision-typescript-support.md)
 

@@ -2,7 +2,7 @@
 
 `pyt-septim-farm-trial` · Task · research, farm, gate
 
-Depends on: [`typescript-support`](design-typescript-support.md)
+Depends on: [`quarry-typescript-alphabet`](design-quarry-typescript-alphabet.md)
 
 ## What was seen (2026-12-07)
 
