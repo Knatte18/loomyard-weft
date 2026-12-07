@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T09:46:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T09:46:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## paused-run-commits-unpushed
+
+- 12-07 09:46 run-start by ly:DOBBY: started the run's first pass
+- 12-07 09:24 board-write by ly:orch: changed T4 paused-run-commits-unpushed: released, status draft → none
+- 12-07 09:24 board-write by ly:orch: created T4 paused-run-commits-unpushed (task)
 
 ## weft-anchor-verb-dirs
 
@@ -66,11 +72,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:15 run-start by ly:DOBBY: started the run's first pass
 - 12-07 08:15 board-write by ly:orch: changed T3 gatecli-speed-rest: released, status draft → none
 - 12-07 08:15 board-write by ly:orch: created T3 gatecli-speed-rest (task)
-
-## T4 paused-run-commits-unpushed
-
-- 12-07 09:24 board-write by ly:orch: changed T4 paused-run-commits-unpushed: released, status draft → none
-- 12-07 09:24 board-write by ly:orch: created T4 paused-run-commits-unpushed (task)
 
 ## py-self-glyph-subpackage-row
 
