@@ -30,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Glyph chain test for Python plans in planglyph**<br>• One broad TestGlyphChain_Python like the CSharp one; waits for the pyt trial report | [`python-glyph-chain-test`](design-python-glyph-chain-test.md) | darn · light |  | 1 |  | 13h<br>13h | quarry, parsers |
+| T1 | **Glyph chain test for Python plans in planglyph**<br>• One broad TestGlyphChain_Python like the CSharp one | [`python-glyph-chain-test`](design-python-glyph-chain-test.md) | darn · light |  | 1 |  | 13h<br>0m | quarry, parsers |
 
 ## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (2)
 
