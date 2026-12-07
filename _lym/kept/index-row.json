@@ -1,0 +1,17 @@
+{
+  "slug": "loomcli-tier1-speed",
+  "handle": "T1",
+  "title": "Cut internal/loomcli tier1 test time to its 15 s target",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "83b144d637a5ff59c707e0fe0cf8e704a15d3114",
+  "landing_time": "2026-12-07T08:58:36Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
