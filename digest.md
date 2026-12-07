@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T13:54:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T13:55:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## import-closure-node-dist
@@ -911,7 +911,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## farm-setup-no-logon-task
 
 - 12-06 14:16 landing by ly:DOBBY: farm-setup-no-logon-task: landed as b9e6bc38f736
-- 12-06 13:55 run-start by ly:DOBBY: started the run's first pass
 
 ## F2 python-farm-roundtrip-test
 
@@ -927,6 +926,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-07 13:55 board-write by operator: changed T13 import-closure-node-dist: depends_on; changed T14 typescript-scope-row: depends_on; changed T15 npm-lock-dependency-kind: depends_on; changed T16 typescript-red-first-docs: depends_on; changed T17 quarry-typescript-alphabet: depends_on; removed T1 counter-kind-registry
 - 12-07 13:28 board-write by operator: changed T13 import-closure-node-dist: depends_on; changed T14 typescript-scope-row: depends_on; changed T15 npm-lock-dependency-kind: depends_on; changed T17 quarry-typescript-alphabet: depends_on; removed T6 glyph-alphabet-neutral
 - 12-07 13:12 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 13:01 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `farm-pair-per-host`, `nudge-reply-read-by-lym`, `agent-rc-on`, `gate-wait-session-limit`, `gate-poll-tree-change-restart`; notes gone: none, because Each note touches a package no other listed note touches (farm pairing, dobby nudge, orch rc-on, shed session limit, gate test polling), so every group holds one note, and none is marked due, so every note waits for a later line.
