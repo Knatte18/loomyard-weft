@@ -1,0 +1,661 @@
+diff --git a/contracts/orchrole/role-chases.md b/contracts/orchrole/role-chases.md
+index 85149ae2e..d34e0ab86 100644
+--- a/contracts/orchrole/role-chases.md
++++ b/contracts/orchrole/role-chases.md
+@@ -14,7 +14,7 @@ Settle it as its way forward says:
+ - A question an agent of a run asked in creel that is still unanswered: answer it as Questions from a run's agents in `role-run-calls.md` says.
+ - Idle agents: ask the idle agent for its state through creel, and hold the run with `lym tender pause --hold` when it does not move.
+ - A gate slot or a verify past its bound: read the processes the gate holds, end the one that hangs, and hold the run when it does not move.
+-- A row past its usual time: read the run's agents, nudge the one at work through creel, and hold the run when it does not move.
++- A row past its usual time: read the run's agents, nudge the one holding the row through creel, and hold the run when it does not move.
+ 
+ At `full` a piecer takes each chase first, bar a halt handed to you, an agent's question and a halt at one of a run's own batten rows,
+ as Who takes each call at full in `role-autonomy.md` says, and the chase reaches you only once the piecer hands it on.
+diff --git a/internal/battencli/dobbynotice.go b/internal/battencli/dobbynotice.go
+index 14119c6f3..c6226833b 100644
+--- a/internal/battencli/dobbynotice.go
++++ b/internal/battencli/dobbynotice.go
+@@ -55,10 +55,10 @@ func DobbyRunNotices(prime *lymcwd.Location, pauseRecordPath string, quiet time.
+ 		DriverAlive: func(_ context.Context, slug string) (bool, error) {
+ 			return noticeDriverAlive(prime, slug, locate(slug))
+ 		},
+-		Agents: func(_ context.Context, slug string) ([]dobbyengine.AgentRun, bool, error) {
++		Agents: func(_ context.Context, slug string) ([]dobbyengine.AgentRun, bool, bool, error) {
+ 			taskLocation, err := locate(slug)()
+ 			if err != nil {
+-				return nil, false, err
++				return nil, false, false, err
+ 			}
+ 			return readAgentActivity(taskLocation)
+ 		},
+diff --git a/internal/battencli/wire.go b/internal/battencli/wire.go
+index c583e34f9..4d280a92f 100644
+--- a/internal/battencli/wire.go
++++ b/internal/battencli/wire.go
+@@ -613,19 +613,20 @@ func readStopReport(taskLocation *lymcwd.Location) (path string, at time.Time, f
+ // so it does not suppress the quiet notice, and neither does a verify held by a pause.
+ // A lock wait record whose writer is dead is ignored.
+ // The waits are read from their marker and record files, never from the pane options that display them.
+-func readAgentActivity(taskLocation *lymcwd.Location) (runs []dobbyengine.AgentRun, waitLive bool, err error) {
++// workLive reports whether a live wait is work of the run itself: the running verify, the gate runner or a fixer.
++func readAgentActivity(taskLocation *lymcwd.Location) (runs []dobbyengine.AgentRun, waitLive, workLive bool, err error) {
+ 	anchor := taskLocation.AnchorPath()
+ 	cfg, err := shuttleengine.LoadConfig(fabricengine.ConfigDirs(taskLocation), "shuttle")
+ 	if err != nil {
+-		return nil, false, err
++		return nil, false, false, err
+ 	}
+ 	engines, err := shuttleengines.New(cfg, fabricengine.ConfigDirs(taskLocation))
+ 	if err != nil {
+-		return nil, false, err
++		return nil, false, false, err
+ 	}
+ 	readings, err := shuttleengine.ReadAgentActivity(cfg, anchor, engines)
+ 	if err != nil {
+-		return nil, false, err
++		return nil, false, false, err
+ 	}
+ 	states := readSessionStatesByStrand(cfg, anchor, engines)
+ 	for _, reading := range readings {
+@@ -641,38 +642,39 @@ func readAgentActivity(taskLocation *lymcwd.Location) (runs []dobbyengine.AgentR
+ 	}
+ 	verifyMarker, verifyLive, err := verifytree.ReadMarker(verifytree.NewPaths(taskLocation.WorktreePath(), verifytree.Dir(anchor)).Marker)
+ 	if err != nil {
+-		return nil, false, err
++		return nil, false, false, err
+ 	}
+ 	if verifyLive && verifyMarker.State != verifytree.MarkerStatePaused {
+-		return runs, true, nil
++		return runs, true, true, nil
++	}
++	// Read before the other waits, whose early returns would hide a gate process live beside them.
++	gateLive, err := gateProcessLive(taskLocation, time.Now())
++	if err != nil {
++		return nil, false, false, err
++	}
++	if gateLive {
++		return runs, true, true, nil
+ 	}
+ 	_, lockWaiting, err := parentlock.ReadWait(parentlock.WaitRecordPath(loomengine.LoomScratchDir(taskLocation)), parentlock.ProcessAlive)
+ 	if err != nil {
+-		return nil, false, err
++		return nil, false, false, err
+ 	}
+ 	if lockWaiting {
+-		return runs, true, nil
++		return runs, true, false, nil
+ 	}
+ 	if childAtWaitingRow(taskLocation) {
+-		return runs, true, nil
+-	}
+-	gateLive, err := gateProcessLive(taskLocation, time.Now())
+-	if err != nil {
+-		return nil, false, err
+-	}
+-	if gateLive {
+-		return runs, true, nil
++		return runs, true, false, nil
+ 	}
+ 	markers, err := shuttleengine.ReadWaitMarkers(cfg, anchor)
+ 	if err != nil {
+-		return nil, false, err
++		return nil, false, false, err
+ 	}
+ 	for _, marker := range markers {
+ 		if !marker.Held() {
+-			return runs, true, nil
++			return runs, true, false, nil
+ 		}
+ 	}
+-	return runs, false, nil
++	return runs, false, false, nil
+ }
+ 
+ // gateProcessLive reports whether the pair of taskLocation has a live registered gate process:
+@@ -794,11 +796,12 @@ func childAtWaitingRow(taskLocation *lymcwd.Location) bool {
+ }
+ 
+ // readSessionStatesByStrand reads the session state of every running shuttle run under anchor, keyed by strand name.
+-// The states are only logged beside run notices, so a failed read is logged at Warn once and yields none.
++// A failed read is logged at Warn once and yields none,
++// so the notice logs carry none and no agent reads as mid-turn for the row-overrun stall.
+ func readSessionStatesByStrand(cfg shuttleengine.Config, anchor string, engines shuttleengine.EngineSet) map[string]shuttleengine.SessionState {
+ 	readings, err := shuttleengine.ReadSessionStates(cfg, anchor, engines, time.Now())
+ 	if err != nil {
+-		logger.Warn("batten: session states unreadable; the notice logs carry none", "anchor", anchor, "cause", err)
++		logger.Warn("batten: session states unreadable; the notice logs carry none and no agent reads as mid-turn for the row-overrun stall", "anchor", anchor, "cause", err)
+ 		return nil
+ 	}
+ 	states := make(map[string]shuttleengine.SessionState, len(readings))
+diff --git a/internal/battencli/wire_seams_test.go b/internal/battencli/wire_seams_test.go
+index 24c698728..024c488fd 100644
+--- a/internal/battencli/wire_seams_test.go
++++ b/internal/battencli/wire_seams_test.go
+@@ -575,7 +575,7 @@ func TestWire_MarkerAndReportSeamsRefuseAnAbsentTaskWorktree(t *testing.T) {
+ 		t.Errorf("StopReport() found=%v, error=%v; want the absent-worktree refusal naming the slug", found, err)
+ 	}
+ 	notices := DobbyRunNotices(location, filepath.Join(location.HubPath, "pause.json"), time.Minute)
+-	if runs, _, err := notices.Agents(context.Background(), "a-slug"); err == nil || runs != nil || !strings.Contains(err.Error(), "a-slug") {
++	if runs, _, _, err := notices.Agents(context.Background(), "a-slug"); err == nil || runs != nil || !strings.Contains(err.Error(), "a-slug") {
+ 		t.Errorf("Agents() runs=%v, error=%v; want the absent-worktree refusal naming the slug", runs, err)
+ 	}
+ 	if ended, err := notices.NewestAgentEnd(context.Background(), "a-slug"); err == nil || !ended.IsZero() || !strings.Contains(err.Error(), "a-slug") {
+@@ -640,7 +640,7 @@ func TestReadAgentActivity_ReadsLiveRunsAndTheWaitMarker(t *testing.T) {
+ 	}
+ 	writeRun("ended", 1<<30, "hub:task:review", "stopped")
+ 
+-	runs, waitLive, err := readAgentActivity(taskLocation)
++	runs, waitLive, _, err := readAgentActivity(taskLocation)
+ 	if err != nil || waitLive || len(runs) != 1 || runs[0].Producer != "hub:task:impl" || !runs[0].LastActivity.Equal(activeAt) || runs[0].APIError {
+ 		t.Fatalf("readAgentActivity() = %+v, %v, %v; want the live run hub:task:impl last active at %s, no wait", runs, waitLive, err, activeAt)
+ 	}
+@@ -655,18 +655,18 @@ func TestReadAgentActivity_ReadsLiveRunsAndTheWaitMarker(t *testing.T) {
+ 		}
+ 	}
+ 	writeMarker(liveDir, "held")
+-	if _, waitLive, err := readAgentActivity(taskLocation); err != nil || waitLive {
++	if _, waitLive, _, err := readAgentActivity(taskLocation); err != nil || waitLive {
+ 		t.Errorf("readAgentActivity() waitLive = %v, error = %v with only a held marker; want false, nil", waitLive, err)
+ 	}
+ 	writeMarker(filepath.Join(runsRoot, "ended"), "background shells")
+-	if _, waitLive, err := readAgentActivity(taskLocation); err != nil || !waitLive {
+-		t.Errorf("readAgentActivity() waitLive = %v, error = %v with a held marker beside a live background-shell marker; want true, nil", waitLive, err)
++	if _, waitLive, workLive, err := readAgentActivity(taskLocation); err != nil || !waitLive || workLive {
++		t.Errorf("readAgentActivity() waitLive, workLive = %v, %v, error = %v with a held marker beside a live background-shell marker; want true, false, nil", waitLive, workLive, err)
+ 	}
+ 	writeMarker(liveDir, "background shells")
+ 	if err := os.Remove(filepath.Join(runsRoot, "ended", "wait.yaml")); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	if _, waitLive, err := readAgentActivity(taskLocation); err != nil || !waitLive {
++	if _, waitLive, _, err := readAgentActivity(taskLocation); err != nil || !waitLive {
+ 		t.Errorf("readAgentActivity() waitLive = %v, error = %v with a live wait marker; want true, nil", waitLive, err)
+ 	}
+ 
+@@ -688,8 +688,8 @@ func TestReadAgentActivity_ReadsLiveRunsAndTheWaitMarker(t *testing.T) {
+ 		if err := os.WriteFile(verifyMarkerPath, []byte(marker), 0o644); err != nil {
+ 			t.Fatal(err)
+ 		}
+-		if _, waitLive, err := readAgentActivity(taskLocation); err != nil || waitLive != step.wantLive {
+-			t.Errorf("readAgentActivity() waitLive = %v, error = %v with a live %s verify marker; want %v, nil", waitLive, err, step.state, step.wantLive)
++		if _, waitLive, workLive, err := readAgentActivity(taskLocation); err != nil || waitLive != step.wantLive || workLive != step.wantLive {
++			t.Errorf("readAgentActivity() waitLive, workLive = %v, %v, error = %v with a live %s verify marker; want both %v, nil", waitLive, workLive, err, step.state, step.wantLive)
+ 		}
+ 	}
+ 	if err := os.Remove(verifyMarkerPath); err != nil {
+@@ -704,14 +704,27 @@ func TestReadAgentActivity_ReadsLiveRunsAndTheWaitMarker(t *testing.T) {
+ 	if err := parentlock.WriteWait(lockWaitPath, deadWriter); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	if _, waitLive, err := readAgentActivity(taskLocation); err != nil || waitLive {
++	if _, waitLive, _, err := readAgentActivity(taskLocation); err != nil || waitLive {
+ 		t.Errorf("readAgentActivity() waitLive = %v, error = %v with a lock wait record of a dead writer; want false, nil", waitLive, err)
+ 	}
+ 	if err := parentlock.WriteWait(lockWaitPath, parentlock.NewWait("main", "other-task")); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	if _, waitLive, err := readAgentActivity(taskLocation); err != nil || !waitLive {
+-		t.Errorf("readAgentActivity() waitLive = %v, error = %v with a live lock wait record; want true, nil", waitLive, err)
++	if _, waitLive, workLive, err := readAgentActivity(taskLocation); err != nil || !waitLive || workLive {
++		t.Errorf("readAgentActivity() waitLive, workLive = %v, %v, error = %v with a live lock wait record; want true, false, nil", waitLive, workLive, err)
++	}
++	// A gate process live beside the lock wait is still work of the run.
++	besideLockWait := runproc.SelfRecord(runproc.RoleGate)
++	if err := runproc.Register(fabriclayout.RunProcDir(taskLocation.HubPath), taskLocation.WorktreeName, besideLockWait); err != nil {
++		t.Fatal(err)
++	}
++	if _, _, workLive, err := readAgentActivity(taskLocation); err != nil || !workLive {
++		t.Errorf("readAgentActivity() workLive = %v, error = %v with a gate runner beside a lock wait; want true, nil", workLive, err)
++	}
++	// The loop role is no work, and its record replaces the gate runner's.
++	besideLockWait.Role = runproc.RoleLoop
++	if err := runproc.Register(fabriclayout.RunProcDir(taskLocation.HubPath), taskLocation.WorktreeName, besideLockWait); err != nil {
++		t.Fatal(err)
+ 	}
+ 
+ 	if err := os.Remove(lockWaitPath); err != nil {
+@@ -738,8 +751,8 @@ func TestReadAgentActivity_ReadsLiveRunsAndTheWaitMarker(t *testing.T) {
+ 		if err := os.WriteFile(childStatusPath, []byte(step.status), 0o644); err != nil {
+ 			t.Fatal(err)
+ 		}
+-		if _, waitLive, err := readAgentActivity(taskLocation); err != nil || waitLive != step.wantLive {
+-			t.Errorf("readAgentActivity() waitLive = %v, error = %v for %s; want %v, nil", waitLive, err, step.name, step.wantLive)
++		if _, waitLive, workLive, err := readAgentActivity(taskLocation); err != nil || waitLive != step.wantLive || workLive {
++			t.Errorf("readAgentActivity() waitLive, workLive = %v, %v, error = %v for %s; want %v, false, nil", waitLive, workLive, err, step.name, step.wantLive)
+ 		}
+ 	}
+ 
+@@ -747,7 +760,7 @@ func TestReadAgentActivity_ReadsLiveRunsAndTheWaitMarker(t *testing.T) {
+ 	if err := runproc.Register(runProcDir, "another-slug", runproc.SelfRecord(runproc.RoleGate)); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	if _, waitLive, err := readAgentActivity(taskLocation); err != nil || waitLive {
++	if _, waitLive, _, err := readAgentActivity(taskLocation); err != nil || waitLive {
+ 		t.Errorf("readAgentActivity() waitLive = %v, error = %v with a live gate process of another slug; want false, nil", waitLive, err)
+ 	}
+ 
+@@ -779,8 +792,8 @@ func TestReadAgentActivity_ReadsLiveRunsAndTheWaitMarker(t *testing.T) {
+ 		if err := runproc.Register(runProcDir, taskLocation.WorktreeName, record); err != nil {
+ 			t.Fatal(err)
+ 		}
+-		if _, waitLive, err := readAgentActivity(taskLocation); err != nil || waitLive != step.wantLive {
+-			t.Errorf("readAgentActivity() waitLive = %v, error = %v for %s; want %v, nil", waitLive, err, step.name, step.wantLive)
++		if _, waitLive, workLive, err := readAgentActivity(taskLocation); err != nil || waitLive != step.wantLive || workLive != step.wantLive {
++			t.Errorf("readAgentActivity() waitLive, workLive = %v, %v, error = %v for %s; want both %v, nil", waitLive, workLive, err, step.name, step.wantLive)
+ 		}
+ 	}
+ 
+@@ -815,7 +828,7 @@ func TestReadAgentActivity_ReadsLiveRunsAndTheWaitMarker(t *testing.T) {
+ 			if err := runproc.Register(runProcDir, taskLocation.WorktreeName, record); err != nil {
+ 				t.Fatal(err)
+ 			}
+-			if _, waitLive, err := readAgentActivity(taskLocation); err != nil || waitLive != step.wantLive {
++			if _, waitLive, _, err := readAgentActivity(taskLocation); err != nil || waitLive != step.wantLive {
+ 				t.Errorf("readAgentActivity() waitLive = %v, error = %v for %s %s; want %v, nil", waitLive, err, step.name, stage, step.wantLive)
+ 			}
+ 		}
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index c25273351..d606398c8 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -325,6 +325,13 @@
+ //   - A row-overrun stall is a running child standing at one row and history length past the row's bound,
+ //     less machine sleeps and pauses, in no declared wait;
+ //     it is chased `beam.halt_chase_min` of awake time after it opens.
++//     A run the quiet notice's read finds at work opens none:
++//     a live registered gate process, cold fixer or verify, or an agent mid-turn.
++//     The row's time still counts, so the stall opens on the first probe tick after the work ends.
++//     A chased row-overrun stall is kept while the run is at work, so it is not chased again.
++//     A failed read of the child, its pause, its driver or its agent runs, and a driver that reads dead,
++//     keep the recorded row-overrun stall and open none.
++//     A failed read of the session states reads no agent as mid-turn instead.
+ //     The bound is three times the median per-run time of the phase holding the row,
+ //     over the landed runs of the run's recipe in the last 30 days, and never under 60 minutes.
+ //     A phase with fewer than 5 such runs, a recipe with no phases and a row no phase holds take 180 minutes.
+diff --git a/internal/dobbyengine/knockoff.go b/internal/dobbyengine/knockoff.go
+index b759e75e2..012fc1a01 100644
+--- a/internal/dobbyengine/knockoff.go
++++ b/internal/dobbyengine/knockoff.go
+@@ -71,7 +71,7 @@ const (
+ 	battenStopWayForward = "settle it from the prime with `lym batten run` or `lym batten goto`, as its hand-back notice says"
+ 	idleWayForward       = "ask the idle agent for its state through creel, and hold the run with `lym tender pause --hold` when it does not move"
+ 	gateWayForward       = "read the processes the gate holds, end the one that hangs, and hold the run with `lym tender pause --hold` when it does not move"
+-	overrunWayForward    = "read the run's agents, nudge the one at work through creel, and hold the run with `lym tender pause --hold` when it does not move"
++	overrunWayForward    = "read the run's agents, nudge the one holding the row through creel, and hold the run with `lym tender pause --hold` when it does not move"
+ )
+ 
+ // The kinds of stall the dobby chases.
+@@ -93,7 +93,7 @@ const (
+ 	stallKindGate = "gate"
+ 	// stallKindVerify is a verify of a running run's tree that runs past beam.gate_hold_min.
+ 	stallKindVerify = "verify"
+-	// stallKindOverrun is a running child that stands at one row past the row's bound, in no declared wait.
++	// stallKindOverrun is a running child that stands at one row past the row's bound, in no declared wait and not at work.
+ 	stallKindOverrun = "overrun"
+ )
+ 
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index bf9a467c2..850129a08 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -535,6 +535,11 @@ type daemon struct {
+ 	knockOffFailures logger.EpisodeSet
+ 	// quietRuns holds, by slug, the newest agent activity of each run the run notices found quiet on this probe tick.
+ 	quietRuns map[string]time.Time
++	// atWorkRuns holds the slugs the run notices found at work on this probe tick:
++	// a verify or gate process of the run live, or an agent mid-turn.
++	atWorkRuns map[string]bool
++	// unjudgedWork holds the slugs whose driver read dead on this probe tick, so their work was not read.
++	unjudgedWork map[string]bool
+ 	// unreadQuiet holds the slugs whose quiet finding could not be judged on this probe tick, since a read it needs failed.
+ 	unreadQuiet map[string]bool
+ 	// medians are the timing medians this process computed, nil before it computed any.
+diff --git a/internal/dobbyengine/runnotice.go b/internal/dobbyengine/runnotice.go
+index 06da7302f..bfe2be6aa 100644
+--- a/internal/dobbyengine/runnotice.go
++++ b/internal/dobbyengine/runnotice.go
+@@ -20,6 +20,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ )
+ 
+ // runNoticePrefix is the literal every run notice begins with, so the orch can tell a notice from operator input.
+@@ -110,7 +111,7 @@ type AgentRun struct {
+ 	UsageLimited       bool
+ 	UsageLimitResetsAt time.Time
+ 	// SessionState, SessionCause and SessionSince are the run's state, cause and RFC 3339 start, empty when unread.
+-	// They are only logged where a notice is decided, and no decision reads them.
++	// A busy state on a running turn holds the row-overrun stall off; no notice reads them.
+ 	SessionState string
+ 	SessionCause string
+ 	SessionSince string
+@@ -125,7 +126,8 @@ type RunNoticeDeps struct {
+ 	// DriverAlive reports whether the child has a live driver: a driver strand, or a held driver, run or bootstrap lock.
+ 	DriverAlive func(ctx context.Context, slug string) (bool, error)
+ 	// Agents reads the child's agent runs, and whether a Go-side wait, such as a verify, is live.
+-	Agents func(ctx context.Context, slug string) (runs []AgentRun, waitLive bool, err error)
++	// workLive is true when that wait is work of the run itself: a running verify or a live gate process.
++	Agents func(ctx context.Context, slug string) (runs []AgentRun, waitLive, workLive bool, err error)
+ 	// NewestAgentEnd reads when the child's newest ended agent run ended, zero when none has.
+ 	// It is read only when Agents reads no run; a nil NewestAgentEnd reads none.
+ 	NewestAgentEnd func(ctx context.Context, slug string) (time.Time, error)
+@@ -175,22 +177,27 @@ type noticeFinding struct {
+ 
+ // activityStamp is the newest agent activity as an episode stamp, known only when the agents were read.
+ // usageLimited is true when any run read stands on the provider's usage limit.
++// atWork is true when a verify or gate process of the run is live, or an agent read is mid-turn.
+ type activityStamp struct {
+ 	nanos        int64
+ 	known        bool
+ 	usageLimited bool
++	atWork       bool
+ }
+ 
+ // runNotices runs the run notices of every listed run in the running state with no cancel under way that is not parked.
+ // A cancel under way is an unfinished cancel intent, or a cancel lock another process holds.
+ // A parked run has no driver at work by design, so it is never noticed as a dead driver here.
+-// It runs on a probe tick only, and keeps for the stall chase of the same tick each run found quiet.
++// It runs on a probe tick only, and keeps for the stall chase of the same tick each run found quiet or at work,
++// and each whose quiet finding or work it could not judge.
+ // A failure is logged once per episode and never fails the tick.
+ func (d *daemon) runNotices(ctx context.Context, now time.Time) {
+ 	if d.deps.RunNotices.ReadChild == nil || !d.probeDue {
+ 		return
+ 	}
+ 	d.quietRuns = map[string]time.Time{}
++	d.atWorkRuns = map[string]bool{}
++	d.unjudgedWork = map[string]bool{}
+ 	d.unreadQuiet = map[string]bool{}
+ 	current, _, err := ReadState(d.geom.StatePath)
+ 	if err != nil {
+@@ -244,6 +251,9 @@ func (d *daemon) runNotice(ctx context.Context, now time.Time, slug string, memo
+ 	if finding.condition == conditionQuiet {
+ 		d.quietRuns[slug] = time.Unix(0, finding.stamp)
+ 	}
++	if activity.atWork {
++		d.atWorkRuns[slug] = true
++	}
+ 	kept := keepEpisode(old, child.State, memory.Since.UnixNano(), activity)
+ 	defer func() {
+ 		saveNoticeKeys(markerPath, slug, kept, old)
+@@ -299,6 +309,7 @@ func (d *daemon) noticeCondition(ctx context.Context, now time.Time, slug string
+ 	}
+ 	d.noticeFailures.Recover(slug+"|driver", "dobbyengine: the child's driver liveness reads again", "slug", slug)
+ 	if !alive {
++		d.unjudgedWork[slug] = true
+ 		if pauserecord.AwakeSince(memory.Since, now, sleeps, pause.Intervals) < driverStartGrace {
+ 			return noticeFinding{}, activityStamp{}
+ 		}
+@@ -308,7 +319,7 @@ func (d *daemon) noticeCondition(ctx context.Context, now time.Time, slug string
+ 		}
+ 		return finding, activityStamp{}
+ 	}
+-	runs, waitLive, err := seams.Agents(ctx, slug)
++	runs, waitLive, workLive, err := seams.Agents(ctx, slug)
+ 	if err != nil {
+ 		d.noticeFailures.Fail(slug+"|agents", "dobbyengine: the child's agent activity is unreadable; no activity notice", "slug", slug, "error", err)
+ 		d.unreadQuiet[slug] = true
+@@ -325,11 +336,11 @@ func (d *daemon) noticeCondition(ctx context.Context, now time.Time, slug string
+ 		}
+ 		d.noticeFailures.Recover(slug+"|agent-end", "dobbyengine: the child's ended agent runs read again", "slug", slug)
+ 	}
+-	return judgeAgents(now, slug, child, memory.Since, runs, newestEnd, waitLive, seams.Quiet, sleeps, pause.Intervals)
++	return judgeAgents(now, slug, child, memory.Since, runs, newestEnd, waitLive, workLive, seams.Quiet, sleeps, pause.Intervals)
+ }
+ 
+ // judgeAgents returns the usage-limit, api-error or quiet finding of a running child with a live driver.
+-// It also returns the newest agent activity.
++// It also returns the newest agent activity, at work while workLive holds or any run's session is mid-turn.
+ // With several runs read, usage-limit and api-error need any one and quiet needs every run idle.
+ // With no run read, quiet measures from the latest of three times:
+ // the state episode's since, the child's newest history entry, and newestEnd, the end of its newest ended agent run.
+@@ -337,7 +348,7 @@ func (d *daemon) noticeCondition(ctx context.Context, now time.Time, slug string
+ // Both idle clocks measure awake unpaused time.
+ // Each recorded sleep and paused interval after an activity is subtracted from the time since it,
+ // so a sleep or a pause can delay a notice and never raise one earlier.
+-func judgeAgents(now time.Time, slug string, child ChildReading, since time.Time, runs []AgentRun, newestEnd time.Time, waitLive bool, quiet time.Duration, sleeps, paused []pauserecord.Interval) (noticeFinding, activityStamp) {
++func judgeAgents(now time.Time, slug string, child ChildReading, since time.Time, runs []AgentRun, newestEnd time.Time, waitLive, workLive bool, quiet time.Duration, sleeps, paused []pauserecord.Interval) (noticeFinding, activityStamp) {
+ 	awakeSince := func(at time.Time) time.Duration {
+ 		return pauserecord.AwakeSince(at, now, sleeps, paused)
+ 	}
+@@ -349,7 +360,7 @@ func judgeAgents(now time.Time, slug string, child ChildReading, since time.Time
+ 				newest = at
+ 			}
+ 		}
+-		stamp := activityStamp{nanos: newest.UnixNano(), known: true}
++		stamp := activityStamp{nanos: newest.UnixNano(), known: true, atWork: workLive}
+ 		if idle := awakeSince(newest); quiet > 0 && !waitLive && idle >= quiet {
+ 			text := fmt.Sprintf("no agent activity readable for %s", idle.Round(time.Second))
+ 			return noticeFinding{condition: conditionQuiet, stamp: stamp.nanos, text: text}, stamp
+@@ -363,9 +374,11 @@ func judgeAgents(now time.Time, slug string, child ChildReading, since time.Time
+ 			newest = run.LastActivity
+ 		}
+ 	}
+-	stamp := activityStamp{nanos: newest.UnixNano(), known: true}
++	stamp := activityStamp{nanos: newest.UnixNano(), known: true, atWork: workLive}
+ 	for _, run := range runs {
+ 		stamp.usageLimited = stamp.usageLimited || run.UsageLimited
++		session := shuttleengine.SessionState{Name: shuttleengine.SessionStateName(run.SessionState), Cause: run.SessionCause}
++		stamp.atWork = stamp.atWork || session.RunningTurn()
+ 	}
+ 	for _, run := range runs {
+ 		if run.UsageLimited && awakeSince(run.LastActivity) >= apiErrorIdle {
+@@ -391,7 +404,7 @@ func judgeAgents(now time.Time, slug string, child ChildReading, since time.Time
+ 
+ // logSessionStatesAtNotice logs at Debug the session state of each run beside the condition.
+ // The logs let each notice be checked against the session state it was raised with.
+-// It is shadow logging: no notice, stamp or finding depends on the state fields.
++// It is shadow logging: no notice depends on the state fields.
+ func logSessionStatesAtNotice(slug string, runs []AgentRun, condition string) {
+ 	for _, run := range runs {
+ 		logger.Debug("dobbyengine: session state at notice", "producer", run.Producer, "slug", slug, "condition", condition, "state", run.SessionState, "cause", run.SessionCause, "since", run.SessionSince)
+diff --git a/internal/dobbyengine/runnotice_test.go b/internal/dobbyengine/runnotice_test.go
+index 0b133dd17..67ae2fcfd 100644
+--- a/internal/dobbyengine/runnotice_test.go
++++ b/internal/dobbyengine/runnotice_test.go
+@@ -27,6 +27,7 @@ type noticeFake struct {
+ 	alive        bool
+ 	runs         []AgentRun
+ 	waitLive     bool
++	workLive     bool
+ 	agentsErr    error
+ 	// newestEnd and endErr are what NewestAgentEnd reports.
+ 	newestEnd time.Time
+@@ -51,8 +52,8 @@ func newNoticeHarness(t *testing.T) (*passHarness, *noticeFake) {
+ 	h.d.deps.RunNotices = RunNoticeDeps{
+ 		ReadChild:   func(string) (ChildReading, bool, error) { return f.child, !f.childMissing, f.childErr },
+ 		DriverAlive: func(context.Context, string) (bool, error) { return f.alive, nil },
+-		Agents: func(context.Context, string) ([]AgentRun, bool, error) {
+-			return f.runs, f.waitLive, f.agentsErr
++		Agents: func(context.Context, string) ([]AgentRun, bool, bool, error) {
++			return f.runs, f.waitLive, f.workLive, f.agentsErr
+ 		},
+ 		NewestAgentEnd: func(context.Context, string) (time.Time, error) { return f.newestEnd, f.endErr },
+ 		Pause:          func(string) (pauserecord.Coverage, error) { return f.pause, nil },
+diff --git a/internal/dobbyengine/runstall.go b/internal/dobbyengine/runstall.go
+index 06da113bc..2bb871609 100644
+--- a/internal/dobbyengine/runstall.go
++++ b/internal/dobbyengine/runstall.go
+@@ -131,7 +131,11 @@ func (d *daemon) declaredWait(slug string, run RunView, child ChildReading) (wai
+ 
+ // readRunningStalls returns the stalls the running child of run stands in at now, and the row sight it measures from.
+ // An idle stall opens when the quiet notice's condition holds this tick.
+-// A row-overrun stall opens when the row has stood past its bound.
++// A row-overrun stall opens when the row has stood past its bound and the run notices found the run not at work.
++// A run is at work while a verify or gate process of the run is live, or while an agent is mid-turn.
++// The time at the row still counts while the run is at work, so the stall opens on the first tick the work has ended.
++// A row-overrun stall of the current row that was already chased is kept while the run is at work.
++// A driver that reads dead leaves the work unjudged, which keeps the recorded row-overrun stall as a failed read does.
+ // A gate stall opens for each hold of the run past its bound.
+ // A verify stall opens for a running verify past beam.gate_hold_min.
+ // A declared wait holds the idle and row-overrun stalls off.
+@@ -183,10 +187,20 @@ func (d *daemon) readRunningStalls(ctx context.Context, now time.Time, run RunVi
+ 			keep(stallKindIdle)
+ 		}
+ 		stood := pauserecord.AwakeSince(sight.Since, now, tick.sleeps, paused)
+-		if stood >= overrunFloor {
++		key := fmt.Sprintf("overrun-%s-%d", child.CurrentProducer, child.HistoryLen)
++		switch {
++		case d.unreadQuiet[slug] || d.unjudgedWork[slug]:
++			keep(stallKindOverrun)
++		case d.atWorkRuns[slug]:
++			// Dropping a chased stall here would reopen it unchased once the work ends.
++			// One not yet chased is dropped, so its chase interval counts anew.
++			if i := slices.IndexFunc(recorded.Stalls, func(held StallState) bool { return held.Key == key && !held.ChasedAt.IsZero() }); i >= 0 {
++				found = append(found, liftStall(recorded.Stalls[i], now))
++			}
++		case stood >= overrunFloor:
+ 			if bound := d.overrunBound(ctx, now, child.Recipe, child.CurrentProducer, tick.medians); stood >= bound {
+ 				add(StallState{
+-					Key: fmt.Sprintf("overrun-%s-%d", child.CurrentProducer, child.HistoryLen), Kind: stallKindOverrun, Row: child.CurrentProducer, Since: now,
++					Key: key, Kind: stallKindOverrun, Row: child.CurrentProducer, Since: now,
+ 					detail: fmt.Sprintf("since %s, %d minutes of awake time, past its bound of %d minutes", sight.Since.UTC().Format(time.RFC3339), int(stood.Minutes()), int(bound.Minutes())),
+ 				})
+ 			}
+diff --git a/internal/dobbyengine/runstall_test.go b/internal/dobbyengine/runstall_test.go
+index c58efedb0..7be318c48 100644
+--- a/internal/dobbyengine/runstall_test.go
++++ b/internal/dobbyengine/runstall_test.go
+@@ -15,6 +15,7 @@ import (
+ 	"github.com/google/go-cmp/cmp"
+ 
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -599,6 +600,132 @@ func TestKnockOffs_RowOverrunStall(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("WorkUnderWayHoldsItOffUntilTheWorkEnds", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name string
++			// work sets the work under way, and end ends it.
++			work func(h *passHarness, f *noticeFake)
++			end  func(f *noticeFake)
++		}{
++			{
++				name: "ALiveGateProcess",
++				work: func(_ *passHarness, f *noticeFake) { f.waitLive, f.workLive = true, true },
++				end:  func(f *noticeFake) { f.waitLive, f.workLive = false, false },
++			},
++			{
++				name: "ADeadDriver",
++				work: func(_ *passHarness, f *noticeFake) { f.alive = false },
++				end:  func(f *noticeFake) { f.alive = true },
++			},
++			{
++				name: "AnAgentMidTurn",
++				work: func(h *passHarness, f *noticeFake) {
++					f.runs = []AgentRun{{Producer: "darn-writer", LastActivity: h.clock.now(), SessionState: string(shuttleengine.SessionBusy)}}
++				},
++				end: func(f *noticeFake) { f.runs[0].SessionState = string(shuttleengine.SessionIdleStalled) },
++			},
++			{
++				name: "AnUnreadableAgentRead",
++				work: func(_ *passHarness, f *noticeFake) { f.agentsErr = errors.New("agents unreadable") },
++				end:  func(f *noticeFake) { f.agentsErr = nil },
++			},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				h, f, s := newOverrunHarness(t)
++				h.probeAfter(time.Minute)
++				tt.work(h, f)
++				h.probeAfter(2 * time.Hour)
++				h.probeAfter(time.Hour)
++				requireChases(t, s, 0)
++				tt.end(f)
++				h.probeAfter(time.Minute)
++				h.probeAfter(9 * time.Minute)
++				requireChases(t, s, 0)
++				h.probeAfter(time.Minute)
++				if diff := cmp.Diff([]string{"task overrun-Darn-Write-4"}, chaseKeys(s.orch)); diff != "" {
++					t.Errorf("chased stalls mismatch (-want +got):\n%s", diff)
++				}
++			})
++		}
++	})
++
++	t.Run("AWaitThatIsNoWorkDoesNotHoldItOff", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name string
++			wait func(h *passHarness, f *noticeFake)
++		}{
++			{name: "AWaitWithNoProcessAtWork", wait: func(_ *passHarness, f *noticeFake) { f.waitLive = true }},
++			{
++				name: "ATurnEndedOnBackgroundWork",
++				wait: func(h *passHarness, f *noticeFake) {
++					f.runs = []AgentRun{{
++						Producer: "darn-writer", LastActivity: h.clock.now(),
++						SessionState: string(shuttleengine.SessionBusy), SessionCause: shuttleengine.SessionCauseBackground,
++					}}
++				},
++			},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				h, f, s := newOverrunHarness(t)
++				h.probeAfter(time.Minute)
++				tt.wait(h, f)
++				h.probeAfter(2 * time.Hour)
++				h.probeAfter(11 * time.Minute)
++				requireChases(t, s, 1)
++			})
++		}
++	})
++
++	t.Run("AChasedStallIsNotChasedAgain", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name string
++			// interrupt sets what hides the row's work or shows it under way, and end ends it.
++			interrupt func(f *noticeFake)
++			end       func(f *noticeFake)
++		}{
++			{
++				name:      "AfterWorkUnderWay",
++				interrupt: func(f *noticeFake) { f.waitLive, f.workLive = true, true },
++				end:       func(f *noticeFake) { f.waitLive, f.workLive = false, false },
++			},
++			{
++				name:      "AfterAFailedAgentsRead",
++				interrupt: func(f *noticeFake) { f.agentsErr = errors.New("agents unreadable") },
++				end:       func(f *noticeFake) { f.agentsErr = nil },
++			},
++			{
++				name:      "AfterADeadDriver",
++				interrupt: func(f *noticeFake) { f.alive = false },
++				end:       func(f *noticeFake) { f.alive = true },
++			},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				h, f, s := newOverrunHarness(t)
++				h.probeAfter(time.Minute)
++				h.probeAfter(2 * time.Hour)
++				h.probeAfter(11 * time.Minute)
++				requireChases(t, s, 1)
++				tt.interrupt(f)
++				h.probeAfter(11 * time.Minute)
++				tt.end(f)
++				h.probeAfter(time.Minute)
++				h.probeAfter(11 * time.Minute)
++				if diff := cmp.Diff([]string{"task overrun-Darn-Write-4"}, chaseKeys(s.orch)); diff != "" {
++					t.Errorf("chased stalls mismatch (-want +got):\n%s", diff)
++				}
++			})
++		}
++	})
++
+ 	// standAt moves the harness's child to a new history length at Darn-Write, written now.
+ 	standAt := func(h *passHarness, f *noticeFake, historyLen int) {
+ 		f.child.HistoryLen, f.child.Modified = historyLen, h.clock.now()
