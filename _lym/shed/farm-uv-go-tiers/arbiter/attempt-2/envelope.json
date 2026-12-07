@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 2 escalated with cause decision for one decision finding, F12 (MEDIUM). It is round 1's F2 again: the entry's first idea, that the farm sends uv and node to a Go hub's tiers, is built only as documentation of the gate.farm.toolchains route, and this hub's key still lists only dotnet.\nThe record's Rulings section already settles it: ruling arbiter-r1-1e9e5f accepts the gap, and the follow-up board note farm-uv-go-tiers-followup-1e9e5f covers setting the hub-wide key, which no run agent may write. I rule F12 the same way. It leaves no fixer work and needs no new follow-up note.\nThe round's two BLOCKING findings, F13 and F14, are marked resolved in the ledger, and round-2-verification.md closes both against commits 8cf3297af and 930280fe7.\nI checked those commits myself. run.go is 999 lines with no ratchet entry, and tierrun.go is 1064 lines, equal to its unchanged ratchet entry. In report, the record is result.record with its Host unchanged, so toolSkipHost names the same machine as before. go build and go vet of ./internal/gatecli pass.\nThe brief names no refusal and its live_red is false. With no open BLOCKING finding and no fixer work left, a continue would spend a review round on nothing, so I accepted the round.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept farm-uv-go-tiers --why \"Arbiter ruling on F12: accept the gap, as ruling arbiter-r1-1e9e5f already does; the documented gate.farm.toolchains route is the run's deliverable for the entry's first idea, and setting the hub-wide key is the follow-up board note farm-uv-go-tiers-followup-1e9e5f. F12 leaves no fixer work. BLOCKING F13 and F14 are closed by 8cf3297af and 930280fe7 (verified: run.go 999 lines, tierrun.go 1064 at its ratchet entry; report names the same host), and the live gate is not red.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/farm-uv-go-tiers/_lym/shed/farm-uv-go-tiers/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/farm-uv-go-tiers/_lym/shed/farm-uv-go-tiers/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step farm-uv-go-tiers --until-stop --arbiter-attempt 2",
+  "rulings": [
+    {
+      "finding": "F12",
+      "call": "Accept the gap, as ruling arbiter-r1-1e9e5f does: the documented gate.farm.toolchains route is this run's deliverable for the entry's first idea. Setting the hub-wide key is already the follow-up board note farm-uv-go-tiers-followup-1e9e5f, and no code or config change is asked of the fixer."
+    }
+  ]
+}
