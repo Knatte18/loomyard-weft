@@ -2493,3 +2493,4 @@
 {"time":"2026-12-07T07:57:50.938523851Z","id":"bb67b6e46a158440","machine":"neve","actor":"ly:orch","handle":"R4","slug":"pyt-tapestry-trial","kind":"board-write","what":"created R4 pyt-tapestry-trial (note)","why":""}
 {"time":"2026-12-07T07:57:52.379733605Z","id":"e071fb0d161754c4","machine":"neve","actor":"ly:orch","handle":"R4","slug":"pyt-tapestry-trial","kind":"board-write","what":"changed R4 pyt-tapestry-trial: depends_on","why":""}
 {"time":"2026-12-07T07:57:54.17713749Z","id":"d4291944bb57eae8","machine":"neve","actor":"ly:orch","handle":"F1","slug":"typescript-support","kind":"board-write","what":"changed F1 typescript-support: depends_on","why":""}
+{"time":"2026-12-07T07:58:35.720138426Z","id":"9627ca9b97e63cab","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
