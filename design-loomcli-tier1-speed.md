@@ -1,6 +1,6 @@
 # Cut internal/loomcli tier1 test time to its 15 s target
 
-`loomcli-tier1-speed` · Task · enhancement, loom, testkit · running · Code-Bouncer
+`loomcli-tier1-speed` · Task · enhancement, loom, testkit · halted · Code-Bouncer
 
 ## What was seen
 
