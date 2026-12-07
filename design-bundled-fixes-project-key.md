@@ -1,6 +1,6 @@
 # Board config names the bundled-fixes project in a structured key
 
-`bundled-fixes-project-key` · Task · enhancement, dobby · running · Code-Burler-Review
+`bundled-fixes-project-key` · Task · enhancement, dobby · running · Code-Burler-Fix
 
 ## What was seen (2026-12-07)
 
