@@ -58,6 +58,12 @@ Decision: The login step launches the real claude binary in both walks and stops
 
 Rationale: Only the real binary shows why Claude reads stdin as no terminal in the area; stopping at the login screen bills nothing
 
+### Added after Discussion (parent, 2026-12-07): Shakedown calls
+
+Decision: Up to 6 shakedown calls with the area off, no Landlock and no strace, to debug the rig; they are not reported as walk data. Then exactly 2 walks in the area; a walk that dies from a rig bug still counts
+
+Rationale: The entry caps the walks at 2 and a new rig needs debugging; 6 is the narrower bound
+
 ## Constraints
 
 ## Auto-mode assumptions
