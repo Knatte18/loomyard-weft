@@ -1,6 +1,6 @@
 # lym claude login hands Claude a pipe as stdout, so Claude starts in print mode
 
-`area-claude-login-print` · Task · bug, claude, process, reed · running · Darn-Write
+`area-claude-login-print` · Task · bug, claude, process, reed · running · Code-Bouncer
 
 ## What was seen (2026-12-07)
 

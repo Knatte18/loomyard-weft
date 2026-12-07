@@ -193,7 +193,7 @@
       "isolated": false,
       "brief": "lym claude login inside the area: Claude reads stdin as no terminal",
       "body": "## What was seen (2026-12-07)\n\n`lym claude login \u003caccount\u003e` makes Claude exit at once with\n`Error: Input must be provided either through stdin or as a prompt argument when using --print`.\nThe survey `docs/research/area-outside-needs-survey.md` showed it fails the same with the closed area off:\nlym hands Claude a pipe as standard output on any terminal (`UseReadableOutput` in `internal/clihelp/readable.go`,\nused by `startOperatorSession` in `internal/claudecli/machine.go`), so Claude takes print mode.\n\n## Operator decision (2026-12-07)\n\nThis is the login verb's fault, not the area's; it is fixed outside the area.\n\n## Work\n\n- An operator verb that starts an interactive program, such as `lym claude login`, hands it the terminal itself,\n  not the readable-output pipe.\n- One broad test: an interactive program the verb starts sees its stdin and stdout as a terminal.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-07T08:32:45Z",
       "revised": "2026-12-07T15:46:28Z",
       "released": "2026-12-07T10:32:35Z",
@@ -487,6 +487,26 @@
       "revised": "2026-12-07T15:46:32Z",
       "released": "2026-12-07T15:46:33Z",
       "profile": "light"
+    },
+    {
+      "id": 2516,
+      "handle": "E2",
+      "slug": "area-claude-state-home",
+      "title": "An area Claude session gets its own state home without moving lym state",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "reed"
+      ],
+      "issues": [],
+      "depends_on": [
+        "area-shell-bashrc"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## What was seen (2026-12-07)\n\nThe configured area grant list (task `area-shell-bashrc`) was to ship a default giving an area's Claude Code session\na state home under the hub's area directory, since Claude cannot create `~/.local/state/claude` inside the area.\nClaude finds that directory through `XDG_STATE_HOME`, and lym inside the area resolves its own per-user state\n(hub registry, claude-accounts) from the same variable.\nSetting it on a Claude session would move lym's state for every lym call Claude's tools run, so the default was left out.\n\n## Idea\n\nGive an area's Claude session its own state home without moving lym's:\neither lym inside an area resolves its state dir without `XDG_STATE_HOME`,\nor the grant uses a Claude-specific setting, then ship it as an entry of the area grant list.\n",
+      "created": "2026-12-07T15:51:37Z",
+      "revised": "2026-12-07T15:51:38Z"
     }
   ],
   "prime_owner": "neve",
