@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T13:28:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T13:28:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## arbiter-held-stop-notice
@@ -928,6 +928,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-07 13:28 board-write by operator: changed T13 import-closure-node-dist: depends_on; changed T14 typescript-scope-row: depends_on; changed T15 npm-lock-dependency-kind: depends_on; changed T17 quarry-typescript-alphabet: depends_on; removed T6 glyph-alphabet-neutral
 - 12-07 13:12 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 13:01 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `farm-pair-per-host`, `nudge-reply-read-by-lym`, `agent-rc-on`, `gate-wait-session-limit`, `gate-poll-tree-change-restart`; notes gone: none, because Each note touches a package no other listed note touches (farm pairing, dobby nudge, orch rc-on, shed session limit, gate test polling), so every group holds one note, and none is marked due, so every note waits for a later line.
 - 12-07 13:00 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
