@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T18:39:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T18:42:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-pair-venv-warning
@@ -731,7 +731,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 19:46 board-write by ly:orch: removed E2 arbiter-rulings-ruling-58a2e6
 - 12-06 19:06 board-write by ly:triage: changed E2 arbiter-rulings-ruling-58a2e6: triage_skip, because E2 is a ruling record stating the code stays; triage skip rule for a note not for now.
-- 12-06 18:41 board-write by operator: created E2 arbiter-rulings-ruling-58a2e6 (note)
 
 ## ts-gatecli-nonfarm
 
@@ -753,13 +752,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 18:59 landing by ly:DOBBY: arbiter-rulings-off-board: landed as a35c0681caa8
 - 12-06 18:58 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-06 18:41 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 18:41 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 18:41 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F12 (decision, LOW): the narrow reading stands — the operator decision's 'no Decision for <slug>: note is filed by anyone' covers closed-scope calls; the pre-record Decision-for note route (orch-role.md:249, read by darn-template-write.md:50 and loom-template-discussion.md:59) stays, since no decision record exists then. No fixer work; round 1 holds no BLOCKING finding and no red live gate; the fixer fixed F1-F11 and F13-F16 with green package gates.
-- 12-06 18:40 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
 ## Events with no entry
 
+- 12-07 18:42 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 18:39 board-write by operator: changed T1 test-dash-core-dumps: depends_on; changed T4 farm-uv-go-tiers: depends_on; changed T2 gate-budget-host-load: depends_on; removed T12 farm-pair-venv-warning
 - 12-07 18:37 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `reed-bar-load-after`; notes waiting: none; notes gone: none, because R3 reed-bar-load-after is a live load measurement on Neve, not a code change, and it waits on reed-status-bar-cost landing, the operator installing that lym and a load of about eight runs, so it got a triage_skip instead of a task.
 - 12-07 18:29 board-write by operator: changed T1 test-dash-core-dumps: depends_on; changed T2 gate-budget-host-load: depends_on; removed T8 redfirst-dotnet-clr-crash
