@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T17:36:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T17:39:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-claude-state-home
+
+- 12-07 17:39 run-start by ly:DOBBY: started the run's first pass
+- 12-07 17:22 board-write by ly:orch: changed T11 area-claude-state-home: body, because tenter D7 leaves Claude state home on lym side; record the design ten:orch sent
+- 12-07 15:57 board-write by ly:orch: changed T11 area-claude-state-home: released, status draft → none
+- 12-07 15:57 board-write by ly:orch: changed T11 area-claude-state-home: profile none → light
+- 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:57 board-write by ly:orch: changed T11 area-claude-state-home: handle E2 → T11, kind note → task, status none → draft
+- 12-07 15:51 board-write by ly:orch: changed E2 area-claude-state-home: depends_on
+- 12-07 15:51 board-write by ly:orch: created E2 area-claude-state-home (note)
 
 ## redfirst-dotnet-clr-crash
 
@@ -49,16 +60,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 17:22 board-write by ly:orch: changed R2 area-trial-lyt: parked, because Operator said R2 waits long since tenter takes over
 - 12-07 10:32 board-write by ly:triage: changed R2 area-trial-lyt: triage_skip, because triage: R2 area-trial-lyt needs much manual input from the operator and orch, so the skip rule applies
 - 12-07 08:32 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
-
-## T11 area-claude-state-home
-
-- 12-07 17:22 board-write by ly:orch: changed T11 area-claude-state-home: body, because tenter D7 leaves Claude state home on lym side; record the design ten:orch sent
-- 12-07 15:57 board-write by ly:orch: changed T11 area-claude-state-home: released, status draft → none
-- 12-07 15:57 board-write by ly:orch: changed T11 area-claude-state-home: profile none → light
-- 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-07 15:57 board-write by ly:orch: changed T11 area-claude-state-home: handle E2 → T11, kind note → task, status none → draft
-- 12-07 15:51 board-write by ly:orch: changed E2 area-claude-state-home: depends_on
-- 12-07 15:51 board-write by ly:orch: created E2 area-claude-state-home (note)
 
 ## E2 gate-report-test-counts
 
