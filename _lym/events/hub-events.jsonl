@@ -3103,3 +3103,4 @@
 {"time":"2026-12-07T18:08:56.310902244Z","id":"0382e4c7edc24830","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-07T18:09:02.900926726Z","id":"cc3acf1a159152e6","machine":"neve","actor":"ly:AUTONOMY","slug":"farm-pair-venv-warning","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-07T18:20:09.964178586Z","id":"830c8a14b560229d","machine":"neve","actor":"ly:DOBBY","slug":"reed-status-bar-cost","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-07T18:21:01.864710964Z","id":"af026526887e92c7","machine":"neve","actor":"operator","handle":"T10","slug":"proc-cgroup-reads","kind":"board-write","what":"removed T10 proc-cgroup-reads","why":""}

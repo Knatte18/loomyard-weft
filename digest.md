@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T18:20:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T18:21:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 proc-cgroup-reads
+
+- 12-07 18:21 board-write by operator: removed T10 proc-cgroup-reads
+- 12-07 17:04 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 17:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-07 17:04 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F5 (decision, MEDIUM): the claim of fewer reads stands as structural; the change description already says no before/after counts were taken and that N scans per pass become at most one, and the survey's outcome lines state what the code does without a measured figure, so no fixer work is left. F1, the round's only BLOCKING finding, was confirmed fixed by the verifier; the live gate is green.
+- 12-07 16:23 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:57 board-write by ly:orch: changed T10 proc-cgroup-reads: released, status draft → none
+- 12-07 15:57 board-write by ly:orch: changed T10 proc-cgroup-reads: profile none → light
+- 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:57 board-write by ly:orch: changed T10 proc-cgroup-reads: handle B2 → T10, kind note → task, status none → draft
+- 12-07 15:46 board-write by ly:orch: created B2 proc-cgroup-reads (note)
 
 ## reed-status-bar-cost
 
@@ -193,18 +206,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E1 nudge-reply-read-followup-5daf36
 
 - 12-07 17:07 board-write by operator: created E1 nudge-reply-read-followup-5daf36 (note)
-
-## proc-cgroup-reads
-
-- 12-07 17:04 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-07 17:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-07 17:04 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F5 (decision, MEDIUM): the claim of fewer reads stands as structural; the change description already says no before/after counts were taken and that N scans per pass become at most one, and the survey's outcome lines state what the code does without a measured figure, so no fixer work is left. F1, the round's only BLOCKING finding, was confirmed fixed by the verifier; the live gate is green.
-- 12-07 16:23 run-start by ly:DOBBY: started the run's first pass
-- 12-07 15:57 board-write by ly:orch: changed T10 proc-cgroup-reads: released, status draft → none
-- 12-07 15:57 board-write by ly:orch: changed T10 proc-cgroup-reads: profile none → light
-- 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-07 15:57 board-write by ly:orch: changed T10 proc-cgroup-reads: handle B2 → T10, kind note → task, status none → draft
-- 12-07 15:46 board-write by ly:orch: created B2 proc-cgroup-reads (note)
 
 ## farm-pair-per-host
 
