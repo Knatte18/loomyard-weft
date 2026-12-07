@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-07 10:03 UTC; every age below is as of then.
+Rendered 2026-12-07 10:07 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -30,13 +30,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Implementer prompt tells the agent to rename Python symbols with rope, but nothing provides rope or says how to run it** | [`python-rename-tool-runnable`](design-python-rename-tool-runnable.md) | darn · light |  | 3 |  | 4m<br>3m | webster, stencil, profiles |
+| T1 | **Implementer prompt tells the agent to rename Python symbols with rope, but nothing provides rope or says how to run it** | [`python-rename-tool-runnable`](design-python-rename-tool-runnable.md) | darn · light |  | 3 |  | 7m<br>7m | webster, stencil, profiles |
 
 ### Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | `draft` **Trial a Python hub gate run on the septim farm**<br>• One darn run on pyt with its gate calls on the real septim farm | [`pyt-septim-farm-trial`](design-pyt-septim-farm-trial.md) | darn · research |  |  |  | 24m<br>24m | farm, gate |
+| T3 | `draft` **Trial a Python hub gate run on the septim farm**<br>• One darn run on pyt with its gate calls on the real septim farm | [`pyt-septim-farm-trial`](design-pyt-septim-farm-trial.md) | darn · research |  |  |  | 28m<br>28m | farm, gate |
 
 ## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (2)
 
@@ -56,13 +56,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## [P3 Fast tests: a fabricengine-style rewrite of the slowest packages and a cheaper gate call](project-test-speed.md) (1)
 
-[`test-speed`](design-test-speed.md) · Age 19h · Owner `neve`
+[`test-speed`](design-test-speed.md) · Age 20h · Owner `neve`
 
 ### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Re-measure internal/loomcli tier1 under load and cut what still misses** | [`loomcli-tier1-sp-followup-4f9a06`](design-loomcli-tier1-sp-followup-4f9a06.md) | darn · research |  | 1 |  | 1h<br>24m | loom, testkit |
+| T7 | **Re-measure internal/loomcli tier1 under load and cut what still misses** | [`loomcli-tier1-sp-followup-4f9a06`](design-loomcli-tier1-sp-followup-4f9a06.md) | darn · research |  | 1 |  | 1h<br>28m | loom, testkit |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (4)
 
@@ -95,14 +95,14 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Push a paused run and alarm the orch when a hub owes origin too long**<br>• A paused run kept committing with no push for hours, and nothing told the orch | [`paused-run-commits-unpushed`](design-paused-run-commits-unpushed.md) | darn · solid | Darn-Write | neve | `B [2]` | 38m<br>38m | fabric, tender, dobby |
-| T8 | **A .NET test run on a test farm crashes the CLR now and then**<br>• Internal CLR error 0x80131506, exit 134, on a warm second farm run of the C# fixture | [`farm-dotnet-clr-crash`](design-farm-dotnet-clr-crash.md) | darn · light | landing · Finalize | neve | `B [2]` | 13h<br>1h | farm, dotnet |
+| T4 | **Push a paused run and alarm the orch when a hub owes origin too long**<br>• A paused run kept committing with no push for hours, and nothing told the orch | [`paused-run-commits-unpushed`](design-paused-run-commits-unpushed.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 42m<br>42m | fabric, tender, dobby |
+| T8 | **A .NET test run on a test farm crashes the CLR now and then**<br>• Internal CLR error 0x80131506, exit 134, on a warm second farm run of the C# fixture | [`farm-dotnet-clr-crash`](design-farm-dotnet-clr-crash.md) | darn · light | landing · Finalize | neve | `B [2]` | 14h<br>1h | farm, dotnet |
 
 ### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) | motif |  | 2 |  | 22h<br>23m | gate, farm, quarry |
+| T11 | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) | motif |  | 2 |  | 22h<br>27m | gate, farm, quarry |
 
 ### Research (1)
 
