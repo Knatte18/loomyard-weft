@@ -1,0 +1,11 @@
+verdict: resume
+reason: |-
+  Budget stop at round 2. Every input was read and the live gate is green.
+  The one open BLOCKING ledger entry, has-gate-waits-test-only-unlisted (review finding F7), is not a finding the fixer report defers, so the accept is closed and the budget rules call for a continue, which is open.
+  The fixer disputed F7 as a false premise. It ran the test-only-code guard on the unchanged tree at a1c7cfd5c, and TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain passed (log 20261207T141409Z-tier1-612783.log).
+  RequireNoStale would fail on an allowlist entry that matches no unreachable function, so the entry the review proposes would turn the guard red.
+  Runner.HasReplyProbe has the same shape, has no entry, and passes too.
+  Round 3's focus already asks the review to check this, so one more round should let the review verify the dispute and close F7.
+verbs:
+  - |-
+    lym loom circling continue gate-wait-session-limit --why "budget stop at round 2: the one open BLOCKING finding F7 (has-gate-waits-test-only-unlisted) is not deferred and the accept is closed at full; the fixer disputed it with a passing run of the test-only-code guard at a1c7cfd5c (Runner.HasGateWaits is reached, so an allowlist entry would be stale), so one more round lets the review verify the dispute and close F7"
