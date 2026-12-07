@@ -1,9 +1,9 @@
 # P3 Fast tests: a fabricengine-style rewrite of the slowest packages and a cheaper gate call
 
-Rendered 2026-12-07 07:02 UTC; every age below is as of then.
+Rendered 2026-12-07 07:09 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`test-speed`](design-test-speed.md) · Age 16h · Owner `neve`
+[`test-speed`](design-test-speed.md) · Age 17h · Owner `neve`
 
 Built from `docs/research/speed/test-time-remeasure-2026-12-06/report.md`. The operator wants every package's tests fast (operator, 2026-12-05): fabricengine went from about 2 min to under 20 s, and the other slow packages follow.
 
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Fast tests for the farm integration tests of internal/gatecli**<br>• The farm integration tests dominate gatecli test time; share rigs, move decisions to farmcore, measure | [`ts-gatecli-farm`](design-ts-gatecli-farm.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 11h<br>11h | gate, farm, testkit |
+| T1 | **Fast tests for the farm integration tests of internal/gatecli**<br>• The farm integration tests dominate gatecli test time; share rigs, move decisions to farmcore, measure | [`ts-gatecli-farm`](design-ts-gatecli-farm.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 11h<br>11h | gate, farm, testkit |
 
 ## Layer A (1)
 
