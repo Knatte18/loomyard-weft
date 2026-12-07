@@ -296,7 +296,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `typescript-support`.\n\nTakes: counter-kind-registry's counterKinds and lymdirs roots; glyph-alphabet-neutral's PATTERN-language-table text.\nDelivers: D8 whole: internal/importimpact (new) with the diff derivation, the drop of the row's tool_paths and inert paths, the closure from changed or seeded files, test file selection by the row's plan.test_files, the Whole fallbacks and the scan's skipped directories; the import reader interface with specifiers, resolution, forced Whole, select-all-below files and the test-side rule; internal/pythonimpact keeps Python's reader, its .pyc and pyvenv.cfg drops and ChangedTests, with python-checkout's test-side check reading the Python reader's rule; importimpact in the literal scan's exempt set; PATTERN-language-table's background gains counterKinds and the import-closure packages. D12 whole: the node-dist toolchain kind declared in langtable, its hub side in farmlisten (node --version, distribution root two levels above node, the official tarball layout check, local causes for /usr, /usr/local, a missing layout or a version manager's shim, sending bin/node, bin/npm, bin/npx and lib/node_modules/npm with their symlinks) and its server side in farmserve located by program_path and version_pattern. No row names node-dist until typescript-scope-row.\nExports: importimpact's derivation and Reader, called by pythonimpact in this part and by typescriptimpact in typescript-scope-row; the reader's test-side rule, called by gatecli redfirstpython.go in this part; node-dist's hub and server kinds, called through farmlisten's hubToolchains and farmserve's serverToolchains registries in this part.\n\nThe part changes these packages:\n\n- internal/importimpact (about 800 changed lines)\n- internal/pythonimpact (about 100 changed lines)\n- internal/gatecli (about 15 changed lines)\n- internal/langtable (about 25 changed lines)\n- internal/farmlisten (about 250 changed lines)\n- internal/farmserve (about 170 changed lines)\n- pattern (about 10 changed lines)\n",
-      "status": "halted · Code-Bouncer",
+      "status": "running · Describe",
       "created": "2026-12-07T12:09:42Z",
       "revised": "2026-12-07T12:09:42Z",
       "released": "2026-12-07T12:09:50Z",
@@ -447,31 +447,6 @@
       "parked": "Operator hold (2026-12-07): waits for the operator's design round"
     },
     {
-      "id": 2509,
-      "handle": "T6",
-      "slug": "gate-wait-session-limit",
-      "title": "loom: waiting on a long gate run counts against the seat's session time limit and halts the run",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "shed",
-        "gate",
-        "loom"
-      ],
-      "issues": [
-        417
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #417](https://github.com/Knatte18/loomyard/issues/417).\n\n## What happened\n\nA Darn-Write session whose work was long `lym gate test` runs, each about 25 minutes, hit its session time limit before writing its report.\nAn agent can only poll such a call in the foreground, so most of the session went to waiting.\nThe run halted:\n\n```\nDarn-Write (seats): the chair's session timed out and was stopped; elapsed 3h0m1s, limit 3h0m0s, last session state busy (cause turn); way forward: run lym loom resume, which starts the row over in a fresh session\n```\n\n## Why it is abnormal\n\nTime spent waiting on lym's own gate runner counts against the session limit the same as agent work.\nA task whose gate runs are long can therefore halt as `blocked` while the session is behaving as instructed,\nand the way forward starts the row over in a fresh session.\n\n## What to do\n\nLeave time spent waiting on a running gate call out of the session limit, or extend the limit while one is in progress.\n\nProvenance: task `area-outside-needs-survey`, notes `Darn-Write.md`, `loom-halt.md`.\n",
-      "status": "done",
-      "created": "2026-12-07T13:00:19Z",
-      "revised": "2026-12-07T13:00:19Z",
-      "released": "2026-12-07T13:33:59Z",
-      "profile": "solid"
-    },
-    {
       "id": 2511,
       "handle": "T1",
       "slug": "reed-typing-lag",
@@ -510,6 +485,25 @@
       "body": "## What was seen (board tidy upkeep, 2026-12-07)\n\n`lym gate test --gate upkeep` failed in guard tier1 on\n`TestGateRedFirst_Dotnet/OnlyTheTestThatFailsOnTheBaseIsNamedRed` (`internal/gatecli/redfirstdotnet_integration_test.go`):\n\n```\nredfirstdotnet_integration_test.go:107: red-first = exit 5, envelope \"{\\\"error\\\":\\\"gate red-first: the run of Fixture.Tests/Fixture.Tests.csproj ended with exit 134 before any test ran, so the check cannot judge the tests on the base; ...\nredfirstdotnet_integration_test.go:110: red-first printed \"... Fatal error.\\nInternal CLR error. (0x80131506)\\nAborted (core dumped)\\ngate test: build before tier0 wall 1.4s exit 134 ...; want the tier run to report \"discovered 2 passed 1 failed 1\"\n```\n\nThe fixture's `dotnet` build on the base checkout crashed the CLR (exit 134) before any test ran, so the test saw no red test.\nThe run was local, on Neve, with no farm connected.\n\n## Idea\n\nFind whether the CLR crash is the host's `dotnet` failing under the test's parallel load or environment, or something the red-first checkout hands it.\nIf it is the host's, the test should tell a crashed toolchain apart from a wrong red-first verdict instead of failing as one.\n",
       "created": "2026-12-07T15:30:28Z",
       "revised": "2026-12-07T15:30:28Z"
+    },
+    {
+      "id": 2513,
+      "handle": "E1",
+      "slug": "import-closure-n-followup-2745ef",
+      "title": "Make node-dist's bin/npm and bin/npx run on the farm",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "farm"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "The node-dist toolchain kind (internal/farmlisten/node.go, keptNodeDistEntries) sends bin/npm and bin/npx as resolved copies of lib/node_modules/npm/bin/npm-cli.js and npx-cli.js, as D12 asks. Node resolves their require('../lib/cli.js') from the copy's own path, so on the farm both fail with \"Cannot find module '../lib/cli.js'\". Review round 1 of import-closure-node-dist confirmed this against an official Node tarball. The npm-lock-dependency-kind part runs npm ci on the farm, so it must make them work there. Two ways: the kind sends bin/npm and bin/npx as small scripts that exec node on lib/node_modules/npm/bin/npm-cli.js (and npx-cli.js), or the toolchain stream carries links that stay inside the root, which changes writeToolchainRoot's regular-files-and-directories contract and needs farmserve's extract to accept a link entry. That part's D14 real-npm acceptance test proves the fix.\n\nThe arbiter of run import-closure-node-dist left this work outside the run when it ruled finding F1 of round 1 at Code-Bouncer: Accept the gap. bin/npm and bin/npx travel resolved as D12 asks, and they are made to run on the farm in npm-lock-dependency-kind, the first part that runs npm there.\n",
+      "created": "2026-12-07T15:40:53Z",
+      "revised": "2026-12-07T15:40:53Z",
+      "project": "typescript"
     }
   ],
   "prime_owner": "neve",
