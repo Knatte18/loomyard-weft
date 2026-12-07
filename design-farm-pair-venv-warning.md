@@ -1,6 +1,6 @@
 # Farm pair warns when a Python hub prime has no venv to read the toolchain from
 
-`farm-pair-venv-warning` · Task · enhancement, gate, farm · landing · Finalize
+`farm-pair-venv-warning` · Task · enhancement, gate, farm · running · Friction-Reflect
 
 ## What was seen (2026-12-07)
 
