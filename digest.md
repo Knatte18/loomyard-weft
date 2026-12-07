@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T19:04:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T19:04:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## reed-status-bar-cost
@@ -770,6 +770,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-07 19:04 board-write by operator: changed T16 typescript-red-first-docs: depends_on; changed T17 quarry-typescript-alphabet: depends_on; changed T1 test-dash-core-dumps: depends_on; changed T2 gate-budget-host-load: depends_on; removed T15 npm-lock-dependency-kind
 - 12-07 18:48 settle by ly:AUTONOMY: dropped ly:orch's reply #6745, because its forward has no entry in the relay record
 - 12-07 18:42 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 18:39 board-write by operator: changed T1 test-dash-core-dumps: depends_on; changed T4 farm-uv-go-tiers: depends_on; changed T2 gate-budget-host-load: depends_on; removed T12 farm-pair-venv-warning
