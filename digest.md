@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T12:26:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T12:30:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 agent-rc-on
+
+- 12-07 12:30 board-write by ly:orch: created B1 agent-rc-on (note)
 
 ## trial-profile-sonnet-driver
 
