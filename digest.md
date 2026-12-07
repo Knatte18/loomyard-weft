@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T16:37:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T16:39:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-shell-bashrc
 
+- 12-07 16:39 settle by ly:orch: hold lift
 - 12-07 16:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-07 16:36 settle by ly:orch: hold: Operator (2026-12-07): the closed area moves out of lym into tenter; held until the operator decides cancel or land, because tenter takes over the area's grant list
 - 12-07 15:51 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6644 to ly:area-shell-bashrc:darn, because the orch answered the forward of the question
