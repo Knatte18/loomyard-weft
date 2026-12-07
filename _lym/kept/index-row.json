@@ -1,0 +1,17 @@
+{
+  "slug": "farm-pair-venv-warning",
+  "handle": "T12",
+  "title": "Farm pair warns when a Python hub prime has no venv to read the toolchain from",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "3c4a5e53e0bd656fb1bff2149c23338231c28cb3",
+  "landing_time": "2026-12-07T18:39:23Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
