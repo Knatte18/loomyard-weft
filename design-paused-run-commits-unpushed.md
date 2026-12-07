@@ -1,6 +1,6 @@
 # Push a paused run and alarm the orch when a hub owes origin too long
 
-`paused-run-commits-unpushed` · Task · bug, fabric, tender, dobby · running · Code-Bouncer
+`paused-run-commits-unpushed` · Task · bug, fabric, tender, dobby · running · Describe
 
 ## What was seen (operator, 2026-12-07)
 
