@@ -1,6 +1,6 @@
 # Implementer prompt tells the agent to rename Python symbols with rope, but nothing provides rope or says how to run it
 
-`python-rename-tool-runnable` · Task · bug, webster, stencil, profiles · running · Drift-Baseline
+`python-rename-tool-runnable` · Task · bug, webster, stencil, profiles · running · Darn-Write
 
 Imported from [issue #414](https://github.com/Knatte18/loomyard/issues/414).
 

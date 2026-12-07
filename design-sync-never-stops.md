@@ -2,8 +2,6 @@
 
 `sync-never-stops` · Task · bug, fabric, tender
 
-Depends on: [`paused-run-commits-unpushed`](design-paused-run-commits-unpushed.md)
-
 ## What was seen (2026-12-07)
 
 On 2026-12-06 a darn writer amended a commit its pusher had already pushed.

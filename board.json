@@ -308,29 +308,6 @@
       "project": "closed-area"
     },
     {
-      "id": 2486,
-      "handle": "T4",
-      "slug": "paused-run-commits-unpushed",
-      "title": "Push a paused run and alarm the orch when a hub owes origin too long",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "fabric",
-        "tender",
-        "dobby"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "A paused run kept committing with no push for hours, and nothing told the orch",
-      "body": "## What was seen (operator, 2026-12-07)\n\nRun `autonomy-executors` was paused at 2026-12-06 20:13 by EXTERNAL and never resumed.\nIts darn writer still made three code commits on 2026-12-07 between 08:00 and 08:04.\nThe pusher stops on a pause, so none of them reached origin.\nThe hub's status bar showed `sync: 142m`, and nothing else said so: no notice reached the orch.\n`lym loom pusher --push-now`, run by hand, exited at once and wrote no log line.\n\nOperator decision (2026-12-07): a hub must sync continuously, since work that sits off origin can be lost;\nand a hub that has owed origin for long must raise an alarm that reaches the orch, so the orch finds out why.\n\n## Work\n\n- Keep pushing a paused run's commits, since a pause stops agents and not the safety copy;\n  or, if a pause must stop pushes, refuse commits in a paused worktree.\n- The dobby posts a notice to the orch when the hub's sync field passes a threshold,\n  naming each target that owes origin, since when, and why its pusher does not push it.\n- A pusher that declines to push says why in its output and its log.\n",
-      "status": "done",
-      "created": "2026-12-07T09:24:44Z",
-      "revised": "2026-12-07T09:24:44Z",
-      "released": "2026-12-07T09:24:46Z",
-      "profile": "solid"
-    },
-    {
       "id": 2487,
       "handle": "T3",
       "slug": "pyt-septim-farm-trial",
@@ -373,7 +350,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #414](https://github.com/Knatte18/loomyard/issues/414).\n\n## What happened\n\nThe webster implementer prompt for a `Rename` card says to run the hub's rename tool from `language.rename_tools`:\n\n\u003e For a Python symbol, rename it with rope from the worktree root, one rope rename per symbol pair.\n\nRope was installed neither in the system Python nor in the project's environment, and there was no `python` on PATH.\nThe agent found its own way: `uv run --no-project --with rope python \u003cscript\u003e`, which left the project unchanged.\n\n## Why it is abnormal\n\nlym prescribes a tool it neither provides nor checks for.\nEach agent that gets a Python rename has to work out how to run it, and one could instead add rope to the project's dependencies or rename by hand.\n\n## Operator decision (2026-12-07)\n\nuv is the Python tool: the operator uses neither venv nor poetry.\nThe rename instruction names a runnable uv invocation, `uv run --no-project --with rope python`, which leaves the project's dependencies unchanged.\n\n## What to do\n\n- Have the Python rename instruction name that uv invocation.\n- Have lym check that the configured rename tool is runnable and report it before the card starts.\n\nProvenance: task `tally-tally-methods`, note `01-rename-word-frequencies.md`.\n",
-      "status": "running · Drift-Baseline",
+      "status": "running · Darn-Write",
       "created": "2026-12-07T09:59:37Z",
       "revised": "2026-12-07T10:11:11Z",
       "released": "2026-12-07T10:00:02Z",
@@ -392,9 +369,7 @@
         "tender"
       ],
       "issues": [],
-      "depends_on": [
-        "paused-run-commits-unpushed"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## What was seen (2026-12-07)\n\nOn 2026-12-06 a darn writer amended a commit its pusher had already pushed.\nThe branch and origin diverged, the pusher paused the run, and no commit of that run reached origin for about three hours.\n`paused-run-commits-unpushed` keeps a run's pusher going under a pause and adds an alarm to the orch,\nbut a diverged or origin-ended branch still stops that run's pushes.\n\n## Operator decision (2026-12-07)\n\nNothing may stop a run's commits from reaching origin: halting sync is an extreme weakness, since work off origin can be lost.\nA divergence raises an alarm; it never stops pushes and never pauses the run.\n\n## Work\n\n- On a diverged or origin-ended branch, the pusher pushes the local tip to a rescue branch on origin,\n  named from the branch and the time, and keeps it current each cycle until the divergence is settled.\n- It never forces the run's own branch and never pauses the run for this.\n- The orch alarm names the rescue branch and the way to settle the divergence.\n- Any other place where a pusher declines to push (a hub pause, a Bolt hold, a hand-over) is listed,\n  and each one either keeps pushing or is shown to keep the commits on origin another way.\n",
