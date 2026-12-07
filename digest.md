@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T16:16:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T16:19:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T13 autonomy-mail-noise
+
+- 12-07 16:19 board-write by ly:orch: changed T13 autonomy-mail-noise: body, title; merged E1 quiet-notice-before-nudge into autonomy-mail-noise
+- 12-07 16:10 board-write by ly:orch: changed T13 autonomy-mail-noise: title
+- 12-07 16:10 board-write by ly:orch: changed T13 autonomy-mail-noise: released, status draft → none
+- 12-07 16:10 board-write by ly:orch: changed T13 autonomy-mail-noise: depends_on
+- 12-07 16:10 board-write by ly:orch: created T13 autonomy-mail-noise (task)
 
 ## area-claude-login-print
 
@@ -24,13 +32,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 15:57 board-write by ly:orch: changed T8 redfirst-dotnet-clr-crash: profile none → light
 - 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-07 15:57 board-write by ly:orch: changed T8 redfirst-dotnet-clr-crash: handle B1 → T8, kind note → task, status none → draft
-
-## T13 autonomy-mail-noise
-
-- 12-07 16:10 board-write by ly:orch: changed T13 autonomy-mail-noise: title
-- 12-07 16:10 board-write by ly:orch: changed T13 autonomy-mail-noise: released, status draft → none
-- 12-07 16:10 board-write by ly:orch: changed T13 autonomy-mail-noise: depends_on
-- 12-07 16:10 board-write by ly:orch: created T13 autonomy-mail-noise (task)
 
 ## autonomy
 
@@ -771,11 +772,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## farm-ssh-config-owner
 
 - 12-06 16:35 landing by ly:DOBBY: farm-ssh-config-owner: landed as bf54a3bdda60
-
-## review-cites-missing-test-times
-
-- 12-06 16:19 landing by ly:DOBBY: review-cites-missing-test-times: landed as 3f9ec1bf9ad2
-- 12-06 16:19 board-write by operator: removed T8 review-cites-missing-test-times
 
 ## Events with no entry
 
