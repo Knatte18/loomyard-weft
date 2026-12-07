@@ -1,6 +1,6 @@
 # RefScope reads a dotted Python module self glyph as a path
 
-`py-module-scope-as-path` · Task · bug, parsers · running · Code-Burler-Review
+`py-module-scope-as-path` · Task · bug, parsers · running · Code-Burler-Fix
 
 ## What was seen
 
