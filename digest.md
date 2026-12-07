@@ -1,17 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T10:11:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T10:11:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T8 overrun-chase-live-gate
+## farm-dotnet-clr-crash
 
-- 12-07 10:11 board-write by ly:orch: changed T8 overrun-chase-live-gate: released, status draft → none
-- 12-07 10:11 board-write by ly:orch: changed T8 overrun-chase-live-gate: profile none → light
-- 12-07 10:11 board-write by ly:orch: changed T8 overrun-chase-live-gate: handle B1 → T8, kind note → task, status none → draft
-- 12-07 10:11 board-write by ly:orch: created B1 overrun-chase-live-gate (note)
-
-## T8 farm-dotnet-clr-crash
-
+- 12-07 10:11 landing by ly:DOBBY: farm-dotnet-clr-crash: landed as 9ad177766e11
 - 12-07 10:11 board-write by operator: removed T8 farm-dotnet-clr-crash
 - 12-07 09:33 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6489 to ly:farm-dotnet-clr-crash:darn, because the orch answered the forward of the question
 - 12-07 09:32 settle by ly:orch: decision add: No test seam, because Under full autonomy the narrower reading wins; a repro loop spends gate time on a cause that may not show, while diagnostics catch it on its next natural occurrence
@@ -20,6 +14,13 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: released, status draft → none
 - 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: profile none → light
 - 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: depends_on, handle B1 → T8, kind note → task, status none → draft
+
+## T8 overrun-chase-live-gate
+
+- 12-07 10:11 board-write by ly:orch: changed T8 overrun-chase-live-gate: released, status draft → none
+- 12-07 10:11 board-write by ly:orch: changed T8 overrun-chase-live-gate: profile none → light
+- 12-07 10:11 board-write by ly:orch: changed T8 overrun-chase-live-gate: handle B1 → T8, kind note → task, status none → draft
+- 12-07 10:11 board-write by ly:orch: created B1 overrun-chase-live-gate (note)
 
 ## loomcli-tier1-sp-followup-4f9a06
 
