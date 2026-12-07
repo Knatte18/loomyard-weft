@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T16:39:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T16:39:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 test-dash-core-dumps
+
+- 12-07 16:39 board-write by ly:orch: created B1 test-dash-core-dumps (note)
 
 ## area-shell-bashrc
 
