@@ -32,3 +32,9 @@ Any analysis afterwards is an ordinary darn task with the `research` profile and
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling parent-173c63 -->
+- Ruled by parent on 2026-12-07, on finding F1: Keep: the role-guard widening is in scope. The operator decision (2026-12-07) makes driver the research profile with a Sonnet writer, so a driver run keeps every right a research run has, bench pairs included; F4 and F5 apply.
+<!-- /lym:ruling parent-173c63 -->
