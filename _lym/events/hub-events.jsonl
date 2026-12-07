@@ -2942,3 +2942,4 @@
 {"time":"2026-12-07T15:46:31.652972183Z","id":"e9b8e21c75fa2d11","machine":"neve","actor":"ly:orch","handle":"B2","slug":"proc-cgroup-reads","kind":"board-write","what":"created B2 proc-cgroup-reads (note)","why":""}
 {"time":"2026-12-07T15:46:32.823022934Z","id":"63d8e09fecfd5eaa","machine":"neve","actor":"ly:orch","handle":"T6","slug":"raddle-parent-approval","kind":"board-write","what":"created T6 raddle-parent-approval (task)","why":""}
 {"time":"2026-12-07T15:46:33.933514368Z","id":"a588273e21640d26","machine":"neve","actor":"ly:orch","handle":"T6","slug":"raddle-parent-approval","kind":"board-write","what":"changed T6 raddle-parent-approval: released, status draft → none","why":""}
+{"time":"2026-12-07T15:46:37.443654892Z","id":"751969ed177072b1","machine":"neve","actor":"ly:DOBBY","slug":"raddle-parent-approval","kind":"run-start","what":"started the run's first pass","why":""}
