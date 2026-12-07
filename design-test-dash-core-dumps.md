@@ -1,6 +1,6 @@
 # Shells killed in runs leave core dumps the desktop crash handler processes
 
-`test-dash-core-dumps` · Task · bug, enhancement, gate
+`test-dash-core-dumps` · Task · bug, enhancement, gate · starting · Worktree-Create
 
 Depends on: [`quarry-typescript-alphabet`](design-quarry-typescript-alphabet.md)
 

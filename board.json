@@ -186,6 +186,7 @@
       "isolated": false,
       "brief": "",
       "body": "Two gate fixes bundled by triage.\n\n## Core dumps from shells killed in runs\n\n### What was seen (2026-12-07)\n\nOn Neve, `coredumpctl list --since -3h` held 65 core dumps of `/usr/bin/dash`, SIGSEGV and SIGABRT in pairs,\nwhile lym runs and their gate calls ran;\nKDE's crash handler (`drkonqi-coredump-launcher`, 16 processes at once)\nand systemd-coredump processed each one, at a load average of 55 on 12 cores.\n\n### Idea\n\nFind which test or lym path kills a shell with SIGSEGV or SIGABRT,\nand run test children with core dumps off (`RLIMIT_CORE` 0),\nso a deliberate kill leaves no core for the desktop's crash handler to process.\n\n## Per-call test counts in `lym gate report`\n\n### What was seen (2026-12-07)\n\nAfter pyt's farm trial landed, the pass and fail counts of its pytest calls could not be read back:\n`lym gate report` gives runs and times per call,\nand the traces holding the counts lived in the task worktree, which teardown removed.\n\n### Idea\n\nRecord each gate call's test counts where `lym gate report` reads them, so a landed run's counts survive its worktree.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-07T16:39:43Z",
       "revised": "2026-12-07T17:31:36Z",
       "released": "2026-12-07T17:27:04Z",
