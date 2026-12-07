@@ -281,25 +281,6 @@
       "triage_skip": "triage agent 2026-12-07: a live load measurement on Neve, not code; it waits on reed-status-bar-cost landing, the operator installing its lym, and about eight runs in flight, so it is not for a darn run now."
     },
     {
-      "id": 2531,
-      "handle": "E5",
-      "slug": "reed-status-bar-followup-458f2e",
-      "title": "Measure hub load before and after the pushed reed status bars",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "reed"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The board entry of reed-status-bar-cost asks for the load before and after the change, with the same number of runs in flight. That run could record only per-call costs of the removed bar verbs, because the after figure needs its binary installed on the hub and running there. Once it is installed, count lym processes and the CPU they use with a fixed number of runs in flight, once on the old binary and once on the new one, and record both figures.\n\nThe arbiter of run reed-status-bar-cost left this work outside the run when it ruled finding F6 of round 1 at Code-Bouncer: Accept the missing after figure for landing. The load with the same number of runs in flight is measured before and after once this binary is installed on the hub. No run agent can take that measurement before the merge.\n",
-      "created": "2026-12-07T19:00:53Z",
-      "revised": "2026-12-07T19:00:53Z",
-      "triage_skip": "triage agent 2026-12-07: a load measurement on the hub across an old and a new installed binary with a fixed number of runs in flight, which the operator takes by hand, not a darn run."
-    },
-    {
       "id": 2532,
       "handle": "E6",
       "slug": "farm-uv-go-tiers-followup-1e9e5f",
