@@ -426,7 +426,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen (2026-12-07)\n\nPairing the Python hub `pyt` with the septim farm, `lym gate farm pair` succeeded while the hub's prime had no `.venv`.\nWithout it the listener reads no Python toolchain, so every tier run would have stayed on the local host with no word why.\npyt:orch found it only by reading `python-hub.md` and built the venv with `gate.build`'s own command.\n\n## Idea\n\n`lym gate farm pair`, and a gate call that keeps a tier local for the same reason,\nnames the missing toolchain source for a farm language and the command that makes it.\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Open-Window",
       "created": "2026-12-07T15:55:31Z",
       "revised": "2026-12-07T15:57:45Z",
       "released": "2026-12-07T15:57:33Z",
@@ -493,6 +493,24 @@
       "created": "2026-12-07T17:07:52Z",
       "revised": "2026-12-07T17:07:52Z",
       "project": "autonomy"
+    },
+    {
+      "id": 2521,
+      "handle": "E2",
+      "slug": "gate-report-test-counts",
+      "title": "Keep per-call test counts in lym gate report",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## What was seen (2026-12-07)\n\nAfter pyt's farm trial landed, the pass and fail counts of its pytest calls could not be read back: `lym gate report` gives runs and times per call, and the traces holding the counts lived in the task worktree, which teardown removed.\n\n## Idea\n\nRecord each gate call's test counts where `lym gate report` reads them, so a landed run's counts survive its worktree.",
+      "created": "2026-12-07T17:12:22Z",
+      "revised": "2026-12-07T17:12:22Z"
     }
   ],
   "prime_owner": "neve",
