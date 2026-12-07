@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T19:46:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T19:47:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## quarry-typescript-alphabet
@@ -781,15 +781,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 20:00 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-06 19:59 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6389 to ly:ts-gatecli-farm:darn, because the orch answered the forward of the question
 - 12-06 19:58 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-06 19:47 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6383 to ly:ts-gatecli-farm:darn, because the orch answered the forward of the question
-- 12-06 19:46 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-
-## E2 arbiter-rulings-ruling-58a2e6
-
-- 12-06 19:46 board-write by ly:orch: removed E2 arbiter-rulings-ruling-58a2e6
 
 ## Events with no entry
 
+- 12-07 19:47 board-write by operator: changed T17 quarry-typescript-alphabet: depends_on; changed T1 test-dash-core-dumps: depends_on; changed T2 gate-budget-host-load: depends_on; removed T16 typescript-red-first-docs
 - 12-07 19:27 settle by ly:triage: the triage agent settled its line: tasks made: `claude-statusline-cost` (`claude-statusline-cost`, `reed-status-bar-followup-1469d0`); notes skipped: `reed-status-bar-followup-458f2e`, `farm-uv-go-tiers-followup-1e9e5f`; notes waiting: `nudge-reply-read-followup-5daf36`, `burler-fix-gate-halt-reason`, `shellguard-interpreter-edit`; notes gone: none, because E2 and E4 ask for the same change to the Claude Code status line command, so I merged them into one draft darn task with profile solid. E5 and E6 need the operator's own hands on the hub, so they are skipped. E1, B2 and B1 each stand alone in their package and none is due, so they wait for a later line.
 - 12-07 19:26 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-07 19:25 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
@@ -869,6 +864,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 20:05 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-06 20:02 settle by ly:AUTONOMY: dropped ly:ts-gatecli-farm:darn's reply #6398, because its forward has no entry in the relay record
 - 12-06 19:59 settle by ly:AUTONOMY: dropped ly:ts-gatecli-farm:darn's reply #6393, because its forward has no entry in the relay record
-- 12-06 19:47 settle by ly:AUTONOMY: dropped ly:ts-gatecli-farm:darn's reply #6388, because its forward has no entry in the relay record
-- 12-06 19:46 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
