@@ -1,0 +1,17 @@
+{
+  "slug": "typescript-scope-row",
+  "handle": "T14",
+  "title": "Language-neutral card seeds, the typescript-test-files scope kind and the typescript row",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "cc6d707940834af50b15a6d0742ef424da1ef986",
+  "landing_time": "2026-12-07T18:04:00Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
