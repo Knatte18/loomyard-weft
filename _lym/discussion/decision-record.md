@@ -75,6 +75,13 @@ Rationale: The record already defers these observations to its acceptance tests 
 
 - quarry has not tagged v0.6.0 yet (tags end at v0.5.0); D15's part waits on it.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - typescript-decorator-rename-swap (class design, severity MEDIUM, open in rounds 1)
+  - typescript-dollar-identifier-rename (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D15: `alphabetCodes`' coverage test passes with the `typescript` row's alphabet,
