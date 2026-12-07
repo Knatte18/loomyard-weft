@@ -160,33 +160,6 @@
       "record_body_sha256": "ad400959069440fae695a7a61fe5a61958efeff16666f6e19dd66380c6ba553f"
     },
     {
-      "id": 2501,
-      "handle": "T15",
-      "slug": "npm-lock-dependency-kind",
-      "title": "The npm-lock dependency kind, hub and farm side, with the run-preparation seam",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "farm",
-        "gate",
-        "pattern"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `typescript-support`.\n\nTakes: lymdirs' per-kind dependency roots from counter-kind-registry; the typescript row and its run_settings from typescript-scope-row. Node 20 or later and npm on this machine for the recorded lock and the real-npm test (first Open risk). If a pinned npm fact proves false, the record's added F1 decision states the fallback: npm-lock's farm side keeps runs local with a cause naming the missing metadata, or D13 sends foreign-platform optional tarballs too.\nDelivers: D13 whole: npm-lock's hub side in farmlisten reading package-lock.json version 2 or 3 through its packages map at any node_modules/ depth, skipping the root, workspace, link and inBundle entries and entries whose os, cpu or libc exclude the farm, requiring an https resolved URL and a sha512 integrity, local causes for an absent or version 1 lock, a non-registry source, no sha512, and a 401 or 403 fetch; the farmwire function folding version and hex digest into Version; fetching into npm-lock's fetch directory with its sha512 check; recorded lock cuts named in a sources file. D14 whole: npm-lock's server side in farmserve laying each tarball at _cacache/content-v2/sha512/\u003chex 0-2\u003e/\u003chex 2-4\u003e/\u003crest\u003e, the content file as held marker for markUsed and trim, the run-preparation method on server dependency kinds creating \u003ctemp\u003e/npm-cache/_cacache with its content-v2 link and returning npm_config_cache, empty settings, the usageMarker marking; the kind declared in langtable and the typescript row's farm dependencies set to npm-lock. PATTERN-sole-parsers' background lists the package-lock.json parser.\nExports: npm-lock's hub and server kinds, called through farmlisten's hubDependencyKinds and farmserve's serverDependencyKinds registries in this part; the run-preparation method, called by farmserve's run setup in runsession.go in this part; the farmwire npm version fold, called by farmlisten's npm-lock fetch and farmserve's npm-lock layout in this part.\n\nThe part changes these packages:\n\n- internal/farmlisten (about 820 changed lines)\n- internal/farmwire (about 45 changed lines)\n- internal/langtable (about 35 changed lines)\n- internal/farmserve (about 870 changed lines)\n- internal/gatecli (about 30 changed lines)\n- pattern (about 5 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-07T12:09:42Z",
-      "revised": "2026-12-07T15:57:35Z",
-      "released": "2026-12-07T12:09:50Z",
-      "profile": "light",
-      "project": "typescript",
-      "discussed": true,
-      "record_body_sha256": "2d9a69b64cfe80cdca9d7ee9222b510557465f9344e210499628f1cfdf7a6477"
-    },
-    {
       "id": 2502,
       "handle": "T16",
       "slug": "typescript-red-first-docs",
@@ -202,13 +175,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "npm-lock-dependency-kind"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `typescript-support`.\n\nTakes: The typescript row, the test-side rule of each import reader, the vitest counter and its recordings, node-dist and npm-lock from the parts before it.\nDelivers: D10 whole: the typescript-checkout red-first kind in langtable and gatecli's red-first registry; one neutral helper in internal/gatecli for the checkout, the worktree build when the linked directory is missing, the link, the per-tier run and the JUnit judgement, called by python-checkout and typescript-checkout; buildsFirst reading the row's red_first_shared_build so python-checkout runs no build in the checkout; python-checkout running gate.build in the worktree when the root holds no .venv; classnames joined to the tier's dir; the four-step judgement and the unjudged causes. D1 and D2 completed: the row's red_first set to typescript-checkout, and their criterion. D7 whole: the plan overview block, darn-template-write.md's red-first prose, the darn recipe's red-first comment, loomshed.NewRedFirstGate's comment and internal/gateslot/template.yaml name the hub's row and D3's counter kinds, not a fixed language list. D17 whole: docs/typescript-hub.md (new), docs/languages.md's row, kinds, counter concern and Adding a language steps, docs/python-hub.md's Red-first section, and docs/gate-farm.md's node-dist, npm-lock, per-kind dependency directories, run-preparation seam and install through the hub's build.\nExports: the neutral red-first helper, called by gatecli's python-checkout and typescript-checkout runners in this part; typescript-checkout, called through gatecli's redFirstKinds registry for a row naming it in this part.\n\nThe part changes these packages:\n\n- internal/gatecli (about 820 changed lines)\n- internal/langtable (about 25 changed lines)\n- internal/gateslot (about 10 changed lines)\n- contracts/stencils/loom (about 10 changed lines)\n- contracts/stencils/darn (about 6 changed lines)\n- contracts/recipes (about 5 changed lines)\n- internal/loomshed (about 5 changed lines)\n- docs (about 400 changed lines)\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-07T12:09:42Z",
       "revised": "2026-12-07T12:09:50Z",
       "released": "2026-12-07T12:09:50Z",
@@ -233,8 +204,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "typescript-red-first-docs",
-        "npm-lock-dependency-kind"
+        "typescript-red-first-docs"
       ],
       "isolated": false,
       "brief": "",
@@ -261,7 +231,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "npm-lock-dependency-kind",
         "typescript-red-first-docs",
         "quarry-typescript-alphabet",
         "farm-uv-go-tiers"
@@ -351,7 +320,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen (2026-12-07)\n\nOn Neve, with about eight runs in flight, `ps` showed a steady stream of short-lived lym processes started by reed's tmux status bars:\n`lym claude statusline`, `lym beam autonomy-bar`, `lym slack bar`, `lym fabric sync-status` and `lym gate status`.\nEach one took 50 to 130 % of a core for its short life, and 118 lym processes ran at once.\nTyping lagged badly in reed's panes, while Claude Code in Bash, Konsole and a plain tmux without reed did not lag (operator, 2026-12-07).\n\n## Design\n\nMake a status-bar refresh cost close to nothing:\n\n- Measure first what one call of each bar command spends its time on: process start, config and hub loading, git, board or creel reads.\n- Operator decision (2026-12-07): the bars are pushed, never polled.\n  reed's watchdog (`lym reed watchdog`, one per hub) computes each bar's text and sets it in tmux variables\n  when its source changes; the status line only shows those variables, so a refresh starts no lym process.\n  The watchdog reads run state from the records the dobby and creel keep; the dobby keeps to driving runs.\n- Report the load before and after with the same number of runs.\n",
-      "status": "halted · Code-Bouncer",
+      "status": "running · Describe",
       "created": "2026-12-07T17:33:19Z",
       "revised": "2026-12-07T17:39:41Z",
       "released": "2026-12-07T17:33:21Z",
@@ -375,7 +344,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "npm-lock-dependency-kind",
         "typescript-red-first-docs",
         "quarry-typescript-alphabet",
         "test-dash-core-dumps",

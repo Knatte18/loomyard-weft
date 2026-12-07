@@ -1,10 +1,8 @@
 # The typescript-checkout red-first kind on a shared helper, row-neutral stencils, and the TypeScript docs
 
-`typescript-red-first-docs` · Task · feature, gate, loom, stencil, darn, docs · starting · Worktree-Create
+`typescript-red-first-docs` · Task · feature, gate, loom, stencil, darn, docs · running · Darn-Write
 
 Decision record: [Sketch](decision-typescript-red-first-docs.md)
-
-Depends on: [`npm-lock-dependency-kind`](design-npm-lock-dependency-kind.md)
 
 Filed from the Sketch `typescript-support`.
 
