@@ -118,3 +118,9 @@ Rationale: The record already defers these observations to its acceptance tests 
   `.js` endings onto `.ts` and `.tsx`, `index` files, dynamic imports, `require` and a `paths` alias through `extends`,
   and Whole for a changed runner config, a changed `package.json`, a `workspaces` root
   and a nested `tsconfig.json` below the tier dir that declares a `paths` alias; tier0 or tier1.
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-4d1f28 -->
+- Ruled by arbiter on 2026-12-07, on finding F5, at round 1 at Code-Bouncer of run typescript-scope-row: Keep the baseUrl resolution of an unmatched bare specifier in pathMapping.targets, with its doc.go sentence and summary bullet, because it matches the type check's resolution that D9 says the reader follows, and it only adds edges.
+<!-- /lym:ruling arbiter-r1-4d1f28 -->
