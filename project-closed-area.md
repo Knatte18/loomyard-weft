@@ -1,6 +1,6 @@
 # P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside
 
-Rendered 2026-12-07 08:39 UTC; every age below is as of then.
+Rendered 2026-12-07 08:40 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 10d · Owner `neve`
@@ -57,16 +57,16 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **A shell in the closed area reads the host bashrc and is denied**<br>• Area panes print bashrc permission denied; give area shells their own rc | [`area-shell-bashrc`](design-area-shell-bashrc.md) | darn · light |  | 2 |  | 8m<br>8m | reed, process |
+| T2 | **A shell in the closed area reads the host bashrc and is denied**<br>• Area panes print bashrc permission denied; give area shells their own rc | [`area-shell-bashrc`](design-area-shell-bashrc.md) | darn · light |  | 2 |  | 9m<br>9m | reed, process |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Claude in the closed area starts in print mode, so login fails**<br>• lym claude login inside the area: Claude reads stdin as no terminal | [`area-claude-login-print`](design-area-claude-login-print.md) | darn · solid | T2 |  |  | 6m<br>6m | claude, process, reed |
+| T9 | **Claude in the closed area starts in print mode, so login fails**<br>• lym claude login inside the area: Claude reads stdin as no terminal | [`area-claude-login-print`](design-area-claude-login-print.md) | darn · solid | T2 |  |  | 7m<br>7m | claude, process, reed |
 
 ## Research (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | **Trial the closed area on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | T9<br>T2 |  | 16h<br>6m | shed, creel, slack, farm |
+| R2 |  | **Trial the closed area on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | T9<br>T2 |  | 16h<br>7m | shed, creel, slack, farm |
