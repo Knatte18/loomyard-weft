@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T12:25:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T12:26:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## trial-profile-sonnet-driver
+
+- 12-07 12:26 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 12:12 run-start by ly:DOBBY: started the run's first pass
+- 12-07 11:29 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: body
+- 12-07 11:28 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: body, profile solid → light, title
+- 12-07 11:27 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: body, title
+- 12-07 11:27 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: released, status draft → none
+- 12-07 11:27 board-write by ly:orch: created T11 trial-profile-sonnet-driver (task)
 
 ## autonomy-draft-release-orch
 
@@ -27,15 +37,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 10:11 board-write by ly:orch: changed T8 overrun-chase-live-gate: profile none → light
 - 12-07 10:11 board-write by ly:orch: changed T8 overrun-chase-live-gate: handle B1 → T8, kind note → task, status none → draft
 - 12-07 10:11 board-write by ly:orch: created B1 overrun-chase-live-gate (note)
-
-## trial-profile-sonnet-driver
-
-- 12-07 12:12 run-start by ly:DOBBY: started the run's first pass
-- 12-07 11:29 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: body
-- 12-07 11:28 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: body, profile solid → light, title
-- 12-07 11:27 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: body, title
-- 12-07 11:27 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: released, status draft → none
-- 12-07 11:27 board-write by ly:orch: created T11 trial-profile-sonnet-driver (task)
 
 ## typescript-support
 
