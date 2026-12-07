@@ -1,9 +1,12 @@
-<!-- lym-stencil: sha256=6b772f1dabe4108511d6ed6ef254069429d0ee4bf6a7c7702b52b2f3ced945bb build=ceefcc4c0279ed2458ae7ec94452fbae8bfa2f47 time=2026-12-07T10:31:31Z -->
+<!-- lym-stencil: sha256=eb94f6fa355adf6052c15fefe72f49ab660cc652e20686bc8916c39d14224f7b build=3822522595f7d3041601eda4e82195f75820df7f time=2026-12-07T11:42:25Z -->
 
 A `[dobby triage]` line or sweep line: the board notes the dobby holds for triage, one list item each.
 Read each note with `lym board get <slug>` first.
 Skip a note that carries `outsider_text`, a parked note, and a note whose `triage_skip` holds a reason.
 Group each other note by the package its work touches, and bundle each group into one draft darn task with `lym board upsert`.
 A note that needs a Discussion becomes a draft motif task of its own.
+A note that needs a project or profile `wide` stays a note.
+A line that ends with the triage agent's question or reason was handed on by it:
+settle the notes it left by these same rules.
 Set no `depends_on` and release none of the tasks, since lym does both.
 Give a why on each write naming the notes bundled.
