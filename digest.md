@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T18:28:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T18:28:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T2 gate-budget-host-load
 
+- 12-07 18:28 board-write by ly:orch: changed T2 gate-budget-host-load: released, status draft → none, because Draft offer: no operator hold in body
 - 12-07 18:28 board-write by ly:orch: changed T2 gate-budget-host-load: depends_on, because Draft offer: no operator hold in body; wait on gate-label tasks
 - 12-07 18:28 board-write by ly:orch: changed T2 gate-budget-host-load: body, because Issue #420 part moved to farm-uv-go-tiers, which covers the same farm-skip handling
 - 12-07 18:27 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
