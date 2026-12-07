@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T19:07:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T19:16:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-uv-go-tiers
 
+- 12-07 19:16 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling on F12: accept the gap, as ruling arbiter-r1-1e9e5f already does; the documented gate.farm.toolchains route is the run's deliverable for the entry's first idea, and setting the hub-wide key is the follow-up board note farm-uv-go-tiers-followup-1e9e5f. F12 leaves no fixer work. BLOCKING F13 and F14 are closed by 8cf3297af and 930280fe7 (verified: run.go 999 lines, tierrun.go 1064 at its ratchet entry; report names the same host), and the live gate is not red.
 - 12-07 19:07 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-07 19:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-07 19:07 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: the documented route (a Go hub names python and typescript in gate.farm.toolchains) is the run's deliverable for the entry's first idea; setting this hub's hub-wide key is follow-up work outside the run. F2 leaves no fixer work. Round 1 still holds open BLOCKING F1 and gating F4/F5, which the fixer has already addressed in commits fa9ad0812..3da1dbad2, so round 2 re-reviews them.
@@ -602,8 +603,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 10:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-07 10:03 settle by ly:orch: goto Run-Shed
 - 12-07 10:02 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
-- 12-06 19:13 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-06 19:13 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
 ## loomcli-tier1-sp-followup-4f9a06
 
