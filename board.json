@@ -248,9 +248,9 @@
       "isolated": false,
       "brief": "How often lym asks tmux and reads panes, and whether a control-mode client would replace it",
       "body": "## Seen (orch, 2026-12-06)\n\n- lym drives tmux by single commands, such as `new-window`, `send-keys` and `capture-pane`, and reads panes by asking tmux; it never uses tmux control mode (`tmux -C`/`-CC`).\n- Control mode streams events as they happen: output in a pane, a pane closing, a window change.\n\n## Work\n\n- Count from the code which tmux calls lym makes on a timer, such as for idle and stall detection, and at what interval per strand.\n- Measure what they cost with one tmux-tier test written for the study: a hub server with 4 strands, polled as lym polls for 60 s,\n  against one control-mode client reading the same events for 60 s; 2 runs of each, 4 runs in all.\n- Find out from psmux's own documentation and source whether psmux supports control mode, and how far\n  (`internal/reedengine/doc.go` names psmux as the Windows multiplexer); no Windows run.\n- The report says whether a control-mode client per hub server would pay, and what a graphical front end drawing panes from its events would need.\n",
-      "status": "draft",
       "created": "2026-12-06T15:58:26Z",
       "revised": "2026-12-07T08:24:55Z",
+      "released": "2026-12-07T08:25:05Z",
       "profile": "research"
     },
     {
@@ -273,7 +273,8 @@
       "body": "## What was seen\n\n`dotnet test` of the C# fixture in `internal/gatecli`'s farm tests, run on a test farm, ended with:\n\n```\nFatal error.\nInternal CLR error. (0x80131506)\nAborted\n```\n\nThe gate reads exit 134 as a runner crash on the farm and reruns the tier on this machine, where it passes, so the farm test fails on the run's host.\n\n## How it was reached\n\n- `lym gate test --wait --no-carry --host local --tier \u003c1|2\u003e ./internal/gatecli -- -count=1 -v`, which runs the `//lym:only upkeep` .NET farm tests since it names no gate key.\n- `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks/TheFarmGetsWhatItLacksOnce...`: the second of its two farm runs, on a farm whose caches the first run filled, crashed in two of the five calls that reached it on the ts-gatecli-farm branch (once with that farm started under umask 077, once without); its first run passed each time.\n- ts-gatecli saw the same CLR crash in a tier2 .NET farm run.\n- No crash showed in four calls on main at e7e532502.\n\n## Open\n\nWhether the cause is the farm's handling of the kept .NET toolchain, two .NET farms of one test binary sharing the toolchain parent, or load on the host.",
       "status": "draft",
       "created": "2026-12-06T20:05:11Z",
-      "revised": "2026-12-07T08:25:01Z"
+      "revised": "2026-12-07T08:25:01Z",
+      "profile": "light"
     },
     {
       "id": 2471,
