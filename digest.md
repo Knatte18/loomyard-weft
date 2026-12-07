@@ -1,17 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T17:22:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T17:25:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 area-to-tenter
+
+- 12-07 17:25 board-write by ly:orch: changed E3 area-to-tenter: body, because Operator: tenter reuses lym Landlock code
+- 12-07 17:22 board-write by ly:orch: created E3 area-to-tenter (note), because Operator 2026-12-07: loomyard itself removes the area code tenter takes over
 
 ## R2 area-trial-lyt
 
 - 12-07 17:22 board-write by ly:orch: changed R2 area-trial-lyt: parked, because Operator said R2 waits long since tenter takes over
 - 12-07 10:32 board-write by ly:triage: changed R2 area-trial-lyt: triage_skip, because triage: R2 area-trial-lyt needs much manual input from the operator and orch, so the skip rule applies
 - 12-07 08:32 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
-
-## E3 area-to-tenter
-
-- 12-07 17:22 board-write by ly:orch: created E3 area-to-tenter (note), because Operator 2026-12-07: loomyard itself removes the area code tenter takes over
 
 ## T11 area-claude-state-home
 
