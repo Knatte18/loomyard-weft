@@ -39,28 +39,6 @@
       "record_body_sha256": "d56c4e47a63fea2bd522bf1b182233eb085f5177ce1406ff4494c57869eade89"
     },
     {
-      "id": 2346,
-      "handle": "P2",
-      "slug": "autonomy",
-      "title": "Full autonomy: lym and the orch settle stops without the operator",
-      "kind": "project",
-      "labels": [
-        "feature",
-        "dobby",
-        "orch",
-        "arbiter",
-        "shed",
-        "slack"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Aim (operator, 2026-12-05)\n\nGroup the work that makes full autonomy hold: the arbiter, tackler and piecer settling stops, landing reruns, knock-offs, triage at full and what reaches the operator on Slack.",
-      "created": "2026-12-05T13:22:33Z",
-      "revised": "2026-12-05T13:22:33Z"
-    },
-    {
       "id": 2420,
       "handle": "R1",
       "slug": "codex-web-hook-probe",
@@ -107,37 +85,6 @@
       "project": "closed-area",
       "parked": "Operator 2026-12-07: waits a long time; tenter takes over the area",
       "triage_skip": "triage agent 2026-12-07: the orch drives this trial on the sandbox hub lyt step by step with the operator, stopping at the first red step, and it waits on area-claude-login-print and area-shell-bashrc; it is no darn run"
-    },
-    {
-      "id": 2496,
-      "handle": "P4",
-      "slug": "typescript",
-      "title": "TypeScript support in lym through the language table",
-      "kind": "project",
-      "labels": [
-        "feature",
-        "gate",
-        "farm",
-        "cwd",
-        "parsers",
-        "webster",
-        "quarry",
-        "lenses",
-        "pattern",
-        "loom",
-        "stencil",
-        "darn",
-        "docs"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Groups the entries filed from the Sketch `typescript-support`: counter-kind-registry, glyph-alphabet-neutral, import-closure-node-dist, typescript-scope-row, npm-lock-dependency-kind, typescript-red-first-docs, quarry-typescript-alphabet.\n",
-      "created": "2026-12-07T12:09:42Z",
-      "revised": "2026-12-07T12:09:42Z",
-      "discussed": true,
-      "record_body_sha256": "ad400959069440fae695a7a61fe5a61958efeff16666f6e19dd66380c6ba553f"
     },
     {
       "id": 2522,
