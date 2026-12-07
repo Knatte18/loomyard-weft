@@ -2936,3 +2936,4 @@
 {"time":"2026-12-07T15:46:27.021722503Z","id":"7c7edb8243f354ec","machine":"neve","actor":"ly:orch","handle":"T9","slug":"area-claude-login-print","kind":"board-write","what":"changed T9 area-claude-login-print: body, parked, title","why":""}
 {"time":"2026-12-07T15:46:28.250130454Z","id":"e6c56e3a25d8840a","machine":"neve","actor":"ly:DOBBY","slug":"area-shell-bashrc","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-07T15:46:28.387168582Z","id":"57651841d178fe7c","machine":"neve","actor":"ly:orch","handle":"T9","slug":"area-claude-login-print","kind":"board-write","what":"changed T9 area-claude-login-print: depends_on","why":""}
+{"time":"2026-12-07T15:46:29.669995986Z","id":"7f4b244f7c0409eb","machine":"neve","actor":"ly:orch","handle":"E4","slug":"area-design-round","kind":"board-write","what":"removed E4 area-design-round","why":""}
