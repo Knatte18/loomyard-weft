@@ -1,0 +1,12 @@
+verdict: resume
+reason: |-
+  Cause decision, round 1, with one decision finding, F7 (the release drops D8's bundled-fixes project exception).
+  The run already holds a ruling on F7, parent-d9d2cd in the decision record's Rulings section: accept the drop for this run.
+  The structured board config key is filed as board note bundled-fixes-project-key in the autonomy project.
+  The ruling leaves no fixer work, so F7 needs no --in-scope, and I list no ruling of my own so the parent's isn't duplicated.
+  The round has no open BLOCKING finding and no refusal. The judge's verdict is CONTINUE over open MEDIUM design findings (F1-F5).
+  Round 1 is below the hard cap, and the fixer's round-1 fixes still need a re-review.
+  So the segment continues into round 2 rather than being accepted unconverged.
+verbs:
+  - |-
+    lym loom circling continue autonomy-executors --why "F7 is settled by the parent's recorded ruling parent-d9d2cd (accept the dropped bundled-fixes exception; the structured key is board note bundled-fixes-project-key), which leaves no fixer work. The judge's verdict is CONTINUE over open MEDIUM design findings F1-F5, round 1 is below the hard cap and no BLOCKING finding is open, so round 2 re-reviews the fixer's round-1 fixes."
