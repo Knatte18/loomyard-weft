@@ -1,0 +1,126 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index b6de263ba..74e0aca60 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -454,7 +454,9 @@ and leaves the rest of the report as it was.
+ - [test-time-remeasure-2026-12-06](speed/test-time-remeasure-2026-12-06/report.md) — test and wall time of every package's tier0, tier1 and tier2 tests with their test and builder counts, the gate's fixed cost by step, why folding gatecli's and loomcli's tests showed no gain, and the packages worth a rewrite.
+   Outcome: open; of the gate's fixed cost, an unchanged tree now reuses the stored `lym` build and a call that runs on this machine reads `git status` once, while the repeated `go vet` stays, as its own cache keeps a repeat cheap; `internal/fabriccli`'s tier1 scenarios were cut (`ts-fabriccli`); `internal/hubreconcile`'s walk decisions moved to tier0 and its tier1 walks were cut from 36 to 23 (`ts-hubreconcile`); `internal/beamcli`'s tier1 serial phase was cut by running its slowest serial tests in parallel and folding tests that each built a hub into subtests over shared rigs, but its tier1 total moved within the spread of a shared host and the full rewrite the study proposes is not built; `internal/boardengine`'s tier1 hubs were cut and shared; `internal/configsync`'s tier0 time was cut: the run-profile key move reads the registry once and parses a block's keys only when it holds an old one, and its hub base file decisions are tested as rows over bytes (`ts-configsync`); the rewrite of `internal/reedengine` and `internal/reedcli` acted on its rank 7 and 8 rows (`ts-reed`); the single scenarios of `internal/pairteardown` and `internal/boardcli` it left to a split were split; `internal/gatecli`'s farm decisions moved to `internal/farmcore` and are tested at tier0, and its farm integration tests share one live farm; its non-farm decisions moved to `internal/gatecore` and are tested at tier0, and its non-farm integration tests run as flows over shared hubs (`ts-gatecli-nonfarm`), but its tier1 and tier2 package times stayed within the spread of a shared host and above their 20 s and 30 s targets, as its farm tests take most of them; its farm integration tests were then cut, with a farm attempt's end decided in `internal/farmcore` (`ts-gatecli-farm`), taking its tier1 wall from 43.5 and 41.1 s to 37.2 and 34.6 s and its tier2 wall from 56.5 and 50.7 s to 36.7 and 38.5 s, the 36.7 s a call whose .NET farm run crashed the CLR and ran again on this machine, both still above their targets; no other ranked package has been acted on yet.
+ - [test-speed-remeasure-2026-12-07](speed/test-speed-remeasure-2026-12-07/report.md) — the test-speed changes' packages measured again with before and after runs back to back under the same load: the change per package and tier against the spread within each side, and what the packages that still miss their target spend their time on.
+-  Outcome: open; `internal/gatecli`'s shared farm flows run on two farms side by side, and its bound on heavy process trees serves tests in order and weighs a tree by whether it builds (`gatecli-speed-rest`); nothing has yet acted on `internal/loomcli`'s tier1.
++  Outcome: open; `internal/gatecli`'s shared farm flows run on two farms side by side, and its bound on heavy process trees serves tests in order and weighs a tree by whether it builds (`gatecli-speed-rest`); `internal/loomcli`'s tier1 waits were cut and its longest flows split (`83b144d63`, `loomcli-tier1-speed`), still above its target, as measured in [loomcli-tier1-remeasure-2026-12-07](speed/loomcli-tier1-remeasure-2026-12-07/report.md).
++- [loomcli-tier1-remeasure-2026-12-07](speed/loomcli-tier1-remeasure-2026-12-07/report.md) — `internal/loomcli`'s tier1 before and after its waits were cut and its longest flows split, interleaved under the load the machine had: package time, summed test time and the slowest tests.
++  Outcome: open; nothing has yet cut the fixture work of `internal/loomcli`'s tier1 flows.
+ 
+ ## survey — ideas from outside projects
+ 
+diff --git a/docs/research/speed/loomcli-tier1-remeasure-2026-12-07/calls.tsv b/docs/research/speed/loomcli-tier1-remeasure-2026-12-07/calls.tsv
+new file mode 100644
+index 000000000..59e1b806c
+--- /dev/null
++++ b/docs/research/speed/loomcli-tier1-remeasure-2026-12-07/calls.tsv
+@@ -0,0 +1,7 @@
++call	side	commit	load	test	wall	slot_wait	sum_top_level	slowest_top_level	slowest_seconds	exit	counts	end	finalize_sum	longest_queued_finalize	longest_queued_finalize_seconds	plain_steps_sum	plain_step_max	landing_step	done_write_step	batch_leaves_out_step	other_queued_step_max
++1	before	239b08d26	7.84	33.257	39.3	0.0	200.18	TestParentPush_PlainRunsOnThePrime	26.33	0	passed 2256 failed 0 skipped 4	11:14:36	94.89	TestFinalizeQueue_SingleRunFlow	16.42	20.85	7.77	7.77	7.36	4.89	4.21
++2	after	9ad177766	11.38	21.245	25.8	0.0	166.72	TestParentPush_PlainRunsOnThePrime	11.04	0	passed 2265 failed 0 skipped 4	11:15:06	79.76	TestFinalizeQueue_BisectsAFailedBatch	7.54	5.84	0.86	0.86	0.62	5.96	2.52
++3	before	239b08d26	10.44	27.180	28.8	0.0	157.22	TestParentPush_PlainRunsOnThePrime	22.84	0	passed 2256 failed 0 skipped 4	11:15:37	80.33	TestFinalizeQueue_LandsABatch	16.72	19.33	7.83	7.83	7.63	8.66	3.23
++4	after	9ad177766	11.48	26.468	28.8	0.0	191.42	TestParentPush_PlainRunsOnThePrime	12.87	0	passed 2265 failed 0 skipped 4	11:16:09	98.80	TestFinalizeQueue_BatchLeavesOutRuns	10.30	6.75	1.03	1.03	0.46	8.94	3.21
++5	before	239b08d26	14.86	32.968	34.8	0.0	170.40	TestParentPush_PlainRunsOnThePrime	22.88	0	passed 2256 failed 0 skipped 4	11:16:47	88.00	TestFinalizeQueue_LandsABatch	15.64	18.46	7.31	7.31	7.29	6.22	3.51
++6	after	9ad177766	11.64	16.831	18.2	4.0	133.36	TestParentPush_PlainRunsOnThePrime	8.95	0	passed 2265 failed 0 skipped 4	11:17:13	67.75	TestFinalizeQueue_BatchLeavesOutRuns	6.38	4.47	0.52	0.37	0.35	5.13	2.21
+diff --git a/docs/research/speed/loomcli-tier1-remeasure-2026-12-07/report.md b/docs/research/speed/loomcli-tier1-remeasure-2026-12-07/report.md
+new file mode 100644
+index 000000000..136c2837e
+--- /dev/null
++++ b/docs/research/speed/loomcli-tier1-remeasure-2026-12-07/report.md
+@@ -0,0 +1,78 @@
++# internal/loomcli tier1 measured again under load, 2026-12-07
++
++```yaml
++date: 2026-12-07
++commit: 9ad177766
++by: loomcli-tier1-sp-followup-4f9a06, darn writer on claude-opus-5-5
++status: open
++outcome: >-
++  open; nothing has yet cut the fixture work of `internal/loomcli`'s tier1 flows.
++```
++
++Whether `83b144d63`, which cut the waits and split the longest flows of `internal/loomcli`'s tier1 tests, brings the package under its 15 s target.
++Its own measurements ran at loads of 15 to 34, where the spread within each side was wider than the cut.
++This machine is never quiet, so these calls ran under the load it had, before and after interleaved so both sides met it.
++The data of every call is in [calls.tsv](calls.tsv).
++
++## Findings
++
++- The package still misses 15 s: its test time on the after side was 16.8 to 26.5 s, against 27.2 to 33.3 s before.
++  The after side is lower in every pair of calls, by 0.7 to 16.1 s,
++  but its own spread, 9.6 s, is as wide as the 9.6 s between the two sides' means.
++- No single test sets the package's time any more.
++  The slowest test on the after side, `TestParentPush_PlainRunsOnThePrime`, took 9.0 to 12.9 s, against 22.8 to 26.3 s before.
++  The longest queued-Finalize flow took 6.4 to 10.3 s.
++- The sum of the top-level tests' own times shows no cut: 133 to 191 s after, 157 to 200 s before.
++  That sum averages 176 s before and 164 s after, a 12 s gap inside either side's spread of 43 s and 58 s.
++  The package runs its tests 12 at a time on 12 cores at a load of about 12.
++  The package's time is so bound by the work its tests do in total, not by its longest serial flow.
++- Splitting more flows would not meet the target.
++  A split gives each half a hub of its own, which adds to the total work.
++  The next cut is less fixture work per flow: fewer pair and hub setups.
++  The queued-Finalize flows and the Finalize index-row flows hold about half of the summed time, 68 to 99 s per call on the after side.
++
++## Method
++
++Each call was `lym gate test --wait --no-carry --host local --tier 1 ./internal/loomcli -- -count=1 -v`.
++The before side is `239b08d26`, run from a separate checkout; the after side is `9ad177766`.
++Between `83b144d63` and `9ad177766` one commit, `0fe00c12c`, touches `internal/loomcli`:
++it changes the `fmt` and `lint-comments` verbs and adds one integration test file, which runs on the after side alone.
++The six calls ran back to back in the order before, after, before, after, before, after, from 11:14 to 11:17.
++Load is the 1-minute load average just before each call.
++Test is the time on go's `ok` line, and wall the time the call reported.
++The sum adds the time of each top-level test the `-v` output reports.
++
++The step and flow figures are in [calls.tsv](calls.tsv) too, in seconds:
++
++- `finalize_sum` adds the top-level `TestFinalizeQueue_*` and `TestFinalize_IndexRow*` tests.
++- `longest_queued_finalize` and `longest_queued_finalize_seconds` name and time the longest `TestFinalizeQueue_*` test.
++- `plain_steps_sum` and `plain_step_max` cover the steps of `TestParentPush_PlainRunsOnThePrime`.
++- `landing_step` is its `ALandingOnOriginWithItsDoneWriteFailedIsNotPushedBehindOrigin` step,
++  and `done_write_step` its `ADoneWriteThatFailsOtherThanForAMissingEntryReturnsTheError` step.
++- `batch_leaves_out_step` is the step named under Queued-Finalize flows,
++  and `other_queued_step_max` the longest of every other `TestFinalizeQueue_*` step.
++
++| Call | Side | Load | Test (s) | Wall (s) | Sum of top-level tests (s) | Slowest top-level test (s) |
++|---|---|---|---|---|---|---|
++| 1 | before | 7.8 | 33.3 | 39.3 | 200.2 | `TestParentPush_PlainRunsOnThePrime` 26.3 |
++| 2 | after | 11.4 | 21.2 | 25.8 | 166.7 | `TestParentPush_PlainRunsOnThePrime` 11.0 |
++| 3 | before | 10.4 | 27.2 | 28.8 | 157.2 | `TestParentPush_PlainRunsOnThePrime` 22.8 |
++| 4 | after | 11.5 | 26.5 | 28.8 | 191.4 | `TestParentPush_PlainRunsOnThePrime` 12.9 |
++| 5 | before | 14.9 | 33.0 | 34.8 | 170.4 | `TestParentPush_PlainRunsOnThePrime` 22.9 |
++| 6 | after | 11.6 | 16.8 | 18.2 | 133.4 | `TestParentPush_PlainRunsOnThePrime` 9.0 |
++
++## TestParentPush_PlainRunsOnThePrime
++
++The account in [test-speed-remeasure-2026-12-07](../test-speed-remeasure-2026-12-07/report.md) holds against `internal/loomcli/parentpush_integration_test.go`:
++the test runs 12 steps one after another over one hub, and on the before side two of them,
++`ALandingOnOriginWithItsDoneWriteFailedIsNotPushedBehindOrigin` and `ADoneWriteThatFailsOtherThanForAMissingEntryReturnsTheError`, took 7.3 to 7.8 s each.
++On the after side every step took 1.0 s or less, and its steps summed to 4 to 7 s;
++the rest of its 9 to 13 s is the fixture, which adds every run of the flow before the first step.
++It is the next cut, by fewer pair setups or by steps split over hubs of their own,
++once no other change to that file is in flight.
++
++## Queued-Finalize flows
++
++The longest step on the after side was `TestFinalizeQueue_BatchLeavesOutRuns/ABatchLeavesOutEveryMemberThatCannotLandAndLandsTheStandingOnesUpToItsSize`, at 5.1 to 8.9 s.
++It is one batch that meets every cause of leaving a member out, over 15 runs it adds itself, so it does not split without losing that.
++Every other queued-Finalize step took 3.3 s or less.
+diff --git a/docs/research/speed/test-speed-remeasure-2026-12-07/report.md b/docs/research/speed/test-speed-remeasure-2026-12-07/report.md
+index d425ceec9..da6f103b7 100644
+--- a/docs/research/speed/test-speed-remeasure-2026-12-07/report.md
++++ b/docs/research/speed/test-speed-remeasure-2026-12-07/report.md
+@@ -8,7 +8,8 @@ status: open
+ outcome: >-
+   open; `internal/gatecli`'s shared farm flows now run on two farms side by side,
+   and its bound on heavy process trees serves tests in order and weighs a tree by whether it builds
+-  (`gatecli-speed-rest`); nothing has yet acted on `internal/loomcli`'s tier1.
++  (`gatecli-speed-rest`); `internal/loomcli`'s tier1 waits were cut and its longest flows split
++  (`83b144d63`, `loomcli-tier1-speed`), still above its target, as measured in loomcli-tier1-remeasure-2026-12-07.
+ ```
+ 
+ What the test-speed changes that followed [test-time-remeasure-2026-12-06](../test-time-remeasure-2026-12-06/report.md) gained,
