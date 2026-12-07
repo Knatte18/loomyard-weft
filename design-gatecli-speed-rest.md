@@ -1,6 +1,6 @@
 # Cut internal/gatecli tier1 and tier2 test time to their targets
 
-`gatecli-speed-rest` · Task · enhancement, gate, farm, testkit · starting · Open-IDE
+`gatecli-speed-rest` · Task · enhancement, gate, farm, testkit · running · Drift-Baseline
 
 ## What was seen
 
