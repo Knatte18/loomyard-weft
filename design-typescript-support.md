@@ -2,6 +2,8 @@
 
 `typescript-support` · Note · feature, gate, farm, quarry
 
+Depends on: [`pyt-septim-farm-trial`](design-pyt-septim-farm-trial.md)
+
 ## Seen (operator, 2026-12-06)
 
 The operator wants to try TypeScript as a lym language later, once Python is done.

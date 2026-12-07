@@ -112,12 +112,14 @@
         "quarry"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "pyt-septim-farm-trial"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator, 2026-12-06)\n\nThe operator wants to try TypeScript as a lym language later, once Python is done.\nThe language table makes a language one row when its kinds already exist; each new kind (red-first, toolchain, dependency, plan) is code.\n\n## Idea\n\nList which of TypeScript's kinds lym already has and which are new (a Node toolchain, a lockfile dependency kind, a test runner and its counter, a quarry glyph alphabet), and size the work from that.\nThe uv-python toolchain, uv.lock wheels and `docs/python-hub.md` from `python-farm` are the model to start from.\n\n## Quarry\n\nQuarry built the TypeScript glyph alphabet in its `ts-alphabet` project (landed on quarry main 2ead2d3, 2026-12-07).\nQuarry tags it v0.6.0 after its real-checkout round trip passes; lym then bumps its quarry pin from v0.5.0.\n\n## Operator decision (2026-12-07)\n\nTypeScript waits until Python is fully supported and tested in lym: the Python fixes in the `python` project must land first,\nand the Python glyph chain must have been exercised end to end.\nThen this note becomes a motif task, since the work is expected to split into several tasks.\n",
       "created": "2026-12-06T11:40:58Z",
-      "revised": "2026-12-07T09:16:58Z",
+      "revised": "2026-12-07T09:38:55Z",
       "triage_skip": "triage agent 2026-12-06: the operator wants it later, once Python is done, and it depends on python-farm."
     },
     {
@@ -417,6 +419,28 @@
       "revised": "2026-12-07T09:24:44Z",
       "released": "2026-12-07T09:24:46Z",
       "profile": "solid"
+    },
+    {
+      "id": 2487,
+      "handle": "T3",
+      "slug": "pyt-septim-farm-trial",
+      "title": "Trial a Python hub gate run on the septim farm",
+      "kind": "task",
+      "labels": [
+        "research",
+        "farm",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "One darn run on pyt with its gate calls on the real septim farm",
+      "body": "## What was seen (2026-12-07)\n\nlym's tests cover Python on a local farm: the uv-python toolchain and JUnit reading against real pytest (`3faabea7f`).\nThe Python hub `pyt` has run darn and tapestry tasks with no lym fault, but every gate call ran locally:\nno Python gate run has reached the real gate farm on septim.\n\nOperator decision (2026-12-07): Python counts as fully supported only after a run on the farm.\nThis task waits in draft until the operator says the septim farm is on.\n\n## Work\n\n- The ly orch briefs pyt:orch over creel to file and release one darn task on its `tally` package,\n  whose gate calls go to the septim farm, not to the local host.\n- Exactly 1 run on pyt, with its gate calls at tiers 1 and 2 on the farm; no other runs.\n- pyt:orch posts every lym fault it meets, and a final report naming the farm host each gate call ran on,\n  the uv-python toolchain it provisioned, and the pytest counts the farm read back.\n- The ly orch files each fault as a task in the `python` project, and the report lands as a short note in `docs/research/`.\n",
+      "status": "draft",
+      "created": "2026-12-07T09:38:53Z",
+      "revised": "2026-12-07T09:38:53Z",
+      "profile": "research",
+      "project": "python"
     }
   ],
   "prime_owner": "neve",
