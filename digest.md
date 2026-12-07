@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:40:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:40:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## import-closure-node-dist
+
+- 12-07 15:40 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F1 accepts the gap, since the diff sends bin/npm and bin/npx resolved as D12 asks and no row names node-dist yet; making them run on the farm is filed as follow-up work for the npm-lock part, which first runs npm there. F3 accepts the omission: importimpact holds no row literal and the exempt list's stale check refuses an entry that matches nothing. The round's other findings (F2, F4-F7) are fixed, no BLOCKING finding is open and the gate is green.
+- 12-07 13:54 run-start by ly:DOBBY: started the run's first pass
 
 ## gate-wait-session-limit
 
@@ -69,10 +74,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 13:08 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-07 13:07 settle by ly:AUTONOMY: started an answerer for question #6607 from ly:counter-kind-registry:darn, because the answerer-start row gives lym the start at the run's level
 - 12-07 12:48 run-start by ly:DOBBY: started the run's first pass
-
-## import-closure-node-dist
-
-- 12-07 13:54 run-start by ly:DOBBY: started the run's first pass
 
 ## arbiter-held-stop-notice
 
