@@ -1,0 +1,366 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 881dab89d..594f88ec6 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -89,7 +89,7 @@ the module that constructs each of those owns it.
+ - `ResolveWorktree(root)` — the ungated variant.
+   It serves callers that hold a worktree root rather than an acting cwd; see `docs/shared-libs/lymcwd.md`.
+ - `ResolveWithin(cwd)` — accepts a cwd anywhere under the anchored directory or in the records sibling.
+-  It serves a read-only verb a session runs from wherever its harness moved the cwd.
++  It serves a verb that only reads, or rewrites only files its caller names, which a session runs from wherever its harness moved the cwd.
+ - `NamedWorktree(hubPath, name)` → `*Location` — the coordinates of another worktree of the hub, at that worktree's own anchor.
+ 
+ `Location` carries `RepoName`, `HubPath`, `WorktreeName` and `AnchorRel`, plus the derived accessors `WorktreePath()` and `AnchorPath()`.
+@@ -1550,6 +1550,9 @@ User-facing modules each get one `lym <module>` namespace:
+   the language row whose source extensions hold the file's extension picking the formatter.
+   It refuses the whole call and writes nothing.
+   A named path that is missing, outside the worktree, of an extension no language row holds, of a row with no formatter, or unparsable triggers the refusal.
++  The refusal names the worktree.
++  `fmt` and `lint-comments` run from the anchored directory, any directory below it, or anywhere in the records sibling,
++  and from each they act on the same worktree's code checkout.
+   A review segment's escalation to the run's parent halts the run `awaiting`, the planned hand-off state:
+   it behaves like `blocked` for resume.
+   It spends no bounce budget, triggers no friction reflection and raises no anomaly.
+diff --git a/docs/shared-libs/lymcwd.md b/docs/shared-libs/lymcwd.md
+index d67b39c6f..5c246cb97 100644
+--- a/docs/shared-libs/lymcwd.md
++++ b/docs/shared-libs/lymcwd.md
+@@ -89,7 +89,8 @@ It never applies to internal sibling-layout construction above a subpath anchor.
+ Builds the `Location` of the worktree whose anchored directory or records sibling holds `cwd`.
+ It accepts the anchored directory, any directory below it, and any directory in the worktree's records sibling;
+ a cwd in a records sibling resolves to the `Location` of the worktree the sibling belongs to.
+-It serves a read-only verb a session runs from wherever its harness moved the cwd, such as a directory in the records sibling.
++It serves a verb that only reads, or rewrites only files its caller names, which a session runs from wherever its harness moved the cwd,
++such as a directory in the records sibling.
+ A cwd elsewhere in the worktree is `ErrCwdOutsideAnchor`, naming the anchored directory.
+ 
+ ### `Location` struct
+diff --git a/internal/loomcli/arm.go b/internal/loomcli/arm.go
+index 4665031c1..7bdeb04d9 100644
+--- a/internal/loomcli/arm.go
++++ b/internal/loomcli/arm.go
+@@ -205,18 +205,36 @@ func refuseVerbOffRecipe(verb, recipe string) error {
+ // arm is the entry point of loom's own subtree:
+ // the `lym loom` pre-run reaches it for every verb it arms, so cwd is resolved once per invocation.
+ // It resolves cwd into a *lymcwd.Location and hands it, with the raw positional args, to armAt.
++// A verb that acts on the worktree's files also accepts a cwd below the anchor or in the records sibling.
++// It keeps cwd as the caller's directory, so a relative path it is given names a file from where the caller stands.
+ func (c *loomCLI) arm(cwd string, verb string, args []string) (shedverbs.Spec, error) {
+-	location, err := lymcwd.Resolve(cwd)
++	resolve := lymcwd.Resolve
++	if verbActsOnWorktreeFiles(verb) {
++		resolve = lymcwd.ResolveWithin
++	}
++	location, err := resolve(cwd)
+ 	if err != nil {
+-		// lymcwd.Resolve's error is already self-describing, since it is the "not a git repository" sentinel;
+-		// pass it through bare rather than doubling that same text on top of it.
++		// lymcwd's resolve errors are already self-describing, the "not a git repository" sentinel among them;
++		// pass them through bare rather than doubling that same text on top of them.
+ 		return shedverbs.Spec{}, err
+ 	}
+ 	// Recorded before armAt so a refusal from any later arming stage finds the location set.
+ 	c.location = location
+ 	c.loomPath = true
+ 
+-	return c.armAt(location, verb, args)
++	spec, err := c.armAt(location, verb, args)
++	if err == nil && verbActsOnWorktreeFiles(verb) {
++		c.cwd = cwd
++	}
++	return spec, err
++}
++
++// verbActsOnWorktreeFiles reports whether the named loom subcommand acts only on files of the worktree's code checkout.
++// Such a verb runs from the anchored directory, any directory below it, or anywhere in the worktree's records sibling.
++// From each it acts on the same checkout:
++// a session anchored at the records sibling reaches the code it edits without changing directory.
++func verbActsOnWorktreeFiles(name string) bool {
++	return name == "fmt" || name == "lint-comments"
+ }
+ 
+ // armAt resolves and records the addressed run-id.
+@@ -235,7 +253,8 @@ func (c *loomCLI) arm(cwd string, verb string, args []string) (shedverbs.Spec, e
+ // The seed-presence refusal runs before either wiring call has touched the filesystem,
+ // so a refused verb writes nothing to disk.
+ //
+-// The wiring takes location.AnchorPath() as its cwd, which equals the cwd the location was resolved from.
++// The wiring takes location.AnchorPath() as its cwd.
++// Under the strict cwd gate that equals the cwd the location was resolved from.
+ func (c *loomCLI) armAt(location *lymcwd.Location, verb string, args []string) (shedverbs.Spec, error) {
+ 	c.caller = agentname.CallerLabel(os.Getenv(agentname.StrandNameEnv))
+ 	if err := c.resolveRunID(location, verb, args); err != nil {
+diff --git a/internal/loomcli/armwithin_integration_test.go b/internal/loomcli/armwithin_integration_test.go
+new file mode 100644
+index 000000000..8d91b8805
+--- /dev/null
++++ b/internal/loomcli/armwithin_integration_test.go
+@@ -0,0 +1,108 @@
++// armwithin_integration_test.go arms the loom verbs that act on worktree files from the worktree's records sibling.
++
++package loomcli
++
++import (
++	"bytes"
++	"os"
++	"path/filepath"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/testkit/envelope"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestArm_WorktreeFileVerbsFromTheRecordsSibling arms fmt and lint-comments with the cwd at a worktree's records sibling.
++// Both act on the code checkout beside it.
++// fmt rewrites a checkout file named by its absolute path, and lint-comments names the checkout as its worktree.
++// Armed below the anchor, fmt reads a relative path from the caller's directory.
++// The steps share the repository and run in order, so the test is parallel as a whole and no step is.
++func TestArm_WorktreeFileVerbsFromTheRecordsSibling(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	hub := hubforge.CopyHub(t, pairHubShape)
++	root := hub.PairCodeWorktree(hubforge.TemplatePairSlug)
++	sibling := hub.PairRecordsSibling(hubforge.TemplatePairSlug)
++	write := func(path, content string) {
++		t.Helper()
++		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++			t.Fatalf("WriteFile(%s): %v", path, err)
++		}
++	}
++	write(filepath.Join(root, "clean.go"), formattedGo)
++	gitkit.Git(t, root, "add", "-A")
++	gitkit.Git(t, root, "commit", "-q", "-m", "clean")
++	misformatted := filepath.Join(root, "b.go")
++	write(misformatted, misformattedGo)
++
++	execute := func(t *testing.T, cwd, verb string, args ...string) (int, envelope.Envelope) {
++		t.Helper()
++		c := newLoomCLI()
++		if _, err := c.arm(cwd, verb, args); err != nil {
++			t.Fatalf("arm(%s, %q) = %v; want nil", cwd, verb, err)
++		}
++		cmd := c.fmtCmd()
++		if verb == "lint-comments" {
++			cmd = c.lintCommentsCmd()
++		}
++		var out bytes.Buffer
++		exitCode := clihelp.Execute(cmd, &out, args)
++		return exitCode, envelope.Decode(t, out.String())
++	}
++
++	t.Run("fmt rewrites a file of the checkout", func(t *testing.T) {
++		exitCode, env := execute(t, sibling, "fmt", misformatted)
++
++		if exitCode != 0 || !env.OK {
++			t.Fatalf("exit code = %d, ok = %v, error = %q; want 0, true", exitCode, env.OK, env.Error)
++		}
++		got, err := os.ReadFile(misformatted)
++		if err != nil {
++			t.Fatalf("ReadFile(%s): %v", misformatted, err)
++		}
++		if string(got) != formattedGo {
++			t.Errorf("b.go = %q; want %q", got, formattedGo)
++		}
++	})
++
++	t.Run("fmt reads a relative path from the caller's directory", func(t *testing.T) {
++		sub := filepath.Join(root, "sub")
++		if err := os.Mkdir(sub, 0o755); err != nil {
++			t.Fatalf("Mkdir(%s): %v", sub, err)
++		}
++		below := filepath.Join(sub, "a.go")
++		atAnchor := filepath.Join(root, "a.go")
++		write(below, misformattedGo)
++		write(atAnchor, misformattedGo)
++
++		exitCode, env := execute(t, sub, "fmt", "a.go")
++
++		if exitCode != 0 || !env.OK {
++			t.Fatalf("exit code = %d, ok = %v, error = %q; want 0, true", exitCode, env.OK, env.Error)
++		}
++		for path, want := range map[string]string{below: formattedGo, atAnchor: misformattedGo} {
++			got, err := os.ReadFile(path)
++			if err != nil {
++				t.Fatalf("ReadFile(%s): %v", path, err)
++			}
++			if string(got) != want {
++				t.Errorf("%s = %q; want %q", path, got, want)
++			}
++		}
++	})
++
++	t.Run("lint-comments lints the checkout", func(t *testing.T) {
++		exitCode, env := execute(t, sibling, "lint-comments")
++
++		if exitCode != 0 || !env.OK {
++			t.Fatalf("exit code = %d, ok = %v, error = %q; want 0, true", exitCode, env.OK, env.Error)
++		}
++		if got, _ := env.Raw["worktree"].(string); got != root {
++			t.Errorf("worktree = %q; want %q", got, root)
++		}
++	})
++}
+diff --git a/internal/loomcli/cli.go b/internal/loomcli/cli.go
+index c59ef3598..fe15c4f80 100644
+--- a/internal/loomcli/cli.go
++++ b/internal/loomcli/cli.go
+@@ -295,8 +295,12 @@ func (c *loomCLI) resolvePersistentPreRun(cmd *cobra.Command, args []string) err
+ 
+ 	cwd, err := lymcwd.CwdFrom(ctx)
+ 	if err == nil {
+-		// A cwd that does not resolve is left to the verb's own resolve, which refuses it.
+-		if location, resolveErr := lymcwd.Resolve(cwd); resolveErr == nil {
++		// A cwd the verb's resolver refuses is left to the verb's own resolve.
++		resolve := lymcwd.Resolve
++		if verbActsOnWorktreeFiles(cmd.Name()) {
++			resolve = lymcwd.ResolveWithin
++		}
++		if location, resolveErr := resolve(cwd); resolveErr == nil {
+ 			hubgeom.ReconcileBeforeLoad(location)
+ 		}
+ 	}
+@@ -311,8 +315,8 @@ func (c *loomCLI) resolvePersistentPreRun(cmd *cobra.Command, args []string) err
+ 
+ 	armed, err := c.arm(cwd, cmd.Name(), args)
+ 	if err != nil {
+-		// The error arm returns from lymcwd.Resolve already says it is not a git repository.
+-		// Report it as it is, so that text is not printed twice.
++		// The error arm returns from its cwd resolve is already self-describing.
++		// Report it as it is, so its text is not printed twice.
+ 		clihelp.Abort(ctx, c.reportArmFailure(out, cmd, args, err))
+ 		return nil
+ 	}
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index e5bbfdc06..7878448e9 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -186,7 +186,10 @@
+ // lym ships one for Go, the `go/format` form, and runs it in-process with no `gofmt` binary.
+ // A path that is missing, outside the worktree, unreadable or unparseable refuses the whole call.
+ // So does a path of an extension no row holds or of a row with no formatter.
+-// Such a call writes nothing.
++// Such a call writes nothing, and its refusal names the worktree.
++// `fmt` and `lint-comments` run from the anchored directory, any directory below it, or anywhere in the records sibling.
++// From each they act on the same worktree's code checkout;
++// a relative path `fmt` is given resolves against the directory the caller stands in.
+ // A file already formatted is left untouched and unreported.
+ //
+ // # Validate plan card checks
+diff --git a/internal/loomcli/fmtverb.go b/internal/loomcli/fmtverb.go
+index bc9c7f206..0f14c3dc4 100644
+--- a/internal/loomcli/fmtverb.go
++++ b/internal/loomcli/fmtverb.go
+@@ -128,12 +128,15 @@ func (c *loomCLI) fmtCmd() *cobra.Command {
+ formatting, in-process, with no formatter binary. The file's extension picks
+ its language row, and the row's formatter kind picks the formatter: lym ships
+ one for Go, its go/format form. It is the sanctioned way to fix the formatting
+-internal/testkit/gofmt_test.go fails. A relative path resolves against the
+-current directory. Every file is checked and formatted before any is written:
+-one path that does not exist, lies outside this worktree, is of a language lym
+-ships no formatter for or does not parse refuses the whole call and writes
+-nothing. The envelope's "changed" lists the files it rewrote; a file already
+-formatted is left untouched and unreported.
++internal/testkit/gofmt_test.go fails. It runs from the worktree's anchored
++directory, any directory below it, or anywhere in the worktree's records
++sibling, and from each it formats files of the same worktree. A relative path
++resolves against the current directory. Every file is checked and formatted
++before any is written: one path that does not exist, lies outside the
++worktree, is of a language lym ships no formatter for or does not parse
++refuses the whole call and writes nothing, and the refusal names the worktree.
++The envelope's "changed" lists the files it rewrote; a file already formatted
++is left untouched and unreported.
+ 
+ Example:
+   lym loom fmt internal/x/y.go
+@@ -152,7 +155,7 @@ Example:
+ 
+ 			rewrites, refused := planFormat(langtable.Shipped(), c.env.WorktreeRoot, c.cwd, args)
+ 			if len(refused) > 0 {
+-				clihelp.SetExit(cmd.Context(), output.ErrFields(out, `loom fmt: refused a named file; way forward: name only files inside this worktree, of a language lym ships a formatter for, that parse, then re-run "lym loom fmt"`, map[string]any{
++				clihelp.SetExit(cmd.Context(), output.ErrFields(out, fmt.Sprintf(`loom fmt: refused a named file; way forward: name only files inside the worktree %s, of a language lym ships a formatter for, that parse, then re-run "lym loom fmt"`, c.env.WorktreeRoot), map[string]any{
+ 					"refused": refused,
+ 				}))
+ 				return nil
+diff --git a/internal/loomcli/fmtverb_test.go b/internal/loomcli/fmtverb_test.go
+index 978c277a5..9fb52ac2a 100644
+--- a/internal/loomcli/fmtverb_test.go
++++ b/internal/loomcli/fmtverb_test.go
+@@ -256,7 +256,7 @@ func TestFmtCmd(t *testing.T) {
+ 			if exitCode != 1 || env.OK {
+ 				t.Fatalf("exit code = %d, ok = %v; want 1, false", exitCode, env.OK)
+ 			}
+-			wantEnd := `way forward: name only files inside this worktree, of a language lym ships a formatter for, that parse, then re-run "lym loom fmt"`
++			wantEnd := `way forward: name only files inside the worktree ` + dir + `, of a language lym ships a formatter for, that parse, then re-run "lym loom fmt"`
+ 			if !strings.HasSuffix(env.Error, wantEnd) {
+ 				t.Errorf("error = %q; want it to end %q", env.Error, wantEnd)
+ 			}
+diff --git a/internal/loomcli/lintcomments.go b/internal/loomcli/lintcomments.go
+index 8db609ef0..8912340ed 100644
+--- a/internal/loomcli/lintcomments.go
++++ b/internal/loomcli/lintcomments.go
+@@ -39,7 +39,10 @@ answer that read no file carries a "linted" field saying so. A finding is
+ a line of a // comment block that a new break leaves ending in the middle of
+ a sentence, or a new or changed line whose text reaches the comment
+ line-length limit; the envelope lists each as file:line: rule: text. It
+-takes no arguments.
++takes no arguments. It runs from the worktree's anchored directory, any
++directory below it, or anywhere in the worktree's records sibling, and lints
++the same worktree from each, which a clean answer and a findings answer name in
++their "worktree" field.
+ 
+ Example:
+   lym loom lint-comments
+@@ -64,6 +67,7 @@ Example:
+ 			if len(findings) > 0 {
+ 				clihelp.SetExit(cmd.Context(), output.ErrFields(out, "loom: comment lines wrap at a fixed column or run past the line-length limit", map[string]any{
+ 					"findings": renderCommentFindings(findings),
++					"worktree": c.env.WorktreeRoot,
+ 				}))
+ 				return nil
+ 			}
+diff --git a/internal/loomcli/lintcomments_integration_test.go b/internal/loomcli/lintcomments_integration_test.go
+index f5b87eeb9..889ae3970 100644
+--- a/internal/loomcli/lintcomments_integration_test.go
++++ b/internal/loomcli/lintcomments_integration_test.go
+@@ -71,6 +71,9 @@ func TestLintCommentsCmd_OverARepository(t *testing.T) {
+ 		if want := []any{"wrapped.go:3: wrapped break: // a comment that wraps in the"}; !slices.Equal(findings, want) {
+ 			t.Errorf("findings = %v; want %v", findings, want)
+ 		}
++		if got, _ := env.Raw["worktree"].(string); got != dir {
++			t.Errorf("worktree = %q; want %q", got, dir)
++		}
+ 	})
+ 	t.Run("an overview grown past the line fails with the bytes to cut", func(t *testing.T) {
+ 		exitCode, env := lint("lint-pattern")
+diff --git a/internal/lymcwd/lymcwd.go b/internal/lymcwd/lymcwd.go
+index 6941004fc..e6e66b597 100644
+--- a/internal/lymcwd/lymcwd.go
++++ b/internal/lymcwd/lymcwd.go
+@@ -157,7 +157,8 @@ func resolveCore(cwd string, applyGate bool) (*Location, error) {
+ }
+ 
+ // ResolveWithin builds the Location of the worktree whose anchored directory or records sibling holds cwd.
+-// It serves a read-only verb that a session runs from wherever its harness has moved the working directory.
++// It serves a verb that a session runs from wherever its harness has moved the working directory.
++// Such a verb only reads, or rewrites only files its caller names.
+ // An example is a directory in the records sibling, where the strict cwd gate of Resolve refuses.
+ // A cwd anywhere in a records sibling resolves to the Location of the worktree that sibling belongs to.
+ //
+diff --git a/pattern/PATTERN-cwd-resolution.md b/pattern/PATTERN-cwd-resolution.md
+index f92eb5cae..1e449c7ad 100644
+--- a/pattern/PATTERN-cwd-resolution.md
++++ b/pattern/PATTERN-cwd-resolution.md
+@@ -5,7 +5,8 @@
+ - `root` is the worktree or repo root and `cwd` is the current working directory; the two are never conflated.
+ - `Resolve` requires cwd to be a git worktree root and to equal `Join(worktreeRoot, AnchorRel)`.
+ - `ResolveWithin` accepts cwd at or below `Join(worktreeRoot, AnchorRel)` or anywhere in the records sibling.
+-  Only a read-only verb a session runs from wherever its harness moved the cwd calls it.
++  Only a verb a session runs from wherever its harness moved the cwd calls it,
++  and only one that reads, or rewrites only files its caller names inside the worktree, as `lym loom fmt` does.
+ - It exposes only `RepoName`, `HubPath`, `WorktreeName`, `AnchorRel`, `WorktreePath()` and `AnchorPath()`.
+ - Every cwd or worktree-root query goes through `lymcwd.Getwd()` or `Resolve()`;
+   raw `os.Getwd` and `git rev-parse --show-toplevel` are banned elsewhere.
