@@ -495,10 +495,10 @@
     },
     {
       "id": 2516,
-      "handle": "E2",
+      "handle": "T11",
       "slug": "area-claude-state-home",
       "title": "An area Claude session gets its own state home without moving lym state",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "reed"
@@ -510,15 +510,16 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen (2026-12-07)\n\nThe configured area grant list (task `area-shell-bashrc`) was to ship a default giving an area's Claude Code session\na state home under the hub's area directory, since Claude cannot create `~/.local/state/claude` inside the area.\nClaude finds that directory through `XDG_STATE_HOME`, and lym inside the area resolves its own per-user state\n(hub registry, claude-accounts) from the same variable.\nSetting it on a Claude session would move lym's state for every lym call Claude's tools run, so the default was left out.\n\n## Idea\n\nGive an area's Claude session its own state home without moving lym's:\neither lym inside an area resolves its state dir without `XDG_STATE_HOME`,\nor the grant uses a Claude-specific setting, then ship it as an entry of the area grant list.\n",
+      "status": "draft",
       "created": "2026-12-07T15:51:37Z",
       "revised": "2026-12-07T15:51:38Z"
     },
     {
       "id": 2517,
-      "handle": "E4",
+      "handle": "T12",
       "slug": "farm-pair-venv-warning",
       "title": "Farm pair warns when a Python hub prime has no venv to read the toolchain from",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "gate",
@@ -529,6 +530,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen (2026-12-07)\n\nPairing the Python hub `pyt` with the septim farm, `lym gate farm pair` succeeded while the hub's prime had no `.venv`.\nWithout it the listener reads no Python toolchain, so every tier run would have stayed on the local host with no word why.\npyt:orch found it only by reading `python-hub.md` and built the venv with `gate.build`'s own command.\n\n## Idea\n\n`lym gate farm pair`, and a gate call that keeps a tier local for the same reason,\nnames the missing toolchain source for a farm language and the command that makes it.\n",
+      "status": "draft",
       "created": "2026-12-07T15:55:31Z",
       "revised": "2026-12-07T15:55:31Z",
       "project": "python"
