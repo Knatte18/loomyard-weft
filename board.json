@@ -647,116 +647,25 @@
     },
     {
       "id": 2505,
-      "handle": "E4",
-      "slug": "dead-stopclass-rownames-name",
-      "title": "Dead code: stopclass rowNames.name has no caller from a main",
-      "kind": "note",
+      "handle": "T4",
+      "slug": "dead-code-after-answerer",
+      "title": "Remove the six functions no main reaches since autonomy-answerer",
+      "kind": "task",
       "labels": [
         "enhancement",
-        "orch"
+        "orch",
+        "drift",
+        "loom"
       ],
       "issues": [],
       "depends_on": [],
       "isolated": false,
-      "brief": "",
-      "body": "Test: TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain (cmd/lym/testonlycode_linux_test.go), upkeep gate 2026-12-07, reports `internal/stopclass.rowNames.name` (internal/stopclass/actions.go) reached by no main package. Its last caller likely went with the orch role files and stopclass.RenderActionsAt that commit 382252259 (autonomy-answerer) removed. Remove the function, or give it its first production caller.",
+      "brief": "Fix the reachability guard: dead stopclass, drift and loom key names",
+      "body": "## What was seen (2026-12-07)\n\nThe board tidy's upkeep gate after the `autonomy-answerer` landing (382252259) failed one guard test in tier1:\n`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (cmd/lym).\nThat landing removed `stopclass.RenderActionsAt` and the orch autonomy role files,\nwhich left six production functions that no main reaches:\n\n- `stopclass.rowNames.name`, `rowNames.text` and `rowNames.cell` (internal/stopclass/actions.go)\n- `driftengine.JudgeAskParentKeyName` (internal/driftengine/config.go)\n- `loomengine.DiscussionInteractiveKeyName` and `loomengine.RaddleAutoApproveKeyName` (internal/loomengine/keys.go)\n\n## Work\n\n- For each, remove it when nothing but tests uses it, together with the tests that only cover it;\n  where a main should reach it, wire it back instead.\n- The guard test above passes.\n",
+      "status": "draft",
       "created": "2026-12-07T12:17:41Z",
-      "revised": "2026-12-07T12:17:41Z",
-      "project": "autonomy"
-    },
-    {
-      "id": 2506,
-      "handle": "E5",
-      "slug": "dead-stopclass-rownames-text",
-      "title": "Dead code: stopclass rowNames.text has no caller from a main",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "orch"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Test: TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain (cmd/lym/testonlycode_linux_test.go), upkeep gate 2026-12-07, reports `internal/stopclass.rowNames.text` (internal/stopclass/actions.go) reached by no main package. Its last caller likely went with the orch role files and stopclass.RenderActionsAt that commit 382252259 (autonomy-answerer) removed. Remove the function, or give it its first production caller.",
-      "created": "2026-12-07T12:17:43Z",
-      "revised": "2026-12-07T12:17:43Z",
-      "project": "autonomy"
-    },
-    {
-      "id": 2507,
-      "handle": "E6",
-      "slug": "dead-stopclass-rownames-cell",
-      "title": "Dead code: stopclass rowNames.cell has no caller from a main",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "orch"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Test: TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain (cmd/lym/testonlycode_linux_test.go), upkeep gate 2026-12-07, reports `internal/stopclass.rowNames.cell` (internal/stopclass/actions.go) reached by no main package. Its last caller likely went with the orch role files and stopclass.RenderActionsAt that commit 382252259 (autonomy-answerer) removed. Remove the function, or give it its first production caller.",
-      "created": "2026-12-07T12:17:45Z",
-      "revised": "2026-12-07T12:17:45Z",
-      "project": "autonomy"
-    },
-    {
-      "id": 2508,
-      "handle": "E7",
-      "slug": "dead-drift-judge-ask-keyname",
-      "title": "Dead code: driftengine.JudgeAskParentKeyName has no caller from a main",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "drift"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Test: TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain (cmd/lym/testonlycode_linux_test.go), upkeep gate 2026-12-07, reports `internal/driftengine.JudgeAskParentKeyName` (internal/driftengine/config.go) reached by no main package. Its last caller likely went with the orch role files and stopclass.RenderActionsAt that commit 382252259 (autonomy-answerer) removed. Remove the function, or give it its first production caller.",
-      "created": "2026-12-07T12:17:54Z",
-      "revised": "2026-12-07T12:17:54Z",
-      "project": "autonomy"
-    },
-    {
-      "id": 2509,
-      "handle": "E8",
-      "slug": "dead-loom-discussion-keyname",
-      "title": "Dead code: loomengine.DiscussionInteractiveKeyName has no caller from a main",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "loom"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Test: TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain (cmd/lym/testonlycode_linux_test.go), upkeep gate 2026-12-07, reports `internal/loomengine.DiscussionInteractiveKeyName` (internal/loomengine/keys.go) reached by no main package. Its last caller likely went with the orch role files and stopclass.RenderActionsAt that commit 382252259 (autonomy-answerer) removed. Remove the function, or give it its first production caller.",
-      "created": "2026-12-07T12:17:56Z",
-      "revised": "2026-12-07T12:17:56Z",
-      "project": "autonomy"
-    },
-    {
-      "id": 2510,
-      "handle": "E9",
-      "slug": "dead-loom-raddle-approve-keyname",
-      "title": "Dead code: loomengine.RaddleAutoApproveKeyName has no caller from a main",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "loom"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Test: TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain (cmd/lym/testonlycode_linux_test.go), upkeep gate 2026-12-07, reports `internal/loomengine.RaddleAutoApproveKeyName` (internal/loomengine/keys.go) reached by no main package. Its last caller likely went with the orch role files and stopclass.RenderActionsAt that commit 382252259 (autonomy-answerer) removed. Remove the function, or give it its first production caller.",
-      "created": "2026-12-07T12:17:57Z",
-      "revised": "2026-12-07T12:17:57Z",
+      "revised": "2026-12-07T12:18:33Z",
+      "profile": "speed",
       "project": "autonomy"
     }
   ],

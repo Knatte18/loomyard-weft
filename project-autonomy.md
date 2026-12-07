@@ -18,14 +18,14 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **The autonomy module offers draft releases to the orch instead of releasing them** | [`autonomy-draft-release-orch`](design-autonomy-draft-release-orch.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 55m<br>55m | dobby, orch, stencil |
 
-## Enhancements (7)
+## Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T4 | `draft` **Remove the six functions no main reaches since autonomy-answerer**<br>• Fix the reachability guard: dead stopclass, drift and loom key names | [`dead-code-after-answerer`](design-dead-code-after-answerer.md) | darn · speed |  |  |  | 0m<br>0m | orch, drift, loom |
+
+## Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E3 |  | **lym reads a nudge reply itself instead of a piecer reading the creel journal** | [`nudge-reply-read-by-lym`](design-nudge-reply-read-by-lym.md) |  | 52m<br>52m | dobby, creel |
-| E4 |  | **Dead code: stopclass rowNames.name has no caller from a main** | [`dead-stopclass-rownames-name`](design-dead-stopclass-rownames-name.md) |  | 0m<br>0m | orch |
-| E5 |  | **Dead code: stopclass rowNames.text has no caller from a main** | [`dead-stopclass-rownames-text`](design-dead-stopclass-rownames-text.md) |  | 0m<br>0m | orch |
-| E6 |  | **Dead code: stopclass rowNames.cell has no caller from a main** | [`dead-stopclass-rownames-cell`](design-dead-stopclass-rownames-cell.md) |  | 0m<br>0m | orch |
-| E7 |  | **Dead code: driftengine.JudgeAskParentKeyName has no caller from a main** | [`dead-drift-judge-ask-keyname`](design-dead-drift-judge-ask-keyname.md) |  | 0m<br>0m | drift |
-| E8 |  | **Dead code: loomengine.DiscussionInteractiveKeyName has no caller from a main** | [`dead-loom-discussion-keyname`](design-dead-loom-discussion-keyname.md) |  | 0m<br>0m | loom |
-| E9 |  | **Dead code: loomengine.RaddleAutoApproveKeyName has no caller from a main** | [`dead-loom-raddle-approve-keyname`](design-dead-loom-raddle-approve-keyname.md) |  | 0m<br>0m | loom |
