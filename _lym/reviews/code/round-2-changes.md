@@ -1,0 +1,12 @@
+contracts/stencils/beam/beam-fragment-board-tidy-upkeep.md
+docs/gate-farm.md
+internal/gatecli/counterkinds.go
+internal/gatecli/counters_test.go
+internal/gatecli/failurereport.go
+internal/gatecli/farmdoc.go
+internal/gatecli/farmroute.go
+internal/gatecli/farmroute_integration_linux_test.go
+internal/gatecli/farmroute_test.go
+internal/gatecli/run.go
+internal/gatecli/tierrun.go
+internal/gatecore/green.go
