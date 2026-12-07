@@ -31,3 +31,10 @@ If it is the host's, the test should tell a crashed toolchain apart from a wrong
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-6eba2d -->
+- Ruled by arbiter on 2026-12-07, on finding F2, at round 1 at Code-Bouncer of run redfirst-dotnet-clr-crash: Revert the shared build's crash rerun: put runBuild in internal/gatecli/build.go back to main's single run (its doc, the runBuildOnce and buildAttempt split, the Rerun mark on the build record and the exit-code reading added for it), and drop the rerun's lines in internal/gatecli/doc.go, cli.go (the rerunDelay and defaultRerunDelay comments), run.go (the buildDone comment), internal/gateslot/config.go, runlog.go, template.yaml, tiers.go, docs/dotnet-hub.md, docs/overview.md and pattern/PATTERN-gate-slot.md, and the crash-once build step and its stand-in hook in internal/gatecli/test_integration_test.go. Keep crashSignalOf (used by noTestRanReason and tierrun.go's runnerCrash), the red-first crash wording, its row in redfirstdotnet_test.go, the crash check in TestGateRedFirst_Dotnet and the file-length ratchet entry if tierrun.go stays a line shorter, and rewrite _lym/landing/summary.md to describe only what remains.
+  Follow-up work outside the run, filed as the board note redfirst-dotnet-followup-6eba2d (Rerun a crashed shared build in lym gate test).
+<!-- /lym:ruling arbiter-r1-6eba2d -->
