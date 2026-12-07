@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T18:59:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T19:00:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## reed-status-bar-cost
+
+- 12-07 19:00 settle by arbiter: circling continue: Code-Bouncer round 1
+- 12-07 18:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 18:20 run-start by ly:DOBBY: started the run's first pass
+- 12-07 17:39 board-write by ly:orch: changed T5 reed-status-bar-cost: body, because Operator decision: reed watchdog pushes the bars
+- 12-07 17:33 board-write by ly:orch: changed T5 reed-status-bar-cost: released, status draft → none, because Operator go-ahead: Ja, slipp det
+- 12-07 17:33 board-write by ly:orch: created T5 reed-status-bar-cost (task), because Operator approved: status bars load Neve and lag typing in reed
 
 ## autonomy-mail-noise
 
@@ -17,14 +26,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 16:10 board-write by ly:orch: changed T13 autonomy-mail-noise: released, status draft → none
 - 12-07 16:10 board-write by ly:orch: changed T13 autonomy-mail-noise: depends_on
 - 12-07 16:10 board-write by ly:orch: created T13 autonomy-mail-noise (task)
-
-## reed-status-bar-cost
-
-- 12-07 18:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 18:20 run-start by ly:DOBBY: started the run's first pass
-- 12-07 17:39 board-write by ly:orch: changed T5 reed-status-bar-cost: body, because Operator decision: reed watchdog pushes the bars
-- 12-07 17:33 board-write by ly:orch: changed T5 reed-status-bar-cost: released, status draft → none, because Operator go-ahead: Ja, slipp det
-- 12-07 17:33 board-write by ly:orch: created T5 reed-status-bar-cost (task), because Operator approved: status bars load Neve and lag typing in reed
 
 ## npm-lock-dependency-kind
 
@@ -755,10 +756,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 19:17 board-write by operator: removed T8 area-claude-first-boot
 - 12-06 19:02 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
-## arbiter-rulings-off-board
-
-- 12-06 18:59 landing by ly:DOBBY: arbiter-rulings-off-board: landed as a35c0681caa8
-
 ## Events with no entry
 
 - 12-07 18:48 settle by ly:AUTONOMY: dropped ly:orch's reply #6745, because its forward has no entry in the relay record
@@ -842,5 +839,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 19:05 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-06 19:04 settle by ly:AUTONOMY: dropped ly:ts-gatecli-nonfarm:darn's reply #6371, because its forward has no entry in the relay record
 - 12-06 19:03 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-06 18:59 board-write by operator: changed T5 autonomy-executors: depends_on; removed T1 arbiter-rulings-off-board
 
