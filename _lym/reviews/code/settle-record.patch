@@ -1,0 +1,2355 @@
+diff --git a/contracts/recipes/darn-recipe.yaml b/contracts/recipes/darn-recipe.yaml
+index 8b1481c76..9fd522b4f 100644
+--- a/contracts/recipes/darn-recipe.yaml
++++ b/contracts/recipes/darn-recipe.yaml
+@@ -134,7 +134,8 @@ producers:
+         # and so does a bug the parent recorded, with lym loom decision add, under a title opening
+         # "No test seam", and an entry that fixes no bug, such as one that only adds tests pinning
+         # existing behaviour, recorded the same way under a title opening "No bug fixed".
+-        # A hub whose scoper is neither go nor dotnet passes it, since the check cannot judge the tests there.
++        # The check judges the tests by the red-first kind of the hub's language row, and a hub whose
++        # row names the kind none passes it, since the check cannot judge the tests there.
+         # A diff that adds no test holds the run without spending an attempt until a new commit or that
+         # record lands. It has no fixer: only the writer can make a test show the bug.
+         - name: red-first
+diff --git a/contracts/stencils/darn/darn-template-write.md b/contracts/stencils/darn/darn-template-write.md
+index 50e8d9360..ce8de1f7b 100644
+--- a/contracts/stencils/darn/darn-template-write.md
++++ b/contracts/stencils/darn/darn-template-write.md
+@@ -121,9 +121,9 @@ When the task's board entry is labelled `bug`, the fix's test must fail before t
+ Write a test that reaches the bug through code the merge base already has, so it fails on the merge base and passes with the fix.
+ Once you end your turn, the row's red-first gate runs the tests your diff adds or changes once on the merge base's code.
+ It fails when every one of them passes there.
+-On a C# hub the gate runs the changed test methods by name in a checkout of the merge base.
+-A test that does not build there counts as failing, as one that reads a member only your change adds.
+-On a hub whose scoper is neither go nor dotnet the check cannot judge the tests, and the gate passes.
++The check judges the tests by the red-first kind of the hub's language row, which decides how they run on the merge base.
++A test that does not build or load there counts as failing where the kind sees it, as one that reads a member only your change adds.
++On a hub whose row names the red-first kind `none` the check cannot judge the tests, and the gate passes.
+ When the diff adds or changes no test, it holds your handoff without spending an attempt until a new commit or your parent's record lands.
+ When the bug has no seam a test can reach, send your parent `lym creel post --parent --expect-reply "<text>"` naming why,
+ and ask it to record that with `lym loom decision add` under a title opening `No test seam`; then end your turn to wait.
+diff --git a/contracts/stencils/loom/loom-block-plan-overview.md b/contracts/stencils/loom/loom-block-plan-overview.md
+index a4b037340..1192be74d 100644
+--- a/contracts/stencils/loom/loom-block-plan-overview.md
++++ b/contracts/stencils/loom/loom-block-plan-overview.md
+@@ -12,7 +12,7 @@ Scalar-only frontmatter:
+ format: 5
+ approved: false
+ root: <optional worktree-relative dir>
+-language: go
++language: <the hub's plan language>
+ ```
+ 
+ `root:` is optional shorthand for a plan whose cards repeat one directory prefix: when set, every card path resolves as `<root>/<path>` — unless the path starts with `//`, which is always worktree-root-relative (root set or not).
+@@ -20,9 +20,9 @@ Omit `root:` when there is no shared prefix.
+ Card paths are always worktree-relative and clean: never absolute, never containing `..`.
+ 
+ `language:` names a language row, by the row's name or by its glyph alphabet's name.
+-It is `"go"` (the default — you may omit the key), `"csharp"`, the `dotnet` row's glyph alphabet, or `"none"`.
+-Set `"csharp"` when the code the cards change is C#, read from the files' extension; `{{.specs_dir}}/loom/loom-plan-csharp-spec.md` holds the C# rules.
+-Otherwise leave it at `"go"` unless the task is explicitly non-Go.
++Write the hub's own: the `language` line of the hub's tiers and gate lists, rendered with the card format, names it.
++It defaults to `"go"`, so a Go hub may omit the key; when those lists hold no `language` line, leave the key out unless the task is explicitly in another language.
++When `{{.specs_dir}}/loom/` holds a `loom-plan-<language>-spec.md` named for that language, its rules apply to the plan too.
+ 
+ **A symbol target is always spelled as a glyph, never as a bare `pkg.Symbol` string.** A glyph is `<unit>#<member>` — the package or file's own repository-relative path, a `#`, then the symbol's own name (e.g. `internal/boardcli#newListCmd`, or `internal/boardcli#` to name the whole package). A bare package-qualified symbol is a hard finding (`bare-symbol-target`) because it is the one spelling that cannot have come verbatim from a quarry answer — not because the form is uglier. A file path (`list.go`, `internal/boardcli/list.go`) stays a plain path — the parser canonicalizes it into its own file self glyph automatically; you never hand-write the `#`-suffixed form for a plain file.
+ 
+diff --git a/contracts/stencils/loom/loom-template-plan.md b/contracts/stencils/loom/loom-template-plan.md
+index 55c70d6b8..d1debb707 100644
+--- a/contracts/stencils/loom/loom-template-plan.md
++++ b/contracts/stencils/loom/loom-template-plan.md
+@@ -6,7 +6,7 @@
+      The stencil includes the four plan-format blocks loom-block-plan-glyphs, loom-block-plan-format,
+      loom-block-plan-overview and loom-block-plan-cards with the bare {{template "<name>"}}.
+      specs_dir and gate_tiers reach them through the same value map.
+-     gate_tiers is a required marker filled by loomengine.PlanTable from the hub's gate.yaml; a hub declaring no tier renders it as none.
++     gate_tiers is a required marker filled by loomengine.PlanTable from the hub's gate.yaml; a hub declaring no tier and no language renders it as none.
+      Every marker is a top-level {{.X}} substitution, and the file has no {{if}}/{{range}} conditionals.
+      A required marker inside a conditional branch would render silently blank when present-but-empty (see internal/stencil/stencil.go).
+      stencil.FillOptional requires every required marker non-empty.
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index ec6968ada..066339914 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -220,6 +220,15 @@ the Go distribution of the hub's `go env GOVERSION`, or under `gate.scoper` dotn
+ Under `gate.scoper` python, the language table's `python` row, it is the uv-managed CPython the anchor worktree's `.venv` was made from.
+ It travels with the hub machine's `uv`.
+ Its version is the interpreter's with uv's appended, such as `3.12.7+uv0.13.9`.
++Under `gate.scoper` typescript it is the official Node.js Linux distribution, the `node-dist` toolchain kind.
++The listener reads the `node` program on the `PATH` of the hub's gate calls, followed through its links,
++and takes the distribution two levels above it.
++It accepts a root laid out as nodejs.org's tarball, with `bin/node`, npm's package under `lib/node_modules/npm` and `LICENSE`.
++A system node under `/usr` or `/usr/local`, a version manager's shim and any other layout keep the tier on the hub's machine,
++and the line names the way forward: put an official tarball's `bin` directory, or the node nvm or fnm installs from one, on that `PATH`.
++The version is what `node --version` prints, such as `v20.11.1`.
++The farm is sent `node` and npm's package alone, with `npm` and `npx` written as scripts that run npm's own files with that `node`.
++Bound: the layout does not prove the node self-contained, so a build laid out alike that links libraries the farm lacks fails on the farm.
+ The listener reads the toolchain once, as it starts, in the hub's anchor worktree.
+ It drains once the anchor's toolchain resolves to another version, so the next gate call provisions the new one.
+ A worktree whose toolchain the listener neither provisions nor finds on the farm runs its tiers on the hub's machine.
+@@ -249,7 +258,28 @@ A TypeScript tier stays on the hub's machine, naming why, for a worktree with no
+ So does a lock entry from git, a file or any other source than an `https` registry URL, and one with no SHA-512 integrity.
+ So does a registry that refuses a tarball's fetch as unauthorized or forbidden, since the gate call fetches with no credentials;
+ the line names the lock entry and the registry's host.
++The farm's `npm ci` reads no registry, since the run's npm cache holds the tarballs and `npm_config_offline` is true.
++[typescript-hub.md](typescript-hub.md) describes a TypeScript hub's farm in full.
+ [python-hub.md](python-hub.md) describes a Python hub's farm in full.
++Each dependency kind keeps its files in a directory of its own, on both ends:
++the hub's fetch root, `.lym/farm/fetched/<kind>`, holds what a gate call fetched for the kinds that fetch,
++and the farm's RAM root holds the shared cache the run reads.
++The Go module cache is `gomodcache` and the NuGet global packages folder is `nugetpackages` in the RAM root.
++The `uv-lock` and `npm-lock` kinds keep `deps/<kind>` there.
++`deps/uv-lock` is the flat wheel directory, and `deps/npm-lock` is an npm cache holding its content directory alone.
++A kind that needs more than a shared directory readies each run before its first command, in the run's own directories.
++The farm calls that run preparation for the run's language and for each language `gate.farm.toolchains` adds.
++It returns the entries the kind sets over every build and command of the run, beside the row's `run_settings`.
++Only `npm-lock` prepares a run: it makes the run's own npm cache in the run's temp directory,
++links that cache's content directory to the shared one, and sets `npm_config_cache` at it.
++So npm's index, temporary and `npx` files stay in the run, and the shared tarballs are only read.
++The farm runs no install step of its own for any language.
++For a TypeScript hub the install is the hub's `gate.build`:
++a tier with `gate.tiers.<tier>.shared_build` set to true runs it in the farm run's tree, and `npm ci --ignore-scripts` there
++installs from the run's npm cache.
++A package that needs an install script does not work there, as it does not locally.
++A tier without `shared_build` gets no `node_modules` on the farm and fails there.
++The worktree on the hub's machine gets no `node_modules` from such a run.
+ The farm never fetches from a feed, so a private feed needs no credentials on the farm.
+ A package the farm needs and the hub's folder lacks fails the gate call with a refusal that names it,
+ until `dotnet restore` fetches it there.
+diff --git a/docs/languages.md b/docs/languages.md
+index ca2fc4614..39c9bd10d 100644
+--- a/docs/languages.md
++++ b/docs/languages.md
+@@ -36,7 +36,7 @@ The `gate` group:
+ - `red_first` is the red-first kind: the code that runs a diff's changed tests on the diff's base.
+ - `red_first_shared_build` records that the language's tests run from built output,
+   so a red-first check needs the hub's shared build first.
+-  The red-first check does not read it yet.
++  A row that leaves it false runs no shared build in the checkout of the base.
+ - `build_cache` is the build cache kind: the code that finds and trims the language's shared build cache.
+ - `extras` is the gate extras kind: the gate steps the language adds to every call.
+ - `narrowing` names the source files a gate narrowed to the row's scope is trusted over.
+@@ -44,6 +44,8 @@ The `gate` group:
+ 
+ A row names no test command, counter or result format:
+ those stay the hub's `gate.tiers.<tier>.command`, `.counter` and `.results`.
++The counter is a concern of the hub's tier, not of a row: a tier names one counter kind, whatever row the hub names.
++`internal/langtable/counters.go` declares the counter kinds, as the kinds table lists them.
+ 
+ ## The plan group
+ 
+@@ -93,6 +95,9 @@ The `python` row's block is one example: its `run_settings` set uv offline, `UV_
+ and `UV_CACHE_DIR` inside `{temp}`.
+ Its `uv-lock` dependency kind's settings set `UV_FIND_LINKS` at the kind's own wheel directory in the farm's RAM root.
+ [python-hub.md](python-hub.md) sets up a hub of the `python` row, its gate, red-first and farm.
++The `typescript` row's block holds the `node-dist` toolchain and the `npm-lock` dependency kind,
++and `run_settings` that set npm offline.
++[typescript-hub.md](typescript-hub.md) sets up a hub of the `typescript` row, its gate, red-first and farm.
+ 
+ The farm server reads the table built into its own binary and runs exactly the rows that own a block.
+ A `lymfarm` older than its `lym` refuses a language its table lacks, naming the language.
+@@ -108,7 +113,7 @@ bar the scope kinds' packages, the test kits and lym's own Go tooling that runs
+ | Concern | Kinds | Registry |
+ |---|---|---|
+ | scope | `whole` narrows nothing; `go-packages`, `dotnet-projects`, `python-test-files` and `typescript-test-files` narrow to the Go packages, .NET test projects and classes, pytest test files or vitest test files a change reaches | `scopeKinds` in `internal/gatecli/scopekind.go` |
+-| red-first | `none` leaves the tests unjudged; `go-overlay` runs them under an overlay of the base's production files; `dotnet-checkout` runs them in a checkout of the base; `python-checkout` runs them by node id in a checkout of the base, with the worktree's `.venv` linked in, and judges each tier run from its JUnit file | `redFirstKinds` in `internal/gatecli/redfirst.go` |
++| red-first | `none` leaves the tests unjudged; `go-overlay` runs them under an overlay of the base's production files; `dotnet-checkout` runs them in a checkout of the base; `python-checkout` runs them by node id in a checkout of the base, with the worktree's `.venv` linked in, and judges each tier run from its JUnit file; `typescript-checkout` runs the changed test files in a checkout of the base, with the worktree's `node_modules` linked in, and judges each vitest tier run from its JUnit file; both build in the worktree first when it holds no linked directory, and run no shared build in the checkout while the row's `red_first_shared_build` is false | `redFirstKinds` in `internal/gatecli/redfirst.go` |
+ | gate extras | `none` adds no step; `go` adds the guard step, the `//lym:only` markers, the comment lint of the row's source files, the carry-over of a green package entry and the tmux tier's prebuild | `goExtrasByKind` in `internal/gateslot/language.go` |
+ | build cache | `none` keeps no cache; `go` trims the go command's build cache | `trims` in `internal/buildcache/buildcache.go` |
+ | farm toolchain | `go-env` reads the toolchain `go env` names and keeps its build cache on the farm; `dotnet-sdk` reads the SDK `dotnet --version` names, sends that one SDK of the distribution and sets `DOTNET_ROOT` from the program a run uses; `uv-python` reads the uv-managed CPython install the interpreter `uv python find` prints resolves into, and sends it with this machine's `uv` in its `bin`; `node-dist` reads the official Node.js tarball two levels above the resolved `node`, keeps a system node, a version manager's shim or another layout local, and sends `node` and npm's package alone, with `npm` and `npx` written as scripts that run npm's own files with that `node` | `hubToolchains` in `internal/farmlisten/language.go`; `serverToolchains` in `internal/farmserve/language.go` |
+@@ -119,15 +124,24 @@ bar the scope kinds' packages, the test kits and lym's own Go tooling that runs
+ 
+ ## Adding a language
+ 
+-A language whose needs the declared kinds meet is one new row in `languages.yaml`:
+-its files facts, and for each concern a row names, the kind that fits.
+-A language whose plans carry glyphs also names the alphabet quarry supplies for it, and its test-file patterns.
+-A new alphabet also needs its entry in `alphabetCodes` in `internal/planglyph/alphabet.go`:
+-how a head's owner reaches quarry, how a rename and a re-sign head are derived and judged, and how a rejected handle is worded.
+-A test fails while an alphabet the table names has none.
+-The kinds `whole` and `none` serve a concern where no kind narrows or runs anything for the language.
+-A language a farm runs also needs a `farm` block,
+-and a toolchain kind and a dependency kind of its own unless an existing one fits.
++A language takes these steps:
++
++1. The row in `languages.yaml`: its files facts, and for each concern a row names, the kind that fits.
++   The kinds `whole` and `none` serve a concern where no kind narrows or runs anything for the language.
++2. A kind per concern, each in that concern's registry, unless a declared kind fits: scope, red-first, gate extras,
++   build cache, plan, formatter and, for a language a farm runs, a toolchain kind and a dependency kind.
++   [Adding a kind](#adding-a-kind) says how.
++3. A language whose plans carry glyphs names the alphabet quarry supplies for it, and its test-file patterns.
++   A new alphabet also needs its entry in `alphabetCodes` in `internal/planglyph/alphabet.go`:
++   how a head's owner reaches quarry, how a rename and a re-sign head are derived and judged, and how a rejected handle is worded.
++   A test fails while an alphabet the table names has none.
++4. A counter kind, in `internal/langtable/counters.go` and `counterKinds` in `internal/gatecli/counterkinds.go`,
++   when no declared counter reads the hub's test runner.
++5. A lens set: a language layer of the review lenses, a file under `internal/lenses/sets/`, which a hub picks with `lenses.lens_set`.
++6. A hub doc under `docs/`, such as [python-hub.md](python-hub.md), that sets a hub of the row up.
++   It covers the scoper, the build step, the tiers, red-first and the farm.
++
++A language a farm runs also needs a `farm` block.
+ The hub then names the row in `gate.scoper`.
+ 
+ ## Adding a kind
+diff --git a/docs/overview.md b/docs/overview.md
+index d0ec8df1a..f49bd9e21 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1327,7 +1327,8 @@ User-facing modules each get one `lym <module>` namespace:
+   For an entry labelled `bug`, its `red-first` gate entry runs `lym gate red-first` and holds the handoff until a test the diff adds or changes fails on the merge base,
+   unless the parent recorded an added decision titled `No test seam`, or `No bug fixed` for a change that only adds tests pinning existing behaviour;
+   a diff with no test holds the handoff without spending an attempt until a new commit or that record;
+-  a hub whose scoper is neither go nor dotnet passes the gate, since the check cannot judge the tests there;
++  the check judges the tests by the red-first kind of the hub's language row,
++  and a hub whose row names the kind `none` passes the gate, since the check cannot judge the tests there;
+   the fix's commit carries a `Root-Cause:` trailer that the `Code-Review` perch checks.
+   `Drift-Verify` checks the writer's code by containment and has a judge rule on the expected changes.
+   The judge also rules on each loosened check, an assertion, tolerance or limit widened or removed in a test existing at the review base, as caused or uncaused.
+diff --git a/docs/python-hub.md b/docs/python-hub.md
+index 836d16c99..7fbd65ef8 100644
+--- a/docs/python-hub.md
++++ b/docs/python-hub.md
+@@ -110,6 +110,11 @@ A test-side directory is one that holds a test file and is not the tier's `dir`,
+ Every other changed file keeps the base's text.
+ The worktree's `.venv` is linked into the checkout, so red-first runs no `gate.build` there,
+ and the tier needs `{targets}` in its command and `gate.tiers.<tier>.results` junit.
++When neither the worktree root nor a tier's `dir` holds a `.venv`, as in a fresh worktree whose tiers ran only on the farm,
++the check first runs `gate.build` once in the worktree, on this machine, and then links.
++It fails with exit 1 when that build fails or makes no `.venv`.
++It fails so too when the hub declares no `gate.build` to make one, and names the build to declare.
++The check runs no `gate.build` in the checkout itself, whatever a tier's `shared_build` says.
+ 
+ Bound: the base runs with the head's dependencies, since the checkout uses the worktree's `.venv`.
+ A named test's file that fails to import on the base counts red, and stops the other files' named tests from running.
+diff --git a/docs/typescript-hub.md b/docs/typescript-hub.md
+new file mode 100644
+index 000000000..04ec0b6d4
+--- /dev/null
++++ b/docs/typescript-hub.md
+@@ -0,0 +1,267 @@
++# Setting up a TypeScript hub
++
++This guide sets a hub up so a card, batch or diff gate tests only the vitest files a change reaches,
++red-first judges a `bug` run on the base's code, and the farm can take the tier runs.
++lym's side of a TypeScript hub is the language table's `typescript` row in `internal/langtable/languages.yaml`.
++The hub's side is its `gate.yaml`, `language.yaml`, `lenses.yaml` and `shuttle.yaml`.
++The operator sets them from the prime, and lym writes none of them.
++lym supports one setup: an npm project locked by a `package-lock.json` at the worktree root and tested by vitest.
++Another package manager, or another test runner, is outside this setup.
++
++## The typescript scoper
++
++`gate.scoper: typescript` makes a computed, `--base` or `--card` scope the vitest test files a change can reach.
++`internal/typescriptimpact` reads TypeScript's imports, and `internal/importimpact` derives the test files from them,
++from TypeScript source alone.
++It runs no compiler and no vitest, and reads no vitest configuration.
++The row's source files are `.ts`, `.tsx`, `.mts` and `.cts`, and a `.d.ts` file is a `.ts` file.
++A test file is one whose name ends in `.test` or `.spec` and a source extension, vitest's default.
++The derivation reads the string specifiers of `import ... from`, `export ... from`, a side-effect `import '...'`,
++and `import(...)` and `require(...)` with one literal argument.
++A relative specifier resolves as TypeScript's `bundler` module resolution does,
++and a bare specifier that matches a `paths` pattern of the tier's `tsconfig.json` resolves through its targets.
++Any other bare specifier is a package and names no file.
++The closure starts from the changed source files and adds every file that imports one in the set.
++A test file in the closure is selected.
++A narrowed tier run renders `{targets}` as the selected files' paths relative to the tier's `dir`.
++A `--card` scope starts from the files the plan's cards name by path.
++
++A change the derivation cannot reason about runs whole, naming the reason on stderr, as in these cases:
++
++- a changed `package.json`, `tsconfig.json` or runner configuration,
++  which is `vitest.config.*`, `vite.config.*` or `vitest.workspace.*`;
++- a `tsconfig.json` chain of the tier that extends a package or names a file the reader cannot read;
++- a `tsconfig*.json` in the tier's `dir` or below it that sets `paths` or `baseUrl`, beside the tier's own chain;
++- a worktree whose root `package.json` sets `imports` or `workspaces`.
++
++A diff whose paths are all inert is the empty scope, and one that selects no test file runs no test.
++The scope `own` runs as scope `diff`.
++
++Bound: the closure misses a file reached only through a computed specifier or a vitest `setupFiles` entry,
++a file a test reads by path, a test file outside the row's names,
++and an alias declared only in Vite's `resolve.alias`.
++The landing gates run the whole suite, which catches what the closure misses.
++
++## The install and the build step
++
++Each worktree keeps one `node_modules`, made by `gate.build` with npm from `package-lock.json`.
++Every vitest tier reaches it through `gate.tiers.<tier>.shared_build` set to true.
++The build installs the lock and then type checks:
++
++```yaml
++build:
++  about: install the lock into node_modules when it changed, then type check
++  command: "{ [ -f node_modules/.package-lock.json ] && [ ! package-lock.json -nt node_modules/.package-lock.json ] && [ ! package.json -nt node_modules/.package-lock.json ]; } || npm ci --ignore-scripts && npx tsc --noEmit"
++  timeout_min: 10
++```
++
++`npm ci` removes `node_modules` before it installs.
++Gate calls of one worktree with different words run side by side.
++npm writes `node_modules/.package-lock.json` as it installs.
++The guard in front of `npm ci` holds, and the install is skipped, while neither `package.json` nor `package-lock.json`
++is newer than that file.
++So a call whose `package.json` and lock did not change keeps the installed `node_modules`,
++and never deletes the packages a concurrent call of the worktree reads.
++`package.json` is in the guard so that a `package.json` out of step with the lock
++fails `npm ci` on this machine as it does on the farm.
++`--ignore-scripts` keeps every package's install script from running.
++
++The type check sits in the build because vitest strips types, so a type error fails no test.
++`npx tsc --noEmit` reads the project's `tsconfig.json`, so keep `typescript` and `vitest` in the project's dependencies.
++
++Bound: a change of `package-lock.json` or `package.json` while another gate call of the worktree runs
++reinstalls under that call.
++The install removes the `node_modules` the running call reads, so its vitest tiers fail.
++A red-first check running then can read a test file that fails to load as red, so the check can pass falsely.
++Run the gate again once the install ends.
++
++Bound: a vitest tier without `gate.tiers.<tier>.shared_build` set to true gets no `node_modules` on the farm,
++and fails there.
++
++A tier placed on this machine runs the build in the worktree, which makes the `node_modules` the tiers read.
++A tier placed on the farm runs it in the farm run's tree instead, as [the farm](#the-farm) below describes,
++so the worktree gets no `node_modules` from that call.
++On a hub whose vitest tiers run on the farm,
++the worktree's `node_modules` comes from red-first's own build in the worktree,
++or from a call with `--host local`, such as a local rerun after a farm attempt.
++
++Keep the tool output out of git:
++
++```
++node_modules/
++coverage/
++.vitest/
++```
++
++The typescript row's `tool_paths` name the same three directories,
++so a change inside them is no change of the scope, and a farm's stray-file check never counts them.
++
++## Tiers
++
++A tier runs vitest through npm's `npx`, with `gate.tiers.<tier>.counter` vitest and `gate.tiers.<tier>.results` junit.
++Its `dir` is vitest's root:
++the directory that holds the vitest configuration, or `package.json`'s directory when none does.
++
++```yaml
++tiers:
++  tier0:
++    about: the vitest suite
++    command: npx vitest run {targets} {args}
++    all_targets: src tests
++    counter: vitest
++    results: junit
++    shared_build: true
++    dir: .
++    timeout_min: 20
++```
++
++`gate.tiers.<tier>.all_targets` is what a whole run puts in `{targets}`,
++as filters that vitest matches against test file paths.
++List the directories that hold the project's tests.
++
++`gate.tiers.<tier>.results` junit makes the gate put `--reporter=default --reporter=junit --outputFile.junit=<file>`
++at the front of the tier's `{args}`, so vitest writes the JUnit file and keeps its console output.
++The gate then reads the run's counts and failed tests from that file.
++A call whose own words hold `--outputFile` is refused, since the gate owns the option.
++A narrowed scope's invocation also gets `--passWithNoTests`,
++so a share the tier's include globs do not match passes with zero tests.
++A tier with more than one invocation stays on this machine.
++
++## Red-first
++
++Under the typescript scoper `lym gate red-first` runs the test files the diff adds or changes
++and the working tree still holds, in a checkout of the merge base.
++It runs them once per tier of the gate key that holds `{targets}` and has counter `vitest`.
++A tier takes the changed files under its `dir`, relative to it, and a tier whose `dir` holds none runs nothing.
++
++The checkout keeps the head's text of each changed test-side file.
++A test-side file is a test file, or any file under a directory named `test`, `tests` or `__tests__`.
++Every other changed file keeps the base's text.
++The worktree's `node_modules` is linked into the checkout, from the worktree root and from each tier's `dir`.
++When neither the worktree root nor a tier's `dir` holds a `node_modules`,
++as in a fresh worktree of a hub whose vitest tiers run on the farm,
++the check first runs `gate.build` once in the worktree, on this machine, and then links.
++A build that fails, or that makes no `node_modules`, fails the check with exit 1 and names the way forward.
++So does a hub that declares no `gate.build` to make one, and the check names the build to declare.
++The check runs no `gate.build` in the checkout itself:
++the row's `red_first_shared_build` is false, so the shared build does not run there and `tsc` never judges the base.
++
++The tier's JUnit file names each test case's `classname` and each test suite from vitest's root.
++The check joins each name to the tier's `dir` before it matches it with the diff's worktree-relative paths.
++The judgement runs in order:
++
++1. A tier run that wrote no readable JUnit file judged none of its tests, and the check fails.
++2. A failed or errored test case of a changed file, or a test suite of it that records a failure or an error, is red.
++3. A changed file no test case ran is unjudged.
++4. Any other run is green.
++
++Bound: a test file that fails to load reads unjudged when vitest records it
++neither as a test case nor as a failing suite.
++So a fix whose new test imports a module only the fix adds may read unjudged.
++
++Bound: a tier whose vitest root differs from its `dir`, through a config `root`, `test.projects` or a workspace file,
++gets no judged red-first.
++Its names do not match the joined paths, and the check reads unjudged and names vitest's root as the cause.
++
++Bound: a test file that only edits old tests which still pass on the base reads green, as on any kind.
++
++## Inert paths and gate keys
++
++`gate.inert_paths` lists glob patterns of files no test reads, as on any hub:
++
++```yaml
++inert_paths: ["*.md", "docs/*"]
++```
++
++The recommended keys keep the whole suite to the landing gates:
++
++```yaml
++gates:
++  card: {tiers: [0], scope: card}
++  batch: {tiers: [0], scope: card}
++  webster: {tiers: [0], scope: diff}
++  webster-fix: {tiers: [0], scope: diff}
++  darn-write: {tiers: [0], scope: own}
++  code-burler-fix: {tiers: [0], scope: own}
++  pr-review: {tiers: [0], scope: diff}
++  parent-align: {tiers: [0], scope: all}
++  finalize: {tiers: [0], scope: all}
++  adopt: {tiers: [0], scope: all}
++```
++
++## Refusing raw test runs
++
++```yaml
++refuse_raw: ["vitest", "npx vitest"]
++```
++
++With `gate.refuse_raw` listing them, the shell guard refuses an agent's raw vitest run.
++It steers the agent to `lym gate test`.
++
++## Lenses and rename tools
++
++`lenses.lens_set: typescript` picks the TypeScript language layer of the review lenses.
++It replaces the base entries named `error-handling`, `test-gaps`, `performance`, `api-design` and `concurrency`
++with TypeScript's.
++The key is a guard key of the base file, set from the prime:
++
++```
++lym config lenses --layer default --set lens_set=typescript
++```
++
++No rename tool ships for TypeScript.
++`language.rename_tools` stays empty, which means no tool, so a plan with a symbol Rename pair is refused.
++A hub that wants one lists it there with the command that runs it, as [python-hub.md](python-hub.md) does for rope.
++
++## The farm
++
++A TypeScript hub's tiers run on a gate farm set up as [gate-farm.md](gate-farm.md) describes,
++with the farm user `lymfarm`.
++The typescript row is a farm language,
++so `gate.farm.toolchains` may also name `typescript` on a hub of another language;
++that hub's runs get Node and npm, with the tarballs of the worktree's lock.
++
++The farm's toolchain is an official Node.js Linux distribution, the `node-dist` kind.
++The farm listener reads it from the `node` program on `PATH` where the hub's gate calls run,
++followed through its links to the distribution two levels above it.
++Put on `PATH` the `bin` directory of an official tarball from nodejs.org, or the node that nvm or fnm installs from one.
++A system node under `/usr` or `/usr/local`, a version manager's shim,
++or a directory not laid out as the tarball is no toolchain a farm can be sent.
++The toolchain's version is what `node --version` prints, such as `v20.11.1`.
++The farm is sent `node` and npm's package alone.
++`npm` and `npx` are written there as scripts that run npm's own files with that `node`.
++The farm machine shares the hub's architecture.
++
++A run's dependencies are the registry tarballs of the worktree's `package-lock.json`, of `lockfileVersion` 2 or 3,
++that an install on the farm takes: the entries installed below a `node_modules` directory at any depth,
++bar links, bundled packages,
++and packages whose `os`, `cpu` or `libc` excludes Linux with glibc on the hub's architecture.
++lym fetches each tarball from the URL the lock names, checks it against the lock's SHA-512,
++keeps it in `.lym/farm/fetched/npm-lock` in the hub, and sends a farm those it lacks.
++The farm never reaches a registry.
++Each run gets its own npm cache, named by `npm_config_cache`.
++Its content directory links to the farm's tarballs.
++
++The farm runs no install step of its own.
++A tier with `shared_build` set to true runs `gate.build` in the farm run's tree,
++and its `npm ci` installs offline from the run's npm cache.
++`npm_config_offline` is true in every farm run.
++The farm keeps the tree a passing build left, so the call's later runs there skip the build.
++
++Bound: the build runs `npm ci --ignore-scripts`, on the farm as locally.
++So a package that needs an install script does not work, such as one that builds a native module or downloads a binary.
++
++These keep a TypeScript tier run on this machine, naming the reason on stderr:
++
++- a worktree with no readable `package-lock.json`, or one of `lockfileVersion` 1;
++- a lock entry from git, a file or any source other than an `https` registry URL, or one with no SHA-512 integrity;
++- a registry that refuses a tarball's fetch as unauthorized or forbidden,
++  since the gate call fetches with no credentials;
++  the line names the lock entry and the registry's host;
++- a worktree whose `node` is no `node-dist` toolchain, which the line names with the way forward.
++
++The vitest JUnit file comes back from the farm when it is at most 32 MiB.
++A larger one leaves the farm attempt with no verdict, and the tier runs again on this machine.
++`beam.gate_host: local` keeps every call's runs on this machine,
++as does `gate.tiers.<tier>.farm` false on each vitest tier.
++Both are set from the prime, and `--host local` keeps one call's runs here.
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 545c7c310..610be1ae2 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -657,25 +657,48 @@
+ // It exits so too when a project's tier run discovered no test:
+ // its filter selected none, or a restore or build failure ended the run before any test ran.
+ //
+-// Under the python scoper the changed tests are the test functions `pythonimpact.ChangedTests` names.
++// The python-checkout and typescript-checkout kinds share one checkout run; each kind selects its changed tests.
+ // The verb writes the base's tree into a temp checkout through fabric.
+-// Every changed test file, `conftest.py` and file under a test directory keeps its working-tree text there.
+-// The `.venv` of the worktree root and of each tier's `dir` is linked into the checkout through `fslink`.
+-// It runs once each tier of the key that holds `{targets}` and sets `results: junit`, with the checkout as its root.
++// Every changed file the language's import reader puts on the test side keeps its working-tree text there.
++// The language's directory of installed packages is `.venv` or `node_modules`.
++// It is linked into the checkout through `fslink` from the worktree root and from each tier's `dir`.
++// When none of them holds it, the hub's `gate.build` runs once in the worktree, on this machine, before the link;
++// that build holds one gate slot and gets the gate's child environment.
++// A build that fails, or that makes no such directory, fails the call with exit 1.
++// So does a hub that declares no `gate.build` for such a worktree, and the refusal names the build to declare.
++// Each tier the kind fits runs once, with the checkout as its root, and writes its own JUnit file outside the checkout.
++// The verdict reads that file whatever the tier's exit code.
++// The checkout's tiers run no shared build unless the row sets `red_first_shared_build`, as the dotnet row does.
++//
++// Under the python scoper the changed tests are the test functions `pythonimpact.ChangedTests` names.
++// A tier fits when it holds `{targets}` and sets `results: junit`.
+ // Each test's node id fills `{targets}`: its file's absolute path in the checkout, then its classes and name.
+-// The verdict reads each tier run's own JUnit file, kept outside the checkout, whatever the tier's exit code.
+ // A test is red when a failed or errored test case names it, or a collection error names its file.
+ // Bound: an editable-mode package reads the worktree's sources unless `pythonpath` or a flat layout wins.
+ //
++// Under the typescript scoper the changed tests are the changed test files of the row the working tree still holds.
++// A tier fits when it holds `{targets}` and has counter `vitest`, and its `dir` must be vitest's root.
++// Its targets are the changed files under its `dir`, relative to it; a tier whose `dir` holds none runs nothing.
++// Each test case's classname and each test suite's name are joined to the tier's `dir` before they are matched.
++// The judgement runs in order: no readable JUnit file judged none of the tests;
++// a failed or errored test case of a changed file, or a test suite of it recording a failure or error, is red;
++// a changed file no test case ran is unjudged; any other run is green.
++// A run whose test cases name no changed file names vitest's root as the cause.
++// A run with no test case at all names a test file that failed to load.
++// Bound: a test file vitest records neither as a test case nor as a failing suite reads unjudged.
++//
+ // The exit code is the contract:
+ //   - 0 when a changed test failed on the base.
+ //     The envelope lists the red tests as `<package>.<Name>` under the go scoper.
+-//     Under the dotnet scoper it lists them as `<Class>.<Method>`, and under the python scoper by node id.
++//     Under the dotnet scoper it lists them as `<Class>.<Method>`, under the python scoper by node id,
++//     and under the typescript scoper by file.
+ //   - `gateslot.RedFirstGreenExit` when every changed test passed on the base, which does not show the bug.
+ //   - `gateslot.RedFirstNoTestExit` when the diff adds or changes no test.
+ //   - `gateslot.RedFirstUnjudgedExit` when the hub's language row names the red-first kind none,
+-//     or when a C# change's tests cannot be selected or run, or a Python change's cannot be run or one ran in no tier.
+-//   - 1 for a refusal, and for a run that ran tests and judged none of them, such as a timeout or a crash.
++//     or when a C# change's tests cannot be selected or run.
++//     So it is when a Python or TypeScript change's tests cannot be run or one ran in no tier.
++//   - 1 for a refusal, for a failed build the checkout needs,
++//     and for a run that ran tests and judged none of them, such as a timeout or a crash.
+ //   - 128 plus the signal number after a terminating signal.
+ //
+ // The green exit's way forward names a second path, for a change that fixes no bug.
+diff --git a/internal/gatecli/junit.go b/internal/gatecli/junit.go
+index f1fba6b82..1ce70f8c4 100644
+--- a/internal/gatecli/junit.go
++++ b/internal/gatecli/junit.go
+@@ -16,6 +16,10 @@ type junitResults struct {
+ 	failures []runFailure
+ 	// nodes are the names of the test cases that were not skipped, as a failed test's name is, in file order.
+ 	nodes []string
++	// cases are the file's test cases, in file order.
++	cases []junitTestCase
++	// failedSuites are the names of the testsuite elements that record a failure or an error, in file order.
++	failedSuites []string
+ }
+ 
+ // junitFile is the part of a JUnit XML results file the gate reads.
+@@ -26,8 +30,12 @@ type junitFile struct {
+ }
+ 
+ // junitSuite is one testsuite element of a JUnit XML results file.
++// vitest names a suite by its test file's path, and counts in it a failure of the file that no test case records.
+ type junitSuite struct {
+-	Cases []junitTestCase `xml:"testcase"`
++	Name     string          `xml:"name,attr"`
++	Failures int             `xml:"failures,attr"`
++	Errors   int             `xml:"errors,attr"`
++	Cases    []junitTestCase `xml:"testcase"`
+ }
+ 
+ // junitTestCase is one testcase element, the result of one test or of one collection failure.
+@@ -63,10 +71,14 @@ func readJUnitResults(path string) (junitResults, error) {
+ 		return junitResults{}, fmt.Errorf("decode %s: %w", path, err)
+ 	}
+ 	cases := file.Cases
++	var results junitResults
+ 	for _, suite := range file.Suites {
+ 		cases = append(cases, suite.Cases...)
++		if suite.Failures > 0 || suite.Errors > 0 {
++			results.failedSuites = append(results.failedSuites, suite.Name)
++		}
+ 	}
+-	var results junitResults
++	results.cases = cases
+ 	for _, testCase := range cases {
+ 		results.counts.discovered++
+ 		if testCase.Skipped == nil {
+diff --git a/internal/gatecli/keynames.go b/internal/gatecli/keynames.go
+index b245ed054..08c864127 100644
+--- a/internal/gatecli/keynames.go
++++ b/internal/gatecli/keynames.go
+@@ -19,6 +19,7 @@ const (
+ 	scoperKey       = "scoper"
+ 	gatesKey        = "gates"
+ 	tiersKey        = gaterun.TiersKey
++	buildKey        = "build"
+ 	// The keys of one tier's mapping that texts cite.
+ 	tierDirLeaf        = "dir"
+ 	tierMemoryMBLeaf   = gaterun.TierMemoryMBLeaf
+diff --git a/internal/gatecli/redfirst.go b/internal/gatecli/redfirst.go
+index 433f2ae77..b82f1f72b 100644
+--- a/internal/gatecli/redfirst.go
++++ b/internal/gatecli/redfirst.go
+@@ -25,6 +25,7 @@ import (
+ 	"github.com/spf13/cobra"
+ 
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/envconfig"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/impactset"
+@@ -34,6 +35,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/pythonimpact"
+ 	"github.com/Knatte18/loomyard/internal/testreach"
++	"github.com/Knatte18/loomyard/internal/typescriptimpact"
+ )
+ 
+ // redFirstVerb labels the refusals of `lym gate red-first`.
+@@ -100,16 +102,24 @@ Under the python scoper it takes the changed pytest test functions of the change
+ It runs them by node id in a checkout of the base, once per tier of the key that takes {targets} and sets results junit,
+ and judges each run from its JUnit file.
+ There the changed test-side files keep their working-tree text, and the worktree's ` + pythonimpact.VenvDirName + ` is linked in.
++Under the typescript scoper it takes the changed test files the working tree still holds.
++It runs them in a checkout of the base, once per tier of the key that takes {targets} and has counter vitest,
++and judges each file from the run's JUnit file.
++There the changed test-side files keep their working-tree text, and the worktree's ` + typescriptimpact.NodeModulesDirName + ` is linked in.
++When the worktree holds no ` + pythonimpact.VenvDirName + ` or ` + typescriptimpact.NodeModulesDirName + ` to link,
++the hub's ` + keyName(buildKey) + ` runs once in the worktree first, on this machine.
+ It runs the key's tiers only, never its lints or its scope.
+-A test that does not build or import on the base counts as failing there.
++A test that does not build or import on the base counts as failing there,
++except a TypeScript test file that vitest records neither as a test case nor as a failing suite, which reads unjudged.
+ It exits 0 when a changed test failed on the base, and prints the red tests.
+ It exits ` + fmt.Sprint(gateslot.RedFirstGreenExit) + ` when every changed test passed on the base, since such a test does not show the bug.
+ It exits ` + fmt.Sprint(gateslot.RedFirstNoTestExit) + ` when the diff adds or changes no test.
+ It exits ` + fmt.Sprint(gateslot.RedFirstUnjudgedExit) + ` when the run cannot judge the tests on the base:
+ on a hub whose scoper's changed tests it cannot run on the base, such as none;
+ on a C# hub whose changed tests no filter selects, no tier of the key can run, or whose run ends before any test runs;
+-or on a Python hub whose key has no tier that can run a node id, or in which a changed test ran in no tier.
+-It exits 1 for a refusal, or when tests ran and the run judged none of them.
++or on a Python or TypeScript hub whose key has no tier that can run the changed tests, or in which a changed test ran in no tier.
++It exits 1 for a refusal, when the build the run needs is undeclared, fails or makes nothing to link,
++or when tests ran and the run judged none of them.
+ 
+ Examples:
+ 
+@@ -142,8 +152,9 @@ Examples:
+ // It is gateslot.RedFirstGreenExit when all passed.
+ // It is gateslot.RedFirstNoTestExit when the diff holds no changed test.
+ // It is gateslot.RedFirstUnjudgedExit when the hub's language row names the red-first kind none.
+-// It is the same when a C# hub's changed tests cannot be selected or run, or a Python hub's cannot be run or ran none.
+-// It is 1 for a refusal or a run that ran tests and judged none of them.
++// It is the same when a C# hub's changed tests cannot be selected or run.
++// So it is when a Python or TypeScript hub's changed tests cannot be run or ran in no tier.
++// It is 1 for a refusal, a failed build the run needs, or a run that ran tests and judged none of them.
+ // After a terminating signal the code is 128 plus the signal number.
+ func runRedFirst(ctx context.Context, out io.Writer, request redFirstRequest) int {
+ 	if request.gate == "" {
+@@ -177,6 +188,10 @@ func runRedFirst(ctx context.Context, out io.Writer, request redFirstRequest) in
+ 	if len(tiers) == 0 {
+ 		return output.Err(out, fmt.Sprintf("%s: --gate %q runs no tier, since the hub declares none; way forward: declare tier0 with lym config gate from the prime, then re-run the same command", redFirstVerb, request.gate))
+ 	}
++	hubEnv, err := envconfig.LoadConfig(configDirs(location, inHub))
++	if err != nil {
++		return output.Err(out, fmt.Sprintf("%s: cannot read the env config: %v; way forward: take the step it names, then re-run the same command", redFirstVerb, err))
++	}
+ 	root := location.WorktreePath()
+ 	var module goModule
+ 	if kind.readModule != nil {
+@@ -198,7 +213,7 @@ func runRedFirst(ctx context.Context, out io.Writer, request redFirstRequest) in
+ 	}
+ 	return kind.run(ctx, out, redFirstDiff{
+ 		request: request, cfg: cfg, tiers: tiers, root: root, module: module, base: base, changed: changed,
+-		baseTree: commitTree{fabric: fabric, rev: base}, fabric: fabric,
++		baseTree: commitTree{fabric: fabric, rev: base}, fabric: fabric, location: location, hubEnv: hubEnv,
+ 	})
+ }
+ 
+@@ -218,6 +233,9 @@ type redFirstDiff struct {
+ 	// baseTree reads the files of the base commit, through fabric.
+ 	baseTree commitTree
+ 	fabric   *fabricengine.Fabric
++	// location is the worktree's place in its hub, and hubEnv the hub env module's variables.
++	location *lymcwd.Location
++	hubEnv   envconfig.Config
+ }
+ 
+ // redFirstKind is the gate's code for one red-first kind.
+@@ -231,10 +249,21 @@ type redFirstKind struct {
+ 
+ // redFirstKinds holds the gate's code for each red-first kind the language table declares.
+ var redFirstKinds = map[langtable.RedFirstKind]redFirstKind{
+-	langtable.RedFirstNone:           {},
+-	langtable.RedFirstGoOverlay:      {readModule: goModuleOf, run: runGoOverlayRedFirst},
+-	langtable.RedFirstDotnetCheckout: {run: runDotnetCheckoutRedFirst},
+-	langtable.RedFirstPythonCheckout: {run: runPythonCheckoutRedFirst},
++	langtable.RedFirstNone:               {},
++	langtable.RedFirstGoOverlay:          {readModule: goModuleOf, run: runGoOverlayRedFirst},
++	langtable.RedFirstDotnetCheckout:     {run: runDotnetCheckoutRedFirst},
++	langtable.RedFirstPythonCheckout:     {run: runPythonCheckoutRedFirst},
++	langtable.RedFirstTypeScriptCheckout: {run: runTypeScriptCheckoutRedFirst},
++}
++
++// runPythonCheckoutRedFirst runs the pytest test functions diff adds or changes in a checkout of the base.
++func runPythonCheckoutRedFirst(ctx context.Context, out io.Writer, diff redFirstDiff) int {
++	return checkoutCallOf(diff).runPython(ctx, out)
++}
++
++// runTypeScriptCheckoutRedFirst runs the vitest test files diff adds or changes in a checkout of the base.
++func runTypeScriptCheckoutRedFirst(ctx context.Context, out io.Writer, diff redFirstDiff) int {
++	return checkoutCallOf(diff).runTypeScript(ctx, out)
+ }
+ 
+ // runGoOverlayRedFirst runs the Go tests diff adds or changes under an overlay of the base's production files.
+@@ -261,15 +290,6 @@ func runDotnetCheckoutRedFirst(ctx context.Context, out io.Writer, diff redFirst
+ 	}.run(ctx, out)
+ }
+ 
+-// runPythonCheckoutRedFirst runs the pytest test functions diff adds or changes in a checkout of the base.
+-func runPythonCheckoutRedFirst(ctx context.Context, out io.Writer, diff redFirstDiff) int {
+-	return pythonRedFirstCall{
+-		request: diff.request, cfg: diff.cfg, tiers: diff.tiers, root: diff.root, base: diff.base, changed: diff.changed, baseTree: diff.baseTree,
+-		exportBase: func(dest string) error { return diff.fabric.ExportCodeTreeAt(diff.base, dest) },
+-		runTiers:   runTest,
+-	}.run(ctx, out)
+-}
+-
+ // redFirstNoTest prints the refusal of a diff from base that adds or changes no test and returns its exit code.
+ func redFirstNoTest(out io.Writer, base string) int {
+ 	output.Err(out, fmt.Sprintf("%s: the diff from %s adds or changes no test, so nothing shows the bug failing before the fix; "+
+diff --git a/internal/gatecli/redfirstcheckout.go b/internal/gatecli/redfirstcheckout.go
+new file mode 100644
+index 000000000..dccf37104
+--- /dev/null
++++ b/internal/gatecli/redfirstcheckout.go
+@@ -0,0 +1,427 @@
++// redfirstcheckout.go runs a diff's changed tests in a checkout of the diff's base.
++// It serves each red-first kind whose tier runs write JUnit files.
++// There the changed test-side files keep their working-tree text, and the worktree's installed packages are linked in.
++// When the worktree holds none, the hub's build step makes them in the worktree first.
++
++package gatecli
++
++import (
++	"cmp"
++	"context"
++	"errors"
++	"fmt"
++	"io"
++	"os"
++	"path"
++	"path/filepath"
++	"slices"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/envconfig"
++	"github.com/Knatte18/loomyard/internal/fslink"
++	"github.com/Knatte18/loomyard/internal/gatecore"
++	"github.com/Knatte18/loomyard/internal/gaterun"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/lymtemp"
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/proc"
++)
++
++// checkoutRedFirstCall is one run of a diff's changed tests in a checkout of its base, once the diff is resolved.
++type checkoutRedFirstCall struct {
++	request redFirstRequest
++	cfg     gateslot.Config
++	// tiers are the tier numbers of the gate key.
++	tiers []int
++	// root is the worktree root.
++	root string
++	// location is the worktree's place in its hub, whose gate slots the build in the worktree holds.
++	location *lymcwd.Location
++	// hubEnv holds the hub env module's variables, which the build in the worktree gets.
++	hubEnv envconfig.Config
++	// base is the commit whose code the tests run on.
++	base string
++	// changed are the worktree-relative slash paths that differ between base and the working tree.
++	changed []string
++	// baseTree reads the files of the base commit.
++	baseTree sourceTree
++	// exportBase writes every file of the base commit under its directory.
++	exportBase func(dest string) error
++	// runTiers runs the changed tests through one tier and returns the exit code.
++	// A test replaces it to stand in for the real tier runs.
++	runTiers func(ctx context.Context, out io.Writer, request testRequest) int
++}
++
++// checkoutCallOf returns the checkout run of diff's changed tests through the real tier runs.
++func checkoutCallOf(diff redFirstDiff) checkoutRedFirstCall {
++	return checkoutRedFirstCall{
++		request: diff.request, cfg: diff.cfg, tiers: diff.tiers, root: diff.root, base: diff.base, changed: diff.changed, baseTree: diff.baseTree,
++		location: diff.location, hubEnv: diff.hubEnv,
++		exportBase: func(dest string) error { return diff.fabric.ExportCodeTreeAt(diff.base, dest) },
++		runTiers:   runTest,
++	}
++}
++
++// checkoutLanguage is what a checkout red-first kind supplies to the run its kinds share.
++type checkoutLanguage struct {
++	// testSide reports whether a changed file, by worktree-relative slash path, keeps its working-tree text in the checkout.
++	testSide func(row langtable.Row, rel string) bool
++	// packagesDir is the name of the directory of installed packages the checkout links from the worktree.
++	packagesDir string
++	// packagesAbout names that directory in a message, such as "virtual environment".
++	packagesAbout string
++	// buildWayForward says how to give the hub a build step that makes packagesDir.
++	buildWayForward string
++	// fits reports whether a tier can run the changed tests by target and write the JUnit file the verdict reads.
++	fits func(tier gateslot.Tier) bool
++	// noFitReason says why no tier of the key fits; its one %q takes the gate key.
++	noFitReason string
++	// targets returns the targets a run of tier takes in checkout; none skips the tier.
++	targets func(tier gateslot.Tier, checkout string) []string
++	// noCaseCause says why a run whose JUnit file holds no test case ran none of the changed tests; empty for no cause.
++	noCaseCause string
++	// judge judges one tier's run of tier from its exit code and the test cases of its JUnit file, at least one.
++	judge func(tier gateslot.Tier, exitCode int, results junitResults) checkoutVerdict
++	// unranNote follows the labels of the changed tests that no tier's run ran.
++	unranNote string
++}
++
++// checkoutVerdict is the judgement of one tier's run of the changed tests in the base's checkout.
++// A changed test is named by its label.
++type checkoutVerdict struct {
++	outcome redFirstOutcome
++	// red are the changed tests that failed on the base; set for redFirstRed.
++	red []string
++	// noTestRan is set for an unjudged run that ran none of the changed tests, and cause says why when it is known.
++	noTestRan bool
++	cause     string
++	// noTestCase is set when the run's JUnit file holds no test case at all.
++	noTestCase bool
++	// ran are the changed tests the run ran; set for redFirstGreen.
++	ran []string
++}
++
++// run runs the changed tests labels names once per tier of the call that language fits, in a checkout of the base.
++// Each tier run writes a JUnit file of its own, outside the checkout, and the verdict reads it.
++// It prints the verdict and returns the verb's exit code.
++// It exits gateslot.RedFirstUnjudgedExit when no tier fits.
++// It exits so too when no tier's run ran any of the changed tests.
++// It exits so too when no test is red and no tier's run ran one of them.
++// It exits 1 when the worktree holds no installed packages and no declared build step passes and makes them.
++// A run that judged none of its tests exits 1, as one that wrote no readable JUnit file or timed out.
++// The build's and the tier runs' output and failure reports go to the verb's stderr as they come.
++func (c checkoutRedFirstCall) run(ctx context.Context, out io.Writer, labels []string, language checkoutLanguage) int {
++	var tiers []int
++	for _, number := range c.tiers {
++		if tier, err := c.cfg.Tier(number); err == nil && language.fits(tier) {
++			tiers = append(tiers, number)
++		}
++	}
++	if len(tiers) == 0 {
++		return redFirstCannotJudge(out, fmt.Sprintf(language.noFitReason, c.request.gate))
++	}
++	stderr := c.request.run.stderr
++	if stderr == nil {
++		stderr = io.Discard
++	}
++	dirs := c.packageDirs(tiers)
++	if refusal := c.ensurePackages(ctx, &lockedWriter{w: stderr}, dirs, language); refusal != "" {
++		return output.Err(out, refusal)
++	}
++
++	dir, err := lymtemp.MkdirTemp("red-first-")
++	if err != nil {
++		return output.Err(out, fmt.Sprintf("%s: cannot make the checkout directory: %v; way forward: re-run the same command", redFirstVerb, err))
++	}
++	defer os.RemoveAll(dir)
++	checkout := filepath.Join(dir, "base")
++	if err := c.exportBase(checkout); err != nil {
++		return output.Err(out, fmt.Sprintf("%s: cannot check out the base %s: %v; way forward: re-run the same command", redFirstVerb, c.base, err))
++	}
++	kept, err := c.keepHeadTestSide(checkout, language)
++	if err != nil {
++		return output.Err(out, fmt.Sprintf("%s: %v; way forward: re-run the same command", redFirstVerb, err))
++	}
++	links, err := c.linkPackages(checkout, dirs, language)
++	defer removeLinks(links)
++	if err != nil {
++		return output.Err(out, fmt.Sprintf("%s: %v; way forward: re-run the same command", redFirstVerb, err))
++	}
++
++	printLine(&lockedWriter{w: stderr}, fmt.Sprintf("%s: running %s on the code of %s in a checkout of it; "+
++		"%d changed test-side files keep their working-tree text, and %d worktree directories link their %s in",
++		redFirstVerb, strings.Join(labels, ", "), c.base, kept, len(links), language.packagesDir))
++
++	runCtx, caught, stop := catchTerminatingSignals(ctx)
++	defer stop()
++	var red, noTestRan, ranLabels []string
++	ran := false
++	unjudgedCode := 0
++	for _, number := range tiers {
++		tier, _ := c.cfg.Tier(number)
++		targets := language.targets(tier, checkout)
++		if len(targets) == 0 {
++			noTestRan = append(noTestRan, fmt.Sprintf("the dir %s of %s holds none of them", tier.Dir, tierName(number)))
++			continue
++		}
++		sink := &lockedWriter{w: stderr}
++		junitPath := filepath.Join(dir, tierName(number)+".xml")
++		run := c.request.run
++		run.tiers = []int{number}
++		run.targets = targets
++		run.checkoutRoot = checkout
++		run.noCarry = true
++		run.junitFile = junitPath
++		run.stderr = sink
++		code := c.runTiers(runCtx, sink, run)
++		if caught.Load() != 0 {
++			output.Err(out, redFirstVerb+": the call was cancelled; way forward: re-run the same command")
++			return exitAfterSignal(caught, 1)
++		}
++		verdict := judgeCheckoutRun(tier, code, junitPath, language)
++		for _, label := range verdict.red {
++			if !slices.Contains(red, label) {
++				red = append(red, label)
++			}
++		}
++		switch {
++		case verdict.noTestRan:
++			reason := fmt.Sprintf("the run of %s ran none of them", tierName(number))
++			switch {
++			case code == 0:
++			case verdict.noTestCase:
++				reason = fmt.Sprintf("the run of %s exited %d before any test ran", tierName(number), code)
++			default:
++				reason = fmt.Sprintf("the run of %s exited %d and ran none of them", tierName(number), code)
++			}
++			if verdict.cause != "" {
++				reason += ": " + verdict.cause
++			}
++			noTestRan = append(noTestRan, reason)
++		case verdict.outcome == redFirstUnjudged:
++			if unjudgedCode == 0 {
++				unjudgedCode = cmp.Or(code, 1)
++			}
++		default:
++			ran = true
++			ranLabels = append(ranLabels, verdict.ran...)
++		}
++	}
++	if len(red) == 0 && unjudgedCode == 0 {
++		if !ran {
++			return redFirstCannotJudge(out, strings.Join(noTestRan, "; "))
++		}
++		unran := slices.DeleteFunc(slices.Clone(labels), func(label string) bool { return slices.Contains(ranLabels, label) })
++		if len(unran) > 0 {
++			return redFirstCannotJudge(out, "no tier's run ran "+strings.Join(unran, ", ")+language.unranNote)
++		}
++	}
++	return redFirstVerdictExit(out, c.base, labels, red, unjudgedCode, nil)
++}
++
++// judgeCheckoutRun judges one tier's run of tier from its exitCode and the JUnit file it wrote at junitPath.
++// It reads the file whatever the exit code, since a tier's exit can read 0 for a run that collected no test.
++// A file that cannot be read judged none of the tests, and one that holds no test case ran none of them.
++// language judges any other.
++func judgeCheckoutRun(tier gateslot.Tier, exitCode int, junitPath string, language checkoutLanguage) checkoutVerdict {
++	results, err := readJUnitResults(junitPath)
++	if err != nil {
++		return checkoutVerdict{outcome: redFirstUnjudged}
++	}
++	if results.counts.discovered == 0 {
++		return checkoutVerdict{outcome: redFirstUnjudged, noTestRan: true, noTestCase: true, cause: language.noCaseCause}
++	}
++	return language.judge(tier, exitCode, results)
++}
++
++// packageDirs returns the worktree-relative slash directories the checkout links installed packages from:
++// the worktree root, then the dir of each of tiers that is not absolute.
++func (c checkoutRedFirstCall) packageDirs(tiers []int) []string {
++	dirs := []string{"."}
++	for _, number := range tiers {
++		tier, err := c.cfg.Tier(number)
++		if err != nil || filepath.IsAbs(tier.Dir) {
++			continue
++		}
++		if dir := path.Clean(filepath.ToSlash(tier.Dir)); !slices.Contains(dirs, dir) {
++			dirs = append(dirs, dir)
++		}
++	}
++	return dirs
++}
++
++// ensurePackages makes sure one of dirs in the worktree holds language's directory of installed packages.
++// When none does, as in a fresh worktree whose tiers ran only on the farm, it runs the hub's build step once.
++// The build runs in the worktree on this machine, with its output to stderr.
++// It returns a refusal when the hub declares no build step, or when the build does not pass.
++// It returns one too when the build makes no such directory.
++func (c checkoutRedFirstCall) ensurePackages(ctx context.Context, stderr io.Writer, dirs []string, language checkoutLanguage) string {
++	if c.holdsPackages(dirs, language) {
++		return ""
++	}
++	buildKeyName := keyName(buildKey)
++	if c.cfg.Build.Command == "" {
++		return fmt.Sprintf("%s: the worktree holds no %s %s to link into the base's checkout, and the hub declares no %s to make one; way forward: %s, then re-run the same command",
++			redFirstVerb, language.packagesAbout, language.packagesDir, buildKeyName, language.buildWayForward)
++	}
++	printLine(stderr, fmt.Sprintf("%s: the worktree holds no %s %s, so %s runs in the worktree first", redFirstVerb, language.packagesAbout, language.packagesDir, buildKeyName))
++	if refusal := c.buildInWorktree(ctx, stderr, language); refusal != "" {
++		return refusal
++	}
++	if !c.holdsPackages(dirs, language) {
++		return fmt.Sprintf("%s: %s passed in the worktree but made no %s %s there to link into the base's checkout; way forward: %s, then re-run the same command",
++			redFirstVerb, buildKeyName, language.packagesAbout, language.packagesDir, language.buildWayForward)
++	}
++	return ""
++}
++
++// holdsPackages reports whether one of dirs in the worktree holds language's directory of installed packages.
++func (c checkoutRedFirstCall) holdsPackages(dirs []string, language checkoutLanguage) bool {
++	return slices.ContainsFunc(dirs, func(dir string) bool {
++		info, err := os.Stat(filepath.Join(c.root, filepath.FromSlash(dir), language.packagesDir))
++		return err == nil && info.IsDir()
++	})
++}
++
++// buildInWorktree runs the hub's build step in its dir under the worktree root.
++// It returns a refusal when the build does not pass, and "" when it does.
++// The build holds one gate slot, or runs inside the slot an enclosing gate run holds.
++// It runs as a tied child of the platform shell, with the gate's child environment and the build's own env.
++// Its output goes to stderr, and the build is bounded by its own timeout_min counted from the slot hold.
++// It records no run, since it serves the one red-first call alone.
++func (c checkoutRedFirstCall) buildInWorktree(ctx context.Context, stderr io.Writer, language checkoutLanguage) string {
++	step := c.cfg.Build
++	dir := resolveRunDir(c.root, step.Dir)
++	buildKeyName := keyName(buildKey)
++	noPackages := fmt.Sprintf("so the base's checkout has no %s %s to link", language.packagesAbout, language.packagesDir)
++
++	lease, tier0Parallel, err := c.holdBuildSlot(ctx)
++	if err != nil {
++		return fmt.Sprintf("%s: cannot hold a gate slot for %s: %v, %s; way forward: re-run the same command", redFirstVerb, buildKeyName, err, noPackages)
++	}
++	if lease != nil {
++		defer releaseSlot(lease, dir)
++	}
++
++	timeout := time.Duration(step.TimeoutMin) * c.request.run.timeoutUnit
++	buildCtx, cancel := withTimeoutMin(ctx, timeout, elapsedSinceNow(), time.After)
++	defer cancel()
++	cmd := gaterun.NewShellChild(buildCtx, step.Command)
++	cmd.Dir = dir
++	cmd.Env = gateslot.HolderEnv(slices.Concat(gateEnv(os.Environ(), c.hubEnv), renderBuildEnv(step)), lease, tier0Parallel)
++	cmd.Stdout = stderr
++	cmd.Stderr = stderr
++	logger.Info("gate red-first: spawning the build in the worktree", "dir", dir, "command", step.Command)
++	_, _, runErr := gaterun.RunTiedChild(cmd, c.request.run.pipeWaitDelay, c.request.run.niceness, 0, nil)
++	exit := exitCodeOf(runErr)
++	logger.Info("gate red-first: the build in the worktree ended", "exit", exit, "error", runErr)
++
++	timedOut := gatecore.TimedOut(gatecore.TimeoutFacts{
++		CallCancelled: ctx.Err() != nil, CauseIsTimeout: errors.Is(context.Cause(buildCtx), errTimeoutMinPassed), Exit: exit,
++	})
++	switch {
++	case ctx.Err() != nil:
++		return redFirstVerb + ": the call was cancelled; way forward: re-run the same command"
++	case errors.Is(runErr, proc.ErrMemoryCap):
++		return fmt.Sprintf("%s: the build in %s did not start in a scope of its own: %v, %s; "+
++			"way forward: run from a session that reaches the systemd user manager, which must hand the memory controller to its scopes, then re-run the same command",
++			redFirstVerb, dir, runErr, noPackages)
++	case cmd.Process == nil:
++		return fmt.Sprintf("%s: could not start the shell for the build in %s: %v, %s; way forward: make the dir of %s an existing directory and put the platform shell on PATH, then re-run the same command",
++			redFirstVerb, dir, runErr, noPackages, buildKeyName)
++	case timedOut:
++		return fmt.Sprintf("%s: %s ran past its timeout of %s in the worktree, %s; way forward: find the hang in the build's output above; "+
++			"when the build is slow but healthy, raise its timeout with \"lym config gate\" from the prime, then re-run the same command",
++			redFirstVerb, buildKeyName, timeout, noPackages)
++	case exit != 0:
++		return fmt.Sprintf("%s: %s exited %d in the worktree, %s; way forward: read the build's output above, fix what it names, then re-run the same command",
++			redFirstVerb, buildKeyName, exit, noPackages)
++	}
++	return ""
++}
++
++// holdBuildSlot takes one gate slot for the build in the worktree, waiting until one frees or ctx is cancelled.
++// It keeps a wait record in the worktree's wait directory until the acquire returns.
++// The lease is nil, with no wait, inside the slot an enclosing gate run holds.
++// It also returns the `-p` value of the pool's limits for the build's Go flags.
++func (c checkoutRedFirstCall) holdBuildSlot(ctx context.Context) (*gateslot.Lease, int, error) {
++	pool := hubgeom.GateSlots(c.location)
++	pool.KeepLimits(c.cfg.Limits())
++	limits, err := pool.Limits()
++	if err != nil {
++		logger.Warn("gate red-first: the gate limits did not read, so the build keeps those of the call's start", "cause", err)
++		limits = c.cfg.Limits()
++	}
++	if inherited := os.Getenv(gateslot.InheritEnv); inherited != "" && pool.Inherited(inherited) {
++		return nil, limits.Tier0Parallel, nil
++	}
++	site := redFirstVerb + " build"
++	waitPath, err := gateslot.WriteWait(gateslot.WaitDir(c.location.AnchorPath()), gateslot.Wait{Site: site, PID: os.Getpid(), Started: time.Now()})
++	if err != nil {
++		logger.Warn("gate red-first: could not write the gate wait record", "cause", err)
++	} else {
++		defer os.Remove(waitPath)
++	}
++	lease, err := pool.Acquire(ctx, gateslot.Holder{
++		Worktree: c.root, Site: site,
++		Priority: gateslot.SlotPriority(c.request.gate, holdsParentLock(c.location, originSlug(c.location))),
++	})
++	return lease, limits.Tier0Parallel, err
++}
++
++// keepHeadTestSide puts the working-tree text of each changed test-side file into checkout.
++// It removes from checkout such a file the working tree no longer holds.
++// Every other file keeps the base's text there.
++// It returns how many files it wrote or removed.
++func (c checkoutRedFirstCall) keepHeadTestSide(checkout string, language checkoutLanguage) (int, error) {
++	row := c.cfg.Language()
++	kept := 0
++	for _, rel := range c.changed {
++		if !language.testSide(row, rel) {
++			continue
++		}
++		if err := keepWorkingTreeText(c.root, checkout, rel); err != nil {
++			return 0, err
++		}
++		kept++
++	}
++	return kept, nil
++}
++
++// linkPackages links into checkout language's directory of installed packages from each of dirs in the worktree.
++// A directory that holds none, or whose checkout already holds the name, gets no link.
++// The checkout holds only what git tracks, so its tests reach their packages through the link.
++// It returns the links it made, the ones made before an error included.
++func (c checkoutRedFirstCall) linkPackages(checkout string, dirs []string, language checkoutLanguage) ([]string, error) {
++	var links []string
++	for _, dir := range dirs {
++		target := filepath.Join(c.root, filepath.FromSlash(dir), language.packagesDir)
++		if info, err := os.Stat(target); err != nil || !info.IsDir() {
++			continue
++		}
++		link := filepath.Join(checkout, filepath.FromSlash(dir), language.packagesDir)
++		if _, err := os.Lstat(link); err == nil {
++			continue
++		}
++		if err := fslink.CreateDirLink(link, target); err != nil {
++			return links, fmt.Errorf("link the %s %s into the base's checkout: %w", language.packagesAbout, target, err)
++		}
++		links = append(links, link)
++	}
++	return links, nil
++}
++
++// removeLinks removes each of links, so the removal of the checkout never reaches through one into the worktree.
++// A link that cannot be removed is logged.
++func removeLinks(links []string) {
++	for _, link := range links {
++		if err := fslink.Remove(link); err != nil {
++			logger.Warn("gate red-first: could not remove a link of installed packages", "link", link, "cause", err)
++		}
++	}
++}
+diff --git a/internal/gatecli/redfirstpython.go b/internal/gatecli/redfirstpython.go
+index db478567b..47129e036 100644
+--- a/internal/gatecli/redfirstpython.go
++++ b/internal/gatecli/redfirstpython.go
+@@ -1,61 +1,36 @@
+-// redfirstpython.go runs `lym gate red-first` under the python scoper.
+-// It runs the pytest test functions the diff adds or changes, by node id, in a checkout of the diff's base.
++// redfirstpython.go runs `lym gate red-first` under the python-checkout red-first kind.
++// It selects the pytest test functions the diff adds or changes.
++// It runs them by node id in a checkout of the diff's base.
+ // In that checkout the changed test-side files keep their working-tree text.
+ // The worktree's virtual environment is linked in.
+ 
+ package gatecli
+ 
+ import (
+-	"cmp"
+ 	"context"
+ 	"fmt"
+ 	"io"
+-	"os"
+ 	"path"
+ 	"path/filepath"
+ 	"slices"
+ 	"strings"
+ 
+-	"github.com/Knatte18/loomyard/internal/fslink"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/langtable"
+-	"github.com/Knatte18/loomyard/internal/logger"
+-	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/pythonimpact"
+ )
+ 
+-// pythonRedFirstCall is one run of a Python diff's changed tests on its base, once the diff is resolved.
+-type pythonRedFirstCall struct {
+-	request redFirstRequest
+-	cfg     gateslot.Config
+-	// tiers are the tier numbers of the gate key.
+-	tiers []int
+-	// root is the worktree root.
+-	root string
+-	// base is the commit whose code the tests run on.
+-	base string
+-	// changed are the worktree-relative slash paths that differ between base and the working tree.
+-	changed []string
+-	// baseTree reads the files of the base commit.
+-	baseTree sourceTree
+-	// exportBase writes every file of the base commit under its directory.
+-	exportBase func(dest string) error
+-	// runTiers runs the changed tests through one tier and returns the exit code.
+-	// A test replaces it to stand in for the real tier runs.
+-	runTiers func(ctx context.Context, out io.Writer, request testRequest) int
+-}
++// pythonHubGuide is the repository doc that sets up a Python hub.
++const pythonHubGuide = "docs/python-hub.md"
+ 
+-// run selects the changed test functions and runs them once per tier in a checkout of the base.
+-// Each tier run writes a JUnit file of its own, outside the checkout, and the verdict reads it.
++// runPython selects the changed test functions and runs them by node id, once per tier, in a checkout of the base.
++// A tier runs them when its command takes {targets} and it sets results junit.
+ // It prints the verdict and returns the verb's exit code.
+ // A diff with no changed test function exits gateslot.RedFirstNoTestExit.
+-// It exits gateslot.RedFirstUnjudgedExit when no tier of the key holds {targets} and sets results junit.
+-// It exits so too when no tier's run ran a test, as when every tier's markers deselect the changed tests.
+-// It exits so too when no test is red and no tier's run ran one of the changed tests.
+-// A run that judged none of its tests exits 1, as one that wrote no readable JUnit file or timed out.
+-// The tier runs' output and failure reports go to the verb's stderr as they come.
+-func (c pythonRedFirstCall) run(ctx context.Context, out io.Writer) int {
++// A changed test is red when a failed or errored test case names it, or when a collection error names its file.
++// Otherwise the call exits as the checkout run its kinds share does.
++func (c checkoutRedFirstCall) runPython(ctx context.Context, out io.Writer) int {
+ 	tests, err := pythonimpact.ChangedTests(c.changed, c.baseTree.file, workingTree{root: c.root}.file)
+ 	if err != nil {
+ 		return output.Err(out, fmt.Sprintf("%s: find the tests the diff changes: %v; way forward: re-run the same command", redFirstVerb, err))
+@@ -63,201 +38,36 @@ func (c pythonRedFirstCall) run(ctx context.Context, out io.Writer) int {
+ 	if len(tests) == 0 {
+ 		return redFirstNoTest(out, c.base)
+ 	}
+-	tiers := c.nodeTiers()
+-	if len(tiers) == 0 {
+-		return redFirstCannotJudge(out, fmt.Sprintf("no tier of --gate %q holds {targets} and sets results %s, so no tier can run a test of the base's checkout by node id",
+-			c.request.gate, langtable.ResultsJUnit))
+-	}
+-
+-	dir, err := lymtemp.MkdirTemp("red-first-")
+-	if err != nil {
+-		return output.Err(out, fmt.Sprintf("%s: cannot make the checkout directory: %v; way forward: re-run the same command", redFirstVerb, err))
+-	}
+-	defer os.RemoveAll(dir)
+-	checkout := filepath.Join(dir, "base")
+-	if err := c.exportBase(checkout); err != nil {
+-		return output.Err(out, fmt.Sprintf("%s: cannot check out the base %s: %v; way forward: re-run the same command", redFirstVerb, c.base, err))
+-	}
+-	kept, err := c.keepHeadTestSide(checkout)
+-	if err != nil {
+-		return output.Err(out, fmt.Sprintf("%s: %v; way forward: re-run the same command", redFirstVerb, err))
+-	}
+-	links, err := c.linkVirtualEnvironments(checkout, tiers)
+-	defer removeLinks(links)
+-	if err != nil {
+-		return output.Err(out, fmt.Sprintf("%s: %v; way forward: re-run the same command", redFirstVerb, err))
+-	}
+-
+-	stderr := c.request.run.stderr
+-	if stderr == nil {
+-		stderr = io.Discard
+-	}
+-	labels := pythonLabels(tests)
+-	printLine(&lockedWriter{w: stderr}, fmt.Sprintf("%s: running %s on the code of %s in a checkout of it; "+
+-		"%d changed test-side files keep their working-tree text, and %d virtual environments are linked in",
+-		redFirstVerb, strings.Join(labels, ", "), c.base, kept, len(links)))
+-
+-	targets := make([]string, len(tests))
+-	for i, test := range tests {
+-		targets[i] = filepath.Join(checkout, filepath.FromSlash(test.Node()))
+-	}
+-	runCtx, caught, stop := catchTerminatingSignals(ctx)
+-	defer stop()
+-	var red, noTestRan []string
+-	var ranTests []pythonimpact.ChangedTest
+-	ran := false
+-	unjudgedCode := 0
+-	for _, number := range tiers {
+-		sink := &lockedWriter{w: stderr}
+-		junitPath := filepath.Join(dir, tierName(number)+".xml")
+-		run := c.request.run
+-		run.tiers = []int{number}
+-		run.targets = targets
+-		run.checkoutRoot = checkout
+-		run.noCarry = true
+-		run.junitFile = junitPath
+-		run.stderr = sink
+-		code := c.runTiers(runCtx, sink, run)
+-		if caught.Load() != 0 {
+-			output.Err(out, redFirstVerb+": the call was cancelled; way forward: re-run the same command")
+-			return exitAfterSignal(caught, 1)
+-		}
+-		verdict := judgePythonRedFirst(code, junitPath, tests)
+-		for _, label := range pythonLabels(verdict.red) {
+-			if !slices.Contains(red, label) {
+-				red = append(red, label)
++	return c.run(ctx, out, pythonLabels(tests), checkoutLanguage{
++		testSide:      pythonimpact.Reader{}.TestSide,
++		packagesDir:   pythonimpact.VenvDirName,
++		packagesAbout: "virtual environment",
++		buildWayForward: fmt.Sprintf("make %s create the virtual environment in the worktree, as %s gives it",
++			keyName(buildKey), pythonHubGuide),
++		fits: func(tier gateslot.Tier) bool {
++			return gateslot.HoldsTargets(tier.Command) && tier.ResultsFormat() == langtable.ResultsJUnit
++		},
++		noFitReason: "no tier of --gate %q holds {targets} and sets results " + langtable.ResultsJUnit.String() +
++			", so no tier can run a test of the base's checkout by node id",
++		targets: func(_ gateslot.Tier, checkout string) []string {
++			targets := make([]string, len(tests))
++			for i, test := range tests {
++				targets[i] = filepath.Join(checkout, filepath.FromSlash(test.Node()))
+ 			}
+-		}
+-		switch {
+-		case verdict.noTestRan:
+-			reason := fmt.Sprintf("the run of %s ran none of them", tierName(number))
+-			if code != 0 {
+-				reason = fmt.Sprintf("the run of %s exited %d before any test ran", tierName(number), code)
+-			}
+-			noTestRan = append(noTestRan, reason)
+-		case verdict.outcome == redFirstUnjudged:
+-			if unjudgedCode == 0 {
+-				unjudgedCode = cmp.Or(code, 1)
+-			}
+-		default:
+-			ran = true
+-			ranTests = append(ranTests, verdict.ran...)
+-		}
+-	}
+-	if len(red) == 0 && unjudgedCode == 0 {
+-		if !ran {
+-			return redFirstCannotJudge(out, strings.Join(noTestRan, "; "))
+-		}
+-		unran := slices.DeleteFunc(slices.Clone(tests), func(test pythonimpact.ChangedTest) bool {
+-			return slices.ContainsFunc(ranTests, func(ranTest pythonimpact.ChangedTest) bool { return ranTest.Node() == test.Node() })
+-		})
+-		if len(unran) > 0 {
+-			return redFirstCannotJudge(out, "no tier's run ran "+strings.Join(pythonLabels(unran), ", "))
+-		}
+-	}
+-	return redFirstVerdictExit(out, c.base, labels, red, unjudgedCode, nil)
+-}
+-
+-// nodeTiers returns the tiers of the call whose command takes {targets} and that set results junit.
+-// Only such a tier can run one test by node id and write the JUnit file its verdict reads.
+-func (c pythonRedFirstCall) nodeTiers() []int {
+-	var numbers []int
+-	for _, number := range c.tiers {
+-		if tier, err := c.cfg.Tier(number); err == nil && gateslot.HoldsTargets(tier.Command) && tier.ResultsFormat() == langtable.ResultsJUnit {
+-			numbers = append(numbers, number)
+-		}
+-	}
+-	return numbers
+-}
+-
+-// keepHeadTestSide puts the working-tree text of each changed test-side file into checkout.
+-// It removes from checkout such a file the working tree no longer holds.
+-// Every other file keeps the base's text there.
+-// It returns how many files it wrote or removed.
+-func (c pythonRedFirstCall) keepHeadTestSide(checkout string) (int, error) {
+-	row := c.cfg.Language()
+-	kept := 0
+-	for _, rel := range c.changed {
+-		if !(pythonimpact.Reader{}).TestSide(row, rel) {
+-			continue
+-		}
+-		if err := keepWorkingTreeText(c.root, checkout, rel); err != nil {
+-			return 0, err
+-		}
+-		kept++
+-	}
+-	return kept, nil
+-}
+-
+-// linkVirtualEnvironments links into checkout the virtual environments of the worktree root and of tiers' directories.
+-// A directory that holds no virtual environment, or whose checkout already holds the name, gets none.
+-// The checkout holds only what git tracks, so its tests reach their interpreter and packages through the link.
+-// It returns the links it made, the ones made before an error included.
+-func (c pythonRedFirstCall) linkVirtualEnvironments(checkout string, tiers []int) ([]string, error) {
+-	dirs := []string{"."}
+-	for _, number := range tiers {
+-		tier, err := c.cfg.Tier(number)
+-		if err != nil || filepath.IsAbs(tier.Dir) {
+-			continue
+-		}
+-		if dir := path.Clean(filepath.ToSlash(tier.Dir)); !slices.Contains(dirs, dir) {
+-			dirs = append(dirs, dir)
+-		}
+-	}
+-	var links []string
+-	for _, dir := range dirs {
+-		target := filepath.Join(c.root, filepath.FromSlash(dir), pythonimpact.VenvDirName)
+-		if info, err := os.Stat(target); err != nil || !info.IsDir() {
+-			continue
+-		}
+-		link := filepath.Join(checkout, filepath.FromSlash(dir), pythonimpact.VenvDirName)
+-		if _, err := os.Lstat(link); err == nil {
+-			continue
+-		}
+-		if err := fslink.CreateDirLink(link, target); err != nil {
+-			return links, fmt.Errorf("link the virtual environment %s into the base's checkout: %w", target, err)
+-		}
+-		links = append(links, link)
+-	}
+-	return links, nil
++			return targets
++		},
++		judge: func(_ gateslot.Tier, exitCode int, results junitResults) checkoutVerdict {
++			return judgePythonRedFirst(exitCode, results, tests)
++		},
++	})
+ }
+ 
+-// removeLinks removes each of links, so the removal of the checkout never reaches through one into the worktree.
+-// A link that cannot be removed is logged.
+-func removeLinks(links []string) {
+-	for _, link := range links {
+-		if err := fslink.Remove(link); err != nil {
+-			logger.Warn("gate red-first: could not remove a virtual environment link", "link", link, "cause", err)
+-		}
+-	}
+-}
+-
+-// pythonVerdict is the judgement of one tier's run of the changed tests on the base.
+-type pythonVerdict struct {
+-	outcome redFirstOutcome
+-	// red are the changed tests that failed on the base; set for redFirstRed.
+-	red []pythonimpact.ChangedTest
+-	// noTestRan is set for an unjudged run whose JUnit file holds no test case.
+-	noTestRan bool
+-	// ran are the changed tests a test case of the run names that was not skipped; set for redFirstGreen.
+-	ran []pythonimpact.ChangedTest
+-}
+-
+-// judgePythonRedFirst judges one tier's run of tests on the base from the JUnit file it wrote at junitPath.
+-// It reads the file whatever the exit code, since the tier's exit reads pytest's exit for no collected test as 0.
+-// A file that cannot be read judged none of the tests, and one that holds no test case ran none of them.
++// judgePythonRedFirst judges one tier's run of tests on the base from its exit code and its JUnit file's results.
+ // A test is red when a failed or errored test case names it, or when a collection error names its file.
+ // A test that imports a name only the change adds fails to collect on the base.
+ // With none red, a run that exited 0 is green, and any other judged none of the tests.
+ // A green verdict lists the changed tests a test case of the run names that was not skipped.
+-func judgePythonRedFirst(exitCode int, junitPath string, tests []pythonimpact.ChangedTest) pythonVerdict {
+-	results, err := readJUnitResults(junitPath)
+-	if err != nil {
+-		return pythonVerdict{outcome: redFirstUnjudged}
+-	}
+-	if results.counts.discovered == 0 {
+-		return pythonVerdict{outcome: redFirstUnjudged, noTestRan: true}
+-	}
++func judgePythonRedFirst(exitCode int, results junitResults, tests []pythonimpact.ChangedTest) checkoutVerdict {
+ 	var red []pythonimpact.ChangedTest
+ 	for _, test := range tests {
+ 		if slices.ContainsFunc(results.failures, func(failure runFailure) bool { return junitNamesTest(failure.test, test) }) {
+@@ -266,14 +76,14 @@ func judgePythonRedFirst(exitCode int, junitPath string, tests []pythonimpact.Ch
+ 	}
+ 	switch {
+ 	case len(red) > 0:
+-		return pythonVerdict{outcome: redFirstRed, red: red}
++		return checkoutVerdict{outcome: redFirstRed, red: pythonLabels(red)}
+ 	case exitCode == 0:
+ 		ran := slices.DeleteFunc(slices.Clone(tests), func(test pythonimpact.ChangedTest) bool {
+ 			return !slices.ContainsFunc(results.nodes, func(node string) bool { return junitNamesTest(node, test) })
+ 		})
+-		return pythonVerdict{outcome: redFirstGreen, ran: ran}
++		return checkoutVerdict{outcome: redFirstGreen, ran: pythonLabels(ran)}
+ 	}
+-	return pythonVerdict{outcome: redFirstUnjudged}
++	return checkoutVerdict{outcome: redFirstUnjudged}
+ }
+ 
+ // junitNamesTest reports whether name, a failed test case's name as readJUnitResults gives it, names test.
+diff --git a/internal/gatecli/redfirstpython_integration_test.go b/internal/gatecli/redfirstpython_integration_test.go
+index 666cf4ae6..657af2fbe 100644
+--- a/internal/gatecli/redfirstpython_integration_test.go
++++ b/internal/gatecli/redfirstpython_integration_test.go
+@@ -14,6 +14,7 @@ import (
+ 	"slices"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/google/go-cmp/cmp"
+ 
+@@ -52,11 +53,13 @@ func (f pythonCallFixture) baseFiles() map[string]string {
+ 	return map[string]string{"app/calc.py": "base calc\n", f.testPath(): f.baseTests, "app/tests/data.json": "base data\n"}
+ }
+ 
+-// headFiles returns the files of the working tree.
+-func (f pythonCallFixture) headFiles() map[string]string {
+-	return map[string]string{
+-		"app/calc.py": "head calc\n", f.testPath(): f.headTests, "app/tests/data.json": "head data\n", "app/.venv/pyvenv.cfg": pythonVenvConfig,
++// headFiles returns the files of the working tree; withVenv adds its virtual environment.
++func (f pythonCallFixture) headFiles(withVenv bool) map[string]string {
++	files := map[string]string{"app/calc.py": "head calc\n", f.testPath(): f.headTests, "app/tests/data.json": "head data\n"}
++	if withVenv {
++		files["app/.venv/pyvenv.cfg"] = pythonVenvConfig
+ 	}
++	return files
+ }
+ 
+ // checkoutFiles returns the files a checkout of the base holds when a tier runs.
+@@ -171,6 +174,8 @@ func TestPythonRedFirstCallRun_RunsTheChangedTestsInACheckoutOfTheBase(t *testin
+ 		noJUnitTier bool
+ 		// exportFails makes the export name a commit the repository lacks.
+ 		exportFails bool
++		// buildsVenv leaves the working tree without a virtual environment and gives the hub a build that makes one.
++		buildsVenv bool
+ 		// recordings is the recording each tier's run writes, by tier; a tier it lacks writes none.
+ 		recordings map[int]string
+ 		tierExit   int
+@@ -185,6 +190,12 @@ func TestPythonRedFirstCallRun_RunsTheChangedTestsInACheckoutOfTheBase(t *testin
+ 			wantTests: []string{"test_breaks"}, wantRuns: []int{0},
+ 			wantExit: 0, wantContains: []string{`"ok":true`, `"red_tests":["app/tests/test_failing.py::test_breaks"]`},
+ 		},
++		{
++			name: "AWorktreeWithNoVirtualEnvironmentBuildsOneThereAndLinksIt", fixture: addsBreaks, buildsVenv: true,
++			recordings: map[int]string{0: "failed.xml"}, tierExit: 1,
++			wantTests: []string{"test_breaks"}, wantRuns: []int{0},
++			wantExit: 0, wantContains: []string{`"red_tests":["app/tests/test_failing.py::test_breaks"]`},
++		},
+ 		{
+ 			name: "ATestThatPassesOnTheBaseExitsWithTheGreenCode", fixture: addsAdds, recordings: map[int]string{0: "passed.xml"},
+ 			wantTests: []string{"test_adds"}, wantRuns: []int{0},
+@@ -273,7 +284,11 @@ func TestPythonRedFirstCallRun_RunsTheChangedTestsInACheckoutOfTheBase(t *testin
+ 			gitkit.Git(t, prime, "add", "app")
+ 			gitkit.Git(t, prime, "commit", "-q", "-m", "seed the python fixture")
+ 			base := gitkit.RevParse(t, prime, "HEAD")
+-			plankit.WriteTree(t, prime, tt.fixture.headFiles())
++			plankit.WriteTree(t, prime, tt.fixture.headFiles(!tt.buildsVenv))
++			cfg := pythonCallConfig(tiers, results)
++			if tt.buildsVenv {
++				cfg.Build = gateslot.BuildStep{Command: "mkdir -p app/.venv && printf 'home = /usr/bin\\n' > app/.venv/pyvenv.cfg", Dir: ".", TimeoutMin: 1}
++			}
+ 
+ 			fabric := hubforge.OpenFabric(t, h)
+ 			exportRev := base
+@@ -281,15 +296,15 @@ func TestPythonRedFirstCallRun_RunsTheChangedTestsInACheckoutOfTheBase(t *testin
+ 				exportRev = strings.Repeat("ab", 20)
+ 			}
+ 			runs := &pythonTierRuns{t: t, fixture: tt.fixture, recordings: tt.recordings, exit: tt.tierExit, wantTests: tt.wantTests}
+-			call := pythonRedFirstCall{
+-				request: redFirstRequest{gate: "rf"}, cfg: pythonCallConfig(tiers, results),
+-				tiers: tiers, root: prime, base: base, changed: tt.fixture.changed(),
++			call := checkoutRedFirstCall{
++				request: redFirstRequest{gate: "rf", run: testRequest{timeoutUnit: time.Minute}}, cfg: cfg,
++				tiers: tiers, root: prime, location: h.Location, base: base, changed: tt.fixture.changed(),
+ 				baseTree:   commitTree{fabric: fabric, rev: base},
+ 				exportBase: func(dest string) error { return fabric.ExportCodeTreeAt(exportRev, dest) },
+ 				runTiers:   runs.run,
+ 			}
+ 			var out bytes.Buffer
+-			code := call.run(context.Background(), &out)
++			code := call.runPython(context.Background(), &out)
+ 			if code != tt.wantExit {
+ 				t.Errorf("run() = exit %d, output %q; want exit %d", code, out.String(), tt.wantExit)
+ 			}
+diff --git a/internal/gatecli/redfirsttypescript.go b/internal/gatecli/redfirsttypescript.go
+new file mode 100644
+index 000000000..2dea6e7e3
+--- /dev/null
++++ b/internal/gatecli/redfirsttypescript.go
+@@ -0,0 +1,124 @@
++// redfirsttypescript.go runs `lym gate red-first` under the typescript-checkout red-first kind.
++// It runs the test files the diff adds or changes in a checkout of the diff's base, once per vitest tier.
++// It judges each changed file from the tier run's JUnit file.
++
++package gatecli
++
++import (
++	"context"
++	"fmt"
++	"io"
++	"os"
++	"path"
++	"path/filepath"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/typescriptimpact"
++)
++
++// typescriptHubGuide is the repository doc that sets up a TypeScript hub.
++const typescriptHubGuide = "docs/typescript-hub.md"
++
++// runTypeScript runs the test files the diff adds or changes and the working tree still holds, in a checkout of the base.
++// A tier runs them when its command takes {targets} and its counter is vitest;
++// it takes the files under its dir, relative to that dir, and a tier whose dir holds none runs nothing.
++// It prints the verdict and returns the verb's exit code.
++// A diff with no such test file exits gateslot.RedFirstNoTestExit.
++// Otherwise the call exits as the checkout run its kinds share does, judging each tier's run by judgeTypeScriptRedFirst.
++func (c checkoutRedFirstCall) runTypeScript(ctx context.Context, out io.Writer) int {
++	row := c.cfg.Language()
++	var files []string
++	for _, rel := range c.changed {
++		if !row.IsTestFile(rel) {
++			continue
++		}
++		if info, err := os.Stat(filepath.Join(c.root, filepath.FromSlash(rel))); err == nil && !info.IsDir() {
++			files = append(files, rel)
++		}
++	}
++	if len(files) == 0 {
++		return redFirstNoTest(out, c.base)
++	}
++	return c.run(ctx, out, files, checkoutLanguage{
++		testSide:        typescriptimpact.Reader{}.TestSide,
++		packagesDir:     typescriptimpact.NodeModulesDirName,
++		packagesAbout:   "npm package directory",
++		buildWayForward: fmt.Sprintf("make %s install the lock, as %s gives it", keyName(buildKey), typescriptHubGuide),
++		fits: func(tier gateslot.Tier) bool {
++			kind, known := tier.CounterKind()
++			return known && kind == langtable.CounterVitest && gateslot.HoldsTargets(tier.Command)
++		},
++		noFitReason: "no tier of --gate %q holds {targets} and has counter " + langtable.CounterVitest.String() +
++			", so no tier can run a test file of the base's checkout",
++		targets: func(tier gateslot.Tier, _ string) []string {
++			return filesUnderTierDir(tier, files)
++		},
++		noCaseCause: "vitest recorded no test case, as when a changed test file fails to load on the base and vitest records no failing test suite for it",
++		judge: func(tier gateslot.Tier, _ int, results junitResults) checkoutVerdict {
++			return judgeTypeScriptRedFirst(tier, results, files)
++		},
++		unranNote: ", as when a test file fails to load on the base and vitest records no test case of it, or every test of it is skipped",
++	})
++}
++
++// filesUnderTierDir returns each of files that lies under tier's dir, relative to that dir.
++// files are worktree-relative slash paths.
++// A tier whose dir is absolute holds none.
++func filesUnderTierDir(tier gateslot.Tier, files []string) []string {
++	if filepath.IsAbs(tier.Dir) {
++		return nil
++	}
++	dir := path.Clean(filepath.ToSlash(tier.Dir))
++	var under []string
++	for _, file := range files {
++		if dir == "." {
++			under = append(under, file)
++		} else if rest, found := strings.CutPrefix(file, dir+"/"); found {
++			under = append(under, rest)
++		}
++	}
++	return under
++}
++
++// judgeTypeScriptRedFirst judges one vitest tier's run of the changed test files from its JUnit file's results.
++// files are worktree-relative slash paths.
++// vitest names a test case's file, its classname, and a test suite by the file's path from vitest's root.
++// That root must be the tier's dir, so each name is joined to that dir before it is matched with files.
++// A file is red when a failed or errored test case names it, or a test suite of it records a failure or an error.
++// With none red, a run whose test cases and failed suites name none of files ran none of them.
++// Its cause then names vitest's root.
++// Any other run is green, whatever its exit code, and lists the files a test case names that was not skipped.
++func judgeTypeScriptRedFirst(tier gateslot.Tier, results junitResults, files []string) checkoutVerdict {
++	dir := path.Clean(filepath.ToSlash(tier.Dir))
++	var red, ran []string
++	matched := false
++	for _, file := range files {
++		failed := slices.ContainsFunc(results.failedSuites, func(suite string) bool { return path.Join(dir, suite) == file })
++		matched = matched || failed
++		for _, testCase := range results.cases {
++			if path.Join(dir, testCase.Classname) != file {
++				continue
++			}
++			matched = true
++			failed = failed || testCase.Failure != nil || testCase.Error != nil
++			if testCase.Skipped == nil && !slices.Contains(ran, file) {
++				ran = append(ran, file)
++			}
++		}
++		if failed {
++			red = append(red, file)
++		}
++	}
++	switch {
++	case len(red) > 0:
++		return checkoutVerdict{outcome: redFirstRed, red: red}
++	case !matched:
++		return checkoutVerdict{outcome: redFirstUnjudged, noTestRan: true, cause: fmt.Sprintf(
++			"no test case names a changed test file once its file is read from the tier's dir %s; "+
++				"vitest names a test file from its root, so the tier's dir must be vitest's root", dir)}
++	}
++	return checkoutVerdict{outcome: redFirstGreen, ran: ran}
++}
+diff --git a/internal/gatecli/redfirsttypescript_integration_test.go b/internal/gatecli/redfirsttypescript_integration_test.go
+new file mode 100644
+index 000000000..66b07e436
+--- /dev/null
++++ b/internal/gatecli/redfirsttypescript_integration_test.go
+@@ -0,0 +1,269 @@
++// redfirsttypescript_integration_test.go drives the typescript path of `lym gate red-first`.
++// It runs over a real export of the base.
++// The hub is a hubforge hub whose prime worktree holds the base's commit, with the diff left uncommitted on top.
++// Only the tier runs are stood in for, with copies of the vitest recordings under testdata/junit.
++// The hub's build step, where a row sets one, is a real shell command standing in for the install.
++// It is Tier 1: it builds a hub and spawns git and a shell.
++
++package gatecli
++
++import (
++	"bytes"
++	"context"
++	"io"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/testkit/plankit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// typescriptInstallMarker is the worktree-relative file of the fixture's installed packages.
++// typescriptInstalled is its text.
++const (
++	typescriptInstallMarker = "node_modules/.package-lock.json"
++	typescriptInstalled     = "{}\n"
++)
++
++// typescriptCallFixture is the worktree of a typescript call test.
++// It holds a module and a test file under web/src, and a test helper under web/test.
++// The diff changes the module and the helper, and the test file when it names one.
++type typescriptCallFixture struct {
++	// testFile is the base name of the changed test file under web/src; empty for a diff that changes none.
++	testFile string
++}
++
++func (f typescriptCallFixture) testPath() string {
++	return "web/src/" + f.testFile
++}
++
++// changed returns the worktree-relative slash paths that differ between the base and the working tree.
++func (f typescriptCallFixture) changed() []string {
++	changed := []string{"web/src/halve.ts", "web/test/helpers.ts"}
++	if f.testFile != "" {
++		changed = append(changed, f.testPath())
++	}
++	return changed
++}
++
++// baseFiles returns the files of the base's commit.
++func (f typescriptCallFixture) baseFiles() map[string]string {
++	files := map[string]string{"web/src/halve.ts": "base halve\n", "web/test/helpers.ts": "base helpers\n"}
++	if f.testFile != "" {
++		files[f.testPath()] = "base test\n"
++	}
++	return files
++}
++
++// headFiles returns the files of the working tree; installed adds its installed packages at the root.
++func (f typescriptCallFixture) headFiles(installed bool) map[string]string {
++	files := map[string]string{"web/src/halve.ts": "head halve\n", "web/test/helpers.ts": "head helpers\n"}
++	if f.testFile != "" {
++		files[f.testPath()] = "head test\n"
++	}
++	if installed {
++		files[typescriptInstallMarker] = typescriptInstalled
++	}
++	return files
++}
++
++// checkoutFiles returns the files a checkout of the base holds when a tier runs.
++// They are the base's module, the working tree's test file and helper, and the linked packages.
++func (f typescriptCallFixture) checkoutFiles() map[string]string {
++	return map[string]string{
++		"web/src/halve.ts": "base halve\n", "web/test/helpers.ts": "head helpers\n", f.testPath(): "head test\n", typescriptInstallMarker: typescriptInstalled,
++	}
++}
++
++// typescriptTierRuns stands in for the tier runs of a typescript call.
++// A run of a tier writes a copy of the recording the test names, and checks the request and the checkout it gets.
++type typescriptTierRuns struct {
++	t       *testing.T
++	fixture typescriptCallFixture
++	// recording is the file under testdata/junit every run writes unchanged; empty writes none.
++	recording string
++	// exit is the exit code of every run.
++	exit int
++	// wantTargets are the targets every run takes.
++	wantTargets []string
++	// tiers are the tiers run so far, in order.
++	tiers []int
++}
++
++func (r *typescriptTierRuns) run(_ context.Context, out io.Writer, request testRequest) int {
++	r.t.Helper()
++	checkout := request.checkoutRoot
++	if len(request.tiers) != 1 || !request.noCarry {
++		r.t.Errorf("tier run request = tiers %v, noCarry %v; want one tier and no carry", request.tiers, request.noCarry)
++		return 1
++	}
++	r.tiers = append(r.tiers, request.tiers[0])
++	if !slices.Equal(request.targets, r.wantTargets) {
++		r.t.Errorf("tier run targets = %v; want %v", request.targets, r.wantTargets)
++	}
++	if inside, err := filepath.Rel(checkout, request.junitFile); err == nil && !strings.HasPrefix(inside, "..") {
++		r.t.Errorf("tier run JUnit file %s lies inside the checkout %s; want it outside", request.junitFile, checkout)
++	}
++	for rel, want := range r.fixture.checkoutFiles() {
++		if got, err := os.ReadFile(filepath.Join(checkout, filepath.FromSlash(rel))); err != nil || string(got) != want {
++			r.t.Errorf("checkout %s = %q, %v; want %q", rel, got, err, want)
++		}
++	}
++	if r.recording != "" {
++		data, err := os.ReadFile(filepath.Join("testdata", "junit", r.recording))
++		if err != nil {
++			r.t.Fatal(err)
++		}
++		if err := os.WriteFile(request.junitFile, data, 0o644); err != nil {
++			r.t.Fatal(err)
++		}
++	}
++	_, _ = io.WriteString(out, "vitest ran\n")
++	return r.exit
++}
++
++func TestTypeScriptRedFirstCallRun_RunsTheChangedTestFilesInACheckoutOfTheBase(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	// Each recording's classnames and suite names are paths from vitest's root, which the tier's dir web is.
++	failing := typescriptCallFixture{testFile: "failing.test.ts"}
++	broken := typescriptCallFixture{testFile: "broken.test.ts"}
++	passing := typescriptCallFixture{testFile: "passing.test.ts"}
++	const makesPackages = "mkdir -p node_modules && printf '{}\\n' > " + typescriptInstallMarker
++
++	rows := []struct {
++		name    string
++		fixture typescriptCallFixture
++		// tierDir is the dir of the key's one tier; empty takes web.
++		tierDir string
++		// counter is the counter of the key's one tier; empty takes vitest.
++		counter string
++		// uninstalled leaves the worktree without installed packages, and build is the hub's build command.
++		uninstalled bool
++		build       string
++		// recording is the file every tier run writes; empty writes none.
++		recording string
++		tierExit  int
++		// wantTargets are the targets the tier run takes; nil takes the test file relative to web.
++		wantTargets []string
++		// wantRuns are the tiers the call runs, in order; none means the call runs no tier.
++		wantRuns     []int
++		wantExit     int
++		wantContains []string
++	}{
++		{
++			name: "ATestFileThatFailsOnTheBaseExitsZeroNamingIt", fixture: failing, recording: "vitest-failed.xml", tierExit: 1,
++			wantRuns: []int{0}, wantExit: 0, wantContains: []string{`"ok":true`, `"red_tests":["web/src/failing.test.ts"]`},
++		},
++		{
++			name: "ATestFileThatFailsToLoadOnTheBaseExitsZero", fixture: broken, recording: "vitest-load-error.xml", tierExit: 1,
++			wantRuns: []int{0}, wantExit: 0, wantContains: []string{`"red_tests":["web/src/broken.test.ts"]`},
++		},
++		{
++			name: "ATestFileThatPassesOnTheBaseExitsWithTheGreenCode", fixture: passing, recording: "vitest-passed.xml",
++			wantRuns: []int{0}, wantExit: gateslot.RedFirstGreenExit, wantContains: []string{"does not show the bug"},
++		},
++		{
++			name: "ARunThatWroteNoJUnitFileExitsOne", fixture: failing, tierExit: 1,
++			wantRuns: []int{0}, wantExit: 1, wantContains: []string{"judged none of"},
++		},
++		{
++			name: "ARunWhoseFileHoldsNoTestCaseNamesTheLoadFailureBound", fixture: passing, recording: "vitest-no-tests.xml",
++			wantRuns: []int{0}, wantExit: gateslot.RedFirstUnjudgedExit,
++			wantContains: []string{"the run of tier0 ran none of them: vitest recorded no test case", "a red-first gate passes this exit"},
++		},
++		{
++			name: "ARunWhoseTestCasesNameNoChangedFileNamesVitestsRoot", fixture: passing, tierDir: ".", recording: "vitest-passed.xml",
++			tierExit: 1, wantTargets: []string{"web/src/passing.test.ts"},
++			wantRuns: []int{0}, wantExit: gateslot.RedFirstUnjudgedExit,
++			wantContains: []string{"the run of tier0 exited 1 and ran none of them", "the tier's dir must be vitest's root"},
++		},
++		{
++			name: "AWorktreeWithNoNodeModulesBuildsThemThereAndLinksThem", fixture: failing, uninstalled: true, build: makesPackages,
++			recording: "vitest-failed.xml", tierExit: 1,
++			wantRuns: []int{0}, wantExit: 0, wantContains: []string{`"red_tests":["web/src/failing.test.ts"]`},
++		},
++		{
++			name: "ABuildThatFailsInTheWorktreeExitsOneNamingItsExit", fixture: failing, uninstalled: true, build: "exit 3",
++			wantExit: 1, wantContains: []string{"gate.build exited 3 in the worktree"},
++		},
++		{
++			name: "ABuildThatMakesNoNodeModulesExitsOneNamingThem", fixture: failing, uninstalled: true, build: "true",
++			wantExit: 1, wantContains: []string{"made no npm package directory node_modules there", typescriptHubGuide},
++		},
++		{
++			name: "ADiffThatChangesNoTestFileExitsWithTheNoTestCode", fixture: typescriptCallFixture{},
++			wantExit: gateslot.RedFirstNoTestExit, wantContains: []string{"adds or changes no test", gateslot.NoTestSeamTitle},
++		},
++		{
++			name: "AKeyWithNoVitestTierCannotBeJudged", fixture: failing, counter: "pytest",
++			wantExit: gateslot.RedFirstUnjudgedExit, wantContains: []string{"holds {targets} and has counter vitest"},
++		},
++	}
++	for _, tt := range rows {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			tier := gateslot.Tier{Command: "npx vitest run {targets} {args}", Dir: "web", Counter: langtable.CounterVitest.String(), Results: resultsJUnit}
++			if tt.tierDir != "" {
++				tier.Dir = tt.tierDir
++			}
++			if tt.counter != "" {
++				tier.Counter = tt.counter
++			}
++			cfg := gateslot.Config{Scoper: "typescript", Languages: langtable.Shipped(), Tiers: map[string]gateslot.Tier{tierName(0): tier}}
++			if tt.build != "" {
++				cfg.Build = gateslot.BuildStep{Command: tt.build, Dir: ".", TimeoutMin: 1}
++			}
++			wantTargets := tt.wantTargets
++			if wantTargets == nil {
++				wantTargets = []string{"src/" + tt.fixture.testFile}
++			}
++			h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++			prime := h.PrimeWorktree()
++			plankit.WriteTree(t, prime, tt.fixture.baseFiles())
++			gitkit.Git(t, prime, "add", "web")
++			gitkit.Git(t, prime, "commit", "-q", "-m", "seed the typescript fixture")
++			base := gitkit.RevParse(t, prime, "HEAD")
++			plankit.WriteTree(t, prime, tt.fixture.headFiles(!tt.uninstalled))
++
++			fabric := hubforge.OpenFabric(t, h)
++			runs := &typescriptTierRuns{t: t, fixture: tt.fixture, recording: tt.recording, exit: tt.tierExit, wantTargets: wantTargets}
++			call := checkoutRedFirstCall{
++				request: redFirstRequest{gate: "rf", run: testRequest{timeoutUnit: time.Minute}}, cfg: cfg,
++				tiers: []int{0}, root: prime, location: h.Location, base: base, changed: tt.fixture.changed(),
++				baseTree:   commitTree{fabric: fabric, rev: base},
++				exportBase: func(dest string) error { return fabric.ExportCodeTreeAt(base, dest) },
++				runTiers:   runs.run,
++			}
++			var out bytes.Buffer
++			code := call.runTypeScript(context.Background(), &out)
++			if code != tt.wantExit {
++				t.Errorf("runTypeScript() = exit %d, output %q; want exit %d", code, out.String(), tt.wantExit)
++			}
++			if diff := cmp.Diff(tt.wantRuns, runs.tiers); diff != "" {
++				t.Errorf("runTypeScript() tier runs mismatch (-want +got):\n%s", diff)
++			}
++			for _, want := range tt.wantContains {
++				if !strings.Contains(out.String(), want) {
++					t.Errorf("runTypeScript() output = %q; want it to contain %q", out.String(), want)
++				}
++			}
++			if tt.wantExit == 0 {
++				if got, err := os.ReadFile(filepath.Join(prime, filepath.FromSlash(typescriptInstallMarker))); err != nil || string(got) != typescriptInstalled {
++					t.Errorf("the worktree's installed packages after the call = %q, %v; want %q kept", got, err, typescriptInstalled)
++				}
++			}
++		})
++	}
++}
+diff --git a/internal/gatecli/test_integration_test.go b/internal/gatecli/test_integration_test.go
+index e2112a6b4..121322037 100644
+--- a/internal/gatecli/test_integration_test.go
++++ b/internal/gatecli/test_integration_test.go
+@@ -1697,6 +1697,7 @@ func TestGateTest_UnsetDirFollowsTheAnchor(t *testing.T) {
+ 
+ // TestGateTest_CheckoutRootMovesTheBuildAndTierDirs pins that a request's checkout root moves the shared build's dir.
+ // It moves the tiers' dirs too, since both resolve against the root.
++// The hub's language is dotnet, whose row runs the shared build in a checkout.
+ // It runs in this process, whose environment sets the stand-in's role and record file, so it is not parallel.
+ func TestGateTest_CheckoutRootMovesTheBuildAndTierDirs(t *testing.T) {
+ 	tiergate.Require(t, 1)
+@@ -1710,6 +1711,7 @@ func TestGateTest_CheckoutRootMovesTheBuildAndTierDirs(t *testing.T) {
+ 		}
+ 	}
+ 	gateConfig := scenarioConfig(t, func(cfg map[string]any) {
++		cfg["scoper"] = "dotnet"
+ 		cfg["build"] = map[string]any{"command": "'" + os.Args[0] + "' sharedbuild", "dir": "sub", "timeout_min": 1}
+ 		tiers := cfg["tiers"].(map[string]any)
+ 		tiers["tier0"].(map[string]any)["shared_build"] = true
+diff --git a/internal/gatecli/tiers.go b/internal/gatecli/tiers.go
+index caf9faa4f..c399318f3 100644
+--- a/internal/gatecli/tiers.go
++++ b/internal/gatecli/tiers.go
+@@ -112,6 +112,7 @@ func tierName(number int) string {
+ // A tier that a scope selecting no test runs whole is named on request.stderr when it has one.
+ // So is a tier whose command holds neither {targets} nor {test_targets}, which runs whole over any scope;
+ // that line prints only once no refusal can follow.
++// A call in a checkout of a base runs no shared build unless the hub's language row sets red_first_shared_build.
+ // It refuses explicit targets that no kept tier's command takes, since such a call runs none of the tests named.
+ // It refuses words after `--` that end in `--filter`, which has no expression to take.
+ // It refuses, naming `lym config gate`: a hub with no tier0; an undeclared tier; a dangling covers entry;
+@@ -137,6 +138,11 @@ func planTierRuns(cfg gateslot.Config, request testRequest, sc scope) ([]tierRun
+ 			return nil, fmt.Errorf("gate test: %w", err)
+ 		}
+ 		tier.NoCarry = tier.NoCarry || request.noCarry
++		// Only a row whose tests run from built output needs the build in a checkout of the base,
++		// and the build's own checks, such as a type check, would judge the base instead of the changed tests.
++		if request.checkoutRoot != "" && !cfg.Language().Gate.RedFirstSharedBuild {
++			tier.SharedBuild = false
++		}
+ 		tiers[number] = tier
+ 		for _, covered := range tier.Covers {
+ 			coveredTier, err := cfg.Tier(covered)
+diff --git a/internal/gatecli/tiers_test.go b/internal/gatecli/tiers_test.go
+index 0279c8d45..91b885ef1 100644
+--- a/internal/gatecli/tiers_test.go
++++ b/internal/gatecli/tiers_test.go
+@@ -145,8 +145,34 @@ func TestPlanTierRuns(t *testing.T) {
+ 		wantStderr string
+ 		// wantOtherTiers are the otherTiers every run of the plan must hold; nil leaves them unchecked.
+ 		wantOtherTiers []int
++		// wantBuildsFirst is whether each run needs the shared build before its command; nil leaves it unchecked.
++		wantBuildsFirst []bool
+ 	}{
+ 		{name: "the default is tier0 over its all_targets in its dir", want: []string{"tier0 all dir=. ./..."}},
++		{
++			name: "a checkout of the base runs no shared build under a row whose red-first needs none",
++			mutate: func(cfg *gateslot.Config) {
++				cfg.Scoper = "python"
++				t0 := cfg.Tiers["tier0"]
++				t0.SharedBuild = true
++				cfg.Tiers["tier0"] = t0
++			},
++			request:         testRequest{tiers: []int{0}, checkoutRoot: "/checkout"},
++			want:            []string{"tier0 all dir=. ./..."},
++			wantBuildsFirst: []bool{false},
++		},
++		{
++			name: "a checkout of the base keeps the shared build under a row whose red-first needs it",
++			mutate: func(cfg *gateslot.Config) {
++				dotnet(cfg)
++				t0 := cfg.Tiers["tier0"]
++				t0.SharedBuild = true
++				cfg.Tiers["tier0"] = t0
++			},
++			request:         testRequest{tiers: []int{0}, checkoutRoot: "/checkout"},
++			want:            []string{"tier0 all dir=. ./..."},
++			wantBuildsFirst: []bool{true},
++		},
+ 		{
+ 			name: "every run names the declared tiers a gate key does not run",
+ 			mutate: func(cfg *gateslot.Config) {
+@@ -556,6 +582,15 @@ func TestPlanTierRuns(t *testing.T) {
+ 			if !slices.Equal(got, tc.want) {
+ 				t.Errorf("planTierRuns() = %q; want %q", got, tc.want)
+ 			}
++			if tc.wantBuildsFirst != nil {
++				builds := make([]bool, len(runs))
++				for i, run := range runs {
++					builds[i] = buildsFirst(run)
++				}
++				if !slices.Equal(builds, tc.wantBuildsFirst) {
++					t.Errorf("buildsFirst() of the planned runs = %v; want %v", builds, tc.wantBuildsFirst)
++				}
++			}
+ 			if !strings.Contains(stderr.String(), tc.wantStderr) {
+ 				t.Errorf("stderr = %q; want it to hold %q", stderr.String(), tc.wantStderr)
+ 			}
+diff --git a/internal/gateslot/config_test.go b/internal/gateslot/config_test.go
+index 202f7fd06..079af963a 100644
+--- a/internal/gateslot/config_test.go
++++ b/internal/gateslot/config_test.go
+@@ -1244,6 +1244,12 @@ func TestConfig_TierUse(t *testing.T) {
+ 		if got := budgeted.TiersValue(); got != wantBudget {
+ 			t.Errorf("TiersValue() with a plan tier0 budget = %q; want %q", got, wantBudget)
+ 		}
++		dotnet := twoTier
++		dotnet.Scoper, dotnet.Languages = "dotnet", langtable.Shipped()
++		wantDotnet := "- language: csharp, which a plan of the hub's dotnet row writes in its overview\n" + want
++		if got := dotnet.TiersValue(); got != wantDotnet {
++			t.Errorf("TiersValue() under the dotnet scoper = %q; want %q", got, wantDotnet)
++		}
+ 		template, err := TemplateConfig()
+ 		if err != nil {
+ 			t.Fatal(err)
+@@ -1251,5 +1257,11 @@ func TestConfig_TierUse(t *testing.T) {
+ 		if got := template.TiersValue(); got != "none" {
+ 			t.Errorf("template TiersValue() = %q; want none, since the template declares no tier", got)
+ 		}
++		untiered := template
++		untiered.Scoper, untiered.Languages = "dotnet", langtable.Shipped()
++		wantUntiered := "- language: csharp, which a plan of the hub's dotnet row writes in its overview"
++		if got := untiered.TiersValue(); got != wantUntiered {
++			t.Errorf("TiersValue() under the dotnet scoper with no tier = %q; want %q", got, wantUntiered)
++		}
+ 	})
+ }
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index 018845383..e428ab576 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -99,6 +99,7 @@
+ // Each passes the `-p` value it reads from the pool's Limits.Tier0Parallel at its acquire,
+ // so a hub that declares `tier0` bounds them by its parallel and a hub that declares none adds no `-p`.
+ // They are a card's `**Verify:**` run, a drift command, the plan lint's Go type load and every mode of `cmd/testtiming`.
++// So is the build a red-first checkout run makes in a worktree that holds no installed packages.
+ //
+ // # Prebuilt store
+ //
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index ecc93cc77..959198624 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -50,7 +50,7 @@ gates:
+   pr-review: {tiers: [0], scope: diff}
+   upkeep: {tiers: [0], scope: marked}
+ 
+-# How a computed, base or card scope maps to {targets}: go derives the impacted Go packages per module, dotnet derives the impacted C# test projects and classes from the type-name closure over test classes, none runs every tier whole.
++# The hub's language row, one of go, dotnet, python, typescript and none; it decides how a computed, base or card scope maps to {targets} and how lym gate red-first runs the changed tests on the base: go derives the impacted Go packages per module, dotnet derives the impacted C# test projects and classes from the type-name closure over test classes, python and typescript derive the pytest or vitest test files a change's import closure reaches, none runs every tier whole and leaves red-first unjudged.
+ scoper: none
+ 
+ # The build a gate.tiers.<tier> entry with shared_build runs once per call on this machine, and once per call on the farm, as the first command of the call's first such run sent there; {} declares none.
+diff --git a/internal/gateslot/tiers.go b/internal/gateslot/tiers.go
+index 05ce82c8d..ed59af163 100644
+--- a/internal/gateslot/tiers.go
++++ b/internal/gateslot/tiers.go
+@@ -741,12 +741,14 @@ func (c Config) renderGateCall(key string, wait bool, cards []string) (string, e
+ }
+ 
+ // TiersValue renders the value prompts take for the hub's tiers.
++// When gate.scoper is set it opens with the hub's language: `- language: <plan language>, ...`.
++// The language is spelled as a plan's overview writes it: the row's glyph alphabet, or else its name.
+ // It holds one line per declared tier in number order: `- tier<N>: <about>`.
+ // Then it holds one line per Go-read gate key the config lists: `- gate <key>: [<n>, ...] <scope>`.
+ // A set plan tier0 budget ends it with one line naming the seconds a plan's tier0 tests may add.
+-// It is `none` when no tier is declared.
++// With no tier declared it is the language line alone, or `none` when gate.scoper is unset or `none`.
+ func (c Config) TiersValue() string {
+-	if len(c.Tiers) == 0 {
++	if len(c.Tiers) == 0 && (c.Scoper == "" || c.Scoper == "none") {
+ 		return "none"
+ 	}
+ 	numbers := make([]int, 0, len(c.Tiers))
+@@ -755,7 +757,14 @@ func (c Config) TiersValue() string {
+ 		numbers = append(numbers, number)
+ 	}
+ 	sort.Ints(numbers)
+-	lines := make([]string, 0, len(numbers)+len(goReadGates))
++	lines := make([]string, 0, len(numbers)+len(goReadGates)+1)
++	if c.Scoper != "" {
++		spelling := cmp.Or(c.Language().Plan.GlyphAlphabet, c.Scoper)
++		lines = append(lines, fmt.Sprintf("- language: %s, which a plan of the hub's %s row writes in its overview", spelling, c.Scoper))
++	}
++	if len(c.Tiers) == 0 {
++		return strings.Join(lines, "\n")
++	}
+ 	for _, number := range numbers {
+ 		lines = append(lines, fmt.Sprintf("- %s: %s", tierKey(number), c.Tiers[tierKey(number)].About))
+ 	}
+diff --git a/internal/langtable/langtable.go b/internal/langtable/langtable.go
+index 79d41601f..eb9345d9b 100644
+--- a/internal/langtable/langtable.go
++++ b/internal/langtable/langtable.go
+@@ -60,10 +60,14 @@ const (
+ 	// It judges them from the JUnit file of each tier run.
+ 	// There the changed test-side files keep their working-tree text, and the worktree's virtual environment is linked in.
+ 	RedFirstPythonCheckout
++	// RedFirstTypeScriptCheckout runs the changed test files in a checkout of the base, once per vitest tier.
++	// It judges each file from the JUnit file of each tier run.
++	// There the changed test-side files keep their working-tree text, and the worktree's node_modules is linked in.
++	RedFirstTypeScriptCheckout
+ )
+ 
+ // redFirstKindNames are the red-first kinds' names in the table file, indexed by kind.
+-var redFirstKindNames = []string{"none", "go-overlay", "dotnet-checkout", "python-checkout"}
++var redFirstKindNames = []string{"none", "go-overlay", "dotnet-checkout", "python-checkout", "typescript-checkout"}
+ 
+ // ExtrasKind names the gate steps a language adds to every gate call.
+ type ExtrasKind int
+@@ -349,7 +353,7 @@ type Gate struct {
+ 	RedFirst RedFirstKind
+ 	// RedFirstSharedBuild records that the language's tests run from built output,
+ 	// so a red-first check needs the hub's shared build first.
+-	// The red-first check does not read it yet.
++	// A row that leaves it false runs no shared build in the checkout of the base.
+ 	RedFirstSharedBuild bool
+ 	// FarmLanguage names the language of a farm run of the hub, as the farm's wire protocol spells it:
+ 	// the name of the row whose farm block the row's runs use.
+diff --git a/internal/langtable/langtable_test.go b/internal/langtable/langtable_test.go
+index d2a39b578..792c4807e 100644
+--- a/internal/langtable/langtable_test.go
++++ b/internal/langtable/langtable_test.go
+@@ -37,7 +37,7 @@ func TestShipped_RowsKeepTheGateFactsOfEachLanguage(t *testing.T) {
+ 			FarmLanguage: "python",
+ 		}},
+ 		{"typescript", langtable.Gate{
+-			Scope: langtable.ScopeTypeScriptTestFiles, OwnAsDiff: true, TestUnit: "test file", RedFirst: langtable.RedFirstNone,
++			Scope: langtable.ScopeTypeScriptTestFiles, OwnAsDiff: true, TestUnit: "test file", RedFirst: langtable.RedFirstTypeScriptCheckout,
+ 			FarmLanguage: "typescript",
+ 		}},
+ 	}
+diff --git a/internal/langtable/languages.yaml b/internal/langtable/languages.yaml
+index 0251fccf2..928ab6359 100644
+--- a/internal/langtable/languages.yaml
++++ b/internal/langtable/languages.yaml
+@@ -184,7 +184,7 @@ languages:
+       own_as_diff: true
+       card_as_diff: false
+       test_unit: test file
+-      red_first: none
++      red_first: typescript-checkout
+       red_first_shared_build: false
+       build_cache: none
+       extras: none
+diff --git a/internal/loomengine/plan.go b/internal/loomengine/plan.go
+index d1d94dd68..9c8acfc0d 100644
+--- a/internal/loomengine/plan.go
++++ b/internal/loomengine/plan.go
+@@ -82,7 +82,8 @@ const planAheadStencil = "loom-fragment-plan-ahead"
+ // specsDir is told, never derived: this package is bound by the Told-Geometry Invariant.
+ // The seat's opening stencil is read at call time from stencilsDir,
+ // and the seat engine renders the parent and edit directives from its geometry.
+-// gateTiers is the hub's rendered tier and gate-list lines, or "none" when no tier is declared;
++// gateTiers is the hub's rendered tier and gate-list lines;
++// it is "none" when the hub declares neither a tier nor a language.
+ // it fills the prompt's gate_tiers marker verbatim.
+ // cfg.SubagentModel names the model of the fresh subagents the lead's prompt tells it to hand lookups to.
+ // The table carries no gate; the producer entry sets it.
+diff --git a/internal/loomshed/doc.go b/internal/loomshed/doc.go
+index 705eff19e..3ed47273e 100644
+--- a/internal/loomshed/doc.go
++++ b/internal/loomshed/doc.go
+@@ -79,8 +79,9 @@
+ // An entry without the `bug` label (gateslot.BugLabel) passes at once and runs nothing.
+ // So does a decision record holding an added entry whose title opens gateslot.NoTestSeamTitle.
+ // So does one whose title opens gateslot.NoBugFixedTitle, for a change that only adds tests pinning existing behaviour.
+-// A hub whose gate.scoper is neither go nor dotnet passes too, since no check can show the test red there.
+-// So does a C# change whose tests the check cannot select or run.
++// The check judges the tests by the red-first kind of the hub's language row.
++// A hub whose row names the kind none passes too, since no check can show the test red there.
++// So does a change whose tests the row's kind cannot select or run.
+ // A diff that adds or changes no test holds the run without spending an attempt.
+ // The hold lasts until a new commit or the parent's record.
+ // Failing exits name their way forward, and any other exit code, a timeout or an unjudged run fails terminally.
+diff --git a/internal/loomshed/redfirstgate.go b/internal/loomshed/redfirstgate.go
+index 5e916b524..2d239def4 100644
+--- a/internal/loomshed/redfirstgate.go
++++ b/internal/loomshed/redfirstgate.go
+@@ -38,8 +38,8 @@ type RedFirstGate struct {
+ //
+ // `StatusPassed` and `StatusSkipped` pass, and `StatusDirty` fails with the dirty paths.
+ // A `StatusFailed` run whose exit code is gateslot.RedFirstGreenExit fails with the way forward of a green test.
+-// An exit of gateslot.RedFirstUnjudgedExit passes:
+-// the check cannot judge the tests, as on a hub whose scoper is neither go nor dotnet.
++// An exit of gateslot.RedFirstUnjudgedExit passes, since the check cannot judge the tests.
++// The check judges them by the red-first kind of the hub's language row, and a row whose kind is none judges none.
+ // Holding would halt a bug fix that no change of the writer's can let through.
+ // An exit of gateslot.RedFirstNoTestExit waits on a new commit or the parent's record.
+ // Gate answers it pending, so the run holds without spending an attempt.
+diff --git a/internal/shedrecipe/doc.go b/internal/shedrecipe/doc.go
+index d6033fce7..f742257e7 100644
+--- a/internal/shedrecipe/doc.go
++++ b/internal/shedrecipe/doc.go
+@@ -85,7 +85,8 @@
+ // It holds until a test the diff adds or changes fails on the merge base.
+ // The parent may instead record a decision titled `No test seam`, for a bug no test can reach.
+ // A decision titled `No bug fixed` passes it too, for a change that only adds tests pinning existing behaviour.
+-// A hub whose scoper is neither go nor dotnet passes it, since the check cannot judge the tests there.
++// The check judges the tests by the red-first kind of the hub's language row.
++// A hub whose row names the kind none passes it, since the check cannot judge the tests there.
+ // A diff that adds no test holds the run without spending an attempt.
+ // The hold lasts until a new commit or that record, so its entry is MayHold.
+ // An entry without the label passes at once.
+diff --git a/internal/typescriptimpact/reader.go b/internal/typescriptimpact/reader.go
+index 905d6b3a7..772b5f444 100644
+--- a/internal/typescriptimpact/reader.go
++++ b/internal/typescriptimpact/reader.go
+@@ -17,6 +17,9 @@ var runnerConfigNames = []string{"vitest.config", "vite.config", "vitest.workspa
+ // testDirNames are the names of the directories whose every file is on the test side of a diff.
+ var testDirNames = []string{"test", "tests", "__tests__"}
+ 
++// NodeModulesDirName is the directory npm installs a project's packages in, beside its package.json.
++const NodeModulesDirName = "node_modules"
++
+ // Import is one module specifier a TypeScript file names, with the file that names it.
+ type Import struct {
+ 	// From is the importing file's slash path from the root of the scanned tree.
+diff --git a/internal/websterengine/beginbatch.go b/internal/websterengine/beginbatch.go
+index 08710a253..b5bce7814 100644
+--- a/internal/websterengine/beginbatch.go
++++ b/internal/websterengine/beginbatch.go
+@@ -105,7 +105,7 @@ type BeginDeps struct {
+ 	FrictionDir string
+ 
+ 	// GateTiers are the hub's rendered tier and gate-list lines that the fork prompt's gate_tiers marker takes;
+-	// it is "none" when no tier is declared.
++	// it is "none" when the hub declares neither a tier nor a language.
+ 	GateTiers string
+ 
+ 	// Rename is the hub's rename tools, which the fork prompt renders, and the checks that run before the fork.
+diff --git a/internal/websterengine/recoverbatch.go b/internal/websterengine/recoverbatch.go
+index b02eac28e..132e87027 100644
+--- a/internal/websterengine/recoverbatch.go
++++ b/internal/websterengine/recoverbatch.go
+@@ -83,7 +83,7 @@ type RecoverDeps struct {
+ 	LanguageSkills []string
+ 
+ 	// GateTiers are the hub's rendered tier and gate-list lines that fill the recovery prompt's gate_tiers marker.
+-	// It reads "none" when no tier is declared.
++	// It reads "none" when the hub declares neither a tier nor a language.
+ 	GateTiers string
+ 
+ 	// Rename is the hub's rename tools, which the recovery prompt renders, and the checks that run before the spawn.
+diff --git a/internal/websterengine/render.go b/internal/websterengine/render.go
+index b83e47af2..3966e80be 100644
+--- a/internal/websterengine/render.go
++++ b/internal/websterengine/render.go
+@@ -125,7 +125,7 @@ func renderCardPointers(cards []planparser.Card, planDirDisplay string) string {
+ // specsDir is the told deployed-specs directory.
+ // It fills the shared implementer-job body's required specs_dir marker.
+ // gateTiers is the hub's rendered tier and gate-list lines, filled verbatim into the body's required gate_tiers marker;
+-// it renders "none" when no tier is declared.
++// it renders "none" when the hub declares neither a tier nor a language.
+ // renameTools is the hub's structure-aware rename tools, filled as bullets into the rename_tools marker;
+ // it renders "none" when empty.
+ // cardGates is the caller-rendered per-card gate step list, filled into the body's required card_gates marker.
+@@ -195,7 +195,7 @@ func RenderForkPrompt(batch batcher.Batch, cardGates, batchGate, prevDigest, rep
+ // specsDir is the told deployed-specs directory.
+ // It fills the shared implementer-job body's required specs_dir marker.
+ // gateTiers is the hub's rendered tier and gate-list lines, filled verbatim into the body's required gate_tiers marker;
+-// it renders "none" when no tier is declared.
++// it renders "none" when the hub declares neither a tier nor a language.
+ // renameTools is the hub's structure-aware rename tools, filled as bullets into the rename_tools marker;
+ // it renders "none" when empty.
+ // patternChanges is the task's declared PATTERN changes as rendered bullet lines;
