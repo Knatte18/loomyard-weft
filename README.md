@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-07 20:34 UTC; every age below is as of then.
+Rendered 2026-12-07 20:35 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -48,7 +48,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Shells killed in runs leave core dumps the desktop crash handler processes** | [`test-dash-core-dumps`](design-test-dash-core-dumps.md) | darn · solid | Describe | neve | `B [2]` | 3h<br>3h | gate |
+| T1 | **Shells killed in runs leave core dumps the desktop crash handler processes** | [`test-dash-core-dumps`](design-test-dash-core-dumps.md) | darn · solid | PR-Review | neve | `B [2]` | 3h<br>3h | gate |
 
 ### Layer A (1)
 
