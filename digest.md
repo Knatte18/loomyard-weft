@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:35:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:36:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## reed-typing-lag
 
+- 12-07 15:36 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 15:35 settle by ly:AUTONOMY: started an answerer for question #6630 from ly:reed-typing-lag:darn, because the answerer-start row gives lym the start at the run's level
 - 12-07 15:26 run-start by ly:DOBBY: started the run's first pass
 - 12-07 14:11 board-write by ly:orch: changed T1 reed-typing-lag: body
@@ -717,7 +718,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E5 ts-scenario-spli-ruling-06ae53
 
 - 12-06 15:50 board-write by ly:orch: removed E5 ts-scenario-spli-ruling-06ae53
-- 12-06 15:36 board-write by operator: created E5 ts-scenario-spli-ruling-06ae53 (note)
 
 ## E4 ts-loomcli-ruling-b18aaa
 
@@ -738,18 +738,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## ts-scenario-splits
 
 - 12-06 15:47 landing by ly:DOBBY: ts-scenario-splits: landed as 2aa18c23a978
-- 12-06 15:36 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 15:36 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 15:35 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1 (decision, LOW): keep the three per-test rigs; each tier2 test is a broad test over one rig shared by its steps, and the per-test hubs let the three run in parallel, which serves the board entry's speed aim. No fixer work, no BLOCKING finding, live gate not red; F2 already fixed by the round's fixer.
 
 ## ts-hubreconcile
 
 - 12-06 15:41 landing by ly:DOBBY: ts-hubreconcile: landed as 2f804cb62896
-
-## autonomy-module
-
-- 12-06 15:35 landing by ly:DOBBY: autonomy-module: landed, commit unknown
-- 12-06 15:35 board-write by operator: removed T1 autonomy-module
 
 ## Events with no entry
 
