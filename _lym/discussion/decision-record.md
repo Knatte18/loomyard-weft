@@ -220,3 +220,9 @@ Rationale: The record already defers these observations to its acceptance tests 
   `docs/languages.md` lists the row, every new kind and the counter concern, and its "Adding a language" lists every step;
   `docs/gate-farm.md` describes node-dist, npm-lock, the per-kind dependency directories,
   the run-preparation seam and the install through the hub's build.
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-300bc7 -->
+- Ruled by arbiter on 2026-12-07, on finding F3, at round 1 at Code-Bouncer of run typescript-red-first-docs: Keep the root-or-tier-dir trigger in ensurePackages: D10's "worktree root" reads as the linked package directory, which the board entry names and the link reads from the root and each tier's dir; the docs already match, so no change is needed.
+<!-- /lym:ruling arbiter-r1-300bc7 -->
