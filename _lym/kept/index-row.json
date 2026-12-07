@@ -1,0 +1,17 @@
+{
+  "slug": "area-outside-needs-survey",
+  "handle": "T10",
+  "title": "Survey every denial and outside need of a hub in a closed area",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "cf2d150fdc3fa56dea83626e181afb22b5e35b23",
+  "landing_time": "2026-12-07T12:49:50Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
