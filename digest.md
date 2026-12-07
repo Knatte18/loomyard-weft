@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T09:42:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T09:46:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## weft-anchor-verb-dirs
 
+- 12-07 09:46 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 09:42 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-07 09:42 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-07 09:41 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the loosened PATTERN-cwd-resolution background (option a); the board entry's first route has fmt and lint-comments resolve the code checkout from a weft anchor, which needs fmt as a ResolveWithin caller, and the new text bounds it to rewriting only caller-named files inside the worktree. Rulings leave no fixer work; F2-F5 fixed in round 1 with a green tier-1 run; no BLOCKING finding, live gate not red.
@@ -840,8 +841,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## language-literal-sweep
 
 - 12-06 11:03 landing by ly:DOBBY: language-literal-sweep: landed as 32eb35a4b91f
-- 12-06 09:45 settle by ly:orch: resume
-- 12-06 09:45 settle by ly:orch: goto Darn-Write
 
 ## area-relay-daemon-start
 
@@ -861,9 +860,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 10:40 landing by ly:DOBBY: heddle-md-entry-once: landed as 1e6a8c045280
 - 12-06 10:40 board-write by operator: removed T12 heddle-md-entry-once
 - 12-06 10:08 run-start by ly:DOBBY: started the run's first pass
-- 12-06 09:42 board-write by ly:orch: changed T12 heddle-md-entry-once: depends_on
-- 12-06 09:42 board-write by ly:orch: changed T12 heddle-md-entry-once: released, status draft → none
-- 12-06 09:42 board-write by ly:orch: created T12 heddle-md-entry-once (task)
 
 ## area-session-folders
 
