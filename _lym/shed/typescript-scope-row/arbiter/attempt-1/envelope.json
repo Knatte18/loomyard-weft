@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 of Code-Review escalated with cause decision on one LOW decision finding, F5; the brief names no refusal, no BLOCKING finding and no red live gate, and the round is below the hard cap.\nThe task's scope is closed, so F5 is ruled under the open rulings rather than recorded as a decision.\nF5 is kept: D9 says the reader follows the resolution the gate.build type check enforces, and TypeScript resolves a non-relative specifier against baseUrl when set, so the pathMapping.targets append matches the type check.\nIt only adds edges, so a baseUrl-relative import cannot narrow the scope past its file, which keeps the record's safety direction; D9's \"any other bare specifier is a package\" reads as applying where no baseUrl resolution reaches a file.\nThe ruling leaves no fixer work. The round's other findings, F1-F4, F6 and F7, were fixed in the round-1 fixer commits 898408241 and 21dd1cc59 and the summary edit, so the round was accepted.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept typescript-scope-row --why \"Arbiter ruling on F5 (decision, LOW): keep the baseUrl resolution of an unmatched bare specifier in pathMapping.targets, since D9 says the reader follows the resolution the gate.build type check enforces, TypeScript resolves a non-relative name against baseUrl when set, and the addition only adds edges so a baseUrl-relative import cannot narrow the scope past its file. The ruling leaves no fixer work; the round holds no BLOCKING finding and its live gate is not red; F1-F4, F6 and F7 were fixed in round 1's fixer commits.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/typescript-scope-row/_lym/shed/typescript-scope-row/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/typescript-scope-row/_lym/shed/typescript-scope-row/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step typescript-scope-row --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F5",
+      "call": "Keep the baseUrl resolution of an unmatched bare specifier in pathMapping.targets, with its doc.go sentence and summary bullet, because it matches the type check's resolution that D9 says the reader follows, and it only adds edges."
+    }
+  ]
+}
