@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T09:52:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T09:54:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## paused-run-commits-unpushed
 
+- 12-07 09:54 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-07 09:52 settle by ly:orch: decision add: The pause cause was a diverged branch, because The body blamed an external pause; the creel journal and the pusher trace show the pusher paused the run on divergence.
 - 12-07 09:46 run-start by ly:DOBBY: started the run's first pass
 - 12-07 09:24 board-write by ly:orch: changed T4 paused-run-commits-unpushed: released, status draft → none
