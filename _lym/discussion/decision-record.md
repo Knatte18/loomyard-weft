@@ -33,3 +33,7 @@ the earlier cut (`7a25dac71`) lowered its tier2 time but not its tier1 time.
 <!-- lym:ruling parent-106617 -->
 - Ruled by parent on 2026-12-07, on finding F1: accept the departure: 7a25dac71 already moved the queued-Finalize and parent-push decisions into tier0 rows, and the split flows over hub copies stand in for one shared rig
 <!-- /lym:ruling parent-106617 -->
+
+<!-- lym:ruling parent-1fb546 -->
+- Ruled by parent on 2026-12-07, on finding F3: accept the measurements as they stand, with the per-scenario evidence; the change description says the package-level cut is not shown
+<!-- /lym:ruling parent-1fb546 -->
