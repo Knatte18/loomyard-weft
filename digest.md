@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:53:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:55:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 farm-pair-venv-warning
+
+- 12-07 15:55 board-write by ly:orch: created E4 farm-pair-venv-warning (note)
 
 ## pyt-septim-farm-trial
 
@@ -374,7 +378,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 10:32 board-write by ly:triage: changed R2 area-trial-lyt: triage_skip, because triage: R2 area-trial-lyt needs much manual input from the operator and orch, so the skip rule applies
 - 12-07 08:32 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
-- 12-06 15:54 board-write by ly:orch: created R2 area-trial-lyt (note)
 
 ## python
 
