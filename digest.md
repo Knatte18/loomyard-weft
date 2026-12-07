@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T19:26:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T19:26:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 claude-statusline-cost
+
+- 12-07 19:26 board-write by ly:triage: changed T3 claude-statusline-cost: body, handle E2 → T3, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E4 reed-status-bar-followup-1469d0 into claude-statusline-cost, because Triage: E2 claude-statusline-cost and E4 reed-status-bar-followup-1469d0 describe the same work in the claude status line command, so the group of two becomes one bundled darn task.
 
 ## farm-uv-go-tiers
 
