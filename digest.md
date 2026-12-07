@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T08:26:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T08:27:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## py-planglyph-methods
+
+- 12-07 08:27 landing by ly:DOBBY: py-planglyph-methods: landed as 140f1dfc1ac1
+- 12-07 08:00 board-write by ly:orch: changed T2 py-planglyph-methods: body
+- 12-07 08:00 run-start by ly:DOBBY: started the run's first pass
+- 12-07 07:58 board-write by ly:orch: changed T2 py-planglyph-methods: body, brief, title
+- 12-07 07:55 board-write by ly:orch: changed T2 py-planglyph-methods: released, status draft → none
+- 12-07 07:55 board-write by ly:orch: changed T2 py-planglyph-methods: depends_on
+- 12-07 07:55 board-write by ly:orch: created T2 py-planglyph-methods (task); merged B2 py-glyph-method-owner into py-planglyph-methods; merged B3 py-glyph-interface-method into py-planglyph-methods; merged B4 py-handle-named-as-go into py-planglyph-methods
 
 ## loomcli-tier1-speed
 
@@ -71,15 +81,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:23 board-write by ly:orch: changed T3 ts-remeasure: released, status draft → none
 - 12-06 15:23 board-write by ly:orch: changed T3 ts-remeasure: depends_on
 - 12-06 15:23 board-write by ly:orch: created T3 ts-remeasure (task)
-
-## T2 py-planglyph-methods
-
-- 12-07 08:00 board-write by ly:orch: changed T2 py-planglyph-methods: body
-- 12-07 08:00 run-start by ly:DOBBY: started the run's first pass
-- 12-07 07:58 board-write by ly:orch: changed T2 py-planglyph-methods: body, brief, title
-- 12-07 07:55 board-write by ly:orch: changed T2 py-planglyph-methods: released, status draft → none
-- 12-07 07:55 board-write by ly:orch: changed T2 py-planglyph-methods: depends_on
-- 12-07 07:55 board-write by ly:orch: created T2 py-planglyph-methods (task); merged B2 py-glyph-method-owner into py-planglyph-methods; merged B3 py-glyph-interface-method into py-planglyph-methods; merged B4 py-handle-named-as-go into py-planglyph-methods
 
 ## F1 typescript-support
 
