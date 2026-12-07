@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T08:00:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T08:00:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## py-planglyph-methods
+## T2 py-planglyph-methods
 
+- 12-07 08:00 board-write by ly:orch: changed T2 py-planglyph-methods: body
 - 12-07 08:00 run-start by ly:DOBBY: started the run's first pass
 - 12-07 07:58 board-write by ly:orch: changed T2 py-planglyph-methods: body, brief, title
 - 12-07 07:55 board-write by ly:orch: changed T2 py-planglyph-methods: released, status draft → none
