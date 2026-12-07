@@ -1,0 +1,873 @@
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 189a4867e..3b4136f7c 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -25,14 +25,25 @@ lym gate farm pair --ssh ssh://lymfarm@<farm machine>:2222
+ It refuses a destination that logs in as any other user, root above all, and names `ssh://lymfarm@...` as the way forward.
+ The port is the one the distribution's sshd is to take; it must not be one Windows itself serves.
+ The verb creates the hub's farm token when there is none, keeps the `lymfarm` installed beside `lym`,
+-starts the hub's listener and writes the farm machine's setup script, `.lym/farm/lymfarm-setup.cmd` in the hub, whose path it prints.
+-It refuses while no identity file `ssh` offers at the destination has a public key file beside it;
++starts the hub's listener and writes the farm machine's setup script, whose path it prints.
++The hub's machine pairs with a farm machine once: the setup script is one per farm machine,
++shared by every hub on the hub's machine that reaches the farm machine at that SSH host and port.
++It sits at `farm-machines/<host>-<port>/lymfarm-setup.cmd` under the per-user lym state directory,
++`~/.local/state/lym` unless `XDG_STATE_HOME` names another base,
++and installs the packages of every hub that paired with the farm machine.
++The verb refuses while no identity file `ssh` offers at the destination has a public key file beside it;
+ `ssh-keygen -t ed25519` makes one.
+ It also refuses a package of `gate.farm.packages` whose name is no Debian package name, since the script installs it.
+ 
+-Copy the setup script to the farm machine and run it,
+-and again after a reboot, after its `lymfarm SSH` window was closed,
+-and after `gate.farm.packages` or `gate.farm.toolchains` changes and `lym gate farm pair` wrote it anew.
++The verb then logs in to the farm machine over SSH as the farm user and asks which of the hub's packages it holds:
++
++- a farm machine that does not answer, or refuses the hub machine's key, needs the setup script run there, and the verb says so;
++- one that trusts the key and holds every package needs no step there for this hub;
++- one that trusts the key but lacks a package the hub needs, such as one `gate.farm.packages` gained,
++  needs the script run once more, and the verb names the packages it lacks.
++
++Copy the setup script to the farm machine and run it when the verb asks for it,
++and again after a reboot or after its `lymfarm SSH` window was closed.
+ It asks for administrator rights, and then:
+ 
+ - in `%UserProfile%\.wslconfig`, under `[wsl2]`, adds `networkingMode=nat`, `vmIdleTimeout=-1` and `swap=0` where the key is missing;
+@@ -45,7 +56,8 @@ It asks for administrator rights, and then:
+ - adds to `/etc/fstab` the farm's RAM root: a 16 GB tmpfs at `/srv/lf`, owned by the farm user and mounted at every start of the distribution, and mounts it;
+ - stops a farm server still running as root from an earlier setup, drops the RAM root it mounted, and hands its install directory to the farm user;
+ - runs sshd on the port with root login off,
+-  authorizes the hub machine's public key for `lymfarm` alone, under `restrict`, which allows no forwarding and no terminal,
++  authorizes each public key the paired hubs' `ssh` offers there for `lymfarm` alone,
++  under `restrict`, which allows no forwarding and no terminal,
+   and removes the key an earlier setup authorized for root;
+   other users' password login stays as the distribution's sshd sets it, and the opened port reaches it;
+ - keeps the distribution running in a minimized window titled `lymfarm SSH`;
+@@ -79,8 +91,14 @@ Each start keeps the hub's `lymfarm` in `.lym/farm/lymfarm-bin/` and removes the
+ A start that finds a farm server running hands it the pairing.
+ The start's output goes to `/var/lib/lymfarm/start-<hub>.log` in the distribution,
+ and a gate call's background start logs to `.lym/farm/start.log` in the hub.
+-Pairing a second hub with the same farm machine runs `lym gate farm pair` from that hub,
+-and that hub's setup script, run once on the farm machine, authorizes that hub's key and installs its packages.
++Pairing a second hub on the same machine with the farm machine runs `lym gate farm pair` from that hub.
++The farm machine already trusts the machine's key, so the second hub sets up its own token, listener and start script over SSH,
++with no step on the farm machine unless the farm machine lacks one of its packages.
++The farm user cannot install a package, since that needs root, so a lacking package is the one case that runs the setup script again.
++A hub that reaches the farm machine at another SSH host or port pairs with it as with another farm machine, under a script of its own.
++The script authorizes the key each hub offered at its last pairing.
++After replacing a key, run `lym gate farm pair` from every paired hub before the script runs again,
++so that it does not authorize the old key once more.
+ 
+ ## Moving a root-paired farm to the farm user
+ 
+@@ -89,7 +107,7 @@ To move it:
+ 
+ 1. On the hub's machine, run `lym gate farm pair --ssh ssh://lymfarm@<farm machine>:<port>` with the port the farm uses.
+    It writes the new setup script.
+-   Its start fails until the script has run, since the farm machine has no farm user yet, and the refusal names the script.
++   The farm machine has no farm user yet, so it refuses the key: pair names the script to run there and starts nothing.
+ 2. Copy the script to the farm machine and run it.
+    It stops the farm server that runs as root, which cuts the runs it holds,
+    hands `/var/lib/lymfarm` to the farm user, drops the root server's RAM root with the trees, builds and caches it held,
+@@ -98,7 +116,8 @@ To move it:
+ 3. On the hub's machine, run `lym gate farm start`.
+    The farm user's server is sent each toolchain once more, into `/var/lib/lymfarm-toolchains`.
+ 
+-Repeat steps 1 and 2 from every other hub paired with the farm machine.
++Repeat steps 1 and 3 from every other hub on the machine paired with the farm machine;
++the script step 2 ran already authorized the machine's key for the farm user.
+ The old toolchain directories `/var/lib/lymfarm-go` and `/var/lib/lymfarm-dotnet`, their lock files `/var/lib/lymfarm-toolchains*.lock`
+ and the old run user `lymfarm-run` stay behind; remove them as root on the farm machine once every hub has moved.
+ 
+@@ -189,8 +208,8 @@ The setup script installs them: git, tmux, the OS packages `gate.farm.packages`
+ and the libraries the toolchains of the hub's farm languages load.
+ A farm that lacks one of those packages serves without it, and names it in its log;
+ a git or tmux below lym's floor keeps the farm from taking the hub's runs until it is upgraded on the farm machine.
+-After a change of `gate.farm.packages` or `gate.farm.toolchains`, run `lym gate farm pair` again
+-and run the setup script it writes once more on the farm machine.
++After a change of `gate.farm.packages` or `gate.farm.toolchains`, run `lym gate farm pair` again.
++It names the packages the farm machine lacks, and then the setup script runs once more on the farm machine.
+ The farm installs its own toolchain of the hub's language, which the hub's listener sends when the farm lacks the version a run needs:
+ the Go distribution of the hub's `go env GOVERSION`, or under `gate.scoper` dotnet the .NET distribution of the hub's `dotnet --version`, with that one SDK.
+ Under `gate.scoper` python, the language table's `python` row, it is the uv-managed CPython the anchor worktree's `.venv` was made from.
+diff --git a/docs/overview.md b/docs/overview.md
+index e53ae98c4..d96756d99 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1167,9 +1167,11 @@ User-facing modules each get one `lym <module>` namespace:
+   0, the template's value, keeps two per 16 of the farm's hardware threads.
+   The operator's one-time setup of a farm machine is in [gate-farm.md](gate-farm.md).
+   `lym gate farm pair` creates the hub's farm token, writes `gate.farm.listen`, starts the listener,
+-  writes the farm machine's setup script, which the operator runs once there, and starts the farm over SSH.
++  writes the farm machine's setup script, and starts the farm over SSH.
++  The setup script is one per farm machine, in the per-user lym state directory, for every hub on the machine paired with it;
++  the operator runs it there once, and again only when pair, asking over SSH, finds a package a hub needs lacking.
+   The setup script does every step of the farm that needs root: it installs the OS packages, creates the farm user and its RAM root,
+-  and authorizes the hub machine's key for the farm user alone; the farm server runs as that user and refuses to start as root.
++  and authorizes the paired hubs' public keys for the farm user alone; the farm server runs as that user and refuses to start as root.
+   `lym gate farm start`, which a gate call runs in the background while no farm is connected, writes the hub's start script on the farm machine over SSH and starts it.
+   The start script runs the installed `lymfarm` once its probe passes, and otherwise fetches it from the listener by its SHA-256 and checks it first;
+   a start that finds a farm server running hands that server its pairing.
+diff --git a/internal/gatecli/farm_test.go b/internal/gatecli/farm_test.go
+index d9ebcb141..aa3334030 100644
+--- a/internal/gatecli/farm_test.go
++++ b/internal/gatecli/farm_test.go
+@@ -5,6 +5,7 @@ package gatecli
+ import (
+ 	"bytes"
+ 	"errors"
++	"fmt"
+ 	"net"
+ 	"os"
+ 	"path/filepath"
+@@ -543,18 +544,19 @@ func TestRenderFarmSetupScript(t *testing.T) {
+ 	t.Parallel()
+ 	const key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPwObLPT7jgyH"
+ 
+-	script := renderFarmSetupScript("2222", key, []string{"git", "tmux", "libunwind8"})
++	script := renderFarmSetupScript("2222", []string{key}, []string{"git", "tmux", "libunwind8"})
+ 
+ 	if strings.Contains(strings.ReplaceAll(script, "\r\n", ""), "\n") {
+ 		t.Errorf("setup script holds a line feed with no carriage return before it; a batch script needs Windows line endings")
+ 	}
+-	for _, placeholder := range []string{"{port}", "{key}", "{title}", "{script}", "{user}", "{install}", "{toolchains}", "{ramroot}", "{ramsize}", "{packages}"} {
++	for _, placeholder := range []string{"{port}", "{authorize}", "{title}", "{script}", "{user}", "{install}", "{toolchains}", "{ramroot}", "{ramsize}", "{packages}"} {
+ 		if strings.Contains(script, placeholder) {
+ 			t.Errorf("setup script keeps the placeholder %s", placeholder)
+ 		}
+ 	}
+ 	for _, want := range []string{
+-		"openssh-server git tmux libunwind8)",
++		"for p in git tmux libunwind8; do",
++		"m=$m' openssh-server'",
+ 		"echo 'restrict " + key + " lymfarm' >>$h/.ssh/authorized_keys",
+ 		"PermitRootLogin no",
+ 		"echo tmpfs /srv/lf tmpfs size=",
+@@ -635,6 +637,103 @@ func TestFarmSetupPackages(t *testing.T) {
+ 	}
+ }
+ 
++func TestWriteFarmMachineSetup(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const keyA, keyB = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPwObLPT7jgyH", "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIQxPcMQU8khzI"
++	stateDir, hubs := t.TempDir(), t.TempDir()
++	hubA, hubB := filepath.Join(hubs, "a"), filepath.Join(hubs, "b")
++	for _, hub := range []string{hubA, hubB} {
++		if err := os.Mkdir(hub, 0o700); err != nil {
++			t.Fatal(err)
++		}
++	}
++	target := sshTarget{user: "lymfarm", host: "fe80::1", port: "2222"}
++	write := func(hub, key string, packages ...string) (string, []string) {
++		t.Helper()
++		script, installed, err := writeFarmMachineSetup(stateDir, hub, target, key, packages)
++		if err != nil {
++			t.Fatalf("writeFarmMachineSetup(%s) error = %v", hub, err)
++		}
++		return script, installed
++	}
++	authorizes := func(script, key string) bool {
++		t.Helper()
++		data, err := os.ReadFile(script)
++		if err != nil {
++			t.Fatal(err)
++		}
++		return strings.Contains(string(data), "echo 'restrict "+key+" lymfarm' >>")
++	}
++
++	write(hubA, keyA, "git", "tmux", "jq")
++	script, installed := write(hubB, keyB, "git", "tmux", "libunwind8")
++
++	wantScript := filepath.Join(stateDir, lymdirs.FarmMachinesDirName, "fe80__1-2222", lymdirs.FarmSetupScriptName)
++	if want := []string{"git", "tmux", "jq", "libunwind8"}; script != wantScript || !slices.Equal(installed, want) {
++		t.Errorf("writeFarmMachineSetup() = %s, %q; want %s, %q", script, installed, wantScript, want)
++	}
++	if data, err := os.ReadFile(script); err != nil || !strings.Contains(string(data), "for p in git tmux jq libunwind8; do") {
++		t.Errorf("setup script = %q, %v; want it to install every paired hub's packages", data, err)
++	}
++
++	if !authorizes(script, keyA) || !authorizes(script, keyB) {
++		t.Errorf("setup script does not authorize both hubs' keys")
++	}
++
++	// A hub's later pairing replaces its own packages and keeps the other hub's.
++	if _, installed := write(hubA, keyA, "git", "tmux"); !slices.Equal(installed, []string{"git", "tmux", "libunwind8"}) {
++		t.Errorf("writeFarmMachineSetup() after hub a paired again installs %q; want git, tmux and hub b's libunwind8", installed)
++	}
++
++	if err := os.Remove(hubB); err != nil {
++		t.Fatal(err)
++	}
++	if _, installed := write(hubA, keyA, "git", "tmux"); !slices.Equal(installed, []string{"git", "tmux"}) || authorizes(script, keyB) {
++		t.Errorf("writeFarmMachineSetup() after hub b was removed installs %q; want git and tmux alone, and no key of hub b", installed)
++	}
++
++	record := filepath.Join(filepath.Dir(script), lymdirs.FarmMachineRecordName)
++	for _, tt := range []struct{ name, record, want string }{
++		{"NoDebianPackageName", fmt.Sprintf(`{"packages":{%q:["gcc; rm -rf /"]}}`, hubs), `names "gcc; rm -rf /"`},
++		{"NoPublicKey", fmt.Sprintf(`{"packages":{%q:[]},"keys":{%q:"ssh-ed25519 x'; rm -rf /"}}`, hubs, hubs), "no SSH public key"},
++		{"NoRecord", "not json", "way forward: remove " + record},
++	} {
++		if err := os.WriteFile(record, []byte(tt.record), 0o600); err != nil {
++			t.Fatal(err)
++		}
++		if _, _, err := writeFarmMachineSetup(stateDir, hubA, target, keyA, []string{"git", "tmux"}); err == nil || !strings.Contains(err.Error(), tt.want) {
++			t.Errorf("writeFarmMachineSetup() over the record of %s = %v; want a refusal holding %q", tt.name, err, tt.want)
++		}
++	}
++}
++
++func TestLackingPackages(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	wanted := []string{"git", "tmux", "libicu-dev"}
++	tests := []struct {
++		name    string
++		printed string
++		want    []string
++	}{
++		{"EveryPackageInstalled", "git installed\ntmux installed\nlibicu-dev installed\n", nil},
++		{"APackageDpkgDoesNotKnowIsLacking", "git installed\ntmux installed\n", []string{"libicu-dev"}},
++		{"APackageNotInstalledIsLacking", "git installed\ntmux config-files\nlibicu-dev not-installed\n", []string{"tmux", "libicu-dev"}},
++		{"NoOutputLacksEveryPackage", "", wanted},
++		{"ANameAnInstalledPackageProvidesIsHeld", "git installed\n+installed \n+installed tmux:any (= 3.5), libicu-dev\n", nil},
++		{"ANameOnlyARemovedPackageProvidesIsLacking", "git installed\ntmux installed\n+config-files libicu-dev\n", []string{"libicu-dev"}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := lackingPackages(tt.printed, wanted); !slices.Equal(got, tt.want) {
++				t.Errorf("lackingPackages(%q) = %q; want %q", tt.printed, got, tt.want)
++			}
++		})
++	}
++}
++
+ func TestOffersSlots(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index cd86988e2..7d0ab8744 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -24,23 +24,35 @@
+ // Concurrent starts leave one listener.
+ // It returns once that listener is bound.
+ // It refuses when the listener cannot bind, exits or records nothing within its start bound.
+-// It writes the farm machine's setup script, a Windows batch script, into the hub's farm directory and prints its path.
++// It writes the farm machine's setup script, a Windows batch script, and prints its path.
++// The script is one per farm machine, in a directory under the per-user lym state directory.
++// That directory is named by the farm machine's SSH host and port.
++// Every hub on this machine that pairs with that farm machine shares it.
++// The directory's record holds each such hub's packages and public key under its path.
++// The script installs every hub's packages and authorizes every hub's key.
++// A pairing drops from the record each hub whose path no longer exists.
++// A record naming a package that is no Debian package name, or a key that is no SSH public key, is a refusal.
+ // The operator runs that script on the farm machine, and again after a reboot or a closed keeper window.
+ // It does there, as root, every step of the farm that needs root, so the hub never logs in as root.
+ // It installs sshd, git, tmux and the packages `gate.farm.packages` names.
+ // It also installs those of the libraries the toolchains of the hub's farm languages load.
+ // It creates the farm user, its install directory and toolchain parent, and its RAM root as a tmpfs `/etc/fstab` mounts.
+ // It stops a farm server still running as root and hands that server's install directory to the farm user.
+-// It gives this machine's public key restricted SSH access as the farm user alone, on the destination's port.
++// It gives each recorded public key restricted SSH access as the farm user alone, on the destination's port.
+ // It turns sshd's root login off and removes the key an earlier setup authorized for root.
+ // It keeps WSL running under NAT networking while its keeper window is open.
+ // It points the port at WSL's current address.
+ // It starts nothing at boot or logon, and unregisters every scheduled task an earlier setup registered.
+ // It removes the proxy and firewall rule an earlier port left, and ends saying Ready only when no step failed.
+-// pair then starts the farm over SSH as `lym gate farm start` does.
++// pair then logs in to the farm machine over SSH as the farm user and asks dpkg which of the hub's packages it holds.
++// A farm machine that does not answer or refuses this machine's key is no refusal:
++// pair asks for the setup script to run there, starts nothing, and the hub's gate calls start the farm later.
++// One that trusts the key needs no setup step for this hub, unless it lacks a package, which pair names.
++// Any other failure of that login is a refusal, which names the written setup script.
++// Once the farm machine trusts the key, pair starts the farm over SSH as `lym gate farm start` does.
+ // While another start holds the start lock, pair waits for it.
+ // It hands a farm server already connected the pairing again.
+-// A farm machine that does not answer is no refusal: pair names the cause, and the hub's gate calls start the farm later.
++// A farm machine that stops answering by then is no refusal either.
+ // A start that fails for any other cause is a refusal, which names the written setup script.
+ // The start writes the hub's start script on the farm machine and starts it in a session of its own.
+ // The script's output goes to a log beside it.
+@@ -59,9 +71,10 @@
+ // A farm server already running takes a handed pairing beside its others.
+ // It drains instead for a server of another handshake version or of more slots.
+ // So hubs that name different slot counts never replace each other's server, and the larger count holds.
+-// Bound: pair writes the machine layer's address and SSH destination, the token, the kept binary and the setup script.
++// Bound: pair writes the machine layer's address and SSH destination, the token, the kept binary,
++// and the farm machine's record and setup script.
+ // It starts only the listener on this machine.
+-// Bound: the setup script holds the public key alone, never the token.
++// Bound: the setup script holds public keys alone, never a private key or the token.
+ //
+ // `lym gate farm start` starts the farm's server over SSH at `gate.farm.ssh` while no farm is connected.
+ // It also starts one while the connected farm offers fewer slots than `gate.farm.slots` names,
+diff --git a/internal/gatecli/farmmachine.go b/internal/gatecli/farmmachine.go
+new file mode 100644
+index 000000000..d9f56c82b
+--- /dev/null
++++ b/internal/gatecli/farmmachine.go
+@@ -0,0 +1,200 @@
++// farmmachine.go keeps what every hub on this machine shares of one farm machine:
++// the record of each paired hub's packages and public key, the one setup script rendered from it,
++// and the SSH check of whether the farm machine trusts this machine and holds a hub's packages.
++
++package gatecli
++
++import (
++	"cmp"
++	"context"
++	"errors"
++	"fmt"
++	"io/fs"
++	"maps"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"regexp"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/fsx"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/shell"
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++// farmMachine is the machine-wide record of one farm machine that hubs on this machine pair with.
++type farmMachine struct {
++	// Packages maps the path of each hub paired with the farm machine to the OS packages its runs need there.
++	Packages map[string][]string `json:"packages"`
++	// Keys maps the path of each such hub to the public key its ssh offers the farm machine.
++	Keys map[string]string `json:"keys"`
++}
++
++// farmMachineDirChars matches each character a farm machine's directory name replaces.
++var farmMachineDirChars = regexp.MustCompile(`[^A-Za-z0-9.-]`)
++
++// farmMachineDir returns the directory that holds what this machine keeps of the farm machine at target.
++// It sits under the per-user lym state directory stateDir.
++// Its name is the farm machine's SSH host and port, each character but a letter, a digit, a dot or a dash replaced,
++// so an IPv6 host still makes one plain directory name on every platform.
++func farmMachineDir(stateDir string, target sshTarget) string {
++	name := farmMachineDirChars.ReplaceAllString(target.host, "_") + "-" + target.port
++	return filepath.Join(stateDir, lymdirs.FarmMachinesDirName, name)
++}
++
++// machineSetupPackages returns the OS packages the setup script installs for every hub machine records:
++// the tools every farm run needs, then each hub's packages in the order of the hubs' paths, each once.
++// It refuses a name that is no Debian package name.
++// The record is a file outside every hub, and each name is written into a script that runs as root.
++func machineSetupPackages(machine farmMachine) ([]string, error) {
++	packages := slices.Clone(farmToolPackages)
++	for _, hub := range slices.Sorted(maps.Keys(machine.Packages)) {
++		for _, name := range machine.Packages[hub] {
++			if !debianPackagePattern.MatchString(name) {
++				return nil, fmt.Errorf("the farm machine's record names %q for the hub at %s, which is no Debian package name", name, hub)
++			}
++			if !slices.Contains(packages, name) {
++				packages = append(packages, name)
++			}
++		}
++	}
++	return packages, nil
++}
++
++// machineSetupKeys returns the public keys of the hubs machine records, which the setup script authorizes.
++// They come in the order of the hubs' paths, each once.
++// It refuses an entry that is not a key type and base64 text alone.
++// The record is a file outside every hub, and each key is written into a script that runs as root.
++func machineSetupKeys(machine farmMachine) ([]string, error) {
++	var keys []string
++	for _, hub := range slices.Sorted(maps.Keys(machine.Keys)) {
++		key := machine.Keys[hub]
++		kind, data, _ := strings.Cut(key, " ")
++		if !sshKeyTypePattern.MatchString(kind) || !sshKeyDataPattern.MatchString(data) {
++			return nil, fmt.Errorf("the farm machine's record names %q for the hub at %s, which is no SSH public key", key, hub)
++		}
++		if !slices.Contains(keys, key) {
++			keys = append(keys, key)
++		}
++	}
++	return keys, nil
++}
++
++// writeFarmMachineSetup records packages and publicKey for the hub at hubPath, as one that pairs with target.
++// It drops each recorded hub whose path no longer exists.
++// It then rewrites that farm machine's setup script, with the keys and packages of every hub the record holds.
++// It returns the script's path and the packages it installs.
++// The record and the script are written under one lock, so concurrent pairings leave a script that matches the record.
++func writeFarmMachineSetup(stateDir, hubPath string, target sshTarget, publicKey string, packages []string) (string, []string, error) {
++	dir := farmMachineDir(stateDir, target)
++	record := filepath.Join(dir, lymdirs.FarmMachineRecordName)
++	script := filepath.Join(dir, lymdirs.FarmSetupScriptName)
++	var installed []string
++	badEntry := false
++	err := state.UpdateJSON(record, record+".lock", func(machine farmMachine, _ bool) (farmMachine, error) {
++		if machine.Packages == nil {
++			machine.Packages = map[string][]string{}
++		}
++		if machine.Keys == nil {
++			machine.Keys = map[string]string{}
++		}
++		for hub := range machine.Packages {
++			if _, err := os.Stat(hub); hub != hubPath && errors.Is(err, fs.ErrNotExist) {
++				delete(machine.Packages, hub)
++				delete(machine.Keys, hub)
++			}
++		}
++		machine.Packages[hubPath] = packages
++		machine.Keys[hubPath] = publicKey
++		var keys []string
++		var packagesErr, keysErr error
++		installed, packagesErr = machineSetupPackages(machine)
++		keys, keysErr = machineSetupKeys(machine)
++		if err := cmp.Or(packagesErr, keysErr); err != nil {
++			badEntry = true
++			return machine, fmt.Errorf("%w; way forward: remove %s, then run `lym gate farm pair` from each hub paired with that farm machine", err, record)
++		}
++		return machine, fsx.AtomicWriteBytes(script, []byte(renderFarmSetupScript(target.port, keys, installed)))
++	})
++	if err != nil && !badEntry {
++		err = fmt.Errorf("%w; way forward: remove %s when it holds no valid record, then run `lym gate farm pair` from each hub paired with that farm machine; "+
++			"otherwise re-run the same command", err, record)
++	}
++	return script, installed, err
++}
++
++// farmPackagesProbeHeader opens the program that asks the farm machine which packages it holds,
++// so a stand-in for ssh in a test can tell that program from a start's.
++const farmPackagesProbeHeader = "# Lists the named packages this farm machine holds, each with its dpkg status."
++
++// renderPackagesProbe returns the bash program that prints a line `<name> <status>` for each of packages dpkg knows,
++// and a line `+<status> <provided names>` for every package dpkg knows, since a wanted name may be a virtual one.
++// A package dpkg does not know prints no line of its own, and a machine with no dpkg prints nothing.
++func renderPackagesProbe(packages []string) string {
++	quote := shell.Posix().Quote
++	quoted := make([]string, len(packages))
++	for i, name := range packages {
++		quoted[i] = quote(name)
++	}
++	return farmPackagesProbeHeader + "\n" +
++		`dpkg-query -W -f='${Package} ${db:Status-Status}\n' -- ` + strings.Join(quoted, " ") + " 2>/dev/null\n" +
++		`dpkg-query -W -f='+${db:Status-Status} ${Provides}\n' 2>/dev/null` + "\n" +
++		"exit 0\n"
++}
++
++// lackingPackages returns, in wanted's order, each package of wanted that the farm machine does not hold.
++// A held package is one printed names as installed, or as provided by an installed package.
++// printed is the output of the packages probe.
++func lackingPackages(printed string, wanted []string) []string {
++	var installed []string
++	for line := range strings.Lines(printed) {
++		name, status, _ := strings.Cut(strings.TrimSpace(line), " ")
++		if name == "+installed" {
++			// The rest lists the provided names, each with an optional architecture and version, as `a:any (= 1), b`.
++			for provided := range strings.SplitSeq(status, ",") {
++				if fields := strings.Fields(provided); len(fields) > 0 {
++					virtual, _, _ := strings.Cut(fields[0], ":")
++					installed = append(installed, virtual)
++				}
++			}
++		} else if status == "installed" {
++			installed = append(installed, name)
++		}
++	}
++	var lacking []string
++	for _, name := range wanted {
++		if !slices.Contains(installed, name) {
++			lacking = append(lacking, name)
++		}
++	}
++	return lacking
++}
++
++// probeFarmPackages logs in to the farm machine at destination over SSH and returns which of packages it lacks.
++// A login that succeeds says the farm machine trusts this machine's key.
++// A pairing then needs no setup step there beyond installing the packages it lacks.
++// An error wrapping errFarmUnreachable says the farm machine did not answer.
++// One wrapping errFarmKeyRefused says it refused this machine's key.
++func probeFarmPackages(ctx context.Context, destination string, target sshTarget, packages []string) ([]string, error) {
++	ctx, cancel := context.WithTimeout(ctx, sshStartBound)
++	defer cancel()
++	cmd := farmSSHCommand(ctx, destination)
++	cmd.Stdin = strings.NewReader(renderPackagesProbe(packages))
++	var stderr strings.Builder
++	cmd.Stderr = &stderr
++	logger.Info("gate farm: asking the farm machine over SSH which packages it holds", "destination", destination)
++	printed, err := cmd.Output()
++	logger.Info("gate farm: the SSH package probe ended", "destination", destination, "exit", cmd.ProcessState.ExitCode(), "err", err)
++	var exited *exec.ExitError
++	switch {
++	case errors.As(err, &exited) && exited.ExitCode() == sshUnreachableExit:
++		return nil, sshRefusal(destination, target, strings.TrimSpace(stderr.String()))
++	case err != nil:
++		return nil, fmt.Errorf("the package probe on %s failed: %v: %s; way forward: fix the cause it names on the farm machine, then re-run the same command",
++			destination, err, strings.TrimSpace(stderr.String()))
++	}
++	return lackingPackages(string(printed), packages), nil
++}
+diff --git a/internal/gatecli/farmssh.go b/internal/gatecli/farmssh.go
+index cecb22797..091d0d181 100644
+--- a/internal/gatecli/farmssh.go
++++ b/internal/gatecli/farmssh.go
+@@ -61,6 +61,10 @@ const farmStartLogCap int64 = 1 << 20
+ // errFarmUnreachable says the farm machine did not answer over SSH.
+ var errFarmUnreachable = errors.New("the farm machine does not answer over SSH")
+ 
++// errFarmKeyRefused says the farm machine answered over SSH and refused this machine's key.
++// A farm machine does so until its setup script has authorized the key.
++var errFarmKeyRefused = errors.New("refuses this machine's key")
++
+ // sshTarget is an SSH destination as this machine's ssh resolves it.
+ type sshTarget struct {
+ 	user string
+@@ -180,7 +184,7 @@ const farmSetupTitle = "lymfarm SSH"
+ 
+ // farmSetupScript is the Windows batch script for the farm machine's WSL distribution.
+ // It gives this machine SSH access to that distribution as the unprivileged farm user, and never as root.
+-// {port} and {key} stand for the SSH port and this machine's public key, and {title} for farmSetupTitle.
++// {port} stands for the SSH port, {authorize} for the commands that authorize each key, and {title} for farmSetupTitle.
+ // {script} stands for the script's own file name.
+ // {user}, {install} and {toolchains} stand for the farm user, its install directory and its toolchain parent.
+ // {ramroot} and {ramsize} stand for its RAM root and that root's size, and {packages} for the OS packages it installs.
+@@ -193,7 +197,7 @@ const farmSetupTitle = "lymfarm SSH"
+ // It does as root, on the farm machine, every step of the farm that needs root.
+ // It installs sshd and the packages, and creates the farm user and its directories.
+ // It has the RAM root mounted for that user at every start of the distribution.
+-// It authorizes this machine's key for the farm user alone, restricted to a command with no forwarding.
++// It authorizes this machine's keys for the farm user alone, restricted to a command with no forwarding.
+ // It removes the key a root-paired setup authorized for root, and stops the farm server that ran as root.
+ // It runs sshd on the port with no root login and keeps the distribution running in a minimized window.
+ // It points the port at WSL's current address, and removes the proxy and firewall rule an earlier port left.
+@@ -221,7 +225,8 @@ if %errorlevel% neq 0 set failed=1
+ wsl -u root -e test -f /run/lymfarm-restart && (echo Wrote /etc/wsl.conf; restarting WSL & wsl --shutdown)
+ 
+ rem 3. Install sshd and the packages the farm's runs need: {packages}.
+-wsl -u root -e sh -c "command -v sshd >/dev/null && [ $(dpkg-query -W -f='${Package} ${db:Status-Status}\n' {packages} 2>/dev/null | grep ' installed$' | sort -u | wc -l) -eq $(echo {packages} | wc -w) ] || (apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openssh-server {packages})"
++rem    A name that an installed package provides is held, and only what is lacking is installed.
++wsl -u root -e sh -c "h=$(dpkg-query -W -f='${db:Status-Status} ${Package}, ${Provides}\n' 2>/dev/null | sed -n 's/^installed //p' | tr ',' '\n' | awk '{print $1}' | cut -d: -f1); m=; for p in {packages}; do echo $h | tr ' ' '\n' | grep -qxF $p || m=$m' '$p; done; command -v sshd >/dev/null || m=$m' openssh-server'; case $m in '') ;; *) apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends $m ;; esac"
+ if %errorlevel% neq 0 set failed=1
+ 
+ rem 4. Create the farm user {user}, its install directory {install}, its toolchain directory {toolchains} and its RAM root {ramroot}.
+@@ -231,10 +236,10 @@ rem    and its files are handed to {user}.
+ wsl -u root -e sh -c "set -e; id -u {user} >/dev/null 2>&1 || useradd --create-home --shell /bin/bash {user}; pkill -u root -f '^{install}/' && sleep 2 || true; if mountpoint -q {ramroot} && ! findmnt -no OPTIONS {ramroot} | grep -qw uid=$(id -u {user}); then umount -l {ramroot}; fi; mkdir -p {ramroot}; install -d -o {user} -g {user} -m 0700 {install}; chown -R {user}:{user} {install}; install -d -o {user} -g {user} -m 0755 {toolchains}; grep -q ' {ramroot} ' /etc/fstab || echo tmpfs {ramroot} tmpfs size={ramsize},mode=0700,uid=$(id -u {user}),gid=$(id -g {user}),nosuid,nodev 0 0 >>/etc/fstab; mountpoint -q {ramroot} || mount {ramroot}"
+ if %errorlevel% neq 0 set failed=1
+ 
+-rem 5. sshd on port {port} with no root login, taking the hub machine's key for {user} alone.
++rem 5. sshd on port {port} with no root login, taking the hub machine's keys for {user} alone.
+ rem    The key a root-paired setup authorized for root is removed.
+ rem    A socket-activated sshd reads the port only after a daemon-reload and a restart of its socket.
+-wsl -u root -e sh -c "set -e; mkdir -p /etc/ssh/sshd_config.d; printf 'Port {port}\nPermitRootLogin no\n' >/etc/ssh/sshd_config.d/10-lymfarm.conf; [ ! -f /root/.ssh/authorized_keys ] || sed -i '/ lymfarm$/d' /root/.ssh/authorized_keys; h=$(getent passwd {user} | cut -d: -f6); install -d -o {user} -g {user} -m 0700 $h/.ssh; grep -qF '{key}' $h/.ssh/authorized_keys 2>/dev/null || echo 'restrict {key} lymfarm' >>$h/.ssh/authorized_keys; chown {user}:{user} $h/.ssh/authorized_keys; chmod 600 $h/.ssh/authorized_keys; systemctl daemon-reload; if systemctl is-enabled --quiet ssh.socket; then systemctl stop ssh && systemctl restart ssh.socket; fi; systemctl enable --now ssh; systemctl restart ssh; ss -ltn | grep -q ':{port} '"
++wsl -u root -e sh -c "set -e; mkdir -p /etc/ssh/sshd_config.d; printf 'Port {port}\nPermitRootLogin no\n' >/etc/ssh/sshd_config.d/10-lymfarm.conf; [ ! -f /root/.ssh/authorized_keys ] || sed -i '/ lymfarm$/d' /root/.ssh/authorized_keys; h=$(getent passwd {user} | cut -d: -f6); install -d -o {user} -g {user} -m 0700 $h/.ssh; {authorize}chown {user}:{user} $h/.ssh/authorized_keys; chmod 600 $h/.ssh/authorized_keys; systemctl daemon-reload; if systemctl is-enabled --quiet ssh.socket; then systemctl stop ssh && systemctl restart ssh.socket; fi; systemctl enable --now ssh; systemctl restart ssh; ss -ltn | grep -q ':{port} '"
+ if %errorlevel% neq 0 set failed=1
+ 
+ rem 6. Keep the distribution running in a minimized window titled "{title}", so sshd lives on when this window closes.
+@@ -260,11 +265,15 @@ if defined failed (echo Setup failed; see the messages above.) else (echo Ready:
+ pause
+ `
+ 
+-// renderFarmSetupScript returns the setup script for an sshd on port that takes publicKey for the farm user,
++// renderFarmSetupScript returns the setup script for an sshd on port that takes each of publicKeys for the farm user,
+ // and that installs packages, with Windows line endings.
+-func renderFarmSetupScript(port, publicKey string, packages []string) string {
++func renderFarmSetupScript(port string, publicKeys, packages []string) string {
++	var authorize strings.Builder
++	for _, key := range publicKeys {
++		fmt.Fprintf(&authorize, "grep -qF '%s' $h/.ssh/authorized_keys 2>/dev/null || echo 'restrict %s lymfarm' >>$h/.ssh/authorized_keys; ", key, key)
++	}
+ 	filled := strings.NewReplacer(
+-		"{port}", port, "{key}", publicKey, "{title}", farmSetupTitle, "{script}", lymdirs.FarmSetupScriptName, "{user}", lymdirs.FarmUserName,
++		"{port}", port, "{authorize}", authorize.String(), "{title}", farmSetupTitle, "{script}", lymdirs.FarmSetupScriptName, "{user}", lymdirs.FarmUserName,
+ 		"{install}", lymdirs.FarmInstallDir, "{toolchains}", lymdirs.FarmToolchainParent,
+ 		"{ramroot}", lymdirs.FarmRAMRootDir, "{ramsize}", lymdirs.FarmRAMRootSize, "{packages}", strings.Join(packages, " "),
+ 	).Replace(farmSetupScript)
+@@ -294,8 +303,17 @@ func newFarmPairing(hubName string, token []byte, digest, listen string, hostnam
+ 	}, nil
+ }
+ 
+-// sshRefusal returns the error of a start on destination whose ssh reached no shell there, printed being ssh's stderr.
++// farmSSHCommand returns the ssh command that runs bash as the farm user at destination, reading its program from stdin.
++// It runs in batch mode with a connect bound, and accepts a host key it has not seen before.
++func farmSSHCommand(ctx context.Context, destination string) *exec.Cmd {
++	return exec.CommandContext(ctx, sshProgram,
++		"-o", "BatchMode=yes", "-o", "ConnectTimeout="+strconv.Itoa(sshConnectSeconds), "-o", "StrictHostKeyChecking=accept-new",
++		"--", destination, "bash")
++}
++
++// sshRefusal returns the error of a login on destination whose ssh reached no shell there, printed being ssh's stderr.
+ // A changed host key and a refused key each name their own way forward.
++// A refused key's error wraps errFarmKeyRefused.
+ // Every other cause returns an error wrapping errFarmUnreachable.
+ func sshRefusal(destination string, target sshTarget, printed string) error {
+ 	switch {
+@@ -309,9 +327,9 @@ func sshRefusal(destination string, target sshTarget, printed string) error {
+ 			destination, printed, known)
+ 	// The bracket tells a refused login from a connect the system denies, which names no authentication methods.
+ 	case strings.Contains(printed, "Permission denied ("):
+-		return fmt.Errorf("the farm machine at %s refuses this machine's key: %s; way forward: run the setup script `lym gate farm pair` writes once more on the farm machine, which authorizes the key, "+
++		return fmt.Errorf("the farm machine at %s %w: %s; way forward: run the setup script `lym gate farm pair` writes once more on the farm machine, which authorizes the key, "+
+ 			"and load a key that has a passphrase into an ssh agent, then re-run the same command",
+-			destination, printed)
++			destination, errFarmKeyRefused, printed)
+ 	}
+ 	return fmt.Errorf("%w at %s: %s", errFarmUnreachable, destination, printed)
+ }
+@@ -378,9 +396,7 @@ func startFarmOverSSH(ctx context.Context, location *lymcwd.Location, cfg gatesl
+ 	}
+ 
+ 	// The pairing travels on the encrypted connection's stdin alone, never in a command line.
+-	cmd := exec.CommandContext(ctx, sshProgram,
+-		"-o", "BatchMode=yes", "-o", "ConnectTimeout="+strconv.Itoa(sshConnectSeconds), "-o", "StrictHostKeyChecking=accept-new",
+-		"--", cfg.Farm.SSH, "bash")
++	cmd := farmSSHCommand(ctx, cfg.Farm.SSH)
+ 	cmd.Stdin = strings.NewReader(renderFarmStartProgram(pairing, cfg.Farm.Slots))
+ 	var stderr bytes.Buffer
+ 	cmd.Stderr = &stderr
+diff --git a/internal/gatecli/pair.go b/internal/gatecli/pair.go
+index c3cbcd402..682c6e312 100644
+--- a/internal/gatecli/pair.go
++++ b/internal/gatecli/pair.go
+@@ -1,6 +1,7 @@
+ // pair.go implements `lym gate farm pair`, which pairs a farm machine with this hub.
+ // It keeps the hub's token and farm server binary and starts the listener.
+-// It writes the farm machine's setup script and starts the farm over SSH.
++// It writes the farm machine's one setup script and asks the farm machine over SSH whether it needs running.
++// It then starts the farm.
+ // It also renders the start script the farm machine keeps.
+ 
+ package gatecli
+@@ -46,6 +47,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/selfexec"
+ 	"github.com/Knatte18/loomyard/internal/shell"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
+ 	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+ 
+@@ -88,11 +90,15 @@ It refuses a destination that logs in as any other user, root above all.
+ The farm is told to dial that address alone.
+ Without --listen the host ` + keyName(gateslot.FarmListenKey) + ` holds is kept, and a first pairing serves every address of this machine.
+ It creates the hub's farm token when there is none, keeps the lymfarm installed beside lym, writes ` + keyName(gateslot.FarmListenKey) + ` and starts the hub's listener.
+-It writes the farm machine's setup script into the hub's farm directory and names it.
+-Run that script on the farm machine, and again after a reboot, a closed keeper window or a change of ` + keyName(gateslot.FarmPackagesKey) + ` or ` + keyName(gateslot.FarmToolchainsKey) + `.
++It writes the farm machine's setup script, one per farm machine for every hub on this machine, into the per-user lym state directory and names it.
++The script installs the OS packages of every hub on this machine paired with that farm machine.
+ It does every step there that needs root: OS packages, the farm user, its directories and RAM root,
+ and SSH access for this machine as that user alone, never as root.
+ It keeps WSL running while its keeper window is open, starts nothing at boot or logon, and removes an earlier setup's scheduled tasks.
++pair then logs in to the farm machine over SSH as the farm user and asks which of this hub's packages it holds.
++A farm machine that refuses this machine's key or does not answer needs the script run there.
++One that trusts the key needs nothing more for this hub, or the script run once more when it lacks a package this hub names.
++Run the script again after a reboot or a closed keeper window.
+ pair then writes and starts this hub's start script on the farm machine over SSH, handing a running farm server the pairing again.
+ It says which run slot count holds: a running farm server keeps the larger of its own count and the one ` + keyName(gateslot.FarmSlotsKey) + ` names.
+ While no farm server runs there, a start whose installed lymfarm is another build than this hub's, one the farm did not refuse,
+@@ -130,8 +136,8 @@ type pairSeams struct {
+ 	startBound time.Duration
+ }
+ 
+-// runFarmPair pairs the hub that contains the seam directory and writes the setup script.
+-// It starts the farm and returns the verb's exit code.
++// runFarmPair pairs the hub that contains the seam directory and writes the farm machine's setup script.
++// It starts the farm once the farm machine trusts this machine's key, and returns the verb's exit code.
+ // A non-empty destination is written as the farm's SSH destination once ssh resolves it and a public key is found.
+ // A non-empty listenHost is the host the hub's listener is to serve.
+ func runFarmPair(ctx context.Context, out io.Writer, destination, listenHost string, seams pairSeams) int {
+@@ -271,32 +277,67 @@ func runFarmPair(ctx context.Context, out io.Writer, destination, listenHost str
+ 		return refuse("start the farm listener: %v; way forward: re-run the same command", err)
+ 	}
+ 
+-	setupScript := filepath.Join(filepath.Dir(farmTokenPath(location)), lymdirs.FarmSetupScriptName)
+-	if err := fsx.AtomicWriteBytes(setupScript, []byte(renderFarmSetupScript(target.port, publicKey, packages))); err != nil {
+-		return refuse("write the farm machine's setup script: %v; way forward: re-run the same command", err)
++	stateDir, err := standalonestate.UserStateDir()
++	if err != nil {
++		return refuse("locate the per-user lym state directory: %v; way forward: set HOME, or on Windows LOCALAPPDATA, to an absolute path, then re-run the same command", err)
+ 	}
+-	starting, err := lock.AcquireWriteLock(filepath.Join(filepath.Dir(paths.Lock), lymdirs.FarmStartLockName))
++	setupScript, setupPackages, err := writeFarmMachineSetup(stateDir, location.HubPath, target, publicKey, packages)
+ 	if err != nil {
+-		return refuse("lock the farm's start: %v; way forward: re-run the same command", err)
++		return refuse("write the farm machine's setup script: %v", err)
++	}
++	lacking, probeErr := probeFarmPackages(ctx, cfg.Farm.SSH, target, packages)
++	var setupLine, farmStart string
++	// trustsKey stays nil, which encodes as null, for a farm machine that did not answer.
++	var trustsKey any
++	switch {
++	case probeErr == nil:
++		trustsKey = true
++	case errors.Is(probeErr, errFarmKeyRefused):
++		trustsKey = false
+ 	}
+-	defer starting.Release()
+-	farmStart, err := startFarmOverSSH(ctx, location, cfg, true)
+ 	switch {
+-	case errors.Is(err, errFarmUnreachable):
+-		farmStart = fmt.Sprintf("the farm's server is not started yet: %v; the hub's gate calls start it once the farm machine answers over SSH", err)
+-	case err != nil:
+-		return refuse("wrote the farm machine's setup script %s, but the farm's start failed: %v", setupScript, err)
++	case errors.Is(probeErr, errFarmUnreachable), errors.Is(probeErr, errFarmKeyRefused):
++		setupLine = fmt.Sprintf("Run %s on the farm machine.\n"+
++			"It asks for administrator rights, installs %s, creates the farm user %s and its RAM root, "+
++			"gives this machine SSH access as that user alone to its WSL distribution on port %s, and keeps WSL running while its window %s is open; "+
++			"a reboot leaves the farm down until the script runs again. It serves every hub on this machine paired with that farm machine.",
++			setupScript, strings.Join(setupPackages, ", "), lymdirs.FarmUserName, target.port, farmSetupTitle)
++		startsOnce := "the farm machine answers over SSH"
++		if errors.Is(probeErr, errFarmKeyRefused) {
++			startsOnce = "the setup script has authorized this machine's key there"
++		}
++		farmStart = fmt.Sprintf("the farm's server is not started yet: %v; the hub's gate calls start it once %s", probeErr, startsOnce)
++	case probeErr != nil:
++		return refuse("wrote the farm machine's setup script %s, but %v", setupScript, probeErr)
++	case len(lacking) > 0:
++		setupLine = fmt.Sprintf("The farm machine at %s already trusts this machine's key, but lacks %s, which this hub's runs need: "+
++			"run %s on it once more, which installs them.", cfg.Farm.SSH, strings.Join(lacking, ", "), setupScript)
++	default:
++		setupLine = fmt.Sprintf("The farm machine at %s already trusts this machine's key and holds this hub's packages, so this hub needs no setup step there; "+
++			"%s, the farm machine's one setup script, runs there again after a reboot or a closed %s window.", cfg.Farm.SSH, setupScript, farmSetupTitle)
++	}
++	if probeErr == nil {
++		starting, err := lock.AcquireWriteLock(filepath.Join(filepath.Dir(paths.Lock), lymdirs.FarmStartLockName))
++		if err != nil {
++			return refuse("lock the farm's start: %v; way forward: re-run the same command", err)
++		}
++		defer starting.Release()
++		farmStart, err = startFarmOverSSH(ctx, location, cfg, true)
++		switch {
++		case errors.Is(err, errFarmUnreachable):
++			farmStart = fmt.Sprintf("the farm's server is not started yet: %v; the hub's gate calls start it once the farm machine answers over SSH", err)
++		case err != nil:
++			return refuse("wrote the farm machine's setup script %s, but the farm's start failed: %v", setupScript, err)
++		}
+ 	}
+ 	farmSlots := farmSlotsLine(cfg.Farm.Slots)
+-	if _, err := fmt.Fprintf(out, "Run %s on the farm machine.\n"+
+-		"It asks for administrator rights, installs %s, creates the farm user %s and its RAM root, "+
+-		"gives this machine SSH access as that user alone to its WSL distribution on port %s, and keeps WSL running while its window %s is open; a reboot leaves the farm down until the script runs again.\n"+
+-		"%s\n%s\n\n", setupScript, strings.Join(packages, ", "), lymdirs.FarmUserName, target.port, farmSetupTitle, farmStart, farmSlots); err != nil {
++	if _, err := fmt.Fprintf(out, "%s\n%s\n%s\n\n", setupLine, farmStart, farmSlots); err != nil {
+ 		return refuse("print the setup script's path: %v; way forward: re-run the same command", err)
+ 	}
+ 	return output.Ok(out, map[string]any{
+ 		"hub": hubName, "listen": address, "sha256": digest, "listen_changed": changed,
+-		"ssh": cfg.Farm.SSH, "setup_script": setupScript, "farm_start": farmStart, "farm_slots": farmSlots,
++		"ssh": cfg.Farm.SSH, "setup_script": setupScript, "farm_trusts_key": trustsKey, "farm_lacks": lacking,
++		"farm_start": farmStart, "farm_slots": farmSlots,
+ 	})
+ }
+ 
+diff --git a/internal/gatecli/pair_integration_linux_test.go b/internal/gatecli/pair_integration_linux_test.go
+index 93c3b5594..38e16e04a 100644
+--- a/internal/gatecli/pair_integration_linux_test.go
++++ b/internal/gatecli/pair_integration_linux_test.go
+@@ -35,6 +35,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/selfexec"
+ 	"github.com/Knatte18/loomyard/internal/shell"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
+ 	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -452,6 +453,24 @@ func isolatedSSH(t *testing.T) (program, pathEntry string) {
+ 	return program, "PATH=" + dir + string(os.PathListSeparator) + os.Getenv("PATH")
+ }
+ 
++// answeringSSH writes an ssh program that stands in for a farm machine that trusts this machine's key.
++// It answers the package probe with the content of the file answer, and refuses every other connection as unreachable.
++// It resolves a destination as isolatedSSH's program does.
++// It returns the environment entry that makes a started process find it as ssh.
++func answeringSSH(t *testing.T, answer string) (pathEntry string) {
++	t.Helper()
++	resolver, _ := isolatedSSH(t)
++	dir := t.TempDir()
++	quote := shell.Posix().Quote
++	writeExecutable(t, filepath.Join(dir, sshProgram), []byte("#!/bin/sh\n"+
++		"[ \"$1\" = -G ] && exec "+quote(resolver)+" \"$@\"\n"+
++		"program=$(cat)\n"+
++		"case $program in "+quote(farmPackagesProbeHeader)+"*) exec cat "+quote(answer)+" ;; esac\n"+
++		"echo 'ssh: connect to host 127.0.0.1: Connection refused' >&2\n"+
++		"exit 255\n"))
++	return "PATH=" + dir + string(os.PathListSeparator) + os.Getenv("PATH")
++}
++
+ // sshHome returns the environment entries of a process that pairs over SSH, and the public key its home holds.
+ // The home directory holds a public key file beside each identity file under `~`.
+ // Those are the identity files ssh offers at destination under those entries, which keep the operator's ssh config out.
+@@ -602,7 +621,11 @@ func TestFarmPair(t *testing.T) {
+ 	if cfg, err := gateslot.LoadConfig(fabricengine.ConfigDirs(h.Location)); err != nil || cfg.Farm.SSH != destination {
+ 		t.Errorf("LoadConfig().Farm.SSH = %q, %v; want %s", cfg.Farm.SSH, err, destination)
+ 	}
+-	setupScript := filepath.Join(filepath.Dir(tokenPath), lymdirs.FarmSetupScriptName)
++	stateDir, err := standalonestate.UserStateDir()
++	if err != nil {
++		t.Fatal(err)
++	}
++	setupScript := filepath.Join(stateDir, lymdirs.FarmMachinesDirName, "127.0.0.1-"+sshPort, lymdirs.FarmSetupScriptName)
+ 	script, err := os.ReadFile(setupScript)
+ 	if err != nil {
+ 		t.Fatal(err)
+@@ -642,4 +665,21 @@ func TestFarmPair(t *testing.T) {
+ 	if fourth != moved || renewed.PID == listener.PID {
+ 		t.Errorf("pair after the token was removed: address %s pid %d; want %s and a new listener", fourth, renewed.PID, moved)
+ 	}
++
++	// A farm machine that answers over SSH already trusts this machine's key.
++	// pair then asks for the script only for a lacking package.
++	answer := filepath.Join(t.TempDir(), "answer")
++	if err := os.WriteFile(answer, []byte("git installed\ntmux not-installed\ngcc installed\njq installed\n"), 0o600); err != nil {
++		t.Fatal(err)
++	}
++	env = []string{env[0], answeringSSH(t, answer)}
++	if _, _, lacking := pair(); !strings.Contains(lacking, "already trusts this machine's key, but lacks tmux") || !strings.Contains(lacking, "run "+setupScript+" on it once more") {
++		t.Errorf("gate farm pair with tmux lacking printed %q; want the lacking tmux and the setup script named", lacking)
++	}
++	if err := os.WriteFile(answer, []byte("git installed\ntmux installed\ngcc installed\njq installed\n"), 0o600); err != nil {
++		t.Fatal(err)
++	}
++	if _, _, held := pair(); !strings.Contains(held, "holds this hub's packages, so this hub needs no setup step there") {
++		t.Errorf("gate farm pair with every package held printed %q; want no setup step asked for", held)
++	}
+ }
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index d59d5af76..281ad651a 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -292,11 +292,20 @@ const FarmStartStampName = "start.at"
+ // It sits on the calling machine.
+ const FarmStartLogName = "start.log"
+ 
+-// FarmSetupScriptName is the file under the farm directory that holds the farm machine's setup script.
++// FarmSetupScriptName is the file under a farm machine's directory that holds that farm machine's setup script.
+ // The operator runs it on the farm machine, and again after a reboot or a closed keeper window.
+ // It sits on the calling machine.
+ const FarmSetupScriptName = "lymfarm-setup.cmd"
+ 
++// FarmMachinesDirName is the directory under the per-user lym state directory that holds one directory per farm machine.
++// Each is named by the farm machine's SSH host and port.
++// It holds what every hub on the calling machine shares of that farm machine.
++const FarmMachinesDirName = "farm-machines"
++
++// FarmMachineRecordName is the file in a farm machine's directory that records each paired hub's packages and public key.
++// Its lock sits beside it.
++const FarmMachineRecordName = "machine.json"
++
+ // FarmInstallDir is the absolute install directory on the farm machine, inside its Linux file system.
+ // It holds the installed farm server and that server's lock, pid file and handoff socket.
+ // It also holds the stored pairings, each hub's start script, the server an update replaced and the update record.
+diff --git a/internal/lymdirs/doc.go b/internal/lymdirs/doc.go
+index 4c28f27f9..f9bf6c067 100644
+--- a/internal/lymdirs/doc.go
++++ b/internal/lymdirs/doc.go
+@@ -15,6 +15,7 @@
+ // FarmDirName sits there too and, with the other `Farm` constants, names the gate farm's files:
+ // the listener's side under the hub's directory, and the install, memory and Go directories on the farm machine.
+ // They also name the farm machine's dpkg status file and its farm user's account.
++// FarmMachinesDirName sits under the per-user lym state directory and holds each farm machine's setup script and record.
+ // The memory directory holds one directory per run, beside the prebuilt binaries and Go caches the runs share.
+ // PusherDirName holds the locks of the background pushers, one per push target.
+ // PushLedgerDirName holds the ledger of owed pushes, one entry per push target.
