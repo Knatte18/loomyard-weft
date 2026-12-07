@@ -2,6 +2,8 @@
 
 `area-claude-login-print` · Task · bug, claude, process, reed
 
+Depends on: [`area-shell-bashrc`](design-area-shell-bashrc.md)
+
 ## What was seen (operator, 2026-12-07)
 
 On the sandbox hub `lyt`, `lym beam start` stops naming the login step, as `area-claude-first-boot` built it.
