@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T11:02:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T11:02:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## typescript-support
 
+- 12-07 11:02 settle by ly:orch: decision add: Unobserved npm and vitest facts stay unpinned, because Installing Node on the operator's machine is a step outside lym the motif does not need; the later tests observe the facts, and a stated fallback per fact keeps the design sound either way.
 - 12-07 11:02 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-07 10:26 run-start by ly:DOBBY: started the run's first pass
 - 12-07 09:40 board-write by ly:orch: changed T11 typescript-support: released, status draft → none
