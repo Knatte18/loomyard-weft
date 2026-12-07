@@ -1,0 +1,768 @@
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 3b4136f7c..ab9c2cd23 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -42,6 +42,11 @@ The verb then logs in to the farm machine over SSH as the farm user and asks whi
+ - one that trusts the key but lacks a package the hub needs, such as one `gate.farm.packages` gained,
+   needs the script run once more, and the verb names the packages it lacks.
+ 
++When this machine's toolchain of the hub's farm language cannot be read in the hub's anchor worktree,
++the verb says the farm listener reads none, so a tier run whose toolchain the farm does not already hold stays on this machine.
++It names what the anchor lacks and the way forward: a program on `PATH`, or, for a Python hub's `.venv`, the `gate.build` command that makes it.
++A gate call whose worktree's toolchain cannot be read names it the same way, on an `auto` call as on a `farm` one.
++
+ Copy the setup script to the farm machine and run it when the verb asks for it,
+ and again after a reboot or after its `lymfarm SSH` window was closed.
+ It asks for administrator rights, and then:
+diff --git a/docs/python-hub.md b/docs/python-hub.md
+index cac171503..836d16c99 100644
+--- a/docs/python-hub.md
++++ b/docs/python-hub.md
+@@ -217,12 +217,16 @@ These keep a Python tier run on this machine, naming the reason on stderr:
+ 
+ - a worktree with no readable `uv.lock`, or one of another `version` than 1;
+ - a reached package from a git source or a URL, or one with no wheel that fits the farm, such as an sdist-only package;
+-- a worktree whose interpreter is no uv-managed CPython;
++- a worktree whose toolchain cannot be read, as one with no `.venv` or whose interpreter is no uv-managed CPython;
++  the line names the `gate.build` command that makes the `.venv`, and it prints on an `auto` call as on a `farm` one;
+ - a worktree whose toolchain is neither the one the listener provisions nor one the farm holds,
+   such as a `.venv` made from another CPython patch or uv version than the anchor's;
+   the line names both versions, and the way forward is to remake the worktree's `.venv` as the anchor's,
+   or, to move the hub to the worktree's, to rebuild the anchor's;
+-- an anchor worktree whose toolchain the listener could not read, as one with no `.venv`; the line names that.
++- an anchor worktree whose toolchain the listener could not read, as one with no `.venv`;
++  the line names that and the `gate.build` command that makes the `.venv`.
++
++`lym gate farm pair` reads the anchor's toolchain too, and when it cannot, it names the `gate.build` command the same way.
+ 
+ The listener drains once the anchor's toolchain resolves to another version than the one it provisions,
+ so the next gate call starts a listener that provisions the rebuilt one.
+diff --git a/internal/farmlisten/doc.go b/internal/farmlisten/doc.go
+index d1c5f8408..0b958c25b 100644
+--- a/internal/farmlisten/doc.go
++++ b/internal/farmlisten/doc.go
+@@ -30,7 +30,9 @@
+ // A node-dist toolchain is the official Node.js distribution two levels above the node program on PATH, resolved.
+ // Its version is what `node --version` prints.
+ // A root of /usr or /usr/local, a root not laid out as the official tarball, or a version manager's shim is none.
+-// The read then names an official Node tarball, nvm or fnm as the way forward.
++// UnreadToolchainCause names a failed read and the way forward of the toolchain's kind:
++// go or dotnet on PATH, an official Node tarball, nvm or fnm,
++// or a worktree's .venv made by the hub's build step, whose command it names.
+ // When the farm's Hello lacks that toolchain, this machine's distribution of it follows as a tar stream.
+ // A .NET distribution travels with that one SDK of its sdk directory's SDKs.
+ // A CPython install travels with the uv on this machine's PATH in its bin directory.
+diff --git a/internal/farmlisten/language.go b/internal/farmlisten/language.go
+index 3c852ba7e..9498c9730 100644
+--- a/internal/farmlisten/language.go
++++ b/internal/farmlisten/language.go
+@@ -34,8 +34,9 @@ type hubToolchain interface {
+ 	// dependencyProgram returns the toolchain program that finds and fetches the dependencies.
+ 	// goBinary is the call's own go binary, and an empty result names the language's program on PATH.
+ 	dependencyProgram(goBinary string) string
+-	// anchorWayForward is the way forward when the hub's anchor worktree resolves no toolchain of the kind.
+-	anchorWayForward() string
++	// wayForward is the way forward when worktree, a phrase naming a worktree, resolves no toolchain of the kind.
++	// build is the hub's build command, empty when the hub declares none.
++	wayForward(worktree, build string) string
+ }
+ 
+ // hubToolchains holds the hub's code for every toolchain kind.
+@@ -89,6 +90,25 @@ func hubLanguageOf(languages langtable.Table, name farmwire.Language) (hubLangua
+ 	}, nil
+ }
+ 
++// UnreadToolchainCause returns why a farm run gets no toolchain of language from worktree, and the way forward.
++// worktree is a phrase naming a worktree, and err is the failed read of the toolchain there.
++// build is the hub's build command, which the way forward names for a kind the build step makes, such as a .venv.
++// It is empty when the hub declares none.
++func UnreadToolchainCause(languages langtable.Table, language farmwire.Language, worktree, build string, err error) string {
++	return fmt.Sprintf("this machine's %s toolchain cannot be read in %s: %v; way forward: %s",
++		language, worktree, err, toolchainWayForward(languages, language, worktree, build))
++}
++
++// toolchainWayForward returns the way forward when worktree resolves no toolchain of language.
++// worktree is a phrase naming a worktree, and build is the hub's build command, empty when the hub declares none.
++func toolchainWayForward(languages langtable.Table, language farmwire.Language, worktree, build string) string {
++	row, err := hubLanguageOf(languages, language)
++	if err != nil {
++		return "make this machine's toolchain readable in " + worktree
++	}
++	return row.toolchain.wayForward(worktree, build)
++}
++
+ // callerToolchain returns this machine's toolchain of the language as it resolves in the directory dir.
+ // It also returns the root of the toolchain's distribution.
+ func (l hubLanguage) callerToolchain(ctx context.Context, dir string) (farmwire.Toolchain, string, error) {
+@@ -131,8 +151,8 @@ func (goEnvToolchain) dependencyProgram(goBinary string) string {
+ 	return goBinary
+ }
+ 
+-// anchorWayForward implements hubToolchain.
+-func (goEnvToolchain) anchorWayForward() string {
++// wayForward implements hubToolchain.
++func (goEnvToolchain) wayForward(string, string) string {
+ 	return "put go on the PATH the hub's gate calls run with"
+ }
+ 
+@@ -182,9 +202,9 @@ func (dotnetSDKToolchain) dependencyProgram(string) string {
+ 	return ""
+ }
+ 
+-// anchorWayForward implements hubToolchain.
+-func (dotnetSDKToolchain) anchorWayForward() string {
+-	return "put dotnet on the PATH the hub's gate calls run with, with the SDK the anchor worktree's global.json names"
++// wayForward implements hubToolchain.
++func (dotnetSDKToolchain) wayForward(worktree, _ string) string {
++	return "put dotnet on the PATH the hub's gate calls run with, with the SDK the global.json of " + worktree + " names"
+ }
+ 
+ // uvPythonToolchain is a uv-managed CPython install, whose interpreter uv finds in a worktree.
+@@ -241,8 +261,8 @@ func uvInstallOf(installs, interpreter string) (string, string, error) {
+ 	relative, err := filepath.Rel(resolvedInstalls, resolved)
+ 	first, rest, nested := strings.Cut(filepath.ToSlash(relative), "/")
+ 	if err != nil || !filepath.IsLocal(relative) || !nested || rest == "" {
+-		return "", "", fmt.Errorf("farmlisten: the interpreter %s resolves to %s, outside uv's Python directory %s, so it is no uv-managed CPython; "+
+-			"way forward: make the worktree's .venv from a CPython that `uv python install` installs", interpreter, resolved, resolvedInstalls)
++		return "", "", fmt.Errorf("farmlisten: the interpreter %s resolves to %s, outside uv's Python directory %s, so it is no uv-managed CPython",
++			interpreter, resolved, resolvedInstalls)
+ 	}
+ 	return filepath.Join(resolvedInstalls, first), resolved, nil
+ }
+@@ -283,9 +303,14 @@ func (uvPythonToolchain) dependencyProgram(string) string {
+ 	return ""
+ }
+ 
+-// anchorWayForward implements hubToolchain.
+-func (uvPythonToolchain) anchorWayForward() string {
+-	return "run the hub's build step in the anchor worktree, which makes its .venv from a uv-managed CPython"
++// wayForward implements hubToolchain: make the worktree's .venv, through the hub's build step when it declares one.
++func (uvPythonToolchain) wayForward(worktree, build string) string {
++	// The install comes first, since uv falls back to a system Python while it manages none.
++	const install = "install a CPython with `uv python install`, then make the .venv of"
++	if build == "" {
++		return fmt.Sprintf("%s %s with `uv venv`", install, worktree)
++	}
++	return fmt.Sprintf("%s %s by running the hub's build step there: `%s`", install, worktree, build)
+ }
+ 
+ // noDependencies is the dependency kind of a language whose worktree names no dependency.
+diff --git a/internal/farmlisten/node.go b/internal/farmlisten/node.go
+index 4f6b99ca6..2ce327a7d 100644
+--- a/internal/farmlisten/node.go
++++ b/internal/farmlisten/node.go
+@@ -35,7 +35,7 @@ var npmCLIFiles = map[string]string{"npm": "npm-cli.js", "npx": "npx-cli.js"}
+ var systemNodeRoots = []string{"/usr", "/usr/local"}
+ 
+ // nodeDistWayForward is the way forward when the node program on PATH is no node-dist toolchain.
+-const nodeDistWayForward = "way forward: put on the PATH the hub's gate calls run with the bin directory of an official Node tarball " +
++const nodeDistWayForward = "put on the PATH the hub's gate calls run with the bin directory of an official Node tarball " +
+ 	"from nodejs.org, or the node that nvm or fnm installs from one"
+ 
+ // nodeDistToolchain is an official Node.js Linux distribution, laid out as nodejs.org's tarball.
+@@ -48,7 +48,7 @@ type nodeDistToolchain struct{}
+ func (nodeDistToolchain) callerToolchain(ctx context.Context, language farmwire.Language, programs []string, dir string) (farmwire.Toolchain, string, error) {
+ 	found, err := exec.LookPath(programs[0])
+ 	if err != nil {
+-		return farmwire.Toolchain{}, "", fmt.Errorf("farmlisten: find %s: %w; %s", programs[0], err, nodeDistWayForward)
++		return farmwire.Toolchain{}, "", fmt.Errorf("farmlisten: find %s: %w", programs[0], err)
+ 	}
+ 	resolved, err := filepath.EvalSymlinks(found)
+ 	if err != nil {
+@@ -67,7 +67,7 @@ func (nodeDistToolchain) callerToolchain(ctx context.Context, language farmwire.
+ 
+ // nodeDistRoot returns the root of the official Node.js distribution whose node program resolves to resolved.
+ // program is node's name, and resolved the path the program on PATH resolves to through its links.
+-// It returns an error, naming the way forward, for a root of /usr or /usr/local, where a system package installs node.
++// It returns an error for a root of /usr or /usr/local, where a system package installs node.
+ // The name the program resolves to there does not matter, so a Debian system's nodejs gets this error too.
+ // It does so too for a version manager's shim: a program elsewhere that resolves to another name.
+ // It does so too for a root not laid out as the tarball, such as the directory of a shim script.
+@@ -76,15 +76,15 @@ func (nodeDistToolchain) callerToolchain(ctx context.Context, language farmwire.
+ func nodeDistRoot(program, resolved string) (string, error) {
+ 	root := filepath.Dir(filepath.Dir(resolved))
+ 	if slices.Contains(systemNodeRoots, root) {
+-		return "", fmt.Errorf("farmlisten: %s lies in %s, where a system package installs node; %s", resolved, root, nodeDistWayForward)
++		return "", fmt.Errorf("farmlisten: %s lies in %s, where a system package installs node", resolved, root)
+ 	}
+ 	if filepath.Base(resolved) != program {
+-		return "", fmt.Errorf("farmlisten: %s resolves to %s, a version manager's shim rather than node itself; %s", program, resolved, nodeDistWayForward)
++		return "", fmt.Errorf("farmlisten: %s resolves to %s, a version manager's shim rather than node itself", program, resolved)
+ 	}
+ 	for _, entry := range nodeDistLayout {
+ 		if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(entry))); err != nil {
+-			return "", fmt.Errorf("farmlisten: %s lacks %s, so it is not laid out as an official Node tarball, as a version manager's shim is not; %s",
+-				root, entry, nodeDistWayForward)
++			return "", fmt.Errorf("farmlisten: %s lacks %s, so it is not laid out as an official Node tarball, as a version manager's shim is not",
++				root, entry)
+ 		}
+ 	}
+ 	return root, nil
+@@ -128,7 +128,7 @@ func (nodeDistToolchain) dependencyProgram(string) string {
+ 	return "npm"
+ }
+ 
+-// anchorWayForward implements hubToolchain.
+-func (nodeDistToolchain) anchorWayForward() string {
+-	return "put node from an official Node tarball, or one nvm or fnm installs, on the PATH the hub's gate calls run with"
++// wayForward implements hubToolchain.
++func (nodeDistToolchain) wayForward(string, string) string {
++	return nodeDistWayForward
+ }
+diff --git a/internal/farmlisten/node_test.go b/internal/farmlisten/node_test.go
+index e0e2a6c55..cb9924df1 100644
+--- a/internal/farmlisten/node_test.go
++++ b/internal/farmlisten/node_test.go
+@@ -113,8 +113,8 @@ func TestNodeDistRoot(t *testing.T) {
+ 				}
+ 				return
+ 			}
+-			if err == nil || !strings.Contains(err.Error(), tt.wantCause) || !strings.Contains(err.Error(), "official Node tarball") {
+-				t.Errorf("NodeDistRoot(node, %q) error = %v; want one holding %q and naming an official Node tarball", tt.resolved, err, tt.wantCause)
++			if err == nil || !strings.Contains(err.Error(), tt.wantCause) {
++				t.Errorf("NodeDistRoot(node, %q) error = %v; want one holding %q", tt.resolved, err, tt.wantCause)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/farmlisten/state.go b/internal/farmlisten/state.go
+index 97a50f993..d23f539a4 100644
+--- a/internal/farmlisten/state.go
++++ b/internal/farmlisten/state.go
+@@ -82,9 +82,10 @@ type State struct {
+ // It returns "" when the farm holds that toolchain or the listener provisions it.
+ // It also returns "" when the record lists no provisioned toolchain, which leaves the toolchain for the farm to judge.
+ // It names the worktree's version and the provisioned one.
+-// When the listener provisions no version of that language, it names what the hub's anchor worktree lacks instead.
++// When the listener provisions no version of that language, it names what the hub's anchor worktree lacks instead,
++// and the way forward names build, the hub's build command, for a toolchain the build step makes.
+ // languages is the table whose farm block of the toolchain's language names its toolchain kind.
+-func (s State) ToolchainCause(languages langtable.Table, worktree farmwire.Toolchain) string {
++func (s State) ToolchainCause(languages langtable.Table, worktree farmwire.Toolchain, build string) string {
+ 	if slices.Contains(s.Provisioned, worktree) || slices.Contains(s.Held, worktree) {
+ 		return ""
+ 	}
+@@ -99,10 +100,7 @@ func (s State) ToolchainCause(languages langtable.Table, worktree farmwire.Toolc
+ 	}
+ 	const redrain = "the farm listener then drains, and the next gate call starts one that provisions it"
+ 	if provisioned == "" {
+-		way := "make this machine's toolchain readable in the hub's anchor worktree"
+-		if row, err := hubLanguageOf(languages, worktree.Language); err == nil {
+-			way = row.toolchain.anchorWayForward()
+-		}
++		way := toolchainWayForward(languages, worktree.Language, "the hub's anchor worktree", build)
+ 		return fmt.Sprintf("the worktree's %s toolchain %s is on neither the farm nor the farm listener's provision, "+
+ 			"since the listener read no %s toolchain in the hub's anchor worktree; way forward: %s; %s",
+ 			worktree.Language, worktree.Version, worktree.Language, way, redrain)
+diff --git a/internal/farmlisten/state_test.go b/internal/farmlisten/state_test.go
+index 2d37e5fe0..ff7fb957d 100644
+--- a/internal/farmlisten/state_test.go
++++ b/internal/farmlisten/state_test.go
+@@ -4,6 +4,7 @@
+ package farmlisten_test
+ 
+ import (
++	"errors"
+ 	"strconv"
+ 	"strings"
+ 	"testing"
+@@ -71,13 +72,14 @@ func TestToolchainCause(t *testing.T) {
+ 		{"AnotherToolchainStaysNamingBothVersionsAndTheWayForward", provisionsGo, goToolchain("go1.24.0"),
+ 			[]string{"go1.24.0", "go1.26.1", "way forward: remake the worktree's toolchain as the anchor's go1.26.1"}},
+ 		{"ARecordWithNoProvisionedToolchainsLeavesTheToolchainToTheFarm", farmlisten.State{}, python, nil},
+-		{"AnAnchorWithNoReadableToolchainNamesWhatItLacks", unreadAnchor, python,
+-			[]string{"3.12.7+uv0.13.9", "read no python toolchain in the hub's anchor worktree", ".venv"}},
++		{"AnAnchorWithNoReadableToolchainNamesWhatItLacksAndTheBuildStep", unreadAnchor, python,
++			[]string{"3.12.7+uv0.13.9", "read no python toolchain in the hub's anchor worktree",
++				"install a CPython with `uv python install`, then make the .venv of the hub's anchor worktree by running the hub's build step there: `uv venv .venv`"}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			got := tt.record.ToolchainCause(langtable.Shipped(), tt.worktree)
++			got := tt.record.ToolchainCause(langtable.Shipped(), tt.worktree, "uv venv .venv")
+ 			if (len(tt.want) == 0) != (got == "") {
+ 				t.Fatalf("ToolchainCause(%+v) = %q; want a cause naming %q", tt.worktree, got, tt.want)
+ 			}
+@@ -89,3 +91,39 @@ func TestToolchainCause(t *testing.T) {
+ 		})
+ 	}
+ }
++
++func TestUnreadToolchainCause(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	nodeLanguages, err := langtable.Parse([]byte(nodeTable))
++	if err != nil {
++		t.Fatalf("Parse(nodeTable) error = %v; want nil", err)
++	}
++	const read = "toolchain cannot be read in the worktree /w: no interpreter; way forward: "
++	tests := []struct {
++		name      string
++		languages langtable.Table
++		language  farmwire.Language
++		build     string
++		want      string
++	}{
++		{"GoOnPath", langtable.Shipped(), "go", "", "this machine's go " + read + "put go on the PATH the hub's gate calls run with"},
++		{"DotnetWithTheWorktreesSDK", langtable.Shipped(), "dotnet", "", "this machine's dotnet " + read +
++			"put dotnet on the PATH the hub's gate calls run with, with the SDK the global.json of the worktree /w names"},
++		{"PythonThroughTheBuildStep", langtable.Shipped(), "python", "uv venv .venv", "this machine's python " + read +
++			"install a CPython with `uv python install`, then make the .venv of the worktree /w by running the hub's build step there: `uv venv .venv`"},
++		{"PythonWithNoBuildStep", langtable.Shipped(), "python", "", "this machine's python " + read +
++			"install a CPython with `uv python install`, then make the .venv of the worktree /w with `uv venv`"},
++		{"NodeFromAnOfficialTarball", nodeLanguages, "node", "", "this machine's node " + read +
++			"put on the PATH the hub's gate calls run with the bin directory of an official Node tarball from nodejs.org, or the node that nvm or fnm installs from one"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got := farmlisten.UnreadToolchainCause(tt.languages, tt.language, "the worktree /w", tt.build, errors.New("no interpreter"))
++			if got != tt.want {
++				t.Errorf("UnreadToolchainCause(%s, build %q) = %q; want %q", tt.language, tt.build, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/gatecli/build.go b/internal/gatecli/build.go
+index 3551af788..4ef2a4a6b 100644
+--- a/internal/gatecli/build.go
++++ b/internal/gatecli/build.go
+@@ -6,12 +6,15 @@ package gatecli
+ 
+ import (
+ 	"bytes"
++	"cmp"
+ 	"context"
+ 	"errors"
+ 	"fmt"
+ 	"io"
++	"path/filepath"
+ 	"slices"
+ 	"sort"
++	"strings"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+@@ -21,6 +24,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/shell"
+ )
+ 
+ // scopeBuild labels the run record of the build step.
+@@ -128,6 +132,39 @@ func (e *execution) buildPlan(run tierRun) gatecore.BuildPlan {
+ 	})
+ }
+ 
++// buildCommandLine returns the POSIX shell line that does by hand what the build step does.
++// It is "" for a hub with no build step.
++// anchorRel is the hub's anchor directory relative to a worktree root, where a step with no dir runs.
++// from is the directory the user runs the line in, relative to the worktree root too.
++// A step with no env that runs in from is its command alone.
++func buildCommandLine(step gateslot.BuildStep, anchorRel, from string) string {
++	if step.Command == "" {
++		return ""
++	}
++	quote := shell.Posix().Quote
++	dir := cmp.Or(step.Dir, anchorRel)
++	if !filepath.IsAbs(dir) {
++		relative, err := filepath.Rel(from, dir)
++		if err != nil {
++			panic(fmt.Sprintf("gate test: no path from %q to the build's dir %q: %v", from, dir, err))
++		}
++		dir = relative
++	}
++	var setup []string
++	if dir != "." {
++		setup = append(setup, "cd "+quote(filepath.ToSlash(dir))+" || exit")
++	}
++	for _, entry := range renderBuildEnv(step) {
++		key, value, _ := strings.Cut(entry, "=")
++		setup = append(setup, "export "+key+"="+quote(value))
++	}
++	if len(setup) == 0 {
++		return step.Command
++	}
++	// The subshell keeps the directory and the env out of the user's shell, and they reach every part of the command.
++	return "(" + strings.Join(setup, "; ") + "; " + step.Command + ")"
++}
++
+ // renderBuildEnv returns the build's env as KEY=VALUE entries in key order.
+ func renderBuildEnv(step gateslot.BuildStep) []string {
+ 	keys := make([]string, 0, len(step.Env))
+diff --git a/internal/gatecli/farm.go b/internal/gatecli/farm.go
+index 82de2f973..c32f4e08d 100644
+--- a/internal/gatecli/farm.go
++++ b/internal/gatecli/farm.go
+@@ -143,7 +143,8 @@ func runFarmListen(ctx context.Context, out io.Writer, candidates []string) int
+ 	if language == "" {
+ 		logger.Info("gate farm listen: the hub's scoper names no farm language, so the farm runs none of its tiers", "scoper", cfg.Scoper)
+ 	} else if own, root, err := farmlisten.CallerToolchain(ctx, cfg.Languages, language, location.AnchorPath()); err != nil {
+-		logger.Warn("gate farm listen: the farm's runs use the farm's own toolchain, since this machine's is unknown", "err", err)
++		logger.Warn("gate farm listen: the farm's runs use the farm's own toolchain, since this machine's is unknown",
++			"cause", farmlisten.UnreadToolchainCause(cfg.Languages, language, "the hub's anchor worktree "+location.AnchorPath(), buildCommandLine(cfg.Build, location.AnchorRel, location.AnchorRel), err))
+ 	} else {
+ 		toolchain, toolchainRoot = own, root
+ 	}
+@@ -223,7 +224,7 @@ func farmExtraToolchains(ctx context.Context, languages langtable.Table, names [
+ 		toolchain, root, err := farmlisten.CallerToolchain(ctx, languages, language, dir)
+ 		if err != nil {
+ 			logger.Warn("gate farm listen: the farm's runs get no toolchain of a language the gate config names, since this machine's is unknown",
+-				"language", language, "err", err)
++				"language", language, "cause", farmlisten.UnreadToolchainCause(languages, language, dir, "", err))
+ 			continue
+ 		}
+ 		extras = append(extras, farmlisten.ExtraToolchain{Toolchain: toolchain, Root: root})
+diff --git a/internal/gatecli/farmattempt.go b/internal/gatecli/farmattempt.go
+index 854676e19..7adcde4a8 100644
+--- a/internal/gatecli/farmattempt.go
++++ b/internal/gatecli/farmattempt.go
+@@ -102,6 +102,8 @@ type worktreeTree struct {
+ 	// fetchRoot is this machine's fetch root, which keeps the dependencies fetched for the farm.
+ 	// Its parent may still hold the retired fetch root, which Dependencies removes before it fetches.
+ 	fetchRoot string
++	// build is the hub's build command, which a toolchain cause names when the build step makes the toolchain's source.
++	build string
+ }
+ 
+ // toolchainStaysLocal is why the farm can run no attempt with the worktree's toolchain, with the way forward.
+@@ -236,7 +238,7 @@ func (t worktreeTree) Toolchain(ctx context.Context) (farmwire.Toolchain, error)
+ 	if err != nil || !found {
+ 		return toolchain, nil
+ 	}
+-	if cause := record.ToolchainCause(t.languages, toolchain); cause != "" {
++	if cause := record.ToolchainCause(t.languages, toolchain, t.build); cause != "" {
+ 		return farmwire.Toolchain{}, toolchainStaysLocal(cause)
+ 	}
+ 	return toolchain, nil
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index 3e6d5e275..8d8173339 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -143,10 +143,13 @@ func farmLanguage(cfg gateslot.Config) farmwire.Language {
+ 
+ // farmBar returns why run may not go to the farm under cfg, as the cause a call prints and records, or "" when it may.
+ // It reads the call's and the tier's facts for the farm's placement rules and names the bar they find.
+-// With no bar there, a run still stays when no farm run can be sent the dependencies its worktree names.
++// With no bar there, a run still stays when the worktree resolves no toolchain of the hub's farm language.
++// That cause names the way forward, such as the hub's build step that makes a .venv.
++// That cause is printed on a call whose host is auto or farm, which printed reports.
++// A run stays too when no farm run can be sent the dependencies its worktree names.
+ // A Python worktree's cannot be sent when its uv.lock cannot be read or is of another version than 1.
+ // Nor can they when its install takes a package from git, or one with no wheel that fits the farm.
+-func farmBar(cfg gateslot.Config, run tierRun, e *execution) string {
++func farmBar(cfg gateslot.Config, run tierRun, e *execution) (cause string, printed bool) {
+ 	tier := tierName(run.number)
+ 	var counted langtable.Counter
+ 	if kind, declared := run.tier.CounterKind(); declared {
+@@ -175,40 +178,45 @@ func farmBar(cfg gateslot.Config, run tierRun, e *execution) string {
+ 	})
+ 	switch bar {
+ 	case farmcore.BarNone:
+-		return e.dependencyCause()
++		// A cancelled call kills the toolchain's programs, so its failed read says nothing of the toolchain.
++		if _, err := e.worktreeToolchain(); err != nil && e.ctx.Err() == nil {
++			build := buildCommandLine(cfg.Build, e.location.AnchorRel, ".")
++			return farmlisten.UnreadToolchainCause(cfg.Languages, farmLanguage(cfg), "the worktree "+e.request.root, build, err), true
++		}
++		return e.dependencyCause(), false
+ 	case farmcore.BarFarmOff:
+-		return keyName(gateslot.FarmEnabledKey) + " is false"
++		return keyName(gateslot.FarmEnabledKey) + " is false", false
+ 	case farmcore.BarNoListen:
+-		return keyName(gateslot.FarmListenKey) + " is empty"
++		return keyName(gateslot.FarmListenKey) + " is empty", false
+ 	case farmcore.BarNoFarmLanguage:
+-		return fmt.Sprintf("the %s scoper names no farm language, so its tier runs stay on this machine", cfg.Scoper)
++		return fmt.Sprintf("the %s scoper names no farm language, so its tier runs stay on this machine", cfg.Scoper), false
+ 	case farmcore.BarHostLocal:
+-		return "the call's host is local"
++		return "the call's host is local", false
+ 	case farmcore.BarOverlay:
+-		return "the call holds an -overlay flag, whose files are on this machine alone"
++		return "the call holds an -overlay flag, whose files are on this machine alone", false
+ 	case farmcore.BarCheckout:
+-		return "the call runs on a temp checkout, which only this machine holds"
++		return "the call runs on a temp checkout, which only this machine holds", false
+ 	case farmcore.BarPlainWorktree:
+-		return "the call runs in a plain git worktree of the hub's repository, whose tier runs stay on this machine"
++		return "the call runs in a plain git worktree of the hub's repository, whose tier runs stay on this machine", false
+ 	case farmcore.BarOutsideHub:
+-		return "the call runs outside a hub"
++		return "the call runs outside a hub", false
+ 	case farmcore.BarInheritedSlot:
+-		return "the call runs inside the slot an enclosing gate run holds"
++		return "the call runs inside the slot an enclosing gate run holds", false
+ 	case farmcore.BarCopies:
+-		return "the call runs --copies"
++		return "the call runs --copies", false
+ 	case farmcore.BarResultsFile:
+-		return tierKeyName(tier, tierResultsLeaf) + " asks for a results file, which the farm would keep"
++		return tierKeyName(tier, tierResultsLeaf) + " asks for a results file, which the farm would keep", false
+ 	case farmcore.BarCountedInvocations:
+-		return fmt.Sprintf("the run has %d invocations, and the farm counts the output of every invocation together", len(run.invocations))
++		return fmt.Sprintf("the run has %d invocations, and the farm counts the output of every invocation together", len(run.invocations)), false
+ 	case farmcore.BarResultsInvocations:
+-		return fmt.Sprintf("the run has %d invocations, and one results file would hold the runs of every invocation", len(run.invocations))
++		return fmt.Sprintf("the run has %d invocations, and one results file would hold the runs of every invocation", len(run.invocations)), false
+ 	case farmcore.BarBuildOnly:
+-		return "the run builds only, since its scope selected no test class, and the build alone runs on this machine"
++		return "the run builds only, since its scope selected no test class, and the build alone runs on this machine", false
+ 	case farmcore.BarMemoryCap:
+-		return tierKeyName(tier, tierMemoryMBLeaf) + " is set, and a tier with a memory cap runs on this machine alone"
++		return tierKeyName(tier, tierMemoryMBLeaf) + " is set, and a tier with a memory cap runs on this machine alone", false
+ 	case farmcore.BarKeptOffFarm:
+ 		return fmt.Sprintf("%s is false, which only the call's own --%s %s, or the %q gate key with no --%s, overrides",
+-			tierKeyName(tier, tierFarmLeaf), hostFlag, beamsetting.GateHostFarm, gateslot.UpkeepGateKey, hostFlag)
++			tierKeyName(tier, tierFarmLeaf), hostFlag, beamsetting.GateHostFarm, gateslot.UpkeepGateKey, hostFlag), false
+ 	}
+ 	panic(fmt.Sprintf("gate test: farm bar %d has no cause", bar))
+ }
+@@ -225,12 +233,13 @@ func upkeepOnFarm(request testRequest) bool {
+ // Otherwise the run is the caller's to run on this machine.
+ // It runs in held when the weighing already took local slots, and in slots of its own when held is nil.
+ // Every placement is logged to the trace and kept for the run's records.
+-// A run that stays here prints why, a barred run only when the call asks for the farm.
++// A run that stays here prints why.
++// A barred run prints it only when the call asks for the farm or farmBar says to print it.
+ func (e *execution) placeRun(run tierRun) (end runEnd, done bool, held *heldSlots) {
+ 	local := gateslot.MachineLocal.String()
+-	if bar := farmBar(e.cfg, run, e); bar != "" {
++	if bar, printed := farmBar(e.cfg, run, e); bar != "" {
+ 		e.notePlacement(run, gateslot.PlacementRecord{Machine: local, Cause: bar})
+-		if e.asksForFarm() {
++		if printed || e.asksForFarm() {
+ 			printLine(e.request.stderr, stayLine(run, bar))
+ 		}
+ 		return runEnd{}, false, nil
+@@ -376,7 +385,7 @@ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine
+ 	language := farmLanguage(e.cfg)
+ 	tree := worktreeTree{
+ 		root: e.request.root, language: language, languages: e.cfg.Languages, goBinary: e.request.goBinary, env: e.env,
+-		toolchain: e.worktreeToolchain, listener: farmPaths(e.location), fetchRoot: farmFetchRoot(e.location),
++		toolchain: e.worktreeToolchain, listener: farmPaths(e.location), fetchRoot: farmFetchRoot(e.location), build: buildCommandLine(e.cfg.Build, e.location.AnchorRel, "."),
+ 	}
+ 	result := runFarmAttempt(e.ctx, e.out, farmTierRun(run, e.cfg.Farm, machine, threads), e.env, e.request, e.farmBuild(run), lease, tree)
+ 	if result.fallback != "" {
+diff --git a/internal/gatecli/farmroute_test.go b/internal/gatecli/farmroute_test.go
+index 124a6c630..732e4964a 100644
+--- a/internal/gatecli/farmroute_test.go
++++ b/internal/gatecli/farmroute_test.go
+@@ -4,6 +4,7 @@
+ package gatecli
+ 
+ import (
++	"errors"
+ 	"path/filepath"
+ 	"slices"
+ 	"strings"
+@@ -13,6 +14,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -45,6 +47,8 @@ func TestFarmBar(t *testing.T) {
+ 	on := gateslot.Config{Scoper: "go", Languages: langtable.Shipped(), Farm: farmOn}
+ 	extraHub := gateslot.Config{Scoper: "extra", Languages: extraTable, Farm: farmOn}
+ 	pythonHub := gateslot.Config{Scoper: "python", Languages: langtable.Shipped(), Farm: farmOn}
++	pythonBuildHub := pythonHub
++	pythonBuildHub.Build = gateslot.BuildStep{Command: "uv venv .venv"}
+ 	junit := gateslot.Tier{Counter: counterPytest, Results: resultsJUnit}
+ 	goJSON := gateslot.Tier{Counter: counterGoJSON}
+ 	noFarm := gateslot.Tier{Counter: counterGoJSON, NoFarm: true}
+@@ -72,65 +76,75 @@ func TestFarmBar(t *testing.T) {
+ 		inherited bool
+ 		// copies is the call's --copies count.
+ 		copies int
+-		want   string
++		// toolchainErr is the failure of the call's read of the worktree's toolchain.
++		toolchainErr error
++		want         string
++		// wantPrinted says the cause is printed on a call that does not ask for the farm.
++		wantPrinted bool
+ 	}{
+-		{"a go-json tier goes", on, nil, "", false, goJSON, 1, false, "", "", "", false, 0, ""},
+-		{"a scoper whose row names no farm language stays local", extraHub, nil, "", false, goJSON, 1, false, "", "", "", false, 0,
+-			"the extra scoper names no farm language, so its tier runs stay on this machine"},
+-		{"a hub with the farm off stays local", gateslot.Config{Farm: gateslot.FarmConfig{Listen: "127.0.0.1:1"}}, nil, "", false, goJSON, 1, false, "", farmHost, "", false, 0, "gate.farm.enabled is false"},
+-		{"a machine with no listen address stays local", gateslot.Config{Farm: gateslot.FarmConfig{Enabled: true}}, nil, "", false, goJSON, 1, false, "", farmHost, "", false, 0, "gate.farm.listen is empty"},
+-		{"an overlay flag with its file stays local", on, []string{"-overlay=/tmp/overlay.json", "-run=^(TestA)$"}, "", false, goJSON, 1, false, "", "", "", false, 0,
+-			"the call holds an -overlay flag, whose files are on this machine alone"},
+-		{"an overlay flag spelled apart from its file stays local", on, []string{"--overlay", "/tmp/overlay.json"}, "", false, goJSON, 1, false, "", "", "", false, 0,
+-			"the call holds an -overlay flag, whose files are on this machine alone"},
+-		{"a run on a temp checkout stays local", on, nil, "/tmp/checkout", false, goJSON, 1, false, "", "", "", false, 0, "the call runs on a temp checkout, which only this machine holds"},
+-		{"a call in a plain worktree stays local", on, nil, "", true, goJSON, 1, false, "", "", "", false, 0,
+-			"the call runs in a plain git worktree of the hub's repository, whose tier runs stay on this machine"},
+-		{"a call inside an enclosing run's slot stays local", on, nil, "", false, goJSON, 1, false, "", "", "", true, 0,
+-			"the call runs inside the slot an enclosing gate run holds"},
+-		{"a call that runs copies stays local", on, nil, "", false, goJSON, 1, false, "", "", "", false, 1, "the call runs --copies"},
+-		{"a vstest tier with no results file goes", on, nil, "", false, gateslot.Tier{Counter: counterVSTest}, 1, false, "", "", "", false, 0, ""},
+-		{"a vstest tier with two invocations stays local", on, nil, "", false, gateslot.Tier{Counter: counterVSTest}, 2, false, "", "", "", false, 0,
+-			"the run has 2 invocations, and the farm counts the output of every invocation together"},
+-		{"a go-json tier with two invocations goes", on, nil, "", false, goJSON, 2, false, "", "", "", false, 0, ""},
+-		{"a vstest tier with a TRX results file stays local", on, nil, "", false, gateslot.Tier{Counter: counterVSTest, Results: resultsTRX}, 1, false, "", "", "", false, 0,
+-			"gate.tiers.tier0.results asks for a results file, which the farm would keep"},
+-		{"a junit tier with one invocation goes", on, nil, "", false, junit, 1, false, "", "", "", false, 0, ""},
+-		{"a junit tier with two invocations stays local", on, nil, "", false, junit, 2, false, "", "", "", false, 0,
+-			"the run has 2 invocations, and one results file would hold the runs of every invocation"},
+-		{"a shared-build tier goes", on, nil, "", false, gateslot.Tier{Counter: counterVSTest, SharedBuild: true}, 1, false, "", "", "", false, 0, ""},
+-		{"a shared-build run of the build alone stays local", on, nil, "", false, gateslot.Tier{Counter: counterVSTest, SharedBuild: true}, 0, true, "", "", "", false, 0,
+-			"the run builds only, since its scope selected no test class, and the build alone runs on this machine"},
+-		{"a tier with a memory cap stays local", on, nil, "", false, gateslot.Tier{Counter: counterGoJSON, MemoryMB: 512}, 1, false, "", "", "", false, 0,
+-			"gate.tiers.tier0.memory_mb is set, and a tier with a memory cap runs on this machine alone"},
+-		{"a call whose host is local stays local", on, nil, "", false, goJSON, 1, false, beamsetting.GateHostLocal, "", "", false, 0, "the call's host is local"},
+-		{"a call whose host is farm goes", on, nil, "", false, goJSON, 1, false, farmHost, "", "", false, 0, ""},
+-		{"a tier kept off the farm stays local", on, nil, "", false, noFarm, 1, false, beamsetting.GateHostAuto, "", "", false, 0,
+-			`gate.tiers.tier0.farm is false, which only the call's own --host farm, or the "upkeep" gate key with no --host, overrides`},
+-		{"a tier kept off the farm stays local when the setting names the farm", on, nil, "", false, noFarm, 1, false, farmHost, "", "", false, 0,
+-			`gate.tiers.tier0.farm is false, which only the call's own --host farm, or the "upkeep" gate key with no --host, overrides`},
+-		{"a tier kept off the farm goes when the call's --host names the farm", on, nil, "", false, noFarm, 1, false, farmHost, farmHost, "", false, 0, ""},
+-		{"a tier kept off the farm goes on an upkeep call", on, nil, "", false, noFarm, 1, false, farmHost, "", "upkeep", false, 0, ""},
+-		{"a tier kept off the farm stays local on an upkeep call whose --host is auto", on, nil, "", false, noFarm, 1, false, beamsetting.GateHostAuto, beamsetting.GateHostAuto, "upkeep", false, 0,
+-			`gate.tiers.tier0.farm is false, which only the call's own --host farm, or the "upkeep" gate key with no --host, overrides`},
+-		{"a python hub whose worktree holds no uv.lock stays local", pythonHub, nil, "", false, junit, 1, false, "", "", "", false, 0,
+-			"the worktree holds no readable uv.lock (open {root}/uv.lock: no such file or directory), so the Python packages its runs need are unknown"},
++		{"a go-json tier goes", on, nil, "", false, goJSON, 1, false, "", "", "", false, 0, nil, "", false},
++		{"a scoper whose row names no farm language stays local", extraHub, nil, "", false, goJSON, 1, false, "", "", "", false, 0, nil,
++			"the extra scoper names no farm language, so its tier runs stay on this machine", false},
++		{"a hub with the farm off stays local", gateslot.Config{Farm: gateslot.FarmConfig{Listen: "127.0.0.1:1"}}, nil, "", false, goJSON, 1, false, "", farmHost, "", false, 0, nil, "gate.farm.enabled is false", false},
++		{"a machine with no listen address stays local", gateslot.Config{Farm: gateslot.FarmConfig{Enabled: true}}, nil, "", false, goJSON, 1, false, "", farmHost, "", false, 0, nil, "gate.farm.listen is empty", false},
++		{"an overlay flag with its file stays local", on, []string{"-overlay=/tmp/overlay.json", "-run=^(TestA)$"}, "", false, goJSON, 1, false, "", "", "", false, 0, nil,
++			"the call holds an -overlay flag, whose files are on this machine alone", false},
++		{"an overlay flag spelled apart from its file stays local", on, []string{"--overlay", "/tmp/overlay.json"}, "", false, goJSON, 1, false, "", "", "", false, 0, nil,
++			"the call holds an -overlay flag, whose files are on this machine alone", false},
++		{"a run on a temp checkout stays local", on, nil, "/tmp/checkout", false, goJSON, 1, false, "", "", "", false, 0, nil, "the call runs on a temp checkout, which only this machine holds", false},
++		{"a call in a plain worktree stays local", on, nil, "", true, goJSON, 1, false, "", "", "", false, 0, nil,
++			"the call runs in a plain git worktree of the hub's repository, whose tier runs stay on this machine", false},
++		{"a call inside an enclosing run's slot stays local", on, nil, "", false, goJSON, 1, false, "", "", "", true, 0, nil,
++			"the call runs inside the slot an enclosing gate run holds", false},
++		{"a call that runs copies stays local", on, nil, "", false, goJSON, 1, false, "", "", "", false, 1, nil, "the call runs --copies", false},
++		{"a vstest tier with no results file goes", on, nil, "", false, gateslot.Tier{Counter: counterVSTest}, 1, false, "", "", "", false, 0, nil, "", false},
++		{"a vstest tier with two invocations stays local", on, nil, "", false, gateslot.Tier{Counter: counterVSTest}, 2, false, "", "", "", false, 0, nil,
++			"the run has 2 invocations, and the farm counts the output of every invocation together", false},
++		{"a go-json tier with two invocations goes", on, nil, "", false, goJSON, 2, false, "", "", "", false, 0, nil, "", false},
++		{"a vstest tier with a TRX results file stays local", on, nil, "", false, gateslot.Tier{Counter: counterVSTest, Results: resultsTRX}, 1, false, "", "", "", false, 0, nil,
++			"gate.tiers.tier0.results asks for a results file, which the farm would keep", false},
++		{"a junit tier with one invocation goes", on, nil, "", false, junit, 1, false, "", "", "", false, 0, nil, "", false},
++		{"a junit tier with two invocations stays local", on, nil, "", false, junit, 2, false, "", "", "", false, 0, nil,
++			"the run has 2 invocations, and one results file would hold the runs of every invocation", false},
++		{"a shared-build tier goes", on, nil, "", false, gateslot.Tier{Counter: counterVSTest, SharedBuild: true}, 1, false, "", "", "", false, 0, nil, "", false},
++		{"a shared-build run of the build alone stays local", on, nil, "", false, gateslot.Tier{Counter: counterVSTest, SharedBuild: true}, 0, true, "", "", "", false, 0, nil,
++			"the run builds only, since its scope selected no test class, and the build alone runs on this machine", false},
++		{"a tier with a memory cap stays local", on, nil, "", false, gateslot.Tier{Counter: counterGoJSON, MemoryMB: 512}, 1, false, "", "", "", false, 0, nil,
++			"gate.tiers.tier0.memory_mb is set, and a tier with a memory cap runs on this machine alone", false},
++		{"a call whose host is local stays local", on, nil, "", false, goJSON, 1, false, beamsetting.GateHostLocal, "", "", false, 0, nil, "the call's host is local", false},
++		{"a call whose host is farm goes", on, nil, "", false, goJSON, 1, false, farmHost, "", "", false, 0, nil, "", false},
++		{"a tier kept off the farm stays local", on, nil, "", false, noFarm, 1, false, beamsetting.GateHostAuto, "", "", false, 0, nil,
++			`gate.tiers.tier0.farm is false, which only the call's own --host farm, or the "upkeep" gate key with no --host, overrides`, false},
++		{"a tier kept off the farm stays local when the setting names the farm", on, nil, "", false, noFarm, 1, false, farmHost, "", "", false, 0, nil,
++			`gate.tiers.tier0.farm is false, which only the call's own --host farm, or the "upkeep" gate key with no --host, overrides`, false},
++		{"a tier kept off the farm goes when the call's --host names the farm", on, nil, "", false, noFarm, 1, false, farmHost, farmHost, "", false, 0, nil, "", false},
++		{"a tier kept off the farm goes on an upkeep call", on, nil, "", false, noFarm, 1, false, farmHost, "", "upkeep", false, 0, nil, "", false},
++		{"a tier kept off the farm stays local on an upkeep call whose --host is auto", on, nil, "", false, noFarm, 1, false, beamsetting.GateHostAuto, beamsetting.GateHostAuto, "upkeep", false, 0, nil,
++			`gate.tiers.tier0.farm is false, which only the call's own --host farm, or the "upkeep" gate key with no --host, overrides`, false},
++		{"a python hub whose worktree holds no uv.lock stays local", pythonHub, nil, "", false, junit, 1, false, "", "", "", false, 0, nil,
++			"the worktree holds no readable uv.lock (open {root}/uv.lock: no such file or directory), so the Python packages its runs need are unknown", false},
++		{"a worktree with an unread toolchain stays local naming the build step", pythonBuildHub, nil, "", false, junit, 1, false, "", "", "", false, 0, errors.New("no interpreter"),
++			"this machine's python toolchain cannot be read in the worktree {native}: no interpreter; way forward: " +
++				"install a CPython with `uv python install`, then make the .venv of the worktree {native} by running the hub's build step there: `uv venv .venv`", true},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			// Every row's worktree is an empty directory, so a row's dependency read never meets this package's own files.
+ 			root := t.TempDir()
+-			want := strings.ReplaceAll(tt.want, "{root}", filepath.ToSlash(root))
++			want := strings.NewReplacer("{root}", filepath.ToSlash(root), "{native}", root).Replace(tt.want)
+ 			exe := &execution{cfg: tt.cfg, pool: &gateslot.Pool{}, plain: tt.plain, inherited: tt.inherited, placeOn: tt.host,
++				ctx: t.Context(), location: &lymcwd.Location{AnchorRel: "."},
+ 				request: testRequest{root: root, args: tt.args, checkoutRoot: tt.checkout, host: tt.hostFlag, gate: tt.gate, copies: tt.copies}}
+ 			// The call's one read of the worktree's toolchain is settled here, so no row starts a toolchain program.
+-			exe.toolchainOnce.Do(func() { exe.toolchain = farmwire.Toolchain{Language: "python", Version: "3.12.7+uv0.13.9"} })
++			exe.toolchainOnce.Do(func() {
++				exe.toolchain, exe.toolchainErr = farmwire.Toolchain{Language: "python", Version: "3.12.7+uv0.13.9"}, tt.toolchainErr
++			})
+ 			run := tierRun{tier: tt.tier, invocations: make([]invocation, tt.invocations), buildOnly: tt.buildOnly}
+ 
+-			if got := farmBar(tt.cfg, run, exe); got != want {
+-				t.Errorf("farmBar(args %q, plain %t, tier %+v, %d invocations, build only %t, host %q, --host %q, gate %q) = %q; want %q",
+-					tt.args, tt.plain, tt.tier, tt.invocations, tt.buildOnly, tt.host, tt.hostFlag, tt.gate, got, want)
++			if got, printed := farmBar(tt.cfg, run, exe); got != want || printed != tt.wantPrinted {
++				t.Errorf("farmBar(args %q, plain %t, tier %+v, %d invocations, build only %t, host %q, --host %q, gate %q) = %q, %t; want %q, %t",
++					tt.args, tt.plain, tt.tier, tt.invocations, tt.buildOnly, tt.host, tt.hostFlag, tt.gate, got, printed, want, tt.wantPrinted)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/gatecli/pair.go b/internal/gatecli/pair.go
+index d64be6c32..c740fd9b0 100644
+--- a/internal/gatecli/pair.go
++++ b/internal/gatecli/pair.go
+@@ -2,6 +2,7 @@
+ // It keeps the hub's token and farm server binary and starts the listener.
+ // It writes the farm machine's one setup script and asks the farm machine over SSH whether it needs running.
+ // It then starts the farm.
++// It names a toolchain of the hub's farm language that the anchor worktree cannot be read for, with the way forward.
+ // It also renders the start script the farm machine keeps.
+ 
+ package gatecli
+@@ -101,7 +102,11 @@ Run the script again after the farm machine reboots or the script's keeper windo
+ pair then starts the farm's server over SSH as lym gate farm start does, handing a running farm server the pairing again.
+ It says which run slot count holds: a running farm server keeps the larger of its own count and the one ` + keyName(gateslot.FarmSlotsKey) + ` names.
+ A farm machine that does not answer yet is started by the hub's gate calls once it does.
+-A start that fails for another cause is a refusal naming it.`,
++A start that fails for another cause is a refusal naming it.
++When this machine's toolchain of the hub's farm language cannot be read in the hub's anchor worktree,
++as a Python hub's with no .venv, pair says so and names the way forward, such as the hub's build command that makes the .venv.
++The farm listener then provisions no such toolchain,
++so a tier run whose toolchain the farm does not already hold stays on this machine until it can be read.`,
+ 		Args: cobra.NoArgs,
+ 		RunE: func(cmd *cobra.Command, _ []string) error {
+ 			if clihelp.ShouldAbort(cmd.Context()) {
+@@ -327,16 +332,41 @@ func runFarmPair(ctx context.Context, out io.Writer, destination, listenHost str
+ 		}
+ 	}
+ 	farmSlots := farmSlotsLine(cfg.Farm.Slots)
+-	if _, err := fmt.Fprintf(out, "%s\n%s\n%s\n\n", setupLine, farmStart, farmSlots); err != nil {
++	lines := []string{setupLine, farmStart, farmSlots}
++	toolchainUnread := anchorToolchainLine(ctx, cfg, location)
++	if toolchainUnread != "" {
++		lines = append(lines, toolchainUnread)
++	}
++	if _, err := fmt.Fprintf(out, "%s\n\n", strings.Join(lines, "\n")); err != nil {
+ 		return refuse("print the setup script's path: %v; way forward: re-run the same command", err)
+ 	}
+ 	return output.Ok(out, map[string]any{
+ 		"hub": hubName, "listen": address, "sha256": digest, "listen_changed": changed,
+ 		"ssh": cfg.Farm.SSH, "setup_script": setupScript, "farm_trusts_key": trustsKey, "farm_lacks": lacking,
+-		"farm_start": farmStart, "farm_slots": farmSlots,
++		"farm_start": farmStart, "farm_slots": farmSlots, "toolchain_unread": toolchainUnread,
+ 	})
+ }
+ 
++// anchorToolchainLine returns why the listener provisions no toolchain of the hub's farm language, with a way forward.
++// It returns "" when the anchor worktree of location resolves this machine's toolchain of that language.
++// It returns "" too when the hub names no farm language.
++// The listener reads the toolchain there, and drains once it can, so the next gate call starts one that provisions it.
++func anchorToolchainLine(ctx context.Context, cfg gateslot.Config, location *lymcwd.Location) string {
++	language := farmLanguage(cfg)
++	if language == "" {
++		return ""
++	}
++	anchor := location.AnchorPath()
++	if _, _, err := farmlisten.CallerToolchain(ctx, cfg.Languages, language, anchor); err != nil {
++		build := buildCommandLine(cfg.Build, location.AnchorRel, location.AnchorRel)
++		return fmt.Sprintf("The farm listener reads no %s toolchain in the hub's anchor worktree, "+
++			"so a tier run whose toolchain the farm does not already hold stays on this machine: %s; "+
++			"the farm listener then drains, and the next gate call starts one that provisions it.",
++			language, farmlisten.UnreadToolchainCause(cfg.Languages, language, "the hub's anchor worktree "+anchor, build, err))
++	}
++	return ""
++}
++
+ // farmSlotsLine says which run slot count the farm's server offers once a start names slots, the hub's configured count.
+ // A running server keeps the larger of its own count and the named one.
+ // So two hubs that name different counts never replace each other's server.
