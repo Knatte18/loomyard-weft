@@ -1,0 +1,272 @@
+diff --git a/contracts/specs/loom-status-spec.md b/contracts/specs/loom-status-spec.md
+index 5dfa28a12..063bf4222 100644
+--- a/contracts/specs/loom-status-spec.md
++++ b/contracts/specs/loom-status-spec.md
+@@ -53,6 +53,8 @@ It carries `state: "running"`, empty `history`, and a `product` with only `slug`
+     // a blocked halt carries the producer's own stuck reason, or "stuck with no OnStuck target" when it supplied none
+     // an exhausted bounce budget starts "bounce budget exhausted" and carries the told resume clause after it,
+     // which names the parent's resume, never a goto
++    // before that clause it names the producer and one-line reason of the Stuck that routed the run into the halted row,
++    // when a Stuck began this visit of the row and named a reason
+     // a precondition the run cannot settle on its own starts "precondition unmet",
+     // continues with what is unmet and a trailing way-forward clause;
+     // the driver hands such a halt back and never resumes it
+@@ -68,6 +70,7 @@ It carries `state: "running"`, empty `history`, and a `product` with only `slug`
+   "history": [                                 // Shed-owned: one entry per producer call
+     {"producer": "Preflight", "outcome": "done", "output": "", "at": "2026-07-17T10:01:30Z"}
+     // a reroute entry also carries "routed_to": "<target row>"; so does a Stuck entry whose on_stuck edge bounced the run
++    // such a Stuck entry also carries "reason", the producer's one-line reason, omitted when it named none
+     // the Stuck entry of a reroute-cap halt carries "reroute_capped": true
+     // a Stuck entry whose producer named a cause carries "stuck_cause": "gate-attempts", "gate-parent" or "session-timeout",
+     // omitted otherwise, and two halts fold into one entry only when their causes match
+diff --git a/internal/shedadapters/bouncer.go b/internal/shedadapters/bouncer.go
+index e7b0871bb..a3eb53aec 100644
+--- a/internal/shedadapters/bouncer.go
++++ b/internal/shedadapters/bouncer.go
+@@ -568,11 +568,11 @@ func (b *Bouncer) Call(ctx context.Context) (shedengine.Outcome, shedengine.Outp
+ 			if attached {
+ 				b.recordPass(1, true, attachedResult)
+ 			}
+-			logger.Warn("shedadapters: bouncer segment already seeded; round producer returned no report", "producer", b.cfg.Name, "engine", bouncerEngineLabel, "round", 1)
++			logger.Warn("shedadapters: bouncer segment already seeded; no round 1 report is on disk", "producer", b.cfg.Name, "engine", bouncerEngineLabel, "round", 1)
+ 			if cerr := cancelErr(ctx, b.cfg.Name, bouncerEngineLabel); cerr != nil {
+ 				return "", shedengine.OutputPointer{}, cerr
+ 			}
+-			return shedengine.Stuck, shedengine.OutputPointer{Reason: "bouncer segment already seeded; round producer returned no report"}, nil
++			return shedengine.Stuck, shedengine.OutputPointer{Reason: "bouncer segment already seeded; no round 1 report is on disk"}, nil
+ 		}
+ 		return b.seedCall(ctx)
+ 	}
+diff --git a/internal/shedadapters/bouncer_seed_test.go b/internal/shedadapters/bouncer_seed_test.go
+index a2e6c9b6f..30d2e40af 100644
+--- a/internal/shedadapters/bouncer_seed_test.go
++++ b/internal/shedadapters/bouncer_seed_test.go
+@@ -403,7 +403,7 @@ func TestBouncer_ReBounceProbesForALiveSeed(t *testing.T) {
+ 			if ptr.Path != "" || ptr.GateAttempts != nil {
+ 				t.Errorf("Call() pointer = %+v; want empty Path and no GateAttempts", ptr)
+ 			}
+-			if want := "bouncer segment already seeded; round producer returned no report"; ptr.Reason != want {
++			if want := "bouncer segment already seeded; no round 1 report is on disk"; ptr.Reason != want {
+ 				t.Errorf("Call() Reason = %q; want %q", ptr.Reason, want)
+ 			}
+ 			got, err := os.ReadFile(FocusPath(cfg.RunDir, 1))
+diff --git a/internal/shedengine/doc.go b/internal/shedengine/doc.go
+index 448fb0606..7b91519da 100644
+--- a/internal/shedengine/doc.go
++++ b/internal/shedengine/doc.go
+@@ -16,6 +16,8 @@
+ // The bounce budget is per-producer and counted from the persisted history[],
+ // so it spans invocations, crashes, and human resumes.
+ // A resume of a budget halt grants exactly one more budget; a goto never gives budget back.
++// A Stuck routed by OnStuck keeps its producer's reason on its history entry,
++// and a budget halt in the visit it began at the row it routed to names that producer and reason as its cause.
+ // An Awaiting outcome is the planned human hand-off: the run halts in state "awaiting" and spends no budget.
+ // A Yield outcome is a producer at a wait its own next call re-checks:
+ // Shed persists nothing, and Run returns RunYielded.
+diff --git a/internal/shedengine/run.go b/internal/shedengine/run.go
+index 2f2633b00..f2bcdfa4c 100644
+--- a/internal/shedengine/run.go
++++ b/internal/shedengine/run.go
+@@ -27,8 +27,10 @@ const ReasonNoOnStuckTarget = "stuck with no OnStuck target"
+ 
+ // ReasonBounceBudgetExhausted is the exact prefix of the error the budget-exhausted blocked arm persists, regardless
+ // of any OutputPointer.Reason the producer supplied.
+-// The persisted error continues with the exhausted row and the told resume clause as its way forward,
+-// so a reader matches it with strings.HasPrefix, never equality.
++// The persisted error continues with the exhausted row and the told resume clause as its way forward.
++// Between them it names the row and reason of the Stuck that brought the run into the halting visit.
++// The clause is left out when no Stuck did, or when it named no reason.
++// A reader therefore matches it with strings.HasPrefix, never equality.
+ const ReasonBounceBudgetExhausted = "bounce budget exhausted"
+ 
+ // ReasonPreconditionUnmet is the exact prefix of a blocked halt's reason for an unmet precondition.
+@@ -121,6 +123,7 @@ type StepResult struct {
+ 	// It is a fired pause condition's reason, "pause requested" for a pause, or "cancelled" for a cancelled context.
+ 	// A pause request or condition that carries a caller label has " by <label>" appended.
+ 	// On a paused step it is the same text the status file records as pause_reason.
++	// On a Stuck routed by OnStuck that leaves the run running, it is the producer's reason, empty when it named none.
+ 	Reason string
+ 	// ParentNotice is the producer's one-line notice for the run's parent, populated only alongside StateAwaiting.
+ 	ParentNotice string
+@@ -437,13 +440,16 @@ func (s *Shed) stepLocked(ctx context.Context) (StepResult, error) {
+ 			// The halting entry is marked budget_capped, so a resume grants one more budget and a goto onto it grants none.
+ 			nextHistory := appendHistory("")
+ 			nextHistory[len(nextHistory)-1].BudgetCapped = true
+-			reason := fmt.Sprintf("%s for %s; way forward: %s", ReasonBounceBudgetExhausted, def.Name, s.budgetWayForward())
++			reason := fmt.Sprintf("%s for %s%s; way forward: %s", ReasonBounceBudgetExhausted, def.Name, routedInCause(st.History, def.Name), s.budgetWayForward())
+ 			if err := s.persist(st.CurrentProducer, StateBlocked, reason, nextHistory, false, ""); err != nil {
+ 				return StepResult{}, err
+ 			}
+ 			return StepResult{Producer: def.Name, Outcome: outcome, Output: output.Path, Next: st.CurrentProducer, State: StateBlocked, Reason: reason, History: nextHistory}, nil
+ 		default:
+ 			nextHistory := appendHistory(def.OnStuck)
++			// The producer's reason stays on its entry, so a budget halt at the row it routed to can name it.
++			routedReason := oneLine(output.Reason)
++			nextHistory[len(nextHistory)-1].Reason = routedReason
+ 			next, reason, err := s.routedState(def)
+ 			if err != nil {
+ 				return StepResult{}, err
+@@ -451,6 +457,9 @@ func (s *Shed) stepLocked(ctx context.Context) (StepResult, error) {
+ 			if err := s.persistRouted(def.OnStuck, next, nextHistory, next == StatePaused, def.OnStuck, reason); err != nil {
+ 				return StepResult{}, err
+ 			}
++			if next == StateRunning {
++				reason = routedReason
++			}
+ 			return StepResult{Producer: def.Name, Outcome: outcome, Output: output.Path, Next: def.OnStuck, State: next, Reason: reason, History: nextHistory}, nil
+ 		}
+ 
+@@ -765,6 +774,27 @@ func appendOrFold(history []HistoryEntry, entry HistoryEntry) []HistoryEntry {
+ 	return append(next, entry)
+ }
+ 
++// routedInCause returns the clause a budget halt at row adds to name its cause:
++// the producer and reason of the Stuck whose OnStuck edge brought the run into its current visit of row.
++// It returns the empty string when the run arrived any other way, or when that Stuck recorded no reason.
++func routedInCause(history []HistoryEntry, row string) string {
++	for i := len(history) - 1; i >= 0; i-- {
++		entry := history[i]
++		// The row's own halts and failures route nowhere, so they keep the run in the same visit.
++		// Its goto, Done and skip entries each end or begin a visit.
++		stayed := entry.Producer == row && entry.RoutedTo == "" &&
++			entry.Outcome != OutcomeGoto && entry.Outcome != Done && entry.Outcome != OutcomeSkipped
++		if stayed {
++			continue
++		}
++		if entry.Outcome != Stuck || entry.RoutedTo != row || entry.Reason == "" {
++			return ""
++		}
++		return fmt.Sprintf("; %s routed here stuck: %s", entry.Producer, entry.Reason)
++	}
++	return ""
++}
++
+ // stuckCause returns the cause a Stuck verdict's pointer names, and none for every other outcome.
+ func stuckCause(outcome Outcome, output OutputPointer) StuckCause {
+ 	if outcome != Stuck {
+diff --git a/internal/shedengine/run_routing_test.go b/internal/shedengine/run_routing_test.go
+index af3529f49..b87d86fb5 100644
+--- a/internal/shedengine/run_routing_test.go
++++ b/internal/shedengine/run_routing_test.go
+@@ -1039,6 +1039,67 @@ func TestRun_BlockPathArithmetic(t *testing.T) {
+ 	}
+ }
+ 
++func TestRun_BudgetHaltNamesTheStuckThatRoutedThere(t *testing.T) {
++	tiergate.Require(t, 0)
++	const (
++		fixReason = "gate did not pass after 2 attempts; findings: /run/gate.md"
++		named     = "bounce budget exhausted for Bouncer; Fix routed here stuck: " + fixReason + "; way forward: resume the run"
++		at        = "2020-01-01T00:00:00Z"
++	)
++	// The bouncer's seed Stuck already spent its one bounce, so its next Stuck halts.
++	spent := HistoryEntry{Producer: "Bouncer", Outcome: Stuck, At: at, RoutedTo: "Fix"}
++	routedIn := HistoryEntry{Producer: "Fix", Outcome: Stuck, At: at, RoutedTo: "Bouncer", Reason: fixReason}
++	tests := []struct {
++		name       string
++		current    string
++		history    []HistoryEntry
++		wantReason string
++		wantLen    int
++	}{
++		{"RoutedInByStuck", "Fix", []HistoryEntry{spent}, named, 3},
++		{"GotoAfterTheStuck", "Bouncer", []HistoryEntry{spent, routedIn, {Producer: "Bouncer", Outcome: OutcomeGoto, At: at}}, "bounce budget exhausted for Bouncer; way forward: resume the run", 4},
++		{"RowsOwnHaltAfterTheStuck", "Bouncer", []HistoryEntry{spent, routedIn, {Producer: "Bouncer", Outcome: Awaiting, At: at}}, named, 4},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			shed, statusPath, _, statusLockPath := newTestShed(t)
++			shed.MaxBounces = 1
++			shed.BudgetWayForward = "resume the run"
++			fix := &funcProducer{fn: func(context.Context) (Outcome, OutputPointer, error) {
++				return Stuck, OutputPointer{Reason: "gate did not pass after 2 attempts;\nfindings: /run/gate.md"}, nil
++			}}
++			bouncer := &funcProducer{fn: func(context.Context) (Outcome, OutputPointer, error) {
++				return Stuck, OutputPointer{Reason: "no round 1 report"}, nil
++			}}
++			shed.Producers = []ProducerDef{
++				{Name: "Fix", Producer: fix, OnStuck: "Bouncer"},
++				{Name: "Bouncer", Producer: bouncer, OnStuck: "Fix"},
++			}
++			seed := commonSeed(tt.current)
++			seed.History = tt.history
++			seedStatus(t, statusPath, statusLockPath, seed)
++
++			result, err := shed.Run(context.Background())
++			if err != nil {
++				t.Fatalf("Run(...) = _, %v; want nil error", err)
++			}
++			if result.Outcome != RunBlocked || result.HaltedProducer != "Bouncer" || result.Reason != tt.wantReason {
++				t.Errorf("Run(...) = %q at %q with reason %q; want %q at %q with reason %q", result.Outcome, result.HaltedProducer, result.Reason, RunBlocked, "Bouncer", tt.wantReason)
++			}
++			got := readStatus(t, statusPath, statusLockPath)
++			if got.Error != tt.wantReason {
++				t.Errorf("persisted Error = %q; want %q", got.Error, tt.wantReason)
++			}
++			if len(got.History) != tt.wantLen {
++				t.Fatalf("len(History) = %d; want %d", len(got.History), tt.wantLen)
++			}
++			if entry := got.History[1]; entry.Producer != "Fix" || entry.Reason != fixReason {
++				t.Errorf("History[1] = %+v; want Fix's stuck entry with its one-line reason", entry)
++			}
++		})
++	}
++}
++
+ func TestRun_StuckReasonReachesResult(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	shed, statusPath, _, statusLockPath := newTestShed(t)
+diff --git a/internal/shedengine/status.go b/internal/shedengine/status.go
+index 5a23c082f..7ea310d79 100644
+--- a/internal/shedengine/status.go
++++ b/internal/shedengine/status.go
+@@ -123,7 +123,9 @@ type HistoryEntry struct {
+ 	// By is the caller label of the goto or resume that wrote this entry, empty on every other entry.
+ 	// A status file written before the field existed decodes as empty.
+ 	By string `json:"by,omitempty"`
+-	// Reason is the entry gate's text on a skipped entry, empty on every other entry.
++	// Reason is the entry gate's text on a skipped entry,
++	// and the producer's one-line reason on a Stuck entry its row's OnStuck edge routed onward.
++	// It is empty on every other entry.
+ 	// A status file written before the field existed decodes as empty.
+ 	Reason string `json:"reason,omitempty"`
+ 	// Machine is the machine whose shed appended this entry; empty when none was given, and on goto or resume entries.
+diff --git a/internal/shedengine/step_test.go b/internal/shedengine/step_test.go
+index 21d3b3a31..8fc9e7758 100644
+--- a/internal/shedengine/step_test.go
++++ b/internal/shedengine/step_test.go
+@@ -594,12 +594,12 @@ func TestStep_StuckReasonPersistence(t *testing.T) {
+ 	}
+ }
+ 
+-func TestStep_StuckReasonIgnoredWhenBouncing(t *testing.T) {
++func TestStep_BouncingStuckKeepsItsReasonOutOfTheError(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	shed, statusPath, _, statusLockPath := newTestShed(t)
+ 	shed.Producers = []ProducerDef{{Name: "A", OnStuck: "A", Producer: &funcProducer{
+ 		fn: func(context.Context) (Outcome, OutputPointer, error) {
+-			return Stuck, OutputPointer{Reason: "ignored"}, nil
++			return Stuck, OutputPointer{Reason: "gate failed"}, nil
+ 		},
+ 	}}}
+ 	seedStatus(t, statusPath, statusLockPath, commonSeed("A"))
+@@ -608,12 +608,16 @@ func TestStep_StuckReasonIgnoredWhenBouncing(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatalf("Step(...) = _, %v; want nil error", err)
+ 	}
+-	if res.State != StateRunning || res.Reason != "" {
+-		t.Errorf("State, Reason = %q, %q; want running, empty", res.State, res.Reason)
++	if res.State != StateRunning || res.Reason != "gate failed" {
++		t.Errorf("State, Reason = %q, %q; want running, %q", res.State, res.Reason, "gate failed")
+ 	}
+-	if got := readStatus(t, statusPath, statusLockPath); got.Error != "" {
++	got := readStatus(t, statusPath, statusLockPath)
++	if got.Error != "" {
+ 		t.Errorf("persisted Error = %q; want empty", got.Error)
+ 	}
++	if len(got.History) != 1 || got.History[0].Reason != "gate failed" {
++		t.Errorf("persisted History = %+v; want one entry with reason %q", got.History, "gate failed")
++	}
+ }
+ 
+ func TestStep_BudgetArmIgnoresProducerReason(t *testing.T) {
