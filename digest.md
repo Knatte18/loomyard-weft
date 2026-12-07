@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T18:36:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T18:37:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R3 reed-bar-load-after
+
+- 12-07 18:37 board-write by ly:triage: changed R3 reed-bar-load-after: triage_skip, because R3 reed-bar-load-after: triage_skip rule, the note waits on an install and live load conditions outside this machine's agents.
 
 ## autonomy-mail-noise
 
