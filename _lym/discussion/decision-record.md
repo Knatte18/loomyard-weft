@@ -52,6 +52,12 @@ Decision: The walk test is tier3, run by hand only, never by a gate
 
 Rationale: Under strace it is far over the package budget, writes study data, and launches the real claude binary; the operator approved this survey, which covers running it
 
+### Added after Discussion (parent, 2026-12-07): Real claude at login
+
+Decision: The login step launches the real claude binary in both walks and stops at its login screen; no login is completed and no model turn runs
+
+Rationale: Only the real binary shows why Claude reads stdin as no terminal in the area; stopping at the login screen bills nothing
+
 ## Constraints
 
 ## Auto-mode assumptions
