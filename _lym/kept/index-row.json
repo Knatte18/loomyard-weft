@@ -1,0 +1,16 @@
+{
+  "slug": "import-closure-node-dist",
+  "handle": "T13",
+  "title": "The import closure is shared in importimpact, and the node-dist toolchain kind",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "de2e1585c7736ac44c07cc546ae8b1984714e8b8",
+  "landing_time": "2026-12-07T15:46:11Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
