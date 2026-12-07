@@ -1,6 +1,8 @@
 # A .NET test run on a test farm crashes the CLR now and then
 
-`farm-dotnet-clr-crash` · Note · bug, farm, dotnet
+`farm-dotnet-clr-crash` · Task · bug, farm, dotnet · draft
+
+Depends on: [`gatecli-speed-rest`](design-gatecli-speed-rest.md)
 
 ## What was seen
 
