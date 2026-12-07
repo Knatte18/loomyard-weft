@@ -3022,3 +3022,4 @@
 {"time":"2026-12-07T16:37:38.577871407Z","id":"e27ea1780642f113","machine":"neve","actor":"ly:AUTONOMY","slug":"area-shell-bashrc","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-07T16:39:09.530485367Z","id":"ad921dd09475a8ed","machine":"neve","actor":"ly:orch","slug":"area-shell-bashrc","kind":"settle","what":"hold lift","why":""}
 {"time":"2026-12-07T16:39:43.325403976Z","id":"0e5ba9a05d190e69","machine":"neve","actor":"ly:orch","handle":"B1","slug":"test-dash-core-dumps","kind":"board-write","what":"created B1 test-dash-core-dumps (note)","why":""}
+{"time":"2026-12-07T16:40:34.8681525Z","id":"0299d352a7d0f3c8","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.max_runs changed in the local layer; its value is not recorded","why":""}
