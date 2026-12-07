@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T18:39:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T18:39:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-pair-venv-warning
+
+- 12-07 18:39 landing by ly:DOBBY: farm-pair-venv-warning: landed as 3c4a5e53e0bd
+- 12-07 18:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 17:11 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: depends_on
+- 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: released, status draft → none
+- 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: profile none → light
+- 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: handle E4 → T12, kind note → task, status none → draft
+- 12-07 15:55 board-write by ly:orch: created E4 farm-pair-venv-warning (note)
 
 ## farm-uv-go-tiers
 
@@ -69,16 +80,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 17:39 board-write by ly:orch: changed T5 reed-status-bar-cost: body, because Operator decision: reed watchdog pushes the bars
 - 12-07 17:33 board-write by ly:orch: changed T5 reed-status-bar-cost: released, status draft → none, because Operator go-ahead: Ja, slipp det
 - 12-07 17:33 board-write by ly:orch: created T5 reed-status-bar-cost (task), because Operator approved: status bars load Neve and lag typing in reed
-
-## farm-pair-venv-warning
-
-- 12-07 18:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 17:11 run-start by ly:DOBBY: started the run's first pass
-- 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: depends_on
-- 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: released, status draft → none
-- 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: profile none → light
-- 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: handle E4 → T12, kind note → task, status none → draft
-- 12-07 15:55 board-write by ly:orch: created E4 farm-pair-venv-warning (note)
 
 ## npm-lock-dependency-kind
 
