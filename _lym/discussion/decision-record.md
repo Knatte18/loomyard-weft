@@ -128,3 +128,9 @@ Rationale: The record already defers these observations to its acceptance tests 
   `npm ci` succeeds and installs every package, skipping the lock's foreign-platform optional entry,
   and writes `node_modules/.package-lock.json` no older than `package.json` and the lock;
   the documented build run again over the same lock leaves `node_modules` in place.
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-d59a08 -->
+- Ruled by arbiter on 2026-12-07, on finding F2, at round 1 at Code-Bouncer of run npm-lock-dependency-kind: Accept the substitution: D13's tier0 criterion is met by the recording's farm-platform @rolldown/binding-linux-* and lightningcss-linux-* entries, which vitest 5.1.2 reaches in place of esbuild and rollup and which test the same selection rule; no re-recording.
+<!-- /lym:ruling arbiter-r1-d59a08 -->
