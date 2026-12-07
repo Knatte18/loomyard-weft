@@ -1,19 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T07:55:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T07:55:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 py-module-scope-as-path
+
+- 12-07 07:55 board-write by ly:orch: changed T4 py-module-scope-as-path: released, status draft → none
+- 12-07 07:55 board-write by ly:orch: changed T4 py-module-scope-as-path: labels
+- 12-07 07:55 board-write by ly:orch: changed T4 py-module-scope-as-path: profile none → light
+- 12-07 07:55 board-write by ly:orch: changed T4 py-module-scope-as-path: depends_on, handle B5 → T4, kind note → task, status none → draft
 
 ## T2 py-planglyph-methods
 
 - 12-07 07:55 board-write by ly:orch: changed T2 py-planglyph-methods: released, status draft → none
 - 12-07 07:55 board-write by ly:orch: changed T2 py-planglyph-methods: depends_on
 - 12-07 07:55 board-write by ly:orch: created T2 py-planglyph-methods (task); merged B2 py-glyph-method-owner into py-planglyph-methods; merged B3 py-glyph-interface-method into py-planglyph-methods; merged B4 py-handle-named-as-go into py-planglyph-methods
-
-## T4 py-module-scope-as-path
-
-- 12-07 07:55 board-write by ly:orch: changed T4 py-module-scope-as-path: labels
-- 12-07 07:55 board-write by ly:orch: changed T4 py-module-scope-as-path: profile none → light
-- 12-07 07:55 board-write by ly:orch: changed T4 py-module-scope-as-path: depends_on, handle B5 → T4, kind note → task, status none → draft
 
 ## python-glyph-chain-test
 
