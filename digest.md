@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T09:07:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T09:07:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-outside-needs-survey
 
+- 12-07 09:07 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6479 to ly:area-outside-needs-survey:darn, because the orch answered the forward of the question
 - 12-07 09:07 settle by ly:orch: decision add: Slack step, because The Slack base URL is fixed and the entry allows no production change
 - 12-07 09:07 settle by ly:orch: decision add: Shakedown calls, because The entry caps the walks at 2 and a new rig needs debugging; 6 is the narrower bound
 - 12-07 09:07 settle by ly:orch: decision add: Real claude at login, because Only the real binary shows why Claude reads stdin as no terminal in the area; stopping at the login screen bills nothing
