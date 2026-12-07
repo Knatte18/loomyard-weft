@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T11:25:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T11:25:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 nudge-reply-read-by-lym
+
+- 12-07 11:25 board-write by ly:orch: created E3 nudge-reply-read-by-lym (note)
 
 ## overrun-chase-live-gate
 
