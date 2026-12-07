@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T07:21:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T07:22:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-remeasure
@@ -759,6 +759,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-07 07:22 board-write by operator: changed T3 ts-remeasure: depends_on; removed T1 ts-gatecli-farm
 - 12-07 06:59 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 06:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-06 20:06 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `farm-dotnet-clr-crash`; notes gone: none, because The one listed note is alone in its group and is marked new, not due, so it waits for a later line; nothing was written to the board.
