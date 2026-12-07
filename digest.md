@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T16:02:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T16:10:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T13 autonomy-mail-noise
+
+- 12-07 16:10 board-write by ly:orch: created T13 autonomy-mail-noise (task)
 
 ## nudge-reply-read-by-lym
 
@@ -374,7 +378,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: depends_on
 - 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: body
 - 12-06 16:11 board-write by ly:orch: changed F1 typescript-support: body
-- 12-06 16:07 board-write by ly:orch: changed F1 typescript-support: body
 
 ## bundled-fixes-project-key
 
@@ -762,43 +765,16 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 16:37 landing by ly:DOBBY: orch-resume-carryover: landed as 8e6eae2a500b
 - 12-06 16:37 board-write by operator: removed T10 orch-resume-carryover
-- 12-06 16:05 run-start by ly:DOBBY: started the run's first pass
-- 12-06 16:05 run-start by ly:DOBBY: started the run's first pass
-- 12-06 16:05 board-write by ly:orch: changed T10 orch-resume-carryover: released, status draft → none
-- 12-06 16:05 board-write by ly:orch: changed T10 orch-resume-carryover: profile none → light
-- 12-06 16:05 board-write by ly:orch: changed T10 orch-resume-carryover: handle B1 → T10, kind note → task, status none → draft
 
 ## farm-ssh-config-owner
 
 - 12-06 16:35 landing by ly:DOBBY: farm-ssh-config-owner: landed as bf54a3bdda60
-- 12-06 16:04 run-start by ly:DOBBY: started the run's first pass
 
 ## review-cites-missing-test-times
 
 - 12-06 16:19 landing by ly:DOBBY: review-cites-missing-test-times: landed as 3f9ec1bf9ad2
 - 12-06 16:19 board-write by operator: removed T8 review-cites-missing-test-times
 - 12-06 16:11 settle by ly:orch: decision add: No test seam: the fix is rubric prose only, because A removed case's per-test time exists only in a run of the review base, which the fixer never runs; a test asserting rubric prose would itself be a test-economy finding under that rubric.
-- 12-06 16:06 run-start by ly:DOBBY: started the run's first pass
-- 12-06 16:05 run-start by ly:DOBBY: started the run's first pass
-- 12-06 16:05 board-write by ly:orch: changed T8 review-cites-missing-test-times: released, status draft → none
-- 12-06 16:05 board-write by ly:orch: changed T8 review-cites-missing-test-times: handle B1 → T8, kind note → task, status none → draft
-- 12-06 16:05 board-write by ly:orch: changed B1 review-cites-missing-test-times: profile none → light
-
-## B1 area-lym-s-from-host
-
-- 12-06 16:09 board-write by ly:orch: created B1 area-lym-s-from-host (note)
-
-## gate-call-fixed-cost
-
-- 12-06 16:06 landing by ly:DOBBY: gate-call-fixed-cost: landed as 066ab848e580
-
-## planholdwrite-dead-code
-
-- 12-06 16:05 landing by ly:DOBBY: planholdwrite-dead-code: landed as f1296515a10f
-
-## E3 ts-reed-ruling-6fdacb
-
-- 12-06 16:05 board-write by ly:orch: removed E3 ts-reed-ruling-6fdacb
 
 ## Events with no entry
 
@@ -873,6 +849,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 17:16 board-write by operator: changed T7 ts-gatecli: depends_on; removed T2 python-real-pytest; removed T8 area-usage-other-hubs; removed T9 gate-cost-post-landing-measure
 - 12-06 17:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `python-real-pyte-ruling-cfc173`; notes gone: `gate-cost-post-landing-measure`, because E2 is already a draft task, so it no longer loads as a note. E1 is the only note left, forms a group of one, and is not marked due, so it waits for a later line.
 - 12-06 16:35 board-write by operator: changed T2 python-real-pytest: depends_on; removed T18 farm-ssh-config-owner
-- 12-06 16:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `review-cites-missing-test-times`; notes gone: none, because B1 is a lone note in its group and not marked due, so it waits for a later line; no write was made.
-- 12-06 16:05 board-write by operator: changed T18 farm-ssh-config-owner: depends_on; changed T7 ts-gatecli: depends_on; changed T2 python-real-pytest: depends_on; changed T3 ts-remeasure: depends_on; removed T17 gate-call-fixed-cost; removed T8 planholdwrite-dead-code
 

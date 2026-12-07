@@ -2996,3 +2996,4 @@
 {"time":"2026-12-07T16:02:48.636904755Z","id":"f24975d0c32cfb8c","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.hub_max_runs changed in the machine layer; its value is not recorded","why":""}
 {"time":"2026-12-07T16:02:51.466829293Z","id":"34304cb5c084c34e","machine":"neve","actor":"ly:DOBBY","slug":"import-closure-n-followup-2745ef","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-07T16:02:51.925303628Z","id":"b7cd53a764a9df4c","machine":"neve","actor":"ly:DOBBY","slug":"nudge-reply-read-by-lym","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-07T16:10:02.504639853Z","id":"500ed98c34f0365d","machine":"neve","actor":"ly:orch","handle":"T13","slug":"autonomy-mail-noise","kind":"board-write","what":"created T13 autonomy-mail-noise (task)","why":""}
