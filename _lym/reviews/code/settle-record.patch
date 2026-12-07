@@ -1,0 +1,2638 @@
+diff --git a/README.md b/README.md
+index 33893e536..179ddc7ac 100644
+--- a/README.md
++++ b/README.md
+@@ -62,7 +62,7 @@ A halt goes to the orch, which settles what it can and brings you the rest.
+ The `beam.autonomy` setting says how far it settles halts without you:
+ `off` leaves every halt to you, `halts` has it settle every halt and run-level call, and `full` has it also build every buildable note itself.
+ Each beam's dobby also tells its orch of new notes to triage, and the level decides what the orch does with them:
+-at `full` it bundles them into tasks and releases them, and below it proposes the bundles to you.
++at `full` lym bundles them into tasks and releases them, and below it the orch proposes the bundles to you.
+ Four settings decide which notes and when:
+ `beam.triage_cadence` is `immediate`, `batch` or `off`,
+ `beam.triage_types` names the type labels triage covers, such as `bug,enhancement`, and at `full` triage also covers bug, enhancement and feature notes whatever it names,
+diff --git a/contracts/orchrole/role-autonomy.md b/contracts/orchrole/role-autonomy.md
+index 3d50fb422..0741bacaf 100644
+--- a/contracts/orchrole/role-autonomy.md
++++ b/contracts/orchrole/role-autonomy.md
+@@ -39,7 +39,8 @@ and you keep every call that needs your view of running work.
+ | a run notice, and the chase of an operational stall: a dead driver, a usage limit, an API-error stall, idle agents, a gate or verify past its bound, a row past its time, a stop nothing settles | the piecer, a cold agent the dobby starts per stop | `beam.piecer` |
+ | a hand-back the arbiter or the tackler could not settle, a stop a piecer hands on, a triage line a triage agent hands on, a halt handed to you, an agent's question | you | — |
+ | release order among tasks and projects, the start queue, conflicts between runs, accounts, knock-off classification, the operator on Slack | you | — |
+-| triage of a batch of notes, on the `[dobby triage]` line | the triage agent, a cold agent the dobby starts per line | `beam.triage_agent` |
++| triage of a batch of notes, on the `[dobby triage]` line or a sweep line | the triage agent, a cold agent the dobby starts per line | `beam.triage_agent` |
++| the release of draft tasks and their `depends_on`, and the hold of a round no accept or continue passes | lym's autonomy module | — |
+ 
+ `role-cold-agents.md` says what the piecer and the triage agent settle, and how a call they hand on reaches you.
+ 
+@@ -129,7 +130,7 @@ and each `[operator] knock-off` line the dobby sends you for a stall.
+ - **A design call or circling stop the arbiter hands on:** record it with `lym loom decision add <slug> --by parent`,
+   or, once the scope is closed, as Settling a halt says.
+   At `full`, take the narrower reading.
+-  A round the accept-held row holds is held instead, as A round the table holds says.
++  A round the accept-held row holds is held instead, by lym or by you, as A round the table holds says.
+ - **An agent's question:** answer it yourself, and never relay it; at `full` answer a design question with the narrower reading.
+   The one exception is a question that shows its run cannot finish within its decision record:
+   relay it as that run's knock-off, hold the run, and answer the agent that the run is held.
+@@ -139,71 +140,45 @@ and each `[operator] knock-off` line the dobby sends you for a stall.
+ 
+ ## Releasing notes
+ 
+-Where the table's darn-from-note and release-draft rows name you, you also release the other work the board holds for your worktree:
+-every note you can build on its own that this section takes, enhancement and research notes alike,
+-and every draft task.
+-`ly:board-policy` holds what such a release follows: bundling, profiles, the cap a bench states and what waits;
+-this section holds only the orch's own steps.
+-At `full` the same holds for every other board call the table gives you or names in no row:
++Where the table's darn-from-note, motif-from-note and release-draft rows read `lym`, as at `full`,
++lym turns the notes under your worktree into released tasks, and you take none of these steps yourself:
++
++- The triage agent takes the notes triage did not take on a sweep line:
++  a note triage does not cover, and a covered note still a note past `beam.triage_wait_h`.
++  It makes draft darn tasks of them, or a draft motif task of a note whose work needs a Discussion.
++  The sweep skips a Sketch, a note carrying `outsider_text`, a parked note, a note whose `triage_skip` holds a reason
++  and a note titled `Decision for <slug>:`.
++- lym releases every draft task under your worktree that stands under no park, whoever made it.
++  It sets each task's `depends_on` to the running or released tasks carrying one of its module labels,
++  and to each task it releases ahead of it that carries one, leaving out a task that already waits on it.
++  A task in a project other than a done project or a beam is released only through its project,
++  once every draft member qualifies.
++- Each release reaches you as a `released <slug>:` line for information.
++  It asks you for nothing, and it never goes to Slack.
++
++A triage or sweep line the triage agent hands on reaches you:
++bundle its notes into draft tasks as `role-triage.md` says, set no `depends_on`, and release none, since lym releases them.
++A note that needs a project or profile `wide` stays a note: the project-or-wide row leaves it to the operator.
++At `full` every other board call the table gives you or names in no row is yours:
+ make it, and report it afterwards, never propose it.
+-A covered note stays with `role-triage.md` while it is younger than your own worktree's `beam.triage_wait_h` hours,
+-read with `lym config beam --resolved`.
+-One still a note past that age is one the dobby holds or passed over: take it here like any other note.
+-
+-- Read the board with `lym board list` at the start of every turn you take
+-  while `lym config beam --resolved` reads `beam.autonomy` as a level whose rows name you, whatever line woke you.
+-  Take only entries whose `parent_beam` is your own worktree.
+-  What you make and release from one reading is one pass.
+-- Read each candidate note with `lym board get <slug>` first.
+-  Skip a Sketch, which A Sketch a motif run left covers, and a note that carries `outsider_text`.
+-  Skip, too, a note or draft task whose `lym board list` entry carries `parked`:
+-  the operator parked it or its project, and you lift a park only on the operator's word.
+-  Skip a note whose `triage_skip` holds a reason, too, until the reason is cleared.
+-- A note that waits on another board entry is built all the same: its task's `depends_on` names that entry.
+-  The exception is a wait that leads, directly or through further `depends_on`,
+-  to an entry that itself waits on something outside lym, or to a parked entry:
+-  such a note stays a note, and such a draft task stays draft.
+-- A note whose work needs a Discussion becomes a motif task: where the motif-from-note row names you,
+-  set its recipe to `motif` and release it as below, and the Discussion runs with no operator interview.
+-  A note that needs a project or profile `wide` stays a note: the project-or-wide row leaves it to the operator.
+-- Group each other note by the package its work touches, read from its module labels and body;
+-  a note joins one group only, and a research note is a group of its own.
+-  Each group becomes one task, a single note included:
+-  keep one note, fold the others into it with `lym board merge`, and promote the kept note.
+-- After the merges and before the promote, read the kept entry again.
+-  When it now carries `outsider_text`, leave the bundle a note.
+-- The task's recipe is `darn`, or `motif` for a note that needs a Discussion; never set profile `wide`.
+-- Its `depends_on` names each running or released task carrying one of its module labels,
+-  and each task this pass releases ahead of it that carries one,
+-  so tasks that touch one package run one after another.
+-  Settle which projects wait before you name these, and never name a task this pass leaves unreleased.
+-  Leave out a task that already waits on it, since the board refuses a cycle.
+-- It stays in the project of the kept note, or the project the hub's board rules name for bundled fixes.
+-- A draft task keeps its body, recipe and profile.
+-  Before its release, add to its `depends_on` with `lym board upsert` the tasks the `depends_on` rule above names.
+-- Then release.
+-  A task in no project, in a done project, in the project the hub's board rules name for bundled fixes,
+-  or directly in your own beam, is released on its own.
+-  A task in any other project is released only through that project:
+-  `lym board set-status '{"slug":"<project>","status":null}'` releases all its draft members in one write.
+-  Release the project once each of those members qualifies under this section;
+-  until then, and while the project has a run status, the whole project waits.
+-  A project with a parked draft member waits too, since its release refuses the whole write.
+-- After each release, report one line in your pane opening `released <slug>:` naming the notes the task bundles,
+-  or saying a draft task was released.
+-  For a project's release, `<slug>` is the project's, and the line names the members released.
+-  It is a status line, so it never opens with `[operator]` and never goes to Slack, as Reaching Slack says.
+-- Every one of these writes carries a `why` naming the notes bundled, the draft task or the project,
+-  and the rule that made the release.
++`ly:board-policy` holds what bundling follows: profiles, the cap a bench states and what waits.
+ 
+ ## A round the table holds
+ 
+ Where the accept-held row reads `held`, never run `lym loom circling accept` on a review round that holds an open BLOCKING finding,
+ deferred or not, or a red gate, nor on one the arbiter handed on over an input it could not read.
+-Hold the run, with a note naming the findings, or the unread input and the escalation's way forward.
+-The same holds at a run halted at Finalize after its fix reviews ran out of rounds,
+-while an open BLOCKING finding or a red gate remains.
+-When the verb itself refuses such an accept, hold the run the same way.
++Never change `beam.autonomy` to pass such a round either: the set-autonomy row keeps that the operator's.
++
++Where the held-round-hold row reads `lym`, as at `full`, lym holds two such runs itself, with a note naming why:
++a round the arbiter handed on that no accept or continue passes, which also gets its `[operator] held` line,
++and a halt whose notice reads `settle: operator`, whose knock-off already stands.
++Such a notice reaches you for information: take no step on it, and post no held line of your own.
++
++Hold the run yourself only for a held round lym did not hold:
++one whose accept the verb refuses, one whose notice asks you for a step because lym's hold did not succeed,
++and a run halted at Finalize after its fix reviews ran out of rounds while an open BLOCKING finding or a red gate remains.
++lym may have posted the `[operator] held` line of a hold that failed, so post none where you see it.
++Hold it with a note naming the findings, or the unread input and the escalation's way forward.
+ 
+ ## Holding a run
+ 
+@@ -243,5 +218,5 @@ Slack carries only the lines that ask the operator to act: a knock-off relay, a
+ Post each of them to `<shortname>:SLACK` with `lym creel post` as well,
+ so the hook's filter on turn replies never loses one.
+ Send one relay per turn, and open that turn's reply with it.
+-Report every status line in your pane only, a released line included:
++Report every status line in your pane only:
+ it never opens with `[operator]` and never goes to `<shortname>:SLACK`.
+diff --git a/contracts/orchrole/role-cold-agents.md b/contracts/orchrole/role-cold-agents.md
+index 9c8802686..cf976ba78 100644
+--- a/contracts/orchrole/role-cold-agents.md
++++ b/contracts/orchrole/role-cold-agents.md
+@@ -17,9 +17,10 @@ Read each one, and settle the stop again yourself when you would have taken anot
+ 
+ ## The triage agent
+ 
+-The triage agent takes one `[dobby triage]` line at a time, and applies the full-stamped rules of `role-triage.md` to its notes.
+-It makes only draft darn tasks, setting no `depends_on` and releasing none, and sets `triage_skip` on a note it leaves out;
+-your Releasing notes pass in `role-autonomy.md` sets each draft task's `depends_on` and releases it.
++The triage agent takes one `[dobby triage]` line or sweep line at a time, and applies the full-stamped rules of `role-triage.md` to its notes.
++It makes only draft darn tasks, or a draft motif task for a note that needs a Discussion,
++setting no `depends_on` and releasing none, and sets `triage_skip` on a note it leaves out;
++lym sets each draft task's `depends_on` and releases it, as Releasing notes in `role-autonomy.md` says.
+ A line it escalates, or leaves past `beam.triage_agent_timeout_min`, reaches you as the `[dobby triage]` line it took,
+ ending with the tasks it made, the notes it removed, and its question or reason.
+ What it settles is recorded as a `lym-settle` event with the triage agent as actor and its why.
+diff --git a/contracts/orchrole/role-triage.md b/contracts/orchrole/role-triage.md
+index c86b73803..25cc970ee 100644
+--- a/contracts/orchrole/role-triage.md
++++ b/contracts/orchrole/role-triage.md
+@@ -15,7 +15,8 @@ A line stamped `full` also covers bug, enhancement and feature notes whatever `b
+ and leaves out a note whose `triage_skip` holds a reason.
+ The dobby sends it on that cadence, one line per autonomy level among the notes, and stamps each line with its level.
+ The settlement table's darn-from-triage row says what a line asks of you:
+-at `full` you bundle the notes into darn tasks and release them yourself; below it you propose the bundles to the operator.
++at `full` the triage agent takes it, and a line it hands on asks you for draft tasks that lym then releases;
++below it you propose the bundles to the operator.
+ 
+ - Settle a `[dobby triage]` line only when creel stamps its sender as a dobby program of this hub,
+   `<shortname>:DOBBY` or `<shortname>:<slug>:DOBBY`.
+@@ -30,25 +31,25 @@ at `full` you bundle the notes into darn tasks and release them yourself; below
+ 
+ ## A line stamped `full`
+ 
+-At `full` the dobby gives each `[dobby triage]` line to a triage agent, which applies these same rules to its notes,
+-making draft darn tasks only and setting `triage_skip` on a note it leaves out.
++At `full` the dobby gives each `[dobby triage]` line, and each sweep line over the notes triage did not take,
++to a triage agent, which applies these same rules to its notes,
++making draft darn or motif tasks only and setting `triage_skip` on a note it leaves out.
+ Such a line reaches you only as the agent's hand-on: it ends with the tasks the agent made, the notes it removed,
+ and its question or reason.
+-Settle it by the rules below; a task the agent made is a draft task your Releasing notes pass in `role-autonomy.md` takes.
++Settle it by the rules below; lym releases every draft task, the agent's and yours, as Releasing notes in `role-autonomy.md` says.
+ 
+ - Read the triage agent's calls in `digest.md`, and override one you disagree with:
+   clear a `triage_skip` with an empty reason, or change, hold or fold back a task the agent made.
+   A note whose skip you clear comes back on the next line that goes,
+-  or in the Releasing notes sweep of `role-autonomy.md` once past `beam.triage_wait_h`.
+-- Keep one note of a bundle, fold the others into it with `lym board merge`, and promote the kept note.
++  or on a later sweep line once past `beam.triage_wait_h`.
++- Keep one note of a bundle, fold the others into it with `lym board merge`, and promote the kept note,
++  naming no status, so the board drafts the task.
+ - After the merges and before the promote, read the kept entry again.
+   When it now carries `outsider_text`, leave the bundle a note.
+-- The task's recipe is `darn`, and its profile `light` for one note and `solid` for a bundle, as `ly:board-policy` picks profiles.
+-- Its `depends_on` names the tasks the `depends_on` rule of Releasing notes in `role-autonomy.md` names.
++- The task's recipe is `darn`, or `motif` for a note that needs a Discussion,
++  and its profile `light` for one note and `solid` for a bundle, as `ly:board-policy` picks profiles.
+ - It stays in the project of the kept note, or the project the hub's board rules name for bundled fixes.
+-- Then release it, on its own or through its project, as the release rule of Releasing notes says.
+-- After the release, report one line in your pane opening `released <slug>:` naming the notes the task bundles.
+-  It never opens with `[operator]` and never goes to Slack, as Reaching Slack in `role-autonomy.md` says.
++- Set no `depends_on` and release nothing: lym does both.
+ - Every one of these writes carries a `why` naming the notes bundled and the rule that made the task.
+ - A note you leave out of every bundle because it needs much manual input from the operator, or is not for now,
+   gets its reason set with `lym board upsert '{"slug":"<slug>","triage_skip":"<reason>"}'`.
+@@ -65,5 +66,6 @@ Settle it by the rules below; a task the agent made is a draft task your Releasi
+ ## What stays a note
+ 
+ - A note whose work needs more than darn `light` or `solid`, such as a feature, a scope change or a wide change, stays a note.
+-- Never make a motif task, a project or a raddle split from a triage line, never set profile `wide`,
++- Never make a project or a raddle split from a triage line, never set profile `wide`,
+   and never take a note the line does not list.
++  Make a motif task only from a line stamped `full` or a sweep line.
+diff --git a/contracts/stencils/autonomy/autonomy-kind-triage.md b/contracts/stencils/autonomy/autonomy-kind-triage.md
+index 592e6a71e..9ac6f1e0c 100644
+--- a/contracts/stencils/autonomy/autonomy-kind-triage.md
++++ b/contracts/stencils/autonomy/autonomy-kind-triage.md
+@@ -1,5 +1,7 @@
+-A `[dobby triage]` line: the board notes the dobby holds for triage, one list item each.
++A `[dobby triage]` line or sweep line: the board notes the dobby holds for triage, one list item each.
+ Read each note with `lym board get <slug>` first.
+ Skip a note that carries `outsider_text`, a parked note, and a note whose `triage_skip` holds a reason.
+ Group each other note by the package its work touches, and bundle each group into one draft darn task with `lym board upsert`.
++A note that needs a Discussion becomes a draft motif task of its own.
++Set no `depends_on` and release none of the tasks, since lym does both.
+ Give a why on each write naming the notes bundled.
+diff --git a/contracts/stencils/beam/beam-fragment-board-tidy-upkeep.md b/contracts/stencils/beam/beam-fragment-board-tidy-upkeep.md
+index ca5fb2338..6c446cc9d 100644
+--- a/contracts/stencils/beam/beam-fragment-board-tidy-upkeep.md
++++ b/contracts/stencils/beam/beam-fragment-board-tidy-upkeep.md
+@@ -11,6 +11,7 @@
+    a failure that an open note already names gets no second note.
+    - A test that names dead code, such as a production function no `main` reaches, gets one note per function it names.
+      The note names the function, its file and the test, and asks for the function's removal or its first caller.
++     Its type label is `enhancement`, never `bug`: removing dead code fixes no fault.
+    - Any other failing test gets one `bug` note naming the test and the first lines of its failure.
+    - A run that failed because its tests skipped for a program the farm run carries gets one `bug` note holding the line that says the run fails.
+    - A call refused because no test is marked for it has nothing to check and gets no note.
+diff --git a/contracts/stencils/beam/beam-template-board-tidy.md b/contracts/stencils/beam/beam-template-board-tidy.md
+index 9132e9da8..a14d82962 100644
+--- a/contracts/stencils/beam/beam-template-board-tidy.md
++++ b/contracts/stencils/beam/beam-template-board-tidy.md
+@@ -1,12 +1,14 @@
+ <!-- This is the board-tidy agent's launch prompt: the whole procedure of the cold session dobby spawns after every few landings to bring the board's notes in line with what the landings built.
+      internal/dobbyengine's TidyPrompt reads it through stencilstore.ReadForEngine,
+      which writes its included fragment in place.
+-     It is filled via internal/stencil.Fill and typed into the agent's session as its entire instruction set.
+-     Every marker below is a top-level {{.X}} substitution and every one is required non-empty:
++     It is filled via internal/stencil.FillOptional and typed into the agent's session as its entire instruction set.
++     Every marker below is a top-level {{.X}} substitution, and every one but {{.remove_notes}} is required non-empty:
+      {{.landed}} is the bulleted list of task slugs landed since the last tidy, {{.report_path}} the one file the agent writes,
+      {{.parent_directive}} the parent directive rendered by internal/parentdirective, naming the nearest live orch when there is one,
+      {{.edit_directive}} the edit directive of the engine the prompt launches on, rendered by internal/editdirective,
+-     and {{.upkeep}} step 3, the upkeep fragment when there is an upkeep call and the no-upkeep fragment when there is none. -->
++     and {{.upkeep}} step 3, the upkeep fragment when there is an upkeep call and the no-upkeep fragment when there is none.
++     {{.remove_notes}} is set where the settlement table's tidy-remove-note row gives lym the removal at the dobby's level,
++     and blank where the agent lists such a note in its report. -->
+ 
+ # Board tidy
+ 
+@@ -29,13 +31,20 @@ These tasks landed since the last tidy:
+    Read the board through `lym board` only, and never touch its files by hand.
+ 2. Make each obvious amendment yourself through `lym board`: drop a sentence a landing made stale, or note that part of a note is now built.
+    Draft a body in `.scratch/` first, and amend from the draft.
++{{- if .remove_notes}}
++   Remove a note whose whole work a landed task's commit already did:
++   `lym board remove '{"slug":"<slug>","why":"<why>"}'`, the why naming the commit.
++   Remove only an entry of kind `note`: never a task, a project, a Sketch, a parked entry or one carrying `outsider_text`.
++   A note whose work is only partly done stays, and the report lists it.
++{{- end}}
+ {{.upkeep}}
+ 4. Write the report to `{{.report_path}}`, then end your turn.
+-   The report lists what you changed, each note you filed, and each note a landing superseded whole or changed in scope or design, with why.
++   The report lists what you changed, each note you removed with its commit, each note you filed,
++   and each note a landing superseded whole or changed in scope or design that you left standing, with why.
+ 
+ ## What you never do
+ 
+-- Remove a note.
++- Remove {{if .remove_notes}}any entry step 2 does not let you remove{{else}}a note{{end}}.
+ - Change a task's scope.
+ - File or promote a task.
+ 
+diff --git a/contracts/stencils/beam/beam-template-triage-agent.md b/contracts/stencils/beam/beam-template-triage-agent.md
+index c3c83de5e..a3dd24f9a 100644
+--- a/contracts/stencils/beam/beam-template-triage-agent.md
++++ b/contracts/stencils/beam/beam-template-triage-agent.md
+@@ -1,5 +1,6 @@
+ <!-- This is the triage agent's launch prompt: the cold session a worktree's dobby starts under full autonomy
+      for one `[dobby triage]` line, in place of posting the line to the orch.
++     The line is a triage line over the covered notes, or a sweep line over the notes triage did not take.
+      It is filled via internal/stencil.Fill (internal/dobbyengine's TriageAgentPrompt) and typed into the session as its entire instruction set.
+      Every marker below is a top-level {{.X}} substitution and every one is required non-empty:
+      {{.notes}} is the line's listing, one list item per note with its handle, slug, labels, age and its new or due mark,
+@@ -13,7 +14,7 @@
+ {{.parent_directive}}
+ {{.edit_directive}}
+ 
+-You are the triage agent: you turn the notes of one `[dobby triage]` line into draft darn tasks.
++You are the triage agent: you turn the notes of one `[dobby triage]` line into draft tasks.
+ You start cold: everything you know comes from the notes, the board and the hub's main branch.
+ The board lets you write only the notes below, and only with the writes below.
+ 
+@@ -21,7 +22,7 @@ The board lets you write only the notes below, and only with the writes below.
+ 
+ {{.notes}}
+ 
+-`new` marks a note no earlier line listed, and `due` one that has waited past the triage wait.
++`new` marks a note no earlier line listed, and `due` one that has waited past the triage wait or that triage does not cover.
+ 
+ ## What you do
+ 
+@@ -29,13 +30,16 @@ The board lets you write only the notes below, and only with the writes below.
+    Leave out a note that is no longer a note, carries `outsider_text` or is parked.
+ 2. Put each note in one group: the package its work touches, read from its module labels and body.
+    A note joins one group only, whatever its type label.
++   Where your writes below open a motif task, a note whose work needs a Discussion before any code is a group of its own.
++   A note whose work needs a project or profile `wide` joins no group: report it `waits`.
+ 3. A group of two or more notes, or one holding a note marked `due`, becomes one task, made in one create write.
+    Any other note waits for a later line.
+ 4. Set no `depends_on` and release nothing: every task you make stays draft,
+-   and the orch's Releasing notes pass sets its `depends_on` and releases it.
++   and lym sets its `depends_on` and releases it.
+ 5. Keep the task in the kept note's project or a merged note's project.
+ 6. Give every write a `"why"` naming the notes and the rule that made it.
+-7. Set `triage_skip` on a note you leave out because it needs much manual input from the operator or is not for now.
++7. Set `triage_skip` on a note you leave out because it needs much manual input from the operator or is not for now,
++   or because its work waits on something outside this machine's agents, such as another machine or a credential.
+    Its reason opens `triage agent {{.date}}:`.
+ 8. Write the report, then end your turn.
+ 
+@@ -55,7 +59,8 @@ Any other refusal is one to escalate.
+ 
+ ## What you never do
+ 
+-- Make a motif task, a project or a raddle split, or set profile `wide`.
++- Make a project or a raddle split, or set profile `wide`.
++- Make a motif task where your writes above open none.
+ - Take a note this listing does not name.
+ - Post to Slack, or open a line with `[operator]`.
+ - Edit a file other than `{{.report_path}}`.
+@@ -64,8 +69,8 @@ Any other refusal is one to escalate.
+ 
+ Escalate when any of these holds:
+ 
+-- You doubt a note's grouping, or whether a darn run can build it.
+-- A note needs a Discussion, a project or the view across runs.
++- You doubt a note's grouping, or whether a darn or motif run can build it.
++- A note needs a Discussion and your writes open no motif task, or it needs the view across runs.
+ - A write you need is refused, other than the two refusals above.
+ 
+ Tasks you already made stay as they are on an escalate; the report names them.
+diff --git a/contracts/stencils/stencils.go b/contracts/stencils/stencils.go
+index f1af9f498..76c0cda00 100644
+--- a/contracts/stencils/stencils.go
++++ b/contracts/stencils/stencils.go
+@@ -722,8 +722,8 @@ var BeamTemplateDescribe []byte
+ var BeamTemplatePiecer []byte
+ 
+ // BeamTemplateTriageAgent is the triage agent's shipped-default opening prompt.
+-// It opens the cold session a worktree's dobby starts under full autonomy for one `[dobby triage]` line.
+-// The session bundles the line's notes into draft darn tasks, or skips a note, and hands the rest to the orch.
++// It opens the cold session a worktree's dobby starts under full autonomy for one `[dobby triage]` line or sweep line.
++// The session bundles the line's notes into draft darn or motif tasks, or skips a note, and hands the rest to the orch.
+ //
+ //go:embed beam/beam-template-triage-agent.md
+ var BeamTemplateTriageAgent []byte
+diff --git a/docs/overview.md b/docs/overview.md
+index 3788ab75d..3de41bf97 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -945,7 +945,7 @@ User-facing modules each get one `lym <module>` namespace:
+   The prime's dobby also concludes the intake agent with a `[dobby intake]` line and, under full autonomy, starts it on its timer.
+   The prime's dobby also trims the build cache of the hub's scoper daily, and after a landing into any beam on the machine once six hours have passed since the last trim.
+   Every dobby sends its own orch `[dobby triage]` lines on its beam's cadence, listing the covered notes under its beam, one line per level:
+-  at `full` the line asks the orch to bundle them into darn tasks and release them itself, and below it to propose the bundles.
++  at `full` the line asks for draft tasks, which lym releases, and below it the orch proposes the bundles.
+   At `full` the triage also covers enhancement and feature notes, and leaves out a note whose `triage_skip` holds a reason.
+   At `full` the line goes to a triage agent in place of the orch, which gets only what the agent hands on, as the Autonomy section says.
+   A line never walks up to an ancestor orch: it fails while the dobby's own orch is not live, and the notes stay fresh for a later tick.
+@@ -2235,7 +2235,7 @@ Four per-task settings, read up a note's board chain as `beam.autonomy` is, deci
+ At `full` autonomy triage also covers bug, enhancement and feature notes, whatever `beam.triage_types` holds.
+ It leaves out a note whose `triage_skip` holds a reason.
+ 
+-The worktree-wide `beam.triage_wait_h` is the age at which a dobby lists a covered note due, and the orch's own value is the age past which it takes a covered note it still finds.
++The worktree-wide `beam.triage_wait_h` is the age at which a dobby lists a covered note due, and past which a sweep line takes it.
+ 
+ The hand-backs, chases, run notices, landing notices and lym settles a dobby sends its orch each carry an event class:
+ `hand-back`, `chase`, `run-notice`, `landing` or `lym-settle`.
+@@ -2271,15 +2271,28 @@ while it runs, a further line at `full` waits and its notes stay fresh.
+ Its model is the worktree-wide `beam.triage_agent`, `sonnet` by default, read at each start,
+ and `beam.triage_agent_timeout_min`, 20 by default, bounds its run.
+ The settlement table's triage-agent rows open its two board writes:
+-it bundles the line's notes into draft darn tasks, setting no `depends_on` and releasing none,
+-and sets `triage_skip` on a note it leaves out.
++it bundles the line's notes into draft darn tasks, or a draft motif task for a note that needs a Discussion,
++setting no `depends_on` and releasing none, and sets `triage_skip` on a note it leaves out.
++While no triage agent is in flight, the dobby also starts one on a sweep line over the notes triage did not take:
++a note triage does not cover, and a covered note still a note past `beam.triage_wait_h`.
++A sweep line skips a Sketch, a note carrying `outsider_text`, a parked note, a note whose `triage_skip` holds a reason,
++and a note titled `Decision for <slug>:`.
++A note still a note `beam.triage_wait_h` after a sweep line listed it is listed again.
+ The board's guard holds its strand to those two writes over the notes of its record, `.lym/beam/triage.json`,
+ which the dobby writes at the start and removes at the conclusion.
+ A settled line records a `lym-settle` event whose actor is the triage agent, batched as `beam.orch_wake_batched` decides at the line's level,
+ or else posted as a `[dobby triage-agent]` line.
+ An escalate, an unreadable report and the deadline hand the line on to the orch, rendered again over the notes still covered,
+ ending with the tasks the agent made, the notes it removed and its question or reason; it is posted until it posts.
+-The orch's Releasing notes pass sets each draft task's `depends_on` and releases it, and the agent's board writes reach `digest.md`.
++The agent's board writes reach `digest.md`.
++
++At `full`, each dobby's autonomy module releases every draft task under its worktree that stands under no park.
++It sets each task's `depends_on` to the running or released tasks sharing one of its module labels,
++and releases a task of a project other than a done project or a beam only through its project, once every draft member qualifies.
++It mails the orch one `released <slug>:` line per release, for information.
++The module also holds a run, with `lym tender pause --hold`, over a review round no accept or continue passes,
++posting one `[operator] held <slug>:` line to Slack, and over a halt stamped `settle: operator`, whose knock-off already stands.
++The board-tidy agent removes a note whose whole work a landed task's commit already did, with a why naming the commit.
+ 
+ The settlement table in `internal/stopclass` decides, per stop class or action and level, who settles the stop or takes the action.
+ Go branches ask it through `stopclass.Settle` and `stopclass.Decide`, and `orchengine.AutonomyTable` renders its action rows.
+@@ -2302,14 +2315,14 @@ it reports the call afterwards and never proposes it.
+ | file a scope change as a board note and let the run finish | operator | operator | orch |
+ | give a run up with `lym batten cancel` | operator | operator | operator |
+ | hold a run with `lym tender pause --hold` | orch | orch | orch |
+-| make and release a darn task from triaged notes | operator | operator | orch |
+-| make and release a darn task from any other note it can build alone | operator | operator | orch |
+-| release a draft task | operator | operator | orch |
++| hand triaged notes to the triage agent, to bundle into a darn task | operator | operator | lym |
++| hand a note triage did not take to the triage agent, to bundle into a darn task | operator | operator | lym |
++| release a draft task | operator | operator | lym |
+ | move a task in the start queue | operator | operator | operator |
+ | promote a motif run's Sketch to its raddle run | operator | orch | orch |
+ | run a Discussion with no operator interview; motif.discussion.interactive decides at the level off | setting: motif.discussion.interactive | lym | lym |
+ | file a raddle proposal at Raddle-Write; loom.raddle.auto_approve decides at the level off | setting: loom.raddle.auto_approve | lym | lym |
+-| make and release a motif task from a note that needs a Discussion | operator | operator | orch |
++| hand a note that needs a Discussion to the triage agent, to bundle into a motif task | operator | operator | lym |
+ | make a project, or set profile `wide` | operator | operator | operator |
+ | give an entry, when making it or later, a profile or a project, or take it out of a project, whose block or project chain sets beam.autonomy or a triage key (beam.triage_cadence, beam.triage_types, beam.triage_batch_min or beam.triage_batch_count) | operator | operator | operator |
+ | set beam.autonomy, in a worktree's beam.yaml or a task's `run_settings` | operator | operator | operator |
+@@ -2335,9 +2348,11 @@ it reports the call afterwards and never proposes it.
+ | a piecer moves a run back onto a row with `lym loom goto` | none | none | lym |
+ | a piecer holds a run with `lym tender pause --hold` | none | none | lym |
+ | start a cold triage agent for a `[dobby triage]` line in place of the orch; what it cannot settle goes on to the orch | none | none | lym |
+-| a triage agent makes draft darn tasks from its line's notes, releasing none | none | none | lym |
++| a triage agent makes draft darn or motif tasks from its line's notes, releasing none | none | none | lym |
+ | a triage agent sets `triage_skip` with its reason on a note of its line | none | none | lym |
+ | route a run's post or a dobby line to the autonomy module of the run's dobby, which mails the orch the item's instruction | none | lym | lym |
++| the board-tidy agent removes a note whose work a landed task's commit already did, with a why naming the commit | operator | operator | lym |
++| hold a run with `lym tender pause --hold` over a round no accept or continue passes, or a halt that reads `settle: operator` | none | none | lym |
+ <!-- /lym:autonomy-table -->
+ 
+ ## Execution stack (orchestration layers)
+diff --git a/internal/arbiterstop/doc.go b/internal/arbiterstop/doc.go
+index a1bd4c6cf..a637297d2 100644
+--- a/internal/arbiterstop/doc.go
++++ b/internal/arbiterstop/doc.go
+@@ -21,6 +21,8 @@
+ // It decides from the run's autonomy level and the facts shedadapters reads off the escalated round.
+ // The accept it leaves open is the one the settlement table gives lym at that level, and no level is compared here.
+ // The judged Stop carries that level, which the arbiter's prompt names.
++// RoundHeld reads whether an escalated round leaves the run's parent no accept and no continue at a level.
++// lym then holds the run: a round over an unread input, or a spent budget with a BLOCKING finding open or a red gate.
+ // A blocked stop that is a landing halt or a decision halt is refused too, since only the run's parent lifts it.
+ // HandsBack is the one predicate of a blocked stop that goes to the run's parent.
+ // A fixer's escalate halt is neither, so it is eligible as a blocked stop.
+diff --git a/internal/arbiterstop/heldround.go b/internal/arbiterstop/heldround.go
+new file mode 100644
+index 000000000..def6f60e4
+--- /dev/null
++++ b/internal/arbiterstop/heldround.go
+@@ -0,0 +1,46 @@
++// heldround.go reads whether an escalated round is one the settlement table holds with no option left open.
++// lym then holds its run.
++
++package arbiterstop
++
++import (
++	"fmt"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/shedadapters"
++	"github.com/Knatte18/loomyard/internal/stopclass"
++)
++
++// RoundHeld reports whether the escalated round facts describe leaves no accept and no continue open at level.
++// It returns the hold note naming why and the way forward.
++// It holds only where the settlement table's accept-held row reads held at level.
++// A round a decision answers is never held.
++// A round escalated over an input that could not be read is held.
++// So is a budget round whose one continue is spent and not granted again.
++// Such a round is held only while a BLOCKING finding is open or the gate is red.
++// No accept passes such a round, and its continue is gone.
++func RoundHeld(level stopclass.Level, facts shedadapters.EscalationFacts) (note string, held bool) {
++	if facts.Decision != "" || stopclass.Decide(stopclass.ActionAcceptHeld, level, true) != stopclass.VerdictHeld {
++		return "", false
++	}
++	const wayForward = "way forward: the operator settles the round, then lifts the hold with `lym tender resume <slug>`"
++	if facts.Unreadable != "" {
++		return fmt.Sprintf("review round %d was escalated over an input that could not be read (%s), so no accept passes it; %s",
++			facts.Round, facts.Unreadable, wayForward), true
++	}
++	if facts.Cause != shedadapters.EscalationBudget || !facts.ContinueSpent || facts.GrantedHere() {
++		return "", false
++	}
++	var open []string
++	if len(facts.OpenBlocking) > 0 {
++		open = append(open, "the open BLOCKING findings "+strings.Join(facts.OpenBlocking, ", "))
++	}
++	if facts.LiveRed {
++		open = append(open, "a red gate")
++	}
++	if len(open) == 0 {
++		return "", false
++	}
++	return fmt.Sprintf("review round %d is past its spent budget with %s, and its one continue is spent, so no accept or continue passes it; %s",
++		facts.Round, strings.Join(open, " and "), wayForward), true
++}
+diff --git a/internal/arbiterstop/heldround_test.go b/internal/arbiterstop/heldround_test.go
+new file mode 100644
+index 000000000..c7a20dbfe
+--- /dev/null
++++ b/internal/arbiterstop/heldround_test.go
+@@ -0,0 +1,44 @@
++// heldround_test.go pins which escalated rounds RoundHeld holds, and what its note names.
++
++package arbiterstop_test
++
++import (
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/arbiterstop"
++	"github.com/Knatte18/loomyard/internal/shedadapters"
++	"github.com/Knatte18/loomyard/internal/stopclass"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestRoundHeld(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	spent := shedadapters.EscalationFacts{Round: 4, Cause: shedadapters.EscalationBudget, ContinueSpent: true, OpenBlocking: []string{"F1", "F2"}}
++	unread := shedadapters.EscalationFacts{Round: 2, Cause: shedadapters.EscalationHardCap, Unreadable: "the ledger"}
++	tests := []struct {
++		name     string
++		level    stopclass.Level
++		facts    shedadapters.EscalationFacts
++		wantHeld bool
++		wantNote string
++	}{
++		{"SpentBudgetWithOpenFindingsAtFull", stopclass.LevelFull, spent, true, "the open BLOCKING findings F1, F2"},
++		{"UnreadInputAtFull", stopclass.LevelFull, unread, true, "could not be read (the ledger)"},
++		{"SpentBudgetAtHalts", stopclass.LevelHalts, spent, false, ""},
++		{"ContinueNotSpent", stopclass.LevelFull, shedadapters.EscalationFacts{Round: 4, Cause: shedadapters.EscalationBudget, OpenBlocking: []string{"F1"}}, false, ""},
++		{"NothingToFix", stopclass.LevelFull, shedadapters.EscalationFacts{Round: 4, Cause: shedadapters.EscalationBudget, ContinueSpent: true}, false, ""},
++		{"AnsweredByADecision", stopclass.LevelFull, shedadapters.EscalationFacts{Round: 2, Unreadable: "the ledger", Decision: shedadapters.CirclingAccept}, false, ""},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			note, held := arbiterstop.RoundHeld(tt.level, tt.facts)
++			if held != tt.wantHeld || !strings.Contains(note, tt.wantNote) {
++				t.Errorf("RoundHeld(%s, %+v) = %q, %t; want held %t and a note holding %q", tt.level, tt.facts, note, held, tt.wantHeld, tt.wantNote)
++			}
++		})
++	}
++}
+diff --git a/internal/autonomyengine/doc.go b/internal/autonomyengine/doc.go
+index 4c136f404..cd3aaa731 100644
+--- a/internal/autonomyengine/doc.go
++++ b/internal/autonomyengine/doc.go
+@@ -26,6 +26,26 @@
+ // An original that is settled, moved to the orch or gone takes no reply, and the answer is dropped.
+ // Only the instruction is the module's text: a quoted message and a relayed answer are data under it.
+ //
++// Tick also releases the draft tasks under the module's worktree where the release-draft row gives lym the release.
++// It skips a parked draft.
++// A task of a project other than a done project or a beam goes only through its project.
++// The project goes once every draft member qualifies.
++// Before each release it writes the task's depends_on.
++// That adds every task sharing one of its module labels that runs or stands released.
++// It also adds each such task the tick releases ahead of it, and leaves out one that already waits on it.
++// It reads the board again before it writes, so an edge added meanwhile stays and a parked or started draft waits.
++// It drops a release the board refuses, and mails the orch one `released` line per release.
++//
++// A run post, question or run notice that carries a halt stamp may hold its run.
++// It does so only where the held-round-hold row gives lym the hold at the run's level.
++// A halt stamped `settle: operator` holds the run with nothing more posted.
++// A review or budget escalation whose round Deps.HeldRound reads as held holds the run.
++// One `[operator] held <slug>:` line then goes to Slack.
++// The relay record keeps each held halt, so one halt is taken up once.
++// A hold or held line that fails stays owed, and Tick retries it.
++// A hold refused because another machine owns the run is not retried.
++// Once the hold succeeded the orch gets a post or notice of the halt for information.
++//
+ // The package declares the module's sender, its directory, its tick record and its relay record.
+ //
+ // Sender names the module's program.
+diff --git a/internal/autonomyengine/held.go b/internal/autonomyengine/held.go
+new file mode 100644
+index 000000000..7d110bdca
+--- /dev/null
++++ b/internal/autonomyengine/held.go
+@@ -0,0 +1,240 @@
++// held.go holds the module's hold of a run the settlement table holds at its level:
++// a review round no accept or continue passes, and a halt the table leaves to the operator.
++
++package autonomyengine
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"maps"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/stopclass"
++)
++
++// The halt stamp a hand-back's notice ends with: `; class: <class>; settle: <verdict>; halts_at_row: <n>; halt: <key>`.
++const (
++	haltStampOpening   = "; class: "
++	haltStampSeparator = "; "
++	haltStampKeyValue  = ": "
++	haltStampClass     = "class"
++	haltStampSettle    = "settle"
++	haltStampHalt      = "halt"
++)
++
++// heldRoundWhy is the why of every hold the module places.
++const heldRoundWhy = "the held-round-hold row gives lym the hold of a run the settlement table holds at its level"
++
++// ErrRunOwnedElsewhere marks a hold refused because another machine owns the run, which no retry on this machine passes.
++var ErrRunOwnedElsewhere = errors.New("autonomyengine: another machine owns the run")
++
++// haltStamp is what the module reads of a halt stamp.
++type haltStamp struct {
++	class, settle, halt string
++}
++
++// heldHalt is what the module keeps of one halt it holds a run for.
++type heldHalt struct {
++	// Slug is the run's slug, and Note the hold's reason.
++	Slug string `json:"slug"`
++	Note string `json:"note"`
++	// Escalated reports a hold that rests on the escalated round, which is read again before the hold is retried.
++	Escalated bool `json:"escalated,omitempty"`
++	// HoldOwed reports that the hold has not succeeded yet, and LineOwed that the held line has not reached Slack.
++	HoldOwed bool `json:"hold_owed,omitempty"`
++	LineOwed bool `json:"line_owed,omitempty"`
++	// Refused reports a hold refused for good.
++	Refused bool `json:"refused,omitempty"`
++}
++
++// stands reports whether the module's hold of the run succeeded.
++func (h heldHalt) stands() bool {
++	return !h.HoldOwed && !h.Refused
++}
++
++// readHaltStamp reads the halt stamp line ends with, and reports false for a line that carries none whole.
++// A stamp carries a class, a settle verdict and a halt key; any later field, such as an autonomy stamp, is passed over.
++func readHaltStamp(line string) (haltStamp, bool) {
++	cut := strings.LastIndex(line, haltStampOpening)
++	if cut < 0 {
++		return haltStamp{}, false
++	}
++	fields := map[string]string{}
++	for _, part := range strings.Split(line[cut+len(haltStampSeparator):], haltStampSeparator) {
++		if key, value, found := strings.Cut(part, haltStampKeyValue); found {
++			fields[key] = strings.TrimSpace(value)
++		}
++	}
++	stamp := haltStamp{class: fields[haltStampClass], settle: fields[haltStampSettle], halt: fields[haltStampHalt]}
++	return stamp, stamp.class != "" && stamp.settle != "" && stamp.halt != ""
++}
++
++// holdHeldRound holds the run of item where the held-round-hold row gives lym the hold at the run's level.
++// It reports whether the module's hold of the run for the item's halt succeeded.
++// It acts on a run post, a question or a run notice whose line carries a halt stamp.
++// A halt stamped `settle: operator` is held, and nothing more is posted, since lym already posted its knock-off.
++// A review or budget escalation that HeldRound reads as held is held.
++// One `[operator] held <slug>:` line then goes to Slack.
++// A halt is taken up only once: a further notice of it holds and posts nothing.
++// A hold or held line that fails is left owed for a later tick.
++func (m *Module) holdHeldRound(ctx context.Context, item Item) bool {
++	if !slices.Contains([]Kind{KindRunPost, KindQuestion, KindRunNotice}, item.Kind) || item.Slug == "" || m.deps.Hold == nil {
++		return false
++	}
++	stamp, stamped := readHaltStamp(item.Line)
++	if !stamped || !m.holdsAt(item.Slug) {
++		return false
++	}
++	record, err := m.readRecord()
++	if err != nil {
++		logger.Warn("autonomyengine: the relay record does not read, so no held round is judged", "slug", item.Slug, "error", err)
++		return false
++	}
++	// A halt key names a row and a count, which two runs can share.
++	key := item.Slug + " " + stamp.halt
++	if halt, taken := record.Held[key]; taken {
++		return halt.stands()
++	}
++
++	halt := heldHalt{Slug: item.Slug, HoldOwed: true}
++	switch {
++	case stamp.settle == string(stopclass.VerdictOperator):
++		halt.Note = fmt.Sprintf("the halt %s waits for the operator (settle: operator); "+
++			"way forward: the operator settles the halt, then lifts the hold with `lym tender resume %s`", stamp.halt, item.Slug)
++		if m.deps.HeldRound != nil {
++			reading, held, err := m.deps.HeldRound(item.Slug)
++			switch {
++			case err != nil:
++				logger.Warn("autonomyengine: the halted round does not read, so the hold note names the halt alone", "slug", item.Slug, "error", err)
++			case held:
++				halt.Note = reading
++			}
++		}
++	case (stamp.class == string(stopclass.ClassReviewEscalation) || stamp.class == string(stopclass.ClassBudgetEscalation)) && m.deps.HeldRound != nil:
++		reading, held, err := m.deps.HeldRound(item.Slug)
++		if err != nil {
++			logger.Warn("autonomyengine: the escalated round does not read, so it is not held", "slug", item.Slug, "error", err)
++			return false
++		}
++		if !held {
++			return false
++		}
++		halt.Note, halt.Escalated, halt.LineOwed = reading, true, m.deps.Slack != nil
++	default:
++		return false
++	}
++
++	// The halt is recorded before the hold, so a crash between the two leaves the hold owed.
++	if err := m.putHeld(key, halt); err != nil {
++		logger.Warn("autonomyengine: the held halt was not recorded, so the run is not held", "slug", item.Slug, "error", err)
++		return false
++	}
++	halt = m.payHeld(ctx, key, halt)
++	if err := m.putHeld(key, halt); err != nil {
++		logger.Warn("autonomyengine: what the held halt still owes was not recorded", "slug", item.Slug, "error", err)
++	}
++	return halt.stands()
++}
++
++// holdsAt reports whether the held-round-hold row gives lym the hold at the level of the run slug.
++func (m *Module) holdsAt(slug string) bool {
++	level, read := m.deps.Level(slug)
++	return stopclass.Decide(stopclass.ActionHeldRoundHold, level, read) == stopclass.VerdictLym
++}
++
++// putHeld records halt under key.
++func (m *Module) putHeld(key string, halt heldHalt) error {
++	return m.updateRecord(func(record *relayRecord) {
++		if record.Held == nil {
++			record.Held = map[string]heldHalt{}
++		}
++		record.Held[key] = halt
++	})
++}
++
++// payHeld tries the hold and the held line halt still owes, and returns halt with what stays owed.
++// A hold that fails with ErrRunOwnedElsewhere is refused for good.
++// Each failure is logged, and a failing hold recorded, once per episode.
++func (m *Module) payHeld(ctx context.Context, key string, halt heldHalt) heldHalt {
++	if halt.HoldOwed {
++		step := "hold " + key
++		retried := m.failing[step]
++		err := m.noteStep(step, m.deps.Hold(halt.Slug, halt.Note))
++		if err == nil {
++			halt.HoldOwed = false
++			m.record(halt.Slug, fmt.Sprintf("held %s: %s", halt.Slug, halt.Note), heldRoundWhy)
++		} else {
++			if errors.Is(err, ErrRunOwnedElsewhere) {
++				halt.HoldOwed, halt.Refused = false, true
++				delete(m.failing, step)
++			}
++			if !retried {
++				m.record(halt.Slug, fmt.Sprintf("did not hold %s: %v", halt.Slug, err), heldRoundWhy)
++			}
++		}
++	}
++	if halt.LineOwed && m.deps.Slack != nil {
++		line := fmt.Sprintf("[operator] held %s: %s", halt.Slug, halt.Note)
++		if m.noteStep("post the held line of "+key, m.deps.Slack(ctx, line)) == nil {
++			halt.LineOwed = false
++		}
++	}
++	return halt
++}
++
++// retryHeld tries again every hold and held line still owed.
++// An escalated round that no longer reads as held drops its halt, since the run moved on.
++// A round that does not read, or a level that no longer gives lym the hold, leaves its halt owed.
++func (m *Module) retryHeld(ctx context.Context) error {
++	if m.deps.Hold == nil {
++		return nil
++	}
++	record, err := m.readRecord()
++	if err != nil {
++		return err
++	}
++	var failures []error
++	for _, key := range slices.Sorted(maps.Keys(record.Held)) {
++		halt := record.Held[key]
++		if !(halt.HoldOwed || halt.LineOwed) || !m.holdsAt(halt.Slug) {
++			continue
++		}
++		if halt.HoldOwed && halt.Escalated {
++			if m.deps.HeldRound == nil {
++				continue
++			}
++			_, held, err := m.deps.HeldRound(halt.Slug)
++			if err != nil {
++				failures = append(failures, fmt.Errorf("read the escalated round of %s: %w", halt.Slug, err))
++				continue
++			}
++			if !held {
++				failures = append(failures, m.updateRecord(func(record *relayRecord) { delete(record.Held, key) }))
++				continue
++			}
++		}
++		failures = append(failures, m.putHeld(key, m.payHeld(ctx, key, halt)))
++	}
++	return errors.Join(failures...)
++}
++
++// pruneHeld drops the held halts of runs no longer under this dobby, once the run listing is known.
++func (m *Module) pruneHeld() error {
++	if m.deps.Runs == nil {
++		return nil
++	}
++	runs, known := m.deps.Runs()
++	if !known {
++		return nil
++	}
++	record, err := m.readRecord()
++	if err != nil || len(record.Held) == 0 {
++		return err
++	}
++	return m.updateRecord(func(record *relayRecord) {
++		maps.DeleteFunc(record.Held, func(_ string, halt heldHalt) bool { return !slices.Contains(runs, halt.Slug) })
++	})
++}
+diff --git a/internal/autonomyengine/held_test.go b/internal/autonomyengine/held_test.go
+new file mode 100644
+index 000000000..be5ddb699
+--- /dev/null
++++ b/internal/autonomyengine/held_test.go
+@@ -0,0 +1,146 @@
++// held_test.go pins the module's hold of a run the settlement table holds at full, over a real creel store.
++
++package autonomyengine_test
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/arbiterstop"
++	"github.com/Knatte18/loomyard/internal/autonomyengine"
++	"github.com/Knatte18/loomyard/internal/creelengine"
++	"github.com/Knatte18/loomyard/internal/shedadapters"
++	"github.com/Knatte18/loomyard/internal/stopclass"
++	"github.com/Knatte18/loomyard/internal/testkit/stencilkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// heldHold is one hold the module asked for.
++type heldHold struct {
++	slug, note string
++}
++
++func TestModule_HoldsARoundTheTableHoldsAtFull(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	root := t.TempDir()
++	store := openModuleStore(t, root)
++	stencilsDir := filepath.Join(root, "stencils")
++	stencilkit.SeedInto(t, stencilsDir)
++	level := stopclass.LevelFull
++	facts := shedadapters.EscalationFacts{Round: 4, Cause: shedadapters.EscalationBudget, ContinueSpent: true, OpenBlocking: []string{"F1"}}
++	var holds []heldHold
++	var slackLines []string
++	// holdErr is what the next Hold answers, once.
++	var holdErr error
++	module := autonomyengine.New(autonomyengine.Deps{
++		Creel:       storeCreel{store: store, sender: creelengine.ProgramSender(moduleSender), refuseReplies: new(bool)},
++		Sender:      moduleSender,
++		Orch:        func() (string, bool) { return orchStrand, true },
++		Level:       func(string) (stopclass.Level, bool) { return level, true },
++		Runs:        func() ([]string, bool) { return []string{runSlug}, true },
++		StencilsDir: stencilsDir,
++		Paths:       autonomyengine.PathsAt(filepath.Join(root, "worktree")),
++		Hold: func(slug, note string) error {
++			if err := holdErr; err != nil {
++				holdErr = nil
++				return err
++			}
++			holds = append(holds, heldHold{slug, note})
++			return nil
++		},
++		Slack: func(_ context.Context, line string) error {
++			slackLines = append(slackLines, line)
++			return nil
++		},
++		HeldRound: func(string) (string, bool, error) {
++			note, held := arbiterstop.RoundHeld(level, facts)
++			return note, held, nil
++		},
++	})
++	hand := func(line string) {
++		t.Helper()
++		item := autonomyengine.Item{
++			Kind: autonomyengine.KindRunNotice, Slug: runSlug, Line: line, Sender: "ly:DOBBY",
++			Direct: func() error { t.Errorf("Hand(%q) posted directly; want the module to take it", line); return nil },
++		}
++		if err := module.Hand(context.Background(), item); err != nil {
++			t.Fatalf("Hand(%q) = %v; want nil", line, err)
++		}
++	}
++	handOn := "Run p stopped with a question; stop report r.md. Question: no option is open. Answer briefly, then continue your task." +
++		"; class: budget-escalation; settle: orch; halts_at_row: 1; halt: Code-Review@3; autonomy: full"
++
++	// The arbiter's hand-on, and the same halt's second notice, hold the run once and post one held line.
++	hand(handOn)
++	hand(handOn)
++	if len(holds) != 1 || holds[0].slug != runSlug || !strings.Contains(holds[0].note, "F1") {
++		t.Fatalf("holds = %+v; want one of %s whose note names F1", holds, runSlug)
++	}
++	if want := "[operator] held p: " + holds[0].note; !slices.Equal(slackLines, []string{want}) {
++		t.Errorf("Slack lines = %q; want [%q]", slackLines, want)
++	}
++
++	// A halt stamped settle: operator is held, and no further line goes to Slack.
++	hand("p halted at Code-Review: hard cap; class: review-escalation; settle: operator; halts_at_row: 3; halt: Code-Review@5")
++	if len(holds) != 2 || len(slackLines) != 1 || !strings.Contains(holds[1].note, "F1") {
++		t.Fatalf("after the settle: operator halt: holds %+v, Slack lines %q; want a second hold naming F1 and no new line", holds, slackLines)
++	}
++
++	// Every notice of a held halt reaches the orch for information only.
++	reading, err := store.Read(creelengine.StrandSender(orchStrand), "")
++	if err != nil {
++		t.Fatalf("Read(orch) = %v; want nil", err)
++	}
++	for _, message := range reading.Messages {
++		path := message.Body[strings.LastIndex(message.Body, ": ")+2:]
++		raw, err := os.ReadFile(path)
++		if err != nil {
++			t.Fatalf("os.ReadFile(%q) = %v; want nil", path, err)
++		}
++		if header, _, _ := strings.Cut(string(raw), "\n"); header != "kind: run-notice; verdict: info" {
++			t.Errorf("forward file's first line = %q; want the information verdict", header)
++		}
++	}
++
++	tick := func() {
++		t.Helper()
++		if err := module.Tick(context.Background(), time.Date(2026, 12, 6, 10, 0, 0, 0, time.UTC)); err != nil {
++			t.Fatalf("Tick() = %v; want nil", err)
++		}
++	}
++	// A hold that fails is retried by the next tick, and its held line goes out once.
++	holdErr = errors.New("the pause record is locked")
++	hand(strings.Replace(handOn, "Code-Review@3", "Code-Review@7", 1))
++	if len(holds) != 2 {
++		t.Fatalf("holds after a failed hold = %+v; want no new one", holds)
++	}
++	tick()
++	tick()
++	if len(holds) != 3 || len(slackLines) != 2 {
++		t.Errorf("after the retry: holds %+v, Slack lines %q; want one more hold and one more line", holds, slackLines)
++	}
++
++	// A hold another machine's ownership refuses is not retried.
++	holdErr = fmt.Errorf("%w: pause refused", autonomyengine.ErrRunOwnedElsewhere)
++	hand(strings.Replace(handOn, "Code-Review@3", "Code-Review@8", 1))
++	tick()
++	if len(holds) != 3 {
++		t.Errorf("holds after an ownership refusal = %+v; want no retry", holds)
++	}
++
++	// At halts the row gives lym no hold.
++	level = stopclass.LevelHalts
++	hand("p halted at Code-Review: hard cap; class: review-escalation; settle: operator; halts_at_row: 3; halt: Code-Review@9")
++	if len(holds) != 3 {
++		t.Errorf("holds at halts = %+v; want no new hold", holds)
++	}
++}
+diff --git a/internal/autonomyengine/item.go b/internal/autonomyengine/item.go
+index 47c2665a4..d23041bee 100644
+--- a/internal/autonomyengine/item.go
++++ b/internal/autonomyengine/item.go
+@@ -94,12 +94,16 @@ type instruction struct {
+ 
+ // instructionOf picks the stencils for an item of kind whose row answered verdict.
+ // A kind no row covers, and any verdict that gives the orch no step, pick the information frame.
++// An item whose row answers lym reaches the orch only as what lym's own taker handed on, such as a triage agent's line,
++// so it picks the orch frame.
+ func instructionOf(kind Kind, verdict stopclass.Verdict, covered bool) instruction {
+ 	label := infoLabel
+ 	if covered {
+ 		switch verdict {
+ 		case stopclass.VerdictOrch, stopclass.VerdictOperator, stopclass.VerdictHeld:
+ 			label = string(verdict)
++		case stopclass.VerdictLym:
++			label = string(stopclass.VerdictOrch)
+ 		}
+ 	}
+ 	return instruction{
+diff --git a/internal/autonomyengine/mailbox.go b/internal/autonomyengine/mailbox.go
+index 8a7d6e211..57d1cf7aa 100644
+--- a/internal/autonomyengine/mailbox.go
++++ b/internal/autonomyengine/mailbox.go
+@@ -18,6 +18,8 @@ import (
+ 
+ // Tick runs one tick of the module at now.
+ // It reads the mailbox, settles the forwards creel gave up on and marks what the module holds.
++// It then releases the draft tasks the settlement table gives lym.
++// It drops the held halts of runs gone from the dobby, and retries the holds and held lines still owed.
+ // It writes the tick record only once the mailbox read succeeded.
+ // Each step's failure is logged once per episode and the later steps still run.
+ // Tick returns the failures joined.
+@@ -30,6 +32,9 @@ func (m *Module) Tick(ctx context.Context, now time.Time) error {
+ 		readErr,
+ 		m.noteStep("settle the forwards", m.settleForwards(ctx)),
+ 		m.noteStep("mark the held mail", m.markHeld()),
++		m.noteStep("release the draft tasks", m.releaseDrafts(ctx)),
++		m.noteStep("prune the held halts", m.pruneHeld()),
++		m.noteStep("retry the owed holds", m.retryHeld(ctx)),
+ 	}
+ 	if readErr == nil {
+ 		failures = append(failures, m.noteStep("write the tick record", WriteTick(m.deps.Paths, now)))
+diff --git a/internal/autonomyengine/module.go b/internal/autonomyengine/module.go
+index ddccc6fed..8bff2d76b 100644
+--- a/internal/autonomyengine/module.go
++++ b/internal/autonomyengine/module.go
+@@ -7,6 +7,7 @@ import (
+ 	"fmt"
+ 	"sync"
+ 
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/creelengine"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/hubevents"
+@@ -53,6 +54,20 @@ type Deps struct {
+ 	// Record appends a hub event.
+ 	// Nil records none.
+ 	Record func(hubevents.Draft)
++	// Board opens the hub's board, its writes signed as Sender, with the board's label vocabulary.
++	// The module releases draft tasks through it; nil releases none.
++	Board func() (*boardengine.Board, boardengine.Vocabulary, error)
++	// Beam is the slug of the dobby's beam, empty for the prime's dobby; the module releases only the draft tasks under it.
++	Beam string
++	// Hold holds the run slug with a hold whose reason is note, as `lym tender pause --hold` does.
++	// Nil holds no run.
++	// A hold refused because another machine owns the run returns an error wrapping ErrRunOwnedElsewhere.
++	Hold func(slug, note string) error
++	// Slack posts one line to the hub's Slack program; nil posts none.
++	Slack func(ctx context.Context, line string) error
++	// HeldRound reads the review round the run slug awaits at.
++	// It reports whether no accept or continue passes the round, with the hold note naming why.
++	HeldRound func(slug string) (note string, held bool, err error)
+ }
+ 
+ // Module is the autonomy module of one dobby.
+@@ -63,11 +78,13 @@ type Module struct {
+ 	mu sync.Mutex
+ 	// failing holds the steps whose last run failed, so a step logs its failure once per episode.
+ 	failing map[string]bool
++	// refusedReleases maps the slug of each release the board last refused to the refusal, so a refusal is recorded once.
++	refusedReleases map[string]string
+ }
+ 
+ // New builds the module over deps and reads nothing.
+ func New(deps Deps) *Module {
+-	return &Module{deps: deps, failing: map[string]bool{}}
++	return &Module{deps: deps, failing: map[string]bool{}, refusedReleases: map[string]string{}}
+ }
+ 
+ // Hand takes one line the dobby would mail the orch.
+@@ -109,15 +126,18 @@ func (m *Module) Hand(ctx context.Context, item Item) error {
+ // dispatch mails orch one line naming the forward file of item and records a hub event for it.
+ // The row of the item's kind at the item's level picks the instruction; a kind no row covers gets the information one.
+ // A question goes out as a question and enters the relay record; any other item carries its topic.
++// A post or notice whose run the module holds for a held round gets the information instruction.
++// A question keeps its row's instruction, since its asker still waits for the answer.
+ // Every forward carries the item's run, or its slug when the item's tags name none, so a run's teardown can drop it.
+-func (m *Module) dispatch(_ context.Context, item Item, orch string) error {
++func (m *Module) dispatch(ctx context.Context, item Item, orch string) error {
++	held := m.holdHeldRound(ctx, item) && item.Kind != KindQuestion
+ 	verdict := stopclass.VerdictNone
+ 	row, covered := rowOf(item.Kind)
+ 	if covered {
+ 		level, read := m.deps.Level(item.Slug)
+ 		verdict = stopclass.Decide(row, level, read)
+ 	}
+-	in := instructionOf(item.Kind, verdict, covered)
++	in := instructionOf(item.Kind, verdict, covered && !held)
+ 	path, err := writeForward(m.deps.StencilsDir, m.deps.Paths, item, in)
+ 	if err != nil {
+ 		return fmt.Errorf("write the forward file of the %s item of %q: %w", item.Kind, item.Slug, err)
+diff --git a/internal/autonomyengine/relay.go b/internal/autonomyengine/relay.go
+index 6e58f32ed..1cc9a8b69 100644
+--- a/internal/autonomyengine/relay.go
++++ b/internal/autonomyengine/relay.go
+@@ -47,6 +47,8 @@ type relayRecord struct {
+ 	Forwards map[int64]relayEntry `json:"forwards,omitempty"`
+ 	// Sent lists the ids of mailbox messages the module sent on whose read is not yet acknowledged.
+ 	Sent []int64 `json:"sent,omitempty"`
++	// Held maps each run's slug and halt key the module took up to what it holds of it, so one halt is taken up once.
++	Held map[string]heldHalt `json:"held,omitempty"`
+ }
+ 
+ // originalState is where a forwarded question's original stands in creel.
+diff --git a/internal/autonomyengine/release.go b/internal/autonomyengine/release.go
+new file mode 100644
+index 000000000..00c1ae166
+--- /dev/null
++++ b/internal/autonomyengine/release.go
+@@ -0,0 +1,270 @@
++// release.go holds the module's release of the draft tasks under its worktree:
++// the plan of which drafts go and the depends_on each takes, and the board writes that carry it out.
++
++package autonomyengine
++
++import (
++	"context"
++	"fmt"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/stopclass"
++)
++
++// releaseWhy is the why every write of a release carries, after the entry it names.
++const releaseWhy = "the release-draft row gives lym the release of a draft task; " +
++	"its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it"
++
++// releaseUnit is one release the plan makes: a draft task on its own, or a project with every draft member task.
++type releaseUnit struct {
++	// Slug is the entry the release write names: the task, or the project.
++	Slug string
++	// Project reports that Slug is a project, whose release releases Tasks with it.
++	Project bool
++	// Tasks are the draft tasks the write releases, in store order.
++	Tasks []string
++	// Deps maps a task of Tasks to what its depends_on gains before the release; a task that gains nothing is absent.
++	Deps map[string][]string
++}
++
++// planReleases returns the releases of the draft tasks of tasks under beam, in store order.
++// The empty beam is the prime.
++// A draft task qualifies when it stands under no park and releases answers true for it.
++// A task in no project, in a done project, in a beam project or in a project the reading lacks is released on its own.
++// A task in any other project is released only through its project:
++// once the project carries no status, stands under no park, and every draft member task qualifies.
++// Each released task's depends_on gains every task that shares a module label with it and runs or stands released.
++// It also gains each such task this plan releases ahead of it.
++// A task that waits on it already is left out, since the board refuses a cycle.
++// It waits directly or through other entries, a project waiting on its member tasks and projects.
++func planReleases(tasks []boardengine.Task, vocabulary boardengine.Vocabulary, beam string, releases func(slug string) bool) []releaseUnit {
++	bySlug := make(map[string]boardengine.Task, len(tasks))
++	for _, task := range tasks {
++		bySlug[task.Slug] = task
++	}
++	parks := boardengine.NewParks(tasks)
++	unparked := func(slug string) bool {
++		_, parkedBy := parks.Of(slug)
++		return parkedBy == ""
++	}
++	qualifies := func(task boardengine.Task) bool {
++		return boardengine.ParentBeam(tasks, task.Slug) == beam && unparked(task.Slug) && releases(task.Slug)
++	}
++
++	var units []releaseUnit
++	planned := map[string]bool{}
++	for _, task := range tasks {
++		if !isDraftTask(task) {
++			continue
++		}
++		project, found := bySlug[task.Project]
++		onItsOwn := task.Project == "" || !found || project.Kind != boardengine.KindProject ||
++			boardengine.IsDoneStatus(project.Status) || project.Beam
++		if onItsOwn {
++			if qualifies(task) {
++				units = append(units, releaseUnit{Slug: task.Slug, Tasks: []string{task.Slug}})
++			}
++			continue
++		}
++		if planned[project.Slug] {
++			continue
++		}
++		planned[project.Slug] = true
++		if !boardengine.IsEmptyStatus(project.Status) || !unparked(project.Slug) {
++			continue
++		}
++		var members []string
++		allQualify := true
++		for _, member := range tasks {
++			if member.Project == project.Slug && isDraftTask(member) {
++				members = append(members, member.Slug)
++				allQualify = allQualify && qualifies(member)
++			}
++		}
++		if allQualify {
++			units = append(units, releaseUnit{Slug: project.Slug, Project: true, Tasks: members})
++		}
++	}
++
++	waitsOn := map[string][]string{}
++	for _, task := range tasks {
++		if task.Kind != boardengine.KindProject {
++			waitsOn[task.Slug] = append(waitsOn[task.Slug], task.DependsOn...)
++		}
++		member := task.Kind == boardengine.KindTask || task.Kind == boardengine.KindProject
++		if project, found := bySlug[task.Project]; member && found && project.Kind == boardengine.KindProject {
++			waitsOn[project.Slug] = append(waitsOn[project.Slug], task.Slug)
++		}
++	}
++	releasedAhead := map[string]bool{}
++	for i := range units {
++		for _, slug := range units[i].Tasks {
++			task := bySlug[slug]
++			var added []string
++			for _, other := range tasks {
++				if other.Slug == slug || other.Kind != boardengine.KindTask || !(releasedAhead[other.Slug] || isStartable(other)) || slices.Contains(task.DependsOn, other.Slug) ||
++					len(boardengine.SharedModuleLabels(task, other, vocabulary)) == 0 || reaches(waitsOn, other.Slug, slug) {
++					continue
++				}
++				added = append(added, other.Slug)
++				waitsOn[slug] = append(waitsOn[slug], other.Slug)
++			}
++			if len(added) > 0 {
++				if units[i].Deps == nil {
++					units[i].Deps = map[string][]string{}
++				}
++				units[i].Deps[slug] = added
++			}
++			releasedAhead[slug] = true
++		}
++	}
++	return units
++}
++
++// isStartable reports whether task runs or stands released.
++func isStartable(task boardengine.Task) bool {
++	return boardengine.IsRunStatus(task.Status) || boardengine.IsEmptyStatus(task.Status)
++}
++
++// isDraftTask reports whether task is a task in draft.
++func isDraftTask(task boardengine.Task) bool {
++	return task.Kind == boardengine.KindTask && task.Status != nil && *task.Status == boardengine.StatusDraft
++}
++
++// reaches reports whether from waits on to, directly or through other entries, over the edges in waitsOn.
++func reaches(waitsOn map[string][]string, from, to string) bool {
++	seen := map[string]bool{}
++	pending := []string{from}
++	for len(pending) > 0 {
++		current := pending[len(pending)-1]
++		pending = pending[:len(pending)-1]
++		if current == to {
++			return true
++		}
++		if seen[current] {
++			continue
++		}
++		seen[current] = true
++		pending = append(pending, waitsOn[current]...)
++	}
++	return false
++}
++
++// releaseDrafts releases the draft tasks under the module's worktree that the release-draft row gives lym at their level.
++// A board that does not open or read fails the step, and the next tick tries again.
++// Each release is carried out by release.
++func (m *Module) releaseDrafts(ctx context.Context) error {
++	if m.deps.Board == nil {
++		return nil
++	}
++	board, vocabulary, err := m.deps.Board()
++	if err != nil {
++		return fmt.Errorf("open the board: %w", err)
++	}
++	tasks, err := board.ListTasksFull()
++	if err != nil {
++		return fmt.Errorf("read the board: %w", err)
++	}
++	releases := func(slug string) bool {
++		level, read := m.deps.Level(slug)
++		return stopclass.Decide(stopclass.ActionReleaseDraft, level, read) == stopclass.VerdictLym
++	}
++	for _, unit := range planReleases(tasks, vocabulary, m.deps.Beam, releases) {
++		m.release(ctx, board, unit)
++	}
++	return nil
++}
++
++// release carries out unit.
++// It reads the board again, adds to each task's depends_on what the plan gave it, and releases the unit.
++// A slug that by then neither runs nor stands released, such as one whose own release was dropped, is left out;
++// a member of unit itself stays.
++// A task no longer in draft or now parked, or a write the board refuses, drops the release for this tick;
++// a refusal is recorded once until the release passes or refuses otherwise.
++// Each release records a hub event and mails the orch one `released <slug>:` line for information.
++func (m *Module) release(ctx context.Context, board *boardengine.Board, unit releaseUnit) {
++	tasks, err := board.ListTasksFull()
++	if err != nil {
++		logger.Info("autonomyengine: the board does not read again, so the release waits", "slug", unit.Slug, "error", err)
++		return
++	}
++	bySlug := make(map[string]boardengine.Task, len(tasks))
++	for _, task := range tasks {
++		bySlug[task.Slug] = task
++	}
++	parks := boardengine.NewParks(tasks)
++	for _, slug := range unit.Tasks {
++		if _, parkedBy := parks.Of(slug); parkedBy != "" || !isDraftTask(bySlug[slug]) {
++			logger.Info("autonomyengine: a draft task is parked or no longer in draft, so its release waits", "slug", slug)
++			return
++		}
++	}
++
++	depsWriter := board.WithWhy(fmt.Sprintf("depends_on for the release of %s: %s", unit.Slug, releaseWhy))
++	added := map[string][]string{}
++	for _, slug := range unit.Tasks {
++		deps := slices.Clone(bySlug[slug].DependsOn)
++		for _, dep := range unit.Deps[slug] {
++			if !(isStartable(bySlug[dep]) || slices.Contains(unit.Tasks, dep)) || slices.Contains(deps, dep) {
++				continue
++			}
++			deps = append(deps, dep)
++			added[slug] = append(added[slug], dep)
++		}
++		if len(added[slug]) == 0 {
++			continue
++		}
++		if _, err := depsWriter.SetDeps(slug, deps); err != nil {
++			m.dropRelease(unit, err)
++			return
++		}
++	}
++	if _, err := board.WithWhy(fmt.Sprintf("released %s: %s", unit.Slug, releaseWhy)).SetStatusReleasingProject(unit.Slug, nil); err != nil {
++		m.dropRelease(unit, err)
++		return
++	}
++	delete(m.refusedReleases, unit.Slug)
++
++	line := releasedLine(unit, added)
++	m.record(unit.Slug, line, releaseWhy)
++	orch, recorded := m.deps.Orch()
++	if !recorded {
++		logger.Info("autonomyengine: no orch strand is recorded, so the release line goes nowhere", "slug", unit.Slug)
++		return
++	}
++	if err := m.dispatch(ctx, Item{Kind: KindNotice, Slug: unit.Slug, Line: line, Sender: m.deps.Sender}, orch); err != nil {
++		logger.Warn("autonomyengine: the release line did not reach the orch", "slug", unit.Slug, "error", err)
++	}
++}
++
++// dropRelease records once that the board refused unit's release with err, and leaves it for a later tick.
++func (m *Module) dropRelease(unit releaseUnit, err error) {
++	if m.refusedReleases[unit.Slug] == err.Error() {
++		return
++	}
++	m.refusedReleases[unit.Slug] = err.Error()
++	logger.Info("autonomyengine: the board refused a release, so it is dropped this tick", "slug", unit.Slug, "error", err)
++	m.record(unit.Slug, fmt.Sprintf("dropped the release of %s", unit.Slug), fmt.Sprintf("the board refused it: %v", err))
++}
++
++// releasedLine is the status line of unit's release: the task or project released,
++// and the slugs the release added to each task's depends_on, as added holds them.
++func releasedLine(unit releaseUnit, added map[string][]string) string {
++	var waits []string
++	for _, slug := range unit.Tasks {
++		if deps, changed := added[slug]; changed {
++			waits = append(waits, fmt.Sprintf("%s waits on %s", slug, strings.Join(deps, ", ")))
++		}
++	}
++	what := "a draft task"
++	if unit.Project {
++		what = "the project with its draft member tasks " + strings.Join(unit.Tasks, ", ")
++	}
++	if len(waits) == 0 {
++		return fmt.Sprintf("released %s: %s", unit.Slug, what)
++	}
++	return fmt.Sprintf("released %s: %s; %s", unit.Slug, what, strings.Join(waits, "; "))
++}
+diff --git a/internal/autonomyengine/release_test.go b/internal/autonomyengine/release_test.go
+new file mode 100644
+index 000000000..80c936a61
+--- /dev/null
++++ b/internal/autonomyengine/release_test.go
+@@ -0,0 +1,183 @@
++// release_test.go pins the module's release of draft tasks over a real board and a real creel store.
++
++package autonomyengine_test
++
++import (
++	"context"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/autonomyengine"
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/creelengine"
++	"github.com/Knatte18/loomyard/internal/hubevents"
++	"github.com/Knatte18/loomyard/internal/stopclass"
++	"github.com/Knatte18/loomyard/internal/testkit/boardkit"
++	"github.com/Knatte18/loomyard/internal/testkit/creelfake"
++	"github.com/Knatte18/loomyard/internal/testkit/stencilkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// openModuleStore opens a creel store under root whose delivery knows the orch strand, with a fake clock.
++func openModuleStore(t *testing.T, root string) *creelengine.Store {
++	t.Helper()
++	geom := creelengine.Geometry{
++		HubPath: filepath.Join(root, "hub"), Shortname: "ly", StateDir: filepath.Join(root, "state"),
++		JournalDir: filepath.Join(root, "state", "journal"),
++	}
++	del := creelfake.NewDelivery()
++	del.SetStrands(creelfake.HookStrand(orchStrand))
++	store, err := creelengine.OpenStore(geom, del, creelfake.NewClock(time.Date(2026, 12, 6, 10, 0, 0, 0, time.UTC)))
++	if err != nil {
++		t.Fatalf("OpenStore() = %v; want nil", err)
++	}
++	t.Cleanup(func() { _ = store.Close() })
++	return store
++}
++
++// statusOf returns the status the board holds for slug, "" for an empty one.
++func statusOf(t *testing.T, board *boardengine.Board, slug string) (string, []string) {
++	t.Helper()
++	task, found, err := board.GetTask(slug)
++	if err != nil || !found {
++		t.Fatalf("GetTask(%s) = found %t, %v; want the entry", slug, found, err)
++	}
++	if task.Status == nil {
++		return "", task.DependsOn
++	}
++	return *task.Status, task.DependsOn
++}
++
++func TestModule_ReleasesTheDraftTasksAtFull(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	root := t.TempDir()
++	boardDir := filepath.Join(root, "board")
++	boardkit.WriteBoard(t, boardDir,
++		`{"id":1,"slug":"running","title":"Running","kind":"task","labels":["feature","dobby"],"depends_on":[],"status":"running · Darn-Write"}`,
++		`{"id":2,"slug":"typed","title":"Typed","kind":"task","labels":["feature","creel"],"depends_on":[],"status":"running · Darn-Write"}`,
++		`{"id":3,"slug":"draft","title":"Draft","kind":"task","labels":["feature","dobby"],"depends_on":[],"status":"draft"}`,
++		`{"id":4,"slug":"parked","title":"Parked","kind":"task","labels":["bug"],"depends_on":[],"status":"draft","parked":"the operator wants it later"}`,
++		`{"id":5,"slug":"proj","title":"Project","kind":"project","labels":["feature"],"depends_on":[]}`,
++		`{"id":6,"slug":"first","title":"First","kind":"task","labels":["bug"],"depends_on":[],"status":"draft","project":"proj"}`,
++		`{"id":7,"slug":"second","title":"Second","kind":"task","labels":["bug"],"depends_on":[],"status":"draft","project":"proj"}`,
++		// waiter runs and waits on member's project, and blocker runs and waits on blocked itself.
++		`{"id":8,"slug":"waiter","title":"Waiter","kind":"task","labels":["feature","loom"],"depends_on":["grp"],"status":"running · Darn-Write"}`,
++		`{"id":9,"slug":"grp","title":"Group","kind":"project","labels":["feature"],"depends_on":[]}`,
++		`{"id":10,"slug":"member","title":"Member","kind":"task","labels":["feature","loom"],"depends_on":[],"status":"draft","project":"grp"}`,
++		`{"id":11,"slug":"blocker","title":"Blocker","kind":"task","labels":["feature","tender"],"depends_on":["blocked"],"status":"running · Darn-Write"}`,
++		`{"id":12,"slug":"blocked","title":"Blocked","kind":"task","labels":["feature","tender"],"depends_on":[],"status":"draft"}`,
++		// The board refuses dangling's release, and after shares its module label.
++		`{"id":13,"slug":"dangling","title":"Dangling","kind":"task","labels":["feature","reed"],"depends_on":["nowhere"],"status":"draft"}`,
++		`{"id":14,"slug":"after","title":"After","kind":"task","labels":["feature","reed"],"depends_on":[],"status":"draft"}`,
++		// raced starts a run between the plan's reading and its release.
++		// follower shares raced's module label, and gains an edge of its own in the same interval.
++		`{"id":15,"slug":"raced","title":"Raced","kind":"task","labels":["bug","orch"],"depends_on":[],"status":"draft"}`,
++		`{"id":16,"slug":"follower","title":"Follower","kind":"task","labels":["feature","orch"],"depends_on":[],"status":"draft"}`,
++	)
++	board := boardengine.New(boardengine.Config{
++		Path: boardDir, Readme: "Home.md", DesignPrefix: "proposal-", SkipGit: true, StrandName: moduleSender,
++		Types:  []boardengine.Label{{Name: "feature"}, {Name: "bug"}},
++		Labels: []boardengine.Label{{Name: "dobby"}, {Name: "creel"}, {Name: "loom"}, {Name: "tender"}, {Name: "reed"}, {Name: "orch"}},
++	})
++	vocabulary := boardengine.Vocabulary{Types: []string{"feature", "bug"}, Labels: []string{"dobby", "creel", "loom", "tender", "reed", "orch"}}
++
++	store := openModuleStore(t, root)
++	stencilsDir := filepath.Join(root, "stencils")
++	stencilkit.SeedInto(t, stencilsDir)
++	// second's own level reads halts, so the project waits until it reads full.
++	levels := map[string]stopclass.Level{"second": stopclass.LevelHalts}
++	var events []hubevents.Draft
++	module := autonomyengine.New(autonomyengine.Deps{
++		Creel:  storeCreel{store: store, sender: creelengine.ProgramSender(moduleSender), refuseReplies: new(bool)},
++		Sender: moduleSender,
++		Orch:   func() (string, bool) { return orchStrand, true },
++		Level: func(slug string) (stopclass.Level, bool) {
++			if status, _ := statusOf(t, board, "raced"); slug == "raced" && status == boardengine.StatusDraft {
++				running := "running · Darn-Write"
++				if err := board.SetStatus("raced", &running); err != nil {
++					t.Errorf("SetStatus(raced) = %v; want nil", err)
++				}
++				if _, err := board.SetDeps("follower", []string{"typed"}); err != nil {
++					t.Errorf("SetDeps(follower) = %v; want nil", err)
++				}
++			}
++			if level, set := levels[slug]; set {
++				return level, true
++			}
++			return stopclass.LevelFull, true
++		},
++		StencilsDir: stencilsDir,
++		Paths:       autonomyengine.PathsAt(filepath.Join(root, "worktree")),
++		Record:      func(draft hubevents.Draft) { events = append(events, draft) },
++		Board:       func() (*boardengine.Board, boardengine.Vocabulary, error) { return board, vocabulary, nil },
++	})
++	tick := func() {
++		t.Helper()
++		if err := module.Tick(context.Background(), time.Date(2026, 12, 6, 10, 0, 0, 0, time.UTC)); err != nil {
++			t.Fatalf("Tick() = %v; want nil", err)
++		}
++	}
++
++	tick()
++
++	if status, deps := statusOf(t, board, "draft"); status != "" || !slices.Equal(deps, []string{"running"}) {
++		t.Errorf("draft = status %q, depends_on %v; want released waiting on running alone, since typed shares only a type label", status, deps)
++	}
++	if status, _ := statusOf(t, board, "parked"); status != boardengine.StatusDraft {
++		t.Errorf("parked = status %q; want it still draft", status)
++	}
++	for _, slug := range []string{"first", "second"} {
++		if status, _ := statusOf(t, board, slug); status != boardengine.StatusDraft {
++			t.Errorf("%s = status %q while second does not qualify; want the whole project still draft", slug, status)
++		}
++	}
++
++	// A running task that waits on the draft, directly or through its project, is left out.
++	for _, slug := range []string{"member", "blocked", "after"} {
++		if status, deps := statusOf(t, board, slug); status != "" || len(deps) != 0 {
++			t.Errorf("%s = status %q, depends_on %v; want released waiting on nothing", slug, status, deps)
++		}
++	}
++	if status, _ := statusOf(t, board, "raced"); status != "running · Darn-Write" {
++		t.Errorf("raced = status %q; want its run status kept", status)
++	}
++
++	if status, deps := statusOf(t, board, "follower"); status != "" || !slices.Equal(deps, []string{"typed", "raced"}) {
++		t.Errorf("follower = status %q, depends_on %v; want released keeping typed and waiting on the started raced", status, deps)
++	}
++
++	levels["second"] = stopclass.LevelFull
++	tick()
++
++	dropped := slices.DeleteFunc(slices.Clone(events), func(event hubevents.Draft) bool { return event.What != "dropped the release of dangling" })
++	if status, _ := statusOf(t, board, "dangling"); status != boardengine.StatusDraft || len(dropped) != 1 {
++		t.Errorf("dangling = status %q, drop events %+v; want it still draft and one event over two ticks", status, dropped)
++	}
++
++	for _, slug := range []string{"first", "second"} {
++		if status, _ := statusOf(t, board, slug); status != "" {
++			t.Errorf("%s = status %q once every member qualifies; want it released with its project", slug, status)
++		}
++	}
++	reading, err := store.Read(creelengine.StrandSender(orchStrand), "")
++	if err != nil {
++		t.Fatalf("Read(orch) = %v; want nil", err)
++	}
++	var released []string
++	for _, message := range reading.Messages {
++		if strings.HasPrefix(message.Body, "[autonomy] notice ") {
++			released = append(released, message.Run)
++		}
++	}
++	if want := []string{"draft", "grp", "blocked", "after", "follower", "proj"}; !slices.Equal(released, want) {
++		t.Errorf("release lines to the orch name %v; want %v", released, want)
++	}
++	if !slices.ContainsFunc(events, func(event hubevents.Draft) bool { return strings.HasPrefix(event.What, "released draft:") }) {
++		t.Errorf("hub events %+v; want one recording the release of draft", events)
++	}
++}
+diff --git a/internal/beamcli/dobbyautonomy.go b/internal/beamcli/dobbyautonomy.go
+index f28c03acb..adbfedfea 100644
+--- a/internal/beamcli/dobbyautonomy.go
++++ b/internal/beamcli/dobbyautonomy.go
+@@ -10,10 +10,13 @@ import (
+ 	"fmt"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/arbiterstop"
+ 	"github.com/Knatte18/loomyard/internal/autonomyengine"
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/creelcli"
+ 	"github.com/Knatte18/loomyard/internal/creelengine"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+@@ -21,7 +24,12 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/orchcli"
+ 	"github.com/Knatte18/loomyard/internal/orchroute"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/stopclass"
++	"github.com/Knatte18/loomyard/internal/tendercli"
++	"github.com/Knatte18/loomyard/internal/tenderengine"
+ )
+ 
+ // dobbyAutonomy builds the autonomy module of the dobby of geom, whose worktree is worktree, over the hub of prime.
+@@ -68,9 +76,58 @@ func dobbyAutonomy(prime, worktree *lymcwd.Location, geom dobbyengine.Geometry,
+ 			}
+ 			recordFailures.Recover(sender, "beamcli: the autonomy module's events record again", "sender", sender)
+ 		},
++		Board: moduleBoard(prime, worktree, geom.BoardDir, sender),
++		Beam:  geom.Slug,
++		Hold: func(slug, note string) error {
++			err := tendercli.HoldRun(prime, slug, note)
++			if errors.Is(err, tenderengine.ErrRunOwnedElsewhere) {
++				return fmt.Errorf("%w: %w", autonomyengine.ErrRunOwnedElsewhere, err)
++			}
++			return err
++		},
++		Slack:     slackProgramPost(prime, worktree, geom.Slug),
++		HeldRound: heldRoundReading(prime, autonomy),
+ 	}), nil
+ }
+ 
++// heldRoundReading returns a read of the review round the run slug's pair awaits at, as arbiterstop.RoundHeld judges it.
++// A run not awaiting, or awaiting at no escalated round, reads as not held.
++// An escalation record that does not read is an error, so a failed read holds no run.
++func heldRoundReading(prime *lymcwd.Location, autonomy *runAutonomyStamps) func(slug string) (string, bool, error) {
++	return func(slug string) (string, bool, error) {
++		pair, err := pairLocation(prime, slug)
++		if err != nil {
++			return "", false, err
++		}
++		status, found, err := state.ReadJSON[shedengine.Status](shedrun.StatusFile(pair, shedrun.SelfRunID), shedrun.StatusLock(pair, shedrun.SelfRunID))
++		if err != nil || !found || status.State != shedengine.StateAwaiting {
++			return "", false, err
++		}
++		facts, found, err := arbiterstop.NewReaders(pair).EscalationFacts(status.CurrentProducer)
++		if err != nil || !found {
++			return "", false, err
++		}
++		note, held := arbiterstop.RoundHeld(autonomy.level(slug), facts)
++		return note, held, nil
++	}
++}
++
++// moduleBoard returns an opener of the hub's board at boardDir for the autonomy module signed as sender.
++// The board config is read from worktree's layers at each open, so a changed label vocabulary reaches the next tick.
++func moduleBoard(prime, worktree *lymcwd.Location, boardDir, sender string) func() (*boardengine.Board, boardengine.Vocabulary, error) {
++	return func() (*boardengine.Board, boardengine.Vocabulary, error) {
++		cfg, err := boardengine.LoadConfig(fabricengine.ConfigDirs(worktree), "board")
++		if err != nil {
++			return nil, boardengine.Vocabulary{}, err
++		}
++		cfg.Path = boardDir
++		cfg.ParentOf = func(slug string) (string, error) { return hubgeom.ParentOf(prime, slug) }
++		cfg = boardengine.ApplySkipEnv(cfg)
++		cfg.StrandName = sender
++		return boardengine.New(cfg), cfg.Vocabulary(), nil
++	}
++}
++
+ // lastListedRunSlugs returns a lister of the slugs of the runs runs lists.
+ // A listing that fails answers the last listing that succeeded, since an empty one would read every run as gone.
+ // Until a listing has succeeded it answers the slugs unknown.
+diff --git a/internal/beamcli/dobbyintake_integration_test.go b/internal/beamcli/dobbyintake_integration_test.go
+index bf004b2c9..38ff84d41 100644
+--- a/internal/beamcli/dobbyintake_integration_test.go
++++ b/internal/beamcli/dobbyintake_integration_test.go
+@@ -30,7 +30,7 @@ import (
+ // TestHubIntakeDeps_ReadsTheBoard drives the intake and triage seams of a prime set to full, over a hub with one beam.
+ // The board it reads holds every kind of entry.
+ // triageNotes lists every open note, whatever its labels.
+-// Each comes with the beam it belongs to, its labels, and its chain's level and triage settings.
++// Each comes with its title, the beam it belongs to, its labels, and its chain's level and triage settings.
+ // A setting is inherited from the prime, set on the note, or unread for a value a key does not take.
+ // An imported outsider issue's note carries its outsider mark.
+ // EntriesCreated names every entry.
+@@ -117,12 +117,12 @@ func TestHubIntakeDeps_ReadsTheBoard(t *testing.T) {
+ 	slices.SortFunc(notes, func(a, b dobbyengine.NoteView) int { return strings.Compare(a.Slug, b.Slug) })
+ 	template := dobbyengine.TriageSetting{Cadence: "batch", Types: []string{"bug"}, BatchMin: 60, BatchCount: 10}
+ 	want := []dobbyengine.NoteView{
+-		{Slug: "bad-level", Labels: []string{"bug"}, Level: dobbyengine.AutonomyOff, ChainUnread: true},
+-		{Slug: "beam-note", ParentBeam: beam, Labels: []string{"bug"}, Level: dobbyengine.AutonomyFull, Triage: template},
+-		{Slug: "idea-note", Labels: []string{"enhancement"}, Level: dobbyengine.AutonomyFull, Triage: template},
+-		{Slug: "inherits-full", Labels: []string{"bug"}, Level: dobbyengine.AutonomyFull, Triage: template},
+-		{Slug: "on-bug", Labels: []string{"bug"}, Level: dobbyengine.AutonomyHalts, Triage: template},
+-		{Slug: "outsider-bug", Labels: []string{"bug"}, Level: dobbyengine.AutonomyFull, OutsiderText: true, Triage: template},
++		{Slug: "bad-level", Title: "Bad level", Labels: []string{"bug"}, Level: dobbyengine.AutonomyOff, ChainUnread: true},
++		{Slug: "beam-note", Title: "Beam note", ParentBeam: beam, Labels: []string{"bug"}, Level: dobbyengine.AutonomyFull, Triage: template},
++		{Slug: "idea-note", Title: "Idea note", Labels: []string{"enhancement"}, Level: dobbyengine.AutonomyFull, Triage: template},
++		{Slug: "inherits-full", Title: "Inherits full", Labels: []string{"bug"}, Level: dobbyengine.AutonomyFull, Triage: template},
++		{Slug: "on-bug", Title: "On bug", Labels: []string{"bug"}, Level: dobbyengine.AutonomyHalts, Triage: template},
++		{Slug: "outsider-bug", Title: "Outsider report", Labels: []string{"bug"}, Level: dobbyengine.AutonomyFull, OutsiderText: true, Triage: template},
+ 	}
+ 	// The creation time is the board's own, checked against EntriesCreated below;
+ 	// the handle is the board's own and goes unchecked.
+diff --git a/internal/beamcli/dobbytriage.go b/internal/beamcli/dobbytriage.go
+index ffdb42455..3e3df6358 100644
+--- a/internal/beamcli/dobbytriage.go
++++ b/internal/beamcli/dobbytriage.go
+@@ -74,6 +74,7 @@ func triageNotes(prime *lymcwd.Location, boardDir string, chainReads *logger.Epi
+ 		notes = append(notes, dobbyengine.NoteView{
+ 			Slug:         task.Slug,
+ 			Handle:       task.Handle,
++			Title:        task.Title,
+ 			Created:      task.Created,
+ 			ParentBeam:   boardengine.ParentBeam(tasks, task.Slug),
+ 			Labels:       slices.Clone(task.Labels),
+diff --git a/internal/boardengine/triageguard.go b/internal/boardengine/triageguard.go
+index db62b4fb3..2665f6099 100644
+--- a/internal/boardengine/triageguard.go
++++ b/internal/boardengine/triageguard.go
+@@ -64,9 +64,12 @@ const triageRecordLockSuffix = ".lock"
+ // triageProfiles are the run profiles a task the triage strand creates may name.
+ var triageProfiles = []string{"light", "solid"}
+ 
++// triageRecipes are the recipes a task the triage strand creates may name.
++var triageRecipes = []string{shedrun.RecipeDarn, shedrun.RecipeMotif}
++
+ // triageWrites is the way forward of a triage strand's refusal that names no narrower one.
+ const triageWrites = "way forward: make only the triage strand's two writes: " +
+-	"a create write that makes one note of the listing a draft darn task with profile light or solid, " +
++	"a create write that makes one note of the listing a draft darn or motif task with profile light or solid, " +
+ 	"with `lym board merge` folding in other notes of the listing or with `lym board upsert`, " +
+ 	"or a skip write that sets \"triage_skip\" on a note of the listing that carries none"
+ 
+@@ -74,7 +77,8 @@ const triageWrites = "way forward: make only the triage strand's two writes: " +
+ // A board with no triage record reader judges nothing and returns "", which is every board but a triage strand's.
+ // On a pass it returns the strand the record names, which may create the task its create write makes.
+ // The strand passes only while the record names it, and then only with two writes.
+-// A create write makes one note of the listing a draft darn task, and may remove other notes of the listing it folds in.
++// A create write makes one note of the listing a draft darn or motif task.
++// It may remove other notes of the listing it folds in.
+ // A skip write sets the triage skip of a note of the listing that carries none.
+ // A project order a merge rewrites to name the created task in place of a removed note passes with the create write.
+ // renamedFrom is the slug a rename moved, empty for a write that renames none.
+@@ -184,7 +188,7 @@ func (b *Board) judgeTriageRemove(record TriageRecord, task Task, createdSlug st
+ }
+ 
+ // judgeTriageCreate refuses the create write that makes the listed note prior the task task and folds in removed.
+-// It passes a draft darn task of an allowed profile that changes only what a create write may,
++// It passes a draft darn or motif task of an allowed profile that changes only what a create write may,
+ // and it keeps out a note that already carries depends_on, since the task would carry it on.
+ // Its body, labels, kind, recipe, profile and status may change.
+ // Its issues may grow by the removed notes' issues, its priority may be cleared,
+@@ -199,9 +203,9 @@ func (b *Board) judgeTriageCreate(prior, task Task, removed []Task) error {
+ 	if len(prior.DependsOn) > 0 {
+ 		return b.triageWaitsRefusal(task.Slug, "carries depends_on")
+ 	}
+-	if task.Recipe != shedrun.RecipeDarn || !slices.Contains(triageProfiles, task.Profile) {
++	if !slices.Contains(triageRecipes, task.Recipe) || !slices.Contains(triageProfiles, task.Profile) {
+ 		return fmt.Errorf("the triage strand %s's task %q must take recipe %s and profile %s, not recipe %q and profile %q; %s",
+-			b.strandName, task.Slug, shedrun.RecipeDarn, strings.Join(triageProfiles, " or "), task.Recipe, task.Profile, triageWrites)
++			b.strandName, task.Slug, strings.Join(triageRecipes, " or "), strings.Join(triageProfiles, " or "), task.Recipe, task.Profile, triageWrites)
+ 	}
+ 	if !isDraft(task) {
+ 		return fmt.Errorf("the triage strand %s's task %q must read %s, not %q; way forward: leave the status unset, so the board drafts the task",
+diff --git a/internal/boardengine/triageguard_test.go b/internal/boardengine/triageguard_test.go
+index 09fe39865..3fbb51c76 100644
+--- a/internal/boardengine/triageguard_test.go
++++ b/internal/boardengine/triageguard_test.go
+@@ -126,6 +126,12 @@ func TestTriageStrandGuard(t *testing.T) {
+ 					t.Errorf("proj order = %v; want [urgent]", got)
+ 				}
+ 			}},
++		{name: "MotifTaskOfAListedNote", act: upsert(darn("kept", map[string]any{"recipe": "motif"})),
++			want: func(t *testing.T, entries map[string]boardengine.Task) {
++				if task := entries["kept"]; task.Kind != boardengine.KindTask || task.Recipe != "motif" || task.Status == nil || *task.Status != boardengine.StatusDraft {
++					t.Errorf("kept = kind %q, recipe %q, status %v; want a draft task of recipe motif", task.Kind, task.Recipe, task.Status)
++				}
++			}},
+ 		{name: "UpsertWithANullStatusInALiveProject", act: upsert(darn("member", map[string]any{"status": nil})),
+ 			want: func(t *testing.T, entries map[string]boardengine.Task) { wantDraftTask(t, entries, "member", "proj") }},
+ 		{name: "SkipOfAListedNote", act: upsert(map[string]any{"slug": "kept", "triage_skip": "waits on the operator"}),
+@@ -147,7 +153,7 @@ func TestTriageStrandGuard(t *testing.T) {
+ 			return err
+ 		}, wayForward: "lym board merge"},
+ 		{name: "ClearedProject", act: upsert(darn("member", map[string]any{"project": ""})), wayForward: "the project of"},
+-		{name: "RecipeMotif", act: upsert(darn("kept", map[string]any{"recipe": "motif"})), wayForward: `recipe "motif"`},
++		{name: "RecipeRaddle", act: upsert(darn("kept", map[string]any{"recipe": "raddle"})), wayForward: `recipe "raddle"`},
+ 		{name: "ProfileWide", act: upsert(darn("kept", map[string]any{"profile": "wide"})), wayForward: `profile "wide"`},
+ 		{name: "PromoteOfAnOutsiderNote", act: upsert(darn("outsider", nil)), wayForward: "report it `waits`"},
+ 		{name: "PromoteOfANoteCarryingDependsOn", act: upsert(darn("dependent", nil)), wayForward: "report it `waits`"},
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 636a72d51..6bc5fca85 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -533,8 +533,13 @@
+ //     The agent's one output is the report `.lym/beam/tidy/<UTC timestamp>.md`, which dobby posts to the nearest live orch.
+ //     Past `beam.board_tidy_timeout_min` dobby ends the agent and posts a no-report line.
+ //     The time the agent waited at usage limits counts toward neither that bound nor the describer's.
++//   - Where the settlement table's tidy-remove-note row answers lym at the dobby's own `beam.autonomy`, as at full,
++//     the agent's prompt lets it remove a note whose whole work a landed task's commit already did.
++//     The removal's why names the commit.
++//     Elsewhere it lists such a note in its report.
+ //   - On the prime's dobby, whose worktree is on the main branch, the agent also runs the upkeep checks before its report.
+ //     Deps.UpkeepCall renders their gate call, and the agent files a board note for each failure they report.
++//     A dead-code note is labelled `enhancement`, and every other failure's note `bug`.
+ //     With no call the agent runs no upkeep checks: the hub's wiring renders none under a scoper other than go,
+ //     and a call that does not render is logged.
+ //   - A landing whose run records `lym batten cleanup --apply` removed before dobby read them is not counted.
+@@ -663,7 +668,7 @@
+ //   - A covered note is an open note under the dobby's own beam whose chain read, no Sketch,
+ //     not marked `outsider_text` and under no park, that holds a type label its `beam.triage_types` names
+ //     and whose `beam.triage_cadence` is not `off`.
+-//     Where the settlement table gives making darn tasks from triaged notes to the orch at the note's level, as at full,
++//     Where the settlement table gives bundling triaged notes to lym at the note's level, as at full,
+ //     two rules change.
+ //     The type labels also include bug, enhancement and feature.
+ //     A note whose `triage_skip` holds a reason is not covered.
+@@ -687,8 +692,8 @@
+ //   - A tick that sends lines sends one per level among the fresh and due notes, each stamped with that level.
+ //     It lists every covered note of the level outside the held set with its handle, slug, labels less its triage types
+ //     and age, marking each new or due.
+-//     Where the settlement table gives making darn tasks from triaged notes to the orch at the level,
+-//     the line asks the orch to bundle them and release them itself, and otherwise to propose the bundles.
++//     Where the settlement table gives bundling triaged notes to lym at the level,
++//     the line asks the orch for draft tasks alone, since lym releases every draft task, and otherwise for proposals.
+ //   - A note enters the seen set, or is recorded as listed due, only once its line posts, and a failed post is retried.
+ //     The owed flag clears at a tick with no fresh note,
+ //     and otherwise once every line holding a fresh note has posted.
+@@ -722,6 +727,19 @@
+ //     and it is posted on every tick until it posts.
+ //   - The notes the line marked new enter the seen set and leave the held set, and the due ones the due-listed set,
+ //     only once the agent settles or its hand-on posts.
++//   - Its prompt opens a motif task for a note whose work needs a Discussion where the motif-from-note row answers lym.
++//
++// The sweep line:
++//
++//   - After the triage step, while no triage agent is in flight, the dobby starts one on a sweep line.
++//     The line lists the notes triage did not take, at the first level whose darn-from-note row answers lym
++//     and whose lines a triage agent takes.
++//     Such a note is one triage does not cover, or a covered note still a note past `beam.triage_wait_h`.
++//   - A sweep line skips a note whose chain did not read, a Sketch, a note marked `outsider_text` and a parked note.
++//     It also skips a note whose `triage_skip` holds a reason, a note titled `Decision for <slug>:`,
++//     and a note a sweep line listed less than `beam.triage_wait_h` ago.
++//   - Its notes are each marked due, and the agent concludes as on a triage line.
++//     Once it settles or its hand-on posts, State.Triage.SweptAt takes its notes.
+ //
+ // The hub events:
+ //
+diff --git a/internal/dobbyengine/intake_test.go b/internal/dobbyengine/intake_test.go
+index 49e136e40..7a4d99a54 100644
+--- a/internal/dobbyengine/intake_test.go
++++ b/internal/dobbyengine/intake_test.go
+@@ -603,7 +603,7 @@ func TestTriageStep_ListsCoveredNotesByCadenceAndLevel(t *testing.T) {
+ 			byLevel[post.level] = post
+ 		}
+ 		full, halts := byLevel[AutonomyFull], byLevel[AutonomyHalts]
+-		if len(byLevel) != 2 || !lists(full, "at-full") || lists(full, "at-halts") || !strings.Contains(full.line, "release yourself") ||
++		if len(byLevel) != 2 || !lists(full, "at-full") || lists(full, "at-halts") || !strings.Contains(full.line, "since lym releases") ||
+ 			!lists(halts, "at-halts") || lists(halts, "at-full") || !strings.Contains(halts.line, "propose") {
+ 			t.Errorf("triage lines by level = %+v; want a full line releasing at-full and a halts line proposing at-halts", byLevel)
+ 		}
+diff --git a/internal/dobbyengine/tidy.go b/internal/dobbyengine/tidy.go
+index 0a6f5dca2..bb73f8443 100644
+--- a/internal/dobbyengine/tidy.go
++++ b/internal/dobbyengine/tidy.go
+@@ -21,6 +21,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/stencil"
+ 	"github.com/Knatte18/loomyard/internal/stencilstore"
++	"github.com/Knatte18/loomyard/internal/stopclass"
+ )
+ 
+ const (
+@@ -68,12 +69,19 @@ type TidyPromptInput struct {
+ 	Parent string
+ 	// UpkeepCall is the gate call of the upkeep checks the agent runs and files notes from; empty runs none.
+ 	UpkeepCall string
++	// RemoveNotes lets the agent remove a note whose work a landed task's commit already did;
++	// false has it list such a note in its report.
++	RemoveNotes bool
+ }
+ 
++// removeNotesMarker is the board-tidy stencil's optional marker that opens the agent's note removals.
++const removeNotesMarker = "remove_notes"
++
+ // TidyPrompt composes the board-tidy agent's launch prompt for the engine named engine.
+ // It reads the board-tidy stencil from stencilsDir at call time and fills its markers from in.
+ // The parent directive names in.Parent, and the edit directive is the one of engine.
+ // The upkeep step runs in.UpkeepCall, and a prompt with no call gets the step that runs no upkeep.
++// The removal step stands only where in.RemoveNotes is set.
+ // A stencil read or fill error is returned wrapped with the stencil's name.
+ func TidyPrompt(stencilsDir, engine string, in TidyPromptInput) (string, error) {
+ 	upkeep, err := tidyUpkeepStep(stencilsDir, in.UpkeepCall)
+@@ -96,13 +104,17 @@ func TidyPrompt(stencilsDir, engine string, in TidyPromptInput) (string, error)
+ 	for _, slug := range in.Landed {
+ 		fmt.Fprintf(&landed, "- `%s`\n", slug)
+ 	}
+-	filled, err := stencil.Fill(template, map[string]string{
++	values := map[string]string{
+ 		"landed":                   strings.TrimSuffix(landed.String(), "\n"),
+ 		"report_path":              in.ReportPath,
+ 		"upkeep":                   upkeep,
+ 		parentdirective.MarkerName: directive,
+ 		editdirective.MarkerName:   editDirective,
+-	})
++	}
++	if in.RemoveNotes {
++		values[removeNotesMarker] = "true"
++	}
++	filled, err := stencil.FillOptional(template, values, []string{removeNotesMarker})
+ 	if err != nil {
+ 		return "", fmt.Errorf("dobby: board-tidy prompt: fill stencil %q: %w", tidyStencilName, err)
+ 	}
+@@ -254,7 +266,9 @@ func (d *daemon) spawnTidy(now time.Time, cfg Config, landed []string) error {
+ 	if err != nil {
+ 		return fmt.Errorf("resolve the board-tidy agent's engine: %w", err)
+ 	}
+-	prompt, err := TidyPrompt(d.deps.StencilsDir, engine, TidyPromptInput{Landed: landed, ReportPath: reportPath, Parent: orch, UpkeepCall: d.upkeepCall()})
++	prompt, err := TidyPrompt(d.deps.StencilsDir, engine, TidyPromptInput{
++		Landed: landed, ReportPath: reportPath, Parent: orch, UpkeepCall: d.upkeepCall(), RemoveNotes: d.tidyRemovesNotes(),
++	})
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -276,6 +290,20 @@ func (d *daemon) spawnTidy(now time.Time, cfg Config, landed []string) error {
+ 	return nil
+ }
+ 
++// tidyRemovesNotes reports whether the settlement table's tidy-remove-note row gives lym the removal.
++// It asks the row at the dobby's own beam.autonomy.
++// A level that does not read, or a dobby wired with no level read, answers the row's unread column.
++func (d *daemon) tidyRemovesNotes() bool {
++	var level AutonomyLevel
++	read := false
++	if d.deps.Triage.Level != nil {
++		var err error
++		level, err = d.deps.Triage.Level()
++		read = err == nil
++	}
++	return stopclass.Decide(stopclass.ActionTidyRemoveNote, level, read) == stopclass.VerdictLym
++}
++
+ // upkeepCall returns the upkeep checks' gate call for the board-tidy agent, empty when the dobby runs none.
+ // A call that does not render is logged, and the tidy runs without the upkeep checks.
+ func (d *daemon) upkeepCall() string {
+@@ -298,7 +326,7 @@ func (d *daemon) settleTidy(ctx context.Context, now time.Time, current State) (
+ 	tidy := current.Tidy
+ 	landings := len(current.LandedSinceTidy)
+ 	if _, statErr := os.Stat(tidy.ReportPath); statErr == nil {
+-		line := fmt.Sprintf("board tidy after %d landings: report %s; put each removal or scope change to the operator", landings, tidy.ReportPath)
++		line := fmt.Sprintf("board tidy after %d landings: report %s; put each removal or scope change the report lists to the operator", landings, tidy.ReportPath)
+ 		if err := d.deps.Notice(ctx, line); err != nil {
+ 			return false, fmt.Errorf("post the board-tidy report: %w", err)
+ 		}
+diff --git a/internal/dobbyengine/tidy_test.go b/internal/dobbyengine/tidy_test.go
+index be9e3b1dd..12da5a13b 100644
+--- a/internal/dobbyengine/tidy_test.go
++++ b/internal/dobbyengine/tidy_test.go
+@@ -306,7 +306,7 @@ func TestCountLandingsAndTidy(t *testing.T) {
+ 		reportPath := h.state().Tidy.ReportPath
+ 		h.step()
+ 		h.step()
+-		want := "board tidy after 5 landings: report " + reportPath + "; put each removal or scope change to the operator"
++		want := "board tidy after 5 landings: report " + reportPath + "; put each removal or scope change the report lists to the operator"
+ 		if !slices.Equal(h.notices, []string{want}) {
+ 			t.Errorf("notices = %q; want the one %q", h.notices, want)
+ 		}
+diff --git a/internal/dobbyengine/triage.go b/internal/dobbyengine/triage.go
+index baab98108..1ae7d4c8d 100644
+--- a/internal/dobbyengine/triage.go
++++ b/internal/dobbyengine/triage.go
+@@ -7,6 +7,7 @@ package dobbyengine
+ import (
+ 	"context"
+ 	"fmt"
++	"maps"
+ 	"slices"
+ 	"strings"
+ 	"time"
+@@ -48,6 +49,7 @@ type TriageDeps struct {
+ type NoteView struct {
+ 	Slug   string
+ 	Handle string
++	Title  string
+ 	// Created is when the note was added to the board.
+ 	Created time.Time
+ 	// ParentBeam is the slug of the beam the note belongs to, empty for the prime.
+@@ -72,7 +74,7 @@ type NoteView struct {
+ // covered reports whether the triage covers note.
+ // Its chain must read, it must be no Sketch, hold no outsider's text and stand under no park.
+ // It must hold a type label its triage_types names, and its cadence must not be off.
+-// Two rules change where the settlement table gives making darn tasks from triaged notes to the orch at the note's level.
++// Two rules change where the settlement table gives bundling triaged notes to lym at the note's level.
+ // A note with a TriageSkip is not covered.
+ // The type labels that cover it are its triage_types together with bug, enhancement and feature.
+ func (note NoteView) covered() bool {
+@@ -80,7 +82,7 @@ func (note NoteView) covered() bool {
+ 		return false
+ 	}
+ 	types := note.Triage.Types
+-	if stopclass.Decide(stopclass.ActionDarnFromTriage, note.Level, true) == stopclass.VerdictOrch {
++	if stopclass.Decide(stopclass.ActionDarnFromTriage, note.Level, true) == stopclass.VerdictLym {
+ 		if note.TriageSkip != "" {
+ 			return false
+ 		}
+@@ -95,12 +97,15 @@ type TriageState struct {
+ 	Since time.Time `json:"since,omitzero"`
+ 	// Seen holds the covered notes a posted line listed as new.
+ 	Seen []string `json:"seen,omitempty"`
+-	// Held holds the covered notes the dobby never lists, which wait for the operator or the orch's own sweep.
++	// Held holds the covered notes the dobby never lists, which wait for the operator or a sweep line.
+ 	Held []string `json:"held,omitempty"`
+ 	// DueListed holds the covered notes a posted line listed as due.
+ 	DueListed []string `json:"due_listed,omitempty"`
+ 	// LineOwed reports that a concluded agent or a listing that started none owes a line while a covered note is fresh.
+ 	LineOwed bool `json:"line_owed,omitempty"`
++	// SweptAt maps each note a sweep line listed to when its agent started;
++	// a sweep line lists it again once beam.triage_wait_h has passed since.
++	SweptAt map[string]time.Time `json:"swept_at,omitempty"`
+ 	// LastTick is the last tick the dobby recorded, nil before the first.
+ 	LastTick *TriageTick `json:"last_tick,omitempty"`
+ }
+@@ -154,7 +159,7 @@ func recordedTick(notes []NoteView, last *TriageTick) (covered, read []string) {
+ }
+ 
+ // advanceTriage applies one tick's reading to memory, ahead of the tick's line.
+-// It drops the notes the board no longer holds under the beam from the seen, held and due sets.
++// It drops the notes the board no longer holds under the beam from the seen, held, due and swept sets.
+ // It stamps the first triage.
+ // It puts in the held set each covered note outside the seen set that the dobby cannot vouch for:
+ //
+@@ -171,6 +176,7 @@ func advanceTriage(memory *TriageState, reading triageReading) {
+ 	memory.Seen = slices.DeleteFunc(memory.Seen, gone)
+ 	memory.Held = slices.DeleteFunc(memory.Held, gone)
+ 	memory.DueListed = slices.DeleteFunc(memory.DueListed, gone)
++	maps.DeleteFunc(memory.SweptAt, func(slug string, _ time.Time) bool { return gone(slug) })
+ 
+ 	first := memory.Since.IsZero()
+ 	if first {
+@@ -224,6 +230,7 @@ func triageLineGoes(fresh []NoteView, owed bool, now time.Time) bool {
+ 
+ // triageStep runs one tick of the dobby's triage over the notes under its own beam.
+ // It reads the notes, the dobby's level and beam.yaml, advances the memory, and posts the lines the tick owes.
++// It then starts a triage agent on a sweep line where no triage agent is in flight.
+ // It returns the tick's reading, without an End, for the caller to record once the whole tick has ended.
+ // A read that fails returns an error and no reading.
+ // So does a failed write of the state record.
+@@ -251,10 +258,89 @@ func (d *daemon) triageStep(ctx context.Context, now time.Time) (TriageTick, err
+ 	if err != nil {
+ 		return TriageTick{}, err
+ 	}
+-	d.postTriage(ctx, now, time.Duration(cfg.TriageWaitH)*time.Hour, notes)
++	wait := time.Duration(cfg.TriageWaitH) * time.Hour
++	d.postTriage(ctx, now, wait, notes)
++	d.sweepStep(now, wait, notes)
+ 	return tick, nil
+ }
+ 
++// decisionNoteTitlePrefix opens the title of a note that records a decision for a task, `Decision for <slug>:`.
++const decisionNoteTitlePrefix = "Decision for "
++
++// sweepStep starts a triage agent on a sweep line over the notes triage did not take, while no triage agent is in flight.
++// The line lists the candidates of the first level, in the order of the levels, that holds any, each marked due.
++// A failure is logged once per episode, and the notes wait for a later tick.
++func (d *daemon) sweepStep(now time.Time, wait time.Duration, notes []NoteView) {
++	if d.deps.Triage.Agent.Shuttle == nil || d.deps.Triage.Agent.Resolve == nil {
++		return
++	}
++	current, _, err := ReadState(d.geom.StatePath)
++	if err != nil {
++		stepFailed(&d.triageAgentFailures, d.geom.WorktreeName, "read the state record for a sweep line", err)
++		return
++	}
++	if current.TriageAgent != nil {
++		return
++	}
++	candidates := sweepCandidates(notes, current.Triage.SweptAt, wait, now, d.sweepTakes)
++	for _, level := range stopclass.Levels() {
++		atLevel := slices.DeleteFunc(slices.Clone(candidates), func(note NoteView) bool { return note.Level != level })
++		if len(atLevel) == 0 {
++			continue
++		}
++		slugs := make([]string, len(atLevel))
++		for i, note := range atLevel {
++			slugs[i] = note.Slug
++		}
++		if err := d.startTriageAgent(now, level, atLevel, nil, slugs, true); err != nil {
++			stepFailed(&d.triageAgentFailures, d.geom.WorktreeName, "start the triage agent on a sweep line", err)
++			return
++		}
++		d.recordEvent(hubevents.KindTriage, "", eventText(sweepLine(atLevel, now)))
++		d.logLine(now, fmt.Sprintf("triage agent started on a sweep line at %s: %d notes", level, len(atLevel)))
++		return
++	}
++}
++
++// sweepTakes reports whether a sweep line takes a note at level:
++// the settlement table's darn-from-note row answers lym there, and a triage agent takes a line there.
++func (d *daemon) sweepTakes(level AutonomyLevel) bool {
++	return lymActs(stopclass.ActionDarnFromNote, level) && d.triageAgentTakes(level)
++}
++
++// sweepCandidates returns the notes of notes a sweep line takes at now, at a level takes answers true for.
++// A note an earlier sweep line listed, in sweptAt, is not taken until wait has passed since.
++// A note is taken only when its chain read and it is no Sketch.
++// It must hold no outsider's text and stand under no park.
++// It must also carry no triage_skip and be no note titled `Decision for <slug>:`.
++// A note triage covers is taken once it has waited wait since its creation, and any other note at once.
++func sweepCandidates(notes []NoteView, sweptAt map[string]time.Time, wait time.Duration, now time.Time, takes func(AutonomyLevel) bool) []NoteView {
++	var candidates []NoteView
++	for _, note := range notes {
++		swept, listed := sweptAt[note.Slug]
++		switch {
++		case note.ChainUnread, note.Sketch, note.OutsiderText, note.Parked, note.TriageSkip != "",
++			strings.HasPrefix(note.Title, decisionNoteTitlePrefix), listed && now.Sub(swept) < wait, !takes(note.Level):
++			continue
++		case note.covered() && now.Sub(note.Created) < wait:
++			continue
++		}
++		candidates = append(candidates, note)
++	}
++	return candidates
++}
++
++// sweepLine is the `[dobby triage]` sweep line listing listed, each note marked due.
++// It asks for draft darn or motif tasks and releases none, since lym releases every draft task.
++func sweepLine(listed []NoteView, now time.Time) string {
++	slugs := make([]string, len(listed))
++	for i, note := range listed {
++		slugs[i] = note.Slug
++	}
++	return triageLinePrefix + "sweep of the notes triage did not take, to bundle into draft darn or motif tasks, " +
++		"releasing none, since lym releases every draft task: " + strings.Join(triageItems(listed, nil, slugs, now), "; ")
++}
++
+ // runTriage concludes the triage agent the state record holds, whatever hold stands.
+ // It then runs the dobby's triage step and records the tick it read, ended now.
+ // The triage step runs nothing while Triage.Notes is nil or an adopt hold stands.
+@@ -341,7 +427,7 @@ func (d *daemon) postTriage(ctx context.Context, now time.Time, wait time.Durati
+ 					freshFailed = freshFailed || len(levelFresh) > 0
+ 					continue
+ 				}
+-				err := d.startTriageAgent(now, level, atLevel, levelFresh, levelDue)
++				err := d.startTriageAgent(now, level, atLevel, levelFresh, levelDue, false)
+ 				if err == nil {
+ 					d.recordEvent(hubevents.KindTriage, "", eventText(line))
+ 					d.logLine(now, fmt.Sprintf("triage agent started at %s: %d notes, %d new, %d due", level, len(atLevel), len(levelFresh), len(levelDue)))
+@@ -379,12 +465,12 @@ func (d *daemon) postTriage(ctx context.Context, now time.Time, wait time.Durati
+ 
+ // triageLine is the `[dobby triage]` line listing every covered note of level outside the held set.
+ // Each note is worded with its handle, slug, labels less its triage types, age and marks, oldest first.
+-// The settlement table may give making darn tasks from triaged notes to the orch at level.
+-// Then the line asks the orch to bundle and release the notes itself and report; otherwise it asks for proposals.
++// The settlement table may give bundling triaged notes to lym at level, which then releases every draft task.
++// Then the line asks the orch to bundle the notes into draft tasks and release none; otherwise it asks for proposals.
+ func triageLine(level AutonomyLevel, listed []NoteView, fresh, due []string, now time.Time) string {
+ 	ask := "notes to propose to the operator as darn-task bundles, releasing none until they approve: "
+-	if stopclass.Decide(stopclass.ActionDarnFromTriage, level, true) == stopclass.VerdictOrch {
+-		ask = "notes to bundle into darn tasks and release yourself, then report: "
++	if stopclass.Decide(stopclass.ActionDarnFromTriage, level, true) == stopclass.VerdictLym {
++		ask = "notes to bundle into draft darn tasks, releasing none, since lym releases every draft task: "
+ 	}
+ 	return triageLinePrefix + ask + strings.Join(triageItems(listed, fresh, due, now), "; ")
+ }
+diff --git a/internal/dobbyengine/triageagent.go b/internal/dobbyengine/triageagent.go
+index 50b29f43c..ea92b7b85 100644
+--- a/internal/dobbyengine/triageagent.go
++++ b/internal/dobbyengine/triageagent.go
+@@ -74,6 +74,8 @@ var triageAgentWrites = []triageAgentWrite{
+ 		"its `upsert` turning the kept note into kind `task` with recipe `darn`, profile `light` for one note or `solid` for a bundle, " +
+ 		"priority `normal`, a body, labels and the project, and naming no status, so the board drafts the task. " +
+ 		"A group of one note takes `lym board upsert` with the same fields. Run `lym board merge --help` for its payload."},
++	{stopclass.ActionMotifFromNote, "A note whose work needs a Discussion before any code becomes a draft motif task of its own: " +
++		"a create write of that note alone, with recipe `motif` in place of `darn` and the other fields as for a darn task."},
+ 	{stopclass.ActionTriageAgentSkip, "A skip write sets `triage_skip` on a listed note that carries none, and changes nothing else: " +
+ 		"`lym board upsert '{\"slug\":\"<slug>\",\"triage_skip\":\"<reason>\",\"why\":\"<why>\"}'`, the reason opening as What you do says."},
+ }
+@@ -109,10 +111,14 @@ type TriageAgentState struct {
+ 	Due     []string `json:"due,omitempty"`
+ 	// Dir is the agent's attempt directory, which holds its report.
+ 	Dir string `json:"dir"`
++	// Started is when the agent started.
++	Started time.Time `json:"started,omitzero"`
+ 	// Deadline is when the agent is due to have written its report, before its waits at a usage limit move it.
+ 	Deadline time.Time `json:"deadline"`
+ 	// HandOn is why the line goes on to the orch once the agent ended without settling it; empty while none is owed.
+ 	HandOn string `json:"hand_on,omitempty"`
++	// Sweep reports that the agent took a sweep line, whose notes triage did not take, rather than a triage line.
++	Sweep bool `json:"sweep,omitempty"`
+ }
+ 
+ // TriageAgentReport is what a triage agent writes to its report file.
+@@ -197,11 +203,12 @@ func (d *daemon) triageAgentTakes(level AutonomyLevel) bool {
+ }
+ 
+ // startTriageAgent launches a triage agent on the line of level over listed, fresh and due being its new and due marks.
++// sweep marks a sweep line, whose notes triage did not take.
+ // It reads beam.triage_agent and beam.triage_agent_timeout_min from the dobby's own beam.yaml at each start.
+ // It writes the triage record naming the agent's strand under the record's lock, held from before the launch,
+ // so a board write of the agent waits until its record stands.
+ // A failure leaves no agent running and no record standing, and the caller posts the line to the orch.
+-func (d *daemon) startTriageAgent(now time.Time, level AutonomyLevel, listed []NoteView, fresh, due []string) error {
++func (d *daemon) startTriageAgent(now time.Time, level AutonomyLevel, listed []NoteView, fresh, due []string, sweep bool) error {
+ 	seams := d.deps.Triage.Agent
+ 	var writes []string
+ 	for _, write := range triageAgentWrites {
+@@ -247,7 +254,7 @@ func (d *daemon) startTriageAgent(now time.Time, level AutonomyLevel, listed []N
+ 		return err
+ 	}
+ 	timeout := time.Duration(cfg.TriageAgentTimeoutMin) * time.Minute
+-	agent := TriageAgentState{Level: level, New: slices.Clone(fresh), Due: slices.Clone(due), Dir: dir, Deadline: now.Add(timeout)}
++	agent := TriageAgentState{Level: level, New: slices.Clone(fresh), Due: slices.Clone(due), Dir: dir, Started: now, Deadline: now.Add(timeout), Sweep: sweep}
+ 	for _, note := range listed {
+ 		agent.Listing = append(agent.Listing, note.Slug)
+ 	}
+@@ -484,6 +491,7 @@ func (d *daemon) postTriageHandOn(ctx context.Context, now time.Time, agent Tria
+ 
+ // triageHandOnLine renders the line agent hands on.
+ // It is the `[dobby triage]` line of the agent's level over the listed notes still covered, with their new and due marks.
++// The line of an agent that took a sweep line is that sweep line over the listed notes still notes.
+ // It ends with the tasks the agent made and the notes it removed, read from the board against the listing.
+ // The agent's question or reason closes it.
+ func (d *daemon) triageHandOnLine(agent TriageAgentState, now time.Time) (string, error) {
+@@ -493,7 +501,7 @@ func (d *daemon) triageHandOnLine(agent TriageAgentState, now time.Time) (string
+ 	}
+ 	var listed []NoteView
+ 	for _, note := range board {
+-		if note.ParentBeam == d.geom.Slug && slices.Contains(agent.Listing, note.Slug) && note.covered() {
++		if note.ParentBeam == d.geom.Slug && slices.Contains(agent.Listing, note.Slug) && (agent.Sweep || note.covered()) {
+ 			listed = append(listed, note)
+ 		}
+ 	}
+@@ -501,8 +509,12 @@ func (d *daemon) triageHandOnLine(agent TriageAgentState, now time.Time) (string
+ 	if err != nil {
+ 		return "", err
+ 	}
++	line := triageLine(agent.Level, listed, agent.New, agent.Due, now)
++	if agent.Sweep {
++		line = sweepLine(listed, now)
++	}
+ 	return fmt.Sprintf("%s; the triage agent made the tasks %s and removed the notes %s; %s",
+-		triageLine(agent.Level, listed, agent.New, agent.Due, now), listOrNone(codeSpans(made)), listOrNone(codeSpans(removed)), agent.HandOn), nil
++		line, listOrNone(codeSpans(made)), listOrNone(codeSpans(removed)), agent.HandOn), nil
+ }
+ 
+ // triageAgentBoardWrites reads from the board which notes of listing are now tasks and which the board no longer holds.
+@@ -529,7 +541,17 @@ func (d *daemon) triageAgentBoardWrites(listing []string) (made, removed []strin
+ 
+ // markTriageListed records the notes the line of agent marked new as seen and no longer held,
+ // and the notes it marked due as listed due.
++// The notes of a sweep line are recorded as swept at the agent's start instead.
+ func markTriageListed(memory *TriageState, agent TriageAgentState) {
++	if agent.Sweep {
++		if memory.SweptAt == nil {
++			memory.SweptAt = map[string]time.Time{}
++		}
++		for _, slug := range agent.Listing {
++			memory.SweptAt[slug] = agent.Started
++		}
++		return
++	}
+ 	for _, slug := range agent.New {
+ 		if !slices.Contains(memory.Seen, slug) {
+ 			memory.Seen = append(memory.Seen, slug)
+diff --git a/internal/dobbyengine/triageagent_test.go b/internal/dobbyengine/triageagent_test.go
+index a3845c0d6..2b0d7c585 100644
+--- a/internal/dobbyengine/triageagent_test.go
++++ b/internal/dobbyengine/triageagent_test.go
+@@ -350,7 +350,7 @@ func TestTriageAgent(t *testing.T) {
+ 		triageTick(h, triageMinute(1))
+ 
+ 		lines := h.postsWith(triageLinePrefix)
+-		if len(lines) != 1 || !strings.Contains(lines[0].line, "release yourself") || h.state().TriageAgent != nil || recordListing(t, h) != nil {
++		if len(lines) != 1 || !strings.Contains(lines[0].line, "since lym releases") || h.state().TriageAgent != nil || recordListing(t, h) != nil {
+ 			t.Errorf("triage lines %+v; want the line posted at full, no agent and no record", lines)
+ 		}
+ 	})
+@@ -392,6 +392,50 @@ func TestTriageAgent(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("ASweepLineTakesTheNotesTriageDidNotTakeOncePerWait", func(t *testing.T) {
++		t.Parallel()
++		h, f := newTriageAgentHarness(t)
++		research := bugNoteAt("research-note", "R-research", triageMinute(0).Add(30*time.Second))
++		research.Labels = []string{"research", "board"}
++		decision := research
++		decision.Slug, decision.Handle, decision.Title = "decision-note", "R-decision", "Decision for alpha: keep it narrow"
++		parked := research
++		parked.Slug, parked.Handle, parked.Parked = "parked-note", "R-parked", true
++		young := immediateNote("young")
++		young.Triage.Cadence = beamsetting.TriageCadenceBatch
++		h.notes = []NoteView{research, decision, parked, young}
++
++		triageTick(h, triageMinute(1))
++
++		if len(f.shuttle.started) != 1 || len(h.posts) != 0 || !agentInFlight(h).Sweep {
++			t.Fatalf("agents started %d, posts %+v; want one sweep agent and no post", len(f.shuttle.started), h.posts)
++		}
++		if listing := recordListing(t, h); !slices.Equal(listing, []string{"research-note"}) {
++			t.Errorf("sweep listing = %v; want [research-note]: the decision, parked and young covered notes stay out", listing)
++		}
++		if prompt := f.shuttle.started[0].Prompt; !strings.Contains(prompt, "R-research `research-note` (research, board)") ||
++			!strings.Contains(prompt, " due") || !strings.Contains(prompt, "recipe `motif`") {
++			t.Errorf("sweep prompt = %q; want research-note marked due and the motif write open", prompt)
++		}
++
++		writeTriageReport(h, "verdict: settled\nwhy: research alone\nnotes:\n  research-note: skipped\n")
++		triageTick(h, triageMinute(2))
++		triageTick(h, triageMinute(3))
++
++		if memory := h.state(); len(f.shuttle.started) != 1 || memory.TriageAgent != nil || !memory.Triage.SweptAt["research-note"].Equal(triageMinute(1)) {
++			t.Errorf("after the settle: agents started %d, agent %+v, swept %v; want 1, none and research-note swept at minute 1",
++				len(f.shuttle.started), memory.TriageAgent, memory.Triage.SweptAt)
++		}
++
++		// The note is still a note once beam.triage_wait_h has passed since its sweep.
++		h.notes = []NoteView{research}
++		triageTick(h, triageMinute(1+24*60))
++
++		if listing := recordListing(t, h); len(f.shuttle.started) != 2 || !slices.Equal(listing, []string{"research-note"}) {
++			t.Errorf("past the wait: agents started %d, listing %v; want 2 and [research-note]", len(f.shuttle.started), listing)
++		}
++	})
++
+ 	t.Run("ARestartedDobbyConcludesItsAgentFromTheStateRecord", func(t *testing.T) {
+ 		t.Parallel()
+ 		h, f := newTriageAgentHarness(t)
+diff --git a/internal/heddleengine/board-policy.md b/internal/heddleengine/board-policy.md
+index 2f31e2dec..c42f71047 100644
+--- a/internal/heddleengine/board-policy.md
++++ b/internal/heddleengine/board-policy.md
+@@ -9,7 +9,7 @@ A rule under "This repository's instructions" at the end of this skill is this h
+ - One finding per note, as what was seen plus the idea, never appended to a note about something else.
+ - A finding that repeats an existing note, or corrects its subject, goes into that note;
+   any other is its own note, even when its work overlaps another entry.
+-  Notes are bundled only by the operator's promotion into a task, or by the orch under full autonomy (Tasks).
++  Notes are bundled only by the operator's promotion into a task, or under full autonomy (Tasks).
+ - A note waiting for another entry, such as a running task, names it in `depends_on` with `lym board set-deps`;
+   the promoted task keeps it.
+ - Never file a note whose work is to record a case from a live session or to replace a rebuilt stand-in with a recording.
+@@ -21,19 +21,20 @@ A rule under "This repository's instructions" at the end of this skill is this h
+ - Every entry, an imported issue included, carries its type label and the labels of the modules it touches.
+ - Set a priority only when the operator names one.
+ - Keep triage drafts off the board: show a curation proposal in chat, its draft in `.scratch/`,
+-  and change the board only once the operator decides, bar the orch's full-autonomy releases (Tasks).
++  and change the board only once the operator decides, bar lym's full-autonomy bundling and release (Tasks).
+ 
+ ## Tasks
+ 
+ - The operator decides which notes become tasks and when a task is released:
+   propose the bundle and its release, and merge, promote or release only once the operator approves it.
+   The orch's exceptions, per its autonomy file:
+-  - Under full, it bundles every note it can build on its own into darn tasks by package,
+-    whether a `[dobby triage]` line covers the note or not,
+-    releases them and every draft task with no proposal or approval, and reports each release afterwards.
+-    Only what waits on something outside lym waits, such as another machine, a credential or the operator's own trial,
+-    or what else those rules hold back.
+-    It also makes a motif task from a note that needs a Discussion.
++  - Under full, the triage agent bundles notes into draft darn tasks by package,
++    or a draft motif task for a note that needs a Discussion,
++    and lym sets every draft task's `depends_on` and releases it, with no proposal or approval.
++    The orch bundles into draft tasks only the notes of a line the triage agent hands on,
++    sets no `depends_on` and releases none.
++    A note that waits on something outside lym, such as another machine, a credential or the operator's own trial,
++    stays a note.
+   - Under halts or full, it promotes a motif run's Sketch, which releases its raddle run.
+   - Below full, a `[dobby triage]` line asks it to propose bundles of the line's notes for the operator to approve.
+ - A question is never a go-ahead.
+@@ -61,7 +62,7 @@ A rule under "This repository's instructions" at the end of this skill is this h
+   It states who runs each trial program from which directory, the writer from its pane or the operator from a host shell;
+   each standing rule of the writer's it lifts for them, such as where scratch files go or no processes from the shell,
+   the writer keeping every other rule and shell guard; and any program run with `TMUX` removed from its environment.
+-  Under full autonomy the orch releases one whose body states that cap without approval.
++  Under full autonomy one whose body states that cap is released without approval.
+ - An entry that measures a `lym` verb its own change alters, such as the cost of a `lym gate test` call,
+   plans only its before figures in its run:
+   the installed `lym` runs the old code until the change lands and is installed,
+diff --git a/internal/heddleengine/glossary.md b/internal/heddleengine/glossary.md
+index e38edf742..63b6a6b77 100644
+--- a/internal/heddleengine/glossary.md
++++ b/internal/heddleengine/glossary.md
+@@ -10,11 +10,11 @@ A term in everyday use also has a one-clause line in the core every orch prompt
+ - **account**: one Claude login on a machine, numbered `<n>`, its login in `~/.claude-account<n>`; a hub and its board name one by a letter each machine maps to a number, or `auto`. Never: profile, plan.
+ - **board**: the hub's list of entries. Never: backlog, tracker.
+ - **entry**: one item on the board, a task, a note or a project. Never: card, kort, ticket, issue.
+-- **task**: an entry a run works; only the operator makes or promotes one, or the orch under full autonomy from the notes it can build on its own. Never: card, job.
++- **task**: an entry a run works; only the operator makes or promotes one, or under full autonomy the triage agent or the orch from notes buildable without the operator. Never: card, job.
+ - **note**: an entry that is not work yet, such as an idea, a finding or a Sketch. Never: card, draft.
+ - **project**: an entry that groups tasks under one aim. Never: epic.
+ - **intake agent**: the agent that takes the hub repository's open issues onto the board as notes or folds, or closes them, opened by the dobby under full autonomy or by `lym board intake start` on the operator's word. Never: intake fork.
+-- **triage agent**: the cold agent the dobby starts under full autonomy for a `[dobby triage]` line, which bundles the line's notes into draft darn tasks or marks a note `triage_skip`, and hands the rest to the orch. Never: triage fork, triage bot.
++- **triage agent**: the cold agent the dobby starts under full autonomy for a `[dobby triage]` line or a sweep line over the notes triage did not take, which bundles the notes into draft darn or motif tasks or marks a note `triage_skip`, and hands the rest to the orch. Never: triage fork, triage bot.
+ - **event record**: the hub's one rolling record, in Bolt, of every event lym, the orch and the operator made, in time order with the reason for each choice, pruned by age. Never: audit log, history, journal.
+ - **decision record**: what a run's change must do, from Discussion or the entry. Never: log, logg.
+ - **support log**: Discussion's interview, rejected alternatives and review rounds, beside the decision record.
+diff --git a/internal/stopclass/actions.go b/internal/stopclass/actions.go
+index dfc62b5bf..99382dd97 100644
+--- a/internal/stopclass/actions.go
++++ b/internal/stopclass/actions.go
+@@ -34,9 +34,11 @@ const (
+ 	ActionCancel Action = "cancel"
+ 	// ActionHold is holding a run with `lym tender pause --hold`.
+ 	ActionHold Action = "hold"
+-	// ActionDarnFromTriage is making and releasing a darn task from triaged notes.
++	// ActionDarnFromTriage is bundling triaged notes into a darn task.
++	// Where lym takes it, the notes go to the triage agent.
+ 	ActionDarnFromTriage Action = "darn-from-triage"
+-	// ActionDarnFromNote is making and releasing a darn task from any other note it can build alone.
++	// ActionDarnFromNote is bundling a note triage did not take into a darn task.
++	// Where lym takes it, the note goes to the triage agent on a sweep line.
+ 	ActionDarnFromNote Action = "darn-from-note"
+ 	// ActionReleaseDraft is releasing a draft task.
+ 	ActionReleaseDraft Action = "release-draft"
+@@ -48,7 +50,8 @@ const (
+ 	ActionDiscussion Action = "discussion"
+ 	// ActionRaddleProposal is filing a raddle proposal at Raddle-Write.
+ 	ActionRaddleProposal Action = "raddle-proposal"
+-	// ActionMotifFromNote is making and releasing a motif task from a note that needs a Discussion.
++	// ActionMotifFromNote is bundling a note that needs a Discussion into a motif task.
++	// Where lym takes it, the note goes to the triage agent on a sweep line.
+ 	ActionMotifFromNote Action = "motif-from-note"
+ 	// ActionProjectOrWide is making a project, or setting profile wide.
+ 	ActionProjectOrWide Action = "project-or-wide"
+@@ -102,13 +105,18 @@ const (
+ 	ActionPiecerHold Action = "piecer-hold"
+ 	// ActionTriageAgentStart is the dobby starting a cold triage agent for a `[dobby triage]` line in place of the orch.
+ 	ActionTriageAgentStart Action = "triage-agent-start"
+-	// ActionTriageAgentDarn is a triage agent making draft darn tasks from its line's notes.
++	// ActionTriageAgentDarn is a triage agent making draft darn or motif tasks from its line's notes.
+ 	ActionTriageAgentDarn Action = "triage-agent-darn"
+ 	// ActionTriageAgentSkip is a triage agent setting `triage_skip` with its reason on a note of its line.
+ 	ActionTriageAgentSkip Action = "triage-agent-skip"
+ 	// ActionAutonomyRoute is routing a run's post or a dobby line to the autonomy module of the run's own dobby.
+ 	// The orch is not the recipient.
+ 	ActionAutonomyRoute Action = "autonomy-route"
++	// ActionTidyRemoveNote is the board-tidy agent removing a note whose work a landed task's commit already did.
++	ActionTidyRemoveNote Action = "tidy-remove-note"
++	// ActionHeldRoundHold is lym holding a run over a review round that no accept or continue passes.
++	// It also holds a run whose halt the table leaves to the operator.
++	ActionHeldRoundHold Action = "held-round-hold"
+ )
+ 
+ // The setting keys an action row's text or setting verdict names.
+@@ -161,7 +169,7 @@ var actionOrder = []Action{
+ 	ActionDriftJudge, ActionBeamDrained, ActionSlackOperatorOnly, ActionOrchWake, ActionArbiterRuling, ActionHardCapExtend,
+ 	ActionTacklerHandBack, ActionLandingRerun, ActionPiecerStart, ActionPiecerResume, ActionPiecerRespawn, ActionPiecerNudge,
+ 	ActionPiecerGoto, ActionPiecerHold, ActionTriageAgentStart, ActionTriageAgentDarn, ActionTriageAgentSkip,
+-	ActionAutonomyRoute,
++	ActionAutonomyRoute, ActionTidyRemoveNote, ActionHeldRoundHold,
+ }
+ 
+ // actionTable is the action rows of the settlement table, one per action.
+@@ -203,16 +211,16 @@ var actionTable = map[Action]actionRow{
+ 		off:  VerdictOrch, halts: VerdictOrch, full: VerdictOrch, unread: LevelOff,
+ 	},
+ 	ActionDarnFromTriage: {
+-		text: "make and release a darn task from triaged notes",
+-		off:  VerdictOperator, halts: VerdictOperator, full: VerdictOrch, unread: LevelOff,
++		text: "hand triaged notes to the triage agent, to bundle into a darn task",
++		off:  VerdictOperator, halts: VerdictOperator, full: VerdictLym, unread: LevelOff,
+ 	},
+ 	ActionDarnFromNote: {
+-		text: "make and release a darn task from any other note it can build alone",
+-		off:  VerdictOperator, halts: VerdictOperator, full: VerdictOrch, unread: LevelOff,
++		text: "hand a note triage did not take to the triage agent, to bundle into a darn task",
++		off:  VerdictOperator, halts: VerdictOperator, full: VerdictLym, unread: LevelOff,
+ 	},
+ 	ActionReleaseDraft: {
+ 		text: "release a draft task",
+-		off:  VerdictOperator, halts: VerdictOperator, full: VerdictOrch, unread: LevelOff,
++		off:  VerdictOperator, halts: VerdictOperator, full: VerdictLym, unread: LevelOff,
+ 	},
+ 	ActionQueueMove: {
+ 		text: "move a task in the start queue",
+@@ -233,8 +241,8 @@ var actionTable = map[Action]actionRow{
+ 		off:  VerdictSetting, halts: VerdictLym, full: VerdictLym, settingKey: KeyRaddleAutoApprove, unread: LevelOff,
+ 	},
+ 	ActionMotifFromNote: {
+-		text: "make and release a motif task from a note that needs a Discussion",
+-		off:  VerdictOperator, halts: VerdictOperator, full: VerdictOrch, unread: LevelOff,
++		text: "hand a note that needs a Discussion to the triage agent, to bundle into a motif task",
++		off:  VerdictOperator, halts: VerdictOperator, full: VerdictLym, unread: LevelOff,
+ 	},
+ 	ActionProjectOrWide: {
+ 		text: "make a project, or set profile `wide`",
+@@ -343,7 +351,7 @@ var actionTable = map[Action]actionRow{
+ 		off:  VerdictNone, halts: VerdictNone, full: VerdictLym, unread: LevelOff,
+ 	},
+ 	ActionTriageAgentDarn: {
+-		text: "a triage agent makes draft darn tasks from its line's notes, releasing none",
++		text: "a triage agent makes draft darn or motif tasks from its line's notes, releasing none",
+ 		off:  VerdictNone, halts: VerdictNone, full: VerdictLym, unread: LevelOff,
+ 	},
+ 	ActionTriageAgentSkip: {
+@@ -354,6 +362,14 @@ var actionTable = map[Action]actionRow{
+ 		text: "route a run's post or a dobby line to the autonomy module of the run's dobby, which mails the orch the item's instruction",
+ 		off:  VerdictNone, halts: VerdictLym, full: VerdictLym, unread: LevelFull,
+ 	},
++	ActionTidyRemoveNote: {
++		text: "the board-tidy agent removes a note whose work a landed task's commit already did, with a why naming the commit",
++		off:  VerdictOperator, halts: VerdictOperator, full: VerdictLym, unread: LevelOff,
++	},
++	ActionHeldRoundHold: {
++		text: "hold a run with `lym tender pause --hold` over a round no accept or continue passes, or a halt that reads `settle: operator`",
++		off:  VerdictNone, halts: VerdictNone, full: VerdictLym, unread: LevelOff,
++	},
+ }
+ 
+ // Decide answers the verdict of action's row at level.
+diff --git a/internal/stopclass/stopclass_test.go b/internal/stopclass/stopclass_test.go
+index 0d9631178..74ec250c0 100644
+--- a/internal/stopclass/stopclass_test.go
++++ b/internal/stopclass/stopclass_test.go
+@@ -143,14 +143,14 @@ func TestDecide_ActionRows(t *testing.T) {
+ 		{stopclass.ActionScopeNote, operator, operator, orch, operator},
+ 		{stopclass.ActionCancel, operator, operator, operator, operator},
+ 		{stopclass.ActionHold, orch, orch, orch, orch},
+-		{stopclass.ActionDarnFromTriage, operator, operator, orch, operator},
+-		{stopclass.ActionDarnFromNote, operator, operator, orch, operator},
+-		{stopclass.ActionReleaseDraft, operator, operator, orch, operator},
++		{stopclass.ActionDarnFromTriage, operator, operator, lym, operator},
++		{stopclass.ActionDarnFromNote, operator, operator, lym, operator},
++		{stopclass.ActionReleaseDraft, operator, operator, lym, operator},
+ 		{stopclass.ActionQueueMove, operator, operator, operator, operator},
+ 		{stopclass.ActionPromoteSketch, operator, orch, orch, operator},
+ 		{stopclass.ActionDiscussion, setting, lym, lym, setting},
+ 		{stopclass.ActionRaddleProposal, setting, lym, lym, setting},
+-		{stopclass.ActionMotifFromNote, operator, operator, orch, operator},
++		{stopclass.ActionMotifFromNote, operator, operator, lym, operator},
+ 		{stopclass.ActionProjectOrWide, operator, operator, operator, operator},
+ 		{stopclass.ActionProfileOrProject, operator, operator, operator, operator},
+ 		{stopclass.ActionSetAutonomy, operator, operator, operator, operator},
+@@ -179,6 +179,8 @@ func TestDecide_ActionRows(t *testing.T) {
+ 		{stopclass.ActionTriageAgentDarn, none, none, lym, none},
+ 		{stopclass.ActionTriageAgentSkip, none, none, lym, none},
+ 		{stopclass.ActionAutonomyRoute, none, lym, lym, lym},
++		{stopclass.ActionTidyRemoveNote, operator, operator, lym, operator},
++		{stopclass.ActionHeldRoundHold, none, none, lym, none},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(string(tt.action), func(t *testing.T) {
+diff --git a/internal/tendercli/deps.go b/internal/tendercli/deps.go
+index ea704266d..d62af77e6 100644
+--- a/internal/tendercli/deps.go
++++ b/internal/tendercli/deps.go
+@@ -238,6 +238,30 @@ func PausePair(location *lymcwd.Location, slug string) error {
+ 	return err
+ }
+ 
++// HoldRun holds the run of slug in the hub location belongs to, with a hold entry whose reason is reason.
++// It is for lym holding a run on its own, as `lym tender pause <slug> --hold <reason>` does.
++// A run another machine owns is refused naming that machine, and a slug whose entry already stands gets the reason.
++// An error means no hold entry was written: a later failure is logged and the hold stands,
++// so a caller that retries on an error never holds again a run that was resumed.
++func HoldRun(location *lymcwd.Location, slug, reason string) error {
++	deps, _, err := HubDeps(location, os.Getenv(agentname.StrandNameEnv))
++	if err != nil {
++		return err
++	}
++	intents, err := hubRunIntents(location, slug)
++	if err != nil {
++		return err
++	}
++	report, err := tenderengine.Pause(deps, tenderengine.PauseRequest{
++		Slug: slug, Grace: pauseGrace, HoldReason: reason, Owner: intents.Owner, Record: intents.Record,
++	})
++	if err != nil && !report.PausedAt.IsZero() {
++		logger.Warn("tendercli: the hold entry stands, but the pause did not finish", "slug", slug, "error", err)
++		return nil
++	}
++	return err
++}
++
+ // ReviveStalled gives the revive line to the sessions of the pair slug that are stalled on an API error.
+ // It goes through the conditioned send.
+ // It returns an error when the revive sent nothing and a session refused or did not land the line,
+diff --git a/internal/tendercli/doc.go b/internal/tendercli/doc.go
+index 7847eca28..f3c1c864d 100644
+--- a/internal/tendercli/doc.go
++++ b/internal/tendercli/doc.go
+@@ -43,6 +43,8 @@
+ // `--hold` with no slug is refused.
+ // A hold and the `resume <slug>` that lifts one each record an event in the hub's event record.
+ // The event carries the reason given in the verb's optional `--why` flag.
++// `HoldRun` places the same hold for lym itself, with the pause intent recorded, and records no event:
++// its caller records its own.
+ //
+ // # Bolt hold
+ //
+diff --git a/internal/tenderengine/pause.go b/internal/tenderengine/pause.go
+index 2ce1eac6a..016420cc6 100644
+--- a/internal/tenderengine/pause.go
++++ b/internal/tenderengine/pause.go
+@@ -60,11 +60,23 @@ type PauseRequest struct {
+ // holdNeedsSlugRefusal is the refusal of a hold that names no run.
+ var holdNeedsSlugRefusal = errors.New(`pause: a hold holds one run and names no slug; way forward: run "lym tender pause <slug> --hold <reason>" naming the run to hold`)
+ 
++// ErrRunOwnedElsewhere matches, through errors.Is, a refusal because another machine owns the run.
++var ErrRunOwnedElsewhere = errors.New("tenderengine: another machine owns the run")
++
++// ownerRefusal carries a refusal's text and matches ErrRunOwnedElsewhere.
++type ownerRefusal struct{ text string }
++
++// Error implements error.
++func (r ownerRefusal) Error() string { return r.text }
++
++// Is reports whether target is ErrRunOwnedElsewhere.
++func (r ownerRefusal) Is(target error) bool { return target == ErrRunOwnedElsewhere }
++
+ // OwnerRefusal is the refusal of a pause of slug that machine owner owns.
+ // subject is the adopt subject that takes the run over.
+ func OwnerRefusal(slug, owner, subject string) error {
+-	return fmt.Errorf("pause: %s is owned by machine %s; way forward: run \"lym tender pause %s\" on %s, or \"lym adopt %s\" on this machine first",
+-		slug, owner, slug, owner, subject)
++	return ownerRefusal{fmt.Sprintf("pause: %s is owned by machine %s; way forward: run \"lym tender pause %s\" on %s, or \"lym adopt %s\" on this machine first",
++		slug, owner, slug, owner, subject)}
+ }
+ 
+ // PauseReport is what a pause did and what it left held.
