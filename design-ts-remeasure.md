@@ -2,8 +2,6 @@
 
 `ts-remeasure` · Task · research, gate, testkit · running · Darn-Write
 
-Depends on: [`ts-gatecli-farm`](design-ts-gatecli-farm.md)
-
 ## Goal
 
 Measure what the P3 `test-speed` tasks gained, with figures the machine's load cannot swamp.
