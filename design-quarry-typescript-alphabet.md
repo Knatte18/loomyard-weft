@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-quarry-typescript-alphabet.md)
 
-Depends on: [`typescript-red-first-docs`](design-typescript-red-first-docs.md)
-
 Filed from the Sketch `typescript-support`.
 
 Takes: quarry's v0.6.0 tag (second Open risk); the typescript row from typescript-scope-row and D4's seeding by path. The part reads quarry's changes from v0.5.0 to v0.6.0 when it bumps the pin and adapts to any it finds.

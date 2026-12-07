@@ -140,35 +140,6 @@
       "record_body_sha256": "ad400959069440fae695a7a61fe5a61958efeff16666f6e19dd66380c6ba553f"
     },
     {
-      "id": 2502,
-      "handle": "T16",
-      "slug": "typescript-red-first-docs",
-      "title": "The typescript-checkout red-first kind on a shared helper, row-neutral stencils, and the TypeScript docs",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "gate",
-        "loom",
-        "stencil",
-        "darn",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `typescript-support`.\n\nTakes: The typescript row, the test-side rule of each import reader, the vitest counter and its recordings, node-dist and npm-lock from the parts before it.\nDelivers: D10 whole: the typescript-checkout red-first kind in langtable and gatecli's red-first registry; one neutral helper in internal/gatecli for the checkout, the worktree build when the linked directory is missing, the link, the per-tier run and the JUnit judgement, called by python-checkout and typescript-checkout; buildsFirst reading the row's red_first_shared_build so python-checkout runs no build in the checkout; python-checkout running gate.build in the worktree when the root holds no .venv; classnames joined to the tier's dir; the four-step judgement and the unjudged causes. D1 and D2 completed: the row's red_first set to typescript-checkout, and their criterion. D7 whole: the plan overview block, darn-template-write.md's red-first prose, the darn recipe's red-first comment, loomshed.NewRedFirstGate's comment and internal/gateslot/template.yaml name the hub's row and D3's counter kinds, not a fixed language list. D17 whole: docs/typescript-hub.md (new), docs/languages.md's row, kinds, counter concern and Adding a language steps, docs/python-hub.md's Red-first section, and docs/gate-farm.md's node-dist, npm-lock, per-kind dependency directories, run-preparation seam and install through the hub's build.\nExports: the neutral red-first helper, called by gatecli's python-checkout and typescript-checkout runners in this part; typescript-checkout, called through gatecli's redFirstKinds registry for a row naming it in this part.\n\nThe part changes these packages:\n\n- internal/gatecli (about 820 changed lines)\n- internal/langtable (about 25 changed lines)\n- internal/gateslot (about 10 changed lines)\n- contracts/stencils/loom (about 10 changed lines)\n- contracts/stencils/darn (about 6 changed lines)\n- contracts/recipes (about 5 changed lines)\n- internal/loomshed (about 5 changed lines)\n- docs (about 400 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-07T12:09:42Z",
-      "revised": "2026-12-07T12:09:50Z",
-      "released": "2026-12-07T12:09:50Z",
-      "profile": "light",
-      "project": "typescript",
-      "discussed": true,
-      "record_body_sha256": "6292feae5f9261c115b603ff4cf9edfdd1e8d43a84ff3e4219023f61a31d0bdb"
-    },
-    {
       "id": 2503,
       "handle": "T17",
       "slug": "quarry-typescript-alphabet",
@@ -183,9 +154,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "typescript-red-first-docs"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `typescript-support`.\n\nTakes: quarry's v0.6.0 tag (second Open risk); the typescript row from typescript-scope-row and D4's seeding by path. The part reads quarry's changes from v0.5.0 to v0.6.0 when it bumps the pin and adapts to any it finds.\nDelivers: D15 whole: go.mod and go.sum's quarry pin from v0.5.0 to v0.6.0, alphabetCodes' entry for quarry's typescript alphabet whose units are file paths and whose self glyph is the file, with no minted ids and no re-sign, the typescript row's plan.glyph_alphabet (the last D2 value), and docs/languages.md's row naming the alphabet.\nExports: alphabetCodes' typescript entry, read by planglyph's codeOf through the row's plan.glyph_alphabet in this part.\n\nThe part changes these packages:\n\n- internal/planglyph (about 90 changed lines)\n- internal/planparser (about 40 changed lines)\n- internal/langtable (about 5 changed lines)\n- docs (about 5 changed lines)\n",
@@ -212,7 +181,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "typescript-red-first-docs",
         "quarry-typescript-alphabet"
       ],
       "isolated": false,
@@ -283,7 +251,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "typescript-red-first-docs",
         "quarry-typescript-alphabet",
         "test-dash-core-dumps"
       ],
