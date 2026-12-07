@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T19:45:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T19:45:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 nudge-reply-read-followup-5daf36
+## nudge-reply-read-followup-5daf36
 
+- 12-07 19:45 run-start by ly:DOBBY: started the run's first pass
 - 12-07 19:45 board-write by ly:orch: changed T4 nudge-reply-read-followup-5daf36: released, status draft → none
 - 12-07 19:45 board-write by ly:orch: changed T4 nudge-reply-read-followup-5daf36: profile none → light
 - 12-07 19:45 board-write by ly:orch: changed T4 nudge-reply-read-followup-5daf36: handle E1 → T4, kind note → task, status none → draft
