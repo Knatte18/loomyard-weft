@@ -37,6 +37,12 @@ The defaults the design round agreed on, each an entry of the shipped list rathe
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-07): Default 4, the Claude Code state home, leaves this run
+
+Decision: Ship defaults 1-3, 5, 6 and the orch creel grant as list entries. Default 4 is not shipped in this run and gets no placeholder entry; the orch files it as a board note.
+
+Rationale: Setting XDG_STATE_HOME on a Claude session also moves lym's own state dir for every lym call Claude's tools run, so it breaks the session; how Claude gets its own state home is a design choice the record does not make, and under full autonomy the narrower reading wins.
+
 ## Constraints
 
 ## Auto-mode assumptions
