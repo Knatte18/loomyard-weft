@@ -1,6 +1,6 @@
 # Language-neutral card seeds, the typescript-test-files scope kind and the typescript row
 
-`typescript-scope-row` · Task · feature, gate, parsers
+`typescript-scope-row` · Task · feature, gate, parsers · starting · Worktree-Create
 
 Decision record: [Sketch](decision-typescript-scope-row.md)
 
