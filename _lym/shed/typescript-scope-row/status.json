@@ -1,11 +1,11 @@
 {
-  "current_producer": "Finalize",
+  "current_producer": "Friction-Reflect",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Finalize",
-    "last": "PR-Review → done",
+    "now": "Friction-Reflect",
+    "last": "Finalize → done",
     "wait": ""
   },
   "history": [
@@ -322,6 +322,13 @@
       "output": "",
       "at": "2026-12-07T17:03:43Z",
       "started_at": "2026-12-07T17:03:42Z"
+    },
+    {
+      "producer": "Finalize",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-07T18:04:02Z",
+      "started_at": "2026-12-07T17:03:45Z"
     }
   ],
   "product": {
