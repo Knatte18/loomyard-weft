@@ -1,27 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T10:26:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T10:31:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## loomcli-tier1-sp-followup-4f9a06
-
-- 12-07 10:26 landing by ly:DOBBY: loomcli-tier1-sp-followup-4f9a06: landed as 4bf44c65bd7a
-- 12-07 10:26 board-write by operator: removed T7 loomcli-tier1-sp-followup-4f9a06
-- 12-07 10:18 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6528 to ly:loomcli-tier1-sp-followup-4f9a06:darn, because the orch answered the forward of the question
-- 12-07 10:18 settle by ly:orch: decision add: No further split; report the work-bound finding, because The 6 calls show no serial chain over 15 s; splitting the queued-Finalize flows adds hub copies and more total work, and with no new commit a second batch measures nothing new.
-- 12-07 10:18 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 10:13 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 10:13 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6516 to ly:loomcli-tier1-sp-followup-4f9a06:darn, because the orch answered the forward of the question
-- 12-07 10:13 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 10:11 run-start by ly:DOBBY: started the run's first pass
-- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: released, status draft → none
-- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: profile none → research
-- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: handle E1 → T7, kind note → task, status none → draft
-- 12-07 09:39 board-write by ly:orch: changed E1 loomcli-tier1-sp-followup-4f9a06: body, title
-- 12-07 08:44 board-write by operator: created E1 loomcli-tier1-sp-followup-4f9a06 (note)
 
 ## autonomy-executors
 
+- 12-07 10:31 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 10:26 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-07 10:26 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-07 10:25 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap, cause decision. Its one finding F1 (MEDIUM, decision, carries F7) is already settled by the parent's ruling parent-d9d2cd in the decision record: accept the dropped bundled-fixes exception; the structured key is filed as board task bundled-fixes-project-key. No BLOCKING finding is open, the live gate is green, the review is APPROVED and the judge CONVERGED.
@@ -43,6 +27,23 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: depends_on
 - 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: body
 - 12-06 15:35 board-write by ly:orch: changed T5 autonomy-executors: released, status draft → none
+
+## loomcli-tier1-sp-followup-4f9a06
+
+- 12-07 10:26 landing by ly:DOBBY: loomcli-tier1-sp-followup-4f9a06: landed as 4bf44c65bd7a
+- 12-07 10:26 board-write by operator: removed T7 loomcli-tier1-sp-followup-4f9a06
+- 12-07 10:18 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6528 to ly:loomcli-tier1-sp-followup-4f9a06:darn, because the orch answered the forward of the question
+- 12-07 10:18 settle by ly:orch: decision add: No further split; report the work-bound finding, because The 6 calls show no serial chain over 15 s; splitting the queued-Finalize flows adds hub copies and more total work, and with no new commit a second batch measures nothing new.
+- 12-07 10:18 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 10:13 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 10:13 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6516 to ly:loomcli-tier1-sp-followup-4f9a06:darn, because the orch answered the forward of the question
+- 12-07 10:13 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 10:11 run-start by ly:DOBBY: started the run's first pass
+- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: released, status draft → none
+- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: profile none → research
+- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: handle E1 → T7, kind note → task, status none → draft
+- 12-07 09:39 board-write by ly:orch: changed E1 loomcli-tier1-sp-followup-4f9a06: body, title
+- 12-07 08:44 board-write by operator: created E1 loomcli-tier1-sp-followup-4f9a06 (note)
 
 ## typescript-support
 
@@ -783,9 +784,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 13:18 landing by ly:DOBBY: test-time-remeasure: landed as cbea167128db
 - 12-06 13:18 board-write by operator: removed T4 test-time-remeasure
 - 12-06 11:21 run-start by ly:DOBBY: started the run's first pass
-- 12-06 10:29 board-write by ly:orch: changed T4 test-time-remeasure: body
-- 12-06 10:28 board-write by ly:orch: changed T4 test-time-remeasure: released, status draft → none
-- 12-06 10:28 board-write by ly:orch: created T4 test-time-remeasure (task)
 
 ## area-contract-show
 
@@ -908,10 +906,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 10:40 landing by ly:DOBBY: heddle-md-entry-once: landed as 1e6a8c045280
 - 12-06 10:40 board-write by operator: removed T12 heddle-md-entry-once
 
-## area-session-folders
-
-- 12-06 10:26 landing by ly:DOBBY: area-session-folders: landed as 6ac7bdcb87d8
-
 ## Events with no entry
 
 - 12-07 10:13 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
@@ -984,5 +978,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 11:29 board-write by operator: changed T11 area-contract-show: depends_on; removed T6 area-session-fol-ruling-36c58f
 - 12-06 11:04 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `area-relay-daemo-ruling-737bd2`; notes waiting: `area-session-daemon-domain`; notes gone: none, because E4 records an arbiter ruling that accepts a gap and needs no code, so I set triage_skip on it. E2 is a single note that is not due, so it waits for a later line.
 - 12-06 11:03 board-write by operator: changed T17 python-red-first: depends_on; changed T1 go-kind-literal-reach: depends_on; removed T14 language-literal-sweep
-- 12-06 10:26 board-write by operator: changed T10 area-web-hook-log: depends_on; changed T11 area-contract-show: depends_on; changed T2 area-switch-ease: depends_on; changed T6 area-session-fol-ruling-36c58f: depends_on; removed T5 area-session-folders
 
