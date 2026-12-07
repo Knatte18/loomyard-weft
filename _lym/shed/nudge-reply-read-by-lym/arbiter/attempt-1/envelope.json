@@ -1,0 +1,28 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 of Code-Review escalated with cause decision on F3 (MEDIUM, decision class).\nThe verifier closed both BLOCKING findings, F1 and F2 (round-1-verification.md, and the bouncer log reads open=[]).\nThe escalation brief reads live_red false and unreadable false, and names no refusal.\nF4, F5 and F6 are LOW and the fixer reports them fixed.\nThe board entry's Idea leaves the step's place open: \"in the dobby or the piecer verbs\".\nThe reported case, the one overrun-chase-live-gate left out, is a stall chase.\nThe dobby's new nudge-and-await covers that case for idle and row-overrun chases.\nThe task's scope is closed, so I ruled F3 as accepting that gap. The rest goes to a follow-up board note.\nThe ruling leaves no fixer work. No BLOCKING finding is open and the gate is green, so I accepted the round.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept nudge-reply-read-by-lym --why \"Arbiter ruling on F3: keep the change's scope as built. The dobby nudges and reads the reply for idle and row-overrun chases, which covers the reported case. The board entry's Idea leaves 'in the dobby or the piecer verbs' open. The quiet run notice and other piecer-taken stops are filed as follow-up work. The verifier closed F1 and F2. No BLOCKING finding is open and the live gate is green.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/nudge-reply-read-by-lym/_lym/shed/nudge-reply-read-by-lym/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/nudge-reply-read-by-lym/_lym/shed/nudge-reply-read-by-lym/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step nudge-reply-read-by-lym --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F3",
+      "call": "Accept the narrowing, option (a). The dobby's nudge-and-await before idle and row-overrun chases meets the entry's goal for the reported case, and the entry leaves the step's place open. The piecer's own nudge verb and the quiet run notice stay as they are in this run.",
+      "follow_up": {
+        "title": "Lym-side nudge-and-await for the stops the dobby does not nudge first",
+        "body": "The change has the dobby nudge an agent and read its reply only before idle and row-overrun chases.\nEvery other stop still sends a piecer that nudges through its nudge verb and reads the creel journal for the reply:\nthe quiet run notice and the driver, arbiter, gate, verify and unsettled stalls.\nTwo ways to close the gap: bring the quiet run notice under nudgeFirst before offerPiecer in runNotice (internal/dobbyengine/runnotice.go),\nor give the piecer's nudge verb (internal/dobbyengine/piecer.go, ActionPiecerNudge) a bounded wait that reads the reply and prints it.\nThe ruling on F3 in nudge-reply-read-by-lym left this work outside that run.",
+        "labels": [
+          "dobby",
+          "creel"
+        ]
+      }
+    }
+  ]
+}
