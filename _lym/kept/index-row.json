@@ -1,0 +1,16 @@
+{
+  "slug": "farm-uv-go-tiers",
+  "handle": "T4",
+  "title": "Stop farm tiers rerunning in full locally when a test is skipped for a missing tool or capability",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "201c69ff8cee9e40f8b56e2abf17e18ddf07c345",
+  "landing_time": "2026-12-07T19:22:56Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
