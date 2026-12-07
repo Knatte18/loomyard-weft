@@ -1,0 +1,3017 @@
+diff --git a/docs/languages.md b/docs/languages.md
+index 631008e8c..52206fcd0 100644
+--- a/docs/languages.md
++++ b/docs/languages.md
+@@ -107,12 +107,12 @@ bar the scope kinds' packages, the test kits and lym's own Go tooling that runs
+ 
+ | Concern | Kinds | Registry |
+ |---|---|---|
+-| scope | `whole` narrows nothing; `go-packages`, `dotnet-projects` and `python-test-files` narrow to the Go packages, .NET test projects and classes, or pytest test files a change reaches | `scopeKinds` in `internal/gatecli/scopekind.go` |
++| scope | `whole` narrows nothing; `go-packages`, `dotnet-projects`, `python-test-files` and `typescript-test-files` narrow to the Go packages, .NET test projects and classes, pytest test files or vitest test files a change reaches | `scopeKinds` in `internal/gatecli/scopekind.go` |
+ | red-first | `none` leaves the tests unjudged; `go-overlay` runs them under an overlay of the base's production files; `dotnet-checkout` runs them in a checkout of the base; `python-checkout` runs them by node id in a checkout of the base, with the worktree's `.venv` linked in, and judges each tier run from its JUnit file | `redFirstKinds` in `internal/gatecli/redfirst.go` |
+ | gate extras | `none` adds no step; `go` adds the guard step, the `//lym:only` markers, the comment lint of the row's source files, the carry-over of a green package entry and the tmux tier's prebuild | `goExtrasByKind` in `internal/gateslot/language.go` |
+ | build cache | `none` keeps no cache; `go` trims the go command's build cache | `trims` in `internal/buildcache/buildcache.go` |
+ | farm toolchain | `go-env` reads the toolchain `go env` names and keeps its build cache on the farm; `dotnet-sdk` reads the SDK `dotnet --version` names, sends that one SDK of the distribution and sets `DOTNET_ROOT` from the program a run uses; `uv-python` reads the uv-managed CPython install the interpreter `uv python find` prints resolves into, and sends it with this machine's `uv` in its `bin`; `node-dist` reads the official Node.js tarball two levels above the resolved `node`, keeps a system node, a version manager's shim or another layout local, and sends `node`, `npm`, `npx` and npm's package alone | `hubToolchains` in `internal/farmlisten/language.go`; `serverToolchains` in `internal/farmserve/language.go` |
+-| plan | `none` runs no check of its own and seeds a C# or Python `--card` scope from the files a card names by path; `go` runs the checks that read Go source or the Go toolchain, the method signature check among them; `csharp` rebinds a re-signed C# member to its minted glyph, and a re-sign draws a batch boundary; `python` runs no check of its own and seeds a `--card` scope from the Python files and modules a card names | `planKinds` in `internal/planparser/plankind.go` |
++| plan | `none` runs no check of its own and seeds a `--card` scope through the hub row's plan kind, or, on a hub whose kind is `none` too, from the files a card names by path or by a glyph whose unit is a source file of the hub's row; `go` runs the checks that read Go source or the Go toolchain, the method signature check among them; `csharp` rebinds a re-signed C# member to its minted glyph, and a re-sign draws a batch boundary; `python` runs no check of its own and seeds a `--card` scope from the Python files and modules a card names | `planKinds` in `internal/planparser/plankind.go` |
+ | formatter | `none` ships no formatter, so `lym loom fmt` refuses the file; `go-format` rewrites a Go file to its go/format form | `formatters` in `internal/loomcli/fmtverb.go` |
+ | farm dependencies | `none` names none; `go-sum` sends the module versions of the go.sum into the farm's module cache; `nuget-lock` sends the NuGet packages of the lock and assets files into the farm's global packages folder; `uv-lock` sends the wheels that fit the farm of the registry packages an install from the worktree's `uv.lock` reaches, fetched from the lock's URLs, into the farm's flat wheel directory | `dependencyLayouts` in `internal/farmwire/dependency.go`; `hubDependencyKinds` in `internal/farmlisten/language.go`; `serverDependencyKinds` in `internal/farmserve/language.go` |
+ | counter | a hub's tier names the kind, not a row; `go-json` reads `go test -json` events; `vstest` reads VSTest's console summaries, or its TRX files with `results: trx`; `pytest` and `vitest` read the JUnit XML file their tier asks for with `results: junit` | `counterKinds` in `internal/gatecli/counterkinds.go` |
+diff --git a/docs/overview.md b/docs/overview.md
+index b67425353..39e833728 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -446,6 +446,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/dotnetimpact/       the `dotnet` scoper's derivation: the test projects and test classes a C# diff or a card's targets reach, by type-name closure over the source, or a fallback reason to run the tier whole
+ ├── internal/importimpact/       the import closure every import-reading scope kind shares: a diff's or seeds' test files by the hub's row and a language's import reader, the drops of tool output and the whole fallbacks
+ ├── internal/pythonimpact/       the `python` scoper's import reader over `internal/importimpact`: the modules a Python file imports, read with its own lexer, and the pytest test functions a diff changes
++├── internal/typescriptimpact/   the `typescript` scoper's import reader over `internal/importimpact`: the specifiers a TypeScript file imports, read with its own lexer, resolved as TypeScript's bundler resolution does through the tier's tsconfig paths, and the tree settings that run a derivation whole
+ ├── internal/runplan/            the run-plan state and batch machinery an implementer embeds and calls: plan fingerprint and file hashes, recorded partition, batch records, the batch report contract, dispatch re-resolution and plan-conflict record, post-batch checks, suspect-path checks, digest, card gates, report await and verify-failure record, told its paths and each refusal's way forward by the implementer
+ ├── internal/weaverengine/       Weaver, the cold-start implementer with model escalation
+ ├── internal/weavercli/          Weaver's cobra module, mounted on the root: `lym weaver reset`
+@@ -1211,6 +1212,7 @@ User-facing modules each get one `lym <module>` namespace:
+   `docs/languages.md` says what a row holds and how a language is added.
+   The `dotnet` scoper narrows a C# hub's computed, `--base` and `--card` scopes to the test projects and classes that name a changed type, rendered into the tier's `{filter}` placeholder (`internal/dotnetimpact`),
+   the `python` scoper narrows a computed, `--base` or `--card` scope to the pytest test files the diff's imports reach, a `--card` scope starting from the cards' Python files and modules (`internal/pythonimpact` over `internal/importimpact`),
++  the `typescript` scoper narrows them to the vitest test files the diff's imports reach, a `--card` scope starting from the files the cards name (`internal/typescriptimpact` over `internal/importimpact`),
+   and a hub's `build` step runs once per call inside the slots of the first tier that sets `shared_build`, with its own summary line and run record,
+   and once per call on the farm, as the first command of the call's first such tier run sent there, whose built tree the farm keeps for the call's later runs.
+   `gate.inert_paths` makes a diff of files no test reads run no tier,
+diff --git a/internal/dotnetimpact/derive.go b/internal/dotnetimpact/derive.go
+index 04e68fd7d..51ef963d7 100644
+--- a/internal/dotnetimpact/derive.go
++++ b/internal/dotnetimpact/derive.go
+@@ -80,7 +80,7 @@ func DeriveDiff(ctx context.Context, worktree, dir, base string, inert func(rel
+ 	return scanAndNarrow(worktree, dir, s), nil
+ }
+ 
+-// DeriveCards derives the Scope of the card targets in seeds.
++// DeriveCards derives the Scope of the card targets in seeds, whose names are C# type names.
+ // dir is the tier's directory, relative to worktree.
+ // inert reports whether a worktree-relative path is inert;
+ // a seed whose file is inert is dropped.
+@@ -88,14 +88,14 @@ func DeriveDiff(ctx context.Context, worktree, dir, base string, inert func(rel
+ // a seed list that is empty, or whose seeds are all dropped as inert, is the empty scope.
+ // A fallback is the Whole Scope with its reason and is no error;
+ // the one error is a cancelled context.
+-func DeriveCards(ctx context.Context, worktree, dir string, seeds []planparser.CSharpSeed, inert func(rel string) bool) (Scope, error) {
++func DeriveCards(ctx context.Context, worktree, dir string, seeds []planparser.Seed, inert func(rel string) bool) (Scope, error) {
+ 	dir = path.Clean(filepath.ToSlash(dir))
+ 	if err := ctx.Err(); err != nil {
+ 		return Scope{}, err
+ 	}
+ 	s := seed{Files: map[string]bool{}, Types: map[string]bool{}}
+ 	for _, target := range seeds {
+-		if target.File == "" && len(target.Types) == 0 {
++		if target.File == "" && len(target.Names) == 0 {
+ 			return wholeScope(fmt.Sprintf("%s names neither a file nor a type", target.Ref)), nil
+ 		}
+ 		if target.File != "" {
+@@ -111,11 +111,11 @@ func DeriveCards(ctx context.Context, worktree, dir string, seeds []planparser.C
+ 			}
+ 			if _, err := os.Stat(filepath.Join(worktree, filepath.FromSlash(target.File))); err == nil {
+ 				s.Files[rel] = true
+-			} else if len(target.Types) == 0 {
++			} else if len(target.Names) == 0 {
+ 				return wholeScope(fmt.Sprintf("%s is absent from the working tree and names no type", target.File)), nil
+ 			}
+ 		}
+-		for _, name := range target.Types {
++		for _, name := range target.Names {
+ 			s.Types[name] = true
+ 		}
+ 	}
+diff --git a/internal/dotnetimpact/derive_test.go b/internal/dotnetimpact/derive_test.go
+index 8511c00b3..46e6a4181 100644
+--- a/internal/dotnetimpact/derive_test.go
++++ b/internal/dotnetimpact/derive_test.go
+@@ -25,23 +25,23 @@ func TestDeriveCards(t *testing.T) {
+ 		extra map[string]string
+ 		// lock names a file, relative to the worktree, that the row makes unreadable.
+ 		lock  string
+-		seeds []planparser.CSharpSeed
++		seeds []planparser.Seed
+ 		// want is the expected Scope; "{worktree}" in its Fallback stands for the worktree path.
+ 		want Scope
+ 	}{
+ 		{
+ 			name:  "MemberGlyphSeed_SelectsOwnersTestClass",
+-			seeds: []planparser.CSharpSeed{{Ref: "Circle.Area", Types: []string{"Circle", "Area"}}},
++			seeds: []planparser.Seed{{Ref: "Circle.Area", Names: []string{"Circle", "Area"}}},
+ 			want:  circleScope(),
+ 		},
+ 		{
+ 			name:  "FileSeed_SelectsTestClass",
+-			seeds: []planparser.CSharpSeed{{Ref: "cs/Lib/Circle.cs", File: "cs/Lib/Circle.cs"}},
++			seeds: []planparser.Seed{{Ref: "cs/Lib/Circle.cs", File: "cs/Lib/Circle.cs"}},
+ 			want:  circleScope(),
+ 		},
+ 		{
+ 			name: "InertSeedDroppedBesideRealOne",
+-			seeds: []planparser.CSharpSeed{
++			seeds: []planparser.Seed{
+ 				{Ref: "docs/readme.md", File: "docs/readme.md"},
+ 				{Ref: "cs/Lib/Circle.cs", File: "cs/Lib/Circle.cs"},
+ 			},
+@@ -49,7 +49,7 @@ func TestDeriveCards(t *testing.T) {
+ 		},
+ 		{
+ 			name:  "AllInertSeeds_EmptyScope",
+-			seeds: []planparser.CSharpSeed{{Ref: "docs/readme.md", File: "docs/readme.md"}},
++			seeds: []planparser.Seed{{Ref: "docs/readme.md", File: "docs/readme.md"}},
+ 			want:  Scope{},
+ 		},
+ 		{
+@@ -58,34 +58,34 @@ func TestDeriveCards(t *testing.T) {
+ 				"cs/Lib.Tests/obj/Gen.cs":       "[TestFixture] class GenTests { [Test] void M() { new Circle(); } }",
+ 				"cs/Lib.Tests/bin/Other.csproj": "<Project />",
+ 			},
+-			seeds: []planparser.CSharpSeed{{Ref: "Circle", Types: []string{"Circle"}}},
++			seeds: []planparser.Seed{{Ref: "Circle", Names: []string{"Circle"}}},
+ 			want:  circleScope(),
+ 		},
+ 		{
+ 			name:  "NonInertJsonFile_Whole",
+-			seeds: []planparser.CSharpSeed{{Ref: "cs/appsettings.json", File: "cs/appsettings.json"}},
++			seeds: []planparser.Seed{{Ref: "cs/appsettings.json", File: "cs/appsettings.json"}},
+ 			want:  Scope{Whole: true, Fallback: "cs/appsettings.json is neither inert nor a .cs file"},
+ 		},
+ 		{
+ 			name:  "DeletedCsFile_Whole",
+-			seeds: []planparser.CSharpSeed{{Ref: "cs/Lib/Gone.cs", File: "cs/Lib/Gone.cs"}},
++			seeds: []planparser.Seed{{Ref: "cs/Lib/Gone.cs", File: "cs/Lib/Gone.cs"}},
+ 			want:  Scope{Whole: true, Fallback: "cs/Lib/Gone.cs is absent from the working tree and names no type"},
+ 		},
+ 		{
+ 			name:  "CsFileOutsideDir_Whole",
+-			seeds: []planparser.CSharpSeed{{Ref: "Outside.cs", File: "Outside.cs"}},
++			seeds: []planparser.Seed{{Ref: "Outside.cs", File: "Outside.cs"}},
+ 			want:  Scope{Whole: true, Fallback: "Outside.cs lies outside cs"},
+ 		},
+ 		{
+ 			name:  "EmptySeed_Whole",
+-			seeds: []planparser.CSharpSeed{{Ref: "cs/Lib"}},
++			seeds: []planparser.Seed{{Ref: "cs/Lib"}},
+ 			want:  Scope{Whole: true, Fallback: "cs/Lib names neither a file nor a type"},
+ 		},
+ 		{
+ 			name:  "UnreadableCsFile_Whole",
+ 			extra: map[string]string{"cs/Lib/Locked.cs": "class Locked { }"},
+ 			lock:  "cs/Lib/Locked.cs",
+-			seeds: []planparser.CSharpSeed{{Ref: "cs/Lib/Circle.cs", File: "cs/Lib/Circle.cs"}},
++			seeds: []planparser.Seed{{Ref: "cs/Lib/Circle.cs", File: "cs/Lib/Circle.cs"}},
+ 			want:  Scope{Whole: true, Fallback: "scan failed: open {worktree}/cs/Lib/Locked.cs: permission denied"},
+ 		},
+ 	}
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 9b0a33225..400b8db5e 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -214,7 +214,8 @@
+ // A narrowed share runs each selected test project once in the tier's `dir`.
+ // The project path is `{targets}` and its class terms render into `{filter}`.
+ // A derivation that falls back gives its tiers a whole share and prints the reason.
+-// A `--card` call whose plan's language seeds no C# targets, such as a Go plan, runs whole and prints that reason.
++// A `--card` call reads the cards' seeds through `planparser.CardSeeds` for the hub's row.
++// A plan that seeds nothing there, such as a Go plan, runs whole and prints that reason.
+ // When no run of the call reaches a selected project, the call closes with a stderr line per project.
+ // The line says the pass is not green for that project; it is output only and changes no exit code or record.
+ // An empty scope is no invocation when nothing testable changed,
+@@ -231,12 +232,16 @@
+ // Its `{targets}` are the selected test files' paths relative to that `dir`.
+ // A derivation that falls back gives its tiers a whole share and prints the reason.
+ // A change that selects no test file runs a tier with `shared_build` only its build, and any other tier whole.
+-// A `--card` scope starts the import closure from the cards' Python seeds, `planparser.CardPythonSeeds`:
++// A `--card` scope starts the import closure from the cards' seeds for the hub's row, `planparser.CardSeeds`:
+ // a file target seeds that file, and a glyph or `plan:` handle seeds the files of its dotted module.
+-// A `--card` call whose plan's language seeds no Python targets, such as a Go plan, runs whole and prints that reason.
++// A plan that seeds nothing there, such as a Go plan, runs whole and prints that reason.
+ // The scope plans no guard step and no vet step, and `--guards` is refused, naming the scoper.
+ // The scoper names no farm language, so every tier run stays on this machine.
+ //
++// Under the `typescript` scoper the forms are derived through `typescriptimpact` over vitest test files.
++// Its shares, fallbacks and refusals are those of the `python` scoper.
++// A `--card` scope starts the import closure from the files the cards name by path.
++//
+ // Each scoper is a row of the language table in `internal/langtable`.
+ // Every choice above that differs by scoper reads that row and the code kept here behind the kinds it names.
+ //
+diff --git a/internal/gatecli/dotnetscope.go b/internal/gatecli/dotnetscope.go
+index 3550de096..b74be3565 100644
+--- a/internal/gatecli/dotnetscope.go
++++ b/internal/gatecli/dotnetscope.go
+@@ -27,13 +27,13 @@ type dirGroup struct {
+ 
+ // dotnetScope returns the scope of the computed, --base or --card form under the dotnet scoper.
+ // A computed or --base scope groups the listed tiers by base and derives once per base and tier directory;
+-// a --card scope derives once per tier directory from seeds, the C# seeds of the named cards.
++// a --card scope derives once per tier directory from seeds, the seeds of the named cards.
+ // A derivation that cannot narrow gives its tiers a whole share, naming the reason on request.stderr.
+ // A narrowed share holds one module target per selected project;
+ // a derivation that finds no test class gives its tiers an empty share.
+ // The scope plans no guard step and no vet step.
+ // A cancelled ctx is returned as the derivation's error.
+-func dotnetScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Location, root string, request testRequest, form string, seeds []planparser.CSharpSeed, green *greenRun) (scope, error) {
++func dotnetScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Location, root string, request testRequest, form string, seeds []planparser.Seed, green *greenRun) (scope, error) {
+ 	shares := map[int]tierScope{}
+ 	if form == scopeCard {
+ 		for _, group := range groupByDir(cfg, keptTiers(cfg, request)) {
+diff --git a/internal/gatecli/importscope.go b/internal/gatecli/importscope.go
+new file mode 100644
+index 000000000..0f05e454f
+--- /dev/null
++++ b/internal/gatecli/importscope.go
+@@ -0,0 +1,80 @@
++// importscope.go computes the scope of a call under a scope kind that narrows by import closure:
++// the test files each listed tier narrows to.
++
++package gatecli
++
++import (
++	"context"
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/importimpact"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/planparser"
++)
++
++// importDerivations are the derivations of a scope kind that narrows by import closure.
++// Each derives the share of the tiers of one directory.
++type importDerivations struct {
++	// cards derives the scope of a plan's card seeds.
++	cards func(ctx context.Context, worktree, dir string, seeds []planparser.Seed, row langtable.Row, inert func(rel string) bool) (importimpact.Scope, error)
++	// diff derives the scope of the diff from base.
++	diff func(ctx context.Context, worktree, dir, base string, row langtable.Row, inert func(rel string) bool) (importimpact.Scope, error)
++}
++
++// deriveImportScope returns the scope derivation of a kind that narrows through derivations.
++// A --card call whose plan seeds nothing on the hub's row runs whole and names the reason.
++// An empty seed list would run no test.
++func deriveImportScope(derivations importDerivations) func(ctx context.Context, call scopeCall) (scope, error) {
++	return func(ctx context.Context, call scopeCall) (scope, error) {
++		seeds, whole, err := cardSeeds(call)
++		if err != nil {
++			return scope{}, err
++		}
++		if whole {
++			return scope{form: call.form, whole: true}, nil
++		}
++		return importScope(ctx, call.cfg, call.location, call.root, call.request, call.form, seeds, call.green, derivations)
++	}
++}
++
++// importScope returns the scope of the computed, --base or --card form under a kind that narrows through derivations.
++// A computed or --base scope groups the listed tiers by base and derives once per base and tier directory;
++// a --card scope derives once per tier directory from seeds, the seeds of the named cards.
++// A derivation that cannot narrow gives its tiers a whole share, naming the reason on request.stderr.
++// A narrowed share runs the tier once in its directory, over the selected test files relative to it.
++// A derivation that selects no test file gives its tiers a share with no test.
++// A cancelled ctx is returned as the derivation's error.
++func importScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Location, root string, request testRequest, form string,
++	seeds []planparser.Seed, green *greenRun, derivations importDerivations) (scope, error) {
++	if form == scopeCard {
++		shares := map[int]tierScope{}
++		for _, group := range groupByDir(cfg, keptTiers(cfg, request)) {
++			derived, err := derivations.cards(ctx, root, group.dir, seeds, cfg.Language(), cfg.Inert)
++			if err != nil {
++				return scope{}, fmt.Errorf("gate test: cannot derive the test files of the cards: %w; way forward: re-run the same command", err)
++			}
++			assignShare(shares, group, importShare(group.dir, derived), request)
++		}
++		return scope{form: form, tiers: shares}, nil
++	}
++	return diffScopeByDir(ctx, cfg, location, root, request, form, green, func(ctx context.Context, dir, base string) (derivedShare, error) {
++		derived, err := derivations.diff(ctx, root, dir, base, cfg.Language(), cfg.Inert)
++		return importShare(dir, derived), err
++	})
++}
++
++// importShare returns the share of the tiers that run in dir, from an import-closure derivation.
++// A narrowed share holds dir as its one module, with the selected test files as its targets.
++func importShare(dir string, derived importimpact.Scope) derivedShare {
++	switch {
++	case derived.Whole:
++		return derivedShare{share: tierScope{whole: true}, fallback: derived.Fallback}
++	case derived.NoTestFile:
++		return derivedShare{share: tierScope{noTests: true}}
++	case len(derived.Files) == 0:
++		return derivedShare{}
++	}
++	return derivedShare{share: tierScope{modules: []moduleTargets{{dir: dir, targets: derived.Files}}}}
++}
+diff --git a/internal/gatecli/pythonscope.go b/internal/gatecli/pythonscope.go
+deleted file mode 100644
+index c61bdc1ad..000000000
+--- a/internal/gatecli/pythonscope.go
++++ /dev/null
+@@ -1,52 +0,0 @@
+-// pythonscope.go computes the scope of a call under the python scoper: the pytest test files each listed tier narrows to.
+-
+-package gatecli
+-
+-import (
+-	"context"
+-	"fmt"
+-
+-	"github.com/Knatte18/loomyard/internal/gateslot"
+-	"github.com/Knatte18/loomyard/internal/lymcwd"
+-	"github.com/Knatte18/loomyard/internal/planparser"
+-	"github.com/Knatte18/loomyard/internal/pythonimpact"
+-)
+-
+-// pythonScope returns the scope of the computed, --base or --card form under the python scoper.
+-// A computed or --base scope groups the listed tiers by base and derives once per base and tier directory;
+-// a --card scope derives once per tier directory from seeds, the Python seeds of the named cards.
+-// A derivation that cannot narrow gives its tiers a whole share, naming the reason on request.stderr.
+-// A narrowed share runs the tier once in its directory, over the selected test files relative to it.
+-// A derivation that selects no test file gives its tiers a share with no test.
+-// A cancelled ctx is returned as the derivation's error.
+-func pythonScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Location, root string, request testRequest, form string, seeds []planparser.PythonSeed, green *greenRun) (scope, error) {
+-	if form == scopeCard {
+-		shares := map[int]tierScope{}
+-		for _, group := range groupByDir(cfg, keptTiers(cfg, request)) {
+-			derived, err := pythonimpact.DeriveCards(ctx, root, group.dir, seeds, cfg.Language(), cfg.Inert)
+-			if err != nil {
+-				return scope{}, fmt.Errorf("gate test: cannot derive the test files of the cards: %w; way forward: re-run the same command", err)
+-			}
+-			assignShare(shares, group, pythonShare(group.dir, derived), request)
+-		}
+-		return scope{form: form, tiers: shares}, nil
+-	}
+-	return diffScopeByDir(ctx, cfg, location, root, request, form, green, func(ctx context.Context, dir, base string) (derivedShare, error) {
+-		derived, err := pythonimpact.DeriveDiff(ctx, root, dir, base, cfg.Language(), cfg.Inert)
+-		return pythonShare(dir, derived), err
+-	})
+-}
+-
+-// pythonShare returns the share of the tiers that run in dir, from a python derivation.
+-// A narrowed share holds dir as its one module, with the selected test files as its targets.
+-func pythonShare(dir string, derived pythonimpact.Scope) derivedShare {
+-	switch {
+-	case derived.Whole:
+-		return derivedShare{share: tierScope{whole: true}, fallback: derived.Fallback}
+-	case derived.NoTestFile:
+-		return derivedShare{share: tierScope{noTests: true}}
+-	case len(derived.Files) == 0:
+-		return derivedShare{}
+-	}
+-	return derivedShare{share: tierScope{modules: []moduleTargets{{dir: dir, targets: derived.Files}}}}
+-}
+diff --git a/internal/gatecli/scope.go b/internal/gatecli/scope.go
+index 991a1813b..908535103 100644
+--- a/internal/gatecli/scope.go
++++ b/internal/gatecli/scope.go
+@@ -245,7 +245,7 @@ func printLines(w io.Writer, lines []string) {
+ // Under the none scoper each of the three forms is whole, except for a hub with gate.inert_paths.
+ // There, the tiers of a computed or --base group whose diff is inert-only get the empty share.
+ // That share plans no guard step.
+-// Under the dotnet scoper dotnetScope derives them, and under the python scoper pythonScope does.
++// Under the dotnet scoper dotnetScope derives them, and under a scoper that narrows by import closure importScope does.
+ // Under the go scoper a computed or --base scope is the impacted set of the diff from its base.
+ // The set is derived once per base and shared by the tiers that land on it.
+ // Under a --gate key of scope own the set is the changed packages alone, and request.stderr says so;
+diff --git a/internal/gatecli/scopekind.go b/internal/gatecli/scopekind.go
+index 0dd8baa65..b4807666a 100644
+--- a/internal/gatecli/scopekind.go
++++ b/internal/gatecli/scopekind.go
+@@ -10,6 +10,8 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
++	"github.com/Knatte18/loomyard/internal/pythonimpact"
++	"github.com/Knatte18/loomyard/internal/typescriptimpact"
+ )
+ 
+ // scopeCall is one computed, --base or --card call whose scope a scope kind derives.
+@@ -51,7 +53,10 @@ var scopeKinds = map[langtable.ScopeKind]scopeKind{
+ 	langtable.ScopeWhole:           {derive: deriveWholeScope, guardsWayForwardSetsScoper: true},
+ 	langtable.ScopeGoPackages:      {derive: deriveGoPackagesScope, narrowsAllForm: true, vetsCardTagTiers: true, readsTierTests: true},
+ 	langtable.ScopeDotnetProjects:  {derive: deriveDotnetScope, closingLines: unrunProjectLines},
+-	langtable.ScopePythonTestFiles: {derive: derivePythonScope},
++	langtable.ScopePythonTestFiles: {derive: deriveImportScope(importDerivations{cards: pythonimpact.DeriveCards, diff: pythonimpact.DeriveDiff})},
++	langtable.ScopeTypeScriptTestFiles: {
++		derive: deriveImportScope(importDerivations{cards: typescriptimpact.DeriveCards, diff: typescriptimpact.DeriveDiff}),
++	},
+ }
+ 
+ // scopeKindOf returns the gate's code for the scope kind of cfg's language row.
+@@ -88,24 +93,40 @@ func deriveGoPackagesScope(ctx context.Context, call scopeCall) (scope, error) {
+ }
+ 
+ // deriveDotnetScope returns the scope over the .NET test projects and classes a change, or a --card call's cards, reach.
+-// A --card call whose plan's language seeds no C# targets runs whole and names the reason.
++// A --card call whose plan seeds nothing on the hub's row runs whole and names the reason.
+ // An empty seed list would run no test.
+ func deriveDotnetScope(ctx context.Context, call scopeCall) (scope, error) {
+-	var seeds []planparser.CSharpSeed
+-	if call.form == scopeCard {
+-		plan, cards, err := readCards(call.location, call.request.cards)
+-		if err != nil {
+-			return scope{}, err
+-		}
+-		var seeded bool
+-		if seeds, seeded = planparser.CardCSharpSeeds(plan, cards); !seeded {
+-			printLine(call.request.stderr, fmt.Sprintf("gate test: the scope falls back to whole: the plan's language %q seeds no C# targets from its cards", planLanguageName(plan)))
+-			return scope{form: call.form, whole: true}, nil
+-		}
++	seeds, whole, err := cardSeeds(call)
++	if err != nil {
++		return scope{}, err
++	}
++	if whole {
++		return scope{form: call.form, whole: true}, nil
+ 	}
+ 	return dotnetScope(ctx, call.cfg, call.location, call.root, call.request, call.form, seeds, call.green)
+ }
+ 
++// cardSeeds returns the seeds a --card call's cards give the hub's row, and nil for a call of another form.
++// whole reports that the plan seeds nothing on the hub's row, so the call runs whole;
++// cardSeeds then prints that reason on the call's stderr.
++// An unknown card id, or a worktree with no plan, is returned as the error.
++func cardSeeds(call scopeCall) (seeds []planparser.Seed, whole bool, err error) {
++	if call.form != scopeCard {
++		return nil, false, nil
++	}
++	plan, cards, err := readCards(call.location, call.request.cards)
++	if err != nil {
++		return nil, false, err
++	}
++	hub := call.cfg.Language()
++	seeds, seeded := planparser.CardSeeds(plan, cards, hub)
++	if !seeded {
++		printLine(call.request.stderr, fmt.Sprintf("gate test: the scope falls back to whole: the plan's language %q seeds no targets of the %s row from its cards", planLanguageName(plan), hub.Name))
++		return nil, true, nil
++	}
++	return seeds, false, nil
++}
++
+ // planLanguageName returns the name of the language row the plan resolves to,
+ // so a plan with no language names its absent-language row; a language that names no row is returned as written.
+ func planLanguageName(plan *planparser.Plan) string {
+@@ -114,22 +135,3 @@ func planLanguageName(plan *planparser.Plan) string {
+ 	}
+ 	return plan.Language
+ }
+-
+-// derivePythonScope returns the scope over the pytest test files a change's imports, or a --card call's cards, reach.
+-// A --card call whose plan's language seeds no Python targets runs whole and names the reason.
+-// An empty seed list would run no test.
+-func derivePythonScope(ctx context.Context, call scopeCall) (scope, error) {
+-	var seeds []planparser.PythonSeed
+-	if call.form == scopeCard {
+-		plan, cards, err := readCards(call.location, call.request.cards)
+-		if err != nil {
+-			return scope{}, err
+-		}
+-		var seeded bool
+-		if seeds, seeded = planparser.CardPythonSeeds(plan, cards); !seeded {
+-			printLine(call.request.stderr, fmt.Sprintf("gate test: the scope falls back to whole: the plan's language %q seeds no Python targets from its cards", planLanguageName(plan)))
+-			return scope{form: call.form, whole: true}, nil
+-		}
+-	}
+-	return pythonScope(ctx, call.cfg, call.location, call.root, call.request, call.form, seeds, call.green)
+-}
+diff --git a/internal/importimpact/derive.go b/internal/importimpact/derive.go
+index 7ade681c7..ee85fa9d5 100644
+--- a/internal/importimpact/derive.go
++++ b/internal/importimpact/derive.go
+@@ -16,21 +16,12 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/impactset"
+ 	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/planparser"
+ )
+ 
+ // skippedDirs are the directory names the scan never enters, beside the row's tool paths.
+ var skippedDirs = []string{".git", lymdirs.LymDirName, lymdirs.DotLymDirName, ".scratch"}
+ 
+-// Seed is one target of a plan's card that a derivation starts from.
+-type Seed struct {
+-	// Ref is the target as the card spells it, which a fallback names.
+-	Ref string
+-	// File is the worktree-relative slash path the target names, empty for a target that names none.
+-	File string
+-	// Name is a name the language resolves to files, such as a module's, empty for a target that names none.
+-	Name string
+-}
+-
+ // DeriveDiff derives the Scope of the diff between base and the working tree in worktree, untracked files included.
+ // dir is the tier's directory, relative to worktree, and row the hub's language row.
+ // inert reports whether a worktree-relative path is inert.
+@@ -90,7 +81,7 @@ func DeriveChanges[S any](worktree, dir string, changed []string, row langtable.
+ 
+ // DeriveSeeds derives the Scope of a plan's seeds.
+ // dir is the tier's directory, relative to worktree, and row the hub's language row.
+-// inert reports whether a worktree-relative path is inert; a seed whose file is inert is dropped.
++// inert reports whether a worktree-relative path is inert; a seed's inert file is dropped.
+ // resolveName returns the files, relative to dir, that a seed's name names among the scanned files,
+ // or the reason the name resolves to none.
+ // The closure then starts from the seeds' files as it does from a diff's changed files.
+@@ -101,7 +92,7 @@ func DeriveChanges[S any](worktree, dir string, changed []string, row langtable.
+ // It does so too when a seed's file is not a source file of the row, forces a whole run or lies outside dir.
+ // It does so too when a seed's name resolves to no file, or when the scan of dir fails.
+ // The one error is a cancelled context.
+-func DeriveSeeds[S any](ctx context.Context, worktree, dir string, seeds []Seed, row langtable.Row, reader Reader[S],
++func DeriveSeeds[S any](ctx context.Context, worktree, dir string, seeds []planparser.Seed, row langtable.Row, reader Reader[S],
+ 	inert func(rel string) bool, resolveName func(name string, scanned []string) ([]string, string)) (Scope, error) {
+ 	dir = path.Clean(filepath.ToSlash(dir))
+ 	if err := ctx.Err(); err != nil {
+@@ -109,21 +100,17 @@ func DeriveSeeds[S any](ctx context.Context, worktree, dir string, seeds []Seed,
+ 	}
+ 	var files, names []string
+ 	for _, seed := range seeds {
+-		switch {
+-		case seed.File != "":
+-			if inert(seed.File) {
+-				continue
+-			}
++		if seed.File == "" && len(seed.Names) == 0 {
++			return wholeScope(fmt.Sprintf("%s names neither a file nor a module", seed.Ref)), nil
++		}
++		if seed.File != "" && !inert(seed.File) {
+ 			rel, fallback := seedFile(dir, seed.File, row, reader)
+ 			if fallback != "" {
+ 				return wholeScope(fallback), nil
+ 			}
+ 			files = append(files, rel)
+-		case seed.Name != "":
+-			names = append(names, seed.Name)
+-		default:
+-			return wholeScope(fmt.Sprintf("%s names neither a file nor a module", seed.Ref)), nil
+ 		}
++		names = append(names, seed.Names...)
+ 	}
+ 	if len(files) == 0 && len(names) == 0 {
+ 		return Scope{}, nil
+@@ -188,6 +175,12 @@ func relativeToDir(dir, rel string) (string, bool) {
+ 	return strings.CutPrefix(rel, dir+"/")
+ }
+ 
++// SkipsDir reports whether a scan of a tier's tree for row's language skips a directory named name:
++// one every scan skips, such as `.git`, or one the row's tool paths name.
++func SkipsDir(row langtable.Row, name string) bool {
++	return slices.Contains(skippedDirs, name) || slices.Contains(row.Files.ToolPaths, name)
++}
++
+ // wholeScope returns the Whole Scope with its reason.
+ func wholeScope(reason string) Scope {
+ 	return Scope{Whole: true, Fallback: reason}
+@@ -206,7 +199,7 @@ func scanTree[S any](dir string, row langtable.Row, reader Reader[S]) (map[strin
+ 			if p == dir {
+ 				return nil
+ 			}
+-			if slices.Contains(skippedDirs, entry.Name()) || slices.Contains(row.Files.ToolPaths, entry.Name()) || reader.DropsDir(p) {
++			if SkipsDir(row, entry.Name()) || reader.DropsDir(p) {
+ 				return filepath.SkipDir
+ 			}
+ 			return nil
+diff --git a/internal/langtable/langtable.go b/internal/langtable/langtable.go
+index 54ce300a3..d492661fc 100644
+--- a/internal/langtable/langtable.go
++++ b/internal/langtable/langtable.go
+@@ -37,10 +37,12 @@ const (
+ 	ScopeDotnetProjects
+ 	// ScopePythonTestFiles narrows to the pytest test files a change's imports reach.
+ 	ScopePythonTestFiles
++	// ScopeTypeScriptTestFiles narrows to the vitest test files a change's imports reach.
++	ScopeTypeScriptTestFiles
+ )
+ 
+ // scopeKindNames are the scope kinds' names in the table file, indexed by kind.
+-var scopeKindNames = []string{"whole", "go-packages", "dotnet-projects", "python-test-files"}
++var scopeKindNames = []string{"whole", "go-packages", "dotnet-projects", "python-test-files", "typescript-test-files"}
+ 
+ // RedFirstKind names the code that runs a diff's changed tests on the diff's base.
+ type RedFirstKind int
+diff --git a/internal/langtable/langtable_test.go b/internal/langtable/langtable_test.go
+index 478b607c4..ed7a89d61 100644
+--- a/internal/langtable/langtable_test.go
++++ b/internal/langtable/langtable_test.go
+@@ -36,6 +36,10 @@ func TestShipped_RowsKeepTheGateFactsOfEachLanguage(t *testing.T) {
+ 			Scope: langtable.ScopePythonTestFiles, OwnAsDiff: true, TestUnit: "test file", RedFirst: langtable.RedFirstPythonCheckout,
+ 			FarmLanguage: "python",
+ 		}},
++		{"typescript", langtable.Gate{
++			Scope: langtable.ScopeTypeScriptTestFiles, OwnAsDiff: true, TestUnit: "test file", RedFirst: langtable.RedFirstNone,
++			FarmLanguage: "typescript",
++		}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -66,8 +70,8 @@ func TestShipped_FilesFactsFeedTheSitesThatReadEveryRow(t *testing.T) {
+ 		what      string
+ 		got, want []string
+ 	}{
+-		{"shell guard extensions", shellGuard, []string{".go", ".mod", ".sum", ".cs", ".csproj", ".sln", ".props", ".targets", ".py"}},
+-		{"build config base names", buildNames, []string{"go.mod", "go.sum", "go.work"}},
++		{"shell guard extensions", shellGuard, []string{".go", ".mod", ".sum", ".cs", ".csproj", ".sln", ".props", ".targets", ".py", ".ts", ".tsx", ".mts", ".cts"}},
++		{"build config base names", buildNames, []string{"go.mod", "go.sum", "go.work", "package.json", "package-lock.json", "tsconfig.json"}},
+ 		{"build config extensions", buildExtensions, []string{".csproj", ".sln", ".props", ".targets"}},
+ 		{"source extensions of go-packages", langtable.Shipped().SourceExtensionsOf(langtable.ScopeGoPackages), []string{".go"}},
+ 	}
+@@ -76,7 +80,7 @@ func TestShipped_FilesFactsFeedTheSitesThatReadEveryRow(t *testing.T) {
+ 			t.Errorf("shipped %s mismatch (-want +got):\n%s", check.what, diff)
+ 		}
+ 	}
+-	if got, want := langtable.Shipped().Names(), []string{"go", "none", "dotnet", "python"}; !cmp.Equal(got, want) {
++	if got, want := langtable.Shipped().Names(), []string{"go", "none", "dotnet", "python", "typescript"}; !cmp.Equal(got, want) {
+ 		t.Errorf("Shipped().Names() = %v; want %v", got, want)
+ 	}
+ }
+@@ -102,6 +106,7 @@ func TestShipped_PlanFactsResolveEachPlanLanguage(t *testing.T) {
+ 		{"dotnet", planFacts{"dotnet", "csharp", langtable.PlanCSharp, langtable.FormatterNone}},
+ 		{"csharp", planFacts{"dotnet", "csharp", langtable.PlanCSharp, langtable.FormatterNone}},
+ 		{"python", planFacts{"python", "python", langtable.PlanPython, langtable.FormatterNone}},
++		{"typescript", planFacts{"typescript", "", langtable.PlanNone, langtable.FormatterNone}},
+ 	}
+ 	for _, tt := range tests {
+ 		row, ok := langtable.Shipped().PlanRow(tt.language)
+@@ -117,7 +122,7 @@ func TestShipped_PlanFactsResolveEachPlanLanguage(t *testing.T) {
+ 	if row, ok := langtable.Shipped().PlanRow("rust"); ok {
+ 		t.Errorf("Shipped().PlanRow(\"rust\") = %q; want no row", row.Name)
+ 	}
+-	if got, want := langtable.Shipped().PlanLanguages(), []string{"go", "none", "dotnet", "csharp", "python"}; !cmp.Equal(got, want) {
++	if got, want := langtable.Shipped().PlanLanguages(), []string{"go", "none", "dotnet", "csharp", "python", "typescript"}; !cmp.Equal(got, want) {
+ 		t.Errorf("Shipped().PlanLanguages() = %v; want %v", got, want)
+ 	}
+ 
+@@ -140,6 +145,9 @@ func TestShipped_PlanFactsResolveEachPlanLanguage(t *testing.T) {
+ 		{"python file under a tests directory", "python", "tests/conftest.py", true},
+ 		{"python source file", "python", "src/app/calc.py", false},
+ 		{"a non-Python file with the test_ prefix", "python", "src/app/test_data.json", false},
++		{"typescript .test.ts suffix", "typescript", "src/math.test.ts", true},
++		{"typescript .spec.tsx suffix", "typescript", "src/view.spec.tsx", true},
++		{"typescript source file", "typescript", "src/math.ts", false},
+ 	}
+ 	for _, tt := range files {
+ 		row, _ := langtable.Shipped().PlanRow(tt.language)
+@@ -170,7 +178,7 @@ func TestShipped_PlanFactsResolveEachPlanLanguage(t *testing.T) {
+ func TestShipped_FarmBlocksOfEachFarmLanguage(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	if got, want := langtable.Shipped().FarmLanguages(), []string{"go", "dotnet", "python"}; !cmp.Equal(got, want) {
++	if got, want := langtable.Shipped().FarmLanguages(), []string{"go", "dotnet", "python", "typescript"}; !cmp.Equal(got, want) {
+ 		t.Errorf("Shipped().FarmLanguages() = %v; want %v", got, want)
+ 	}
+ 	type farmFacts struct {
+@@ -186,6 +194,7 @@ func TestShipped_FarmBlocksOfEachFarmLanguage(t *testing.T) {
+ 		{"none", farmFacts{langtable.ToolchainGoEnv, []string{"go"}, langtable.DependenciesGoSum}},
+ 		{"dotnet", farmFacts{langtable.ToolchainDotnetSDK, []string{"dotnet"}, langtable.DependenciesNuGetLock}},
+ 		{"python", farmFacts{langtable.ToolchainUVPython, []string{"python3", "uv"}, langtable.DependenciesUVLock}},
++		{"typescript", farmFacts{langtable.ToolchainNodeDist, []string{"node", "npm"}, langtable.DependenciesNone}},
+ 	}
+ 	for _, tt := range tests {
+ 		row, _ := langtable.Shipped().Lookup(tt.row)
+diff --git a/internal/langtable/languages.yaml b/internal/langtable/languages.yaml
+index 3b8d0c26a..43e21fdb2 100644
+--- a/internal/langtable/languages.yaml
++++ b/internal/langtable/languages.yaml
+@@ -167,3 +167,50 @@ languages:
+       # A uv-managed CPython is self-contained and loads no library the farm machine's base install lacks.
+       system_packages: []
+       dependencies: uv-lock
++
++  - name: typescript
++    files:
++      # The four extensions quarry's TypeScript alphabet parses; a .d.ts file is a .ts file.
++      source_extensions: [.ts, .tsx, .mts, .cts]
++      fixture_dirs: []
++      # vitest's reporters write under .vitest by default, and its cache lies under node_modules/.vite.
++      tool_paths: [node_modules, coverage, .vitest]
++      shell_guard_extensions: [.ts, .tsx, .mts, .cts]
++      build_config:
++        base_names: [package.json, package-lock.json, tsconfig.json]
++        extensions: []
++    gate:
++      scope: typescript-test-files
++      own_as_diff: true
++      card_as_diff: false
++      test_unit: test file
++      red_first: none
++      red_first_shared_build: false
++      build_cache: none
++      extras: none
++    plan:
++      # vitest's default test file names, the .test and .spec forms of each source extension.
++      test_files:
++        name_prefixes: []
++        name_suffixes: [.test.ts, .spec.ts, .test.tsx, .spec.tsx, .test.mts, .spec.mts, .test.cts, .spec.cts]
++        dir_suffixes: []
++      # A card names a TypeScript file by its path, which the none kind seeds.
++      kind: none
++      formatter: none
++    farm:
++      toolchain: node-dist
++      programs: [node, npm]
++      # A release as `node --version` prints it.
++      version_pattern: '^v[0-9]+\.[0-9]+\.[0-9]+$'
++      program_path: bin/node
++      # npm installs offline, keeps its logs in the run, and checks no audit, funding or newer npm.
++      run_settings:
++        - npm_config_offline=true
++        - npm_config_audit=false
++        - npm_config_fund=false
++        - npm_config_update_notifier=false
++        - npm_config_logs_dir={temp}/npm-logs
++      go_flags: []
++      prebuilds: false
++      system_packages: []
++      dependencies: none
+diff --git a/internal/langtable/literalscan_enforcement_test.go b/internal/langtable/literalscan_enforcement_test.go
+index def49a44b..a4970fc2f 100644
+--- a/internal/langtable/literalscan_enforcement_test.go
++++ b/internal/langtable/literalscan_enforcement_test.go
+@@ -41,6 +41,7 @@ var literalExemptions = []scankit.Entry{
+ 
+ 	{Key: "internal/dotnetimpact/", Why: "implements the dotnet-projects scope kind"},
+ 	{Key: "internal/pythonimpact/", Why: "implements the python-test-files scope kind"},
++	{Key: "internal/typescriptimpact/", Why: "implements the typescript-test-files scope kind"},
+ 	{Key: "internal/impactset/", Why: "implements the go-packages scope kind, and the go.mod reads of the go kinds and the go-json tier counter"},
+ 
+ 	{Key: "internal/testkit/", Why: "test support"},
+diff --git a/internal/planparser/csharpseed.go b/internal/planparser/csharpseed.go
+index 1ca0c30f9..ae8bbe772 100644
+--- a/internal/planparser/csharpseed.go
++++ b/internal/planparser/csharpseed.go
+@@ -1,49 +1,23 @@
+-// csharpseed.go holds CardCSharpSeeds, the read-only mapping from a C# plan's card targets to the files and type names a type-closure test scoper starts from.
++// csharpseed.go holds the csharp plan kind's seeder: the files and type names a C# card target seeds.
++// A type-closure test scoper starts from them.
+ // It lives here so every ref-shape and glyph decision stays inside this package, per the Planparser Sole-Parser invariant.
+ 
+ package planparser
+ 
+-import "strings"
++import (
++	"strings"
+ 
+-// CSharpSeed is one card target as a C# test scoper reads it.
+-type CSharpSeed struct {
+-	// Ref is the target as the card spells it.
+-	Ref string
++	"github.com/Knatte18/loomyard/internal/langtable"
++)
+ 
+-	// File is the worktree-relative slash path the target names, empty when it names none.
+-	File string
+-
+-	// Types are the type names the target seeds, outermost first; empty with an empty File means the target seeds nothing.
+-	Types []string
+-}
+-
+-// CardCSharpSeeds returns one seed per target ref of every target group of cards, in card and body order.
+-// seeded reports whether the plan's language seeds C# targets at all.
+-// A plan whose language row's plan kind seeds none yields nil and false, since its refs name no C# file or type.
+-// A plan with no glyph alphabet seeds the files its paths name.
+-// Every group type counts, a Rename group contributing both sides of each pair, and Uses is left out, since it is read rather than written.
++// cSharpSeed maps one target ref to its seed.
+ // A ref that names a file seeds that File.
+-// A member glyph or `plan:` handle seeds each name of its owner chain, and a glyph with no owner seeds its own name as a type, since C# has no namespace-level members.
++// A member glyph or `plan:` handle seeds each name of its owner chain as Names, outermost first.
++// A glyph with no owner seeds its own name as a type, since C# has no namespace-level members.
+ // A seeded name drops its generic or arity suffix from the first `<` and a leading `@`.
+-// Any other ref, such as a directory path or a namespace-only self glyph, yields a seed with neither File nor Types.
+-// It reads no disk: existence and the file extension are the caller's to judge.
+-func CardCSharpSeeds(plan *Plan, cards []Card) (seeds []CSharpSeed, seeded bool) {
+-	if !plan.kind().seedsCSharp {
+-		return nil, false
+-	}
+-	for _, card := range cards {
+-		for _, group := range card.TargetGroups {
+-			for _, ref := range group.Refs {
+-				seeds = append(seeds, cSharpSeed(plan, ref))
+-			}
+-		}
+-	}
+-	return seeds, true
+-}
+-
+-// cSharpSeed maps one target ref to its seed.
+-func cSharpSeed(plan *Plan, ref string) CSharpSeed {
+-	seed := CSharpSeed{Ref: ref}
++// Any other ref, such as a directory path or a namespace-only self glyph, yields a seed with neither File nor Names.
++func cSharpSeed(plan *Plan, _ langtable.Row, ref string) Seed {
++	seed := Seed{Ref: ref}
+ 	if file, ok := RefFile(plan, ref); ok {
+ 		seed.File = file
+ 		return seed
+@@ -63,7 +37,7 @@ func cSharpSeed(plan *Plan, ref string) CSharpSeed {
+ 	for _, name := range names {
+ 		name, _, _ = strings.Cut(strings.TrimPrefix(name, "@"), "<")
+ 		if name != "" {
+-			seed.Types = append(seed.Types, name)
++			seed.Names = append(seed.Names, name)
+ 		}
+ 	}
+ 	return seed
+diff --git a/internal/planparser/csharpseed_test.go b/internal/planparser/csharpseed_test.go
+deleted file mode 100644
+index 8d7f08bed..000000000
+--- a/internal/planparser/csharpseed_test.go
++++ /dev/null
+@@ -1,144 +0,0 @@
+-// csharpseed_test.go covers CardCSharpSeeds: the files and type names a C# plan's card targets seed.
+-
+-package planparser_test
+-
+-import (
+-	"reflect"
+-	"testing"
+-
+-	"github.com/Knatte18/loomyard/internal/planparser"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-)
+-
+-func TestCardCSharpSeeds(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-
+-	plan := &planparser.Plan{Language: "csharp"}
+-	group := func(cardType planparser.CardType, refs ...string) planparser.TargetGroup {
+-		return planparser.TargetGroup{Type: cardType, Refs: refs}
+-	}
+-	rename := planparser.TargetGroup{
+-		Type:  planparser.CardTypeRename,
+-		Refs:  []string{"NORCE.Models#Old.Run", "NORCE.Models#New.Run"},
+-		Pairs: []planparser.MovePair{{Old: "NORCE.Models#Old.Run", New: "NORCE.Models#New.Run"}},
+-	}
+-
+-	tests := []struct {
+-		name string
+-		// plan is the plan the cards belong to; nil means the C# plan.
+-		plan     *planparser.Plan
+-		cards    []planparser.Card
+-		want     []planparser.CSharpSeed
+-		unseeded bool
+-	}{
+-		{
+-			name:     "a go plan seeds nothing",
+-			plan:     &planparser.Plan{Language: "go"},
+-			cards:    []planparser.Card{{Number: 1, TargetGroups: []planparser.TargetGroup{group(planparser.CardTypeEdit, "internal/x/x.go", "internal/x#Foo.Bar")}}},
+-			unseeded: true,
+-		},
+-		{
+-			name:     "a plan with no language seeds nothing",
+-			plan:     &planparser.Plan{},
+-			cards:    []planparser.Card{{Number: 1, TargetGroups: []planparser.TargetGroup{group(planparser.CardTypeEdit, "NORCE.Models#Foo.Bar")}}},
+-			unseeded: true,
+-		},
+-		{
+-			name:  "a plan with no glyph alphabet seeds the files its paths name",
+-			plan:  &planparser.Plan{Language: "none"},
+-			cards: []planparser.Card{{Number: 1, TargetGroups: []planparser.TargetGroup{group(planparser.CardTypeEdit, "src/Models/Circle.cs", "src/Models")}}},
+-			want:  []planparser.CSharpSeed{{Ref: "src/Models/Circle.cs", File: "src/Models/Circle.cs"}, {Ref: "src/Models"}},
+-		},
+-		{
+-			name:  "a .cs path seeds that file",
+-			cards: []planparser.Card{{Number: 1, TargetGroups: []planparser.TargetGroup{group(planparser.CardTypeEdit, "src/Models/Circle.cs")}}},
+-			want:  []planparser.CSharpSeed{{Ref: "src/Models/Circle.cs", File: "src/Models/Circle.cs"}},
+-		},
+-		{
+-			name:  "a file self glyph seeds that file",
+-			cards: []planparser.Card{{Number: 1, TargetGroups: []planparser.TargetGroup{group(planparser.CardTypeEdit, "src/Models/Circle.cs#")}}},
+-			want:  []planparser.CSharpSeed{{Ref: "src/Models/Circle.cs#", File: "src/Models/Circle.cs"}},
+-		},
+-		{
+-			name:  "a member glyph seeds its owner",
+-			cards: []planparser.Card{{Number: 1, TargetGroups: []planparser.TargetGroup{group(planparser.CardTypeEdit, "NORCE.Models#Foo.Bar")}}},
+-			want:  []planparser.CSharpSeed{{Ref: "NORCE.Models#Foo.Bar", Types: []string{"Foo"}}},
+-		},
+-		{
+-			name:  "a nested member glyph seeds every owner outermost first",
+-			cards: []planparser.Card{{Number: 1, TargetGroups: []planparser.TargetGroup{group(planparser.CardTypeEdit, "NORCE.Models#Outer.Inner.M")}}},
+-			want:  []planparser.CSharpSeed{{Ref: "NORCE.Models#Outer.Inner.M", Types: []string{"Outer", "Inner"}}},
+-		},
+-		{
+-			name:  "a type glyph seeds its own name",
+-			cards: []planparser.Card{{Number: 1, TargetGroups: []planparser.TargetGroup{group(planparser.CardTypeEdit, "NORCE.Models#Circle")}}},
+-			want:  []planparser.CSharpSeed{{Ref: "NORCE.Models#Circle", Types: []string{"Circle"}}},
+-		},
+-		{
+-			name: "generic and arity suffixes and a leading @ drop",
+-			cards: []planparser.Card{{Number: 1, TargetGroups: []planparser.TargetGroup{
+-				group(planparser.CardTypeEdit, "NORCE.Models#Box<T>", "NORCE.Models#Pair<,>.Swap", "NORCE.Models#@event.Raise"),
+-			}}},
+-			want: []planparser.CSharpSeed{
+-				{Ref: "NORCE.Models#Box<T>", Types: []string{"Box"}},
+-				{Ref: "NORCE.Models#Pair<,>.Swap", Types: []string{"Pair"}},
+-				{Ref: "NORCE.Models#@event.Raise", Types: []string{"event"}},
+-			},
+-		},
+-		{
+-			name:  "a plan: handle seeds like its glyph",
+-			cards: []planparser.Card{{Number: 1, TargetGroups: []planparser.TargetGroup{group(planparser.CardTypeCreate, "plan:NORCE.Models#Foo.Bar")}}},
+-			want:  []planparser.CSharpSeed{{Ref: "plan:NORCE.Models#Foo.Bar", Types: []string{"Foo"}}},
+-		},
+-		{
+-			name:  "a Rename pair contributes both sides",
+-			cards: []planparser.Card{{Number: 1, TargetGroups: []planparser.TargetGroup{rename}}},
+-			want: []planparser.CSharpSeed{
+-				{Ref: "NORCE.Models#Old.Run", Types: []string{"Old"}},
+-				{Ref: "NORCE.Models#New.Run", Types: []string{"New"}},
+-			},
+-		},
+-		{
+-			name: "a Uses entry is left out",
+-			cards: []planparser.Card{{
+-				Number: 1, Uses: []string{"NORCE.Models#Read.Only"}, HasUses: true,
+-				TargetGroups: []planparser.TargetGroup{group(planparser.CardTypeEdit, "NORCE.Models#Foo.Bar")},
+-			}},
+-			want: []planparser.CSharpSeed{{Ref: "NORCE.Models#Foo.Bar", Types: []string{"Foo"}}},
+-		},
+-		{
+-			name: "a directory path and a namespace self glyph seed nothing",
+-			cards: []planparser.Card{{Number: 1, TargetGroups: []planparser.TargetGroup{
+-				group(planparser.CardTypeEdit, "src/Models", "NORCE.Models#"),
+-			}}},
+-			want: []planparser.CSharpSeed{{Ref: "src/Models"}, {Ref: "NORCE.Models#"}},
+-		},
+-		{
+-			name: "seeds follow card and group order",
+-			cards: []planparser.Card{
+-				{Number: 1, TargetGroups: []planparser.TargetGroup{group(planparser.CardTypeEdit, "NORCE.Models#A.M"), group(planparser.CardTypeDelete, "NORCE.Models#B.M")}},
+-				{Number: 2, TargetGroups: []planparser.TargetGroup{group(planparser.CardTypeCreate, "NORCE.Models#C.M")}},
+-			},
+-			want: []planparser.CSharpSeed{
+-				{Ref: "NORCE.Models#A.M", Types: []string{"A"}},
+-				{Ref: "NORCE.Models#B.M", Types: []string{"B"}},
+-				{Ref: "NORCE.Models#C.M", Types: []string{"C"}},
+-			},
+-		},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-
+-			cardPlan := plan
+-			if tt.plan != nil {
+-				cardPlan = tt.plan
+-			}
+-			got, seeded := planparser.CardCSharpSeeds(cardPlan, tt.cards)
+-			if !reflect.DeepEqual(got, tt.want) || seeded == tt.unseeded {
+-				t.Errorf("CardCSharpSeeds() = %+v, %t; want %+v, %t", got, seeded, tt.want, !tt.unseeded)
+-			}
+-		})
+-	}
+-}
+diff --git a/internal/planparser/doc.go b/internal/planparser/doc.go
+index 199290f6e..5df85aa39 100644
+--- a/internal/planparser/doc.go
++++ b/internal/planparser/doc.go
+@@ -68,7 +68,7 @@
+ //
+ // OverviewWithoutCardIndex returns the overview's bytes with the Card Index section cut out.
+ // IdentityText returns them without the frontmatter's `approved:` line, so an approval alone never counts as a change.
+-// CardCSharpSeeds and CardPythonSeeds read no disk.
++// CardSeeds reads no disk.
+ // Plan.IsTestFile reports whether a repository-relative path is a test file of the plan's language row.
+ // A row with no test-file pattern, `none` included, and a language that names no row read every path as a test file.
+ // A cap built on them over-covers.
+@@ -135,7 +135,8 @@
+ // Plan.ResignsMembers is true under a row of the csharp plan kind, whose re-signed members get minted glyphs.
+ // Plan.ParseMintedID parses such a minted id in the alphabet the plan's kind mints it in.
+ // A plan of the python kind runs no check of its own; its kind seeds a Python test scoper from its cards.
+-// A plan of the none kind runs no glyph check, and the files its cards name by path seed a C# or Python test scoper.
++// A plan of the none kind runs no glyph check;
++// its cards seed a test scoper through the seeder of the hub row's plan kind, or by path on a hub whose kind is none too.
+ //
+ // plan-language-mismatch refuses a plan whose Targets name only files of another row with a glyph alphabet;
+ // a member glyph, a `plan:` handle or an extensionless self glyph lifts the refusal.
+diff --git a/internal/planparser/plankind.go b/internal/planparser/plankind.go
+index 163615222..2fffa0a9f 100644
+--- a/internal/planparser/plankind.go
++++ b/internal/planparser/plankind.go
+@@ -23,24 +23,23 @@ type planKind struct {
+ 	// parseMintedID parses an id quarry minted for a member under the kind's alphabet.
+ 	// It is nil for a kind whose ids need no parse of their own.
+ 	parseMintedID func(id string) (glyph.Glyph, error)
+-	// seedsCSharp turns on the mapping of card targets to the C# files and type names a test scoper starts from.
+-	seedsCSharp bool
+-	// seedsPython turns on the mapping of card targets to the Python files and modules a test scoper starts from.
+-	seedsPython bool
++	// seed maps a card target to the seed a test scoper starts from.
++	// It is nil for a kind whose plans seed no test scoper.
++	seed seeder
+ }
+ 
+ // planKinds maps each plan kind to its code.
+ var planKinds = map[langtable.PlanKind]planKind{
+-	// A plan of the none kind names files by path alone, and those files seed a C# or Python test scoper.
+-	langtable.PlanNone: {seedsCSharp: true, seedsPython: true},
++	// A plan of the none kind seeds through the hub row's kind, so this seeder serves a hub whose kind is none too.
++	langtable.PlanNone: {seed: seedByPath},
+ 	langtable.PlanGo:   {goToolchain: true},
+ 	langtable.PlanCSharp: {
+ 		resignsMembers:           true,
+ 		slashFreeSelfNamesNoPath: true,
+ 		parseMintedID:            parseMintedCSharpID,
+-		seedsCSharp:              true,
++		seed:                     cSharpSeed,
+ 	},
+-	langtable.PlanPython: {seedsPython: true},
++	langtable.PlanPython: {seed: pythonSeed},
+ }
+ 
+ // parseMintedCSharpID parses an id quarry minted for a C# member.
+diff --git a/internal/planparser/pythonseed.go b/internal/planparser/pythonseed.go
+index 4379a05be..5d1621400 100644
+--- a/internal/planparser/pythonseed.go
++++ b/internal/planparser/pythonseed.go
+@@ -1,46 +1,16 @@
+-// pythonseed.go holds CardPythonSeeds: the files and modules a Python plan's card targets seed for a test scoper.
++// pythonseed.go holds the python plan kind's seeder: the files and modules a Python card target seeds for a test scoper.
+ 
+ package planparser
+ 
+-// PythonSeed is one card target as a Python test scoper reads it.
+-type PythonSeed struct {
+-	// Ref is the target as the card spells it.
+-	Ref string
+-
+-	// File is the worktree-relative slash path the target names, empty when it names none.
+-	File string
+-
+-	// Module is the dotted module the target's glyph or `plan:` handle names, empty when it names none.
+-	Module string
+-}
+-
+-// CardPythonSeeds returns one seed per target ref of every target group of cards, in card and body order.
+-// seeded reports whether the plan's language seeds Python targets at all.
+-// A plan whose language row's plan kind seeds none yields nil and false, since its refs name no Python file or module.
+-// A plan with no glyph alphabet seeds the files its paths name.
+-// Every group type counts, a Rename group contributing both sides of each pair.
+-// Uses is left out, since it is read rather than written.
+-// A ref that names a file seeds that File.
+-// A glyph or `plan:` handle whose unit is a dotted module seeds that Module, for the module or a member of it.
+-// Any other ref, such as a directory path, yields a seed with neither File nor Module.
+-// It reads no disk: existence and the file extension are the caller's to judge.
+-func CardPythonSeeds(plan *Plan, cards []Card) (seeds []PythonSeed, seeded bool) {
+-	if !plan.kind().seedsPython {
+-		return nil, false
+-	}
+-	for _, card := range cards {
+-		for _, group := range card.TargetGroups {
+-			for _, ref := range group.Refs {
+-				seeds = append(seeds, pythonSeed(plan, ref))
+-			}
+-		}
+-	}
+-	return seeds, true
+-}
++import "github.com/Knatte18/loomyard/internal/langtable"
+ 
+ // pythonSeed maps one target ref to its seed.
+-func pythonSeed(plan *Plan, ref string) PythonSeed {
+-	seed := PythonSeed{Ref: ref}
++// A ref that names a file seeds that File.
++// A glyph or `plan:` handle whose unit is a dotted module seeds that module as its one name.
++// It does so for the module and for a member of it.
++// Any other ref, such as a directory path, yields a seed with neither File nor Names.
++func pythonSeed(plan *Plan, _ langtable.Row, ref string) Seed {
++	seed := Seed{Ref: ref}
+ 	if file, ok := RefFile(plan, ref); ok {
+ 		seed.File = file
+ 		return seed
+@@ -54,7 +24,7 @@ func pythonSeed(plan *Plan, ref string) PythonSeed {
+ 		return seed
+ 	}
+ 	if _, isPath := parsed.UnitPath(); !isPath {
+-		seed.Module = parsed.Unit
++		seed.Names = []string{parsed.Unit}
+ 	}
+ 	return seed
+ }
+diff --git a/internal/planparser/pythonseed_test.go b/internal/planparser/pythonseed_test.go
+deleted file mode 100644
+index 69208283e..000000000
+--- a/internal/planparser/pythonseed_test.go
++++ /dev/null
+@@ -1,83 +0,0 @@
+-// pythonseed_test.go covers CardPythonSeeds: the files and modules a Python plan's card targets seed.
+-
+-package planparser_test
+-
+-import (
+-	"reflect"
+-	"testing"
+-
+-	"github.com/Knatte18/loomyard/internal/planparser"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-)
+-
+-func TestCardPythonSeeds(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-
+-	edit := func(refs ...string) []planparser.Card {
+-		return []planparser.Card{{Number: 1, TargetGroups: []planparser.TargetGroup{{Type: planparser.CardTypeEdit, Refs: refs}}}}
+-	}
+-	tests := []struct {
+-		name string
+-		// language is the plan's language; empty means python.
+-		language string
+-		cards    []planparser.Card
+-		want     []planparser.PythonSeed
+-		unseeded bool
+-	}{
+-		{name: "a go plan seeds nothing", language: "go", cards: edit("internal/x/x.go"), unseeded: true},
+-		{name: "a csharp plan seeds nothing", language: "csharp", cards: edit("NORCE.Models#Foo.Bar"), unseeded: true},
+-		{
+-			name:     "a plan with no glyph alphabet seeds the files its paths name",
+-			language: "none",
+-			cards:    edit("src/shapes/circle.py", "src/shapes/"),
+-			want:     []planparser.PythonSeed{{Ref: "src/shapes/circle.py", File: "src/shapes/circle.py"}, {Ref: "src/shapes/"}},
+-		},
+-		{
+-			name:  "a .py path seeds that file",
+-			cards: edit("src/shapes/circle.py"),
+-			want:  []planparser.PythonSeed{{Ref: "src/shapes/circle.py", File: "src/shapes/circle.py"}},
+-		},
+-		{
+-			name:  "a file self glyph seeds that file",
+-			cards: edit("src/shapes/circle.py#"),
+-			want:  []planparser.PythonSeed{{Ref: "src/shapes/circle.py#", File: "src/shapes/circle.py"}},
+-		},
+-		{
+-			name:  "a member glyph seeds its module",
+-			cards: edit("shapes.circle#Circle.area"),
+-			want:  []planparser.PythonSeed{{Ref: "shapes.circle#Circle.area", Module: "shapes.circle"}},
+-		},
+-		{
+-			name:  "a module self glyph seeds that module",
+-			cards: edit("shapes.circle#"),
+-			want:  []planparser.PythonSeed{{Ref: "shapes.circle#", Module: "shapes.circle"}},
+-		},
+-		{
+-			name:  "a handle seeds its module",
+-			cards: edit("plan:shapes.circle#radius"),
+-			want:  []planparser.PythonSeed{{Ref: "plan:shapes.circle#radius", Module: "shapes.circle"}},
+-		},
+-		{
+-			name:  "a directory path seeds nothing",
+-			cards: edit("src/shapes/"),
+-			want:  []planparser.PythonSeed{{Ref: "src/shapes/"}},
+-		},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			language := tt.language
+-			if language == "" {
+-				language = "python"
+-			}
+-			got, seeded := planparser.CardPythonSeeds(&planparser.Plan{Language: language}, tt.cards)
+-			if seeded == tt.unseeded {
+-				t.Errorf("CardPythonSeeds() seeded = %v; want %v", seeded, !tt.unseeded)
+-			}
+-			if !reflect.DeepEqual(got, tt.want) {
+-				t.Errorf("CardPythonSeeds() = %+v; want %+v", got, tt.want)
+-			}
+-		})
+-	}
+-}
+diff --git a/internal/planparser/seed.go b/internal/planparser/seed.go
+new file mode 100644
+index 000000000..f6a54b069
+--- /dev/null
++++ b/internal/planparser/seed.go
+@@ -0,0 +1,77 @@
++// seed.go holds CardSeeds: the files and names a plan's card targets seed for a test scoper, by a plan kind's seeder.
++// It also holds the seeder by path of the none plan kind.
++
++package planparser
++
++import (
++	"path"
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/langtable"
++)
++
++// Seed is one card target as a test scoper reads it.
++type Seed struct {
++	// Ref is the target as the card spells it.
++	Ref string
++
++	// File is the worktree-relative slash path the target names, empty when it names none.
++	File string
++
++	// Names are the units the target names that a scope kind maps to files, such as type names or a dotted module.
++	// Empty with an empty File means the target seeds nothing.
++	Names []string
++}
++
++// seeder maps one target ref of a plan's card to its seed.
++// hub is the language row of the hub whose test scoper reads the seed.
++type seeder func(plan *Plan, hub langtable.Row, ref string) Seed
++
++// CardSeeds returns one seed per target ref of every target group of cards, in card and body order.
++// hub is the language row of the hub whose test scoper reads the seeds.
++// seeded reports whether the plan seeds that scoper at all.
++// A plan whose kind is none seeds through the seeder of hub's plan kind.
++// A plan of any other kind seeds through its own kind's seeder, and only on a hub whose row names the same kind.
++// A kind with no seeder seeds nothing, and a plan that seeds nothing yields nil and false.
++// Every group type counts, a Rename group contributing both sides of each pair.
++// Uses is left out, since it is read rather than written.
++// It reads no disk: existence and the file extension are the caller's to judge.
++func CardSeeds(plan *Plan, cards []Card, hub langtable.Row) (seeds []Seed, seeded bool) {
++	kind := langtable.PlanNone
++	if row, ok := plan.Row(); ok {
++		kind = row.Plan.Kind
++	}
++	switch kind {
++	case langtable.PlanNone:
++		kind = hub.Plan.Kind
++	case hub.Plan.Kind:
++	default:
++		return nil, false
++	}
++	seed := planKinds[kind].seed
++	if seed == nil {
++		return nil, false
++	}
++	for _, card := range cards {
++		for _, group := range card.TargetGroups {
++			for _, ref := range group.Refs {
++				seeds = append(seeds, seed(plan, hub, ref))
++			}
++		}
++	}
++	return seeds, true
++}
++
++// seedByPath maps one target ref to the file it names.
++// A path with a file extension seeds that File.
++// So does a glyph or `plan:` handle whose unit is a source file of hub's row.
++// Any other ref, such as a directory path, yields a seed with neither File nor Names.
++func seedByPath(plan *Plan, hub langtable.Row, ref string) Seed {
++	seed := Seed{Ref: ref}
++	unit, fromGlyph, ok := refUnit(plan, ref)
++	if !ok || !hasFileExtension(unit) || fromGlyph && !slices.Contains(hub.Files.SourceExtensions, path.Ext(unit)) {
++		return seed
++	}
++	seed.File = path.Clean(unit)
++	return seed
++}
+diff --git a/internal/planparser/seed_test.go b/internal/planparser/seed_test.go
+new file mode 100644
+index 000000000..85a4d60af
+--- /dev/null
++++ b/internal/planparser/seed_test.go
+@@ -0,0 +1,175 @@
++// seed_test.go covers CardSeeds: the files and names a plan's card targets seed for the test scoper of a hub's row.
++
++package planparser_test
++
++import (
++	"reflect"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/planparser"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestCardSeeds(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	edit := func(refs ...string) []planparser.Card {
++		return []planparser.Card{{Number: 1, TargetGroups: []planparser.TargetGroup{{Type: planparser.CardTypeEdit, Refs: refs}}}}
++	}
++	rename := planparser.TargetGroup{
++		Type:  planparser.CardTypeRename,
++		Refs:  []string{"NORCE.Models#Old.Run", "NORCE.Models#New.Run"},
++		Pairs: []planparser.MovePair{{Old: "NORCE.Models#Old.Run", New: "NORCE.Models#New.Run"}},
++	}
++	tests := []struct {
++		name string
++		// hub names the shipped row of the hub whose scoper reads the seeds.
++		hub string
++		// language is the plan's language; empty means the absent plan language.
++		language string
++		cards    []planparser.Card
++		want     []planparser.Seed
++		unseeded bool
++	}{
++		{name: "AGoPlanSeedsNothingOnADotnetHub", hub: "dotnet", language: "go", cards: edit("internal/x/x.go"), unseeded: true},
++		{name: "APlanWithNoLanguageSeedsNothingOnADotnetHub", hub: "dotnet", cards: edit("NORCE.Models#Foo.Bar"), unseeded: true},
++		{name: "ACSharpPlanSeedsNothingOnAPythonHub", hub: "python", language: "csharp", cards: edit("NORCE.Models#Foo.Bar"), unseeded: true},
++		{name: "ANonePlanSeedsNothingOnAGoHub", hub: "go", language: "none", cards: edit("internal/x/x.go"), unseeded: true},
++		{
++			name: "ANonePlanOnADotnetHubSeedsTheFilesItsPathsName", hub: "dotnet", language: "none",
++			cards: edit("src/Models/Circle.cs", "src/Models"),
++			want:  []planparser.Seed{{Ref: "src/Models/Circle.cs", File: "src/Models/Circle.cs"}, {Ref: "src/Models"}},
++		},
++		{
++			name: "ANonePlanOnAPythonHubSeedsTheFilesItsPathsName", hub: "python", language: "none",
++			cards: edit("src/shapes/circle.py", "src/shapes/"),
++			want:  []planparser.Seed{{Ref: "src/shapes/circle.py", File: "src/shapes/circle.py"}, {Ref: "src/shapes/"}},
++		},
++		{
++			name: "CSharp_APathAndAFileSelfGlyphSeedTheirFile", hub: "dotnet", language: "csharp",
++			cards: edit("src/Models/Circle.cs", "src/Models/Square.cs#"),
++			want: []planparser.Seed{
++				{Ref: "src/Models/Circle.cs", File: "src/Models/Circle.cs"},
++				{Ref: "src/Models/Square.cs#", File: "src/Models/Square.cs"},
++			},
++		},
++		{
++			name: "CSharp_AMemberGlyphSeedsItsOwnersOutermostFirst", hub: "dotnet", language: "csharp",
++			cards: edit("NORCE.Models#Foo.Bar", "NORCE.Models#Outer.Inner.M"),
++			want: []planparser.Seed{
++				{Ref: "NORCE.Models#Foo.Bar", Names: []string{"Foo"}},
++				{Ref: "NORCE.Models#Outer.Inner.M", Names: []string{"Outer", "Inner"}},
++			},
++		},
++		{
++			name: "CSharp_ATypeGlyphSeedsItsOwnName", hub: "dotnet", language: "csharp",
++			cards: edit("NORCE.Models#Circle"),
++			want:  []planparser.Seed{{Ref: "NORCE.Models#Circle", Names: []string{"Circle"}}},
++		},
++		{
++			name: "CSharp_GenericAndAritySuffixesAndALeadingAtDrop", hub: "dotnet", language: "csharp",
++			cards: edit("NORCE.Models#Box<T>", "NORCE.Models#Pair<,>.Swap", "NORCE.Models#@event.Raise"),
++			want: []planparser.Seed{
++				{Ref: "NORCE.Models#Box<T>", Names: []string{"Box"}},
++				{Ref: "NORCE.Models#Pair<,>.Swap", Names: []string{"Pair"}},
++				{Ref: "NORCE.Models#@event.Raise", Names: []string{"event"}},
++			},
++		},
++		{
++			name: "CSharp_APlanHandleSeedsLikeItsGlyph", hub: "dotnet", language: "csharp",
++			cards: []planparser.Card{{Number: 1, TargetGroups: []planparser.TargetGroup{{Type: planparser.CardTypeCreate, Refs: []string{"plan:NORCE.Models#Foo.Bar"}}}}},
++			want:  []planparser.Seed{{Ref: "plan:NORCE.Models#Foo.Bar", Names: []string{"Foo"}}},
++		},
++		{
++			name: "CSharp_ARenamePairContributesBothSides", hub: "dotnet", language: "csharp",
++			cards: []planparser.Card{{Number: 1, TargetGroups: []planparser.TargetGroup{rename}}},
++			want: []planparser.Seed{
++				{Ref: "NORCE.Models#Old.Run", Names: []string{"Old"}},
++				{Ref: "NORCE.Models#New.Run", Names: []string{"New"}},
++			},
++		},
++		{
++			name: "CSharp_AUsesEntryIsLeftOut", hub: "dotnet", language: "csharp",
++			cards: []planparser.Card{{
++				Number: 1, Uses: []string{"NORCE.Models#Read.Only"}, HasUses: true,
++				TargetGroups: []planparser.TargetGroup{{Type: planparser.CardTypeEdit, Refs: []string{"NORCE.Models#Foo.Bar"}}},
++			}},
++			want: []planparser.Seed{{Ref: "NORCE.Models#Foo.Bar", Names: []string{"Foo"}}},
++		},
++		{
++			name: "CSharp_ADirectoryPathAndANamespaceSelfGlyphSeedNothing", hub: "dotnet", language: "csharp",
++			cards: edit("src/Models", "NORCE.Models#"),
++			want:  []planparser.Seed{{Ref: "src/Models"}, {Ref: "NORCE.Models#"}},
++		},
++		{
++			name: "CSharp_SeedsFollowCardAndGroupOrder", hub: "dotnet", language: "csharp",
++			cards: []planparser.Card{
++				{Number: 1, TargetGroups: []planparser.TargetGroup{
++					{Type: planparser.CardTypeEdit, Refs: []string{"NORCE.Models#A.M"}},
++					{Type: planparser.CardTypeDelete, Refs: []string{"NORCE.Models#B.M"}},
++				}},
++				{Number: 2, TargetGroups: []planparser.TargetGroup{{Type: planparser.CardTypeCreate, Refs: []string{"NORCE.Models#C.M"}}}},
++			},
++			want: []planparser.Seed{
++				{Ref: "NORCE.Models#A.M", Names: []string{"A"}},
++				{Ref: "NORCE.Models#B.M", Names: []string{"B"}},
++				{Ref: "NORCE.Models#C.M", Names: []string{"C"}},
++			},
++		},
++		{
++			name: "Python_APathAndAFileSelfGlyphSeedTheirFile", hub: "python", language: "python",
++			cards: edit("src/shapes/circle.py", "src/shapes/square.py#"),
++			want: []planparser.Seed{
++				{Ref: "src/shapes/circle.py", File: "src/shapes/circle.py"},
++				{Ref: "src/shapes/square.py#", File: "src/shapes/square.py"},
++			},
++		},
++		{
++			name: "Python_AMemberAModuleSelfGlyphAndAHandleSeedTheirModule", hub: "python", language: "python",
++			cards: edit("shapes.circle#Circle.area", "shapes.circle#", "plan:shapes.circle#radius"),
++			want: []planparser.Seed{
++				{Ref: "shapes.circle#Circle.area", Names: []string{"shapes.circle"}},
++				{Ref: "shapes.circle#", Names: []string{"shapes.circle"}},
++				{Ref: "plan:shapes.circle#radius", Names: []string{"shapes.circle"}},
++			},
++		},
++		{
++			name: "Python_ADirectoryPathSeedsNothing", hub: "python", language: "python",
++			cards: edit("src/shapes/"),
++			want:  []planparser.Seed{{Ref: "src/shapes/"}},
++		},
++		{
++			name: "ANonePlanOnATypeScriptHubSeedsEveryFileItsPathsName", hub: "typescript", language: "none",
++			cards: edit("src/lib/math.ts", "src/view.tsx", "package.json", "src/lib"),
++			want: []planparser.Seed{
++				{Ref: "src/lib/math.ts", File: "src/lib/math.ts"},
++				{Ref: "src/view.tsx", File: "src/view.tsx"},
++				{Ref: "package.json", File: "package.json"},
++				{Ref: "src/lib"},
++			},
++		},
++		{
++			name: "ATypeScriptPlanSeedsByPathOnATypeScriptHub", hub: "typescript", language: "typescript",
++			cards: edit("src/lib/math.ts"),
++			want:  []planparser.Seed{{Ref: "src/lib/math.ts", File: "src/lib/math.ts"}},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			hub, ok := langtable.Shipped().Lookup(tt.hub)
++			if !ok {
++				t.Fatalf("Shipped().Lookup(%q) found no row; want one", tt.hub)
++			}
++			got, seeded := planparser.CardSeeds(&planparser.Plan{Language: tt.language}, tt.cards, hub)
++			if seeded == tt.unseeded {
++				t.Errorf("CardSeeds() seeded = %t; want %t", seeded, !tt.unseeded)
++			}
++			if !reflect.DeepEqual(got, tt.want) {
++				t.Errorf("CardSeeds() = %+v; want %+v", got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/pythonimpact/derive.go b/internal/pythonimpact/derive.go
+index 0ef0cf84d..2e7663188 100644
+--- a/internal/pythonimpact/derive.go
++++ b/internal/pythonimpact/derive.go
+@@ -31,8 +31,9 @@ func DeriveDiff(ctx context.Context, worktree, dir, base string, row langtable.R
+ 
+ // DeriveCards derives the Scope of the card targets in seeds.
+ // dir is the tier's directory, relative to worktree, and row the hub's language row.
+-// inert reports whether a worktree-relative path is inert; a seed whose file is inert is dropped.
+-// A seed's module names every scanned file whose module path ends in it, as an absolute import of it does.
++// inert reports whether a worktree-relative path is inert; a seed's inert file is dropped.
++// Each of a seed's names is a dotted module.
++// It names every scanned file whose module path ends in it, as an absolute import of it does.
+ // The closure then starts from the seeds' files as it does from a diff's changed files.
+ // It reads no git;
+ // a seed list that is empty, or whose seeds are all dropped as inert, is the empty scope.
+@@ -40,13 +41,9 @@ func DeriveDiff(ctx context.Context, worktree, dir, base string, row langtable.R
+ // It does so too when a seed's file is not a `.py` file or lies outside dir.
+ // It does so too when a seed's module names no scanned file, or when the scan of dir fails.
+ // The one error is a cancelled context.
+-func DeriveCards(ctx context.Context, worktree, dir string, seeds []planparser.PythonSeed, row langtable.Row, inert func(rel string) bool) (Scope, error) {
++func DeriveCards(ctx context.Context, worktree, dir string, seeds []planparser.Seed, row langtable.Row, inert func(rel string) bool) (Scope, error) {
+ 	dir = path.Clean(filepath.ToSlash(dir))
+-	shared := make([]importimpact.Seed, len(seeds))
+-	for i, seed := range seeds {
+-		shared[i] = importimpact.Seed{Ref: seed.Ref, File: seed.File, Name: seed.Module}
+-	}
+-	return importimpact.DeriveSeeds(ctx, worktree, dir, shared, row, Reader{}, inert, func(module string, scanned []string) ([]string, string) {
++	return importimpact.DeriveSeeds(ctx, worktree, dir, seeds, row, Reader{}, inert, func(module string, scanned []string) ([]string, string) {
+ 		named := newModuleIndex(dir, scanned).bySuffix[strings.ReplaceAll(module, ".", "/")]
+ 		if len(named) == 0 {
+ 			return nil, fmt.Sprintf("module %s names no .py file under %s", module, dir)
+diff --git a/internal/pythonimpact/derive_test.go b/internal/pythonimpact/derive_test.go
+index c481456d7..8bf0716a6 100644
+--- a/internal/pythonimpact/derive_test.go
++++ b/internal/pythonimpact/derive_test.go
+@@ -130,32 +130,32 @@ func TestDeriveCards(t *testing.T) {
+ 	worktree := plankit.Repo(t, pyTree())
+ 	tests := []struct {
+ 		name  string
+-		seeds []planparser.PythonSeed
++		seeds []planparser.Seed
+ 		want  Scope
+ 	}{
+ 		{
+ 			name:  "FileSeed_SelectsImporters",
+-			seeds: []planparser.PythonSeed{{Ref: "app/src/shapes/circle.py#", File: "app/src/shapes/circle.py"}},
++			seeds: []planparser.Seed{{Ref: "app/src/shapes/circle.py#", File: "app/src/shapes/circle.py"}},
+ 			want:  Scope{Files: circleTests},
+ 		},
+ 		{
+ 			name:  "ModuleSeed_NamesTheModulesFile",
+-			seeds: []planparser.PythonSeed{{Ref: "shapes.circle#Circle", Module: "shapes.circle"}},
++			seeds: []planparser.Seed{{Ref: "shapes.circle#Circle", Names: []string{"shapes.circle"}}},
+ 			want:  Scope{Files: circleTests},
+ 		},
+ 		{
+ 			name:  "AbsentFileSeed_SelectsTestsStillImportingIt",
+-			seeds: []planparser.PythonSeed{{Ref: "app/src/shapes/gone.py", File: "app/src/shapes/gone.py"}},
++			seeds: []planparser.Seed{{Ref: "app/src/shapes/gone.py", File: "app/src/shapes/gone.py"}},
+ 			want:  Scope{Files: []string{"tests/test_gone.py"}},
+ 		},
+ 		{
+ 			name:  "SeedNoTestReaches_NoTestFile",
+-			seeds: []planparser.PythonSeed{{Ref: "shapes.lonely#Y", Module: "shapes.lonely"}},
++			seeds: []planparser.Seed{{Ref: "shapes.lonely#Y", Names: []string{"shapes.lonely"}}},
+ 			want:  Scope{NoTestFile: true},
+ 		},
+ 		{
+ 			name:  "InertSeedOnly_EmptyScope",
+-			seeds: []planparser.PythonSeed{{Ref: "docs/readme.md", File: "docs/readme.md"}},
++			seeds: []planparser.Seed{{Ref: "docs/readme.md", File: "docs/readme.md"}},
+ 			want:  Scope{},
+ 		},
+ 		{
+@@ -164,22 +164,22 @@ func TestDeriveCards(t *testing.T) {
+ 		},
+ 		{
+ 			name:  "NonPythonFileSeed_Whole",
+-			seeds: []planparser.PythonSeed{{Ref: "app/pyproject.toml", File: "app/pyproject.toml"}},
++			seeds: []planparser.Seed{{Ref: "app/pyproject.toml", File: "app/pyproject.toml"}},
+ 			want:  Scope{Whole: true, Fallback: "app/pyproject.toml is neither inert nor a .py file"},
+ 		},
+ 		{
+ 			name:  "FileSeedOutsideDir_Whole",
+-			seeds: []planparser.PythonSeed{{Ref: "outside.py", File: "outside.py"}},
++			seeds: []planparser.Seed{{Ref: "outside.py", File: "outside.py"}},
+ 			want:  Scope{Whole: true, Fallback: "outside.py lies outside app"},
+ 		},
+ 		{
+ 			name:  "ModuleNoFileSpells_Whole",
+-			seeds: []planparser.PythonSeed{{Ref: "shapes.missing#", Module: "shapes.missing"}},
++			seeds: []planparser.Seed{{Ref: "shapes.missing#", Names: []string{"shapes.missing"}}},
+ 			want:  Scope{Whole: true, Fallback: "module shapes.missing names no .py file under app"},
+ 		},
+ 		{
+ 			name:  "SeedNamingNothing_Whole",
+-			seeds: []planparser.PythonSeed{{Ref: "app/src/"}},
++			seeds: []planparser.Seed{{Ref: "app/src/"}},
+ 			want:  Scope{Whole: true, Fallback: "app/src/ names neither a file nor a module"},
+ 		},
+ 	}
+diff --git a/internal/pythonimpact/doc.go b/internal/pythonimpact/doc.go
+index 4a17ee2ad..c7e2f06bf 100644
+--- a/internal/pythonimpact/doc.go
++++ b/internal/pythonimpact/doc.go
+@@ -27,7 +27,7 @@
+ // The test side of a diff, whose working-tree text red-first keeps, is a test file of the row, a `conftest.py`,
+ // and every file under a directory whose name ends in one of the row's test directory suffixes.
+ //
+-// DeriveCards starts the closure from `planparser.CardPythonSeeds`.
++// DeriveCards starts the closure from `planparser.CardSeeds`.
+ // A seed's file is a changed file; a seed's dotted module names every scanned file an absolute import of it names.
+ // It returns the Whole scope, with the reason, when a seed's module names no scanned file.
+ //
+diff --git a/internal/typescriptimpact/derive.go b/internal/typescriptimpact/derive.go
+new file mode 100644
+index 000000000..8a79a9b45
+--- /dev/null
++++ b/internal/typescriptimpact/derive.go
+@@ -0,0 +1,76 @@
++// derive.go declares the TypeScript derivations: DeriveDiff from a diff, and DeriveCards from a plan's card seeds.
++
++package typescriptimpact
++
++import (
++	"context"
++	"fmt"
++	"os"
++	"path/filepath"
++
++	"github.com/Knatte18/loomyard/internal/importimpact"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/planparser"
++)
++
++// Scope is the answer of a derivation.
++type Scope = importimpact.Scope
++
++// DeriveDiff derives the Scope of the diff between base and the working tree in worktree, untracked files included.
++// dir is the tier's directory, relative to worktree, and row the hub's language row.
++// inert reports whether a worktree-relative path is inert.
++// A fallback is the Whole Scope with its reason and is no error;
++// the one error is a cancelled context, checked before each git read.
++func DeriveDiff(ctx context.Context, worktree, dir, base string, row langtable.Row, inert func(rel string) bool) (Scope, error) {
++	reader, fallback := newReader(worktree, dir, row)
++	derived, err := importimpact.DeriveDiff(ctx, worktree, dir, base, row, reader, inert)
++	return withTreeFallback(derived, fallback), err
++}
++
++// DeriveCards derives the Scope of the card targets in seeds.
++// dir is the tier's directory, relative to worktree, and row the hub's language row.
++// inert reports whether a worktree-relative path is inert; a seed's inert file is dropped.
++// The closure starts from the seeds' files as it does from a diff's changed files.
++// It reads no git;
++// a seed list that is empty, or whose seeds are all dropped as inert, is the empty scope.
++// It returns the Whole Scope, naming the reason, when a seed names no file, since a TypeScript unit is its file.
++// It does so too when a seed's file is not a source file of the row, forces a whole run or lies outside dir.
++// It does so too when the scan of dir fails.
++// The one error is a cancelled context.
++func DeriveCards(ctx context.Context, worktree, dir string, seeds []planparser.Seed, row langtable.Row, inert func(rel string) bool) (Scope, error) {
++	reader, fallback := newReader(worktree, dir, row)
++	derived, err := importimpact.DeriveSeeds(ctx, worktree, dir, seeds, row, reader, inert, func(name string, _ []string) ([]string, string) {
++		return nil, fmt.Sprintf("%s names no file", name)
++	})
++	return withTreeFallback(derived, fallback), err
++}
++
++// newReader returns the reader of the tier's tree at dir in worktree.
++// It tries row's source extensions and resolves through the paths and baseUrl of the tier's tsconfig.json chain.
++// It also returns the reason the tree's settings make a narrowing derivation run whole, empty when they do not.
++func newReader(worktree, dir string, row langtable.Row) (Reader, string) {
++	treeRoot := filepath.Join(worktree, filepath.FromSlash(dir))
++	reader := Reader{extensions: row.Files.SourceExtensions}
++	configs := &configReader{worktree: worktree, visited: map[string]bool{}, extending: map[string]bool{}}
++	tierConfig := filepath.Join(treeRoot, tsconfigName)
++	if _, err := os.Stat(tierConfig); err == nil {
++		settled, reason := configs.readChain(tierConfig)
++		if reason != "" {
++			return reader, reason
++		}
++		reader.mapping = settled.mapping(treeRoot)
++	}
++	if reason := configs.otherPathsReason(treeRoot, row); reason != "" {
++		return reader, reason
++	}
++	return reader, packageReason(worktree)
++}
++
++// withTreeFallback returns derived, or the Whole Scope with fallback when fallback is set and derived narrows.
++// A derivation narrows when it selects test files or selects none from a non-empty change.
++func withTreeFallback(derived Scope, fallback string) Scope {
++	if fallback == "" || derived.Whole || len(derived.Files) == 0 && !derived.NoTestFile {
++		return derived
++	}
++	return Scope{Whole: true, Fallback: fallback}
++}
+diff --git a/internal/typescriptimpact/derive_integration_test.go b/internal/typescriptimpact/derive_integration_test.go
+new file mode 100644
+index 000000000..21e03b4e3
+--- /dev/null
++++ b/internal/typescriptimpact/derive_integration_test.go
+@@ -0,0 +1,35 @@
++// derive_integration_test.go drives DeriveDiff over a real git repository holding the shared TypeScript tree.
++
++package typescriptimpact
++
++import (
++	"context"
++	"testing"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/testkit/plankit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestDeriveDiff_TreeSettingTurnsANarrowingDiffWhole(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	files := tsTree()
++	files["package.json"] = `{"name": "root", "workspaces": ["packages/*"]}`
++	worktree := plankit.Repo(t, files)
++	gitkit.Git(t, worktree, "init", "-q")
++	gitkit.Git(t, worktree, "add", "-A")
++	gitkit.Git(t, worktree, "commit", "-q", "-m", "base")
++	base := gitkit.Git(t, worktree, "rev-parse", "HEAD")
++	plankit.WriteTree(t, worktree, map[string]string{"web/src/lib/math.ts": "export const add = 1\n"})
++
++	got, err := DeriveDiff(context.Background(), worktree, treeDir, base, typescriptRow, isMarkdown)
++	if err != nil {
++		t.Fatalf("DeriveDiff() error = %v; want nil", err)
++	}
++	if diff := cmp.Diff(Scope{Whole: true, Fallback: "package.json sets workspaces"}, got); diff != "" {
++		t.Errorf("DeriveDiff() mismatch (-want +got):\n%s", diff)
++	}
++}
+diff --git a/internal/typescriptimpact/derive_test.go b/internal/typescriptimpact/derive_test.go
+new file mode 100644
+index 000000000..5421858db
+--- /dev/null
++++ b/internal/typescriptimpact/derive_test.go
+@@ -0,0 +1,231 @@
++// derive_test.go covers the derivation of a change's test files over TypeScript fixture trees on disk.
++
++package typescriptimpact
++
++import (
++	"context"
++	"maps"
++	"strings"
++	"testing"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/importimpact"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/planparser"
++	"github.com/Knatte18/loomyard/internal/testkit/plankit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// treeDir is the tier directory the fixture tree sits under.
++const treeDir = "web"
++
++// tsTree is a small TypeScript project under treeDir.
++// Its tsconfig.json, written with a comment and trailing commas, takes its aliases from the file it extends.
++// It also holds a test file under node_modules the derivation must not read.
++func tsTree() map[string]string {
++	return map[string]string{
++		"package.json": `{"name": "web", "devDependencies": {"vitest": "5.1.2"}}`,
++		"web/tsconfig.json": "{\n  // The base declares the aliases.\n  \"extends\": \"./tsconfig.base\",\n" +
++			"  \"compilerOptions\": {\"strict\": true,},\n}\n",
++		"web/tsconfig.base.json":           `{"compilerOptions": {"baseUrl": ".", "paths": {"@lib/*": ["src/lib/*"], "@config": ["src/config.ts"]}}}`,
++		"web/vitest.config.ts":             "import { defineConfig } from 'vitest/config'\n",
++		"web/src/lib/math.ts":              "export const add = (a: number, b: number) => a + b\n",
++		"web/src/lib/format.tsx":           "export const f = () => null\n",
++		"web/src/lib/index.ts":             "export * from './math.js'\n",
++		"web/src/config.ts":                "export default {}\n",
++		"web/src/lazy.mts":                 "export const lazy = 1\n",
++		"web/src/legacy.cts":               "module.exports = 1\n",
++		"web/src/util/strings.ts":          "export const s = ''\n",
++		"web/src/orphan.ts":                "export const o = 1\n",
++		"web/test/math.test.ts":            "import { add } from '../src/lib/math.js'\n// import cfg from '../src/config'\n",
++		"web/test/format.spec.tsx":         "import { f } from '../src/lib/format.js'\n",
++		"web/test/barrel.test.ts":          "import { add } from '../src/lib'\n",
++		"web/test/alias.test.ts":           "import { add } from '@lib/math'\n",
++		"web/test/config.test.ts":          "import cfg from '@config'\n",
++		"web/test/lazy.test.ts":            "const m = await import('../src/lazy.mjs')\n",
++		"web/test/legacy.test.cts":         "const l = require('../src/legacy.cjs')\n",
++		"web/test/strings.test.ts":         "const s = require('../src/util/strings')\n",
++		"web/test/helpers/setup.ts":        "import { add } from '../../src/lib/math'\n",
++		"web/test/setup.test.ts":           "import './helpers/setup'\n",
++		"web/test/package.test.ts":         "import { z } from 'zod'\n",
++		"web/node_modules/pkg/pkg.test.ts": "import '../../src/lib/math'\n",
++	}
++}
++
++// typescriptRow is the shipped typescript row, whose files and test-file facts the derivation reads.
++var typescriptRow, _ = langtable.Shipped().Lookup("typescript")
++
++// isMarkdown is the inert predicate of the tests: a Markdown file is inert.
++func isMarkdown(rel string) bool {
++	return strings.HasSuffix(rel, ".md")
++}
++
++// deriveChanges derives the Scope of changed paths over the files of worktree, as DeriveDiff does once git lists them.
++func deriveChanges(worktree, dir string, changed []string) Scope {
++	reader, fallback := newReader(worktree, dir, typescriptRow)
++	return withTreeFallback(importimpact.DeriveChanges(worktree, dir, changed, typescriptRow, reader, isMarkdown), fallback)
++}
++
++// mathTests are the test files of the shared tree that reach web/src/lib/math.ts.
++var mathTests = []string{"test/alias.test.ts", "test/barrel.test.ts", "test/math.test.ts", "test/setup.test.ts"}
++
++func TestDeriveChanges(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		// extra are the files the row adds to the shared tree or writes over it.
++		extra   map[string]string
++		changed []string
++		want    Scope
++		// fallbackOpens, when set, is how the Fallback opens; the rest is the system's own error text, which want omits.
++		fallbackOpens string
++	}{
++		{
++			name:    "JsEndingIndexFileAndPathsAliasThroughExtends_SelectImportersButNoneInToolPaths",
++			changed: []string{"web/src/lib/math.ts"},
++			want:    Scope{Files: mathTests},
++		},
++		{
++			name:    "JsEndingOntoTsx",
++			changed: []string{"web/src/lib/format.tsx"},
++			want:    Scope{Files: []string{"test/format.spec.tsx"}},
++		},
++		{
++			name:    "DynamicImportOfMjsOntoMts_RequireOfCjsOntoCts_AndExtensionlessRequire",
++			changed: []string{"web/src/lazy.mts", "web/src/legacy.cts", "web/src/util/strings.ts"},
++			want:    Scope{Files: []string{"test/lazy.test.ts", "test/legacy.test.cts", "test/strings.test.ts"}},
++		},
++		{
++			name:    "ExactPathsAlias_ButNoCommentedImport",
++			changed: []string{"web/src/config.ts"},
++			want:    Scope{Files: []string{"test/config.test.ts"}},
++		},
++		{
++			name:    "ChangeNoTestReaches_NoTestFile",
++			changed: []string{"web/src/orphan.ts"},
++			want:    Scope{NoTestFile: true},
++		},
++		{
++			name:    "ChangedRunnerConfig_Whole",
++			changed: []string{"web/vitest.config.ts"},
++			want:    Scope{Whole: true, Fallback: "web/vitest.config.ts forces a whole run"},
++		},
++		{
++			name:    "ChangedPackageJSON_Whole",
++			changed: []string{"package.json"},
++			want:    Scope{Whole: true, Fallback: "package.json is neither inert nor a .ts or .tsx or .mts or .cts file"},
++		},
++		{
++			name:    "WorkspacesRoot_Whole",
++			extra:   map[string]string{"package.json": `{"name": "root", "workspaces": ["packages/*"]}`},
++			changed: []string{"web/src/lib/math.ts"},
++			want:    Scope{Whole: true, Fallback: "package.json sets workspaces"},
++		},
++		{
++			name:    "WorkspacesRootAndAnInertChange_Empty",
++			extra:   map[string]string{"package.json": `{"name": "root", "workspaces": ["packages/*"]}`},
++			changed: []string{"docs/readme.md"},
++			want:    Scope{},
++		},
++		{
++			name: "BaseSharedByAnExtendsList_AppliesAgainThroughTheLaterEntry",
++			extra: map[string]string{
++				"web/tsconfig.json": `{"extends": ["./a", "./b"]}`,
++				"web/a.json":        `{"extends": "./tsconfig.base", "compilerOptions": {"paths": {"@lib/*": ["src/nowhere/*"]}}}`,
++				"web/b.json":        `{"extends": "./tsconfig.base"}`,
++			},
++			changed: []string{"web/src/lib/math.ts"},
++			want:    Scope{Files: mathTests},
++		},
++		{
++			name:    "ConfigDirInAPathsTarget_Whole",
++			extra:   map[string]string{"web/tsconfig.json": `{"compilerOptions": {"paths": {"@lib/*": ["${configDir}/src/lib/*"]}}}`},
++			changed: []string{"web/src/lib/math.ts"},
++			want:    Scope{Whole: true, Fallback: "web/tsconfig.json spells ${configDir}"},
++		},
++		{
++			name:    "NestedTsconfigDeclaringPaths_Whole",
++			extra:   map[string]string{"web/packages/ui/tsconfig.json": `{"compilerOptions": {"paths": {"@ui/*": ["src/*"]}}}`},
++			changed: []string{"web/src/lib/math.ts"},
++			want:    Scope{Whole: true, Fallback: "web/packages/ui/tsconfig.json sets paths or baseUrl"},
++		},
++		{
++			name:    "TsconfigExtendingAPackage_Whole",
++			extra:   map[string]string{"web/tsconfig.json": `{"extends": "@tsconfig/node20/tsconfig.json"}`},
++			changed: []string{"web/src/lib/math.ts"},
++			want:    Scope{Whole: true, Fallback: "web/tsconfig.json extends the package @tsconfig/node20/tsconfig.json"},
++		},
++		{
++			name:          "TsconfigExtendingAMissingFile_Whole",
++			extra:         map[string]string{"web/tsconfig.json": `{"extends": "./missing"}`},
++			changed:       []string{"web/src/lib/math.ts"},
++			want:          Scope{Whole: true},
++			fallbackOpens: "cannot read web/missing.json: ",
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			files := tsTree()
++			maps.Copy(files, tt.extra)
++			worktree := plankit.Repo(t, files)
++			got := deriveChanges(worktree, treeDir, tt.changed)
++			if tt.fallbackOpens != "" {
++				if !strings.HasPrefix(got.Fallback, tt.fallbackOpens) {
++					t.Errorf("deriveChanges(%q) Fallback = %q; want prefix %q", tt.changed, got.Fallback, tt.fallbackOpens)
++				}
++				got.Fallback = ""
++			}
++			if diff := cmp.Diff(tt.want, got); diff != "" {
++				t.Errorf("deriveChanges(%q) mismatch (-want +got):\n%s", tt.changed, diff)
++			}
++		})
++	}
++}
++
++func TestDeriveCards(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	mathSeed := []planparser.Seed{{Ref: "web/src/lib/math.ts", File: "web/src/lib/math.ts"}}
++	tests := []struct {
++		name string
++		// extra are the files the row adds to the shared tree or writes over it.
++		extra map[string]string
++		seeds []planparser.Seed
++		want  Scope
++	}{
++		{
++			name:  "FileSeed_SelectsImporters",
++			seeds: mathSeed,
++			want:  Scope{Files: mathTests},
++		},
++		{
++			name:  "WorkspacesRoot_Whole",
++			extra: map[string]string{"package.json": `{"name": "root", "workspaces": ["packages/*"]}`},
++			seeds: mathSeed,
++			want:  Scope{Whole: true, Fallback: "package.json sets workspaces"},
++		},
++		{
++			name:  "SeedNamingNoFile_Whole",
++			seeds: []planparser.Seed{{Ref: "web/src"}},
++			want:  Scope{Whole: true, Fallback: "web/src names neither a file nor a module"},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			files := tsTree()
++			maps.Copy(files, tt.extra)
++			worktree := plankit.Repo(t, files)
++			got, err := DeriveCards(context.Background(), worktree, treeDir, tt.seeds, typescriptRow, isMarkdown)
++			if err != nil {
++				t.Fatalf("DeriveCards() error = %v; want nil", err)
++			}
++			if diff := cmp.Diff(tt.want, got); diff != "" {
++				t.Errorf("DeriveCards(%v) mismatch (-want +got):\n%s", tt.seeds, diff)
++			}
++		})
++	}
++}
+diff --git a/internal/typescriptimpact/doc.go b/internal/typescriptimpact/doc.go
+new file mode 100644
+index 000000000..a199bd138
+--- /dev/null
++++ b/internal/typescriptimpact/doc.go
+@@ -0,0 +1,46 @@
++// Package typescriptimpact derives the vitest test files that a `lym gate test` run over a TypeScript tier must cover.
++// It serves the `typescript-test-files` scope kind, is told absolute paths and resolves no cwd.
++// Reader is TypeScript's import reader, through which `importimpact` derives a diff's or a plan's test files.
++//
++// It reads TypeScript source itself, with no compiler.
++// Its lexer drops comments, and no import is read from the text of a string, template or regular expression literal.
++// A file imports the string specifiers of `import ... from`, `export ... from` and a side-effect `import '...'`.
++// It also imports those of `import(...)` and `require(...)` whose one argument is a literal:
++// a string, or a template with no substitution.
++// A relative specifier resolves as TypeScript's `bundler` module resolution does:
++// the path as written, the path with each of the row's source extensions, and its `index` file.
++// The last two are also tried as declaration files, such as `.d.ts`.
++// A `.js` ending also tries `.ts` and `.tsx`, `.jsx` tries `.tsx`, `.mjs` tries `.mts` and `.cjs` tries `.cts`.
++// The order of the tries is unsettled, so every file a try finds is imported.
++//
++// A bare specifier matching a `compilerOptions.paths` pattern of the tier's `tsconfig.json` resolves through its targets.
++// They resolve against `baseUrl` when set and else against the file that declares `paths`, as a relative one does.
++// The reader follows that file's `extends` chain through relative paths; a later entry overrides an earlier one,
++// and the extending file overrides them all.
++// With `baseUrl` set, a bare specifier also resolves against it.
++// Any other bare specifier is a package and imports no file.
++// The reader follows the resolution the type check enforces, not vitest's runtime resolution through Vite.
++// It reads tsconfig files as JSON with comments and trailing commas.
++//
++// A test file is one whose base name ends in one of the row's test-file suffixes.
++// No file selects every test file below it, and the reader drops no path beside the row's tool paths.
++// The test side of a diff, whose working-tree text red-first keeps, is every test file of the row.
++// Every file under a directory called `test`, `tests` or `__tests__` is on it too.
++//
++// Beside the shared cases, a derivation runs whole, with the reason, when:
++// a changed source file is a runner configuration, `vitest.config.*`, `vite.config.*` or `vitest.workspace.*`;
++// the tier's `tsconfig.json` chain extends a package or names a file it cannot read;
++// a file of that chain spells `${configDir}` in a `paths` target or `baseUrl`;
++// any other `tsconfig*.json` in the tier's `dir` or below it, outside the row's tool paths, sets `paths` or `baseUrl`;
++// or the worktree's root `package.json` sets `imports` or `workspaces`.
++// A changed `package.json`, `tsconfig.json` or runner configuration of no source extension runs whole as such.
++// The tree's settings turn only a derivation that narrows whole,
++// so a change of inert or tool-output files alone stays the empty scope.
++//
++// Bound: the closure misses a file reached only through a computed specifier or a vitest `setupFiles` entry.
++// It misses a file a test reads by path, and a test file outside the row's suffixes.
++// It also misses an alias declared only in Vite's `resolve.alias`, which reads as a package,
++// and an import Vite resolves to a file TypeScript's resolution does not reach.
++// A stray backtick or `/*` that pairs with a later one still hides the imports between them.
++// The whole gates catch those.
++package typescriptimpact
+diff --git a/internal/typescriptimpact/lex.go b/internal/typescriptimpact/lex.go
+new file mode 100644
+index 000000000..100467e3c
+--- /dev/null
++++ b/internal/typescriptimpact/lex.go
+@@ -0,0 +1,294 @@
++// lex.go reads the module specifiers of a TypeScript source through a lexer that drops comments and literals.
++
++package typescriptimpact
++
++import "bytes"
++
++// tokenKind is the kind of one lexed token.
++type tokenKind int
++
++const (
++	// tokenName is an identifier or a keyword.
++	tokenName tokenKind = iota
++	// tokenString is a string literal, its text the literal's value.
++	tokenString
++	// tokenPunct is one punctuation character, or the `${` that opens a template substitution.
++	tokenPunct
++	// tokenValue is a number, regular expression or substituted template literal, its text dropped.
++	tokenValue
++	// tokenTemplate is a template literal with no substitution, its text the literal's value.
++	tokenTemplate
++)
++
++// token is one lexed token.
++type token struct {
++	kind tokenKind
++	text string
++}
++
++// regexKeywords are the keywords after which a `/` opens a regular expression rather than divides.
++var regexKeywords = []string{"return", "typeof", "instanceof", "in", "of", "new", "delete", "void", "throw", "case", "do", "else", "yield", "await"}
++
++// lexer splits a source into tokens.
++type lexer struct {
++	source []byte
++	pos    int
++	tokens []token
++	// openBraces holds, for each open template substitution, the braces opened inside it and not yet closed.
++	openBraces []int
++}
++
++// lex returns the tokens of source, a leading `#!` line skipped.
++// An unterminated string or regular expression runs to the end of its line.
++// The opening of an unterminated template or block comment is punctuation, and what follows it is code.
++func lex(source []byte) []token {
++	l := &lexer{source: source}
++	if bytes.HasPrefix(source, []byte("#!")) {
++		l.skipLine()
++	}
++	for l.pos < len(l.source) {
++		l.next()
++	}
++	return l.tokens
++}
++
++// next lexes the token at the lexer's position, or skips the whitespace or comment there.
++func (l *lexer) next() {
++	c := l.source[l.pos]
++	switch {
++	case c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v':
++		l.pos++
++	case c == '/' && l.at(1) == '/':
++		l.skipLine()
++	case c == '/' && l.at(1) == '*':
++		if end := bytes.Index(l.source[l.pos+2:], []byte("*/")); end >= 0 {
++			l.pos += 2 + end + 2
++		} else {
++			l.pos++
++			l.emit(tokenPunct, "/")
++		}
++	case c == '\'' || c == '"':
++		l.emit(tokenString, l.readString(c))
++	case c == '`':
++		l.pos++
++		l.readTemplate(tokenTemplate)
++	case c == '/' && l.regexAllowed():
++		l.skipRegex()
++		l.emit(tokenValue, "")
++	case isNameStart(c):
++		start := l.pos
++		for l.pos < len(l.source) && isNamePart(l.source[l.pos]) {
++			l.pos++
++		}
++		l.emit(tokenName, string(l.source[start:l.pos]))
++	case c >= '0' && c <= '9':
++		for l.pos < len(l.source) && (isNamePart(l.source[l.pos]) || l.source[l.pos] == '.') {
++			l.pos++
++		}
++		l.emit(tokenValue, "")
++	case c == '{':
++		if open := len(l.openBraces); open > 0 {
++			l.openBraces[open-1]++
++		}
++		l.pos++
++		l.emit(tokenPunct, "{")
++	case c == '}' && len(l.openBraces) > 0 && l.openBraces[len(l.openBraces)-1] == 0:
++		l.openBraces = l.openBraces[:len(l.openBraces)-1]
++		l.pos++
++		l.readTemplate(tokenValue)
++	case c == '}':
++		if open := len(l.openBraces); open > 0 {
++			l.openBraces[open-1]--
++		}
++		l.pos++
++		l.emit(tokenPunct, "}")
++	default:
++		l.pos++
++		l.emit(tokenPunct, string(c))
++	}
++}
++
++// at returns the byte offset bytes past the lexer's position, or 0 past the end of the source.
++func (l *lexer) at(offset int) byte {
++	if l.pos+offset < len(l.source) {
++		return l.source[l.pos+offset]
++	}
++	return 0
++}
++
++// emit appends a token.
++func (l *lexer) emit(kind tokenKind, text string) {
++	l.tokens = append(l.tokens, token{kind: kind, text: text})
++}
++
++// skipLine moves the lexer to the newline that ends its line.
++func (l *lexer) skipLine() {
++	if end := bytes.IndexByte(l.source[l.pos:], '\n'); end >= 0 {
++		l.pos += end
++	} else {
++		l.pos = len(l.source)
++	}
++}
++
++// readString reads the string literal that opens with quote at the lexer's position and returns its value.
++// An escaped character stands for itself, which keeps every specifier a path spells.
++func (l *lexer) readString(quote byte) string {
++	var value []byte
++	for l.pos++; l.pos < len(l.source); l.pos++ {
++		switch c := l.source[l.pos]; c {
++		case quote:
++			l.pos++
++			return string(value)
++		case '\n':
++			return string(value)
++		case '\\':
++			l.pos++
++			if l.pos < len(l.source) {
++				value = append(value, l.source[l.pos])
++			}
++		default:
++			value = append(value, c)
++		}
++	}
++	return string(value)
++}
++
++// readTemplate reads template text from the lexer's position, just past a backtick or a substitution's closing brace.
++// It stops past the closing backtick, emitting a closed token, or past a `${`, emitting that and opening a substitution.
++// A closed token of kind tokenTemplate holds the text read, an escaped character standing for itself.
++// With neither before the end of the source, it emits a backtick as punctuation and stays where it started.
++func (l *lexer) readTemplate(closed tokenKind) {
++	start := l.pos
++	var value []byte
++	for ; l.pos < len(l.source); l.pos++ {
++		switch c := l.source[l.pos]; c {
++		case '\\':
++			l.pos++
++			if l.pos < len(l.source) {
++				value = append(value, l.source[l.pos])
++			}
++		case '`':
++			l.pos++
++			text := ""
++			if closed == tokenTemplate {
++				text = string(value)
++			}
++			l.emit(closed, text)
++			return
++		case '$':
++			if l.at(1) == '{' {
++				l.pos += 2
++				l.openBraces = append(l.openBraces, 0)
++				l.emit(tokenPunct, "${")
++				return
++			}
++			value = append(value, c)
++		default:
++			value = append(value, c)
++		}
++	}
++	l.pos = start
++	l.emit(tokenPunct, "`")
++}
++
++// regexAllowed reports whether a `/` at the lexer's position opens a regular expression, judged by the token before it.
++// After a value, a name other than a keyword that takes an operand, or a closing bracket, it divides.
++// After a `<` it is the `/` of a JSX closing tag, which opens none either.
++func (l *lexer) regexAllowed() bool {
++	if len(l.tokens) == 0 {
++		return true
++	}
++	previous := l.tokens[len(l.tokens)-1]
++	switch previous.kind {
++	case tokenName:
++		return isOneOf(previous.text, regexKeywords)
++	case tokenPunct:
++		return !isOneOf(previous.text, []string{")", "]", "}", "<"})
++	}
++	return false
++}
++
++// skipRegex moves the lexer past the regular expression literal at its position, flags included.
++func (l *lexer) skipRegex() {
++	inClass := false
++	for l.pos++; l.pos < len(l.source); l.pos++ {
++		switch l.source[l.pos] {
++		case '\\':
++			l.pos++
++		case '[':
++			inClass = true
++		case ']':
++			inClass = false
++		case '\n':
++			return
++		case '/':
++			if !inClass {
++				l.pos++
++				for l.pos < len(l.source) && isNamePart(l.source[l.pos]) {
++					l.pos++
++				}
++				return
++			}
++		}
++	}
++}
++
++// isNameStart reports whether c opens an identifier, a private name or a non-ASCII identifier included.
++func isNameStart(c byte) bool {
++	return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c == '_' || c == '$' || c == '#' || c >= 0x80
++}
++
++// isNamePart reports whether c continues an identifier.
++func isNamePart(c byte) bool {
++	return isNameStart(c) || c >= '0' && c <= '9'
++}
++
++// isOneOf reports whether text is one of options.
++func isOneOf(text string, options []string) bool {
++	for _, option := range options {
++		if text == option {
++			return true
++		}
++	}
++	return false
++}
++
++// specifiers returns the module specifiers source imports, in source order.
++// They are the string literals after `from` in an import or export statement and after a side-effect `import`.
++// They are also the lone argument of an `import(...)` or `require(...)` call.
++// That argument is a string literal or a template literal with no substitution.
++// A property access such as `obj.require(...)` imports nothing.
++func specifiers(source []byte) []string {
++	tokens := lex(source)
++	at := func(i int) token {
++		if i < len(tokens) {
++			return tokens[i]
++		}
++		return token{kind: tokenValue}
++	}
++	isPunct := func(i int, text string) bool {
++		return at(i).kind == tokenPunct && at(i).text == text
++	}
++	var found []string
++	// inStatement is set inside an import or export statement, whose `from` names a specifier.
++	inStatement := false
++	for i, current := range tokens {
++		switch {
++		case isPunct(i, ";"):
++			inStatement = false
++		// A dot that follows another ends a spread, which is no property access.
++		case current.kind != tokenName || i > 0 && isPunct(i-1, ".") && !(i > 1 && isPunct(i-2, ".")):
++		case current.text == "import" && at(i+1).kind == tokenString:
++			found = append(found, at(i+1).text)
++		case (current.text == "import" || current.text == "require") && isPunct(i+1, "(") && (at(i+2).kind == tokenString || at(i+2).kind == tokenTemplate) &&
++			(isPunct(i+3, ")") || isPunct(i+3, ",")):
++			found = append(found, at(i+2).text)
++		case current.text == "import" && !isPunct(i+1, "(") && !isPunct(i+1, ".") || current.text == "export":
++			inStatement = true
++		case current.text == "from" && inStatement && at(i+1).kind == tokenString:
++			found = append(found, at(i+1).text)
++			inStatement = false
++		}
++	}
++	return found
++}
+diff --git a/internal/typescriptimpact/reader.go b/internal/typescriptimpact/reader.go
+new file mode 100644
+index 000000000..905d6b3a7
+--- /dev/null
++++ b/internal/typescriptimpact/reader.go
+@@ -0,0 +1,86 @@
++// reader.go declares Reader, TypeScript's import reader, and the Import it reads from a source file.
++
++package typescriptimpact
++
++import (
++	"path"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/importimpact"
++	"github.com/Knatte18/loomyard/internal/langtable"
++)
++
++// runnerConfigNames are the base names, before their extensions, of the runner configurations that force a whole run.
++var runnerConfigNames = []string{"vitest.config", "vite.config", "vitest.workspace"}
++
++// testDirNames are the names of the directories whose every file is on the test side of a diff.
++var testDirNames = []string{"test", "tests", "__tests__"}
++
++// Import is one module specifier a TypeScript file names, with the file that names it.
++type Import struct {
++	// From is the importing file's slash path from the root of the scanned tree.
++	From string
++	// Specifier is the module specifier as the file spells it.
++	Specifier string
++}
++
++// Reader is TypeScript's import reader.
++// Its specifiers are the modules a file's import and export statements, `import(...)` and `require(...)` calls name.
++// The zero Reader resolves only relative specifiers, tried as written and through extension substitution.
++type Reader struct {
++	// extensions are the row's source extensions a specifier's path is tried with.
++	extensions []string
++	// mapping is what a bare specifier resolves through; nil for a tree whose tsconfig sets neither paths nor baseUrl.
++	mapping *pathMapping
++}
++
++var _ importimpact.Reader[Import] = Reader{}
++
++// Imports implements importimpact.Reader: the specifiers the TypeScript source of file imports, in source order.
++func (Reader) Imports(file string, source []byte) []Import {
++	var imports []Import
++	for _, specifier := range specifiers(source) {
++		imports = append(imports, Import{From: file, Specifier: specifier})
++	}
++	return imports
++}
++
++// Resolver implements importimpact.Reader: a specifier names the files TypeScript's bundler resolution finds for it.
++func (r Reader) Resolver(_ string, files []string) func(Import) []string {
++	set := make(map[string]bool, len(files))
++	for _, file := range files {
++		set[file] = true
++	}
++	return resolver{files: set, extensions: r.extensions, mapping: r.mapping}.filesOf
++}
++
++// ForcesWhole implements importimpact.Reader: a runner configuration, which decides what every test run reads.
++func (Reader) ForcesWhole(rel string) bool {
++	base := path.Base(rel)
++	return slices.ContainsFunc(runnerConfigNames, func(name string) bool { return strings.HasPrefix(base, name+".") })
++}
++
++// SelectsBelow implements importimpact.Reader: no TypeScript file selects every test file below it.
++func (Reader) SelectsBelow(string) bool {
++	return false
++}
++
++// TestSide implements importimpact.Reader.
++// rel is test-side when row names it a test file, or when it lies under a directory called test, tests or __tests__.
++func (Reader) TestSide(row langtable.Row, rel string) bool {
++	if row.IsTestFile(rel) {
++		return true
++	}
++	return slices.ContainsFunc(strings.Split(path.Dir(rel), "/"), func(dir string) bool { return slices.Contains(testDirNames, dir) })
++}
++
++// DropsFile implements importimpact.Reader: TypeScript's tools write no file outside the row's tool paths.
++func (Reader) DropsFile(string) bool {
++	return false
++}
++
++// DropsDir implements importimpact.Reader: TypeScript's tools write no directory outside the row's tool paths.
++func (Reader) DropsDir(string) bool {
++	return false
++}
+diff --git a/internal/typescriptimpact/reader_test.go b/internal/typescriptimpact/reader_test.go
+new file mode 100644
+index 000000000..980583f14
+--- /dev/null
++++ b/internal/typescriptimpact/reader_test.go
+@@ -0,0 +1,132 @@
++// reader_test.go covers the reader's specifiers of a TypeScript source and its test side.
++
++package typescriptimpact_test
++
++import (
++	"testing"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/typescriptimpact"
++)
++
++func TestReader_Imports(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name   string
++		source string
++		want   []string
++	}{
++		{
++			name:   "ImportStatements",
++			source: "import { a } from './a';\nimport b, * as c from \"./b\"\nimport type { T } from './t'\n",
++			want:   []string{"./a", "./b", "./t"},
++		},
++		{
++			name:   "ExportFromButNoOtherExport",
++			source: "export * from './x'; export { y } from './y';\nexport const from = 'z';\n",
++			want:   []string{"./x", "./y"},
++		},
++		{
++			name:   "SideEffectImport",
++			source: "import './polyfill'\n",
++			want:   []string{"./polyfill"},
++		},
++		{
++			name:   "LiteralDynamicImportAndRequire",
++			source: "const m = await import('./lazy');\nconst r = require(\"./cjs\");\nimport x = require('./eq');\n",
++			want:   []string{"./lazy", "./cjs", "./eq"},
++		},
++		{
++			name:   "TemplateArgumentWithNoSubstitution",
++			source: "const m = await import(`./tpl`);\nconst r = require(`./cjs`);\n",
++			want:   []string{"./tpl", "./cjs"},
++		},
++		{
++			name:   "JSXClosingTagOpensNoRegularExpression",
++			source: "const v = <p>a</p>{`x\ny`};\nconst m = await import('./after');\nconst w = `z`;\n",
++			want:   []string{"./after"},
++		},
++		{
++			name:   "ComputedSpecifiersAndPropertyCalls",
++			source: "import(name);\nrequire('./a' + b);\nobj.require('./m');\nimport.meta.url;\n",
++		},
++		{
++			name: "CommentsStringsAndTemplateText",
++			source: "#!/usr/bin/env node\n// import './c1'\n/* import './c2' */\nconst s = \"import './s'\";\n" +
++				"const t = `import './t' ${ \"from './u'\" }`;\n",
++		},
++		{
++			name:   "ImportInATemplateSubstitution",
++			source: "const t = `${ { a: 1 }.a }${await import('./tpl')}`;\n",
++			want:   []string{"./tpl"},
++		},
++		{
++			name:   "RegularExpressionHoldingAQuote",
++			source: "const re = /'|\"[/]/g;\nimport './after';\n",
++			want:   []string{"./after"},
++		},
++		{
++			name:   "DivisionOpensNoRegularExpression",
++			source: "const h = (a) / 2 / b;\nimport './a';\n",
++			want:   []string{"./a"},
++		},
++		{
++			name:   "StrayBacktickHidesNoLaterImport",
++			source: "const v = <p>press ` key</p>;\nconst m = await import('./after');\n",
++			want:   []string{"./after"},
++		},
++		{
++			name:   "UnterminatedBlockCommentHidesNoLaterImport",
++			source: "const v = <p>src/*</p>;\nconst m = await import('./after');\n",
++			want:   []string{"./after"},
++		},
++		{
++			name:   "SpreadRequire",
++			source: "const a = [...require('./x')];\n",
++			want:   []string{"./x"},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			var want []typescriptimpact.Import
++			for _, specifier := range tt.want {
++				want = append(want, typescriptimpact.Import{From: "src/a.ts", Specifier: specifier})
++			}
++			got := typescriptimpact.Reader{}.Imports("src/a.ts", []byte(tt.source))
++			if diff := cmp.Diff(want, got); diff != "" {
++				t.Errorf("Imports(%q) mismatch (-want +got):\n%s", tt.source, diff)
++			}
++		})
++	}
++}
++
++func TestReader_TestSide(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	row, ok := langtable.Shipped().Lookup("typescript")
++	if !ok {
++		t.Fatal(`Shipped().Lookup("typescript") found no row; want one`)
++	}
++	tests := []struct {
++		rel  string
++		want bool
++	}{
++		{"src/math.test.ts", true},
++		{"src/view.spec.tsx", true},
++		{"test/helpers/setup.ts", true},
++		{"tests/fixtures/data.json", true},
++		{"src/__tests__/util.ts", true},
++		{"src/math.ts", false},
++		{"src/testing/util.ts", false},
++	}
++	for _, tt := range tests {
++		if got := (typescriptimpact.Reader{}).TestSide(row, tt.rel); got != tt.want {
++			t.Errorf("TestSide(%q) = %t; want %t", tt.rel, got, tt.want)
++		}
++	}
++}
+diff --git a/internal/typescriptimpact/resolve.go b/internal/typescriptimpact/resolve.go
+new file mode 100644
+index 000000000..544bf0aa4
+--- /dev/null
++++ b/internal/typescriptimpact/resolve.go
+@@ -0,0 +1,145 @@
++// resolve.go resolves a TypeScript module specifier to the files it names, as TypeScript's bundler resolution does.
++
++package typescriptimpact
++
++import (
++	"path"
++	"slices"
++	"strings"
++)
++
++// substitution is one JavaScript ending a specifier may spell and the TypeScript extensions it also tries.
++type substitution struct {
++	javaScript string
++	typeScript []string
++}
++
++// substitutions are TypeScript's extension substitutions for a relative specifier.
++var substitutions = []substitution{
++	{".js", []string{".ts", ".tsx"}},
++	{".jsx", []string{".tsx"}},
++	{".mjs", []string{".mts"}},
++	{".cjs", []string{".cts"}},
++}
++
++// declarationInfix turns a source extension into its declaration file's, as `.ts` into `.d.ts`.
++const declarationInfix = ".d"
++
++// indexName is the base name, before its extension, of the file a directory specifier names.
++const indexName = "index"
++
++// resolver resolves the specifiers of a scanned tree's files to the files they name.
++type resolver struct {
++	// files holds the tree's files by slash path from its root.
++	files map[string]bool
++	// extensions are the source extensions a specifier's path is tried with.
++	extensions []string
++	// mapping is what a bare specifier resolves through; nil for a tree whose tsconfig sets neither paths nor baseUrl.
++	mapping *pathMapping
++}
++
++// filesOf returns the files imported names.
++// A relative specifier resolves against the importing file's directory, and a bare one through the mapping.
++func (r resolver) filesOf(imported Import) []string {
++	if isRelative(imported.Specifier) {
++		return r.candidates(path.Join(path.Dir(imported.From), imported.Specifier))
++	}
++	if r.mapping == nil {
++		return nil
++	}
++	var found []string
++	for _, target := range r.mapping.targets(imported.Specifier) {
++		found = append(found, r.candidates(target)...)
++	}
++	return found
++}
++
++// isRelative reports whether specifier is a path relative to the file that names it.
++func isRelative(specifier string) bool {
++	return specifier == "." || specifier == ".." || strings.HasPrefix(specifier, "./") || strings.HasPrefix(specifier, "../")
++}
++
++// candidates returns every file of the tree that target, a slash path from the tree's root, names.
++// It tries the path as written, its extension substitutions, the path with each source extension and its index file.
++// The last three are also tried as declaration files.
++// A target outside the tree names no file.
++func (r resolver) candidates(target string) []string {
++	target = path.Clean(target)
++	if target == ".." || strings.HasPrefix(target, "../") {
++		return nil
++	}
++	tries := []string{target}
++	for _, sub := range substitutions {
++		if stem, ok := strings.CutSuffix(target, sub.javaScript); ok {
++			for _, extension := range sub.typeScript {
++				tries = append(tries, stem+extension, stem+declarationInfix+extension)
++			}
++		}
++	}
++	for _, extension := range r.extensions {
++		tries = append(tries, target+extension, target+declarationInfix+extension,
++			path.Join(target, indexName+extension), path.Join(target, indexName+declarationInfix+extension))
++	}
++	var found []string
++	for _, try := range tries {
++		if r.files[try] && !slices.Contains(found, try) {
++			found = append(found, try)
++		}
++	}
++	return found
++}
++
++// pathMapping is the compilerOptions paths and baseUrl a bare specifier resolves through.
++type pathMapping struct {
++	patterns []pathPattern
++	// baseURL is the slash directory, from the tree's root, a bare specifier also resolves against; set when hasBaseURL is.
++	baseURL    string
++	hasBaseURL bool
++}
++
++// pathPattern is one compilerOptions paths pattern.
++type pathPattern struct {
++	// prefix and suffix are the pattern's text before and after its `*`.
++	// A pattern with no `*` has wildcard false and its whole text as prefix.
++	prefix, suffix string
++	wildcard       bool
++	// targets are the pattern's target paths, slash paths from the tree's root that may hold one `*`.
++	targets []string
++}
++
++// targets returns the paths, from the tree's root, a bare specifier resolves to.
++// The pattern it matches exactly wins, else the wildcard pattern with the longest prefix it matches,
++// and each of that pattern's targets takes the text the `*` matched.
++// With a baseUrl, the specifier joined to it is a target too.
++func (m *pathMapping) targets(specifier string) []string {
++	var best *pathPattern
++	for i := range m.patterns {
++		pattern := &m.patterns[i]
++		if !pattern.wildcard {
++			if pattern.prefix == specifier {
++				best = pattern
++				break
++			}
++			continue
++		}
++		matches := len(specifier) >= len(pattern.prefix)+len(pattern.suffix) &&
++			strings.HasPrefix(specifier, pattern.prefix) && strings.HasSuffix(specifier, pattern.suffix)
++		if matches && (best == nil || len(pattern.prefix) > len(best.prefix)) {
++			best = pattern
++		}
++	}
++	var targets []string
++	if best != nil {
++		matched := ""
++		if best.wildcard {
++			matched = specifier[len(best.prefix) : len(specifier)-len(best.suffix)]
++		}
++		for _, target := range best.targets {
++			targets = append(targets, strings.Replace(target, "*", matched, 1))
++		}
++	}
++	if m.hasBaseURL {
++		targets = append(targets, path.Join(m.baseURL, specifier))
++	}
++	return targets
++}
+diff --git a/internal/typescriptimpact/testmain_test.go b/internal/typescriptimpact/testmain_test.go
+new file mode 100644
+index 000000000..019d15dd1
+--- /dev/null
++++ b/internal/typescriptimpact/testmain_test.go
+@@ -0,0 +1,18 @@
++// testmain_test.go runs the test binary under the hermetic git environment and tmux isolation.
++// It carries no build tag, so it compiles into every tag set.
++
++package typescriptimpact_test
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++)
++
++// TestMain installs the hermetic git environment and runs the tests under tmuxkit.Main.
++func TestMain(m *testing.M) {
++	gitkit.HermeticGitEnv()
++	os.Exit(tmuxkit.Main(m))
++}
+diff --git a/internal/typescriptimpact/tsconfig.go b/internal/typescriptimpact/tsconfig.go
+new file mode 100644
+index 000000000..75b3ccea6
+--- /dev/null
++++ b/internal/typescriptimpact/tsconfig.go
+@@ -0,0 +1,340 @@
++// tsconfig.go reads the tier's tsconfig.json chain into the paths a bare specifier resolves through.
++// It also reads the settings of the other tsconfig files and the root package.json that make a derivation run whole.
++
++package typescriptimpact
++
++import (
++	"bytes"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/importimpact"
++	"github.com/Knatte18/loomyard/internal/langtable"
++)
++
++// The file names the reader reads settings from.
++const (
++	// tsconfigName is the base name of the tier's TypeScript configuration.
++	tsconfigName = "tsconfig.json"
++	// tsconfigPrefix and jsonExtension bound the base name of any TypeScript configuration, such as tsconfig.build.json.
++	tsconfigPrefix = "tsconfig"
++	jsonExtension  = ".json"
++	// packageJSONName is the base name of the worktree's root package manifest.
++	packageJSONName = "package.json"
++)
++
++// configDirTemplate is the text TypeScript replaces in a path setting with the directory of the configuration it builds.
++const configDirTemplate = "${configDir}"
++
++// packageWholeKeys are the root package.json keys that make a derivation run whole.
++var packageWholeKeys = []string{"imports", "workspaces"}
++
++// utf8BOM is the byte order mark a JSON file may open with.
++var utf8BOM = []byte("\xef\xbb\xbf")
++
++// tsconfigFile is the part of a tsconfig file the reader reads.
++type tsconfigFile struct {
++	Extends         json.RawMessage `json:"extends"`
++	CompilerOptions struct {
++		Paths   *map[string][]string `json:"paths"`
++		BaseURL *string              `json:"baseUrl"`
++	} `json:"compilerOptions"`
++}
++
++// spellsConfigDir reports whether a paths target or the baseUrl holds configDirTemplate.
++func (f tsconfigFile) spellsConfigDir() bool {
++	var values []string
++	if f.CompilerOptions.BaseURL != nil {
++		values = append(values, *f.CompilerOptions.BaseURL)
++	}
++	if f.CompilerOptions.Paths != nil {
++		for _, targets := range *f.CompilerOptions.Paths {
++			values = append(values, targets...)
++		}
++	}
++	return slices.ContainsFunc(values, func(value string) bool { return strings.Contains(value, configDirTemplate) })
++}
++
++// compilerPaths are the paths and baseUrl a tsconfig chain settles on.
++type compilerPaths struct {
++	paths map[string][]string
++	// pathsDir is the absolute directory of the file that sets paths, empty when none does.
++	pathsDir string
++	// baseURL is the absolute directory baseUrl names, empty when no file sets it.
++	baseURL string
++}
++
++// overriddenBy returns c with each setting other sets taken from other.
++func (c compilerPaths) overriddenBy(other compilerPaths) compilerPaths {
++	if other.pathsDir != "" {
++		c.paths, c.pathsDir = other.paths, other.pathsDir
++	}
++	if other.baseURL != "" {
++		c.baseURL = other.baseURL
++	}
++	return c
++}
++
++// mapping returns the settings as a mapping over the tree at the absolute treeRoot; nil when they set neither.
++// A paths target resolves against baseUrl when it is set, and else against the directory of the file that sets paths.
++func (c compilerPaths) mapping(treeRoot string) *pathMapping {
++	if c.pathsDir == "" && c.baseURL == "" {
++		return nil
++	}
++	m := &pathMapping{}
++	targetsDir := c.pathsDir
++	if c.baseURL != "" {
++		m.baseURL, m.hasBaseURL = treeRelative(treeRoot, c.baseURL), true
++		targetsDir = c.baseURL
++	}
++	patterns := make([]string, 0, len(c.paths))
++	for pattern := range c.paths {
++		patterns = append(patterns, pattern)
++	}
++	slices.Sort(patterns)
++	for _, pattern := range patterns {
++		var compiled pathPattern
++		compiled.prefix, compiled.suffix, compiled.wildcard = strings.Cut(pattern, "*")
++		for _, target := range c.paths[pattern] {
++			compiled.targets = append(compiled.targets, treeRelative(treeRoot, filepath.Join(targetsDir, filepath.FromSlash(target))))
++		}
++		m.patterns = append(m.patterns, compiled)
++	}
++	return m
++}
++
++// treeRelative returns the absolute path as a slash path from treeRoot, which opens with `../` for a path outside it.
++func treeRelative(treeRoot, absolute string) string {
++	rel, err := filepath.Rel(treeRoot, absolute)
++	if err != nil {
++		return ".."
++	}
++	return filepath.ToSlash(rel)
++}
++
++// configReader reads the tsconfig files of one worktree.
++type configReader struct {
++	worktree string
++	// visited holds, by absolute path, every tsconfig file the tier's chain read.
++	visited map[string]bool
++	// extending holds, by absolute path, the files on the extends path being read.
++	extending map[string]bool
++}
++
++// rel returns the absolute file as a slash path from the worktree, for a fallback's reason.
++func (c *configReader) rel(file string) string {
++	rel, err := filepath.Rel(c.worktree, file)
++	if err != nil {
++		return file
++	}
++	return filepath.ToSlash(rel)
++}
++
++// readChain reads the tsconfig file at the absolute path file, with every file its extends chain names.
++// An entry of a list extends overrides the entries before it, and file overrides them all.
++// A file that extends itself, directly or through others, reads as empty there, so a cycle ends.
++// It returns the reason a derivation runs whole when the chain extends a package or holds a file it cannot read.
++// It does so too when a file of the chain spells `${configDir}` in a paths target or the baseUrl.
++func (c *configReader) readChain(file string) (compilerPaths, string) {
++	if c.extending[file] {
++		return compilerPaths{}, ""
++	}
++	c.extending[file] = true
++	defer delete(c.extending, file)
++	c.visited[file] = true
++	var config tsconfigFile
++	if err := readJSONC(file, &config); err != nil {
++		return compilerPaths{}, fmt.Sprintf("cannot read %s: %v", c.rel(file), err)
++	}
++	extends, err := extendsEntries(config.Extends)
++	if err != nil {
++		return compilerPaths{}, fmt.Sprintf("cannot read the extends of %s: %v", c.rel(file), err)
++	}
++	var settled compilerPaths
++	for _, entry := range extends {
++		if !isRelative(entry) && !filepath.IsAbs(entry) {
++			return compilerPaths{}, fmt.Sprintf("%s extends the package %s", c.rel(file), entry)
++		}
++		base := entry
++		if !filepath.IsAbs(base) {
++			base = filepath.Join(filepath.Dir(file), filepath.FromSlash(entry))
++		}
++		if _, err := os.Stat(base); err != nil && !strings.HasSuffix(base, jsonExtension) {
++			base += jsonExtension
++		}
++		inherited, reason := c.readChain(base)
++		if reason != "" {
++			return compilerPaths{}, reason
++		}
++		settled = settled.overriddenBy(inherited)
++	}
++	if config.spellsConfigDir() {
++		return compilerPaths{}, fmt.Sprintf("%s spells %s", c.rel(file), configDirTemplate)
++	}
++	var own compilerPaths
++	if config.CompilerOptions.Paths != nil {
++		own.paths, own.pathsDir = *config.CompilerOptions.Paths, filepath.Dir(file)
++	}
++	if config.CompilerOptions.BaseURL != nil {
++		own.baseURL = filepath.Join(filepath.Dir(file), filepath.FromSlash(*config.CompilerOptions.BaseURL))
++	}
++	return settled.overriddenBy(own), ""
++}
++
++// extendsEntries returns the entries of a tsconfig extends, which is absent, one path or a list of paths.
++func extendsEntries(raw json.RawMessage) ([]string, error) {
++	if len(raw) == 0 {
++		return nil, nil
++	}
++	var one string
++	if json.Unmarshal(raw, &one) == nil {
++		if one == "" {
++			return nil, nil
++		}
++		return []string{one}, nil
++	}
++	var many []string
++	if err := json.Unmarshal(raw, &many); err != nil {
++		return nil, err
++	}
++	return many, nil
++}
++
++// otherPathsReason returns the reason a derivation runs whole when a tsconfig file below treeRoot sets paths or baseUrl.
++// It skips the files the tier's chain read and the directories a scan of row's tree skips.
++// A file it cannot read, or a failed walk, is a reason too.
++func (c *configReader) otherPathsReason(treeRoot string, row langtable.Row) string {
++	reason := ""
++	err := filepath.WalkDir(treeRoot, func(p string, entry fs.DirEntry, walkErr error) error {
++		if walkErr != nil {
++			return walkErr
++		}
++		name := entry.Name()
++		if entry.IsDir() {
++			if p != treeRoot && importimpact.SkipsDir(row, name) {
++				return filepath.SkipDir
++			}
++			return nil
++		}
++		if !strings.HasPrefix(name, tsconfigPrefix) || !strings.HasSuffix(name, jsonExtension) || c.visited[p] {
++			return nil
++		}
++		var config tsconfigFile
++		if err := readJSONC(p, &config); err != nil {
++			reason = fmt.Sprintf("cannot read %s: %v", c.rel(p), err)
++			return filepath.SkipAll
++		}
++		if config.CompilerOptions.Paths != nil || config.CompilerOptions.BaseURL != nil {
++			reason = fmt.Sprintf("%s sets paths or baseUrl", c.rel(p))
++			return filepath.SkipAll
++		}
++		return nil
++	})
++	if err != nil {
++		return fmt.Sprintf("scan failed: %v", err)
++	}
++	return reason
++}
++
++// packageReason returns the reason a derivation runs whole when worktree's root package.json sets imports or workspaces.
++// An absent package.json gives none, and one it cannot read gives that as the reason.
++func packageReason(worktree string) string {
++	data, err := os.ReadFile(filepath.Join(worktree, packageJSONName))
++	if errors.Is(err, fs.ErrNotExist) {
++		return ""
++	}
++	var fields map[string]json.RawMessage
++	if err == nil {
++		err = json.Unmarshal(bytes.TrimPrefix(data, utf8BOM), &fields)
++	}
++	if err != nil {
++		return fmt.Sprintf("cannot read %s: %v", packageJSONName, err)
++	}
++	for _, key := range packageWholeKeys {
++		if _, set := fields[key]; set {
++			return fmt.Sprintf("%s sets %s", packageJSONName, key)
++		}
++	}
++	return ""
++}
++
++// readJSONC decodes the file at file into into, reading it as JSON with comments and trailing commas, as tsconfig allows.
++func readJSONC(file string, into any) error {
++	data, err := os.ReadFile(file)
++	if err != nil {
++		return err
++	}
++	return json.Unmarshal(dropTrailingCommas(dropComments(bytes.TrimPrefix(data, utf8BOM))), into)
++}
++
++// dropComments returns data with its `//` and `/* */` comments outside strings removed.
++func dropComments(data []byte) []byte {
++	out := make([]byte, 0, len(data))
++	for i := 0; i < len(data); {
++		switch {
++		case data[i] == '"':
++			end := stringEnd(data, i)
++			out = append(out, data[i:end]...)
++			i = end
++		case bytes.HasPrefix(data[i:], []byte("//")):
++			end := bytes.IndexByte(data[i:], '\n')
++			if end < 0 {
++				return out
++			}
++			i += end
++		case bytes.HasPrefix(data[i:], []byte("/*")):
++			end := bytes.Index(data[i+2:], []byte("*/"))
++			if end < 0 {
++				return out
++			}
++			out = append(out, ' ')
++			i += 2 + end + 2
++		default:
++			out = append(out, data[i])
++			i++
++		}
++	}
++	return out
++}
++
++// dropTrailingCommas returns data with each comma outside strings that only whitespace parts from a bracket removed.
++func dropTrailingCommas(data []byte) []byte {
++	out := make([]byte, 0, len(data))
++	for i := 0; i < len(data); {
++		switch data[i] {
++		case '"':
++			end := stringEnd(data, i)
++			out = append(out, data[i:end]...)
++			i = end
++		case ',':
++			next := bytes.TrimLeft(data[i+1:], " \t\r\n")
++			if len(next) == 0 || next[0] != '}' && next[0] != ']' {
++				out = append(out, ',')
++			}
++			i++
++		default:
++			out = append(out, data[i])
++			i++
++		}
++	}
++	return out
++}
++
++// stringEnd returns the index just past the JSON string that opens at data[start], or len(data) for one left open.
++func stringEnd(data []byte, start int) int {
++	for i := start + 1; i < len(data); i++ {
++		switch data[i] {
++		case '\\':
++			i++
++		case '"':
++			return i + 1
++		}
++	}
++	return len(data)
++}
