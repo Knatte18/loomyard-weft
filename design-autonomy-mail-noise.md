@@ -2,8 +2,6 @@
 
 `autonomy-mail-noise` · Task · bug, dobby · running · Darn-Write
 
-Depends on: [`nudge-reply-read-by-lym`](design-nudge-reply-read-by-lym.md)
-
 ## What was seen (2026-12-07)
 
 Under full autonomy the orch got two kinds of mail it had nothing to do with.
