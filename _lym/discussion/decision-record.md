@@ -47,3 +47,8 @@ Provenance: task `tally-tally-methods`, note `01-rename-word-frequencies.md`.
 <!-- lym:ruling parent-394c41 -->
 - Ruled by parent on 2026-12-07, on finding F3: Choice (b), as a notice, not a refusal: when rename tools are set and no rename check is, CheckRenameTooling returns a notice naming language.rename_checks, surfaced by begin-batch, recover-batch and Weaver before the first strand. Why: the entry asks lym to check and report before the card starts, and a task body must work without hub config.
 <!-- /lym:ruling parent-394c41 -->
+
+<!-- lym:ruling arbiter-r1-f1b2d0 -->
+- Ruled by arbiter on 2026-12-07, on finding F3, at round 1 at Code-Bouncer of run python-rename-tool-runnable: In scope, option (b) as a notice: when language.rename_tools lists a rule, language.rename_checks is empty and a card holds a symbol Rename pair, the batch goes ahead but begin-batch, recover-batch and Weaver (before its first strand) report a warning that the rename tool was not checked, naming language.rename_checks (rendered through languageconfig.RenameChecksKeyName) and the way to set it with "lym config language" from the prime. This warning does not refuse the batch.
+  Follow-up work outside the run, filed as the board note python-rename-to-followup-f1b2d0 (Set the Python hub's rename tool rule and rename check).
+<!-- /lym:ruling arbiter-r1-f1b2d0 -->
