@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:46:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:46:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## import-closure-node-dist
+
+- 12-07 15:46 landing by ly:DOBBY: import-closure-node-dist: landed as de2e1585c773
+- 12-07 15:40 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 15:40 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-07 15:40 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F1 accepts the gap, since the diff sends bin/npm and bin/npx resolved as D12 asks and no row names node-dist yet; making them run on the farm is filed as follow-up work for the npm-lock part, which first runs npm there. F3 accepts the omission: importimpact holds no row literal and the exempt list's stale check refuses an entry that matches nothing. The round's other findings (F2, F4-F7) are fixed, no BLOCKING finding is open and the gate is green.
+- 12-07 13:54 run-start by ly:DOBBY: started the run's first pass
 
 ## raddle-parent-approval
 
@@ -57,13 +65,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## typescript-scope-row
 
 - 12-07 15:46 run-start by ly:DOBBY: started the run's first pass
-
-## import-closure-node-dist
-
-- 12-07 15:40 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-07 15:40 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-07 15:40 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F1 accepts the gap, since the diff sends bin/npm and bin/npx resolved as D12 asks and no row names node-dist yet; making them run on the farm is filed as follow-up work for the npm-lock part, which first runs npm there. F3 accepts the omission: importimpact holds no row literal and the exempt list's stale check refuses an entry that matches nothing. The round's other findings (F2, F4-F7) are fixed, no BLOCKING finding is open and the gate is green.
-- 12-07 13:54 run-start by ly:DOBBY: started the run's first pass
 
 ## E1 import-closure-n-followup-2745ef
 
