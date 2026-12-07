@@ -1,0 +1,17 @@
+{
+  "slug": "python-rename-tool-runnable",
+  "handle": "T1",
+  "title": "Implementer prompt tells the agent to rename Python symbols with rope, but nothing provides rope or says how to run it",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a6e3e38ab14393dbd1c4c642da208b1e4892a60f",
+  "landing_time": "2026-12-07T11:20:51Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
