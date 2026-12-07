@@ -2571,3 +2571,4 @@
 {"time":"2026-12-07T08:58:50.756009959Z","id":"44176954e9663c6e","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #413","why":""}
 {"time":"2026-12-07T08:58:52.46756609Z","id":"c5c9f9c72338c815","machine":"neve","actor":"ly:AUTONOMY","slug":"loomcli-tier1-speed","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-07T08:58:54.931053564Z","id":"644e4188064f22ac","machine":"neve","actor":"ly:DOBBY","slug":"area-outside-needs-survey","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-07T08:59:06.131629142Z","id":"6f17deb735b3be60","machine":"neve","actor":"operator","handle":"T1","slug":"loomcli-tier1-speed","kind":"board-write","what":"removed T1 loomcli-tier1-speed","why":""}

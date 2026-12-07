@@ -1,16 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T08:58:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T08:59:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## area-outside-needs-survey
+## T1 loomcli-tier1-speed
 
-- 12-07 08:58 run-start by ly:DOBBY: started the run's first pass
-- 12-07 08:44 board-write by ly:orch: changed T10 area-outside-needs-survey: released, status draft → none
-- 12-07 08:43 board-write by ly:orch: created T10 area-outside-needs-survey (task)
-
-## loomcli-tier1-speed
-
+- 12-07 08:59 board-write by operator: removed T1 loomcli-tier1-speed
 - 12-07 08:58 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 08:44 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-07 08:43 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
@@ -25,6 +20,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:15 run-start by ly:DOBBY: started the run's first pass
 - 12-07 08:15 board-write by ly:orch: changed T1 loomcli-tier1-speed: released, status draft → none
 - 12-07 08:15 board-write by ly:orch: created T1 loomcli-tier1-speed (task)
+
+## area-outside-needs-survey
+
+- 12-07 08:58 run-start by ly:DOBBY: started the run's first pass
+- 12-07 08:44 board-write by ly:orch: changed T10 area-outside-needs-survey: released, status draft → none
+- 12-07 08:43 board-write by ly:orch: created T10 area-outside-needs-survey (task)
 
 ## tmux-control-mode-probe
 
