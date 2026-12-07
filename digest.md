@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T12:46:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T12:46:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T8 arbiter-held-stop-notice
 
+- 12-07 12:46 board-write by ly:orch: changed T8 arbiter-held-stop-notice: released, status draft → none
 - 12-07 12:46 board-write by ly:orch: changed T8 arbiter-held-stop-notice: profile none → light
 - 12-07 12:46 board-write by ly:orch: changed T8 arbiter-held-stop-notice: handle B2 → T8, kind note → task, status none → draft
 - 12-07 12:42 board-write by ly:orch: created B2 arbiter-held-stop-notice (note)
