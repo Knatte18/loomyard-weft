@@ -6,7 +6,8 @@
 
 The confinement kernel of lym's closed area (Landlock, seccomp, the ruleset, the contract) moves out of lym
 into its own Go module, tenter (`Knatte18/tenter`), built and tested apart from lym.
-tenter starts from lym's own Landlock code, copied out of `internal/areaengine`, and never changes this repository:
+tenter rewrites lym's own Landlock code in its own repository, reading a frozen clone of loomyard
+at `9a1d2a46c7a8` (the landing of `area-shell-bashrc`), and never changes this repository:
 loomyard itself removes the moved code from lym and makes lym a caller of tenter.
 
 ## Idea
