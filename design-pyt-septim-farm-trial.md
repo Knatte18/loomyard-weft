@@ -1,6 +1,6 @@
 # Trial a Python hub gate run on the septim farm
 
-`pyt-septim-farm-trial` · Task · research, farm, gate
+`pyt-septim-farm-trial` · Task · research, farm, gate · draft
 
 Depends on: [`typescript-support`](design-typescript-support.md)
 
