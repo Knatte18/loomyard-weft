@@ -2511,3 +2511,4 @@
 {"time":"2026-12-07T08:15:14.761808965Z","id":"7f839f0e22b8d892","machine":"neve","actor":"ly:orch","handle":"T3","slug":"gatecli-speed-rest","kind":"board-write","what":"changed T3 gatecli-speed-rest: released, status draft → none","why":""}
 {"time":"2026-12-07T08:15:15.479798151Z","id":"daf33902376af919","machine":"neve","actor":"ly:DOBBY","slug":"loomcli-tier1-speed","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-07T08:15:15.790521541Z","id":"2fcb0cb8f42f1e9d","machine":"neve","actor":"ly:DOBBY","slug":"gatecli-speed-rest","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-07T08:16:39.919978434Z","id":"f0ba694f1382d3a2","machine":"neve","actor":"ly:AUTONOMY","slug":"loomcli-tier1-speed","kind":"settle","what":"mailed ly:orch the question item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
