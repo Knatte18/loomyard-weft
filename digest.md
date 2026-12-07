@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T19:36:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T19:36:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## typescript-red-first-docs
 
+- 12-07 19:36 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-07 19:36 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-07 19:36 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-07 19:36 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F3 (redfirst-build-trigger-wider-than-d10): keep the root-or-tier-dir build trigger. The board entry names the worktree build as running 'when the linked directory is missing', and the link reads the worktree root and each tier's dir, as linkVirtualEnvironments already did on main. A root-only trigger would build, then fail on a hub whose packages sit in a tier's dir. The docs already say the same, so no fixer work is left. F1, the only BLOCKING finding, is closed by the verifier, and the live gate is not red.
