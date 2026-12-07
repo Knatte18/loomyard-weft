@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T16:32:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T16:32:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## reed-typing-lag
+
+- 12-07 16:32 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:37 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6630 to ly:reed-typing-lag:darn, because the orch answered the forward of the question
+- 12-07 15:36 settle by ly:orch: decision add: Report only, no bug fixed, because The entry's Idea ends with the report naming the fix to make; a research profile run writes a report. The fix is a later task once the cause is known.
+- 12-07 15:36 settle by ly:AUTONOMY: handed question #6630 on to ly:orch, because the answerer escalated: The decision record holds only the entry's body under Goal; its Scope, Decisions, Constraints and Acceptance criteria are empty, and the run has no plan. (1) Runner: the Idea asks for latency "drawn by an outer terminal" and names no runner. Measuring with a pty client that stands in for Konsole, and whether the operator runs a Konsole script on Neve, is a design choice the record leaves open. (2) Call budget: the Idea states the cases (1)-(4), "3 repeats of 200 keys" and "the 1-minute load recorded per call", but no number of gate calls or host; granting 5-6 calls with --host local would grant what the record does not state. (3) The entry is labelled bug and its Idea ends "The report names the case and the option that adds the lag, and the fix to make", which reads as report-only, but recording a "No bug fixed" decision is outside what an answerer may do, and whether to make the fix in this run would change the run's scope. Cases that hold: design choice left open, scope, and a decision to record.
+- 12-07 15:36 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:36 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:35 settle by ly:AUTONOMY: started an answerer for question #6630 from ly:reed-typing-lag:darn, because the answerer-start row gives lym the start at the run's level
+- 12-07 15:26 run-start by ly:DOBBY: started the run's first pass
+- 12-07 14:11 board-write by ly:orch: changed T1 reed-typing-lag: body
+- 12-07 14:11 board-write by ly:orch: changed T1 reed-typing-lag: body
+- 12-07 14:10 board-write by ly:orch: changed T1 reed-typing-lag: released, status draft → none
+- 12-07 14:10 board-write by ly:orch: created T1 reed-typing-lag (task)
 
 ## pyt-septim-farm-trial
 
@@ -194,20 +209,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 15:37 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-07 15:37 board-write by ly:orch: changed T4 farm-pair-per-host: handle E2 → T4, kind note → task, status none → draft
 - 12-07 07:41 board-write by ly:orch: created E2 farm-pair-per-host (note)
-
-## reed-typing-lag
-
-- 12-07 15:37 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6630 to ly:reed-typing-lag:darn, because the orch answered the forward of the question
-- 12-07 15:36 settle by ly:orch: decision add: Report only, no bug fixed, because The entry's Idea ends with the report naming the fix to make; a research profile run writes a report. The fix is a later task once the cause is known.
-- 12-07 15:36 settle by ly:AUTONOMY: handed question #6630 on to ly:orch, because the answerer escalated: The decision record holds only the entry's body under Goal; its Scope, Decisions, Constraints and Acceptance criteria are empty, and the run has no plan. (1) Runner: the Idea asks for latency "drawn by an outer terminal" and names no runner. Measuring with a pty client that stands in for Konsole, and whether the operator runs a Konsole script on Neve, is a design choice the record leaves open. (2) Call budget: the Idea states the cases (1)-(4), "3 repeats of 200 keys" and "the 1-minute load recorded per call", but no number of gate calls or host; granting 5-6 calls with --host local would grant what the record does not state. (3) The entry is labelled bug and its Idea ends "The report names the case and the option that adds the lag, and the fix to make", which reads as report-only, but recording a "No bug fixed" decision is outside what an answerer may do, and whether to make the fix in this run would change the run's scope. Cases that hold: design choice left open, scope, and a decision to record.
-- 12-07 15:36 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 15:36 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 15:35 settle by ly:AUTONOMY: started an answerer for question #6630 from ly:reed-typing-lag:darn, because the answerer-start row gives lym the start at the run's level
-- 12-07 15:26 run-start by ly:DOBBY: started the run's first pass
-- 12-07 14:11 board-write by ly:orch: changed T1 reed-typing-lag: body
-- 12-07 14:11 board-write by ly:orch: changed T1 reed-typing-lag: body
-- 12-07 14:10 board-write by ly:orch: changed T1 reed-typing-lag: released, status draft → none
-- 12-07 14:10 board-write by ly:orch: created T1 reed-typing-lag (task)
 
 ## gate-poll-tree-change-restart
 
