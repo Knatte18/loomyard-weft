@@ -1,6 +1,6 @@
 # Autonomy module executors: ruling-note prune, tidy removals, note bundling and release, held rounds
 
-`autonomy-executors` · Task · feature, dobby, arbiter, docs, stencil, orch · halted · Code-Bouncer
+`autonomy-executors` · Task · feature, dobby, arbiter, docs, stencil, orch · running · Describe
 
 Decision record: [Sketch](decision-autonomy-executors.md)
 
