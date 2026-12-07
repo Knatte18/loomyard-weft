@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T08:32:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T08:42:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gatecli-speed-rest
+
+- 12-07 08:42 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:18 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:18 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6432 to ly:gatecli-speed-rest:darn, because the orch answered the forward of the question
+- 12-07 08:17 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:15 run-start by ly:DOBBY: started the run's first pass
+- 12-07 08:15 board-write by ly:orch: changed T3 gatecli-speed-rest: released, status draft → none
+- 12-07 08:15 board-write by ly:orch: created T3 gatecli-speed-rest (task)
 
 ## T9 area-claude-login-print
 
@@ -65,15 +75,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:24 board-write by ly:orch: changed R3 tmux-control-mode-probe: body
 - 12-06 16:00 board-write by ly:orch: changed R3 tmux-control-mode-probe: body
 - 12-06 15:58 board-write by ly:orch: created R3 tmux-control-mode-probe (note)
-
-## gatecli-speed-rest
-
-- 12-07 08:18 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 08:18 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6432 to ly:gatecli-speed-rest:darn, because the orch answered the forward of the question
-- 12-07 08:17 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 08:15 run-start by ly:DOBBY: started the run's first pass
-- 12-07 08:15 board-write by ly:orch: changed T3 gatecli-speed-rest: released, status draft → none
-- 12-07 08:15 board-write by ly:orch: created T3 gatecli-speed-rest (task)
 
 ## python-glyph-chain-test
 
