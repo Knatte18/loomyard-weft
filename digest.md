@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T18:51:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T18:51:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T11 area-claude-state-home
+## area-claude-state-home
 
+- 12-07 18:51 landing by ly:DOBBY: area-claude-state-home: landed as 03cb07113b8a
 - 12-07 18:51 board-write by operator: removed T11 area-claude-state-home
 - 12-07 17:39 run-start by ly:DOBBY: started the run's first pass
 - 12-07 17:22 board-write by ly:orch: changed T11 area-claude-state-home: body, because tenter D7 leaves Claude state home on lym side; record the design ten:orch sent
