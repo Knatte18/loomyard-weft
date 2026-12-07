@@ -1,6 +1,6 @@
 # Lym-side nudge-and-await for the stops the dobby does not nudge first
 
-`nudge-reply-read-followup-5daf36` · Task · enhancement, dobby, creel · starting · Open-Window
+`nudge-reply-read-followup-5daf36` · Task · enhancement, dobby, creel · starting · Seed-IDE
 
 The change has the dobby nudge an agent and read its reply only before idle and row-overrun chases.
 Every other stop still sends a piecer that nudges through its nudge verb and reads the creel journal for the reply:
