@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:46:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:46:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 raddle-parent-approval
+
+- 12-07 15:46 board-write by ly:orch: created T6 raddle-parent-approval (task)
 
 ## B2 proc-cgroup-reads
 

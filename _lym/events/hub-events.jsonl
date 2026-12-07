@@ -2940,3 +2940,4 @@
 {"time":"2026-12-07T15:46:30.665202465Z","id":"0d4cc24c83412653","machine":"neve","actor":"ly:orch","handle":"T5","slug":"codex-web-hook-probe","kind":"board-write","what":"changed T5 codex-web-hook-probe: parked","why":""}
 {"time":"2026-12-07T15:46:31.08216523Z","id":"000b163cb87a9403","machine":"neve","actor":"ly:DOBBY","slug":"area-claude-login-print","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-07T15:46:31.652972183Z","id":"e9b8e21c75fa2d11","machine":"neve","actor":"ly:orch","handle":"B2","slug":"proc-cgroup-reads","kind":"board-write","what":"created B2 proc-cgroup-reads (note)","why":""}
+{"time":"2026-12-07T15:46:32.823022934Z","id":"63d8e09fecfd5eaa","machine":"neve","actor":"ly:orch","handle":"T6","slug":"raddle-parent-approval","kind":"board-write","what":"created T6 raddle-parent-approval (task)","why":""}
