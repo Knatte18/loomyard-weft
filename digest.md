@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T11:23:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T11:23:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 area-shell-bashrc
+
+- 12-07 11:23 board-write by ly:orch: changed T2 area-shell-bashrc: parked
+- 12-07 10:32 board-write by ly:orch: changed T2 area-shell-bashrc: status none → draft
+- 12-07 09:00 board-write by ly:orch: changed T2 area-shell-bashrc: body
+- 12-07 08:44 board-write by ly:orch: changed T2 area-shell-bashrc: depends_on
+- 12-07 08:43 board-write by ly:orch: changed T2 area-shell-bashrc: status none → draft
+- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: released, status draft → none
+- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: profile none → light
+- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: handle B1 → T2, kind note → task, status none → draft
+- 12-07 08:31 board-write by ly:orch: created B1 area-shell-bashrc (note)
 
 ## T7 autonomy-draft-release-orch
 
@@ -117,17 +129,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:32 board-write by ly:orch: changed T9 area-claude-login-print: depends_on
 - 12-07 08:32 board-write by ly:orch: changed T9 area-claude-login-print: released, status draft → none
 - 12-07 08:32 board-write by ly:orch: created T9 area-claude-login-print (task)
-
-## T2 area-shell-bashrc
-
-- 12-07 10:32 board-write by ly:orch: changed T2 area-shell-bashrc: status none → draft
-- 12-07 09:00 board-write by ly:orch: changed T2 area-shell-bashrc: body
-- 12-07 08:44 board-write by ly:orch: changed T2 area-shell-bashrc: depends_on
-- 12-07 08:43 board-write by ly:orch: changed T2 area-shell-bashrc: status none → draft
-- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: released, status draft → none
-- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: profile none → light
-- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: handle B1 → T2, kind note → task, status none → draft
-- 12-07 08:31 board-write by ly:orch: created B1 area-shell-bashrc (note)
 
 ## autonomy-executors
 
@@ -875,7 +876,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 12:14 board-write by operator: removed T2 area-switch-ease
 - 12-06 11:23 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 11:23 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 11:23 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: option (a). The board entry exempts lym config area from the guard so the switch can be flipped while the hub is stopped; that decision reaches the switch flip only, not host-side git in the agent-written Bolt checkout, which the guard exists to close. The fixer narrows the host-shell exemption to a plain --set enabled=true|false (no --layer, --unset, --print, --resolved, editor or reconcile), writes the area module's board file without following links under the hub and runs no git commit or push from outside the area, leaving the commit to the next board sync, and refuses every other form of lym config area from a host shell over an area hub.
 
 ## go-kind-literal-reach
 
