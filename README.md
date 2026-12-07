@@ -127,7 +127,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Shells killed in runs leave core dumps the desktop crash handler processes** | [`test-dash-core-dumps`](design-test-dash-core-dumps.md) | darn · solid | T3<br>T14<br>T15<br>T16<br>T17<br>T8<br>T12<br>T4 |  |  | 59m<br>7m | gate |
+| T1 | **Shells killed in runs leave core dumps the desktop crash handler processes** | [`test-dash-core-dumps`](design-test-dash-core-dumps.md) | darn · solid | T3<br>T14<br>T15<br>T16<br>T17<br>T8<br>T12<br>T4 |  |  | 59m<br>8m | gate |
 
 ### Research (1)
 
