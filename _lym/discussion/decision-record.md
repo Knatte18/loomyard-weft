@@ -46,6 +46,12 @@ Decision: The writer runs each walk itself from its worktree with lym gate test 
 
 Rationale: The entry names no runner; a local call keeps the farm out
 
+### Added after Discussion (parent, 2026-12-07): Walk tier
+
+Decision: The walk test is tier3, run by hand only, never by a gate
+
+Rationale: Under strace it is far over the package budget, writes study data, and launches the real claude binary; the operator approved this survey, which covers running it
+
 ## Constraints
 
 ## Auto-mode assumptions
