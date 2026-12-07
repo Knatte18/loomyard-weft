@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## closed-area
 
+- 12-07 10:32 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 10:32 settle by ly:AUTONOMY: released closed-area: the project with its draft member tasks area-shell-bashrc, area-claude-login-print; area-shell-bashrc waits on autonomy-answerer; area-claude-login-print waits on autonomy-answerer, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
 
 ## autonomy-executors
