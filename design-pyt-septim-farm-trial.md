@@ -1,8 +1,6 @@
 # Trial a Python hub gate run on the septim farm
 
-`pyt-septim-farm-trial` · Task · research, farm, gate
-
-Depends on: [`quarry-typescript-alphabet`](design-quarry-typescript-alphabet.md)
+`pyt-septim-farm-trial` · Task · research, farm, gate · starting · Worktree-Create
 
 ## What was seen (2026-12-07)
 
@@ -11,7 +9,7 @@ The Python hub `pyt` has run darn and tapestry tasks with no lym fault, but ever
 no Python gate run has reached the real gate farm on septim.
 
 Operator decision (2026-12-07): Python counts as fully supported only after a run on the farm.
-This task waits in draft until the operator says the septim farm is on.
+The septim farm is on, and the operator lifted the park the same day.
 
 ## Work
 
