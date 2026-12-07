@@ -38,3 +38,7 @@ Any analysis afterwards is an ordinary darn task with the `research` profile and
 <!-- lym:ruling parent-173c63 -->
 - Ruled by parent on 2026-12-07, on finding F1: Keep: the role-guard widening is in scope. The operator decision (2026-12-07) makes driver the research profile with a Sonnet writer, so a driver run keeps every right a research run has, bench pairs included; F4 and F5 apply.
 <!-- /lym:ruling parent-173c63 -->
+
+<!-- lym:ruling arbiter-r1-17755c -->
+- Ruled by arbiter on 2026-12-07, on finding F1, at round 1 at Code-Bouncer of run trial-profile-sonnet-driver: Keep the bench-pair guard widening for driver runs; the operator decision makes driver the research profile with a Sonnet writer for trials on a real hub, so it gets research's bench-pair admission, and F4 and F5 apply as fixed.
+<!-- /lym:ruling arbiter-r1-17755c -->
