@@ -1,19 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T19:45:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T19:45:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 nudge-reply-read-followup-5daf36
+
+- 12-07 19:45 board-write by ly:orch: changed T4 nudge-reply-read-followup-5daf36: released, status draft → none
+- 12-07 19:45 board-write by ly:orch: changed T4 nudge-reply-read-followup-5daf36: profile none → light
+- 12-07 19:45 board-write by ly:orch: changed T4 nudge-reply-read-followup-5daf36: handle E1 → T4, kind note → task, status none → draft
+- 12-07 17:07 board-write by operator: created E1 nudge-reply-read-followup-5daf36 (note)
 
 ## autonomy
 
 - 12-07 19:45 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-07 16:10 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-
-## T4 nudge-reply-read-followup-5daf36
-
-- 12-07 19:45 board-write by ly:orch: changed T4 nudge-reply-read-followup-5daf36: profile none → light
-- 12-07 19:45 board-write by ly:orch: changed T4 nudge-reply-read-followup-5daf36: handle E1 → T4, kind note → task, status none → draft
-- 12-07 17:07 board-write by operator: created E1 nudge-reply-read-followup-5daf36 (note)
 
 ## typescript-red-first-docs
 
