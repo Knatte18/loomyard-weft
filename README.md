@@ -54,7 +54,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Shell guard lets a Python heredoc script edit source files** | [`shellguard-interpreter-edit`](design-shellguard-interpreter-edit.md) | darn · light | starting · Open-IDE | neve |  | 45m<br>45m | process, shuttle |
+| T3 | **Shell guard lets a Python heredoc script edit source files** | [`shellguard-interpreter-edit`](design-shellguard-interpreter-edit.md) | darn · light | Preflight | neve |  | 45m<br>45m | process, shuttle |
 | T4 | **Bounce-budget halt hides the failed Code-Burler-Fix gate behind it** | [`burler-fix-gate-halt-reason`](design-burler-fix-gate-halt-reason.md) | darn · light | Darn-Write | neve | `B [2]` | 1h<br>1h | shed, burler |
 
 ### Layer A (1)
