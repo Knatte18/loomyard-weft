@@ -414,7 +414,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `typescript-support`.\n\nTakes: The record as it stands.\nDelivers: D5 whole: the glyph-malformed hint names every other row whose alphabet parses the entry, read from the table; checkRenameNamespacePair runs for a plan kind whose entry says a slash-free self glyph names no path; the batcher's re-sign filter reads resignsMembers alone; ParseMintedCSharpID moves into the csharp plan kind's code, with targetdirs.go's fallback behind the plan kind and resign.go reaching it through the csharp kind; the tier0 alphabet scan in internal/planglyph over non-test Go files under internal/ and cmd/, with its exempt files listed by path. The PATTERN-language-table rule text in PATTERN.md and the alphabet scan in its background. D16 whole: internal/lenses/sets/typescript.yaml over the neutral base.\nExports: the plan kind entry's minted-id parse and slash-free-self-glyph flag, called by planparser validate.go and targetdirs.go, batcher boundary.go and planglyph resign.go in this part; the lens set typescript, picked by lenses' embedded set loader through a hub's lenses.lens_set.\n\nThe part changes these packages:\n\n- internal/planparser (about 130 changed lines)\n- internal/batcher (about 15 changed lines)\n- internal/planglyph (about 120 changed lines)\n- internal/lenses (about 45 changed lines)\n- pattern (about 10 changed lines)\n",
-      "status": "starting · Seed-IDE",
+      "status": "starting · Open-IDE",
       "created": "2026-12-07T12:09:42Z",
       "revised": "2026-12-07T12:09:42Z",
       "released": "2026-12-07T12:09:50Z",
