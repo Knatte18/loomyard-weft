@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T13:33:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T13:33:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 agent-rc-on
+
+- 12-07 13:33 board-write by ly:orch: changed T4 agent-rc-on: released, status draft → none
+- 12-07 13:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 13:33 board-write by ly:orch: changed T4 agent-rc-on: profile none → light
+- 12-07 13:33 board-write by ly:orch: changed T4 agent-rc-on: handle B1 → T4, kind note → task, status none → draft
+- 12-07 12:30 board-write by ly:orch: created B1 agent-rc-on (note)
 
 ## gate-poll-tree-change-restart
 
@@ -14,13 +22,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 13:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-07 13:33 board-write by ly:orch: changed T6 gate-wait-session-limit: profile none → solid
 - 12-07 13:33 board-write by ly:orch: changed T6 gate-wait-session-limit: handle B2 → T6, kind note → task, status none → draft
-
-## agent-rc-on
-
-- 12-07 13:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-07 13:33 board-write by ly:orch: changed T4 agent-rc-on: profile none → light
-- 12-07 13:33 board-write by ly:orch: changed T4 agent-rc-on: handle B1 → T4, kind note → task, status none → draft
-- 12-07 12:30 board-write by ly:orch: created B1 agent-rc-on (note)
 
 ## P3 test-speed
 
