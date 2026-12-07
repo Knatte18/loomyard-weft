@@ -29,6 +29,12 @@ Whether the cause is the farm's handling of the kept .NET toolchain, two .NET fa
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-07): No test seam
+
+Decision: No test seam: the crash is intermittent with an unknown cause. Scope the task to diagnostics: a .NET farm run that ends on exit 134 keeps the runtime crash output and names it in its result, so the next crash shows its cause. No repro calls.
+
+Rationale: Under full autonomy the narrower reading wins; a repro loop spends gate time on a cause that may not show, while diagnostics catch it on its next natural occurrence
+
 ## Constraints
 
 ## Auto-mode assumptions
