@@ -1,0 +1,109 @@
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index e7ba9dc43..c56c3243e 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -178,6 +178,7 @@
+ // A project's facts line also names its lane when it has one.
+ // An open entry under a park, as Parks answers it, shows the park in its entry cell, and a project in its facts line:
+ // its own park as Parked with the reason, and its project's park as Parked by with a link to that project's board file.
++// Its entry cell also leads the title with a `parked` code span, after the `draft` one of a parked draft.
+ //
+ // RenderToDisk reads the beam modes through the BeamModeReader its Outputs carry.
+ // Config.Outputs takes that reader from InstallBeamModeReader;
+diff --git a/internal/boardengine/render.go b/internal/boardengine/render.go
+index 2ccf1802c..14d7e02e9 100644
+--- a/internal/boardengine/render.go
++++ b/internal/boardengine/render.go
+@@ -894,15 +894,20 @@ func ageCell(t Task, now time.Time) string {
+ 	return age + cellBreak + revised
+ }
+ 
+-// entryCell is the bold title, led by a `draft` code span for a draft task.
++// entryCell is the bold title, led by a `draft` code span for a draft task and a `parked` one when a park holds t.
++// A parked draft shows both.
+ // The park t stands under follows as one bullet when one holds it, and the brief as one bullet when there is one.
+ // Then come one code-span bullet per run field the entry sets and one per run setting.
+ func (b boardView) entryCell(t Task) string {
+ 	cell := "**" + cellText(t.Title) + "**"
++	park := b.parkText(t)
++	if park != "" {
++		cell = codeSpan(parkedTag) + " " + cell
++	}
+ 	if isDraft(t) {
+ 		cell = codeSpan(StatusDraft) + " " + cell
+ 	}
+-	if park := b.parkText(t); park != "" {
++	if park != "" {
+ 		cell += cellBullet + park
+ 	}
+ 	if t.Brief != "" {
+@@ -917,6 +922,9 @@ func (b boardView) entryCell(t Task) string {
+ // parkedLabel opens a board file's statement of a park.
+ const parkedLabel = "**Parked**"
+ 
++// parkedTag leads the title in the entry cell of an entry a park holds.
++const parkedTag = "parked"
++
+ // parkText states the park t stands under, empty when none holds it or t is done, since a park only holds a release.
+ // Its own park shows with its reason, and its project's park with a link to that project's board file.
+ func (b boardView) parkText(t Task) string {
+diff --git a/internal/boardengine/render_test.go b/internal/boardengine/render_test.go
+index de9646aaa..860ff74e4 100644
+--- a/internal/boardengine/render_test.go
++++ b/internal/boardengine/render_test.go
+@@ -367,7 +367,8 @@ func TestRender_AheadOfMark(t *testing.T) {
+ }
+ 
+ // TestRender_ParkMark pins that the README shows the park each open entry stands under.
+-// An entry's cell shows its own park with the reason, and a member's cell links the parked project.
++// An entry's cell leads its title with a `parked` code span, after a draft's `draft` one.
++// It shows its own park with the reason, and a member's cell links the parked project.
+ // A project's facts line shows its own park.
+ func TestRender_ParkMark(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -377,6 +378,8 @@ func TestRender_ParkMark(t *testing.T) {
+ 		{ID: 1, Handle: "T1", Slug: "member", Title: "Member", Kind: boardengine.KindTask, Labels: []string{"enhancement"}, Project: "group"},
+ 		{ID: 2, Handle: "T2", Slug: "own", Title: "Own", Kind: boardengine.KindTask, Labels: []string{"enhancement"}, Parked: "waits for a kernel"},
+ 		{ID: 3, Handle: "T3", Slug: "free", Title: "Free", Kind: boardengine.KindTask, Labels: []string{"enhancement"}},
++		{ID: 4, Handle: "T4", Slug: "drafty", Title: "Drafty", Kind: boardengine.KindTask, Labels: []string{"enhancement"},
++			Status: stringPtr(boardengine.StatusDraft), Parked: "waits for a design"},
+ 	}
+ 	files, err := boardengine.Render(tasks, "", nil, boardengine.Outputs{Readme: "Home.md", DesignPrefix: "d-"}, renderTime)
+ 	if err != nil {
+@@ -392,14 +395,16 @@ func TestRender_ParkMark(t *testing.T) {
+ 		return ""
+ 	}
+ 	tests := []struct {
+-		name     string
+-		prefix   string
+-		wantPark string
++		name      string
++		prefix    string
++		wantTitle string
++		wantPark  string
+ 	}{
+-		{"OwnParkShowsItsReason", "| T2 |", "**Parked**: waits for a kernel"},
+-		{"ProjectParkLinksTheProject", "| T1 |", "**Parked** by [P1 Group](project-group.md)"},
+-		{"ProjectFactsShowItsOwnPark", "`group` · ", "**Parked**: waits for a budget"},
+-		{"UnparkedShowsNone", "| T3 |", ""},
++		{"OwnParkShowsItsReason", "| T2 |", "`parked` **Own**", "**Parked**: waits for a kernel"},
++		{"ProjectParkLinksTheProject", "| T1 |", "`parked` **Member**", "**Parked** by [P1 Group](project-group.md)"},
++		{"ParkedDraftShowsBothTags", "| T4 |", "`draft` `parked` **Drafty**", "**Parked**: waits for a design"},
++		{"ProjectFactsShowItsOwnPark", "`group` · ", "", "**Parked**: waits for a budget"},
++		{"UnparkedShowsNone", "| T3 |", "**Free**", ""},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -408,8 +413,11 @@ func TestRender_ParkMark(t *testing.T) {
+ 			if line == "" {
+ 				t.Fatalf("README has no line starting %q:\n%s", tt.prefix, files["Home.md"])
+ 			}
++			if tt.wantTitle != "" && !strings.Contains(line, "| "+tt.wantTitle) {
++				t.Errorf("README line = %q; want its entry cell to open %q", line, tt.wantTitle)
++			}
+ 			if tt.wantPark == "" {
+-				if strings.Contains(line, "Parked") {
++				if strings.Contains(line, "Parked") || strings.Contains(line, "`parked`") {
+ 					t.Errorf("README line = %q; want no park", line)
+ 				}
+ 				return
