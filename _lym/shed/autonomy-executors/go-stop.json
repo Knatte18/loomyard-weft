@@ -1,19 +1,14 @@
 {
   "stop": {
-    "id": "20261206T191345.029782210Z-1",
+    "id": "20261207T100322.113945491Z-2",
     "stop_key": {
       "current_producer": "Run-Shed",
-      "history_length": 5,
-      "state": "failed"
+      "history_length": 6,
+      "state": "paused"
     },
-    "class": "unnamed",
-    "facts": {
-      "class": "unnamed",
-      "settle": "orch",
-      "halts_at_row": 1,
-      "halt": "Run-Shed/20261206T191345.029782210Z-1"
-    }
+    "class": "pause",
+    "facts": {}
   },
-  "open": true,
-  "opened": 1
+  "open": false,
+  "opened": 2
 }

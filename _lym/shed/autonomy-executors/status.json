@@ -1,12 +1,13 @@
 {
   "current_producer": "Run-Shed",
-  "state": "failed",
-  "error": "run \"autonomy-executors\" cannot act: a pause covers the run; way forward: run `lym tender resume autonomy-executors`, then run \"lym batten run autonomy-executors\" again",
+  "state": "running",
+  "error": "",
+  "entered_row": "Run-Shed",
   "pause_requested": false,
   "activity": {
     "now": "Run-Shed",
-    "last": "Open-IDE → skipped",
-    "wait": "run \"autonomy-executors\" cannot act: a pause covers the run; way forward: run `lym tender resume autonomy-executors`, then run \"lym batten run autonomy-executors\" again"
+    "last": "Run-Shed → goto",
+    "wait": ""
   },
   "history": [
     {
@@ -48,6 +49,13 @@
       "at": "2026-12-06T18:59:37Z",
       "reason": "batten.open_ide = false",
       "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "goto",
+      "output": "",
+      "at": "2026-12-07T10:03:09Z",
+      "by": "orch"
     }
   ]
 }
