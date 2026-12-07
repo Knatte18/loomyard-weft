@@ -1,0 +1,24 @@
+{
+  "verdict": "resume",
+  "reason": "Decision escalation at round 2 with no refusal named. The round's review is APPROVED, holds no BLOCKING finding, every ledger entry but the two LOW decision ones is resolved, and the live gate is green (lym gate test ./internal/reedcli ./internal/reedengine, 1345 passed, 0 failed; the brief reads live_red false and unreadable false).\nThe only open findings are F1 and F2, which carry round-1 F5 and F6. The review and the judge both say that rulings arbiter-r1-1469d0 and arbiter-r1-458f2e, already in the decision record's Rulings section, settle what they ask, and that they stay open only because the record lists no added entry for them. The scope is closed, so no entry can be added. My rulings below close them.\nNeither ruling leaves fixer work, and both follow-up board notes (reed-status-bar-followup-1469d0 and reed-status-bar-followup-458f2e) were already filed at round 1, so these rulings file no new ones. With no open BLOCKING finding and a green gate, I accepted the round rather than continuing.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept reed-status-bar-cost --why \"Round 2 APPROVED, no BLOCKING finding, gate green. Rulings: F1 keeps the narrowing to reed's tmux bars per ruling arbiter-r1-1469d0 (follow-up note filed); F2 accepts the missing after-load figure per ruling arbiter-r1-458f2e (follow-up note filed). Neither leaves fixer work.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/reed-status-bar-cost/_lym/shed/reed-status-bar-cost/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/reed-status-bar-cost/_lym/shed/reed-status-bar-cost/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step reed-status-bar-cost --until-stop --arbiter-attempt 2",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Keep the narrowing to reed's tmux bars as ruling arbiter-r1-1469d0 settles it. Claude Code starts its own status line, so a tmux option cannot push it, and that work stays with board note reed-status-bar-followup-1469d0."
+    },
+    {
+      "finding": "F2",
+      "call": "Accept the missing after-load figure as ruling arbiter-r1-458f2e settles it. The figure needs the binary installed on the hub, and board note reed-status-bar-followup-458f2e tracks that measurement."
+    }
+  ]
+}
