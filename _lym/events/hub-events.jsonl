@@ -2923,3 +2923,4 @@
 {"time":"2026-12-07T15:37:12.518523218Z","id":"802bcfbafa342f8f","machine":"neve","actor":"ly:AUTONOMY","slug":"farm-pair-per-host","kind":"settle","what":"mailed ly:orch the draft-offer item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-07T15:37:12.958866683Z","id":"4a0e08aee75e9f76","machine":"neve","actor":"ly:orch","handle":"T4","slug":"farm-pair-per-host","kind":"board-write","what":"changed T4 farm-pair-per-host: profile none → light","why":""}
 {"time":"2026-12-07T15:37:14.778549562Z","id":"3fa25fbd92891f47","machine":"neve","actor":"ly:orch","handle":"T4","slug":"farm-pair-per-host","kind":"board-write","what":"changed T4 farm-pair-per-host: released, status draft → none","why":""}
+{"time":"2026-12-07T15:37:18.73251022Z","id":"5d5a917fae0a6bf8","machine":"neve","actor":"ly:DOBBY","slug":"farm-pair-per-host","kind":"run-start","what":"started the run's first pass","why":""}
