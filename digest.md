@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T19:16:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T19:16:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-uv-go-tiers
 
+- 12-07 19:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-07 19:16 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling on F12: accept the gap, as ruling arbiter-r1-1e9e5f already does; the documented gate.farm.toolchains route is the run's deliverable for the entry's first idea, and setting the hub-wide key is the follow-up board note farm-uv-go-tiers-followup-1e9e5f. F12 leaves no fixer work. BLOCKING F13 and F14 are closed by 8cf3297af and 930280fe7 (verified: run.go 999 lines, tierrun.go 1064 at its ratchet entry; report names the same host), and the live gate is not red.
 - 12-07 19:07 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-07 19:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
