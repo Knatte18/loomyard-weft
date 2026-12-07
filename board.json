@@ -477,6 +477,42 @@
       "body": "Imported from [issue #422](https://github.com/Knatte18/loomyard/issues/422).\n\n## What happened\n\nThe `Code-Burler-Fix` gate failed, and the row returned `stuck` and routed to `Code-Bouncer`.\n`Code-Bouncer` found round 1 seeded with no report and halted the run:\n\n```\nlevel=WARN msg=\"shedadapters: burler fix's gate did not pass\" producer=Code-Burler-Fix engine=burler-fix round=1 attempts=1\nlevel=INFO msg=\"shed: step done\" producer=Code-Burler-Fix outcome=stuck state=running next=Code-Bouncer reason=\"\"\nlevel=WARN msg=\"shedadapters: bouncer segment already seeded; round producer returned no report\" producer=Code-Bouncer engine=bouncer round=1\nlevel=INFO msg=\"shed: step done\" producer=Code-Bouncer outcome=stuck state=blocked next=Code-Bouncer reason=\"bounce budget exhausted for Code-Bouncer; way forward: run \\\"lym loom resume\\\" in the task worktree: ...\"\n```\n\n## Why it is abnormal\n\nThe halt reason and the halt note name only the spent bounce budget, never the failed gate that caused it.\nThe `Code-Burler-Fix` step records an empty reason, so a parent has to search the traces to learn what stopped the run.\n\"Round producer returned no report\" also misleads: the fixer had written its report, and the report was set aside under a timestamped name after the gate failed.\n\n## What to do\n\nGive the `Code-Burler-Fix` `stuck` outcome a reason that names the gate failure and its log,\nand carry that reason into the `Code-Bouncer` halt.\n\nProvenance: task `typescript-scope-row`, note `loom-halt.md`.\n",
       "created": "2026-12-07T18:26:07Z",
       "revised": "2026-12-07T18:26:07Z"
+    },
+    {
+      "id": 2528,
+      "handle": "R3",
+      "slug": "reed-bar-load-after",
+      "title": "Measure the lym process load once reed status bars are pushed",
+      "kind": "note",
+      "labels": [
+        "research"
+      ],
+      "issues": [],
+      "depends_on": [
+        "reed-status-bar-cost"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Once `reed-status-bar-cost` lands and its `lym` is installed, measure the load again with the same number of runs in flight as before (about eight on Neve).\n\nBefore figures, taken on Neve on 2026-12-07 with the old binary, 20 calls each, wall and CPU (user+sys) per call:\n\n- `lym fabric sync-status`: 27 ms wall, 36 ms CPU\n- `lym slack bar --dir \u003cprime\u003e`: 47 ms wall, 46 ms CPU; with an empty dir 21 ms wall, 26 ms CPU\n- `lym beam autonomy-bar --dir \u003cprime\u003e`: 47 ms wall, 60 ms CPU; with an empty dir 40 ms wall, 49 ms CPU\n- `lym claude statusline default`: 44 ms wall, 58 ms CPU\n\nThe old bar ran the first three as `#()` jobs per attached client at every 5 s redraw.\n\nAfter: count the lym processes reed starts per minute (expect none from the bar) and the watchdog's CPU time, and note any lym processes still started per refresh.",
+      "created": "2026-12-07T18:36:43Z",
+      "revised": "2026-12-07T18:36:43Z"
+    },
+    {
+      "id": 2529,
+      "handle": "E2",
+      "slug": "claude-statusline-cost",
+      "title": "Claude Code's status line starts a lym process on every refresh",
+      "kind": "note",
+      "labels": [
+        "enhancement"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Every Claude Code session lym launches runs `lym claude statusline` as its status line command, on each status line event and at its refresh interval. One call costs about 44 ms wall and 58 ms CPU on Neve (20 calls, 2026-12-07), most of it process start. With many sessions in flight this is a steady stream of short-lived lym processes, like the one reed's status bar caused before it was pushed from the watchdog.\n\nIt is not a tmux bar, so the watchdog push does not reach it: Claude Code itself runs the command. Look at whether the usage sampling it does can run less often or through a cheaper command.\n\nThe same observation on 2026-12-07 also showed short-lived `lym gate status` processes; reed does not run that verb, so find which loop polls it.",
+      "created": "2026-12-07T18:36:44Z",
+      "revised": "2026-12-07T18:36:44Z"
     }
   ],
   "prime_owner": "neve",
