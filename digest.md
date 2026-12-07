@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T13:28:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T13:32:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P3 test-speed
+
+- 12-07 13:32 board-write by ly:orch: removed P3 test-speed
+- 12-06 14:06 board-write by ly:orch: created P3 test-speed (project)
 
 ## glyph-alphabet-neutral
 
@@ -896,10 +901,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 13:50 board-write by ly:orch: changed T4 farm-setup-no-logon-task: released, status draft → none
 - 12-06 13:50 board-write by ly:orch: created T4 farm-setup-no-logon-task (task)
 
-## P3 test-speed
-
-- 12-06 14:06 board-write by ly:orch: created P3 test-speed (project)
-
 ## F2 python-farm-roundtrip-test
 
 - 12-06 14:05 board-write by ly:triage: changed F2 python-farm-roundtrip-test: triage_skip, because Skip of F2: needs operator-provided Python environment, not for a darn run; triage rule 7.
@@ -913,19 +914,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E4 raddle-proposal-ruling-56d48b
 
 - 12-06 14:00 board-write by ly:orch: removed E4 raddle-proposal-ruling-56d48b
-- 12-06 13:29 board-write by operator: created E4 raddle-proposal-ruling-56d48b (note)
 
 ## raddle-proposal-checks
 
 - 12-06 13:35 landing by ly:DOBBY: raddle-proposal-checks: landed as 86523fd83ec2
 - 12-06 13:35 board-write by operator: removed T1 raddle-proposal-checks
-- 12-06 13:29 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 13:29 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 13:29 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the cost_line escape in depends-missing; it is how the stencil's existing allowance to leave an edge out (few lines that merge by hand, or the other task removes what the part builds on) stays reachable once the check refuses a missing edge, and the stencil already records a no-edge overlap in the part's cost_line. No fixer work; no BLOCKING finding; live gate green; F2-F7 fixed by the round's fixer.
-
-## E4 python-gate-plan-ruling-eeb86c
-
-- 12-06 13:29 board-write by ly:orch: removed E4 python-gate-plan-ruling-eeb86c
 
 ## Events with no entry
 
