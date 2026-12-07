@@ -41,7 +41,9 @@ The recipe is motif, so the record becomes a Sketch and raddle files its parts l
   (`--outputFile.junit`, classname is the relative file path, name is the full title),
   and npm v10's package-lock page (fields listed; `os`, `cpu` and `libc` not listed there).
   Two facts stayed unconfirmed by docs: whether `npm ci --offline` fetches registry metadata, and vitest's exit code on a filter miss.
-  The first is pinned by D14's real-npm test; D10 and D11 are designed not to rest on the second.
+  The first is pinned by D14's real-npm test.
+  D11 passes `--passWithNoTests` on narrowed invocations so they do not rest on the second,
+  and red-first judges from the JUnit file alone, failing a run that leaves none.
 
 ### Turn 4 — lens review
 
@@ -103,7 +105,20 @@ Six forks ran, and every one returned a report. Each finding is listed below wit
 
 ## Review rounds
 
-_No rounds yet._
+### Round 1
+
+The review raised one decision for the parent (F1, unobserved npm and vitest facts) and twenty design and consistency findings.
+The fixer made these choices:
+
+- F2: `gate.build` is `npm ci --ignore-scripts && npx tsc --noEmit`, and the farm installs through it, so D14 drops its install step.
+- F3: an npm dependency folds its sha512 hex into `Version`; the wire's shape is unchanged.
+- F8: a test-side directory comes from the import reader, not `dir_suffixes`, since a `dir_suffixes` entry makes every source file there a test file.
+- F11: narrowed vitest invocations pass `--passWithNoTests`; whole and red-first ones do not.
+- F13: a web-fetch agent read the TypeScript modules reference, vite.dev v8.4.1, vitest.dev v5.1.2 and `nodejs/node`'s
+  install script and Makefile (https://github.com/nodejs/node/blob/main/tools/install.py and the Makefile beside it). The handbook lists no `.jsx` onto `.tsx` substitution, so D9 drops it.
+  Vite reads tsconfig `paths` only under `resolve.tsconfigPaths`.
+  vitest's docs do not settle its JUnit recording of a file that fails to load, so D10 states that bound.
+- F14: D12 states the self-contained-binary bound rather than reading the ELF dynamic section.
 
 ## Question ledger
 
