@@ -1,6 +1,6 @@
 # P2 Full autonomy: lym and the orch settle stops without the operator
 
-Rendered 2026-12-07 17:42 UTC; every age below is as of then.
+Rendered 2026-12-07 17:49 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`autonomy`](design-autonomy.md) · Age 2d · Owner `neve`
@@ -16,7 +16,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **lym reads a nudge reply itself instead of a piecer reading the creel journal** | [`nudge-reply-read-by-lym`](design-nudge-reply-read-by-lym.md) | darn · light | landing · Finalize | neve | `B [2]` | 6h<br>6h | dobby, creel |
+| T7 | **lym reads a nudge reply itself instead of a piecer reading the creel journal** | [`nudge-reply-read-by-lym`](design-nudge-reply-read-by-lym.md) | darn · light | Friction-Reflect | neve | `B [2]` | 6h<br>6h | dobby, creel |
 
 ## Layer A (1)
 
@@ -28,4 +28,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Lym-side nudge-and-await for the stops the dobby does not nudge first** | [`nudge-reply-read-followup-5daf36`](design-nudge-reply-read-followup-5daf36.md) |  | 34m<br>34m | dobby, creel |
+| E1 |  | **Lym-side nudge-and-await for the stops the dobby does not nudge first** | [`nudge-reply-read-followup-5daf36`](design-nudge-reply-read-followup-5daf36.md) |  | 41m<br>41m | dobby, creel |
