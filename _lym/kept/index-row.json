@@ -1,0 +1,17 @@
+{
+  "slug": "quarry-typescript-alphabet",
+  "handle": "T17",
+  "title": "Plans cite TypeScript through quarry v0.6.0",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "2881ea1a22065cfdcf113949981a693eedfe3b18",
+  "landing_time": "2026-12-07T20:13:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
