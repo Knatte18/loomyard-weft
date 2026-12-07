@@ -1,6 +1,6 @@
 # Fast tests for the farm integration tests of internal/gatecli
 
-`ts-gatecli-farm` · Task · enhancement, gate, farm, testkit · landing · Finalize
+`ts-gatecli-farm` · Task · enhancement, gate, farm, testkit · running · Friction-Reflect
 
 ## What was seen
 
