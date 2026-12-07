@@ -2,8 +2,6 @@
 
 `area-claude-login-print` · Task · bug, claude, process, reed
 
-Depends on: [`area-shell-bashrc`](design-area-shell-bashrc.md)
-
 ## What was seen (2026-12-07)
 
 `lym claude login <account>` makes Claude exit at once with

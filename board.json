@@ -188,14 +188,12 @@
         "reed"
       ],
       "issues": [],
-      "depends_on": [
-        "area-shell-bashrc"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "lym claude login inside the area: Claude reads stdin as no terminal",
       "body": "## What was seen (2026-12-07)\n\n`lym claude login \u003caccount\u003e` makes Claude exit at once with\n`Error: Input must be provided either through stdin or as a prompt argument when using --print`.\nThe survey `docs/research/area-outside-needs-survey.md` showed it fails the same with the closed area off:\nlym hands Claude a pipe as standard output on any terminal (`UseReadableOutput` in `internal/clihelp/readable.go`,\nused by `startOperatorSession` in `internal/claudecli/machine.go`), so Claude takes print mode.\n\n## Operator decision (2026-12-07)\n\nThis is the login verb's fault, not the area's; it is fixed outside the area.\n\n## Work\n\n- An operator verb that starts an interactive program, such as `lym claude login`, hands it the terminal itself,\n  not the readable-output pipe.\n- One broad test: an interactive program the verb starts sees its stdin and stdout as a terminal.\n",
       "created": "2026-12-07T08:32:45Z",
-      "revised": "2026-12-07T15:46:26Z",
+      "revised": "2026-12-07T15:46:28Z",
       "released": "2026-12-07T10:32:35Z",
       "profile": "solid",
       "project": "closed-area"
@@ -423,27 +421,6 @@
       "project": "typescript",
       "discussed": true,
       "record_body_sha256": "0cacffe5ce111b9041d47373de6a69c70b0c2ee22d94bb7c17f6983478576625"
-    },
-    {
-      "id": 2507,
-      "handle": "E4",
-      "slug": "area-design-round",
-      "title": "Design round for the closed area: nine questions from the outside-needs survey",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "process",
-        "reed",
-        "claude"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Operator answers wait; orch recommendations per question",
-      "body": "## What was seen (2026-12-07)\n\nThe research task `area-outside-needs-survey` walked a hub's life inside its closed area under `strace`.\nIts report, `docs/research/area-outside-needs-survey.md`, lists every denial and outside need,\nand ends with nine design questions for the operator.\nThe orch put them to the operator on 2026-12-07; the operator was on the phone and asked them kept here until a design round.\n\nCorrections the report makes to earlier readings:\n\n- The ssh denials of `~/.ssh` were a rig effect: ssh took its home from the password database, the grant follows `$HOME`.\n- `lym claude login`'s print-mode error is not the area's: it fails the same with the area off.\n  lym hands Claude a pipe as standard output on any terminal (`UseReadableOutput` in `internal/clihelp/readable.go`,\n  `startOperatorSession`), so Claude takes print mode.\n- The severe one: on a machine with no machine id, lym inside cannot create `~/.config/lym/machine.lock`,\n  so the prime is never claimed, the dobby does not start and no run starts.\n\n## Questions and the orch's recommendations\n\n1. **The area shell's rc.** Recommended: an rc file of the area's own, with a prompt that says the shell is inside,\n   `HISTFILE` under the hub's area directory, and `PATH`. A read grant on the host's dot files would run host setup inside.\n2. **`/dev/tty`.** Recommended: grant read, write and ioctl on that one file, so a passphrase prompt works.\n3. **The machine id on a machine that has none.** Recommended: `lym area start` writes it on the host before it starts the area;\n   lym inside only reads the record.\n4. **Claude Code's own files.** Recommended, pending a trial: an area session gets a state home under the hub's area directory;\n   the operator updates Claude on the host.\n5. **ssh's own files.** Recommended: grant read on `~/.ssh/config` and the `.pub` files; private keys stay denied.\n6. **The environment.** Recommended: the area builds `PATH` from its execute rows and keeps `LYM_*` by a list of names.\n7. **The login verb.** Recommended: re-scope `area-claude-login-print` to the operator verbs' output wrapper, outside the area.\n8. **lym's `/proc` reads.** lym inside read `/proc/\u003cn\u003e/cgroup` 3.3 million times in one walk, the creel daemon over half.\n   Recommended: a bug note of its own.\n9. **Name service daemons.** Recommended: wait; Neve runs none and lookups fall back to files.\n\n## The operator's question on the design (2026-12-07)\n\nThe operator asked whether a standalone Landlock program that runs lym inside would be simpler.\nThe orch's answer: `lym area exec` already is that launcher, only inside the lym binary.\nA separate program would not remove any of the nine questions, since each is about what lym and its tools need outside,\nand the host-side supervisor stays for the bus scopes, windows, the Slack relay and the machine id.\n\n## Next\n\nAfter the operator's answers: rewrite `area-shell-bashrc` into one area fix for questions 1 to 6,\nrewrite `area-claude-login-print` into the login verb's fix, file the note for question 8,\nand ask the operator to lift the parks on both tasks.\n",
-      "created": "2026-12-07T12:39:16Z",
-      "revised": "2026-12-07T12:39:16Z",
-      "parked": "Operator hold (2026-12-07): waits for the operator's design round"
     },
     {
       "id": 2511,
