@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:37:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:37:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 farm-pair-per-host
+
+- 12-07 15:37 board-write by ly:orch: changed T4 farm-pair-per-host: handle E2 → T4, kind note → task, status none → draft
+- 12-07 07:41 board-write by ly:orch: created E2 farm-pair-per-host (note)
 
 ## reed-typing-lag
 
@@ -500,10 +505,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 07:57 board-write by ly:orch: changed R4 pyt-tapestry-trial: depends_on
 - 12-07 07:57 board-write by ly:orch: created R4 pyt-tapestry-trial (note)
-
-## E2 farm-pair-per-host
-
-- 12-07 07:41 board-write by ly:orch: created E2 farm-pair-per-host (note)
 
 ## ts-gatecli-farm
 
