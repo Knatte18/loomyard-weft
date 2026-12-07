@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T09:11:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T09:11:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 tmux-control-mode-probe
+
+- 12-07 09:11 board-write by operator: removed T7 tmux-control-mode-probe
+- 12-07 08:51 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:51 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6467 to ly:tmux-control-mode-probe:darn, because the orch answered the forward of the question
+- 12-07 08:50 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:43 run-start by ly:DOBBY: started the run's first pass
+- 12-07 08:25 board-write by ly:orch: changed T7 tmux-control-mode-probe: released, status draft → none
+- 12-07 08:24 board-write by ly:orch: changed T7 tmux-control-mode-probe: profile none → research
+- 12-07 08:24 board-write by ly:orch: changed T7 tmux-control-mode-probe: handle R3 → T7, kind note → task, status none → draft
+- 12-07 08:24 board-write by ly:orch: changed R3 tmux-control-mode-probe: body
+- 12-06 16:00 board-write by ly:orch: changed R3 tmux-control-mode-probe: body
+- 12-06 15:58 board-write by ly:orch: created R3 tmux-control-mode-probe (note)
 
 ## py-self-glyph-subpackage-row
 
@@ -66,19 +80,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:15 run-start by ly:DOBBY: started the run's first pass
 - 12-07 08:15 board-write by ly:orch: changed T1 loomcli-tier1-speed: released, status draft → none
 - 12-07 08:15 board-write by ly:orch: created T1 loomcli-tier1-speed (task)
-
-## tmux-control-mode-probe
-
-- 12-07 08:51 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 08:51 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6467 to ly:tmux-control-mode-probe:darn, because the orch answered the forward of the question
-- 12-07 08:50 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 08:43 run-start by ly:DOBBY: started the run's first pass
-- 12-07 08:25 board-write by ly:orch: changed T7 tmux-control-mode-probe: released, status draft → none
-- 12-07 08:24 board-write by ly:orch: changed T7 tmux-control-mode-probe: profile none → research
-- 12-07 08:24 board-write by ly:orch: changed T7 tmux-control-mode-probe: handle R3 → T7, kind note → task, status none → draft
-- 12-07 08:24 board-write by ly:orch: changed R3 tmux-control-mode-probe: body
-- 12-06 16:00 board-write by ly:orch: changed R3 tmux-control-mode-probe: body
-- 12-06 15:58 board-write by ly:orch: created R3 tmux-control-mode-probe (note)
 
 ## py-module-scope-as-path
 
