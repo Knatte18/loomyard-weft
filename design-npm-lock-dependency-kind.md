@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-npm-lock-dependency-kind.md)
 
-Depends on: [`typescript-scope-row`](design-typescript-scope-row.md)
+Depends on: [`typescript-scope-row`](design-typescript-scope-row.md), [`import-closure-n-followup-2745ef`](design-import-closure-n-followup-2745ef.md)
 
 Filed from the Sketch `typescript-support`.
 
