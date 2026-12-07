@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-07 20:03 UTC; every age below is as of then.
+Rendered 2026-12-07 20:04 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -30,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Lym-side nudge-and-await for the stops the dobby does not nudge first** | [`nudge-reply-read-followup-5daf36`](design-nudge-reply-read-followup-5daf36.md) | darn · light | landing · Finalize | neve | `B [2]` | 2h<br>40m | dobby, creel |
+| T4 | **Lym-side nudge-and-await for the stops the dobby does not nudge first** | [`nudge-reply-read-followup-5daf36`](design-nudge-reply-read-followup-5daf36.md) | darn · light | Friction-Reflect | neve | `B [2]` | 2h<br>40m | dobby, creel |
 
 ## [P4 TypeScript support in lym through the language table](project-typescript.md) (1)
 
