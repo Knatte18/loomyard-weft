@@ -1,6 +1,6 @@
 # P4 TypeScript support in lym through the language table
 
-Rendered 2026-12-07 16:20 UTC; every age below is as of then.
+Rendered 2026-12-07 16:21 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`typescript`](design-typescript.md) · Age 4h · Owner `neve`
@@ -14,14 +14,14 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Make node-dist's bin/npm and bin/npx run on the farm** | [`import-closure-n-followup-2745ef`](design-import-closure-n-followup-2745ef.md) | darn · light | landing · Finalize | neve | `B [2]` | 39m<br>39m | farm |
+| T5 | **Make node-dist's bin/npm and bin/npx run on the farm** | [`import-closure-n-followup-2745ef`](design-import-closure-n-followup-2745ef.md) | darn · light | landing · Finalize | neve | `B [2]` | 40m<br>40m | farm |
 | T14 | **Language-neutral card seeds, the typescript-test-files scope kind and the typescript row** | [`typescript-scope-row`](design-typescript-scope-row.md)<br>[Sketch](decision-typescript-scope-row.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 4h<br>4h | gate, parsers |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | **The npm-lock dependency kind, hub and farm side, with the run-preparation seam** | [`npm-lock-dependency-kind`](design-npm-lock-dependency-kind.md)<br>[Sketch](decision-npm-lock-dependency-kind.md) | darn · light | T14<br>T5 |  |  | 4h<br>22m | farm, gate, pattern |
+| T15 | **The npm-lock dependency kind, hub and farm side, with the run-preparation seam** | [`npm-lock-dependency-kind`](design-npm-lock-dependency-kind.md)<br>[Sketch](decision-npm-lock-dependency-kind.md) | darn · light | T14<br>T5 |  |  | 4h<br>24m | farm, gate, pattern |
 
 ## Layer B (1)
 

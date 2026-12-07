@@ -468,7 +468,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen (2026-12-07)\n\nUnder `beam.autonomy: full`, `ApplyAutonomy` forces `loom.raddle.auto_approve` on,\nso a raddle run files its proposal as soon as the proposal's gate passes, with no one reviewing the split.\n\n## Operator decision (2026-12-07)\n\nRaddle is to be tuned until its splits are right; it gets no second seat.\nUntil it is trusted, the raddle agent posts its proposal to its parent and files it only after the parent approves.\n\n## Work\n\n- Under autonomy, a raddle proposal goes to the run's parent for approval instead of approving itself:\n  the parent answers approve or names what to change, and `lym loom raddle-approve` runs on that approval.\n- The operator's own approval keeps working as today when autonomy is off.\n",
-      "status": "running · Describe",
+      "status": "running · PR-Review",
       "created": "2026-12-07T15:46:32Z",
       "revised": "2026-12-07T15:46:32Z",
       "released": "2026-12-07T15:46:33Z",
