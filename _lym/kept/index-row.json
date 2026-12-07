@@ -1,0 +1,16 @@
+{
+  "slug": "proc-cgroup-reads",
+  "handle": "T10",
+  "title": "lym reads /proc/\u003cn\u003e/cgroup millions of times, the creel daemon most",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "5bb86c1bd2400eb0533abe11b80866ad6136ea8b",
+  "landing_time": "2026-12-07T18:19:58Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
