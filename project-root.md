@@ -39,4 +39,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Keep per-call test counts in lym gate report** | [`gate-report-test-counts`](design-gate-report-test-counts.md) |  | 0m<br>0m | gate |
+| E2 |  | **Keep per-call test counts in lym gate report** | [`gate-report-test-counts`](design-gate-report-test-counts.md) |  | 1m<br>1m | gate |
