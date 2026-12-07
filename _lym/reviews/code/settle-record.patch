@@ -1,0 +1,1040 @@
+diff --git a/contracts/stencils/beam/beam-fragment-board-tidy-upkeep.md b/contracts/stencils/beam/beam-fragment-board-tidy-upkeep.md
+index 6c446cc9d..8c59e1195 100644
+--- a/contracts/stencils/beam/beam-fragment-board-tidy-upkeep.md
++++ b/contracts/stencils/beam/beam-fragment-board-tidy-upkeep.md
+@@ -5,6 +5,7 @@
+ 3. Run the upkeep checks, the tests that need not stop a task, on this worktree:
+    `{{.upkeep_call}}`.
+    When the call answers `done: false`, run the same command again in a turn that does nothing else.
++   A result whose stderr says the tree changed since the run started, is for the earlier tree, so run the same command again for the current one.
+    A line naming tests skipped for a program not on the farm's PATH is no failure of its own, whatever it advises:
+    do not run the call again with another `--host`, and file no note for it but the one a bullet below may ask for.
+    File a board note for each failure it reports, through `lym board upsert` with `kind` `note`, after you search the board with `lym board find`:
+diff --git a/contracts/stencils/darn/darn-fragment-make-change.md b/contracts/stencils/darn/darn-fragment-make-change.md
+index a192ee08e..8bf78a1d7 100644
+--- a/contracts/stencils/darn/darn-fragment-make-change.md
++++ b/contracts/stencils/darn/darn-fragment-make-change.md
+@@ -14,6 +14,7 @@
+    Keep in this session the work that needs the overview: the design, a change that spans packages, the commits and the change description.
+    Keep here too the measurement calls of an entry whose deliverable is gate measurements, under item 3's rule for them.
+ 3. Test with `lym gate test` after the last edit of each commit; it computes its scope from your changes, and when it answers `done: false` with exit 75 the run goes on, so run the same command again; never run a raw test command or a module-wide run.
++   A result whose stderr says the tree changed since the run started, is for the earlier tree, so run the same command again for the current one.
+    A gate line saying a tier ran no test of a project means the project skipped its own tests, and the gate's pass covers none of them.
+    When your change needs those tests and the hub's `gate.refuse_raw` does not list `dotnet test`, run them by hand as that line's way forward names, and check that the run's summary line reports them: this is the one raw test command you run.
+    When `gate.refuse_raw` lists it, report the skipped tests to your parent, or with no parent name them in the change description.
+diff --git a/contracts/stencils/weaver/weaver-template-batch.md b/contracts/stencils/weaver/weaver-template-batch.md
+index 688500226..ca054899c 100644
+--- a/contracts/stencils/weaver/weaver-template-batch.md
++++ b/contracts/stencils/weaver/weaver-template-batch.md
+@@ -137,6 +137,7 @@ It runs the repository's guard tests of its own tiers too, so a break of one is
+ The packages that depend on your cards' packages, a higher tier's guard tests and the main packages are not yours to run:
+ the plan-level verify runs them once, after the last batch.
+ A gate call that exits with code `75` and answers `done: false` is not a failure: run the same command again.
++A result whose stderr says the tree changed since the run started, is for the earlier tree, so run the same command again for the current one.
+ 
+ ## External tools and processes
+ 
+diff --git a/contracts/stencils/webster/webster-body-implementer.md b/contracts/stencils/webster/webster-body-implementer.md
+index 43fde3f39..e73c9887e 100644
+--- a/contracts/stencils/webster/webster-body-implementer.md
++++ b/contracts/stencils/webster/webster-body-implementer.md
+@@ -144,6 +144,7 @@ A failure in those packages is yours to fix under the self-fix bound even when a
+ 
+ A `lym gate test` or `lym gate card-verify` call that exits with code `75`, answering `done: false` with the run's phase and, while the run waits for slots, `slot_free: false` naming the slot holders, is not a failure: the run goes on.
+ It costs no self-fix attempt, never makes the report `FAILED`, and you run the same command again in a turn that does nothing else, so the prompt cache stays warm between calls; the next call prints the run's result once it ended.
++A result whose stderr says the tree changed since the run started, is for the earlier tree, so run the same command again for the current one.
+ 
+ The one route to a test run is `lym gate test` with a gate's tier list and a scope form, such as `--tier <n>` with `--card <card id>` or explicit packages, never a raw test command.
+ A gate line saying a tier ran no test of a project means the project skipped its own tests, and the gate's pass covers none of them.
+diff --git a/docs/overview.md b/docs/overview.md
+index ed468ba36..5abde86ae 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1153,6 +1153,8 @@ User-facing modules each get one `lym <module>` namespace:
+   and the call exits with the first failing run's code.
+   A call from an agent strand without `--wait` runs in a detached runner it starts or joins, answers `done: false` and exits 75, which is no failure, when the caller's keep-warm cap passes before the run ended,
+   and the same command again prints the run's result once it ended;
++  that call joins a run still going even after an edit to the tree, saying its result is for the tree the run started over, and `--restart` starts over;
++  once a run has ended, a call over a changed tree starts a fresh one;
+   `--wait`, and a call with no strand, run in-process and block until the slots free and the tiers end (`internal/gatecli`; `lym gate test [-C <dir>] [--gate <key>] [--tier N]... [--all] [--guards] [--wait] [<targets>...] [-- <args>]`;
+   `--gate <key>` runs the tiers and scope `gate.yaml`'s gate key names,
+   and with `--guards` the verb also runs every `//lym:guard` test of the module under the command of the tier its file belongs to).
+diff --git a/internal/gatecli/cardverify.go b/internal/gatecli/cardverify.go
+index 45c2e245e..6b71e073d 100644
+--- a/internal/gatecli/cardverify.go
++++ b/internal/gatecli/cardverify.go
+@@ -32,7 +32,8 @@ import (
+ 
+ // cardVerifyCmd builds `lym gate card-verify <card id>` over seams, the bounds and launcher of a capped call's front.
+ func cardVerifyCmd(seams detachSeams) *cobra.Command {
+-	return &cobra.Command{
++	var restart bool
++	verifyCmd := &cobra.Command{
+ 		Use:         "card-verify <card-id>",
+ 		Short:       "run one plan card's **Verify:** line",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceRole},
+@@ -42,6 +43,9 @@ Any other line takes one gate slot of the hub's pool, waiting for it without a c
+ Outside every hub the line runs unslotted.
+ An agent strand's call runs the line in a detached runner it starts or joins and answers done false with exit 75, no failure, once its keep-warm cap passes:
+ run the same command again in a turn that does nothing else, so the prompt cache stays warm; it prints the line's result once the line ended.
++That call joins a run still going even after an edit to the tree, and says the result is for the tree the run started over;
++--restart abandons such a run instead and starts a fresh one over the current tree; it joins a run over the current tree.
++Once a run has ended, a call over a changed tree starts a fresh one.
+ With no strand the line runs in this process.
+ The line's output passes through, and the exit code is the line's own; a line that timed out or could not start exits 1.
+ A card with no **Verify:** line passes with a message saying so.
+@@ -56,10 +60,12 @@ Examples:
+ 			if clihelp.ShouldAbort(cmd.Context()) {
+ 				return nil
+ 			}
+-			clihelp.SetExit(cmd.Context(), runCardVerify(cmd.Context(), cmd.OutOrStdout(), cmd.ErrOrStderr(), args[0], seams))
++			clihelp.SetExit(cmd.Context(), runCardVerify(cmd.Context(), cmd.OutOrStdout(), cmd.ErrOrStderr(), args[0], restart, seams))
+ 			return nil
+ 		},
+ 	}
++	verifyCmd.Flags().BoolVar(&restart, gatecore.RestartFlag, false, "abandon the detached run an earlier agent call for this card started when HEAD's tree or the dirty paths changed since, and start a fresh one over the current tree")
++	return verifyCmd
+ }
+ 
+ // cardTarget is the card a card-verify call names and where it runs.
+@@ -140,8 +146,8 @@ func (t cardTarget) runNoLine(out io.Writer) int {
+ // runCardVerify runs the card named id and returns the verb's exit code:
+ // the line's own, 1 for a refusal or a line that did not exit, and 0 for a pass.
+ // A capped call, which gives the verb no wait, starts or joins a detached runner of the line.
+-// It then answers as a front does.
+-func runCardVerify(ctx context.Context, out, stderr io.Writer, id string, seams detachSeams) int {
++// It then answers as a front does, and with restart it abandons the card's run over a changed tree instead of joining it.
++func runCardVerify(ctx context.Context, out, stderr io.Writer, id string, restart bool, seams detachSeams) int {
+ 	target, refusal := findCard(ctx, id)
+ 	if refusal != "" {
+ 		return output.Err(out, refusal)
+@@ -151,7 +157,7 @@ func runCardVerify(ctx context.Context, out, stderr io.Writer, id string, seams
+ 		return target.runNoLine(out)
+ 	}
+ 	if call, capped := frontDecision(target.location.WorktreePath(), callEntry(false), seams); capped {
+-		call.verb, call.words, call.cwd = verbCardVerify, []string{target.card.ID()}, target.cwd
++		call.verb, call.words, call.cwd, call.restart = verbCardVerify, []string{target.card.ID()}, target.cwd, restart
+ 		return runFront(ctx, out, stderr, call, seams)
+ 	}
+ 	return runCardLine(out, target.card, target.runner().RunLine(ctx, line, out))
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index dabbcecf5..b19bbfd55 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -81,7 +81,7 @@ func newCommand(goBinary string, samplePeriod, preTierCeiling, timeoutUnit, reru
+ 	var tiers []int
+ 	var upto, copies int
+ 	var cards []string
+-	var all, guards, wait, mainPackages, stopOnFail, noCarry, diff bool
++	var all, guards, wait, mainPackages, stopOnFail, noCarry, diff, restart bool
+ 	testCmd := &cobra.Command{
+ 		Use:         "test [<targets>...]",
+ 		Short:       "run the hub's test tiers once their gate slots are free",
+@@ -97,6 +97,7 @@ While ` + keyName(scoperKey) + ` is go, a --gate call skips other keys' //lym:on
+ Each tier takes the gate slots it asks for, bounded by its ` + tierKeyName("<tier>", tierTimeoutMinLeaf) + `.
+ Without --wait, an agent strand's call runs in a detached runner it starts or joins and answers done false with exit 75 once its keep-warm cap passes:
+ run the same command again in a turn that does nothing else, so the prompt cache stays warm; it then prints the result.
++After an edit a running run is joined, its result for the earlier tree, unless --restart; an ended one starts over.
+ With --wait, and with no strand, tiers run in this process.
+ The exit code is the first failing run's own, or 0.
+ Without --gate the scope is the explicit <targets>, --all, --card <id>, --base <rev>, or the diff from the pair's parent branch merge base.
+@@ -108,9 +109,7 @@ a --gate card call without --guards runs only those of the tiers it lists or the
+ Examples:
+ 
+   lym gate test --wait ./internal/foo
+-  lym gate test --tier 0 --tier 1 --all
+   lym gate test --wait --gate card --card 3
+-  lym gate test --base main
+   lym gate test ./... -- -run TestSomething -count=1`,
+ 		Args: cobra.ArbitraryArgs,
+ 		RunE: func(cmd *cobra.Command, args []string) error {
+@@ -121,7 +120,7 @@ Examples:
+ 				goBinary: goBinary, samplePeriod: samplePeriod, preTierCeiling: preTierCeiling, timeoutUnit: timeoutUnit, rerunDelay: rerunDelay, pipeWaitDelay: pipeWaitDelay,
+ 				farmGrace: defaultFarmGrace, farmSetup: defaultFarmSetup, slotPoll: seams.slotPoll,
+ 				stderr: cmd.ErrOrStderr(), dir: dir, tags: tags, gate: gate, tiers: tiers, cards: cards, mainPackages: mainPackages, base: base, all: all, guards: guards, targets: args,
+-				upto: upto, uptoGiven: cmd.Flags().Changed("upto"), stopOnFail: stopOnFail, copies: copies, noCarry: noCarry, diff: diff, tier0Base: tier0Base, host: host,
++				upto: upto, uptoGiven: cmd.Flags().Changed("upto"), stopOnFail: stopOnFail, copies: copies, noCarry: noCarry, diff: diff, tier0Base: tier0Base, host: host, restart: restart,
+ 				phase: phaseFrom(cmd.Context()), frontTree: frontTreeFrom(cmd.Context()), runAgent: os.Getenv(agentname.StrandNameEnv) != "",
+ 			}
+ 			if dash := cmd.ArgsLenAtDash(); dash >= 0 {
+@@ -152,6 +151,7 @@ Examples:
+ 	testCmd.Flags().IntVar(&copies, "copies", 0, "with --gate and explicit targets, run this many copies of the key's one tier side by side inside one slot lease; 0 is off")
+ 	testCmd.Flags().StringVar(&host, hostFlag, "", "where the call's tier runs go, auto, local or farm, in place of "+gateHostKeyName())
+ 	testCmd.Flags().BoolVar(&wait, "wait", false, "run the tiers in this process and block until they end, instead of in the detached runner an agent call starts or joins")
++	testCmd.Flags().BoolVar(&restart, gatecore.RestartFlag, false, "abandon the detached run an earlier agent call of the same command started when HEAD's tree or the dirty paths changed since, and start a fresh one over the current tree; without it the call joins that run while it goes on")
+ 	cmd.AddCommand(testCmd)
+ 	cmd.AddCommand(statusCmd())
+ 	cmd.AddCommand(farmCmd())
+@@ -225,6 +225,9 @@ type testRequest struct {
+ 	// In the hub's own worktree with the farm on, empty places an upkeep call as farm and reads beam.gate_host for any other.
+ 	// Elsewhere empty places as auto.
+ 	host string
++	// restart is the --restart flag: a capped call abandons its key's run over a changed tree and starts a fresh one.
++	// It is no word of the call, so it keeps the key of the run it abandons.
++	restart bool
+ 	// runsLive is set for a call whose every run, guard steps included, must start its tests:
+ 	// a --no-carry call, a --copies call and one whose gate key sets `gate.gates.<key>.reuse` to false.
+ 	runsLive bool
+diff --git a/internal/gatecli/detachfront.go b/internal/gatecli/detachfront.go
+index b1a5b1736..50800cb66 100644
+--- a/internal/gatecli/detachfront.go
++++ b/internal/gatecli/detachfront.go
+@@ -208,6 +208,9 @@ type frontCall struct {
+ 	strand string
+ 	// role is the role part of strand, empty when the name does not parse.
+ 	role string
++	// restart is whether the call gave the restart flag: the front abandons the key's run over a changed tree.
++	// It is no word of the call, so a restarting call keeps the key of the run it abandons.
++	restart bool
+ }
+ 
+ // treeRecord is the tree identity a run was started over: HEAD's tree and the sorted paths `git status` reports.
+@@ -229,8 +232,9 @@ type joinState struct {
+ 	delivered bool
+ 	// current is the tree identity the front sees now.
+ 	current treeRecord
+-	// recorded is the tree identity the run was started over.
+-	recorded treeRecord
++	// recorded is the tree identity the run was started over, read only when hasRecorded.
++	recorded    treeRecord
++	hasRecorded bool
+ 	// exit is the run's result, read only when hasExit.
+ 	exit    detachExit
+ 	hasExit bool
+@@ -265,7 +269,7 @@ func cappedCall(ctx context.Context, request testRequest, wait bool, seams detac
+ 	if !capped {
+ 		return frontCall{}, false
+ 	}
+-	call.verb, call.words, call.cwd, call.gateKey = verbTest, request.words(), cwd, request.gate
++	call.verb, call.words, call.cwd, call.gateKey, call.restart = verbTest, request.words(), cwd, request.gate, request.restart
+ 	return call, true
+ }
+ 
+@@ -413,27 +417,32 @@ func detachKeyDir(anchor, verb, runDir string, words []string) string {
+ 	return filepath.Join(gateslot.WaitDir(anchor), detachDirName, hex.EncodeToString(hash.Sum(nil))[:16])
+ }
+ 
+-// joinable reports whether a front joins the run state describes.
+-// It joins only a run whose lease holds at now and whose result no front printed.
+-// A run that is not fixing or has ended must have started over the tree identity the front sees now.
+-// A run in the fixing phase that has not ended skips that comparison:
+-// a cold fixer is changing the tree the run joins.
+-// A run that has ended joins only if it was not abandoned.
+-// Otherwise its runner's pid must be live, with the start reading the runner recorded,
+-// so a reused pid is no runner.
++// joinable reports whether a front can join the run state describes.
++// It joins only a run whose lease holds at now and whose result no front printed, and only when the front read its tree.
++// A run that has ended joins only if it was not abandoned and its recorded tree is the one the front sees,
++// so no call takes the result of an earlier tree as its own.
++// A run still going joins whatever tree it started over:
++// its runner's pid must be live, with the start reading the runner recorded, so a reused pid is no runner.
+ func joinable(run joinState, now time.Time, live func(int) bool, reading func(int) (string, bool)) bool {
+-	fixing := run.fixing && !run.hasExit
+ 	switch {
+-	case !run.lease.After(now), run.delivered:
+-		return false
+-	case !fixing && (run.current.Tree == "" || run.current.Tree != run.recorded.Tree || !slices.Equal(run.current.Dirty, run.recorded.Dirty)):
++	case !run.lease.After(now), run.delivered, run.current.Tree == "":
+ 		return false
+ 	case run.hasExit:
+-		return !run.exit.Abandoned
++		return !run.exit.Abandoned && run.hasRecorded && !run.treeChanged()
+ 	}
+ 	return runnerLive(run.process, run.hasProcess, live, reading)
+ }
+ 
++// treeChanged reports whether the tree identity the front sees differs from the one the run started over.
++// A run with no recorded tree reports no change, since the tree it runs over is unknown.
++// A run in the fixing phase that has not ended reports no change: a cold fixer is changing the tree the run joins.
++func (js joinState) treeChanged() bool {
++	if !js.hasRecorded || (js.fixing && !js.hasExit) {
++		return false
++	}
++	return js.current.Tree != js.recorded.Tree || !slices.Equal(js.current.Dirty, js.recorded.Dirty)
++}
++
+ // runnerLive reports whether the runner a claimed process file names is live with the recorded start.
+ // A reused pid is no runner: its start reading does not match the recorded one.
+ func runnerLive(process processRecord, claimed bool, live func(int) bool, reading func(int) (string, bool)) bool {
+@@ -459,6 +468,8 @@ type front struct {
+ 	start  time.Time
+ 	// deadline is when the call answers that the run goes on.
+ 	deadline time.Time
++	// treeChanged is whether the run the front joined started over a tree that changed since.
++	treeChanged bool
+ }
+ 
+ // runFront starts or joins the run of a capped call and answers.
+@@ -515,19 +526,21 @@ func (f *front) answerGoing(run detachRun) int {
+ 	if !found {
+ 		phase = runPhase{State: phaseStarting}
+ 	}
+-	return answerRunGoing(f.out, f.call.verb, f.call.pool, phase, time.Since(f.start))
++	return answerRunGoing(f.out, f.call.verb, f.call.pool, phase, f.treeChanged, time.Since(f.start))
+ }
+ 
+ // replay prints the result of the ended run, marks it delivered and returns the call's exit code.
+-// A run whose output could not be copied in full is not marked delivered, so the next call joins it again.
++// A run whose output could not be copied in full is not marked delivered,
++// so the next call over the same tree joins it again.
+ // A recorded SlotBusyExit is a test's own code, and replay exits 1 for it.
+ // The caller reads SlotBusyExit as a run still going, so replay does not return that code.
++// A run started over a tree that changed since gets a stderr line saying the result is for that tree.
+ func (f *front) replay(run detachRun, exit detachExit) int {
+ 	copyErr := errors.Join(replayStdout(f.out, f.stderr, f.call.verb, run.path(stdoutFile)), copyRunFile(f.stderr, run.path(stderrFile)))
+ 	if copyErr != nil {
+ 		logger.Warn("gate test: could not copy the run's output, so the run stays undelivered", "dir", run.dir, "cause", copyErr)
+ 	}
+-	verdict := gatecore.DecideReplay(gatecore.ReplayFacts{Code: exit.Code, BusyExit: SlotBusyExit, CopyFailed: copyErr != nil})
++	verdict := gatecore.DecideReplay(gatecore.ReplayFacts{Code: exit.Code, BusyExit: SlotBusyExit, CopyFailed: copyErr != nil, TreeChanged: f.treeChanged})
+ 	if verdict.MarkDelivered {
+ 		if err := os.WriteFile(run.path(deliveredFile), nil, 0o644); err != nil {
+ 			logger.Warn("gate test: could not mark the run delivered", "dir", run.dir, "cause", err)
+@@ -536,9 +549,18 @@ func (f *front) replay(run detachRun, exit detachExit) int {
+ 	if verdict.BusyLine {
+ 		printLine(f.stderr, replayedBusyLine(f.call.verb))
+ 	}
++	if verdict.TreeChangedLine {
++		printLine(f.stderr, replayedTreeChangedLine(f.call.verb))
++	}
+ 	return verdict.Exit
+ }
+ 
++// replayedTreeChangedLine returns the line a replay of verb prints when the tree changed since its run started.
++func replayedTreeChangedLine(verb string) string {
++	return gateVerbName(verb) + ": the tree changed since this run started, so this result is for the tree it started over; " +
++		"way forward: run the same command again to run over the current tree"
++}
++
+ // replayStdoutBytes is the largest stdout a front prints in full, so its answer reads as one tool result;
+ // a longer stdout stays in the run's file, and the run's stderr carries the summary lines and the failure report.
+ const replayStdoutBytes = 4096
+@@ -586,7 +608,8 @@ func copyRunFile(w io.Writer, path string) error {
+ }
+ 
+ // startOrJoin returns the run the front waits on, under the key directory's lock:
+-// the key's current run when it is joinable, else a fresh one.
++// the key's current run when it is joinable, a run still going even over a changed tree, else a fresh one.
++// A call that gave the restart flag starts a fresh one in place of a run over a changed tree.
+ // done is set when the front ends here, with code.
+ func (f *front) startOrJoin(ctx context.Context) (run detachRun, code int, done bool) {
+ 	held, code, done := f.lockKey(ctx)
+@@ -601,11 +624,17 @@ func (f *front) startOrJoin(ctx context.Context) (run detachRun, code int, done
+ 
+ 	identity := f.treeIdentity()
+ 	current, found := f.currentRun()
+-	switch gatecore.ChooseRun(found, found && joinable(f.readJoinState(current, identity), time.Now(), proc.IsRunning, processReading)) {
+-	case gatecore.RunJoin:
++	facts := gatecore.RunFacts{Found: found, Restart: f.call.restart}
++	if found {
++		state := f.readJoinState(current, identity)
++		facts.Joinable, facts.TreeChanged = joinable(state, time.Now(), proc.IsRunning, processReading), state.treeChanged()
++	}
++	switch choice := gatecore.ChooseRun(facts); choice {
++	case gatecore.RunJoin, gatecore.RunJoinChangedTree:
+ 		if err := current.writeLease(f.deadline.Add(f.seams.grace)); err != nil {
+ 			logger.Warn("gate test: could not renew the joined run's lease", "dir", current.dir, "cause", err)
+ 		}
++		f.treeChanged = choice == gatecore.RunJoinChangedTree
+ 		return current, 0, false
+ 	case gatecore.RunSupersede:
+ 		endStrayLine(current)
+@@ -659,7 +688,7 @@ func (f *front) lockKey(ctx context.Context) (file *lock.FileLock, code int, don
+ 		case gatecore.LockHold:
+ 			return held, 0, false
+ 		case gatecore.LockAnswerGoing:
+-			return nil, answerRunGoing(f.out, f.call.verb, f.call.pool, runPhase{State: phaseStarting}, time.Since(f.start)), true
++			return nil, answerRunGoing(f.out, f.call.verb, f.call.pool, runPhase{State: phaseStarting}, false, time.Since(f.start)), true
+ 		}
+ 		select {
+ 		case <-ctx.Done():
+@@ -719,9 +748,7 @@ func (f *front) readJoinState(run detachRun, identity treeRecord) joinState {
+ 	js := joinState{lease: lease.Deadline, current: identity}
+ 	_, err = os.Stat(run.path(deliveredFile))
+ 	js.delivered = err == nil
+-	if recorded, found := readRunFile[treeRecord](run.path(treeFile)); found {
+-		js.recorded = recorded
+-	}
++	js.recorded, js.hasRecorded = readRunFile[treeRecord](run.path(treeFile))
+ 	js.exit, js.hasExit = readRunFile[detachExit](run.path(exitFile))
+ 	js.process, js.hasProcess = run.readProcessRecord()
+ 	phase, _ := readRunFile[runPhase](run.path(phaseFile))
+@@ -902,11 +929,13 @@ func runnerLogText(run detachRun) string {
+ // A run waiting for its slots also answers slot_free false.
+ // It names each holder's worktree, site and tier, read from pool.
+ // A run waiting for a farm's slots names that farm instead, and no holder of this machine's.
++// A run started over a tree that changed since, as treeChanged says, also answers tree_changed true,
++// and its message names the restart flag.
+ // The message tells the caller to run the same command again.
+-func answerRunGoing(out io.Writer, verb string, pool *gateslot.Pool, phase runPhase, waited time.Duration) int {
++func answerRunGoing(out io.Writer, verb string, pool *gateslot.Pool, phase runPhase, treeChanged bool, waited time.Duration) int {
+ 	facts := gatecore.GoingFacts{
+ 		VerbName: gateVerbName(verb), State: phase.State, Tier: phase.Tier, Line: phase.Line, Farm: phase.Farm,
+-		Waited: waited, HasPool: pool != nil, BusyExit: SlotBusyExit,
++		Waited: waited, HasPool: pool != nil, TreeChanged: treeChanged, BusyExit: SlotBusyExit,
+ 	}
+ 	// The holders are read only for a run that waits for this machine's slots.
+ 	if phase.State == phaseSlots && phase.Farm == "" && pool != nil {
+@@ -921,6 +950,9 @@ func answerRunGoing(out io.Writer, verb string, pool *gateslot.Pool, phase runPh
+ 	going := gatecore.DecideGoing(facts)
+ 
+ 	fields := map[string]any{"done": false, "phase": going.Phase, "message": going.Message}
++	if going.TreeChanged {
++		fields["tree_changed"] = true
++	}
+ 	switch going.Kind {
+ 	case gatecore.GoingOnFarm:
+ 		fields["slot_free"] = false
+diff --git a/internal/gatecli/detachfront_integration_test.go b/internal/gatecli/detachfront_integration_test.go
+index e6fea0939..53a109f2c 100644
+--- a/internal/gatecli/detachfront_integration_test.go
++++ b/internal/gatecli/detachfront_integration_test.go
+@@ -127,12 +127,13 @@ func waitPhaseOf(t *testing.T, run detachRun, state string) {
+ 
+ // goingAnswer is the envelope of a capped call whose run goes on.
+ type goingAnswer struct {
+-	OK       bool                `json:"ok"`
+-	Done     *bool               `json:"done"`
+-	Phase    string              `json:"phase"`
+-	SlotFree *bool               `json:"slot_free"`
+-	Holders  []map[string]string `json:"holders"`
+-	Message  string              `json:"message"`
++	OK          bool                `json:"ok"`
++	Done        *bool               `json:"done"`
++	Phase       string              `json:"phase"`
++	SlotFree    *bool               `json:"slot_free"`
++	Holders     []map[string]string `json:"holders"`
++	TreeChanged bool                `json:"tree_changed"`
++	Message     string              `json:"message"`
+ }
+ 
+ // startCappedGate starts a capped call from cwd, with the gate helper given a strand.
+@@ -533,8 +534,8 @@ func TestGateTest_DetachedRun_FrontLifeCycle(t *testing.T) {
+ 		}
+ 	})
+ 
+-	rig.step("a changed tree supersedes the run and ends its runner and tier", func(t *testing.T) {
+-		// The step before left a held run over the unchanged tree, which this step supersedes.
++	rig.step("a changed tree joins the run and says so, and --restart supersedes it and ends its runner and tier", func(t *testing.T) {
++		// The step before left a held run over the unchanged tree, which this step joins and then supersedes.
+ 		superseded := rig.currentRun("./pkg")
+ 		held := rig.invocations()[len(rig.invocations())-1]
+ 		supersededRunner := runnerPIDOf(t, superseded)
+@@ -543,12 +544,21 @@ func TestGateTest_DetachedRun_FrontLifeCycle(t *testing.T) {
+ 			t.Fatal(err)
+ 		}
+ 		t.Cleanup(func() { _ = os.Remove(untracked) })
+-		fresh := rig.call(longCap, []string{helperExitEnv + "=5"}, "./pkg")
++		joined := requireGoing(t, rig.call(shortCap, nil, "./pkg"), "")
++		if !joined.TreeChanged || !strings.Contains(joined.Message, "--restart") {
++			t.Errorf("call over the changed dirty paths = %+v; want tree_changed true and a message naming --restart", joined)
++		}
++		if rig.currentRun("./pkg").dir != superseded.dir {
++			t.Fatalf("the call over the changed dirty paths started a fresh run; want it to join %s", superseded.dir)
++		}
++		requireLive(t, superseded, supersededRunner, "after a call over the changed dirty paths")
++
++		fresh := rig.call(longCap, []string{helperExitEnv + "=5"}, "--restart", "./pkg")
+ 		if code := fresh.wait(t); code != 5 {
+-			t.Errorf("call over the changed dirty paths = exit %d, stdout %q; want the new run's 5", code, fresh.stdout.String())
++			t.Errorf("call with --restart = exit %d, stdout %q; want the new run's 5", code, fresh.stdout.String())
+ 		}
+ 		if rig.currentRun("./pkg").dir == superseded.dir {
+-			t.Errorf("the call joined run %s; want a fresh run over the changed dirty paths", superseded.dir)
++			t.Errorf("the call with --restart joined run %s; want a fresh run over the changed dirty paths", superseded.dir)
+ 		}
+ 		eventually(t, "the superseded runner to end", func() bool { return processGone(supersededRunner) })
+ 		requireEnded(t, held)
+diff --git a/internal/gatecli/detachfront_test.go b/internal/gatecli/detachfront_test.go
+index cb62d3f96..34271a71a 100644
+--- a/internal/gatecli/detachfront_test.go
++++ b/internal/gatecli/detachfront_test.go
+@@ -31,12 +31,15 @@ func TestJoinable(t *testing.T) {
+ 	now := time.Unix(1_700_000_000, 0)
+ 	tree := treeRecord{Tree: "tree-one", Dirty: []string{"a.go", "b.go"}}
+ 	running := joinState{
+-		lease:      now.Add(time.Minute),
+-		current:    tree,
+-		recorded:   tree,
+-		process:    processRecord{PID: 42, Start: "start-a"},
+-		hasProcess: true,
+-	}
++		lease:       now.Add(time.Minute),
++		current:     tree,
++		recorded:    tree,
++		hasRecorded: true,
++		process:     processRecord{PID: 42, Start: "start-a"},
++		hasProcess:  true,
++	}
++	unrecorded := running
++	unrecorded.recorded, unrecorded.hasRecorded = treeRecord{}, false
+ 	live := func(pid int) bool { return pid == 42 }
+ 	readsStart := func(start string) func(int) (string, bool) {
+ 		return func(int) (string, bool) { return start, true }
+@@ -57,6 +60,8 @@ func TestJoinable(t *testing.T) {
+ 		want    bool
+ 		// wantNoProbe is set when the decision must read neither liveness nor start reading.
+ 		wantNoProbe bool
++		// wantTreeChanged is whether the state reports a tree that changed since the run started.
++		wantTreeChanged bool
+ 	}{
+ 		{name: "LiveRunnerWithTheRecordedStart", state: running, reading: readsStart("start-a"), want: true},
+ 		{name: "ReusedPidWithAnotherStart", state: running, reading: func(int) (string, bool) { return "start-b", true }},
+@@ -84,9 +89,26 @@ func TestJoinable(t *testing.T) {
+ 		{name: "PassedLease", state: withLease(running, now.Add(-time.Second)), reading: readsStart("start-a")},
+ 		{name: "LeaseEndingNow", state: withLease(running, now), reading: readsStart("start-a")},
+ 		{name: "DeliveredRun", state: withExit(running, detachExit{}, true), wantNoProbe: true},
+-		{name: "ChangedTreeWithTheSameDirtyPaths", state: withCurrent(running, treeRecord{Tree: "tree-two", Dirty: tree.Dirty}), reading: readsStart("start-a")},
+-		{name: "ChangedDirtyPathsOnTheSameTree", state: withCurrent(running, treeRecord{Tree: tree.Tree, Dirty: []string{"a.go"}}), reading: readsStart("start-a")},
++		{
++			name: "ChangedTreeWithTheSameDirtyPaths", state: withCurrent(running, treeRecord{Tree: "tree-two", Dirty: tree.Dirty}), reading: readsStart("start-a"),
++			want: true, wantTreeChanged: true,
++		},
++		{
++			name: "ChangedDirtyPathsOnTheSameTree", state: withCurrent(running, treeRecord{Tree: tree.Tree, Dirty: []string{"a.go"}}), reading: readsStart("start-a"),
++			want: true, wantTreeChanged: true,
++		},
++		{
++			name: "EndedRunUnderChangedDirtyPaths", state: withExit(withCurrent(running, treeRecord{Tree: tree.Tree, Dirty: []string{"a.go"}}), detachExit{Code: 7}, false),
++			wantNoProbe: true, wantTreeChanged: true,
++		},
++		{name: "RunningRunWithNoRecordedTree", state: unrecorded, reading: readsStart("start-a"), want: true},
++		{name: "EndedRunWithNoRecordedTree", state: withExit(unrecorded, detachExit{Code: 7}, false), wantNoProbe: true},
+ 		{name: "FixingRunUnderChangedDirtyPaths", state: withFixing(withCurrent(running, treeRecord{Tree: tree.Tree, Dirty: []string{"a.go"}})), reading: readsStart("start-a"), want: true},
++		{
++			name:        "EndedFixingRunUnderChangedDirtyPaths",
++			state:       withExit(withFixing(withCurrent(running, treeRecord{Tree: tree.Tree, Dirty: []string{"a.go"}})), detachExit{Code: 7}, false),
++			wantNoProbe: true, wantTreeChanged: true,
++		},
+ 		{name: "UnreadableTree", state: withCurrent(joinState{lease: running.lease, process: running.process, hasProcess: true}, treeRecord{}), reading: readsStart("start-a")},
+ 	}
+ 	for _, tt := range tests {
+@@ -110,6 +132,9 @@ func TestJoinable(t *testing.T) {
+ 			if tt.wantNoProbe && probes != 0 {
+ 				t.Errorf("joinable() probed the runner %d times; want none", probes)
+ 			}
++			if got := tt.state.treeChanged(); got != tt.wantTreeChanged {
++				t.Errorf("treeChanged() = %v; want %v", got, tt.wantTreeChanged)
++			}
+ 		})
+ 	}
+ }
+@@ -405,16 +430,19 @@ func TestFrontReplay_DeliveredMark(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	tests := []struct {
+-		name          string
+-		out           io.Writer
+-		code          int
++		name string
++		out  io.Writer
++		code int
++		// treeChanged is whether the front joined a run whose tree changed since it started.
++		treeChanged   bool
+ 		wantCode      int
+ 		wantStderr    string
+ 		wantDelivered bool
+ 	}{
+-		{"OutputCopied", io.Discard, 3, 3, "", true},
+-		{"StdoutWriterFails", failingWriter{}, 3, 3, "", false},
+-		{"RunsOwn75ExitsOneWithTheBusyLine", io.Discard, SlotBusyExit, 1, "gate test: the run exited 75, a test's own code here and no busy hub", true},
++		{"OutputCopied", io.Discard, 3, false, 3, "", true},
++		{"StdoutWriterFails", failingWriter{}, 3, false, 3, "", false},
++		{"RunsOwn75ExitsOneWithTheBusyLine", io.Discard, SlotBusyExit, false, 1, "gate test: the run exited 75, a test's own code here and no busy hub", true},
++		{"ARunUnderAChangedTreeSaysTheResultIsForItsTree", io.Discard, 3, true, 3, "gate test: the tree changed since this run started, so this result is for the tree it started over", true},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -425,7 +453,7 @@ func TestFrontReplay_DeliveredMark(t *testing.T) {
+ 			}
+ 
+ 			var stderr bytes.Buffer
+-			f := &front{call: frontCall{verb: verbTest}, out: tt.out, stderr: &stderr}
++			f := &front{call: frontCall{verb: verbTest}, out: tt.out, stderr: &stderr, treeChanged: tt.treeChanged}
+ 			if code := f.replay(run, detachExit{Code: tt.code}); code != tt.wantCode {
+ 				t.Errorf("replay = %d; want %d", code, tt.wantCode)
+ 			}
+@@ -739,21 +767,26 @@ func TestAnswerRunGoing_Envelope(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	tests := []struct {
+-		name  string
+-		phase runPhase
+-		want  map[string]any
++		name        string
++		phase       runPhase
++		treeChanged bool
++		want        map[string]any
+ 	}{
+-		{"APhaseWithATier", runPhase{State: phaseRunning, Tier: "tier0"}, map[string]any{"ok": true, "done": false, "phase": "running tier0"}},
++		{"APhaseWithATier", runPhase{State: phaseRunning, Tier: "tier0"}, false, map[string]any{"ok": true, "done": false, "phase": "running tier0"}},
+ 		{
+-			"AFarmWaitNamesTheFarm", runPhase{State: phaseSlots, Tier: "tier0", Farm: "septim"},
++			"AFarmWaitNamesTheFarm", runPhase{State: phaseSlots, Tier: "tier0", Farm: "septim"}, false,
+ 			map[string]any{"ok": true, "done": false, "phase": "slots tier0", "slot_free": false, "farm": "septim"},
+ 		},
++		{
++			"ARunUnderAChangedTreeSaysSo", runPhase{State: phaseRunning, Tier: "tier0"}, true,
++			map[string]any{"ok": true, "done": false, "phase": "running tier0", "tree_changed": true},
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			var out bytes.Buffer
+-			if code := answerRunGoing(&out, verbTest, nil, tt.phase, time.Second); code != SlotBusyExit {
++			if code := answerRunGoing(&out, verbTest, nil, tt.phase, tt.treeChanged, time.Second); code != SlotBusyExit {
+ 				t.Errorf("answerRunGoing = %d; want %d", code, SlotBusyExit)
+ 			}
+ 			var got map[string]any
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 78d55bc21..facc5dd80 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -10,7 +10,7 @@
+ //
+ // # Verb
+ //
+-// The form is `lym gate test [-C <dir>] [--gate <key> [--diff | --tier0-base <rev>]] [--tier N]... [--upto N] [--card <id>]... [--main-packages] [--base <rev>] [--all] [--guards] [--stop-on-fail] [--no-carry] [--copies N] [--wait] [<targets>...] [-- <args>]`.
++// The form is `lym gate test [-C <dir>] [--gate <key> [--diff | --tier0-base <rev>]] [--tier N]... [--upto N] [--card <id>]... [--main-packages] [--base <rev>] [--all] [--guards] [--stop-on-fail] [--no-carry] [--copies N] [--wait] [--restart] [<targets>...] [-- <args>]`.
+ // It runs the tiers the hub declares in gate.yaml in ascending tier number.
+ // It then runs the vet step and the guard step below when they are planned.
+ // A run that fails does not stop the call: every later tier, vet and guard run still runs,
+@@ -495,7 +495,7 @@
+ // It adds the hub's `gate.inert_paths` when non-empty.
+ // A changed command, env, targets, counter, filter, build or inert list therefore never carries.
+ //
+-// A dirty worktree, judged by `verifytree.DirtyPaths` once per call, neither reads nor writes the record.
++// A worktree dirty at the call's start, as `verifytree.DirtyPaths` judges it, neither reads nor writes the record.
+ // On a clean worktree each listed tier subtracts what the record holds green for the current tree:
+ // a whole entry covers every target, and under the `go` scoper a package entry covers its packages.
+ // Under every other scoper only a whole entry carries.
+@@ -512,7 +512,7 @@
+ // Nor is any tier of a `--gate` call whose key sets `gate.gates.<key>.reuse` to false;
+ // that call still writes its passes, so a later call of another key can carry them.
+ //
+-// A pass is recorded only when HEAD's tree is still the one the call started on.
++// A pass is recorded only when HEAD's tree is still the one the call started on and the worktree is still clean.
+ // A pass in which a test skipped for a program not on its host's PATH is not recorded,
+ // and a line after its summary line names the first such test and the way to run it.
+ // Nor is a pass whose package budget re-run neither machine could run, so a later call measures the package again.
+@@ -525,7 +525,7 @@
+ // Bound: a carried tier trusts a pass over the same tree, tier declaration and args on any worktree of the hub,
+ // so a flaky test that passed once is not rerun.
+ // A Go toolchain change, inherited environment variables outside the tier's `env` and ignored files are outside it.
+-// An uncommitted edit made during a run is outside it too, since the worktree is not read again after the call starts.
++// An uncommitted edit made and undone while a run goes on is outside it too, since the worktree is read only after it.
+ // The record never leaves the machine, so an adopted run tests afresh.
+ // A forged or hand-edited whole entry carries every later gate on that tree.
+ // That is accepted: a session that can write the worktree can change the code and tests under review.
+@@ -878,10 +878,11 @@
+ // A call from a fixer strand, a role `gatefixer.IsFixerRole` matches, adds its strand name to the hashed words,
+ // so a fixer's own gate call never joins the run waiting on it and two fixer strands never share one.
+ // Under the key directory's lock the front joins the key's current run when `joinable` holds, else starts a fresh one.
+-// A run is joinable only while its lease holds and no front printed its result;
+-// HEAD's tree and the sorted dirty paths equal the run's `tree.json`,
+-// and the run ended without the abandoned mark or has a live runner.
+-// A fresh run expires the superseded run's lease, so a live runner of it ends at its next lease read.
++// A run is joinable while its lease holds, no front printed its result, and it ended unabandoned or has a live runner.
++// A running run whose `tree.json` differs from HEAD's tree and the sorted dirty paths is joined, so no edit drops it:
++// the going answer carries `tree_changed: true` and names `--restart`, and the replay prints a stderr line saying so.
++// An ended run is joined only over the tree its `tree.json` records, so a call over a changed tree starts a fresh one.
++// `--restart` supersedes such a run alone; a fresh run expires its lease, so a live runner of it ends at its next read.
+ // The front launches `lym gate run-detached <run dir>` detached with the strand name dropped.
+ // Inside a hub it registers the runner with `runproc.RoleGate` so the pair's teardown ends it.
+ // A launch that fails, or a runner that ends or does not claim in time, is a failed start:
+@@ -905,7 +906,7 @@
+ // Its attempts with no verdict are left out, and the longer of the two hosts' medians decides.
+ // Bound: an estimate from a few earlier calls can mis-pick, which costs cache money only, never a verdict.
+ // Bound: the join compares the tree and the dirty paths, not the dirty files' content,
+-// so an edit to an already-dirty file between two calls with the same words gets the earlier content's run.
++// so an edit to an already-dirty file between two calls with the same words joins with no `tree_changed`.
+ // Bound: the plan lives under `_lym`, which neither the join nor `verifytree.DirtyPaths` reads.
+ // So after a plan edit a `--card` call with the same words joins the run of the old plan while its lease holds.
+ //
+@@ -930,8 +931,7 @@
+ // So does a red verdict whose budget line states no other failure, since cutting tests to a time is the writer's call;
+ // the report a fixer gets for other failures leaves the budget line out.
+ // A passed lease or a terminating signal during the phase stops the fixer and the run ends abandoned.
+-// A run in the phase `fixing` is joinable under changed dirty paths,
+-// so a caller's repeated call joins whatever tree the fixer is changing.
++// A caller's repeated call joins a run in the phase `fixing` with no `tree_changed`, whatever the fixer changes.
+ // Bound: one fixer per red call, which Go bounds;
+ // the number of red calls per card rests on the Webster fork prompt's self-fix cap.
+ // Bound: a fixer's own gate call never hands off, and its strand name keys it apart from the call waiting on it.
+@@ -959,7 +959,7 @@
+ //
+ // # Card verify
+ //
+-// `lym gate card-verify <card id>` runs one plan card's `**Verify:**` line through `internal/cardverify`'s `Runner`.
++// `lym gate card-verify [--restart] <card id>` runs a card's `**Verify:**` line through `internal/cardverify`'s `Runner`.
+ // It sits under `lym gate` because the fork-mode hook refuses every `lym webster` command from a fork.
+ // It carries the role audience annotation because the implementer fork's prompt names it.
+ // An id is a card's number or its `N-slug`, read from the plan at the anchor's plan directory;
+diff --git a/internal/gatecli/green.go b/internal/gatecli/green.go
+index 0f5189c59..e54ee7819 100644
+--- a/internal/gatecli/green.go
++++ b/internal/gatecli/green.go
+@@ -33,6 +33,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+ 
+ // greenFileName is the green record's file name in the worktree's gate directory.
+@@ -613,15 +614,16 @@ func subtractPackages(listed, green []string) []string {
+ 	return slices.DeleteFunc(slices.Clone(listed), func(pkg string) bool { return slices.Contains(green, pkg) })
+ }
+ 
+-// stillOnTree reports whether HEAD's tree is still the one the call started on.
++// stillOnTree reports whether the worktree still holds the clean tree the call started on.
+ // A pass needs this before it is recorded.
+-// Bound: the worktree is not read again, so an uncommitted edit made during the run is not seen.
++// Bound: an uncommitted edit made and undone before this read is not seen.
+ func (g *greenRun) stillOnTree() bool {
+-	tree, _, err := headIdentity(g.root)
+-	return gatecore.StillOnTree(g.tree, tree, err != nil)
++	tree, _, headErr := headIdentity(g.root)
++	dirty, dirtyErr := verifytree.DirtyPaths(g.root)
++	return gatecore.StillOnTree(g.tree, tree, headErr != nil || dirtyErr != nil, len(dirty) > 0)
+ }
+ 
+-// recordPass records the invocations of run that just passed, when the tree is still the one the call started on.
++// recordPass records the invocations of run that just passed, when the worktree still holds the call's start tree.
+ // Each entry goes to the worktree's record and, for a call in a hub, to the hub's record.
+ // Each entry names the pass's log path, log, which is "" for a pass that wrote none.
+ // The carried packages that plan names count toward a whole entry, which then also names the runs that passed them.
+diff --git a/internal/gatecli/green_integration_test.go b/internal/gatecli/green_integration_test.go
+index 653ff70a6..598e95326 100644
+--- a/internal/gatecli/green_integration_test.go
++++ b/internal/gatecli/green_integration_test.go
+@@ -1,5 +1,5 @@
+ // green_integration_test.go covers the green-record rules that need a real git repository.
+-// A pass is recorded only while the tree it ran on is still HEAD's.
++// A pass is recorded only while the tree it ran on is still HEAD's and the worktree is clean.
+ // A pass the hub record holds carries in another worktree on the same tree.
+ // A detached runner takes the dirty paths its front read while HEAD's tree matches them.
+ 
+@@ -7,6 +7,7 @@ package gatecli
+ 
+ import (
+ 	"context"
++	"os"
+ 	"path/filepath"
+ 	"slices"
+ 	"testing"
+@@ -76,12 +77,15 @@ func TestGreenRunRecordPass(t *testing.T) {
+ 		name string
+ 		// moveHead commits a change after the call started, so HEAD's tree is no longer the one the pass ran on.
+ 		moveHead bool
++		// editDuringRun leaves an uncommitted file in the worktree, as an edit made while the run went on does.
++		editDuringRun bool
+ 		// noCarry declares the tier with carry: false.
+ 		noCarry     bool
+ 		wantEntries int
+ 	}{
+ 		{name: "a pass on the tree the call started on is recorded in the worktree and hub records", wantEntries: 1},
+ 		{name: "a carry: false tier's pass is not recorded", noCarry: true, wantEntries: 0},
++		{name: "an uncommitted edit made during the run records nothing", editDuringRun: true, wantEntries: 0},
+ 		{name: "a tree that changed during the run records nothing", moveHead: true, wantEntries: 0},
+ 	}
+ 	for _, tt := range tests {
+@@ -91,6 +95,17 @@ func TestGreenRunRecordPass(t *testing.T) {
+ 			if tt.moveHead {
+ 				gitkit.CommitFile(t, root, "b.txt", "two\n", "second")
+ 			}
++			if tt.editDuringRun {
++				edit := filepath.Join(root, "edit.txt")
++				if err := os.WriteFile(edit, []byte("edit\n"), 0o644); err != nil {
++					t.Fatal(err)
++				}
++				t.Cleanup(func() {
++					if err := os.Remove(edit); err != nil {
++						t.Error(err)
++					}
++				})
++			}
+ 			run := tierRun{number: 1, tier: greenTier(tt.noCarry)}
+ 			green.recordPass(context.Background(), run, []invocation{{dir: "."}}, greenPlan{}, nil, "", time.Now())
+ 
+diff --git a/internal/gatecli/starttree.go b/internal/gatecli/starttree.go
+index 281ac1f5a..45d31f029 100644
+--- a/internal/gatecli/starttree.go
++++ b/internal/gatecli/starttree.go
+@@ -21,7 +21,7 @@ type startTree struct {
+ 
+ // readStartTree reads the tree a call at root starts on.
+ // frontTree is the identity the front of a detached run read before it started the runner, nil for any other call.
+-// When its tree is HEAD's tree it gives the dirty paths, so the call runs no `git status` of its own.
++// When its tree is HEAD's tree it gives the dirty paths, so this read runs no `git status`.
+ // The boolean is false when HEAD or the dirty paths cannot be read; the failure is logged.
+ func readStartTree(root string, frontTree *treeRecord) (startTree, bool) {
+ 	tree, commit, err := headIdentity(root)
+diff --git a/internal/gatecore/detach.go b/internal/gatecore/detach.go
+index 9e83bcd13..b2c13848f 100644
+--- a/internal/gatecore/detach.go
++++ b/internal/gatecore/detach.go
+@@ -24,6 +24,10 @@ const (
+ // VerbCardVerify is the verb of a detached run that runs one plan card's `**Verify:**` line.
+ const VerbCardVerify = "card-verify"
+ 
++// RestartFlag is the flag, without its dashes, by which a capped call abandons its key's run over a changed tree.
++// The call then starts a fresh run over the current tree.
++const RestartFlag = "restart"
++
+ // CapEntryFacts are what a call shows before any directory is read.
+ type CapEntryFacts struct {
+ 	// FlagShapeRefused is whether the call's flags are malformed, which the in-process run refuses.
+@@ -151,6 +155,20 @@ func DecideLockStep(acquired bool, remaining, margin time.Duration) LockStep {
+ 	return LockRetry
+ }
+ 
++// RunFacts are what a front read of its key's current run, and whether its call asks to start over.
++type RunFacts struct {
++	// Found is whether the key has a current run.
++	Found bool
++	// Joinable is whether the run can be joined:
++	// its lease holds, no front printed its result, the front read the tree,
++	// and the run ended without the abandoned mark over that tree, or has a live runner over any tree.
++	Joinable bool
++	// TreeChanged is whether HEAD's tree or the dirty paths differ from those the run started over.
++	TreeChanged bool
++	// Restart is whether the call gave RestartFlag.
++	Restart bool
++}
++
+ // RunChoice is which run a front waits on once it found the key's current run, if any.
+ type RunChoice int
+ 
+@@ -160,20 +178,28 @@ const (
+ 	RunStartFresh RunChoice = iota
+ 	// RunJoin is a current run the front joins.
+ 	RunJoin
+-	// RunSupersede is a current run that cannot be joined.
++	// RunJoinChangedTree is a current run the front joins although the tree changed since the run started.
++	// The front's answer says its result is for the tree the run started over.
++	RunJoinChangedTree
++	// RunSupersede is a current run that cannot be joined, or one over a changed tree the call asks to abandon.
+ 	// Its stray line is ended and its lease expired before a fresh run starts.
+ 	RunSupersede
+ )
+ 
+-// ChooseRun decides which run a front waits on from whether the key has a current run and whether it can be joined.
+-func ChooseRun(found, joinable bool) RunChoice {
++// ChooseRun decides which run a front waits on.
++// A tree change alone never abandons a joinable run, so a caller polling after an edit keeps the run it waits on.
++// Only RestartFlag supersedes a run that can be joined, and only one started over a tree that changed since,
++// so a caller that polls again with RestartFlag joins the run its first call started.
++func ChooseRun(facts RunFacts) RunChoice {
+ 	switch {
+-	case !found:
++	case !facts.Found:
+ 		return RunStartFresh
+-	case joinable:
+-		return RunJoin
++	case !facts.Joinable, facts.TreeChanged && facts.Restart:
++		return RunSupersede
++	case facts.TreeChanged:
++		return RunJoinChangedTree
+ 	}
+-	return RunSupersede
++	return RunJoin
+ }
+ 
+ // StrayLineFacts are what a front read of a run it supersedes.
+@@ -281,6 +307,8 @@ type ReplayFacts struct {
+ 	BusyExit int
+ 	// CopyFailed is whether the run's output could not be copied in full.
+ 	CopyFailed bool
++	// TreeChanged is whether the tree changed since the run started.
++	TreeChanged bool
+ }
+ 
+ // ReplayVerdict is how a front closes the replay of a run.
+@@ -289,15 +317,18 @@ type ReplayVerdict struct {
+ 	Exit int
+ 	// BusyLine is whether the front prints the line saying the run's own 75 was no busy hub.
+ 	BusyLine bool
++	// TreeChangedLine is whether the front prints the line saying the result is for the tree the run started over.
++	TreeChangedLine bool
+ 	// MarkDelivered is whether the front marks the run delivered, so no later call joins it.
+ 	MarkDelivered bool
+ }
+ 
+-// DecideReplay decides the exit code of a replay and whether the run is marked delivered.
++// DecideReplay decides the exit code of a replay, its lines, and whether the run is marked delivered.
+ // A recorded busy code is a test's own code, so the replay exits 1 for it with a line saying so.
+-// A run whose output was not copied in full stays undelivered, so the next call joins it again.
++// A run started over a tree that changed since gets a line saying the result is for that tree.
++// A run whose output was not copied in full stays undelivered, so the next call over the same tree joins it again.
+ func DecideReplay(facts ReplayFacts) ReplayVerdict {
+-	verdict := ReplayVerdict{Exit: facts.Code, MarkDelivered: !facts.CopyFailed}
++	verdict := ReplayVerdict{Exit: facts.Code, TreeChangedLine: facts.TreeChanged, MarkDelivered: !facts.CopyFailed}
+ 	if facts.Code == facts.BusyExit {
+ 		verdict.Exit, verdict.BusyLine = 1, true
+ 	}
+@@ -332,6 +363,8 @@ type GoingFacts struct {
+ 	HasPool bool
+ 	// Holders are the pool's holders, read when the phase waits for this machine's slots.
+ 	Holders []Holder
++	// TreeChanged is whether the tree changed since the run started.
++	TreeChanged bool
+ 	// BusyExit is the exit code of an answer that the run goes on.
+ 	BusyExit int
+ }
+@@ -361,6 +394,8 @@ type Going struct {
+ 	Farm string
+ 	// Holders are the holders a GoingOnSlots answer names, empty and not nil when none holds a slot.
+ 	Holders []Holder
++	// TreeChanged is whether the answer says the tree changed since the run started.
++	TreeChanged bool
+ 	// Exit is the exit code of the call.
+ 	Exit int
+ }
+@@ -379,6 +414,7 @@ func PhaseText(state, tier, line string) string {
+ // DecideGoing decides what a front answers when its run goes on.
+ // A run waiting for a farm's slots names that farm and no holder of this machine's.
+ // A run waiting for this machine's slots under a pool names each holder.
++// A run started over a tree that changed since says its result will be for that tree, and that RestartFlag starts over.
+ // Every message ends by telling the caller to run the same command again in a turn that does nothing else.
+ func DecideGoing(facts GoingFacts) Going {
+ 	phase := PhaseText(facts.State, facts.Tier, facts.Line)
+@@ -401,6 +437,11 @@ func DecideGoing(facts GoingFacts) Going {
+ 		going.Holders = append(make([]Holder, 0, len(facts.Holders)), facts.Holders...)
+ 		going.Message = fmt.Sprintf("%s: no gate slot is free yet after %s; held by %s", facts.VerbName, facts.Waited, strings.Join(described, ", "))
+ 	}
++	if facts.TreeChanged {
++		going.TreeChanged = true
++		going.Message += "; the tree changed since the run started, so its result will be for the tree it started over," +
++			" and the same command with --" + RestartFlag + " abandons it and starts over the current tree"
++	}
+ 	going.Message += "; run the same command again in a turn that does nothing else, so the prompt cache stays warm between calls"
+ 	return going
+ }
+diff --git a/internal/gatecore/detach_test.go b/internal/gatecore/detach_test.go
+index 52e036ad5..244cc3251 100644
+--- a/internal/gatecore/detach_test.go
++++ b/internal/gatecore/detach_test.go
+@@ -143,20 +143,25 @@ func TestChooseRun(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	tests := []struct {
+-		name            string
+-		found, joinable bool
+-		want            gatecore.RunChoice
++		name  string
++		facts gatecore.RunFacts
++		want  gatecore.RunChoice
+ 	}{
+-		{"AKeyWithNoCurrentRunStartsFresh", false, false, gatecore.RunStartFresh},
+-		{"AJoinableCurrentRunIsJoined", true, true, gatecore.RunJoin},
+-		{"ACurrentRunThatCannotBeJoinedIsSuperseded", true, false, gatecore.RunSupersede},
+-		{"AJoinableRunThatIsNotFoundStartsFresh", false, true, gatecore.RunStartFresh},
++		{"AKeyWithNoCurrentRunStartsFresh", gatecore.RunFacts{}, gatecore.RunStartFresh},
++		{"AJoinableCurrentRunIsJoined", gatecore.RunFacts{Found: true, Joinable: true}, gatecore.RunJoin},
++		{"ACurrentRunThatCannotBeJoinedIsSuperseded", gatecore.RunFacts{Found: true}, gatecore.RunSupersede},
++		{"AJoinableRunThatIsNotFoundStartsFresh", gatecore.RunFacts{Joinable: true}, gatecore.RunStartFresh},
++		{"AJoinableRunUnderAChangedTreeIsJoinedAsChanged", gatecore.RunFacts{Found: true, Joinable: true, TreeChanged: true}, gatecore.RunJoinChangedTree},
++		{"ARestartJoinsARunOverTheCurrentTree", gatecore.RunFacts{Found: true, Joinable: true, Restart: true}, gatecore.RunJoin},
++		{"ARestartSupersedesARunUnderAChangedTree", gatecore.RunFacts{Found: true, Joinable: true, TreeChanged: true, Restart: true}, gatecore.RunSupersede},
++		{"ARestartWithNoCurrentRunStartsFresh", gatecore.RunFacts{Restart: true}, gatecore.RunStartFresh},
++		{"ARunThatCannotBeJoinedUnderAChangedTreeIsSuperseded", gatecore.RunFacts{Found: true, TreeChanged: true}, gatecore.RunSupersede},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			if got := gatecore.ChooseRun(tt.found, tt.joinable); got != tt.want {
+-				t.Errorf("ChooseRun(%v, %v) = %d; want %d", tt.found, tt.joinable, got, tt.want)
++			if got := gatecore.ChooseRun(tt.facts); got != tt.want {
++				t.Errorf("ChooseRun(%+v) = %d; want %d", tt.facts, got, tt.want)
+ 			}
+ 		})
+ 	}
+@@ -281,6 +286,11 @@ func TestDecideReplay(t *testing.T) {
+ 			gatecore.ReplayFacts{Code: 75, BusyExit: 75, CopyFailed: true},
+ 			gatecore.ReplayVerdict{Exit: 1, BusyLine: true},
+ 		},
++		{
++			"ARunUnderAChangedTreeIsReplayedWithTheTreeLine",
++			gatecore.ReplayFacts{Code: 3, BusyExit: 75, TreeChanged: true},
++			gatecore.ReplayVerdict{Exit: 3, TreeChangedLine: true, MarkDelivered: true},
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -383,6 +393,16 @@ func TestDecideGoing(t *testing.T) {
+ 				Message: "gate test: the run is still going after 1.5s (running tier0)" + rerun,
+ 			},
+ 		},
++		{
++			"ARunUnderAChangedTreeSaysSoAndNamesTheRestart",
++			gatecore.GoingFacts{VerbName: "gate test", State: "running", Tier: "tier0", Waited: waited, TreeChanged: true, BusyExit: 75},
++			gatecore.Going{
++				Kind: gatecore.GoingPlain, Phase: "running tier0", TreeChanged: true, Exit: 75,
++				Message: "gate test: the run is still going after 1.5s (running tier0)" +
++					"; the tree changed since the run started, so its result will be for the tree it started over," +
++					" and the same command with --restart abandons it and starts over the current tree" + rerun,
++			},
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/gatecore/green.go b/internal/gatecore/green.go
+index 614b38532..bf723224a 100644
+--- a/internal/gatecore/green.go
++++ b/internal/gatecore/green.go
+@@ -117,10 +117,11 @@ func RecordsPass(facts PassFacts) bool {
+ 	return facts.ExitCode == 0 && !facts.Halted && !facts.ToolSkipped && !facts.BudgetUnconfirmed && facts.GreenOpen
+ }
+ 
+-// StillOnTree reports whether HEAD's tree is still the one the call started on.
+-// A HEAD that cannot be read is not.
+-func StillOnTree(startTree, headTree string, headUnreadable bool) bool {
+-	return !headUnreadable && headTree == startTree
++// StillOnTree reports whether the worktree still holds the clean tree the call started on:
++// HEAD's tree is the same and no path is dirty.
++// A worktree that cannot be read does not.
++func StillOnTree(startTree, headTree string, unreadable, dirty bool) bool {
++	return !unreadable && !dirty && headTree == startTree
+ }
+ 
+ // EntryKind says which green entry a pass writes.
+diff --git a/internal/gatecore/green_test.go b/internal/gatecore/green_test.go
+index a3e9b62dc..e95404a19 100644
+--- a/internal/gatecore/green_test.go
++++ b/internal/gatecore/green_test.go
+@@ -161,21 +161,23 @@ func TestStillOnTree(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	tests := []struct {
+-		name           string
+-		startTree      string
+-		headTree       string
+-		headUnreadable bool
+-		want           bool
++		name       string
++		startTree  string
++		headTree   string
++		unreadable bool
++		dirty      bool
++		want       bool
+ 	}{
+-		{"AHeadWithTheStartTreeIsStillOnIt", "abc", "abc", false, true},
+-		{"AHeadWithAnotherTreeHasMoved", "abc", "def", false, false},
+-		{"AHeadThatCannotBeReadIsNotKnownToBeOnIt", "abc", "", true, false},
++		{"ACleanHeadWithTheStartTreeIsStillOnIt", "abc", "abc", false, false, true},
++		{"AHeadWithAnotherTreeHasMoved", "abc", "def", false, false, false},
++		{"AnUncommittedChangeLeavesTheStartTree", "abc", "abc", false, true, false},
++		{"AWorktreeThatCannotBeReadIsNotKnownToBeOnIt", "abc", "", true, false, false},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			if got := gatecore.StillOnTree(tt.startTree, tt.headTree, tt.headUnreadable); got != tt.want {
+-				t.Errorf("StillOnTree(%q, %q, %t) = %t; want %t", tt.startTree, tt.headTree, tt.headUnreadable, got, tt.want)
++			if got := gatecore.StillOnTree(tt.startTree, tt.headTree, tt.unreadable, tt.dirty); got != tt.want {
++				t.Errorf("StillOnTree(%q, %q, %t, %t) = %t; want %t", tt.startTree, tt.headTree, tt.unreadable, tt.dirty, got, tt.want)
+ 			}
+ 		})
+ 	}
