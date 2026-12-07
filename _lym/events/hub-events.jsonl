@@ -2504,3 +2504,4 @@
 {"time":"2026-12-07T08:00:48.043666993Z","id":"ef7ac8e75993496a","machine":"neve","actor":"ly:DOBBY","slug":"ts-remeasure","kind":"landing","what":"ts-remeasure: landed as 239b08d26b0c","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-07T08:00:57.469444434Z","id":"63483a20237054a8","machine":"neve","actor":"ly:DOBBY","slug":"python-glyph-chain-test","kind":"landing","what":"python-glyph-chain-test: landed as e804c4c1c02e","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-07T08:12:09.16454681Z","id":"8e1abe2756efb600","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.max_runs changed in the local layer; its value is not recorded","why":""}
+{"time":"2026-12-07T08:12:10.179769969Z","id":"fa71c37f5ee08324","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.hub_max_runs changed in the machine layer; its value is not recorded","why":""}
