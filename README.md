@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-07 07:50 UTC; every age below is as of then.
+Rendered 2026-12-07 07:53 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -30,16 +30,16 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Glyph chain test for Python plans in planglyph**<br>• One broad TestGlyphChain_Python like the CSharp one | [`python-glyph-chain-test`](design-python-glyph-chain-test.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 13h<br>7m | quarry, parsers |
+| T1 | **Glyph chain test for Python plans in planglyph**<br>• One broad TestGlyphChain_Python like the CSharp one | [`python-glyph-chain-test`](design-python-glyph-chain-test.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 13h<br>10m | quarry, parsers |
 
 ### Bugs (4)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B2 |  | **Python method Create and re-sign heads lose their class**<br>• A Python Create or re-sign head reaches quarry.Name with no Owner, so a method names as a module function | [`py-glyph-method-owner`](design-py-glyph-method-owner.md) |  | 1m<br>1m |  |
-| B3 |  | **isInterfaceMethod reads every Python method as a Go interface method**<br>• A Python method rename is handle-name-failed and a re-sign is resign-interface-method | [`py-glyph-interface-method`](design-py-glyph-interface-method.md) |  | 1m<br>1m |  |
-| B4 |  | **A handle body the Python alphabet rejects is named as Go**<br>• createDeclarationLanguage falls back to Go for a rejected Python body and adds create-new-unit | [`py-handle-named-as-go`](design-py-handle-named-as-go.md) |  | 1m<br>1m |  |
-| B5 |  | **RefScope reads a dotted Python module self glyph as a path**<br>• shapes.circle# scopes a file named shapes.circle, and a one-segment module scopes a directory | [`py-module-scope-as-path`](design-py-module-scope-as-path.md) |  | 1m<br>1m |  |
+| B2 |  | **Python method Create and re-sign heads lose their class**<br>• A Python Create or re-sign head reaches quarry.Name with no Owner, so a method names as a module function | [`py-glyph-method-owner`](design-py-glyph-method-owner.md) |  | 4m<br>4m |  |
+| B3 |  | **isInterfaceMethod reads every Python method as a Go interface method**<br>• A Python method rename is handle-name-failed and a re-sign is resign-interface-method | [`py-glyph-interface-method`](design-py-glyph-interface-method.md) |  | 4m<br>4m |  |
+| B4 |  | **A handle body the Python alphabet rejects is named as Go**<br>• createDeclarationLanguage falls back to Go for a rejected Python body and adds create-new-unit | [`py-handle-named-as-go`](design-py-handle-named-as-go.md) |  | 4m<br>4m |  |
+| B5 |  | **RefScope reads a dotted Python module self glyph as a path**<br>• shapes.circle# scopes a file named shapes.circle, and a one-segment module scopes a directory | [`py-module-scope-as-path`](design-py-module-scope-as-path.md) |  | 4m<br>4m |  |
 
 ## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (2)
 
@@ -98,7 +98,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Pair the gate farm once per host machine, not per hub**<br>• One SSH pairing per machine; a new hub reuses it and sets up its own token and listener over SSH | [`farm-pair-per-host`](design-farm-pair-per-host.md) |  | 8m<br>8m | farm, gate |
+| E2 |  | **Pair the gate farm once per host machine, not per hub**<br>• One SSH pairing per machine; a new hub reuses it and sets up its own token and listener over SSH | [`farm-pair-per-host`](design-farm-pair-per-host.md) |  | 11m<br>11m | farm, gate |
 
 ### Features (1)
 
