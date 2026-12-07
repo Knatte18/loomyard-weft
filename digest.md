@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T10:11:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T10:11:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-outside-needs-survey
+
+- 12-07 10:11 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
+- 12-07 09:07 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6479 to ly:area-outside-needs-survey:darn, because the orch answered the forward of the question
+- 12-07 09:07 settle by ly:orch: decision add: Slack step, because The Slack base URL is fixed and the entry allows no production change
+- 12-07 09:07 settle by ly:orch: decision add: Shakedown calls, because The entry caps the walks at 2 and a new rig needs debugging; 6 is the narrower bound
+- 12-07 09:07 settle by ly:orch: decision add: Real claude at login, because Only the real binary shows why Claude reads stdin as no terminal in the area; stopping at the login screen bills nothing
+- 12-07 09:06 settle by ly:orch: decision add: Walk tier, because Under strace it is far over the package budget, writes study data, and launches the real claude binary; the operator approved this survey, which covers running it
+- 12-07 09:06 settle by ly:orch: decision add: Walk runner, because The entry names no runner; a local call keeps the farm out
+- 12-07 09:06 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:58 run-start by ly:DOBBY: started the run's first pass
+- 12-07 08:44 board-write by ly:orch: changed T10 area-outside-needs-survey: released, status draft → none
+- 12-07 08:43 board-write by ly:orch: created T10 area-outside-needs-survey (task)
 
 ## T1 python-rename-tool-runnable
 
@@ -129,19 +143,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:24 board-write by ly:orch: changed R3 tmux-control-mode-probe: body
 - 12-06 16:00 board-write by ly:orch: changed R3 tmux-control-mode-probe: body
 - 12-06 15:58 board-write by ly:orch: created R3 tmux-control-mode-probe (note)
-
-## area-outside-needs-survey
-
-- 12-07 09:07 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6479 to ly:area-outside-needs-survey:darn, because the orch answered the forward of the question
-- 12-07 09:07 settle by ly:orch: decision add: Slack step, because The Slack base URL is fixed and the entry allows no production change
-- 12-07 09:07 settle by ly:orch: decision add: Shakedown calls, because The entry caps the walks at 2 and a new rig needs debugging; 6 is the narrower bound
-- 12-07 09:07 settle by ly:orch: decision add: Real claude at login, because Only the real binary shows why Claude reads stdin as no terminal in the area; stopping at the login screen bills nothing
-- 12-07 09:06 settle by ly:orch: decision add: Walk tier, because Under strace it is far over the package budget, writes study data, and launches the real claude binary; the operator approved this survey, which covers running it
-- 12-07 09:06 settle by ly:orch: decision add: Walk runner, because The entry names no runner; a local call keeps the farm out
-- 12-07 09:06 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 08:58 run-start by ly:DOBBY: started the run's first pass
-- 12-07 08:44 board-write by ly:orch: changed T10 area-outside-needs-survey: released, status draft → none
-- 12-07 08:43 board-write by ly:orch: created T10 area-outside-needs-survey (task)
 
 ## T9 area-claude-login-print
 
