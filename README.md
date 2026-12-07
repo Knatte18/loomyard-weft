@@ -76,7 +76,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Gate package time budget fails under host load with every test passing** | [`gate-budget-host-load`](design-gate-budget-host-load.md) | darn · solid | T16<br>T17<br>T1 |  |  | 1h<br>54m | gate, farm |
+| T2 | **Gate package time budget fails under host load with every test passing** | [`gate-budget-host-load`](design-gate-budget-host-load.md) | darn · solid | T16<br>T17<br>T1 |  |  | 1h<br>55m | gate, farm |
 
 ### Research (2)
 
@@ -89,7 +89,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B2 |  | **Bounce-budget halt hides the failed Code-Burler-Fix gate behind it** | [`burler-fix-gate-halt-reason`](design-burler-fix-gate-halt-reason.md) |  | 56m<br>56m | shed, burler |
+| B2 |  | **Bounce-budget halt hides the failed Code-Burler-Fix gate behind it** | [`burler-fix-gate-halt-reason`](design-burler-fix-gate-halt-reason.md) |  | 57m<br>57m | shed, burler |
 
 ### Enhancements (5)
 
@@ -100,9 +100,3 @@ Owner `neve`
 | E4 |  | **Cut the per-refresh cost of Claude Code's status line** | [`reed-status-bar-followup-1469d0`](design-reed-status-bar-followup-1469d0.md) |  | 22m<br>22m | claude, reed |
 | E5 |  | **Measure hub load before and after the pushed reed status bars** | [`reed-status-bar-followup-458f2e`](design-reed-status-bar-followup-458f2e.md) |  | 22m<br>22m | reed |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 15m<br>15m | gate |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T4 | **Stop farm tiers rerunning in full locally when a test is skipped for a missing tool or capability** | [`farm-uv-go-tiers`](design-farm-uv-go-tiers.md) |  | 1h<br>45m | gate |

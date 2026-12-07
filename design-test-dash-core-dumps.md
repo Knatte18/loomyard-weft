@@ -2,7 +2,7 @@
 
 `test-dash-core-dumps` · Task · bug, enhancement, gate
 
-Depends on: [`typescript-red-first-docs`](design-typescript-red-first-docs.md), [`quarry-typescript-alphabet`](design-quarry-typescript-alphabet.md), [`farm-uv-go-tiers`](design-farm-uv-go-tiers.md)
+Depends on: [`typescript-red-first-docs`](design-typescript-red-first-docs.md), [`quarry-typescript-alphabet`](design-quarry-typescript-alphabet.md)
 
 Two gate fixes bundled by triage.
 

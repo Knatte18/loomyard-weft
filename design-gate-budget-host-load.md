@@ -2,7 +2,7 @@
 
 `gate-budget-host-load` · Task · bug, enhancement, gate, farm
 
-Depends on: [`typescript-red-first-docs`](design-typescript-red-first-docs.md), [`quarry-typescript-alphabet`](design-quarry-typescript-alphabet.md), [`test-dash-core-dumps`](design-test-dash-core-dumps.md), [`farm-uv-go-tiers`](design-farm-uv-go-tiers.md)
+Depends on: [`typescript-red-first-docs`](design-typescript-red-first-docs.md), [`quarry-typescript-alphabet`](design-quarry-typescript-alphabet.md), [`test-dash-core-dumps`](design-test-dash-core-dumps.md)
 
 Two gate fixes in `lym gate test` (internal/gatecli and its tier runs), bundled by triage.
 Issue #420, a farm gate green over a test skipped for a missing host capability, is in task `farm-uv-go-tiers`.
