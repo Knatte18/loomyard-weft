@@ -35,6 +35,12 @@ The report names the case and the option that adds the lag, and the fix to make.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-07): Report only, no bug fixed
+
+Decision: This run measures and reports; it makes no fix. The report names the case, the option that adds the lag and the fix to make. No bug fixed, so no red-first test.
+
+Rationale: The entry's Idea ends with the report naming the fix to make; a research profile run writes a report. The fix is a later task once the cause is known.
+
 ## Constraints
 
 ## Auto-mode assumptions
