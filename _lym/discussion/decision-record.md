@@ -41,3 +41,9 @@ Provenance: task `tally-tally-methods`, note `01-rename-word-frequencies.md`.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling parent-394c41 -->
+- Ruled by parent on 2026-12-07, on finding F3: Choice (b), as a notice, not a refusal: when rename tools are set and no rename check is, CheckRenameTooling returns a notice naming language.rename_checks, surfaced by begin-batch, recover-batch and Weaver before the first strand. Why: the entry asks lym to check and report before the card starts, and a task body must work without hub config.
+<!-- /lym:ruling parent-394c41 -->
