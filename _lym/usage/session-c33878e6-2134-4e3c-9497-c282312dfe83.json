@@ -1,0 +1,14 @@
+{
+  "session_id": "c33878e6-2134-4e3c-9497-c282312dfe83",
+  "row": "Finalize",
+  "role": "fixer",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 52,
+  "cache_write_tokens": 47190,
+  "cache_read_tokens": 1004807,
+  "output_tokens": 7758,
+  "cost_usd": 0.5922794,
+  "started": "2026-12-07T08:47:40Z",
+  "ended": "2026-12-07T08:57:37Z"
+}
