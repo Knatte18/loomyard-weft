@@ -1,6 +1,6 @@
 # A .NET test run on a test farm crashes the CLR now and then
 
-`farm-dotnet-clr-crash` · Task · bug, farm, dotnet · running · PR-Review
+`farm-dotnet-clr-crash` · Task · bug, farm, dotnet · landing · Finalize
 
 ## What was seen
 
