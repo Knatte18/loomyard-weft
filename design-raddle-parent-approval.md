@@ -1,6 +1,6 @@
 # Under autonomy a raddle proposal waits for its parent's approval
 
-`raddle-parent-approval` · Task · enhancement, loom · running · Friction-Reflect
+`raddle-parent-approval` · Task · enhancement, loom · done
 
 ## What was seen (2026-12-07)
 
