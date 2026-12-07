@@ -1,11 +1,11 @@
 {
   "current_producer": "Raddle-File",
-  "state": "running",
+  "state": "done",
   "error": "",
   "pause_requested": false,
   "activity": {
     "now": "Raddle-File",
-    "last": "Raddle-Write → done",
+    "last": "Raddle-File → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,13 @@
           "end": "2026-12-07T12:09:38.208082891Z"
         }
       ]
+    },
+    {
+      "producer": "Raddle-File",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-07T12:09:43Z",
+      "started_at": "2026-12-07T12:09:40Z"
     }
   ],
   "product": {
