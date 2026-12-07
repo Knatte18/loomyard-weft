@@ -1,6 +1,6 @@
 # Measure the test-speed gains again, before and after side by side
 
-`ts-remeasure` · Task · research, gate, testkit · starting · Worktree-Create
+`ts-remeasure` · Task · research, gate, testkit · running · Darn-Write
 
 Depends on: [`ts-gatecli-farm`](design-ts-gatecli-farm.md)
 
