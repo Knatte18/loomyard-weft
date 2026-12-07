@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T11:42:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T11:42:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## bundled-fixes-project-key
+
+- 12-07 11:42 run-start by ly:DOBBY: started the run's first pass
+- 12-07 10:18 board-write by ly:orch: changed T13 bundled-fixes-project-key: released, status draft → none
+- 12-07 10:18 board-write by ly:orch: changed T13 bundled-fixes-project-key: profile none → light
+- 12-07 10:18 board-write by ly:orch: changed T13 bundled-fixes-project-key: handle E1 → T13, kind note → task, status none → draft
+- 12-07 10:18 board-write by ly:orch: changed E1 bundled-fixes-project-key: depends_on
+- 12-07 10:18 board-write by ly:orch: created E1 bundled-fixes-project-key (note)
 
 ## area-outside-needs-survey
 
@@ -215,14 +224,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: handle E1 → T7, kind note → task, status none → draft
 - 12-07 09:39 board-write by ly:orch: changed E1 loomcli-tier1-sp-followup-4f9a06: body, title
 - 12-07 08:44 board-write by operator: created E1 loomcli-tier1-sp-followup-4f9a06 (note)
-
-## T13 bundled-fixes-project-key
-
-- 12-07 10:18 board-write by ly:orch: changed T13 bundled-fixes-project-key: released, status draft → none
-- 12-07 10:18 board-write by ly:orch: changed T13 bundled-fixes-project-key: profile none → light
-- 12-07 10:18 board-write by ly:orch: changed T13 bundled-fixes-project-key: handle E1 → T13, kind note → task, status none → draft
-- 12-07 10:18 board-write by ly:orch: changed E1 bundled-fixes-project-key: depends_on
-- 12-07 10:18 board-write by ly:orch: created E1 bundled-fixes-project-key (note)
 
 ## farm-dotnet-clr-crash
 
