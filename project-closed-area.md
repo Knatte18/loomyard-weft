@@ -1,9 +1,9 @@
 # P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside
 
-Rendered 2026-12-07 11:57 UTC; every age below is as of then.
+Rendered 2026-12-07 11:58 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`closed-area`](design-closed-area.md) · Age 10d · Owner `neve`
+[`closed-area`](design-closed-area.md) · Age 11d · Owner `neve`
 
 Groups the parts of the closed area: area-creel-identity, area-seccomp-core and area-host-exits.
 
