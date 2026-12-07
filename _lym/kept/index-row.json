@@ -1,0 +1,16 @@
+{
+  "slug": "area-claude-state-home",
+  "handle": "T11",
+  "title": "An area Claude session gets its own state home without moving lym state",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "03cb07113b8acf77b164e82fba87563af6ed1a51",
+  "landing_time": "2026-12-07T18:39:33Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
