@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T09:29:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T09:29:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gatecli-speed-rest
+
+- 12-07 09:29 landing by ly:DOBBY: gatecli-speed-rest: landed as 34b2b4896756
+- 12-07 08:43 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6454 to ly:gatecli-speed-rest:darn, because the orch answered the forward of the question
+- 12-07 08:43 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:42 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:18 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:18 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6432 to ly:gatecli-speed-rest:darn, because the orch answered the forward of the question
+- 12-07 08:17 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:15 run-start by ly:DOBBY: started the run's first pass
+- 12-07 08:15 board-write by ly:orch: changed T3 gatecli-speed-rest: released, status draft → none
+- 12-07 08:15 board-write by ly:orch: created T3 gatecli-speed-rest (task)
 
 ## farm-dotnet-clr-crash
 
@@ -109,18 +122,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E1 loomcli-tier1-sp-followup-4f9a06
 
 - 12-07 08:44 board-write by operator: created E1 loomcli-tier1-sp-followup-4f9a06 (note)
-
-## gatecli-speed-rest
-
-- 12-07 08:43 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6454 to ly:gatecli-speed-rest:darn, because the orch answered the forward of the question
-- 12-07 08:43 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 08:42 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 08:18 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 08:18 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6432 to ly:gatecli-speed-rest:darn, because the orch answered the forward of the question
-- 12-07 08:17 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 08:15 run-start by ly:DOBBY: started the run's first pass
-- 12-07 08:15 board-write by ly:orch: changed T3 gatecli-speed-rest: released, status draft → none
-- 12-07 08:15 board-write by ly:orch: created T3 gatecli-speed-rest (task)
 
 ## R2 area-trial-lyt
 
