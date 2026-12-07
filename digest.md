@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T19:26:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T19:26:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E6 farm-uv-go-tiers-followup-1e9e5f
+
+- 12-07 19:26 board-write by ly:triage: changed E6 farm-uv-go-tiers-followup-1e9e5f: triage_skip, because Triage: E6 needs the operator to set hub-wide config and pair the farm, so it takes a skip write.
+- 12-07 19:07 board-write by operator: created E6 farm-uv-go-tiers-followup-1e9e5f (note)
 
 ## E5 reed-status-bar-followup-458f2e
 
@@ -44,10 +49,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 17:39 board-write by ly:orch: changed T5 reed-status-bar-cost: body, because Operator decision: reed watchdog pushes the bars
 - 12-07 17:33 board-write by ly:orch: changed T5 reed-status-bar-cost: released, status draft → none, because Operator go-ahead: Ja, slipp det
 - 12-07 17:33 board-write by ly:orch: created T5 reed-status-bar-cost (task), because Operator approved: status bars load Neve and lag typing in reed
-
-## E6 farm-uv-go-tiers-followup-1e9e5f
-
-- 12-07 19:07 board-write by operator: created E6 farm-uv-go-tiers-followup-1e9e5f (note)
 
 ## npm-lock-dependency-kind
 
