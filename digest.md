@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T17:12:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T17:12:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 gate-report-test-counts
+
+- 12-07 17:12 board-write by ly:orch: created E2 gate-report-test-counts (note), because Finding from pyt septim farm trial final report
 
 ## raddle-parent-approval
 
