@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T11:58:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T11:59:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## sync-never-stops
+
+- 12-07 11:59 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 11:15 run-start by ly:DOBBY: started the run's first pass
+- 12-07 10:09 board-write by ly:orch: changed T12 sync-never-stops: released, status draft → none
+- 12-07 10:09 board-write by ly:orch: created T12 sync-never-stops (task)
 
 ## bundled-fixes-project-key
 
@@ -146,12 +153,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 11:23 board-write by ly:orch: changed T7 autonomy-draft-release-orch: released, status draft → none
 - 12-07 11:23 board-write by ly:orch: created T7 autonomy-draft-release-orch (task)
-
-## sync-never-stops
-
-- 12-07 11:15 run-start by ly:DOBBY: started the run's first pass
-- 12-07 10:09 board-write by ly:orch: changed T12 sync-never-stops: released, status draft → none
-- 12-07 10:09 board-write by ly:orch: created T12 sync-never-stops (task)
 
 ## E1 python-rename-to-followup-f1b2d0
 
