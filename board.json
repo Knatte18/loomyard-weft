@@ -420,10 +420,10 @@
     },
     {
       "id": 2488,
-      "handle": "B1",
+      "handle": "T1",
       "slug": "python-rename-tool-runnable",
       "title": "Implementer prompt tells the agent to rename Python symbols with rope, but nothing provides rope or says how to run it",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "webster",
@@ -438,7 +438,10 @@
       "brief": "",
       "body": "Imported from [issue #414](https://github.com/Knatte18/loomyard/issues/414).\n\n## What happened\n\nThe webster implementer prompt for a `Rename` card says to run the hub's rename tool from `language.rename_tools`:\n\n\u003e For a Python symbol, rename it with rope from the worktree root, one rope rename per symbol pair.\n\nRope was installed neither in the system Python nor in the project's environment, and there was no `python` on PATH.\nThe agent found its own way: `uv run --no-project --with rope python \u003cscript\u003e`, which left the project unchanged.\n\n## Why it is abnormal\n\nlym prescribes a tool it neither provides nor checks for.\nEach agent that gets a Python rename has to work out how to run it, and one could instead add rope to the project's dependencies or rename by hand.\n\n## What to do\n\nHave the Python rename instruction name a runnable invocation, such as the `uv run --no-project --with rope python` form for a uv project,\nor have lym check that the configured rename tool is runnable and report it before the card starts.\n\nProvenance: task `tally-tally-methods`, note `01-rename-word-frequencies.md`.\n",
       "created": "2026-12-07T09:59:37Z",
-      "revised": "2026-12-07T09:59:37Z"
+      "revised": "2026-12-07T09:59:55Z",
+      "released": "2026-12-07T10:00:02Z",
+      "profile": "light",
+      "project": "python"
     }
   ],
   "prime_owner": "neve",
