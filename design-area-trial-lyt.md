@@ -14,6 +14,8 @@ Depends on: [`area-shell-bashrc`](design-area-shell-bashrc.md)
 ## Since (board tidy, 2026-12-07)
 
 - The trial stopped at its first step, with a denied `~/.bashrc` and a failing `lym claude login`.
+- The failing `lym claude login` is fixed in 10fa3286f: Claude started in print mode because the verb handed it the summary writer's pipe, not the terminal.
+  The closed area was not its cause.
 - The survey `area-outside-needs-survey` landed in cf2d150fd.
   Its report, `docs/research/area-outside-needs-survey.md`, lists every denial and outside need of a hub's life in the area.
   Its design questions wait in the parked note `area-design-round`, and the trial resumes once their fixes land.
