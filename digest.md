@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T17:04:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T17:07:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## nudge-reply-read-by-lym
+
+- 12-07 17:07 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F3: keep the change's scope as built. The dobby nudges and reads the reply for idle and row-overrun chases, which covers the reported case. The board entry's Idea leaves 'in the dobby or the piecer verbs' open. The quiet run notice and other piecer-taken stops are filed as follow-up work. The verifier closed F1 and F2. No BLOCKING finding is open and the live gate is green.
+- 12-07 16:02 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:57 board-write by ly:orch: changed T7 nudge-reply-read-by-lym: released, status draft → none
+- 12-07 15:57 board-write by ly:orch: changed T7 nudge-reply-read-by-lym: profile none → light
+- 12-07 15:57 board-write by ly:orch: changed T7 nudge-reply-read-by-lym: handle E3 → T7, kind note → task, status none → draft
+- 12-07 11:25 board-write by ly:orch: created E3 nudge-reply-read-by-lym (note)
 
 ## proc-cgroup-reads
 
@@ -138,14 +147,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 16:10 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-
-## nudge-reply-read-by-lym
-
-- 12-07 16:02 run-start by ly:DOBBY: started the run's first pass
-- 12-07 15:57 board-write by ly:orch: changed T7 nudge-reply-read-by-lym: released, status draft → none
-- 12-07 15:57 board-write by ly:orch: changed T7 nudge-reply-read-by-lym: profile none → light
-- 12-07 15:57 board-write by ly:orch: changed T7 nudge-reply-read-by-lym: handle E3 → T7, kind note → task, status none → draft
-- 12-07 11:25 board-write by ly:orch: created E3 nudge-reply-read-by-lym (note)
 
 ## T12 farm-pair-venv-warning
 
@@ -735,10 +736,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## gate-cost-post-landing-measure
 
 - 12-06 17:17 landing by ly:DOBBY: gate-cost-post-landing-measure: landed as ca6711c31d5f
-- 12-06 17:05 run-start by ly:DOBBY: started the run's first pass
-- 12-06 17:05 board-write by ly:orch: changed T9 gate-cost-post-landing-measure: released, status draft → none
-- 12-06 17:05 board-write by ly:orch: changed T9 gate-cost-post-landing-measure: labels, profile none → light
-- 12-06 17:05 board-write by ly:orch: changed T9 gate-cost-post-landing-measure: handle E2 → T9, kind note → task, status none → draft
 
 ## area-usage-other-hubs
 
@@ -827,5 +824,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 18:05 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-06 18:01 board-write by operator: changed T5 autonomy-executors: depends_on; changed T1 arbiter-rulings-off-board: depends_on; removed T4 autonomy-core
 - 12-06 17:16 board-write by operator: changed T7 ts-gatecli: depends_on; removed T2 python-real-pytest; removed T8 area-usage-other-hubs; removed T9 gate-cost-post-landing-measure
-- 12-06 17:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `python-real-pyte-ruling-cfc173`; notes gone: `gate-cost-post-landing-measure`, because E2 is already a draft task, so it no longer loads as a note. E1 is the only note left, forms a group of one, and is not marked due, so it waits for a later line.
 
