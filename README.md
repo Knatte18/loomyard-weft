@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-07 16:11 UTC; every age below is as of then.
+Rendered 2026-12-07 16:14 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -30,13 +30,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Trial a Python hub gate run on the septim farm**<br>• One darn run on pyt with its gate calls on the real septim farm | [`pyt-septim-farm-trial`](design-pyt-septim-farm-trial.md) | darn · research | Darn-Write | neve | `B [2]` | 6h<br>22m | farm, gate |
+| T3 | **Trial a Python hub gate run on the septim farm**<br>• One darn run on pyt with its gate calls on the real septim farm | [`pyt-septim-farm-trial`](design-pyt-septim-farm-trial.md) | darn · research | Darn-Write | neve | `B [2]` | 6h<br>25m | farm, gate |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Farm pair warns when a Python hub prime has no venv to read the toolchain from** | [`farm-pair-venv-warning`](design-farm-pair-venv-warning.md) | darn · light | T4 |  |  | 16m<br>14m | gate, farm |
+| T12 | **Farm pair warns when a Python hub prime has no venv to read the toolchain from** | [`farm-pair-venv-warning`](design-farm-pair-venv-warning.md) | darn · light | T4 |  |  | 18m<br>16m | gate, farm |
 
 ## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (2)
 
@@ -52,7 +52,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **The autonomy module stops mailing the orch stale draft offers and a waiting agent's turn ends** | [`autonomy-mail-noise`](design-autonomy-mail-noise.md) | darn · light | T7 |  |  | 1m<br>1m | dobby |
+| T13 | **The autonomy module stops mailing the orch stale draft offers and a waiting agent's turn ends** | [`autonomy-mail-noise`](design-autonomy-mail-noise.md) | darn · light | T7 |  |  | 4m<br>4m | dobby |
 
 ## [P4 TypeScript support in lym through the language table](project-typescript.md) (5)
 
@@ -62,14 +62,14 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Make node-dist's bin/npm and bin/npx run on the farm** | [`import-closure-n-followup-2745ef`](design-import-closure-n-followup-2745ef.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 30m<br>30m | farm |
+| T5 | **Make node-dist's bin/npm and bin/npx run on the farm** | [`import-closure-n-followup-2745ef`](design-import-closure-n-followup-2745ef.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 33m<br>33m | farm |
 | T14 | **Language-neutral card seeds, the typescript-test-files scope kind and the typescript row** | [`typescript-scope-row`](design-typescript-scope-row.md)<br>[Sketch](decision-typescript-scope-row.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 4h<br>4h | gate, parsers |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | **The npm-lock dependency kind, hub and farm side, with the run-preparation seam** | [`npm-lock-dependency-kind`](design-npm-lock-dependency-kind.md)<br>[Sketch](decision-npm-lock-dependency-kind.md) | darn · light | T14<br>T5 |  |  | 4h<br>14m | farm, gate, pattern |
+| T15 | **The npm-lock dependency kind, hub and farm side, with the run-preparation seam** | [`npm-lock-dependency-kind`](design-npm-lock-dependency-kind.md)<br>[Sketch](decision-npm-lock-dependency-kind.md) | darn · light | T14<br>T5 |  |  | 4h<br>16m | farm, gate, pattern |
 
 ### Layer B (1)
 
@@ -91,8 +91,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **What lym under Landlock may reach outside its area is a configured list, extended per hub**<br>• Area panes print bashrc permission denied; give area shells their own rc | [`area-shell-bashrc`](design-area-shell-bashrc.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 7h<br>25m | reed, process |
-| T9 | **lym claude login hands Claude a pipe as stdout, so Claude starts in print mode**<br>• lym claude login inside the area: Claude reads stdin as no terminal | [`area-claude-login-print`](design-area-claude-login-print.md) | darn · solid | landing · Finalize | neve | `B [2]` | 7h<br>25m | claude, process, reed |
+| T2 | **What lym under Landlock may reach outside its area is a configured list, extended per hub**<br>• Area panes print bashrc permission denied; give area shells their own rc | [`area-shell-bashrc`](design-area-shell-bashrc.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 7h<br>28m | reed, process |
+| T9 | **lym claude login hands Claude a pipe as stdout, so Claude starts in print mode**<br>• lym claude login inside the area: Claude reads stdin as no terminal | [`area-claude-login-print`](design-area-claude-login-print.md) | darn · solid | landing · Finalize | neve | `B [2]` | 7h<br>28m | claude, process, reed |
 
 ### Research (1)
 
@@ -108,25 +108,25 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Typing through reed and tmux 3.6 lags on Ubuntu 26** | [`reed-typing-lag`](design-reed-typing-lag.md) | darn · research | Darn-Write | neve | `A [1]` | 2h<br>1h | reed |
+| T1 | **Typing through reed and tmux 3.6 lags on Ubuntu 26** | [`reed-typing-lag`](design-reed-typing-lag.md) | darn · research | Darn-Write | neve | `A [1]` | 2h<br>2h | reed |
 | T4 | **Pair the gate farm once per host machine, not per hub**<br>• One SSH pairing per machine; a new hub reuses it and sets up its own token and listener over SSH | [`farm-pair-per-host`](design-farm-pair-per-host.md) | darn · light | landing · Finalize | neve | `B [2]` | 8h<br>8h | farm, gate |
-| T6 | **Under autonomy a raddle proposal waits for its parent's approval** | [`raddle-parent-approval`](design-raddle-parent-approval.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 25m<br>25m | loom |
+| T6 | **Under autonomy a raddle proposal waits for its parent's approval** | [`raddle-parent-approval`](design-raddle-parent-approval.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 27m<br>27m | loom |
 
 ### Ready (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **TestGateRedFirst_Dotnet fails on an Internal CLR error in the fixture build**<br>• Upkeep tier1: the base build exited 134 before any test ran | [`redfirst-dotnet-clr-crash`](design-redfirst-dotnet-clr-crash.md) | darn · light |  | 1 |  | 41m<br>41m | gate, dotnet |
-| T10 | **lym reads /proc/<n>/cgroup millions of times, the creel daemon most** | [`proc-cgroup-reads`](design-proc-cgroup-reads.md) | darn · light |  | 2 |  | 25m<br>25m | creel |
+| T8 | **TestGateRedFirst_Dotnet fails on an Internal CLR error in the fixture build**<br>• Upkeep tier1: the base build exited 134 before any test ran | [`redfirst-dotnet-clr-crash`](design-redfirst-dotnet-clr-crash.md) | darn · light |  | 1 |  | 44m<br>44m | gate, dotnet |
+| T10 | **lym reads /proc/<n>/cgroup millions of times, the creel daemon most** | [`proc-cgroup-reads`](design-proc-cgroup-reads.md) | darn · light |  | 2 |  | 27m<br>27m | creel |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **An area Claude session gets its own state home without moving lym state** | [`area-claude-state-home`](design-area-claude-state-home.md) | darn · light | T2 |  |  | 20m<br>20m | reed |
+| T11 | **An area Claude session gets its own state home without moving lym state** | [`area-claude-state-home`](design-area-claude-state-home.md) | darn · light | T2 |  |  | 22m<br>22m | reed |
 
 ### Research (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R1 | L | `parked` **Probe a Codex session web call before a Codex web hook**<br>• **Parked**: Operator hold (2026-12-07): waits until Claude account A2 has run out; Codex is to be looked at then | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) | T9 |  | 1d<br>16m | codex, claude |
+| R1 | L | `parked` **Probe a Codex session web call before a Codex web hook**<br>• **Parked**: Operator hold (2026-12-07): waits until Claude account A2 has run out; Codex is to be looked at then | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) | T9 |  | 1d<br>18m | codex, claude |
