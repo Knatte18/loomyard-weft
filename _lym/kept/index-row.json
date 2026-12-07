@@ -1,0 +1,16 @@
+{
+  "slug": "import-closure-n-followup-2745ef",
+  "handle": "T5",
+  "title": "Make node-dist's bin/npm and bin/npx run on the farm",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "eacf7df42dfb2793040a5454a3964bf205ab604f",
+  "landing_time": "2026-12-07T16:22:32Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
