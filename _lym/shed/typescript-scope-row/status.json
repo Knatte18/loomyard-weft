@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Fix",
+  "current_producer": "Code-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Fix",
-    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
+    "now": "Code-Bouncer",
+    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
     "wait": ""
   },
   "history": [
@@ -122,6 +122,48 @@
       ],
       "budget_exempt": true,
       "routed_to": "Code-Burler-Fix"
+    },
+    {
+      "producer": "Code-Burler-Fix",
+      "outcome": "stuck",
+      "output": "",
+      "at": "2026-12-07T16:43:26Z",
+      "started_at": "2026-12-07T16:17:44Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-07T16:21:03.595443955Z",
+          "end": "2026-12-07T16:21:03.639579616Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-07T16:33:35.500708933Z",
+          "end": "2026-12-07T16:33:35.589892417Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-07T16:21:03.794380069Z",
+          "end": "2026-12-07T16:29:24.964524562Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-07T16:29:26.254552773Z",
+          "end": "2026-12-07T16:33:34.504652313Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-07T16:33:35.854534509Z",
+          "end": "2026-12-07T16:43:23.926447047Z"
+        }
+      ],
+      "routed_to": "Code-Bouncer",
+      "stuck_cause": "gate-attempts"
     }
   ],
   "product": {
