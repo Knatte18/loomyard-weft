@@ -3,20 +3,18 @@ lens: fix-affected-set
 outcome: reported
 ```
 
-Task: fix-affected-set check, rerunning the set searches behind the findings and confirming every member is covered.
+Task: fix-affected-set check, confirming each set-shaped finding's fix covers every member.
 
-Unchecked findings: none with a set premise. F2 and F7 are single-site, and F4 is a `decision` left untouched.
+Unchecked findings: none. F5 was left to the parent and is not part of the change set.
 
-no findings
+No findings.
 
-- F1: `DeriveCards` now has a direct test. `DeriveDiff` is still undriven, as the `fix` key directed. The only production use of both is `scopekind.go:58`.
-- F3: both constructs that ran to the end of the source (template and block comment) are changed. Strings and regexes already stop at a newline, and the `lex` doc agrees.
-- F5: no other site in `internal` or `docs` matched the search for the C#-or-Python wording or none-kind seeding that is stale.
-- F6: `cardSeeds` has two callers, `importscope.go:31` and `scopekind.go:99`. That fits the new summary wording, taking `scopekind.go:99` to be the dotnet derivation, which I did not open.
-- F8: no other doc says a change that selects nothing stays empty.
+- F1: the token-kind consumers are covered. Only the `import(...)`/`require(...)` case should accept `tokenTemplate`, and the lexer comments, `doc.go` and the summary agree.
+- F2: closing tags, fragments included, take the `<` rule.
+- F3: `readChain` has one external caller and `configReader` one constructor, and both are updated.
+- F4: `paths` and `baseUrl` are the only path settings the reader reads. The whole-run reason lists in `doc.go` and the summary include the new reason, and `gatecli/doc.go` and `docs/` enumerate none.
 
 Tool calls (no throwaway repositories created):
-1. Grep for none-kind seeding text: my context held only `planparser/doc.go`'s span.
-2. Grep for empty-scope wording: other docs were not in context.
-3. Grep for `cardSeeds` callers and unterminated-literal text: `gatecli` sources were not in context.
-4. Grep for callers of the TypeScript derivations: the `gatecli` wiring was not in context.
+1. Grepped `internal/typescriptimpact` for token kinds, `readTemplate`, `readChain` and `configReader{`, because the context lacked an exhaustive site list after the edits.
+2. Grepped `docs` and `internal` for other descriptions of the specifier forms and whole-run reasons, because the context held only the package's own files and the summary.
+3. Read the typescript paragraph of `internal/gatecli/doc.go` and grepped `docs/languages.md` and `docs/overview.md`, because those texts were not in the context.

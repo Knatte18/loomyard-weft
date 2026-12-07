@@ -3,20 +3,15 @@ lens: fix-code-correctness
 outcome: reported
 ```
 
-Task: correctness check of the code the fix changed.
+Task: checked the correctness of the code changed for F1–F4 and F6 (fix-code-correctness).
 
-**MEDIUM** — `internal/typescriptimpact/derive_test.go`, row `TsconfigExtendingAMissingFile_Whole`: the expected `Fallback` pins Linux's OS error text and path form, so the row would likely fail on Windows.
+no findings
 
-- The row wants `cannot read web/missing.json: open {worktree}/web/missing.json: no such file or directory`, and `{worktree}` is replaced with `filepath.ToSlash(worktree)`.
-- On Windows, a `*PathError` for a missing file reads `The system cannot find the file specified.`, and the path it carries uses backslashes. Neither would match. This follows from Go's stdlib behaviour; I did not run it on Windows.
-- The repository does account for Windows test runs: `internal/dotnetimpact/derive_test.go` generates no subtest there for its lock rows, the rows whose expected text it borrowed this `{worktree}` pattern from.
-- The review's F2 asked only that `Fallback` open with `cannot read web/missing.json: `. A prefix check for this row would be portable.
+I traced these against the code in context:
+- **`readTemplate`:** both callers pass a kind. A trailing backslash and an unterminated template still rewind to the start.
+- **`tokenTemplate`:** `regexAllowed` treats it as a value, and only the `import(...)`/`require(...)` case accepts it.
+- **`readChain`:** a cycle still ends, and a shared base is re-read. The one constructor of `configReader` initialises `extending`.
+- **`spellsConfigDir`:** nil `paths` and nil `baseUrl` are handled.
+- **New tests:** each of them failed in the parent's red-check run with its covered code broken.
 
-I found nothing else:
-
-- **Unterminated template:** `readTemplate` resets to a position past the backtick or `}`, so lexing always advances. This also holds for a trailing `\` and for a template left open after a substitution.
-- **Unterminated block comment:** it emits `/`, then lexes `*` as punctuation, so it also advances.
-- **Spread guard:** `...obj.require('x')` still counts as a property access, and `[...require('./x')]` now yields `./x`.
-- **Red check:** the three new reader rows, the missing-tsconfig row and `TestDeriveCards/WorkspacesRoot_Whole` each failed with their code broken.
-
-No further tool calls, and no throwaway repositories created.
+Extra tool calls: none.
