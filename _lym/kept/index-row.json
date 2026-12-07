@@ -1,0 +1,16 @@
+{
+  "slug": "gate-wait-session-limit",
+  "handle": "T6",
+  "title": "loom: waiting on a long gate run counts against the seat's session time limit and halts the run",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "72bcc63a6a846cc6184f9ffce0d5607a82f81e01",
+  "landing_time": "2026-12-07T15:40:26Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
