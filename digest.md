@@ -1,7 +1,24 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T10:18:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T10:19:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-executors
+
+- 12-07 10:19 settle by arbiter: circling continue: Code-Bouncer round 1, because F7 is settled by the parent's recorded ruling parent-d9d2cd (accept the dropped bundled-fixes exception; the structured key is board note bundled-fixes-project-key), which leaves no fixer work. The judge's verdict is CONTINUE over open MEDIUM design findings F1-F5, round 1 is below the hard cap and no BLOCKING finding is open, so round 2 re-reviews the fixer's round-1 fixes.
+- 12-07 10:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 10:14 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 10:03 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 10:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 10:03 settle by ly:orch: goto Run-Shed
+- 12-07 10:02 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
+- 12-06 19:13 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-06 19:13 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-06 18:58 run-start by ly:DOBBY: started the run's first pass
+- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: record_body_sha256; replaced the decision record of T5 autonomy-executors
+- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: depends_on
+- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: body
+- 12-06 15:35 board-write by ly:orch: changed T5 autonomy-executors: released, status draft → none
 
 ## T13 bundled-fixes-project-key
 
@@ -25,22 +42,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: handle E1 → T7, kind note → task, status none → draft
 - 12-07 09:39 board-write by ly:orch: changed E1 loomcli-tier1-sp-followup-4f9a06: body, title
 - 12-07 08:44 board-write by operator: created E1 loomcli-tier1-sp-followup-4f9a06 (note)
-
-## autonomy-executors
-
-- 12-07 10:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-07 10:14 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 10:03 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 10:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-07 10:03 settle by ly:orch: goto Run-Shed
-- 12-07 10:02 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
-- 12-06 19:13 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-06 19:13 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-06 18:58 run-start by ly:DOBBY: started the run's first pass
-- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: record_body_sha256; replaced the decision record of T5 autonomy-executors
-- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: depends_on
-- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: body
-- 12-06 15:35 board-write by ly:orch: changed T5 autonomy-executors: released, status draft → none
 
 ## farm-dotnet-clr-crash
 
