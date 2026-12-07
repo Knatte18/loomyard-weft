@@ -568,6 +568,26 @@
       "released": "2026-12-07T16:10:07Z",
       "profile": "light",
       "project": "autonomy"
+    },
+    {
+      "id": 2519,
+      "handle": "E1",
+      "slug": "quiet-notice-before-nudge",
+      "title": "The quiet run notice still starts a piecer before the dobby nudge",
+      "kind": "note",
+      "labels": [
+        "enhancement"
+      ],
+      "issues": [],
+      "depends_on": [
+        "nudge-reply-read-by-lym"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## What was seen (2026-12-07)\n\nnudge-reply-read-by-lym has the dobby nudge the agent of an idle or row-overrun stall and read the reply in Go before a piecer takes the chase. At full, the quiet run notice of the same idle episode opens before the idle stall and is still offered to a piecer, which may nudge the agent and read the creel journal as before.\n\n## Idea\n\nLeave the quiet run notice of a run whose idle stall the dobby nudge will take to that nudge, so an idle episode spends no piecer until the nudge has gone unheeded.",
+      "created": "2026-12-07T16:14:48Z",
+      "revised": "2026-12-07T16:14:48Z",
+      "project": "autonomy"
     }
   ],
   "prime_owner": "neve",

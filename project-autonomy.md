@@ -23,3 +23,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T13 | **The autonomy module stops mailing the orch stale draft offers and a waiting agent's turn ends** | [`autonomy-mail-noise`](design-autonomy-mail-noise.md) | darn · light | T7 |  |  | 4m<br>4m | dobby |
+
+## Enhancements (1)
+
+| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| E1 |  | **The quiet run notice still starts a piecer before the dobby nudge** | [`quiet-notice-before-nudge`](design-quiet-notice-before-nudge.md) | T7 |  | 0m<br>0m |  |
