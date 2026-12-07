@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T18:42:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T18:47:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-uv-go-tiers
+
+- 12-07 18:47 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 18:39 run-start by ly:DOBBY: started the run's first pass
+- 12-07 18:37 board-write by ly:orch: changed T4 farm-uv-go-tiers: body
+- 12-07 18:27 board-write by ly:orch: changed T4 farm-uv-go-tiers: body, issues, title; merged B3 farm-gate-capability-skips into farm-uv-go-tiers, because Full autonomy: issue #420 is the same farm-skip handling in placeRun as T4, which has not started
+- 12-07 17:31 board-write by ly:orch: changed T4 farm-uv-go-tiers: released, status draft → none, because Full autonomy release: it keeps Neve overloaded; no operator hold
+- 12-07 17:31 board-write by ly:orch: created T4 farm-uv-go-tiers (task), because Full autonomy: gate bug doubling every tier1/tier2 run onto Neve
 
 ## farm-pair-venv-warning
 
@@ -13,14 +22,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: profile none → light
 - 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: handle E4 → T12, kind note → task, status none → draft
 - 12-07 15:55 board-write by ly:orch: created E4 farm-pair-venv-warning (note)
-
-## farm-uv-go-tiers
-
-- 12-07 18:39 run-start by ly:DOBBY: started the run's first pass
-- 12-07 18:37 board-write by ly:orch: changed T4 farm-uv-go-tiers: body
-- 12-07 18:27 board-write by ly:orch: changed T4 farm-uv-go-tiers: body, issues, title; merged B3 farm-gate-capability-skips into farm-uv-go-tiers, because Full autonomy: issue #420 is the same farm-skip handling in placeRun as T4, which has not started
-- 12-07 17:31 board-write by ly:orch: changed T4 farm-uv-go-tiers: released, status draft → none, because Full autonomy release: it keeps Neve overloaded; no operator hold
-- 12-07 17:31 board-write by ly:orch: created T4 farm-uv-go-tiers (task), because Full autonomy: gate bug doubling every tier1/tier2 run onto Neve
 
 ## R3 reed-bar-load-after
 
@@ -739,8 +740,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 19:18 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-06 19:03 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6366 to ly:ts-gatecli-nonfarm:darn, because the orch answered the forward of the question
 - 12-06 19:02 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-06 18:45 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6358 to ly:ts-gatecli-nonfarm:darn, because the orch answered the forward of the question
-- 12-06 18:44 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 
 ## area-claude-first-boot
 
@@ -836,5 +835,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 19:04 settle by ly:AUTONOMY: dropped ly:ts-gatecli-nonfarm:darn's reply #6371, because its forward has no entry in the relay record
 - 12-06 19:03 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-06 18:59 board-write by operator: changed T5 autonomy-executors: depends_on; removed T1 arbiter-rulings-off-board
-- 12-06 18:46 settle by ly:AUTONOMY: dropped ly:ts-gatecli-nonfarm:darn's reply #6362, because its forward has no entry in the relay record
 
