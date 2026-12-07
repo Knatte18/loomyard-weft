@@ -1,6 +1,6 @@
 # Shells killed in runs leave core dumps the desktop crash handler processes
 
-`test-dash-core-dumps` · Task · bug, enhancement, gate · running · Code-Bouncer
+`test-dash-core-dumps` · Task · bug, enhancement, gate · running · Describe
 
 Two gate fixes bundled by triage.
 
