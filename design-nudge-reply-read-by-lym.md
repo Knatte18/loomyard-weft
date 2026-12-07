@@ -1,6 +1,6 @@
 # lym reads a nudge reply itself instead of a piecer reading the creel journal
 
-`nudge-reply-read-by-lym` · Task · enhancement, dobby, creel · running · Describe
+`nudge-reply-read-by-lym` · Task · enhancement, dobby, creel · landing · Finalize
 
 ## What was seen (2026-12-07)
 
