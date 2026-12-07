@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T19:23:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T19:25:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-uv-go-tiers
@@ -775,6 +775,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-07 19:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-07 19:23 board-write by operator: changed T1 test-dash-core-dumps: depends_on; changed T2 gate-budget-host-load: depends_on; removed T4 farm-uv-go-tiers
 - 12-07 19:18 board-write by operator: changed R3 reed-bar-load-after: depends_on; removed T5 reed-status-bar-cost
 - 12-07 19:04 board-write by operator: changed T16 typescript-red-first-docs: depends_on; changed T17 quarry-typescript-alphabet: depends_on; changed T1 test-dash-core-dumps: depends_on; changed T2 gate-budget-host-load: depends_on; removed T15 npm-lock-dependency-kind
