@@ -520,6 +520,24 @@
       "released": "2026-12-07T16:10:07Z",
       "profile": "light",
       "project": "autonomy"
+    },
+    {
+      "id": 2519,
+      "handle": "B1",
+      "slug": "test-dash-core-dumps",
+      "title": "Shells killed in runs leave core dumps the desktop crash handler processes",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## What was seen (2026-12-07)\n\nOn Neve, `coredumpctl list --since -3h` held 65 core dumps of `/usr/bin/dash`, SIGSEGV and SIGABRT in pairs,\nwhile lym runs and their gate calls ran; KDE's crash handler (`drkonqi-coredump-launcher`, 16 processes at once)\nand systemd-coredump processed each one, at a load average of 55 on 12 cores.\n\n## Idea\n\nFind which test or lym path kills a shell with SIGSEGV or SIGABRT, and run test children with core dumps off\n(`RLIMIT_CORE` 0), so a deliberate kill leaves no core for the desktop's crash handler to process.\n",
+      "created": "2026-12-07T16:39:43Z",
+      "revised": "2026-12-07T16:39:43Z"
     }
   ],
   "prime_owner": "neve",
