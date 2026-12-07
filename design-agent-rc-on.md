@@ -1,6 +1,6 @@
 # An agent cannot turn on Remote Control without a click at the machine
 
-`agent-rc-on` · Task · bug, orch, creel, reed · landing · Finalize
+`agent-rc-on` · Task · bug, orch, creel, reed · running · Friction-Reflect
 
 ## What was seen (2026-12-07)
 
