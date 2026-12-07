@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T17:04:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T17:04:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## proc-cgroup-reads
 
+- 12-07 17:04 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-07 17:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-07 17:04 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F5 (decision, MEDIUM): the claim of fewer reads stands as structural; the change description already says no before/after counts were taken and that N scans per pass become at most one, and the survey's outcome lines state what the code does without a measured figure, so no fixer work is left. F1, the round's only BLOCKING finding, was confirmed fixed by the verifier; the live gate is green.
 - 12-07 16:23 run-start by ly:DOBBY: started the run's first pass
