@@ -70,6 +70,12 @@ Decision: The relay gets HTTPS_PROXY pointing at a local CONNECT proxy the test 
 
 Rationale: The Slack base URL is fixed and the entry allows no production change
 
+### Added after Discussion (parent, 2026-12-07): No further walk call
+
+Decision: Write the report from walks 1 and 2 now. Name as not observed: the darn run, its landing and push inside the area, and the writer's verbs in a narrowed session, with the cause (fresh rig user: machine.lock denial, no machine id, prime not claimed). Propose the prior host-side lym beam start and stop as the setup for a later driver-profile trial.
+
+Rationale: The run has already run long; full autonomy takes the narrower reading; a further walk is new trial work for the driver profile, not this research run.
+
 ## Constraints
 
 ## Auto-mode assumptions
