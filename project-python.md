@@ -1,6 +1,6 @@
 # P1 Python support in lym, with a Python glyph alphabet from quarry
 
-Rendered 2026-12-07 08:38 UTC; every age below is as of then.
+Rendered 2026-12-07 08:39 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`python`](design-python.md) · Age 1d · Owner `neve`
@@ -35,10 +35,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **RefScope reads a dotted Python module self glyph as a path**<br>• shapes.circle# scopes a file named shapes.circle, and a one-segment module scopes a directory | [`py-module-scope-as-path`](design-py-module-scope-as-path.md) | darn · light | Code-Bouncer | neve | `B [2]` | 50m<br>43m | parsers |
+| T4 | **RefScope reads a dotted Python module self glyph as a path**<br>• shapes.circle# scopes a file named shapes.circle, and a one-segment module scopes a directory | [`py-module-scope-as-path`](design-py-module-scope-as-path.md) | darn · light | Describe | neve | `B [2]` | 50m<br>43m | parsers |
 
 ## Research (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R4 |  | **Tapestry trial on pyt to run the Python glyph chain on real code**<br>• One tapestry task on pyt that creates, re-signs and renames Python methods | [`pyt-tapestry-trial`](design-pyt-tapestry-trial.md) | T4 |  | 41m<br>40m | parsers, quarry |
+| R4 |  | **Tapestry trial on pyt to run the Python glyph chain on real code**<br>• One tapestry task on pyt that creates, re-signs and renames Python methods | [`pyt-tapestry-trial`](design-pyt-tapestry-trial.md) | T4 |  | 41m<br>41m | parsers, quarry |
