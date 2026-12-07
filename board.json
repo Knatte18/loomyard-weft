@@ -382,6 +382,28 @@
       "released": "2026-12-07T07:55:28Z",
       "profile": "solid",
       "project": "python"
+    },
+    {
+      "id": 2477,
+      "handle": "R4",
+      "slug": "pyt-tapestry-trial",
+      "title": "Tapestry trial on pyt to run the Python glyph chain on real code",
+      "kind": "note",
+      "labels": [
+        "research",
+        "parsers",
+        "quarry"
+      ],
+      "issues": [],
+      "depends_on": [
+        "py-module-scope-as-path"
+      ],
+      "isolated": false,
+      "brief": "One tapestry task on pyt that creates, re-signs and renames Python methods",
+      "body": "## What was seen\n\nThe first Python trial on the `pyt` hub (`/home/knatte/Code/lym-python-LYMHUB/lym-python`) ran three darn tasks and met no lym fault,\nbut darn has no Plan rows, so quarry resolve, the plan gate and the done check never ran on real Python code.\n`TestGlyphChain_Python` covers the chain on test data only.\n\n## Work\n\nOnce the Python glyph fixes have landed and pyt runs a lym that holds them,\nthe ly orch briefs pyt:orch over creel to file and release one tapestry task on pyt's `tally` package.\nIts plan must create a method on a class, re-sign an existing method, and rename a method,\nso the plan gate, quarry resolve and the done check each see Python method glyphs and a module self glyph.\nOne task, one run; pyt:orch posts every lym fault it meets and a final report.\nThe ly orch files each fault as a task in the `python` project.\n",
+      "created": "2026-12-07T07:57:50Z",
+      "revised": "2026-12-07T07:57:52Z",
+      "project": "python"
     }
   ],
   "prime_owner": "neve",
