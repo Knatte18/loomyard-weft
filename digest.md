@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:46:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:46:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-shell-bashrc
+
+- 12-07 15:46 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:46 board-write by ly:orch: changed T2 area-shell-bashrc: body, parked, profile light → solid, title
+- 12-07 11:23 board-write by ly:orch: changed T2 area-shell-bashrc: parked
+- 12-07 10:32 board-write by ly:orch: changed T2 area-shell-bashrc: status none → draft
+- 12-07 09:00 board-write by ly:orch: changed T2 area-shell-bashrc: body
+- 12-07 08:44 board-write by ly:orch: changed T2 area-shell-bashrc: depends_on
+- 12-07 08:43 board-write by ly:orch: changed T2 area-shell-bashrc: status none → draft
+- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: released, status draft → none
+- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: profile none → light
+- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: handle B1 → T2, kind note → task, status none → draft
+- 12-07 08:31 board-write by ly:orch: created B1 area-shell-bashrc (note)
 
 ## T9 area-claude-login-print
 
@@ -13,19 +27,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:32 board-write by ly:orch: changed T9 area-claude-login-print: depends_on
 - 12-07 08:32 board-write by ly:orch: changed T9 area-claude-login-print: released, status draft → none
 - 12-07 08:32 board-write by ly:orch: created T9 area-claude-login-print (task)
-
-## T2 area-shell-bashrc
-
-- 12-07 15:46 board-write by ly:orch: changed T2 area-shell-bashrc: body, parked, profile light → solid, title
-- 12-07 11:23 board-write by ly:orch: changed T2 area-shell-bashrc: parked
-- 12-07 10:32 board-write by ly:orch: changed T2 area-shell-bashrc: status none → draft
-- 12-07 09:00 board-write by ly:orch: changed T2 area-shell-bashrc: body
-- 12-07 08:44 board-write by ly:orch: changed T2 area-shell-bashrc: depends_on
-- 12-07 08:43 board-write by ly:orch: changed T2 area-shell-bashrc: status none → draft
-- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: released, status draft → none
-- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: profile none → light
-- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: handle B1 → T2, kind note → task, status none → draft
-- 12-07 08:31 board-write by ly:orch: created B1 area-shell-bashrc (note)
 
 ## typescript-scope-row
 
