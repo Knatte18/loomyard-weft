@@ -1,6 +1,6 @@
 # Shell guard lets a Python heredoc script edit source files
 
-`shellguard-interpreter-edit` · Task · bug, process, shuttle · starting · Seed-Child
+`shellguard-interpreter-edit` · Task · bug, process, shuttle · starting · Open-Window
 
 Imported from [issue #424](https://github.com/Knatte18/loomyard/issues/424).
 
