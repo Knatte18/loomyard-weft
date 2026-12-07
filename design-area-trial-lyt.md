@@ -16,10 +16,14 @@
   The closed area was not its cause.
 - The survey `area-outside-needs-survey` landed in cf2d150fd.
   Its report, `docs/research/area-outside-needs-survey.md`, lists every denial and outside need of a hub's life in the area.
-  Its design questions wait in the parked note `area-design-round`, and the trial resumes once their fixes land.
-- The report names a blocker the plan below does not:
-  on a machine with no machine id, lym inside the area cannot write `~/.config/lym/machine.lock`, so no run starts.
-  It also proposes reaching the darn run of step 3 with one `lym beam start` and stop from a host shell before the area is turned on.
+- 9a1d2a46c (`area-shell-bashrc`) fixed the denials the survey found:
+  the area's outside access is now the grant list `area.grants` in `area.yaml`, described in `docs/area-contract.md`.
+  bash panes start from an rc file the area owns, so the denied `~/.bashrc` is gone;
+  `/dev/tty`, `~/.ssh/config` and `~/.ssh/*.pub` are granted;
+  and `lym area start` writes the machine id on the host before the area starts,
+  which removes the blocker where no run could start on a machine with no machine id.
+- Claude Code still has no state home of its own inside the area (left out of 9a1d2a46c).
+- The survey also proposes reaching the darn run of step 3 with one `lym beam start` and stop from a host shell before the area is turned on.
 
 ## Plan
 
