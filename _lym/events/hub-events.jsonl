@@ -3024,3 +3024,4 @@
 {"time":"2026-12-07T16:39:43.325403976Z","id":"0e5ba9a05d190e69","machine":"neve","actor":"ly:orch","handle":"B1","slug":"test-dash-core-dumps","kind":"board-write","what":"created B1 test-dash-core-dumps (note)","why":""}
 {"time":"2026-12-07T16:40:34.8681525Z","id":"0299d352a7d0f3c8","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.max_runs changed in the local layer; its value is not recorded","why":""}
 {"time":"2026-12-07T16:40:38.551724509Z","id":"2a6a3904bbf6996e","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.hub_max_runs changed in the machine layer; its value is not recorded","why":""}
+{"time":"2026-12-07T16:41:37.798370352Z","id":"f7f2bf88f85f9763","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.gate_host auto → farm in the worktree layer","why":""}
