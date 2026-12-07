@@ -1,0 +1,16 @@
+{
+  "slug": "nudge-reply-read-followup-5daf36",
+  "handle": "T4",
+  "title": "Lym-side nudge-and-await for the stops the dobby does not nudge first",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "6154d214e0d229f47f662f8b4542f96796e03bd9",
+  "landing_time": "2026-12-07T20:00:29Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
