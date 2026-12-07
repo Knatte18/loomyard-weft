@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T08:27:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T08:30:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## loomcli-tier1-speed
 
+- 12-07 08:30 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 08:27 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6445 to ly:loomcli-tier1-speed:darn, because the orch answered the forward of the question
 - 12-07 08:26 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-07 08:17 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
