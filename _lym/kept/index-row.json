@@ -1,0 +1,17 @@
+{
+  "slug": "weft-anchor-verb-dirs",
+  "handle": "T1",
+  "title": "Weft-anchored session: lym verbs want different directories and the prompt does not say which",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0fe00c12ccfc86e44fd9341ac29dfd9765110f2d",
+  "landing_time": "2026-12-07T09:46:42Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
