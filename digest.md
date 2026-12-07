@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T09:33:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T09:38:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 pyt-septim-farm-trial
+
+- 12-07 09:38 board-write by ly:orch: created T3 pyt-septim-farm-trial (task)
 
 ## farm-dotnet-clr-crash
 
@@ -858,10 +862,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## heddle-shipped-tighten
 
 - 12-06 10:08 landing by ly:DOBBY: heddle-shipped-tighten: landed as 097c6409c9e3
-- 12-06 09:38 board-write by ly:orch: changed T7 heddle-shipped-tighten: run_settings
-- 12-06 09:37 run-start by ly:DOBBY: started the run's first pass
-- 12-06 09:37 board-write by ly:orch: changed T7 heddle-shipped-tighten: released, status draft → none
-- 12-06 09:37 board-write by ly:orch: created T7 heddle-shipped-tighten (task)
 
 ## cancelled-pair-holds-run-place
 
