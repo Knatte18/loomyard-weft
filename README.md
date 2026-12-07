@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-07 18:56 UTC; every age below is as of then.
+Rendered 2026-12-07 18:57 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -34,7 +34,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **The autonomy module and the dobby stop spending the orch and piecers on stops with nothing to settle** | [`autonomy-mail-noise`](design-autonomy-mail-noise.md) | darn · light | landing · Finalize | neve | `B [2]` | 2h<br>2h | dobby |
+| T13 | **The autonomy module and the dobby stop spending the orch and piecers on stops with nothing to settle** | [`autonomy-mail-noise`](design-autonomy-mail-noise.md) | darn · light | Friction-Reflect | neve | `B [2]` | 2h<br>2h | dobby |
 
 ### Enhancements (1)
 
@@ -50,7 +50,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | **The npm-lock dependency kind, hub and farm side, with the run-preparation seam** | [`npm-lock-dependency-kind`](design-npm-lock-dependency-kind.md)<br>[Sketch](decision-npm-lock-dependency-kind.md) | darn · light | Describe | neve | `B [2]` | 6h<br>2h | farm, gate, pattern |
+| T15 | **The npm-lock dependency kind, hub and farm side, with the run-preparation seam** | [`npm-lock-dependency-kind`](design-npm-lock-dependency-kind.md)<br>[Sketch](decision-npm-lock-dependency-kind.md) | darn · light | Describe | neve | `B [2]` | 6h<br>3h | farm, gate, pattern |
 
 ### Layer A (1)
 
@@ -82,7 +82,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Stop farm tiers rerunning in full locally when a test is skipped for a missing tool or capability** | [`farm-uv-go-tiers`](design-farm-uv-go-tiers.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 1h<br>19m | gate |
+| T4 | **Stop farm tiers rerunning in full locally when a test is skipped for a missing tool or capability** | [`farm-uv-go-tiers`](design-farm-uv-go-tiers.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 1h<br>20m | gate |
 | T5 | **Stop reed status bars starting a lym process on every refresh** | [`reed-status-bar-cost`](design-reed-status-bar-cost.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 1h<br>1h | reed |
 
 ### Layer C (1)
@@ -95,24 +95,24 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Gate package time budget fails under host load with every test passing** | [`gate-budget-host-load`](design-gate-budget-host-load.md) | darn · solid | T15<br>T16<br>T17<br>T1<br>T4 |  |  | 1h<br>28m | gate, farm |
+| T2 | **Gate package time budget fails under host load with every test passing** | [`gate-budget-host-load`](design-gate-budget-host-load.md) | darn · solid | T15<br>T16<br>T17<br>T1<br>T4 |  |  | 1h<br>29m | gate, farm |
 
 ### Research (2)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | R1 | L | `parked` **Probe a Codex session web call before a Codex web hook**<br>• **Parked**: Operator hold (2026-12-07): waits until Claude account A2 has run out; Codex is to be looked at then | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  |  | 1d<br>3h | codex, claude |
-| R3 |  | **Measure the lym process load once reed status bars are pushed** | [`reed-bar-load-after`](design-reed-bar-load-after.md) | T5 |  | 19m<br>19m |  |
+| R3 |  | **Measure the lym process load once reed status bars are pushed** | [`reed-bar-load-after`](design-reed-bar-load-after.md) | T5 |  | 21m<br>21m |  |
 
 ### Bugs (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B2 |  | **Bounce-budget halt hides the failed Code-Burler-Fix gate behind it** | [`burler-fix-gate-halt-reason`](design-burler-fix-gate-halt-reason.md) |  | 30m<br>30m | shed, burler |
+| B2 |  | **Bounce-budget halt hides the failed Code-Burler-Fix gate behind it** | [`burler-fix-gate-halt-reason`](design-burler-fix-gate-halt-reason.md) |  | 31m<br>31m | shed, burler |
 
 ### Enhancements (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Claude Code's status line starts a lym process on every refresh** | [`claude-statusline-cost`](design-claude-statusline-cost.md) |  | 19m<br>19m |  |
+| E2 |  | **Claude Code's status line starts a lym process on every refresh** | [`claude-statusline-cost`](design-claude-statusline-cost.md) |  | 21m<br>21m |  |
 | E3 |  | **Take the area kernel out of lym and call tenter** | [`area-to-tenter`](design-area-to-tenter.md) |  | 1h<br>1h | reed |
