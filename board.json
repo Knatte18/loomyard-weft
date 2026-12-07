@@ -244,27 +244,6 @@
       "parked": "Operator hold (2026-12-07): waits until the septim farm is on"
     },
     {
-      "id": 2492,
-      "handle": "E1",
-      "slug": "python-rename-to-followup-f1b2d0",
-      "title": "Set the Python hub's rename tool rule and rename check",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "config",
-        "profiles"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The F3 ruling of run python-rename-tool-runnable has lym warn when a hub lists a rename rule but no rename check. The Python hub still holds its old rope rule and no check, and a task session cannot write hub-wide config. From the prime, set language.rename_tools to the rule docs/python-hub.md shows (rope through `uv run --no-project --with rope python \u003cscript\u003e` from the worktree root) and language.rename_checks to `uv run --no-project --with rope python -c \"import rope\"`.\n\nThe arbiter of run python-rename-tool-runnable left this work outside the run when it ruled finding F3 of round 1 at Code-Bouncer: In scope, option (b) as a notice: when language.rename_tools lists a rule, language.rename_checks is empty and a card holds a symbol Rename pair, the batch goes ahead but begin-batch, recover-batch and Weaver (before its first strand) report a warning that the rename tool was not checked, naming language.rename_checks (rendered through languageconfig.RenameChecksKeyName) and the way to set it with \"lym config language\" from the prime. This warning does not refuse the batch.\n",
-      "created": "2026-12-07T11:10:31Z",
-      "revised": "2026-12-07T11:10:31Z",
-      "project": "python",
-      "triage_skip": "triage agent 2026-12-07: the work is a hub-wide config write from the prime (language.rename_tools and language.rename_checks), which a task session cannot make; the operator or orch sets it with lym config language."
-    },
-    {
       "id": 2494,
       "handle": "E3",
       "slug": "nudge-reply-read-by-lym",
