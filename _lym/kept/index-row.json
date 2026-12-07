@@ -1,0 +1,17 @@
+{
+  "slug": "autonomy-executors",
+  "handle": "T5",
+  "title": "Autonomy module executors: ruling-note prune, tidy removals, note bundling and release, held rounds",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ceefcc4c0279ed2458ae7ec94452fbae8bfa2f47",
+  "landing_time": "2026-12-07T10:31:31Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
