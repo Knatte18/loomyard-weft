@@ -1,6 +1,6 @@
 # P4 TypeScript support in lym through the language table
 
-Rendered 2026-12-07 16:43 UTC; every age below is as of then.
+Rendered 2026-12-07 16:45 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`typescript`](design-typescript.md) · Age 4h · Owner `neve`
@@ -20,7 +20,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | **The npm-lock dependency kind, hub and farm side, with the run-preparation seam** | [`npm-lock-dependency-kind`](design-npm-lock-dependency-kind.md)<br>[Sketch](decision-npm-lock-dependency-kind.md) | darn · light | T14 |  |  | 4h<br>46m | farm, gate, pattern |
+| T15 | **The npm-lock dependency kind, hub and farm side, with the run-preparation seam** | [`npm-lock-dependency-kind`](design-npm-lock-dependency-kind.md)<br>[Sketch](decision-npm-lock-dependency-kind.md) | darn · light | T14 |  |  | 4h<br>47m | farm, gate, pattern |
 
 ## Layer B (1)
 
