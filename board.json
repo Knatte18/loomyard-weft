@@ -618,7 +618,7 @@
       "isolated": false,
       "brief": "Show parked as a code span before the title, as draft is shown",
       "body": "## What was seen (2026-12-07)\n\nThe board README shows a park as a `• **Parked**: \u003creason\u003e` line under the task's bold title.\nIt is easy to miss: a draft task is far easier to spot, since its title cell opens with a `draft` code span.\n\n## Operator decision (2026-12-07)\n\nA parked entry shows `parked` the way a draft shows `draft`: as a code span before the title, in the README's entry cell.\n\n## Work\n\n- In the README render (`entryCell` in `internal/boardengine/render.go`), lead the title of an entry that stands under a park,\n  its own or its project's, with a `parked` code span, as a draft is led with `draft`.\n  A parked draft shows both.\n- Keep the reason line under the title as it is.\n- Update the render tests that pin the entry cell.\n",
-      "status": "running · Drift-Verify",
+      "status": "running · PR-Review",
       "created": "2026-12-07T12:09:42Z",
       "revised": "2026-12-07T12:09:42Z",
       "released": "2026-12-07T12:09:44Z",
