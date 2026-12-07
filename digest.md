@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## gatecli-speed-rest
 
+- 12-07 08:18 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 08:18 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6432 to ly:gatecli-speed-rest:darn, because the orch answered the forward of the question
 - 12-07 08:17 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-07 08:15 run-start by ly:DOBBY: started the run's first pass
