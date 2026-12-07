@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T10:11:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T10:13:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## loomcli-tier1-sp-followup-4f9a06
+
+- 12-07 10:13 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 10:11 run-start by ly:DOBBY: started the run's first pass
+- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: released, status draft → none
+- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: profile none → research
+- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: handle E1 → T7, kind note → task, status none → draft
+- 12-07 09:39 board-write by ly:orch: changed E1 loomcli-tier1-sp-followup-4f9a06: body, title
+- 12-07 08:44 board-write by operator: created E1 loomcli-tier1-sp-followup-4f9a06 (note)
 
 ## farm-dotnet-clr-crash
 
@@ -21,15 +31,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 10:11 board-write by ly:orch: changed T8 overrun-chase-live-gate: profile none → light
 - 12-07 10:11 board-write by ly:orch: changed T8 overrun-chase-live-gate: handle B1 → T8, kind note → task, status none → draft
 - 12-07 10:11 board-write by ly:orch: created B1 overrun-chase-live-gate (note)
-
-## loomcli-tier1-sp-followup-4f9a06
-
-- 12-07 10:11 run-start by ly:DOBBY: started the run's first pass
-- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: released, status draft → none
-- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: profile none → research
-- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: handle E1 → T7, kind note → task, status none → draft
-- 12-07 09:39 board-write by ly:orch: changed E1 loomcli-tier1-sp-followup-4f9a06: body, title
-- 12-07 08:44 board-write by operator: created E1 loomcli-tier1-sp-followup-4f9a06 (note)
 
 ## area-outside-needs-survey
 
@@ -887,10 +888,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## area-session-folders
 
 - 12-06 10:26 landing by ly:DOBBY: area-session-folders: landed as 6ac7bdcb87d8
-
-## E3 stale-5h-reading-ruling-8d2b15
-
-- 12-06 10:12 board-write by ly:orch: removed E3 stale-5h-reading-ruling-8d2b15
 
 ## Events with no entry
 
