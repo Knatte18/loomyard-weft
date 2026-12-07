@@ -42,4 +42,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | `draft` **Fix Python method and handle naming in planglyph**<br>• Method owners, interface-method reading and rejected-handle wording for Python plans | [`py-planglyph-methods`](design-py-planglyph-methods.md) | darn · solid | T1 |  |  | 6m<br>0m | parsers, quarry |
-| T4 | `draft` **RefScope reads a dotted Python module self glyph as a path**<br>• shapes.circle# scopes a file named shapes.circle, and a one-segment module scopes a directory | [`py-module-scope-as-path`](design-py-module-scope-as-path.md) | darn | T1<br>T2 |  |  | 6m<br>0m |  |
+| T4 | `draft` **RefScope reads a dotted Python module self glyph as a path**<br>• shapes.circle# scopes a file named shapes.circle, and a one-segment module scopes a directory | [`py-module-scope-as-path`](design-py-module-scope-as-path.md) | darn · light | T1<br>T2 |  |  | 6m<br>0m |  |
