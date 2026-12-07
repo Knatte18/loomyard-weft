@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T12:34:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T12:34:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## readme-parked-tag
+
+- 12-07 12:34 run-start by ly:DOBBY: started the run's first pass
+- 12-07 12:09 board-write by ly:orch: changed T18 readme-parked-tag: released, status draft → none
+- 12-07 12:09 board-write by ly:orch: created T18 readme-parked-tag (task)
 
 ## sync-never-stops
 
@@ -91,11 +97,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 12:09 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 12:09 settle by ly:AUTONOMY: released typescript: the project with its draft member tasks counter-kind-registry, glyph-alphabet-neutral, import-closure-node-dist, typescript-scope-row, npm-lock-dependency-kind, typescript-red-first-docs, quarry-typescript-alphabet; typescript-scope-row waits on counter-kind-registry, glyph-alphabet-neutral; npm-lock-dependency-kind waits on counter-kind-registry, glyph-alphabet-neutral, import-closure-node-dist; typescript-red-first-docs waits on autonomy-draft-release-orch, trial-profile-sonnet-driver, counter-kind-registry, import-closure-node-dist, typescript-scope-row; quarry-typescript-alphabet waits on counter-kind-registry, glyph-alphabet-neutral, import-closure-node-dist, typescript-scope-row, npm-lock-dependency-kind, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
-
-## T18 readme-parked-tag
-
-- 12-07 12:09 board-write by ly:orch: changed T18 readme-parked-tag: released, status draft → none
-- 12-07 12:09 board-write by ly:orch: created T18 readme-parked-tag (task)
 
 ## E1 python-rename-to-followup-f1b2d0
 
