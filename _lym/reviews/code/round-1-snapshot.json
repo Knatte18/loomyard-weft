@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "8330b8ea98d90a5ce3df78c2e2d3b37d301c9698",
+  "added_decisions": [
+    {
+      "title": "Report only, no bug fixed",
+      "digest": "186847d001d893401ffec7ed3950eea8c48a83c18d574874ff3ecbb61abb47dc"
+    },
+    {
+      "title": "No bug fixed: this run reports the typing lag and fixes nothing",
+      "digest": "e389217353b0ed66626e78b48fb6935e53baa668ff80da643ef3d4885948625f"
+    }
+  ]
+}
