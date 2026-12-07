@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T16:44:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T16:51:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## typescript-scope-row
@@ -414,8 +414,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 11:43 landing by ly:DOBBY: autonomy-answerer: landed as 3822522595f7
 - 12-07 10:31 run-start by ly:DOBBY: started the run's first pass
-- 12-06 16:49 board-write by ly:orch: merged E2 autonomy-orch-prompt into autonomy-answerer
-- 12-06 16:49 board-write by ly:orch: changed T6 autonomy-answerer: body, labels, profile light → solid, record_body_sha256, title; replaced the decision record of T6 autonomy-answerer
 
 ## python-rename-tool-runnable
 
@@ -755,24 +753,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E1 area-boot-on-lyt-ruling-d6c452
 
 - 12-06 17:03 board-write by ly:orch: removed E1 area-boot-on-lyt-ruling-d6c452
-- 12-06 16:45 board-write by operator: created E1 area-boot-on-lyt-ruling-d6c452 (note)
 
 ## tackler-strand-ends
 
 - 12-06 16:53 landing by ly:DOBBY: tackler-strand-ends: landed as 1c79bd680810
 - 12-06 16:53 board-write by operator: removed T8 tackler-strand-ends
-
-## area-boot-on-lyt
-
-- 12-06 16:49 landing by ly:DOBBY: area-boot-on-lyt: landed as b3486264d280
-- 12-06 16:49 board-write by operator: removed T11 area-boot-on-lyt
-- 12-06 16:45 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 16:45 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 16:45 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the narrowing that grants no host Claude config directory. Inside a closed area claudeengine.accountLaunch exports every account's config directory under the hub, and docs/area-contract.md refuses a write grant on a file outside the hub that host programs read or run. The round has no open BLOCKING finding and no red live gate. Its fixer already committed F3 to F6, and F2 used the fallback its own fix allowed.
-
-## E2 autonomy-orch-prompt
-
-- 12-06 16:49 board-write by ly:orch: changed E2 autonomy-orch-prompt: handle T9 → E2, kind task → note
 
 ## Events with no entry
 
