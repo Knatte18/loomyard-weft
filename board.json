@@ -332,60 +332,6 @@
       "revised": "2026-12-07T07:41:45Z"
     },
     {
-      "id": 2472,
-      "handle": "B2",
-      "slug": "py-glyph-method-owner",
-      "title": "Python method Create and re-sign heads lose their class",
-      "kind": "note",
-      "labels": [
-        "bug"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "A Python Create or re-sign head reaches quarry.Name with no Owner, so a method names as a module function",
-      "body": "## What was seen\n\nA python plan whose Create handle names a method, such as `plan:shapes.circle#Circle.draft` -\u003e `def perimeter(self):`, canonicalizes to `plan:shapes.circle#perimeter`: the class is dropped, and the done-check fails once the method is built.\nAn Edit re-sign arrow on a method, `shapes.circle#Circle.scale` -\u003e `def scale(self, by, about):`, is resign-head-mismatch for the same reason.\n\n## Cause\n\n`CanonicalizeHandles` and the re-sign naming build a `quarry.Declaration` with an Owner only for C#; a Python head carries no owner of its own, so quarry names it at module level.\n\n## Work\n\n- Pass the handle or glyph owner chain as the Declaration Owner for Python.\n- Turn the two known-gap rows of `TestGlyphChain_Python` into clean rows.",
-      "created": "2026-12-07T07:48:26Z",
-      "revised": "2026-12-07T07:48:26Z",
-      "project": "python"
-    },
-    {
-      "id": 2473,
-      "handle": "B3",
-      "slug": "py-glyph-interface-method",
-      "title": "isInterfaceMethod reads every Python method as a Go interface method",
-      "kind": "note",
-      "labels": [
-        "bug"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "A Python method rename is handle-name-failed and a re-sign is resign-interface-method",
-      "body": "## What was seen\n\nIn a python plan, `shapes.circle#Circle.scale` -\u003e `plan:shapes.circle#Circle.resize` is handle-name-failed, and a re-sign arrow on that method is resign-interface-method at the plan gate.\n\n## Cause\n\n`isInterfaceMethod` in `internal/planglyph/plangate.go` takes any non-C# KindMethod whose signature does not open `func (` as a Go interface method, so a Python `def` qualifies; the rename head then gets a Go receiver, `func (Circle) def scale(self, by):`, which quarry cannot name.\n\n## Work\n\n- Limit the interface-method reading to Go symbols.\n- Turn the method-rename and method re-sign known-gap rows of `TestGlyphChain_Python` into clean rows.",
-      "created": "2026-12-07T07:48:26Z",
-      "revised": "2026-12-07T07:48:26Z",
-      "project": "python"
-    },
-    {
-      "id": 2474,
-      "handle": "B4",
-      "slug": "py-handle-named-as-go",
-      "title": "A handle body the Python alphabet rejects is named as Go",
-      "kind": "note",
-      "labels": [
-        "bug"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "createDeclarationLanguage falls back to Go for a rejected Python body and adds create-new-unit",
-      "body": "## What was seen\n\nIn a python plan, a Create handle `plan:shapes.circle#Circle.draw(int)` is handle-name-failed with a Go naming error, plus an informational create-new-unit for a Go directory `shapes.circle`.\n\n## Cause\n\n`createDeclarationLanguage` in `internal/planglyph/handle.go` answers a C# parse error with a C#-worded finding and every other parse error with Go.\n\n## Work\n\n- Answer a body the Python alphabet rejects with a Python-worded handle-name-failed and no create-new-unit.\n- Update the known-gap row of `TestGlyphChain_Python`.",
-      "created": "2026-12-07T07:48:27Z",
-      "revised": "2026-12-07T07:48:27Z",
-      "project": "python"
-    },
-    {
       "id": 2475,
       "handle": "B5",
       "slug": "py-module-scope-as-path",
@@ -401,6 +347,30 @@
       "body": "## What was seen\n\nUnder a python plan, `ScopeGuard` reports a method created in `src/shapes/circle.py` as outside the plan when the card targets `shapes.circle#`.\n\n## Cause\n\n`planparser.RefScope` and `RefFile` take a glyph unit as a path: a dotted module has a dot, so it reads as a file named `shapes.circle`, and a one-segment module such as `circle#` reads as a directory. Neither is the file the module is, which depends on the source root.\n\n## Work\n\n- Map a Python module unit to its file or package directory, or treat it as covering no path, as a C# namespace does, and say which in the scope guard contract.\n- Update the module self glyph known-gap row of `TestGlyphChain_Python`.",
       "created": "2026-12-07T07:48:27Z",
       "revised": "2026-12-07T07:48:27Z",
+      "project": "python"
+    },
+    {
+      "id": 2476,
+      "handle": "T2",
+      "slug": "py-planglyph-methods",
+      "title": "Fix Python method and handle naming in planglyph",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "parsers",
+        "quarry"
+      ],
+      "issues": [],
+      "depends_on": [
+        "python-glyph-chain-test"
+      ],
+      "isolated": false,
+      "brief": "Method owners, interface-method reading and rejected-handle wording for Python plans",
+      "body": "## What was seen\n\n`TestGlyphChain_Python` pins three faults in `internal/planglyph` for Python plans as known gaps.\n\n### Method heads lose their class\n\nA Create handle naming a method, such as `plan:shapes.circle#Circle.draft` -\u003e `def perimeter(self):`,\ncanonicalizes to `plan:shapes.circle#perimeter`: the class is dropped, and the done check fails once the method is built.\nAn Edit re-sign arrow on a method, `shapes.circle#Circle.scale` -\u003e `def scale(self, by, about):`, is resign-head-mismatch for the same reason.\nCause: `CanonicalizeHandles` and the re-sign naming build a `quarry.Declaration` with an Owner only for C#;\na Python head carries no owner of its own, so quarry names it at module level.\n\n### Python methods read as Go interface methods\n\n`shapes.circle#Circle.scale` -\u003e `plan:shapes.circle#Circle.resize` is handle-name-failed,\nand a re-sign arrow on that method is resign-interface-method at the plan gate.\nCause: `isInterfaceMethod` in `internal/planglyph/plangate.go` takes any non-C# KindMethod whose signature does not open `func (`\nas a Go interface method, so a Python `def` qualifies;\nthe rename head then gets a Go receiver, `func (Circle) def scale(self, by):`, which quarry cannot name.\n\n### A rejected Python handle is named as Go\n\nA Create handle `plan:shapes.circle#Circle.draw(int)` is handle-name-failed with a Go naming error,\nplus an informational create-new-unit for a Go directory `shapes.circle`.\nCause: `createDeclarationLanguage` in `internal/planglyph/handle.go` answers a C# parse error with a C#-worded finding\nand every other parse error with Go.\n\n## Work\n\n- Pass the handle or glyph owner chain as the Declaration Owner for Python.\n- Limit the interface-method reading to Go symbols.\n- Answer a body the Python alphabet rejects with a Python-worded handle-name-failed and no create-new-unit.\n- Turn the matching known-gap rows of `TestGlyphChain_Python` into clean rows.\n",
+      "status": "draft",
+      "created": "2026-12-07T07:48:26Z",
+      "revised": "2026-12-07T07:55:20Z",
+      "profile": "solid",
       "project": "python"
     }
   ],

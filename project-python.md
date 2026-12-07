@@ -37,11 +37,14 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Glyph chain test for Python plans in planglyph**<br>• One broad TestGlyphChain_Python like the CSharp one | [`python-glyph-chain-test`](design-python-glyph-chain-test.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 13h<br>12m | quarry, parsers |
 
-## Bugs (4)
+## Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T2 | `draft` **Fix Python method and handle naming in planglyph**<br>• Method owners, interface-method reading and rejected-handle wording for Python plans | [`py-planglyph-methods`](design-py-planglyph-methods.md) | darn · solid | T1 |  |  | 6m<br>0m | parsers, quarry |
+
+## Bugs (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B2 |  | **Python method Create and re-sign heads lose their class**<br>• A Python Create or re-sign head reaches quarry.Name with no Owner, so a method names as a module function | [`py-glyph-method-owner`](design-py-glyph-method-owner.md) |  | 6m<br>6m |  |
-| B3 |  | **isInterfaceMethod reads every Python method as a Go interface method**<br>• A Python method rename is handle-name-failed and a re-sign is resign-interface-method | [`py-glyph-interface-method`](design-py-glyph-interface-method.md) |  | 6m<br>6m |  |
-| B4 |  | **A handle body the Python alphabet rejects is named as Go**<br>• createDeclarationLanguage falls back to Go for a rejected Python body and adds create-new-unit | [`py-handle-named-as-go`](design-py-handle-named-as-go.md) |  | 6m<br>6m |  |
 | B5 |  | **RefScope reads a dotted Python module self glyph as a path**<br>• shapes.circle# scopes a file named shapes.circle, and a one-segment module scopes a directory | [`py-module-scope-as-path`](design-py-module-scope-as-path.md) |  | 6m<br>6m |  |
