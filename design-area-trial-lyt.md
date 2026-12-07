@@ -11,6 +11,16 @@ Depends on: [`area-claude-login-print`](design-area-claude-login-print.md), [`ar
   and the README still says the closed area is not supported.
 - A fault the tests miss could lock a hub's every session, so the area is tried on the sandbox hub `lyt` before any real hub turns it on (operator, 2026-12-06).
 
+## Since (board tidy, 2026-12-07)
+
+- The trial stopped at its first step, with a denied `~/.bashrc` and a failing `lym claude login`.
+- The survey `area-outside-needs-survey` landed in cf2d150fd.
+  Its report, `docs/research/area-outside-needs-survey.md`, lists every denial and outside need of a hub's life in the area.
+  Its design questions wait in the parked note `area-design-round`, and the trial resumes once their fixes land.
+- The report names a blocker the plan below does not:
+  on a machine with no machine id, lym inside the area cannot write `~/.config/lym/machine.lock`, so no run starts.
+  It also proposes reaching the darn run of step 3 with one `lym beam start` and stop from a host shell before the area is turned on.
+
 ## Plan
 
 The ly orch drives the trial on `lyt` step by step, from a shell outside every area, and stops at the first red step.
