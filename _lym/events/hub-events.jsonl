@@ -2459,3 +2459,4 @@
 {"time":"2026-12-07T06:59:12.311872306Z","id":"0d55658f10a0e623","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-07T06:59:12.384547393Z","id":"f8c7539bb027a400","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 1 batched events to the orch: 3b219d85bc49a3bc","why":""}
 {"time":"2026-12-07T06:59:24.038439915Z","id":"01041c844c46f281","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-07T07:21:09.059795796Z","id":"8c6c188c0408c272","machine":"neve","actor":"ly:DOBBY","slug":"ts-remeasure","kind":"run-start","what":"started the run's first pass","why":""}
