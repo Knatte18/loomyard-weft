@@ -1,7 +1,30 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T17:40:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T17:40:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-shell-bashrc
+
+- 12-07 17:40 landing by ly:DOBBY: area-shell-bashrc: landed as 9a1d2a46c7a8
+- 12-07 16:39 settle by ly:orch: hold lift
+- 12-07 16:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 16:36 settle by ly:orch: hold: Operator (2026-12-07): the closed area moves out of lym into tenter; held until the operator decides cancel or land, because tenter takes over the area's grant list
+- 12-07 15:51 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6644 to ly:area-shell-bashrc:darn, because the orch answered the forward of the question
+- 12-07 15:51 settle by ly:orch: decision add: Default 4, the Claude Code state home, leaves this run, because Setting XDG_STATE_HOME on a Claude session also moves lym's own state dir for every lym call Claude's tools run, so it breaks the session; how Claude gets its own state home is a design choice the record does not make, and under full autonomy the narrower reading wins.
+- 12-07 15:51 settle by ly:AUTONOMY: handed question #6644 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open, and one option narrows the run's scope. The entry's Work line "Ship entries 1 to 6 as defaults" and default 4 ("An area session gets a Claude Code state home under the hub's area directory") require entry 4 to ship, but neither the entry nor the decision record says how Claude's state home is set when XDG_STATE_HOME also moves lym's own state dir; the record's Decisions and Constraints sections are empty. Deferring entry 4 behind a board note, or dropping it, departs from that Work line, and other routes (a Claude-specific variable, or lym resolving its state dir without XDG_STATE_HOME inside an area) are design choices the records do not make. The orch or operator has to choose.
+- 12-07 15:51 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:50 settle by ly:AUTONOMY: started an answerer for question #6644 from ly:area-shell-bashrc:darn, because the answerer-start row gives lym the start at the run's level
+- 12-07 15:46 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:46 board-write by ly:orch: changed T2 area-shell-bashrc: body, parked, profile light → solid, title
+- 12-07 11:23 board-write by ly:orch: changed T2 area-shell-bashrc: parked
+- 12-07 10:32 board-write by ly:orch: changed T2 area-shell-bashrc: status none → draft
+- 12-07 09:00 board-write by ly:orch: changed T2 area-shell-bashrc: body
+- 12-07 08:44 board-write by ly:orch: changed T2 area-shell-bashrc: depends_on
+- 12-07 08:43 board-write by ly:orch: changed T2 area-shell-bashrc: status none → draft
+- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: released, status draft → none
+- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: profile none → light
+- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: handle B1 → T2, kind note → task, status none → draft
+- 12-07 08:31 board-write by ly:orch: created B1 area-shell-bashrc (note)
 
 ## T5 reed-status-bar-cost
 
@@ -167,28 +190,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 15:37 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-07 15:37 board-write by ly:orch: changed T4 farm-pair-per-host: handle E2 → T4, kind note → task, status none → draft
 - 12-07 07:41 board-write by ly:orch: created E2 farm-pair-per-host (note)
-
-## area-shell-bashrc
-
-- 12-07 16:39 settle by ly:orch: hold lift
-- 12-07 16:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-07 16:36 settle by ly:orch: hold: Operator (2026-12-07): the closed area moves out of lym into tenter; held until the operator decides cancel or land, because tenter takes over the area's grant list
-- 12-07 15:51 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6644 to ly:area-shell-bashrc:darn, because the orch answered the forward of the question
-- 12-07 15:51 settle by ly:orch: decision add: Default 4, the Claude Code state home, leaves this run, because Setting XDG_STATE_HOME on a Claude session also moves lym's own state dir for every lym call Claude's tools run, so it breaks the session; how Claude gets its own state home is a design choice the record does not make, and under full autonomy the narrower reading wins.
-- 12-07 15:51 settle by ly:AUTONOMY: handed question #6644 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open, and one option narrows the run's scope. The entry's Work line "Ship entries 1 to 6 as defaults" and default 4 ("An area session gets a Claude Code state home under the hub's area directory") require entry 4 to ship, but neither the entry nor the decision record says how Claude's state home is set when XDG_STATE_HOME also moves lym's own state dir; the record's Decisions and Constraints sections are empty. Deferring entry 4 behind a board note, or dropping it, departs from that Work line, and other routes (a Claude-specific variable, or lym resolving its state dir without XDG_STATE_HOME inside an area) are design choices the records do not make. The orch or operator has to choose.
-- 12-07 15:51 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 15:50 settle by ly:AUTONOMY: started an answerer for question #6644 from ly:area-shell-bashrc:darn, because the answerer-start row gives lym the start at the run's level
-- 12-07 15:46 run-start by ly:DOBBY: started the run's first pass
-- 12-07 15:46 board-write by ly:orch: changed T2 area-shell-bashrc: body, parked, profile light → solid, title
-- 12-07 11:23 board-write by ly:orch: changed T2 area-shell-bashrc: parked
-- 12-07 10:32 board-write by ly:orch: changed T2 area-shell-bashrc: status none → draft
-- 12-07 09:00 board-write by ly:orch: changed T2 area-shell-bashrc: body
-- 12-07 08:44 board-write by ly:orch: changed T2 area-shell-bashrc: depends_on
-- 12-07 08:43 board-write by ly:orch: changed T2 area-shell-bashrc: status none → draft
-- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: released, status draft → none
-- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: profile none → light
-- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: handle B1 → T2, kind note → task, status none → draft
-- 12-07 08:31 board-write by ly:orch: created B1 area-shell-bashrc (note)
 
 ## import-closure-n-followup-2745ef
 
