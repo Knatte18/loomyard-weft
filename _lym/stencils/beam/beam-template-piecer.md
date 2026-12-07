@@ -8,7 +8,7 @@
      {{.verb_names}} the verb names a settled verdict may record, {{.verdict_path}} the one file the piecer writes,
      {{.parent_directive}} the hand-back variant of the shared parent directive rendered by internal/parentdirective,
      and {{.edit_directive}} the edit directive of the engine the prompt launches on, rendered by internal/editdirective.
-lym-stencil: sha256=4367a667fbaa323804d54f658696693b57bfc5f2d0ed8362fed46255ea55ce16 build=1946d5254a7890c905e0bdae50b560962c26fe53 time=2026-12-05T16:44:45Z -->
+lym-stencil: sha256=766833e18b4af829fa12d9185015276f4a1904a6ce535b89f43b42fa3f10a57f build=e54c26cf74de486b4d0e2afa1fadab58d73d848d time=2026-12-07T17:38:59Z -->
 
 # Piecer for run `{{.slug}}`
 
@@ -29,7 +29,8 @@ The dobby read {{.stop_class}}:
 
 - `env -C {{.pair_dir}} lym loom status` for where the run stands now.
 - The files and agents the stop's line names, and nothing beyond them.
-- `lym creel log` for what the run's agents said last, when the stop is about an agent.
+- `lym creel log` for what the run's agents said last, when the stop is about an agent and its line does not already carry what came of the dobby's nudge.
+  When it does, the agent was asked and its reply, or its lack of one, is in the line: nudge it again only for something new.
 
 Read at most a few files.
 When the stop is no longer as the line says, because the run has moved on, settle it with the verb `none`.
