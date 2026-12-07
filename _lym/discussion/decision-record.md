@@ -24,3 +24,9 @@ so the daemons stop spending CPU on it.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-1cd19f -->
+- Ruled by arbiter on 2026-12-07, on finding F5, at round 1 at Code-Bouncer of run proc-cgroup-reads: The claim stands as structural. The description already says no counts were taken and that a pass makes at most one scan in place of N, and the outcome lines say only what the code does, so no figure is needed and no fixer work is left.
+<!-- /lym:ruling arbiter-r1-1cd19f -->
