@@ -48,3 +48,15 @@ A divergence raises an alarm; it never stops pushes and never pauses the run.
 <!-- lym:ruling parent-faa516 -->
 - Ruled by parent on 2026-12-07, on finding F8: Option (a): accept that a push may be cut by a suspend and is retried after wake; narrower reading, and a held pusher would stop sync.
 <!-- /lym:ruling parent-faa516 -->
+
+<!-- lym:ruling arbiter-r1-00263c -->
+- Ruled by arbiter on 2026-12-07, on finding F6, at round 1 at Code-Bouncer of run sync-never-stops: Option (b): build the rescue for beam pairs. TargetRefused reads fabricengine.PairRefusalStands for every pair, beam pairs included, and parentPushState (internal/loomcli/landingdeps.go) reads a beam parent's full refusal set through fabricengine.RefusedPushStands so a landing still sees the refusal; add test rows for the beam case and drop the beam carve-out from the change description.
+<!-- /lym:ruling arbiter-r1-00263c -->
+
+<!-- lym:ruling arbiter-r1-c9d42d -->
+- Ruled by arbiter on 2026-12-07, on finding F7, at round 1 at Code-Bouncer of run sync-never-stops: Option (b): in guard (internal/loomcli/prepush.go), a non-pusher check whose verdict names sides to rescue stops its push without pausing the run and posts the stop as stopped, not paused; the pull request record's push keeps its commit local, PR-Review's task push halts its step as a stopped push does, and the pusher rescues both tips. Update the docs, tests and the change description's design decision to match.
+<!-- /lym:ruling arbiter-r1-c9d42d -->
+
+<!-- lym:ruling arbiter-r1-d792a3 -->
+- Ruled by arbiter on 2026-12-07, on finding F8, at round 1 at Code-Bouncer of run sync-never-stops: Option (a): keep every non-board pusher exempt from all hub pause entries. A push in flight is already marked, so hibernate waits it out; a push started between hibernate's confirmation and the suspend may be cut and is retried after wake. Holding pushers under the hibernate's entry is rejected because a wake with resume_on_wake false keeps that entry live and would hold pushes indefinitely. Name this in the change description's design decisions and the exemption's doc comment; no code change.
+<!-- /lym:ruling arbiter-r1-d792a3 -->
