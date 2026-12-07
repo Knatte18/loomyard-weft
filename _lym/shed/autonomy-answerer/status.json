@@ -1,13 +1,13 @@
 {
   "current_producer": "PR-Review",
-  "state": "failed",
-  "error": "landingshed: PR-Review: read GitHub's rules for the parent branch: pullrequest: read the rules active on branch main: Get \"https://api.github.com/repos/Knatte18/loomyard/rules/branches/main?per_page=100\": context deadline exceeded",
-  "transient": "github-api",
+  "state": "running",
+  "error": "",
+  "pending_by": "operator",
   "pause_requested": false,
   "activity": {
     "now": "PR-Review",
     "last": "Describe → done",
-    "wait": "landingshed: PR-Review: read GitHub's rules for the parent branch: pullrequest: read the rules active on branch main: Get \"https://api.github.com/repos/Knatte18/loomyard/rules/branches/main?per_page=100\": context deadline exceeded"
+    "wait": ""
   },
   "history": [
     {
