@@ -395,7 +395,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen (2026-12-07)\n\nRun `area-outside-needs-survey` passed its 60-minute Darn-Write bound while its writer waited on a live tier3 gate test, a long walk its task asks for.\nThe dobby chased it as an overrun and sent a piecer.\nThe piecer nudged the busy agent over creel and then read the creel journal for a reply,\na lookup lym can make without an agent, and escalated with \"wait\" as its recommendation.\nThe operator found it odd that an agent was spent on this (operator, 2026-12-07).\n\n## Idea\n\n- The overrun chase counts a live gate process owned by the run, or an agent mid-turn, as progress, and sends no piecer while it lasts.\n- Where a nudge's reply decides the next step, lym reads the reply itself instead of an agent reading the journal.\n",
-      "status": "starting · Seed-Child",
+      "status": "starting · Open-Window",
       "created": "2026-12-07T10:11:39Z",
       "revised": "2026-12-07T10:11:39Z",
       "released": "2026-12-07T10:11:47Z",
