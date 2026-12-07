@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T16:43:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T16:44:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## typescript-scope-row
+
+- 12-07 16:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 15:46 run-start by ly:DOBBY: started the run's first pass
 
 ## B1 test-dash-core-dumps
 
@@ -189,10 +194,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 15:46 board-write by ly:orch: removed E4 area-design-round
 - 12-07 12:40 board-write by ly:orch: changed E4 area-design-round: parked
 - 12-07 12:39 board-write by ly:orch: created E4 area-design-round (note)
-
-## typescript-scope-row
-
-- 12-07 15:46 run-start by ly:DOBBY: started the run's first pass
 
 ## gate-wait-session-limit
 
