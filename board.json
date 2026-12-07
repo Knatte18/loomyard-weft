@@ -515,7 +515,7 @@
       "isolated": false,
       "brief": "Hold run-watch and autonomy mail for a stop while its arbiter holds it",
       "body": "## What was seen (2026-12-07)\n\nAt `beam.autonomy: full`, a review escalation at a Code-Bouncer reached the orch as a `[run watch]` line,\nforwarded by the autonomy module as a run-watch item, while the run's arbiter held the stop.\nThe orch acted on it, and `lym loom circling accept` and `continue` refused: the arbiter holds the stop until its deadline.\nThe arbiter then settled each stop itself and posted \"Nothing to answer\".\nSeen on `sync-never-stops`, `trial-profile-sonnet-driver` and twice on `area-outside-needs-survey`.\n\n## Operator decision (2026-12-07)\n\nA stop the arbiter settles does not go to the orch.\n\n## Idea\n\nWhile an arbiter holds a stop, neither the run watch nor the autonomy module mails the orch about it.\nThe orch hears of the stop only when the arbiter hands it on or its deadline passes, and then with the arbiter's question.\nThe arbiter's \"settled, nothing to answer\" post is dropped too, or kept as a log line only.\n",
-      "status": "landing · Finalize",
+      "status": "running · Friction-Reflect",
       "created": "2026-12-07T12:42:37Z",
       "revised": "2026-12-07T12:42:37Z",
       "released": "2026-12-07T12:46:40Z",
