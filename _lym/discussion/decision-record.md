@@ -19,6 +19,12 @@ The operator found it odd that an agent was spent on this (operator, 2026-12-07)
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-07): Idea 2 leaves this fix
+
+Decision: Drop idea 2 (lym reads a nudge's reply itself) from this bug fix; the orch files it as a board note. Idea 1 alone settles the reported case.
+
+Rationale: Idea 2 is a separate feature with its own design, and with idea 1 the case no longer sends a piecer.
+
 ## Constraints
 
 ## Auto-mode assumptions
