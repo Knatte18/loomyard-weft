@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T12:18:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T12:25:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-draft-release-orch
+
+- 12-07 12:25 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 12:09 run-start by ly:DOBBY: started the run's first pass
+- 12-07 11:23 board-write by ly:orch: changed T7 autonomy-draft-release-orch: released, status draft → none
+- 12-07 11:23 board-write by ly:orch: created T7 autonomy-draft-release-orch (task)
 
 ## T4 dead-code-after-answerer
 
@@ -29,12 +36,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 11:27 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: body, title
 - 12-07 11:27 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: released, status draft → none
 - 12-07 11:27 board-write by ly:orch: created T11 trial-profile-sonnet-driver (task)
-
-## autonomy-draft-release-orch
-
-- 12-07 12:09 run-start by ly:DOBBY: started the run's first pass
-- 12-07 11:23 board-write by ly:orch: changed T7 autonomy-draft-release-orch: released, status draft → none
-- 12-07 11:23 board-write by ly:orch: created T7 autonomy-draft-release-orch (task)
 
 ## typescript-support
 
@@ -899,18 +900,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 12:39 settle by ly:orch: decision add: No test seam: dead code removal, because Dead code has no seam a new test could reach; the reachability guard already pins it.
 - 12-06 12:37 run-start by ly:DOBBY: started the run's first pass
 - 12-06 12:36 run-start by ly:DOBBY: started the run's first pass
-- 12-06 12:20 board-write by ly:orch: changed T1 web-log-file-path-dead: released, status draft → none
-- 12-06 12:19 board-write by ly:orch: changed T1 web-log-file-path-dead: profile none → speed
-- 12-06 12:19 board-write by ly:orch: changed T1 web-log-file-path-dead: handle B1 → T1, kind note → task, status none → draft
 
 ## raddle-stencil-tune
 
 - 12-06 12:36 landing by ly:DOBBY: raddle-stencil-tune: landed as 4acf814cfe44
 - 12-06 12:36 board-write by operator: removed T9 raddle-stencil-tune
-
-## E3 area-switch-ease-ruling-4ae4b2
-
-- 12-06 12:20 board-write by ly:orch: removed E3 area-switch-ease-ruling-4ae4b2
 
 ## Events with no entry
 
