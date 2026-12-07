@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T12:09:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T12:09:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 typescript-support
+## typescript-support
 
+- 12-07 12:09 landing by ly:DOBBY: typescript-support: landed, commit unknown
 - 12-07 12:09 board-write by operator: removed T4 typescript-support
 - 12-07 12:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 12:09 board-write by operator: changed T4 typescript-support: status running · Raddle-File → done
