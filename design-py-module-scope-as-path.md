@@ -1,6 +1,6 @@
 # RefScope reads a dotted Python module self glyph as a path
 
-`py-module-scope-as-path` · Task · bug, parsers · starting · Worktree-Create
+`py-module-scope-as-path` · Task · bug, parsers · starting · Seed-Child
 
 Depends on: [`py-planglyph-methods`](design-py-planglyph-methods.md)
 
