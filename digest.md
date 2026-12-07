@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## pyt-septim-farm-trial
 
+- 12-07 15:50 settle by ly:AUTONOMY: handed question #6643 on to ly:orch, because the answerer escalated: The question needs another hub's state, which no record of this run holds. It asks for the trial's outcome: pyt:orch's final report, the lym faults it posted, and the python-project tasks the ly orch filed for them. The entry's Work list assigns those steps to pyt:orch and the ly orch ("pyt:orch posts every lym fault it meets, and a final report ..."; "The ly orch files each fault as a task in the `python` project"). This run's records carry none of it: the decision record restates the entry, its Scope, Decisions and Acceptance criteria sections are empty, the support log holds no interview, and the run has no plan. Whether the pyt darn run has started, finished or cannot run lives in pyt's hub and the ly orch's creel, so only the orch can send the outcome or tell the writer to name the runs as not yet made.
 - 12-07 15:50 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-07 15:50 settle by ly:AUTONOMY: started an answerer for question #6643 from ly:pyt-septim-farm-trial:darn, because the answerer-start row gives lym the start at the run's level
 - 12-07 15:49 run-start by ly:DOBBY: started the run's first pass
