@@ -1,6 +1,6 @@
 # Ship a driver profile: research with a Sonnet writer
 
-`trial-profile-sonnet-driver` · Task · enhancement, profiles, darn, heddle
+`trial-profile-sonnet-driver` · Task · enhancement, profiles, darn, heddle · starting · Worktree-Create
 
 ## What was seen (2026-12-07)
 
