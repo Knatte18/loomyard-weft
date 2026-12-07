@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T19:04:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T19:04:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## reed-status-bar-cost
+
+- 12-07 19:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-07 19:04 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 APPROVED, no BLOCKING finding, gate green. Rulings: F1 keeps the narrowing to reed's tmux bars per ruling arbiter-r1-1469d0 (follow-up note filed); F2 accepts the missing after-load figure per ruling arbiter-r1-458f2e (follow-up note filed). Neither leaves fixer work.
+- 12-07 19:00 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 19:00 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-07 19:00 settle by arbiter: circling continue: Code-Bouncer round 1
+- 12-07 18:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 18:20 run-start by ly:DOBBY: started the run's first pass
+- 12-07 17:39 board-write by ly:orch: changed T5 reed-status-bar-cost: body, because Operator decision: reed watchdog pushes the bars
+- 12-07 17:33 board-write by ly:orch: changed T5 reed-status-bar-cost: released, status draft → none, because Operator go-ahead: Ja, slipp det
+- 12-07 17:33 board-write by ly:orch: created T5 reed-status-bar-cost (task), because Operator approved: status bars load Neve and lag typing in reed
 
 ## npm-lock-dependency-kind
 
@@ -17,18 +30,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 18:06 settle by ly:AUTONOMY: started an answerer for question #6725 from ly:npm-lock-dependency-kind:darn, because the answerer-start row gives lym the start at the run's level
 - 12-07 18:04 run-start by ly:DOBBY: started the run's first pass
 - 12-07 15:57 board-write by ly:orch: changed T15 npm-lock-dependency-kind: depends_on
-
-## reed-status-bar-cost
-
-- 12-07 19:04 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 APPROVED, no BLOCKING finding, gate green. Rulings: F1 keeps the narrowing to reed's tmux bars per ruling arbiter-r1-1469d0 (follow-up note filed); F2 accepts the missing after-load figure per ruling arbiter-r1-458f2e (follow-up note filed). Neither leaves fixer work.
-- 12-07 19:00 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-07 19:00 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-07 19:00 settle by arbiter: circling continue: Code-Bouncer round 1
-- 12-07 18:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 18:20 run-start by ly:DOBBY: started the run's first pass
-- 12-07 17:39 board-write by ly:orch: changed T5 reed-status-bar-cost: body, because Operator decision: reed watchdog pushes the bars
-- 12-07 17:33 board-write by ly:orch: changed T5 reed-status-bar-cost: released, status draft → none, because Operator go-ahead: Ja, slipp det
-- 12-07 17:33 board-write by ly:orch: created T5 reed-status-bar-cost (task), because Operator approved: status bars load Neve and lag typing in reed
 
 ## typescript-red-first-docs
 
