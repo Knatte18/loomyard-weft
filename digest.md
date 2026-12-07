@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T08:59:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T08:59:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 weft-anchor-verb-dirs
 
+- 12-07 08:59 board-write by ly:orch: changed T1 weft-anchor-verb-dirs: released, status draft → none
 - 12-07 08:59 board-write by ly:orch: changed T1 weft-anchor-verb-dirs: handle B1 → T1, kind note → task, status none → draft
 - 12-07 08:59 board-write by ly:orch: changed B1 weft-anchor-verb-dirs: profile none → light
 
