@@ -485,7 +485,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #416](https://github.com/Knatte18/loomyard/issues/416).\n\n## What happened\n\nAn agent ran a long `lym gate test` call and got `done: false`.\nWhile the detached runner was still working, the agent edited a tracked file and ran the same command again to poll.\nThe gate took the changed tree for a new request, abandoned the running call and started the package over.\nThe superseded run was far into a long step, and the new run had to be stopped by hand.\n\n## Why it is abnormal\n\nThe `done: false` answer tells the agent to run the same command again, and `lym gate test --help` says the same command \"then prints the result\".\nNeither says that an edit to a tracked file turns that poll into a new run and discards the one in progress.\n\n## What to do\n\nState in the `done: false` answer and in the help that a tree change makes the next call a new run.\nBetter, have the poll after a tree change report or join the running call, and abandon it only on an explicit request.\n\nProvenance: task `area-outside-needs-survey`, note `Darn-Write.md`.\n",
-      "status": "landing · Finalize",
+      "status": "running · Friction-Reflect",
       "created": "2026-12-07T13:00:27Z",
       "revised": "2026-12-07T13:00:27Z",
       "released": "2026-12-07T13:34:01Z",
