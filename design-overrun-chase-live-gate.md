@@ -1,6 +1,6 @@
 # Overrun chase sends a piecer while the run waits on a live gate
 
-`overrun-chase-live-gate` · Task · bug, dobby · running · Friction-Reflect
+`overrun-chase-live-gate` · Task · bug, dobby · done
 
 ## What was seen (2026-12-07)
 
