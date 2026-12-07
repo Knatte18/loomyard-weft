@@ -1,6 +1,6 @@
 # Pin a package self glyph covering a subpackage init in the scope guard
 
-`py-self-glyph-subpackage-row` · Task · enhancement, quarry, webster · running · Friction-Reflect
+`py-self-glyph-subpackage-row` · Task · enhancement, quarry, webster · done
 
 ## What was seen (board tidy, 2026-12-07)
 
