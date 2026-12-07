@@ -2,8 +2,6 @@
 
 `py-module-scope-as-path` · Task · bug, parsers · starting · Open-Window
 
-Depends on: [`py-planglyph-methods`](design-py-planglyph-methods.md)
-
 ## What was seen
 
 Under a python plan, `ScopeGuard` reports a method created in `src/shapes/circle.py` as outside the plan when the card targets `shapes.circle#`.
