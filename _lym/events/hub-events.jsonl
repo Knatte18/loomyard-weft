@@ -2492,3 +2492,4 @@
 {"time":"2026-12-07T07:57:10.271229592Z","id":"50d9f35f03a52bde","machine":"neve","actor":"ly:orch","handle":"F1","slug":"typescript-support","kind":"board-write","what":"changed F1 typescript-support: depends_on","why":""}
 {"time":"2026-12-07T07:57:50.938523851Z","id":"bb67b6e46a158440","machine":"neve","actor":"ly:orch","handle":"R4","slug":"pyt-tapestry-trial","kind":"board-write","what":"created R4 pyt-tapestry-trial (note)","why":""}
 {"time":"2026-12-07T07:57:52.379733605Z","id":"e071fb0d161754c4","machine":"neve","actor":"ly:orch","handle":"R4","slug":"pyt-tapestry-trial","kind":"board-write","what":"changed R4 pyt-tapestry-trial: depends_on","why":""}
+{"time":"2026-12-07T07:57:54.17713749Z","id":"d4291944bb57eae8","machine":"neve","actor":"ly:orch","handle":"F1","slug":"typescript-support","kind":"board-write","what":"changed F1 typescript-support: depends_on","why":""}
