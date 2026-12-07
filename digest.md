@@ -1,25 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T12:58:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T12:59:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## trial-profile-sonnet-driver
-
-- 12-07 12:58 landing by ly:DOBBY: trial-profile-sonnet-driver: landed as 3bc76f95a296
-- 12-07 12:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 12:26 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-07 12:26 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-07 12:26 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the bench-pair guard widening for driver runs; the operator decision makes driver the research profile with a Sonnet writer for trials against a real hub, so parity with research's bench-pair admission stays within the entry's goal. F2-F5 are already fixed by the round's fixer; no BLOCKING finding, live gate green.
-- 12-07 12:26 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-07 12:12 run-start by ly:DOBBY: started the run's first pass
-- 12-07 11:29 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: body
-- 12-07 11:28 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: body, profile solid → light, title
-- 12-07 11:27 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: body, title
-- 12-07 11:27 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: released, status draft → none
-- 12-07 11:27 board-write by ly:orch: created T11 trial-profile-sonnet-driver (task)
 
 ## area-outside-needs-survey
 
+- 12-07 12:59 landing by ly:DOBBY: area-outside-needs-survey: landed as cf2d150fdc3f
 - 12-07 12:58 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 12:41 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-07 12:41 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
@@ -45,6 +31,21 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:58 run-start by ly:DOBBY: started the run's first pass
 - 12-07 08:44 board-write by ly:orch: changed T10 area-outside-needs-survey: released, status draft → none
 - 12-07 08:43 board-write by ly:orch: created T10 area-outside-needs-survey (task)
+
+## trial-profile-sonnet-driver
+
+- 12-07 12:58 landing by ly:DOBBY: trial-profile-sonnet-driver: landed as 3bc76f95a296
+- 12-07 12:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 12:26 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 12:26 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-07 12:26 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the bench-pair guard widening for driver runs; the operator decision makes driver the research profile with a Sonnet writer for trials against a real hub, so parity with research's bench-pair admission stays within the entry's goal. F2-F5 are already fixed by the round's fixer; no BLOCKING finding, live gate green.
+- 12-07 12:26 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 12:12 run-start by ly:DOBBY: started the run's first pass
+- 12-07 11:29 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: body
+- 12-07 11:28 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: body, profile solid → light, title
+- 12-07 11:27 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: body, title
+- 12-07 11:27 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: released, status draft → none
+- 12-07 11:27 board-write by ly:orch: created T11 trial-profile-sonnet-driver (task)
 
 ## dead-code-after-answerer
 
