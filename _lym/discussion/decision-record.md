@@ -1,0 +1,379 @@
+# Decision record — TypeScript support in lym through the language table
+
+## Goal
+
+A TypeScript hub gets what Go, .NET and Python hubs get:
+gated runs whose computed, base and card calls narrow to the tests a change reaches,
+a red-first check that judges a bug fix's tests on the merge base,
+plans whose cards cite TypeScript code by quarry glyph,
+and gate tier runs on the farm.
+
+The operator's bar (2026-12-07): after Python, adding a language must be mostly a table row and quarry's alphabet.
+This record lists every place where Python needed, or TypeScript would need, code beyond new kinds and its row,
+and treats each as a defect in the language table, fixed here so the next language needs no such code (D3 to D8).
+The TypeScript row and its new kinds (D1, D2, D9 to D15) are then built on the fixed table.
+
+## Scope
+
+In:
+
+- The language-table defects of D3 to D8, each fixed for every existing row.
+- The `typescript` row and its kinds: scope, red-first, counter, farm toolchain and farm dependencies.
+- quarry's `typescript` glyph alphabet in plans, through the quarry pin bump to v0.6.0.
+- A TypeScript lens set, `docs/typescript-hub.md` (new) and the doc updates of D17.
+
+Out:
+
+- JavaScript sources (`.js`, `.jsx`, `.mjs`, `.cjs`): quarry's alphabet covers none of them.
+- pnpm, yarn and bun locks, jest, mocha and `node:test`: a hub on them has no counter for its tiers,
+  and its farm runs stay local through D13's local cause.
+- A TypeScript formatter, build cache or gate extras: the row names `none` for each.
+- A rename tool for TypeScript symbols: a TypeScript hub configures none, so a plan's symbol Rename pair is refused,
+  as on any hub whose `language.rename_tools` is empty.
+- A guard on `node` or `npx` like the `shuttle.deny_python` guard.
+
+## Decisions
+
+### D1 — The typescript row covers npm and vitest projects
+
+The row is named `typescript`, and a hub picks it with `gate.scoper: typescript`.
+Its source extensions are `.ts`, `.tsx`, `.mts` and `.cts`, the four quarry's alphabet parses; `.d.ts` files are `.ts` files.
+The supported setup is an npm project locked by `package-lock.json` at the worktree root and tested by vitest,
+with type checking as the hub's `gate.build` step (D2).
+npm workspaces run on the farm (D13), and their computed calls run whole (D9).
+
+Rationale: npm ships inside the Node distribution and its lock holds each tarball's URL and sha512 integrity,
+the shape the uv-lock and nuget-lock kinds already serve; vitest writes JUnit and runs TypeScript with no extra package.
+
+### D2 — The row's values
+
+- `files`: `source_extensions` as D1; `fixture_dirs: []`; `tool_paths: [node_modules, coverage, .vitest]`;
+  `shell_guard_extensions` the four source extensions;
+  `build_config.base_names: [package.json, package-lock.json, tsconfig.json]`, `extensions: []`.
+- `gate`: `scope: typescript-test-files` (D9), `own_as_diff: true`, `card_as_diff: false`, `test_unit: test file`,
+  `red_first: typescript-checkout` (D10), `red_first_shared_build: false`, `build_cache: none`, `extras: none`, no `narrowing`.
+- `plan`: `glyph_alphabet: typescript` (added by D15), `kind: none`, `formatter: none`,
+  `test_files.name_suffixes` the `.test` and `.spec` forms of each source extension
+  (`.test.ts`, `.spec.ts`, `.test.tsx`, `.spec.tsx`, `.test.mts`, `.spec.mts`, `.test.cts`, `.spec.cts`),
+  `name_prefixes: []`, `dir_suffixes: []`.
+- `farm`: `toolchain: node-dist` (D12), `programs: [node, npm]`, `version_pattern: '^v[0-9]+\.[0-9]+\.[0-9]+$'`,
+  `program_path: bin/node`, `go_flags: []`, `prebuilds: false`, `system_packages: []`, `dependencies: npm-lock` (D13, D14),
+  and `run_settings` `npm_config_offline=true`, `npm_config_audit=false`, `npm_config_fund=false`,
+  `npm_config_update_notifier=false` and `npm_config_logs_dir={temp}/npm-logs`.
+
+The plan kind is `none` because a TypeScript glyph's unit is the file's own path, so D4's path seeding covers its cards.
+Type checking is the hub's `gate.build` command, such as `npx tsc --noEmit`, with `shared_build: true` on the vitest tiers,
+since vitest strips types and a type error fails no test.
+
+### D3 — The test counter becomes a declared concern
+
+`internal/langtable` declares the counter kinds `go-json`, `vstest`, `pytest` and `vitest`,
+and beside each the results format its tier must set (none, `trx` or `junit`) and whether it may keep a test cache.
+`internal/gateslot` validates a tier's `counter`, `results` and `test_cache` from those declarations,
+replacing its hard-coded name switch and pairing checks.
+`internal/gatecli` holds one registry, `counterKinds`, keyed by counter kind, whose entry:
+
+- builds the counter;
+- writes the word that asks the runner for its results file;
+- refuses a call's own words after `--` that already set the results file, replacing `conflictingResultsWord`'s switch;
+- reads a finished invocation's results and exit code.
+
+`newCounter`'s switch, the pytest `--junit-xml=` word used for every JUnit tier,
+the `*pytestCounter` type assertions and the `counterVSTest` comparisons all go through the entry.
+The farm wire carries the tier's results format by name in place of its `VSTest` and `JUnitResults` booleans.
+Each part that changes a wire message's shape raises `farmwire.ProtocolVersion` by one,
+so a farm and a hub of different protocols refuse each other as today.
+A hub's existing `counter` and `results` values keep their names and meaning, so no config reinterpretation ships.
+
+### D4 — Card seeds are language-neutral
+
+A plan kind's registry entry may supply a seeder: the card seeds a test scoper starts from,
+each naming a file or a unit the kind maps to files.
+The `seedsCSharp` and `seedsPython` flags in `internal/planparser/plankind.go` go;
+the `csharp` and `python` entries keep their current mapping as their seeder.
+A plan of kind `none` seeds through the seeder of the hub row's plan kind;
+when that kind is `none` too, it seeds by path: every card path, and every glyph whose unit is a source file of the hub's row.
+A kind with no seeder, as `go`, seeds nothing, and the `go-packages` scope keeps reading cards by package.
+The scope kinds read seeds of this one shape, so `deriveDotnetScope` and `derivePythonScope` lose their per-language seed types.
+
+Rationale: a third language would otherwise add a third flag, seed type and seed function.
+A `none` plan on a .NET or Python hub keeps today's seeds.
+
+### D5 — No named glyph alphabet outside the alphabet registry and the plan kinds
+
+Every branch on a named alphabet other than Go moves behind the plan kind that owns it or `alphabetCodes`:
+
+- the `glyph-malformed` hint names every other row whose alphabet parses the entry, read from the table, not C# alone;
+- `checkRenameNamespacePair` runs for a plan kind whose entry says a slash-free self glyph names no path, today `csharp`;
+- the batcher's re-sign filter reads the plan kind's `resignsMembers` alone, dropping its comparison with quarry's C# alphabet;
+- `ParseMintedCSharpID` moves into the `csharp` plan kind's code, its one caller's side.
+
+A tier0 scan fails on a reference to one of quarry's alphabet constants other than Go's
+in a non-test Go file under `internal/` or `cmd/`,
+outside `internal/planglyph/alphabet.go` and the files implementing a plan kind, each exempt file listed by path in the test.
+Bound: the Go alphabet constant stays unscanned, because quarry spells every path in the Go unit alphabet whatever the language,
+so a Go-only branch keyed on it is caught by review, not the scan.
+
+### D6 — Farm dependency directories and settings belong to the dependency kind
+
+`internal/lymdirs` names one farm dependency root under the farm's RAM root and one hub fetch root under the farm directory;
+each dependency kind keeps its files in a subdirectory named after its kind.
+`FarmPythonWheelsDirName` and `FarmFetchedWheelsDirName` give way to them.
+A server dependency kind's existing `settings` method points a run at its directory, as nuget-lock's does today:
+uv-lock's sets `UV_FIND_LINKS`, so the python row's `run_settings` no longer spell `{root}/pythonwheels/wheels`.
+The wheel-named shared code becomes neutral: the gate's farm wheel directory, the `Cache` field of `farmlisten.DependencySource`,
+and the trim item of held wheels, which becomes a held item of listed parts any kind fills.
+The farm server removes the old `pythonwheels` directory as it starts; a hub's wheels under the old name are fetched again once.
+
+### D7 — Stencils, recipes, templates and docs speak of the hub's row, not a fixed list of languages
+
+- The plan overview block names the hub's own row name and alphabet through a rendered value, in place of its list of
+  `go`, `csharp` and `none` and its C#-only advice.
+- The red-first prose of `contracts/stencils/darn/darn-template-write.md`, the darn recipe's red-first comment
+  and `loomshed.NewRedFirstGate`'s comment say the check judges the tests by the hub row's red-first kind
+  and passes unjudged on a row whose kind is `none`, in place of "a hub whose scoper is neither go nor dotnet".
+- `internal/gateslot/template.yaml` describes `counter` and `results` from D3's kinds,
+  and its scoper comment names every row.
+- `docs/languages.md`'s "Adding a language" lists every step a language takes:
+  the row, a kind per concern, the alphabet's `alphabetCodes` entry, a counter kind when no counter fits,
+  a lens set, and a hub doc.
+
+Rationale: the stencil and comment lists were already stale for Python; a rendered or row-neutral text cannot go stale again.
+
+### D8 — The import closure is shared, and a language adds an import reader
+
+The language-neutral part of `internal/pythonimpact` moves to `internal/importimpact` (new):
+the diff derivation, the drop of the row's `tool_paths` and inert paths, the closure from changed or seeded files,
+the selection of test files by the row's `plan.test_files`, the Whole fallbacks, among them a changed path that is
+not a source file of the row, and the scan's skipped directories.
+A language supplies an import reader: the specifiers a file imports, how one resolves to files,
+which further changed files force Whole, which files select every test below them, as `conftest.py` does,
+and any path drops of its own.
+`internal/pythonimpact` keeps Python's reader, its `.pyc` and `pyvenv.cfg` drops and `ChangedTests`,
+and its derivations are unchanged.
+
+Rationale: the closure and fallbacks are most of a scope kind's code;
+with them shared, TypeScript's scope kind is a reader, and the next language's is too.
+
+### D9 — The typescript-test-files scope kind
+
+Its reader is a new package, `internal/typescriptimpact` (new), on D8's core:
+
+- It reads the string specifiers of `import ... from`, `export ... from`, side-effect `import '...'`,
+  `import('...')` with a literal argument and `require('...')` with a literal argument, with comments and other strings dropped.
+- A relative specifier resolves as TypeScript's bundler resolution does: the path as written,
+  then with each source extension, then its `index` file;
+  a `.js` ending also tries `.ts` and `.tsx`, `.jsx` tries `.tsx`, `.mjs` tries `.mts` and `.cjs` tries `.cts`.
+- A specifier that matches a `compilerOptions.paths` pattern of the tier dir's `tsconfig.json`
+  resolves through the pattern's targets, against `baseUrl` when set, as a relative one does;
+  the reader follows that file's `extends` chain through relative paths.
+- Any other bare specifier is a package and adds no edge.
+- A test file is one whose base name ends in a row `test_files` suffix.
+
+Besides D8's shared cases, the derivation runs Whole, with the reason, when:
+
+- a changed path is a runner configuration file, `vitest.config.*`, `vite.config.*` or `vitest.workspace.*`;
+- the tier dir's `tsconfig.json` `extends` a package, or another `tsconfig*.json` in the tier's `dir` sets `paths` or `baseUrl`;
+- the root `package.json` sets `imports` or `workspaces`.
+
+Bound: the closure misses a file reached only through a computed specifier, a vitest `setupFiles` entry,
+a file a test reads by path and a test outside the row's suffixes; the whole gates catch those, as Python's bound says.
+A workspaces hub runs every computed call whole.
+
+### D10 — The typescript-checkout red-first kind
+
+It runs the diff's changed test files the head still holds in a checkout of the base,
+the changed test-side files keeping their working-tree text, with the worktree's `node_modules` linked in,
+once per tier of the key that holds `{targets}` and has counter `vitest`.
+The red-first check runs no tier's shared build when the row's `red_first_shared_build` is false,
+so `tsc` never judges the base; the check starts reading that field.
+The tier's JUnit `classname`s are relative to the tier's `dir`, which must be vitest's root, and are joined to it
+before they are matched with the diff's worktree-relative paths.
+The judgement, in order:
+
+1. no readable JUnit file: the run judged none of its tests and fails, as a `python-checkout` run does;
+2. a testcase of a changed file fails or errors, or the file is recorded as failing to load: red;
+3. no testcase of a changed file ran: unjudged;
+4. otherwise green.
+
+The checkout, link, per-tier run and JUnit judgement shared with `python-checkout` move to one neutral helper in
+`internal/gatecli` that both kinds call; `python-checkout`'s selection by node id is unchanged.
+D11's recording of a file that fails to load pins how vitest records it;
+when vitest records no testcase for it, step 3 or step 1 judges the run.
+Bound: a test file that only edits old tests which still pass on the base reads as green, as on any kind.
+
+### D11 — The vitest counter
+
+The `vitest` counter kind's results format is `junit`.
+Its word asks vitest for the JUnit file while keeping its console reporter:
+`--reporter=default --reporter=junit --outputFile.junit=<file>`, documented on vitest.dev's CLI and reporters pages (v5.1.2).
+It counts and names failures from the JUnit file through the JUnit reader `internal/gatecli/junit.go` already has.
+vitest's JUnit `testcase` `classname` is the file's path relative to vitest's root and its `name` the full title,
+describe blocks joined by ` > ` (vitest.dev reporters page, JUnit reporter defaults).
+A run that writes no readable JUnit file fails as an unread run, as a pytest tier's does.
+The gate never passes `--passWithNoTests`.
+
+### D12 — The node-dist toolchain kind
+
+Hub side: `node --version` names the toolchain, `v` and three numbers, as the row's pattern spells.
+The distribution root is the directory two levels above the resolved `node` program, laid out as the official
+nodejs.org Linux tarball: `bin/node`, npm's package at `lib/node_modules/npm`, and the tarball's top-level `LICENSE`.
+A root of `/usr` or `/usr/local`, a root lacking that layout, or a `node` that is a version manager's shim
+keeps the run local, with a cause naming an official Node tarball, nvm or fnm as the way forward.
+The distribution sent holds `bin/node`, `bin/npm`, `bin/npx` and `lib/node_modules/npm` alone.
+Server side: the row's `program_path` and `version_pattern` locate it, with no cache or home directory of its own.
+Symlinks in the distribution, such as `bin/npm`, travel as the uv-python kind's interpreter symlinks already do.
+
+### D13 — The npm-lock dependency kind, hub side
+
+It reads `package-lock.json` at the worktree root, `lockfileVersion` 2 or 3, through its `packages` map.
+It reads only entries whose key lies under `node_modules/`, so the root and workspace package entries are not dependencies,
+and skips every entry with `link: true` or `inBundle`.
+It skips an entry whose `os`, `cpu` or `libc` excludes the farm: Linux, glibc,
+and this machine's architecture, as the uv-lock kind already assumes, named as Node's `process.arch` names it
+(Go's `amd64` is `x64`, `arm64` is `arm64`).
+Each other entry needs an `https` `resolved` URL and a `sha512` `integrity`.
+The hub fetches each tarball the farm lacks into npm-lock's fetch directory (D6), checks its sha512 and sends it.
+The run stays local, with a cause naming the entry, when the lock is absent or of version 1,
+or an entry has a git, file or other non-registry source, or no sha512 integrity.
+
+### D14 — The npm-lock dependency kind, farm side, and an install step
+
+The farm lays each tarball under npm-lock's directory at the path npm's cache reads it from by digest alone:
+`_cacache/content-v2/sha512/<hex 0-2>/<hex 2-4>/<rest of hex>`.
+pacote reads a tarball with cacache's by-digest stream whenever the lock gives its integrity and URL
+(`npm/pacote` `lib/fetcher.js`), and cacache spells that path from the hex digest (`npm/cacache` `lib/content/path.js`).
+Each run gets its own npm cache in its `{temp}`, set by npm-lock's `settings` as `npm_config_cache`,
+whose `_cacache/content-v2` links to the shared content directory;
+npm's index, temp and `_npx` writes land in the run's own cache, and the shared content is only read.
+npm-lock marks the tarballs a live run's lock names as in use through the farm's existing `usageMarker` seam,
+so a trim never removes them under a run.
+
+A server dependency kind may declare an install step, a neutral seam beside its other server methods:
+it runs in the run's tree with the run's settings and toolchain, before the shared build and the run's first command,
+on every run, a run on a kept tree included.
+npm-lock's step is `npm ci --ignore-scripts`; a failed step fails the run with npm's output, as a failed command does.
+The tree a run sends is the commit's tree objects and its changes, so a gitignored `node_modules` never travels.
+
+Bound: install scripts never run on the farm, so a package that needs its script to build fails there;
+such a hub keeps TypeScript's tier runs local through the tier's `farm: false` or `gate.farm.toolchains`.
+esbuild and rollup ship their binaries as platform packages, so vitest's own tree needs no script.
+Scripts the hub's own tier commands start, such as `pretest`, run as they do locally.
+
+### D15 — Plans cite TypeScript through quarry v0.6.0
+
+`internal/planglyph/alphabet.go` gains `alphabetCodes`' entry for quarry's `typescript` alphabet,
+whose units are file paths and whose self glyph is the file, as quarry's glyph doc describes;
+TypeScript has no minted ids and no re-sign, as Python has none.
+lym's quarry pin rises from v0.5.0 to v0.6.0, the tag quarry sets on its TypeScript alphabet after its real-checkout round trip;
+v0.5.0 to quarry's `548bf08` only adds the TypeScript alphabet constant and the `unit_extension` parse reason,
+with no change lym adapts to.
+The pin bump, the row's `plan.glyph_alphabet` and the `alphabetCodes` entry form one part, the first filed once the tag exists,
+as the entry says; the parts that need no alphabet need no tag.
+
+### D16 — A TypeScript lens set ships
+
+`internal/lenses/sets/typescript.yaml` (new) is the TypeScript language layer over the neutral lens base,
+beside the Go, C# and Python sets, picked by a hub's `lenses.lens_set` as they are.
+
+### D17 — Docs
+
+- `docs/typescript-hub.md` (new) sets up a TypeScript hub as `docs/python-hub.md` does a Python one:
+  the scoper, a vitest tier with `counter: vitest`, `results: junit`, `{targets}` and `{args}` and its `dir` at vitest's root,
+  the `gate.build` type check with `shared_build`, red-first, the farm and its install-script bound,
+  whole calls on a workspaces hub, the lens set, and that no rename tool ships.
+- `docs/languages.md` gains the row, the new kinds in its kinds table, the counter concern and D7's adding steps.
+- `docs/gate-farm.md` covers the node-dist and npm-lock kinds, the per-kind dependency directories and the install step.
+
+## Constraints
+
+- PATTERN-language-table: every new behaviour sits behind a kind a row names, in its concern's one registry,
+  with the registry's tier0 coverage test; D3 adds the counter concern under the same rule.
+- PATTERN-language-table literals: `.ts`, `package.json` and the row's other file-name facts appear in Go only in
+  kind code and registry files; `internal/typescriptimpact` (new) and `internal/importimpact` (new) implement a scope kind
+  and join the literal scan's exempt set as the scope kinds' packages do.
+- PATTERN-gate-farm: the install step runs offline on the farm, inside the run, from the tree and dependencies the hub sent;
+  nothing on the farm fetches from a network.
+- PATTERN-lym-files: D6's directories are named only in `internal/lymdirs`.
+- PATTERN-sole-parsers: `package-lock.json` gains one parser, in the npm-lock kind; its background lists it.
+- PATTERN-config-layers: D3 keeps every existing `counter` and `results` value, so no reinterpretation or move ships;
+  the TypeScript hub's own `gate` config is the operator's or that hub's orch's to write, never this run's.
+- PATTERN-test-stand-ins: vitest JUnit files and `package-lock.json` fixtures are recordings from real vitest and npm,
+  named with their tool versions in a sources file, as `internal/gatecli/testdata/junit/sources.txt` does.
+- The farm machine shares the hub's architecture, since the toolchain sent from the hub runs there
+  (`internal/farmlisten/uvlock.go`'s machine rule).
+- Two npm facts no doc settles are pinned by D14's real-npm acceptance test:
+  `npm ci --offline` fetches no registry metadata when every entry has its URL and integrity,
+  and it skips a foreign platform's optional entry whose tarball is absent.
+
+## Auto-mode assumptions
+
+- npm with vitest is the one supported setup (D1).
+- Type checking uses the existing `gate.build` step rather than a new gate extras kind (D2).
+- The closure is shared (D8) rather than written again for TypeScript.
+- Red-first judges TypeScript per file, not per test (D10).
+- The farm installs with scripts off (D14).
+
+## Open risks
+
+- Node and npm are not installed on this machine (`node --version`: command not found).
+  The acceptance tests that run real npm and vitest, and the recordings of D11 and D13, need Node 20 or later and npm here;
+  the parent arranges an official Node distribution on the machine before the Weave row.
+- quarry has not tagged v0.6.0 yet (tags end at v0.5.0); D15's part waits on it.
+- `pyt-septim-farm-trial` decides whether Python counts as fully supported;
+  run after D6 lands, it trials D6's changed Python farm path, so the parent orders the trial and this task's farm parts.
+
+## Acceptance criteria
+
+- D1, D2: the shipped table parses with the `typescript` row, and every registry's tier0 coverage test passes with
+  the new kinds `typescript-test-files`, `typescript-checkout`, `vitest`, `node-dist` and `npm-lock`.
+- D3: one tier0 test in `internal/gateslot` drives tier validation through each declared counter kind,
+  a matching and a mismatched `results`, and `test_cache` on a kind other than `go-json`, reading the rules from the declarations.
+- D3: a farm test sends a vitest JUnit tier's run and reads its counts back over the wire's results format field.
+- D3, D11: the vitest counter reads recorded vitest JUnit files of a passing run, a failing run and a run with a file
+  that fails to load, reports their counts and failures, and refuses a call's own `--outputFile` word; tier0.
+- D4: a tier0 planparser test seeds a `none`-kind plan on the `typescript` row from a card's paths,
+  and a `none`-kind plan on the `dotnet` and `python` rows with the seeds those rows get today.
+- D5: the tier0 alphabet scan fails on a fixture reference to quarry's C# alphabet constant outside the exempt files,
+  and passes on the repository.
+- D6: a farm test runs a Python dependency send with uv-lock's settings pointing at its per-kind directory.
+- D8: `internal/pythonimpact`'s existing tests pass unchanged on the shared core.
+- D9: one broad test over a TypeScript fixture tree derives the test files a change reaches through relative imports,
+  `.js` endings onto `.ts` and `.tsx`, `index` files, dynamic imports, `require` and a `paths` alias through `extends`,
+  and Whole for a changed runner config, a changed `package.json` and a `workspaces` root; tier0 or tier1.
+- D10: one test runs `typescript-checkout` with the tier run replaced, reading recorded JUnit files from a tier whose `dir`
+  is not the worktree root, and reports failed, red, unjudged and green;
+  the existing `python-checkout` test passes on the shared helper.
+- D12: a farm test provisions a node-dist toolchain from a distribution laid out as the official tarball,
+  sends only its kept files, and keeps the run local for a root without npm's package and for a root of `/usr`.
+- D13: a tier0 test parses a recorded `package-lock.json` of a vitest project with a workspace,
+  selects the farm platform's esbuild and rollup entries, skips link, workspace and other-platform entries,
+  and gives a local cause for a git source and for lock version 1.
+- D14: an integration test with real Node and npm builds a lock over local tarballs it packs,
+  lays them through the npm-lock server kind into a shared content directory it makes read-only,
+  and runs the install step with no network and a per-run cache;
+  `npm ci` succeeds and installs every package, skipping the lock's foreign-platform optional entry.
+- D15: `alphabetCodes`' coverage test passes with the `typescript` row's alphabet,
+  a glyph chain test over a TypeScript fixture resolves a class member and a file self glyph through quarry,
+  and D4's planparser test seeds a `none`-kind plan on the `typescript` row from a glyph target's file.
+- D16: a tier0 lenses test loads `lens_set: typescript` over the neutral base.
+- Review: D7 — the plan overview block, the darn write template, the darn recipe comment, `loomshed.NewRedFirstGate`'s comment
+  and `internal/gateslot/template.yaml` name no fixed language list and no stale red-first claim.
+- Review: D17 — `docs/typescript-hub.md` (new) holds a working hub config for the scoper, a vitest tier, the `gate.build`
+  type check, red-first and the farm with its install-script bound;
+  `docs/languages.md` lists the row, every new kind and the counter concern, and its "Adding a language" lists every step;
+  `docs/gate-farm.md` describes node-dist, npm-lock, the per-kind dependency directories and the install step.
+
+## PATTERN changes
+
+- `PATTERN-language-table` — changes: Choosing behaviour by a hub's language: only `langtable`'s rows, from its one shipped file; code only behind a kind a row names, one registry per concern, each covering every kind its concern declares; no row's file-name literal or named glyph alphabet elsewhere.
+
+## Notes for the plan writer
+
+- The background of `PATTERN-language-table` gains the counter registry `counterKinds` in `internal/gatecli`,
+  the alphabet scan of D5, and the import-closure packages in the literal scan's exempt set.
+- The background of `PATTERN-sole-parsers` gains the `package-lock.json` parser.
+- Rough size, from the Python parts' figures: D3 to D8 are refactors of a few hundred lines each, D8 the largest;
+  the TypeScript reader is about the size of Python's lexer and closure, some 500 lines;
+  node-dist is under 150 lines across both ends; npm-lock is the largest kind, near uv-lock's 850 hub lines
+  less its marker evaluation, so some 400 hub lines and 150 server lines.

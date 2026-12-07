@@ -1,0 +1,28 @@
+# Relevant files
+
+- `internal/langtable/languages.yaml` — the table the typescript row joins; the python row is the model
+- `internal/langtable/langtable.go` `ScopeKinds`, `RedFirstKinds`, `ToolchainKinds`, `DependencyKinds`, `PlanKinds` — declared kind lists the new kinds and the counter concern join
+- `docs/languages.md` — row reference, kinds table and the adding steps D7 and D17 rewrite
+- `internal/gateslot/tiers.go` `ResultsJUnit`, `CounterPytest` — hard-coded counter and results validation D3 replaces
+- `internal/gateslot/language.go` `GoExtras` — the Go-or-nothing extras registry D2 avoids
+- `internal/gateslot/template.yaml` — counter and scoper prose D7 rewrites
+- `internal/gatecli/counters.go` `newCounter` — the counter switch D3 turns into a registry
+- `internal/gatecli/pytestcounter.go` `pytestCounter` — the pytest-only JUnit word and counter
+- `internal/gatecli/farmattempt.go` — JUnit word and pytest counter assertion on the farm path
+- `internal/gatecli/farmroute.go` — VSTest and JUnit wire booleans
+- `internal/gatecli/junit.go` — the JUnit reader the vitest counter reuses
+- `internal/gatecli/redfirstpython.go` `pythonRedFirstCall` — checkout red-first machinery D10 shares
+- `internal/gatecli/scopekind.go` `deriveDotnetScope`, `derivePythonScope` — per-language seed handling D4 removes
+- `internal/pythonimpact/doc.go` — the closure rules D8 moves to a shared core
+- `internal/planparser/plankind.go` — the seeds flags D4 removes
+- `internal/planparser/validate.go` `checkGlyphMalformed`, `checkRenameNamespacePair` — C#-only branches D5 moves
+- `internal/planparser/glyphref.go` `ParseRef`, `ParseMintedCSharpID`, `PathEntryPath` — alphabet fallbacks and the Go path spelling
+- `internal/batcher/boundary.go` `csharpResignTargets` — C# filter D5 drops
+- `internal/loomshed/redfirstgate.go` `NewRedFirstGate` — stale red-first comment
+- `internal/lymdirs/dirs.go` `FarmPythonWheelsDirName`, `FarmFetchedWheelsDirName` — Python-named farm directories D6 replaces
+- `internal/farmwire/messages.go` `ProtocolVersion` — bumped by D3's wire change
+- `internal/farmlisten/uvlock.go` — the farm machine's architecture rule npm-lock reuses
+- `internal/farmlisten/dependencies.go` `WorktreeDependencies` — hub dependency seam npm-lock plugs into
+- `contracts/stencils/darn/darn-template-write.md` — stale red-first prose
+- `contracts/recipes/darn-recipe.yaml` — stale red-first comment
+- `contracts/stencils/loom/loom-block-plan-overview.md` — fixed language list D7 renders from the row
