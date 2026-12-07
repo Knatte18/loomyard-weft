@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## counter-kind-registry
 
+- 12-07 13:08 settle by ly:AUTONOMY: handed question #6607 on to ly:orch, because the answerer escalated: Both options the asker offers need the orch. The record's Takes line says "the parent arranges the official Node distribution before this part's Weave row", and the arbiter's Added after Discussion entry on F1 says the D11 tests pin the vitest facts "once the parent has arranged the official Node 20+ distribution before the Weave row". So installing Node 20+ and naming its bin path is the parent's own step, outside the run's records, which is the case of needing a view across runs (a machine-wide install no run agent makes). Option (b), moving D11's recordings and their two tests to a later task, changes what the Delivers line promises ("D11 whole: ... recorded vitest JUnit files named in testdata/junit/sources.txt") and is a design choice the record leaves open; an answerer may not record that decision.
 - 12-07 13:08 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-07 13:07 settle by ly:AUTONOMY: started an answerer for question #6607 from ly:counter-kind-registry:darn, because the answerer-start row gives lym the start at the run's level
 - 12-07 12:48 run-start by ly:DOBBY: started the run's first pass
