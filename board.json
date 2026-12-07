@@ -682,6 +682,25 @@
       "created": "2026-12-07T12:17:43Z",
       "revised": "2026-12-07T12:17:43Z",
       "project": "autonomy"
+    },
+    {
+      "id": 2507,
+      "handle": "E6",
+      "slug": "dead-stopclass-rownames-cell",
+      "title": "Dead code: stopclass rowNames.cell has no caller from a main",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "orch"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Test: TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain (cmd/lym/testonlycode_linux_test.go), upkeep gate 2026-12-07, reports `internal/stopclass.rowNames.cell` (internal/stopclass/actions.go) reached by no main package. Its last caller likely went with the orch role files and stopclass.RenderActionsAt that commit 382252259 (autonomy-answerer) removed. Remove the function, or give it its first production caller.",
+      "created": "2026-12-07T12:17:45Z",
+      "revised": "2026-12-07T12:17:45Z",
+      "project": "autonomy"
     }
   ],
   "prime_owner": "neve",

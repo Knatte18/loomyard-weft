@@ -38,7 +38,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Set the Python hub's rename tool rule and rename check** | [`python-rename-to-followup-f1b2d0`](design-python-rename-to-followup-f1b2d0.md) |  | 1h<br>1h | config, profiles |
 
-## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (4)
+## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (5)
 
 [`autonomy`](design-autonomy.md) · Age 1d · Owner `neve`
 
@@ -48,13 +48,14 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **The autonomy module offers draft releases to the orch instead of releasing them** | [`autonomy-draft-release-orch`](design-autonomy-draft-release-orch.md) | darn · solid | Darn-Write | neve | `B [2]` | 54m<br>54m | dobby, orch, stencil |
 
-### Enhancements (3)
+### Enhancements (4)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E3 |  | **lym reads a nudge reply itself instead of a piecer reading the creel journal** | [`nudge-reply-read-by-lym`](design-nudge-reply-read-by-lym.md) |  | 51m<br>51m | dobby, creel |
 | E4 |  | **Dead code: stopclass rowNames.name has no caller from a main** | [`dead-stopclass-rownames-name`](design-dead-stopclass-rownames-name.md) |  | 0m<br>0m | orch |
 | E5 |  | **Dead code: stopclass rowNames.text has no caller from a main** | [`dead-stopclass-rownames-text`](design-dead-stopclass-rownames-text.md) |  | 0m<br>0m | orch |
+| E6 |  | **Dead code: stopclass rowNames.cell has no caller from a main** | [`dead-stopclass-rownames-cell`](design-dead-stopclass-rownames-cell.md) |  | 0m<br>0m | orch |
 
 ## [P3 Fast tests: a fabricengine-style rewrite of the slowest packages and a cheaper gate call](project-test-speed.md) (0)
 
