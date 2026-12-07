@@ -238,7 +238,7 @@
       "isolated": false,
       "brief": "",
       "body": "The change has the dobby nudge an agent and read its reply only before idle and row-overrun chases.\nEvery other stop still sends a piecer that nudges through its nudge verb and reads the creel journal for the reply:\nthe driver, arbiter, gate, verify and unsettled stalls.\nThe quiet run notice is partly covered since `autonomy-mail-noise` (687d73433):\nwhile the dobby's nudge will take the idle stall, `runNotice` holds the quiet notice back from every piecer,\nand the episode reaches a piecer through its stall once the nudge has gone unheeded.\nTwo ways to close the rest of the gap: bring the remaining stalls under nudgeFirst before offerPiecer,\nor give the piecer's nudge verb (internal/dobbyengine/piecer.go, ActionPiecerNudge) a bounded wait that reads the reply and prints it.\nThe ruling on F3 in nudge-reply-read-by-lym left this work outside that run.\n\nThe arbiter of run nudge-reply-read-by-lym left this work outside the run when it ruled finding F3 of round 1 at Code-Bouncer: Accept the narrowing, option (a). The dobby's nudge-and-await before idle and row-overrun chases meets the entry's goal for the reported case, and the entry leaves the step's place open. The piecer's own nudge verb and the quiet run notice stay as they are in this run.\n",
-      "status": "starting · Seed-IDE",
+      "status": "starting · Open-IDE",
       "created": "2026-12-07T17:07:52Z",
       "revised": "2026-12-07T19:23:57Z",
       "released": "2026-12-07T19:45:14Z",
