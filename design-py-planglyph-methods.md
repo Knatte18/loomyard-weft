@@ -1,6 +1,6 @@
 # Per-language behaviour in planglyph, no C#-else-Go branches
 
-`py-planglyph-methods` · Task · bug, parsers, quarry · running · Code-Bouncer
+`py-planglyph-methods` · Task · bug, parsers, quarry · running · Describe
 
 ## What was seen
 
