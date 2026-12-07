@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T10:32:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T10:32:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 codex-web-hook-probe
+
+- 12-07 10:32 board-write by ly:triage: changed T5 codex-web-hook-probe: handle R1 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: R1 codex-web-hook-probe is due and alone in its codex/claude group, so it becomes one light darn task; Codex is logged in on this machine, so a run can probe a real session
+- 12-06 11:19 board-write by ly:orch: changed R1 codex-web-hook-probe: depends_on
+- 12-06 11:18 board-write by ly:orch: created R1 codex-web-hook-probe (note)
 
 ## python
 
@@ -863,11 +869,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 11:29 landing by ly:DOBBY: area-session-fol-ruling-36c58f: landed as 3f15b7ef498d
 - 12-06 11:12 run-start by ly:DOBBY: started the run's first pass
 - 12-06 11:11 run-start by ly:DOBBY: started the run's first pass
-
-## R1 codex-web-hook-probe
-
-- 12-06 11:19 board-write by ly:orch: changed R1 codex-web-hook-probe: depends_on
-- 12-06 11:18 board-write by ly:orch: created R1 codex-web-hook-probe (note)
 
 ## farm-nonroot-start-probe
 
