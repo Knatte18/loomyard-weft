@@ -112,12 +112,16 @@
         "quarry"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "python-glyph-chain-test",
+        "py-planglyph-methods",
+        "py-module-scope-as-path"
+      ],
       "isolated": false,
       "brief": "",
-      "body": "## Seen (operator, 2026-12-06)\n\nThe operator wants to try TypeScript as a lym language later, once Python is done.\nThe language table makes a language one row when its kinds already exist; each new kind (red-first, toolchain, dependency, plan) is code.\n\n## Idea\n\nOnce Python lands, list which of TypeScript`s kinds lym already has and which are new (a Node toolchain, a lockfile dependency kind, a test runner and its counter, a quarry glyph alphabet), and size the work from that.\n\n## Update (tidy, 2026-12-06)\n\n`python-farm` has landed: the uv-python toolchain, uv.lock wheels and `docs/python-hub.md` are built.\nThe sizing above can start from them.\n\n## Operator decision (2026-12-06)\n\nThe quarry TypeScript glyph alphabet starts now: the ly orch asked quarry's orch to build it, as quarry built the Python one.\nQuarry filed and released its motif task `ts-glyphs` (2026-12-06), carrying lym's Python needs;\nits Discussion settles the extensions and the module unit's name, and quarry posts again once it lands and is tagged after v0.5.0.\n",
+      "body": "## Seen (operator, 2026-12-06)\n\nThe operator wants to try TypeScript as a lym language later, once Python is done.\nThe language table makes a language one row when its kinds already exist; each new kind (red-first, toolchain, dependency, plan) is code.\n\n## Idea\n\nList which of TypeScript's kinds lym already has and which are new (a Node toolchain, a lockfile dependency kind, a test runner and its counter, a quarry glyph alphabet), and size the work from that.\nThe uv-python toolchain, uv.lock wheels and `docs/python-hub.md` from `python-farm` are the model to start from.\n\n## Quarry\n\nQuarry built the TypeScript glyph alphabet in its `ts-alphabet` project (landed on quarry main 2ead2d3, 2026-12-07).\nQuarry tags it v0.6.0 after its real-checkout round trip passes; lym then bumps its quarry pin from v0.5.0.\n\n## Operator decision (2026-12-07)\n\nTypeScript waits until Python is fully supported and tested in lym: the Python fixes in the `python` project must land first,\nand the Python glyph chain must have been exercised end to end.\nThen this note becomes a motif task, since the work is expected to split into several tasks.\n",
       "created": "2026-12-06T11:40:58Z",
-      "revised": "2026-12-06T16:11:45Z",
+      "revised": "2026-12-07T07:57:10Z",
       "triage_skip": "triage agent 2026-12-06: the operator wants it later, once Python is done, and it depends on python-farm."
     },
     {
