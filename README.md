@@ -107,7 +107,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Typing through reed and tmux 3.6 lags on Ubuntu 26** | [`reed-typing-lag`](design-reed-typing-lag.md) | darn · research | Darn-Write | neve | `A [1]` | 1h<br>1h | reed |
-| T6 | **loom: waiting on a long gate run counts against the seat's session time limit and halts the run** | [`gate-wait-session-limit`](design-gate-wait-session-limit.md) | darn · solid | PR-Review | neve | `A [1]` | 2h<br>2h | shed, gate, loom |
+| T6 | **loom: waiting on a long gate run counts against the seat's session time limit and halts the run** | [`gate-wait-session-limit`](design-gate-wait-session-limit.md) | darn · solid | landing · Finalize | neve | `A [1]` | 2h<br>2h | shed, gate, loom |
 
 ### Layer B (1)
 
