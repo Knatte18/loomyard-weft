@@ -1,0 +1,11 @@
+docs/area-contract.md
+docs/overview.md
+internal/areacli/area_test.go
+internal/areacli/cli_test.go
+internal/areacli/geometry.go
+internal/areaengine/doc.go
+internal/areaengine/grants.go
+internal/areaengine/ruleset.go
+internal/areaengine/template.yaml
+internal/reedengine/selvagepane.go
+internal/reedengine/windowsize.go
