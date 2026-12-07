@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T08:30:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T08:31:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 area-shell-bashrc
+
+- 12-07 08:31 board-write by ly:orch: created B1 area-shell-bashrc (note)
 
 ## loomcli-tier1-speed
 
