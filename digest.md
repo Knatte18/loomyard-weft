@@ -1,16 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T09:46:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T09:47:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## paused-run-commits-unpushed
+## T1 weft-anchor-verb-dirs
 
-- 12-07 09:46 run-start by ly:DOBBY: started the run's first pass
-- 12-07 09:24 board-write by ly:orch: changed T4 paused-run-commits-unpushed: released, status draft → none
-- 12-07 09:24 board-write by ly:orch: created T4 paused-run-commits-unpushed (task)
-
-## weft-anchor-verb-dirs
-
+- 12-07 09:47 board-write by operator: removed T1 weft-anchor-verb-dirs
 - 12-07 09:46 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 09:42 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-07 09:42 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
@@ -20,6 +15,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:59 board-write by ly:orch: changed T1 weft-anchor-verb-dirs: released, status draft → none
 - 12-07 08:59 board-write by ly:orch: changed T1 weft-anchor-verb-dirs: handle B1 → T1, kind note → task, status none → draft
 - 12-07 08:59 board-write by ly:orch: changed B1 weft-anchor-verb-dirs: profile none → light
+
+## paused-run-commits-unpushed
+
+- 12-07 09:46 run-start by ly:DOBBY: started the run's first pass
+- 12-07 09:24 board-write by ly:orch: changed T4 paused-run-commits-unpushed: released, status draft → none
+- 12-07 09:24 board-write by ly:orch: created T4 paused-run-commits-unpushed (task)
 
 ## T11 typescript-support
 

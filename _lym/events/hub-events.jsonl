@@ -2622,3 +2622,4 @@
 {"time":"2026-12-07T09:42:02.921984835Z","id":"740a2332a86775bf","machine":"neve","actor":"arbiter","slug":"weft-anchor-verb-dirs","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-07T09:46:46.161463342Z","id":"a81c540aadc8cb02","machine":"neve","actor":"ly:AUTONOMY","slug":"weft-anchor-verb-dirs","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-07T09:46:51.383248243Z","id":"df65c0ff99680679","machine":"neve","actor":"ly:DOBBY","slug":"paused-run-commits-unpushed","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-07T09:47:12.409530528Z","id":"95310f21c0632bed","machine":"neve","actor":"operator","handle":"T1","slug":"weft-anchor-verb-dirs","kind":"board-write","what":"removed T1 weft-anchor-verb-dirs","why":""}
