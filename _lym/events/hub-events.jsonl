@@ -2898,3 +2898,4 @@
 {"time":"2026-12-07T14:00:21.666525151Z","id":"70824c6745e9e792","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 6 batched events to the orch: 0576bdc449c4d9ec, 1132425d396b428f, 99f97da38bcbabce, 1ed5a89a87d409ca, 98bea41d63a464be, a8b818385d3387ec","why":""}
 {"time":"2026-12-07T14:10:09.426704629Z","id":"667e5c18a1cb6235","machine":"neve","actor":"ly:orch","handle":"T1","slug":"reed-typing-lag","kind":"board-write","what":"created T1 reed-typing-lag (task)","why":""}
 {"time":"2026-12-07T14:10:12.194083859Z","id":"4573cfd71d1ddc7e","machine":"neve","actor":"ly:orch","handle":"T1","slug":"reed-typing-lag","kind":"board-write","what":"changed T1 reed-typing-lag: released, status draft → none","why":""}
+{"time":"2026-12-07T14:11:25.351717693Z","id":"cb3af05a8e349826","machine":"neve","actor":"ly:orch","handle":"T1","slug":"reed-typing-lag","kind":"board-write","what":"changed T1 reed-typing-lag: body","why":""}
