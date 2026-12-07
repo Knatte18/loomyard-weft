@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T18:28:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T18:29:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T2 gate-budget-host-load
@@ -750,13 +750,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## ts-gatecli
 
 - 12-06 18:34 landing by ly:DOBBY: ts-gatecli: landed as 84d4f84c1088
-- 12-06 18:28 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-06 18:28 settle by ly:orch: resume
-- 12-06 18:28 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-06 18:28 settle by ly:orch: circling accept: Code-Bouncer round 2
 
 ## Events with no entry
 
+- 12-07 18:29 board-write by operator: changed T1 test-dash-core-dumps: depends_on; changed T2 gate-budget-host-load: depends_on; removed T8 redfirst-dotnet-clr-crash
 - 12-07 18:27 settle by ly:triage: the triage agent settled its line: tasks made: `gate-budget-host-load` (`redfirst-dotnet-followup-6eba2d`, `gate-budget-host-load`, `farm-gate-capability-skips`); notes skipped: none; notes waiting: `nudge-reply-read-followup-5daf36`, `burler-fix-gate-halt-reason`; notes gone: none, because B1, B3 and E2 all change lym gate test in internal/gatecli, so I merged them into one draft darn task, solid, kept as B1's slug (now T2). E1 (dobby) and B2 (shed/burler) each stand alone in their package and are not due, so they wait for a later line. The merged task records issues 421 and 423 only; B3's issue 420 was not carried over, though the board says a merge carries it, so the orch may want to add it.
 - 12-07 18:26 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-07 18:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
