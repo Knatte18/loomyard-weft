@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T11:57:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T11:58:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T13 bundled-fixes-project-key
+
+- 12-07 11:58 board-write by operator: removed T13 bundled-fixes-project-key
+- 12-07 11:42 run-start by ly:DOBBY: started the run's first pass
+- 12-07 10:18 board-write by ly:orch: changed T13 bundled-fixes-project-key: released, status draft → none
+- 12-07 10:18 board-write by ly:orch: changed T13 bundled-fixes-project-key: profile none → light
+- 12-07 10:18 board-write by ly:orch: changed T13 bundled-fixes-project-key: handle E1 → T13, kind note → task, status none → draft
+- 12-07 10:18 board-write by ly:orch: changed E1 bundled-fixes-project-key: depends_on
+- 12-07 10:18 board-write by ly:orch: created E1 bundled-fixes-project-key (note)
 
 ## typescript-support
 
@@ -56,15 +66,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 16:49 board-write by ly:orch: merged E2 autonomy-orch-prompt into autonomy-answerer
 - 12-06 16:49 board-write by ly:orch: changed T6 autonomy-answerer: body, labels, profile light → solid, record_body_sha256, title; replaced the decision record of T6 autonomy-answerer
 - 12-06 15:35 board-write by ly:orch: changed T6 autonomy-answerer: released, status draft → none
-
-## bundled-fixes-project-key
-
-- 12-07 11:42 run-start by ly:DOBBY: started the run's first pass
-- 12-07 10:18 board-write by ly:orch: changed T13 bundled-fixes-project-key: released, status draft → none
-- 12-07 10:18 board-write by ly:orch: changed T13 bundled-fixes-project-key: profile none → light
-- 12-07 10:18 board-write by ly:orch: changed T13 bundled-fixes-project-key: handle E1 → T13, kind note → task, status none → draft
-- 12-07 10:18 board-write by ly:orch: changed E1 bundled-fixes-project-key: depends_on
-- 12-07 10:18 board-write by ly:orch: created E1 bundled-fixes-project-key (note)
 
 ## python-rename-tool-runnable
 

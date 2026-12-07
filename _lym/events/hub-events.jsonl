@@ -2767,3 +2767,4 @@
 {"time":"2026-12-07T11:45:04.679573796Z","id":"20ef70c20a9fc67d","machine":"neve","actor":"ly:AUTONOMY","slug":"area-outside-needs-survey","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-07T11:47:05.369258286Z","id":"364b8a0104df4eb8","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"dropped ly:area-outside-needs-survey:darn's reply #6569","why":"its forward has no entry in the relay record","class":"lym-settle"}
 {"time":"2026-12-07T11:57:38.585102159Z","id":"5f73c0b1f039bd0a","machine":"neve","actor":"ly:DOBBY","slug":"typescript-support","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-07T11:58:42.921774423Z","id":"7e8ad98b0d0839c5","machine":"neve","actor":"operator","handle":"T13","slug":"bundled-fixes-project-key","kind":"board-write","what":"removed T13 bundled-fixes-project-key","why":""}
