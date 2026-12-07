@@ -176,3 +176,9 @@ The orch's flip to `halts` and back defeated that hold and took an operator-only
 - Test, tier1, `internal/autonomyengine` (new): at `full`, an arbiter hand-on with no open option holds the run with a note naming its findings and posts one `[operator] held <slug>:` line.
   A `settle: operator` halt holds the run and posts no further line, and `beam.autonomy` is unchanged. (D10)
 - Review: the tidy agent's stencil allows a note removal at `full` within D7's bound, and the upkeep fragment files a dead-code note as `enhancement`. (D7, D9)
+
+## Rulings
+
+<!-- lym:ruling parent-d9d2cd -->
+- Ruled by parent on 2026-12-07, on finding F7: Accept the dropped bundled-fixes exception for this run: a task in that project waits for the draft members of its project like any other. Naming the bundled-fixes project in a structured board config key is filed as a note in the autonomy project, not built here. Why: the narrower reading; a new config key widens a closed scope.
+<!-- /lym:ruling parent-d9d2cd -->
