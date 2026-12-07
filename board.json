@@ -493,7 +493,7 @@
       "id": 2495,
       "handle": "T11",
       "slug": "trial-profile-sonnet-driver",
-      "title": "Ship a trial profile: a Sonnet writer drives real-hub tests, Fable analyses after",
+      "title": "Ship a driver profile: a Sonnet writer runs real-hub tests, Fable analyses after",
       "kind": "task",
       "labels": [
         "enhancement",
@@ -505,9 +505,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## What was seen (2026-12-07)\n\nResearch task `area-outside-needs-survey` ran its darn writer on Fable.\nMost of its work drove real hubs through tier3 tests: it built a walk harness, ran shakedown calls and two walks, over two hours.\nFable is too costly and slow for driving tests; it pays for the analysis afterwards.\nThe shipped `research` profile has one writer for both kinds of work.\n\n## Operator decision (2026-12-07)\n\nResearch that runs many tests against a real hub gets a Sonnet writer to drive them.\nThe analysis of what they recorded runs afterwards with Fable, as a step of its own.\nThis ships with lym, not as one hub's rule.\n\n## Work\n\n- Ship a profile for such work, beside `research`, whose darn writer is Sonnet:\n  it builds the harness, runs the calls and commits the raw records.\n- Ship the analysis step: a second research task with a Fable writer that reads the committed records and writes the report.\n  Decide whether the first run files it as a follow-up for the orch to release, or the profile chains the two in one task.\n- lym's shipped board policy names when to pick the new profile:\n  a study, trial or survey that drives tests or runs against a real hub, as against a study of code or documents, which keeps `research`.\n- `lym board profiles` and the profile docs list the new profile and its writer.\n",
+      "body": "## What was seen (2026-12-07)\n\nResearch task `area-outside-needs-survey` ran its darn writer on Fable.\nMost of its work drove real hubs through tier3 tests: it built a walk harness, ran shakedown calls and two walks, over two hours.\nFable is too costly and slow for driving tests; it pays for the analysis afterwards.\nThe shipped `research` profile has one writer for both kinds of work.\n\n## Operator decision (2026-12-07)\n\nShip a new profile, `driver`, for work that runs things: trials, walks and test drives against a real hub.\nIts writer is Sonnet, which drives the tests.\nThe analysis of what they recorded runs afterwards with Fable, as a step of its own.\nChoosing the profile is the whole rule: no separate policy text on which model to use.\nThis ships with lym, not as one hub's rule.\n\n## Work\n\n- Ship the profile `driver` beside `research`, whose darn writer is Sonnet:\n  it builds the harness, runs the calls and commits the raw records.\n- Ship the analysis step with a Fable writer that reads the committed records and writes the report.\n  Decide whether the profile chains the two in one task or the first run files the analysis as a follow-up task.\n- `lym board profiles`, the profile docs and the board policy's profile list name `driver` beside `research`.\n",
       "created": "2026-12-07T11:27:08Z",
-      "revised": "2026-12-07T11:27:08Z",
+      "revised": "2026-12-07T11:27:48Z",
       "released": "2026-12-07T11:27:10Z",
       "profile": "solid"
     }

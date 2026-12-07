@@ -21,14 +21,14 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md)<br>[Sketch](decision-typescript-support.md) | raddle |  | 2 |  | 23h<br>11m | gate, farm, quarry |
-| T11 | **Ship a trial profile: a Sonnet writer drives real-hub tests, Fable analyses after** | [`trial-profile-sonnet-driver`](design-trial-profile-sonnet-driver.md) | darn · solid |  | 4 |  | 0m<br>0m | profiles, darn, heddle |
+| T4 | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md)<br>[Sketch](decision-typescript-support.md) | raddle |  | 2 |  | 23h<br>12m | gate, farm, quarry |
+| T11 | **Ship a driver profile: a Sonnet writer runs real-hub tests, Fable analyses after** | [`trial-profile-sonnet-driver`](design-trial-profile-sonnet-driver.md) | darn · solid |  | 4 |  | 0m<br>0m | profiles, darn, heddle |
 
 ## Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Probe a Codex session web call before a Codex web hook**<br>• **Parked**: Operator hold (2026-12-07): Codex is disabled | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) | darn · light | T6<br>T9 |  |  | 1d<br>54m | codex, claude |
+| T5 | **Probe a Codex session web call before a Codex web hook**<br>• **Parked**: Operator hold (2026-12-07): Codex is disabled | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) | darn · light | T6<br>T9 |  |  | 1d<br>55m | codex, claude |
 
 ## Enhancements (1)
 
