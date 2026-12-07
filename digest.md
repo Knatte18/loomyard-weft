@@ -3,12 +3,9 @@
 The important events of the 24 hours up to 2026-12-07T19:07:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E6 farm-uv-go-tiers-followup-1e9e5f
-
-- 12-07 19:07 board-write by operator: created E6 farm-uv-go-tiers-followup-1e9e5f (note)
-
 ## farm-uv-go-tiers
 
+- 12-07 19:07 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-07 19:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-07 19:07 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: the documented route (a Go hub names python and typescript in gate.farm.toolchains) is the run's deliverable for the entry's first idea; setting this hub's hub-wide key is follow-up work outside the run. F2 leaves no fixer work. Round 1 still holds open BLOCKING F1 and gating F4/F5, which the fixer has already addressed in commits fa9ad0812..3da1dbad2, so round 2 re-reviews them.
 - 12-07 18:47 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
@@ -17,6 +14,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 18:27 board-write by ly:orch: changed T4 farm-uv-go-tiers: body, issues, title; merged B3 farm-gate-capability-skips into farm-uv-go-tiers, because Full autonomy: issue #420 is the same farm-skip handling in placeRun as T4, which has not started
 - 12-07 17:31 board-write by ly:orch: changed T4 farm-uv-go-tiers: released, status draft → none, because Full autonomy release: it keeps Neve overloaded; no operator hold
 - 12-07 17:31 board-write by ly:orch: created T4 farm-uv-go-tiers (task), because Full autonomy: gate bug doubling every tier1/tier2 run onto Neve
+
+## E6 farm-uv-go-tiers-followup-1e9e5f
+
+- 12-07 19:07 board-write by operator: created E6 farm-uv-go-tiers-followup-1e9e5f (note)
 
 ## reed-status-bar-cost
 
