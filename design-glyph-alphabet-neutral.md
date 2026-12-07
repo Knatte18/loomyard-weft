@@ -1,6 +1,6 @@
 # No named glyph alphabet outside the alphabet registry and the plan kinds, and a TypeScript lens set
 
-`glyph-alphabet-neutral` · Task · enhancement, parsers, webster, quarry, lenses, pattern · landing · Finalize
+`glyph-alphabet-neutral` · Task · enhancement, parsers, webster, quarry, lenses, pattern · running · Friction-Reflect
 
 Decision record: [Sketch](decision-glyph-alphabet-neutral.md)
 
