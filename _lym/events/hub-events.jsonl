@@ -2992,3 +2992,4 @@
 {"time":"2026-12-07T15:57:33.546118751Z","id":"d4f6fe4512c2513c","machine":"neve","actor":"ly:orch","handle":"T12","slug":"farm-pair-venv-warning","kind":"board-write","what":"changed T12 farm-pair-venv-warning: released, status draft → none","why":""}
 {"time":"2026-12-07T15:57:35.795197Z","id":"35f96b37e26edcb6","machine":"neve","actor":"ly:orch","handle":"T15","slug":"npm-lock-dependency-kind","kind":"board-write","what":"changed T15 npm-lock-dependency-kind: depends_on","why":""}
 {"time":"2026-12-07T15:57:45.569630323Z","id":"bb06102d37a8cb21","machine":"neve","actor":"ly:orch","handle":"T12","slug":"farm-pair-venv-warning","kind":"board-write","what":"changed T12 farm-pair-venv-warning: depends_on","why":""}
+{"time":"2026-12-07T16:02:47.266819032Z","id":"c5e5538181cb0b61","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.max_runs changed in the local layer; its value is not recorded","why":""}

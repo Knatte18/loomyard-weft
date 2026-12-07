@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:57:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T16:02:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T12 farm-pair-venv-warning
@@ -530,8 +530,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:24 board-write by ly:orch: changed T7 tmux-control-mode-probe: profile none → research
 - 12-07 08:24 board-write by ly:orch: changed T7 tmux-control-mode-probe: handle R3 → T7, kind note → task, status none → draft
 - 12-07 08:24 board-write by ly:orch: changed R3 tmux-control-mode-probe: body
-- 12-06 16:00 board-write by ly:orch: changed R3 tmux-control-mode-probe: body
-- 12-06 15:58 board-write by ly:orch: created R3 tmux-control-mode-probe (note)
 
 ## loomcli-tier1-speed
 
