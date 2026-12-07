@@ -2489,3 +2489,4 @@
 {"time":"2026-12-07T07:55:28.143321374Z","id":"22ec4e012f3f9f36","machine":"neve","actor":"ly:orch","handle":"T2","slug":"py-planglyph-methods","kind":"board-write","what":"changed T2 py-planglyph-methods: released, status draft → none","why":""}
 {"time":"2026-12-07T07:55:29.548323457Z","id":"741a5514fde7e257","machine":"neve","actor":"ly:orch","handle":"T4","slug":"py-module-scope-as-path","kind":"board-write","what":"changed T4 py-module-scope-as-path: released, status draft → none","why":""}
 {"time":"2026-12-07T07:57:09.025598482Z","id":"c37d92a3b9977196","machine":"neve","actor":"ly:orch","handle":"F1","slug":"typescript-support","kind":"board-write","what":"changed F1 typescript-support: body","why":""}
+{"time":"2026-12-07T07:57:10.271229592Z","id":"50d9f35f03a52bde","machine":"neve","actor":"ly:orch","handle":"F1","slug":"typescript-support","kind":"board-write","what":"changed F1 typescript-support: depends_on","why":""}
