@@ -122,6 +122,15 @@ Rationale: The record already defers these observations to its acceptance tests 
 - `pyt-septim-farm-trial` decides whether Python counts as fully supported;
   run after D6 lands, it trials D6's changed Python farm path, so the parent orders the trial and this task's farm parts.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - farmdoc-omits-vitest (class consistency, severity MEDIUM, open in rounds 1)
+  - languages-kinds-table-lacks-counter (class consistency, severity MEDIUM, open in rounds 1)
+  - loadconfig-decode-rows-removed (class consistency, severity MEDIUM, open in rounds 1)
+  - narrowed-share-marking-unpinned (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D3: one tier0 test in `internal/gateslot` drives tier validation through each declared counter kind,
