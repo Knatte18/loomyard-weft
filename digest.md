@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T11:43:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T11:43:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-answerer
+
+- 12-07 11:43 landing by ly:DOBBY: autonomy-answerer: landed as 3822522595f7
+- 12-07 10:31 run-start by ly:DOBBY: started the run's first pass
+- 12-06 16:49 board-write by ly:orch: merged E2 autonomy-orch-prompt into autonomy-answerer
+- 12-06 16:49 board-write by ly:orch: changed T6 autonomy-answerer: body, labels, profile light → solid, record_body_sha256, title; replaced the decision record of T6 autonomy-answerer
+- 12-06 15:35 board-write by ly:orch: changed T6 autonomy-answerer: released, status draft → none
 
 ## bundled-fixes-project-key
 
@@ -200,13 +208,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: depends_on
 - 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: body
 - 12-06 15:35 board-write by ly:orch: changed T5 autonomy-executors: released, status draft → none
-
-## autonomy-answerer
-
-- 12-07 10:31 run-start by ly:DOBBY: started the run's first pass
-- 12-06 16:49 board-write by ly:orch: merged E2 autonomy-orch-prompt into autonomy-answerer
-- 12-06 16:49 board-write by ly:orch: changed T6 autonomy-answerer: body, labels, profile light → solid, record_body_sha256, title; replaced the decision record of T6 autonomy-answerer
-- 12-06 15:35 board-write by ly:orch: changed T6 autonomy-answerer: released, status draft → none
 
 ## loomcli-tier1-sp-followup-4f9a06
 
