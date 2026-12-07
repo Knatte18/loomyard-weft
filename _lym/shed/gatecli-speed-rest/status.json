@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-07T08:15:56Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/gatecli-speed-rest/_lym/landing/summary.md",
+      "at": "2026-12-07T08:46:54Z",
+      "started_at": "2026-12-07T08:15:56Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-07T08:45:44.256849427Z",
+          "end": "2026-12-07T08:45:44.273285297Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-07T08:45:44.331938245Z",
+          "end": "2026-12-07T08:46:53.037013097Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-07T08:46:53.360233874Z",
+          "end": "2026-12-07T08:46:53.36424674Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-07T08:46:53.446474019Z",
+          "end": "2026-12-07T08:46:53.656243269Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-07T08:46:53.71932484Z",
+          "end": "2026-12-07T08:46:53.719519534Z"
+        }
+      ]
     }
   ],
   "product": {
