@@ -1,6 +1,6 @@
 # The board README leads a parked entry's title with a parked tag
 
-`readme-parked-tag` · Task · enhancement, board · running · Darn-Write
+`readme-parked-tag` · Task · enhancement, board · running · Drift-Verify
 
 ## What was seen (2026-12-07)
 
