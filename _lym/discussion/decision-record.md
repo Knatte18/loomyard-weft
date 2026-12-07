@@ -25,6 +25,12 @@ and a hub that has owed origin for long must raise an alarm that reaches the orc
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-07): The pause cause was a diverged branch
+
+Decision: The 2026-12-06 20:13 pause came from the pusher itself: the writer amended a commit it had already pushed (afad38b8f), origin and the branch diverged, and the pusher paused the run before its push and mailed ly:AUTONOMY (#6374), which no one acted on. The fix covers this path too: the sync alarm reaches the orch for a diverged-branch pause, and a writer is stopped from amending a pushed commit.
+
+Rationale: The body blamed an external pause; the creel journal and the pusher trace show the pusher paused the run on divergence.
+
 ## Constraints
 
 ## Auto-mode assumptions
