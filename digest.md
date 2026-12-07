@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T12:57:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T12:57:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dead-code-after-answerer
+
+- 12-07 12:57 run-start by ly:DOBBY: started the run's first pass
+- 12-07 12:18 board-write by ly:orch: changed T4 dead-code-after-answerer: released, status draft → none
+- 12-07 12:18 board-write by ly:orch: created T4 dead-code-after-answerer (task); merged E4 dead-stopclass-rownames-name into dead-code-after-answerer; merged E5 dead-stopclass-rownames-text into dead-code-after-answerer; merged E6 dead-stopclass-rownames-cell into dead-code-after-answerer; merged E7 dead-drift-judge-ask-keyname into dead-code-after-answerer; merged E8 dead-loom-discussion-keyname into dead-code-after-answerer; merged E9 dead-loom-raddle-approve-keyname into dead-code-after-answerer
 
 ## trial-profile-sonnet-driver
 
@@ -94,11 +100,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## B1 agent-rc-on
 
 - 12-07 12:30 board-write by ly:orch: created B1 agent-rc-on (note)
-
-## T4 dead-code-after-answerer
-
-- 12-07 12:18 board-write by ly:orch: changed T4 dead-code-after-answerer: released, status draft → none
-- 12-07 12:18 board-write by ly:orch: created T4 dead-code-after-answerer (task); merged E4 dead-stopclass-rownames-name into dead-code-after-answerer; merged E5 dead-stopclass-rownames-text into dead-code-after-answerer; merged E6 dead-stopclass-rownames-cell into dead-code-after-answerer; merged E7 dead-drift-judge-ask-keyname into dead-code-after-answerer; merged E8 dead-loom-discussion-keyname into dead-code-after-answerer; merged E9 dead-loom-raddle-approve-keyname into dead-code-after-answerer
 
 ## overrun-chase-live-gate
 
