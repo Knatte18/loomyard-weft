@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T07:48:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T07:55:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 py-planglyph-methods
+
+- 12-07 07:55 board-write by ly:orch: created T2 py-planglyph-methods (task); merged B2 py-glyph-method-owner into py-planglyph-methods; merged B3 py-glyph-interface-method into py-planglyph-methods; merged B4 py-handle-named-as-go into py-planglyph-methods
 
 ## python-glyph-chain-test
 
