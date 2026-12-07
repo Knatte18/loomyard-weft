@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T16:32:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T16:33:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## reed-typing-lag
 
+- 12-07 16:33 settle by ly:orch: decision add: No bug fixed: this run reports the typing lag and fixes nothing, because The operator asked for an agent to find the cause of the lag; the fix is a later task once the report names it.
 - 12-07 16:32 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 15:37 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6630 to ly:reed-typing-lag:darn, because the orch answered the forward of the question
 - 12-07 15:36 settle by ly:orch: decision add: Report only, no bug fixed, because The entry's Idea ends with the report naming the fix to make; a research profile run writes a report. The fix is a later task once the cause is known.
