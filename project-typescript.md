@@ -1,6 +1,6 @@
 # P4 TypeScript support in lym through the language table
 
-Rendered 2026-12-07 13:54 UTC; every age below is as of then.
+Rendered 2026-12-07 13:55 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`typescript`](design-typescript.md) · Age 1h · Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **The import closure is shared in importimpact, and the node-dist toolchain kind** | [`import-closure-node-dist`](design-import-closure-node-dist.md)<br>[Sketch](decision-import-closure-node-dist.md) | darn · light | starting · Worktree-Create | neve |  | 1h<br>1h | gate, farm, pattern |
+| T13 | **The import closure is shared in importimpact, and the node-dist toolchain kind** | [`import-closure-node-dist`](design-import-closure-node-dist.md)<br>[Sketch](decision-import-closure-node-dist.md) | darn · light | starting · Open-IDE | neve |  | 1h<br>1h | gate, farm, pattern |
 
 ## Layer A (1)
 
@@ -39,9 +39,3 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T17 | **Plans cite TypeScript through quarry v0.6.0** | [`quarry-typescript-alphabet`](design-quarry-typescript-alphabet.md)<br>[Sketch](decision-quarry-typescript-alphabet.md) | darn · light | T16<br>T13<br>T14<br>T15 |  |  | 1h<br>1h | quarry, parsers, gate, docs |
-
-## Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T1 | **The test counter becomes a declared concern, with the vitest counter, and farm dependency dirs belong to their kind** | [`counter-kind-registry`](design-counter-kind-registry.md)<br>[Sketch](decision-counter-kind-registry.md) |  | 1h<br>1h | gate, farm, cwd |

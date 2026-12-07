@@ -276,33 +276,6 @@
       "record_body_sha256": "ad400959069440fae695a7a61fe5a61958efeff16666f6e19dd66380c6ba553f"
     },
     {
-      "id": 2497,
-      "handle": "T1",
-      "slug": "counter-kind-registry",
-      "title": "The test counter becomes a declared concern, with the vitest counter, and farm dependency dirs belong to their kind",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "gate",
-        "farm",
-        "cwd"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `typescript-support`.\n\nTakes: The record as it stands. The vitest JUnit recordings of D11, which this part's D3 farm test and D10's later test read, need Node 20 or later and vitest on this machine, the first Open risk that npm-lock-dependency-kind carries; the parent arranges the official Node distribution before this part's Weave row. D6 runs before pyt-septim-farm-trial, which trials D6's changed Python farm path, as the third Open risk says.\nDelivers: D3 whole: counter kinds go-json, vstest, pytest and vitest declared in internal/langtable with results format, test-cache and farm-placement facts; gateslot tier validation from the declarations; the gatecli counterKinds registry replacing newCounter's switch, conflictingResultsWord, the pytest --junit-xml= word for every JUnit tier, the pytestCounter assertions and counterVSTest comparisons; farmwire's JUnitResults boolean replaced by the results format by name with ProtocolVersion raised by one; farmcore.RunFacts carrying the declared facts. D11 whole: the vitest counter kind with its --reporter=default --reporter=junit --outputFile.junit= word, --passWithNoTests on narrowed invocations only, counting through junit.go, and recorded vitest JUnit files named in testdata/junit/sources.txt. D6 whole: one farm dependency root and one hub fetch root in lymdirs with per-kind subdirectories, uv-lock's settings setting UV_FIND_LINKS in place of the python row's run_settings, neutral names for the farm wheel dir, DependencySource.Cache and the held-wheels trim item, removal of the old pythonwheels and wheels dirs.\nExports: langtable counter-kind declarations, read by gateslot's tier validation and by gatecli's counterKinds in this part; gatecli counterKinds, called by tierrun.go, farmattempt.go, trx.go and invocationresults.go in this part; the farmwire run message's results format field, set by gatecli farmattempt.go and read by farmserve runner.go and runsession.go in this part; farmcore.RunFacts declared facts, set by gatecli farmroute.go and read by RunBar in this part; lymdirs' farm dependency root and hub fetch root, read by farmserve's uv-lock kind and gatecli's farm fetch in this part; uv-lock's UV_FIND_LINKS settings, called by farmserve language.go's settings builder in this part.\n\nThe part changes these packages:\n\n- internal/langtable (about 135 changed lines)\n- internal/gateslot (about 80 changed lines)\n- internal/gatecli (about 730 changed lines)\n- internal/farmcore (about 55 changed lines)\n- internal/farmwire (about 25 changed lines)\n- internal/farmserve (about 210 changed lines)\n- internal/farmlisten (about 25 changed lines)\n- internal/lymdirs (about 15 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-07T12:09:42Z",
-      "revised": "2026-12-07T12:09:42Z",
-      "released": "2026-12-07T12:09:50Z",
-      "profile": "light",
-      "project": "typescript",
-      "discussed": true,
-      "record_body_sha256": "2e9387be17116a0f67dedac8c773439225cae41ff9aeb7d4fb294a8910a3aec9"
-    },
-    {
       "id": 2499,
       "handle": "T13",
       "slug": "import-closure-node-dist",
@@ -316,13 +289,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "counter-kind-registry"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `typescript-support`.\n\nTakes: counter-kind-registry's counterKinds and lymdirs roots; glyph-alphabet-neutral's PATTERN-language-table text.\nDelivers: D8 whole: internal/importimpact (new) with the diff derivation, the drop of the row's tool_paths and inert paths, the closure from changed or seeded files, test file selection by the row's plan.test_files, the Whole fallbacks and the scan's skipped directories; the import reader interface with specifiers, resolution, forced Whole, select-all-below files and the test-side rule; internal/pythonimpact keeps Python's reader, its .pyc and pyvenv.cfg drops and ChangedTests, with python-checkout's test-side check reading the Python reader's rule; importimpact in the literal scan's exempt set; PATTERN-language-table's background gains counterKinds and the import-closure packages. D12 whole: the node-dist toolchain kind declared in langtable, its hub side in farmlisten (node --version, distribution root two levels above node, the official tarball layout check, local causes for /usr, /usr/local, a missing layout or a version manager's shim, sending bin/node, bin/npm, bin/npx and lib/node_modules/npm with their symlinks) and its server side in farmserve located by program_path and version_pattern. No row names node-dist until typescript-scope-row.\nExports: importimpact's derivation and Reader, called by pythonimpact in this part and by typescriptimpact in typescript-scope-row; the reader's test-side rule, called by gatecli redfirstpython.go in this part; node-dist's hub and server kinds, called through farmlisten's hubToolchains and farmserve's serverToolchains registries in this part.\n\nThe part changes these packages:\n\n- internal/importimpact (about 800 changed lines)\n- internal/pythonimpact (about 100 changed lines)\n- internal/gatecli (about 15 changed lines)\n- internal/langtable (about 25 changed lines)\n- internal/farmlisten (about 250 changed lines)\n- internal/farmserve (about 170 changed lines)\n- pattern (about 10 changed lines)\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Open-IDE",
       "created": "2026-12-07T12:09:42Z",
       "revised": "2026-12-07T12:09:42Z",
       "released": "2026-12-07T12:09:50Z",
@@ -345,8 +316,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "import-closure-node-dist",
-        "counter-kind-registry"
+        "import-closure-node-dist"
       ],
       "isolated": false,
       "brief": "",
@@ -375,7 +345,6 @@
       "recipe": "darn",
       "depends_on": [
         "typescript-scope-row",
-        "counter-kind-registry",
         "import-closure-node-dist"
       ],
       "isolated": false,
@@ -407,7 +376,6 @@
       "recipe": "darn",
       "depends_on": [
         "npm-lock-dependency-kind",
-        "counter-kind-registry",
         "import-closure-node-dist",
         "typescript-scope-row"
       ],
@@ -439,7 +407,6 @@
       "recipe": "darn",
       "depends_on": [
         "typescript-red-first-docs",
-        "counter-kind-registry",
         "import-closure-node-dist",
         "typescript-scope-row",
         "npm-lock-dependency-kind"
@@ -472,7 +439,7 @@
       "isolated": false,
       "brief": "Let an agent or orch ask lym to inject the named remote-control command for a strand",
       "body": "## What was seen (2026-12-07)\n\nThe operator, away from the machine on Remote Control, asked the quarry hub's orch to turn on Remote Control.\nThe orch could not: `/remote-control` is a Claude Code slash command only the pane takes,\nand `lym orch rc-on`, which reed's RC button runs, acts on the clicking tmux client's active pane, so no agent can run it.\nThe ly orch's `lym creel inject` of a bare `/remote-control` was typed, but the session never showed in the operator's Remote Control list,\nand it carried neither the name `orch.remote_control_name` forms nor the pane's RC mark.\nSomeone at the machine had to act.\n\n## Idea\n\nAn agent asks lym to turn on Remote Control for itself, or an orch for a named strand,\nand lym injects the right remote-control command: creel's `remote-control` command under the name `orch.remote_control_name` forms,\nthen marks the pane, as the RC button does.\nA verb such as `lym orch rc-on --strand \u003cname\u003e` takes the strand instead of a clicking client, open to the strand itself and to an orch,\nacross hubs on this machine as well, so one orch can turn it on for another hub's orch.\nIt reports whether the session recorded its remote control connecting.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-07T12:30:59Z",
       "revised": "2026-12-07T12:30:59Z",
       "released": "2026-12-07T13:33:57Z",

@@ -1,10 +1,8 @@
 # The import closure is shared in importimpact, and the node-dist toolchain kind
 
-`import-closure-node-dist` · Task · feature, gate, farm, pattern · starting · Worktree-Create
+`import-closure-node-dist` · Task · feature, gate, farm, pattern · starting · Open-IDE
 
 Decision record: [Sketch](decision-import-closure-node-dist.md)
-
-Depends on: [`counter-kind-registry`](design-counter-kind-registry.md)
 
 Filed from the Sketch `typescript-support`.
 
