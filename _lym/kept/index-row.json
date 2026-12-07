@@ -1,0 +1,17 @@
+{
+  "slug": "sync-never-stops",
+  "handle": "T12",
+  "title": "A diverged branch pushes to a rescue branch instead of stopping sync",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "194d5740085f7bd893c3d5b35fa5e326b7e9845f",
+  "landing_time": "2026-12-07T12:34:35Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
