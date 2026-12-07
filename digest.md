@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T17:22:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T17:22:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R2 area-trial-lyt
+
+- 12-07 17:22 board-write by ly:orch: changed R2 area-trial-lyt: parked, because Operator said R2 waits long since tenter takes over
+- 12-07 10:32 board-write by ly:triage: changed R2 area-trial-lyt: triage_skip, because triage: R2 area-trial-lyt needs much manual input from the operator and orch, so the skip rule applies
+- 12-07 08:32 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
 
 ## E3 area-to-tenter
 
@@ -470,11 +476,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 09:46 run-start by ly:DOBBY: started the run's first pass
 - 12-07 09:24 board-write by ly:orch: changed T4 paused-run-commits-unpushed: released, status draft → none
 - 12-07 09:24 board-write by ly:orch: created T4 paused-run-commits-unpushed (task)
-
-## R2 area-trial-lyt
-
-- 12-07 10:32 board-write by ly:triage: changed R2 area-trial-lyt: triage_skip, because triage: R2 area-trial-lyt needs much manual input from the operator and orch, so the skip rule applies
-- 12-07 08:32 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
 
 ## closed-area
 
