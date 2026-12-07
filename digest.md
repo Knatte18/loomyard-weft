@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T19:04:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T19:07:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-uv-go-tiers
+
+- 12-07 19:07 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: the documented route (a Go hub names python and typescript in gate.farm.toolchains) is the run's deliverable for the entry's first idea; setting this hub's hub-wide key is follow-up work outside the run. F2 leaves no fixer work. Round 1 still holds open BLOCKING F1 and gating F4/F5, which the fixer has already addressed in commits fa9ad0812..3da1dbad2, so round 2 re-reviews them.
+- 12-07 18:47 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 18:39 run-start by ly:DOBBY: started the run's first pass
+- 12-07 18:37 board-write by ly:orch: changed T4 farm-uv-go-tiers: body
+- 12-07 18:27 board-write by ly:orch: changed T4 farm-uv-go-tiers: body, issues, title; merged B3 farm-gate-capability-skips into farm-uv-go-tiers, because Full autonomy: issue #420 is the same farm-skip handling in placeRun as T4, which has not started
+- 12-07 17:31 board-write by ly:orch: changed T4 farm-uv-go-tiers: released, status draft → none, because Full autonomy release: it keeps Neve overloaded; no operator hold
+- 12-07 17:31 board-write by ly:orch: created T4 farm-uv-go-tiers (task), because Full autonomy: gate bug doubling every tier1/tier2 run onto Neve
 
 ## reed-status-bar-cost
 
@@ -71,15 +81,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 15:57 board-write by ly:orch: changed T11 area-claude-state-home: handle E2 → T11, kind note → task, status none → draft
 - 12-07 15:51 board-write by ly:orch: changed E2 area-claude-state-home: depends_on
 - 12-07 15:51 board-write by ly:orch: created E2 area-claude-state-home (note)
-
-## farm-uv-go-tiers
-
-- 12-07 18:47 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 18:39 run-start by ly:DOBBY: started the run's first pass
-- 12-07 18:37 board-write by ly:orch: changed T4 farm-uv-go-tiers: body
-- 12-07 18:27 board-write by ly:orch: changed T4 farm-uv-go-tiers: body, issues, title; merged B3 farm-gate-capability-skips into farm-uv-go-tiers, because Full autonomy: issue #420 is the same farm-skip handling in placeRun as T4, which has not started
-- 12-07 17:31 board-write by ly:orch: changed T4 farm-uv-go-tiers: released, status draft → none, because Full autonomy release: it keeps Neve overloaded; no operator hold
-- 12-07 17:31 board-write by ly:orch: created T4 farm-uv-go-tiers (task), because Full autonomy: gate bug doubling every tier1/tier2 run onto Neve
 
 ## farm-pair-venv-warning
 
@@ -726,7 +727,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 07:42 board-write by ly:orch: changed T1 python-glyph-chain-test: released, status draft → none
 - 12-07 07:42 board-write by ly:orch: changed T1 python-glyph-chain-test: profile none → light, triage_skip
 - 12-07 07:42 board-write by ly:orch: changed T1 python-glyph-chain-test: handle E1 → T1, kind note → task, status none → draft
-- 12-06 19:05 board-write by ly:triage: changed E1 python-glyph-chain-test: triage_skip, because E1 states it waits for the pyt trial report; triage skip rule for a note not for now.
 
 ## ts-remeasure
 
@@ -758,7 +758,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E2 arbiter-rulings-ruling-58a2e6
 
 - 12-06 19:46 board-write by ly:orch: removed E2 arbiter-rulings-ruling-58a2e6
-- 12-06 19:06 board-write by ly:triage: changed E2 arbiter-rulings-ruling-58a2e6: triage_skip, because E2 is a ruling record stating the code stays; triage skip rule for a note not for now.
 
 ## ts-gatecli-nonfarm
 
@@ -851,6 +850,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 19:45 board-write by operator: changed T3 ts-remeasure: depends_on; changed T1 ts-gatecli-farm: depends_on; removed T2 ts-gatecli-nonfarm
 - 12-06 19:44 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-06 19:19 settle by ly:AUTONOMY: dropped ly:ts-gatecli-nonfarm:darn's reply #6381, because its forward has no entry in the relay record
-- 12-06 19:06 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `python-glyph-chain-test`, `arbiter-rulings-ruling-58a2e6`; notes waiting: none; notes gone: none, because The two notes touch different packages, so neither formed a group, and neither was due. Both got `triage_skip`: E1 waits for the pyt Python trial report, and E2 records a ruling that leaves the code unchanged.
-- 12-06 19:05 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
