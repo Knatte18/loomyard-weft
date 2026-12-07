@@ -1,0 +1,16 @@
+{
+  "slug": "gate-poll-tree-change-restart",
+  "handle": "T7",
+  "title": "gate test: a poll after a tracked-file edit silently abandons the running call and starts over",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "1183a61e24bad80f0b903d448f4ed9da91ecd92f",
+  "landing_time": "2026-12-07T15:32:56Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
