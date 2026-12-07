@@ -1,6 +1,6 @@
 # Survey every denial and outside need of a hub in a closed area
 
-`area-outside-needs-survey` · Task · research, shed · starting · Worktree-Create
+`area-outside-needs-survey` · Task · research, shed · starting · Open-IDE
 
 ## What was seen (operator, 2026-12-07)
 
