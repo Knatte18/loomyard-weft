@@ -1,6 +1,6 @@
 # An area Claude session gets its own state home without moving lym state
 
-`area-claude-state-home` · Task · enhancement, reed · draft
+`area-claude-state-home` · Task · enhancement, reed
 
 Depends on: [`area-shell-bashrc`](design-area-shell-bashrc.md)
 
