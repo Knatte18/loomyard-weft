@@ -1,0 +1,252 @@
+diff --git a/internal/planglyph/alphabet.go b/internal/planglyph/alphabet.go
+index deb3cbd94..b203fefba 100644
+--- a/internal/planglyph/alphabet.go
++++ b/internal/planglyph/alphabet.go
+@@ -1,6 +1,7 @@
+ // alphabet.go holds the registry of the code each glyph alphabet runs where planglyph differs by language.
+ // That code names a head's owner for quarry.Name, derives a Rename pair's new head and spots an interface method.
+ // It also judges and words a re-sign head and answers a Create handle body the alphabet rejects.
++// It also decides whether a self glyph holds a member through their units alone.
+ 
+ package planglyph
+ 
+@@ -38,6 +39,9 @@ type alphabetCode struct {
+ 	namesRejectedBodies bool
+ 	// rejectedBodyWay is the way forward for a Create handle body the alphabet rejects, unless namesRejectedBodies is set.
+ 	rejectedBodyWay string
++	// selfGlyphHolds reports whether the self glyph target holds the member glyph member through their units alone.
++	// It lets a scope check cover a symbol by a target whose unit is no path, so no file scope can cover it.
++	selfGlyphHolds func(target, member glyph.Glyph) bool
+ }
+ 
+ // alphabetCodes maps each glyph alphabet the language table names to its code.
+@@ -53,6 +57,7 @@ var alphabetCodes = map[glyph.Language]alphabetCode{
+ 		resignWay:           goResignWay,
+ 		nameFailureWay:      noNameFailureWay,
+ 		namesRejectedBodies: true,
++		selfGlyphHolds:      noUnitHold,
+ 	},
+ 	glyph.CSharp: {
+ 		displayName:       "C#",
+@@ -63,6 +68,7 @@ var alphabetCodes = map[glyph.Language]alphabetCode{
+ 		resignWay:         csharpResignWay,
+ 		nameFailureWay:    csharpNameFailureWay,
+ 		rejectedBodyWay:   "spell the handle plan:<namespace>#<owner.member> in the C# alphabet with canonical parameter types",
++		selfGlyphHolds:    noUnitHold,
+ 	},
+ 	glyph.Python: {
+ 		displayName:       "Python",
+@@ -73,6 +79,7 @@ var alphabetCodes = map[glyph.Language]alphabetCode{
+ 		resignWay:         pythonResignWay,
+ 		nameFailureWay:    noNameFailureWay,
+ 		rejectedBodyWay:   "spell the handle plan:<module>#<owner.member> in the Python alphabet, with no parameter list",
++		selfGlyphHolds:    pythonModuleHolds,
+ 	},
+ }
+ 
+@@ -125,6 +132,25 @@ func pythonResignWay(glyph.Glyph, string, quarry.NameResult) string {
+ 	return "write the member's new def or class line, without its class, which the member's glyph supplies"
+ }
+ 
++// noUnitHold reports false: a Go unit is a path, which a file scope covers,
++// and a C# namespace spans files across directories, so it holds no member by its unit.
++func noUnitHold(glyph.Glyph, glyph.Glyph) bool {
++	return false
++}
++
++// pythonModuleHolds reports whether the Python self glyph target names member's module,
++// or the package that module sits directly in.
++// A module is one file and a package one directory,
++// so this matches a file or directory scope with no source root to map the unit through.
++// A package does not hold the modules of its subpackages.
++func pythonModuleHolds(target, member glyph.Glyph) bool {
++	if member.Unit == target.Unit {
++		return true
++	}
++	cut := strings.LastIndex(member.Unit, ".")
++	return cut >= 0 && member.Unit[:cut] == target.Unit
++}
++
+ // noNameFailureWay adds nothing to a handle-name-failed finding: quarry's own error names the way.
+ func noNameFailureWay(*planparser.Plan, string, string, quarry.NameResult) string {
+ 	return ""
+diff --git a/internal/planglyph/alphabet_test.go b/internal/planglyph/alphabet_test.go
+index f601d035f..64b409f26 100644
+--- a/internal/planglyph/alphabet_test.go
++++ b/internal/planglyph/alphabet_test.go
+@@ -35,6 +35,7 @@ func TestAlphabetCodes_CoverEveryTableAlphabet(t *testing.T) {
+ 			"resignWay":         code.resignWay == nil,
+ 			"nameFailureWay":    code.nameFailureWay == nil,
+ 			"rejectedBodyWay":   !code.namesRejectedBodies && code.rejectedBodyWay == "",
++			"selfGlyphHolds":    code.selfGlyphHolds == nil,
+ 		}
+ 		for field, isMissing := range missing {
+ 			if isMissing {
+diff --git a/internal/planglyph/glyphchain_python_test.go b/internal/planglyph/glyphchain_python_test.go
+index 941bbb43b..8bd13630a 100644
+--- a/internal/planglyph/glyphchain_python_test.go
++++ b/internal/planglyph/glyphchain_python_test.go
+@@ -262,34 +262,20 @@ func TestGlyphChain_Python(t *testing.T) {
+ 			targets []string
+ 			// want is the files of the scope-outside-plan findings, nil when the targets cover the created method.
+ 			want []string
+-			// gap names a known defect the row's assertions record rather than fix.
+-			gap string
+ 		}{
+ 			{name: "the method's own glyph covers it", targets: []string{"shapes.circle#Circle.perimeter"}},
+ 			{name: "the method's handle covers it", targets: []string{"plan:shapes.circle#Circle.perimeter"}},
+ 			{name: "its file path covers it", targets: []string{circleFile}},
+ 			{name: "its file self glyph covers it", targets: []string{circleFile + "#"}},
+-			{
+-				name:    "its module self glyph does not cover it",
+-				targets: []string{"shapes.circle#"},
+-				want:    []string{circleFile},
+-				gap:     "a Python unit is no path, so a module self glyph has no scope and covers not even its own file",
+-			},
+-			{
+-				name:    "its package self glyph does not cover it",
+-				targets: []string{"shapes#"},
+-				want:    []string{circleFile},
+-				gap:     "a Python unit is no path, so a package self glyph has no scope and covers no file of its package",
+-			},
++			{name: "its module self glyph covers it", targets: []string{"shapes.circle#"}},
++			{name: "its package self glyph covers it", targets: []string{"shapes#"}},
+ 			{name: "another function of its module does not cover it", targets: []string{"shapes.circle#area"}, want: []string{circleFile}},
+ 			{name: "another module does not cover it", targets: []string{"shapes.geo.square#"}, want: []string{circleFile}},
++			{name: "a subpackage of its package does not cover it", targets: []string{"shapes.geo#"}, want: []string{circleFile}},
+ 		}
+ 		for _, tt := range tests {
+ 			t.Run(tt.name, func(t *testing.T) {
+ 				t.Parallel()
+-				if tt.gap != "" {
+-					t.Logf("known gap: %s", tt.gap)
+-				}
+ 				cards := []planparser.Card{{Number: 1, Slug: "one", Targets: tt.targets}}
+ 				var got []string
+ 				for _, f := range ScopeGuard(&planparser.Plan{Language: "python"}, cards, created) {
+diff --git a/internal/planglyph/scope.go b/internal/planglyph/scope.go
+index 421821e10..5a510d644 100644
+--- a/internal/planglyph/scope.go
++++ b/internal/planglyph/scope.go
+@@ -9,8 +9,10 @@ package planglyph
+ import (
+ 	"fmt"
+ 	pathpkg "path"
++	"slices"
+ 
+ 	"github.com/Knatte18/loomyard/internal/planparser"
++	"github.com/Knatte18/quarry/glyph"
+ 	"github.com/Knatte18/quarry/quarry"
+ )
+ 
+@@ -40,9 +42,14 @@ func targetGlyphUnion(cards []planparser.Card) map[string]bool {
+ // plan supplies the alphabet each target is read in, so under csharp a member glyph covers only its own symbol and a namespace self glyph covers no file.
+ // A file target covers every symbol in that file, a package target every symbol in a file directly in its directory, and a member target only that member.
+ // A symbol with several files is covered only when every one is.
++// A Python unit is no path, so under python a self glyph covers by the symbol's own glyph instead.
++// A module self glyph covers every symbol of that module.
++// A package self glyph covers every symbol of a module directly in that package, never one of a subpackage's module.
++// A renamed symbol is covered when each of its old and new sides is, by its file or by its glyph's unit.
+ //
+ // It also reports, at file level, each entry of delta.Files that no symbol of the delta lives in, every disposition included, unless some card target covers it.
+ // A target covers a path when its file equals the path or its package directory equals the path's own directory.
++// A Python module or package self glyph names no path, so it covers no such file.
+ // The bound is file-granular: a symbol-less change in a target's file or package directory passes, and every other one is reported, a file in a subdirectory of a target's package included.
+ // A file that carries an out-of-target symbol yields that symbol's finding alone.
+ //
+@@ -59,8 +66,8 @@ func ScopeGuard(plan *planparser.Plan, cards []planparser.Card, delta quarry.Git
+ 
+ 	var findings []Finding
+ 	seen := make(map[string]bool)
+-	report := func(id, file string, files []string) {
+-		if union[id] || seen[id] || symbolFilesCovered(plan, cards, files) {
++	report := func(id, file string, files, ids []string) {
++		if union[id] || seen[id] || symbolFilesCovered(plan, cards, files) || selfGlyphsHold(plan, cards, ids) {
+ 			return
+ 		}
+ 		seen[id] = true
+@@ -80,18 +87,21 @@ func ScopeGuard(plan *planparser.Plan, cards []planparser.Card, delta quarry.Git
+ 	// two logs an unreferenced rename at Debug only, so nothing operator-visible named it at all.
+ 	// A pair is in scope when EITHER endpoint is a declared target: the card that declared the old
+ 	// symbol is the card doing the renaming, and a card that declared the new one asked for it.
+-	// A pair whose From.File and To.File a file or package target both cover is in scope too.
++	// A pair is in scope too when each side is covered on its own, whether by its file or by its glyph's unit.
++	sideCovered := func(side quarry.Symbol) bool {
++		return symbolFilesCovered(plan, cards, []string{side.File}) || selfGlyphsHold(plan, cards, []string{side.ID})
++	}
+ 	for _, rp := range delta.Renamed {
+-		if union[rp.From.ID] || union[rp.To.ID] {
++		if union[rp.From.ID] || union[rp.To.ID] || sideCovered(rp.From) && sideCovered(rp.To) {
+ 			continue
+ 		}
+-		report(rp.To.ID, rp.To.File, []string{rp.From.File, rp.To.File})
++		report(rp.To.ID, rp.To.File, []string{rp.From.File, rp.To.File}, []string{rp.From.ID, rp.To.ID})
+ 	}
+ 	for _, s := range delta.Created {
+-		report(s.ID, s.File, []string{s.File})
++		report(s.ID, s.File, []string{s.File}, []string{s.ID})
+ 	}
+ 	for _, s := range delta.Deleted {
+-		report(s.ID, s.File, []string{s.File})
++		report(s.ID, s.File, []string{s.File}, []string{s.ID})
+ 	}
+ 	for _, m := range delta.Modified {
+ 		file := ""
+@@ -107,7 +117,7 @@ func ScopeGuard(plan *planparser.Plan, cards []planparser.Card, delta quarry.Git
+ 		for _, s := range m.After {
+ 			files = append(files, s.File)
+ 		}
+-		report(m.ID, file, files)
++		report(m.ID, file, files, []string{m.ID})
+ 	}
+ 
+ 	symbolFiles := filesWithSymbols(delta)
+@@ -181,6 +191,36 @@ func symbolFilesCovered(plan *planparser.Plan, cards []planparser.Card, files []
+ 	return true
+ }
+ 
++// selfGlyphsHold reports whether every id in ids is held, through its unit alone, by some self glyph target of cards.
++// Whether a unit holds a member is the target's alphabet's call;
++// an alphabet whose units are paths leaves every id to the file scopes.
++// An id that parses as no glyph of the plan's language is held by none, and an empty ids holds nothing.
++func selfGlyphsHold(plan *planparser.Plan, cards []planparser.Card, ids []string) bool {
++	if len(ids) == 0 || !plan.GlyphLanguage() {
++		return false
++	}
++	var selves []glyph.Glyph
++	for _, c := range cards {
++		for _, t := range c.Targets {
++			if g, err := planparser.ParseRef(plan, resolveKeyFor(t)); err == nil && g.IsSelf() {
++				selves = append(selves, g)
++			}
++		}
++	}
++	for _, id := range ids {
++		member, err := planparser.ParseRef(plan, id)
++		if err != nil || member.IsSelf() {
++			return false
++		}
++		if !slices.ContainsFunc(selves, func(self glyph.Glyph) bool {
++			return self.Lang == member.Lang && codeOf(self.Lang).selfGlyphHolds(self, member)
++		}) {
++			return false
++		}
++	}
++	return true
++}
++
+ // targetsCover reports whether some target of cards covers path: a file scope equal to path, or a package directory scope equal to the directory path lives in.
+ func targetsCover(plan *planparser.Plan, cards []planparser.Card, path string) bool {
+ 	dir := pathpkg.Dir(path)
+diff --git a/internal/planglyph/status_enforcement_test.go b/internal/planglyph/status_enforcement_test.go
+index c82015838..bb28c6297 100644
+--- a/internal/planglyph/status_enforcement_test.go
++++ b/internal/planglyph/status_enforcement_test.go
+@@ -63,6 +63,7 @@ func statusConsumerKey(rel, fn string) string {
+ var allowedStatusConsumers = []scankit.Entry{
+ 	{Key: "internal/planglyph/resolve.go:missingDetail", Why: "words a finding already decided as missing, never a verdict; any unit answer but found reads as a missing unit"},
+ 	{Key: "internal/planglyph/planglyph.go:missingMemberSiblings", Why: "decides only whether to list members for a finding's detail, never a verdict; any answer but not_found in a found unit lists nothing"},
++	{Key: "internal/planglyph/alphabet.go:pythonModuleHolds", Why: "reads glyph.Glyph.Unit, a name-shape match for the status vocabulary's Unit selector that is no resolve status"},
+ 	{Key: "internal/planglyph/repo.go:siblingMembers", Why: "reads glyph.Glyph.Unit, a name-shape match for the status vocabulary's Unit selector that is no resolve status"},
+ 	{Key: "internal/planglyph/resolve.go:resolveVerdict", Why: "fail-closed status reader: an unreadable answer is missing"},
+ 	{Key: "internal/planglyph/resolve.go:unreadableStatusDetail", Why: "fail-closed status reader"},
