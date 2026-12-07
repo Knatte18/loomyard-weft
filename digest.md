@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T08:00:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T08:00:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T2 py-planglyph-methods
@@ -799,6 +799,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-07 08:00 board-write by operator: changed F1 typescript-support: depends_on; changed T4 py-module-scope-as-path: depends_on; changed T2 py-planglyph-methods: depends_on; removed T3 ts-remeasure; removed T1 python-glyph-chain-test
 - 12-07 07:59 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `farm-dotnet-clr-crash`, `farm-pair-per-host`; notes gone: none, because The two notes touch different packages: the CLR crash lies in the farm's .NET toolchain handling (internal/farmserve), the per-host pairing in `lym gate farm pair` and its setup script (internal/gatecli, docs/gate-farm.md). Each forms a group of one and neither is due, so both wait for a later line and no write was made.
 - 12-07 07:58 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-07 07:31 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
