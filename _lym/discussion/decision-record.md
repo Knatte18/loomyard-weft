@@ -37,3 +37,12 @@ the earlier cut (`7a25dac71`) lowered its tier2 time but not its tier1 time.
 <!-- lym:ruling parent-1fb546 -->
 - Ruled by parent on 2026-12-07, on finding F3: accept the measurements as they stand, with the per-scenario evidence; the change description says the package-level cut is not shown
 <!-- /lym:ruling parent-1fb546 -->
+
+<!-- lym:ruling arbiter-r1-7a9bdb -->
+- Ruled by arbiter on 2026-12-07, on finding F1, at round 1 at Code-Bouncer of run loomcli-tier1-speed: Keep the change. The departure from the entry's named methods is accepted: 7a25dac71 already moved the decisions into tier0 rows, the measured time was waits and serial chains, and each split flow still shares one hub across its phases.
+<!-- /lym:ruling arbiter-r1-7a9bdb -->
+
+<!-- lym:ruling arbiter-r1-4f9a06 -->
+- Ruled by arbiter on 2026-12-07, on finding F3, at round 1 at Code-Bouncer of run loomcli-tier1-speed: Accept the measurements as they stand. The per-scenario cut from 7.3 s to 0.4-1.8 s is shown; the package-level figure against the 15 s target is left to a quiet-machine re-measure.
+  Follow-up work outside the run, filed as the board note loomcli-tier1-sp-followup-4f9a06 (Re-measure internal/loomcli tier1 on a quiet machine).
+<!-- /lym:ruling arbiter-r1-4f9a06 -->
