@@ -2905,3 +2905,4 @@
 {"time":"2026-12-07T14:16:26.258620871Z","id":"ac41c16a3be2bf6b","machine":"neve","actor":"arbiter","slug":"gate-wait-session-limit","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-07T14:16:30.708053859Z","id":"ff7ca98a29694e27","machine":"neve","actor":"ly:AUTONOMY","slug":"gate-wait-session-limit","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-07T15:26:54.489172335Z","id":"32e7338ff6e54614","machine":"neve","actor":"ly:DOBBY","slug":"reed-typing-lag","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-07T15:27:34.876247562Z","id":"aa9c1bacbe65e330","machine":"neve","actor":"operator","handle":"T4","slug":"agent-rc-on","kind":"board-write","what":"removed T4 agent-rc-on","why":""}
