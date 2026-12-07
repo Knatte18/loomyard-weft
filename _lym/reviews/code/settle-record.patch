@@ -1,0 +1,999 @@
+diff --git a/docs/languages.md b/docs/languages.md
+index 7360770af..9cf9bdd6c 100644
+--- a/docs/languages.md
++++ b/docs/languages.md
+@@ -111,7 +111,7 @@ bar the scope kinds' packages, the test kits and lym's own Go tooling that runs
+ | gate extras | `none` adds no step; `go` adds the guard step, the `//lym:only` markers, the comment lint of the row's source files, the carry-over of a green package entry and the tmux tier's prebuild | `goExtrasByKind` in `internal/gateslot/language.go` |
+ | build cache | `none` keeps no cache; `go` trims the go command's build cache | `trims` in `internal/buildcache/buildcache.go` |
+ | farm toolchain | `go-env` reads the toolchain `go env` names and keeps its build cache on the farm; `dotnet-sdk` reads the SDK `dotnet --version` names, sends that one SDK of the distribution and sets `DOTNET_ROOT` from the program a run uses; `uv-python` reads the uv-managed CPython install the interpreter `uv python find` prints resolves into, and sends it with this machine's `uv` in its `bin` | `hubToolchains` in `internal/farmlisten/language.go`; `serverToolchains` in `internal/farmserve/language.go` |
+-| plan | `none` runs no check of its own; `go` runs the checks that read Go source or the Go toolchain, the method signature check among them; `csharp` rebinds a re-signed C# member to its minted glyph, and a re-sign draws a batch boundary; `python` runs no check of its own and seeds a `--card` scope from the Python files and modules a card names | `planKinds` in `internal/planparser/plankind.go` |
++| plan | `none` runs no check of its own and seeds a C# or Python `--card` scope from the files a card names by path; `go` runs the checks that read Go source or the Go toolchain, the method signature check among them; `csharp` rebinds a re-signed C# member to its minted glyph, and a re-sign draws a batch boundary; `python` runs no check of its own and seeds a `--card` scope from the Python files and modules a card names | `planKinds` in `internal/planparser/plankind.go` |
+ | formatter | `none` ships no formatter, so `lym loom fmt` refuses the file; `go-format` rewrites a Go file to its go/format form | `formatters` in `internal/loomcli/fmtverb.go` |
+ | farm dependencies | `none` names none; `go-sum` sends the module versions of the go.sum into the farm's module cache; `nuget-lock` sends the NuGet packages of the lock and assets files into the farm's global packages folder; `uv-lock` sends the wheels that fit the farm of the registry packages an install from the worktree's `uv.lock` reaches, fetched from the lock's URLs, into the farm's flat wheel directory | `dependencyLayouts` in `internal/farmwire/dependency.go`; `hubDependencyKinds` in `internal/farmlisten/language.go`; `serverDependencyKinds` in `internal/farmserve/language.go` |
+ 
+@@ -120,6 +120,9 @@ bar the scope kinds' packages, the test kits and lym's own Go tooling that runs
+ A language whose needs the declared kinds meet is one new row in `languages.yaml`:
+ its files facts, and for each concern the kind that fits.
+ A language whose plans carry glyphs also names the alphabet quarry supplies for it, and its test-file patterns.
++A new alphabet also needs its entry in `alphabetCodes` in `internal/planglyph/alphabet.go`:
++how a head's owner reaches quarry, how a rename and a re-sign head are derived and judged, and how a rejected handle is worded.
++A test fails while an alphabet the table names has none.
+ The kinds `whole` and `none` serve a concern where no kind narrows or runs anything for the language.
+ A language a farm runs also needs a `farm` block,
+ and a toolchain kind and a dependency kind of its own unless an existing one fits.
+diff --git a/internal/planglyph/alphabet.go b/internal/planglyph/alphabet.go
+new file mode 100644
+index 000000000..deb3cbd94
+--- /dev/null
++++ b/internal/planglyph/alphabet.go
+@@ -0,0 +1,131 @@
++// alphabet.go holds the registry of the code each glyph alphabet runs where planglyph differs by language.
++// That code names a head's owner for quarry.Name, derives a Rename pair's new head and spots an interface method.
++// It also judges and words a re-sign head and answers a Create handle body the alphabet rejects.
++
++package planglyph
++
++import (
++	"fmt"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/planparser"
++	"github.com/Knatte18/quarry/glyph"
++	"github.com/Knatte18/quarry/quarry"
++)
++
++// alphabetCode is the code one glyph alphabet runs where this package's handling of a plan differs by language.
++type alphabetCode struct {
++	// displayName is the alphabet's name as a finding prints it.
++	displayName string
++	// declarationOwner returns the owner chain quarry.Name gets for head declared as the member g.
++	// It is empty when the head states its own owner.
++	declarationOwner func(g glyph.Glyph, head string) string
++	// renameDeclaration derives the declaration of a Rename pair's new side newHandle on card.
++	// sym is the declaration of the pair's old side oldRef.
++	// It reports ok false, with a rename-old-unresolved Finding, when no declaration can be derived.
++	renameDeclaration func(plan *planparser.Plan, card, oldRef, newHandle string, sym quarry.Symbol) (quarry.Declaration, Finding, bool)
++	// interfaceMethod reports whether s is an interface method, whose own spec no head can re-sign.
++	interfaceMethod func(s quarry.Symbol) bool
++	// resignAccepted reports whether res, quarry's name for a re-sign head, names the member target re-signs.
++	resignAccepted func(target glyph.Glyph, res quarry.NameResult) bool
++	// resignWay is the way forward for a re-sign head on target that res shows is not accepted.
++	resignWay func(target glyph.Glyph, head string, res quarry.NameResult) string
++	// nameFailureWay is the way forward a handle-name-failed finding on handle adds, for a head res failed to name.
++	// Empty adds none.
++	nameFailureWay func(plan *planparser.Plan, handle, head string, res quarry.NameResult) string
++	// namesRejectedBodies reports whether a Create handle body the alphabet rejects still goes to quarry.Name.
++	// quarry.Name then answers the draft.
++	namesRejectedBodies bool
++	// rejectedBodyWay is the way forward for a Create handle body the alphabet rejects, unless namesRejectedBodies is set.
++	rejectedBodyWay string
++}
++
++// alphabetCodes maps each glyph alphabet the language table names to its code.
++// No alphabet stands in for another: an alphabet with no entry panics at its first lookup,
++// and a test over the shipped language table fails first.
++var alphabetCodes = map[glyph.Language]alphabetCode{
++	glyph.Go: {
++		displayName:         "Go",
++		declarationOwner:    noDeclarationOwner,
++		renameDeclaration:   goRenameDeclaration,
++		interfaceMethod:     goInterfaceMethod,
++		resignAccepted:      resignNamesTarget,
++		resignWay:           goResignWay,
++		nameFailureWay:      noNameFailureWay,
++		namesRejectedBodies: true,
++	},
++	glyph.CSharp: {
++		displayName:       "C#",
++		declarationOwner:  csharpOwner,
++		renameDeclaration: csharpRenameDeclaration,
++		interfaceMethod:   noInterfaceMethod,
++		resignAccepted:    csharpResignAccepted,
++		resignWay:         csharpResignWay,
++		nameFailureWay:    csharpNameFailureWay,
++		rejectedBodyWay:   "spell the handle plan:<namespace>#<owner.member> in the C# alphabet with canonical parameter types",
++	},
++	glyph.Python: {
++		displayName:       "Python",
++		declarationOwner:  pythonOwner,
++		renameDeclaration: pythonRenameDeclaration,
++		interfaceMethod:   noInterfaceMethod,
++		resignAccepted:    resignNamesTarget,
++		resignWay:         pythonResignWay,
++		nameFailureWay:    noNameFailureWay,
++		rejectedBodyWay:   "spell the handle plan:<module>#<owner.member> in the Python alphabet, with no parameter list",
++	},
++}
++
++// codeOf returns the code of the glyph alphabet lang.
++// It panics on an alphabet with no code, a registry gap that no plan can cause.
++func codeOf(lang glyph.Language) alphabetCode {
++	code, ok := alphabetCodes[lang]
++	if !ok {
++		panic(fmt.Sprintf("planglyph: glyph alphabet %q has no entry in alphabetCodes", lang))
++	}
++	return code
++}
++
++// noDeclarationOwner hands quarry.Name no owner, since a Go head states a method's receiver itself.
++func noDeclarationOwner(glyph.Glyph, string) string {
++	return ""
++}
++
++// pythonOwner returns g's owner chain dotted, the classes a Python def or class head sits in.
++func pythonOwner(g glyph.Glyph, _ string) string {
++	return strings.Join(g.Owner, ".")
++}
++
++// goInterfaceMethod reports whether s is a Go method whose signature opens with no func keyword and receiver.
++// That is quarry's answer for an interface method.
++// An interface method's own name may open with "func",
++// so the keyword is told apart by the receiver's parenthesis after it.
++func goInterfaceMethod(s quarry.Symbol) bool {
++	return s.Kind == quarry.KindMethod && !strings.HasPrefix(s.Signature, "func (") && !strings.HasPrefix(s.Signature, "func(")
++}
++
++// noInterfaceMethod reports false: the alphabet's methods all carry a declaration a head can re-sign.
++func noInterfaceMethod(quarry.Symbol) bool {
++	return false
++}
++
++// resignNamesTarget reports whether res names target itself.
++// It serves an alphabet whose member id holds no parameter list a re-sign could change.
++func resignNamesTarget(target glyph.Glyph, res quarry.NameResult) bool {
++	return res.Error == "" && res.ID == target.String()
++}
++
++// goResignWay is the way forward for a Go re-sign head that does not name its member.
++func goResignWay(glyph.Glyph, string, quarry.NameResult) string {
++	return "write the member's new declaration head, receiver included for a method"
++}
++
++// pythonResignWay is the way forward for a Python re-sign head that does not name its member.
++func pythonResignWay(glyph.Glyph, string, quarry.NameResult) string {
++	return "write the member's new def or class line, without its class, which the member's glyph supplies"
++}
++
++// noNameFailureWay adds nothing to a handle-name-failed finding: quarry's own error names the way.
++func noNameFailureWay(*planparser.Plan, string, string, quarry.NameResult) string {
++	return ""
++}
+diff --git a/internal/planglyph/alphabet_test.go b/internal/planglyph/alphabet_test.go
+new file mode 100644
+index 000000000..f601d035f
+--- /dev/null
++++ b/internal/planglyph/alphabet_test.go
+@@ -0,0 +1,45 @@
++// alphabet_test.go checks that every glyph alphabet the shipped language table names has complete code in alphabetCodes.
++
++package planglyph
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/quarry/glyph"
++)
++
++// TestAlphabetCodes_CoverEveryTableAlphabet fails for a language row whose glyph alphabet has no code or only part of it,
++// so a row that adds an alphabet fails here rather than panicking in a plan's validation.
++func TestAlphabetCodes_CoverEveryTableAlphabet(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	for _, row := range langtable.Shipped().Rows() {
++		alphabet := row.Plan.GlyphAlphabet
++		if alphabet == "" {
++			continue
++		}
++		code, ok := alphabetCodes[glyph.Language(alphabet)]
++		if !ok {
++			t.Errorf("language row %q names the glyph alphabet %q, which has no entry in alphabetCodes", row.Name, alphabet)
++			continue
++		}
++		missing := map[string]bool{
++			"displayName":       code.displayName == "",
++			"declarationOwner":  code.declarationOwner == nil,
++			"renameDeclaration": code.renameDeclaration == nil,
++			"interfaceMethod":   code.interfaceMethod == nil,
++			"resignAccepted":    code.resignAccepted == nil,
++			"resignWay":         code.resignWay == nil,
++			"nameFailureWay":    code.nameFailureWay == nil,
++			"rejectedBodyWay":   !code.namesRejectedBodies && code.rejectedBodyWay == "",
++		}
++		for field, isMissing := range missing {
++			if isMissing {
++				t.Errorf("language row %q names the glyph alphabet %q, whose alphabetCodes entry leaves %s unset", row.Name, alphabet, field)
++			}
++		}
++	}
++}
+diff --git a/internal/planglyph/create.go b/internal/planglyph/create.go
+index 7f863d1df..98d5a6f40 100644
+--- a/internal/planglyph/create.go
++++ b/internal/planglyph/create.go
+@@ -104,8 +104,8 @@ func createHandleResults(repo *quarry.Repo, plan *planparser.Plan) (map[string]q
+ 				if _, seen := expected[ref]; seen {
+ 					continue
+ 				}
+-				// CanonicalizeHandles already reported a body the C# alphabet rejects as handle-name-failed; quarry is not asked about it.
+-				if _, _, named := createDeclarationLanguage(plan, c.ID(), ref); !named {
++				// CanonicalizeHandles already reported a body its alphabet rejects as handle-name-failed; quarry is not asked about it.
++				if _, _, named := createHandleGlyph(plan, c.ID(), ref); !named {
+ 					continue
+ 				}
+ 				key := resolveKeyFor(ref)
+diff --git a/internal/planglyph/doc.go b/internal/planglyph/doc.go
+index 468db0350..3361747a1 100644
+--- a/internal/planglyph/doc.go
++++ b/internal/planglyph/doc.go
+@@ -19,6 +19,11 @@
+ // It is returned alongside whatever pure findings were already collected.
+ // Degrading to format-only validation would let a plan look validated when it was not.
+ //
++// Where its handling of a plan differs by glyph alphabet, it runs the code that alphabet's entry in alphabetCodes holds;
++// no alphabet stands in for another.
++// A plan whose language has no glyph alphabet runs none of the resolve-backed passes.
++// Its cards name files by path alone.
++//
+ // The finding types and ErrQuarryUnavailable are declared in internal/planindex, which links no tree-sitter;
+ // this package aliases them, so errors.Is matches under either name.
+ // NewSlottedIndex returns the real planindex.Index.
+diff --git a/internal/planglyph/glyphchain_fileonly_test.go b/internal/planglyph/glyphchain_fileonly_test.go
+new file mode 100644
+index 000000000..a0f48bdec
+--- /dev/null
++++ b/internal/planglyph/glyphchain_fileonly_test.go
+@@ -0,0 +1,132 @@
++// glyphchain_fileonly_test.go drives plans with no glyph alphabet over the Python fixture through the glyph chain:
++// both plan gates, the done-checks, drift detection and the scope guard.
++
++package planglyph
++
++import (
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/planparser"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/quarry/quarry"
++)
++
++// TestGlyphChain_FileOnly runs plans of the none language over a copy of the Python fixture.
++// Their cards name whole files by path.
++// No step reads a target as a glyph:
++// the plan gates run their file-level checks alone, the done-checks and drift detection report nothing,
++// and the scope guard covers a changed symbol by the file or directory a card names.
++func TestGlyphChain_FileOnly(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const newFile = "src/shapes/hexagon.py"
++
++	t.Run("gates and done-checks", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name  string
++			cards []string
++			// files are written into the fixture copy before the plan is checked.
++			files map[string]string
++			// findings is the exact finding set of both plan gates.
++			findings []findingKey
++			// build is written into the fixture copy after both gates, before DoneChecks runs.
++			build map[string]string
++		}{
++			{
++				name:  "an Edit of a source file and a non-source file passes both gates",
++				cards: []string{editCard(circleFile, "README.md")},
++				files: map[string]string{"README.md": "# fixture\n"},
++			},
++			{
++				name:     "an Edit of a file not on disk is path-missing at both gates",
++				cards:    []string{editCard(newFile)},
++				findings: []findingKey{{"path-missing", "1-card1", SeverityBlocking}},
++			},
++			{
++				name:  "a Create of a new file passes both gates and runs no done-check",
++				cards: []string{"**Create:**\n- `" + newFile + "`\n\n**Intent:** create\n"},
++				build: map[string]string{newFile: "def side(radius):\n    return radius\n"},
++			},
++			{
++				name:  "a glyph-shaped ref is never resolved, so a member no alphabet finds passes both gates",
++				cards: []string{editCard("shapes.circle#Circle.missing")},
++			},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				root := copyPythonChainFixture(t)
++				writeFixtureFiles(t, root, tt.files)
++				dir, plan := writeLanguagePlan(t, "none", tt.cards)
++				assertPlanGate(t, plan, root, tt.findings)
++				assertDispatch(t, plan, root, tt.findings)
++				writeFixtureFiles(t, root, tt.build)
++				reparsed, err := planparser.ParsePlan(dir)
++				if err != nil {
++					t.Fatalf("ParsePlan(%q) returned error: %v", dir, err)
++				}
++				findings, err := DoneChecks(reparsed, reparsed.Cards, root)
++				if err != nil {
++					t.Fatalf("DoneChecks(...) returned error: %v", err)
++				}
++				if len(findings) != 0 {
++					t.Errorf("DoneChecks findings = %+v; want none", sortedKeys(findings))
++				}
++			})
++		}
++	})
++
++	t.Run("drift", func(t *testing.T) {
++		t.Parallel()
++		root := copyPythonChainFixture(t)
++		applyEdits(t, root, []codeEdit{replaceText(circleFile, "def area(radius):\n    return radius * radius\n", "")})
++		dir, plan := writeLanguagePlan(t, "none", []string{editCard(circleFile)})
++		delta := quarry.DeltaAnswer{Deleted: []quarry.Symbol{{ID: "shapes.circle#area", File: circleFile}}}
++		findings, err := DetectDrift(plan, plan, dir, root, quarry.GitDeltaAnswer{DeltaAnswer: delta}, nil, "deadbeef", driftTestTimestamp)
++		if err != nil {
++			t.Fatalf("DetectDrift(...) returned error: %v", err)
++		}
++		if len(findings) != 0 {
++			t.Errorf("DetectDrift findings = %+v; want none", sortedKeys(findings))
++		}
++		if got := readCardFile(t, dir, 1, "card1"); !strings.Contains(got, "`"+circleFile+"`") {
++			t.Errorf("card 1 = %q; want it to still name `%s`", got, circleFile)
++		}
++	})
++
++	t.Run("scope guard", func(t *testing.T) {
++		t.Parallel()
++		created := quarry.GitDeltaAnswer{DeltaAnswer: quarry.DeltaAnswer{Created: []quarry.Symbol{{ID: "shapes.circle#Circle.perimeter", File: circleFile}}}}
++		tests := []struct {
++			name    string
++			targets []string
++			// want is the files of the scope-outside-plan findings, nil when the targets cover the created method.
++			want []string
++		}{
++			{name: "its file covers it", targets: []string{circleFile}},
++			{name: "its directory covers it", targets: []string{"src/shapes"}},
++			{name: "another file of its directory does not cover it", targets: []string{"src/shapes/__init__.py"}, want: []string{circleFile}},
++			{name: "a subdirectory does not cover it", targets: []string{"src/shapes/geo"}, want: []string{circleFile}},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				cards := []planparser.Card{{Number: 1, Slug: "one", Targets: tt.targets}}
++				var got []string
++				for _, f := range ScopeGuard(&planparser.Plan{Language: "none"}, cards, created) {
++					if f.Check != "scope-outside-plan" || f.Severity != SeverityInformational {
++						t.Errorf("finding = %+v; want an informational scope-outside-plan", f)
++					}
++					got = append(got, f.File)
++				}
++				if !slices.Equal(got, tt.want) {
++					t.Errorf("ScopeGuard files = %v; want %v", got, tt.want)
++				}
++			})
++		}
++	})
++}
+diff --git a/internal/planglyph/glyphchain_python_test.go b/internal/planglyph/glyphchain_python_test.go
+index 44f15d0b1..941bbb43b 100644
+--- a/internal/planglyph/glyphchain_python_test.go
++++ b/internal/planglyph/glyphchain_python_test.go
+@@ -45,8 +45,6 @@ func TestGlyphChain_Python(t *testing.T) {
+ 			// doneChecks is the exact finding set DoneChecks reports over every card once build is applied.
+ 			// DoneChecks runs when either field is set.
+ 			doneChecks []findingKey
+-			// gap names a known defect the row's assertions record rather than fix.
+-			gap string
+ 		}{
+ 			{
+ 				name:  "a module function, a method, a property and a nested class resolve found",
+@@ -94,12 +92,10 @@ func TestGlyphChain_Python(t *testing.T) {
+ 				doneChecks: []findingKey{{"create-not-done", "1-card1", SeverityBlocking}},
+ 			},
+ 			{
+-				name:       "a Create handle of a method canonicalizes to a module function and fails its done-check once built",
+-				cards:      []string{createCard(&createLeg{draft: "plan:shapes.circle#Circle.draft", head: "def perimeter(self):"})},
+-				canonical:  "plan:shapes.circle#perimeter",
+-				build:      []codeEdit{replaceText(circleFile, "    class Style:", "    def perimeter(self):\n        return 2 * self._radius\n\n    class Style:")},
+-				doneChecks: []findingKey{{"create-not-done", "1-card1", SeverityBlocking}},
+-				gap:        "a Python Create head is named with no owner, so a method's handle drops its class",
++				name:      "a Create handle of a method canonicalizes to a method of its class and passes its done-check once built",
++				cards:     []string{createCard(&createLeg{draft: "plan:shapes.circle#Circle.draft", head: "def perimeter(self):"})},
++				canonical: "plan:shapes.circle#Circle.perimeter",
++				build:     []codeEdit{replaceText(circleFile, "    class Style:", "    def perimeter(self):\n        return 2 * self._radius\n\n    class Style:")},
+ 			},
+ 			{
+ 				name:         "a Create of a name the module already declares is create-already-exists",
+@@ -108,11 +104,10 @@ func TestGlyphChain_Python(t *testing.T) {
+ 				dispatch:     []findingKey{{"create-already-exists", "1-card1", SeverityBlocking}},
+ 			},
+ 			{
+-				name:         "a Create handle body the Python alphabet rejects is handle-name-failed and create-new-unit",
++				name:         "a Create handle body the Python alphabet rejects is handle-name-failed and resolves nothing",
+ 				cards:        []string{createCard(&createLeg{draft: "plan:shapes.circle#Circle.draw(int)", head: "def draw(self, count):"})},
+-				planFindings: []findingKey{{"create-new-unit", "1-card1", SeverityInformational}, {"handle-name-failed", "1-card1", SeverityBlocking}},
+-				dispatch:     []findingKey{{"create-new-unit", "1-card1", SeverityInformational}, {"handle-name-failed", "1-card1", SeverityBlocking}},
+-				gap:          "a handle body the Python alphabet rejects is named as Go, so its unit reads as a missing Go directory",
++				planFindings: []findingKey{{"handle-name-failed", "1-card1", SeverityBlocking}},
++				dispatch:     []findingKey{{"handle-name-failed", "1-card1", SeverityBlocking}},
+ 			},
+ 			{
+ 				name:      "a module function renames to the canonical handle and passes its done-check once renamed",
+@@ -132,12 +127,11 @@ func TestGlyphChain_Python(t *testing.T) {
+ 				},
+ 			},
+ 			{
+-				name:         "a method rename is handle-name-failed at both gates",
+-				cards:        []string{renameCard("shapes.circle#Circle.scale", "plan:shapes.circle#Circle.resize")},
+-				sections:     []plankit.Section{renameMechanic},
+-				planFindings: []findingKey{{"handle-name-failed", "1-card1", SeverityBlocking}},
+-				dispatch:     []findingKey{{"handle-name-failed", "1-card1", SeverityBlocking}},
+-				gap:          "a Python method reads as a Go interface method, so its rename head gets a Go receiver quarry cannot name",
++				name:      "a method renames to the canonical handle in its class and passes its done-check once renamed",
++				cards:     []string{renameCard("shapes.circle#Circle.scale", "plan:shapes.circle#resize")},
++				sections:  []plankit.Section{renameMechanic},
++				canonical: "plan:shapes.circle#Circle.resize",
++				build:     []codeEdit{replaceText(circleFile, "def scale(self, by):", "def resize(self, by):")},
+ 			},
+ 			{
+ 				name:      "a class renames to the canonical handle",
+@@ -160,19 +154,19 @@ func TestGlyphChain_Python(t *testing.T) {
+ 				cards: []string{resignCard(resignLeg{"shapes.circle#area", "def area(radius, scale):"})},
+ 			},
+ 			{
+-				name:         "a method re-signed with an arrow is resign-head-mismatch, and resign-interface-method at the plan gate",
+-				cards:        []string{resignCard(resignLeg{"shapes.circle#Circle.scale", "def scale(self, by, about):"})},
+-				planFindings: []findingKey{{"resign-head-mismatch", "1-card1", SeverityBlocking}, {"resign-interface-method", "1-card1", SeverityBlocking}},
++				name:  "a method re-signed with an arrow validates clean",
++				cards: []string{resignCard(resignLeg{"shapes.circle#Circle.scale", "def scale(self, by, about):"})},
++			},
++			{
++				name:         "a method re-signed with a head that renames it is resign-head-mismatch at both gates",
++				cards:        []string{resignCard(resignLeg{"shapes.circle#Circle.scale", "def resize(self, by):"})},
++				planFindings: []findingKey{{"resign-head-mismatch", "1-card1", SeverityBlocking}},
+ 				dispatch:     []findingKey{{"resign-head-mismatch", "1-card1", SeverityBlocking}},
+-				gap:          "a Python re-sign head is named with no owner, and a Python method reads as a Go interface method",
+ 			},
+ 		}
+ 		for _, tt := range tests {
+ 			t.Run(tt.name, func(t *testing.T) {
+ 				t.Parallel()
+-				if tt.gap != "" {
+-					t.Logf("known gap: %s", tt.gap)
+-				}
+ 				root := copyPythonChainFixture(t)
+ 				writeFixtureFiles(t, root, tt.files)
+ 				dir, plan := writeLanguagePlan(t, "python", tt.cards, tt.sections...)
+diff --git a/internal/planglyph/handle.go b/internal/planglyph/handle.go
+index c14c57099..f56aa353e 100644
+--- a/internal/planglyph/handle.go
++++ b/internal/planglyph/handle.go
+@@ -1,6 +1,7 @@
+ // handle.go implements CanonicalizeHandles, the batched-Name boundary that turns every draft plan: handle a plan declares into its canonical plan:<expected-glyph> form.
+ // A handle comes from a Create sub-bullet or from a Rename pair's computed to-side.
+ // Every occurrence across the plan is rewritten on disk in one planparser.RewriteRefs pass.
++// How a declaration is derived for each glyph alphabet sits behind that alphabet's code in alphabetCodes.
+ // quarry.Name is never called from a planning-loop caller and never exposed through the CLI:
+ // nameDeclarations is its one call site, and CanonicalizeHandles and nameResigns, which resolvePass calls once each, are its only callers.
+ 
+@@ -74,63 +75,107 @@ func renameSignature(signature, oldName, newName string) (string, bool) {
+ }
+ 
+ // renameDeclSource derives a Rename pair's to-side declaration from the Old side's declaration renameOldSymbol finds.
+-// It takes that declaration's text (Symbol.Signature) verbatim.
+-// renameSignature swaps its declared identifier (Symbol.Glyph.Name) for the bare identifier of the draft handle.
++// The code of the alphabet that declaration is written in derives it.
+ // The derived Declaration's Unit is Old's resolved unit (Symbol.Glyph.Unit), never the draft handle's unit half.
+-// A Rename keeps its symbol in its package, and a draft that misspells the unit is corrected by canonicalization.
++// A Rename keeps its symbol in its unit, and a draft that misspells the unit is corrected by canonicalization.
+ // Only the identifier comes from the draft handle; quarry.Name computes the glyph spelling.
+-// A var or const carries its whole spec as its signature, which can declare several names and which quarry.Name rejects then;
+-// its declaration is derived as a one-name spec from the kind and the new identifier alone, since the declaration only feeds quarry.Name's glyph prediction.
+-// An interface method's signature is its bare method spec, with no "func" and no receiver, which quarry.Name rejects;
+-// the declaration is then derived as a method on the symbol's owner, "func (Owner) Spec".
+-// A C# symbol takes none of those paths: its head is derived by renameCSharpHead and the declaration is the head under the old symbol's unit and owner chain.
+ // It reports ok false with a rename-old-unresolved Finding when renameOldSymbol finds no declaration.
+-// It does the same when the new-side handle carries no member name or Old's signature does not hold Old's identifier.
++// It does the same when none can be derived from it.
+ func renameDeclSource(plan *planparser.Plan, card, oldRef, newHandle, worktreeRoot string, results map[string]quarry.ResolveResult) (declSource, Finding, bool) {
+ 	sym, finding, ok := renameOldSymbol(plan, card, oldRef, worktreeRoot, results)
+ 	if !ok {
+ 		return declSource{}, finding, false
+ 	}
+-
+-	if sym.Glyph.Lang == glyph.CSharp {
+-		head, finding, ok := renameCSharpHead(plan, card, oldRef, newHandle, sym)
+-		if !ok {
+-			return declSource{}, finding, false
+-		}
+-		decl := quarry.Declaration{Lang: glyph.CSharp, Unit: sym.Glyph.Unit, Owner: csharpOwner(sym.Glyph, head), Decl: head}
+-		return declSource{handle: newHandle, decl: decl}, Finding{}, true
++	decl, finding, ok := codeOf(sym.Glyph.Lang).renameDeclaration(plan, card, oldRef, newHandle, sym)
++	if !ok {
++		return declSource{}, finding, false
+ 	}
++	return declSource{handle: newHandle, decl: decl}, Finding{}, true
++}
+ 
+-	identifier, ok := planparser.HandleIdentifier(newHandle)
++// goRenameDeclaration derives a Go Rename pair's to-side declaration from sym, the old side's declaration.
++// It takes sym's signature verbatim, with its declared identifier swapped for the new handle's.
++// A var or const carries its whole spec as its signature, which can declare several names and which quarry.Name rejects then;
++// its declaration is derived as a one-name spec from the kind and the new identifier alone, since the declaration only feeds quarry.Name's glyph prediction.
++// An interface method's signature is its bare method spec, with no "func" and no receiver, which quarry.Name rejects;
++// the declaration is then derived as a method on the symbol's owner, "func (Owner) Spec".
++// It reports ok false with a rename-old-unresolved Finding when the new handle carries no member name.
++// It does the same when sym's signature does not hold sym's identifier.
++func goRenameDeclaration(_ *planparser.Plan, card, oldRef, newHandle string, sym quarry.Symbol) (quarry.Declaration, Finding, bool) {
++	identifier, finding, ok := renameIdentifier(card, newHandle)
+ 	if !ok {
+-		return declSource{}, Finding{
+-			Check:    "rename-old-unresolved",
+-			Card:     card,
+-			Detail:   fmt.Sprintf("Rename pair's new side %q carries no member name to derive a declaration from", newHandle),
+-			Severity: SeverityBlocking,
+-		}, false
++		return quarry.Declaration{}, finding, false
+ 	}
+ 
+ 	switch sym.Kind {
+ 	case quarry.KindVar:
+-		return declSource{handle: newHandle, decl: quarry.Declaration{Lang: sym.Glyph.Lang, Unit: sym.Glyph.Unit, Decl: "var " + identifier + " int"}}, Finding{}, true
++		return quarry.Declaration{Lang: sym.Glyph.Lang, Unit: sym.Glyph.Unit, Decl: "var " + identifier + " int"}, Finding{}, true
+ 	case quarry.KindConst:
+-		return declSource{handle: newHandle, decl: quarry.Declaration{Lang: sym.Glyph.Lang, Unit: sym.Glyph.Unit, Decl: "const " + identifier + " = 0"}}, Finding{}, true
++		return quarry.Declaration{Lang: sym.Glyph.Lang, Unit: sym.Glyph.Unit, Decl: "const " + identifier + " = 0"}, Finding{}, true
+ 	}
+ 	signature := sym.Signature
+-	if isInterfaceMethod(sym) {
++	if goInterfaceMethod(sym) {
+ 		signature = "func (" + strings.Join(sym.Glyph.Owner, ".") + ") " + signature
+ 	}
+ 	decl, renamed := renameSignature(signature, sym.Glyph.Name, identifier)
+ 	if !renamed {
+-		return declSource{}, Finding{
++		return quarry.Declaration{}, renameSignatureUnrenamed(card, oldRef, sym), false
++	}
++	return quarry.Declaration{Lang: sym.Glyph.Lang, Unit: sym.Glyph.Unit, Decl: decl}, Finding{}, true
++}
++
++// pythonRenameDeclaration derives a Python Rename pair's to-side declaration from sym, the old side's declaration.
++// It takes sym's def or class head verbatim, with its declared identifier swapped for the new handle's.
++// The declaration sits under sym's own unit and the classes sym sits in.
++// It reports ok false with a rename-old-unresolved Finding when the new handle carries no member name.
++// It does the same when sym's head does not hold sym's identifier.
++func pythonRenameDeclaration(_ *planparser.Plan, card, oldRef, newHandle string, sym quarry.Symbol) (quarry.Declaration, Finding, bool) {
++	identifier, finding, ok := renameIdentifier(card, newHandle)
++	if !ok {
++		return quarry.Declaration{}, finding, false
++	}
++	decl, renamed := renameSignature(sym.Signature, sym.Glyph.Name, identifier)
++	if !renamed {
++		return quarry.Declaration{}, renameSignatureUnrenamed(card, oldRef, sym), false
++	}
++	return quarry.Declaration{Lang: sym.Glyph.Lang, Unit: sym.Glyph.Unit, Owner: pythonOwner(sym.Glyph, decl), Decl: decl}, Finding{}, true
++}
++
++// csharpRenameDeclaration derives a C# Rename pair's to-side declaration from sym, the old side's declaration:
++// the head renameCSharpHead derives, under sym's unit and owner chain.
++// It reports ok false with renameCSharpHead's rename-old-unresolved Finding when no head can be derived.
++func csharpRenameDeclaration(plan *planparser.Plan, card, oldRef, newHandle string, sym quarry.Symbol) (quarry.Declaration, Finding, bool) {
++	head, finding, ok := renameCSharpHead(plan, card, oldRef, newHandle, sym)
++	if !ok {
++		return quarry.Declaration{}, finding, false
++	}
++	return quarry.Declaration{Lang: sym.Glyph.Lang, Unit: sym.Glyph.Unit, Owner: csharpOwner(sym.Glyph, head), Decl: head}, Finding{}, true
++}
++
++// renameIdentifier returns the bare member name of a Rename pair's new side newHandle on card.
++// It reports ok false with a rename-old-unresolved Finding when the handle carries none.
++func renameIdentifier(card, newHandle string) (string, Finding, bool) {
++	identifier, ok := planparser.HandleIdentifier(newHandle)
++	if !ok {
++		return "", Finding{
+ 			Check:    "rename-old-unresolved",
+ 			Card:     card,
+-			Detail:   fmt.Sprintf("Rename pair's old side %q declares %q, which does not appear in its own signature %q; no declaration can be derived", oldRef, sym.Glyph.Name, sym.Signature),
++			Detail:   fmt.Sprintf("Rename pair's new side %q carries no member name to derive a declaration from", newHandle),
+ 			Severity: SeverityBlocking,
+ 		}, false
+ 	}
+-	return declSource{handle: newHandle, decl: quarry.Declaration{Lang: sym.Glyph.Lang, Unit: sym.Glyph.Unit, Decl: decl}}, Finding{}, true
++	return identifier, Finding{}, true
++}
++
++// renameSignatureUnrenamed is the rename-old-unresolved Finding for a Rename pair whose old side oldRef declares sym.
++// sym's signature does not hold sym's own identifier.
++func renameSignatureUnrenamed(card, oldRef string, sym quarry.Symbol) Finding {
++	return Finding{
++		Check:    "rename-old-unresolved",
++		Card:     card,
++		Detail:   fmt.Sprintf("Rename pair's old side %q declares %q, which does not appear in its own signature %q; no declaration can be derived", oldRef, sym.Glyph.Name, sym.Signature),
++		Severity: SeverityBlocking,
++	}
+ }
+ 
+ // renameOldSymbol returns the one declaration a Rename pair's Old side names.
+@@ -235,10 +280,11 @@ func partitionedRenameOldDetail(oldRef string, candidates []constrainedCandidate
+ // pair's Old side, which is glyph-shaped like any other target — so this function issues no
+ // Resolve call of its own, preserving the one-batched-Resolve invariant.
+ //
+-// Declarations are collected from two sources, covered by the one batched Name call: every
+-// planparser.CardDeclaration across every card (Unit from planparser.HandleUnit, Decl from the
+-// declaration head verbatim), and every Rename pair whose New side is a handle (its declaration
+-// computed via renameDeclSource, never trusted from the planner's draft spelling).
++// Declarations are collected from two sources, covered by the one batched Name call.
++// One is every planparser.CardDeclaration across every card:
++// its unit and owner come from the handle's body as createHandleGlyph parses it; Decl is the head verbatim.
++// The other is every Rename pair whose New side is a handle:
++// its declaration is computed via renameDeclSource, never trusted from the planner's draft spelling.
+ //
+ // Under plan.Language "none" this function returns nil findings and performs no call and no
+ // rewrite.
+@@ -259,22 +305,15 @@ func CanonicalizeHandles(plan *planparser.Plan, worktreeRoot string, results []q
+ 	for _, c := range plan.Cards {
+ 		card := c.ID()
+ 		for _, d := range c.Declarations {
+-			unit, ok := planparser.HandleUnit(d.Handle)
+-			if !ok {
++			if _, ok := planparser.HandleUnit(d.Handle); !ok {
+ 				continue // handle-malformed already reports this; nothing to derive.
+ 			}
+-			lang, finding, ok := createDeclarationLanguage(plan, card, d.Handle)
++			g, finding, ok := createHandleGlyph(plan, card, d.Handle)
+ 			if !ok {
+ 				findings = append(findings, finding)
+ 				continue
+ 			}
+-			declaration := quarry.Declaration{Lang: lang, Unit: unit, Decl: d.Decl}
+-			if lang == glyph.CSharp {
+-				// createDeclarationLanguage parsed this body as C#, so the parse here cannot fail.
+-				body, _ := planparser.HandleBody(d.Handle)
+-				g, _ := planparser.ParseRef(plan, body)
+-				declaration = quarry.Declaration{Lang: glyph.CSharp, Unit: g.Unit, Owner: csharpOwner(g, d.Decl), Decl: d.Decl}
+-			}
++			declaration := quarry.Declaration{Lang: g.Lang, Unit: g.Unit, Owner: codeOf(g.Lang).declarationOwner(g, d.Decl), Decl: d.Decl}
+ 			sources = append(sources, declSource{handle: d.Handle, card: card, decl: declaration})
+ 		}
+ 		for _, p := range c.Pairs {
+@@ -318,9 +357,7 @@ func CanonicalizeHandles(plan *planparser.Plan, worktreeRoot string, results []q
+ 		}
+ 		if res.Error != "" {
+ 			detail := fmt.Sprintf("handle %q failed naming its declaration %q: %s (%s)", src.handle, src.decl.Decl, res.Error, res.Reason)
+-			if src.decl.Lang == glyph.CSharp && res.Reason == quarry.NameReasonInvalidContainer {
+-				detail += canonicalQualifierWay(plan, src.handle, src.decl.Decl)
+-			}
++			detail += codeOf(src.decl.Lang).nameFailureWay(plan, src.handle, src.decl.Decl, res)
+ 			findings = append(findings, Finding{
+ 				Check:    "handle-name-failed",
+ 				Card:     src.card,
+@@ -391,23 +428,41 @@ func CanonicalizeHandles(plan *planparser.Plan, worktreeRoot string, results []q
+ 	return findings, true, nil
+ }
+ 
+-// createDeclarationLanguage returns the language a Create declaration's handle is named in: the Lang of ParseRef over the handle's body.
+-// A body ParseRef rejects keeps the language of its parse error, so a Go draft still reaches quarry.Name and is answered there.
+-// A body rejected as C# comes back as the blocking handle-name-failed finding with ok false, since it names no declaration quarry could be asked about.
+-func createDeclarationLanguage(plan *planparser.Plan, card, handle string) (glyph.Language, Finding, bool) {
++// csharpNameFailureWay is the way forward a handle-name-failed finding adds for a C# head res failed to name:
++// the canonical spelling of an explicit-interface qualifier quarry rejected as no valid container, or nothing.
++func csharpNameFailureWay(plan *planparser.Plan, handle, head string, res quarry.NameResult) string {
++	if res.Reason != quarry.NameReasonInvalidContainer {
++		return ""
++	}
++	return canonicalQualifierWay(plan, handle, head)
++}
++
++// createHandleGlyph returns the member glyph a Create declaration's handle on card names:
++// the handle's body as ParseRef parses it in the plan's alphabet.
++// The declaration is named under that glyph's language, unit and owner.
++// A body the alphabet rejects is still named when the alphabet's code names rejected bodies:
++// the glyph is then the handle's unit alone under the parse error's language, and quarry.Name answers the draft.
++// Under any other alphabet it comes back as the blocking handle-name-failed finding with ok false.
++// Such a body names no declaration quarry could be asked about.
++func createHandleGlyph(plan *planparser.Plan, card, handle string) (glyph.Glyph, Finding, bool) {
+ 	body, _ := planparser.HandleBody(handle)
+ 	g, err := planparser.ParseRef(plan, body)
+ 	if err == nil {
+-		return g.Lang, Finding{}, true
++		return g, Finding{}, true
+ 	}
+ 	var parseErr *glyph.ParseError
+-	if !errors.As(err, &parseErr) || parseErr.Lang != glyph.CSharp {
+-		return glyph.Go, Finding{}, true
++	if !errors.As(err, &parseErr) {
++		panic(fmt.Sprintf("planglyph: ParseRef(%q) under a glyph alphabet failed with no glyph parse error: %v", body, err))
++	}
++	code := codeOf(parseErr.Lang)
++	if code.namesRejectedBodies {
++		unit, _ := planparser.HandleUnit(handle)
++		return glyph.Glyph{Lang: parseErr.Lang, Unit: unit}, Finding{}, true
+ 	}
+-	return "", Finding{
++	return glyph.Glyph{}, Finding{
+ 		Check:    "handle-name-failed",
+ 		Card:     card,
+-		Detail:   fmt.Sprintf("handle %q is not a C# glyph: %s; spell the handle plan:<namespace>#<owner.member> in the C# alphabet with canonical parameter types", handle, err),
++		Detail:   fmt.Sprintf("handle %q is not a %s glyph: %s; %s", handle, code.displayName, err, code.rejectedBodyWay),
+ 		Severity: SeverityBlocking,
+ 	}, false
+ }
+diff --git a/internal/planglyph/plangate.go b/internal/planglyph/plangate.go
+index 15ea7adb1..dca671b55 100644
+--- a/internal/planglyph/plangate.go
++++ b/internal/planglyph/plangate.go
+@@ -13,7 +13,6 @@ import (
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+-	"github.com/Knatte18/quarry/glyph"
+ 	"github.com/Knatte18/quarry/quarry"
+ )
+ 
+@@ -124,11 +123,9 @@ func planGatePass(plan *planparser.Plan, worktreeRoot string, loader typesLoader
+ 	return append(findings, imports...), err
+ }
+ 
+-// isInterfaceMethod reports whether s is a Go method whose signature does not open with the func keyword and a receiver, quarry's answer for an interface method.
+-// An interface method's own name may open with "func", so the keyword is told apart by the receiver's parenthesis after it.
+-// A C# method never is one, since no C# signature opens with the func keyword.
++// isInterfaceMethod reports whether s is an interface method, as the code of the alphabet s is written in tells.
+ func isInterfaceMethod(s quarry.Symbol) bool {
+-	return s.Glyph.Lang != glyph.CSharp && s.Kind == quarry.KindMethod && !strings.HasPrefix(s.Signature, "func (") && !strings.HasPrefix(s.Signature, "func(")
++	return codeOf(s.Glyph.Lang).interfaceMethod(s)
+ }
+ 
+ // collectMemberTargets returns every distinct member glyph plan's cards list among their own Targets, sorted for determinism.
+diff --git a/internal/planglyph/resign.go b/internal/planglyph/resign.go
+index b37b3c346..ae00aec75 100644
+--- a/internal/planglyph/resign.go
++++ b/internal/planglyph/resign.go
+@@ -1,4 +1,5 @@
+-// resign.go names every Edit re-sign arrow's head before the plan's batched resolve and checks the accepted C# arrows against one another and against the tree:
++// resign.go names every Edit re-sign arrow's head before the plan's batched resolve.
++// It checks the accepted arrows that mint a new id against one another and against the tree:
+ // the resign-head-mismatch and resign-overload-collision checks.
+ 
+ package planglyph
+@@ -15,7 +16,8 @@ import (
+ )
+ 
+ // resignName is one accepted re-sign arrow: its card, the glyph it re-signs, its declaration head, and the id quarry minted for that head.
+-// The id is the target's own for a Go arrow, and differs from it by at most the parameter list for a C# arrow.
++// The id is the target's own under an alphabet whose ids hold no parameter list.
++// For a C# arrow it differs from the target by at most the parameter list.
+ type resignName struct {
+ 	card   string
+ 	target glyph.Glyph
+@@ -33,8 +35,8 @@ type resignArrow struct {
+ 
+ // nameResigns names the head of every Edit re-sign arrow on plan's cards whose target ParseRef parses to a member glyph, in one batched quarry call.
+ // It returns each accepted arrow, and the blocking resign-head-mismatch finding for every arrow whose head quarry cannot name, or names as a member the arrow does not re-sign.
+-// A Go arrow is accepted when the minted id is its target's.
+-// A C# arrow is accepted when the minted id is its target's apart from the parameter list, with both written with parentheses or both without.
++// The head is named under the owner the target's alphabet hands quarry.
++// The alphabet's code judges whether the minted id names the target.
+ // An error is ErrQuarryUnavailable-wrapped, since only quarry's own call can fail.
+ func nameResigns(plan *planparser.Plan) ([]resignName, []Finding, error) {
+ 	var arrows []resignArrow
+@@ -47,10 +49,7 @@ func nameResigns(plan *planparser.Plan) ([]resignName, []Finding, error) {
+ 			if err != nil || g.IsSelf() {
+ 				continue // resign-not-member and glyph-malformed already report these.
+ 			}
+-			decl := quarry.Declaration{Lang: g.Lang, Unit: g.Unit, Decl: r.Decl}
+-			if g.Lang == glyph.CSharp {
+-				decl.Owner = csharpOwner(g, r.Decl)
+-			}
++			decl := quarry.Declaration{Lang: g.Lang, Unit: g.Unit, Owner: codeOf(g.Lang).declarationOwner(g, r.Decl), Decl: r.Decl}
+ 			arrows = append(arrows, resignArrow{card: c.ID(), target: g, head: r.Decl, decl: decl})
+ 		}
+ 	}
+@@ -80,7 +79,7 @@ func nameResigns(plan *planparser.Plan) ([]resignName, []Finding, error) {
+ 			})
+ 			continue
+ 		}
+-		if !resignAccepted(a.target, res) {
++		if !codeOf(a.target.Lang).resignAccepted(a.target, res) {
+ 			findings = append(findings, resignHeadMismatch(a.card, a.target, a.head, res))
+ 			continue
+ 		}
+@@ -89,14 +88,12 @@ func nameResigns(plan *planparser.Plan) ([]resignName, []Finding, error) {
+ 	return names, findings, nil
+ }
+ 
+-// resignAccepted reports whether res names the member target re-signs.
+-func resignAccepted(target glyph.Glyph, res quarry.NameResult) bool {
++// csharpResignAccepted reports whether res names the C# member target re-signs:
++// the minted id is target's apart from the parameter list, with both written with parentheses or both without.
++func csharpResignAccepted(target glyph.Glyph, res quarry.NameResult) bool {
+ 	if res.Error != "" {
+ 		return false
+ 	}
+-	if target.Lang != glyph.CSharp {
+-		return res.ID == target.String()
+-	}
+ 	minted, err := planparser.ParseMintedCSharpID(res.ID)
+ 	return err == nil && sameMemberIgnoringParams(target, minted) && (minted.Params == nil) == (target.Params == nil)
+ }
+@@ -113,10 +110,7 @@ func resignHeadMismatch(card string, target glyph.Glyph, head string, res quarry
+ 	if res.Error != "" {
+ 		answer = fmt.Sprintf("failed: %s (%s)", res.Error, res.Reason)
+ 	}
+-	way := "write the member's new declaration head, receiver included for a method"
+-	if target.Lang == glyph.CSharp {
+-		way = csharpResignWay(target, head, res)
+-	}
++	way := codeOf(target.Lang).resignWay(target, head, res)
+ 	return Finding{
+ 		Check:    "resign-head-mismatch",
+ 		Card:     card,
+@@ -141,12 +135,13 @@ func csharpResignWay(target glyph.Glyph, head string, res quarry.NameResult) str
+ 	return "use a Rename pair for a name change, or write a head that declares the member"
+ }
+ 
+-// mintedResignIDs returns the ids of the accepted C# arrows that differ from their own target, sorted and distinct.
++// mintedResignIDs returns the ids of the accepted arrows that differ from their own target, sorted and distinct.
++// Only a C# arrow's id can differ, by its parameter list.
+ // Each is a member the arrow's head would declare beside the existing ones, so it is resolved to find an overload it would collide with.
+ func mintedResignIDs(names []resignName) []string {
+ 	var ids []string
+ 	for _, n := range names {
+-		if n.target.Lang == glyph.CSharp && n.id != n.target.String() {
++		if n.id != n.target.String() {
+ 			ids = append(ids, n.id)
+ 		}
+ 	}
+@@ -154,7 +149,8 @@ func mintedResignIDs(names []resignName) []string {
+ 	return slices.Compact(ids)
+ }
+ 
+-// resignCollisionFindings reports the blocking resign-overload-collision for each accepted C# arrow whose minted id differs from its target and collides with another declaration:
++// resignCollisionFindings reports the blocking resign-overload-collision for each accepted arrow that mints a new id.
++// It does so when that id collides with another declaration:
+ // an overload that resolves found, a Create or Rename handle that binds to the same id, or another arrow's minted id on a different target.
+ // A collision is attributed to the later of the two cards and its detail names the earlier one.
+ // A collision is lifted when a card in the span between the two declarations, the later one included, deletes the colliding member, renames it away or re-signs it away.
+@@ -192,7 +188,7 @@ func resignCollisionFindings(plan *planparser.Plan, names []resignName, answers
+ 
+ 	var findings []Finding
+ 	for i, arrow := range names {
+-		if arrow.target.Lang != glyph.CSharp || arrow.id == arrow.target.String() {
++		if arrow.id == arrow.target.String() {
+ 			continue
+ 		}
+ 		at, ok := cardIndex[arrow.card]
+@@ -279,7 +275,7 @@ func cardRetires(c planparser.Card, names []resignName, id string) bool {
+ // It names each arrow's head again, and resolves the minted id of every arrow that differs from its target against worktreeRoot's tree.
+ // An id that does not resolve found means the card's edit does not match its arrow, which is the blocking resign-not-done finding for that card, and nothing is rewritten.
+ // When every id resolves found it rewrites each old glyph to its minted id plan-wide in one plan.RewriteRefs call, so a later card naming the member by its old glyph names the minted id.
+-// A plan whose language row re-signs no member, a Go arrow and an arrow whose minted id is its target do nothing.
++// A plan whose language row re-signs no member and an arrow whose minted id is its target do nothing.
+ // An infrastructure error from quarry is wrapped in ErrQuarryUnavailable.
+ func RebindResigns(plan *planparser.Plan, cards []planparser.Card, worktreeRoot string) ([]Finding, error) {
+ 	if !plan.ResignsMembers() {
+@@ -312,7 +308,7 @@ func RebindResigns(plan *planparser.Plan, cards []planparser.Card, worktreeRoot
+ 	var findings []Finding
+ 	subs := make(map[string]string, len(minted))
+ 	for _, n := range names {
+-		if n.target.Lang != glyph.CSharp || n.id == n.target.String() {
++		if n.id == n.target.String() {
+ 			continue
+ 		}
+ 		// Fail closed: only a found answer shows the card's edit declares the arrow's head.
+diff --git a/internal/planglyph/status_enforcement_test.go b/internal/planglyph/status_enforcement_test.go
+index f93063a0a..c82015838 100644
+--- a/internal/planglyph/status_enforcement_test.go
++++ b/internal/planglyph/status_enforcement_test.go
+@@ -75,7 +75,9 @@ var allowedStatusConsumers = []scankit.Entry{
+ 	{Key: "internal/planglyph/donecheck.go:declarationList", Why: "reads glyph.Glyph.Unit, a name-shape match for the status vocabulary's Unit selector that is no resolve status"},
+ 	{Key: "internal/planglyph/deleteorder.go:answerSymbols", Why: "fail-closed status reader"},
+ 	{Key: "internal/planglyph/handle.go:renameOldSymbol", Why: "fail-closed status reader"},
+-	{Key: "internal/planglyph/handle.go:renameDeclSource", Why: "reads glyph.Glyph.Unit, a name-shape match for the status vocabulary's Unit selector that is no resolve status"},
++	{Key: "internal/planglyph/handle.go:goRenameDeclaration", Why: "reads glyph.Glyph.Unit, a name-shape match for the status vocabulary's Unit selector that is no resolve status"},
++	{Key: "internal/planglyph/handle.go:pythonRenameDeclaration", Why: "reads glyph.Glyph.Unit, a name-shape match for the status vocabulary's Unit selector that is no resolve status"},
++	{Key: "internal/planglyph/handle.go:csharpRenameDeclaration", Why: "reads glyph.Glyph.Unit, a name-shape match for the status vocabulary's Unit selector that is no resolve status"},
+ 	{Key: "internal/planglyph/resign.go:RebindResigns", Why: "fail-closed status reader: only found passes, every other answer is resign-not-done"},
+ 	{
+ 		Key: "internal/planglyph/resign.go:nameResigns",
+diff --git a/internal/planparser/csharpseed.go b/internal/planparser/csharpseed.go
+index e0a427537..1ca0c30f9 100644
+--- a/internal/planparser/csharpseed.go
++++ b/internal/planparser/csharpseed.go
+@@ -20,6 +20,7 @@ type CSharpSeed struct {
+ // CardCSharpSeeds returns one seed per target ref of every target group of cards, in card and body order.
+ // seeded reports whether the plan's language seeds C# targets at all.
+ // A plan whose language row's plan kind seeds none yields nil and false, since its refs name no C# file or type.
++// A plan with no glyph alphabet seeds the files its paths name.
+ // Every group type counts, a Rename group contributing both sides of each pair, and Uses is left out, since it is read rather than written.
+ // A ref that names a file seeds that File.
+ // A member glyph or `plan:` handle seeds each name of its owner chain, and a glyph with no owner seeds its own name as a type, since C# has no namespace-level members.
+diff --git a/internal/planparser/csharpseed_test.go b/internal/planparser/csharpseed_test.go
+index 4a02007c6..8d7f08bed 100644
+--- a/internal/planparser/csharpseed_test.go
++++ b/internal/planparser/csharpseed_test.go
+@@ -44,6 +44,12 @@ func TestCardCSharpSeeds(t *testing.T) {
+ 			cards:    []planparser.Card{{Number: 1, TargetGroups: []planparser.TargetGroup{group(planparser.CardTypeEdit, "NORCE.Models#Foo.Bar")}}},
+ 			unseeded: true,
+ 		},
++		{
++			name:  "a plan with no glyph alphabet seeds the files its paths name",
++			plan:  &planparser.Plan{Language: "none"},
++			cards: []planparser.Card{{Number: 1, TargetGroups: []planparser.TargetGroup{group(planparser.CardTypeEdit, "src/Models/Circle.cs", "src/Models")}}},
++			want:  []planparser.CSharpSeed{{Ref: "src/Models/Circle.cs", File: "src/Models/Circle.cs"}, {Ref: "src/Models"}},
++		},
+ 		{
+ 			name:  "a .cs path seeds that file",
+ 			cards: []planparser.Card{{Number: 1, TargetGroups: []planparser.TargetGroup{group(planparser.CardTypeEdit, "src/Models/Circle.cs")}}},
+diff --git a/internal/planparser/doc.go b/internal/planparser/doc.go
+index 85736ffae..45243aabe 100644
+--- a/internal/planparser/doc.go
++++ b/internal/planparser/doc.go
+@@ -134,6 +134,7 @@
+ // Those checks leave plans of every other kind alone.
+ // Plan.ResignsMembers is true under a row of the csharp plan kind, whose re-signed members get minted glyphs.
+ // A plan of the python kind runs no check of its own; its kind seeds a Python test scoper from its cards.
++// A plan of the none kind runs no glyph check, and the files its cards name by path seed a C# or Python test scoper.
+ //
+ // plan-language-mismatch refuses a plan whose Targets name only files of another row with a glyph alphabet;
+ // a member glyph, a `plan:` handle or an extensionless self glyph lifts the refusal.
+diff --git a/internal/planparser/plankind.go b/internal/planparser/plankind.go
+index 1feda915d..2ceae6fad 100644
+--- a/internal/planparser/plankind.go
++++ b/internal/planparser/plankind.go
+@@ -20,7 +20,8 @@ type planKind struct {
+ 
+ // planKinds maps each plan kind to its code.
+ var planKinds = map[langtable.PlanKind]planKind{
+-	langtable.PlanNone:   {},
++	// A plan of the none kind names files by path alone, and those files seed a C# or Python test scoper.
++	langtable.PlanNone:   {seedsCSharp: true, seedsPython: true},
+ 	langtable.PlanGo:     {goToolchain: true},
+ 	langtable.PlanCSharp: {resignsMembers: true, seedsCSharp: true},
+ 	langtable.PlanPython: {seedsPython: true},
+diff --git a/internal/planparser/pythonseed.go b/internal/planparser/pythonseed.go
+index ef9ad2908..4379a05be 100644
+--- a/internal/planparser/pythonseed.go
++++ b/internal/planparser/pythonseed.go
+@@ -17,6 +17,7 @@ type PythonSeed struct {
+ // CardPythonSeeds returns one seed per target ref of every target group of cards, in card and body order.
+ // seeded reports whether the plan's language seeds Python targets at all.
+ // A plan whose language row's plan kind seeds none yields nil and false, since its refs name no Python file or module.
++// A plan with no glyph alphabet seeds the files its paths name.
+ // Every group type counts, a Rename group contributing both sides of each pair.
+ // Uses is left out, since it is read rather than written.
+ // A ref that names a file seeds that File.
+diff --git a/internal/planparser/pythonseed_test.go b/internal/planparser/pythonseed_test.go
+index 2f00a6a2a..69208283e 100644
+--- a/internal/planparser/pythonseed_test.go
++++ b/internal/planparser/pythonseed_test.go
+@@ -27,6 +27,12 @@ func TestCardPythonSeeds(t *testing.T) {
+ 	}{
+ 		{name: "a go plan seeds nothing", language: "go", cards: edit("internal/x/x.go"), unseeded: true},
+ 		{name: "a csharp plan seeds nothing", language: "csharp", cards: edit("NORCE.Models#Foo.Bar"), unseeded: true},
++		{
++			name:     "a plan with no glyph alphabet seeds the files its paths name",
++			language: "none",
++			cards:    edit("src/shapes/circle.py", "src/shapes/"),
++			want:     []planparser.PythonSeed{{Ref: "src/shapes/circle.py", File: "src/shapes/circle.py"}, {Ref: "src/shapes/"}},
++		},
+ 		{
+ 			name:  "a .py path seeds that file",
+ 			cards: edit("src/shapes/circle.py"),
+diff --git a/pattern/PATTERN-language-table.md b/pattern/PATTERN-language-table.md
+index 0ba940af9..f33b1db14 100644
+--- a/pattern/PATTERN-language-table.md
++++ b/pattern/PATTERN-language-table.md
+@@ -35,6 +35,9 @@ Rule: Code that a row cannot say as data sits behind a kind the row names.
+     and `serverDependencyKinds` in `internal/farmserve`.
+ - A farm kind's code spans both ends of a farm run, so it has one registry in each farm package that holds code for it.
+ - A new kind is a new name in `internal/langtable` and a new entry in its concern's registry.
++- A row's glyph alphabet keys the code of the glyph checks, since quarry supplies the closed set of alphabets:
++  `alphabetCodes` in `internal/planglyph` holds one entry per alphabet, no alphabet stands in for another,
++  and a tier0 test there fails when an alphabet a row names has no entry.
+ 
+ ## Literals
+ 
