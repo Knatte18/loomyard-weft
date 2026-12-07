@@ -283,7 +283,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen (2026-12-07)\n\nIn one walk of a hub's life inside its closed area, lym read `/proc/\u003cn\u003e/cgroup` about 3.3 million times,\nthe creel daemon over half of them (`docs/research/area-outside-needs-survey.md`, data in\n`docs/research/platform/area-outside-needs-survey/data/walk-1/`).\n\n## Idea\n\nFind which loop reads every process's cgroup, and read it once per process, or only on a change,\nso the daemons stop spending CPU on it.\n",
-      "status": "running · Friction-Reflect",
+      "status": "done",
       "created": "2026-12-07T15:46:31Z",
       "revised": "2026-12-07T15:46:31Z",
       "released": "2026-12-07T15:57:28Z",
