@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T10:00:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T10:02:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-executors
+
+- 12-07 10:02 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
+- 12-06 19:13 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-06 19:13 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-06 18:58 run-start by ly:DOBBY: started the run's first pass
+- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: record_body_sha256; replaced the decision record of T5 autonomy-executors
+- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: depends_on
+- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: body
+- 12-06 15:35 board-write by ly:orch: changed T5 autonomy-executors: released, status draft → none
 
 ## T1 python-rename-tool-runnable
 
@@ -260,16 +271,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 18:09 run-start by ly:DOBBY: started the run's first pass
 - 12-06 18:09 board-write by ly:orch: changed T8 area-claude-first-boot: released, status draft → none
 - 12-06 18:09 board-write by ly:orch: created T8 area-claude-first-boot (task)
-
-## autonomy-executors
-
-- 12-06 19:13 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-06 19:13 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-06 18:58 run-start by ly:DOBBY: started the run's first pass
-- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: record_body_sha256; replaced the decision record of T5 autonomy-executors
-- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: depends_on
-- 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: body
-- 12-06 15:35 board-write by ly:orch: changed T5 autonomy-executors: released, status draft → none
 
 ## arbiter-rulings-off-board
 
