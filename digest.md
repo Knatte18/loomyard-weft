@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T20:09:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T20:09:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 shellguard-interpreter-edit
+
+- 12-07 20:09 board-write by ly:orch: changed T3 shellguard-interpreter-edit: released, status draft → none
+- 12-07 20:09 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 20:09 board-write by ly:orch: changed T3 shellguard-interpreter-edit: profile none → light
+- 12-07 20:09 board-write by ly:orch: changed T3 shellguard-interpreter-edit: handle B1 → T3, kind note → task, status none → draft
 
 ## burler-fix-gate-halt-reason
 
@@ -14,12 +21,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 20:09 board-write by ly:orch: merged E5 reed-status-bar-followup-458f2e into reed-bar-load-after
 - 12-07 18:37 board-write by ly:triage: changed R3 reed-bar-load-after: triage_skip, because R3 reed-bar-load-after: triage_skip rule, the note waits on an install and live load conditions outside this machine's agents.
-
-## shellguard-interpreter-edit
-
-- 12-07 20:09 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-07 20:09 board-write by ly:orch: changed T3 shellguard-interpreter-edit: profile none → light
-- 12-07 20:09 board-write by ly:orch: changed T3 shellguard-interpreter-edit: handle B1 → T3, kind note → task, status none → draft
 
 ## nudge-reply-read-followup-5daf36
 
