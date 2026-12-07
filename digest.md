@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T20:30:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T20:34:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 shellguard-interpreter-edit
+
+- 12-07 20:34 board-write by operator: removed T3 shellguard-interpreter-edit
+- 12-07 20:10 run-start by ly:DOBBY: started the run's first pass
+- 12-07 20:09 run-start by ly:DOBBY: started the run's first pass
+- 12-07 20:09 board-write by ly:orch: changed T3 shellguard-interpreter-edit: released, status draft → none
+- 12-07 20:09 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 20:09 board-write by ly:orch: changed T3 shellguard-interpreter-edit: profile none → light
+- 12-07 20:09 board-write by ly:orch: changed T3 shellguard-interpreter-edit: handle B1 → T3, kind note → task, status none → draft
 
 ## test-dash-core-dumps
 
@@ -29,15 +39,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 20:14 landing by ly:DOBBY: quarry-typescript-alphabet: landed as 2881ea1a2206
 - 12-07 19:46 run-start by ly:DOBBY: started the run's first pass
-
-## shellguard-interpreter-edit
-
-- 12-07 20:10 run-start by ly:DOBBY: started the run's first pass
-- 12-07 20:09 run-start by ly:DOBBY: started the run's first pass
-- 12-07 20:09 board-write by ly:orch: changed T3 shellguard-interpreter-edit: released, status draft → none
-- 12-07 20:09 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-07 20:09 board-write by ly:orch: changed T3 shellguard-interpreter-edit: profile none → light
-- 12-07 20:09 board-write by ly:orch: changed T3 shellguard-interpreter-edit: handle B1 → T3, kind note → task, status none → draft
 
 ## R3 reed-bar-load-after
 
