@@ -1,6 +1,6 @@
 # RefScope reads a dotted Python module self glyph as a path
 
-`py-module-scope-as-path` · Task · bug, parsers · starting · Open-Window
+`py-module-scope-as-path` · Task · bug, parsers · starting · Seed-IDE
 
 ## What was seen
 
