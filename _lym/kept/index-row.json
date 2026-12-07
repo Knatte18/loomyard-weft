@@ -1,0 +1,17 @@
+{
+  "slug": "agent-rc-on",
+  "handle": "T4",
+  "title": "An agent cannot turn on Remote Control without a click at the machine",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "b343282e98da8e5772960085339e3267d3bacf30",
+  "landing_time": "2026-12-07T15:26:43Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
