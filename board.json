@@ -112,14 +112,12 @@
         "quarry"
       ],
       "issues": [],
-      "depends_on": [
-        "pyt-tapestry-trial"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator, 2026-12-06)\n\nThe operator wants to try TypeScript as a lym language later, once Python is done.\nThe language table makes a language one row when its kinds already exist; each new kind (red-first, toolchain, dependency, plan) is code.\n\n## Idea\n\nList which of TypeScript's kinds lym already has and which are new (a Node toolchain, a lockfile dependency kind, a test runner and its counter, a quarry glyph alphabet), and size the work from that.\nThe uv-python toolchain, uv.lock wheels and `docs/python-hub.md` from `python-farm` are the model to start from.\n\n## Quarry\n\nQuarry built the TypeScript glyph alphabet in its `ts-alphabet` project (landed on quarry main 2ead2d3, 2026-12-07).\nQuarry tags it v0.6.0 after its real-checkout round trip passes; lym then bumps its quarry pin from v0.5.0.\n\n## Operator decision (2026-12-07)\n\nTypeScript waits until Python is fully supported and tested in lym: the Python fixes in the `python` project must land first,\nand the Python glyph chain must have been exercised end to end.\nThen this note becomes a motif task, since the work is expected to split into several tasks.\n",
       "created": "2026-12-06T11:40:58Z",
-      "revised": "2026-12-07T07:57:54Z",
+      "revised": "2026-12-07T09:16:58Z",
       "triage_skip": "triage agent 2026-12-06: the operator wants it later, once Python is done, and it depends on python-farm."
     },
     {
@@ -274,26 +272,6 @@
       "body": "## What was seen\n\n`lym gate farm pair` pairs one hub with a farm:\nit writes a per-hub `.lym/farm/lymfarm-setup.cmd`, which the operator runs on the farm host by hand.\nA second hub on the same machine needs its own script run on the farm host again,\nthough what the farm host must trust is the same for both: one SSH key per machine.\nThe per-hub parts, the farm token, the listen address and the packages, could travel over that SSH link.\n\n## Idea\n\nPair once per host machine:\nthe farm host trusts the machine's SSH key once, through one setup script run by hand.\nA new hub on a paired machine reuses that pairing and sets up its own token, listener and packages over SSH,\nwith no new script on the farm host.\n`docs/gate-farm.md` then describes the per-machine pairing and the per-hub step.\n",
       "created": "2026-12-07T07:41:45Z",
       "revised": "2026-12-07T07:41:45Z"
-    },
-    {
-      "id": 2477,
-      "handle": "R4",
-      "slug": "pyt-tapestry-trial",
-      "title": "Tapestry trial on pyt to run the Python glyph chain on real code",
-      "kind": "note",
-      "labels": [
-        "research",
-        "parsers",
-        "quarry"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "One tapestry task on pyt that creates, re-signs and renames Python methods",
-      "body": "## What was seen\n\nThe first Python trial on the `pyt` hub (`/home/knatte/Code/lym-python-LYMHUB/lym-python`) ran three darn tasks and met no lym fault,\nbut darn has no Plan rows, so quarry resolve, the plan gate and the done check never ran on real Python code.\n`TestGlyphChain_Python` covers the chain on test data only.\n\n## Built since (2026-12-07)\n\nThe Python glyph fixes have landed on lym main:\n`140f1dfc1` gives each glyph alphabet its own behaviour, so a Python method's Create handle keeps its class, and its rename and re-sign work.\n`a76e88ffd` makes a Python module or package self glyph cover its symbols in the scope guard.\n`TestGlyphChain_Python` now passes these rows clean.\nThe trial can run once pyt runs a lym that holds both commits.\n\n## Work\n\nOnce pyt runs a lym that holds the Python glyph fixes,\nthe ly orch briefs pyt:orch over creel to file and release one tapestry task on pyt's `tally` package.\nIts plan must create a method on a class, re-sign an existing method, and rename a method,\nso the plan gate, quarry resolve and the done check each see Python method glyphs and a module self glyph.\nOne task, one run; pyt:orch posts every lym fault it meets and a final report.\nThe ly orch files each fault as a task in the `python` project.\n",
-      "created": "2026-12-07T07:57:50Z",
-      "revised": "2026-12-07T08:47:43Z",
-      "project": "python"
     },
     {
       "id": 2479,
