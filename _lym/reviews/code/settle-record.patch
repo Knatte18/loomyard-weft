@@ -1,0 +1,331 @@
+diff --git a/internal/boardengine/config.go b/internal/boardengine/config.go
+index 1833bf5f8..bc3463b0a 100644
+--- a/internal/boardengine/config.go
++++ b/internal/boardengine/config.go
+@@ -274,12 +274,23 @@ func decodeLabels(key string, node *yaml.Node) ([]Label, error) {
+ // No worktree link is followed, and `ApplySkipEnv` is applied so render and sync behave as they do for `lym board`.
+ // It is told only a hub path, so it loads with no anchor and therefore no local layer.
+ func OpenHub(hubPath string) (*Board, error) {
+-	boltDir := fabriclayout.BoltDir(hubPath)
+-	boardDir := fabriclayout.BoardDir(hubPath)
+-	cfg, err := LoadConfig(configengine.Dirs{Board: boltDir}, "board")
++	cfg, err := HubConfig(hubPath)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	cfg.Path = boardDir
+-	return New(ApplySkipEnv(cfg)), nil
++	return New(cfg), nil
++}
++
++// HubConfig loads the board config of the hub at hubPath from the hub's own Bolt checkout.
++// Its Path is the hub's board directory.
++// It loads with no anchor and therefore no local layer,
++// and `ApplySkipEnv` is applied so render and sync behave as they do for `lym board`.
++// A caller sets a seam such as BackoffSleep on it before it opens the board.
++func HubConfig(hubPath string) (Config, error) {
++	cfg, err := LoadConfig(configengine.Dirs{Board: fabriclayout.BoltDir(hubPath)}, "board")
++	if err != nil {
++		return Config{}, err
++	}
++	cfg.Path = fabriclayout.BoardDir(hubPath)
++	return ApplySkipEnv(cfg), nil
+ }
+diff --git a/internal/landingshed/deps.go b/internal/landingshed/deps.go
+index 33ec08e34..71fdf748c 100644
+--- a/internal/landingshed/deps.go
++++ b/internal/landingshed/deps.go
+@@ -639,4 +639,7 @@ type ParentLockDeps struct {
+ 	// The request comes with a `--after` naming the row waiting in the parent lock's queue.
+ 	// Nil reads as never.
+ 	PauseRequested func() (bool, error)
++	// Sleep waits out one poll delay of the queue wait, or returns the context's error once ctx ends first.
++	// Nil waits on a real timer.
++	Sleep func(ctx context.Context, d time.Duration) error
+ }
+diff --git a/internal/landingshed/parentguard.go b/internal/landingshed/parentguard.go
+index 344193d8e..85595d9a6 100644
+--- a/internal/landingshed/parentguard.go
++++ b/internal/landingshed/parentguard.go
+@@ -30,6 +30,7 @@ func newParentGuard(deps Deps) parentGuard {
+ 		lock:         deps.Lock,
+ 		parentBranch: deps.ParentBranch,
+ 		waitMark:     deps.VerifyWaitMark,
++		sleep:        deps.Lock.Sleep,
+ 	}
+ }
+ 
+diff --git a/internal/loomcli/finalize_queue_batch_test.go b/internal/loomcli/finalize_queue_batch_test.go
+index 5b44e161a..0f3b69fff 100644
+--- a/internal/loomcli/finalize_queue_batch_test.go
++++ b/internal/loomcli/finalize_queue_batch_test.go
+@@ -190,6 +190,16 @@ func TestFinalizeQueue_LandsABatch(t *testing.T) {
+ 				q.parentHolds("six.txt"), q.parentHolds("ok.txt"), q.parentHolds("fixed.txt"), q.parentHolds("clash.txt"))
+ 		}
+ 	})
++}
++
++// TestFinalizeQueue_BatchLeavesOutRuns covers the runs a leader's batch leaves out:
++// a chain shorter than two and every member that cannot land.
++// Its phases run over one hub, one after another, so the test's subtests are not parallel.
++func TestFinalizeQueue_BatchLeavesOutRuns(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	q := newQueueHub(t)
+ 
+ 	q.phase(t, "AChainShorterThanTwoLandsTheLeaderAloneWithNoBatchGate", func(q *queueHub) {
+ 		t := q.t
+@@ -429,6 +439,17 @@ func TestFinalizeQueue_BatchMeetsAMovingParent(t *testing.T) {
+ 		}
+ 		q.requireOutcome("movingwaiter", landingqueue.OutcomeLanded)
+ 	})
++}
++
++// TestFinalizeQueue_BatchGivenUpForItsLeader covers a batch given up so that its leader lands alone.
++// The causes are a parent moved at every batch gate and a fast-forward holding the leader's work.
++// A chain gate failing over budget alone is the third.
++// Its phases run over one hub, one after another, so the test's subtests are not parallel.
++func TestFinalizeQueue_BatchGivenUpForItsLeader(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	q := newQueueHub(t)
+ 
+ 	// The waiter joins once and stays in the queue through the phases that land only their leader.
+ 	q.phase(t, "AParentMovedAtEveryBatchGateLandsTheLeaderAloneAfterTheRebuilds", func(q *queueHub) {
+diff --git a/internal/loomcli/finalize_queue_bisect_test.go b/internal/loomcli/finalize_queue_bisect_test.go
+index 9e8326a19..6a98dcc33 100644
+--- a/internal/loomcli/finalize_queue_bisect_test.go
++++ b/internal/loomcli/finalize_queue_bisect_test.go
+@@ -1,5 +1,5 @@
+ // finalize_queue_bisect_test.go drives a failed batch gate over a hubforge hub with the production landing wiring.
+-// Its phases run one after another over one hub.
++// Each flow runs its phases one after another over one hub.
+ // They cover which run the bisection blames, what lands then and when a gate halts it.
+ // How a gate result routes the batch, and what follows a bisection, is pinned at tier0 in internal/landingshed.
+ 
+@@ -181,10 +181,22 @@ func TestFinalizeQueue_BisectsAFailedBatch(t *testing.T) {
+ 		}
+ 		q.requireOutcome("fourth", "")
+ 	})
++}
++
++// TestFinalizeQueue_BisectionStops covers a failed batch that stops short of a fixer.
++// Its leader has no fixer attempt left, or its gates meet the memory pressure stop or fail over budget alone.
++// Its fixer phases run on spentFixerSeats.
++// That is a stated exception to PATTERN-test-stand-ins, since no recorded session stand-in exists.
++// Its phases run over one hub, one after another, so the test's subtests are not parallel.
++func TestFinalizeQueue_BisectionStops(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	q := newQueueHub(t)
+ 
+ 	q.phase(t, "ACulpritLeaderWithNoAttemptLeftStopsWithNoFixer", func(q *queueHub) {
+-		q.clearQueue()
+ 		q.addFailing("spent")
++		q.addWorked("fourth")
+ 		q.join("fourth", true)
+ 		gate, _, _ := q.failingGate("spent")
+ 		deps := q.leader("spent", 5, gate)
+diff --git a/internal/loomcli/finalize_queue_integration_test.go b/internal/loomcli/finalize_queue_integration_test.go
+index c8cee3e59..bb5911edc 100644
+--- a/internal/loomcli/finalize_queue_integration_test.go
++++ b/internal/loomcli/finalize_queue_integration_test.go
+@@ -125,6 +125,7 @@ func (q *queueHub) restoreUpstream() {
+ }
+ 
+ // deps returns the production landing deps of the run slug with gate as its gate command and idle session seams.
++// Its parent lock wait polls on a short timer.
+ func (q *queueHub) deps(slug string, squash bool, gate string) landingshed.Deps {
+ 	q.t.Helper()
+ 	_, deps := q.finalize(slug, squash)
+@@ -136,9 +137,22 @@ func (q *queueHub) deps(slug string, squash bool, gate string) landingshed.Deps
+ 	deps.TraceFailure = nil
+ 	deps.Shuttle = &shedfake.MergeShuttle{}
+ 	deps.FixerSeats = &spentFixerSeats{}
++	deps.Lock.Sleep = shortLockPoll
+ 	return deps
+ }
+ 
++// shortLockPoll waits out a parent lock poll delay on a short timer in its place, or returns ctx's error once ctx ends.
++func shortLockPoll(ctx context.Context, _ time.Duration) error {
++	timer := time.NewTimer(10 * time.Millisecond)
++	defer timer.Stop()
++	select {
++	case <-ctx.Done():
++		return ctx.Err()
++	case <-timer.C:
++		return nil
++	}
++}
++
+ func (q *queueHub) call(deps landingshed.Deps) (shedengine.Outcome, shedengine.OutputPointer, error) {
+ 	q.t.Helper()
+ 	fz, err := landingshed.NewFinalize(deps)
+@@ -569,9 +583,9 @@ func (q *queueHub) requireLandingStop(deps landingshed.Deps) {
+ }
+ 
+ // TestFinalizeQueue_SingleRunFlow lands single queued runs one after another over one hub.
+-// Its phases cover what a run writes to the queue and how it merges under and out of the parent lock.
+-// They also cover what the parent's backstop seams read from the real repository and what a pull-request landing writes.
+-// Its session phases use the standing session fakes, shedfake.MergeShuttle and a fixer seat fake.
++// Its phases cover what a run writes to the queue and how it lands alone under the parent lock.
++// They also cover what a pull-request landing writes.
++// Its conflict phase uses the standing session fake, shedfake.MergeShuttle.
+ // That is a stated exception to PATTERN-test-stand-ins, since no recorded session stand-in exists.
+ // The phases share one hub and run one after another, so the test's subtests are not parallel.
+ func TestFinalizeQueue_SingleRunFlow(t *testing.T) {
+@@ -715,6 +729,19 @@ func TestFinalizeQueue_SingleRunFlow(t *testing.T) {
+ 			t.Errorf("parent clashing.txt = %q; want the resolved content landed", got)
+ 		}
+ 	})
++}
++
++// TestFinalizeQueue_SingleRunLockAndBackstop lands single queued runs one after another over one hub.
++// Its phases cover how a run frees and retakes the parent lock around a session or a fixer.
++// They also cover what the parent's backstop seams read from the real repository.
++// Its session phases use the standing session fakes, shedfake.MergeShuttle and a fixer seat fake.
++// That is a stated exception to PATTERN-test-stand-ins, since no recorded session stand-in exists.
++// The phases share one hub and run one after another, so the test's subtests are not parallel.
++func TestFinalizeQueue_SingleRunLockAndBackstop(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	q := newQueueHub(t)
+ 
+ 	for _, tt := range []struct {
+ 		name    string
+diff --git a/internal/loomcli/finalize_queue_landing_test.go b/internal/loomcli/finalize_queue_landing_test.go
+index 76107cc0e..e84e04791 100644
+--- a/internal/loomcli/finalize_queue_landing_test.go
++++ b/internal/loomcli/finalize_queue_landing_test.go
+@@ -1,5 +1,6 @@
+-// finalize_queue_landing_test.go drives queued Finalize runs over real parents, one run after another over one hub.
+-// One flow reads the index row each landing keeps.
++// finalize_queue_landing_test.go drives queued Finalize runs over real parents.
++// Each flow lands its runs one after another over one hub.
++// Two flows read the index row each landing keeps.
+ // Another acts on a run whose entry or parent already says how its landing stands.
+ // What a run does with its entry's outcome is pinned at tier0 in internal/landingshed.
+ 
+@@ -93,6 +94,16 @@ func TestFinalize_IndexRowOverRealParents(t *testing.T) {
+ 
+ 		q.requireRow("stale", q.wantRow("stale", q.primeHead()))
+ 	})
++}
++
++// TestFinalize_IndexRowOfHandLandings reads the index row each landing keeps.
++// Its runs were landed already by a hand merge or squash, or their commits leave no net change.
++// Its phases run over one hub, one after another, so the test's subtests are not parallel.
++func TestFinalize_IndexRowOfHandLandings(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	q := newQueueHub(t)
+ 
+ 	q.phase(t, "AHandMergeWithAnotherRunsCommitOnTopThatFinalizeMergesIntoTheTaskNamesTheHandMerge", func(q *queueHub) {
+ 		t := q.t
+diff --git a/internal/loomcli/parentpush_integration_test.go b/internal/loomcli/parentpush_integration_test.go
+index b8bd1c970..6874b8854 100644
+--- a/internal/loomcli/parentpush_integration_test.go
++++ b/internal/loomcli/parentpush_integration_test.go
+@@ -48,6 +48,8 @@ type parentFixture struct {
+ 	branch string
+ 	// branches maps each run added to its pair's code branch.
+ 	branches map[string]string
++	// boardRefusesPushes is set once the board's origin rejects every push, which no later scenario undoes.
++	boardRefusesPushes bool
+ }
+ 
+ func newParentFixture(t *testing.T) *parentFixture {
+@@ -129,6 +131,7 @@ func (f *parentFixture) makeBoardOriginRefusePushes() {
+ 	if err := os.WriteFile(hook, []byte("#!/bin/sh\necho 'pushes are refused' >&2\nexit 1\n"), 0o755); err != nil {
+ 		f.t.Fatalf("write the pre-receive hook: %v", err)
+ 	}
++	f.boardRefusesPushes = true
+ }
+ 
+ func (f *parentFixture) setOwners(request boardengine.OwnerRequest) {
+@@ -215,6 +218,8 @@ func (f *parentFixture) requireHandedOver(slug, records string) {
+ 	}
+ }
+ 
++// deps returns the pusher's production seams of target, with a pre-push check that skips and a wait that ends the pass.
++// Once the board's origin refuses pushes, its done write retries a refused push with no sleep between the attempts.
+ func (f *parentFixture) deps(target runpusher.Target) runpusher.Deps {
+ 	f.t.Helper()
+ 	check := prePushCheck{skip: func() (bool, error) { return true, nil }}
+@@ -223,6 +228,9 @@ func (f *parentFixture) deps(target runpusher.Target) runpusher.Deps {
+ 		return err
+ 	})
+ 	deps.Wait = func(context.Context, time.Duration, <-chan struct{}) error { return errPassWaits }
++	if deps.Parent.DoneWrite != nil && f.boardRefusesPushes {
++		deps.Parent.DoneWrite = runpusher.BoardDoneWrite(f.h.Path, func(time.Duration) {})
++	}
+ 	return deps
+ }
+ 
+diff --git a/internal/loomcli/wiring_seams_test.go b/internal/loomcli/wiring_seams_test.go
+index 1fbffad9c..ebebc79d2 100644
+--- a/internal/loomcli/wiring_seams_test.go
++++ b/internal/loomcli/wiring_seams_test.go
+@@ -27,6 +27,7 @@ var intentionallyNil = map[string]string{
+ 	"Landing.Lock.Store":                  "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.Lock.Owner":                  "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.Lock.PauseRequested":         "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
++	"Landing.Lock.Sleep":                  "nil waits on the parent lock poll's real timer; only a test shortens it",
+ 	"Landing.ReadParentTips":              "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.HoldsWork":                   "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.ChangedPaths":                "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+diff --git a/internal/runpusher/parentseams.go b/internal/runpusher/parentseams.go
+index db7702a5e..6537206d7 100644
+--- a/internal/runpusher/parentseams.go
++++ b/internal/runpusher/parentseams.go
+@@ -118,6 +118,25 @@ func resetUnderParentLock(parent *lymcwd.Location, branch, head string) error {
+ 	return fabricengine.ResetParentToOrigin(parent, head)
+ }
+ 
++// BoardDoneWrite returns the done write of the board of the hub at hubPath:
++// it marks a run's board entry done and pushes the board, and an entry the board no longer holds counts as done.
++// backoffSleep sleeps one delay of the backoff between the retries of the board's push; nil sleeps for real.
++func BoardDoneWrite(hubPath string, backoffSleep func(time.Duration)) func(run string) error {
++	return func(run string) error {
++		cfg, err := boardengine.HubConfig(hubPath)
++		if err != nil {
++			return err
++		}
++		cfg.BackoffSleep = backoffSleep
++		done := boardengine.StatusDone
++		// A board sync prunes only a done entry, so an entry gone from the board was settled already.
++		if err := boardengine.New(cfg).SetStatusPushed(run, &done); err != nil && !errors.Is(err, boardengine.ErrTaskNotFound) {
++			return err
++		}
++		return nil
++	}
++}
++
+ // parentSeams fills every parent seam of t but PushTip and HandOver, which the caller adds.
+ // A beam parent also leaves Refresh to the caller. Every read happens at call time.
+ func parentSeams(t Target) ParentDeps {
+@@ -281,18 +300,7 @@ func parentSeams(t Target) ParentDeps {
+ 				return entry, true, nil
+ 			})
+ 		},
+-		DoneWrite: func(run string) error {
+-			board, err := boardengine.OpenHub(hubPath)
+-			if err != nil {
+-				return err
+-			}
+-			done := boardengine.StatusDone
+-			// A board sync prunes only a done entry, so an entry gone from the board was settled already.
+-			if err := board.SetStatusPushed(run, &done); err != nil && !errors.Is(err, boardengine.ErrTaskNotFound) {
+-				return err
+-			}
+-			return nil
+-		},
++		DoneWrite: BoardDoneWrite(hubPath, nil),
+ 		WakePair: func(run string) error {
+ 			pair, standing, err := pairOf(hubPath, run)
+ 			if err != nil || !standing {
