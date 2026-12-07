@@ -618,6 +618,7 @@
       "isolated": false,
       "brief": "Fix the reachability guard: dead stopclass, drift and loom key names",
       "body": "## What was seen (2026-12-07)\n\nThe board tidy's upkeep gate after the `autonomy-answerer` landing (382252259) failed one guard test in tier1:\n`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (cmd/lym).\nThat landing removed `stopclass.RenderActionsAt` and the orch autonomy role files,\nwhich left six production functions that no main reaches:\n\n- `stopclass.rowNames.name`, `rowNames.text` and `rowNames.cell` (internal/stopclass/actions.go)\n- `driftengine.JudgeAskParentKeyName` (internal/driftengine/config.go)\n- `loomengine.DiscussionInteractiveKeyName` and `loomengine.RaddleAutoApproveKeyName` (internal/loomengine/keys.go)\n\n## Work\n\n- For each, remove it when nothing but tests uses it, together with the tests that only cover it;\n  where a main should reach it, wire it back instead.\n- The guard test above passes.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-07T12:17:41Z",
       "revised": "2026-12-07T12:18:33Z",
       "released": "2026-12-07T12:18:35Z",
