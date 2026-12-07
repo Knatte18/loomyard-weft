@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:55:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:57:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 import-closure-n-followup-2745ef
+
+- 12-07 15:57 board-write by ly:orch: changed T5 import-closure-n-followup-2745ef: handle E1 → T5, kind note → task, status none → draft
+- 12-07 15:40 board-write by operator: created E1 import-closure-n-followup-2745ef (note)
 
 ## pyt-septim-farm-trial
 
@@ -98,10 +103,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## typescript-scope-row
 
 - 12-07 15:46 run-start by ly:DOBBY: started the run's first pass
-
-## E1 import-closure-n-followup-2745ef
-
-- 12-07 15:40 board-write by operator: created E1 import-closure-n-followup-2745ef (note)
 
 ## gate-wait-session-limit
 
@@ -648,8 +649,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## autonomy-core
 
 - 12-06 18:01 landing by ly:DOBBY: autonomy-core: landed as 035f9901d12e
-- 12-06 15:56 board-write by operator: replaced the decision record of T4 autonomy-core
-- 12-06 15:56 settle by ly:orch: decision add: D1 dobby acceptance test lives in beamcli; autonomyengine module test at tier0, because The hand-off is wired in beamcli's unexported hubDobbyDepsStarting, and dobbyengine cannot import autonomyengine.; It spawns nothing, and PATTERN-test-speed puts a test at the lowest tier that fits.
 
 ## testonly-stale-shortcut-load
 
