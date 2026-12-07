@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-import-closure-node-dist.md)
 
-Depends on: [`counter-kind-registry`](design-counter-kind-registry.md), [`glyph-alphabet-neutral`](design-glyph-alphabet-neutral.md)
+Depends on: [`counter-kind-registry`](design-counter-kind-registry.md)
 
 Filed from the Sketch `typescript-support`.
 

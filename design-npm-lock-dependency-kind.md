@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-npm-lock-dependency-kind.md)
 
-Depends on: [`typescript-scope-row`](design-typescript-scope-row.md), [`counter-kind-registry`](design-counter-kind-registry.md), [`glyph-alphabet-neutral`](design-glyph-alphabet-neutral.md), [`import-closure-node-dist`](design-import-closure-node-dist.md)
+Depends on: [`typescript-scope-row`](design-typescript-scope-row.md), [`counter-kind-registry`](design-counter-kind-registry.md), [`import-closure-node-dist`](design-import-closure-node-dist.md)
 
 Filed from the Sketch `typescript-support`.
 
