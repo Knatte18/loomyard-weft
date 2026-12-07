@@ -1,6 +1,8 @@
 # Shells killed in runs leave core dumps the desktop crash handler processes
 
-`test-dash-core-dumps` · Task · bug, enhancement, gate · draft
+`test-dash-core-dumps` · Task · bug, enhancement, gate
+
+Depends on: [`pyt-septim-farm-trial`](design-pyt-septim-farm-trial.md), [`typescript-scope-row`](design-typescript-scope-row.md), [`npm-lock-dependency-kind`](design-npm-lock-dependency-kind.md), [`typescript-red-first-docs`](design-typescript-red-first-docs.md), [`quarry-typescript-alphabet`](design-quarry-typescript-alphabet.md), [`redfirst-dotnet-clr-crash`](design-redfirst-dotnet-clr-crash.md), [`farm-pair-venv-warning`](design-farm-pair-venv-warning.md)
 
 Two gate fixes bundled by triage.
 
