@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T17:11:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T17:12:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## raddle-parent-approval
+
+- 12-07 17:12 landing by ly:DOBBY: raddle-parent-approval: landed as 5324626c1929
+- 12-07 17:10 settle by piecer: the piecer settled the run-notice quiet|running|1796660510274428879 with none, because The dobby stop said run raddle-parent-approval was running at Finalize with no agent activity for 47m32s. `lym loom status` now shows it at step 13 of 13 in Friction-Reflect as current producer, with last step "Finalize → done", state running, no error, no pause and no hand-back, so the run has moved on and the stop no longer holds. No verb was run.
+- 12-07 15:47 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:46 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:46 board-write by ly:orch: changed T6 raddle-parent-approval: released, status draft → none
+- 12-07 15:46 board-write by ly:orch: created T6 raddle-parent-approval (task)
 
 ## reed-typing-lag
 
@@ -48,14 +57,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 11:23 board-write by ly:orch: changed T3 pyt-septim-farm-trial: parked
 - 12-07 10:32 board-write by ly:orch: changed T3 pyt-septim-farm-trial: status none → draft
 - 12-07 09:38 board-write by ly:orch: created T3 pyt-septim-farm-trial (task)
-
-## raddle-parent-approval
-
-- 12-07 17:10 settle by piecer: the piecer settled the run-notice quiet|running|1796660510274428879 with none, because The dobby stop said run raddle-parent-approval was running at Finalize with no agent activity for 47m32s. `lym loom status` now shows it at step 13 of 13 in Friction-Reflect as current producer, with last step "Finalize → done", state running, no error, no pause and no hand-back, so the run has moved on and the stop no longer holds. No verb was run.
-- 12-07 15:47 run-start by ly:DOBBY: started the run's first pass
-- 12-07 15:46 run-start by ly:DOBBY: started the run's first pass
-- 12-07 15:46 board-write by ly:orch: changed T6 raddle-parent-approval: released, status draft → none
-- 12-07 15:46 board-write by ly:orch: created T6 raddle-parent-approval (task)
 
 ## nudge-reply-read-by-lym
 
