@@ -1,6 +1,6 @@
 # Measure the test-speed gains again, before and after side by side
 
-`ts-remeasure` · Task · research, gate, testkit · running · Describe
+`ts-remeasure` · Task · research, gate, testkit · landing · Finalize
 
 ## Goal
 

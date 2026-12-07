@@ -155,7 +155,7 @@
       "isolated": false,
       "brief": "Paired before/after gate calls per P3 package with load recorded, to decide follow-ups",
       "body": "## Goal\n\nMeasure what the P3 `test-speed` tasks gained, with figures the machine's load cannot swamp.\nEach task measured its own before and after on Neve while six to eight other runs shared the machine, at a 1-minute load near 40 on 12 cores.\nThe spread between two runs of one side was wider than the difference between the sides, so none of them shows a speed-up or its absence.\nThe report decides which packages get a follow-up task (operator, 2026-12-06).\n\n## Packages\n\nEvery package a P3 task changed:\n`internal/gatecli`, `internal/loomcli`, `internal/landingshed`, `internal/runpusher`, `internal/loomcore`, `internal/fabriccli`,\n`internal/battencli`, `internal/beamcli`, `internal/boardengine`, `internal/reedengine`, `internal/reedcli`, `internal/hubreconcile`,\n`internal/configsync`, `internal/pairteardown` and `internal/boardcli`.\n\n## Method\n\n- Before is the main commit just before the first P3 landing; name the exact commit in the report.\n  After is main at the run's start.\n  Build the before side in a bench worktree made from the task's worktree with `lym fabric add`.\n- For each package, run before and after back to back as a pair, so both sides meet the same load.\n  Each package gets two pairs at tier1, and the packages whose task measured tier2 get two pairs at tier2 as well.\n- Every call is `lym gate test --wait --no-carry --host local --tier \u003cn\u003e \u003cpackage\u003e -- -count=1`, one at a time in the foreground.\n- Record the 1-minute load from `/proc/loadavg` before each call, and the package's `ok` line time and the call's wall time after it.\n- Cap: at most 2 pairs per package and tier, plus 4 spare calls for a failed call that needs one re-run.\n\n## Report\n\nA research report under `docs/research/speed/`, indexed in `docs/research/README.md`, with:\n\n- one row per call: package, side, tier, test time, wall, load;\n- per package, the change the pairs show, and whether it exceeds the spread within each side;\n- the packages that still miss their task's target, each with what its tests still spend time on, as the base for a follow-up task.\n",
-      "status": "running · Describe",
+      "status": "landing · Finalize",
       "created": "2026-12-06T15:23:17Z",
       "revised": "2026-12-06T19:44:15Z",
       "released": "2026-12-06T15:23:22Z",
@@ -286,7 +286,7 @@
       "isolated": false,
       "brief": "One broad TestGlyphChain_Python like the CSharp one",
       "body": "## What was seen\n\n`internal/planparser` tests how Python glyphs parse and seed (`TestCardPythonSeeds`, `TestPlanGlyphLanguage`),\nbut `internal/planglyph` has no Python case for the glyph chain:\nquarry resolve, the plan gate, the done checks, drift and the scope guard.\nGo and C# each have a chain test, `TestGlyphChain_CSharp` among them.\n\n## Work\n\n- Add one broad `TestGlyphChain_Python`, built like `TestGlyphChain_CSharp`, on a small Python fixture under `internal/planglyph/testdata`.\n  It covers module and member glyphs, file glyphs, a handle and a rename through the same chain.\n- One broad test, never one test per corner.\n- Wait for the Python trial on the sandbox hub `pyt` to report:\n  fold every glyph-chain fault it finds into this test's cases.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Describe",
       "created": "2026-12-06T18:25:55Z",
       "revised": "2026-12-07T07:42:25Z",
       "released": "2026-12-07T07:42:20Z",
@@ -338,7 +338,8 @@
       "title": "RefScope reads a dotted Python module self glyph as a path",
       "kind": "task",
       "labels": [
-        "bug"
+        "bug",
+        "parsers"
       ],
       "issues": [],
       "depends_on": [
@@ -348,9 +349,9 @@
       "isolated": false,
       "brief": "shapes.circle# scopes a file named shapes.circle, and a one-segment module scopes a directory",
       "body": "## What was seen\n\nUnder a python plan, `ScopeGuard` reports a method created in `src/shapes/circle.py` as outside the plan when the card targets `shapes.circle#`.\n\n## Cause\n\n`planparser.RefScope` and `RefFile` take a glyph unit as a path: a dotted module has a dot, so it reads as a file named `shapes.circle`, and a one-segment module such as `circle#` reads as a directory. Neither is the file the module is, which depends on the source root.\n\n## Work\n\n- Map a Python module unit to its file or package directory, or treat it as covering no path, as a C# namespace does, and say which in the scope guard contract.\n- Update the module self glyph known-gap row of `TestGlyphChain_Python`.",
-      "status": "draft",
       "created": "2026-12-07T07:48:27Z",
-      "revised": "2026-12-07T07:55:21Z",
+      "revised": "2026-12-07T07:55:26Z",
+      "released": "2026-12-07T07:55:29Z",
       "profile": "light",
       "project": "python"
     },
@@ -372,9 +373,9 @@
       "isolated": false,
       "brief": "Method owners, interface-method reading and rejected-handle wording for Python plans",
       "body": "## What was seen\n\n`TestGlyphChain_Python` pins three faults in `internal/planglyph` for Python plans as known gaps.\n\n### Method heads lose their class\n\nA Create handle naming a method, such as `plan:shapes.circle#Circle.draft` -\u003e `def perimeter(self):`,\ncanonicalizes to `plan:shapes.circle#perimeter`: the class is dropped, and the done check fails once the method is built.\nAn Edit re-sign arrow on a method, `shapes.circle#Circle.scale` -\u003e `def scale(self, by, about):`, is resign-head-mismatch for the same reason.\nCause: `CanonicalizeHandles` and the re-sign naming build a `quarry.Declaration` with an Owner only for C#;\na Python head carries no owner of its own, so quarry names it at module level.\n\n### Python methods read as Go interface methods\n\n`shapes.circle#Circle.scale` -\u003e `plan:shapes.circle#Circle.resize` is handle-name-failed,\nand a re-sign arrow on that method is resign-interface-method at the plan gate.\nCause: `isInterfaceMethod` in `internal/planglyph/plangate.go` takes any non-C# KindMethod whose signature does not open `func (`\nas a Go interface method, so a Python `def` qualifies;\nthe rename head then gets a Go receiver, `func (Circle) def scale(self, by):`, which quarry cannot name.\n\n### A rejected Python handle is named as Go\n\nA Create handle `plan:shapes.circle#Circle.draw(int)` is handle-name-failed with a Go naming error,\nplus an informational create-new-unit for a Go directory `shapes.circle`.\nCause: `createDeclarationLanguage` in `internal/planglyph/handle.go` answers a C# parse error with a C#-worded finding\nand every other parse error with Go.\n\n## Work\n\n- Pass the handle or glyph owner chain as the Declaration Owner for Python.\n- Limit the interface-method reading to Go symbols.\n- Answer a body the Python alphabet rejects with a Python-worded handle-name-failed and no create-new-unit.\n- Turn the matching known-gap rows of `TestGlyphChain_Python` into clean rows.\n",
-      "status": "draft",
       "created": "2026-12-07T07:48:26Z",
       "revised": "2026-12-07T07:55:20Z",
+      "released": "2026-12-07T07:55:28Z",
       "profile": "solid",
       "project": "python"
     }

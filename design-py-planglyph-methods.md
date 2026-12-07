@@ -1,6 +1,6 @@
 # Fix Python method and handle naming in planglyph
 
-`py-planglyph-methods` · Task · bug, parsers, quarry · draft
+`py-planglyph-methods` · Task · bug, parsers, quarry
 
 Depends on: [`python-glyph-chain-test`](design-python-glyph-chain-test.md)
 
