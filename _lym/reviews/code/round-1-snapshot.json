@@ -7,5 +7,6 @@
       "title": "Idea 2 leaves this fix",
       "digest": "2a4cb00a1af54c5c8b84e67d3bbb32ad27b9f18acc289cd888ae94b58577c582"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
