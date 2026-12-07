@@ -1,0 +1,373 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 4d0f1fe7e..339373f5e 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -451,6 +451,8 @@ and leaves the rest of the report as it was.
+   Outcome: open; both line targets and the 40 percent cut in git processes were missed, and nothing has yet acted on them.
+ - [test-time-remeasure-2026-12-06](speed/test-time-remeasure-2026-12-06/report.md) — test and wall time of every package's tier0, tier1 and tier2 tests with their test and builder counts, the gate's fixed cost by step, why folding gatecli's and loomcli's tests showed no gain, and the packages worth a rewrite.
+   Outcome: open; of the gate's fixed cost, an unchanged tree now reuses the stored `lym` build and a call that runs on this machine reads `git status` once, while the repeated `go vet` stays, as its own cache keeps a repeat cheap; `internal/fabriccli`'s tier1 scenarios were cut (`ts-fabriccli`); `internal/hubreconcile`'s walk decisions moved to tier0 and its tier1 walks were cut from 36 to 23 (`ts-hubreconcile`); `internal/beamcli`'s tier1 serial phase was cut by running its slowest serial tests in parallel and folding tests that each built a hub into subtests over shared rigs, but its tier1 total moved within the spread of a shared host and the full rewrite the study proposes is not built; `internal/boardengine`'s tier1 hubs were cut and shared; `internal/configsync`'s tier0 time was cut: the run-profile key move reads the registry once and parses a block's keys only when it holds an old one, and its hub base file decisions are tested as rows over bytes (`ts-configsync`); the rewrite of `internal/reedengine` and `internal/reedcli` acted on its rank 7 and 8 rows (`ts-reed`); the single scenarios of `internal/pairteardown` and `internal/boardcli` it left to a split were split; `internal/gatecli`'s farm decisions moved to `internal/farmcore` and are tested at tier0, and its farm integration tests share one live farm; its non-farm decisions moved to `internal/gatecore` and are tested at tier0, and its non-farm integration tests run as flows over shared hubs (`ts-gatecli-nonfarm`), but its tier1 and tier2 package times stayed within the spread of a shared host and above their 20 s and 30 s targets, as its farm tests take most of them; its farm integration tests were then cut, with a farm attempt's end decided in `internal/farmcore` (`ts-gatecli-farm`), taking its tier1 wall from 43.5 and 41.1 s to 37.2 and 34.6 s and its tier2 wall from 56.5 and 50.7 s to 36.7 and 38.5 s, the 36.7 s a call whose .NET farm run crashed the CLR and ran again on this machine, both still above their targets; no other ranked package has been acted on yet.
++- [test-speed-remeasure-2026-12-07](speed/test-speed-remeasure-2026-12-07/report.md) — the test-speed changes' packages measured again with before and after runs back to back under the same load: the change per package and tier against the spread within each side, and what the packages that still miss their target spend their time on.
++  Outcome: open; nothing has yet acted on the study.
+ 
+ ## survey — ideas from outside projects
+ 
+diff --git a/docs/research/speed/test-speed-remeasure-2026-12-07/calls.tsv b/docs/research/speed/test-speed-remeasure-2026-12-07/calls.tsv
+new file mode 100644
+index 000000000..d6ba4af58
+--- /dev/null
++++ b/docs/research/speed/test-speed-remeasure-2026-12-07/calls.tsv
+@@ -0,0 +1,81 @@
++package	side	commit	tier	pair	load	test	wall	slot_wait	call	exit	counts	end
++internal/runpusher	before	2e995d350	1	1	2.90	1.522	3.1	0.0	-	0	passed 84 failed 0 skipped 0	08:24:10
++internal/runpusher	after	741be8244	1	1	3.42	1.519	2.2	0.0	2.5	0	passed 96 failed 0 skipped 0	08:24:25
++internal/runpusher	after	741be8244	1	2	3.47	1.529	2.3	0.0	2.5	0	passed 96 failed 0 skipped 0	08:24:28
++internal/runpusher	before	2e995d350	1	2	3.47	1.522	2.2	0.0	2.5	0	passed 84 failed 0 skipped 0	08:24:30
++internal/landingshed	before	2e995d350	1	1	3.59	3.851	7.2	0.0	7.4	0	passed 1123 failed 0 skipped 0	08:24:38
++internal/landingshed	after	741be8244	1	1	4.10	3.528	4.3	0.0	4.5	0	passed 1174 failed 0 skipped 0	08:24:42
++internal/landingshed	after	741be8244	1	2	4.10	3.544	4.4	0.0	4.6	0	passed 1174 failed 0 skipped 0	08:24:47
++internal/landingshed	before	2e995d350	1	2	3.93	4.094	4.9	0.0	5.1	0	passed 1123 failed 0 skipped 0	08:24:52
++internal/boardcli	before	2e995d350	1	1	4.17	7.649	12.3	0.0	12.6	0	passed 302 failed 0 skipped 0	08:25:05
++internal/boardcli	after	741be8244	1	1	3.83	2.193	6.1	0.0	6.4	0	passed 303 failed 0 skipped 0	08:25:11
++internal/boardcli	after	741be8244	1	2	3.68	2.380	3.4	0.0	3.6	0	passed 303 failed 0 skipped 0	08:25:15
++internal/boardcli	before	2e995d350	1	2	3.47	7.704	8.7	0.0	8.9	0	passed 302 failed 0 skipped 0	08:25:24
++internal/hubreconcile	before	2e995d350	1	1	3.23	9.092	10.3	0.0	10.5	0	passed 41 failed 0 skipped 0	08:25:34
++internal/hubreconcile	after	741be8244	1	1	3.72	1.691	2.3	0.0	2.5	0	passed 81 failed 0 skipped 0	08:25:37
++internal/hubreconcile	after	741be8244	1	2	3.72	1.823	2.5	0.0	2.7	0	passed 81 failed 0 skipped 0	08:25:39
++internal/hubreconcile	before	2e995d350	1	2	3.98	8.490	9.1	0.0	9.3	0	passed 41 failed 0 skipped 0	08:25:49
++internal/configsync	before	2e995d350	0	1	4.29	7.933	8.5	0.0	8.7	0	passed 115 failed 0 skipped 0	08:25:57
++internal/configsync	after	741be8244	0	1	4.27	0.678	1.2	0.0	1.4	0	passed 117 failed 0 skipped 0	08:25:59
++internal/configsync	after	741be8244	0	2	4.25	0.662	1.1	0.0	1.3	0	passed 117 failed 0 skipped 0	08:26:00
++internal/configsync	before	2e995d350	0	2	4.25	8.762	9.2	0.0	9.5	0	passed 115 failed 0 skipped 0	08:26:10
++internal/reedengine	before	2e995d350	1	1	4.57	0.374	0.7	0.0	0.9	0	passed 1027 failed 0 skipped 85	08:26:10
++internal/reedengine	after	741be8244	1	1	4.57	0.290	0.6	0.0	0.8	0	passed 1167 failed 0 skipped 70	08:26:11
++internal/reedengine	after	741be8244	1	2	4.57	0.282	0.6	0.0	0.8	0	passed 1167 failed 0 skipped 70	08:26:12
++internal/reedengine	before	2e995d350	1	2	4.57	0.374	0.7	0.0	0.9	0	passed 1027 failed 0 skipped 85	08:26:13
++internal/reedcli	before	2e995d350	1	1	4.45	2.205	3.2	0.0	3.4	0	passed 194 failed 0 skipped 16	08:26:21
++internal/reedcli	after	741be8244	1	1	4.57	4.301	5.2	0.0	5.4	0	passed 196 failed 0 skipped 15	08:26:26
++internal/reedcli	after	741be8244	1	2	4.36	4.434	5.3	0.0	5.5	0	passed 196 failed 0 skipped 15	08:26:32
++internal/reedcli	before	2e995d350	1	2	4.26	2.299	3.2	0.0	3.4	0	passed 194 failed 0 skipped 16	08:26:35
++internal/boardengine	before	2e995d350	1	1	4.07	6.072	9.3	0.0	9.5	0	passed 1192 failed 0 skipped 0	08:26:45
++internal/boardengine	after	741be8244	1	1	4.40	2.666	3.5	0.0	3.7	0	passed 1208 failed 0 skipped 0	08:26:48
++internal/boardengine	after	741be8244	1	2	4.12	2.754	3.5	0.0	3.7	0	passed 1208 failed 0 skipped 0	08:26:52
++internal/boardengine	before	2e995d350	1	2	4.12	5.796	6.6	0.0	6.8	0	passed 1192 failed 0 skipped 0	08:26:59
++internal/beamcli	before	2e995d350	1	1	4.33	8.999	10.5	0.0	10.7	0	passed 347 failed 0 skipped 1	08:27:10
++internal/beamcli	after	741be8244	1	1	3.89	4.823	6.0	0.0	6.2	0	passed 349 failed 0 skipped 1	08:27:16
++internal/beamcli	after	741be8244	1	2	5.10	4.059	5.1	0.0	5.3	0	passed 349 failed 0 skipped 1	08:27:21
++internal/beamcli	before	2e995d350	1	2	6.14	9.404	10.5	0.0	10.8	0	passed 347 failed 0 skipped 1	08:27:32
++internal/battencli	before	2e995d350	1	1	5.57	10.927	13.9	0.0	14.1	0	passed 1304 failed 0 skipped 0	08:27:46
++internal/battencli	after	741be8244	1	1	5.26	7.729	8.7	0.0	8.9	0	passed 1319 failed 0 skipped 0	08:27:55
++internal/battencli	after	741be8244	1	2	5.81	7.243	8.2	0.0	8.4	0	passed 1319 failed 0 skipped 0	08:28:03
++internal/battencli	before	2e995d350	1	2	5.23	11.431	12.3	0.0	12.6	0	passed 1304 failed 0 skipped 0	08:28:16
++internal/fabriccli	before	2e995d350	1	1	5.54	20.515	22.1	0.0	22.3	0	passed 299 failed 0 skipped 0	08:28:38
++internal/fabriccli	after	741be8244	1	1	5.31	11.139	11.9	0.0	12.1	0	passed 298 failed 0 skipped 0	08:28:50
++internal/fabriccli	after	741be8244	1	2	5.09	11.008	11.8	0.0	12.1	0	passed 298 failed 0 skipped 0	08:29:03
++internal/fabriccli	before	2e995d350	1	2	4.46	20.037	20.8	0.0	21.1	0	passed 299 failed 0 skipped 0	08:29:24
++internal/pairteardown	before	2e995d350	1	1	3.84	3.342	4.7	0.0	4.8	0	passed 310 failed 0 skipped 1	08:29:28
++internal/pairteardown	after	741be8244	1	1	3.77	2.925	3.6	0.0	3.9	0	passed 319 failed 0 skipped 3	08:29:32
++internal/pairteardown	after	741be8244	1	2	3.77	2.859	3.6	0.0	3.9	0	passed 319 failed 0 skipped 3	08:29:36
++internal/pairteardown	before	2e995d350	1	2	3.71	3.050	3.8	0.0	4.0	0	passed 310 failed 0 skipped 1	08:29:40
++internal/loomcli	before	2e995d350	1	1	3.88	25.065	30.3	0.0	30.5	0	passed 2300 failed 0 skipped 13	08:30:14
++internal/loomcli	after	741be8244	1	1	5.87	25.928	27.4	0.0	27.6	0	passed 2256 failed 0 skipped 4	08:30:42
++internal/loomcli	after	741be8244	1	2	4.91	28.749	30.4	0.0	30.6	0	passed 2256 failed 0 skipped 4	08:31:12
++internal/loomcli	before	2e995d350	1	2	4.92	24.973	26.5	0.0	26.7	0	passed 2300 failed 0 skipped 13	08:31:39
++internal/gatecli	before	2e995d350	1	1	7.32	-	47.8	0.0	48.0	1	passed 1283 failed 2 skipped 3	08:32:27
++internal/gatecli	after	741be8244	1	1	7.38	-	37.0	0.0	37.2	1	passed 1166 failed 2 skipped 3	08:33:04
++internal/gatecli	after	741be8244	1	2	11.15	34.068	35.2	0.0	35.4	0	passed 1168 failed 0 skipped 3	08:33:40
++internal/gatecli	before	2e995d350	1	2	11.03	45.109	46.2	0.0	46.4	0	passed 1285 failed 0 skipped 3	08:34:26
++internal/gatecli	before	2e995d350	1	1r	9.34	44.299	45.4	0.0	45.6	0	passed 1285 failed 0 skipped 3	08:35:18
++internal/gatecli	after	741be8244	1	1r	7.83	35.040	36.2	0.0	36.4	0	passed 1168 failed 0 skipped 3	08:35:54
++internal/pairteardown	before	2e995d350	2	1	11.69	7.793	8.6	0.0	8.9	0	passed 322 failed 0 skipped 0	08:36:06
++internal/pairteardown	after	741be8244	2	1	10.20	3.131	3.9	0.0	4.1	0	passed 330 failed 0 skipped 0	08:36:10
++internal/pairteardown	after	741be8244	2	2	10.91	2.929	3.6	0.0	3.8	0	passed 330 failed 0 skipped 0	08:36:14
++internal/pairteardown	before	2e995d350	2	2	10.27	7.916	8.6	0.0	8.8	0	passed 322 failed 0 skipped 0	08:36:23
++internal/reedengine	before	2e995d350	2	1	9.69	19.397	19.9	0.0	20.1	0	passed 1304 failed 0 skipped 0	08:36:43
++internal/reedengine	after	741be8244	2	1	8.86	5.840	6.2	0.0	6.4	0	passed 1336 failed 0 skipped 0	08:36:49
++internal/reedengine	after	741be8244	2	2	9.62	5.936	6.3	0.0	6.5	0	passed 1336 failed 0 skipped 0	08:36:56
++internal/reedengine	before	2e995d350	2	2	10.69	17.751	18.1	0.0	18.3	0	passed 1304 failed 0 skipped 0	08:37:14
++internal/reedcli	before	2e995d350	2	1	9.35	18.729	19.7	0.0	19.9	0	passed 272 failed 0 skipped 2	08:37:34
++internal/reedcli	after	741be8244	2	1	8.00	-	9.5	0.0	9.7	1	passed 248 failed 1 skipped 2	08:37:44
++internal/reedcli	after	741be8244	2	2	8.40	6.845	7.7	0.0	8.0	0	passed 249 failed 0 skipped 2	08:37:52
++internal/reedcli	before	2e995d350	2	2	9.65	18.925	19.8	0.0	20.1	0	passed 272 failed 0 skipped 2	08:38:12
++internal/reedcli	after	741be8244	2	1r	6.45	6.645	7.5	0.0	7.8	0	passed 249 failed 0 skipped 2	08:38:27
++internal/loomcli	before	2e995d350	2	1	7.92	34.713	36.2	0.0	36.4	0	passed 2335 failed 0 skipped 0	08:39:06
++internal/loomcli	after	741be8244	2	1	11.34	29.787	31.2	0.0	31.4	0	passed 2283 failed 0 skipped 0	08:39:37
++internal/loomcli	after	741be8244	2	2	9.95	28.198	29.7	0.0	29.9	0	passed 2283 failed 0 skipped 0	08:40:07
++internal/loomcli	before	2e995d350	2	2	10.00	34.273	35.7	0.0	35.9	0	passed 2335 failed 0 skipped 0	08:40:43
++internal/gatecli	before	2e995d350	2	1	12.33	-	55.1	0.0	55.3	1	passed 1284 failed 2 skipped 2	08:41:38
++internal/gatecli	after	741be8244	2	1	8.83	38.089	39.3	0.0	39.5	0	passed 1169 failed 0 skipped 2	08:42:18
++internal/gatecli	after	741be8244	2	2	10.94	51.423	52.9	0.0	53.1	0	passed 1169 failed 0 skipped 2	08:43:11
++internal/gatecli	before	2e995d350	2	2	13.99	63.745	64.9	0.0	65.1	0	passed 1286 failed 0 skipped 2	08:44:16
++internal/gatecli	before	2e995d350	2	1r	9.75	57.619	58.8	0.0	59.0	0	passed 1286 failed 0 skipped 2	08:45:20
+diff --git a/docs/research/speed/test-speed-remeasure-2026-12-07/report.md b/docs/research/speed/test-speed-remeasure-2026-12-07/report.md
+new file mode 100644
+index 000000000..c61c3a745
+--- /dev/null
++++ b/docs/research/speed/test-speed-remeasure-2026-12-07/report.md
+@@ -0,0 +1,267 @@
++# Test-speed changes measured again, before and after side by side, 2026-12-07
++
++```yaml
++date: 2026-12-07
++commit: 741be8244
++by: ts-remeasure, darn writer on claude-opus-5-5
++status: open
++outcome: >-
++  open; nothing has yet acted on the study.
++```
++
++What the test-speed changes that followed [test-time-remeasure-2026-12-06](../test-time-remeasure-2026-12-06/report.md) gained,
++package by package, with each package's before and after runs made back to back so both sides meet the same load.
++Each of those changes measured its own before and after while six to eight other runs shared the machine,
++and the spread between two runs of one side was wider than the difference between the sides.
++The data of every call is in [calls.tsv](calls.tsv).
++
++## Findings
++
++- The machine was quiet: the 1-minute load was 2.9 to 14.0 over all 80 calls, against 3 to 60 in the 2026-12-06 study.
++  The two calls of a pair met loads at most 3.5 apart.
++- Of the 19 package and tier rows, 15 show a cut wider than the spread within each side.
++  The other four are `internal/loomcli` at tier1, `internal/reedcli` at tier1 (see below),
++  `internal/runpusher`, which did not change, and `internal/pairteardown` at tier1, whose 0.3 s cut equals its spread.
++  `internal/configsync`, `internal/hubreconcile`, `internal/boardcli`, `internal/reedengine` (tier2), `internal/reedcli` (tier2)
++  and `internal/pairteardown` (tier2) lost 61 to 92 percent of their test time;
++  `internal/boardengine`, `internal/beamcli` and `internal/fabriccli` 45 to 54 percent;
++  `internal/battencli` 33 percent and `internal/gatecli` 23 and 26 percent;
++  `internal/reedengine` at tier1 24 percent, `internal/loomcli` at tier2 16 percent and `internal/landingshed` 11 percent.
++- `internal/loomcli`'s tier1 time did not fall: 25.1 and 25.0 s before, 25.9 and 28.7 s after.
++  Its tier2 time fell from 34.7 and 34.3 s to 29.8 and 28.2 s.
++- Three packages still miss a target:
++  `internal/gatecli` at tier1 (34.1 and 35.0 s against 20 s) and tier2 (38.1 and 51.4 s against 30 s),
++  and `internal/loomcli` at tier1 (25.9 and 28.7 s against 15 s).
++  Every other package with a target meets it, at this load.
++- `internal/reedcli`'s tier1 time rose from 2.2 to 4.4 s
++  because `TestSmokeSwitchDeclinesStencilSeedPass` (2.7 to 2.8 s) moved from tier2 to tier1; its tier2 time fell by 64 percent.
++
++## Method
++
++- **Before** is `2e995d350`, the `main` commit just before the first test-speed landing, `12bd72102`.
++  **After** is `741be8244`, `main` when these calls started.
++  The before side ran in a second worktree checked out at `2e995d350`, the after side in this one.
++- The after side holds every commit between the two, including the ones that are not test-speed changes
++  and touched some of these packages, such as `985b02190` and `3faabea7f` (Python on the farm) and `035f9901d` (autonomy mail).
++  The changes measured here are therefore the packages' whole change between the two commits.
++- The test-speed changes in the window, by package:
++
++  | Packages | Commit |
++  |---|---|
++  | `internal/fabriccli` | `12bd72102` |
++  | `internal/beamcli` | `b7fffd259` |
++  | `internal/battencli` | `4c02f204a` |
++  | `internal/boardengine` | `b1feb707a` |
++  | `internal/configsync` | `bb218d079` |
++  | `internal/hubreconcile` | `2f804cb62` |
++  | `internal/pairteardown`, `internal/boardcli` | `2aa18c23a` |
++  | `internal/loomcli`, `internal/loomcore`, `internal/landingshed`, `internal/runpusher` | `7a25dac71` |
++  | `internal/reedengine`, `internal/reedcli` | `7e2b7b888` |
++  | `lym gate test`'s own fixed cost | `066ab848e` |
++  | `internal/gatecli` | `84d4f84c1`, `e7e532502`, `741be8244` |
++
++- Every call: `lym gate test --wait --no-carry --host local --tier <n> ./internal/<pkg> -- -count=1`,
++  one at a time in the foreground, from the worktree of its side.
++  Both sides ran under the same installed `lym`, so the gate's own steps were the same for both.
++- A pair is one before call and one after call back to back.
++  The first pair ran before then after, the second after then before, so a drift in load during a package's calls falls on both sides.
++- Two pairs per package at tier1.
++  Two more at tier2 for the packages whose change measured tier2:
++  `internal/gatecli`, `internal/loomcli`, `internal/reedengine`, `internal/reedcli` and `internal/pairteardown`.
++- `internal/configsync` holds only tier0 tests, and its change measured tier0, so its two pairs ran at tier0.
++- `internal/loomcore` is new in the window, so it has no before side; it got no calls.
++- The calls ran without `--gate`, so tests that only an `upkeep` gate runs ran too,
++  among them `internal/gatecli`'s `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks`.
++- **Load** is the 1-minute load average read from `/proc/loadavg` just before the call.
++  **Test** is the time on go's `ok` line.
++  **Wall** is the gate's wall time of the tier run, from the start of its command to its end.
++  No call waited for a gate slot.
++- **Change** is the after side's mean less the before side's.
++  **Spread** is the larger run less the smaller within one side.
++  A change is **beyond the spread** when it is larger than the spread of either side.
++  Two runs per side give a narrow estimate of the spread; a change only just beyond it says little.
++- Four calls failed and four spare calls ran in their place, marked pair `1r`;
++  the failed calls stay in the table and are left out of the means.
++  - `internal/gatecli` tier1, pair 1, both sides:
++    before, `TestGateRedFirst_Dotnet` met a .NET test run that ended with exit 134 before any test ran;
++    after, `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks` found its first farm run had sent no package.
++    The whole pair ran again.
++  - `internal/gatecli` tier2, pair 1, before: `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks` found its second run had gone to no farm.
++    That call ran again.
++  - `internal/reedcli` tier2, pair 1, after: `TestSmokeDebugLog` failed its temporary directory's cleanup, a directory not empty.
++    That call ran again.
++- AMD Ryzen AI 7 445, 12 threads, Go 1.26.8, 08:23 to 08:46 local time.
++
++## Every call
++
++Seconds, in the order the calls ran.
++
++| Package | Side | Tier | Pair | Test | Wall | Load |
++|---|---|---|---|---|---|---|
++| `internal/runpusher` | before | 1 | 1 | 1.5 | 3.1 | 2.9 |
++| `internal/runpusher` | after | 1 | 1 | 1.5 | 2.2 | 3.4 |
++| `internal/runpusher` | after | 1 | 2 | 1.5 | 2.3 | 3.5 |
++| `internal/runpusher` | before | 1 | 2 | 1.5 | 2.2 | 3.5 |
++| `internal/landingshed` | before | 1 | 1 | 3.9 | 7.2 | 3.6 |
++| `internal/landingshed` | after | 1 | 1 | 3.5 | 4.3 | 4.1 |
++| `internal/landingshed` | after | 1 | 2 | 3.5 | 4.4 | 4.1 |
++| `internal/landingshed` | before | 1 | 2 | 4.1 | 4.9 | 3.9 |
++| `internal/boardcli` | before | 1 | 1 | 7.6 | 12.3 | 4.2 |
++| `internal/boardcli` | after | 1 | 1 | 2.2 | 6.1 | 3.8 |
++| `internal/boardcli` | after | 1 | 2 | 2.4 | 3.4 | 3.7 |
++| `internal/boardcli` | before | 1 | 2 | 7.7 | 8.7 | 3.5 |
++| `internal/hubreconcile` | before | 1 | 1 | 9.1 | 10.3 | 3.2 |
++| `internal/hubreconcile` | after | 1 | 1 | 1.7 | 2.3 | 3.7 |
++| `internal/hubreconcile` | after | 1 | 2 | 1.8 | 2.5 | 3.7 |
++| `internal/hubreconcile` | before | 1 | 2 | 8.5 | 9.1 | 4.0 |
++| `internal/configsync` | before | 0 | 1 | 7.9 | 8.5 | 4.3 |
++| `internal/configsync` | after | 0 | 1 | 0.7 | 1.2 | 4.3 |
++| `internal/configsync` | after | 0 | 2 | 0.7 | 1.1 | 4.2 |
++| `internal/configsync` | before | 0 | 2 | 8.8 | 9.2 | 4.2 |
++| `internal/reedengine` | before | 1 | 1 | 0.4 | 0.7 | 4.6 |
++| `internal/reedengine` | after | 1 | 1 | 0.3 | 0.6 | 4.6 |
++| `internal/reedengine` | after | 1 | 2 | 0.3 | 0.6 | 4.6 |
++| `internal/reedengine` | before | 1 | 2 | 0.4 | 0.7 | 4.6 |
++| `internal/reedcli` | before | 1 | 1 | 2.2 | 3.2 | 4.5 |
++| `internal/reedcli` | after | 1 | 1 | 4.3 | 5.2 | 4.6 |
++| `internal/reedcli` | after | 1 | 2 | 4.4 | 5.3 | 4.4 |
++| `internal/reedcli` | before | 1 | 2 | 2.3 | 3.2 | 4.3 |
++| `internal/boardengine` | before | 1 | 1 | 6.1 | 9.3 | 4.1 |
++| `internal/boardengine` | after | 1 | 1 | 2.7 | 3.5 | 4.4 |
++| `internal/boardengine` | after | 1 | 2 | 2.8 | 3.5 | 4.1 |
++| `internal/boardengine` | before | 1 | 2 | 5.8 | 6.6 | 4.1 |
++| `internal/beamcli` | before | 1 | 1 | 9.0 | 10.5 | 4.3 |
++| `internal/beamcli` | after | 1 | 1 | 4.8 | 6.0 | 3.9 |
++| `internal/beamcli` | after | 1 | 2 | 4.1 | 5.1 | 5.1 |
++| `internal/beamcli` | before | 1 | 2 | 9.4 | 10.5 | 6.1 |
++| `internal/battencli` | before | 1 | 1 | 10.9 | 13.9 | 5.6 |
++| `internal/battencli` | after | 1 | 1 | 7.7 | 8.7 | 5.3 |
++| `internal/battencli` | after | 1 | 2 | 7.2 | 8.2 | 5.8 |
++| `internal/battencli` | before | 1 | 2 | 11.4 | 12.3 | 5.2 |
++| `internal/fabriccli` | before | 1 | 1 | 20.5 | 22.1 | 5.5 |
++| `internal/fabriccli` | after | 1 | 1 | 11.1 | 11.9 | 5.3 |
++| `internal/fabriccli` | after | 1 | 2 | 11.0 | 11.8 | 5.1 |
++| `internal/fabriccli` | before | 1 | 2 | 20.0 | 20.8 | 4.5 |
++| `internal/pairteardown` | before | 1 | 1 | 3.3 | 4.7 | 3.8 |
++| `internal/pairteardown` | after | 1 | 1 | 2.9 | 3.6 | 3.8 |
++| `internal/pairteardown` | after | 1 | 2 | 2.9 | 3.6 | 3.8 |
++| `internal/pairteardown` | before | 1 | 2 | 3.0 | 3.8 | 3.7 |
++| `internal/loomcli` | before | 1 | 1 | 25.1 | 30.3 | 3.9 |
++| `internal/loomcli` | after | 1 | 1 | 25.9 | 27.4 | 5.9 |
++| `internal/loomcli` | after | 1 | 2 | 28.7 | 30.4 | 4.9 |
++| `internal/loomcli` | before | 1 | 2 | 25.0 | 26.5 | 4.9 |
++| `internal/gatecli` | before | 1 | 1 | failed | 47.8 | 7.3 |
++| `internal/gatecli` | after | 1 | 1 | failed | 37.0 | 7.4 |
++| `internal/gatecli` | after | 1 | 2 | 34.1 | 35.2 | 11.2 |
++| `internal/gatecli` | before | 1 | 2 | 45.1 | 46.2 | 11.0 |
++| `internal/gatecli` | before | 1 | 1r | 44.3 | 45.4 | 9.3 |
++| `internal/gatecli` | after | 1 | 1r | 35.0 | 36.2 | 7.8 |
++| `internal/pairteardown` | before | 2 | 1 | 7.8 | 8.6 | 11.7 |
++| `internal/pairteardown` | after | 2 | 1 | 3.1 | 3.9 | 10.2 |
++| `internal/pairteardown` | after | 2 | 2 | 2.9 | 3.6 | 10.9 |
++| `internal/pairteardown` | before | 2 | 2 | 7.9 | 8.6 | 10.3 |
++| `internal/reedengine` | before | 2 | 1 | 19.4 | 19.9 | 9.7 |
++| `internal/reedengine` | after | 2 | 1 | 5.8 | 6.2 | 8.9 |
++| `internal/reedengine` | after | 2 | 2 | 5.9 | 6.3 | 9.6 |
++| `internal/reedengine` | before | 2 | 2 | 17.8 | 18.1 | 10.7 |
++| `internal/reedcli` | before | 2 | 1 | 18.7 | 19.7 | 9.3 |
++| `internal/reedcli` | after | 2 | 1 | failed | 9.5 | 8.0 |
++| `internal/reedcli` | after | 2 | 2 | 6.8 | 7.7 | 8.4 |
++| `internal/reedcli` | before | 2 | 2 | 18.9 | 19.8 | 9.7 |
++| `internal/reedcli` | after | 2 | 1r | 6.6 | 7.5 | 6.5 |
++| `internal/loomcli` | before | 2 | 1 | 34.7 | 36.2 | 7.9 |
++| `internal/loomcli` | after | 2 | 1 | 29.8 | 31.2 | 11.3 |
++| `internal/loomcli` | after | 2 | 2 | 28.2 | 29.7 | 9.9 |
++| `internal/loomcli` | before | 2 | 2 | 34.3 | 35.7 | 10.0 |
++| `internal/gatecli` | before | 2 | 1 | failed | 55.1 | 12.3 |
++| `internal/gatecli` | after | 2 | 1 | 38.1 | 39.3 | 8.8 |
++| `internal/gatecli` | after | 2 | 2 | 51.4 | 52.9 | 10.9 |
++| `internal/gatecli` | before | 2 | 2 | 63.7 | 64.9 | 14.0 |
++| `internal/gatecli` | before | 2 | 1r | 57.6 | 58.8 | 9.8 |
++
++## Per package
++
++Seconds of test time.
++**Target** is the package's target at that tier from the 2026-12-06 study's rewrite list; a dash marks a package that list gave none.
++
++| Package | Tier | Before | After | Change | Spread before | Spread after | Beyond spread | Target | After meets it |
++|---|---|---|---|---|---|---|---|---|---|
++| `internal/gatecli` | 1 | 45.1, 44.3 | 34.1, 35.0 | −10.1 (−23%) | 0.8 | 1.0 | yes | 20 | no |
++| `internal/gatecli` | 2 | 63.7, 57.6 | 38.1, 51.4 | −15.9 (−26%) | 6.1 | 13.3 | yes, by 2.6 | 30 | no |
++| `internal/loomcli` | 1 | 25.1, 25.0 | 25.9, 28.7 | +2.3 (+9%) | 0.1 | 2.8 | no | 15 | no |
++| `internal/loomcli` | 2 | 34.7, 34.3 | 29.8, 28.2 | −5.5 (−16%) | 0.4 | 1.6 | yes | 30 | yes |
++| `internal/fabriccli` | 1 | 20.5, 20.0 | 11.1, 11.0 | −9.2 (−45%) | 0.5 | 0.1 | yes | 15 | yes |
++| `internal/battencli` | 1 | 10.9, 11.4 | 7.7, 7.2 | −3.7 (−33%) | 0.5 | 0.5 | yes | 10 | yes |
++| `internal/beamcli` | 1 | 9.0, 9.4 | 4.8, 4.1 | −4.8 (−52%) | 0.4 | 0.8 | yes | 10 | yes |
++| `internal/boardengine` | 1 | 6.1, 5.8 | 2.7, 2.8 | −3.2 (−54%) | 0.3 | 0.1 | yes | 8 | yes |
++| `internal/reedengine` | 2 | 19.4, 17.8 | 5.8, 5.9 | −12.7 (−68%) | 1.6 | 0.1 | yes | 15 | yes |
++| `internal/reedcli` | 2 | 18.7, 18.9 | 6.6, 6.8 | −12.1 (−64%) | 0.2 | 0.2 | yes | 15 | yes |
++| `internal/hubreconcile` | 1 | 9.1, 8.5 | 1.7, 1.8 | −7.0 (−80%) | 0.6 | 0.1 | yes | 5 | yes |
++| `internal/configsync` | 0 | 7.9, 8.8 | 0.7, 0.7 | −7.7 (−92%) | 0.8 | 0.0 | yes | 2 | yes |
++| `internal/pairteardown` | 1 | 3.3, 3.0 | 2.9, 2.9 | −0.3 (−10%) | 0.3 | 0.1 | at its edge | – | – |
++| `internal/pairteardown` | 2 | 7.8, 7.9 | 3.1, 2.9 | −4.8 (−61%) | 0.1 | 0.2 | yes | – | – |
++| `internal/boardcli` | 1 | 7.6, 7.7 | 2.2, 2.4 | −5.4 (−70%) | 0.1 | 0.2 | yes | – | – |
++| `internal/landingshed` | 1 | 3.9, 4.1 | 3.5, 3.5 | −0.4 (−11%) | 0.2 | 0.0 | yes | – | – |
++| `internal/runpusher` | 1 | 1.5, 1.5 | 1.5, 1.5 | 0.0 | 0.0 | 0.0 | no | – | – |
++| `internal/reedengine` | 1 | 0.4, 0.4 | 0.3, 0.3 | −0.1 | 0.0 | 0.0 | yes, below 0.1 s | – | – |
++| `internal/reedcli` | 1 | 2.2, 2.3 | 4.3, 4.4 | +2.1 (+94%) | 0.1 | 0.1 | yes | – | – |
++
++- The targets are judged at the load these calls met, 2.9 to 14.0.
++  The 2026-12-06 study ran the same packages at loads up to 60,
++  and its before figures were up to twice these: `internal/fabriccli` 40.5 to 54.4 s at tier1 there, 20.0 and 20.5 s here.
++  A package that meets its target here by less than half may miss it under such load:
++  `internal/fabriccli` (11 s against 15), `internal/battencli` (7.5 against 10) and `internal/loomcli` at tier2 (29 against 30).
++- `internal/gatecli`'s tier2 change is beyond the spread by 2.6 s only:
++  its after side ran 38.1 s and 51.4 s, the widest spread of any package.
++
++## The packages that still miss their target
++
++### internal/gatecli, tier1 and tier2
++
++Its longest top-level tests on the after side, seconds in each of the two passing after calls of that tier:
++
++| Test | tier1 | tier2 |
++|---|---|---|
++| `TestFarmFlowsOnOneLiveFarm` | 29.2, 32.9 | 37.0, 50.6 |
++| `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks` | 30.8, 26.4 | 30.2, 45.0 |
++| `TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests` | skipped at tier1 | 34.3, 24.2 |
++| `TestGateTest_LiveFlowsOverOneHub` | 14.2, 15.7 | 32.1, 29.1 |
++| `TestGateTest_ScopeFlows` | 12.5, 14.8 | 9.2, 16.5 |
++| `TestGateTest_DetachedRun_FrontLifeCycle` | 11.3, 13.0 | 28.8, 10.0 |
++| `TestFarmListenerLifeCycle` | 9.7, 12.2 | 22.6, 10.1 |
++
++- The tests run in parallel, so their times overlap; the package's time is set by its longest test and what runs beside it.
++- `TestFarmFlowsOnOneLiveFarm` alone runs longer than either target, and it grew:
++  on the before side it ran 18.5 and 25.2 s at tier1 and 30.0 and 42.9 s at tier2.
++  It now holds flows that other farm tests ran on farms of their own, one after another on one farm.
++- `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks` runs only under the `upkeep` gate key,
++  so a task's own gate does not pay it; with these calls' `--gate` left off it ran on both sides.
++- The farm tests set the floor: at tier2 the four farm tests above run 10 to 51 s each, three of them over 30 s in at least one call.
++  A follow-up would split `TestFarmFlowsOnOneLiveFarm` into flows that run side by side on more than one farm,
++  or move more of its checks to rows that need no farm.
++- All three of this package's failed calls failed in a .NET test, on both sides of the change:
++  a test run that ended with exit 134 before any test ran, a farm run that sent no package, and a run that reached no farm.
++
++### internal/loomcli, tier1
++
++Its longest top-level tests on the after side at tier1, seconds over both calls:
++
++| Test | Seconds |
++|---|---|
++| `TestParentPush_PlainRunsOnThePrime` | 20.3 to 21.4 |
++| `TestFinalizeQueue_SingleRunFlow` | 10.7 |
++| `TestFinalizeQueue_LandsABatch` | 9.3 to 10.3 |
++| `TestFinalizeQueue_BisectsAFailedBatch` | 8.8 to 9.4 |
++| `TestFinalizeQueue_BatchMeetsAMovingParent` | 7.4 to 8.1 |
++| `TestFinalize_IndexRowOverRealParents` | 6.6 to 6.8 |
++
++- `TestParentPush_PlainRunsOnThePrime` is new in the window and alone takes longer than the 15 s target.
++  It runs 12 steps one after another over one hub.
++  Two of them take 7.2 to 7.5 s each, and every other step 0.6 s or less:
++  `ALandingOnOriginWithItsDoneWriteFailedIsNotPushedBehindOrigin` and `ADoneWriteThatFailsOtherThanForAMissingEntryReturnsTheError`,
++  the step that makes the board's origin refuse pushes and the step after it.
++  What the 7 s goes to inside those steps was not measured.
++- On the before side the longest test was `TestLoomFailedReedUpRefuses` at 10.5 s.
++  The rewrite cut the package's other tests, but `TestParentPush_PlainRunsOnThePrime` now sets its time.
++- A follow-up would find what those two steps wait on and cut or shorten that wait,
++  then split the test so its steps run side by side over hubs of their own.
