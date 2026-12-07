@@ -1,6 +1,6 @@
 # Overrun chase sends a piecer while the run waits on a live gate
 
-`overrun-chase-live-gate` · Task · bug, dobby · starting · Open-Window
+`overrun-chase-live-gate` · Task · bug, dobby · starting · Open-IDE
 
 ## What was seen (2026-12-07)
 
