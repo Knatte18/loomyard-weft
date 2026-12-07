@@ -1,6 +1,6 @@
 # A .NET test run on a test farm crashes the CLR now and then
 
-`farm-dotnet-clr-crash` · Task · bug, farm, dotnet · starting · Seed-Child
+`farm-dotnet-clr-crash` · Task · bug, farm, dotnet · starting · Seed-IDE
 
 ## What was seen
 
