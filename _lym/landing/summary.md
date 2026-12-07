@@ -1,52 +1,41 @@
-# Check the hub's rename tool runs before a symbol-rename batch begins
+# Check the rename tool runs before a symbol Rename batch begins
 
-A hub's `language.rename_tools` rules tell an implementer which structure-aware tool renames a symbol and how to run it.
-Nothing provided that tool or checked that it ran.
-On a Python hub the rule said to rename with rope, while rope was installed nowhere and no `python` was on `PATH`,
-so each agent with a Python rename had to find its own way to run it, or could add rope to the project or rename by hand.
+A hub's `language.rename_tools` rule told the implementer to rename Python symbols with rope,
+but nothing provided rope, said how to run it or checked that it ran.
 
-## What changes
+- A new `language.rename_checks` key holds shell commands that prove the rename tools run on this machine.
+- For a batch holding a symbol Rename pair, the commands run in order from the worktree root:
+  in `begin-batch`, in `recover-batch` when it spawns a new recovery strand (not when it attaches to one),
+  and in Weaver before the batch's attempts.
+  The first that fails refuses the batch, naming the command and the tail of its output.
+- With a rename tool listed and no check set, the batch goes ahead with a warning that the tool was not checked.
+- `docs/python-hub.md` and the `languageconfig` package doc give the Python rule and its check,
+  both through `uv run --no-project --with rope`, which leaves the project's dependencies unchanged.
 
-- **`language.rename_checks`**, a new key of `language.yaml`: shell commands that each exit 0 only when a tool the rules name runs on this machine.
-  It is classified Executable, so a worktree's local override cannot set it, and its template default is the empty list, which runs no check.
-- **`languageconfig.CheckRenameTools`** runs the checks in order from a directory and stops at the first that fails.
-  Its error wraps `ErrRenameToolUnrunnable` and names the command, the directory, the exit code and the last 1000 bytes of the output.
-  `RunRenameCheck` runs one command through `verifyrun` with a ten-minute bound, since a first `uv run --with` may fetch the tool first.
-- **`websterengine.CheckRenameTooling`** refuses cards holding a symbol Rename pair when the hub lists no rename tool, as before,
-  or when a check fails.
-  Webster's `begin-batch` and `recover-batch` call it before anything is recorded or spawned,
-  and Weaver calls it at the start of each batch, before the first attempt's strand.
-  The refusal still wraps `ErrRenameToolMissing`, so Master's `rename_tool_missing` envelope and its stuck handling are unchanged;
-  its way forward now says to make the tool run on this machine or correct `language.rename_checks`.
-  A batch holding only file pairs runs no check.
-- **The Python rename rule** in `docs/python-hub.md` and the `languageconfig` package doc names the invocation
-  `uv run --no-project --with rope python <script>`, which runs rope in uv's own cached environment and leaves `pyproject.toml` and `uv.lock` unchanged.
-  The guide pairs it with the check `uv run --no-project --with rope python -c "import rope"`.
+Closes #414
 
 ## Design decisions
 
-- The check is a separate list of commands rather than a parse of the rename rules:
-  the rules are free prose rendered verbatim into the prompt, and the repository hard-codes no language, so only the hub can say what proves its tool runs.
-- The check runs at batch start rather than in the plan checks.
-  A plan writer cannot fix a machine's missing tool, and the batch start is the last point before an agent is told to run it.
-- Webster's begin and recover dependencies, Weaver's run dependencies and the Webster CLI carry one `RenameTooling` value
-  (rules, checks and an injectable runner) in place of the bare rule list.
-  This keeps `internal/websterengine/recoverbatch.go` and `internal/loomcli/wiring.go` at their file-length ratchet entries,
-  and lets the engine tests script the runner instead of spawning a shell.
-- `internal/languageconfig/renamecheck.go` joins the allowlisted direct callers of `verifyrun.Run` in `cmd/lym/verifiedtree_test.go` and `PATTERN-gate-slot`:
-  it proves a tool runs and verifies no tree.
-- The real shell run is covered once, by the subprocess test of `RunRenameCheck`; every other case uses a scripted runner.
+- lym still hard-codes no language, so the template's lists stay empty.
+  The uv invocation is documented hub config, not a built-in default.
+- An unset check warns instead of refusing, so a hub without the new key keeps working.
+- `rename_checks` runs commands, so it is classed Executable and a worktree's local override cannot set it.
+- A check gets the hub's env config variables, as the implementer does, and the .NET build-server switches set off.
+  Each command is bounded at 10 minutes, since a first run may download the tool.
+- In `begin-batch` and `recover-batch`, a failed check reuses the `rename_tool_missing` refusal
+  that an empty `rename_tools` list already raises.
+- Weaver stops the run with an error on a failed check.
+  It now does the same for such a batch when `rename_tools` is empty, which it did not check at batch time before.
 
-## Tests
+## To check by hand
 
-- `TestCheckRenameTools`: order, stop at the first failure, the quoted output tail, and a command that cannot run to an exit.
-- `TestRunRenameCheck`: a real shell's working directory, exit code and standard error.
-- `TestBeginBatch_Refusals`: a failing check refuses and records no batch; passing checks run from the worktree root; a file-only batch runs none.
-- `RecoverSpawnOrAttach`'s rows: a failing check refuses before any strand starts.
-- `TestRun` (Weaver): a failing check stops the row before any strand, naming the check.
-- `TestLoad_*` and `TestWireHub_LanguageSkills`: the key loads, is refused in a local override, and reaches Webster's begin and recover dependencies.
+- Set the Python rule and check from `docs/python-hub.md` in a Python hub's `language.yaml`.
+  The change edits no existing hub's config, so such a hub keeps its old instruction and gets only the warning.
+- A hub with no `rename_checks` gets no check, only the warning
+  (`CheckRenameTooling` and `RenameCheckNotice` in `internal/websterengine/renametooling.go`).
+  Confirm that is enough: Weaver only logs the warning, while `begin-batch` and `recover-batch` return it in `warnings`.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** webster
+**Blast radius:** loom
