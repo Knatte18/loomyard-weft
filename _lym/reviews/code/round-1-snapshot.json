@@ -11,5 +11,6 @@
       "title": "No bug fixed: this run reports the typing lag and fixes nothing",
       "digest": "e389217353b0ed66626e78b48fb6935e53baa668ff80da643ef3d4885948625f"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
