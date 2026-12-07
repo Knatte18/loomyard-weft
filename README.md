@@ -26,17 +26,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`python`](design-python.md) · Age 1d · Owner `neve`
 
+### Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T4 | **Pin a package self glyph covering a subpackage init in the scope guard**<br>• No test row or doc comment covers a package self glyph over a direct subpackage __init__.py | [`py-self-glyph-subpackage-row`](design-py-self-glyph-subpackage-row.md) | darn · speed |  | 2 |  | 0m<br>0m | quarry, webster |
+
 ### Research (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | R4 |  | **Tapestry trial on pyt to run the Python glyph chain on real code**<br>• One tapestry task on pyt that creates, re-signs and renames Python methods | [`pyt-tapestry-trial`](design-pyt-tapestry-trial.md) |  | 51m<br>1m | parsers, quarry |
-
-### Enhancements (1)
-
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Pin a package self glyph covering a subpackage init in the scope guard**<br>• No test row or doc comment covers a package self glyph over a direct subpackage __init__.py | [`py-self-glyph-subpackage-row`](design-py-self-glyph-subpackage-row.md) |  | 0m<br>0m | quarry, webster |
 
 ## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (2)
 
@@ -79,7 +79,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Survey every denial and outside need of a hub in a closed area**<br>• Walk the whole lyt trial in an area with tmux-tier tests and log what lym needs outside it<br>• `darn: writer fable[high]` | [`area-outside-needs-survey`](design-area-outside-needs-survey.md) | darn · research |  | 1 |  | 4m<br>4m | shed |
+| T10 | **Survey every denial and outside need of a hub in a closed area**<br>• Walk the whole lyt trial in an area with tmux-tier tests and log what lym needs outside it<br>• `darn: writer fable[high]` | [`area-outside-needs-survey`](design-area-outside-needs-survey.md) | darn · research |  | 1 |  | 5m<br>5m | shed |
 
 ### Draft (2)
 
@@ -102,7 +102,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Measure lym's tmux polling against tmux control mode events**<br>• How often lym asks tmux and reads panes, and whether a control-mode client would replace it | [`tmux-control-mode-probe`](design-tmux-control-mode-probe.md) | darn · research | Darn-Write | neve | `B [2]` | 16h<br>23m | reed, process |
+| T7 | **Measure lym's tmux polling against tmux control mode events**<br>• How often lym asks tmux and reads panes, and whether a control-mode client would replace it | [`tmux-control-mode-probe`](design-tmux-control-mode-probe.md) | darn · research | Darn-Write | neve | `B [2]` | 16h<br>24m | reed, process |
 
 ### Layer A (1)
 
@@ -126,4 +126,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) | R4 |  | 21h<br>50m | gate, farm, quarry |
+| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) | R4 |  | 21h<br>51m | gate, farm, quarry |
