@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T12:59:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T13:00:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-outside-needs-survey
