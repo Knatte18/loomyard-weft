@@ -1,0 +1,28 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated with cause decision on three MEDIUM decision findings (F6, F7, F8); the brief names no refusal.\nThe round still holds open BLOCKING ledger entries (F1 one-sided rescue, F2 rescue push without the teardown lock),\nwhich the round's fixer reports fixed in commits 94a1a24e2..35753b7b1 and which the next round re-reviews,\nso an accept is held at full autonomy and the round is below the hard cap: continue.\nThe scope is closed, so the decision findings are ruled under the open rulings, each from the board entry's\nOperator decision (2026-12-07): nothing may stop a run's commits from reaching origin, and a divergence raises an\nalarm, never stops pushes and never pauses the run; and its Work item that every place a pusher declines to push\neither keeps pushing or is shown to keep the commits on origin another way.\nF6: a beam pair is a run whose commits the decision covers, so its pusher rescues like any pair's (option b).\nF7: the decision says a divergence never pauses the run, so the non-pusher checks stop their push without pausing\n(option b); the pull request record's push already leaves its commit local on a stop, and the pusher rescues the tips.\nF8: holding pushers under the hibernate's hub entry would also hold them after a wake that keeps that entry live\n(resume_on_wake false), which the decision forbids; the in-flight marks already make hibernate wait out a running\npush, so the gap left is a push started in the seconds between confirmation and suspend, which fails and is retried\nafter wake (option a). The fixer names it in the change description.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue sync-never-stops --in-scope F6 --in-scope F7 --in-scope F8 --why \"Arbiter rulings on the decision findings, from the board entry's operator decision (2026-12-07) that nothing may stop a run's commits from reaching origin and a divergence never pauses the run: F6 build the rescue for beam pairs (option b); F7 the non-pusher pre-push checks stop their push without pausing the run when the verdict names sides to rescue (option b); F8 keep the hub-pause exemption and accept that a push started after hibernate's confirmation may be cut by the suspend and is retried after wake (option a), named in the change description. BLOCKING F1 and F2 are fixed in round 1's commits and are re-reviewed next round.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/sync-never-stops/_lym/shed/sync-never-stops/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/sync-never-stops/_lym/shed/sync-never-stops/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step sync-never-stops --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F6",
+      "call": "Option (b): build the rescue for beam pairs. TargetRefused reads fabricengine.PairRefusalStands for every pair, beam pairs included, and parentPushState (internal/loomcli/landingdeps.go) reads a beam parent's full refusal set through fabricengine.RefusedPushStands so a landing still sees the refusal; add test rows for the beam case and drop the beam carve-out from the change description."
+    },
+    {
+      "finding": "F7",
+      "call": "Option (b): in guard (internal/loomcli/prepush.go), a non-pusher check whose verdict names sides to rescue stops its push without pausing the run and posts the stop as stopped, not paused; the pull request record's push keeps its commit local, PR-Review's task push halts its step as a stopped push does, and the pusher rescues both tips. Update the docs, tests and the change description's design decision to match."
+    },
+    {
+      "finding": "F8",
+      "call": "Option (a): keep every non-board pusher exempt from all hub pause entries. A push in flight is already marked, so hibernate waits it out; a push started between hibernate's confirmation and the suspend may be cut and is retried after wake. Holding pushers under the hibernate's entry is rejected because a wake with resume_on_wake false keeps that entry live and would hold pushes indefinitely. Name this in the change description's design decisions and the exemption's doc comment; no code change."
+    }
+  ]
+}
