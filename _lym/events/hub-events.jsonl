@@ -2814,3 +2814,4 @@
 {"time":"2026-12-07T12:30:59.384630458Z","id":"1932ca73a98a336c","machine":"neve","actor":"ly:orch","handle":"B1","slug":"agent-rc-on","kind":"board-write","what":"created B1 agent-rc-on (note)","why":""}
 {"time":"2026-12-07T12:34:39.512265744Z","id":"27beb01d8bb77871","machine":"neve","actor":"ly:AUTONOMY","slug":"sync-never-stops","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-07T12:34:44.435994971Z","id":"6215793659fd913d","machine":"neve","actor":"ly:DOBBY","slug":"readme-parked-tag","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-07T12:35:51.562386293Z","id":"a3b259cc552c2c68","machine":"neve","actor":"ly:AUTONOMY","slug":"area-outside-needs-survey","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
