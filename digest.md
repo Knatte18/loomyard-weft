@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T09:22:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T09:23:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 py-self-glyph-subpackage-row
+
+- 12-07 09:23 board-write by operator: removed T4 py-self-glyph-subpackage-row
+- 12-07 09:11 run-start by ly:DOBBY: started the run's first pass
+- 12-07 08:49 board-write by ly:orch: changed T4 py-self-glyph-subpackage-row: released, status draft → none
+- 12-07 08:48 board-write by ly:orch: changed T4 py-self-glyph-subpackage-row: profile none → speed
+- 12-07 08:48 board-write by ly:orch: changed T4 py-self-glyph-subpackage-row: handle E3 → T4, kind note → task, status none → draft
+- 12-07 08:48 board-write by ly:orch: created E3 py-self-glyph-subpackage-row (note)
 
 ## weft-anchor-verb-dirs
 
@@ -24,14 +33,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:24 board-write by ly:orch: changed R3 tmux-control-mode-probe: body
 - 12-06 16:00 board-write by ly:orch: changed R3 tmux-control-mode-probe: body
 - 12-06 15:58 board-write by ly:orch: created R3 tmux-control-mode-probe (note)
-
-## py-self-glyph-subpackage-row
-
-- 12-07 09:11 run-start by ly:DOBBY: started the run's first pass
-- 12-07 08:49 board-write by ly:orch: changed T4 py-self-glyph-subpackage-row: released, status draft → none
-- 12-07 08:48 board-write by ly:orch: changed T4 py-self-glyph-subpackage-row: profile none → speed
-- 12-07 08:48 board-write by ly:orch: changed T4 py-self-glyph-subpackage-row: handle E3 → T4, kind note → task, status none → draft
-- 12-07 08:48 board-write by ly:orch: created E3 py-self-glyph-subpackage-row (note)
 
 ## area-outside-needs-survey
 
