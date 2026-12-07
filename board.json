@@ -144,7 +144,7 @@
       "isolated": false,
       "brief": "One darn run on pyt with its gate calls on the real septim farm",
       "body": "## What was seen (2026-12-07)\n\nlym's tests cover Python on a local farm: the uv-python toolchain and JUnit reading against real pytest (`3faabea7f`).\nThe Python hub `pyt` has run darn and tapestry tasks with no lym fault, but every gate call ran locally:\nno Python gate run has reached the real gate farm on septim.\n\nOperator decision (2026-12-07): Python counts as fully supported only after a run on the farm.\nThe septim farm is on, and the operator lifted the park the same day.\n\n## Work\n\n- The ly orch briefs pyt:orch over creel to file and release one darn task on its `tally` package,\n  whose gate calls go to the septim farm, not to the local host.\n- Exactly 1 run on pyt, with its gate calls at tiers 1 and 2 on the farm; no other runs.\n- pyt:orch posts every lym fault it meets, and a final report naming the farm host each gate call ran on,\n  the uv-python toolchain it provisioned, and the pytest counts the farm read back.\n- The ly orch files each fault as a task in the `python` project, and the report lands as a short note in `docs/research/`.\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-07T09:38:53Z",
       "revised": "2026-12-07T15:49:02Z",
       "released": "2026-12-07T10:32:36Z",
