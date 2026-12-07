@@ -1,0 +1,16 @@
+{
+  "slug": "raddle-parent-approval",
+  "handle": "T6",
+  "title": "Under autonomy a raddle proposal waits for its parent's approval",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "5324626c1929a9b90ca943a5a18f2a8b4cdf554e",
+  "landing_time": "2026-12-07T16:52:07Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
