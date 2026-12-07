@@ -35,10 +35,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Trial a Python hub gate run on the septim farm**<br>• **Parked**: Operator hold (2026-12-07): waits until the septim farm is on<br>• One darn run on pyt with its gate calls on the real septim farm | [`pyt-septim-farm-trial`](design-pyt-septim-farm-trial.md) | darn · research | T17 |  |  | 2h<br>0m | farm, gate |
+| T3 | **Trial a Python hub gate run on the septim farm**<br>• **Parked**: Operator hold (2026-12-07): waits until the septim farm is on<br>• One darn run on pyt with its gate calls on the real septim farm | [`pyt-septim-farm-trial`](design-pyt-septim-farm-trial.md) | darn · research | T17 |  |  | 2h<br>1m | farm, gate |
 
 ## Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Set the Python hub's rename tool rule and rename check** | [`python-rename-to-followup-f1b2d0`](design-python-rename-to-followup-f1b2d0.md) |  | 59m<br>59m | config, profiles |
+| E1 |  | **Set the Python hub's rename tool rule and rename check** | [`python-rename-to-followup-f1b2d0`](design-python-rename-to-followup-f1b2d0.md) |  | 1h<br>1h | config, profiles |
