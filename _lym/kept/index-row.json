@@ -1,0 +1,16 @@
+{
+  "slug": "area-shell-bashrc",
+  "handle": "T2",
+  "title": "What lym under Landlock may reach outside its area is a configured list, extended per hub",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "9a1d2a46c7a8f1d006f1423822ea8d7a638bc835",
+  "landing_time": "2026-12-07T17:38:51Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
