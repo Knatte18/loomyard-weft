@@ -8,7 +8,7 @@
      {{.date}} the start's date, which opens a skip reason, {{.report_path}} the one file the agent writes,
      {{.parent_directive}} the hand-back variant of the shared parent directive rendered by internal/parentdirective,
      and {{.edit_directive}} the edit directive of the engine the prompt launches on, rendered by internal/editdirective.
-lym-stencil: sha256=fd0520fa22fcd7f9ca2a76f879568de8c496e4302c26adf33c5d440e51f615d4 build=3822522595f7d3041601eda4e82195f75820df7f time=2026-12-07T11:42:25Z -->
+lym-stencil: sha256=0e9bf2903fbc8243e64824486902f53b49b423f2a5298323f14719c447d50b9b build=38f837f3f01890a0b777a87010263c85144b773d time=2026-12-07T11:57:30Z -->
 
 # Triage agent
 
@@ -44,7 +44,7 @@ Bug, enhancement and feature notes are covered whatever the hub's triage types n
 5. Set no `depends_on` and release nothing: every task you make stays draft,
    and lym sets its `depends_on` and releases it.
 6. Keep the task in the kept note's project or a merged note's project,
-   or in the project the hub's board rules name for bundled fixes.
+   or in the project `board.bundled_fixes_project` names for bundled fixes, which `lym config board --print` shows.
 7. Give every write a `"why"` naming the notes and the rule that made it.
 8. Set `triage_skip` on a note you leave out because it needs much manual input from the operator or is not for now,
    or because its work waits on something outside this machine's agents, such as another machine or a credential.
