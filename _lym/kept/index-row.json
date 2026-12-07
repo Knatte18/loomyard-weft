@@ -1,0 +1,17 @@
+{
+  "slug": "py-module-scope-as-path",
+  "handle": "T4",
+  "title": "RefScope reads a dotted Python module self glyph as a path",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a76e88ffd9043dd5da4fe62c34290b8006c2ab3f",
+  "landing_time": "2026-12-07T08:43:02Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
