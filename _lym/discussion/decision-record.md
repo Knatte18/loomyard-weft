@@ -102,3 +102,14 @@ Rationale: The record already defers these observations to its acceptance tests 
 - D8: `internal/pythonimpact`'s existing tests pass unchanged on the shared core.
 - D12: a farm test provisions a node-dist toolchain from a distribution laid out as the official tarball,
   sends only its kept files, and keeps the run local for a root without npm's package and for a root of `/usr`.
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-2745ef -->
+- Ruled by arbiter on 2026-12-07, on finding F1, at round 1 at Code-Bouncer of run import-closure-node-dist: Accept the gap. bin/npm and bin/npx travel resolved as D12 asks, and they are made to run on the farm in npm-lock-dependency-kind, the first part that runs npm there.
+  Follow-up work outside the run, filed as the board note import-closure-n-followup-2745ef (Make node-dist's bin/npm and bin/npx run on the farm).
+<!-- /lym:ruling arbiter-r1-2745ef -->
+
+<!-- lym:ruling arbiter-r1-0f66c8 -->
+- Ruled by arbiter on 2026-12-07, on finding F3, at round 1 at Code-Bouncer of run import-closure-node-dist: Accept the omission. importimpact holds no row literal, and the exempt list's stale check would fail on an entry that matches nothing, so the package does not join the exempt set.
+<!-- /lym:ruling arbiter-r1-0f66c8 -->
