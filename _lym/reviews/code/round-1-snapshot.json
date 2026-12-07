@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "a221d182340c2e71ae4185b2bfbb07e62e156a64",
+  "added_decisions": [
+    {
+      "title": "Idea 2 leaves this fix",
+      "digest": "2a4cb00a1af54c5c8b84e67d3bbb32ad27b9f18acc289cd888ae94b58577c582"
+    }
+  ]
+}
