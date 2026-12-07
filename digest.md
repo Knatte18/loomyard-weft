@@ -3,21 +3,9 @@
 The important events of the 24 hours up to 2026-12-07T08:44:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E1 loomcli-tier1-sp-followup-4f9a06
-
-- 12-07 08:44 board-write by operator: created E1 loomcli-tier1-sp-followup-4f9a06 (note)
-
-## T2 area-shell-bashrc
-
-- 12-07 08:44 board-write by ly:orch: changed T2 area-shell-bashrc: depends_on
-- 12-07 08:43 board-write by ly:orch: changed T2 area-shell-bashrc: status none → draft
-- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: released, status draft → none
-- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: profile none → light
-- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: handle B1 → T2, kind note → task, status none → draft
-- 12-07 08:31 board-write by ly:orch: created B1 area-shell-bashrc (note)
-
 ## loomcli-tier1-speed
 
+- 12-07 08:44 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-07 08:43 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-07 08:43 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F1 keep the diff and accept the departure from the entry's named methods (decisions already moved to tier0 in 7a25dac71; measured tier1 time was waits and serial chains; each split flow still shares one hub across its phases at 0.09-0.62 s setup). F3 accept the measurements as they stand, with a follow-up to re-measure on a quiet machine. No BLOCKING finding open, live gate green; F2/F4/F5/F6 fixed in round 1.
 - 12-07 08:42 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
@@ -30,6 +18,19 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:15 run-start by ly:DOBBY: started the run's first pass
 - 12-07 08:15 board-write by ly:orch: changed T1 loomcli-tier1-speed: released, status draft → none
 - 12-07 08:15 board-write by ly:orch: created T1 loomcli-tier1-speed (task)
+
+## E1 loomcli-tier1-sp-followup-4f9a06
+
+- 12-07 08:44 board-write by operator: created E1 loomcli-tier1-sp-followup-4f9a06 (note)
+
+## T2 area-shell-bashrc
+
+- 12-07 08:44 board-write by ly:orch: changed T2 area-shell-bashrc: depends_on
+- 12-07 08:43 board-write by ly:orch: changed T2 area-shell-bashrc: status none → draft
+- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: released, status draft → none
+- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: profile none → light
+- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: handle B1 → T2, kind note → task, status none → draft
+- 12-07 08:31 board-write by ly:orch: created B1 area-shell-bashrc (note)
 
 ## T10 area-outside-needs-survey
 
