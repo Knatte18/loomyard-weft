@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T16:23:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T16:24:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## import-closure-n-followup-2745ef

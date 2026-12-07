@@ -3009,3 +3009,4 @@
 {"time":"2026-12-07T16:23:01.062300461Z","id":"648b63c6c0e1120c","machine":"neve","actor":"ly:DOBBY","slug":"proc-cgroup-reads","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-07T16:23:06.285380271Z","id":"41d9c68c11d909db","machine":"neve","actor":"operator","kind":"board-write","what":"changed T15 npm-lock-dependency-kind: depends_on; removed T5 import-closure-n-followup-2745ef","why":""}
 {"time":"2026-12-07T16:23:28.153163251Z","id":"b6a9b7ae73f14086","machine":"neve","actor":"ly:DOBBY","slug":"import-closure-n-followup-2745ef","kind":"landing","what":"import-closure-n-followup-2745ef: landed as eacf7df42dfb","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-07T16:24:01.32150045Z","id":"02fc8b29e1b53605","machine":"neve","actor":"ly:board-tidy","handle":"R2","slug":"area-trial-lyt","kind":"board-write","what":"changed R2 area-trial-lyt: body","why":""}
