@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-07T16:17:44Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/redfirst-dotnet-clr-crash/_lym/landing/summary.md",
+      "at": "2026-12-07T16:30:34Z",
+      "started_at": "2026-12-07T16:17:44Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-07T16:23:12.595716303Z",
+          "end": "2026-12-07T16:23:12.629696145Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-07T16:23:12.760892528Z",
+          "end": "2026-12-07T16:27:05.911802103Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-07T16:27:06.540058712Z",
+          "end": "2026-12-07T16:30:26.574541424Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-07T16:30:30.403457141Z",
+          "end": "2026-12-07T16:30:30.770054016Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-07T16:30:31.833660057Z",
+          "end": "2026-12-07T16:30:31.838075905Z"
+        }
+      ]
     }
   ],
   "product": {
