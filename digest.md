@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T10:32:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T10:32:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 pyt-septim-farm-trial
+
+- 12-07 10:32 board-write by ly:orch: changed T3 pyt-septim-farm-trial: status none → draft
+- 12-07 09:38 board-write by ly:orch: created T3 pyt-septim-farm-trial (task)
 
 ## T9 area-claude-login-print
 
@@ -177,10 +182,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:59 board-write by ly:orch: changed T1 weft-anchor-verb-dirs: released, status draft → none
 - 12-07 08:59 board-write by ly:orch: changed T1 weft-anchor-verb-dirs: handle B1 → T1, kind note → task, status none → draft
 - 12-07 08:59 board-write by ly:orch: changed B1 weft-anchor-verb-dirs: profile none → light
-
-## T3 pyt-septim-farm-trial
-
-- 12-07 09:38 board-write by ly:orch: created T3 pyt-septim-farm-trial (task)
 
 ## gatecli-speed-rest
 
