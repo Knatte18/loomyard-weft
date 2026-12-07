@@ -1,6 +1,6 @@
 # The import closure is shared in importimpact, and the node-dist toolchain kind
 
-`import-closure-node-dist` · Task · feature, gate, farm, pattern
+`import-closure-node-dist` · Task · feature, gate, farm, pattern · starting · Worktree-Create
 
 Decision record: [Sketch](decision-import-closure-node-dist.md)
 
