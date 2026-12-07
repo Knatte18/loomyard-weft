@@ -1,6 +1,6 @@
 # What lym under Landlock may reach outside its area is a configured list, extended per hub
 
-`area-shell-bashrc` · Task · bug, reed, process · running · Code-Bouncer
+`area-shell-bashrc` · Task · bug, reed, process · running · Describe
 
 ## What was seen (2026-12-07)
 
