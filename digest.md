@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:37:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:40:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gate-wait-session-limit
+
+- 12-07 15:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 14:16 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 14:16 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 14:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-07 14:16 settle by arbiter: circling continue: Code-Bouncer round 2, because budget stop at round 2: the one open BLOCKING finding F7 (has-gate-waits-test-only-unlisted) is not deferred and the accept is closed at full; the fixer disputed it with a passing run of the test-only-code guard at a1c7cfd5c (Runner.HasGateWaits is reached, so an allowlist entry would be stale), so one more round lets the review verify the dispute and close F7
+- 12-07 13:34 run-start by ly:DOBBY: started the run's first pass
+- 12-07 13:33 board-write by ly:orch: changed T6 gate-wait-session-limit: released, status draft → none
+- 12-07 13:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 13:33 board-write by ly:orch: changed T6 gate-wait-session-limit: profile none → solid
+- 12-07 13:33 board-write by ly:orch: changed T6 gate-wait-session-limit: handle B2 → T6, kind note → task, status none → draft
 
 ## farm-pair-per-host
 
@@ -46,18 +59,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 13:33 board-write by ly:orch: changed T4 agent-rc-on: profile none → light
 - 12-07 13:33 board-write by ly:orch: changed T4 agent-rc-on: handle B1 → T4, kind note → task, status none → draft
 - 12-07 12:30 board-write by ly:orch: created B1 agent-rc-on (note)
-
-## gate-wait-session-limit
-
-- 12-07 14:16 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-07 14:16 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-07 14:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-07 14:16 settle by arbiter: circling continue: Code-Bouncer round 2, because budget stop at round 2: the one open BLOCKING finding F7 (has-gate-waits-test-only-unlisted) is not deferred and the accept is closed at full; the fixer disputed it with a passing run of the test-only-code guard at a1c7cfd5c (Runner.HasGateWaits is reached, so an allowlist entry would be stale), so one more round lets the review verify the dispute and close F7
-- 12-07 13:34 run-start by ly:DOBBY: started the run's first pass
-- 12-07 13:33 board-write by ly:orch: changed T6 gate-wait-session-limit: released, status draft → none
-- 12-07 13:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-07 13:33 board-write by ly:orch: changed T6 gate-wait-session-limit: profile none → solid
-- 12-07 13:33 board-write by ly:orch: changed T6 gate-wait-session-limit: handle B2 → T6, kind note → task, status none → draft
 
 ## counter-kind-registry
 
