@@ -1,6 +1,6 @@
 # The answerer, level drops per item, and one orch prompt at every level
 
-`autonomy-answerer` · Task · feature, dobby, shuttle, process, claude, codex, config, cwd, arbiter, docs, stencil, orch, heddle, pattern · running · Code-Bouncer
+`autonomy-answerer` · Task · feature, dobby, shuttle, process, claude, codex, config, cwd, arbiter, docs, stencil, orch, heddle, pattern · running · Describe
 
 Decision record: [Sketch](decision-autonomy-answerer.md)
 
