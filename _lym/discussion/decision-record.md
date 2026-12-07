@@ -27,3 +27,9 @@ the earlier cut (`7a25dac71`) lowered its tier2 time but not its tier1 time.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling parent-106617 -->
+- Ruled by parent on 2026-12-07, on finding F1: accept the departure: 7a25dac71 already moved the queued-Finalize and parent-push decisions into tier0 rows, and the split flows over hub copies stand in for one shared rig
+<!-- /lym:ruling parent-106617 -->
