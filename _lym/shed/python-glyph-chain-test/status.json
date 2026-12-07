@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-07T07:42:53Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/python-glyph-chain-test/_lym/landing/summary.md",
+      "at": "2026-12-07T07:49:00Z",
+      "started_at": "2026-12-07T07:42:53Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-07T07:48:45.773002257Z",
+          "end": "2026-12-07T07:48:45.793132041Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-07T07:48:45.864252677Z",
+          "end": "2026-12-07T07:48:58.930246373Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-07T07:48:58.972285329Z",
+          "end": "2026-12-07T07:48:58.975398142Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-07T07:48:59.127999121Z",
+          "end": "2026-12-07T07:48:59.262740584Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-07T07:48:59.299459549Z",
+          "end": "2026-12-07T07:48:59.299576828Z"
+        }
+      ]
     }
   ],
   "product": {
