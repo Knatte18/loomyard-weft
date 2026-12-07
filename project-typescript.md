@@ -1,6 +1,6 @@
 # P4 TypeScript support in lym through the language table
 
-Rendered 2026-12-07 16:19 UTC; every age below is as of then.
+Rendered 2026-12-07 16:20 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`typescript`](design-typescript.md) · Age 4h · Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Make node-dist's bin/npm and bin/npx run on the farm** | [`import-closure-n-followup-2745ef`](design-import-closure-n-followup-2745ef.md) | darn · light | landing · Finalize | neve | `B [2]` | 38m<br>38m | farm |
+| T5 | **Make node-dist's bin/npm and bin/npx run on the farm** | [`import-closure-n-followup-2745ef`](design-import-closure-n-followup-2745ef.md) | darn · light | landing · Finalize | neve | `B [2]` | 39m<br>39m | farm |
 | T14 | **Language-neutral card seeds, the typescript-test-files scope kind and the typescript row** | [`typescript-scope-row`](design-typescript-scope-row.md)<br>[Sketch](decision-typescript-scope-row.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 4h<br>4h | gate, parsers |
 
 ## Layer A (1)
