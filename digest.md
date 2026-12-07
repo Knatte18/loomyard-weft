@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T07:22:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T07:23:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-remeasure
+
+- 12-07 07:23 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 07:21 run-start by ly:DOBBY: started the run's first pass
+- 12-06 19:44 board-write by ly:orch: changed T3 ts-remeasure: depends_on
+- 12-06 18:27 board-write by ly:orch: changed T3 ts-remeasure: depends_on
+- 12-06 15:23 board-write by ly:orch: changed T3 ts-remeasure: released, status draft → none
+- 12-06 15:23 board-write by ly:orch: changed T3 ts-remeasure: depends_on
+- 12-06 15:23 board-write by ly:orch: created T3 ts-remeasure (task)
 
 ## ts-gatecli-farm
 
@@ -15,15 +25,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 19:45 run-start by ly:DOBBY: started the run's first pass
 - 12-06 19:44 board-write by ly:orch: changed T1 ts-gatecli-farm: released, status draft → none
 - 12-06 19:44 board-write by ly:orch: created T1 ts-gatecli-farm (task)
-
-## ts-remeasure
-
-- 12-07 07:21 run-start by ly:DOBBY: started the run's first pass
-- 12-06 19:44 board-write by ly:orch: changed T3 ts-remeasure: depends_on
-- 12-06 18:27 board-write by ly:orch: changed T3 ts-remeasure: depends_on
-- 12-06 15:23 board-write by ly:orch: changed T3 ts-remeasure: released, status draft → none
-- 12-06 15:23 board-write by ly:orch: changed T3 ts-remeasure: depends_on
-- 12-06 15:23 board-write by ly:orch: created T3 ts-remeasure (task)
 
 ## E2 arbiter-rulings-ruling-58a2e6
 
