@@ -192,29 +192,6 @@
       "profile": "solid"
     },
     {
-      "id": 2520,
-      "handle": "T4",
-      "slug": "nudge-reply-read-followup-5daf36",
-      "title": "Lym-side nudge-and-await for the stops the dobby does not nudge first",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "dobby",
-        "creel"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The change has the dobby nudge an agent and read its reply only before idle and row-overrun chases.\nEvery other stop still sends a piecer that nudges through its nudge verb and reads the creel journal for the reply:\nthe driver, arbiter, gate, verify and unsettled stalls.\nThe quiet run notice is partly covered since `autonomy-mail-noise` (687d73433):\nwhile the dobby's nudge will take the idle stall, `runNotice` holds the quiet notice back from every piecer,\nand the episode reaches a piecer through its stall once the nudge has gone unheeded.\nTwo ways to close the rest of the gap: bring the remaining stalls under nudgeFirst before offerPiecer,\nor give the piecer's nudge verb (internal/dobbyengine/piecer.go, ActionPiecerNudge) a bounded wait that reads the reply and prints it.\nThe ruling on F3 in nudge-reply-read-by-lym left this work outside that run.\n\nThe arbiter of run nudge-reply-read-by-lym left this work outside the run when it ruled finding F3 of round 1 at Code-Bouncer: Accept the narrowing, option (a). The dobby's nudge-and-await before idle and row-overrun chases meets the entry's goal for the reported case, and the entry leaves the step's place open. The piecer's own nudge verb and the quiet run notice stay as they are in this run.\n",
-      "status": "done",
-      "created": "2026-12-07T17:07:52Z",
-      "revised": "2026-12-07T19:23:57Z",
-      "released": "2026-12-07T19:45:14Z",
-      "profile": "light",
-      "project": "autonomy"
-    },
-    {
       "id": 2522,
       "handle": "E3",
       "slug": "area-to-tenter",
@@ -300,28 +277,6 @@
       "created": "2026-12-07T18:36:43Z",
       "revised": "2026-12-07T19:23:56Z",
       "triage_skip": "triage agent 2026-12-07: a live load measurement on Neve, not code; it waits on reed-status-bar-cost landing, the operator installing its lym, and about eight runs in flight, so it is not for a darn run now."
-    },
-    {
-      "id": 2529,
-      "handle": "T3",
-      "slug": "claude-statusline-cost",
-      "title": "Claude Code's status line starts a lym process on every refresh",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "claude"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Goal\n\nEvery Claude Code session lym launches runs `lym claude statusline` as its status line command,\non each status line event and at its refresh interval.\nMake that status line start no lym process on each refresh, or one that costs close to nothing.\n\n## Background\n\nThe run `reed-status-bar-cost` measured one call at about 44 ms wall and 58 ms CPU on Neve (20 calls, 2026-12-07),\nmost of it process start.\nWith many sessions in flight this is a steady stream of short-lived lym processes,\nlike the one reed's tmux bars caused before they were pushed from the watchdog.\nThat run left this command alone: Claude Code invokes it directly, so a tmux option cannot replace it.\nIts arbiter ruled finding F5 of round 1 at Code-Bouncer that work on Claude Code's status line is left to a separate task.\n\n## What to do\n\n- Look at whether the usage sampling the command does can run less often or through a cheaper command.\n- Where the status line shows run state, read that state from the records the dobby and creel keep.\n- The same observation on 2026-12-07 also showed short-lived `lym gate status` processes.\n  Reed does not run that verb, so find which loop polls it and cut its cost the same way where it is cheap to do.\n",
-      "status": "done",
-      "created": "2026-12-07T18:36:44Z",
-      "revised": "2026-12-07T19:26:49Z",
-      "released": "2026-12-07T19:27:02Z",
-      "profile": "solid"
     },
     {
       "id": 2531,
