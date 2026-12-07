@@ -2582,3 +2582,4 @@
 {"time":"2026-12-07T08:59:57.629806083Z","id":"ef7b4644eb81883f","machine":"neve","actor":"ly:orch","handle":"T1","slug":"weft-anchor-verb-dirs","kind":"board-write","what":"changed T1 weft-anchor-verb-dirs: handle B1 → T1, kind note → task, status none → draft","why":""}
 {"time":"2026-12-07T08:59:59.223154862Z","id":"c9e158819825e6cf","machine":"neve","actor":"ly:orch","handle":"T1","slug":"weft-anchor-verb-dirs","kind":"board-write","what":"changed T1 weft-anchor-verb-dirs: released, status draft → none","why":""}
 {"time":"2026-12-07T09:00:47.62282101Z","id":"4a228f81172c28a9","machine":"neve","actor":"ly:orch","handle":"T2","slug":"area-shell-bashrc","kind":"board-write","what":"changed T2 area-shell-bashrc: body","why":""}
+{"time":"2026-12-07T09:00:49.370281483Z","id":"c6722c306ed832fe","machine":"neve","actor":"ly:orch","handle":"T9","slug":"area-claude-login-print","kind":"board-write","what":"changed T9 area-claude-login-print: body","why":""}

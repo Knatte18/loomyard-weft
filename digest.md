@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T09:00:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T09:00:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 area-claude-login-print
+
+- 12-07 09:00 board-write by ly:orch: changed T9 area-claude-login-print: body
+- 12-07 08:43 board-write by ly:orch: changed T9 area-claude-login-print: status none → draft
+- 12-07 08:32 board-write by ly:orch: changed T9 area-claude-login-print: depends_on
+- 12-07 08:32 board-write by ly:orch: changed T9 area-claude-login-print: released, status draft → none
+- 12-07 08:32 board-write by ly:orch: created T9 area-claude-login-print (task)
 
 ## T2 area-shell-bashrc
 
@@ -76,13 +84,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E1 loomcli-tier1-sp-followup-4f9a06
 
 - 12-07 08:44 board-write by operator: created E1 loomcli-tier1-sp-followup-4f9a06 (note)
-
-## T9 area-claude-login-print
-
-- 12-07 08:43 board-write by ly:orch: changed T9 area-claude-login-print: status none → draft
-- 12-07 08:32 board-write by ly:orch: changed T9 area-claude-login-print: depends_on
-- 12-07 08:32 board-write by ly:orch: changed T9 area-claude-login-print: released, status draft → none
-- 12-07 08:32 board-write by ly:orch: created T9 area-claude-login-print (task)
 
 ## gatecli-speed-rest
 
