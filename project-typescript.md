@@ -3,7 +3,7 @@
 Rendered 2026-12-07 20:09 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`typescript`](design-typescript.md) · Age 7h · Owner `neve`
+[`typescript`](design-typescript.md) · Age 8h · Owner `neve`
 
 Groups the entries filed from the Sketch `typescript-support`: counter-kind-registry, glyph-alphabet-neutral, import-closure-node-dist, typescript-scope-row, npm-lock-dependency-kind, typescript-red-first-docs, quarry-typescript-alphabet.
 
@@ -14,4 +14,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T17 | **Plans cite TypeScript through quarry v0.6.0** | [`quarry-typescript-alphabet`](design-quarry-typescript-alphabet.md)<br>[Sketch](decision-quarry-typescript-alphabet.md) | darn · light | Code-Bouncer | neve | `B [2]` | 7h<br>7h | quarry, parsers, gate, docs |
+| T17 | **Plans cite TypeScript through quarry v0.6.0** | [`quarry-typescript-alphabet`](design-quarry-typescript-alphabet.md)<br>[Sketch](decision-quarry-typescript-alphabet.md) | darn · light | Code-Bouncer | neve | `B [2]` | 8h<br>7h | quarry, parsers, gate, docs |
