@@ -2846,3 +2846,4 @@
 {"time":"2026-12-07T12:58:34.862220623Z","id":"e6eaca52759614a4","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"profiles.driver.darn.loom.code.max_bounces absent → 1 in the default layer","why":""}
 {"time":"2026-12-07T12:58:34.862220624Z","id":"dac79b6e18270c2c","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"profiles.driver.darn.loom.code.reviewer_fan absent →  in the default layer","why":""}
 {"time":"2026-12-07T12:58:34.862220625Z","id":"b4d75d97820b1ae1","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"profiles.driver.darn.loom.code.reviewer_model absent → opus[medium] in the default layer","why":""}
+{"time":"2026-12-07T12:58:37.006020852Z","id":"70ebde8d543974e4","machine":"neve","actor":"ly:DOBBY","slug":"trial-profile-sonnet-driver","kind":"landing","what":"trial-profile-sonnet-driver: landed as 3bc76f95a296","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
