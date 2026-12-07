@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated at cause decision over one decision finding, F5 (MEDIUM): the claim of fewer cgroup reads carries no before/after figures.\nThe board entry asks to find the loop and read the cgroup once per process or on a change; it asks for no measurement, and the decision record settles nothing further.\nThe change description already takes the fix key's choice (b): it says no before/after counts were taken and that the change is structural, N scans per pass become at most one.\nThe survey's and the index's outcome lines say what the code does (once instead of once per ancestor or per hub) and give no measured figure.\nSo the ruling leaves no fixer work.\nF1, the round's only BLOCKING finding, is closed by the verifier (round-1-verification.md) and the ledger.\nThe escalation reads live_red false and unreadable false, and the brief names no refusal, so the accept is open and went through.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept proc-cgroup-reads --why \"Arbiter ruling on F5 (decision, MEDIUM): the claim of fewer reads stands as structural; the change description already says no before/after counts were taken and that N scans per pass become at most one, and the survey's outcome lines state what the code does without a measured figure, so no fixer work is left. F1, the round's only BLOCKING finding, was confirmed fixed by the verifier; the live gate is green.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/proc-cgroup-reads/_lym/shed/proc-cgroup-reads/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/proc-cgroup-reads/_lym/shed/proc-cgroup-reads/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step proc-cgroup-reads --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F5",
+      "call": "The claim stands as structural. The description already says no counts were taken and that a pass makes at most one scan in place of N, and the outcome lines say only what the code does, so no figure is needed and no fixer work is left."
+    }
+  ]
+}
