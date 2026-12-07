@@ -1,0 +1,800 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 00d145638..996284b98 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -28,7 +28,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/battencli/arm.go":               1223,
+ 	"internal/battencli/wire.go":              1778,
+ 	"internal/battenshed/innerrun.go":         1275,
+-	"internal/beamcli/dobbydeps.go":           1410,
++	"internal/beamcli/dobbydeps.go":           1402,
+ 	"internal/boardcli/cli.go":                1599,
+ 	"internal/boardengine/render.go":          1110,
+ 	"internal/boardengine/store.go":           1298,
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index 9c0c1debc..980337218 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -140,6 +140,8 @@ Only these reach you:
+   A motif run's landing line says its entry is now a Sketch: follow it up under After landing.
+ - A line from the same senders opening `[dobby chase]`, a stall you left unsettled:
+   `role-chases.md` says how to handle it.
++- A line from the same senders opening `[dobby nudge]`: a run left its row after dobby's nudge of the agent holding it.
++  lym settled the stall, and the line asks for nothing.
+ - A line from the same senders opening `[operator] knock-off`, sent while your slack button is off:
+   Knock-offs says how to handle it.
+ - `[run watch]` lines, from `<shortname>:DOBBY` or `<shortname>:<slug>:DOBBY`:
+diff --git a/contracts/orchrole/role-chases.md b/contracts/orchrole/role-chases.md
+index a3f8087ab..99c134025 100644
+--- a/contracts/orchrole/role-chases.md
++++ b/contracts/orchrole/role-chases.md
+@@ -18,3 +18,4 @@ Settle it as its way forward says:
+ 
+ A chase the autonomy module forwards reaches you as its instruction says.
+ When it ends with a cold agent's reason, that agent handed the stall on: weigh the reason before you settle it.
++When it names the dobby's nudge, the agent was already asked: weigh its reply, or its lack of one, before you nudge again.
+diff --git a/contracts/stencils/beam/beam-template-piecer.md b/contracts/stencils/beam/beam-template-piecer.md
+index 9977f6579..884fa44b5 100644
+--- a/contracts/stencils/beam/beam-template-piecer.md
++++ b/contracts/stencils/beam/beam-template-piecer.md
+@@ -28,7 +28,8 @@ The dobby read {{.stop_class}}:
+ 
+ - `env -C {{.pair_dir}} lym loom status` for where the run stands now.
+ - The files and agents the stop's line names, and nothing beyond them.
+-- `lym creel log` for what the run's agents said last, when the stop is about an agent.
++- `lym creel log` for what the run's agents said last, when the stop is about an agent and its line does not already carry what came of the dobby's nudge.
++  When it does, the agent was asked and its reply, or its lack of one, is in the line: nudge it again only for something new.
+ 
+ Read at most a few files.
+ When the stop is no longer as the line says, because the run has moved on, settle it with the verb `none`.
+diff --git a/docs/overview.md b/docs/overview.md
+index b67425353..05ed289a7 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -2279,6 +2279,15 @@ An escalate, an unreadable verdict and a piecer past its deadline send the stop'
+ a chased stall's knock-off post then counts from that hand-on, and none goes while the piecer works.
+ Before a piecer starts, and again before its stop goes on, the dobby drops a stop whose run's child has moved on from where it stood.
+ 
++For a run at `full`, the chase of an idle or row-overrun stall first goes to the dobby's own nudge, as the settlement table's nudge row allows.
++The dobby asks the agent it read with the newest activity for its state, as a creel question from its own program name tagged with the run.
++On each probe tick it reads what came of the question itself, through creel's wait for the reply, and gives the run ten minutes, net of machine sleeps and pauses, to move.
++A run that leaves the row visit after the nudge, before its stall goes on, records a `lym-settle` event,
++batched as `beam.orch_wake_batched` decides.
++A stall that stands after that time, or whose question creel records unanswered or returns, goes on to the piecer, or the orch,
++with its line ending in the reply or its lack of one, so neither reads the creel journal for it.
++A row visit gets one nudge: a later stall at the same visit goes on with the first nudge's outcome once that nudge's wait has ended.
++
+ At `full`, a dobby gives each `[dobby triage]` line to a triage agent in place of posting it to the orch.
+ The triage agent is a cold agent, at most one per dobby, counting one whose line still owes the orch its hand-on;
+ while it runs, a further line at `full` waits and its notes stay fresh.
+@@ -2390,6 +2399,7 @@ The orch's prompt does not carry the table.
+ | grant one extra review round at the hard cap with an open BLOCKING finding | none | none | lym |
+ | the arbiter takes a tackler's hand-back before the orch: it records its call and resumes the run, or hands the stop on | none | none | lym |
+ | re-run a landing halted on transient failures only | none | none | lym |
++| nudge the agent holding an idle or overrun row through creel and read its reply, before a piecer or the orch takes the stall | none | none | lym |
+ | start a cold piecer for a run notice or a chase in place of the orch's wake; what it cannot settle goes on to the orch | none | none | lym |
+ | a piecer resumes a run with `lym loom resume` | none | none | lym |
+ | a piecer brings a dead driver back with `lym loom start`, or a session stalled on an API error with `lym tender revive` | none | none | lym |
+diff --git a/internal/beamcli/dobbycreel.go b/internal/beamcli/dobbycreel.go
+new file mode 100644
+index 000000000..a83bb2f6d
+--- /dev/null
++++ b/internal/beamcli/dobbycreel.go
+@@ -0,0 +1,68 @@
++// dobbycreel.go fills the dobby's creel seams that read or ask the agents of its runs:
++// their open questions, and the dobby's own nudge and the reading of what came of it.
++
++package beamcli
++
++import (
++	"context"
++
++	"github.com/Knatte18/loomyard/internal/creelcli"
++	"github.com/Knatte18/loomyard/internal/creelengine"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++)
++
++// dobbyQuestions returns the read of the open questions the agents of a run asked.
++// It signs with the program name of the dobby of worktree, whose beam slug is slug.
++func dobbyQuestions(worktree *lymcwd.Location, slug string) func(context.Context, string) ([]dobbyengine.QuestionReading, error) {
++	return func(_ context.Context, run string) ([]dobbyengine.QuestionReading, error) {
++		client, err := creelcli.NewScopedProgramClient(worktree, slug, dobbyProgram)
++		if err != nil {
++			return nil, err
++		}
++		open, err := client.OpenQuestions()
++		if err != nil {
++			return nil, err
++		}
++		return agentQuestions(open, run), nil
++	}
++}
++
++// dobbyNudge returns the send of the nudge of the dobby of worktree, whose beam slug is slug, to an agent of a run.
++// The nudge is a question tagged with the run, so creel chases an agent that reads it and leaves it unanswered,
++// and the run's teardown drops it unread.
++func dobbyNudge(worktree *lymcwd.Location, slug string) func(context.Context, string, string, string) (int64, error) {
++	return func(_ context.Context, run, agent, text string) (int64, error) {
++		client, err := creelcli.NewScopedProgramClient(worktree, slug, dobbyProgram)
++		if err != nil {
++			return 0, err
++		}
++		return client.Ask(agent, text, creelengine.PostTags{Run: run})
++	}
++}
++
++// dobbyNudgeReply returns the read of what came of a nudge the dobby of worktree, whose beam slug is slug, sent.
++// A reply reads as replied with its text; a nudge creel recorded unanswered or returned reads as unanswered.
++func dobbyNudgeReply(worktree *lymcwd.Location, slug string) func(context.Context, int64) (dobbyengine.NudgeReading, error) {
++	return func(_ context.Context, id int64) (dobbyengine.NudgeReading, error) {
++		client, err := creelcli.NewScopedProgramClient(worktree, slug, dobbyProgram)
++		if err != nil {
++			return dobbyengine.NudgeReading{}, err
++		}
++		outcome, message, err := client.ReplyOutcome(id)
++		if err != nil {
++			return dobbyengine.NudgeReading{}, err
++		}
++		switch outcome {
++		case creelengine.OutcomeReply:
++			reading := dobbyengine.NudgeReading{Replied: true}
++			if message != nil {
++				reading.Reply = message.Body
++			}
++			return reading, nil
++		case creelengine.OutcomeUnanswered, creelengine.OutcomeReturned:
++			return dobbyengine.NudgeReading{Unanswered: true}, nil
++		}
++		return dobbyengine.NudgeReading{}, nil
++	}
++}
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index 4388badef..7412a3427 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -976,18 +976,10 @@ func knockOffDeps(prime, worktree *lymcwd.Location, slug string, autonomy *runAu
+ 			}
+ 			return err
+ 		},
+-		Reach: func() (dobbyengine.SlackReach, error) { return dobbySlackReach(prime, slug) },
+-		Questions: func(_ context.Context, run string) ([]dobbyengine.QuestionReading, error) {
+-			client, err := creelcli.NewScopedProgramClient(worktree, slug, dobbyProgram)
+-			if err != nil {
+-				return nil, err
+-			}
+-			open, err := client.OpenQuestions()
+-			if err != nil {
+-				return nil, err
+-			}
+-			return agentQuestions(open, run), nil
+-		},
++		Reach:         func() (dobbyengine.SlackReach, error) { return dobbySlackReach(prime, slug) },
++		Questions:     dobbyQuestions(worktree, slug),
++		Nudge:         dobbyNudge(worktree, slug),
++		NudgeReply:    dobbyNudgeReply(worktree, slug),
+ 		DecisionAfter: func(run string, since time.Time) (bool, error) { return decisionRecordedAfter(prime, run, since) },
+ 		Arbiters: func(run string, battenRun bool) ([]dobbyengine.ArbiterAttemptReading, error) {
+ 			return battencli.ArbiterAttempts(prime, run, battenRun)
+diff --git a/internal/creelcli/goclient.go b/internal/creelcli/goclient.go
+index 74a925c72..bb60e75fd 100644
+--- a/internal/creelcli/goclient.go
++++ b/internal/creelcli/goclient.go
+@@ -19,6 +19,9 @@ import (
+ // a caller holding a lock waits at most this long per call.
+ const goCallTimeout = 30 * time.Second
+ 
++// replyPeekTimeout bounds a look for the outcome of a posted message: an outcome that already stands answers at once.
++const replyPeekTimeout = 2 * time.Second
++
+ // GoClient calls the creel daemon of one hub as a program or as a strand.
+ // It connects on its first call, starting the daemon when none answers.
+ type GoClient struct {
+@@ -208,6 +211,17 @@ func (c *GoClient) WaitInject(id int64, timeout time.Duration) (creelengine.Outc
+ 	return resp.Outcome, err
+ }
+ 
++// ReplyOutcome reads what came of message id, which this client posted, without waiting for it.
++// It answers the outcome with its message once one stands: a reply, or the message unanswered or returned.
++// An empty outcome means none stands yet.
++func (c *GoClient) ReplyOutcome(id int64) (creelengine.OutcomeKind, *creelengine.Message, error) {
++	resp, err := c.client.Call(creelengine.Request{Verb: creelengine.VerbWaitReply, ID: id, Wait: true}, replyPeekTimeout, nil)
++	if errors.Is(err, creelengine.ErrWaitTimeout) {
++		return "", nil, nil
++	}
++	return resp.Outcome, resp.Message, err
++}
++
+ // PendingCommand returns the id of the command inject named name to receiver that has no outcome yet, 0 for none.
+ func (c *GoClient) PendingCommand(receiver string, name creelengine.CommandName) (int64, error) {
+ 	resp, err := c.client.Call(creelengine.Request{Verb: creelengine.VerbPendingCommand, Receiver: receiver, Command: name}, goCallTimeout, nil)
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 1ad786fbe..28cce1483 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -264,6 +264,23 @@
+ //     A chased stall's knock-off post counts from that hand-on.
+ //     A line that fails is tried on later ticks and dropped after three.
+ //
++// The dobby's nudge:
++//
++//   - Where the settlement table's nudge-await row answers lym at a run's level,
++//     an idle or row-overrun stall whose chase falls due goes first to the dobby's own nudge.
++//     The nudge is a creel question tagged with the run, sent through KnockOff.Nudge.
++//     It goes to the agent the run notices read with the newest activity on the same tick.
++//     With no agent read, no seam, or a send that fails, the stall goes on as before.
++//   - On each probe tick after it, KnockOff.NudgeReply reads what came of the nudge, and the stall waits
++//     ten minutes, net of machine sleeps and pauses, for the run to move.
++//     A nudge creel records unanswered or returns ends the wait at once.
++//   - A run that leaves the row visit after the nudge, before the stall goes on, records a lym-settle event,
++//     batched as the batched report below decides, or else posted as a `[dobby nudge]` line.
++//     A run that stops running records none.
++//     A stall that stands goes on to the piecer, or the orch, with its line ending in the reply or its lack of one.
++//   - The knock-off memory keeps the nudge of the child's current row visit, so a re-exec does not nudge twice.
++//     A visit gets one nudge: a later stall at it goes on with that nudge's outcome once the nudge's wait has ended.
++//
+ // The wait reminders:
+ //
+ //   - A child running at a row of WaitReminders.Rows with no pause covering it is in a wait.
+diff --git a/internal/dobbyengine/knockoff.go b/internal/dobbyengine/knockoff.go
+index 012fc1a01..50fd0f5a1 100644
+--- a/internal/dobbyengine/knockoff.go
++++ b/internal/dobbyengine/knockoff.go
+@@ -7,6 +7,7 @@
+ // an idle or row-overrun stall is chased and never posted.
+ // A chased stall covers the later stalls at its stop or row while it stands;
+ // a chased idle or row-overrun stall covers only those two kinds.
++// Under full autonomy the dobby first nudges the agent holding the row of an idle or row-overrun stall itself.
+ // A batten run halted at one of its own rows gets its posts and chases as a running run's child does.
+ // It also warns the orch once per episode in which nothing lym posts can reach the operator on Slack.
+ // The warning applies only when autonomy is halts or full.
+@@ -181,6 +182,11 @@ type KnockOffDeps struct {
+ 	TimingMedians func(ctx context.Context, since time.Time) (map[string]map[string]PhaseMedianReading, error)
+ 	// RowPhase returns the phase holding row in a run of recipe, and whether any does.
+ 	RowPhase func(recipe, row string) (string, bool)
++	// Nudge sends text to agent, an agent of the run slug, as a question from the dobby, and returns its creel message id.
++	// A nil Nudge or NudgeReply sends no nudge, and an idle or row-overrun stall goes on without one.
++	Nudge func(ctx context.Context, slug, agent, text string) (int64, error)
++	// NudgeReply reads what came so far of the nudge whose creel message id is id, without waiting for it.
++	NudgeReply func(ctx context.Context, id int64) (NudgeReading, error)
+ }
+ 
+ // KnockOffState is the dobby's memory of what it posted and chased about one run, and of the pauses over it.
+@@ -199,6 +205,8 @@ type KnockOffState struct {
+ 	// LiftedAt is when the last pause over the run was lifted, zero before any was.
+ 	// A stall first read after it and begun before it counts its chase interval from it.
+ 	LiftedAt time.Time `json:"lifted_at,omitzero"`
++	// Nudge is the dobby's nudge at the running child's current row visit, zero while none went.
++	Nudge NudgeState `json:"nudge,omitzero"`
+ }
+ 
+ // KnockOffPost is one knock-off post the dobby made.
+@@ -385,6 +393,7 @@ func (d *daemon) knockOffRun(ctx context.Context, now time.Time, run RunView, le
+ 			running, next.Row, unreadKinds = d.readRunningStalls(ctx, now, run, child, pause.Intervals, recorded, tick, next.LiftedAt)
+ 			next.Stalls = append(next.Stalls, running...)
+ 		}
++		next.Nudge = d.carryNudge(ctx, slug, child, recorded.Nudge)
+ 	}
+ 
+ 	next.Posts = openPosts(recorded.Posts, next.Stalls, haltKey)
+@@ -404,7 +413,7 @@ func (d *daemon) knockOffRun(ctx context.Context, now time.Time, run RunView, le
+ 		if coverStall(next.Stalls, i, now) {
+ 			continue
+ 		}
+-		d.chaseStall(ctx, now, slug, level, stop, stall, &next.Posts, chaseAfter, tick.sleeps)
++		d.chaseStall(ctx, now, slug, level, stop, stall, &next.Nudge, &next.Posts, chaseAfter, tick.sleeps, pause.Intervals)
+ 	}
+ 	return next
+ }
+@@ -433,9 +442,9 @@ func coverStall(stalls []StallState, i int, now time.Time) bool {
+ 
+ // holdKnockOffs returns memory with the run and every stall held since now, unless held already.
+ // The held stalls' posts are left out, so their reminders stop.
+-// The row sight is kept, since the row clock leaves paused intervals out.
++// The row sight is kept, since the row clock leaves paused intervals out, and so is the nudge of the row visit.
+ func holdKnockOffs(memory KnockOffState, now time.Time) KnockOffState {
+-	held := KnockOffState{HeldAt: memory.HeldAt, LiftedAt: memory.LiftedAt, Row: memory.Row}
++	held := KnockOffState{HeldAt: memory.HeldAt, LiftedAt: memory.LiftedAt, Row: memory.Row, Nudge: memory.Nudge}
+ 	if held.HeldAt.IsZero() {
+ 		held.HeldAt = now
+ 	}
+@@ -598,6 +607,8 @@ func (d *daemon) readQuestionStalls(ctx context.Context, now time.Time, slug str
+ // chaseStall sends stall its chase line once it has stood chaseAfter.
+ // An arbiter stall is chased once it has stood driverStartGrace, and a gate or verify stall at once.
+ // A piecer takes the chase of an operational stall in place of the line, where the settlement table gives it one.
++// Where the table lets it, the dobby first nudges the agent holding an idle or row-overrun stall's row, and waits.
++// The stall's line then ends with what came of the nudge.
+ // No knock-off post goes while the piecer works on it.
+ // Under full autonomy a chase that finds no orch strand counts as sent, so the post still follows.
+ // Such a chase records no chase event, since its line reached no one.
+@@ -609,7 +620,7 @@ func (d *daemon) readQuestionStalls(ctx context.Context, now time.Time, slug str
+ // The relay drops the post while the button is off.
+ // A send that fails is tried again on the next probe tick.
+ // A held stall is left alone.
+-func (d *daemon) chaseStall(ctx context.Context, now time.Time, slug string, level AutonomyLevel, stop knockOffStop, stall *StallState, posts *[]KnockOffPost, chaseAfter time.Duration, sleeps []pauserecord.Interval) {
++func (d *daemon) chaseStall(ctx context.Context, now time.Time, slug string, level AutonomyLevel, stop knockOffStop, stall *StallState, nudge *NudgeState, posts *[]KnockOffPost, chaseAfter time.Duration, sleeps, paused []pauserecord.Interval) {
+ 	seams := d.deps.KnockOff
+ 	child := stop.reading
+ 	if !stall.HeldAt.IsZero() {
+@@ -625,9 +636,16 @@ func (d *daemon) chaseStall(ctx context.Context, now time.Time, slug string, lev
+ 			return
+ 		}
+ 		line := d.chaseLine(now, slug, stop, *stall)
+-		if piecerTakesStall(stop, *stall) && d.offerPiecer(ctx, now, piecerStop{slug: slug, key: stall.Key, class: hubevents.ClassChase, line: line, child: child}) {
+-			stall.ChasedAt = now
+-			return
++		if piecerTakesStall(stop, *stall) {
++			waiting, outcome := d.nudgeFirst(ctx, now, slug, stallPlace(child), level, *stall, nudge, sleeps, paused)
++			if waiting {
++				return
++			}
++			line += outcome
++			if d.offerPiecer(ctx, now, piecerStop{slug: slug, key: stall.Key, class: hubevents.ClassChase, line: line, child: child}) {
++				stall.ChasedAt = now
++				return
++			}
+ 		}
+ 		err := d.sendOrch(ctx, slug, line)
+ 		if err == nil || (lymActs(stopclass.ActionKnockOff, level) && errors.Is(err, ErrNoOrchStrand)) {
+@@ -859,7 +877,7 @@ func sameKnockOffs(a, b KnockOffState) bool {
+ 	samePosts := slices.EqualFunc(a.Posts, b.Posts, func(x, y KnockOffPost) bool { return x.Key == y.Key && x.At.Equal(y.At) })
+ 	samePause := a.HeldAt.Equal(b.HeldAt) && a.LiftedAt.Equal(b.LiftedAt)
+ 	sameRow := a.Row.Row == b.Row.Row && a.Row.HistoryLen == b.Row.HistoryLen && a.Row.Since.Equal(b.Row.Since)
+-	return samePosts && samePause && sameRow && slices.EqualFunc(a.Stalls, b.Stalls, sameStall)
++	return samePosts && samePause && sameRow && sameNudge(a.Nudge, b.Nudge) && slices.EqualFunc(a.Stalls, b.Stalls, sameStall)
+ }
+ 
+ // sameStall reports whether two stalls hold the same facts, comparing times as instants.
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index 423b8ba06..7d026ab1d 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -541,6 +541,9 @@ type daemon struct {
+ 	unjudgedWork map[string]bool
+ 	// unreadQuiet holds the slugs whose quiet finding could not be judged on this probe tick, since a read it needs failed.
+ 	unreadQuiet map[string]bool
++	// rowAgents holds, by slug, the agent the run notices read with the newest activity on this probe tick:
++	// the one holding the row, which the dobby's nudge goes to.
++	rowAgents map[string]string
+ 	// medians are the timing medians this process computed, nil before it computed any.
+ 	// mediansTried is when it last tried to compute them.
+ 	medians      *TimingMediansState
+diff --git a/internal/dobbyengine/nudge.go b/internal/dobbyengine/nudge.go
+new file mode 100644
+index 000000000..505bbc8ff
+--- /dev/null
++++ b/internal/dobbyengine/nudge.go
+@@ -0,0 +1,176 @@
++// nudge.go implements the dobby's own nudge of a stalled running run, sent before a piecer takes the stall.
++// The dobby asks the agent holding the row for its state through creel and waits nudgeReplyWait for the run to move.
++// It reads the reply itself, so no agent is spent reading the message journal.
++// A run that leaves its row visit after the nudge, before the stall goes on, records a lym-settle event.
++// A stall that stands goes on with the nudge's outcome in its line.
++
++package dobbyengine
++
++import (
++	"context"
++	"fmt"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/hubevents"
++	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/stopclass"
++)
++
++const (
++	// nudgePrefix opens the nudge the dobby sends an agent, and the line the orch gets for a run that moved after it.
++	nudgePrefix = "[dobby nudge]"
++	// nudgeReplyWait is how long, net of machine sleeps and pauses, the run has to move before its stall goes on.
++	nudgeReplyWait = 10 * time.Minute
++	// nudgeReplyMax is the most runes of a reply the stall's line quotes.
++	nudgeReplyMax = 300
++)
++
++// NudgeReading is what came of a nudge so far.
++// The zero value is a nudge with no reply yet.
++type NudgeReading struct {
++	// Replied reports whether the nudged agent replied, and Reply is the reply's text.
++	Replied bool
++	Reply   string
++	// Unanswered reports whether creel ended the nudge with no reply: recorded unanswered, or returned undelivered.
++	Unanswered bool
++}
++
++// NudgeState is the dobby's one nudge at a running child's row visit, kept in the run's knock-off memory.
++// A row visit gets at most one nudge.
++// A later stall at the same visit goes on with this nudge's outcome once the nudge's wait has ended.
++type NudgeState struct {
++	// Place is the row visit the nudge was sent at, as a stall's place names it.
++	Place string `json:"place"`
++	// Stall is the key of the stall the nudge was sent for.
++	Stall string `json:"stall"`
++	// Agent is the strand the nudge went to, and ID its creel message id.
++	Agent string `json:"agent"`
++	ID    int64  `json:"id"`
++	// At is when the nudge was sent.
++	At time.Time `json:"at"`
++	// Replied, Reply and Unanswered are what came of the nudge, as NudgeReading words them.
++	Replied    bool   `json:"replied,omitempty"`
++	Reply      string `json:"reply,omitempty"`
++	Unanswered bool   `json:"unanswered,omitempty"`
++	// HandedAt is when the stall went on with the nudge's outcome, zero before it did.
++	HandedAt time.Time `json:"handed_at,omitzero"`
++}
++
++// nudgeTakesStall reports whether the dobby nudges before stall goes on: a stall of a running child's agents or row.
++func nudgeTakesStall(stall StallState) bool {
++	return stall.Kind == stallKindIdle || stall.Kind == stallKindOverrun
++}
++
++// nudgeFirst runs the dobby's nudge for stall, whose chase is due, before the stall goes on.
++// It answers waiting while the nudge is sent or its wait runs, and the stall then goes nowhere this tick.
++// Otherwise it answers the nudge's outcome, which the stall's line carries, or "" when no nudge went.
++// No nudge goes where the settlement table's nudge row does not answer lym at level.
++// None goes either where no seam is wired, or where the run notices of this tick read no agent of the run.
++// A nudge that does not send is logged, and the stall goes on with no outcome.
++// A nudge already sent is waited out and reported whatever the level now is.
++// The wait counts time net of sleeps and paused, and ends early when creel ends the nudge with no reply.
++// A reply alone does not end it, since the run has to move.
++// place is the row visit the child is at now, which a new nudge records as its own.
++func (d *daemon) nudgeFirst(ctx context.Context, now time.Time, slug, place string, level AutonomyLevel, stall StallState, nudge *NudgeState, sleeps, paused []pauserecord.Interval) (waiting bool, outcome string) {
++	seams := d.deps.KnockOff
++	if !nudgeTakesStall(stall) {
++		return false, ""
++	}
++	if nudge.ID == 0 {
++		agent := d.rowAgents[slug]
++		if agent == "" || seams.Nudge == nil || seams.NudgeReply == nil || !lymActs(stopclass.ActionNudgeAwait, level) {
++			return false, ""
++		}
++		id, err := seams.Nudge(ctx, slug, agent, nudgeText(slug, stall))
++		if err != nil {
++			d.knockOffFailures.Fail(slug+"|nudge", "dobbyengine: the nudge did not reach the agent; the stall goes on without it", "slug", slug, "agent", agent, "error", err)
++			return false, ""
++		}
++		d.knockOffFailures.Recover(slug+"|nudge", "dobbyengine: nudges reach the agents again", "slug", slug)
++		*nudge = NudgeState{Place: place, Stall: stall.Key, Agent: agent, ID: id, At: now}
++		d.logLine(now, fmt.Sprintf("nudged %s for %s %s as creel message #%d", agent, slug, stall.Key, id))
++		return true, ""
++	}
++	if nudge.HandedAt.IsZero() {
++		if !nudge.Replied && !nudge.Unanswered {
++			reading, err := seams.NudgeReply(ctx, nudge.ID)
++			if err != nil {
++				d.knockOffFailures.Fail(slug+"|nudge-reply", "dobbyengine: the reply to the nudge does not read", "slug", slug, "id", nudge.ID, "error", err)
++			} else {
++				d.knockOffFailures.Recover(slug+"|nudge-reply", "dobbyengine: the reply to the nudge reads again", "slug", slug)
++				nudge.Replied, nudge.Reply, nudge.Unanswered = reading.Replied, reading.Reply, reading.Unanswered
++			}
++		}
++		if !nudge.Unanswered && pauserecord.AwakeSince(nudge.At, now, sleeps, paused) < nudgeReplyWait {
++			return true, ""
++		}
++		nudge.HandedAt = now
++	}
++	return false, nudgeOutcome(*nudge)
++}
++
++// nudgeText renders the nudge sent to the agent holding the row of the run slug, stalled as stall.
++func nudgeText(slug string, stall StallState) string {
++	return fmt.Sprintf("%s %s: your run was read stalled at %s at %s. "+
++		"Reply with your state in one line, saying what holds you if anything does, then carry on with the row.",
++		nudgePrefix, slug, stall.Row, stall.Since.UTC().Format(time.RFC3339))
++}
++
++// nudgeOutcome renders what came of nudge as the tail of its stall's line.
++func nudgeOutcome(nudge NudgeState) string {
++	outcome := fmt.Sprintf("; the dobby nudged %s as creel message #%d at %s", nudge.Agent, nudge.ID, nudge.At.UTC().Format(time.RFC3339))
++	switch {
++	case nudge.Replied:
++		outcome += ", which replied: " + oneLineCut(nudge.Reply, nudgeReplyMax)
++	case nudge.Unanswered:
++		outcome += ", which gave no reply: creel recorded the nudge unanswered or returned it"
++	default:
++		outcome += fmt.Sprintf(", which gave no reply within %d minutes", int(nudgeReplyWait.Minutes()))
++	}
++	return outcome
++}
++
++// sameNudge reports whether two nudges hold the same facts, comparing times as instants.
++func sameNudge(x, y NudgeState) bool {
++	return x.Place == y.Place && x.Stall == y.Stall && x.Agent == y.Agent && x.ID == y.ID && x.At.Equal(y.At) &&
++		x.Replied == y.Replied && x.Reply == y.Reply && x.Unanswered == y.Unanswered &&
++		x.HandedAt.Equal(y.HandedAt)
++}
++
++// carryNudge returns the recorded nudge as it goes on at the child's current reading.
++// The nudge is kept while the child runs at the row visit it was sent at, and dropped once it does not.
++// A child running at another row visit before the stall went on records a lym-settle event.
++// A child that stopped running records none.
++func (d *daemon) carryNudge(ctx context.Context, slug string, child ChildReading, nudge NudgeState) NudgeState {
++	if nudge.ID == 0 || child.State != childStateRunning {
++		return NudgeState{}
++	}
++	if stallPlace(child) == nudge.Place {
++		return nudge
++	}
++	if nudge.HandedAt.IsZero() {
++		d.recordNudgeSettle(ctx, slug, nudge)
++	}
++	return NudgeState{}
++}
++
++// recordNudgeSettle records the stall nudge was sent for as a lym-settle event.
++// The event goes to the batched report when the dobby's beam.orch_wake_batched lists lym-settle at the run's level.
++// Otherwise, or when the batched append fails, a line names the settle to the orch at once,
++// and the event records a wake when that line was sent.
++func (d *daemon) recordNudgeSettle(ctx context.Context, slug string, nudge NudgeState) {
++	what := fmt.Sprintf("the stall %s ended after the dobby's nudge #%d to %s", nudge.Stall, nudge.ID, nudge.Agent)
++	if nudge.Replied {
++		what += ", which replied: " + oneLineCut(nudge.Reply, nudgeReplyMax)
++	}
++	if d.deps.RecordEvents != nil && d.deliversBatched(slug, hubevents.ClassLymSettle) {
++		if d.recordRunEvent(hubevents.KindSettle, slug, what, hubevents.ClassLymSettle, hubevents.DeliveryBatched) == nil {
++			return
++		}
++	}
++	delivery := hubevents.DeliveryWake
++	if d.deps.KnockOff.Orch == nil || d.sendOrch(ctx, slug, fmt.Sprintf("%s %s: %s", nudgePrefix, slug, what)) != nil {
++		delivery = hubevents.DeliveryBatched
++	}
++	_ = d.recordRunEvent(hubevents.KindSettle, slug, what, hubevents.ClassLymSettle, delivery)
++}
+diff --git a/internal/dobbyengine/piecer_test.go b/internal/dobbyengine/piecer_test.go
+index 0feea73ab..58952b8b2 100644
+--- a/internal/dobbyengine/piecer_test.go
++++ b/internal/dobbyengine/piecer_test.go
+@@ -5,6 +5,7 @@
+ package dobbyengine
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"fmt"
+ 	"os"
+@@ -85,6 +86,145 @@ func writeVerdict(h *passHarness, body string) {
+ 	}
+ }
+ 
++// chasePiecers returns the piecers in flight that took a chase, leaving out those that took a run notice.
++func chasePiecers(h *passHarness) []PiecerState {
++	h.t.Helper()
++	var chased []PiecerState
++	for _, piecer := range piecers(h) {
++		if piecer.Class == hubevents.ClassChase {
++			chased = append(chased, piecer)
++		}
++	}
++	return chased
++}
++
++func TestPiecer_TheDobbyNudgesTheAgentBeforeAPiecerTakesAnIdleStall(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const agent = "ly:task:impl"
++	tests := []struct {
++		name string
++		// reading is what each read of the nudge's reply reports.
++		reading NudgeReading
++		// grewBefore grows the child's history after the idle stall opens and before the nudge.
++		grewBefore bool
++		// moves gives the agent fresh activity right after the nudge, so the idle stall ends.
++		moves bool
++		// advances grows the child's history right after the nudge, so the run leaves the row visit.
++		advances bool
++		// before and after are the probes after the nudge: no chase piecer starts by the first.
++		before, after time.Duration
++		// wantLineEnd is how the line of the one chase piecer started by the second probe ends, empty for no piecer.
++		wantLineEnd string
++		// wantSettles are the settle events recorded, as kind/actor/class/delivery.
++		wantSettles []string
++	}{
++		{
++			name:        "NoReplyHandsTheStallOnOnceTheWaitEnds",
++			before:      9 * time.Minute,
++			after:       2 * time.Minute,
++			wantLineEnd: ", which gave no reply within 10 minutes",
++		},
++		{
++			name:        "AReplyIsCarriedInTheLineOnceTheWaitEnds",
++			reading:     NudgeReading{Replied: true, Reply: "waiting on\nthe gate"},
++			before:      9 * time.Minute,
++			after:       2 * time.Minute,
++			wantLineEnd: ", which replied: waiting on the gate",
++		},
++		{
++			name:        "AnUnansweredNudgeHandsTheStallOnAtOnce",
++			reading:     NudgeReading{Unanswered: true},
++			after:       time.Minute,
++			wantLineEnd: ", which gave no reply: creel recorded the nudge unanswered or returned it",
++		},
++		{
++			name:        "FreshActivityAtTheSameRowVisitSettlesNothingAndIsNotNudgedAgain",
++			reading:     NudgeReading{Replied: true, Reply: "reading the mail"},
++			moves:       true,
++			before:      46 * time.Minute,
++			after:       11 * time.Minute,
++			wantLineEnd: ", which replied: reading the mail",
++		},
++		{
++			name:        "HistoryThatGrewBeforeTheNudgeIsNoMoveAfterIt",
++			grewBefore:  true,
++			before:      9 * time.Minute,
++			after:       2 * time.Minute,
++			wantLineEnd: ", which gave no reply within 10 minutes",
++		},
++		{
++			name:        "ARunThatLeavesTheRowVisitIsSettled",
++			moves:       true,
++			advances:    true,
++			after:       time.Minute,
++			wantSettles: []string{"settle//lym-settle/batched"},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			h, f, s := newKnockOffHarness(t)
++			s.level = AutonomyFull
++			p := wirePiecer(t, h, AutonomyFull)
++			f.runs = []AgentRun{{Producer: agent, LastActivity: h.clock.now()}}
++			var nudges []string
++			h.d.deps.KnockOff.Nudge = func(_ context.Context, slug, to, text string) (int64, error) {
++				nudges = append(nudges, slug+" "+to+" "+text)
++				return 41, nil
++			}
++			h.d.deps.KnockOff.NudgeReply = func(_ context.Context, id int64) (NudgeReading, error) {
++				if id != 41 {
++					t.Errorf("NudgeReply(%d); want the nudge's id 41", id)
++				}
++				return tt.reading, nil
++			}
++
++			h.probeAfter(46 * time.Minute)
++			if tt.grewBefore {
++				f.child.HistoryLen++
++			}
++			h.probeAfter(11 * time.Minute)
++			if len(nudges) != 1 || !strings.HasPrefix(nudges[0], "task "+agent+" "+nudgePrefix+" task: ") || len(chasePiecers(h)) != 0 {
++				t.Fatalf("nudges %q, chase piecers %d once the chase fell due; want one nudge to %s and no piecer", nudges, len(chasePiecers(h)), agent)
++			}
++			if tt.moves {
++				f.runs[0].LastActivity = h.clock.now()
++			}
++			if tt.advances {
++				f.child.HistoryLen++
++			}
++			if tt.before > 0 {
++				h.probeAfter(tt.before)
++				if len(chasePiecers(h)) != 0 {
++					t.Fatalf("chase piecers %d before the wait ended; want none", len(chasePiecers(h)))
++				}
++			}
++			h.probeAfter(tt.after)
++
++			chased := chasePiecers(h)
++			switch {
++			case tt.wantLineEnd == "" && len(chased) != 0:
++				t.Errorf("chase piecers = %+v; want none", chased)
++			case tt.wantLineEnd != "" && (len(chased) != 1 || !strings.HasSuffix(chased[0].Line, tt.wantLineEnd)):
++				t.Errorf("chase piecers = %+v; want one whose line ends with %q", chased, tt.wantLineEnd)
++			}
++			if len(nudges) != 1 {
++				t.Errorf("nudges = %q; want only the first", nudges)
++			}
++			var settles []string
++			for _, event := range p.events {
++				if strings.HasPrefix(event, hubevents.KindSettle+"/") {
++					settles = append(settles, event)
++				}
++			}
++			if diff := cmp.Diff(tt.wantSettles, settles); diff != "" {
++				t.Errorf("settle events mismatch (-want +got):\n%s", diff)
++			}
++		})
++	}
++}
++
+ func TestPiecer_RunNotice(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/dobbyengine/runnotice.go b/internal/dobbyengine/runnotice.go
+index bfe2be6aa..c0ebfd950 100644
+--- a/internal/dobbyengine/runnotice.go
++++ b/internal/dobbyengine/runnotice.go
+@@ -178,11 +178,13 @@ type noticeFinding struct {
+ // activityStamp is the newest agent activity as an episode stamp, known only when the agents were read.
+ // usageLimited is true when any run read stands on the provider's usage limit.
+ // atWork is true when a verify or gate process of the run is live, or an agent read is mid-turn.
++// agent is the strand of the run read with the newest activity, the one holding the row; empty when no run was read.
+ type activityStamp struct {
+ 	nanos        int64
+ 	known        bool
+ 	usageLimited bool
+ 	atWork       bool
++	agent        string
+ }
+ 
+ // runNotices runs the run notices of every listed run in the running state with no cancel under way that is not parked.
+@@ -199,6 +201,7 @@ func (d *daemon) runNotices(ctx context.Context, now time.Time) {
+ 	d.atWorkRuns = map[string]bool{}
+ 	d.unjudgedWork = map[string]bool{}
+ 	d.unreadQuiet = map[string]bool{}
++	d.rowAgents = map[string]string{}
+ 	current, _, err := ReadState(d.geom.StatePath)
+ 	if err != nil {
+ 		d.noticeFailures.Fail("state", "dobbyengine: the state record is unreadable; no run notice this tick", "error", err)
+@@ -254,6 +257,9 @@ func (d *daemon) runNotice(ctx context.Context, now time.Time, slug string, memo
+ 	if activity.atWork {
+ 		d.atWorkRuns[slug] = true
+ 	}
++	if activity.agent != "" {
++		d.rowAgents[slug] = activity.agent
++	}
+ 	kept := keepEpisode(old, child.State, memory.Since.UnixNano(), activity)
+ 	defer func() {
+ 		saveNoticeKeys(markerPath, slug, kept, old)
+@@ -368,13 +374,13 @@ func judgeAgents(now time.Time, slug string, child ChildReading, since time.Time
+ 		return noticeFinding{}, stamp
+ 	}
+ 
+-	newest := runs[0].LastActivity
++	newest, agent := runs[0].LastActivity, runs[0].Producer
+ 	for _, run := range runs[1:] {
+ 		if run.LastActivity.After(newest) {
+-			newest = run.LastActivity
++			newest, agent = run.LastActivity, run.Producer
+ 		}
+ 	}
+-	stamp := activityStamp{nanos: newest.UnixNano(), known: true, atWork: workLive}
++	stamp := activityStamp{nanos: newest.UnixNano(), known: true, atWork: workLive, agent: agent}
+ 	for _, run := range runs {
+ 		stamp.usageLimited = stamp.usageLimited || run.UsageLimited
+ 		session := shuttleengine.SessionState{Name: shuttleengine.SessionStateName(run.SessionState), Cause: run.SessionCause}
+diff --git a/internal/stopclass/actions.go b/internal/stopclass/actions.go
+index 363b499db..84b124441 100644
+--- a/internal/stopclass/actions.go
++++ b/internal/stopclass/actions.go
+@@ -92,6 +92,9 @@ const (
+ 	ActionTacklerHandBack Action = "tackler-hand-back"
+ 	// ActionLandingRerun is lym re-running a landing halted on transient failures only.
+ 	ActionLandingRerun Action = "landing-rerun"
++	// ActionNudgeAwait is the dobby nudging the agent holding a stalled row through creel and reading its reply itself.
++	// It comes before a piecer or the orch takes the stall.
++	ActionNudgeAwait Action = "nudge-await"
+ 	// ActionPiecerStart is the dobby starting a cold piecer for a run notice or a chase in place of the orch's wake.
+ 	ActionPiecerStart Action = "piecer-start"
+ 	// ActionPiecerResume is a piecer resuming a run with `lym loom resume`.
+@@ -170,7 +173,7 @@ var actionOrder = []Action{
+ 	ActionMotifFromNote, ActionProjectOrWide, ActionProfileOrProject, ActionSetAutonomy, ActionSetTriageKeys,
+ 	ActionSetOtherKey, ActionSetHubWideKey, ActionEndReview, ActionChase, ActionKnockOff, ActionIntake,
+ 	ActionDriftJudge, ActionBeamDrained, ActionSlackOperatorOnly, ActionOrchWake, ActionArbiterRuling, ActionHardCapExtend,
+-	ActionTacklerHandBack, ActionLandingRerun, ActionPiecerStart, ActionPiecerResume, ActionPiecerRespawn, ActionPiecerNudge,
++	ActionTacklerHandBack, ActionLandingRerun, ActionNudgeAwait, ActionPiecerStart, ActionPiecerResume, ActionPiecerRespawn, ActionPiecerNudge,
+ 	ActionPiecerGoto, ActionPiecerHold, ActionTriageAgentStart, ActionTriageAgentDarn, ActionTriageAgentSkip,
+ 	ActionAutonomyRoute, ActionTidyRemoveNote, ActionHeldRoundHold, ActionAnswererStart,
+ }
+@@ -325,6 +328,10 @@ var actionTable = map[Action]actionRow{
+ 		text: "re-run a landing halted on transient failures only",
+ 		off:  VerdictNone, halts: VerdictNone, full: VerdictLym, unread: LevelOff,
+ 	},
++	ActionNudgeAwait: {
++		text: "nudge the agent holding an idle or overrun row through creel and read its reply, before a piecer or the orch takes the stall",
++		off:  VerdictNone, halts: VerdictNone, full: VerdictLym, unread: LevelOff,
++	},
+ 	ActionPiecerStart: {
+ 		text: "start a cold piecer for a run notice or a chase in place of the orch's wake; what it cannot settle goes on to the orch",
+ 		off:  VerdictNone, halts: VerdictNone, full: VerdictLym, unread: LevelOff,
+diff --git a/internal/stopclass/stopclass_test.go b/internal/stopclass/stopclass_test.go
+index 4be5dfa7c..43dcb0b23 100644
+--- a/internal/stopclass/stopclass_test.go
++++ b/internal/stopclass/stopclass_test.go
+@@ -168,6 +168,7 @@ func TestDecide_ActionRows(t *testing.T) {
+ 		{stopclass.ActionHardCapExtend, none, none, lym, none},
+ 		{stopclass.ActionTacklerHandBack, none, none, lym, none},
+ 		{stopclass.ActionLandingRerun, none, none, lym, none},
++		{stopclass.ActionNudgeAwait, none, none, lym, none},
+ 		{stopclass.ActionPiecerStart, none, none, lym, none},
+ 		{stopclass.ActionPiecerResume, none, none, lym, none},
+ 		{stopclass.ActionPiecerRespawn, none, none, lym, none},
