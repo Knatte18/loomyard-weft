@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:47:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:48:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 pyt-septim-farm-trial
+
+- 12-07 15:48 board-write by ly:orch: changed T3 pyt-septim-farm-trial: parked
+- 12-07 11:23 board-write by ly:orch: changed T3 pyt-septim-farm-trial: parked
+- 12-07 10:32 board-write by ly:orch: changed T3 pyt-septim-farm-trial: status none → draft
+- 12-07 09:38 board-write by ly:orch: created T3 pyt-septim-farm-trial (task)
 
 ## raddle-parent-approval
 
@@ -333,12 +340,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E3 nudge-reply-read-by-lym
 
 - 12-07 11:25 board-write by ly:orch: created E3 nudge-reply-read-by-lym (note)
-
-## T3 pyt-septim-farm-trial
-
-- 12-07 11:23 board-write by ly:orch: changed T3 pyt-septim-farm-trial: parked
-- 12-07 10:32 board-write by ly:orch: changed T3 pyt-septim-farm-trial: status none → draft
-- 12-07 09:38 board-write by ly:orch: created T3 pyt-septim-farm-trial (task)
 
 ## paused-run-commits-unpushed
 
@@ -770,10 +771,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 15:50 landing by ly:DOBBY: ts-loomcli: landed as 7a25dac71516
 
-## ts-scenario-splits
-
-- 12-06 15:47 landing by ly:DOBBY: ts-scenario-splits: landed as 2aa18c23a978
-
 ## Events with no entry
 
 - 12-07 15:46 board-write by operator: changed T14 typescript-scope-row: depends_on; changed T15 npm-lock-dependency-kind: depends_on; changed T16 typescript-red-first-docs: depends_on; changed T17 quarry-typescript-alphabet: depends_on; removed T13 import-closure-node-dist
@@ -851,5 +848,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 16:05 board-write by operator: changed T18 farm-ssh-config-owner: depends_on; changed T7 ts-gatecli: depends_on; changed T2 python-real-pytest: depends_on; changed T3 ts-remeasure: depends_on; removed T17 gate-call-fixed-cost; removed T8 planholdwrite-dead-code
 - 12-06 15:55 board-write by operator: changed T3 ts-remeasure: depends_on; removed T13 ts-reed
 - 12-06 15:50 board-write by operator: changed T3 ts-remeasure: depends_on; removed T8 ts-loomcli
-- 12-06 15:47 board-write by operator: changed T3 ts-remeasure: depends_on; removed T16 ts-scenario-splits
 
