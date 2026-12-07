@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T12:18:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T12:18:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 dead-code-after-answerer
+
+- 12-07 12:18 board-write by ly:orch: created T4 dead-code-after-answerer (task); merged E4 dead-stopclass-rownames-name into dead-code-after-answerer; merged E5 dead-stopclass-rownames-text into dead-code-after-answerer; merged E6 dead-stopclass-rownames-cell into dead-code-after-answerer; merged E7 dead-drift-judge-ask-keyname into dead-code-after-answerer; merged E8 dead-loom-discussion-keyname into dead-code-after-answerer; merged E9 dead-loom-raddle-approve-keyname into dead-code-after-answerer
 
 ## overrun-chase-live-gate
 
