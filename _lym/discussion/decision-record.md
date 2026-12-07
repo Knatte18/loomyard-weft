@@ -34,3 +34,9 @@ A divergence raises an alarm; it never stops pushes and never pauses the run.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling parent-524fb4 -->
+- Ruled by parent on 2026-12-07, on finding F6: Option (b): build the rescue for beams too; operator decision 2026-12-07 in the entry: nothing may stop sync, so no beam carve-out.
+<!-- /lym:ruling parent-524fb4 -->
