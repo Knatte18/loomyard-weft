@@ -158,7 +158,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `typescript-support`.\n\nTakes: quarry's v0.6.0 tag (second Open risk); the typescript row from typescript-scope-row and D4's seeding by path. The part reads quarry's changes from v0.5.0 to v0.6.0 when it bumps the pin and adapts to any it finds.\nDelivers: D15 whole: go.mod and go.sum's quarry pin from v0.5.0 to v0.6.0, alphabetCodes' entry for quarry's typescript alphabet whose units are file paths and whose self glyph is the file, with no minted ids and no re-sign, the typescript row's plan.glyph_alphabet (the last D2 value), and docs/languages.md's row naming the alphabet.\nExports: alphabetCodes' typescript entry, read by planglyph's codeOf through the row's plan.glyph_alphabet in this part.\n\nThe part changes these packages:\n\n- internal/planglyph (about 90 changed lines)\n- internal/planparser (about 40 changed lines)\n- internal/langtable (about 5 changed lines)\n- docs (about 5 changed lines)\n",
-      "status": "running · Friction-Reflect",
+      "status": "done",
       "created": "2026-12-07T12:09:42Z",
       "revised": "2026-12-07T12:09:50Z",
       "released": "2026-12-07T12:09:50Z",

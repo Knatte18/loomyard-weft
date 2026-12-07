@@ -1,6 +1,6 @@
 # Plans cite TypeScript through quarry v0.6.0
 
-`quarry-typescript-alphabet` · Task · feature, quarry, parsers, gate, docs · running · Friction-Reflect
+`quarry-typescript-alphabet` · Task · feature, quarry, parsers, gate, docs · done
 
 Decision record: [Sketch](decision-quarry-typescript-alphabet.md)
 
