@@ -1,15 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T08:15:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T08:15:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 loomcli-tier1-speed
+
+- 12-07 08:15 board-write by ly:orch: changed T1 loomcli-tier1-speed: released, status draft → none
+- 12-07 08:15 board-write by ly:orch: created T1 loomcli-tier1-speed (task)
 
 ## T3 gatecli-speed-rest
 
 - 12-07 08:15 board-write by ly:orch: created T3 gatecli-speed-rest (task)
-
-## T1 loomcli-tier1-speed
-
-- 12-07 08:15 board-write by ly:orch: created T1 loomcli-tier1-speed (task)
 
 ## python-glyph-chain-test
 
