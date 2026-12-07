@@ -1,0 +1,16 @@
+{
+  "slug": "burler-fix-gate-halt-reason",
+  "handle": "T4",
+  "title": "Bounce-budget halt hides the failed Code-Burler-Fix gate behind it",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "54c5fd73f1a7510973a33f3056fc8cc1f568a8cf",
+  "landing_time": "2026-12-07T20:26:18Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
