@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T08:48:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T08:48:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 py-self-glyph-subpackage-row
+
+- 12-07 08:48 board-write by ly:orch: created E3 py-self-glyph-subpackage-row (note)
 
 ## py-module-scope-as-path
 
