@@ -1,31 +1,40 @@
 # Name the stuck that routed a row into its bounce-budget halt
 
-When the burler fixer's gate fails, `Code-Burler-Fix` returns Stuck with a reason naming the gate failure and its findings file, and its `OnStuck` edge routes the run to `Code-Bouncer`.
-The shed engine discarded that reason on every Stuck it routed onward: the step logged `reason=""`, the history entry kept nothing, and the bouncer's following budget halt read only `bounce budget exhausted for Code-Bouncer; way forward: ...`.
-Learning what stopped the run meant searching the traces.
+When the `Code-Burler-Fix` gate failed, the row's `stuck` routed to `Code-Bouncer`,
+which could then halt the run on its spent bounce budget.
+The halt named only the budget, and the fixer's step recorded an empty reason,
+because `shedengine` dropped the producer's reason on every `stuck` routed by `OnStuck`.
 
-## What changes
+Now:
 
-- `internal/shedengine`: a Stuck routed by `OnStuck` keeps its producer's one-line reason on its history entry (`reason`, which until now only skipped entries carried).
-  When the run stays running, the step's `Reason` carries it too, so the step log and the step envelope show it.
-  The persisted `error` stays empty, as before.
-- A bounce-budget halt at a row names the latest Stuck that routed the run there, when that Stuck recorded a reason:
-  `bounce budget exhausted for Code-Bouncer; Code-Burler-Fix routed here stuck: gate did not pass after N attempts; findings: <path>; way forward: ...`.
-  The halt still starts with `ReasonBounceBudgetExhausted`, which every reader matches by prefix.
-  The halt note is built from the status `error`, so it carries the cause with no change of its own.
-- `internal/shedadapters`: the bouncer's re-bounce reason now says `no round 1 report is on disk` in place of `round producer returned no report`.
-  The fixer had written its report and the failed gate set it aside under a stamped name, so the old wording was wrong.
+- A routed `stuck` keeps its producer's reason, as one line, on its history entry.
+  The step also reports it as its reason when the run stays running.
+- A bounce-budget halt names the producer and reason that routed the run into the halted row,
+  as `; <producer> routed here stuck: <reason>` before the way forward.
+  After a failed fixer gate, that reason is the fixer's gate-failure text.
+- `Code-Bouncer`'s re-bounce reason and log line now say `no round 1 report is on disk`
+  instead of `round producer returned no report`, since the fixer may have written a report that was then archived after its failed gate.
+
+`contracts/specs/loom-status-spec.md` describes the new history `reason` and the halt's cause clause.
+
+Closes #422
 
 ## Design decisions
 
-- The cause is carried by the engine, not by the bouncer reading the fixer's files.
-  The bouncer stays generic over the round producer opposite it, and any row whose budget a routed Stuck exhausts gets the same cause.
-- Only the latest Stuck routed to the halting row is named.
-  When that entry recorded no reason, as an entry an older binary wrote does, the halt names no cause rather than an older, unrelated one.
-- `TestStep_StuckReasonIgnoredWhenBouncing` pinned the old dropping of the reason; it becomes `TestStep_BouncingStuckKeepsItsReasonOutOfTheError`, which pins the step reason and history entry while the persisted error stays empty.
-  `TestRun_BudgetHaltNamesTheStuckThatRoutedThere` is the regression test: a fixer Stuck routed to a bouncer whose budget is spent must appear in the halt's exact text.
+- The fix is in the engine, so it applies to every row with an `OnStuck` edge, not only `Code-Burler-Fix`.
+- Only the `stuck` that began the current visit of the halting row is named.
+  The row's own halts and failures keep the visit going.
+  A goto, `Done` or skip does not let an older cause through.
+- No cause clause is added when that `stuck` gave no reason.
+- The clause sits between the `bounce budget exhausted` prefix and the way forward, so prefix matching still works.
+
+## To check by hand
+
+- Check that `routedInCause` in `internal/shedengine/run.go` never names a stale cause in a budget halt.
+  `TestRun_BudgetHaltNamesTheStuckThatRoutedThere` covers the goto case and the row's own halt,
+  but has no case for arrival through a `Done` edge, a reroute or a skip.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** shedengine
+**Blast radius:** shed
