@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T11:34:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T11:42:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-outside-needs-survey
+
+- 12-07 11:42 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 10:11 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
+- 12-07 09:07 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6479 to ly:area-outside-needs-survey:darn, because the orch answered the forward of the question
+- 12-07 09:07 settle by ly:orch: decision add: Slack step, because The Slack base URL is fixed and the entry allows no production change
+- 12-07 09:07 settle by ly:orch: decision add: Shakedown calls, because The entry caps the walks at 2 and a new rig needs debugging; 6 is the narrower bound
+- 12-07 09:07 settle by ly:orch: decision add: Real claude at login, because Only the real binary shows why Claude reads stdin as no terminal in the area; stopping at the login screen bills nothing
+- 12-07 09:06 settle by ly:orch: decision add: Walk tier, because Under strace it is far over the package budget, writes study data, and launches the real claude binary; the operator approved this survey, which covers running it
+- 12-07 09:06 settle by ly:orch: decision add: Walk runner, because The entry names no runner; a local call keeps the farm out
+- 12-07 09:06 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:58 run-start by ly:DOBBY: started the run's first pass
+- 12-07 08:44 board-write by ly:orch: changed T10 area-outside-needs-survey: released, status draft → none
+- 12-07 08:43 board-write by ly:orch: created T10 area-outside-needs-survey (task)
 
 ## python-rename-tool-runnable
 
@@ -114,8 +129,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 16:11 board-write by ly:orch: changed F1 typescript-support: body
 - 12-06 16:07 board-write by ly:orch: changed F1 typescript-support: body
 - 12-06 12:04 board-write by ly:triage: changed F1 typescript-support: triage_skip, because Note F1 is not for now: the operator defers it until Python lands (triage rule: skip a note not for now).
-- 12-06 11:41 board-write by ly:orch: changed F1 typescript-support: depends_on
-- 12-06 11:40 board-write by ly:orch: created F1 typescript-support (note)
 
 ## E1 python-rename-to-followup-f1b2d0
 
@@ -220,20 +233,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: released, status draft → none
 - 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: profile none → light
 - 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: depends_on, handle B1 → T8, kind note → task, status none → draft
-
-## area-outside-needs-survey
-
-- 12-07 10:11 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
-- 12-07 09:07 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6479 to ly:area-outside-needs-survey:darn, because the orch answered the forward of the question
-- 12-07 09:07 settle by ly:orch: decision add: Slack step, because The Slack base URL is fixed and the entry allows no production change
-- 12-07 09:07 settle by ly:orch: decision add: Shakedown calls, because The entry caps the walks at 2 and a new rig needs debugging; 6 is the narrower bound
-- 12-07 09:07 settle by ly:orch: decision add: Real claude at login, because Only the real binary shows why Claude reads stdin as no terminal in the area; stopping at the login screen bills nothing
-- 12-07 09:06 settle by ly:orch: decision add: Walk tier, because Under strace it is far over the package budget, writes study data, and launches the real claude binary; the operator approved this survey, which covers running it
-- 12-07 09:06 settle by ly:orch: decision add: Walk runner, because The entry names no runner; a local call keeps the farm out
-- 12-07 09:06 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 08:58 run-start by ly:DOBBY: started the run's first pass
-- 12-07 08:44 board-write by ly:orch: changed T10 area-outside-needs-survey: released, status draft → none
-- 12-07 08:43 board-write by ly:orch: created T10 area-outside-needs-survey (task)
 
 ## weft-anchor-verb-dirs
 
@@ -716,9 +715,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:18 landing by ly:DOBBY: python-farm: landed as 985b02190ad1
 - 12-06 13:49 settle by ly:orch: decision add: Python farm round-trip test deferred to a note, because This machine has no uv-managed CPython, the test needs a local wheel index, and shuttle.deny_python refuses every Python run here, so the test would skip everywhere and could never be checked.
 - 12-06 13:25 run-start by ly:DOBBY: started the run's first pass
-- 12-06 11:40 board-write by ly:orch: changed T5 python-farm: released, status draft → none
-- 12-06 11:40 board-write by ly:orch: changed T5 python-farm: depends_on
-- 12-06 11:40 board-write by ly:orch: created T5 python-farm (task); merged T18 python-farm-toolchain into python-farm; merged T19 python-farm-deps into python-farm; merged T20 python-hub-docs into python-farm
 
 ## ts-battencli
 
@@ -851,9 +847,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 13:09 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 13:09 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F5: accept the gap; class, parametrized-id and other-module matching in junitNamesTest stay without a recorded JUnit file, since no run agent can run pytest to record one. Round 1's fixer already answered BLOCKING F1, F2, F3 and F4 in commits 74bdbcb83..1473fa2bd; the judge's verdict was CONTINUE, so round 2 re-reviews them.
 - 12-06 12:14 run-start by ly:DOBBY: started the run's first pass
-- 12-06 11:40 board-write by ly:orch: changed T3 python-gate-plans: released, status draft → none
-- 12-06 11:40 board-write by ly:orch: changed T3 python-gate-plans: depends_on
-- 12-06 11:40 board-write by ly:orch: changed T18 python-farm-toolchain: depends_on; created T3 python-gate-plans (task); merged T17 python-red-first into python-gate-plans; merged T21 python-plan-glyphs into python-gate-plans
 
 ## test-time-remeasure
 
@@ -864,7 +857,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 12:58 landing by ly:DOBBY: area-contract-show: landed as 0f974e236333
 - 12-06 12:58 board-write by operator: removed T11 area-contract-show
-- 12-06 11:38 run-start by ly:DOBBY: started the run's first pass
 
 ## web-log-file-path-dead
 
@@ -881,7 +873,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 12:36 landing by ly:DOBBY: raddle-stencil-tune: landed as 4acf814cfe44
 - 12-06 12:36 board-write by operator: removed T9 raddle-stencil-tune
-- 12-06 11:40 run-start by ly:DOBBY: started the run's first pass
 
 ## E3 area-switch-ease-ruling-4ae4b2
 
@@ -895,10 +886,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## go-kind-literal-reach
 
 - 12-06 11:56 landing by ly:DOBBY: go-kind-literal-reach: landed as 5f75979850e1
-
-## area-web-hook-log
-
-- 12-06 11:39 landing by ly:DOBBY: area-web-hook-log: landed as fefb80ffb66d
 
 ## Events with no entry
 
@@ -974,5 +961,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 13:25 board-write by operator: changed T5 python-farm: depends_on; removed T3 python-gate-plans
 - 12-06 12:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `typescript-support`; notes waiting: `area-session-daemon-domain`, `area-switch-ease-ruling-4ae4b2`; notes gone: none, because E2 and E3 touch different packages (hub daemons versus the area config verb), so each is a group of one, and neither is due, so both wait for a later line. F1 is skipped: the operator defers it until Python lands.
 - 12-06 11:56 board-write by operator: changed T3 python-gate-plans: depends_on; removed T1 go-kind-literal-reach
-- 12-06 11:39 board-write by operator: changed R1 codex-web-hook-probe: depends_on; removed T10 area-web-hook-log
 
