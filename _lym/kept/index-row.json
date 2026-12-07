@@ -1,0 +1,17 @@
+{
+  "slug": "trial-profile-sonnet-driver",
+  "handle": "T11",
+  "title": "Ship a driver profile: research with a Sonnet writer",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "3bc76f95a296571e853609cbd27caf10f74d2d6f",
+  "landing_time": "2026-12-07T12:49:50Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
