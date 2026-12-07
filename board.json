@@ -233,28 +233,6 @@
       "project": "closed-area"
     },
     {
-      "id": 2470,
-      "handle": "T8",
-      "slug": "farm-dotnet-clr-crash",
-      "title": "A .NET test run on a test farm crashes the CLR now and then",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "farm",
-        "dotnet"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Internal CLR error 0x80131506, exit 134, on a warm second farm run of the C# fixture",
-      "body": "## What was seen\n\n`dotnet test` of the C# fixture in `internal/gatecli`'s farm tests, run on a test farm, ended with:\n\n```\nFatal error.\nInternal CLR error. (0x80131506)\nAborted\n```\n\nThe gate reads exit 134 as a runner crash on the farm and reruns the tier on this machine, where it passes, so the farm test fails on the run's host.\n\n## How it was reached\n\n- `lym gate test --wait --no-carry --host local --tier \u003c1|2\u003e ./internal/gatecli -- -count=1 -v`, which runs the `//lym:only upkeep` .NET farm tests since it names no gate key.\n- `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks/TheFarmGetsWhatItLacksOnce...`: the second of its two farm runs, on a farm whose caches the first run filled, crashed in two of the five calls that reached it on the ts-gatecli-farm branch (once with that farm started under umask 077, once without); its first run passed each time.\n- ts-gatecli saw the same CLR crash in a tier2 .NET farm run.\n- No crash showed in four calls on main at e7e532502.\n\n## Open\n\nWhether the cause is the farm's handling of the kept .NET toolchain, two .NET farms of one test binary sharing the toolchain parent, or load on the host.",
-      "status": "done",
-      "created": "2026-12-06T20:05:11Z",
-      "revised": "2026-12-07T08:25:01Z",
-      "released": "2026-12-07T08:25:07Z",
-      "profile": "light"
-    },
-    {
       "id": 2471,
       "handle": "E2",
       "slug": "farm-pair-per-host",
@@ -367,7 +345,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\n`loomcli-tier1-speed` landed as `83b144d63`.\nIts tier1 measurements of `internal/loomcli` ran at loads of 15 to 34, where the spread within each side was wider than the cut,\nso whether the package meets its 15 s target is not shown.\nThe per-scenario cut, from 7.3 s to 0.4 to 1.8 s, is shown.\n\nOperator decision (2026-12-07): this machine is never quiet, so measure under the load it has, and do not wait for a quiet machine.\n\n## Work\n\n- Measure with `lym gate test --wait --no-carry --host local --tier 1 ./internal/loomcli -- -count=1 -v`,\n  3 calls at the base `239b08d26` and 3 at `83b144d63`, interleaved base, after, base, after and so on: 6 calls in all, no others.\n  Record the load at each call.\n- Compare the sum of the per-test times on each side as well as the package wall time,\n  since per-test times hide less of the load than wall time does.\n- If the target is still missed, cut the remaining serial flows,\n  the longest being `TestParentPush_PlainRunsOnThePrime` and the queued-Finalize flows,\n  then measure the final commit the same way, 3 calls against 3 more at the base.\n- Before leaning on `docs/research/speed/test-speed-remeasure-2026-12-07/report.md` for `TestParentPush_PlainRunsOnThePrime`,\n  check its account against `internal/loomcli/parentpush_integration_test.go`, as that report asks.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-07T08:44:00Z",
       "revised": "2026-12-07T09:39:14Z",
       "released": "2026-12-07T09:39:18Z",
@@ -466,6 +444,26 @@
       "revised": "2026-12-07T10:09:57Z",
       "released": "2026-12-07T10:09:59Z",
       "profile": "solid"
+    },
+    {
+      "id": 2490,
+      "handle": "T8",
+      "slug": "overrun-chase-live-gate",
+      "title": "Overrun chase sends a piecer while the run waits on a live gate",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "dobby"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## What was seen (2026-12-07)\n\nRun `area-outside-needs-survey` passed its 60-minute Darn-Write bound while its writer waited on a live tier3 gate test, a long walk its task asks for.\nThe dobby chased it as an overrun and sent a piecer.\nThe piecer nudged the busy agent over creel and then read the creel journal for a reply,\na lookup lym can make without an agent, and escalated with \"wait\" as its recommendation.\nThe operator found it odd that an agent was spent on this (operator, 2026-12-07).\n\n## Idea\n\n- The overrun chase counts a live gate process owned by the run, or an agent mid-turn, as progress, and sends no piecer while it lasts.\n- Where a nudge's reply decides the next step, lym reads the reply itself instead of an agent reading the journal.\n",
+      "created": "2026-12-07T10:11:39Z",
+      "revised": "2026-12-07T10:11:39Z",
+      "released": "2026-12-07T10:11:47Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",
