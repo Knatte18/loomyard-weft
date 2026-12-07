@@ -1,6 +1,6 @@
 # An area Claude session gets its own state home without moving lym state
 
-`area-claude-state-home` · Task · enhancement, reed · running · Code-Burler-Fix
+`area-claude-state-home` · Task · enhancement, reed · running · Describe
 
 ## What was seen (2026-12-07)
 
