@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T08:43:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T08:43:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 area-claude-login-print
+
+- 12-07 08:43 board-write by ly:orch: changed T9 area-claude-login-print: status none → draft
+- 12-07 08:32 board-write by ly:orch: changed T9 area-claude-login-print: depends_on
+- 12-07 08:32 board-write by ly:orch: changed T9 area-claude-login-print: released, status draft → none
+- 12-07 08:32 board-write by ly:orch: created T9 area-claude-login-print (task)
 
 ## T2 area-shell-bashrc
 
@@ -45,12 +52,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:15 run-start by ly:DOBBY: started the run's first pass
 - 12-07 08:15 board-write by ly:orch: changed T1 loomcli-tier1-speed: released, status draft → none
 - 12-07 08:15 board-write by ly:orch: created T1 loomcli-tier1-speed (task)
-
-## T9 area-claude-login-print
-
-- 12-07 08:32 board-write by ly:orch: changed T9 area-claude-login-print: depends_on
-- 12-07 08:32 board-write by ly:orch: changed T9 area-claude-login-print: released, status draft → none
-- 12-07 08:32 board-write by ly:orch: created T9 area-claude-login-print (task)
 
 ## R2 area-trial-lyt
 
