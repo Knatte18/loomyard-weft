@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T16:51:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T16:53:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## typescript-scope-row
@@ -754,13 +754,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 17:03 board-write by ly:orch: removed E1 area-boot-on-lyt-ruling-d6c452
 
-## tackler-strand-ends
-
-- 12-06 16:53 landing by ly:DOBBY: tackler-strand-ends: landed as 1c79bd680810
-- 12-06 16:53 board-write by operator: removed T8 tackler-strand-ends
-
 ## Events with no entry
 
+- 12-07 16:53 board-write by operator: changed T12 farm-pair-venv-warning: depends_on; removed T4 farm-pair-per-host
 - 12-07 16:25 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 16:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-07 16:23 board-write by operator: changed T15 npm-lock-dependency-kind: depends_on; removed T5 import-closure-n-followup-2745ef
