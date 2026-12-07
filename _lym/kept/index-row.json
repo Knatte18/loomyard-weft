@@ -1,0 +1,16 @@
+{
+  "slug": "area-claude-login-print",
+  "handle": "T9",
+  "title": "lym claude login hands Claude a pipe as stdout, so Claude starts in print mode",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "10fa3286fa0f445ea63b62d29ae4a962e6b4fc00",
+  "landing_time": "2026-12-07T16:15:16Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
