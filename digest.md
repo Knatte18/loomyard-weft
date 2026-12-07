@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T09:47:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T09:47:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 weft-anchor-verb-dirs
+## weft-anchor-verb-dirs
 
+- 12-07 09:47 landing by ly:DOBBY: weft-anchor-verb-dirs: landed as 0fe00c12ccfc
 - 12-07 09:47 board-write by operator: removed T1 weft-anchor-verb-dirs
 - 12-07 09:46 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 09:42 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
