@@ -8,7 +8,7 @@
      {{.verdict_path}} the one file the answerer writes,
      {{.parent_directive}} the hand-back variant of the shared parent directive rendered by internal/parentdirective,
      and {{.edit_directive}} the edit directive of the engine the prompt launches on, rendered by internal/editdirective.
-lym-stencil: sha256=f30d2c846ec72edd38fb812b62b98c72d51937d55c1e178f2415ab8f62d6d37e build=3822522595f7d3041601eda4e82195f75820df7f time=2026-12-07T11:42:25Z -->
+lym-stencil: sha256=21222bcede779dd9212a445be6a9a6914ac020e499088f4818c60fd5c9f59ebf build=52575e07a7d39b2be37e10b52e917066079c5ad2 time=2026-12-07T16:52:07Z -->
 
 # Answerer for run `{{.slug}}`
 
@@ -45,6 +45,7 @@ Hand the question on to the orch, with your reason, when any of these holds:
 - The question asks a design choice the record leaves open.
 - The answer would widen the run's scope.
 - It needs a view across runs, such as a checkout of another commit, another run's state, an account or the start queue.
+- The question asks you to approve a raddle proposal, or to name what to change in one: a raddle split's approval is the orch's alone.
 - You are in doubt.
 
 ## What you never do
