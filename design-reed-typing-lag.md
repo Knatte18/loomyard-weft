@@ -11,6 +11,9 @@ The operator tested on Neve: typing in bash in a plain Konsole does not lag,
 and neither does a Claude Code session started straight in Konsole with no tmux.
 Nor does Claude Code in a plain tmux 3.6 server with no config, started from Konsole (`tmux -L lagtest new claude`).
 So the lag comes from the server, options, status line or hooks reed gives tmux, not from tmux 3.6 itself.
+Yet reed did not lag under tmux 3.4 on Ubuntu 24.04 and Plasma 5,
+so some part of reed's setup behaves differently under tmux 3.6, or under Konsole 25.12 on Wayland.
+Read the tmux 3.5 and 3.6 change logs for changed defaults and behaviour of the options, hooks and formats reed sets.
 Case (1) below is the baseline, known to be fine by feel.
 
 Candidates seen in the code, unproven:
