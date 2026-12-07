@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T11:25:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T11:25:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## overrun-chase-live-gate
 
+- 12-07 11:25 settle by ly:orch: decision add: Idea 2 leaves this fix, because Idea 2 is a separate feature with its own design, and with idea 1 the case no longer sends a piecer.
 - 12-07 11:25 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-07 11:21 run-start by ly:DOBBY: started the run's first pass
 - 12-07 10:11 board-write by ly:orch: changed T8 overrun-chase-live-gate: released, status draft → none
