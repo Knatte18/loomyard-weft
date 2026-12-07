@@ -1,6 +1,6 @@
 # Cut internal/gatecli tier1 and tier2 test time to their targets
 
-`gatecli-speed-rest` · Task · enhancement, gate, farm, testkit · starting · Worktree-Create
+`gatecli-speed-rest` · Task · enhancement, gate, farm, testkit · starting · Open-Window
 
 ## What was seen
 
