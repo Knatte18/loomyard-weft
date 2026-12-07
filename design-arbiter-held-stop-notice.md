@@ -1,6 +1,6 @@
 # A stop the arbiter holds still reaches the orch
 
-`arbiter-held-stop-notice` · Task · bug, arbiter, dobby, orch · starting · Open-IDE
+`arbiter-held-stop-notice` · Task · bug, arbiter, dobby, orch · running · Record-Write
 
 ## What was seen (2026-12-07)
 
