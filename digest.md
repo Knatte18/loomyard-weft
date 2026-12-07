@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T12:36:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T12:39:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 area-design-round
+
+- 12-07 12:39 board-write by ly:orch: created E4 area-design-round (note)
 
 ## area-outside-needs-survey
 
@@ -914,12 +918,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 12:48 landing by ly:DOBBY: web-log-file-path-dead: landed as cbd43f89b2e6
 - 12-06 12:48 board-write by operator: removed T1 web-log-file-path-dead
 - 12-06 12:39 settle by ly:orch: decision add: No test seam: dead code removal, because Dead code has no seam a new test could reach; the reachability guard already pins it.
-- 12-06 12:37 run-start by ly:DOBBY: started the run's first pass
-
-## raddle-stencil-tune
-
-- 12-06 12:36 landing by ly:DOBBY: raddle-stencil-tune: landed as 4acf814cfe44
-- 12-06 12:36 board-write by operator: removed T9 raddle-stencil-tune
 
 ## Events with no entry
 
