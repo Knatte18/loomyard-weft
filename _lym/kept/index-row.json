@@ -1,0 +1,17 @@
+{
+  "slug": "readme-parked-tag",
+  "handle": "T18",
+  "title": "The board README leads a parked entry's title with a parked tag",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "c4654b896b296e17c7807685d44ca431ed92584b",
+  "landing_time": "2026-12-07T13:06:59Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
