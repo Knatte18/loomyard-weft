@@ -1,10 +1,10 @@
 # Plans cite TypeScript through quarry v0.6.0
 
-`quarry-typescript-alphabet` · Task · feature, quarry, parsers, gate, docs · draft
+`quarry-typescript-alphabet` · Task · feature, quarry, parsers, gate, docs
 
 Decision record: [Sketch](decision-quarry-typescript-alphabet.md)
 
-Depends on: [`typescript-red-first-docs`](design-typescript-red-first-docs.md)
+Depends on: [`typescript-red-first-docs`](design-typescript-red-first-docs.md), [`counter-kind-registry`](design-counter-kind-registry.md), [`glyph-alphabet-neutral`](design-glyph-alphabet-neutral.md), [`import-closure-node-dist`](design-import-closure-node-dist.md), [`typescript-scope-row`](design-typescript-scope-row.md), [`npm-lock-dependency-kind`](design-npm-lock-dependency-kind.md)
 
 Filed from the Sketch `typescript-support`.
 

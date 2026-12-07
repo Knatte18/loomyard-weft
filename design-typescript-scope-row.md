@@ -1,10 +1,10 @@
 # Language-neutral card seeds, the typescript-test-files scope kind and the typescript row
 
-`typescript-scope-row` · Task · feature, gate, parsers · draft
+`typescript-scope-row` · Task · feature, gate, parsers
 
 Decision record: [Sketch](decision-typescript-scope-row.md)
 
-Depends on: [`import-closure-node-dist`](design-import-closure-node-dist.md)
+Depends on: [`import-closure-node-dist`](design-import-closure-node-dist.md), [`counter-kind-registry`](design-counter-kind-registry.md), [`glyph-alphabet-neutral`](design-glyph-alphabet-neutral.md)
 
 Filed from the Sketch `typescript-support`.
 
