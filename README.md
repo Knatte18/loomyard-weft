@@ -62,6 +62,12 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Gate package time budget fails under host load with every test passing** | [`gate-budget-host-load`](design-gate-budget-host-load.md) | darn · solid | T17<br>T1 |  |  | 2h<br>1h | gate, farm |
 
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T3 | `draft` **Shell guard lets a Python heredoc script edit source files** | [`shellguard-interpreter-edit`](design-shellguard-interpreter-edit.md) | darn · light |  |  |  | 43m<br>43m | process, shuttle |
+
 ### Research (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
@@ -69,11 +75,10 @@ Owner `neve`
 | R1 | L | `parked` **Probe a Codex session web call before a Codex web hook**<br>• **Parked**: Operator hold (2026-12-07): waits until Claude account A2 has run out; Codex is to be looked at then | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  | 1d<br>4h | codex, claude |
 | R3 |  | **Measure the lym process load once reed status bars are pushed** | [`reed-bar-load-after`](design-reed-bar-load-after.md) |  | 1h<br>45m |  |
 
-### Bugs (2)
+### Bugs (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Shell guard lets a Python heredoc script edit source files** | [`shellguard-interpreter-edit`](design-shellguard-interpreter-edit.md) |  | 43m<br>43m | process, shuttle |
 | B2 |  | **Bounce-budget halt hides the failed Code-Burler-Fix gate behind it** | [`burler-fix-gate-halt-reason`](design-burler-fix-gate-halt-reason.md) |  | 1h<br>1h | shed, burler |
 
 ### Enhancements (3)
