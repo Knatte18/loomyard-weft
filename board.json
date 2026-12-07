@@ -379,7 +379,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen (2026-12-07)\n\nThe configured area grant list (task `area-shell-bashrc`) was to ship a default giving an area's Claude Code session\na state home under the hub's area directory, since Claude cannot create `~/.local/state/claude` inside the area.\nClaude finds that directory through `XDG_STATE_HOME`, and lym inside the area resolves its own per-user state\n(hub registry, claude-accounts) from the same variable.\nSetting it on a Claude session would move lym's state for every lym call Claude's tools run, so the default was left out.\n\n## Design\n\nThe confinement kernel is moving to its own module, tenter, which sets no environment variable;\ntenter's design (its decision D7) leaves Claude's state home on lym's side.\n\n- lym points Claude's state home at a per-hub directory through a setting only Claude's process sees.\n- lym's own state lookup ignores that setting, for example by lym preferring a `LYM_*` state variable,\n  kept in the area environment, over `XDG_STATE_HOME`.\n- lym's area grant list gains a write grant on that per-hub directory,\n  which tenter later takes from lym's grant list as it is.\n",
-      "status": "running · Record-Write",
+      "status": "running · Darn-Write",
       "created": "2026-12-07T15:51:37Z",
       "revised": "2026-12-07T17:22:27Z",
       "released": "2026-12-07T15:57:31Z",
