@@ -1,0 +1,707 @@
+diff --git a/internal/gatecli/cardfixer.go b/internal/gatecli/cardfixer.go
+index 1667b9df6..9d1d6d884 100644
+--- a/internal/gatecli/cardfixer.go
++++ b/internal/gatecli/cardfixer.go
+@@ -142,6 +142,7 @@ func newStrandRig(location *lymcwd.Location) (strandRig, error) {
+ 	reed := reedengine.New(reedCfg, reedGeom, shuttleengines.EnvScrub())
+ 	runner := shuttleengine.NewRunner(reed, engines, reedGeom.AnchorPath, reedGeom.WorktreeRoot, shuttleCfg)
+ 	runner.SetPause(pauseGeom)
++	runner.SetGateWaits(CallWaitsIn(location.AnchorPath()))
+ 	shedadapters.TrackSessionUsage(runner, location, hubgeom.UsageHistoryPath(location), shuttleengines.RecordReaders(dirs))
+ 	runner.SetReplyProbe(creelcli.AwaitsReplyProbe(location, cardFixerProgram))
+ 	return strandRig{runner: runner, reed: reed, engines: engines, shuttleCfg: shuttleCfg, anchorRoot: reedGeom.AnchorPath}, nil
+diff --git a/internal/gatecli/detachfront.go b/internal/gatecli/detachfront.go
+index b1a5b1736..b4721210f 100644
+--- a/internal/gatecli/detachfront.go
++++ b/internal/gatecli/detachfront.go
+@@ -488,6 +488,7 @@ func (f *front) run(ctx context.Context) int {
+ 	if done {
+ 		return code
+ 	}
++	defer run.recordCallWait(f.call.strand, f.start, f.deadline.Add(f.seams.grace))()
+ 
+ 	exitPath := run.path(exitFile)
+ 	_, ended, err := shuttleengine.AwaitAnyEvery(ctx, []string{exitPath}, time.Until(f.deadline), f.seams.frontPoll())
+diff --git a/internal/gatecli/detachspans.go b/internal/gatecli/detachspans.go
+new file mode 100644
+index 000000000..7a81e9d7f
+--- /dev/null
++++ b/internal/gatecli/detachspans.go
+@@ -0,0 +1,114 @@
++// detachspans.go records how long each capped gate call waited on its run, and reads those waits back for a strand,
++// so a session's time limit can leave out the time the session spent waiting on gate calls.
++
++package gatecli
++
++import (
++	"encoding/json"
++	"fmt"
++	"os"
++	"path/filepath"
++	"slices"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/fsx"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/pauserecord"
++)
++
++// waitsDirName is the subdirectory of a run directory that holds one record per call that waited on the run.
++const waitsDirName = "waits"
++
++// callWait is one call's wait on a run.
++type callWait struct {
++	// Strand is the full name of the strand that made the call.
++	Strand string `json:"strand"`
++	// Start is when the call began.
++	Start time.Time `json:"start"`
++	// Until is the latest the call can still be waiting, which bounds a call killed before it wrote End.
++	Until time.Time `json:"until"`
++	// End is when the call stopped waiting, zero while it waits.
++	End time.Time `json:"end"`
++}
++
++// recordCallWait records that a call of strand, begun at start, waits on the run no later than until.
++// The returned function records that the call stopped waiting.
++// A write that fails is logged.
++// A failed first write leaves the wait uncounted, and a failed end write leaves it counted up to until.
++func (d detachRun) recordCallWait(strand string, start, until time.Time) (ended func()) {
++	path := d.path(filepath.Join(waitsDirName, fmt.Sprintf("%d-%d.json", start.UnixNano(), os.Getpid())))
++	wait := callWait{Strand: strand, Start: start, Until: until}
++	write := func() {
++		if err := writeCallWait(path, wait); err != nil {
++			logger.Warn("gate test: could not record the call's wait", "path", path, "cause", err)
++		}
++	}
++	write()
++	return func() {
++		wait.End = time.Now()
++		write()
++	}
++}
++
++// writeCallWait writes wait to path, creating the directory of path.
++func writeCallWait(path string, wait callWait) error {
++	data, err := json.Marshal(wait)
++	if err != nil {
++		return err
++	}
++	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++		return err
++	}
++	return fsx.AtomicWriteBytes(path, data)
++}
++
++// CallWaitsIn returns a reader of the spans in which one strand's capped gate calls waited in the worktree at anchorPath.
++// The reader returns, sorted by start, the spans of the strand's calls that overlap the window from to.
++// A call that started a run and a call that joined one each count for their own strand.
++// A call's span runs from its start to its return.
++// One with no recorded return runs until to or until the call's own deadline, whichever comes first.
++// An empty strand, a missing directory and a record that cannot be read yield no span.
++// Bound: a call that runs its tiers in its own process, as a `--wait` call does, records no wait and adds no span.
++func CallWaitsIn(anchorPath string) func(strand string, from, to time.Time) []pauserecord.Interval {
++	root := filepath.Join(gateslot.WaitDir(anchorPath), detachDirName)
++	return func(strand string, from, to time.Time) []pauserecord.Interval {
++		if strand == "" {
++			return nil
++		}
++		paths, err := filepath.Glob(filepath.Join(root, "*", "*", waitsDirName, "*.json"))
++		if err != nil {
++			return nil
++		}
++		var spans []pauserecord.Interval
++		for _, path := range paths {
++			if span, ok := waitSpan(path, strand, from, to); ok {
++				spans = append(spans, span)
++			}
++		}
++		slices.SortFunc(spans, func(a, b pauserecord.Interval) int { return a.Start.Compare(b.Start) })
++		return spans
++	}
++}
++
++// waitSpan returns the span of the wait recorded at path.
++// It reports false unless the wait is a call of strand whose span overlaps the window from to.
++func waitSpan(path, strand string, from, to time.Time) (pauserecord.Interval, bool) {
++	// A record last written before the window is a call that ended before it, so it is not read.
++	info, err := os.Stat(path)
++	if err != nil || !info.ModTime().After(from) {
++		return pauserecord.Interval{}, false
++	}
++	wait, found := readRunFile[callWait](path)
++	if !found || wait.Strand != strand {
++		return pauserecord.Interval{}, false
++	}
++	span := pauserecord.Interval{Start: wait.Start, End: wait.End}
++	if span.End.IsZero() {
++		span.End = to
++		if wait.Until.Before(to) {
++			span.End = wait.Until
++		}
++	}
++	return span, span.End.After(span.Start) && span.End.After(from) && span.Start.Before(to)
++}
+diff --git a/internal/gatecli/detachspans_test.go b/internal/gatecli/detachspans_test.go
+new file mode 100644
+index 000000000..ba39fa8de
+--- /dev/null
++++ b/internal/gatecli/detachspans_test.go
+@@ -0,0 +1,110 @@
++// detachspans_test.go covers the record of a capped call's wait and the read of one strand's waits.
++
++package gatecli
++
++import (
++	"context"
++	"fmt"
++	"os"
++	"path/filepath"
++	"testing"
++	"time"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestCallWaitsIn(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const strand, other = "task:darn-writer", "task:gate-fixer"
++	const none = -1
++	base := time.Date(2026, 12, 7, 10, 0, 0, 0, time.UTC)
++	at := func(minute int) time.Time { return base.Add(time.Duration(minute) * time.Minute) }
++	// call is one call's wait, its times in minutes past base.
++	type call struct {
++		// run numbers the run the call waited on.
++		run    int
++		strand string
++		start  int
++		// end is when the call returned, none for a call with no recorded return.
++		end int
++		// until is the call's own deadline.
++		until int
++	}
++	tests := []struct {
++		name     string
++		calls    []call
++		strand   string
++		from, to int
++		want     [][2]int
++	}{
++		{"ReturnedCall", []call{{0, strand, 10, 40, 45}}, strand, 0, 60, [][2]int{{10, 40}}},
++		{"WaitingCallEndsAtTheWindow", []call{{0, strand, 10, none, 90}}, strand, 0, 60, [][2]int{{10, 60}}},
++		{"CallWithNoReturnEndsAtItsDeadline", []call{{0, strand, 10, none, 25}}, strand, 0, 60, [][2]int{{10, 25}}},
++		{"CallThatJoinedAnotherStrandsRun", []call{{0, other, 10, 15, 20}, {0, strand, 12, 40, 45}}, strand, 0, 60, [][2]int{{12, 40}}},
++		{"StarterIsNotExtendedByAnotherStrandsCall", []call{{0, strand, 10, 20, 25}, {0, other, 21, none, 90}}, strand, 0, 60, [][2]int{{10, 20}}},
++		{"CallReturnedBeforeTheWindow", []call{{0, strand, 10, 20, 25}}, strand, 30, 60, nil},
++		{"CallStartedAfterTheWindow", []call{{0, strand, 70, 80, 85}}, strand, 0, 60, nil},
++		{"EmptyStrandMatchesNoWaitWithoutOne", []call{{0, "", 10, 40, 45}}, "", 0, 60, nil},
++		{"CallsSortedByStart", []call{{0, strand, 30, 35, 40}, {1, strand, 5, 12, 15}}, strand, 0, 60, [][2]int{{5, 12}, {30, 35}}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			anchor := t.TempDir()
++			for i, c := range tt.calls {
++				path := filepath.Join(gateslot.WaitDir(anchor), detachDirName, "key", fmt.Sprintf("run%d", c.run), waitsDirName, fmt.Sprintf("%d.json", i))
++				wait := callWait{Strand: c.strand, Start: at(c.start), Until: at(c.until)}
++				written := c.start
++				if c.end != none {
++					wait.End, written = at(c.end), c.end
++				}
++				if err := writeCallWait(path, wait); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.Chtimes(path, at(written), at(written)); err != nil {
++					t.Fatal(err)
++				}
++			}
++			var want []pauserecord.Interval
++			for _, span := range tt.want {
++				want = append(want, pauserecord.Interval{Start: at(span[0]), End: at(span[1])})
++			}
++			got := CallWaitsIn(anchor)(tt.strand, at(tt.from), at(tt.to))
++			if diff := cmp.Diff(want, got); diff != "" {
++				t.Errorf("CallWaitsIn()(%q, %d, %d) mismatch (-want +got):\n%s", tt.strand, tt.from, tt.to, diff)
++			}
++		})
++	}
++}
++
++func TestFrontRun_RecordsTheCallersWait(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const strand = "lym:work:implementer"
++	f, _, _ := newFrontOver(t, detachSeams{claimBound: time.Hour, launch: func(spawn runnerSpawn) (int, error) {
++		run := detachRun{dir: spawn.runDir}
++		if err := run.claim(os.Getpid(), "runner-start"); err != nil {
++			return 0, err
++		}
++		return os.Getpid(), run.writeExit(detachExit{})
++	}})
++	anchor := t.TempDir()
++	f.call.strand = strand
++	f.keyDir = detachKeyDir(anchor, verbTest, "/work", f.call.words)
++
++	if code := f.run(context.Background()); code != 0 {
++		t.Fatalf("run() = %d; want 0", code)
++	}
++	returned := time.Now()
++
++	spans := CallWaitsIn(anchor)(strand, f.start.Add(-time.Minute), returned.Add(time.Hour))
++	if len(spans) != 1 || !spans[0].Start.Equal(f.start) || spans[0].End.After(returned) {
++		t.Errorf("CallWaitsIn() = %v; want one span from %v that ends by %v", spans, f.start, returned)
++	}
++}
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 78d55bc21..1b536d1b9 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -861,6 +861,11 @@
+ // A lease that lapsed while the call ran appends an abandoned line to `stderr` and writes code 1 and the abandoned mark.
+ // A lease that lapsed after the call returned abandons nothing.
+ //
++// Each capped call that starts or joins a run records its own wait under the run directory:
++// its strand, its start, its deadline and, once it returns, its end.
++// `CallWaitsIn` reads one strand's waits, so a session time limit can leave out the time spent waiting on gate calls.
++// A wait with no end runs until the earlier of now and the call's deadline.
++//
+ // # Capped call
+ //
+ // A `lym gate test` call without `--wait` from an agent strand is capped:
+diff --git a/internal/gatecli/strandrig_test.go b/internal/gatecli/strandrig_test.go
+index b7b57672c..38762dfd8 100644
+--- a/internal/gatecli/strandrig_test.go
++++ b/internal/gatecli/strandrig_test.go
+@@ -11,7 +11,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-func TestNewStrandRig_RunnerHoldsAReplyProbe(t *testing.T) {
++func TestNewStrandRig_RunnerIsWired(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+@@ -29,4 +29,7 @@ func TestNewStrandRig_RunnerHoldsAReplyProbe(t *testing.T) {
+ 	if !rig.runner.HasReplyProbe() {
+ 		t.Error("rig.runner.HasReplyProbe() = false; want the reply probe wired on the card fixer's runner")
+ 	}
++	if !rig.runner.HasGateWaits() {
++		t.Error("rig.runner.HasGateWaits() = false; want the gate-wait reader wired on the card fixer's runner")
++	}
+ }
+diff --git a/internal/gatefixer/await.go b/internal/gatefixer/await.go
+index 13a6712c7..4fb2d7612 100644
+--- a/internal/gatefixer/await.go
++++ b/internal/gatefixer/await.go
+@@ -44,6 +44,7 @@ type Result struct {
+ // Any other gone strand is DeadReasonDied.
+ // The timeout has passed since the spawn (DeadReasonTimeout).
+ // The time the fixer's run waited at usage limits counts toward none of it.
++// Neither does the time it waited on gate calls of its own, as a Starter with the WaitReader capability tells it.
+ // The strand is read before the timeout.
+ // A fixer a stop ended is therefore never reported as slow, however long the stop lasted.
+ // A wait that elapses first returns StatusRunning.
+@@ -88,7 +89,7 @@ func Await(deps Deps, rec *Record, timeout, wait time.Duration) (*Result, error)
+ 			return StatusDead, goneStrandReason(deps, rec.StrandGUID), true, nil
+ 		}
+ 		now := clock.Now()
+-		if elapsed := now.Sub(spawnedAt); elapsed > timeout && elapsed > timeout+usageLimitWaited(deps, rec.StrandGUID, spawnedAt, now) {
++		if elapsed := now.Sub(spawnedAt); elapsed > timeout && elapsed > timeout+runWaited(deps, rec.StrandGUID, spawnedAt, now) {
+ 			return StatusDead, DeadReasonTimeout, true, nil
+ 		}
+ 		return StatusRunning, "", false, nil
+@@ -154,13 +155,17 @@ func holdAtUsageLimit(deps Deps, rec *Record, engine shuttleengine.Engine) (bool
+ 	return held, nil
+ }
+ 
+-// usageLimitWaited returns how long the shuttle run of strand guid waited at usage limits inside the window from to.
++// runWaited returns how long the shuttle run of strand guid waited inside the window from to.
++// A Starter without the WaitReader capability tells of usage-limit waits alone.
+ // A run record that cannot be found or read waited none.
+-func usageLimitWaited(deps Deps, guid string, from, to time.Time) time.Duration {
++func runWaited(deps Deps, guid string, from, to time.Time) time.Duration {
+ 	run, _, err := shuttleengine.FindRun(deps.ShuttleCfg, deps.AnchorRoot, guid)
+ 	if err != nil {
+ 		return 0
+ 	}
++	if reader, ok := deps.Starter.(WaitReader); ok {
++		return reader.WaitedWithin(run, from, to)
++	}
+ 	return run.UsageLimitWaitWithin(from, to)
+ }
+ 
+diff --git a/internal/gatefixer/await_test.go b/internal/gatefixer/await_test.go
+index 8fd22769f..5408b8e46 100644
+--- a/internal/gatefixer/await_test.go
++++ b/internal/gatefixer/await_test.go
+@@ -12,6 +12,7 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -234,6 +235,16 @@ func TestAwait(t *testing.T) {
+ 			wantStatus: StatusDead,
+ 			wantReason: DeadReasonTimeout,
+ 		},
++		{
++			name: "GateWaitKeepsFixerRunningPastTheTimeout",
++			arrange: func(_ *testing.T, fx *fixture, _ *Record) {
++				fx.starter.inner.SetGateWaits(func(_ string, from, to time.Time) []pauserecord.Interval {
++					return []pauserecord.Interval{{Start: from, End: to}}
++				})
++				pastTimeout(fx)
++			},
++			wantStatus: StatusRunning,
++		},
+ 		{
+ 			name:       "ShorterWaitReturnsRunning",
+ 			arrange:    func(*testing.T, *fixture, *Record) {},
+diff --git a/internal/gatefixer/doc.go b/internal/gatefixer/doc.go
+index 098700668..9673d16a0 100644
+--- a/internal/gatefixer/doc.go
++++ b/internal/gatefixer/doc.go
+@@ -28,6 +28,7 @@
+ // It is dead when its newest turn ended without one, its strand is gone or its timeout passed.
+ // A Starter with the UsageLimitHolder capability holds a fixer whose newest turn the usage limit ended, past no turn end,
+ // and the time the fixer's run waited at usage limits counts toward no timeout.
++// A Starter with the WaitReader capability also leaves out the time the fixer waited on gate calls of its own.
+ // A gone strand whose shuttle run lym recorded as interrupted is dead as interrupted, never as timed out.
+ // A machine stop leaves a run recorded that way.
+ // Every terminal result stops the strand.
+diff --git a/internal/gatefixer/fixture_test.go b/internal/gatefixer/fixture_test.go
+index be89a9e98..b6bf73d8f 100644
+--- a/internal/gatefixer/fixture_test.go
++++ b/internal/gatefixer/fixture_test.go
+@@ -32,7 +32,7 @@ func (c *fakeClock) Sleep(d time.Duration) { c.now = c.now.Add(d) }
+ 
+ // recordingStarter starts through inner and records every spec it was handed;
+ // a non-nil err makes Start fail before inner runs.
+-// It passes a hold at a usage limit through to inner, as production's starter is the runner itself.
++// As production's starter is the runner itself, it passes a hold at a usage limit and a read of a run's waits to inner.
+ type recordingStarter struct {
+ 	inner *shuttleengine.Runner
+ 	err   error
+@@ -51,6 +51,10 @@ func (s *recordingStarter) HoldAtUsageLimit(guid string, turnEnd shuttleengine.E
+ 	return s.inner.HoldAtUsageLimit(guid, turnEnd)
+ }
+ 
++func (s *recordingStarter) WaitedWithin(run shuttleengine.RunState, from, to time.Time) time.Duration {
++	return s.inner.WaitedWithin(run, from, to)
++}
++
+ // recordingStopper records every guid it was asked to stop and fails with err when set.
+ type recordingStopper struct {
+ 	mu    sync.Mutex
+diff --git a/internal/gatefixer/spawn.go b/internal/gatefixer/spawn.go
+index a97b1ee96..f320870a8 100644
+--- a/internal/gatefixer/spawn.go
++++ b/internal/gatefixer/spawn.go
+@@ -31,6 +31,15 @@ type UsageLimitHolder interface {
+ 
+ var _ UsageLimitHolder = (*shuttleengine.Runner)(nil)
+ 
++// WaitReader is an optional capability of a Starter.
++// It tells how much of a window a fixer's run spent waiting at usage limits or on gate calls of its own.
++// That time counts toward no timeout.
++type WaitReader interface {
++	WaitedWithin(run shuttleengine.RunState, from, to time.Time) time.Duration
++}
++
++var _ WaitReader = (*shuttleengine.Runner)(nil)
++
+ // Stopper is the seam a fixer strand is stopped through by guid.
+ // StopStrand records the stop on the strand's run, then ends the strand when it is live.
+ // It is a no-op for a strand that is not live.
+diff --git a/internal/loomcli/gatewaits.go b/internal/loomcli/gatewaits.go
+new file mode 100644
+index 000000000..47c53987c
+--- /dev/null
++++ b/internal/loomcli/gatewaits.go
+@@ -0,0 +1,15 @@
++// gatewaits.go tells loom's runner when a session waited on its own gate calls,
++// so that wait counts against no session's time limit.
++
++package loomcli
++
++import (
++	"github.com/Knatte18/loomyard/internal/gatecli"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++)
++
++// excludeGateWaits makes runner's runs leave their sessions' own detached gate calls in location out of their deadlines.
++func excludeGateWaits(runner *shuttleengine.Runner, location *lymcwd.Location) {
++	runner.SetGateWaits(gatecli.CallWaitsIn(location.AnchorPath()))
++}
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index 07fdcefd3..56ed0a7f6 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -721,7 +721,7 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 	})
+ 	runner.SetReplyProbe(creelcli.AwaitsReplyProbe(location, loomProgram))
+ 	shedadapters.TrackSessionUsage(runner, location, hubgeom.UsageHistoryPath(location), shuttleengines.RecordReaders(fabricengine.ConfigDirs(location)))
+-
++	excludeGateWaits(runner, location)
+ 	websterGeom := hubgeom.WebsterGeometry(location)
+ 	websterGeom.Index = planglyph.NewSlottedIndex(fabricengine.NewReferenceRule(), websterGeom.GateSlots, websterGeom.GateWaitDir, nil)
+ 	websterGeom.VerifyHold = verifytree.NewPauseHold(pauseGeom, nil)
+diff --git a/internal/loomcli/wiring_seams_test.go b/internal/loomcli/wiring_seams_test.go
+index 64c40fa93..7f0e2a530 100644
+--- a/internal/loomcli/wiring_seams_test.go
++++ b/internal/loomcli/wiring_seams_test.go
+@@ -236,6 +236,9 @@ func TestWire_EverySeamFilled(t *testing.T) {
+ 	if !c.runner.HasReplyProbe() {
+ 		t.Error("runner.HasReplyProbe() = false; want the reply probe wired by wire()")
+ 	}
++	if !c.runner.HasGateWaits() {
++		t.Error("runner.HasGateWaits() = false; want the gate-wait reader wired by wire()")
++	}
+ 
+ 	nils := envkit.NilSeams(c.env)
+ 	for _, path := range nils {
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index afb761722..9d2398645 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -65,8 +65,10 @@
+ // Result.APIError carries that error's text.
+ // A hold never extends the run's deadline, and each Attach starts a fresh deadline.
+ // RunState.Outcome records whether a run ever ended, so "has this run already ended?" is a fact on disk.
+-// The run deadline counts awake, unpaused time, no time a skill-load turn is held on an API error,
+-// and no time the run waits out a usage limit.
++// The run deadline counts awake, unpaused time.
++// It counts no time a skill-load turn is held on an API error and no time the run waits out a usage limit.
++// Nor does it count the time its session waits on a gate call of its own.
++// Runner.SetGateWaits tells a Runner how to read those gate waits; a runner never told reads none.
+ // A timed-out run keeps its strand, since its agent may still be live.
+ // A spec naming the hidden anchor is refused before any strand exists, since reed starts no command for it.
+ //
+diff --git a/internal/shuttleengine/gatewaits.go b/internal/shuttleengine/gatewaits.go
+new file mode 100644
+index 000000000..c423cea9f
+--- /dev/null
++++ b/internal/shuttleengine/gatewaits.go
+@@ -0,0 +1,50 @@
++// gatewaits.go lets a run's deadline leave out the time its session spent waiting on gate calls of its own.
++
++package shuttleengine
++
++import (
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/pauserecord"
++)
++
++// gateWaitReader returns the spans inside the window from to in which a session waited on a gate call of its own.
++// Its strand argument names the session's strand.
++type gateWaitReader func(strand string, from, to time.Time) []pauserecord.Interval
++
++// SetGateWaits sets how a run reads the spans in which its session waited on a gate call of its own.
++// Wait leaves those spans out of the run deadline as it leaves out paused time,
++// so a session whose turns go to waiting on long gate runs is not stopped for the wait.
++// read gets the run's strand name and the window from the run's creation to now.
++// A nil read, the default, leaves no span out.
++func (r *Runner) SetGateWaits(read func(strand string, from, to time.Time) []pauserecord.Interval) {
++	r.gateWaits = read
++}
++
++// HasGateWaits reports whether the runner was told how to read gate waits.
++func (r *Runner) HasGateWaits() bool {
++	return r.gateWaits != nil
++}
++
++// WaitedWithin returns how long the run recorded in rs waited inside the window from to.
++// It counts waits at usage limits and on gate calls of the run's session, and overlapping waits once.
++// A caller that bounds a run by a timeout of its own leaves this time out of it.
++func (r *Runner) WaitedWithin(rs RunState, from, to time.Time) time.Duration {
++	waits := rs.usageLimitIntervals()
++	if r.gateWaits != nil {
++		waits = append(waits, r.gateWaits(rs.StrandName, from, to)...)
++	}
++	return pauserecord.Excluded(waits, from, to)
++}
++
++// gateWaitSpans returns the spans the runner's reader reports for the run's strand from the run's creation to now.
++// It returns none when the runner has no reader.
++func (run *Run) gateWaitSpans(now time.Time) []pauserecord.Interval {
++	if run.runner.gateWaits == nil {
++		return nil
++	}
++	run.recordMu.Lock()
++	strand := run.state.StrandName
++	run.recordMu.Unlock()
++	return run.runner.gateWaits(strand, run.createdAt, now)
++}
+diff --git a/internal/shuttleengine/run.go b/internal/shuttleengine/run.go
+index 98943114e..81fc6351b 100644
+--- a/internal/shuttleengine/run.go
++++ b/internal/shuttleengine/run.go
+@@ -23,8 +23,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+ )
+ 
+-// Runner is the provider-invariant run loop: it drives the Engine implementations of its set over the file
+-// contract through the ReedOps seam.
++// Runner is the provider-invariant run loop: it drives its set's engines over the file contract through the ReedOps seam.
+ // A caller constructs one Runner per (reed, engines, anchorPath, worktreeRoot, paneCwd, cfg) combination.
+ // It calls Start/Run for every agent spawn.
+ // Runner is told its anchor path, worktree root, and pane cwd as plain strings and derives none of them;
+@@ -38,8 +37,7 @@ type Runner struct {
+ 	// paneCwd is the pane's own process cwd.
+ 	// The fork audit derives the provider's transcript directory from it.
+ 	// A hub runner's pane runs at the anchor, so its paneCwd is a copy of anchorPath.
+-	// A standalone runner's pane runs at the worktree root while the anchor sits outside it,
+-	// so its paneCwd is told explicitly.
++	// A standalone runner's pane runs at the worktree root, outside its anchor, so its paneCwd is told explicitly.
+ 	paneCwd string
+ 	cfg     Config
+ 	// toldErr is the verdict on the told paths and the default engine, computed once at construction.
+@@ -63,6 +61,8 @@ type Runner struct {
+ 	replyProbe func(strand string) (bool, error)
+ 	// pause is the pause geometry the runner was told, the zero value when it was told none and reads no record.
+ 	pause pauserecord.Geometry
++	// gateWaits reads the spans in which a run's session waited on a gate call of its own; nil, the default, reads none.
++	gateWaits gateWaitReader
+ 	// step is the shed step the runner's process runs, nil when it was told none; start copies it into each run's record.
+ 	step *StepTie
+ 	// holdsMu guards holds.
+@@ -351,7 +351,7 @@ type Run struct {
+ 	// offset is the byte offset already consumed from state.EventsPath.
+ 	offset int64
+ 	// deadline is the wall-clock time after which a run is classified OutcomeTimeout.
+-	// Wait moves it later by the sleeps, pauses and usage-limit waits since createdAt,
++	// Wait moves it later by the sleeps, pauses, usage-limit waits and waits on gate calls since createdAt,
+ 	// and a skill-load hold by its waits on an API error or a usage limit.
+ 	deadline time.Time
+ 	// createdAt is the run clock's time when the run was built, the start of the span whose sleeps and pauses move deadline.
+diff --git a/internal/shuttleengine/wait.go b/internal/shuttleengine/wait.go
+index 9b2477d31..6ecae97fe 100644
+--- a/internal/shuttleengine/wait.go
++++ b/internal/shuttleengine/wait.go
+@@ -496,8 +496,8 @@ func (run *Run) Wait() (Result, error) {
+ // It feeds the sleep watch when the clock is an AwakeClock,
+ // and it records the runner's coverage of the run's own session in run.covered.
+ // The session is judged by the slug of its strand's name, the same slug a send into it is judged by.
+-// The excluded time is the union of the detected sleeps and the coverage's paused intervals,
+-// so the deadline counts only awake, unpaused time.
++// The excluded time is the union of the sleeps, the paused intervals, the usage-limit waits and the gate waits.
++// The deadline thus counts none of them.
+ // A runner with no pause geometry never covers the run.
+ // An unreadable record reads as uncovered, and it logs one Warn per change of error.
+ func (run *Run) observePause() {
+@@ -532,7 +532,7 @@ func (run *Run) observePause() {
+ 		}
+ 	}
+ 	run.recordMu.Unlock()
+-	excluded := pauserecord.Excluded(slices.Concat(run.sleeps.Sleeps(), coverage.Intervals, waits), run.createdAt, now)
++	excluded := pauserecord.Excluded(slices.Concat(run.sleeps.Sleeps(), coverage.Intervals, waits, run.gateWaitSpans(now)), run.createdAt, now)
+ 	run.deadline = run.deadline.Add(excluded - run.deadlineExcluded)
+ 	run.deadlineExcluded = excluded
+ }
+diff --git a/internal/shuttleengine/wait_test.go b/internal/shuttleengine/wait_test.go
+index bd202bc83..c3488333d 100644
+--- a/internal/shuttleengine/wait_test.go
++++ b/internal/shuttleengine/wait_test.go
+@@ -17,6 +17,7 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/Knatte18/loomyard/internal/reedengine/render"
+ 	"github.com/Knatte18/loomyard/internal/testkit/logcapture"
+@@ -1060,13 +1061,15 @@ func TestRun_Wait_StartupWindow(t *testing.T) {
+ 	}
+ }
+ 
+-// TestRun_Wait_DeadlineExcludesSleptAndPausedTime pins that the run deadline counts awake, unpaused time:
+-// a one-hour run across a three-hour machine sleep or pause times out one hour after the time it excluded.
++// TestRun_Wait_DeadlineExcludesSleptAndPausedTime pins that the run deadline counts awake, unpaused time only.
++// It counts no time the session waits on a gate call of its own either.
++// A one-hour run across a three-hour machine sleep, pause or gate call times out one hour after the time it excluded.
+ func TestRun_Wait_DeadlineExcludesSleptAndPausedTime(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	const timeout = time.Hour
+ 	const excludedFor = 3 * time.Hour
++	const strand = "task:darn-writer"
+ 	tests := []struct {
+ 		name string
+ 		// arrange returns the run's clock and the span the run should not have counted, known once Wait returns.
+@@ -1092,6 +1095,23 @@ func TestRun_Wait_DeadlineExcludesSleptAndPausedTime(t *testing.T) {
+ 				}}, func() time.Duration { return resumedAt.Sub(pausedAt) }
+ 			},
+ 		},
++		{
++			name: "a gate call of the run's own strand",
++			arrange: func(fx *fixture, fc *fakeClock) (Clock, func() time.Duration) {
++				var call pauserecord.Interval
++				fx.Runner.SetGateWaits(func(name string, from, to time.Time) []pauserecord.Interval {
++					if name != strand || call.End.IsZero() {
++						return nil
++					}
++					return []pauserecord.Interval{call}
++				})
++				return &liftClock{Clock: fc, liftAfter: 10, lift: func() {
++					call.Start = fc.Now()
++					fc.Sleep(excludedFor)
++					call.End = fc.Now()
++				}}, func() time.Duration { return excludedFor }
++			},
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -1101,7 +1121,7 @@ func TestRun_Wait_DeadlineExcludesSleptAndPausedTime(t *testing.T) {
+ 			start := fc.Now()
+ 			clk, excluded := tt.arrange(fx, fc)
+ 			run := fx.newRun(Spec{OutputFiles: []string{filepath.Join(t.TempDir(), "out.md")}, Timeout: timeout},
+-				withRunState(RunState{StrandGUID: "strand-1", SessionID: "session-1", Started: true}),
++				withRunState(RunState{StrandGUID: "strand-1", StrandName: strand, SessionID: "session-1", Started: true}),
+ 				withRunEvents(""),
+ 				withRunClock(clk, start.Add(timeout)))
+ 
+diff --git a/internal/webstercli/wiring.go b/internal/webstercli/wiring.go
+index 153edd719..6029548e9 100644
+--- a/internal/webstercli/wiring.go
++++ b/internal/webstercli/wiring.go
+@@ -18,6 +18,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/creelcli"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gatecli"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/languageconfig"
+@@ -203,6 +204,7 @@ func (c *websterCLI) wireHub(loc *lymcwd.Location, stencilsDir, planDir, targetD
+ 		return err
+ 	}
+ 	runner.SetPause(pauseGeom)
++	runner.SetGateWaits(gatecli.CallWaitsIn(loc.AnchorPath()))
+ 	runner.SetNotifier(func(line string) error {
+ 		_, err := orchcli.NotifyAsker(loc, loc.WorktreeName, websterProgram, line)
+ 		return err
+diff --git a/internal/webstercli/wiring_test.go b/internal/webstercli/wiring_test.go
+index a049f1db8..5ea994371 100644
+--- a/internal/webstercli/wiring_test.go
++++ b/internal/webstercli/wiring_test.go
+@@ -157,6 +157,9 @@ func TestWire_ModeHubSelectsHubMode(t *testing.T) {
+ 			if !c.runner.HasReplyProbe() {
+ 				t.Error("runner.HasReplyProbe() = false; want the reply probe wired in hub mode")
+ 			}
++			if !c.runner.HasGateWaits() {
++				t.Error("runner.HasGateWaits() = false; want the gate-wait reader wired in hub mode")
++			}
+ 			if c.runDeps().InstructionFiles == nil {
+ 				t.Error("runDeps().InstructionFiles = nil; want Master's instruction file lister supplied for `lym webster run`")
+ 			}
