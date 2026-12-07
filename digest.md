@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:30:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:33:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 gate-poll-tree-change-restart
+
+- 12-07 15:33 board-write by operator: removed T7 gate-poll-tree-change-restart
+- 12-07 13:38 run-start by ly:DOBBY: started the run's first pass
+- 12-07 13:34 board-write by ly:orch: changed T7 gate-poll-tree-change-restart: released, status draft → none
+- 12-07 13:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 13:33 board-write by ly:orch: changed T7 gate-poll-tree-change-restart: profile none → light
+- 12-07 13:33 board-write by ly:orch: changed T7 gate-poll-tree-change-restart: handle B3 → T7, kind note → task, status none → draft
 
 ## agent-rc-on
 
@@ -58,14 +67,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 12:46 board-write by ly:orch: changed T8 arbiter-held-stop-notice: profile none → light
 - 12-07 12:46 board-write by ly:orch: changed T8 arbiter-held-stop-notice: handle B2 → T8, kind note → task, status none → draft
 - 12-07 12:42 board-write by ly:orch: created B2 arbiter-held-stop-notice (note)
-
-## gate-poll-tree-change-restart
-
-- 12-07 13:38 run-start by ly:DOBBY: started the run's first pass
-- 12-07 13:34 board-write by ly:orch: changed T7 gate-poll-tree-change-restart: released, status draft → none
-- 12-07 13:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-07 13:33 board-write by ly:orch: changed T7 gate-poll-tree-change-restart: profile none → light
-- 12-07 13:33 board-write by ly:orch: changed T7 gate-poll-tree-change-restart: handle B3 → T7, kind note → task, status none → draft
 
 ## P3 test-speed
 
@@ -724,7 +725,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E4 ts-loomcli-ruling-b18aaa
 
 - 12-06 15:50 board-write by ly:orch: removed E4 ts-loomcli-ruling-b18aaa
-- 12-06 15:32 board-write by operator: created E4 ts-loomcli-ruling-b18aaa (note)
 
 ## E2 ts-hubreconcile-ruling-4da8d0
 
@@ -737,9 +737,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## ts-loomcli
 
 - 12-06 15:50 landing by ly:DOBBY: ts-loomcli: landed as 7a25dac71516
-- 12-06 15:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 15:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-06 15:31 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 converged with no BLOCKING finding and a green live gate. Arbiter ruling on decision finding F1 (carries round 1's F7): the measured after-figures (tier1 30.9 s and 49.3 s, tier2 53.2 s and 47.6 s, against 47.9-110.1 s and 78.2-140.0 s before) are accepted as the task's result; the missed 15 s tier1 and 30 s tier2 targets are a gap left to a new task, so F1 leaves the fixer no work. F2 (consistency, MEDIUM, non-gating) was fixed in 2e93675d7 except the reed-session loosened check, which passes as unconverged.
 
 ## ts-scenario-splits
 
@@ -757,10 +754,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:35 landing by ly:DOBBY: autonomy-module: landed, commit unknown
 - 12-06 15:35 board-write by operator: removed T1 autonomy-module
 - 12-06 15:34 board-write by operator: changed T1 autonomy-module: status running · Raddle-File → done
-
-## ts-configsync
-
-- 12-06 15:33 landing by ly:DOBBY: ts-configsync: landed as bb218d079e33
 
 ## Events with no entry
 
@@ -841,5 +834,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:47 board-write by operator: changed T3 ts-remeasure: depends_on; removed T16 ts-scenario-splits
 - 12-06 15:41 board-write by operator: changed T3 ts-remeasure: depends_on; removed T14 ts-hubreconcile
 - 12-06 15:34 board-write by operator: created T4 autonomy-core (task); created T5 autonomy-executors (task); created T6 autonomy-answerer (task); created T9 autonomy-orch-prompt (task)
-- 12-06 15:33 board-write by operator: changed T3 ts-remeasure: depends_on; removed T15 ts-configsync
 
