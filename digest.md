@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## reed-status-bar-cost
 
+- 12-07 19:04 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-07 19:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-07 19:04 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 APPROVED, no BLOCKING finding, gate green. Rulings: F1 keeps the narrowing to reed's tmux bars per ruling arbiter-r1-1469d0 (follow-up note filed); F2 accepts the missing after-load figure per ruling arbiter-r1-458f2e (follow-up note filed). Neither leaves fixer work.
 - 12-07 19:00 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
