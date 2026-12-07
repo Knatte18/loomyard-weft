@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T14:11:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T14:16:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gate-wait-session-limit
+
+- 12-07 14:16 settle by arbiter: circling continue: Code-Bouncer round 2, because budget stop at round 2: the one open BLOCKING finding F7 (has-gate-waits-test-only-unlisted) is not deferred and the accept is closed at full; the fixer disputed it with a passing run of the test-only-code guard at a1c7cfd5c (Runner.HasGateWaits is reached, so an allowlist entry would be stale), so one more round lets the review verify the dispute and close F7
+- 12-07 13:34 run-start by ly:DOBBY: started the run's first pass
+- 12-07 13:33 board-write by ly:orch: changed T6 gate-wait-session-limit: released, status draft → none
+- 12-07 13:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 13:33 board-write by ly:orch: changed T6 gate-wait-session-limit: profile none → solid
+- 12-07 13:33 board-write by ly:orch: changed T6 gate-wait-session-limit: handle B2 → T6, kind note → task, status none → draft
 
 ## T1 reed-typing-lag
 
@@ -42,14 +51,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 13:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-07 13:33 board-write by ly:orch: changed T7 gate-poll-tree-change-restart: profile none → light
 - 12-07 13:33 board-write by ly:orch: changed T7 gate-poll-tree-change-restart: handle B3 → T7, kind note → task, status none → draft
-
-## gate-wait-session-limit
-
-- 12-07 13:34 run-start by ly:DOBBY: started the run's first pass
-- 12-07 13:33 board-write by ly:orch: changed T6 gate-wait-session-limit: released, status draft → none
-- 12-07 13:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-07 13:33 board-write by ly:orch: changed T6 gate-wait-session-limit: profile none → solid
-- 12-07 13:33 board-write by ly:orch: changed T6 gate-wait-session-limit: handle B2 → T6, kind note → task, status none → draft
 
 ## agent-rc-on
 
@@ -681,11 +682,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 16:35 landing by ly:DOBBY: farm-ssh-config-owner: landed as bf54a3bdda60
 - 12-06 16:04 run-start by ly:DOBBY: started the run's first pass
 - 12-06 15:20 board-write by ly:orch: changed T18 farm-ssh-config-owner: depends_on
-- 12-06 14:12 board-write by ly:orch: changed T18 farm-ssh-config-owner: project test-speed → none
-- 12-06 14:12 board-write by ly:orch: changed T18 farm-ssh-config-owner: released, status draft → none
-- 12-06 14:12 board-write by ly:orch: changed T18 farm-ssh-config-owner: profile none → light, project none → test-speed
-- 12-06 14:12 board-write by ly:orch: changed T18 farm-ssh-config-owner: handle B2 → T18, kind note → task, status none → draft
-- 12-06 14:12 board-write by ly:orch: changed B2 farm-ssh-config-owner: body
 
 ## review-cites-missing-test-times
 
@@ -965,5 +961,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `orch-resume-carryover`, `ts-beamcli-ruling-8ce21e`, `ts-battencli-ruling-294d31`; notes gone: none, because Each note falls in its own package group (shuttleengine/orchcli, beamcli, battencli) and none is marked due, so no group reaches two notes or a due note; all three wait for a later line. E1 and E2 read as arbiter rulings for runs that are still going; the orch may want to check they belong in triage at all.
 - 12-06 14:34 board-write by operator: changed T17 gate-call-fixed-cost: depends_on; removed T3 area-session-daemon-domain
 - 12-06 14:26 board-write by operator: changed T17 gate-call-fixed-cost: depends_on; removed T6 farm-start-sends-build
-- 12-06 14:16 board-write by operator: changed T17 gate-call-fixed-cost: depends_on; removed T4 farm-setup-no-logon-task
 
