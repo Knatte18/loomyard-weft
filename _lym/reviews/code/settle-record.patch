@@ -1,0 +1,719 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 99072ecf6..c861f1a5f 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -28,7 +28,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/battencli/arm.go":               1223,
+ 	"internal/battencli/wire.go":              1778,
+ 	"internal/battenshed/innerrun.go":         1275,
+-	"internal/beamcli/dobbydeps.go":           1424,
++	"internal/beamcli/dobbydeps.go":           1410,
+ 	"internal/boardcli/cli.go":                1599,
+ 	"internal/boardengine/render.go":          1110,
+ 	"internal/boardengine/store.go":           1298,
+diff --git a/docs/overview.md b/docs/overview.md
+index b207b150f..ed468ba36 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -944,7 +944,7 @@ User-facing modules each get one `lym <module>` namespace:
+   Stop takes a beam's orch and dobby down.
+   Status prints, once, the dobby section a beam's window draws, for the prime and for each local beam:
+   alive or not, the runs it drives with their state, stage, time in stage and last pass, under a run at the implementer row its batches, and each released task it has not started with what the task waits on, and the beam's orch: strand live, watcher live and the recorded session, then the same accounts block the window draws, then one adopt check item per subject, shown only when the hub holds a record of it: the subject, its state, the tier in flight, the tiers done and the paths of its log and output.
+-  Dobby starts the beam's released tasks from an empty status, drives their batten runs in short passes, sends its beam's orch, or while that orch is not started or is stopped the nearest live orch above, its own notices, the `[dobby notice]` lines of a running child (a dead driver, an API-error stall, a usage limit, idle agents) and the `[run watch]` lines of every run it drives, one per stop or, under `beam.run_watch: rows`, one per change, a landing excepted, and a `[dobby notice]` for a gate slot a driven run holds past its bound, spawns the board-tidy agent every few landings, and, while a beam's pull request is recorded, spawns a describer agent after each member landing to rewrite the beam's change description.
++  Dobby starts the beam's released tasks from an empty status, drives their batten runs in short passes, sends its beam's orch, or while that orch is not started or is stopped the nearest live orch above, its own notices, the `[dobby notice]` lines of a running child (a dead driver, an API-error stall, a usage limit, idle agents) and the `[run watch]` lines of every run it drives, one per stop or, under `beam.run_watch: rows`, one per change, a landing excepted and a stop told only once the run's arbiter no longer holds it, and a `[dobby notice]` for a gate slot a driven run holds past its bound, spawns the board-tidy agent every few landings, and, while a beam's pull request is recorded, spawns a describer agent after each member landing to rewrite the beam's change description.
+   The prime's dobby also concludes the intake agent with a `[dobby intake]` line and, under full autonomy, starts it on its timer.
+   The prime's dobby also trims the build cache of the hub's scoper daily, and after a landing into any beam on the machine once six hours have passed since the last trim.
+   Every dobby sends its own orch `[dobby triage]` lines on its beam's cadence, listing the covered notes under its beam, one line per level:
+diff --git a/internal/battenshed/doc.go b/internal/battenshed/doc.go
+index 4542b7c50..657d9ba2e 100644
+--- a/internal/battenshed/doc.go
++++ b/internal/battenshed/doc.go
+@@ -65,6 +65,9 @@
+ // A done child sends none.
+ // A parked stop's notice waits for the driver's stop report.
+ // That way the orch is not told "report none yet" for a stop the arbiter or tackler may settle.
++// StopHold is the rule by which a notice of an arbiter-eligible stop waits for the arbiter,
++// and the dobby's run watch holds its line about such a stop by the same rule.
++// The run watch times the stop by the episode StopEpisode reads.
+ // Every wait is bounded, no delay loses a notice, and a batten restart never repeats a posted one.
+ //
+ // A child that halts (blocked, paused or failed) is a budget-exempt wait, not a failure of the Run-Shed row:
+diff --git a/internal/battenshed/innerrun_memory.go b/internal/battenshed/innerrun_memory.go
+index ffd4e7e8e..2e061f402 100644
+--- a/internal/battenshed/innerrun_memory.go
++++ b/internal/battenshed/innerrun_memory.go
+@@ -199,6 +199,19 @@ func (p *innerRunProducer) saveMemory() {
+ 	}
+ }
+ 
++// StopEpisode returns the child's current state episode as the record under scratchDir holds it for producer:
++// the child's state, when the episode began, and when the arbiter was first seen off in it, zero for never.
++// A rewrite of the child's status in the same state does not move that beginning,
++// so a reader outside the row times a stop by it.
++// A missing record returns an empty state.
++func StopEpisode(scratchDir, producer string) (childState shedengine.State, since, arbiterOffAt time.Time, err error) {
++	memory, found, err := state.ReadJSON[innerRunMemory](innerRunMemoryFile(scratchDir, producer), innerRunMemoryLockFile(scratchDir, producer))
++	if err != nil || !found {
++		return "", time.Time{}, time.Time{}, err
++	}
++	return memory.Episode.State, memory.Episode.Since, memory.Episode.ArbiterOffAt, nil
++}
++
+ // RespawnCap is how many times the row respawns a running child with no progress in between.
+ // A write to the child's status file or progress record is progress.
+ // Past the cap the row leaves the child to the operator.
+diff --git a/internal/battenshed/stophold.go b/internal/battenshed/stophold.go
+index 4c5a180e0..083f290d1 100644
+--- a/internal/battenshed/stophold.go
++++ b/internal/battenshed/stophold.go
+@@ -32,10 +32,13 @@ func (p *innerRunProducer) eligibleStopHold(ctx context.Context, w *childWait, n
+ 	if reading.Eligible && !reading.On && p.episode.arbiterOffAt.IsZero() {
+ 		p.episode.arbiterOffAt = now
+ 	}
+-	return stopHold(reading, since, now, parkAt, parkFound, p.episode.arbiterOffAt)
++	return StopHold(reading, since, now, parkAt, parkFound, p.episode.arbiterOffAt)
+ }
+ 
+-// stopHold decides whether the notice of a stop whose episode began at since is held at now.
++// StopHold decides whether the notice of a stop whose episode began at since is held at now.
++// The hold lets the arbiter settle the stop first.
++// reading is the stop's arbiter facts, and parkAt is the time of the driver's park marker when parkFound.
++// offSeen is when the arbiter was first seen off at the stop, zero for never.
+ // When it is not held, it also returns the time the hold ended.
+ // It decides in this order:
+ // a stop that is not eligible is not held, ending at since;
+@@ -48,7 +51,7 @@ func (p *innerRunProducer) eligibleStopHold(ctx context.Context, w *childWait, n
+ // the backstop ends it once now reaches since plus the timeout plus noticeReportWait;
+ // with an attempt, it also waits for the attempt's deadline plus noticeReportWait.
+ // Every end time comes from a record or the backstop, and none is before since.
+-func stopHold(reading ChildArbiterStop, since, now, parkAt time.Time, parkFound bool, offSeen time.Time) (holding bool, end time.Time) {
++func StopHold(reading ChildArbiterStop, since, now, parkAt time.Time, parkFound bool, offSeen time.Time) (holding bool, end time.Time) {
+ 	if !reading.Eligible {
+ 		return false, since
+ 	}
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index a001a34cf..4388badef 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -581,21 +581,7 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 			}
+ 			return dobbyengine.LookupLandNotice(chain)
+ 		},
+-		RunWatch: dobbyengine.RunWatchDeps{
+-			Level: func(slug string) (string, error) {
+-				chain, err := settings.taskSettingChain(slug)
+-				if err != nil {
+-					return "", err
+-				}
+-				return dobbyengine.LookupRunWatch(chain)
+-			},
+-			// The post carries its run's tag and no topic,
+-			// so no notice replaces an unread one, and the run's teardown drops it unread.
+-			Post: func(_ context.Context, slug, line string) (bool, error) {
+-				stamped := autonomy.stamp(slug, line)
+-				return orchcli.NotifyRunFrom(worktree, geom.Slug, dobbyProgram, creelengine.PostTags{Run: slug}, stamped)
+-			},
+-		},
++		RunWatch: runWatchDeps(prime, worktree, geom.Slug, settings, autonomy),
+ 		GateHolds: dobbyengine.GateHoldDeps{
+ 			Holders: dobbyGateHolders(prime),
+ 			TaskWorktree: func(slug string) (string, error) {
+diff --git a/internal/beamcli/dobbyrunwatch.go b/internal/beamcli/dobbyrunwatch.go
+new file mode 100644
+index 000000000..181174512
+--- /dev/null
++++ b/internal/beamcli/dobbyrunwatch.go
+@@ -0,0 +1,113 @@
++// dobbyrunwatch.go fills the run watch's seams of a dobby over a hub:
++// a run's watch level, its post to the orch, and whether the run's arbiter holds its child's halted stop.
++
++package beamcli
++
++import (
++	"cmp"
++	"context"
++	"errors"
++	"io/fs"
++	"os"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/arbiterstop"
++	"github.com/Knatte18/loomyard/internal/battenrecipe"
++	"github.com/Knatte18/loomyard/internal/battenshed"
++	"github.com/Knatte18/loomyard/internal/creelengine"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/orchcli"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++// runWatchDeps fills the run watch's seams of the dobby of beam, whose worktree is worktree, over the hub of prime.
++// settings reads a run's setting chain, and autonomy stamps each line with its run's autonomy level.
++func runWatchDeps(prime, worktree *lymcwd.Location, beam string, settings *tickBoard, autonomy *runAutonomyStamps) dobbyengine.RunWatchDeps {
++	return dobbyengine.RunWatchDeps{
++		Level: func(slug string) (string, error) {
++			chain, err := settings.taskSettingChain(slug)
++			if err != nil {
++				return "", err
++			}
++			return dobbyengine.LookupRunWatch(chain)
++		},
++		// The post carries its run's tag and no topic,
++		// so no notice replaces an unread one, and the run's teardown drops it unread.
++		Post: func(_ context.Context, slug, line string) (bool, error) {
++			stamped := autonomy.stamp(slug, line)
++			return orchcli.NotifyRunFrom(worktree, beam, dobbyProgram, creelengine.PostTags{Run: slug}, stamped)
++		},
++		ArbiterHolds: arbiterHoldsChildStop(prime),
++	}
++}
++
++// arbiterHoldsChildStop returns a reader of whether the arbiter holds the halted stop of the run slug's child at now.
++// It judges the stop by the rule batten's notice of the stop waits for the arbiter by, over the task worktree's facts.
++// The stop's episode, and when the arbiter was seen off in it, are those the run's batten recorded for the child's state.
++// A verdict the child recorded after that episode began means the record is of an earlier stop,
++// and the episode then begins at the verdict.
++// With no such record the episode begins when the child's status file was written.
++// The driver's park marker ends the hold.
++// A child with no status file, or one neither blocked nor awaiting, is not held.
++func arbiterHoldsChildStop(prime *lymcwd.Location) func(slug string, now time.Time) (bool, error) {
++	return func(slug string, now time.Time) (bool, error) {
++		pair, err := pairLocation(prime, slug)
++		if err != nil {
++			return false, err
++		}
++		statusPath := shedrun.StatusFile(pair, shedrun.SelfRunID)
++		status, found, err := state.ReadJSON[shedengine.Status](statusPath, shedrun.StatusLock(pair, shedrun.SelfRunID))
++		if err != nil || !found || (status.State != shedengine.StateBlocked && status.State != shedengine.StateAwaiting) {
++			return false, err
++		}
++		episodeState, since, offSeen, err := battenshed.StopEpisode(shedrun.ScratchDir(prime, slug), battenrecipe.NameRunShed)
++		if err != nil {
++			return false, err
++		}
++		if episodeState != status.State {
++			offSeen = time.Time{}
++			if since, _, err = modTimeIfPresent(statusPath); err != nil {
++				return false, err
++			}
++		} else if verdictAt := lastVerdictAt(status.History); verdictAt.After(since) {
++			// The child halted again before batten saw it run.
++			since = verdictAt
++		}
++		parkAt, parked, err := modTimeIfPresent(shedrun.ParkMarker(pair, shedrun.SelfRunID))
++		if err != nil {
++			return false, err
++		}
++		reading, err := arbiterstop.HoldReading(pair, status)
++		if err != nil {
++			return false, err
++		}
++		holding, _ := battenshed.StopHold(reading, since, now, parkAt, parked, offSeen)
++		return holding, nil
++	}
++}
++
++// lastVerdictAt returns when the latest call of history's newest entry was recorded, zero for an empty history.
++func lastVerdictAt(history []shedengine.HistoryEntry) time.Time {
++	if len(history) == 0 {
++		return time.Time{}
++	}
++	newest := history[len(history)-1]
++	// A time that does not parse reads as zero, which moves no episode.
++	at, _ := time.Parse(time.RFC3339, cmp.Or(newest.LastAt, newest.At))
++	return at
++}
++
++// modTimeIfPresent returns path's modification time and reports whether path exists.
++func modTimeIfPresent(path string) (time.Time, bool, error) {
++	info, err := os.Stat(path)
++	if errors.Is(err, fs.ErrNotExist) {
++		return time.Time{}, false, nil
++	}
++	if err != nil {
++		return time.Time{}, false, err
++	}
++	return info.ModTime(), true, nil
++}
+diff --git a/internal/beamcli/dobbyrunwatch_test.go b/internal/beamcli/dobbyrunwatch_test.go
+new file mode 100644
+index 000000000..4dab5e3cf
+--- /dev/null
++++ b/internal/beamcli/dobbyrunwatch_test.go
+@@ -0,0 +1,98 @@
++// dobbyrunwatch_test.go pins, over a hubforge hub, when the run watch reads a child's halted stop as held by its arbiter.
++
++package beamcli
++
++import (
++	"fmt"
++	"os"
++	"path/filepath"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/battenrecipe"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestArbiterHoldsChildStop(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	const slug = "task"
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	hubforge.AddPair(t, h, slug)
++	prime := h.Location
++	pair, err := pairLocation(prime, slug)
++	if err != nil {
++		t.Fatalf("pairLocation(%s) = _, %v; want nil", slug, err)
++	}
++	statusPath := shedrun.StatusFile(pair, shedrun.SelfRunID)
++	parkPath := shedrun.ParkMarker(pair, shedrun.SelfRunID)
++	// The memory record of the run's batten, as its Run-Shed row writes it.
++	memoryPath := filepath.Join(shedrun.ScratchDir(prime, slug), battenrecipe.NameRunShed+"-memory.json")
++	base := time.Date(2026, 10, 12, 12, 0, 0, 0, time.UTC)
++	holds := arbiterHoldsChildStop(prime)
++
++	write := func(t *testing.T, path, content string, at time.Time) {
++		t.Helper()
++		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++			t.Fatalf("mkdir %s: %v", filepath.Dir(path), err)
++		}
++		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++			t.Fatalf("write %s: %v", path, err)
++		}
++		if err := os.Chtimes(path, at, at); err != nil {
++			t.Fatalf("set the times of %s: %v", path, err)
++		}
++	}
++	episode := func(state string) string {
++		return fmt.Sprintf(`{"episode":{"known":true,"state":%q,"since":%q}}`, state, base.Format(time.RFC3339))
++	}
++
++	tests := []struct {
++		name  string
++		state string
++		// statusAt and parkAt are offsets from base, and a zero parkAt writes no park marker.
++		statusAt, parkAt time.Duration
++		memory           string
++		// verdictAt is the offset of the status's one history entry, and zero writes none.
++		verdictAt time.Duration
++		want      bool
++	}{
++		{name: "NoParkMarkerHolds", state: "blocked", want: true},
++		{name: "AParkMarkerAfterTheStatusEndsTheHold", state: "blocked", parkAt: time.Second},
++		{name: "AParkMarkerOlderThanTheStatusStillHolds", state: "blocked", statusAt: 2 * time.Second, parkAt: time.Second, want: true},
++		{name: "ARewriteInTheRecordedEpisodeKeepsTheParkMarker", state: "blocked", statusAt: 2 * time.Second, parkAt: time.Second, memory: episode("blocked")},
++		{name: "AVerdictAfterTheRecordedEpisodeStartsANewStop", state: "blocked", statusAt: 2 * time.Second, parkAt: time.Second, memory: episode("blocked"), verdictAt: 2 * time.Second, want: true},
++		{name: "AnEpisodeOfAnotherStateIsNotRead", state: "blocked", statusAt: 2 * time.Second, parkAt: time.Second, memory: episode("running"), want: true},
++		{name: "ARunningChildIsNotHeld", state: "running"},
++	}
++	// The cases share one hub pair's files, so they run in sequence.
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			for _, path := range []string{parkPath, memoryPath} {
++				if err := os.RemoveAll(path); err != nil {
++					t.Fatalf("remove %s: %v", path, err)
++				}
++			}
++			history := ""
++			if tt.verdictAt != 0 {
++				history = fmt.Sprintf(`{"producer":"Plan-Write","outcome":"stuck","at":%q}`, base.Add(tt.verdictAt).Format(time.RFC3339))
++			}
++			status := fmt.Sprintf(`{"state":%q,"current_producer":"Plan-Write","history":[%s]}`, tt.state, history)
++			write(t, statusPath, status, base.Add(tt.statusAt))
++			if tt.parkAt != 0 {
++				write(t, parkPath, "", base.Add(tt.parkAt))
++			}
++			if tt.memory != "" {
++				write(t, memoryPath, tt.memory, base)
++			}
++
++			got, err := holds(slug, base.Add(time.Minute))
++			if err != nil || got != tt.want {
++				t.Errorf("arbiterHoldsChildStop(%s) = %v, %v; want %v, nil", slug, got, err, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 49045552e..1ad786fbe 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -496,6 +496,11 @@
+ //     A stop is new when the derived state, batten's state, the child's state, whether the child is read
+ //     or the episode changed.
+ //     The episode is a history length plus its newest entry's folded repeats, so a repeated block at one row counts.
++//   - A halted child's stop that Deps.RunWatch.ArbiterHolds reads as held by its arbiter keeps no reading and owes no line.
++//     A resume by the arbiter then leaves no stop to tell, and its hand-on or a passed deadline tells the stop.
++//     A hold that does not read holds nothing.
++//     Only a stop the child's halt alone makes is asked about:
++//     one that batten's state, a paused, cancelling or cancelled run or a died wait also makes is told.
+ //   - A run listed Waiting, whose live driver waits out a network failure, keeps its last reading and owes no line.
+ //   - A run listed WaitDied, whose driver died while it waited, reads as one stop,
+ //     and its line names the producer and failure class the wait record holds.
+diff --git a/internal/dobbyengine/runwatch.go b/internal/dobbyengine/runwatch.go
+index 22e9e0a85..bda8ea055 100644
+--- a/internal/dobbyengine/runwatch.go
++++ b/internal/dobbyengine/runwatch.go
+@@ -36,6 +36,10 @@ type RunWatchDeps struct {
+ 	// The hub wiring hands the line to the dobby's autonomy module, which sends it on to that orch.
+ 	// posted is false with a nil error while no orch strand is recorded.
+ 	Post func(ctx context.Context, slug, line string) (posted bool, err error)
++	// ArbiterHolds reports whether the arbiter of the run slug holds its child's halted stop at now,
++	// so the stop is the arbiter's to settle and the orch hears nothing of it yet.
++	// A nil ArbiterHolds holds no stop.
++	ArbiterHolds func(slug string, now time.Time) (bool, error)
+ }
+ 
+ // WatchReading is what the run watch reads of one run at one tick.
+@@ -173,6 +177,7 @@ func (d *daemon) watchRun(now time.Time, run RunView, watch RunWatchState) RunWa
+ 	if watch.Level == "" || run.Waiting {
+ 		return watch
+ 	}
++	unread := watch
+ 	reading, ok := d.readWatchedRun(now, run, &watch)
+ 	if !ok {
+ 		return watch
+@@ -196,6 +201,11 @@ func (d *daemon) watchRun(now time.Time, run RunView, watch RunWatchState) RunWa
+ 			return watch
+ 		}
+ 	}
++	// A held stop keeps no reading, so the tick after the hold ends reads it again and tells it.
++	// A resume of the run leaves no stop to tell.
++	if d.arbiterHoldsStop(now, run.Slug, reading) {
++		return unread
++	}
+ 	told := reading
+ 	if reading.WaitDied {
+ 		// Only the line carries this reason: the remembered reading keeps the child's own.
+@@ -259,6 +269,29 @@ func (d *daemon) readWatchedRun(now time.Time, run RunView, watch *RunWatchState
+ 	return reading, true
+ }
+ 
++// arbiterHoldsStop reports whether the arbiter of the run slug holds the child's stop that reading shows at now.
++// Only a stop the child's halt alone makes is asked about:
++// batten still runs, the run is neither paused, cancelling nor cancelled, and no waiting driver died.
++// A hold that does not read holds nothing, so the stop is told, and the failure is warned once per episode.
++func (d *daemon) arbiterHoldsStop(now time.Time, slug string, reading WatchReading) bool {
++	childHalted := reading.ChildRead && reading.ChildState != childStateRunning && reading.ChildState != childStateDone
++	if d.deps.RunWatch.ArbiterHolds == nil || !childHalted || reading.WaitDied || reading.BattenState != runStateRunning {
++		return false
++	}
++	switch runfsm.State(reading.Run) {
++	case runfsm.Paused, runfsm.Cancelling, runfsm.Cancelled:
++		return false
++	}
++	key := slug + "|watch-arbiter"
++	held, err := d.deps.RunWatch.ArbiterHolds(slug, now)
++	if err != nil {
++		d.noticeFailures.Fail(key, "dobbyengine: the arbiter's hold of the stop does not read; the run watch tells the stop", "slug", slug, "error", err)
++		return false
++	}
++	d.noticeFailures.Recover(key, "dobbyengine: the arbiter's hold of the stop reads again for the run watch", "slug", slug)
++	return held
++}
++
+ // watchStop reports whether reading shows a run that stopped.
+ // A run has stopped when its derived state is paused, halted, cancelling or cancelled.
+ // It has also stopped when batten's state is not running, or when its child's state is neither running nor done.
+diff --git a/internal/dobbyengine/runwatch_test.go b/internal/dobbyengine/runwatch_test.go
+index 2544c13e8..fe582b834 100644
+--- a/internal/dobbyengine/runwatch_test.go
++++ b/internal/dobbyengine/runwatch_test.go
+@@ -42,6 +42,10 @@ type watchFake struct {
+ 	postErr   error
+ 	postCalls int
+ 	lines     []string
++
++	// arbiterHolds is whether the arbiter holds the child's stop, and arbiterErr fails that read.
++	arbiterHolds bool
++	arbiterErr   error
+ }
+ 
+ func newWatchFake(t *testing.T) *watchFake {
+@@ -61,6 +65,7 @@ func newWatchFake(t *testing.T) *watchFake {
+ 			w.lines = append(w.lines, line)
+ 			return true, nil
+ 		},
++		ArbiterHolds: func(string, time.Time) (bool, error) { return w.arbiterHolds, w.arbiterErr },
+ 	}
+ 	w.writeChild("running", "Plan-Write")
+ 	return w
+@@ -152,6 +157,60 @@ func TestRunWatch(t *testing.T) {
+ 			want:  []string{blocked + "; needs a decision; since 2026-10-25T11:00:02Z"},
+ 			exact: true,
+ 		},
++		{
++			name: "AStopTheArbiterHoldsIsToldOnlyOnceTheHoldEnds",
++			act: func(t *testing.T, w *watchFake) {
++				w.tick()
++				w.arbiterHolds = true
++				w.writeChild("awaiting", "Code-Bouncer")
++				w.tick()
++				w.tick()
++				if len(w.lines) != 0 {
++					t.Errorf("lines while the arbiter holds the stop = %q; want none", w.lines)
++				}
++				w.arbiterHolds = false
++				w.tick()
++			},
++			want: []string{head + "awaiting at Code-Bouncer"},
++		},
++		{
++			name: "AStopTheArbiterSettlesIsNeverTold",
++			act: func(_ *testing.T, w *watchFake) {
++				w.tick()
++				w.arbiterHolds = true
++				w.writeChild("awaiting", "Code-Bouncer")
++				w.tick()
++				w.writeChild("running", "Code-Fixer")
++				w.tick()
++			},
++		},
++		{
++			name: "AHeldChildStopOfAPausedRunIsToldAtOnce",
++			act: func(_ *testing.T, w *watchFake) {
++				w.arbiterHolds = true
++				w.writeChild("awaiting", "Code-Bouncer")
++				w.tick(func(run *RunView) { run.Run = runfsm.Paused })
++			},
++			want: []string{"[run watch] task: paused; batten running at Run-Shed; child awaiting at Code-Bouncer"},
++		},
++		{
++			name: "AHeldChildStopOfAStoppedBattenIsToldAtOnce",
++			act: func(_ *testing.T, w *watchFake) {
++				w.arbiterHolds = true
++				w.writeChild("awaiting", "Code-Bouncer")
++				w.tick(func(run *RunView) { run.State = "failed" })
++			},
++			want: []string{"[run watch] task: running; batten failed at Run-Shed; child awaiting at Code-Bouncer"},
++		},
++		{
++			name: "AnArbiterHoldThatDoesNotReadHoldsNothing",
++			act: func(_ *testing.T, w *watchFake) {
++				w.arbiterHolds, w.arbiterErr = true, errors.New("unreadable")
++				w.writeChild("awaiting", "Code-Bouncer")
++				w.tick()
++			},
++			want: []string{head + "awaiting at Code-Bouncer"},
++		},
+ 		{
+ 			name: "AFoldedRepeatOfABlockAtTheSameRowPostsASecondLine",
+ 			act: func(_ *testing.T, w *watchFake) {
+diff --git a/internal/sheddriver/arbitrate.go b/internal/sheddriver/arbitrate.go
+index e69028d59..86b8abce9 100644
+--- a/internal/sheddriver/arbitrate.go
++++ b/internal/sheddriver/arbitrate.go
+@@ -1,6 +1,6 @@
+ // arbitrate.go holds the shed driver's side of the arbiter:
+ // the seam a recipe wires, the request the driver hands it, the call that acts on its verdict,
+-// and the outcome line the run's parent hears once a resume is consumed.
++// and the outcome line it logs once a resume is consumed.
+ 
+ package sheddriver
+ 
+@@ -78,9 +78,9 @@ type ArbiterOutcome struct {
+ 	Notes []ArbiterNote
+ }
+ 
+-// arbiterSettledNotice is what the parent hears once the arbiter's resume is consumed:
++// arbiterSettled is what the driver logs once the arbiter's resume is consumed:
+ // the awaiting stop the arbiter settled and the path of its verdict.
+-type arbiterSettledNotice struct {
++type arbiterSettled struct {
+ 	stop        Stop
+ 	verdictPath string
+ }
+@@ -126,7 +126,7 @@ func withTacklerQuestion(question, tacklerQuestion string) string {
+ // from is the tackler verdict that sent the stop on, the zero envelope when no tackler verdict did:
+ // an escalate hands the arbiter its case brief, and a hand-back its verdict file.
+ // A resume leaves the attempt the next step consumes;
+-// at an awaiting stop it also leaves the outcome notice that step sends once it has consumed the attempt.
++// at an awaiting stop it also leaves the outcome that step logs once it has consumed the attempt.
+ // A refusal or a hand-on hands back, and at an awaiting stop relays its parent notice.
+ // A refusal, a failed spawn among them, also asks the parent to decide the stop.
+ // The question names why the arbiter did not judge it, so the parent learns of the failure at once.
+@@ -204,7 +204,7 @@ func (d *goDriver) arbitrate(ctx context.Context, stop Stop, from TacklerEnvelop
+ 			At: d.deps.Now(), Target: outcome.Goto, Commits: outcome.Commits,
+ 		})
+ 		if stop.Key().State == string(shedengine.StateAwaiting) {
+-			d.pendingNotice = &arbiterSettledNotice{stop: stop, verdictPath: outcome.VerdictPath}
++			d.pendingSettled = &arbiterSettled{stop: stop, verdictPath: outcome.VerdictPath}
+ 		}
+ 		d.pendingAttempt = strconv.Itoa(outcome.Attempt)
+ 		stop.Restep = true
+@@ -214,25 +214,16 @@ func (d *goDriver) arbitrate(ctx context.Context, stop Stop, from TacklerEnvelop
+ 	return Stop{}, true, d.handBackAs(stop, h, "the arbiter handed the stop on")
+ }
+ 
+-// noticeArbiterSettled tells the run's parent that the arbiter settled the review escalation and resumed the run,
+-// so the parent hears the outcome and is asked nothing.
++// logArbiterSettled logs that the arbiter settled the review escalation and resumed the run.
++// The run's parent is told nothing: a stop the arbiter settles leaves it nothing to answer.
+ // It is called once a step has consumed the arbiter's resume, and does nothing when no outcome is pending;
+-// a refused resume hands back and sends no outcome line.
+-// With no orch strand recorded the line is logged and posted nowhere;
+-// a failed send is logged, and neither stops the driver.
+-func (d *goDriver) noticeArbiterSettled() {
+-	pending := d.pendingNotice
++// a refused resume hands back and logs no outcome.
++func (d *goDriver) logArbiterSettled() {
++	pending := d.pendingSettled
+ 	if pending == nil {
+ 		return
+ 	}
+-	d.pendingNotice = nil
+-	line := fmt.Sprintf("Run %s: the arbiter settled the review escalation at %s and resumed the run; verdict %s. Nothing to answer.", d.deps.RunID, pending.stop.CurrentProducer, pending.verdictPath)
+-	recorded, err := d.deps.HandBack.OrchRecorded()
+-	if err != nil || !recorded {
+-		logger.Info("sheddriver: drive: no orch strand recorded; outcome notice posted nowhere", "run", d.deps.RunID, "notice", line, "error", err)
+-		return
+-	}
+-	if _, err := d.deps.HandBack.Notify(pending.stop, line); err != nil {
+-		logger.Warn("sheddriver: drive: outcome notice send failed", "run", d.deps.RunID, "error", err)
+-	}
++	d.pendingSettled = nil
++	logger.Info("sheddriver: drive: the arbiter settled the review escalation and resumed the run",
++		"run", d.deps.RunID, "producer", pending.stop.CurrentProducer, "verdict", pending.verdictPath)
+ }
+diff --git a/internal/sheddriver/drive.go b/internal/sheddriver/drive.go
+index 2127493ce..9bcd7a2c2 100644
+--- a/internal/sheddriver/drive.go
++++ b/internal/sheddriver/drive.go
+@@ -218,7 +218,7 @@ type TamperSeam struct {
+ // goDriver settles one run's stops over its seams.
+ // rules and attempts are what the stop report quotes for the stop in hand.
+ // pendingAttempt is the arbiter attempt the next step consumes;
+-// pendingNotice is the outcome line held until that step consumes it.
++// pendingSettled is the arbiter's settle of an awaiting stop, logged once that step consumes it.
+ // judged is whether the tackler or the arbiter was asked to judge a stop.
+ // judgedKey is the key of the stop it was asked about.
+ // A stop other than that one is not a judged stop, whatever judged says.
+@@ -231,7 +231,7 @@ type goDriver struct {
+ 	rules           []string
+ 	attempts        []driveAttemptNote
+ 	pendingAttempt  string
+-	pendingNotice   *arbiterSettledNotice
++	pendingSettled  *arbiterSettled
+ 	judged          bool
+ 	judgedKey       StopKey
+ 	waitSince       time.Time
+@@ -298,7 +298,7 @@ func (d *goDriver) run(ctx context.Context) error {
+ 				d.closeStop()
+ 			}
+ 			if attemptHeld && !attemptRefused {
+-				d.noticeArbiterSettled()
++				d.logArbiterSettled()
+ 			}
+ 			// A yield decides nothing: no envelope, rule row, report, repair or budget applies,
+ 			// and the pass ends with the run as it was.
+diff --git a/internal/sheddriver/drive_test.go b/internal/sheddriver/drive_test.go
+index cbc577680..80176741b 100644
+--- a/internal/sheddriver/drive_test.go
++++ b/internal/sheddriver/drive_test.go
+@@ -223,9 +223,6 @@ func TestGoDriver_Settle(t *testing.T) {
+ 		judgesFirstReason string
+ 		pauseCovered      []bool
+ 		orchRecorded      bool
+-		// orchRecordedErr is the error OrchRecorded answers with, and notifyErr the one Notify answers with.
+-		orchRecordedErr error
+-		notifyErr       error
+ 
+ 		// The agent seams: what Tackler and Arbiter return, and what ConsumeTackler refuses with.
+ 		tacklerReturns TacklerEnvelope
+@@ -280,8 +277,7 @@ func TestGoDriver_Settle(t *testing.T) {
+ 		wantNoEnvelope bool
+ 		wantParked     bool
+ 		wantNotifies   int
+-		// wantNotice is a line Notify must have received, and wantNoNotice a substring none of its lines may hold.
+-		wantNotice   string
++		// wantNoNotice is a substring none of the lines Notify received may hold.
+ 		wantNoNotice string
+ 		// wantLinesHold, when set, holds one substring per line Notify received, in order.
+ 		wantLinesHold []string
+@@ -658,34 +654,12 @@ func TestGoDriver_Settle(t *testing.T) {
+ 			wantReports: 2, wantParked: true, wantNotifies: 2, wantHandBack: true, wantExit: ExitHandBack,
+ 		},
+ 		{
+-			name:  "an awaiting stop the arbiter settles with a resume tells the parent the outcome once and relays no notice",
++			name:  "an awaiting stop the arbiter settles with a resume tells the parent nothing and the run finishes",
+ 			steps: []func(*testing.T) []byte{awaiting("review is ready"), done}, escalation: true, orchRecorded: true, arbiterReturns: arbiterOutcome("resume", 1),
+ 			wantCalls:   []string{"step", "arbiter:", "step:1", "commit-records"},
+ 			wantActions: []string{shedrun.SettleSpawn, shedrun.SettleRestep}, wantSettlers: []string{shedrun.SettlerArbiter, shedrun.SettlerArbiter},
+-			wantReports: 1, wantNotifies: 1, wantExit: ExitDone,
+-			wantNotice: "Run run-1: the arbiter settled the review escalation at Review and resumed the run; verdict arbiter/1/verdict.yaml. Nothing to answer.",
+-		},
+-		{
+-			name:  "an arbiter resume at an awaiting stop with no orch recorded sends no outcome line and the run finishes",
+-			steps: []func(*testing.T) []byte{awaiting("review is ready"), done}, escalation: true, arbiterReturns: arbiterOutcome("resume", 1),
+-			wantCalls:   []string{"step", "arbiter:", "step:1", "commit-records"},
+-			wantActions: []string{shedrun.SettleSpawn, shedrun.SettleRestep}, wantSettlers: []string{shedrun.SettlerArbiter, shedrun.SettlerArbiter},
+-			wantReports: 1, wantNotifies: 0, wantExit: ExitDone,
+-		},
+-		{
+-			name:  "an arbiter resume at an awaiting stop whose orch lookup fails sends no outcome line and the run finishes",
+-			steps: []func(*testing.T) []byte{awaiting("review is ready"), done}, escalation: true, orchRecorded: true, orchRecordedErr: errors.New("orch record unreadable"), arbiterReturns: arbiterOutcome("resume", 1),
+-			wantCalls:   []string{"step", "arbiter:", "step:1", "commit-records"},
+-			wantActions: []string{shedrun.SettleSpawn, shedrun.SettleRestep}, wantSettlers: []string{shedrun.SettlerArbiter, shedrun.SettlerArbiter},
+ 			wantReports: 1, wantNotifies: 0, wantExit: ExitDone,
+ 		},
+-		{
+-			name:  "an arbiter resume at an awaiting stop whose outcome send fails still finishes the run",
+-			steps: []func(*testing.T) []byte{awaiting("review is ready"), done}, escalation: true, orchRecorded: true, notifyErr: errors.New("creel unreachable"), arbiterReturns: arbiterOutcome("resume", 1),
+-			wantCalls:   []string{"step", "arbiter:", "step:1", "commit-records"},
+-			wantActions: []string{shedrun.SettleSpawn, shedrun.SettleRestep}, wantSettlers: []string{shedrun.SettlerArbiter, shedrun.SettlerArbiter},
+-			wantReports: 1, wantNotifies: 1, wantExit: ExitDone,
+-		},
+ 		{
+ 			name:  "an arbiter resume carrying a note files that note once before the run goes on",
+ 			steps: []func(*testing.T) []byte{awaiting("review is ready"), done}, escalation: true,
+@@ -711,19 +685,12 @@ func TestGoDriver_Settle(t *testing.T) {
+ 			}},
+ 		},
+ 		{
+-			name:  "an arbiter resume at a blocked stop sends no outcome line",
+-			steps: []func(*testing.T) []byte{blocked, done}, judgesFirst: "Build", orchRecorded: true, arbiterReturns: arbiterOutcome("resume", 1),
+-			wantCalls:   []string{"step", "arbiter:", "step:1", "commit-records"},
+-			wantActions: []string{shedrun.SettleSpawn, shedrun.SettleRestep}, wantSettlers: []string{shedrun.SettlerArbiter, shedrun.SettlerArbiter},
+-			wantReports: 1, wantNotifies: 0, wantExit: ExitDone,
+-		},
+-		{
+-			name:  "an arbiter resume the step refuses hands back and sends no outcome line",
++			name:  "an arbiter resume the step refuses hands back",
+ 			steps: []func(*testing.T) []byte{awaiting("review is ready"), guardRefusedStep}, escalation: true, orchRecorded: true, arbiterReturns: arbiterOutcome("resume", 1),
+ 			wantCalls:    []string{"step", "arbiter:", "step:1"},
+ 			wantActions:  []string{shedrun.SettleSpawn, shedrun.SettleRestep, shedrun.SettleHandBack},
+ 			wantSettlers: []string{shedrun.SettlerArbiter, shedrun.SettlerArbiter, shedrun.SettlerParent},
+-			wantReports:  2, wantParked: true, wantNotifies: 1, wantNoNotice: "Nothing to answer.", wantHandBack: true, wantExit: ExitHandBack,
++			wantReports:  2, wantParked: true, wantNotifies: 1, wantHandBack: true, wantExit: ExitHandBack,
+ 			wantReportHas: map[int][]string{2: {guardRefusal}},
+ 		},
+ 		{
+@@ -1127,9 +1094,9 @@ func TestGoDriver_Settle(t *testing.T) {
+ 						notified++
+ 						lines = append(lines, line)
+ 						order = append(order, "notify")
+-						return tt.notifyErr == nil, tt.notifyErr
++						return true, nil
+ 					},
+-					OrchRecorded: func() (bool, error) { return tt.orchRecorded, tt.orchRecordedErr },
++					OrchRecorded: func() (bool, error) { return tt.orchRecorded, nil },
+ 					Park: func(reportPath string) error {
+ 						if err := os.MkdirAll(filepath.Dir(markerPath), 0o755); err != nil {
+ 							return err
+@@ -1401,9 +1368,6 @@ func TestGoDriver_Settle(t *testing.T) {
+ 			if tt.wantLinesHold != nil && !slices.EqualFunc(lines, tt.wantLinesHold, strings.Contains) {
+ 				t.Errorf("Notify lines = %q; want them to hold %q in order", lines, tt.wantLinesHold)
+ 			}
+-			if tt.wantNotice != "" && !slices.Contains(lines, tt.wantNotice) {
+-				t.Errorf("Notify lines = %q; want one equal to %q", lines, tt.wantNotice)
+-			}
+ 			if tt.wantNoNotice != "" {
+ 				for _, line := range lines {
+ 					if strings.Contains(line, tt.wantNoNotice) {
