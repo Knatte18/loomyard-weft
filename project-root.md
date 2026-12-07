@@ -20,7 +20,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) | motif |  | 2 |  | 22h<br>31m | gate, farm, quarry |
+| T11 | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) | motif |  | 1 |  | 22h<br>31m | gate, farm, quarry |
 
 ## Layer A (1)
 
