@@ -1,7 +1,35 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T12:09:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T12:09:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 typescript-support
+
+- 12-07 12:09 board-write by operator: changed T4 typescript-support: status running · Raddle-File → done
+- 12-07 11:57 run-start by ly:DOBBY: started the run's first pass
+- 12-07 11:15 board-write by ly:orch: changed T4 typescript-support: handle S1 → T4, kind note → task, recipe none → raddle, released
+- 12-07 11:15 landing by ly:DOBBY: typescript-support: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get typescript-support shows it
+- 12-07 11:14 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 11:14 board-write by operator: changed S1 typescript-support: handle T11 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-07 11:14 board-write by operator: changed T11 typescript-support: discussed, record_body_sha256
+- 12-07 11:03 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-07 11:03 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-07 11:03 settle by arbiter: circling continue: Discussion-Bouncer round 1, because F1 settled by the arbiter's recorded decision (Choice B: facts stay unpinned until the D11, D13 and D14 tests run, the record states each fallback); round 1 is below the hard cap and its fixer must write those fallbacks into the record
+- 12-07 11:03 settle by arbiter: decision add: F1: the four npm and vitest facts stay unpinned until the D11, D13 and D14 tests run, because The record already defers these observations to its acceptance tests and leaves Node's install on this machine to the parent before the Weave row; the board entry runs this as a motif now and calls TypeScript not urgent. Choice A needs a machine-wide Node install that no run agent makes. Each fallback keeps the task inside its goal: a run kept local through a named cause is the record's existing bound pattern (D12, D13, D14), sending more tarballs changes only npm-lock's selection, and the vitest case is D10's stated bound.
+- 12-07 11:02 settle by ly:orch: decision add: Unobserved npm and vitest facts stay unpinned, because Installing Node on the operator's machine is a step outside lym the motif does not need; the later tests observe the facts, and a stated fallback per fact keeps the design sound either way.
+- 12-07 11:02 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 10:26 run-start by ly:DOBBY: started the run's first pass
+- 12-07 09:40 board-write by ly:orch: changed T11 typescript-support: released, status draft → none
+- 12-07 09:40 board-write by ly:orch: changed T11 typescript-support: recipe none → motif
+- 12-07 09:40 board-write by ly:orch: changed T11 typescript-support: handle F1 → T11, kind note → task, status none → draft
+- 12-07 09:40 board-write by ly:orch: changed F1 typescript-support: body, triage_skip
+- 12-07 09:40 board-write by ly:orch: changed F1 typescript-support: depends_on
+- 12-07 09:38 board-write by ly:orch: changed F1 typescript-support: depends_on
+- 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: depends_on
+- 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: depends_on
+- 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: body
+- 12-06 16:11 board-write by ly:orch: changed F1 typescript-support: body
+- 12-06 16:07 board-write by ly:orch: changed F1 typescript-support: body
 
 ## T18 readme-parked-tag
 
@@ -32,33 +60,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 10:18 board-write by ly:orch: changed T13 bundled-fixes-project-key: handle E1 → T13, kind note → task, status none → draft
 - 12-07 10:18 board-write by ly:orch: changed E1 bundled-fixes-project-key: depends_on
 - 12-07 10:18 board-write by ly:orch: created E1 bundled-fixes-project-key (note)
-
-## typescript-support
-
-- 12-07 11:57 run-start by ly:DOBBY: started the run's first pass
-- 12-07 11:15 board-write by ly:orch: changed T4 typescript-support: handle S1 → T4, kind note → task, recipe none → raddle, released
-- 12-07 11:15 landing by ly:DOBBY: typescript-support: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get typescript-support shows it
-- 12-07 11:14 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 11:14 board-write by operator: changed S1 typescript-support: handle T11 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-07 11:14 board-write by operator: changed T11 typescript-support: discussed, record_body_sha256
-- 12-07 11:03 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-07 11:03 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-07 11:03 settle by arbiter: circling continue: Discussion-Bouncer round 1, because F1 settled by the arbiter's recorded decision (Choice B: facts stay unpinned until the D11, D13 and D14 tests run, the record states each fallback); round 1 is below the hard cap and its fixer must write those fallbacks into the record
-- 12-07 11:03 settle by arbiter: decision add: F1: the four npm and vitest facts stay unpinned until the D11, D13 and D14 tests run, because The record already defers these observations to its acceptance tests and leaves Node's install on this machine to the parent before the Weave row; the board entry runs this as a motif now and calls TypeScript not urgent. Choice A needs a machine-wide Node install that no run agent makes. Each fallback keeps the task inside its goal: a run kept local through a named cause is the record's existing bound pattern (D12, D13, D14), sending more tarballs changes only npm-lock's selection, and the vitest case is D10's stated bound.
-- 12-07 11:02 settle by ly:orch: decision add: Unobserved npm and vitest facts stay unpinned, because Installing Node on the operator's machine is a step outside lym the motif does not need; the later tests observe the facts, and a stated fallback per fact keeps the design sound either way.
-- 12-07 11:02 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-07 10:26 run-start by ly:DOBBY: started the run's first pass
-- 12-07 09:40 board-write by ly:orch: changed T11 typescript-support: released, status draft → none
-- 12-07 09:40 board-write by ly:orch: changed T11 typescript-support: recipe none → motif
-- 12-07 09:40 board-write by ly:orch: changed T11 typescript-support: handle F1 → T11, kind note → task, status none → draft
-- 12-07 09:40 board-write by ly:orch: changed F1 typescript-support: body, triage_skip
-- 12-07 09:40 board-write by ly:orch: changed F1 typescript-support: depends_on
-- 12-07 09:38 board-write by ly:orch: changed F1 typescript-support: depends_on
-- 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: depends_on
-- 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: depends_on
-- 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: body
-- 12-06 16:11 board-write by ly:orch: changed F1 typescript-support: body
-- 12-06 16:07 board-write by ly:orch: changed F1 typescript-support: body
 
 ## area-outside-needs-survey
 
