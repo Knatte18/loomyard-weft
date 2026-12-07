@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T10:11:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T10:11:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 overrun-chase-live-gate
+
+- 12-07 10:11 board-write by ly:orch: created B1 overrun-chase-live-gate (note)
 
 ## T8 farm-dotnet-clr-crash
 
