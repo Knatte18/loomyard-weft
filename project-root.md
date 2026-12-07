@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-07 13:37 UTC; every age below is as of then.
+Rendered 2026-12-07 13:38 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -10,18 +10,13 @@ Autonomy **full** · Triage cadence _batch_ (default) · Triage types _bug_ (def
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (2)
+## Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | **An agent cannot turn on Remote Control without a click at the machine**<br>• Let an agent or orch ask lym to inject the named remote-control command for a strand | [`agent-rc-on`](design-agent-rc-on.md) | darn · light | Darn-Write | neve | `B [2]` | 1h<br>1h | orch, creel, reed |
 | T6 | **loom: waiting on a long gate run counts against the seat's session time limit and halts the run** | [`gate-wait-session-limit`](design-gate-wait-session-limit.md) | darn · solid | Darn-Write | neve | `B [2]` | 37m<br>37m | shed, gate, loom |
-
-## Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **gate test: a poll after a tracked-file edit silently abandons the running call and starts over** | [`gate-poll-tree-change-restart`](design-gate-poll-tree-change-restart.md) | darn · light |  | 2 |  | 37m<br>37m | gate |
+| T7 | **gate test: a poll after a tracked-file edit silently abandons the running call and starts over** | [`gate-poll-tree-change-restart`](design-gate-poll-tree-change-restart.md) | darn · light | starting · Worktree-Create | neve |  | 37m<br>37m | gate |
 
 ## Layer B (1)
 
