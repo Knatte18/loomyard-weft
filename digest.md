@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T16:10:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T16:10:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T13 autonomy-mail-noise
 
+- 12-07 16:10 board-write by ly:orch: changed T13 autonomy-mail-noise: title
 - 12-07 16:10 board-write by ly:orch: changed T13 autonomy-mail-noise: released, status draft → none
 - 12-07 16:10 board-write by ly:orch: changed T13 autonomy-mail-noise: depends_on
 - 12-07 16:10 board-write by ly:orch: created T13 autonomy-mail-noise (task)
