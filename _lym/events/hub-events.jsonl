@@ -2834,3 +2834,4 @@
 {"time":"2026-12-07T12:48:11.310758515Z","id":"2de2ef413f00223e","machine":"neve","actor":"ly:DOBBY","slug":"counter-kind-registry","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-07T12:48:40.62556222Z","id":"90a00e8f14b129f5","machine":"neve","actor":"operator","kind":"board-write","what":"changed T16 typescript-red-first-docs: depends_on; removed T7 autonomy-draft-release-orch","why":""}
 {"time":"2026-12-07T12:48:47.237553277Z","id":"13baa4766fcdf823","machine":"neve","actor":"ly:DOBBY","slug":"autonomy-draft-release-orch","kind":"landing","what":"autonomy-draft-release-orch: landed as 2fa83ff7ad63","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-07T12:50:00.694297939Z","id":"210f2295b6101002","machine":"neve","actor":"ly:DOBBY","slug":"glyph-alphabet-neutral","kind":"run-start","what":"started the run's first pass","why":""}
