@@ -1,6 +1,6 @@
 # Weft-anchored session: lym verbs want different directories and the prompt does not say which
 
-`weft-anchor-verb-dirs` · Task · bug, loom, lint, stencil, cwd · running · Code-Bouncer
+`weft-anchor-verb-dirs` · Task · bug, loom, lint, stencil, cwd · halted · Code-Bouncer
 
 Imported from [issue #413](https://github.com/Knatte18/loomyard/issues/413).
 
