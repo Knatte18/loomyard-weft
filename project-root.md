@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-07 13:48 UTC; every age below is as of then.
+Rendered 2026-12-07 13:49 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,9 +14,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **An agent cannot turn on Remote Control without a click at the machine**<br>• Let an agent or orch ask lym to inject the named remote-control command for a strand | [`agent-rc-on`](design-agent-rc-on.md) | darn · light | Darn-Write | neve | `B [2]` | 1h<br>1h | orch, creel, reed |
-| T6 | **loom: waiting on a long gate run counts against the seat's session time limit and halts the run** | [`gate-wait-session-limit`](design-gate-wait-session-limit.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 48m<br>48m | shed, gate, loom |
-| T7 | **gate test: a poll after a tracked-file edit silently abandons the running call and starts over** | [`gate-poll-tree-change-restart`](design-gate-poll-tree-change-restart.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 47m<br>47m | gate |
+| T4 | **An agent cannot turn on Remote Control without a click at the machine**<br>• Let an agent or orch ask lym to inject the named remote-control command for a strand | [`agent-rc-on`](design-agent-rc-on.md) | darn · light | Code-Bouncer | neve | `B [2]` | 1h<br>1h | orch, creel, reed |
+| T6 | **loom: waiting on a long gate run counts against the seat's session time limit and halts the run** | [`gate-wait-session-limit`](design-gate-wait-session-limit.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 49m<br>49m | shed, gate, loom |
+| T7 | **gate test: a poll after a tracked-file edit silently abandons the running call and starts over** | [`gate-poll-tree-change-restart`](design-gate-poll-tree-change-restart.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 48m<br>48m | gate |
 
 ## Layer B (1)
 
