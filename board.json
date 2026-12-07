@@ -167,7 +167,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen (2026-12-07)\n\nA piecer sent to a stalled run nudges its agent with lym creel post and then reads lym creel log for the reply, spending an agent on a lookup. overrun-chase-live-gate stopped the reported case from sending a piecer at all, and left this part out.\n\n## Idea\n\nA lym-side nudge-and-await step in the dobby or the piecer verbs: lym posts the nudge, waits a bound, and reads and judges the reply itself.",
-      "status": "running · Friction-Reflect",
+      "status": "done",
       "created": "2026-12-07T11:25:56Z",
       "revised": "2026-12-07T11:25:56Z",
       "released": "2026-12-07T15:57:23Z",
