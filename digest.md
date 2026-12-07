@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T16:26:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T16:27:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## pyt-septim-farm-trial
 
+- 12-07 16:27 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 16:26 settle by piecer: the piecer settled the run-notice quiet|running|1796658898255475619 with nudge, because The dobby reported run pyt-septim-farm-trial idle 30m at Darn-Write. I nudged ly:pyt-septim-farm-trial:darn for its state; it answered (#6676) that it is waiting on ly:orch by design for the septim farm trial outcome, and the run status no longer shows a wait. The run is not broken; the wait is for orch to forward results.
 - 12-07 15:55 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 15:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
