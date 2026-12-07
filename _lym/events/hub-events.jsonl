@@ -2875,3 +2875,4 @@
 {"time":"2026-12-07T13:28:36.205084989Z","id":"1ed5a89a87d409ca","machine":"neve","actor":"ly:DOBBY","slug":"glyph-alphabet-neutral","kind":"landing","what":"glyph-alphabet-neutral: landed as 6233971e81af","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-07T13:32:07.056691499Z","id":"fd1acbdcb41b9016","machine":"neve","actor":"ly:orch","handle":"P3","slug":"test-speed","kind":"board-write","what":"removed P3 test-speed","why":""}
 {"time":"2026-12-07T13:33:46.195658075Z","id":"4e625792f3c83873","machine":"neve","actor":"ly:orch","handle":"T4","slug":"agent-rc-on","kind":"board-write","what":"changed T4 agent-rc-on: handle B1 → T4, kind note → task, status none → draft","why":""}
+{"time":"2026-12-07T13:33:48.216460639Z","id":"4aedacf246c63085","machine":"neve","actor":"ly:orch","handle":"T4","slug":"agent-rc-on","kind":"board-write","what":"changed T4 agent-rc-on: profile none → light","why":""}
