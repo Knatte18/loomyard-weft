@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-07T20:09:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T3 shellguard-interpreter-edit
+## shellguard-interpreter-edit
 
+- 12-07 20:09 run-start by ly:DOBBY: started the run's first pass
 - 12-07 20:09 board-write by ly:orch: changed T3 shellguard-interpreter-edit: released, status draft → none
 - 12-07 20:09 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-07 20:09 board-write by ly:orch: changed T3 shellguard-interpreter-edit: profile none → light
