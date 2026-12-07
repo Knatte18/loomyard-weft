@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T13:00:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T13:00:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E1 python-rename-to-followup-f1b2d0
+
+- 12-07 13:00 board-write by ly:orch: removed E1 python-rename-to-followup-f1b2d0
+- 12-07 12:00 board-write by ly:triage: changed E1 python-rename-to-followup-f1b2d0: triage_skip, because Triage of E1, E2, E3: E1 is left out by the skip rule because its work waits on a prime-side config write no run can make.
+- 12-07 11:10 board-write by operator: created E1 python-rename-to-followup-f1b2d0 (note)
 
 ## area-outside-needs-survey
 
@@ -152,11 +158,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 12:09 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 12:09 settle by ly:AUTONOMY: released typescript: the project with its draft member tasks counter-kind-registry, glyph-alphabet-neutral, import-closure-node-dist, typescript-scope-row, npm-lock-dependency-kind, typescript-red-first-docs, quarry-typescript-alphabet; typescript-scope-row waits on counter-kind-registry, glyph-alphabet-neutral; npm-lock-dependency-kind waits on counter-kind-registry, glyph-alphabet-neutral, import-closure-node-dist; typescript-red-first-docs waits on autonomy-draft-release-orch, trial-profile-sonnet-driver, counter-kind-registry, import-closure-node-dist, typescript-scope-row; quarry-typescript-alphabet waits on counter-kind-registry, glyph-alphabet-neutral, import-closure-node-dist, typescript-scope-row, npm-lock-dependency-kind, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
-
-## E1 python-rename-to-followup-f1b2d0
-
-- 12-07 12:00 board-write by ly:triage: changed E1 python-rename-to-followup-f1b2d0: triage_skip, because Triage of E1, E2, E3: E1 is left out by the skip rule because its work waits on a prime-side config write no run can make.
-- 12-07 11:10 board-write by operator: created E1 python-rename-to-followup-f1b2d0 (note)
 
 ## bundled-fixes-project-key
 
