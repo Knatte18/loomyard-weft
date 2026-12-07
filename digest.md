@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T07:48:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T07:48:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## python-glyph-chain-test
 
+- 12-07 07:48 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6420 to ly:python-glyph-chain-test:darn, because the orch answered the forward of the question
 - 12-07 07:48 settle by ly:orch: decision add: Trial report and the six Python gaps, because Full autonomy takes the narrower reading: the task is the test; the fixes touch other code and get their own runs.
 - 12-07 07:47 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-07 07:42 board-write by ly:orch: changed T1 python-glyph-chain-test: brief
