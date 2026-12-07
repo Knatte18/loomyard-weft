@@ -40,6 +40,12 @@ Tasks `area-shell-bashrc` and `area-claude-login-print` wait in draft for the fi
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-07): Walk runner
+
+Decision: The writer runs each walk itself from its worktree with lym gate test --tier 3 --host local ./internal/areacli -- -run TestAreaSurveyWalk
+
+Rationale: The entry names no runner; a local call keeps the farm out
+
 ## Constraints
 
 ## Auto-mode assumptions
