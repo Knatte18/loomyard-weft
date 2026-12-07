@@ -1,6 +1,6 @@
 # The autonomy module and the dobby stop spending the orch and piecers on stops with nothing to settle
 
-`autonomy-mail-noise` · Task · bug, dobby · running · Code-Burler-Fix
+`autonomy-mail-noise` · Task · bug, dobby · running · Code-Bouncer
 
 ## What was seen (2026-12-07)
 
