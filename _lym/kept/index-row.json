@@ -1,0 +1,18 @@
+{
+  "slug": "typescript-red-first-docs",
+  "handle": "T16",
+  "title": "The typescript-checkout red-first kind on a shared helper, row-neutral stencils, and the TypeScript docs",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "7b7904cdd67e32a8e6c5e2dc401a58c5e866a0e9",
+  "landing_time": "2026-12-07T19:46:16Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
