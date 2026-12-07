@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:57:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:57:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 nudge-reply-read-by-lym
+
+- 12-07 15:57 board-write by ly:orch: changed T7 nudge-reply-read-by-lym: profile none → light
+- 12-07 15:57 board-write by ly:orch: changed T7 nudge-reply-read-by-lym: handle E3 → T7, kind note → task, status none → draft
+- 12-07 11:25 board-write by ly:orch: created E3 nudge-reply-read-by-lym (note)
 
 ## area-claude-state-home
 
@@ -42,11 +48,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: handle E4 → T12, kind note → task, status none → draft
 - 12-07 15:55 board-write by ly:orch: created E4 farm-pair-venv-warning (note)
-
-## T7 nudge-reply-read-by-lym
-
-- 12-07 15:57 board-write by ly:orch: changed T7 nudge-reply-read-by-lym: handle E3 → T7, kind note → task, status none → draft
-- 12-07 11:25 board-write by ly:orch: created E3 nudge-reply-read-by-lym (note)
 
 ## pyt-septim-farm-trial
 
