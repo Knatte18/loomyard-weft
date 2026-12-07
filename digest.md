@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:27:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:27:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 agent-rc-on
+## agent-rc-on
 
+- 12-07 15:27 landing by ly:DOBBY: agent-rc-on: landed as b343282e98da
 - 12-07 15:27 board-write by operator: removed T4 agent-rc-on
 - 12-07 13:33 run-start by ly:DOBBY: started the run's first pass
 - 12-07 13:33 board-write by ly:orch: changed T4 agent-rc-on: released, status draft → none
@@ -698,7 +699,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 16:06 landing by ly:DOBBY: gate-call-fixed-cost: landed as 066ab848e580
 - 12-06 15:41 settle by ly:orch: decision add: No after figures in this task, because Installing the branch's lym is a production change, and a branch build against the live hub writes the hub's config writer file. The task ts-remeasure measures the gate call after this lands.
-- 12-06 15:27 settle by ly:orch: decision add: Drop item 3, the repeated go vet, because go vet caches its results, so a repeat costs only 0.14-0.29 s on internal/gatecli; a new per-tier config key and a reinterpretation of every hub's commands costs far more than it saves.
 
 ## planholdwrite-dead-code
 
