@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T10:11:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T10:11:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T8 overrun-chase-live-gate
 
+- 12-07 10:11 board-write by ly:orch: changed T8 overrun-chase-live-gate: released, status draft → none
 - 12-07 10:11 board-write by ly:orch: changed T8 overrun-chase-live-gate: profile none → light
 - 12-07 10:11 board-write by ly:orch: changed T8 overrun-chase-live-gate: handle B1 → T8, kind note → task, status none → draft
 - 12-07 10:11 board-write by ly:orch: created B1 overrun-chase-live-gate (note)
