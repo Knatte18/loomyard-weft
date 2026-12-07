@@ -468,6 +468,26 @@
       "released": "2026-12-07T11:23:18Z",
       "profile": "solid",
       "project": "autonomy"
+    },
+    {
+      "id": 2494,
+      "handle": "E3",
+      "slug": "nudge-reply-read-by-lym",
+      "title": "lym reads a nudge reply itself instead of a piecer reading the creel journal",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "dobby",
+        "creel"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## What was seen (2026-12-07)\n\nA piecer sent to a stalled run nudges its agent with lym creel post and then reads lym creel log for the reply, spending an agent on a lookup. overrun-chase-live-gate stopped the reported case from sending a piecer at all, and left this part out.\n\n## Idea\n\nA lym-side nudge-and-await step in the dobby or the piecer verbs: lym posts the nudge, waits a bound, and reads and judges the reply itself.",
+      "created": "2026-12-07T11:25:56Z",
+      "revised": "2026-12-07T11:25:56Z",
+      "project": "autonomy"
     }
   ],
   "prime_owner": "neve",
