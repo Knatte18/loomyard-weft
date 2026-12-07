@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T10:26:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T10:26:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 loomcli-tier1-sp-followup-4f9a06
+
+- 12-07 10:26 board-write by operator: removed T7 loomcli-tier1-sp-followup-4f9a06
+- 12-07 10:18 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6528 to ly:loomcli-tier1-sp-followup-4f9a06:darn, because the orch answered the forward of the question
+- 12-07 10:18 settle by ly:orch: decision add: No further split; report the work-bound finding, because The 6 calls show no serial chain over 15 s; splitting the queued-Finalize flows adds hub copies and more total work, and with no new commit a second batch measures nothing new.
+- 12-07 10:18 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 10:13 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 10:13 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6516 to ly:loomcli-tier1-sp-followup-4f9a06:darn, because the orch answered the forward of the question
+- 12-07 10:13 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 10:11 run-start by ly:DOBBY: started the run's first pass
+- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: released, status draft → none
+- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: profile none → research
+- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: handle E1 → T7, kind note → task, status none → draft
+- 12-07 09:39 board-write by ly:orch: changed E1 loomcli-tier1-sp-followup-4f9a06: body, title
+- 12-07 08:44 board-write by operator: created E1 loomcli-tier1-sp-followup-4f9a06 (note)
 
 ## autonomy-executors
 
@@ -52,21 +68,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 10:18 board-write by ly:orch: changed T13 bundled-fixes-project-key: handle E1 → T13, kind note → task, status none → draft
 - 12-07 10:18 board-write by ly:orch: changed E1 bundled-fixes-project-key: depends_on
 - 12-07 10:18 board-write by ly:orch: created E1 bundled-fixes-project-key (note)
-
-## loomcli-tier1-sp-followup-4f9a06
-
-- 12-07 10:18 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6528 to ly:loomcli-tier1-sp-followup-4f9a06:darn, because the orch answered the forward of the question
-- 12-07 10:18 settle by ly:orch: decision add: No further split; report the work-bound finding, because The 6 calls show no serial chain over 15 s; splitting the queued-Finalize flows adds hub copies and more total work, and with no new commit a second batch measures nothing new.
-- 12-07 10:18 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 10:13 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 10:13 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6516 to ly:loomcli-tier1-sp-followup-4f9a06:darn, because the orch answered the forward of the question
-- 12-07 10:13 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 10:11 run-start by ly:DOBBY: started the run's first pass
-- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: released, status draft → none
-- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: profile none → research
-- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: handle E1 → T7, kind note → task, status none → draft
-- 12-07 09:39 board-write by ly:orch: changed E1 loomcli-tier1-sp-followup-4f9a06: body, title
-- 12-07 08:44 board-write by operator: created E1 loomcli-tier1-sp-followup-4f9a06 (note)
 
 ## farm-dotnet-clr-crash
 
