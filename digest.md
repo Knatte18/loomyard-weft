@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T19:26:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T19:27:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 claude-statusline-cost
+
+- 12-07 19:27 board-write by ly:orch: changed T3 claude-statusline-cost: released, status draft → none
+- 12-07 19:26 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 19:26 board-write by ly:triage: changed T3 claude-statusline-cost: body, handle E2 → T3, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E4 reed-status-bar-followup-1469d0 into claude-statusline-cost, because Triage: E2 claude-statusline-cost and E4 reed-status-bar-followup-1469d0 describe the same work in the claude status line command, so the group of two becomes one bundled darn task.
 
 ## E6 farm-uv-go-tiers-followup-1e9e5f
 
@@ -12,11 +18,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 19:26 board-write by ly:triage: changed E5 reed-status-bar-followup-458f2e: triage_skip, because Triage: E5 needs manual measurement on the hub by the operator, so it takes a skip write.
 - 12-07 19:00 board-write by operator: created E5 reed-status-bar-followup-458f2e (note)
-
-## claude-statusline-cost
-
-- 12-07 19:26 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-07 19:26 board-write by ly:triage: changed T3 claude-statusline-cost: body, handle E2 → T3, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E4 reed-status-bar-followup-1469d0 into claude-statusline-cost, because Triage: E2 claude-statusline-cost and E4 reed-status-bar-followup-1469d0 describe the same work in the claude status line command, so the group of two becomes one bundled darn task.
 
 ## farm-uv-go-tiers
 
