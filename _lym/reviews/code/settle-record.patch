@@ -1,0 +1,111 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 00d145638..5d271767b 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -38,7 +38,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/fabriccli/fabric.go":            1037,
+ 	"internal/fabricengine/destroy.go":        2971,
+ 	"internal/fabricengine/pushclassified.go": 1098,
+-	"internal/gatecli/tierrun.go":             1065,
++	"internal/gatecli/tierrun.go":             1064,
+ 	"internal/gateslot/runlog.go":             1038,
+ 	"internal/landingshed/finalize.go":        1716,
+ 	"internal/loomcli/checklist.go":           1032,
+diff --git a/internal/gatecli/redfirstdotnet.go b/internal/gatecli/redfirstdotnet.go
+index 970bb2e18..4bbd658dd 100644
+--- a/internal/gatecli/redfirstdotnet.go
++++ b/internal/gatecli/redfirstdotnet.go
+@@ -17,8 +17,10 @@ import (
+ 	"regexp"
+ 	"slices"
+ 	"strings"
++	"syscall"
+ 
+ 	"github.com/Knatte18/loomyard/internal/dotnetimpact"
++	"github.com/Knatte18/loomyard/internal/gaterun"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/output"
+@@ -159,13 +161,23 @@ func redFirstCannotJudge(out io.Writer, reason string) int {
+ 
+ // noTestRanReason says why the tier run of project, which exited with exitCode, discovered no test.
+ // An exit code 0 means the filter terms selected none; any other means a restore or build failure ended the run.
++// An exit code that reports a crash signal names the signal, since a crashed toolchain says nothing of the tests.
+ func noTestRanReason(project string, terms []string, exitCode int) string {
+ 	if exitCode == 0 {
+ 		return fmt.Sprintf("the filter of %s (%s) selected no test", project, strings.Join(terms, ", "))
+ 	}
++	if signal := crashSignalOf(exitCode); signal != "" {
++		return fmt.Sprintf("the run of %s ended with exit %d before any test ran, as its toolchain crashed (%s)", project, exitCode, signal)
++	}
+ 	return fmt.Sprintf("the run of %s ended with exit %d before any test ran", project, exitCode)
+ }
+ 
++// crashSignalOf returns the name of the crash signal an exit code of 128 plus its number reports, as a shell reports it.
++// It returns "" for any other exit code.
++func crashSignalOf(exitCode int) string {
++	return gaterun.CrashSignals[syscall.Signal(exitCode-128)]
++}
++
+ // changedTests returns the test methods the working tree adds or changes against the base, in the changed `.cs` files.
+ func (c dotnetRedFirstCall) changedTests() ([]dotnetimpact.ChangedTest, error) {
+ 	baseFiles, headFiles := map[string][]byte{}, map[string][]byte{}
+diff --git a/internal/gatecli/redfirstdotnet_integration_test.go b/internal/gatecli/redfirstdotnet_integration_test.go
+index 85238c16c..761aab257 100644
+--- a/internal/gatecli/redfirstdotnet_integration_test.go
++++ b/internal/gatecli/redfirstdotnet_integration_test.go
+@@ -15,6 +15,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/testkit/plankit"
+@@ -103,6 +104,10 @@ func TestGateRedFirst_Dotnet(t *testing.T) {
+ 			if !json.Valid([]byte(envelope)) {
+ 				t.Fatalf("red-first printed %q; want the envelope on its last line", out.String())
+ 			}
++			_, runnerCrashed := gateslot.FindRunnerCrash(out.String())
++			if code != 0 && (strings.Contains(envelope, "as its toolchain crashed") || runnerCrashed) {
++				t.Fatalf("red-first = exit %d, envelope %q; the host's dotnet crashed in the build, or in the test run and its rerun, which is no red-first verdict", code, envelope)
++			}
+ 			if code != 0 {
+ 				t.Errorf("red-first = exit %d, envelope %q; want exit 0", code, envelope)
+ 			}
+diff --git a/internal/gatecli/redfirstdotnet_test.go b/internal/gatecli/redfirstdotnet_test.go
+index 1e1213829..e95791792 100644
+--- a/internal/gatecli/redfirstdotnet_test.go
++++ b/internal/gatecli/redfirstdotnet_test.go
+@@ -190,6 +190,10 @@ func TestDotnetRedFirstCallRun_RunsTheChangedTestMethodsInACheckoutOfTheBase(t *
+ 			name: "ARunThatFailedBeforeAnyTestRanCannotBeJudged", tierExit: 1, tierOutput: "restore failed\n", wantRuns: addsTwoRun,
+ 			wantExit: gateslot.RedFirstUnjudgedExit, wantContains: []string{"before any test ran", "a red-first gate passes this exit"},
+ 		},
++		{
++			name: "ARunWhoseToolchainCrashedBeforeAnyTestRanNamesTheCrash", tierExit: 134, tierOutput: "Internal CLR error. (0x80131506)\n", wantRuns: addsTwoRun,
++			wantExit: gateslot.RedFirstUnjudgedExit, wantContains: []string{"ended with exit 134 before any test ran, as its toolchain crashed (SIGABRT)"},
++		},
+ 		{
+ 			name: "AFilterThatSelectedNoTestCannotBeJudged", tierExit: 0, tierOutput: tierSummary(0, 0), wantRuns: addsTwoRun,
+ 			wantExit:     gateslot.RedFirstUnjudgedExit,
+diff --git a/internal/gatecli/tierrun.go b/internal/gatecli/tierrun.go
+index 83bba82d0..b64553b1c 100644
+--- a/internal/gatecli/tierrun.go
++++ b/internal/gatecli/tierrun.go
+@@ -20,7 +20,6 @@ import (
+ 	"slices"
+ 	"sort"
+ 	"strings"
+-	"syscall"
+ 	"time"
+ 	"unicode"
+ 	"unicode/utf8"
+@@ -649,7 +648,7 @@ func runnerCrash(result tierResult) string {
+ 	if result.refusal != "" || result.buildFailed || result.record.TimedOut || result.record.Failed > 0 || len(result.record.Failures) > 0 {
+ 		return ""
+ 	}
+-	return gaterun.CrashSignals[syscall.Signal(result.record.ExitCode-128)]
++	return crashSignalOf(result.record.ExitCode)
+ }
+ 
+ // stoppedOnSlicePressure reports whether a tier run that ran and did not time out ended on slice-pressure kills alone.
