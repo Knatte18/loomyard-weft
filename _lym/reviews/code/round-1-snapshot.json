@@ -1,0 +1,31 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "2442d05f6729a70fad7a4e69d0264502010a4167",
+  "added_decisions": [
+    {
+      "title": "Walk runner",
+      "digest": "3be41f92a2a743c8f93b6500a886c1d236a79738b561ae0fc85526f685800ea3"
+    },
+    {
+      "title": "Walk tier",
+      "digest": "5674575ee0acc4b6c51027a25ca5f3145a6a9654e12444c9dda1c954f0a2d219"
+    },
+    {
+      "title": "Real claude at login",
+      "digest": "0188bda4dcf90dc871f3235e9f63cb21d4b6f320ea7589373f7934ecca309969"
+    },
+    {
+      "title": "Shakedown calls",
+      "digest": "6774de23f4fb6eaf0a8bcd45091d8b17e56c1dae6ea1024eb128f95f0313191a"
+    },
+    {
+      "title": "Slack step",
+      "digest": "622c80c518525a7aa0785ecdef2dfbaa346b53018ad601e9caa32ff74fc39cfd"
+    },
+    {
+      "title": "No further walk call",
+      "digest": "88dd7a67c7335138047e2dd93c51f1374b1de41105e2471f522e73882e16f0d3"
+    }
+  ]
+}
