@@ -2,7 +2,7 @@
 
 `typescript-support` · Note · feature, gate, farm, quarry
 
-Depends on: [`python-glyph-chain-test`](design-python-glyph-chain-test.md), [`py-planglyph-methods`](design-py-planglyph-methods.md), [`py-module-scope-as-path`](design-py-module-scope-as-path.md), [`pyt-tapestry-trial`](design-pyt-tapestry-trial.md)
+Depends on: [`py-planglyph-methods`](design-py-planglyph-methods.md), [`py-module-scope-as-path`](design-py-module-scope-as-path.md), [`pyt-tapestry-trial`](design-pyt-tapestry-trial.md)
 
 ## Seen (operator, 2026-12-06)
 

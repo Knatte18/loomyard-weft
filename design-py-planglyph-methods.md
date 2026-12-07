@@ -2,8 +2,6 @@
 
 `py-planglyph-methods` · Task · bug, parsers, quarry
 
-Depends on: [`python-glyph-chain-test`](design-python-glyph-chain-test.md)
-
 ## What was seen
 
 `TestGlyphChain_Python` pins three faults in `internal/planglyph` for Python plans as known gaps.
