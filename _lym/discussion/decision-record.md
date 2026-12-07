@@ -142,3 +142,7 @@ Rationale: The record already defers these observations to its acceptance tests 
 <!-- lym:ruling arbiter-r1-d59a08 -->
 - Ruled by arbiter on 2026-12-07, on finding F2, at round 1 at Code-Bouncer of run npm-lock-dependency-kind: Accept the substitution: D13's tier0 criterion is met by the recording's farm-platform @rolldown/binding-linux-* and lightningcss-linux-* entries, which vitest 5.1.2 reaches in place of esbuild and rollup and which test the same selection rule; no re-recording.
 <!-- /lym:ruling arbiter-r1-d59a08 -->
+
+<!-- lym:ruling parent-54cd69 -->
+- Ruled by parent on 2026-12-07, on finding F2: Option (a): accept the rolldown and lightningcss platform entries in place of esbuild and rollup; vitest 5.1.2 reaches its platform binaries through them and they test the same selection rule
+<!-- /lym:ruling parent-54cd69 -->
