@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T17:07:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T17:10:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## raddle-parent-approval
+
+- 12-07 17:10 settle by piecer: the piecer settled the run-notice quiet|running|1796660510274428879 with none, because The dobby stop said run raddle-parent-approval was running at Finalize with no agent activity for 47m32s. `lym loom status` now shows it at step 13 of 13 in Friction-Reflect as current producer, with last step "Finalize → done", state running, no error, no pause and no hand-back, so the run has moved on and the stop no longer holds. No verb was run.
+- 12-07 15:47 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:46 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:46 board-write by ly:orch: changed T6 raddle-parent-approval: released, status draft → none
+- 12-07 15:46 board-write by ly:orch: created T6 raddle-parent-approval (task)
 
 ## nudge-reply-read-by-lym
 
@@ -198,13 +206,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 10:32 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 10:32 settle by ly:AUTONOMY: released codex-web-hook-probe: a draft task; codex-web-hook-probe waits on autonomy-answerer, area-claude-login-print, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
 - 12-07 10:32 board-write by ly:triage: changed T5 codex-web-hook-probe: handle R1 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: R1 codex-web-hook-probe is due and alone in its codex/claude group, so it becomes one light darn task; Codex is logged in on this machine, so a run can probe a real session
-
-## raddle-parent-approval
-
-- 12-07 15:47 run-start by ly:DOBBY: started the run's first pass
-- 12-07 15:46 run-start by ly:DOBBY: started the run's first pass
-- 12-07 15:46 board-write by ly:orch: changed T6 raddle-parent-approval: released, status draft → none
-- 12-07 15:46 board-write by ly:orch: created T6 raddle-parent-approval (task)
 
 ## import-closure-node-dist
 
