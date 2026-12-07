@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T13:07:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T13:07:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T18 readme-parked-tag
+
+- 12-07 13:07 board-write by operator: removed T18 readme-parked-tag
+- 12-07 12:34 run-start by ly:DOBBY: started the run's first pass
+- 12-07 12:09 board-write by ly:orch: changed T18 readme-parked-tag: released, status draft → none
+- 12-07 12:09 board-write by ly:orch: created T18 readme-parked-tag (task)
 
 ## arbiter-held-stop-notice
 
@@ -100,12 +107,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 11:15 run-start by ly:DOBBY: started the run's first pass
 - 12-07 10:09 board-write by ly:orch: changed T12 sync-never-stops: released, status draft → none
 - 12-07 10:09 board-write by ly:orch: created T12 sync-never-stops (task)
-
-## readme-parked-tag
-
-- 12-07 12:34 run-start by ly:DOBBY: started the run's first pass
-- 12-07 12:09 board-write by ly:orch: changed T18 readme-parked-tag: released, status draft → none
-- 12-07 12:09 board-write by ly:orch: created T18 readme-parked-tag (task)
 
 ## B1 agent-rc-on
 
