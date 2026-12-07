@@ -1,6 +1,6 @@
 # gate test: a poll after a tracked-file edit silently abandons the running call and starts over
 
-`gate-poll-tree-change-restart` · Task · bug, gate · running · Code-Burler-Fix
+`gate-poll-tree-change-restart` · Task · bug, gate · running · Describe
 
 Imported from [issue #416](https://github.com/Knatte18/loomyard/issues/416).
 
