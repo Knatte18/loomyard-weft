@@ -2473,3 +2473,4 @@
 {"time":"2026-12-07T07:42:19.601807838Z","id":"f46294c201d38867","machine":"neve","actor":"ly:orch","handle":"T1","slug":"python-glyph-chain-test","kind":"board-write","what":"changed T1 python-glyph-chain-test: profile none → light, triage_skip","why":""}
 {"time":"2026-12-07T07:42:20.706737455Z","id":"539bcf69f90cc8f1","machine":"neve","actor":"ly:orch","handle":"T1","slug":"python-glyph-chain-test","kind":"board-write","what":"changed T1 python-glyph-chain-test: released, status draft → none","why":""}
 {"time":"2026-12-07T07:42:21.517469526Z","id":"a88d7290f6e52482","machine":"neve","actor":"ly:DOBBY","slug":"python-glyph-chain-test","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-07T07:42:25.345021417Z","id":"92e8c0aad7ecd8e4","machine":"neve","actor":"ly:orch","handle":"T1","slug":"python-glyph-chain-test","kind":"board-write","what":"changed T1 python-glyph-chain-test: brief","why":""}
