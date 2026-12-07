@@ -1,0 +1,32 @@
+{
+  "session_id": "a8d32dfe-4407-428d-a758-ceb74da30dbf",
+  "row": "Discussion-Burler-Fix",
+  "role": "discussion-burler-fix",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 100,
+  "cache_write_tokens": 421082,
+  "cache_read_tokens": 4071141,
+  "output_tokens": 79617,
+  "cost_usd": 3.6999398,
+  "started": "2026-12-07T10:52:49Z",
+  "ended": "2026-12-07T11:01:49Z",
+  "models": [
+    {
+      "model": "claude-haiku-5-5",
+      "input_tokens": 14,
+      "cache_write_tokens": 174334,
+      "cache_read_tokens": 723064,
+      "output_tokens": 20786,
+      "cost_usd": 0.2569534
+    },
+    {
+      "model": "claude-opus-5-5",
+      "input_tokens": 86,
+      "cache_write_tokens": 246748,
+      "cache_read_tokens": 3348077,
+      "output_tokens": 58831,
+      "cost_usd": 3.4429864
+    }
+  ]
+}
