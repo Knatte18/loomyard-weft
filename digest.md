@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T07:42:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T07:42:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 python-glyph-chain-test
 
+- 12-07 07:42 board-write by ly:orch: changed T1 python-glyph-chain-test: profile none → light, triage_skip
 - 12-07 07:42 board-write by ly:orch: changed T1 python-glyph-chain-test: handle E1 → T1, kind note → task, status none → draft
 - 12-06 19:05 board-write by ly:triage: changed E1 python-glyph-chain-test: triage_skip, because E1 states it waits for the pyt trial report; triage skip rule for a note not for now.
 - 12-06 18:25 board-write by ly:orch: created E1 python-glyph-chain-test (note)
