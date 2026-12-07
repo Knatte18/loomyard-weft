@@ -3109,3 +3109,4 @@
 {"time":"2026-12-07T18:25:27.775463512Z","id":"1fd272abbb542297","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 6 batched events to the orch: b8ee58ec00727b64, 98c42fbf9230cc66, 51883bb64d1d4925, 1019f83bfd198c59, cd6b47d829a299a6, f77b16b3e806bafa","why":""}
 {"time":"2026-12-07T18:25:40.80518996Z","id":"5db7494d0ca81136","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #423, #422, #421, #420","why":""}
 {"time":"2026-12-07T18:25:56.390751718Z","id":"37fc13c443acdde3","machine":"neve","actor":"ly:intake","handle":"B1","slug":"gate-budget-host-load","kind":"intake-import","what":"imported issue #421 as note B1 gate-budget-host-load","why":""}
+{"time":"2026-12-07T18:26:01.54987311Z","id":"6125cb05dfd93e97","machine":"neve","actor":"ly:intake","handle":"B1","slug":"gate-budget-host-load","kind":"intake-import","what":"folded issue #423 into B1 gate-budget-host-load","why":""}

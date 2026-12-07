@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T18:25:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T18:26:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## proc-cgroup-reads
@@ -750,10 +750,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 18:28 settle by ly:orch: circling accept: Code-Bouncer round 2
 - 12-06 18:28 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 18:27 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-
-## darn-write-no-test-tier
-
-- 12-06 18:25 landing by ly:DOBBY: darn-write-no-test-tier: landed as 2a00aa921583
 
 ## Events with no entry
 
