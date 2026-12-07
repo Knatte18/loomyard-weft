@@ -3,6 +3,10 @@
 The important events of the 24 hours up to 2026-12-07T15:46:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## B2 proc-cgroup-reads
+
+- 12-07 15:46 board-write by ly:orch: created B2 proc-cgroup-reads (note)
+
 ## area-claude-login-print
 
 - 12-07 15:46 run-start by ly:DOBBY: started the run's first pass

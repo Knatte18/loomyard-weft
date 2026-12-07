@@ -2939,3 +2939,4 @@
 {"time":"2026-12-07T15:46:29.669995986Z","id":"7f4b244f7c0409eb","machine":"neve","actor":"ly:orch","handle":"E4","slug":"area-design-round","kind":"board-write","what":"removed E4 area-design-round","why":""}
 {"time":"2026-12-07T15:46:30.665202465Z","id":"0d4cc24c83412653","machine":"neve","actor":"ly:orch","handle":"T5","slug":"codex-web-hook-probe","kind":"board-write","what":"changed T5 codex-web-hook-probe: parked","why":""}
 {"time":"2026-12-07T15:46:31.08216523Z","id":"000b163cb87a9403","machine":"neve","actor":"ly:DOBBY","slug":"area-claude-login-print","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-07T15:46:31.652972183Z","id":"e9b8e21c75fa2d11","machine":"neve","actor":"ly:orch","handle":"B2","slug":"proc-cgroup-reads","kind":"board-write","what":"created B2 proc-cgroup-reads (note)","why":""}
