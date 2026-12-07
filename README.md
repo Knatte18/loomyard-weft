@@ -42,12 +42,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`autonomy`](design-autonomy.md) · Age 1d · Owner `neve`
 
-### Ready (2)
+### Running (1)
+
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T13 | **Board config names the bundled-fixes project in a structured key** | [`bundled-fixes-project-key`](design-bundled-fixes-project-key.md) | darn · light | starting · Worktree-Create | neve |  | 1h<br>1h | dobby |
+
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **The autonomy module offers draft releases to the orch instead of releasing them** | [`autonomy-draft-release-orch`](design-autonomy-draft-release-orch.md) | darn · solid |  | 3 |  | 19m<br>19m | dobby, orch, stencil |
-| T13 | **Board config names the bundled-fixes project in a structured key** | [`bundled-fixes-project-key`](design-bundled-fixes-project-key.md) | darn · light |  | 1 |  | 1h<br>1h | dobby |
+| T7 | **The autonomy module offers draft releases to the orch instead of releasing them** | [`autonomy-draft-release-orch`](design-autonomy-draft-release-orch.md) | darn · solid |  | 2 |  | 19m<br>19m | dobby, orch, stencil |
 
 ### Enhancements (1)
 
@@ -108,8 +113,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md)<br>[Sketch](decision-typescript-support.md) | raddle |  | 2 |  | 1d<br>26m | gate, farm, quarry |
-| T11 | **Ship a driver profile: research with a Sonnet writer** | [`trial-profile-sonnet-driver`](design-trial-profile-sonnet-driver.md) | darn · light |  | 4 |  | 15m<br>13m | profiles, darn, heddle |
+| T4 | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md)<br>[Sketch](decision-typescript-support.md) | raddle |  | 1 |  | 1d<br>27m | gate, farm, quarry |
+| T11 | **Ship a driver profile: research with a Sonnet writer** | [`trial-profile-sonnet-driver`](design-trial-profile-sonnet-driver.md) | darn · light |  | 3 |  | 15m<br>13m | profiles, darn, heddle |
 
 ### Layer C (1)
 

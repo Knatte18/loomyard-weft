@@ -21,8 +21,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md)<br>[Sketch](decision-typescript-support.md) | raddle |  | 2 |  | 1d<br>26m | gate, farm, quarry |
-| T11 | **Ship a driver profile: research with a Sonnet writer** | [`trial-profile-sonnet-driver`](design-trial-profile-sonnet-driver.md) | darn · light |  | 4 |  | 15m<br>13m | profiles, darn, heddle |
+| T4 | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md)<br>[Sketch](decision-typescript-support.md) | raddle |  | 1 |  | 1d<br>27m | gate, farm, quarry |
+| T11 | **Ship a driver profile: research with a Sonnet writer** | [`trial-profile-sonnet-driver`](design-trial-profile-sonnet-driver.md) | darn · light |  | 3 |  | 15m<br>13m | profiles, darn, heddle |
 
 ## Layer C (1)
 

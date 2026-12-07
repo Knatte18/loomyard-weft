@@ -394,6 +394,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen (2026-12-07)\n\nRun autonomy-executors dropped the release exception for the project the hub board rules name for bundled fixes: such a task now waits for every draft member of its project. The board config has no structured key naming that project, so the release cannot tell it apart. The parent accepted the drop for that run.\n\n## Idea\n\nAdd a board config key naming the bundled-fixes project, so the release treats its tasks as released on their own again.",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-07T10:18:42Z",
       "revised": "2026-12-07T10:18:47Z",
       "released": "2026-12-07T10:18:52Z",

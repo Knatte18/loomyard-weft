@@ -1,6 +1,6 @@
 # Board config names the bundled-fixes project in a structured key
 
-`bundled-fixes-project-key` · Task · enhancement, dobby
+`bundled-fixes-project-key` · Task · enhancement, dobby · starting · Worktree-Create
 
 ## What was seen (2026-12-07)
 
