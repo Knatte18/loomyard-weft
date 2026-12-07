@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:50:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:50:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## pyt-septim-farm-trial
+
+- 12-07 15:50 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:50 settle by ly:AUTONOMY: started an answerer for question #6643 from ly:pyt-septim-farm-trial:darn, because the answerer-start row gives lym the start at the run's level
+- 12-07 15:49 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:49 board-write by ly:orch: changed T3 pyt-septim-farm-trial: body
+- 12-07 15:48 board-write by ly:orch: changed T3 pyt-septim-farm-trial: depends_on
+- 12-07 15:48 board-write by ly:orch: changed T3 pyt-septim-farm-trial: parked
+- 12-07 11:23 board-write by ly:orch: changed T3 pyt-septim-farm-trial: parked
+- 12-07 10:32 board-write by ly:orch: changed T3 pyt-septim-farm-trial: status none → draft
+- 12-07 09:38 board-write by ly:orch: created T3 pyt-septim-farm-trial (task)
 
 ## area-shell-bashrc
 
@@ -17,17 +29,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: profile none → light
 - 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: handle B1 → T2, kind note → task, status none → draft
 - 12-07 08:31 board-write by ly:orch: created B1 area-shell-bashrc (note)
-
-## pyt-septim-farm-trial
-
-- 12-07 15:50 settle by ly:AUTONOMY: started an answerer for question #6643 from ly:pyt-septim-farm-trial:darn, because the answerer-start row gives lym the start at the run's level
-- 12-07 15:49 run-start by ly:DOBBY: started the run's first pass
-- 12-07 15:49 board-write by ly:orch: changed T3 pyt-septim-farm-trial: body
-- 12-07 15:48 board-write by ly:orch: changed T3 pyt-septim-farm-trial: depends_on
-- 12-07 15:48 board-write by ly:orch: changed T3 pyt-septim-farm-trial: parked
-- 12-07 11:23 board-write by ly:orch: changed T3 pyt-septim-farm-trial: parked
-- 12-07 10:32 board-write by ly:orch: changed T3 pyt-septim-farm-trial: status none → draft
-- 12-07 09:38 board-write by ly:orch: created T3 pyt-septim-farm-trial (task)
 
 ## raddle-parent-approval
 
