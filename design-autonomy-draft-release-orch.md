@@ -1,6 +1,6 @@
 # The autonomy module offers draft releases to the orch instead of releasing them
 
-`autonomy-draft-release-orch` · Task · bug, dobby, orch, stencil · running · Friction-Reflect
+`autonomy-draft-release-orch` · Task · bug, dobby, orch, stencil · done
 
 ## What was seen (2026-12-07)
 
