@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T10:19:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T10:25:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## autonomy-executors
 
+- 12-07 10:25 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-07 10:19 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-07 10:19 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-07 10:19 settle by arbiter: circling continue: Code-Bouncer round 1, because F7 is settled by the parent's recorded ruling parent-d9d2cd (accept the dropped bundled-fixes exception; the structured key is board note bundled-fixes-project-key), which leaves no fixer work. The judge's verdict is CONTINUE over open MEDIUM design findings F1-F5, round 1 is below the hard cap and no BLOCKING finding is open, so round 2 re-reviews the fixer's round-1 fixes.
@@ -850,9 +851,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 11:11 board-write by operator: removed T3 farm-nonroot-start-probe
 - 12-06 10:48 settle by ly:orch: decision add: No test seam, because septim is offline, so its facts cannot be read now; the entry's guessed cause does not hold, and the real cause needs the lost first error.
 - 12-06 10:38 run-start by ly:DOBBY: started the run's first pass
-- 12-06 10:25 board-write by ly:orch: changed T3 farm-nonroot-start-probe: released
-- 12-06 10:25 board-write by ly:orch: changed T3 farm-nonroot-start-probe: released, status draft → none
-- 12-06 10:25 board-write by ly:orch: created T3 farm-nonroot-start-probe (task)
 
 ## T21 python-plan-glyphs
 
