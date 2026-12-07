@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T08:24:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T08:25:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 farm-dotnet-clr-crash
+
+- 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: depends_on, handle B1 → T8, kind note → task, status none → draft
 
 ## T7 tmux-control-mode-probe
 
