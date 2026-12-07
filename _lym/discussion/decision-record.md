@@ -38,3 +38,9 @@ Provenance: task `ts-lossy-files`, note `Darn-Write.md`.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-effc70 -->
+- Ruled by arbiter on 2026-12-07, on finding F1, at round 1 at Code-Bouncer of run weft-anchor-verb-dirs: Keep option (a). The loosened PATTERN-cwd-resolution background, the ResolveWithin doc comment and the two docs stand as written, because the board entry's first route (fmt and lint-comments resolve the code worktree from a weft anchor) needs fmt as a ResolveWithin caller, and the new text limits it to rewriting only files its caller names inside the worktree.
+<!-- /lym:ruling arbiter-r1-effc70 -->
