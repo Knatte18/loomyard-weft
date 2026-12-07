@@ -109,7 +109,7 @@ Owner `neve`
 | T1 | **Typing through reed and tmux 3.6 lags on Ubuntu 26** | [`reed-typing-lag`](design-reed-typing-lag.md) | darn · research | landing · Finalize | neve | `B [2]` | 2h<br>2h | reed |
 | T6 | **Under autonomy a raddle proposal waits for its parent's approval** | [`raddle-parent-approval`](design-raddle-parent-approval.md) | darn · light | landing · Finalize | neve | `B [2]` | 1h<br>1h | loom |
 | T8 | **TestGateRedFirst_Dotnet fails on an Internal CLR error in the fixture build**<br>• Upkeep tier1: the base build exited 134 before any test ran | [`redfirst-dotnet-clr-crash`](design-redfirst-dotnet-clr-crash.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 1h<br>1h | gate, dotnet |
-| T10 | **lym reads /proc/<n>/cgroup millions of times, the creel daemon most** | [`proc-cgroup-reads`](design-proc-cgroup-reads.md) | darn · light | Code-Bouncer | neve | `B [2]` | 1h<br>1h | creel |
+| T10 | **lym reads /proc/<n>/cgroup millions of times, the creel daemon most** | [`proc-cgroup-reads`](design-proc-cgroup-reads.md) | darn · light | halted · Code-Bouncer | neve | `B [2]` | 1h<br>1h | creel |
 
 ### Layer A (1)
 
