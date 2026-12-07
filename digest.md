@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T20:13:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T20:14:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-dash-core-dumps
@@ -804,6 +804,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-07 20:14 board-write by operator: changed T1 test-dash-core-dumps: depends_on; changed T2 gate-budget-host-load: depends_on; removed T17 quarry-typescript-alphabet
 - 12-07 20:04 board-write by operator: removed T4 nudge-reply-read-followup-5daf36; removed T3 claude-statusline-cost
 - 12-07 19:47 board-write by operator: changed T17 quarry-typescript-alphabet: depends_on; changed T1 test-dash-core-dumps: depends_on; changed T2 gate-budget-host-load: depends_on; removed T16 typescript-red-first-docs
 - 12-07 19:27 settle by ly:triage: the triage agent settled its line: tasks made: `claude-statusline-cost` (`claude-statusline-cost`, `reed-status-bar-followup-1469d0`); notes skipped: `reed-status-bar-followup-458f2e`, `farm-uv-go-tiers-followup-1e9e5f`; notes waiting: `nudge-reply-read-followup-5daf36`, `burler-fix-gate-halt-reason`, `shellguard-interpreter-edit`; notes gone: none, because E2 and E4 ask for the same change to the Claude Code status line command, so I merged them into one draft darn task with profile solid. E5 and E6 need the operator's own hands on the hub, so they are skipped. E1, B2 and B1 each stand alone in their package and none is due, so they wait for a later line.

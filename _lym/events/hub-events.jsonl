@@ -3220,3 +3220,4 @@
 {"time":"2026-12-07T20:09:42.802960163Z","id":"b9f34085194b9c71","machine":"neve","actor":"ly:DOBBY","slug":"burler-fix-gate-halt-reason","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-07T20:10:24.941870763Z","id":"4a9b22b41f28e91d","machine":"neve","actor":"ly:DOBBY","slug":"shellguard-interpreter-edit","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-07T20:13:48.876296644Z","id":"77693c345cb6949b","machine":"neve","actor":"ly:DOBBY","slug":"test-dash-core-dumps","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-07T20:14:45.437986385Z","id":"17f36a982254ec48","machine":"neve","actor":"operator","kind":"board-write","what":"changed T1 test-dash-core-dumps: depends_on; changed T2 gate-budget-host-load: depends_on; removed T17 quarry-typescript-alphabet","why":""}
