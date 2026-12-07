@@ -30,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Pin a package self glyph covering a subpackage init in the scope guard**<br>• No test row or doc comment covers a package self glyph over a direct subpackage __init__.py | [`py-self-glyph-subpackage-row`](design-py-self-glyph-subpackage-row.md) | darn · speed |  | 1 |  | 10m<br>10m | quarry, webster |
+| T4 | **Pin a package self glyph covering a subpackage init in the scope guard**<br>• No test row or doc comment covers a package self glyph over a direct subpackage __init__.py | [`py-self-glyph-subpackage-row`](design-py-self-glyph-subpackage-row.md) | darn · speed |  | 1 |  | 11m<br>11m | quarry, webster |
 
 ### Research (1)
 
@@ -78,14 +78,14 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Survey every denial and outside need of a hub in a closed area**<br>• Walk the whole lyt trial in an area with tmux-tier tests and log what lym needs outside it<br>• `darn: writer fable[high]` | [`area-outside-needs-survey`](design-area-outside-needs-survey.md) | darn · research | Drift-Baseline | neve |  | 15m<br>15m | shed |
+| T10 | **Survey every denial and outside need of a hub in a closed area**<br>• Walk the whole lyt trial in an area with tmux-tier tests and log what lym needs outside it<br>• `darn: writer fable[high]` | [`area-outside-needs-survey`](design-area-outside-needs-survey.md) | darn · research | Darn-Write | neve |  | 15m<br>15m | shed |
 
 ### Draft (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | `draft` **A shell in the closed area reads the host bashrc and is denied**<br>• Area panes print bashrc permission denied; give area shells their own rc | [`area-shell-bashrc`](design-area-shell-bashrc.md) | darn · light | T10 |  |  | 28m<br>15m | reed, process |
-| T9 | `draft` **Claude in the closed area starts in print mode, so login fails**<br>• lym claude login inside the area: Claude reads stdin as no terminal | [`area-claude-login-print`](design-area-claude-login-print.md) | darn · solid | T2 |  |  | 27m<br>26m | claude, process, reed |
+| T9 | `draft` **Claude in the closed area starts in print mode, so login fails**<br>• lym claude login inside the area: Claude reads stdin as no terminal | [`area-claude-login-print`](design-area-claude-login-print.md) | darn · solid | T2 |  |  | 27m<br>27m | claude, process, reed |
 
 ### Research (1)
 
