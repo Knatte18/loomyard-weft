@@ -2816,3 +2816,4 @@
 {"time":"2026-12-07T12:34:44.435994971Z","id":"6215793659fd913d","machine":"neve","actor":"ly:DOBBY","slug":"readme-parked-tag","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-07T12:35:51.562386293Z","id":"a3b259cc552c2c68","machine":"neve","actor":"ly:AUTONOMY","slug":"area-outside-needs-survey","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-07T12:35:54.936400718Z","id":"e5e42e83cb39a9e4","machine":"neve","actor":"operator","handle":"T12","slug":"sync-never-stops","kind":"board-write","what":"removed T12 sync-never-stops","why":""}
+{"time":"2026-12-07T12:35:58.912541327Z","id":"20fe729dbf0e82a5","machine":"neve","actor":"ly:DOBBY","slug":"sync-never-stops","kind":"landing","what":"sync-never-stops: landed as 194d5740085f","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
