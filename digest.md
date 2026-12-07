@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T20:14:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T20:14:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## quarry-typescript-alphabet
+
+- 12-07 20:14 landing by ly:DOBBY: quarry-typescript-alphabet: landed as 2881ea1a2206
+- 12-07 19:46 run-start by ly:DOBBY: started the run's first pass
 
 ## test-dash-core-dumps
 
@@ -62,10 +67,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 19:36 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-07 19:36 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F3 (redfirst-build-trigger-wider-than-d10): keep the root-or-tier-dir build trigger. The board entry names the worktree build as running 'when the linked directory is missing', and the link reads the worktree root and each tier's dir, as linkVirtualEnvironments already did on main. A root-only trigger would build, then fail on a hub whose packages sit in a tier's dir. The docs already say the same, so no fixer work is left. F1, the only BLOCKING finding, is closed by the verifier, and the live gate is not red.
 - 12-07 19:04 run-start by ly:DOBBY: started the run's first pass
-
-## quarry-typescript-alphabet
-
-- 12-07 19:46 run-start by ly:DOBBY: started the run's first pass
 
 ## autonomy
 
