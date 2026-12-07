@@ -1,62 +1,39 @@
 # Farm: keep a crashed .NET runtime's crash report in the run's output
 
-A .NET test run on a farm sometimes ends with exit 134 and nothing more than the runtime's own message:
+A .NET test run on a test farm now and then aborts with `Internal CLR error. (0x80131506)` and exit 134,
+leaving nothing that shows the cause.
+This change adds diagnostics so that the next occurrence does.
+It does not fix the crash, whose cause is still unknown.
 
-```
-Fatal error.
-Internal CLR error. (0x80131506)
-Aborted
-```
-
-It showed on the second, warm run of the C# fixture in `internal/gatecli`'s farm tests,
-in two of five whole-package runs, and it does not reproduce on demand.
-Its cause is still open: the farm's handling of the kept .NET toolchain,
-two .NET farms of one test binary sharing the toolchain parent, or load on the host.
-This change does not fix the crash.
-It makes the next one name its cause: a crashed runtime now leaves a report of its threads' stacks,
-and that report reaches the caller.
-
-## Changes
-
-- **`internal/farmserve`**: the dotnet-sdk toolchain kind sets the runtime's crash report settings over every run:
-  `DOTNET_DbgEnableMiniDump`, `DOTNET_EnableCrashReport`, `DOTNET_EnableCrashReportOnly`, a mini dump type,
-  and `DOTNET_DbgMiniDumpName` naming `dotnet-crash-<pid>` in the run's temp directory.
-  A crashed runtime writes `dotnet-crash-<pid>.crashreport.json` there and no dump.
-  The `serverToolchain` seam gains `crashReportPattern`, the glob of the reports a kind's runtime writes, empty for Go and Python.
-  Its `settings` now also takes the run's temp directory.
-- Once a run's commands end, the runner copies each report it finds into the run's output.
-  A line naming the report opens the copy and another closes it, and the copy is cut at 256 KiB.
-  The runner names the reports in the new `RunResult.CrashReports`.
-- **`internal/farmwire`**: `RunResult.CrashReports` is new, so `ProtocolVersion` goes from 10 to 11.
-- **`internal/gatecli`**: a farm attempt whose result names crash reports prints a line naming them,
-  and keeps it in the run's log and among its causes.
-  The existing handling of exit 134, a runner crash rerun on this machine, is unchanged.
-- The package docs of `farmserve`, `farmwire` and `gatecli` say the same.
-
-## Tests
-
-- `TestRunnerCopiesTheCrashReportOfACrashedDotnetRuntime` (tier2, upkeep only) builds a C# program offline in a farm run.
-  The program calls `Environment.FailFast`.
-  It pins that the runtime writes its report from inside the runner's namespaces and seccomp filter,
-  that the run exits 134, and that the output and the result carry the report.
-- `TestRunSettings` pins the crash report settings of a .NET run.
-- `TestRunFarmAttemptJudgesOnTheCallersSide` gains a row: the caller names the reports on stderr, in the log and among the causes.
+- A .NET farm run sets the runtime's crash report settings:
+  a crashed runtime writes a JSON report of its threads' stacks in the run's temp directory.
+- Once the run's commands end, the farm runner copies each report into the run's output
+  and names it in the new `RunResult.CrashReports` field.
+- The caller prints a stderr line naming the reports, and keeps that line in the run's log and causes.
 
 ## Design decisions
 
-- **Diagnostics, not a fix.**
-  The crash is intermittent and its cause unknown, so no test can fail before a fix.
-  The change keeps what the next crash says, rather than guessing at a cause.
-- **Report only, no dump.**
-  A full or mini dump of a test host runs to tens of megabytes in a RAM-backed run.
-  The JSON report carries the crashed thread's managed and native frames, which is what tells a CLR fault from a fault of the machine.
-- **The settings live in the toolchain kind's Go code, not the language table's run settings.**
-  The runner's glob must match the dump name the settings set, and one constant in `dotnet.go` holds both.
-- **The report travels in the run's output, not in the result.**
-  A result travels as one frame of at most 64 KiB, and a report can be larger.
-  The output is already split into frames, and it lands in the run's log beside the runtime's own crash message.
-- **No new run record field.**
-  The caller's line names the reports, and the log that holds them is kept with the record.
+- Only the report is asked for, no dump.
+  A runtime too old for the report-only setting writes a mini dump too.
+- The runner copies reports whatever the run's exit code is.
+- The copy is bounded: 16 reports per run and 256 KiB per report.
+  The count bound keeps the result within its one wire frame.
+  The output says how many reports were left out and which one was cut.
+- The runner opens a matching path only when it is a regular file, since the run's code owns the temp directory
+  and opening a FIFO there would block the runner.
+- `farmwire.ProtocolVersion` goes from 10 to 11 for the new field.
+  A farm on the old protocol gets no run until it has taken the new farm server build, which the listener sends it.
+- The `farmlisten` tests now take the expected version from `farmwire.ProtocolVersion`.
+
+## To check by hand
+
+- The intermittent crash was not reproduced, so no report of an `Internal CLR error` has been seen.
+  The integration test `TestRunnerCopiesTheCrashReportOfACrashedDotnetRuntime` provokes a crash with
+  `Environment.FailFast` instead.
+  On the next real occurrence, check that the report is there and holds the stacks.
+- That test, in `internal/farmserve/runner_integration_linux_test.go`, requires the text between the copy's
+  opening and closing lines to be valid JSON, but does not check that the JSON holds the stacks.
+- No test covers the non-regular-file case or either bound on the copy.
 
 ## Merge danger
 
