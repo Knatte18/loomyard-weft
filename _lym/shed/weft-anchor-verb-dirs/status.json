@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-07T09:22:31Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/weft-anchor-verb-dirs/_lym/landing/summary.md",
+      "at": "2026-12-07T09:31:40Z",
+      "started_at": "2026-12-07T09:22:31Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-07T09:27:42.923620318Z",
+          "end": "2026-12-07T09:27:42.966739085Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-07T09:27:43.265373632Z",
+          "end": "2026-12-07T09:31:33.493326516Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-07T09:31:33.741663891Z",
+          "end": "2026-12-07T09:31:39.609065132Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-07T09:31:39.773030352Z",
+          "end": "2026-12-07T09:31:39.890715153Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-07T09:31:39.934571919Z",
+          "end": "2026-12-07T09:31:39.934725116Z"
+        }
+      ]
     }
   ],
   "product": {
