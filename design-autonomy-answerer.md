@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-autonomy-answerer.md)
 
-Depends on: [`autonomy-executors`](design-autonomy-executors.md)
-
 Filed from the Sketch `autonomy-module`.
 
 ## Operator decision (2026-12-06)

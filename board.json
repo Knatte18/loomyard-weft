@@ -142,35 +142,6 @@
       "revised": "2026-12-06T14:06:26Z"
     },
     {
-      "id": 2455,
-      "handle": "T5",
-      "slug": "autonomy-executors",
-      "title": "Autonomy module executors: ruling-note prune, tidy removals, note bundling and release, held rounds",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "dobby",
-        "arbiter",
-        "docs",
-        "stencil",
-        "orch"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `autonomy-module`.\n\nTakes: autonomy-core's module, dispatch and D4 mail. Builds D6 whole (the ruling-note-prune row, the dobby state record's list of counted landings to prune and clearDoneRuns clearing a run only once its landing is counted, the module's prune and duplicate removal), D7 whole (the tidy-remove-note row and the tidy stencil's removal at full), D8 whole (the four row flips and texts, the triage-agent-darn text, triage.go's darn-from-triage checks flipped to lym, the module's bundling sweep line to the triage agent with its skip list, the triage stencil's motif drafts, and the module's release with its mechanical depends_on and project rule), D9 whole (the upkeep fragment files a dead-code note as enhancement) and D10 whole (the held-round-hold row, the hold through lym tender pause --hold, the [operator] held line to SLACK). From D5 it builds one clause: the release reads a draft's status again before it writes and drops a release the board refuses. It rewords role-autonomy.md's Releasing notes pass and escalation lines so the orch does not repeat what the module now does; the file itself goes in autonomy-orch-prompt.\nDelivers: At full, lym prunes landed and duplicate ruling notes, the tidy agent removes done notes itself, notes become released draft tasks without the orch, and a held round is held by lym, never flipped.\nExports: the dobby state record's prune list (read by the module's prune, in this part); stopclass rows ruling-note-prune, tidy-remove-note and held-round-hold (asked by the module and by dobbyengine's tidy start, in this part); the triage agent's sweep line (sent by the module, in this part)\n\nThe part changes these packages:\n\n- internal/autonomyengine (about 900 changed lines)\n- internal/dobbyengine (about 300 changed lines)\n- internal/beamcli (about 120 changed lines)\n- internal/stopclass (about 80 changed lines)\n- docs (about 15 changed lines)\n- contracts/stencils/beam (about 120 changed lines)\n- contracts/orchrole (about 40 changed lines)\n\n## Operator decision (2026-12-06)\n\nArbiter rulings no longer reach the board: `arbiter-rulings-off-board` keeps them on the run.\nSo this part builds none of D6's ruling-note prune: no ruling-note-prune row, no prune list of counted landings for ruling notes and no duplicate removal of them.\n",
-      "status": "done",
-      "created": "2026-12-06T15:34:44Z",
-      "revised": "2026-12-06T15:46:03Z",
-      "released": "2026-12-06T15:35:03Z",
-      "profile": "light",
-      "project": "autonomy",
-      "discussed": true,
-      "record_body_sha256": "97463500ea253e916ce8ed2bb03542e2acf4d8d8f7ed67f965df0d9edf67ef41"
-    },
-    {
       "id": 2456,
       "handle": "T6",
       "slug": "autonomy-answerer",
@@ -194,9 +165,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "autonomy-executors"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `autonomy-module`.\n\n## Operator decision (2026-12-06)\n\nThe parts `autonomy-answerer` and `autonomy-orch-prompt` are merged into this one task, to save one run's fixed cost (D14 in the stored record).\n\n## Work\n\nTakes: autonomy-core's dispatch and D4 relay, and autonomy-executors' rows, executors and the Go and stencil seats of the level-bound rules.\n\n- D11 whole: the answerer, a guarded cold agent that answers a run's question at full within the run's records, or hands it to the orch with its reason.\n- D12 whole: a level change applies to the next item, the drain at off, and an answerer's verdict relayed only when `answerer-start` still gives lym.\n- D5 but its release re-read clause: one orch prompt at every level; `role-autonomy.md`, `role-autonomy-levels.md` and `role-cold-agents.md` removed, their level-free rules moved into `orch-role.md` and their full-stamped triage rules into the triage agent's stencil.\n- D13 whole, both PATTERN changes, and the overview's Autonomy prose.\n\nDelivers: at full a run's question is answered by a guarded cold agent or handed on with its reason;\na level change applies to the next item;\nthe orch's prompt is the same at every level, and the docs, glossaries and PATTERN describe the autonomy module.\n\nThe stored record lists every package and its size, about 1,900 changed lines in all.\n",
@@ -455,9 +424,7 @@
         "dobby"
       ],
       "issues": [],
-      "depends_on": [
-        "autonomy-executors"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## What was seen (2026-12-07)\n\nRun autonomy-executors dropped the release exception for the project the hub board rules name for bundled fixes: such a task now waits for every draft member of its project. The board config has no structured key naming that project, so the release cannot tell it apart. The parent accepted the drop for that run.\n\n## Idea\n\nAdd a board config key naming the bundled-fixes project, so the release treats its tasks as released on their own again.",
