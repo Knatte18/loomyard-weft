@@ -427,7 +427,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen (2026-12-07)\n\nPairing the Python hub `pyt` with the septim farm, `lym gate farm pair` succeeded while the hub's prime had no `.venv`.\nWithout it the listener reads no Python toolchain, so every tier run would have stayed on the local host with no word why.\npyt:orch found it only by reading `python-hub.md` and built the venv with `gate.build`'s own command.\n\n## Idea\n\n`lym gate farm pair`, and a gate call that keeps a tier local for the same reason,\nnames the missing toolchain source for a farm language and the command that makes it.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-07T15:55:31Z",
       "revised": "2026-12-07T15:57:45Z",
       "released": "2026-12-07T15:57:33Z",
