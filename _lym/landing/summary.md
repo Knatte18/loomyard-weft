@@ -1,63 +1,75 @@
-# A diverged branch goes to a rescue branch instead of stopping sync
+# Push to a rescue branch when origin cannot take a run's branch
 
-A pair whose branch diverged from origin stopped its push: the pusher's pre-push check paused the run, the pusher ended,
-and a pause of the run held its next start.
-An amend of an already pushed commit kept every commit of a run off origin for about three hours this way.
-Work that is not on origin can be lost, so nothing may stop a run's commits from reaching it.
+A pair's branch that diverged from origin, or that origin ended, used to pause the run and stop its pushes.
+Work off origin can be lost, so the pusher now keeps sending it there.
 
-- **A branch origin cannot take goes to a rescue branch.**
-  When the run-scope origin reconcile finds a branch of the pair that origin moved past, rewound, rewrote or no longer has,
-  the pusher's check pushes that branch's local tip to `rescue/<branch>/<UTC time>` on origin.
-  A run origin ended without its work landing sends the tips of both its code and its records branch the same way.
-  The push is a fast-forward of the rescue branch alone: the run's own branch is never forced and never moved.
-- **The rescue branch stays current.**
-  The check returns an error wrapping `runpusher.ErrRescueOwed`, which the pusher reads as an owed attempt.
-  It waits out its interval and runs the check again, so each attempt pushes the newest tip until origin takes the branch.
-  A tip rewritten again, which origin's rescue branch no longer leads to, opens a new rescue branch.
-  The push ledger entry of the pair records its rescue branches, one per repository side.
-- **The run is not paused, and the orchestrator is alarmed.**
-  Each rescue branch the check opens posts one line naming the branch, the rescue branch and the way to settle the divergence,
-  which is the reconcile's own way forward, such as the merge of origin's branch.
-- **A pair's pusher no longer waits on a refusal of that kind.**
-  A refused push of class `not_fast_forward`, `rewound` or `gone` holds no start of a pair's pusher, bar a beam pair's.
-  The pusher starts, and its check rescues the tip.
-- **A pause of the hub no longer holds a run's push.**
-  A pair's pusher yields to a Bolt hold of its run alone.
-  Every pusher but the board's exempts its process from the pause's hold on network calls,
-  so the prime's records and the landing target are pushed under a pause of the hub too.
+## What changes
 
-## Every place a pusher leaves a push unpushed
-
-- **A diverged, rewound, rewritten or gone branch, or a run origin ended:** the tip goes to a rescue branch, as above.
-- **Another stop of the pusher's check**, such as a parent branch origin moved or a branch every run shares:
-  the run is paused as before, and its own branches are pushed.
-- **A pause of the hub or of the run:** the push goes on.
-- **A Bolt hold of the run:** the hold precedes the run's hand-over to another machine.
-  The hand-over pushes the owed code tip and archives the local tips under archive tags on origin;
-  a hold that lifts instead lets the pusher start again.
-- **A hand-over mark naming the run:** the hand-over already pushed and archived the run's tips as above.
-- **Another machine owns the run:** the check stops the push, and the catch-up hands the run over as above.
-- **Another pusher holds the target's lock:** that pusher pushes it.
-- **The worktree is gone:** its removal pushes the records branch alone and archives its tip under a tag on origin.
-- **A refused push of another class** (authentication, an anchor change, a held-back landing):
-  no push, to a rescue branch or elsewhere, can land until its way forward runs, and its record and notice stand.
-- **The board's pusher under a pause of the hub:** it still yields, since the board's branch carries no run's commits.
+- When origin moved a pair's own branch past the local tip, rewound it, rewrote it or no longer has it,
+  or ended the run while the parent lacks its work, the pusher pushes the tips of both the code and the records branch
+  to `rescue/<branch>/<UTC time>` branches on origin.
+- It pushes them again on each attempt, fast-forward only, until origin takes the branches.
+  It never forces and never moves the run's own branch, and it does not pause the run.
+- The orch is alarmed once per rescue branch opened, with the branch's name and the way to settle the divergence.
+  A rescue that fails without opening a branch alarms once per divergence.
+  One deferred by an unreachable origin or a held teardown lock alarms no one.
+- A pause of the hub no longer holds any pusher but the board's,
+  except that it holds the start of a pair's pusher when the pre-push check stopped that pair's last one.
+- A recorded `not_fast_forward`, `rewound` or `gone` refusal no longer stops a pair's pusher, a beam pair's included.
+  A landing still reads every refusal class on its parent.
+- The push ledger entry gains a `rescues` field, cleared once a push lands or the entry reads level.
 
 ## Design decisions
 
-- Only the pusher's check rescues.
-  The pull request record's commit and push and the pull-request step's task push still stop and pause the run on such a stop:
-  their push cannot land, and the pusher keeps the run's commits on origin meanwhile.
-- A failed rescue push posts no alarm, since it would repeat on every attempt.
-  It is logged, and the owed entry's last failure names it, so the owed-push summary reports it.
-- A rescue branch is never deleted, also not once the divergence is settled.
-  The ledger forgets it once the pair is level with origin, and a later divergence opens a new one.
-- A beam pair keeps its refusals: runs land on its branch, so a refusal there is a landing's, which its own way forward settles.
-- The board's pusher keeps yielding to a pause of the hub.
+- The check before the pusher's push stops it only when another machine owns the run.
+  Any other stop that names nothing to rescue pauses the run and still lets the push go.
+- Both sides are rescued even when only one diverged, so the side origin could still take also reaches it,
+  on a rescue branch rather than on its own branch.
+- The pull request record's push and PR-Review's task push do not rescue.
+  On an ended run or a diverged own branch they stop without pausing, and the pusher rescues the tips.
+  On any other branch stop they still pause.
+- A parent target whose branch is rescued still has its landings settled, with nothing pushed to the branch.
+- Non-board pushers pass every pause of the hub at the pause gate, a hibernate's included.
+  A push in flight is marked, so hibernate waits it out.
+  One started between hibernate's confirmation and the suspend may be cut, and is retried after wake.
+  Holding pushers under the hibernate's entry was rejected:
+  a wake with `resume_on_wake` false keeps that entry live and would hold pushes indefinitely.
+
+## Where a pusher still declines to push
+
+| Case | How the commits reach origin |
+|---|---|
+| Bolt hold of the run | The hold's hand-over pushes the run's tips, or the hold lifts and the pusher starts again. |
+| Hand-over mark, or another machine owns the run | The run belongs to another machine, which pushes it. `lym adopt` takes it back. This machine's later commits are not pushed meanwhile. |
+| Another pusher holds the target's lock | That pusher pushes it. |
+| The worktree is gone | There is nothing left to push from; a removal archives the tips. |
+| A pair's refused push of any class other than the three above | Not pushed until the record's way forward runs. |
+| A refused push of any class, the three included, for the prime's, the landing target's or the board's pusher | Not pushed until the record's way forward runs. These pushers rescue nothing, so a diverged branch of theirs still halts its pushes. |
+| A pause of the hub, for the board's pusher | Not pushed until the pause lifts. |
+| A parent push while another machine owns the parent or a carried run | Not pushed; the push is refused and recorded. |
+| A push failure that is not retried, or a failed pause or check read | The pusher ends; the commits wait for the next start. |
+| A pause of the run or of the hub, when the check stopped the pair's last pusher | Not pushed until the pause lifts. |
+| `FABRIC_SKIP_GIT` or `FABRIC_SKIP_PUSH` set | Not pushed, by request. |
+
+The rows that say "not pushed" or "wait" keep no copy on origin; judge whether each is acceptable.
+
+## To check by hand
+
+- The untested pair branch of `parentPushState` in `internal/loomcli/landingdeps.go`:
+  it keeps a landing seeing every refusal of a beam parent,
+  now that `TargetRefused` in `internal/runpusher/targetreads.go` lets beam pairs be rescued like other pairs.
+- The pause gate exemption passing a hibernate's pause (`exemptPusherFromPauseGate` in `internal/loomcli/pusher.go`):
+  confirm the trade-off above. No test catches removal of the helper's call in the pusher verb.
+- Which stops of the checks other than the pusher's still pause the run (`guard` in `internal/loomcli/prepush.go`):
+  they stop without pausing on a rescuable divergence. Confirm that the remaining pauses are intended.
+- `settleBesideRescue` in `internal/runpusher/run.go`: look at it closely, as it settles landings while the branch is diverged.
+- A rescue branch kept while origin's head changes again posts no new alarm.
+  A ledger write that keeps failing opens a new rescue branch, with its alarm, on every attempt.
+- `TestDobby_ReexecsOntoAReplacedBinary` once left a `lym loom pusher` process running, failing a `beamcli` run
+  outside any test. Two later runs passed; the cause is unknown.
+- Nothing removes rescue branches from origin; delete them once the divergence is settled.
 
 ## Merge danger
 
 **Door:** one-way
-**Blast radius:** push
-
-The door is one-way because rescue branches and commits pushed under a pause of the hub reach origin, and a revert does not take them back.
+**Blast radius:** pusher
