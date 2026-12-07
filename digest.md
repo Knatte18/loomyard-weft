@@ -1,7 +1,28 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T17:52:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T17:53:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## pyt-septim-farm-trial
+
+- 12-07 17:53 landing by ly:DOBBY: pyt-septim-farm-trial: landed as e54c26cf74de
+- 12-07 17:10 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
+- 12-07 16:27 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 16:26 settle by piecer: the piecer settled the run-notice quiet|running|1796658898255475619 with nudge, because The dobby reported run pyt-septim-farm-trial idle 30m at Darn-Write. I nudged ly:pyt-septim-farm-trial:darn for its state; it answered (#6676) that it is waiting on ly:orch by design for the septim farm trial outcome, and the run status no longer shows a wait. The run is not broken; the wait is for orch to forward results.
+- 12-07 15:55 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:51 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6643 to ly:pyt-septim-farm-trial:darn, because the orch answered the forward of the question
+- 12-07 15:51 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:50 settle by ly:AUTONOMY: handed question #6643 on to ly:orch, because the answerer escalated: The question needs another hub's state, which no record of this run holds. It asks for the trial's outcome: pyt:orch's final report, the lym faults it posted, and the python-project tasks the ly orch filed for them. The entry's Work list assigns those steps to pyt:orch and the ly orch ("pyt:orch posts every lym fault it meets, and a final report ..."; "The ly orch files each fault as a task in the `python` project"). This run's records carry none of it: the decision record restates the entry, its Scope, Decisions and Acceptance criteria sections are empty, the support log holds no interview, and the run has no plan. Whether the pyt darn run has started, finished or cannot run lives in pyt's hub and the ly orch's creel, so only the orch can send the outcome or tell the writer to name the runs as not yet made.
+- 12-07 15:50 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:50 settle by ly:AUTONOMY: started an answerer for question #6643 from ly:pyt-septim-farm-trial:darn, because the answerer-start row gives lym the start at the run's level
+- 12-07 15:49 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:49 board-write by ly:orch: changed T3 pyt-septim-farm-trial: body
+- 12-07 15:48 board-write by ly:orch: changed T3 pyt-septim-farm-trial: depends_on
+- 12-07 15:48 board-write by ly:orch: changed T3 pyt-septim-farm-trial: parked
+- 12-07 11:23 board-write by ly:orch: changed T3 pyt-septim-farm-trial: parked
+- 12-07 10:32 board-write by ly:orch: changed T3 pyt-septim-farm-trial: status none → draft
+- 12-07 09:38 board-write by ly:orch: created T3 pyt-septim-farm-trial (task)
 
 ## nudge-reply-read-by-lym
 
@@ -146,26 +167,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: profile none → light
 - 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: handle E4 → T12, kind note → task, status none → draft
 - 12-07 15:55 board-write by ly:orch: created E4 farm-pair-venv-warning (note)
-
-## pyt-septim-farm-trial
-
-- 12-07 17:10 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
-- 12-07 16:27 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 16:26 settle by piecer: the piecer settled the run-notice quiet|running|1796658898255475619 with nudge, because The dobby reported run pyt-septim-farm-trial idle 30m at Darn-Write. I nudged ly:pyt-septim-farm-trial:darn for its state; it answered (#6676) that it is waiting on ly:orch by design for the septim farm trial outcome, and the run status no longer shows a wait. The run is not broken; the wait is for orch to forward results.
-- 12-07 15:55 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 15:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 15:51 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6643 to ly:pyt-septim-farm-trial:darn, because the orch answered the forward of the question
-- 12-07 15:51 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 15:50 settle by ly:AUTONOMY: handed question #6643 on to ly:orch, because the answerer escalated: The question needs another hub's state, which no record of this run holds. It asks for the trial's outcome: pyt:orch's final report, the lym faults it posted, and the python-project tasks the ly orch filed for them. The entry's Work list assigns those steps to pyt:orch and the ly orch ("pyt:orch posts every lym fault it meets, and a final report ..."; "The ly orch files each fault as a task in the `python` project"). This run's records carry none of it: the decision record restates the entry, its Scope, Decisions and Acceptance criteria sections are empty, the support log holds no interview, and the run has no plan. Whether the pyt darn run has started, finished or cannot run lives in pyt's hub and the ly orch's creel, so only the orch can send the outcome or tell the writer to name the runs as not yet made.
-- 12-07 15:50 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 15:50 settle by ly:AUTONOMY: started an answerer for question #6643 from ly:pyt-septim-farm-trial:darn, because the answerer-start row gives lym the start at the run's level
-- 12-07 15:49 run-start by ly:DOBBY: started the run's first pass
-- 12-07 15:49 board-write by ly:orch: changed T3 pyt-septim-farm-trial: body
-- 12-07 15:48 board-write by ly:orch: changed T3 pyt-septim-farm-trial: depends_on
-- 12-07 15:48 board-write by ly:orch: changed T3 pyt-septim-farm-trial: parked
-- 12-07 11:23 board-write by ly:orch: changed T3 pyt-septim-farm-trial: parked
-- 12-07 10:32 board-write by ly:orch: changed T3 pyt-septim-farm-trial: status none → draft
-- 12-07 09:38 board-write by ly:orch: created T3 pyt-septim-farm-trial (task)
 
 ## E1 nudge-reply-read-followup-5daf36
 
