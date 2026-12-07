@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T13:38:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T13:38:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 arbiter-held-stop-notice
+
+- 12-07 13:38 board-write by operator: removed T8 arbiter-held-stop-notice
+- 12-07 13:28 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 13:07 run-start by ly:DOBBY: started the run's first pass
+- 12-07 12:46 board-write by ly:orch: changed T8 arbiter-held-stop-notice: released, status draft → none
+- 12-07 12:46 board-write by ly:orch: changed T8 arbiter-held-stop-notice: profile none → light
+- 12-07 12:46 board-write by ly:orch: changed T8 arbiter-held-stop-notice: handle B2 → T8, kind note → task, status none → draft
+- 12-07 12:42 board-write by ly:orch: created B2 arbiter-held-stop-notice (note)
 
 ## gate-poll-tree-change-restart
 
@@ -37,15 +47,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 13:28 landing by ly:DOBBY: glyph-alphabet-neutral: landed as 6233971e81af
 - 12-07 12:50 run-start by ly:DOBBY: started the run's first pass
-
-## arbiter-held-stop-notice
-
-- 12-07 13:28 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 13:07 run-start by ly:DOBBY: started the run's first pass
-- 12-07 12:46 board-write by ly:orch: changed T8 arbiter-held-stop-notice: released, status draft → none
-- 12-07 12:46 board-write by ly:orch: changed T8 arbiter-held-stop-notice: profile none → light
-- 12-07 12:46 board-write by ly:orch: changed T8 arbiter-held-stop-notice: handle B2 → T8, kind note → task, status none → draft
-- 12-07 12:42 board-write by ly:orch: created B2 arbiter-held-stop-notice (note)
 
 ## dead-code-after-answerer
 
