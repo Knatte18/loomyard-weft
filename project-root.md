@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-07 17:20 UTC; every age below is as of then.
+Rendered 2026-12-07 17:22 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -21,7 +21,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **An area Claude session gets its own state home without moving lym state** | [`area-claude-state-home`](design-area-claude-state-home.md) | darn · light | T2 |  |  | 1h<br>1h | reed |
+| T11 | **An area Claude session gets its own state home without moving lym state** | [`area-claude-state-home`](design-area-claude-state-home.md) | darn · light | T2 |  |  | 1h<br>0m | reed |
 
 ## Research (1)
 
@@ -33,10 +33,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Shells killed in runs leave core dumps the desktop crash handler processes** | [`test-dash-core-dumps`](design-test-dash-core-dumps.md) |  | 41m<br>41m | gate |
+| B1 |  | **Shells killed in runs leave core dumps the desktop crash handler processes** | [`test-dash-core-dumps`](design-test-dash-core-dumps.md) |  | 42m<br>42m | gate |
 
 ## Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Keep per-call test counts in lym gate report** | [`gate-report-test-counts`](design-gate-report-test-counts.md) |  | 8m<br>8m | gate |
+| E2 |  | **Keep per-call test counts in lym gate report** | [`gate-report-test-counts`](design-gate-report-test-counts.md) |  | 10m<br>10m | gate |
