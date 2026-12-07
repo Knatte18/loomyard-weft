@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "The round-2 escalation has cause decision and one decision finding, F1 (MEDIUM). It carries round 1's F2: a partial third walk ran in the area, although the board entry allows \"2 walks in all\" and the record says \"exactly 2 walks\".\nThe record's Rulings section already accepts that gap twice, in parent-9aa0d1 and arbiter-r1-f22262. The reviewer carried the finding only because no Added after Discussion entry settles it. The scope is closed, so no such entry can be added now.\nThe finding's own fix text asks for no change to the diff, and nothing in the diff could undo a run that already happened. So I ruled the gap accepted, and that leaves no fixer work.\nRound 2 is at the perch's hard cap. It has no BLOCKING finding, the judge's verdict is CONVERGED, the ledger has no open BLOCKING entry, and the brief reports live_red false and unreadable false.\nSo an accept is the closing verb, and it was not refused.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept area-outside-needs-survey --why \"Arbiter ruling F1 (carried F2): the disclosed third, partial walk stays accepted as a gap, as rulings parent-9aa0d1 and arbiter-r1-f22262 already hold; the report says it ran and keeps its records out of the tables, no change to the diff can undo a run that happened, so it leaves no fixer work. Round 2 is at the hard cap with no BLOCKING finding, a judge verdict of CONVERGED and no red live gate.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/area-outside-needs-survey/_lym/shed/area-outside-needs-survey/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/area-outside-needs-survey/_lym/shed/area-outside-needs-survey/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step area-outside-needs-survey --until-stop --arbiter-attempt 2",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Keep the gap as accepted by rulings parent-9aa0d1 and arbiter-r1-f22262. The third, partial walk was a runner restart nobody intended and was stopped at darn-run. The report says it happened and keeps its records out of the tables, so the report and the code stay as they are."
+    }
+  ]
+}

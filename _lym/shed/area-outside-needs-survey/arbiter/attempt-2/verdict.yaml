@@ -1,0 +1,14 @@
+verdict: resume
+reason: |-
+  The round-2 escalation has cause decision and one decision finding, F1 (MEDIUM). It carries round 1's F2: a partial third walk ran in the area, although the board entry allows "2 walks in all" and the record says "exactly 2 walks".
+  The record's Rulings section already accepts that gap twice, in parent-9aa0d1 and arbiter-r1-f22262. The reviewer carried the finding only because no Added after Discussion entry settles it. The scope is closed, so no such entry can be added now.
+  The finding's own fix text asks for no change to the diff, and nothing in the diff could undo a run that already happened. So I ruled the gap accepted, and that leaves no fixer work.
+  Round 2 is at the perch's hard cap. It has no BLOCKING finding, the judge's verdict is CONVERGED, the ledger has no open BLOCKING entry, and the brief reports live_red false and unreadable false.
+  So an accept is the closing verb, and it was not refused.
+verbs:
+  - |-
+    lym loom circling accept area-outside-needs-survey --why "Arbiter ruling F1 (carried F2): the disclosed third, partial walk stays accepted as a gap, as rulings parent-9aa0d1 and arbiter-r1-f22262 already hold; the report says it ran and keeps its records out of the tables, no change to the diff can undo a run that happened, so it leaves no fixer work. Round 2 is at the hard cap with no BLOCKING finding, a judge verdict of CONVERGED and no red live gate."
+rulings:
+  - finding: F1
+    call: |-
+      Keep the gap as accepted by rulings parent-9aa0d1 and arbiter-r1-f22262. The third, partial walk was a runner restart nobody intended and was stopped at darn-run. The report says it happened and keeps its records out of the tables, so the report and the code stay as they are.

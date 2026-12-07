@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 16,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-07T13:40:57.806146168+01:00",
+  "deadline": "2026-12-07T14:10:57.806146168+01:00",
+  "strand_guid": "74b3827b2ec6f870fc243ad9a620fc36",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/area-outside-needs-survey/_lym/shed/area-outside-needs-survey/drive-reports/drive-envelope-20261207-134057-dfac.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/area-outside-needs-survey/_lym/shed/area-outside-needs-survey/drive-reports/drive-report-20261207-134057-1ed6.md",
+  "snapshot": {
+    "head": "4c914a617d12a167c1aa8aa7e837a4c2529e9704",
+    "branch": "area-outside-needs-survey",
+    "dirty": {}
+  }
+}
