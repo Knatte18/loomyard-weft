@@ -1,6 +1,6 @@
 # Re-measure internal/loomcli tier1 under load and cut what still misses
 
-`loomcli-tier1-sp-followup-4f9a06` · Task · enhancement, loom, testkit · running · Friction-Reflect
+`loomcli-tier1-sp-followup-4f9a06` · Task · enhancement, loom, testkit · done
 
 ## What was seen
 
