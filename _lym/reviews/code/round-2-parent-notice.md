@@ -1,0 +1,1 @@
+Review segment of task `gate-wait-session-limit` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/gate-wait-session-limit/_lym/reviews/code/round-2-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept gate-wait-session-limit" or "lym loom circling continue gate-wait-session-limit".
