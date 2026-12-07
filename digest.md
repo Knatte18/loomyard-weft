@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T09:11:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T09:11:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T7 tmux-control-mode-probe
+## tmux-control-mode-probe
 
+- 12-07 09:11 landing by ly:DOBBY: tmux-control-mode-probe: landed as e121e820552a
 - 12-07 09:11 board-write by operator: removed T7 tmux-control-mode-probe
 - 12-07 08:51 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 08:51 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6467 to ly:tmux-control-mode-probe:darn, because the orch answered the forward of the question
