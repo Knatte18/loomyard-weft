@@ -1,6 +1,6 @@
 # Typing through reed and tmux 3.6 lags on Ubuntu 26
 
-`reed-typing-lag` · Task · bug, reed · running · Code-Bouncer
+`reed-typing-lag` · Task · bug, reed · running · Drift-Recheck
 
 ## What was seen (2026-12-07)
 
