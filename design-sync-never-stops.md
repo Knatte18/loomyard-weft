@@ -1,6 +1,6 @@
 # A diverged branch pushes to a rescue branch instead of stopping sync
 
-`sync-never-stops` · Task · bug, fabric, tender · running · PR-Review
+`sync-never-stops` · Task · bug, fabric, tender · landing · Finalize
 
 ## What was seen (2026-12-07)
 
