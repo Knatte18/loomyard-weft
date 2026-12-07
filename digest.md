@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T18:08:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T18:09:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-pair-venv-warning
+
+- 12-07 18:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 17:11 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: depends_on
+- 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: released, status draft → none
+- 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: profile none → light
+- 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: handle E4 → T12, kind note → task, status none → draft
+- 12-07 15:55 board-write by ly:orch: created E4 farm-pair-venv-warning (note)
 
 ## npm-lock-dependency-kind
 
@@ -178,15 +188,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 14:11 board-write by ly:orch: changed T1 reed-typing-lag: body
 - 12-07 14:10 board-write by ly:orch: changed T1 reed-typing-lag: released, status draft → none
 - 12-07 14:10 board-write by ly:orch: created T1 reed-typing-lag (task)
-
-## farm-pair-venv-warning
-
-- 12-07 17:11 run-start by ly:DOBBY: started the run's first pass
-- 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: depends_on
-- 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: released, status draft → none
-- 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: profile none → light
-- 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: handle E4 → T12, kind note → task, status none → draft
-- 12-07 15:55 board-write by ly:orch: created E4 farm-pair-venv-warning (note)
 
 ## E1 nudge-reply-read-followup-5daf36
 
