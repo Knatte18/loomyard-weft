@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T18:21:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T18:25:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## proc-cgroup-reads
@@ -759,6 +759,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-07 18:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-07 18:08 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 18:08 settle by ly:AUTONOMY: dropped ly:npm-lock-dependency-kind:darn's reply #6731, because its forward has no entry in the relay record
 - 12-07 18:06 board-write by operator: changed T15 npm-lock-dependency-kind: depends_on; changed T16 typescript-red-first-docs: depends_on; changed T17 quarry-typescript-alphabet: depends_on; changed T1 test-dash-core-dumps: depends_on; removed T14 typescript-scope-row
