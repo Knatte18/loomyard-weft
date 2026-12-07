@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T18:09:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T18:20:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## reed-status-bar-cost
+
+- 12-07 18:20 run-start by ly:DOBBY: started the run's first pass
+- 12-07 17:39 board-write by ly:orch: changed T5 reed-status-bar-cost: body, because Operator decision: reed watchdog pushes the bars
+- 12-07 17:33 board-write by ly:orch: changed T5 reed-status-bar-cost: released, status draft → none, because Operator go-ahead: Ja, slipp det
+- 12-07 17:33 board-write by ly:orch: created T5 reed-status-bar-cost (task), because Operator approved: status bars load Neve and lag typing in reed
 
 ## farm-pair-venv-warning
 
@@ -105,12 +112,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: profile none → light
 - 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: handle B1 → T2, kind note → task, status none → draft
 - 12-07 08:31 board-write by ly:orch: created B1 area-shell-bashrc (note)
-
-## T5 reed-status-bar-cost
-
-- 12-07 17:39 board-write by ly:orch: changed T5 reed-status-bar-cost: body, because Operator decision: reed watchdog pushes the bars
-- 12-07 17:33 board-write by ly:orch: changed T5 reed-status-bar-cost: released, status draft → none, because Operator go-ahead: Ja, slipp det
-- 12-07 17:33 board-write by ly:orch: created T5 reed-status-bar-cost (task), because Operator approved: status bars load Neve and lag typing in reed
 
 ## area-claude-state-home
 
@@ -729,9 +730,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 19:17 landing by ly:DOBBY: area-claude-first-boot: landed as 2305fcea99f7
 - 12-06 19:17 board-write by operator: removed T8 area-claude-first-boot
 - 12-06 19:02 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-06 18:09 run-start by ly:DOBBY: started the run's first pass
-- 12-06 18:09 board-write by ly:orch: changed T8 area-claude-first-boot: released, status draft → none
-- 12-06 18:09 board-write by ly:orch: created T8 area-claude-first-boot (task)
 
 ## arbiter-rulings-off-board
 
@@ -756,11 +754,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 18:25 landing by ly:DOBBY: darn-write-no-test-tier: landed as 2a00aa921583
 - 12-06 18:25 board-write by operator: removed T4 darn-write-no-test-tier
-
-## overview-weave-batches
-
-- 12-06 18:15 landing by ly:DOBBY: overview-weave-batches: landed as 33a4c0623bd9
-- 12-06 18:15 board-write by operator: removed T2 overview-weave-batches
 
 ## Events with no entry
 
@@ -840,5 +833,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 18:59 board-write by operator: changed T5 autonomy-executors: depends_on; removed T1 arbiter-rulings-off-board
 - 12-06 18:46 settle by ly:AUTONOMY: dropped ly:ts-gatecli-nonfarm:darn's reply #6362, because its forward has no entry in the relay record
 - 12-06 18:34 board-write by operator: changed T3 ts-remeasure: depends_on; changed T2 ts-gatecli-nonfarm: depends_on; removed T7 ts-gatecli
-- 12-06 18:16 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
