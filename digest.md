@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T18:48:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T18:51:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 area-claude-state-home
+
+- 12-07 18:51 board-write by operator: removed T11 area-claude-state-home
+- 12-07 17:39 run-start by ly:DOBBY: started the run's first pass
+- 12-07 17:22 board-write by ly:orch: changed T11 area-claude-state-home: body, because tenter D7 leaves Claude state home on lym side; record the design ten:orch sent
+- 12-07 15:57 board-write by ly:orch: changed T11 area-claude-state-home: released, status draft → none
+- 12-07 15:57 board-write by ly:orch: changed T11 area-claude-state-home: profile none → light
+- 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:57 board-write by ly:orch: changed T11 area-claude-state-home: handle E2 → T11, kind note → task, status none → draft
+- 12-07 15:51 board-write by ly:orch: changed E2 area-claude-state-home: depends_on
+- 12-07 15:51 board-write by ly:orch: created E2 area-claude-state-home (note)
 
 ## farm-uv-go-tiers
 
@@ -165,17 +177,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: profile none → light
 - 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: handle B1 → T2, kind note → task, status none → draft
 - 12-07 08:31 board-write by ly:orch: created B1 area-shell-bashrc (note)
-
-## area-claude-state-home
-
-- 12-07 17:39 run-start by ly:DOBBY: started the run's first pass
-- 12-07 17:22 board-write by ly:orch: changed T11 area-claude-state-home: body, because tenter D7 leaves Claude state home on lym side; record the design ten:orch sent
-- 12-07 15:57 board-write by ly:orch: changed T11 area-claude-state-home: released, status draft → none
-- 12-07 15:57 board-write by ly:orch: changed T11 area-claude-state-home: profile none → light
-- 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-07 15:57 board-write by ly:orch: changed T11 area-claude-state-home: handle E2 → T11, kind note → task, status none → draft
-- 12-07 15:51 board-write by ly:orch: changed E2 area-claude-state-home: depends_on
-- 12-07 15:51 board-write by ly:orch: created E2 area-claude-state-home (note)
 
 ## E2 redfirst-dotnet-followup-6eba2d
 
