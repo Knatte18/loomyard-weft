@@ -12,14 +12,14 @@ Group the work that makes full autonomy hold: the arbiter, tackler and piecer se
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Remove the six functions no main reaches since autonomy-answerer**<br>• Fix the reachability guard: dead stopclass, drift and loom key names | [`dead-code-after-answerer`](design-dead-code-after-answerer.md) | darn · speed | Friction-Reflect | neve | `B [2]` | 56m<br>55m | orch, drift, loom |
-
 ## Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E3 |  | **lym reads a nudge reply itself instead of a piecer reading the creel journal** | [`nudge-reply-read-by-lym`](design-nudge-reply-read-by-lym.md) |  | 1h<br>1h | dobby, creel |
+
+## Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T4 | **Remove the six functions no main reaches since autonomy-answerer**<br>• Fix the reachability guard: dead stopclass, drift and loom key names | [`dead-code-after-answerer`](design-dead-code-after-answerer.md) |  | 56m<br>55m | orch, drift, loom |
