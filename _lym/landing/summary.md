@@ -1,53 +1,49 @@
-# Keep a running gate call when a poll follows an edit to the tree
+# gate: keep a running test call when a poll follows an edit
 
-A capped `lym gate test` call from an agent strand runs in a detached runner and answers `done: false` once the caller's keep-warm cap passes;
-the caller then runs the same command again to poll.
-Until now, the front of that poll compared HEAD's tree and the dirty paths with the run's `tree.json`,
-and any difference made the run unjoinable.
-So a poll that followed an edit to a tracked file superseded the running call, expired its lease and started the scope over.
-Neither the `done: false` message nor the help said so.
+An agent's `lym gate test` or `lym gate card-verify` call can answer `done: false` while its detached run goes on.
+If the agent then edited a tracked file and ran the same command to poll,
+the running call was abandoned and started over, and nothing had said that would happen.
 
-## What changes
+A poll now joins a run that is still going, even when the tree has changed:
 
-- A tree change alone no longer abandons a run.
-  `gatecore.ChooseRun` now takes `RunFacts` (found, joinable, tree changed, restart) and has a new choice, `RunJoinChangedTree`:
-  the front joins the run and renews its lease as before.
-- The answer says the tree changed.
-  A `done: false` answer for such a run carries `tree_changed: true`.
-  Its message says the result will be for the tree the run started over, and that `--restart` abandons it.
-  A replay of such a run prints a stderr line saying its result is for the tree it started over,
-  and that running the same command again runs over the current tree.
-  The run is marked delivered as usual, so that next call starts fresh.
-- A new `--restart` flag on `lym gate test` and `lym gate card-verify` is the explicit request to abandon the key's run when the tree changed since it started,
-  and to start a fresh one over the current tree.
-  It is kept out of the call's words, so a restarting call hashes to the key of the run it abandons.
-  A run over the current tree it joins, so a caller that polls again with `--restart` keeps the run its first call started.
-- `joinable` in `internal/gatecli/detachfront.go` no longer compares trees: it keeps the lease, delivered, unreadable-tree, abandoned-exit and live-runner checks.
-  The comparison moved to `joinState.treeChanged`, which still reports no change for a run in the `fixing` phase that has not ended.
-- The help of both verbs, the package doc of `internal/gatecli` and `docs/overview.md` state the new behaviour.
+- The `done: false` answer carries `tree_changed: true`, says the result will be for the tree the run started over,
+  and names `--restart`.
+- The replayed result prints a stderr line saying the same. The exit code is the run's own.
+- The new `--restart` flag on both verbs abandons a run over a changed tree and starts a fresh one.
+  Over an unchanged tree it joins, so repeating the command with the flag keeps polling the run it started.
+
+The help of both verbs, the package doc and `docs/overview.md` describe the join and `--restart`.
+The stencils that tell agents to poll add only that a result whose stderr reports a tree change is for the earlier tree,
+and to run the same command again for the current one.
+The `gate test` help drops two examples to stay within its length cap.
+
+Closes #416
 
 ## Design decisions
 
-- The issue asked for one of two fixes: state the restart in the answer and help, or have the poll join the running call and abandon it only on an explicit request.
-  This change does the second, since stating the behaviour would still have lost the run.
-- An ended, undelivered run under a changed tree is joined and replayed too, with the tree line, rather than superseded:
-  the caller asked for that call's result, and the line tells it to run again for the current tree.
-- `--restart` leaves a run over the current tree alone because the going answer tells the caller to run the same command again:
-  a flag that superseded every run would abandon the caller's own fresh run at each poll.
-  A run over an unchanged tree gives the same result, and `--no-carry` already forces tiers to rerun.
-- An unreadable tree still makes a run unjoinable, as before: a front that cannot read the tree cannot say whether it changed.
-- `--restart` on an uncapped call (`--wait`, or no strand) is accepted and has no effect, since that call runs in-process and joins nothing.
+- Only a running run is joined across a tree change.
+  A run that has ended is replayed only over the tree it recorded; otherwise the call starts a fresh one.
+  An ended run has no progress to save, and replaying it would give an old exit code, 0 included, for untested code.
+- A pass is now recorded green only if HEAD's tree is unchanged and the worktree is still clean when the pass is recorded.
+  A run that survives an edit could otherwise record a pass over edited files for the clean start tree.
+  This adds a `git status` read at that point, and applies to in-process runs too.
+- `--restart` is not part of the words that identify a call, so it addresses the same run as the call without it.
+- A run in the fixing phase never reports `tree_changed`, since the fixer is expected to change the tree.
 
-## Tests
+## Limits
 
-- `TestChooseRun` in `internal/gatecore/detach_test.go` gains rows for a changed tree, and for `--restart` over the current tree, over a changed tree and with no current run.
-  The new `RunFacts` signature does not compile on the old code.
-- `TestDecideGoing` and `TestDecideReplay` gain a changed-tree row each.
-- `TestJoinable` now asserts `treeChanged` beside `joinable`: changed-tree rows are joinable and report the change,
-  and an ended `fixing` run under changed paths reports it too.
-- `TestFrontReplay_DeliveredMark` and `TestAnswerRunGoing_Envelope` gain a changed-tree row each.
-- The front life-cycle flow test's tree step now checks that a call over changed dirty paths joins the held run with `tree_changed`,
-  and that `--restart` then supersedes it and ends its runner and tier.
+- A joined run reads the live worktree, so steps that start after an edit can compile the edited files.
+  The "result is for the tree it started over" wording is then inexact: read such a result as not settled for either tree.
+- The tree comparison covers HEAD's tree and the dirty paths, not file content.
+  An edit to an already-dirty file raises no `tree_changed`, and `--restart` then joins the old run.
+- An uncommitted edit made and undone before a pass is recorded goes unseen.
+
+## To check by hand
+
+- Ended run replayed over a changed tree (`joinable` in `internal/gatecli/detachfront.go`):
+  confirm that an ended run is joined only when its recorded tree matches the current one.
+- Green pass recorded after an uncommitted edit (`stillOnTree` in `internal/gatecli/green.go`):
+  confirm that a dirty worktree records nothing.
 
 ## Merge danger
 
