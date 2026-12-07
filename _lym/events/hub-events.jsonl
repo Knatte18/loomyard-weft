@@ -2998,3 +2998,4 @@
 {"time":"2026-12-07T16:02:51.925303628Z","id":"b7cd53a764a9df4c","machine":"neve","actor":"ly:DOBBY","slug":"nudge-reply-read-by-lym","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-07T16:10:02.504639853Z","id":"500ed98c34f0365d","machine":"neve","actor":"ly:orch","handle":"T13","slug":"autonomy-mail-noise","kind":"board-write","what":"created T13 autonomy-mail-noise (task)","why":""}
 {"time":"2026-12-07T16:10:04.58523636Z","id":"0ea6a9af520f88b7","machine":"neve","actor":"ly:orch","handle":"T13","slug":"autonomy-mail-noise","kind":"board-write","what":"changed T13 autonomy-mail-noise: depends_on","why":""}
+{"time":"2026-12-07T16:10:06.702052362Z","id":"1de8b6efc3dc61f5","machine":"neve","actor":"ly:AUTONOMY","slug":"autonomy","kind":"settle","what":"mailed ly:orch the draft-offer item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
