@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 15,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-07T18:34:35.907852143+01:00",
+  "deadline": "2026-12-07T19:04:35.907852143+01:00",
+  "strand_guid": "f6a5c2da91afd9ce5df6dc0c677785b6",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/redfirst-dotnet-clr-crash/_lym/shed/redfirst-dotnet-clr-crash/drive-reports/drive-envelope-20261207-183435-8f28.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/redfirst-dotnet-clr-crash/_lym/shed/redfirst-dotnet-clr-crash/drive-reports/drive-report-20261207-183435-3213.md",
+  "snapshot": {
+    "head": "58d731b9ce1c056e2b92cd34ad05b669d5cfadd8",
+    "branch": "redfirst-dotnet-clr-crash",
+    "dirty": {}
+  }
+}
