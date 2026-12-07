@@ -2596,3 +2596,4 @@
 {"time":"2026-12-07T09:16:58.113542623Z","id":"d02a6f432b45f660","machine":"neve","actor":"ly:orch","kind":"board-write","what":"changed F1 typescript-support: depends_on; removed R4 pyt-tapestry-trial","why":""}
 {"time":"2026-12-07T09:22:04.152887583Z","id":"18602fd9c6a8401a","machine":"neve","actor":"ly:DOBBY","slug":"weft-anchor-verb-dirs","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-07T09:23:30.389814429Z","id":"dd698c023f7d94d8","machine":"neve","actor":"operator","handle":"T4","slug":"py-self-glyph-subpackage-row","kind":"board-write","what":"removed T4 py-self-glyph-subpackage-row","why":""}
+{"time":"2026-12-07T09:23:36.082282446Z","id":"5cb07d459bd0a4da","machine":"neve","actor":"ly:DOBBY","slug":"py-self-glyph-subpackage-row","kind":"landing","what":"py-self-glyph-subpackage-row: landed as a1f5138d6079","why":"","class":"landing","beam":"loomyard","delivery":"batched"}

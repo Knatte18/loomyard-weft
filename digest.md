@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T09:23:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T09:23:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 py-self-glyph-subpackage-row
+## py-self-glyph-subpackage-row
 
+- 12-07 09:23 landing by ly:DOBBY: py-self-glyph-subpackage-row: landed as a1f5138d6079
 - 12-07 09:23 board-write by operator: removed T4 py-self-glyph-subpackage-row
 - 12-07 09:11 run-start by ly:DOBBY: started the run's first pass
 - 12-07 08:49 board-write by ly:orch: changed T4 py-self-glyph-subpackage-row: released, status draft → none
