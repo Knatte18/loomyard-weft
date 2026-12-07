@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T11:59:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T12:00:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E1 python-rename-to-followup-f1b2d0
+
+- 12-07 12:00 board-write by ly:triage: changed E1 python-rename-to-followup-f1b2d0: triage_skip, because Triage of E1, E2, E3: E1 is left out by the skip rule because its work waits on a prime-side config write no run can make.
+- 12-07 11:10 board-write by operator: created E1 python-rename-to-followup-f1b2d0 (note)
 
 ## sync-never-stops
 
@@ -153,10 +158,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 11:23 board-write by ly:orch: changed T7 autonomy-draft-release-orch: released, status draft → none
 - 12-07 11:23 board-write by ly:orch: created T7 autonomy-draft-release-orch (task)
-
-## E1 python-rename-to-followup-f1b2d0
-
-- 12-07 11:10 board-write by operator: created E1 python-rename-to-followup-f1b2d0 (note)
 
 ## paused-run-commits-unpushed
 
