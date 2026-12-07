@@ -445,6 +445,43 @@
       "body": "Every Claude Code session lym launches runs `lym claude statusline` as its status line command, on each status line event and at its refresh interval. One call costs about 44 ms wall and 58 ms CPU on Neve (20 calls, 2026-12-07), most of it process start. With many sessions in flight this is a steady stream of short-lived lym processes, like the one reed's status bar caused before it was pushed from the watchdog.\n\nIt is not a tmux bar, so the watchdog push does not reach it: Claude Code itself runs the command. Look at whether the usage sampling it does can run less often or through a cheaper command.\n\nThe same observation on 2026-12-07 also showed short-lived `lym gate status` processes; reed does not run that verb, so find which loop polls it.",
       "created": "2026-12-07T18:36:44Z",
       "revised": "2026-12-07T18:36:44Z"
+    },
+    {
+      "id": 2530,
+      "handle": "E4",
+      "slug": "reed-status-bar-followup-1469d0",
+      "title": "Cut the per-refresh cost of Claude Code's status line",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "claude",
+        "reed"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Each lym-launched Claude Code session runs `lym claude statusline` on every status-line refresh. The run reed-status-bar-cost measured it at about 44 ms wall time and 58 ms CPU per call, and with many sessions this adds to the stream of short-lived lym processes seen on 2026-12-07. That run pushed reed's tmux bars from the watchdog but left this command alone, because Claude Code invokes it directly and a tmux option cannot replace it. The new task should find a way for this status line to start no lym process on each refresh (or one that costs close to nothing). If it shows run state, it should read that state from the records the dobby and creel keep.\n\nThe arbiter of run reed-status-bar-cost left this work outside the run when it ruled finding F5 of round 1 at Code-Bouncer: Keep the narrowing to reed's tmux bars. Claude Code's own status line is started by Claude Code and can't be pushed through a tmux option, and no pushed bar shows run state. Work on Claude Code's status line is left to a separate task.\n",
+      "created": "2026-12-07T19:00:53Z",
+      "revised": "2026-12-07T19:00:53Z"
+    },
+    {
+      "id": 2531,
+      "handle": "E5",
+      "slug": "reed-status-bar-followup-458f2e",
+      "title": "Measure hub load before and after the pushed reed status bars",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "reed"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "The board entry of reed-status-bar-cost asks for the load before and after the change, with the same number of runs in flight. That run could record only per-call costs of the removed bar verbs, because the after figure needs its binary installed on the hub and running there. Once it is installed, count lym processes and the CPU they use with a fixed number of runs in flight, once on the old binary and once on the new one, and record both figures.\n\nThe arbiter of run reed-status-bar-cost left this work outside the run when it ruled finding F6 of round 1 at Code-Bouncer: Accept the missing after figure for landing. The load with the same number of runs in flight is measured before and after once this binary is installed on the hub. No run agent can take that measurement before the merge.\n",
+      "created": "2026-12-07T19:00:53Z",
+      "revised": "2026-12-07T19:00:53Z"
     }
   ],
   "prime_owner": "neve",
