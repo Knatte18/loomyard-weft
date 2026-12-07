@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-07 13:10 UTC; every age below is as of then.
+Rendered 2026-12-07 13:11 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -40,7 +40,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Remove the six functions no main reaches since autonomy-answerer**<br>• Fix the reachability guard: dead stopclass, drift and loom key names | [`dead-code-after-answerer`](design-dead-code-after-answerer.md) | darn · speed | landing · Finalize | neve | `B [2]` | 52m<br>51m | orch, drift, loom |
+| T4 | **Remove the six functions no main reaches since autonomy-answerer**<br>• Fix the reachability guard: dead stopclass, drift and loom key names | [`dead-code-after-answerer`](design-dead-code-after-answerer.md) | darn · speed | landing · Finalize | neve | `B [2]` | 53m<br>52m | orch, drift, loom |
 
 ### Enhancements (1)
 
@@ -61,7 +61,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **The test counter becomes a declared concern, with the vitest counter, and farm dependency dirs belong to their kind** | [`counter-kind-registry`](design-counter-kind-registry.md)<br>[Sketch](decision-counter-kind-registry.md) | darn · light | Darn-Write | neve | `B [2]` | 1h<br>1h | gate, farm, cwd |
-| T6 | **No named glyph alphabet outside the alphabet registry and the plan kinds, and a TypeScript lens set** | [`glyph-alphabet-neutral`](design-glyph-alphabet-neutral.md)<br>[Sketch](decision-glyph-alphabet-neutral.md) | darn · light | Describe | neve | `B [2]` | 1h<br>1h | parsers, webster, quarry, lenses, pattern |
+| T6 | **No named glyph alphabet outside the alphabet registry and the plan kinds, and a TypeScript lens set** | [`glyph-alphabet-neutral`](design-glyph-alphabet-neutral.md)<br>[Sketch](decision-glyph-alphabet-neutral.md) | darn · light | landing · Finalize | neve | `B [2]` | 1h<br>1h | parsers, webster, quarry, lenses, pattern |
 
 ### Layer A (1)
 
@@ -123,7 +123,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **A stop the arbiter holds still reaches the orch**<br>• Hold run-watch and autonomy mail for a stop while its arbiter holds it | [`arbiter-held-stop-notice`](design-arbiter-held-stop-notice.md) | darn · light | Darn-Write | neve | `B [2]` | 27m<br>27m | arbiter, dobby, orch |
+| T8 | **A stop the arbiter holds still reaches the orch**<br>• Hold run-watch and autonomy mail for a stop while its arbiter holds it | [`arbiter-held-stop-notice`](design-arbiter-held-stop-notice.md) | darn · light | Darn-Write | neve | `B [2]` | 28m<br>28m | arbiter, dobby, orch |
 
 ### Layer B (1)
 
@@ -135,13 +135,13 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **An agent cannot turn on Remote Control without a click at the machine**<br>• Let an agent or orch ask lym to inject the named remote-control command for a strand | [`agent-rc-on`](design-agent-rc-on.md) |  | 39m<br>39m | orch, creel, reed |
-| B2 |  | **loom: waiting on a long gate run counts against the seat's session time limit and halts the run** | [`gate-wait-session-limit`](design-gate-wait-session-limit.md) |  | 9m<br>9m | shed, gate, loom |
-| B3 |  | **gate test: a poll after a tracked-file edit silently abandons the running call and starts over** | [`gate-poll-tree-change-restart`](design-gate-poll-tree-change-restart.md) |  | 9m<br>9m | gate |
+| B1 |  | **An agent cannot turn on Remote Control without a click at the machine**<br>• Let an agent or orch ask lym to inject the named remote-control command for a strand | [`agent-rc-on`](design-agent-rc-on.md) |  | 40m<br>40m | orch, creel, reed |
+| B2 |  | **loom: waiting on a long gate run counts against the seat's session time limit and halts the run** | [`gate-wait-session-limit`](design-gate-wait-session-limit.md) |  | 10m<br>10m | shed, gate, loom |
+| B3 |  | **gate test: a poll after a tracked-file edit silently abandons the running call and starts over** | [`gate-poll-tree-change-restart`](design-gate-poll-tree-change-restart.md) |  | 10m<br>10m | gate |
 
 ### Enhancements (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E2 |  | **Pair the gate farm once per host machine, not per hub**<br>• One SSH pairing per machine; a new hub reuses it and sets up its own token and listener over SSH | [`farm-pair-per-host`](design-farm-pair-per-host.md) |  | 5h<br>5h | farm, gate |
-| E4 |  | `parked` **Design round for the closed area: nine questions from the outside-needs survey**<br>• **Parked**: Operator hold (2026-12-07): waits for the operator's design round<br>• Operator answers wait; orch recommendations per question | [`area-design-round`](design-area-design-round.md) |  | 30m<br>30m | process, reed, claude |
+| E4 |  | `parked` **Design round for the closed area: nine questions from the outside-needs survey**<br>• **Parked**: Operator hold (2026-12-07): waits for the operator's design round<br>• Operator answers wait; orch recommendations per question | [`area-design-round`](design-area-design-round.md) |  | 31m<br>31m | process, reed, claude |
