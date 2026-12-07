@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-07 08:13 UTC; every age below is as of then.
+Rendered 2026-12-07 08:15 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -27,10 +27,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Pair the gate farm once per host machine, not per hub**<br>• One SSH pairing per machine; a new hub reuses it and sets up its own token and listener over SSH | [`farm-pair-per-host`](design-farm-pair-per-host.md) |  | 31m<br>31m | farm, gate |
+| E2 |  | **Pair the gate farm once per host machine, not per hub**<br>• One SSH pairing per machine; a new hub reuses it and sets up its own token and listener over SSH | [`farm-pair-per-host`](design-farm-pair-per-host.md) |  | 33m<br>33m | farm, gate |
 
 ## Features (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) | T2<br>T4<br>R4 |  | 20h<br>15m | gate, farm, quarry |
+| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) | T2<br>T4<br>R4 |  | 20h<br>17m | gate, farm, quarry |
