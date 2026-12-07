@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T20:09:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T20:09:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R3 reed-bar-load-after
+
+- 12-07 20:09 board-write by ly:orch: merged E5 reed-status-bar-followup-458f2e into reed-bar-load-after
+- 12-07 18:37 board-write by ly:triage: changed R3 reed-bar-load-after: triage_skip, because R3 reed-bar-load-after: triage_skip rule, the note waits on an install and live load conditions outside this machine's agents.
 
 ## T4 burler-fix-gate-halt-reason
 
@@ -160,10 +165,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: profile none → light
 - 12-07 15:57 board-write by ly:orch: changed T12 farm-pair-venv-warning: handle E4 → T12, kind note → task, status none → draft
 - 12-07 15:55 board-write by ly:orch: created E4 farm-pair-venv-warning (note)
-
-## R3 reed-bar-load-after
-
-- 12-07 18:37 board-write by ly:triage: changed R3 reed-bar-load-after: triage_skip, because R3 reed-bar-load-after: triage_skip rule, the note waits on an install and live load conditions outside this machine's agents.
 
 ## redfirst-dotnet-clr-crash
 
