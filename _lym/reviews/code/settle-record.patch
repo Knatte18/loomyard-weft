@@ -1,0 +1,2538 @@
+diff --git a/cmd/lym/daemonwakeups_test.go b/cmd/lym/daemonwakeups_test.go
+index 13d1bf0f9..5929fed6b 100644
+--- a/cmd/lym/daemonwakeups_test.go
++++ b/cmd/lym/daemonwakeups_test.go
+@@ -27,6 +27,7 @@ var unboundedWaitFiles = []string{
+ 	"internal/reedengine/watchloop.go",
+ 	"internal/reedengine/namerepair.go",
+ 	"internal/reedcli/watchdog.go",
++	"internal/reedcli/barpush.go",
+ 	"internal/orchengine/watchloop.go",
+ 	"internal/dobbyengine/loop.go",
+ 	"internal/boardserve/run.go",
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 996284b98..5fd33a20c 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -35,7 +35,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/burlerengine/cluster.go":        1005,
+ 	"internal/creelengine/verbs.go":           1505,
+ 	"internal/driftengine/verify.go":          1377,
+-	"internal/fabriccli/fabric.go":            1037,
++	"internal/fabriccli/fabric.go":            1036,
+ 	"internal/fabricengine/destroy.go":        2971,
+ 	"internal/fabricengine/pushclassified.go": 1098,
+ 	"internal/gatecli/tierrun.go":             1065,
+diff --git a/cmd/lym/tiersleep_test.go b/cmd/lym/tiersleep_test.go
+index 1f5622980..7c0c3479a 100644
+--- a/cmd/lym/tiersleep_test.go
++++ b/cmd/lym/tiersleep_test.go
+@@ -18,6 +18,7 @@ import (
+ // allowedLongSleepers lists the files permitted to hold a literal time.Sleep(...) of at least one second.
+ // Each entry is a module-relative, slash-separated file path with a one-line reason.
+ var allowedLongSleepers = []scankit.Entry{
++	{Key: "internal/reedcli/barpush_test.go", Why: "its sleeps run on a testing/synctest fake clock and block no real time"},
+ 	{Key: "internal/loomcli/validateprogress_test.go", Why: "its sleeps run on a testing/synctest fake clock and block no real time"},
+ }
+ 
+diff --git a/docs/overview.md b/docs/overview.md
+index 8c25ac937..dece46cad 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -710,6 +710,9 @@ User-facing modules each get one `lym <module>` namespace:
+   `attach` hands the operator's stdio to a `tmux attach-session` child in place, pre-flighting through checking tmux's floor version,
+   booting the session if cold and checking server/session liveness,
+   and `watchdog` is the detached per-hub name-repair and reap daemon that blocks for its process lifetime.
++  The watchdog also computes the status bar's sync field and each session's Slack and autonomy toggle state in its own process,
++  and sets each in tmux user options when it changes or a fresh session may lack it;
++  the bar draws only those options, so a redraw starts no process.
+   In both cases every fallible step runs pre-flight, on the envelope, and only the terminal-handover/daemon tail itself is exempt from emitting JSON.
+   On an area hub, an `attach` from outside the area runs its tmux client under the area:
+   the area's supervisor moves the client into a scope of its own,
+@@ -927,7 +930,7 @@ User-facing modules each get one `lym <module>` namespace:
+   `--take-hold` moves another machine's hold over the same subjects here and is denied to agents.
+   It calls each owning module's function in-process and has no engine package of its own.
+   ✅ Implemented. See the `internal/adoptcli` package documentation.
+-- **beam** — the making, landing, starting and stopping of a beam, a long-lived pair that groups board work, and dobby, the daemon every beam and the prime run (`internal/beamcli` + `internal/dobbyengine`; `lym beam create <slug>`, `lym beam ready <slug>`, which flags the beam ready to merge so its dobby writes the land request once nothing works under it, under `beam.pull_request: review` only after the operator approves or merges the beam's pull request, which the verb opens or updates, and is final: no verb takes the flag back, `lym beam land <slug>`, which writes the land request the beam's pawl run consumes at Beam-Await, so the beam merges into its parent at once and any wait for the operator's review ends, and refuses a beam not flagged ready, `lym beam merge-parent <slug>`, which files a darn task in the beam, its Code-Review perch on, whose run merges the beam's parent branch into the beam, `lym beam start [slug] [--all]`, `lym beam stop [slug] [--all]`, whose `--all` takes the whole hub down on this machine from a detached process, and `lym beam status`, from the prime and from any beam, and the hidden `lym beam dobby`, `lym beam autonomy-bar` and `lym beam autonomy-step`, the last two behind the autonomy toggle on reed's status bar).
++- **beam** — the making, landing, starting and stopping of a beam, a long-lived pair that groups board work, and dobby, the daemon every beam and the prime run (`internal/beamcli` + `internal/dobbyengine`; `lym beam create <slug>`, `lym beam ready <slug>`, which flags the beam ready to merge so its dobby writes the land request once nothing works under it, under `beam.pull_request: review` only after the operator approves or merges the beam's pull request, which the verb opens or updates, and is final: no verb takes the flag back, `lym beam land <slug>`, which writes the land request the beam's pawl run consumes at Beam-Await, so the beam merges into its parent at once and any wait for the operator's review ends, and refuses a beam not flagged ready, `lym beam merge-parent <slug>`, which files a darn task in the beam, its Code-Review perch on, whose run merges the beam's parent branch into the beam, `lym beam start [slug] [--all]`, `lym beam stop [slug] [--all]`, whose `--all` takes the whole hub down on this machine from a detached process, and `lym beam status`, from the prime and from any beam, and the hidden `lym beam dobby` and `lym beam autonomy-step`, which a click on the autonomy toggle on reed's status bar runs).
+   Create runs from the beam's parent worktree, claims the root when none is recorded, records this machine as a board project's owner with the beam flag and the pawl recipe, and starts the beam's pawl run as a detached first pass, whose Worktree-Create makes the pair, forked from the parent beam of a nested beam, whose Record-Write writes the project record from the project entry's body under `_lym/project/<slug>/`, and whose Beam-Up marks it.
+   Before it starts that run, create removes a done batten run under the same slug whose pair is gone and whose child ran motif, reporting `motif_run_cleared`;
+   any other done run is refused, naming `lym batten cleanup --apply`, until the parent's dobby removes it.
+diff --git a/internal/beamcli/autonomytoggle.go b/internal/beamcli/autonomytoggle.go
+index 435098b8a..9b4f0ae72 100644
+--- a/internal/beamcli/autonomytoggle.go
++++ b/internal/beamcli/autonomytoggle.go
+@@ -1,5 +1,4 @@
+-// autonomytoggle.go implements the hidden verbs behind reed's autonomy toggle:
+-// `autonomy-bar`, which prints the level the toggle draws, and `autonomy-step`, which a click on it runs.
++// autonomytoggle.go implements the hidden `autonomy-step` verb behind reed's autonomy toggle, which a click on it runs.
+ 
+ package beamcli
+ 
+@@ -37,48 +36,6 @@ func nextAutonomy(level dobbyengine.AutonomyLevel) dobbyengine.AutonomyLevel {
+ 	return levels[(slices.Index(levels, level)+1)%len(levels)]
+ }
+ 
+-// autonomyToggleWord returns the word of the toggle's state line that draws level.
+-func autonomyToggleWord(level dobbyengine.AutonomyLevel) string {
+-	words := map[dobbyengine.AutonomyLevel]string{
+-		dobbyengine.AutonomyOff:   reedengine.AutonomyToggleOff,
+-		dobbyengine.AutonomyHalts: reedengine.AutonomyToggleHalts,
+-		dobbyengine.AutonomyFull:  reedengine.AutonomyToggleFull,
+-	}
+-	return words[level]
+-}
+-
+-// autonomyBarCmd returns the hidden `beam autonomy-bar` verb.
+-func autonomyBarCmd() *cobra.Command {
+-	var dir string
+-	cmd := &cobra.Command{
+-		Use:         reedengine.AutonomyBarVerb,
+-		Short:       "print the autonomy level for reed's autonomy toggle",
+-		Hidden:      true,
+-		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal},
+-		Long: `autonomy-bar prints, on one line for reed's status bar, the autonomy level of
+-the orch that runs in the worktree --dir names: autonomy-off, autonomy-halts or
+-autonomy-full. An empty --dir, as a task's session passes, one that is no
+-worktree, or a level that cannot be read prints nothing, so the bar draws no
+-autonomy toggle there. reed's status bar runs it at each redraw.`,
+-		Args: cobra.NoArgs,
+-		RunE: func(cmd *cobra.Command, args []string) error {
+-			if clihelp.ShouldAbort(cmd.Context()) || dir == "" {
+-				return nil
+-			}
+-			location, err := lymcwd.ResolveWorktree(dir)
+-			if err != nil {
+-				return nil
+-			}
+-			if level, read := hubgeom.AutonomyQuietly(location, location.WorktreeName); read {
+-				fmt.Fprintln(cmd.OutOrStdout(), autonomyToggleWord(level))
+-			}
+-			return nil
+-		},
+-	}
+-	cmd.Flags().StringVar(&dir, "dir", "", "directory of the orch whose autonomy level the bar shows, empty for a session with no such orch")
+-	return cmd
+-}
+-
+ // autonomyStepCmd returns the hidden `beam autonomy-step` verb.
+ func autonomyStepCmd() *cobra.Command {
+ 	var socketPath, tmuxPath, client string
+@@ -93,8 +50,9 @@ runs at and sets the next one, off to halts, halts to full and full back to off,
+ through "lym config beam --set autonomy=<level>", the same write a hand edit
+ makes, so the change is committed and the orch reads it at its next decision.
+ 
+-It then shows the new level, or the failure, on the clicking client's status
+-bar on the server at --socket and redraws it. The click discards what the verb
++It then asks reed's watchdog to push the new level to the bar at once, and shows
++the new level, or the failure, on the clicking client's status bar on the server
++at --socket and redraws it. The click discards what the verb
+ prints, so the bar and the lym log are the only places the outcome shows.`,
+ 		Args: cobra.NoArgs,
+ 		RunE: func(cmd *cobra.Command, args []string) error {
+@@ -103,10 +61,13 @@ prints, so the bar and the lym log are the only places the outcome shows.`,
+ 			}
+ 			var message string
+ 			var next dobbyengine.AutonomyLevel
+-			var worktree string
++			var worktree, hubPath string
+ 			dir, err := lymcwd.Getwd()
+ 			if err == nil {
+-				next, worktree, err = stepAutonomy(dir, selfexec.LymBinary, nil)
++				next, worktree, hubPath, err = stepAutonomy(dir, selfexec.LymBinary, nil)
++			}
++			if hubPath != "" {
++				reedengine.RequestBarRefresh(hubPath)
+ 			}
+ 			if err != nil {
+ 				logger.Warn("beam: a click on the autonomy toggle failed", "err", err)
+@@ -131,29 +92,31 @@ prints, so the bar and the lym log are the only places the outcome shows.`,
+ // It writes through a `config beam --set` child of the binary lymBinary resolves, run in the worktree's anchor.
+ // The child gets env as its environment, or this process's when env is nil, and the step waits for it to end.
+ // A per-worktree lock spans the read and the write, so each of two quick clicks takes its own step.
+-// It returns the level it set and the worktree's name.
++// It returns the level it set, the worktree's name and the path of the worktree's hub.
++// The hub path is empty only when dir resolves to no worktree.
+ // A failed write is an error naming the child's first line of output and the way forward.
+ // So is a write whose level cannot be read back.
+ // So is a write the orch does not read because a local override of the key wins over it.
+-func stepAutonomy(dir string, lymBinary func() (string, error), env []string) (next dobbyengine.AutonomyLevel, worktree string, err error) {
++func stepAutonomy(dir string, lymBinary func() (string, error), env []string) (next dobbyengine.AutonomyLevel, worktree, hubPath string, err error) {
+ 	location, err := lymcwd.ResolveWorktree(dir)
+ 	if err != nil {
+-		return "", "", fmt.Errorf("beam: %s is no lym worktree: %w; way forward: click the autonomy toggle on the bar of the prime's or a beam's session", dir, err)
++		return "", "", "", fmt.Errorf("beam: %s is no lym worktree: %w; way forward: click the autonomy toggle on the bar of the prime's or a beam's session", dir, err)
+ 	}
++	hubPath = location.HubPath
+ 	lockPath := lock.TrackedLockPath(location.AnchorPath(), autonomyStepLockName)
+ 	if err := os.MkdirAll(filepath.Dir(lockPath), 0o755); err != nil {
+-		return "", "", fmt.Errorf("beam: create the directory of the autonomy toggle's lock: %w", err)
++		return "", "", hubPath, fmt.Errorf("beam: create the directory of the autonomy toggle's lock: %w", err)
+ 	}
+ 	stepLock, err := lock.AcquireWriteLock(lockPath)
+ 	if err != nil {
+-		return "", "", fmt.Errorf("beam: lock the autonomy toggle's step: %w", err)
++		return "", "", hubPath, fmt.Errorf("beam: lock the autonomy toggle's step: %w", err)
+ 	}
+ 	defer stepLock.Release()
+ 
+ 	next = nextAutonomy(hubgeom.Autonomy(location, location.WorktreeName))
+ 	exe, err := lymBinary()
+ 	if err != nil {
+-		return "", "", err
++		return "", "", hubPath, err
+ 	}
+ 	setting := beamsetting.AutonomyKey + "=" + string(next)
+ 	command := exec.Command(exe, "config", beamsetting.Module, "--set", setting, "--why", autonomyStepWhy)
+@@ -164,17 +127,17 @@ func stepAutonomy(dir string, lymBinary func() (string, error), env []string) (n
+ 	logger.Info("beam: the autonomy level write ended", "output", string(combined), "err", err)
+ 	if err != nil {
+ 		firstLine, _, _ := strings.Cut(strings.TrimSpace(string(combined)), "\n")
+-		return "", "", fmt.Errorf("beam: %s was not set to %s: %v %s; way forward: run `lym config %s --set %s` in %s",
++		return "", "", hubPath, fmt.Errorf("beam: %s was not set to %s: %v %s; way forward: run `lym config %s --set %s` in %s",
+ 			autonomyName(), next, err, firstLine, beamsetting.Module, setting, command.Dir)
+ 	}
+ 	effective, _, read := hubgeom.AutonomyWithRefusal(location, location.WorktreeName)
+ 	if !read {
+-		return "", "", fmt.Errorf("beam: %s was set to %s, but the level the orch reads cannot be read back; way forward: fix the cause the lym log of %s names, then click again",
++		return "", "", hubPath, fmt.Errorf("beam: %s was set to %s, but the level the orch reads cannot be read back; way forward: fix the cause the lym log of %s names, then click again",
+ 			autonomyName(), next, command.Dir)
+ 	}
+ 	if effective != next {
+-		return "", "", fmt.Errorf("beam: %s was set to %s, but the orch still reads %s; way forward: unset the local override with `lym config %s --layer local --unset %s` in %s",
++		return "", "", hubPath, fmt.Errorf("beam: %s was set to %s, but the orch still reads %s; way forward: unset the local override with `lym config %s --layer local --unset %s` in %s",
+ 			autonomyName(), next, effective, beamsetting.Module, beamsetting.AutonomyKey, command.Dir)
+ 	}
+-	return next, location.WorktreeName, nil
++	return next, location.WorktreeName, hubPath, nil
+ }
+diff --git a/internal/beamcli/autonomytoggle_integration_test.go b/internal/beamcli/autonomytoggle_integration_test.go
+index f71f0bd7b..25261dfbd 100644
+--- a/internal/beamcli/autonomytoggle_integration_test.go
++++ b/internal/beamcli/autonomytoggle_integration_test.go
+@@ -43,9 +43,9 @@ func TestStepAutonomy_WritesTheLevelOfTheBeamItRunsIn(t *testing.T) {
+ 	lymBinary := func() (string, error) { return lym, nil }
+ 
+ 	for _, want := range []dobbyengine.AutonomyLevel{dobbyengine.AutonomyHalts, dobbyengine.AutonomyFull} {
+-		next, worktree, err := stepAutonomy(beam.AnchorPath(), lymBinary, env)
+-		if err != nil || next != want || worktree != "b" {
+-			t.Fatalf("stepAutonomy() = %q, %q, %v; want %q, \"b\", nil", next, worktree, err, want)
++		next, worktree, hubPath, err := stepAutonomy(beam.AnchorPath(), lymBinary, env)
++		if err != nil || next != want || worktree != "b" || hubPath != beam.HubPath {
++			t.Fatalf("stepAutonomy() = %q, %q, %q, %v; want %q, \"b\", %q, nil", next, worktree, hubPath, err, want, beam.HubPath)
+ 		}
+ 		if got := hubgeom.Autonomy(beam, beam.WorktreeName); got != want {
+ 			t.Errorf("the beam's autonomy = %q after the step; want %q", got, want)
+@@ -61,7 +61,7 @@ func TestStepAutonomy_WritesTheLevelOfTheBeamItRunsIn(t *testing.T) {
+ 	if out, err := override.CombinedOutput(); err != nil {
+ 		t.Fatalf("set the local override: %v\n%s", err, out)
+ 	}
+-	_, _, err = stepAutonomy(beam.AnchorPath(), lymBinary, env)
++	_, _, _, err = stepAutonomy(beam.AnchorPath(), lymBinary, env)
+ 	const wayForward = "lym config beam --layer local --unset autonomy"
+ 	if err == nil || !strings.Contains(err.Error(), wayForward) {
+ 		t.Errorf("stepAutonomy() under a local override = %v; want an error naming %q", err, wayForward)
+diff --git a/internal/beamcli/autonomytoggle_test.go b/internal/beamcli/autonomytoggle_test.go
+index f62e0a051..cb5a5aca4 100644
+--- a/internal/beamcli/autonomytoggle_test.go
++++ b/internal/beamcli/autonomytoggle_test.go
+@@ -1,4 +1,4 @@
+-// autonomytoggle_test.go pins the levels the autonomy toggle steps through and the words its state line prints.
++// autonomytoggle_test.go pins the levels the autonomy toggle steps through.
+ 
+ package beamcli
+ 
+@@ -9,7 +9,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-func TestAutonomyToggle_StepsOffOnFullAndPrintsEachLevel(t *testing.T) {
++func TestAutonomyToggle_StepsOffHaltsFullAndBackToOff(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+@@ -17,11 +17,10 @@ func TestAutonomyToggle_StepsOffOnFullAndPrintsEachLevel(t *testing.T) {
+ 		name     string
+ 		level    dobbyengine.AutonomyLevel
+ 		wantNext dobbyengine.AutonomyLevel
+-		wantWord string
+ 	}{
+-		{"Off", dobbyengine.AutonomyOff, dobbyengine.AutonomyHalts, "autonomy-off"},
+-		{"Halts", dobbyengine.AutonomyHalts, dobbyengine.AutonomyFull, "autonomy-halts"},
+-		{"Full", dobbyengine.AutonomyFull, dobbyengine.AutonomyOff, "autonomy-full"},
++		{"Off", dobbyengine.AutonomyOff, dobbyengine.AutonomyHalts},
++		{"Halts", dobbyengine.AutonomyHalts, dobbyengine.AutonomyFull},
++		{"Full", dobbyengine.AutonomyFull, dobbyengine.AutonomyOff},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -29,9 +28,6 @@ func TestAutonomyToggle_StepsOffOnFullAndPrintsEachLevel(t *testing.T) {
+ 			if got := nextAutonomy(tt.level); got != tt.wantNext {
+ 				t.Errorf("nextAutonomy(%q) = %q; want %q", tt.level, got, tt.wantNext)
+ 			}
+-			if got := autonomyToggleWord(tt.level); got != tt.wantWord {
+-				t.Errorf("autonomyToggleWord(%q) = %q; want %q", tt.level, got, tt.wantWord)
+-			}
+ 		})
+ 	}
+ }
+diff --git a/internal/beamcli/cli.go b/internal/beamcli/cli.go
+index cce42d799..04161bf5f 100644
+--- a/internal/beamcli/cli.go
++++ b/internal/beamcli/cli.go
+@@ -46,7 +46,7 @@ status run from the hub's prime worktree and from any beam, ready, land and
+ merge-parent from anywhere in the hub, and all act on the prime's location.`,
+ 		RunE: clihelp.GroupRunE,
+ 	}
+-	beam.AddCommand(createCmd(), describeCmd(), prCmd(), readyCmd(), landCmd(), mergeParentCmd(), startCmd(), stopCmd(), statusCmd(), dobbyCmd(), autonomyBarCmd(), autonomyStepCmd())
++	beam.AddCommand(createCmd(), describeCmd(), prCmd(), readyCmd(), landCmd(), mergeParentCmd(), startCmd(), stopCmd(), statusCmd(), dobbyCmd(), autonomyStepCmd())
+ 	return beam
+ }
+ 
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index ba172a36e..844169683 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -10,8 +10,8 @@
+ //   - `lym beam stop [slug] [--all]` brings them down, and with `--all` the whole hub on this machine;
+ //   - `lym beam status` shows every local dobby and orch;
+ //   - the hidden `lym beam dobby` is the dobby process itself;
+-//   - the hidden `lym beam autonomy-bar` and `autonomy-step` print and step the orch's `beam.autonomy` level
+-//     for reed's autonomy toggle, the step writing through `lym config beam --set` as a hand edit would.
++//   - the hidden `lym beam autonomy-step`, which a click on reed's autonomy toggle runs,
++//     steps the orch's `beam.autonomy` level, writing through `lym config beam --set` as a hand edit would.
+ //
+ // The verbs only call each owning module's function in-process, so no module learns another's state.
+ // The daemon's engine is `internal/dobbyengine`, and this package wires its seams over the hub.
+diff --git a/internal/fabriccli/argsarity_test.go b/internal/fabriccli/argsarity_test.go
+index 375362e4b..46ea64f7b 100644
+--- a/internal/fabriccli/argsarity_test.go
++++ b/internal/fabriccli/argsarity_test.go
+@@ -46,7 +46,6 @@ func TestCommand_EveryVerbRejectsExtraPositionalArgs(t *testing.T) {
+ 		"push":            {"a"},
+ 		"pull":            {"a"},
+ 		"sync":            {"a"},
+-		"sync-status":     {"a"},
+ 		"merge":           {"a", "b"},
+ 		"merge-in":        {"a", "b"},
+ 	}
+diff --git a/internal/fabriccli/fabric.go b/internal/fabriccli/fabric.go
+index 69cf59187..10d386020 100644
+--- a/internal/fabriccli/fabric.go
++++ b/internal/fabriccli/fabric.go
+@@ -164,7 +164,6 @@ Example:
+ 	addCmd.Flags().Bool("adopt-local", false, "make the pair over a local branch of the slug that already exists, instead of refusing it")
+ 	cmd.AddCommand(addCmd)
+ 	cmd.AddCommand(teardownChildCmd())
+-	cmd.AddCommand(syncStatusCmd())
+ 
+ 	cmd.AddCommand(&cobra.Command{
+ 		Use:         "list",
+diff --git a/internal/fabriccli/pushsyncstatus_integration_test.go b/internal/fabriccli/pushsyncstatus_integration_test.go
+index 411359a73..ac5d7e00d 100644
+--- a/internal/fabriccli/pushsyncstatus_integration_test.go
++++ b/internal/fabriccli/pushsyncstatus_integration_test.go
+@@ -1,5 +1,5 @@
+-// pushsyncstatus_integration_test.go drives the fabric CLI's push, status and sync-status verbs over one hub.
+-// It covers the idle interval `sync-status` prints and the failed-push records `status` prints.
++// pushsyncstatus_integration_test.go drives the fabric CLI's push and status verbs and `SyncStatusLine` over one hub.
++// It covers the idle interval the sync field shows and the failed-push records `status` prints.
+ // It also covers the bypass push, and the push a held teardown lock skips.
+ // Package fabriccli_test, sharing the single TestMain in testmain_test.go.
+ 
+@@ -27,11 +27,11 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// TestCommand_PushStatusAndSyncStatusFlow runs the push, status and sync-status checks over one hub.
++// TestCommand_PushStatusAndSyncStatusFlow runs the push and status checks and the sync field check over one hub.
+ // It is serial: the bypass push step asserts where the process-wide trace sink points,
+ // and a parallel test's verb would repoint the sink between the push and the read.
+ // Steps run in this order.
+-// The sync-status step restores the fabric config and the ledger entry it changes,
++// The sync field step restores the fabric config and the ledger entry it changes,
+ // so the steps after it start from a hub with no owed landing and no failed-push record.
+ // The last step adds a pair, which no earlier step needs.
+ func TestCommand_PushStatusAndSyncStatusFlow(t *testing.T) {
+@@ -60,9 +60,8 @@ func TestCommand_PushStatusAndSyncStatusFlow(t *testing.T) {
+ 		}
+ 		requireLine := func(want string) {
+ 			t.Helper()
+-			code, out := runFabric(t, prime, "sync-status", "--hub", h.Path)
+-			if code != 0 || out != want+"\n" {
+-				t.Errorf("sync-status = %d, %q; want 0 and %q", code, out, want+"\n")
++			if got := fabriccli.SyncStatusLine(h.Path, time.Now()); got != want {
++				t.Errorf("SyncStatusLine() = %q; want %q", got, want)
+ 			}
+ 		}
+ 
+diff --git a/internal/fabriccli/roleguard.go b/internal/fabriccli/roleguard.go
+index 84bafb5dc..6b0e49ebf 100644
+--- a/internal/fabriccli/roleguard.go
++++ b/internal/fabriccli/roleguard.go
+@@ -354,8 +354,8 @@ func sandboxedRoleRefusal(cmd *cobra.Command, strandName string) string {
+ 	if agentname.MatchesRole(name.Role, agentname.RoleDriver) || agentname.MatchesRole(name.Role, agentname.RoleOrch) {
+ 		return ""
+ 	}
+-	// The status bar's job only reads, whatever environment its tmux server carries.
+-	if cmd.Name() == fabriclayout.TeardownChildVerb || cmd.Name() == SyncStatusVerb {
++	// The hidden teardown child inherits the strand name of the removal that spawned it.
++	if cmd.Name() == fabriclayout.TeardownChildVerb {
+ 		return ""
+ 	}
+ 	injectedWeft, _ := cmd.Flags().GetString("weft-path")
+diff --git a/internal/fabriccli/roleguard_test.go b/internal/fabriccli/roleguard_test.go
+index 45d5bd4c8..d5814db10 100644
+--- a/internal/fabriccli/roleguard_test.go
++++ b/internal/fabriccli/roleguard_test.go
+@@ -49,19 +49,17 @@ var guardVerbs = map[string]guardVerb{
+ 	"remove":    {args: []string{"remove", "slug"}},
+ 	// The hidden teardown child passes by name, since it inherits the removal's strand name; the walk counts it a reader.
+ 	"remote-teardown": {args: []string{"remote-teardown"}, reader: true},
+-	// The bar's job passes by name too.
+-	"sync-status": {args: []string{"sync-status"}, reader: true},
+-	"checkout":    {args: []string{"checkout"}},
+-	"reconcile":   {args: []string{"reconcile"}},
+-	"anchor":      {args: []string{"anchor"}},
+-	"unwire":      {args: []string{"unwire"}},
+-	"commit":      {args: []string{"commit"}},
+-	"push":        {args: []string{"push"}},
+-	"pull":        {args: []string{"pull"}},
+-	"sync":        {args: []string{"sync"}},
+-	"merge":       {args: []string{"merge", "branch"}},
+-	"merge-in":    {args: []string{"merge-in", "branch"}},
+-	"merge-stage": {args: []string{"merge-stage", "path"}},
++	"checkout":        {args: []string{"checkout"}},
++	"reconcile":       {args: []string{"reconcile"}},
++	"anchor":          {args: []string{"anchor"}},
++	"unwire":          {args: []string{"unwire"}},
++	"commit":          {args: []string{"commit"}},
++	"push":            {args: []string{"push"}},
++	"pull":            {args: []string{"pull"}},
++	"sync":            {args: []string{"sync"}},
++	"merge":           {args: []string{"merge", "branch"}},
++	"merge-in":        {args: []string{"merge-in", "branch"}},
++	"merge-stage":     {args: []string{"merge-stage", "path"}},
+ }
+ 
+ // refusalMarker is the text every guard refusal carries.
+diff --git a/internal/fabriccli/syncstatus.go b/internal/fabriccli/syncstatus.go
+index a171dc310..19eefd0f6 100644
+--- a/internal/fabriccli/syncstatus.go
++++ b/internal/fabriccli/syncstatus.go
+@@ -1,74 +1,42 @@
+-// syncstatus.go holds the hidden `lym fabric sync-status` verb reed's status bar runs at each redraw.
++// syncstatus.go computes a hub's sync field, the line reed's status bar draws for how long the hub has been unpushed.
+ 
+ package fabriccli
+ 
+ import (
+ 	"errors"
+-	"fmt"
+ 	"io/fs"
+ 	"os"
+ 	"time"
+ 
+-	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/pushledger"
+-	"github.com/spf13/cobra"
+ )
+ 
+-const (
+-	// SyncStatusVerb is the name of the hidden verb that prints a hub's sync field.
+-	SyncStatusVerb = "sync-status"
+-	// syncStatusHubFlag names the hub whose field the verb prints.
+-	syncStatusHubFlag = "hub"
+-	// syncStatusUnread is the field of a hub whose configuration or ledger does not read.
+-	syncStatusUnread = "sync: ?"
+-)
++// syncStatusUnread is the field of a hub whose configuration or ledger does not read.
++const syncStatusUnread = "sync: ?"
+ 
+-// syncStatusCmd builds the hidden sync-status verb.
+-// It writes no envelope: its one line is the field the bar draws, and it exits zero whatever it reads.
+-func syncStatusCmd() *cobra.Command {
+-	cmd := &cobra.Command{
+-		Use:    SyncStatusVerb,
+-		Short:  "print the hub's sync field for reed's status bar",
+-		Hidden: true,
+-		Annotations: map[string]string{
+-			clihelp.AudienceAnnotation:        clihelp.AudienceInternal,
+-			clihelp.SkipStencilSeedAnnotation: clihelp.AnnotationEnabled,
+-		},
+-		Long: `sync-status prints one line, ` + "`sync: <minutes>m · <seconds>s`" + `: the minutes since
+-the hub last had nothing owed to origin, and the push interval in force. It
+-only reads, and touches no network. A hub it cannot read prints
+-` + "`" + syncStatusUnread + "`" + `, and a directory that is no hub prints an empty line.
+-reed's status bar runs it at each redraw.`,
+-		Args: cobra.NoArgs,
+-		RunE: func(cmd *cobra.Command, args []string) error {
+-			if clihelp.ShouldAbort(cmd.Context()) {
+-				return nil
+-			}
+-			hub, err := cmd.Flags().GetString(syncStatusHubFlag)
+-			if err != nil {
+-				return err
+-			}
+-			line, err := syncStatusLine(hub, time.Now())
+-			if err != nil {
+-				logger.Debug("fabriccli: the hub's sync field was not read", "hub", hub, "error", err)
+-				line = syncStatusUnread
+-			}
+-			fmt.Fprintln(cmd.OutOrStdout(), line)
+-			return nil
+-		},
++// SyncStatusLine returns the sync field of the hub at hubPath, `sync: <minutes>m · <seconds>s`.
++// The minutes are those since the hub last had nothing owed to origin.
++// The seconds are the push interval the prime's configuration sets.
++// It returns the empty string for a directory with no Bolt checkout.
++// It returns `sync: ?` when the configuration or the ledger does not read, and logs that failure at Debug.
++// Reed's watchdog computes it for the status bar, so it touches no network and only reads.
++func SyncStatusLine(hubPath string, now time.Time) string {
++	line, err := readSyncStatusLine(hubPath, now)
++	if err != nil {
++		logger.Debug("fabriccli: the hub's sync field was not read", "hub", hubPath, "error", err)
++		return syncStatusUnread
+ 	}
+-	cmd.Flags().String(syncStatusHubFlag, "", "the hub directory")
+-	return cmd
++	return line
+ }
+ 
+-// syncStatusLine returns the sync field of the hub at hubPath, empty for a directory with no Bolt checkout.
++// readSyncStatusLine returns the sync field of the hub at hubPath, empty for a directory with no Bolt checkout.
+ // The base interval is the one the prime's configuration sets.
+-func syncStatusLine(hubPath string, now time.Time) (string, error) {
++func readSyncStatusLine(hubPath string, now time.Time) (string, error) {
+ 	bolt := fabriclayout.BoltDir(hubPath)
+ 	if _, err := os.Stat(bolt); errors.Is(err, fs.ErrNotExist) {
+ 		return "", nil
+diff --git a/internal/hubgeom/autonomy.go b/internal/hubgeom/autonomy.go
+index 0ea78af53..8ed8c7e83 100644
+--- a/internal/hubgeom/autonomy.go
++++ b/internal/hubgeom/autonomy.go
+@@ -44,8 +44,8 @@ func AutonomyWithRefusal(location *lymcwd.Location, slug string) (level dobbyeng
+ 
+ // AutonomyQuietly returns the level Autonomy returns, and whether the read succeeded.
+ // A failed read is logged at Debug alone.
+-// It serves a reader that runs in a fresh process at each poll.
+-// A warning once per episode would repeat at every poll of such a reader.
++// It serves a caller for which a failed read is no warning:
++// one that only displays the level, or one that does nothing on a level it could not read.
+ func AutonomyQuietly(location *lymcwd.Location, slug string) (level dobbyengine.AutonomyLevel, read bool) {
+ 	level, _, read = autonomyWithRefusal(location, slug, TaskSettingChain, func(name string, cause error) dobbyengine.AutonomyLevel {
+ 		logger.Debug("hubgeom: read autonomy failed, reading off", "worktree", name, "cause", cause)
+diff --git a/internal/reedcli/barpush.go b/internal/reedcli/barpush.go
+new file mode 100644
+index 000000000..8098367b0
+--- /dev/null
++++ b/internal/reedcli/barpush.go
+@@ -0,0 +1,234 @@
++// barpush.go holds the watchdog's bar push.
++// It computes the status bar fields reed draws from tmux options in this process.
++// It pushes each one into the hub's server when it changes or may be missing, so a status bar redraw starts no process.
++
++package reedcli
++
++import (
++	"context"
++	"maps"
++	"sync"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/fabriccli"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/slackcli"
++)
++
++// The bar push's wake cadence.
++// barPushBase is the wait after a wake that changed a field.
++// The wait doubles up to barPushCeiling while no field changes.
++// barPushFloor is the shortest wait between a wake and the next one that a bar refresh signal asks for.
++const (
++	barPushBase    = 5 * time.Second
++	barPushCeiling = 30 * time.Second
++	barPushFloor   = time.Second
++)
++
++// barPushTiming carries the bar push's cadence as data, so a test drives the loop with its own waits.
++type barPushTiming struct {
++	Base, Ceiling, Floor time.Duration
++}
++
++// barPushDefaultTiming returns the bar push's production cadence.
++func barPushDefaultTiming() barPushTiming {
++	return barPushTiming{Base: barPushBase, Ceiling: barPushCeiling, Floor: barPushFloor}
++}
++
++// barSources computes the text of each field the bar push sets.
++type barSources struct {
++	// sync returns the sync field of the hub at hubPath at now.
++	sync func(hubPath string, now time.Time) string
++	// slack returns the Slack state line of a session whose orch runs in the worktree at orchDir.
++	// An empty orchDir is a session with no orch.
++	slack func(orchDir string) string
++	// autonomy returns the autonomy word of the orch that runs in the worktree at orchDir, empty for no orch.
++	autonomy func(orchDir string) string
++}
++
++// productionBarSources returns the sources that read the hub's own records.
++func productionBarSources() barSources {
++	return barSources{sync: fabriccli.SyncStatusLine, slack: slackcli.BarLine, autonomy: autonomyStateLine}
++}
++
++// autonomyToggleWords maps each beam.autonomy level to the word of the autonomy state line that draws it.
++var autonomyToggleWords = map[dobbyengine.AutonomyLevel]string{
++	dobbyengine.AutonomyOff:   reedengine.AutonomyToggleOff,
++	dobbyengine.AutonomyHalts: reedengine.AutonomyToggleHalts,
++	dobbyengine.AutonomyFull:  reedengine.AutonomyToggleFull,
++}
++
++// autonomyStateLine returns the word of the beam.autonomy level of the orch that runs in the worktree at orchDir.
++// It returns the empty line, which draws no autonomy toggle, for an empty orchDir or a directory that is no worktree.
++// It does the same for a level that cannot be read.
++func autonomyStateLine(orchDir string) string {
++	if orchDir == "" {
++		return ""
++	}
++	location, err := lymcwd.ResolveWorktree(orchDir)
++	if err != nil {
++		return ""
++	}
++	level, read := hubgeom.AutonomyQuietly(location, location.WorktreeName)
++	if !read {
++		return ""
++	}
++	return autonomyToggleWords[level]
++}
++
++// barRoster is the set of sessions whose fields the bar push computes, each with the directory of its orch.
++// The directory is empty for a session with no orch, a task's.
++// The discovery loop writes it and the bar push reads it; it is safe for concurrent use.
++type barRoster struct {
++	mu       sync.Mutex
++	orchDirs map[string]string
++	// entries numbers each session's latest entry, so a reader sees one that left and entered again between two reads.
++	entries map[string]int
++	entryNo int
++	// entered holds a token while an entry is newer than the last snapshot.
++	entered chan struct{}
++}
++
++// newBarRoster returns an empty roster.
++func newBarRoster() *barRoster {
++	return &barRoster{orchDirs: map[string]string{}, entries: map[string]int{}, entered: make(chan struct{}, 1)}
++}
++
++// enter adds session, whose orch runs in orchDir, or replaces its entry.
++func (r *barRoster) enter(session, orchDir string) {
++	r.mu.Lock()
++	defer r.mu.Unlock()
++	r.orchDirs[session] = orchDir
++	r.entryNo++
++	r.entries[session] = r.entryNo
++	select {
++	case r.entered <- struct{}{}:
++	default:
++	}
++}
++
++// leave removes session.
++func (r *barRoster) leave(session string) {
++	r.mu.Lock()
++	defer r.mu.Unlock()
++	delete(r.orchDirs, session)
++	delete(r.entries, session)
++}
++
++// snapshot returns copies of the roster: each session's name mapped to its orch's directory, and to its entry's number.
++// It takes the pending token of entered, since the copies hold every entry made so far.
++func (r *barRoster) snapshot() (orchDirs map[string]string, entries map[string]int) {
++	r.mu.Lock()
++	defer r.mu.Unlock()
++	select {
++	case <-r.entered:
++	default:
++	}
++	return maps.Clone(r.orchDirs), maps.Clone(r.entries)
++}
++
++// composeBarState computes the bar's fields of the hub at hub at now from sources:
++// the sync field, and each session's Slack and autonomy lines from the orch directory sessions maps it to.
++func composeBarState(hub string, now time.Time, sessions map[string]string, sources barSources) reedengine.BarState {
++	state := reedengine.BarState{Sync: sources.sync(hub, now), Sessions: make(map[string]reedengine.SessionBarState, len(sessions))}
++	for name, orchDir := range sessions {
++		state.Sessions[name] = reedengine.SessionBarState{Slack: sources.slack(orchDir), Autonomy: sources.autonomy(orchDir)}
++	}
++	return state
++}
++
++// sameBarState reports whether a and b hold the same fields.
++func sameBarState(a, b reedengine.BarState) bool {
++	return a.Sync == b.Sync && maps.Equal(a.Sessions, b.Sessions)
++}
++
++// barPusher is what the bar push runs on besides its hub and roster.
++type barPusher struct {
++	sources barSources
++	// push sets the fields of next that differ from pushed on the hub's server.
++	// It returns the state the server then holds; a nil pushed knows no field.
++	push   func(pushed *reedengine.BarState, next reedengine.BarState) reedengine.BarState
++	timing barPushTiming
++	// open opens the file-event source the push wakes on for the bar refresh and discover signals.
++	open reedengine.FileWatchOpener
++	// now reads the clock the sync field and the signal floor are measured on.
++	now func() time.Time
++}
++
++// runBarPush computes the bar's fields of the hub at hub for the sessions roster holds and pushes what changed.
++// It runs until ctx is done.
++// It runs at once, then waits pusher.timing.Base after a run that changed a field.
++// The wait doubles up to pusher.timing.Ceiling while runs change none.
++// A session joining the roster returns the wait to the base and runs again.
++// So does a write of the hub's bar refresh or discover signal.
++// That run comes no sooner than pusher.timing.Floor after the previous one.
++// A session booted afresh holds none of the options pushed to its name before, so those are forgotten:
++// every field after a discover signal, which a cold boot writes, and one session's after it entered the roster again.
++// A signal watch that cannot be opened or closes is logged once at Warn.
++// The push then runs on its cadence and the roster's entries alone.
++func runBarPush(ctx context.Context, hub string, roster *barRoster, pusher barPusher) {
++	events, closeWatch, err := pusher.open(fabriclayout.HubScratchDir(hub), reedengine.BarSignalFileName, reedengine.DiscoverSignalFileName)
++	if err != nil {
++		logger.Warn("reed: watchdog could not watch the bar's signals, pushing the bar on its own cadence alone", "hub", hub, "err", err)
++	} else {
++		defer closeWatch()
++	}
++
++	var pushed *reedengine.BarState
++	var computed reedengine.BarState
++	var entries map[string]int
++	var lastRun time.Time
++	cadence := pusher.timing.Base
++	timer := time.NewTimer(0)
++	defer timer.Stop()
++	wakeSoon := func() {
++		cadence = pusher.timing.Base
++		timer.Reset(max(pusher.timing.Floor-pusher.now().Sub(lastRun), 0))
++	}
++	for {
++		select {
++		case <-ctx.Done():
++			return
++		case event, ok := <-events:
++			if !ok {
++				events = nil
++				logger.Warn("reed: watchdog's bar signal watch closed, pushing the bar on its own cadence alone", "hub", hub)
++				continue
++			}
++			if event.Name == reedengine.DiscoverSignalFileName {
++				// The discovery loop removes the file as it consumes it, which tells of no boot.
++				if event.Op == "remove" {
++					continue
++				}
++				pushed = nil
++			}
++			wakeSoon()
++			continue
++		case <-roster.entered:
++			wakeSoon()
++			continue
++		case <-timer.C:
++		}
++
++		lastRun = pusher.now()
++		sessions, nextEntries := roster.snapshot()
++		next := composeBarState(hub, lastRun, sessions, pusher.sources)
++		changed := pushed == nil || !sameBarState(computed, next)
++		if pushed != nil {
++			// A clone, since the pushed state may share its map with the computed one.
++			pushed.Sessions = maps.Clone(pushed.Sessions)
++			maps.DeleteFunc(pushed.Sessions, func(name string, _ reedengine.SessionBarState) bool {
++				return entries[name] != nextEntries[name]
++			})
++		}
++		held := pusher.push(pushed, next)
++		pushed, computed, entries = &held, next, nextEntries
++		cadence = reedengine.NextWakeCadence(cadence, pusher.timing.Base, pusher.timing.Ceiling, changed)
++		timer.Reset(cadence)
++	}
++}
+diff --git a/internal/reedcli/barpush_test.go b/internal/reedcli/barpush_test.go
+new file mode 100644
+index 000000000..0525b8255
+--- /dev/null
++++ b/internal/reedcli/barpush_test.go
+@@ -0,0 +1,182 @@
++// barpush_test.go drives the watchdog's bar push on a fake clock.
++// Its sources are stand-ins, its push records each call and its signal watch is a channel the test feeds.
++
++package reedcli
++
++import (
++	"context"
++	"maps"
++	"slices"
++	"sync"
++	"testing"
++	"testing/synctest"
++	"time"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/fswatch"
++	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestAutonomyToggleWords_DrawsEachLevel pins the word the bar draws for each beam.autonomy level.
++func TestAutonomyToggleWords_DrawsEachLevel(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name  string
++		level dobbyengine.AutonomyLevel
++		want  string
++	}{
++		{"Off", dobbyengine.AutonomyOff, "autonomy-off"},
++		{"Halts", dobbyengine.AutonomyHalts, "autonomy-halts"},
++		{"Full", dobbyengine.AutonomyFull, "autonomy-full"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := autonomyToggleWords[tt.level]; got != tt.want {
++				t.Errorf("autonomyToggleWords[%v] = %q; want %q", tt.level, got, tt.want)
++			}
++		})
++	}
++}
++
++// TestRunBarPush_PushesOnItsCadenceAndAtOnceOnASignal drives the push through its cadence and a signal.
++// The first run pushes knowing no field.
++// While nothing changes the wait doubles from the base up to the ceiling.
++// A bar refresh signal runs it at once and returns the wait to the base,
++// and a signal within the floor of the previous run waits out the floor.
++// A discover signal's write makes the next push know no field, and its removal wakes nothing.
++// A session that left and entered again between two wakes holds no pushed state,
++// and a session entering during a backed-off wait is pushed at once.
++// Each session's lines come from its orch directory, and a session with none gets the away word alone.
++func TestRunBarPush_PushesOnItsCadenceAndAtOnceOnASignal(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	synctest.Test(t, func(t *testing.T) {
++		var mu sync.Mutex
++		autonomy := reedengine.AutonomyToggleHalts
++		sources := barSources{
++			sync: func(hubPath string, _ time.Time) string { return "sync of " + hubPath },
++			slack: func(orchDir string) string {
++				if orchDir == "" {
++					return "away-off"
++				}
++				return "slack-on away-off"
++			},
++			autonomy: func(orchDir string) string {
++				if orchDir == "" {
++					return ""
++				}
++				mu.Lock()
++				defer mu.Unlock()
++				return autonomy
++			},
++		}
++		type pushCall struct {
++			at   time.Duration
++			knew bool
++			// held names the sessions the push is told it set before.
++			held []string
++			next reedengine.BarState
++		}
++		var calls []pushCall
++		start := time.Now()
++		push := func(pushed *reedengine.BarState, next reedengine.BarState) reedengine.BarState {
++			mu.Lock()
++			defer mu.Unlock()
++			var held []string
++			if pushed != nil {
++				held = slices.Sorted(maps.Keys(pushed.Sessions))
++			}
++			calls = append(calls, pushCall{at: time.Since(start), knew: pushed != nil, held: held, next: next})
++			return next
++		}
++		events := make(chan fswatch.Event)
++		open := func(string, ...string) (<-chan fswatch.Event, func() error, error) {
++			return events, func() error { return nil }, nil
++		}
++		roster := newBarRoster()
++		roster.enter("loomyard", "/hub/loomyard")
++		roster.enter("task-a", "")
++		pusher := barPusher{
++			sources: sources,
++			push:    push,
++			timing:  barPushTiming{Base: 5 * time.Second, Ceiling: 20 * time.Second, Floor: time.Second},
++			open:    open,
++			now:     time.Now,
++		}
++		ctx, cancel := context.WithCancel(t.Context())
++		done := make(chan struct{})
++		go func() {
++			runBarPush(ctx, "/hub", roster, pusher)
++			close(done)
++		}()
++
++		// Unchanged runs at 0s, 5s and 15s; the next would come at 35s.
++		time.Sleep(16 * time.Second)
++		synctest.Wait()
++		mu.Lock()
++		autonomy = reedengine.AutonomyToggleFull
++		mu.Unlock()
++		// A signal a second after the 15s run runs it at once, at 16s, and the base brings the next to 21s.
++		events <- fswatch.Event{Name: reedengine.BarSignalFileName, Op: "write"}
++		time.Sleep(5500 * time.Millisecond)
++		synctest.Wait()
++		// A signal half a second after the 21s run waits out the floor, to 22s.
++		events <- fswatch.Event{Name: reedengine.BarSignalFileName, Op: "write"}
++		time.Sleep(time.Second)
++		synctest.Wait()
++		// A cold boot's discover signal half a second after the 22s run pushes everything again, at 23s.
++		events <- fswatch.Event{Name: reedengine.DiscoverSignalFileName, Op: "create"}
++		time.Sleep(time.Second)
++		synctest.Wait()
++		// The signal's removal runs nothing, so no push comes before the re-entry's, at 24.5s.
++		events <- fswatch.Event{Name: reedengine.DiscoverSignalFileName, Op: "remove"}
++		time.Sleep(time.Second)
++		synctest.Wait()
++		roster.leave("task-a")
++		roster.enter("task-a", "")
++		// The unchanged run of the re-entry backs the next one off to 34.5s.
++		time.Sleep(5500 * time.Millisecond)
++		synctest.Wait()
++		roster.enter("beam-b", "/hub/beam-b")
++		time.Sleep(time.Second)
++		synctest.Wait()
++		cancel()
++		<-done
++
++		halts := reedengine.BarState{Sync: "sync of /hub", Sessions: map[string]reedengine.SessionBarState{
++			"loomyard": {Slack: "slack-on away-off", Autonomy: reedengine.AutonomyToggleHalts},
++			"task-a":   {Slack: "away-off"},
++		}}
++		full := reedengine.BarState{Sync: "sync of /hub", Sessions: map[string]reedengine.SessionBarState{
++			"loomyard": {Slack: "slack-on away-off", Autonomy: reedengine.AutonomyToggleFull},
++			"task-a":   {Slack: "away-off"},
++		}}
++		withBeam := reedengine.BarState{Sync: "sync of /hub", Sessions: map[string]reedengine.SessionBarState{
++			"beam-b":   {Slack: "slack-on away-off", Autonomy: reedengine.AutonomyToggleFull},
++			"loomyard": {Slack: "slack-on away-off", Autonomy: reedengine.AutonomyToggleFull},
++			"task-a":   {Slack: "away-off"},
++		}}
++		both := []string{"loomyard", "task-a"}
++		want := []pushCall{
++			{at: 0, knew: false, next: halts},
++			{at: 5 * time.Second, knew: true, held: both, next: halts},
++			{at: 15 * time.Second, knew: true, held: both, next: halts},
++			{at: 16 * time.Second, knew: true, held: both, next: full},
++			{at: 21 * time.Second, knew: true, held: both, next: full},
++			{at: 22 * time.Second, knew: true, held: both, next: full},
++			{at: 23 * time.Second, knew: false, next: full},
++			{at: 24500 * time.Millisecond, knew: true, held: []string{"loomyard"}, next: full},
++			{at: 30 * time.Second, knew: true, held: both, next: withBeam},
++		}
++		if diff := cmp.Diff(want, calls, cmp.AllowUnexported(pushCall{})); diff != "" {
++			t.Errorf("runBarPush pushes mismatch (-want +got):\n%s", diff)
++		}
++	})
++}
+diff --git a/internal/reedcli/cli.go b/internal/reedcli/cli.go
+index 449a8af58..62de22e32 100644
+--- a/internal/reedcli/cli.go
++++ b/internal/reedcli/cli.go
+@@ -94,6 +94,10 @@ type reedCLI struct {
+ 	// watchdogOpenWatch is the test seam for the daemon's discover signal watch; nil means reedengine.OpenFileWatch.
+ 	watchdogOpenWatch reedengine.FileWatchOpener
+ 
++	// watchdogBarSources are the sources the daemon's bar push computes the status bar's fields from.
++	// Command sets the production sources; nil runs no bar push, as in a test that builds its own reedCLI.
++	watchdogBarSources *barSources
++
+ 	// watchdogSinkDir is the test seam for pointing the process-global durable log sink at the hub's logs directory.
+ 	// nil means logger.SetDurableSinkDir.
+ 	watchdogSinkDir func(dir string)
+@@ -148,7 +152,8 @@ func (c *reedCLI) strandEngine() strandOps {
+ // The group command and the verbs the pre-run guard lists skip that resolution,
+ // so a bare listing or an unknown subcommand needs no git repository.
+ func Command() *cobra.Command {
+-	c := &reedCLI{suppressWatchdogSpawn: testing.Testing()}
++	sources := productionBarSources()
++	c := &reedCLI{suppressWatchdogSpawn: testing.Testing(), watchdogBarSources: &sources}
+ 
+ 	parent := &cobra.Command{
+ 		Use:   areacli.HostAttachCommand,
+diff --git a/internal/reedcli/doc.go b/internal/reedcli/doc.go
+index 8eb4d2af1..32ba4fbc3 100644
+--- a/internal/reedcli/doc.go
++++ b/internal/reedcli/doc.go
+@@ -9,6 +9,13 @@
+ // The notice is tagged with the worktree's name as its run.
+ // The notice names the strand, the pane and the killed process from the kernel journal.
+ // A daemon that starts afresh counts a pane's earlier kills as new and tells them again.
++// The daemon also runs the bar push (barpush.go).
++// It computes the status bar's sync field and each session's Slack and autonomy toggle lines in its own process.
++// It reads them from the hub's records and sets each in the hub's tmux server.
++// A field is set when it changes, and again when a fresh session may lack it.
++// The bar draws only those options, so a redraw starts no process.
++// The push wakes on its own backed-off cadence and on a session the daemon enters.
++// It also wakes on the bar refresh signal a toggle's click writes and the discover signal a cold session boot writes.
+ //
+ // In a task pair, `down` first calls `pairteardown.Teardown.EndBeforeSessionDown`, then kills the session.
+ // The pre-step reads local state only and never waits at the network gate.
+diff --git a/internal/reedcli/watchdog.go b/internal/reedcli/watchdog.go
+index 3dd4bd06a..fb3fa4824 100644
+--- a/internal/reedcli/watchdog.go
++++ b/internal/reedcli/watchdog.go
+@@ -203,11 +203,26 @@ func sessionsAreIdle(names []string, err error) bool {
+ // running counts those goroutines down to zero as each returns.
+ //
+ // repairsNames is false for a `watchdog: off` worktree, which runs no name-repair loop but still has its OOM watch.
++// orchDir is the worktree's anchor for the session of the prime or a beam, whose orch the bar's toggles show.
++// It is empty for a task's session.
++// rereadOrchDir reads orchDir again, and is non-nil only while the session's button place has not been read.
+ type watchedSession struct {
+-	eng          *reedengine.Engine
+-	cancel       context.CancelFunc
+-	running      *sync.WaitGroup
+-	repairsNames bool
++	eng           *reedengine.Engine
++	cancel        context.CancelFunc
++	running       *sync.WaitGroup
++	repairsNames  bool
++	orchDir       string
++	rereadOrchDir func() (string, error)
++}
++
++// readOrchDir reads the button place of the session with geometry geom and returns the directory of its orch:
++// the worktree's anchor for the prime and a beam, and empty for a task.
++func readOrchDir(geom reedengine.Geometry) (string, error) {
++	buttons, err := geom.Buttons()
++	if err != nil || buttons.Place == reedengine.ButtonPlaceTask {
++		return "", err
++	}
++	return geom.AnchorPath, nil
+ }
+ 
+ // planSessionDiff compares one discovery cycle's live session names against the daemon's known set.
+@@ -322,6 +337,8 @@ func resolveWatchedSession(hub, sessionName string) (*lymcwd.Location, error) {
+ // enterSession builds the watchedSession entry for a newly-appeared live tmux session name.
+ // It starts the session's OOM watch, paced by timing.
+ // It also starts the name-repair goroutine, unless the worktree's own config says watchdog: off.
++// It reads the session's button place, to know whether the session has an orch for the bar's toggles;
++// a place that cannot be read is logged at Warn and leaves the session with none until a later read succeeds.
+ //
+ // The config loads leniently on purpose: a worktree with no _lym still resolves the embedded template.
+ // The daemon therefore watches that worktree instead of refusing it.
+@@ -352,6 +369,13 @@ func enterSession(hub, tmuxPath, sessionName string, timing watchdogTiming) (wat
+ 	cfg.Tmux = tmuxPath
+ 	eng := reedengine.New(cfg, geom, shuttleengines.EnvScrub())
+ 
++	var rereadOrchDir func() (string, error)
++	orchDir, err := readOrchDir(geom)
++	if err != nil {
++		logger.Warn("reed: watchdog could not read the session's button place, showing no orch toggles until it can", "session", sessionName, "err", err)
++		rereadOrchDir = func() (string, error) { return readOrchDir(geom) }
++	}
++
+ 	ctx, cancel := context.WithCancel(context.Background())
+ 	running := &sync.WaitGroup{}
+ 	running.Go(func() {
+@@ -363,7 +387,7 @@ func enterSession(hub, tmuxPath, sessionName string, timing watchdogTiming) (wat
+ 	// only value this needs to recognize here is the "off" spelling itself — every other value,
+ 	// valid or not, behaves as enabled, failing safe toward watching for a value it cannot parse.
+ 	if strings.EqualFold(strings.TrimSpace(cfg.Watchdog), "off") {
+-		return watchedSession{eng: eng, cancel: cancel, running: running}, nil
++		return watchedSession{eng: eng, cancel: cancel, running: running, orchDir: orchDir, rereadOrchDir: rereadOrchDir}, nil
+ 	}
+ 
+ 	running.Go(func() {
+@@ -371,7 +395,7 @@ func enterSession(hub, tmuxPath, sessionName string, timing watchdogTiming) (wat
+ 			logger.Debug("reed: watchdog's name repair loop returned", "session", sessionName, "err", err)
+ 		}
+ 	})
+-	return watchedSession{eng: eng, cancel: cancel, running: running, repairsNames: true}, nil
++	return watchedSession{eng: eng, cancel: cancel, running: running, repairsNames: true, orchDir: orchDir, rereadOrchDir: rereadOrchDir}, nil
+ }
+ 
+ // dispatchReap starts the one off-loop goroutine that reaps sessionName, registering it with wg and
+@@ -440,7 +464,8 @@ func dispatchReap(wg *sync.WaitGroup, done chan<- string, hub, tmuxPath, shellPa
+ //  5. For each name to reap, cancel and remove its known entry.
+ //     That stops the goroutine polling a session about to be killed.
+ //     Mark the name in-flight, log the reap at Warn naming hub and session, and dispatch the reap off-loop.
+-//  6. Diff the remaining names, not the full listing, against the known entries, then enter each appeared session
++//  6. Read again the button place of each known session whose read has failed so far.
++//  7. Diff the remaining names, not the full listing, against the known entries, then enter each appeared session
+ //     and tear down each departed one.
+ //     The remaining names exclude this cycle's reaps and every name still in-flight from an earlier cycle.
+ //     That exclusion is load-bearing: a session under reap that tmux still lists would otherwise read as appeared,
+@@ -468,7 +493,11 @@ func dispatchReap(wg *sync.WaitGroup, done chan<- string, hub, tmuxPath, shellPa
+ // replaced, when non-nil, is called once on each timer wake, after the session listing.
+ // A true answer returns through the deferred teardown.
+ // It adds no wakeup of its own and never runs on a discover-signal wake.
+-func runWatchdogLoop(ctx context.Context, hub, tmuxPath, shellPath string, timing watchdogTiming, open reedengine.FileWatchOpener, list func(tmuxPath, socketKey string) ([]string, error), replaced func() bool) error {
++//
++// bar, when non-nil, runs the bar push in its own goroutine for as long as the loop runs.
++// The push computes the status bar's fields for the sessions the loop has entered,
++// so an entered session joins it and a departed or reaped one leaves it.
++func runWatchdogLoop(ctx context.Context, hub, tmuxPath, shellPath string, timing watchdogTiming, open reedengine.FileWatchOpener, list func(tmuxPath, socketKey string) ([]string, error), replaced func() bool, bar *barPusher) error {
+ 	logger.Info("reed: watchdog daemon starting", "hub", hub)
+ 	if shellPath == "" {
+ 		logger.Warn("reed: watchdog daemon starting with no shell path; the reap will kill pane root pids without their descendants on Windows", "hub", hub)
+@@ -489,6 +518,17 @@ func runWatchdogLoop(ctx context.Context, hub, tmuxPath, shellPath string, timin
+ 		wg.Wait()
+ 	}()
+ 
++	roster := newBarRoster()
++	if bar != nil {
++		barCtx, stopBar := context.WithCancel(ctx)
++		var barDone sync.WaitGroup
++		barDone.Go(func() { runBarPush(barCtx, hub, roster, *bar) })
++		defer func() {
++			stopBar()
++			barDone.Wait()
++		}()
++	}
++
+ 	signalDir := fabriclayout.HubScratchDir(hub)
+ 	signalPath := filepath.Join(signalDir, reedengine.DiscoverSignalFileName)
+ 	// A failed open leaves events nil, a channel that never delivers.
+@@ -598,11 +638,26 @@ func runWatchdogLoop(ctx context.Context, hub, tmuxPath, shellPath string, timin
+ 				ws.cancel()
+ 				delete(known, name)
+ 			}
++			roster.leave(name)
+ 			inFlight[name] = true
+ 			logger.Warn("reed: watchdog reaping orphaned session", "hub", hub, "session", name)
+ 			dispatchReap(&wg, reapDone, hub, tmuxPath, shellPath, name, timing.ReapTimeout)
+ 		}
+ 
++		for name, ws := range known {
++			if ws.rereadOrchDir == nil {
++				continue
++			}
++			orchDir, err := ws.rereadOrchDir()
++			if err != nil {
++				logger.Debug("reed: watchdog still cannot read the session's button place", "hub", hub, "session", name, "err", err)
++				continue
++			}
++			ws.orchDir, ws.rereadOrchDir = orchDir, nil
++			known[name] = ws
++			roster.enter(name, orchDir)
++		}
++
+ 		appeared, departed := planSessionDiff(remaining, known)
+ 		for _, name := range appeared {
+ 			ws, err := enterSession(hub, tmuxPath, name, timing)
+@@ -613,6 +668,7 @@ func runWatchdogLoop(ctx context.Context, hub, tmuxPath, shellPath string, timin
+ 				continue
+ 			}
+ 			known[name] = ws
++			roster.enter(name, ws.orchDir)
+ 			logger.Debug("reed: watchdog entered session", "hub", hub, "session", name)
+ 		}
+ 		for _, name := range departed {
+@@ -622,6 +678,7 @@ func runWatchdogLoop(ctx context.Context, hub, tmuxPath, shellPath string, timin
+ 			}
+ 			ws.cancel()
+ 			delete(known, name)
++			roster.leave(name)
+ 			logger.Debug("reed: watchdog session departed", "hub", hub, "session", name)
+ 		}
+ 	}
+@@ -873,7 +930,20 @@ Example:
+ 			if openWatch == nil {
+ 				openWatch = reedengine.OpenFileWatch
+ 			}
+-			err = runWatchdogLoop(cmd.Context(), hubPath, tmuxPath, shellPath, timing, openWatch, list, exeWatch(exeStat))
++			var bar *barPusher
++			if c.watchdogBarSources != nil {
++				socketKey := reedengine.ServerName(hubPath)
++				bar = &barPusher{
++					sources: *c.watchdogBarSources,
++					push: func(pushed *reedengine.BarState, next reedengine.BarState) reedengine.BarState {
++						return reedengine.PushBarState(tmuxPath, socketKey, pushed, next)
++					},
++					timing: barPushDefaultTiming(),
++					open:   openWatch,
++					now:    time.Now,
++				}
++			}
++			err = runWatchdogLoop(cmd.Context(), hubPath, tmuxPath, shellPath, timing, openWatch, list, exeWatch(exeStat), bar)
+ 			if errors.Is(err, errWatchdogBinaryReplaced) {
+ 				// The successor's lock race is lost while this process still holds the lock, so release it first;
+ 				// the deferred release that follows is a no-op on an unlocked flock.
+diff --git a/internal/reedcli/watchdogreap_integration_test.go b/internal/reedcli/watchdogreap_integration_test.go
+index adece1894..107489074 100644
+--- a/internal/reedcli/watchdogreap_integration_test.go
++++ b/internal/reedcli/watchdogreap_integration_test.go
+@@ -100,7 +100,7 @@ func startReapLoop(hubPath, tmuxPath, shellPath string, timing watchdogTiming) (
+ 	ctx, cancel := context.WithCancel(context.Background())
+ 	done := make(chan error, 1)
+ 	go func() {
+-		done <- runWatchdogLoop(ctx, hubPath, tmuxPath, shellPath, timing, reedengine.OpenFileWatch, reedengine.ListSessions, nil)
++		done <- runWatchdogLoop(ctx, hubPath, tmuxPath, shellPath, timing, reedengine.OpenFileWatch, reedengine.ListSessions, nil, nil)
+ 	}()
+ 	return cancel, done
+ }
+diff --git a/internal/reedengine/attach_test.go b/internal/reedengine/attach_test.go
+index 88afea497..34a2510cf 100644
+--- a/internal/reedengine/attach_test.go
++++ b/internal/reedengine/attach_test.go
+@@ -214,9 +214,9 @@ func TestAttachArgv_PreflightOnAKnownGoodSession(t *testing.T) {
+ 	// Each of the follow-command and button-command pins is set, or unset when its line cannot be composed.
+ 	// They also include the window marker and the strand pane's two options.
+ 	// They also include the status interval.
+-	// They also unset the two Slack toggle pins, the RC pin, the two autonomy toggle pins and the sync status pin.
++	// They also unset the Slack toggle pin, the RC pin and the autonomy toggle pin.
+ 	// The console marker goes on the recorded Selvage pane.
+-	wantSetOptionCalls := 23 + wantShellPins
++	wantSetOptionCalls := 20 + wantShellPins
+ 	if setOptions := fake.ArgvFor("set-option"); len(setOptions) != wantSetOptionCalls {
+ 		t.Fatalf("AttachArgv() issued %d set-option calls, want %d: %v", len(setOptions), wantSetOptionCalls, setOptions)
+ 	}
+diff --git a/internal/reedengine/bar.go b/internal/reedengine/bar.go
+index a995680a4..cfc69ba53 100644
+--- a/internal/reedengine/bar.go
++++ b/internal/reedengine/bar.go
+@@ -10,17 +10,17 @@
+ // A window carrying @lym_hidden gets no window or own-window button.
+ // Line 2 lists the session carrying @lym_prime_session first, then every other session in the #{S:} loop's own order.
+ // Line 2 ends with the hub's sync field, then the current session's check mark, before the clock.
+-// The server-global @lym_sync_status_command holds the line of the sync field's `#()` job, beside the Slack state line.
++// The sync field is the server-global @lym_sync_status.
+ // The check mark is read from the session user options @lym_check, @lym_check_state and @lym_check_start.
+ // Line 3 is the follow button, the slack toggle, the RC button, the away toggle and the autonomy toggle.
+ // The action row comes after them.
+ // The slack toggle is the button of the orch whose session it is, drawn only in a prime's or a beam's session.
+-// The toggles read the Slack state from a `#()` job, which the session option @lym_orch_dir names the orch to.
+-// A task's session holds an empty @lym_orch_dir, so its job names no orch and the bar draws the away toggle alone.
+-// The server-global @lym_slack_state_command holds the job's line.
+-// The autonomy toggle shows the beam.autonomy level of the orch @lym_orch_dir names, read by a `#()` job of its own,
+-// so it too is drawn only in a prime's or a beam's session.
+-// The server-global @lym_autonomy_state_command holds that job's line.
++// The toggles read the Slack state from the session option @lym_slack_state.
++// A task's session has no orch, so its state line holds no slack word and the bar draws the away toggle alone.
++// The autonomy toggle shows the beam.autonomy level of the session's orch.
++// It reads it from the session option @lym_autonomy_state, so it too is drawn only in a prime's or a beam's session.
++// The hub's watchdog computes the sync field and both state lines and pushes each when it changes or may be missing,
++// so the bar runs no `#()` job and a redraw starts no process.
+ // The RC button belongs to the agent of the window's active pane.
+ // It is drawn only while that pane carries @lym_strand_name and the session carries @lym_button_dir.
+ // It is lit while that pane carries @lym_rc, the mark set once the pane's session records its remote control connecting.
+@@ -38,7 +38,7 @@ package reedengine
+ // SlackToggleLit draws the slack toggle lit and SlackToggleUnlit draws it unlit.
+ // A line with neither draws no slack toggle.
+ // AwayToggleLit lights away.
+-// The state line is what the command in @lym_slack_state_command prints.
++// The state line is what the hub's watchdog pushes into @lym_slack_state.
+ const (
+ 	SlackToggleLit   = "slack-on"
+ 	SlackToggleUnlit = "slack-off"
+@@ -47,7 +47,7 @@ const (
+ 
+ // The words of the autonomy state line the autonomy toggle reads, one per beam.autonomy level.
+ // A line with none of them draws no autonomy toggle.
+-// The state line is what the command in @lym_autonomy_state_command prints.
++// The state line is what the hub's watchdog pushes into @lym_autonomy_state.
+ const (
+ 	AutonomyToggleOff   = "autonomy-off"
+ 	AutonomyToggleHalts = "autonomy-halts"
+@@ -57,12 +57,8 @@ const (
+ // RemoteControlOnVerb is the name of the `orch` verb a click on the RC button runs.
+ const RemoteControlOnVerb = "rc-on"
+ 
+-// The hidden `beam` verbs behind the autonomy toggle.
+-// AutonomyBarVerb prints the state line the toggle draws, and AutonomyStepVerb is what a click on it runs.
+-const (
+-	AutonomyBarVerb  = "autonomy-bar"
+-	AutonomyStepVerb = "autonomy-step"
+-)
++// AutonomyStepVerb is the name of the hidden `beam` verb a click on the autonomy toggle runs.
++const AutonomyStepVerb = "autonomy-step"
+ 
+ const (
+ 	// strandColorFormat expands to a strand pane's @strand_color, or white when the pane has none.
+@@ -148,15 +144,12 @@ const (
+ 	// a user range labelled follow, lit green while the current session's @lym_follow is not off, and unlit while it is.
+ 	followButtonFormat = "#[range=user|follow #{?#{!=:#{@lym_follow},off},bg=green fg=black bold," + unlitButtonStyle + "}] follow #[norange list=on default] "
+ 
+-	// syncStatusCommandOption is the server-global user option holding the shell line the sync field's job runs.
++	// syncStatusOption is the server-global user option holding the hub's sync field, which the hub's watchdog pushes.
+ 	// Like the bar's other options it is display only, and no Go decision reads it.
+-	syncStatusCommandOption = "@lym_sync_status_command"
+-
+-	// syncStatusFormat is the `#()` job of the sync field, drawing what the line in syncStatusCommandOption prints.
+-	syncStatusFormat = "#(#{E:" + syncStatusCommandOption + "})"
++	syncStatusOption = "@lym_sync_status"
+ 
+-	// syncFieldFormat is the sync field and the space after it, drawing nothing while syncStatusCommandOption is unset.
+-	syncFieldFormat = "#{?#{" + syncStatusCommandOption + "}," + syncStatusFormat + " ,}"
++	// syncFieldFormat is the sync field and the space after it, drawing nothing while syncStatusOption is unset or empty.
++	syncFieldFormat = "#{?#{" + syncStatusOption + "},#{" + syncStatusOption + "} ,}"
+ 
+ 	// statusFormatSessions is status-format[1]: the prime's session button, then one button per other session.
+ 	// The hub's sync field, the current session's check mark and the time follow, right-aligned.
+@@ -170,54 +163,54 @@ const (
+ 		"#{S:#{?#{&&:" + reedSessionFilter + ",#{!=:#{" + primeSessionOption + "},1}}," + sessionButtonFormat + ",}}" +
+ 		"#[nolist align=right]" + syncFieldFormat + checkMarkFormat + "%H:%M "
+ 
+-	// slackStateCommandOption is the server-global user option holding the shell line the Slack toggles' state job runs.
++	// slackStateOption is the session user option holding the Slack state line the toggles read.
++	// The hub's watchdog pushes it.
+ 	// Like the bar's other options it is display only, and no Go decision reads it.
+-	slackStateCommandOption = "@lym_slack_state_command"
++	slackStateOption = "@lym_slack_state"
+ 
+ 	// slackToggleRange and awayToggleRange name the user ranges of the two Slack toggles, which a click dispatches on.
+ 	slackToggleRange = "slack"
+ 	awayToggleRange  = "away"
+ 
+-	// slackStateJob is the `#()` job the Slack toggles read: the line slackStateCommandOption holds.
+-	// tmux expands the option's value as a format, so the session's options in the line resolve per session.
+-	// It runs the job again at a redraw a second or more after its last run.
+-	// Its output is only matched, never drawn, so an unset option or a job not yet run draws no slack toggle and away unlit.
+-	slackStateJob = "#(#{E:" + slackStateCommandOption + "})"
++	// slackState expands to the session's Slack state line.
++	// It is only matched, never drawn, so an option not yet pushed draws no slack toggle and away unlit.
++	slackState = "#{" + slackStateOption + "}"
+ 
+ 	// slackToggleShownCondition is true while the state line holds SlackToggleLit or SlackToggleUnlit:
+ 	// the session is the prime's or a beam's, whose orch has a slack button.
+-	slackToggleShownCondition = "#{||:#{m:*" + SlackToggleLit + "*," + slackStateJob + "},#{m:*" + SlackToggleUnlit + "*," + slackStateJob + "}}"
++	slackToggleShownCondition = "#{||:#{m:*" + SlackToggleLit + "*," + slackState + "},#{m:*" + SlackToggleUnlit + "*," + slackState + "}}"
+ 
+ 	// slackButtonFormat is the drawn slack toggle: a user range labelled slack.
+ 	// It is lit green while the state line holds SlackToggleLit.
+-	slackButtonFormat = "#[range=user|" + slackToggleRange + " #{?#{m:*" + SlackToggleLit + "*," + slackStateJob + "},bg=green fg=black bold," + unlitButtonStyle + "}] " + slackToggleRange + " #[norange list=on default] "
++	slackButtonFormat = "#[range=user|" + slackToggleRange + " #{?#{m:*" + SlackToggleLit + "*," + slackState + "},bg=green fg=black bold," + unlitButtonStyle + "}] " + slackToggleRange + " #[norange list=on default] "
+ 
+ 	// slackToggleFormat is the slack toggle, the button of the session's orch.
+ 	// It is drawn only while slackToggleShownCondition holds.
+ 	slackToggleFormat = "#{?" + slackToggleShownCondition + "," + slackButtonFormat + ",}"
+ 
+ 	// awayToggleFormat is the away toggle: a user range labelled away, lit green while the state line holds AwayToggleLit.
+-	awayToggleFormat = "#[range=user|" + awayToggleRange + " #{?#{m:*" + AwayToggleLit + "*," + slackStateJob + "},bg=green fg=black bold," + unlitButtonStyle + "}] " + awayToggleRange + " #[norange list=on default] "
++	awayToggleFormat = "#[range=user|" + awayToggleRange + " #{?#{m:*" + AwayToggleLit + "*," + slackState + "},bg=green fg=black bold," + unlitButtonStyle + "}] " + awayToggleRange + " #[norange list=on default] "
+ 
+-	// autonomyStateCommandOption is the server-global user option holding the autonomy toggle's state job line.
++	// autonomyStateOption is the session user option holding the autonomy state line the autonomy toggle reads.
++	// The hub's watchdog pushes it.
+ 	// Like the bar's other options it is display only, and no Go decision reads it.
+-	autonomyStateCommandOption = "@lym_autonomy_state_command"
++	autonomyStateOption = "@lym_autonomy_state"
+ 
+ 	// autonomyToggleRange names the user range of the autonomy toggle, which a click dispatches on.
+ 	autonomyToggleRange = "autonomy"
+ 
+-	// autonomyStateJob is the `#()` job the autonomy toggle reads: the line autonomyStateCommandOption holds.
+-	// Like slackStateJob it resolves the session's options per session and is only matched, never drawn.
+-	autonomyStateJob = "#(#{E:" + autonomyStateCommandOption + "})"
++	// autonomyState expands to the session's autonomy state line.
++	// Like slackState it is only matched, never drawn.
++	autonomyState = "#{" + autonomyStateOption + "}"
+ 
+ 	// autonomyFullCondition is true while the state line holds AutonomyToggleFull.
+ 	// autonomyHaltsCondition is true while it holds AutonomyToggleHalts.
+-	autonomyFullCondition  = "#{m:*" + AutonomyToggleFull + "*," + autonomyStateJob + "}"
+-	autonomyHaltsCondition = "#{m:*" + AutonomyToggleHalts + "*," + autonomyStateJob + "}"
++	autonomyFullCondition  = "#{m:*" + AutonomyToggleFull + "*," + autonomyState + "}"
++	autonomyHaltsCondition = "#{m:*" + AutonomyToggleHalts + "*," + autonomyState + "}"
+ 
+ 	// autonomyToggleShownCondition is true while the state line holds any autonomy word:
+ 	// the session is the prime's or a beam's, whose orch reads beam.autonomy.
+-	autonomyToggleShownCondition = "#{||:#{m:*" + AutonomyToggleOff + "*," + autonomyStateJob + "},#{||:" + autonomyHaltsCondition + "," + autonomyFullCondition + "}}"
++	autonomyToggleShownCondition = "#{||:#{m:*" + AutonomyToggleOff + "*," + autonomyState + "},#{||:" + autonomyHaltsCondition + "," + autonomyFullCondition + "}}"
+ 
+ 	// autonomyButtonFormat is the drawn autonomy toggle: a user range labelled auto and the level, off, halts or full.
+ 	// It is lit green at halts and red at full, so a hub left at full stands out.
+@@ -260,6 +253,6 @@ const (
+ 		"#{?#{@strand},#{E:" + buttonRowAgentOption + "},#{E:" + buttonRowPlainOption + "}}"
+ 
+ 	// statusIntervalSeconds is the bar's redraw interval in seconds.
+-	// The toggles' state jobs run again at each redraw, so a change made by any route shows within it.
++	// Each redraw moves the clock, the wait marks' minutes and the check mark's seconds on.
+ 	statusIntervalSeconds = "5"
+ )
+diff --git a/internal/reedengine/bar_test.go b/internal/reedengine/bar_test.go
+index ab6b38e5f..1903f72df 100644
+--- a/internal/reedengine/bar_test.go
++++ b/internal/reedengine/bar_test.go
+@@ -41,23 +41,23 @@ func sessionLoopTwoFormats(format string, loopStart int) int {
+ // TestStatusFormatActions_TogglesFollowTheFollowButton pins line 3's slack toggle, RC button and away toggle.
+ // They come after the follow button and before the action row.
+ // Each is a user range with its own label.
+-// The slack and away toggles light green only on their own word of the Slack state job's output.
++// The slack and away toggles light green only on their own word of the session's pushed Slack state line.
+ // The slack toggle is drawn only while the Slack state line holds slack-on or slack-off.
+ // A line with neither word, such as a bare away-on, draws no slack toggle.
+-// The RC button runs no state job.
++// The RC button reads no state line.
+ // It is drawn while the active pane carries a strand name and the click line is pinned.
+ // It also needs the session to carry the button directory.
+ // It lights green while the active pane carries the RC pane option.
+ // The away toggle is always drawn.
+-// The autonomy toggle follows the away toggle and reads its own state job.
+-// It is drawn only while that job prints an autonomy word, and it shows the level as its label:
++// The autonomy toggle follows the away toggle and reads its own pushed state line.
++// It is drawn only while that line holds an autonomy word, and it shows the level as its label:
+ // lit red at full, green at halts and unlit at off.
+ func TestStatusFormatActions_TogglesFollowTheFollowButton(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	const slackJob = "#(#{E:@lym_slack_state_command})"
+-	const autonomyJob = "#(#{E:@lym_autonomy_state_command})"
++	const slackJob = "#{@lym_slack_state}"
++	const autonomyJob = "#{@lym_autonomy_state}"
+ 	const litStyle = "bg=green fg=black bold,"
+ 	const rcShownWhen = "#{?#{&&:#{@lym_strand_name},#{&&:#{@lym_rc_click_command},#{@lym_button_dir}}},"
+ 	const autonomyFull = "#{m:*autonomy-full*," + autonomyJob + "}"
+@@ -116,6 +116,18 @@ func TestStatusFormatActions_TogglesFollowTheFollowButton(t *testing.T) {
+ 	}
+ }
+ 
++// TestStatusFormats_RunNoJob pins that no line of the status bar runs a #() job.
++// tmux starts a job's process at each redraw of each client, so the bar draws only options the watchdog pushes.
++func TestStatusFormats_RunNoJob(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	for _, argv := range statusFormatPinArgvs() {
++		if option, value := argv[2], argv[3]; strings.Contains(value, "#(") {
++			t.Errorf("%s = %q; want no #() job in it", option, value)
++		}
++	}
++}
++
+ // TestStatusFormats_SessionLoopsTakeOneFormat fails on a #{S:} loop with a second, current-item format.
+ // tmux 3.4 does not accept such a loop.
+ // Rendering on a newer tmux cannot catch one, so this untagged check scans the bar's format strings.
+diff --git a/internal/reedengine/barstate.go b/internal/reedengine/barstate.go
+new file mode 100644
+index 000000000..be2091ae5
+--- /dev/null
++++ b/internal/reedengine/barstate.go
+@@ -0,0 +1,121 @@
++// barstate.go sets the status bar fields that the hub's watchdog computes and pushes into tmux user options:
++// the hub's sync field and each session's Slack and autonomy state lines.
++// It also holds the signal a toggle's click writes to have the watchdog compute them again at once.
++
++package reedengine
++
++import (
++	"maps"
++	"os"
++	"path/filepath"
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// BarSignalFileName is the name of the bar refresh signal file inside the hub scratch directory.
++// A toggle's click writes it once the state the toggle shows has changed, and the watchdog's bar push wakes on it.
++const BarSignalFileName = "reed-bar.signal"
++
++// BarState is the text of the status bar fields the hub's watchdog pushes.
++// The bar draws only these options, so a redraw starts no process.
++type BarState struct {
++	// Sync is the hub's sync field; empty draws none.
++	Sync string
++	// Sessions maps the name of each session on the hub's server to its toggles' state lines.
++	Sessions map[string]SessionBarState
++}
++
++// SessionBarState is the text of one session's toggle state lines.
++type SessionBarState struct {
++	// Slack is the Slack state line.
++	// It starts with SlackToggleLit or SlackToggleUnlit while the session's orch has a slack button.
++	// The away word follows.
++	Slack string
++	// Autonomy is the autonomy word of the session's orch, and empty for a session with no orch.
++	Autonomy string
++}
++
++// barPush is one tmux invocation of a bar push: the fields of the server or of one session.
++type barPush struct {
++	// session names the session whose options argv sets, and is empty for the server-global sync field.
++	session string
++	argv    []string
++}
++
++// barStatePushes returns the tmux invocations that set every field of next that differs from pushed, in session order.
++// A nil pushed knows no field, so every field of next is set.
++// A session absent from pushed has both of its lines set.
++// A session absent from next gets no invocation: its options die with it.
++func barStatePushes(pushed *BarState, next BarState) []barPush {
++	var pushes []barPush
++	if pushed == nil || pushed.Sync != next.Sync {
++		pushes = append(pushes, barPush{argv: []string{"set-option", "-g", syncStatusOption, next.Sync}})
++	}
++	for _, name := range slices.Sorted(maps.Keys(next.Sessions)) {
++		state := next.Sessions[name]
++		var before SessionBarState
++		known := false
++		if pushed != nil {
++			before, known = pushed.Sessions[name]
++		}
++		target := exactSessionWindowTarget(name)
++		var argv []string
++		if !known || before.Slack != state.Slack {
++			argv = append(argv, "set-option", "-t", target, slackStateOption, state.Slack)
++		}
++		if !known || before.Autonomy != state.Autonomy {
++			if argv != nil {
++				argv = append(argv, ";")
++			}
++			argv = append(argv, "set-option", "-t", target, autonomyStateOption, state.Autonomy)
++		}
++		if argv != nil {
++			pushes = append(pushes, barPush{session: name, argv: argv})
++		}
++	}
++	return pushes
++}
++
++// PushBarState sets every field of next that differs from pushed on the hub server at socketKey, through tmuxPath.
++// A nil pushed knows no field, so every field is set.
++// It returns the state the server now holds:
++// a field whose set failed keeps its value from pushed, so the next push sets it again.
++// Each session's lines go in one tmux invocation of their own, so a session that ended meanwhile fails no other.
++// A failure is logged at Debug, since the bar is display only.
++func PushBarState(tmuxPath, socketKey string, pushed *BarState, next BarState) BarState {
++	held := BarState{Sessions: make(map[string]SessionBarState, len(next.Sessions))}
++	if pushed != nil {
++		held.Sync = pushed.Sync
++		for name, state := range pushed.Sessions {
++			if _, live := next.Sessions[name]; live {
++				held.Sessions[name] = state
++			}
++		}
++	}
++	tmux := NewTmuxCmd(tmuxPath, socketKey)
++	for _, push := range barStatePushes(pushed, next) {
++		if err := tmux.run(push.argv...); err != nil {
++			logger.Debug("reed: could not push a status bar field", "socket", socketKey, "session", push.session, "err", err)
++			continue
++		}
++		if push.session == "" {
++			held.Sync = next.Sync
++			continue
++		}
++		held.Sessions[push.session] = next.Sessions[push.session]
++	}
++	return held
++}
++
++// RequestBarRefresh writes the bar refresh signal of the hub at hubPath,
++// so the hub's watchdog computes the bar's fields again and pushes what changed.
++// A failed write, such as one in a hub whose watchdog never ran, is logged at Debug:
++// the watchdog's own cadence still brings the change to the bar.
++func RequestBarRefresh(hubPath string) {
++	path := filepath.Join(fabriclayout.HubScratchDir(hubPath), BarSignalFileName)
++	if err := os.WriteFile(path, nil, 0o644); err != nil {
++		logger.Debug("reed: could not write the bar refresh signal", "path", path, "err", err)
++	}
++}
+diff --git a/internal/reedengine/barstate_test.go b/internal/reedengine/barstate_test.go
+new file mode 100644
+index 000000000..2c7e959c8
+--- /dev/null
++++ b/internal/reedengine/barstate_test.go
+@@ -0,0 +1,84 @@
++// barstate_test.go pins which tmux invocations a push of the status bar's computed fields makes.
++
++package reedengine
++
++import (
++	"testing"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestBarStatePushes_SetOnlyTheFieldsThatChanged pins the invocations of a push from one state to the next.
++// A push that knows no state sets every field, and one session's lines go in one invocation.
++// An unchanged field is not set again, and a session that left gets no invocation.
++func TestBarStatePushes_SetOnlyTheFieldsThatChanged(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	prime := SessionBarState{Slack: "slack-on away-off", Autonomy: "autonomy-full"}
++	task := SessionBarState{Slack: "away-off"}
++	known := BarState{Sync: "sync: 2m · 60s", Sessions: map[string]SessionBarState{"loomyard": prime, "task-a": task}}
++	primeArgv := []string{
++		"set-option", "-t", "=loomyard:", "@lym_slack_state", "slack-on away-off", ";",
++		"set-option", "-t", "=loomyard:", "@lym_autonomy_state", "autonomy-full",
++	}
++	taskArgv := []string{
++		"set-option", "-t", "=task-a:", "@lym_slack_state", "away-off", ";",
++		"set-option", "-t", "=task-a:", "@lym_autonomy_state", "",
++	}
++	tests := []struct {
++		name   string
++		pushed *BarState
++		next   BarState
++		want   []barPush
++	}{
++		{
++			name:   "NothingKnownSetsEveryField",
++			pushed: nil,
++			next:   known,
++			want: []barPush{
++				{argv: []string{"set-option", "-g", "@lym_sync_status", "sync: 2m · 60s"}},
++				{session: "loomyard", argv: primeArgv},
++				{session: "task-a", argv: taskArgv},
++			},
++		},
++		{
++			name:   "AnUnchangedStateSetsNothing",
++			pushed: &known,
++			next:   known,
++			want:   nil,
++		},
++		{
++			name:   "AChangedSyncFieldSetsItAlone",
++			pushed: &known,
++			next:   BarState{Sync: "sync: 3m · 60s", Sessions: known.Sessions},
++			want:   []barPush{{argv: []string{"set-option", "-g", "@lym_sync_status", "sync: 3m · 60s"}}},
++		},
++		{
++			name:   "AChangedAutonomyLineSetsItAlone",
++			pushed: &known,
++			next: BarState{Sync: known.Sync, Sessions: map[string]SessionBarState{
++				"loomyard": {Slack: prime.Slack, Autonomy: "autonomy-off"},
++				"task-a":   task,
++			}},
++			want: []barPush{{session: "loomyard", argv: []string{"set-option", "-t", "=loomyard:", "@lym_autonomy_state", "autonomy-off"}}},
++		},
++		{
++			name:   "ANewSessionGetsBothLinesAndALeftOneNone",
++			pushed: &BarState{Sync: known.Sync, Sessions: map[string]SessionBarState{"loomyard": prime, "gone": task}},
++			next:   known,
++			want:   []barPush{{session: "task-a", argv: taskArgv}},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got := barStatePushes(tt.pushed, tt.next)
++			if diff := cmp.Diff(tt.want, got, cmp.AllowUnexported(barPush{})); diff != "" {
++				t.Errorf("barStatePushes() mismatch (-want +got):\n%s", diff)
++			}
++		})
++	}
++}
+diff --git a/internal/reedengine/bindings.go b/internal/reedengine/bindings.go
+index e70cd54ab..d1557fc72 100644
+--- a/internal/reedengine/bindings.go
++++ b/internal/reedengine/bindings.go
+@@ -213,10 +213,8 @@ func (e *Engine) pinGlobalLineLocked(option, line, what string) {
+ // so a stale line never outlives the binary that pinned it.
+ // The button click line is set in buttonCommandOption and unset the same way.
+ // The Slack toggle click line in slackToggleCommandOption is set and unset the same way.
+-// The Slack state line in slackStateCommandOption is set and unset the same way.
+ // The RC click line in remoteControlClickCommandOption is too, and the RC button is not drawn while it is unset.
+-// So are the autonomy toggle's click line in autonomyClickCommandOption and its state line in autonomyStateCommandOption,
+-// and the sync field's line in syncStatusCommandOption.
++// So is the autonomy toggle's click line in autonomyClickCommandOption.
+ // This binary's build stamp is then set in bindingsBuildOption, ahead of the bindings themselves.
+ // It is unset for a binary with no VCS stamp.
+ // Assumes the op lock is already held.
+@@ -225,11 +223,8 @@ func (e *Engine) pinBindingsLocked() {
+ 	e.pinGlobalLineLocked(followCommandOption, lines.follow, "the follow jump line")
+ 	e.pinGlobalLineLocked(buttonCommandOption, lines.button, "the button click line")
+ 	e.pinGlobalLineLocked(slackToggleCommandOption, lines.slackToggle, "the Slack toggle click line")
+-	e.pinGlobalLineLocked(slackStateCommandOption, lines.slackState, "the Slack state line")
+ 	e.pinGlobalLineLocked(remoteControlClickCommandOption, lines.remoteControlClick, "the RC click line")
+ 	e.pinGlobalLineLocked(autonomyClickCommandOption, lines.autonomyClick, "the autonomy click line")
+-	e.pinGlobalLineLocked(autonomyStateCommandOption, lines.autonomyState, "the autonomy state line")
+-	e.pinGlobalLineLocked(syncStatusCommandOption, lines.syncStatus, "the sync status line")
+ 	if stamp := bindingsBuildStamp(e.build); stamp != "" {
+ 		if err := e.tmux.run("set-option", "-g", bindingsBuildOption, stamp); err != nil {
+ 			logger.Warn("reed: failed to stamp the bindings' build", "socket", e.Socket(), "session", e.SessionName(), "err", err)
+@@ -270,28 +265,25 @@ func (e *Engine) repinStaleBindingsLocked() {
+ 	e.pinBindingsLocked()
+ }
+ 
+-// bindingLines holds the shell lines the bindings run and the lines of the Slack and autonomy toggles' state jobs;
+-// an empty one is not pinned.
++// bindingLines holds the shell lines the bindings run; an empty one is not pinned.
+ type bindingLines struct {
+ 	// switchPrev and switchNext are the lines of M-Left and M-Right, and follow the follow button's jump.
+ 	switchPrev, switchNext, follow string
+ 	// button is the line of a click on a button range.
+ 	button string
+-	// slackToggle is the line of a click on a Slack toggle, and slackState the Slack toggles' state job.
+-	slackToggle, slackState string
++	// slackToggle is the line of a click on a Slack toggle.
++	slackToggle string
+ 	// remoteControlClick is the line of a click on the RC button.
+ 	remoteControlClick string
+-	// autonomyClick is the line of a click on the autonomy toggle, and autonomyState the toggle's state job.
+-	autonomyClick, autonomyState string
+-	// syncStatus is the line of the sync field's job.
+-	syncStatus string
++	// autonomyClick is the line of a click on the autonomy toggle.
++	autonomyClick string
+ }
+ 
+-// bindingLinesLocked returns the shell lines of the bindings and of the Slack and autonomy toggles' state jobs.
++// bindingLinesLocked returns the shell lines of the bindings.
+ // Every line is empty when the socket path or the tmux path cannot be resolved.
+ // The switch, follow and button lines are empty together when this binary cannot be resolved.
+-// The two Slack lines are empty together when either cannot be composed, as under a test binary,
+-// and the RC line and the two autonomy lines are empty then too; the other lines are still returned then.
++// The Slack toggle, RC and autonomy click lines are each empty when it cannot be composed, as under a test binary;
++// the other lines are still returned then.
+ func (e *Engine) bindingLinesLocked() bindingLines {
+ 	socketPath, err := e.tmux.output("display-message", "-p", "#{socket_path}")
+ 	socketPath = strings.TrimSpace(socketPath)
+@@ -309,21 +301,14 @@ func (e *Engine) bindingLinesLocked() bindingLines {
+ 	}
+ 	sh := shell.ForGOOS()
+ 	var lines bindingLines
+-	slackToggle, slackToggleOK := composeSlackToggleCommand(sh, e.executablePath, socketPath, tmuxPath)
+-	slackState, slackStateOK := composeSlackStateCommand(sh, e.executablePath)
+-	if slackToggleOK && slackStateOK {
+-		lines.slackToggle, lines.slackState = slackToggle, slackState
++	if slackToggle, ok := composeSlackToggleCommand(sh, e.executablePath, socketPath, tmuxPath); ok {
++		lines.slackToggle = slackToggle
+ 	}
+ 	if remoteControlClick, ok := composeRemoteControlClickCommand(sh, e.executablePath, socketPath, tmuxPath); ok {
+ 		lines.remoteControlClick = remoteControlClick
+ 	}
+-	autonomyClick, autonomyClickOK := composeAutonomyClickCommand(sh, e.executablePath, socketPath, tmuxPath)
+-	autonomyState, autonomyStateOK := composeAutonomyStateCommand(sh, e.executablePath)
+-	if autonomyClickOK && autonomyStateOK {
+-		lines.autonomyClick, lines.autonomyState = autonomyClick, autonomyState
+-	}
+-	if syncStatus, ok := composeSyncStatusCommand(sh, e.executablePath, e.geom.HubPath); ok {
+-		lines.syncStatus = syncStatus
++	if autonomyClick, ok := composeAutonomyClickCommand(sh, e.executablePath, socketPath, tmuxPath); ok {
++		lines.autonomyClick = autonomyClick
+ 	}
+ 	prev, prevOK := composeSwitchCommand(sh, e.executablePath, false, socketPath, tmuxPath)
+ 	next, nextOK := composeSwitchCommand(sh, e.executablePath, true, socketPath, tmuxPath)
+diff --git a/internal/reedengine/bindings_integration_test.go b/internal/reedengine/bindings_integration_test.go
+index 4a744aba5..1ab18753e 100644
+--- a/internal/reedengine/bindings_integration_test.go
++++ b/internal/reedengine/bindings_integration_test.go
+@@ -48,8 +48,7 @@ type bindingsFixture struct {
+ }
+ 
+ // recorderScript returns the shell script the fixture's executable runs.
+-// The bar's state jobs also run it at every redraw, and it records nothing for those.
+-// The jobs are `slack bar`, `beam autonomy-bar` and `fabric sync-status`.
++// It records nothing for a `slack`, `orch`, `fabric` or `beam` verb.
+ // Otherwise it records one per line: its working directory, whether the strand name variables are set, and its arguments.
+ // A `reed button` call then exits 3, so a click on a button shows whether a failing verb opens view mode.
+ func recorderScript(recordPath string) string {
+diff --git a/internal/reedengine/bindings_test.go b/internal/reedengine/bindings_test.go
+index 1085961c9..d98bb29f8 100644
+--- a/internal/reedengine/bindings_test.go
++++ b/internal/reedengine/bindings_test.go
+@@ -240,8 +240,8 @@ func TestPinGlobalLineLocked(t *testing.T) {
+ 	}
+ }
+ 
+-// TestPinBindingsLocked_PinsTheToggleLinesOnlyWhenEverythingResolves pins the two Slack options, the RC click option,
+-// and the autonomy toggle's click and state options.
++// TestPinBindingsLocked_PinsTheToggleLinesOnlyWhenEverythingResolves pins the click options of the three toggles.
++// They are the Slack toggle's, the RC button's and the autonomy toggle's.
+ // It also pins the click's toggle branches.
+ // A resolved socket, tmux binary and executable pin each toggle's lines and bind its branch.
+ // Any one failing to resolve unsets every toggle line and binds no toggle branch.
+@@ -283,18 +283,12 @@ func TestPinBindingsLocked_PinsTheToggleLinesOnlyWhenEverythingResolves(t *testi
+ 
+ 			sh := shell.ForGOOS()
+ 			wantToggle, _ := composeSlackToggleCommand(sh, tt.executable, socketPath, tmuxPath)
+-			wantState, _ := composeSlackStateCommand(sh, tt.executable)
+ 			wantRCClick, _ := composeRemoteControlClickCommand(sh, tt.executable, socketPath, tmuxPath)
+-			wantSync, _ := composeSyncStatusCommand(sh, tt.executable, e.geom.HubPath)
+ 			wantAutonomyClick, _ := composeAutonomyClickCommand(sh, tt.executable, socketPath, tmuxPath)
+-			wantAutonomyState, _ := composeAutonomyStateCommand(sh, tt.executable)
+ 			lines := []struct{ option, line string }{
+-				{syncStatusCommandOption, wantSync},
+ 				{slackToggleCommandOption, wantToggle},
+-				{slackStateCommandOption, wantState},
+ 				{remoteControlClickCommandOption, wantRCClick},
+ 				{autonomyClickCommandOption, wantAutonomyClick},
+-				{autonomyStateCommandOption, wantAutonomyState},
+ 			}
+ 			var wantCalls [][]string
+ 			for _, line := range lines {
+diff --git a/internal/reedengine/buttonrow.go b/internal/reedengine/buttonrow.go
+index a0ae6e7a6..90400e172 100644
+--- a/internal/reedengine/buttonrow.go
++++ b/internal/reedengine/buttonrow.go
+@@ -19,13 +19,13 @@ const (
+ 
+ 	// buttonDirOption is the session user option holding the run directory as one word quoted in reed's shell dialect.
+ 	// The pinned click line reads it to change into the directory before the click verb starts.
++	// A prime's or a beam's session that draws no button holds its own anchor here, for the toggles' clicks.
+ 	buttonDirOption = "@lym_button_dir"
+ 
+-	// orchDirOption is the session user option holding the directory of the orch that the session's orch toggles act on.
+-	// Those toggles are the Slack toggle and the autonomy toggle, and both also read that orch's state.
++	// orchDirOption is the session user option holding the directory the autonomy toggle's click changes into.
+ 	// The directory is one word quoted in reed's shell dialect.
+ 	// It is the session's own anchor for the prime and a beam.
+-	// It is the empty word for a task, whose session draws neither toggle.
++	// It holds no directory for a task, whose session draws no autonomy toggle.
+ 	// Like the bar's other options it is display only, and no Go decision reads it.
+ 	orchDirOption = "@lym_orch_dir"
+ 
+@@ -73,7 +73,8 @@ func buttonRangeFormat(index int, label string) string {
+ // It also returns the orch directory: the session's own anchor for the prime and a beam, and empty for a task.
+ // The plain row is drawn in a window whose active pane is no strand pane; the agent row is drawn in every window.
+ // A standalone geometry, a failed button context, an unresolvable shell or a failed beam lookup yields empty rows.
+-// In each case the spec is zero, and line 3 shows follow alone.
++// In each case the spec is zero, and line 3 shows no action row.
++// The orch directory is returned whenever the button context was read, with or without rows.
+ // Reed's entries come before the machine's, each valid entry numbered in that order.
+ // An entry using {beam} is left out, with a Warn, when the beam's directory is absent on this machine.
+ // An entry whose filled ask text holds a ',' is left out, with a Warn, since tmux splits a prompt at its commas.
+@@ -86,19 +87,19 @@ func (e *Engine) composeButtonRowLocked() (plain, agent string, spec buttonSpec,
+ 		logger.Warn("reed: could not read the button context, rendering no buttons", "socket", e.Socket(), "session", e.SessionName(), "err", err)
+ 		return "", "", buttonSpec{}, ""
+ 	}
++	if ctx.Place != ButtonPlaceTask {
++		orchDir = e.geom.AnchorPath
++	}
+ 	shellPath, err := ResolveShellPath(e.cfg.Shell)
+ 	if err != nil {
+ 		logger.Warn("reed: the shell does not resolve, rendering no buttons", "socket", e.Socket(), "session", e.SessionName(), "shell", e.cfg.Shell, "err", err)
+-		return "", "", buttonSpec{}, ""
++		return "", "", buttonSpec{}, orchDir
+ 	}
+ 
+ 	entries := placeButtons(e.cfg.Buttons, ctx.Place, "reed.yaml (the hub base or the worktree file)")
+ 	entries = append(entries, placeButtons(ctx.MachineButtons, ctx.Place, "desktop.machine.yaml")...)
+ 	if len(entries) == 0 {
+-		return "", "", buttonSpec{}, ""
+-	}
+-	if ctx.Place != ButtonPlaceTask {
+-		orchDir = e.geom.AnchorPath
++		return "", "", buttonSpec{}, orchDir
+ 	}
+ 
+ 	values := map[string]string{"slug": ctx.Slug, "worktree": ctx.Worktree, "session": ctx.Session}
+@@ -108,7 +109,7 @@ func (e *Engine) composeButtonRowLocked() (plain, agent string, spec buttonSpec,
+ 		beam, err = ctx.Beam()
+ 		if err != nil {
+ 			logger.Warn("reed: could not resolve the beam, rendering no buttons", "socket", e.Socket(), "session", e.SessionName(), "err", err)
+-			return "", "", buttonSpec{}, ""
++			return "", "", buttonSpec{}, orchDir
+ 		}
+ 		if beam.Anchor != "" {
+ 			values["beam"] = beam.Anchor
+@@ -152,7 +153,7 @@ func (e *Engine) composeButtonRowLocked() (plain, agent string, spec buttonSpec,
+ 		}
+ 	}
+ 	if len(spec.Entries) == 0 {
+-		return "", "", buttonSpec{}, ""
++		return "", "", buttonSpec{}, orchDir
+ 	}
+ 	return plain, agent, spec, orchDir
+ }
+@@ -171,16 +172,21 @@ func usesBeamPlaceholder(entries []buttonEntry) bool {
+ // They are the two row options, the spec option, the run directory option and the orch directory option.
+ // It sets them in one tmux invocation, so no click sees a row and a spec from different renders.
+ // An empty render sets all five to the empty string.
++// The two directory options are the exception: they still hold the orch directory when there is one.
+ // A failure is logged at Warn and ignored, like every status pin.
+ // Assumes the op lock is already held.
+ func (e *Engine) pinButtonRowLocked(target string) {
+ 	plain, agent, spec, orchDir := e.composeButtonRowLocked()
+ 	var specJSON, dirWord, orchDirWord string
++	sh := shell.ForGOOS()
++	if orchDir != "" {
++		orchDirWord = sh.Quote(orchDir)
++		dirWord = orchDirWord
++	}
+ 	if len(spec.Entries) > 0 {
+ 		// A struct of strings, numbers and bools cannot fail to marshal.
+ 		encoded, _ := json.Marshal(spec)
+ 		specJSON = string(encoded)
+-		sh := shell.ForGOOS()
+ 		dirWord = sh.Quote(spec.Dir)
+ 		orchDirWord = sh.Quote(orchDir)
+ 	}
+diff --git a/internal/reedengine/buttonrow_test.go b/internal/reedengine/buttonrow_test.go
+index 1669d4c9d..03051057d 100644
+--- a/internal/reedengine/buttonrow_test.go
++++ b/internal/reedengine/buttonrow_test.go
+@@ -30,7 +30,7 @@ func rowFragment(index int, label string) string {
+ const buttonRowSpecSlot = 16
+ 
+ // TestPinButtonRowLocked pins the five options one render sets, for each shape of button context.
+-// The orch directory is the session's anchor for a prime or a beam and empty for a task.
++// The orch directory is the session's anchor for a prime or a beam, with or without buttons, and empty for a task.
+ // It reads Warns through logcapture, whose output is process-global, so it does not call t.Parallel.
+ func TestPinButtonRowLocked(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -85,6 +85,11 @@ func TestPinButtonRowLocked(t *testing.T) {
+ 			wantBeamCalls: 1,
+ 			wantWarns:     []string{"beam lookup failed"},
+ 		},
++		{
++			name:    "PrimeWithoutEntriesStillPinsItsDirectories",
++			place:   ButtonPlacePrime,
++			buttons: "buttons:\n",
++		},
+ 		{
+ 			name:    "PrimeTakesReedFirstThenMachineAndNeverAsksForTheBeam",
+ 			place:   ButtonPlacePrime,
+@@ -265,16 +270,18 @@ func TestPinButtonRowLocked(t *testing.T) {
+ 
+ 			wantSpec := buttonSpec{}
+ 			wantSpecJSON, wantDirWord, wantOrchDirWord := "", "", ""
++			if !tt.nilClosure && tt.closureErr == nil && tt.place != ButtonPlaceTask {
++				wantOrchDirWord = posix.Quote(e.geom.AnchorPath)
++				wantDirWord = wantOrchDirWord
++			}
+ 			if len(tt.wantEntries) > 0 {
+ 				dir := tt.wantDir
+ 				if dir == "ANCHOR" {
+ 					dir = e.geom.AnchorPath
+ 				}
+-				orchDir := e.geom.AnchorPath
+ 				if tt.place == ButtonPlaceTask {
+-					orchDir = ""
++					wantOrchDirWord = posix.Quote("")
+ 				}
+-				wantOrchDirWord = posix.Quote(orchDir)
+ 				wantSpec = buttonSpec{Shell: shPath, Flag: posix.CommandFlag(), Dir: dir, Entries: tt.wantEntries}
+ 				wantSpecJSON = "decoded below"
+ 				wantDirWord = posix.Quote(dir)
+diff --git a/internal/reedengine/doc.go b/internal/reedengine/doc.go
+index 0d3206d97..7a03a1a28 100644
+--- a/internal/reedengine/doc.go
++++ b/internal/reedengine/doc.go
+@@ -17,7 +17,7 @@
+ // reedengine is told its geometry as a Geometry value (geometry.go) and derives none of it.
+ // internal/lymcwd is absent from its direct production imports (the Told-Geometry Invariant).
+ // hubgeom.ReedGeometry builds a Geometry from a resolved *lymcwd.Location for every hub-mode caller.
+-// The one fabric call, fabriclayout.HubScratchDir in SpawnWatchdog, takes hubPath as a parameter.
++// The one fabric call, fabriclayout.HubScratchDir in SpawnWatchdog and RequestBarRefresh, takes hubPath as a parameter.
+ // reedengine's production files import no internal/fabricengine.
+ // The environment keys the tmux server spawn must not inherit are told as an EnvScrub passed to New;
+ // reedengine carries no provider's names itself.
+@@ -181,6 +181,11 @@
+ // It types a session-name rename only into an idle pane with no active operator.
+ // The discover signal DiscoverSignalFileName, at Geometry.DiscoverSignalPath, is touched by every cold session boot.
+ // `Down` writes DiscoverStopMarker into it before kill-server to ask the daemon to stop.
++// The daemon also pushes the status bar's computed fields through PushBarState (barstate.go):
++// the server-global @lym_sync_status and each session's @lym_slack_state and @lym_autonomy_state.
++// The bar only draws those options and runs no `#()` job, so a redraw starts no process.
++// A toggle's click writes the bar signal BarSignalFileName through RequestBarRefresh, and the push wakes on it.
++// The push also wakes on the discover signal, after which it sets every field again.
+ //
+ // # Multiplexer contract surface
+ //
+diff --git a/internal/reedengine/panebin.go b/internal/reedengine/panebin.go
+index d91825c90..6aec4a2a7 100644
+--- a/internal/reedengine/panebin.go
++++ b/internal/reedengine/panebin.go
+@@ -247,42 +247,6 @@ func composeSlackToggleCommand(sh shell.Shell, executablePath func() (string, er
+ 	return sh.Chain(sh.DiscardOutput(sh.ChangeDirToWord("#{"+buttonDirOption+"}")), sh.DiscardOutput(strings.Join(words, " ")), sh.ExitSuccess()), true
+ }
+ 
+-// composeSlackStateCommand returns the shell line the Slack toggles' state job runs, on sh's dialect:
+-// the absolute path of this binary with `slack bar --dir` and the session's orch directory.
+-// It prints the state of the slack button of the orch that runs there and the machine's presence.
+-// A task's session holds the empty word there, so its line prints the presence alone.
+-// The job's format expands the line once more, so the orch directory's session option is left for that expansion,
+-// and the pinned path has each # doubled.
+-// An executable path that does not resolve, or names the running test binary, logs a named logger.Warn.
+-// It then returns false, so no slack toggle is drawn and away stays unlit.
+-func composeSlackStateCommand(sh shell.Shell, executablePath func() (string, error)) (string, bool) {
+-	exe, err := selfexec.ResolveLymBinary(executablePath)
+-	if err != nil {
+-		logger.Warn("reed: could not resolve this binary, pinning no Slack state line", "err", err)
+-		return "", false
+-	}
+-	return strings.ReplaceAll(sh.Invoke(exe), "#", "##") + " slack bar --dir #{" + orchDirOption + "}", true
+-}
+-
+-// composeSyncStatusCommand returns the shell line the sync field's job runs, on sh's dialect:
+-// the absolute path of this binary with `fabric sync-status --hub` and the hub directory.
+-// The job's format expands the line once more, so the path and the hub have each # doubled.
+-// An empty hubPath returns false.
+-// An executable path that does not resolve, or names the running test binary, logs a named logger.Warn.
+-// It then returns false, so no sync field is drawn.
+-func composeSyncStatusCommand(sh shell.Shell, executablePath func() (string, error), hubPath string) (string, bool) {
+-	if hubPath == "" {
+-		return "", false
+-	}
+-	exe, err := selfexec.ResolveLymBinary(executablePath)
+-	if err != nil {
+-		logger.Warn("reed: could not resolve this binary, pinning no sync status line", "err", err)
+-		return "", false
+-	}
+-	pinned := func(token string) string { return strings.ReplaceAll(token, "#", "##") }
+-	return pinned(sh.Invoke(exe)) + " fabric sync-status --hub " + pinned(sh.Quote(hubPath)), true
+-}
+-
+ // composeRemoteControlClickCommand returns the shell line the click binding runs for the RC button, on sh's dialect.
+ // It changes into the session's run directory, as composeButtonCommand's line does.
+ // Then it runs the absolute path of this binary with `orch rc-on`.
+@@ -336,23 +300,6 @@ func composeAutonomyClickCommand(sh shell.Shell, executablePath func() (string,
+ 	return sh.Chain(changeDir, sh.DiscardOutput(strings.Join(words, " ")), sh.ExitSuccess()), true
+ }
+ 
+-// composeAutonomyStateCommand returns the shell line the autonomy toggle's state job runs, on sh's dialect:
+-// the absolute path of this binary with `beam`, AutonomyBarVerb, `--dir` and the session's orch directory.
+-// It prints the beam.autonomy level of the orch that runs there.
+-// A task's session holds the empty word there, so its line prints nothing and draws no toggle.
+-// The job's format expands the line once more, so the orch directory's session option is left for that expansion,
+-// and the pinned path has each # doubled.
+-// An executable path that does not resolve, or names the running test binary, logs a named logger.Warn.
+-// It then returns false, so no autonomy toggle is drawn.
+-func composeAutonomyStateCommand(sh shell.Shell, executablePath func() (string, error)) (string, bool) {
+-	exe, err := selfexec.ResolveLymBinary(executablePath)
+-	if err != nil {
+-		logger.Warn("reed: could not resolve this binary, pinning no autonomy state line", "err", err)
+-		return "", false
+-	}
+-	return strings.ReplaceAll(sh.Invoke(exe), "#", "##") + " beam " + AutonomyBarVerb + " --dir #{" + orchDirOption + "}", true
+-}
+-
+ // The flags a button's prompt re-enters the click verb with.
+ // buttonStageAnswered is passed after the ask prompt, and buttonStageConfirmed after a yes to the confirm prompt.
+ const (
+diff --git a/internal/reedengine/panebin_test.go b/internal/reedengine/panebin_test.go
+index 23aded6d9..ced80c7a8 100644
+--- a/internal/reedengine/panebin_test.go
++++ b/internal/reedengine/panebin_test.go
+@@ -500,18 +500,6 @@ func TestComposeSwitchCommand(t *testing.T) {
+ 			},
+ 			`Set-Location -LiteralPath #{@lym_button_dir} *> $null; & '/opt/it''s##here/lym' slack toggle #{q:mouse_status_range} --socket '/tmp/tmux-1000/it''s##socket' --tmux '/usr/local/it''s##bin/tmux' --client #{q:client_name} *> $null; exit 0`,
+ 		},
+-		{
+-			"slack state/posix",
+-			shell.Posix(),
+-			composeSlackStateCommand,
+-			`'/opt/it'\''s##here/lym' slack bar --dir #{@lym_orch_dir}`,
+-		},
+-		{
+-			"slack state/pwsh",
+-			shell.Pwsh(),
+-			composeSlackStateCommand,
+-			`& '/opt/it''s##here/lym' slack bar --dir #{@lym_orch_dir}`,
+-		},
+ 		{
+ 			"rc click/posix",
+ 			shell.Posix(),
+@@ -544,18 +532,6 @@ func TestComposeSwitchCommand(t *testing.T) {
+ 			},
+ 			`Set-Location -LiteralPath #{@lym_orch_dir} *> $null || exit 0; & '/opt/it''s##here/lym' beam autonomy-step --socket '/tmp/tmux-1000/it''s##socket' --tmux '/usr/local/it''s##bin/tmux' --client #{q:client_name} *> $null; exit 0`,
+ 		},
+-		{
+-			"autonomy state/posix",
+-			shell.Posix(),
+-			composeAutonomyStateCommand,
+-			`'/opt/it'\''s##here/lym' beam autonomy-bar --dir #{@lym_orch_dir}`,
+-		},
+-		{
+-			"autonomy state/pwsh",
+-			shell.Pwsh(),
+-			composeAutonomyStateCommand,
+-			`& '/opt/it''s##here/lym' beam autonomy-bar --dir #{@lym_orch_dir}`,
+-		},
+ 	}
+ 	for _, tt := range slackTests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -581,13 +557,6 @@ func TestComposeSwitchCommand(t *testing.T) {
+ 			},
+ 			"pinning no Slack toggle click",
+ 		},
+-		{
+-			"slack state",
+-			func(executablePath func() (string, error)) (string, bool) {
+-				return composeSlackStateCommand(shell.Posix(), executablePath)
+-			},
+-			"pinning no Slack state line",
+-		},
+ 		{
+ 			"rc click",
+ 			func(executablePath func() (string, error)) (string, bool) {
+@@ -602,13 +571,6 @@ func TestComposeSwitchCommand(t *testing.T) {
+ 			},
+ 			"pinning no autonomy click",
+ 		},
+-		{
+-			"autonomy state",
+-			func(executablePath func() (string, error)) (string, bool) {
+-				return composeAutonomyStateCommand(shell.Posix(), executablePath)
+-			},
+-			"pinning no autonomy state line",
+-		},
+ 	}
+ 	for _, tt := range slackUnresolvable {
+ 		t.Run(tt.name+" with an unresolvable executable pins nothing", func(t *testing.T) {
+diff --git a/internal/reedengine/slacktoggle.go b/internal/reedengine/slacktoggle.go
+index 83b297147..a58846135 100644
+--- a/internal/reedengine/slacktoggle.go
++++ b/internal/reedengine/slacktoggle.go
+@@ -13,9 +13,9 @@ import (
+ // tmux's default display-time is under a second, too short to read a refusal off the bar.
+ const toggleMessageMillis = "10000"
+ 
+-// ShowToggleOutcome redraws the status bar of the clicking client on the tmux server at socketPath,
+-// so the toggle's state job runs again and the new state shows at once.
++// ShowToggleOutcome redraws the status bar of the clicking client on the tmux server at socketPath.
+ // It first shows message on that client for toggleMessageMillis when message is not empty.
++// The toggle's new state reaches the bar when the hub's watchdog pushes it, which RequestBarRefresh asks for.
+ // It reads nothing of reed's, and a failed tmux call is logged at Debug and never returned.
+ func ShowToggleOutcome(tmuxPath, socketPath, client, message string) {
+ 	cmd := newTmuxCmdForSocketPath(tmuxPath, socketPath)
+diff --git a/internal/reedengine/slacktoggle_integration_test.go b/internal/reedengine/slacktoggle_integration_test.go
+index bd7fdd909..dc5c4bd0f 100644
+--- a/internal/reedengine/slacktoggle_integration_test.go
++++ b/internal/reedengine/slacktoggle_integration_test.go
+@@ -1,7 +1,7 @@
+ //go:build !windows
+ 
+ // slacktoggle_integration_test.go boots a real tmux server from this test binary.
+-// It reads back that neither Slack line nor the follow line was pinned.
++// It reads back that neither the Slack toggle's line nor the follow line was pinned.
+ 
+ package reedengine
+ 
+@@ -14,8 +14,7 @@ import (
+ 
+ // TestPinnedLines_RealTmuxBootByATestBinaryPinsNone pins that a server booted by this test binary holds no lym line.
+ // The engine resolves its executable to this binary.
+-// A pinned state job would run `<this binary> slack bar`, and with it the whole suite, at every redraw;
+-// a pinned follow or toggle line would do the same at a click.
++// A pinned follow or toggle line would run `<this binary> slack toggle`, and with it the whole suite, at a click.
+ func TestPinnedLines_RealTmuxBootByATestBinaryPinsNone(t *testing.T) {
+ 	tiergate.Require(t, 2)
+ 	t.Parallel()
+@@ -25,7 +24,7 @@ func TestPinnedLines_RealTmuxBootByATestBinaryPinsNone(t *testing.T) {
+ 		t.Fatalf("Up(): %v", err)
+ 	}
+ 
+-	for _, option := range []string{slackStateCommandOption, slackToggleCommandOption, followCommandOption} {
++	for _, option := range []string{slackToggleCommandOption, followCommandOption} {
+ 		got, err := e.tmux.output("show-options", "-gqv", option)
+ 		if err != nil {
+ 			t.Fatalf("show-options -gqv %s: %v", option, err)
+diff --git a/internal/reedengine/watchdog.go b/internal/reedengine/watchdog.go
+index 41e83b9e6..4b27c3d43 100644
+--- a/internal/reedengine/watchdog.go
++++ b/internal/reedengine/watchdog.go
+@@ -30,7 +30,7 @@ func watchdogOption(raw string) (bool, error) {
+ 
+ // DiscoverSignalFileName is the name of the discover signal file inside the hub scratch directory.
+ // A cold session boot touches the file, and the engine writes the stop marker into it when it shuts the server down.
+-// The watchdog daemon's discovery loop wakes on it.
++// The watchdog daemon's discovery loop and its bar push wake on it.
+ const DiscoverSignalFileName = "reed-discover.signal"
+ 
+ // DiscoverStopMarker is the fixed content of the discover signal file that asks the watchdog daemon to stop.
+diff --git a/internal/reedengine/windowsize_test.go b/internal/reedengine/windowsize_test.go
+index e8dae53ef..30fe3e0da 100644
+--- a/internal/reedengine/windowsize_test.go
++++ b/internal/reedengine/windowsize_test.go
+@@ -70,11 +70,8 @@ func TestPinGeometryOptionsLocked(t *testing.T) {
+ 			{"set-option", "-gu", "@lym_follow_command"},
+ 			{"set-option", "-gu", "@lym_button_command"},
+ 			{"set-option", "-gu", "@lym_slack_toggle_command"},
+-			{"set-option", "-gu", "@lym_slack_state_command"},
+ 			{"set-option", "-gu", "@lym_rc_click_command"},
+ 			{"set-option", "-gu", "@lym_autonomy_click_command"},
+-			{"set-option", "-gu", "@lym_autonomy_state_command"},
+-			{"set-option", "-gu", "@lym_sync_status_command"},
+ 			// The test binary carries no VCS stamp, so the bindings' build stamp is unset.
+ 			{"set-option", "-gu", "@lym_bindings_build"},
+ 		}
+@@ -100,11 +97,8 @@ func TestPinGeometryOptionsLocked(t *testing.T) {
+ 			{"set-option", "-gu", "@lym_follow_command"},
+ 			{"set-option", "-gu", "@lym_button_command"},
+ 			{"set-option", "-gu", "@lym_slack_toggle_command"},
+-			{"set-option", "-gu", "@lym_slack_state_command"},
+ 			{"set-option", "-gu", "@lym_rc_click_command"},
+ 			{"set-option", "-gu", "@lym_autonomy_click_command"},
+-			{"set-option", "-gu", "@lym_autonomy_state_command"},
+-			{"set-option", "-gu", "@lym_sync_status_command"},
+ 			{"set-option", "-gu", "@lym_bindings_build"},
+ 		}
+ 		if len(calls) < len(wantTail)+len(wantLast) {
+@@ -298,8 +292,8 @@ func TestPinGeometryOptionsLocked(t *testing.T) {
+ 			wantCalls int
+ 			wantWarn  string
+ 		}{
+-			{"Pair", false, func(call int, _ []string) bool { return call == 1 }, 18, ""},
+-			{"PrimeMark", true, func(_ int, args []string) bool { return slices.Contains(args, primeSessionOption) }, 19, primeSessionOption},
++			{"Pair", false, func(call int, _ []string) bool { return call == 1 }, 15, ""},
++			{"PrimeMark", true, func(_ int, args []string) bool { return slices.Contains(args, primeSessionOption) }, 16, primeSessionOption},
+ 		}
+ 		for _, tt := range tests {
+ 			t.Run(tt.name, func(t *testing.T) {
+@@ -353,8 +347,8 @@ func TestPinGeometryOptionsLocked(t *testing.T) {
+ 
+ 		e.pinGeometryOptionsLocked(exactSessionWindowTarget(e.SessionName()), "")
+ 
+-		if got := fake.Count("set-option"); got != 18 {
+-			t.Errorf("set-option calls = %d, want 18 (every pin still attempted)", got)
++		if got := fake.Count("set-option"); got != 15 {
++			t.Errorf("set-option calls = %d, want 15 (every pin still attempted)", got)
+ 		}
+ 		if got, want := fake.Count("bind-key"), bindKeyArgvCount(); got != want {
+ 			t.Errorf("bind-key calls = %d, want all %d still issued", got, want)
+diff --git a/internal/slackcli/cli.go b/internal/slackcli/cli.go
+index 552b4135e..9182cc06e 100644
+--- a/internal/slackcli/cli.go
++++ b/internal/slackcli/cli.go
+@@ -96,7 +96,7 @@ type slackCLI struct {
+ 	// worktreeOrch returns the creel name of the orch that runs in the verb's worktree and has a slack button:
+ 	// the hub's own orch in the prime and a beam's orch in a beam, and the empty string in any other worktree.
+ 	worktreeOrch func() (string, error)
+-	// machine returns the paths of the machine's own Slack files, which `bar` reads with no hub.
++	// machine returns the paths of the machine's own Slack files, which the status bar's state line reads with no hub.
+ 	machine func() (slackengine.MachinePaths, error)
+ 	// orchAutonomous reports whether the autonomy of the orch that runs in the verb's worktree is halts or full.
+ 	// It is read at each call.
+@@ -109,6 +109,9 @@ type slackCLI struct {
+ 	// showToggle redraws the clicking client's status bar, showing message on it first when message is not empty.
+ 	// It needs no hub, so it is set before any wiring and serves a toggle whose wiring failed.
+ 	showToggle func(tmuxPath, socketPath, client, message string)
++	// requestBarRefresh asks reed's watchdog for the hub at hubPath to push the status bars' state at once.
++	// It needs no hub wiring, so it is set before any wiring.
++	requestBarRefresh func(hubPath string)
+ 	// ensure starts the relay when it is down, for the hub's prime.
+ 	// It reports whether the relay started or was already live.
+ 	ensure func(geom slackengine.Geometry) (slackengine.StartOutcome, error)
+@@ -163,7 +166,7 @@ bar shows the orch's button and the presence as its slack and away toggles.`,
+ 		RunE: clihelp.GroupRunE,
+ 	}
+ 	slack.AddCommand(c.loginCmd(), c.setupCmd(), c.startCmd(), c.stopCmd(), c.awayCmd(), c.backCmd(), c.statusCmd(), c.relayCmd(),
+-		c.hookCmd(), c.barCmd(), c.toggleCmd())
++		c.hookCmd(), c.toggleCmd())
+ 	// Slack reads no stencils, and the relay is a long-lived process that must never commit seed writes into the hub.
+ 	for _, cmd := range append([]*cobra.Command{slack}, slack.Commands()...) {
+ 		if cmd.Annotations == nil {
+@@ -175,8 +178,8 @@ bar shows the orch's button and the presence as its slack and away toggles.`,
+ }
+ 
+ // worktreeFreeVerbs are the verbs that resolve no worktree:
+-// relay runs from the hub directory, and bar from wherever reed's status bar runs it.
+-var worktreeFreeVerbs = []string{relayVerb, barVerb}
++// relay runs from the hub directory.
++var worktreeFreeVerbs = []string{relayVerb}
+ 
+ // preRun fills the seams the verb about to run reads.
+ // A verb of a hub first resolves the worktree it runs in; a verb of worktreeFreeVerbs resolves none.
+diff --git a/internal/slackcli/cli_test.go b/internal/slackcli/cli_test.go
+index ab245e856..6161c0bfc 100644
+--- a/internal/slackcli/cli_test.go
++++ b/internal/slackcli/cli_test.go
+@@ -209,6 +209,8 @@ type harness struct {
+ 	builtFor  []string
+ 	// redraws records each status-bar redraw the toggle verb asked for.
+ 	redraws []toggleRedraw
++	// refreshRequests records the hub path of each push of the bars' state the toggle verb asked reed's watchdog for.
++	refreshRequests []string
+ 	// calls logs the seams the verb reached, in order; stopPID and presenceAtAwait are what the stop and await seams saw.
+ 	calls           []string
+ 	stopPID         int
+@@ -327,6 +329,7 @@ func newHarness(t *testing.T, answers map[string]string) *harness {
+ 		showToggle: func(tmuxPath, socketPath, client, message string) {
+ 			h.redraws = append(h.redraws, toggleRedraw{tmuxPath: tmuxPath, socketPath: socketPath, client: client, message: message})
+ 		},
++		requestBarRefresh: func(hubPath string) { h.refreshRequests = append(h.refreshRequests, hubPath) },
+ 		ensure: func(slackengine.Geometry) (slackengine.StartOutcome, error) {
+ 			h.calls = append(h.calls, "ensure")
+ 			if h.ensureOutcome != "" {
+@@ -1121,7 +1124,7 @@ func TestSlackCLI(t *testing.T) {
+ 		})
+ 	})
+ 
+-	t.Run("PreRunResolvesNoWorktreeForTheRelayAndBarButDoesForEveryOtherVerb", func(t *testing.T) {
++	t.Run("PreRunResolvesNoWorktreeForTheRelayButDoesForEveryOtherVerb", func(t *testing.T) {
+ 		t.Parallel()
+ 		h := newHarness(t, nil)
+ 		h.installPreRun = true
+@@ -1133,17 +1136,13 @@ func TestSlackCLI(t *testing.T) {
+ 			t.Errorf("relay resolved a worktree %d times; want none", h.resolveCalls)
+ 		}
+ 
+-		if code, _ := h.runRaw("", "bar"); code != 0 || h.resolveCalls != 0 {
+-			t.Errorf("bar = exit %d with %d worktree resolves; want exit 0 and none", code, h.resolveCalls)
+-		}
+-
+ 		code, env = h.run("", "status")
+ 		wantRefused(t, code, env, "no worktree")
+ 		if h.resolveCalls != 1 {
+ 			t.Errorf("resolver calls = %d; want one, for status alone", h.resolveCalls)
+ 		}
+-		if diff := cmp.Diff([]bool{true, true}, h.wired); diff != "" {
+-			t.Errorf("wiring nil-location calls mismatch (-want +got), only the relay and bar wired:\n%s", diff)
++		if diff := cmp.Diff([]bool{true}, h.wired); diff != "" {
++			t.Errorf("wiring nil-location calls mismatch (-want +got), only the relay wired:\n%s", diff)
+ 		}
+ 	})
+ }
+diff --git a/internal/slackcli/toggle.go b/internal/slackcli/toggle.go
+index 797b544a9..720e153b6 100644
+--- a/internal/slackcli/toggle.go
++++ b/internal/slackcli/toggle.go
+@@ -1,5 +1,5 @@
+-// toggle.go implements the hidden verbs behind reed's two Slack toggles:
+-// `bar`, which prints the Slack state the toggles draw, and `toggle`, which a click on one of them runs.
++// toggle.go implements the Slack state line reed's status bar draws for its two Slack toggles,
++// and the hidden `toggle` verb a click on one of them runs.
+ 
+ package slackcli
+ 
+@@ -17,8 +17,6 @@ import (
+ )
+ 
+ const (
+-	// barVerb is the name of the hidden verb reed's status bar runs for the toggles' state.
+-	barVerb = "bar"
+ 	// toggleVerb is the name of the hidden verb a click on one of reed's Slack toggles runs.
+ 	toggleVerb = "toggle"
+ 	// toggleSocketFlag, toggleTmuxFlag and toggleClientFlag name the flags of `toggle` that name the clicked bar:
+@@ -33,35 +31,21 @@ const (
+ 	awayToggleOff = "away-off"
+ )
+ 
+-// barCmd returns the hidden `slack bar` verb.
+-func (c *slackCLI) barCmd() *cobra.Command {
+-	var dir string
+-	cmd := &cobra.Command{
+-		Use:         barVerb,
+-		Short:       "print the Slack state for reed's slack and away toggles",
+-		Hidden:      true,
+-		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal},
+-		Long: `bar prints the Slack state on one line for reed's status bar. When --dir
+-names the worktree of an orch that has a slack button, the prime's or a beam's,
+-it first prints slack-on while that orch's button is on and slack-off
+-otherwise; for any other directory it prints no slack word, so the bar draws no
+-slack button there. It then prints away-on while the machine's presence is
+-slack and away-off otherwise. A state it cannot read prints as off. reed's
+-status bar runs it at each redraw.`,
+-		Args: cobra.NoArgs,
+-		RunE: func(cmd *cobra.Command, args []string) error {
+-			if clihelp.ShouldAbort(cmd.Context()) {
+-				return nil
+-			}
+-			fmt.Fprintln(cmd.OutOrStdout(), c.barLine(dir))
+-			return nil
+-		},
+-	}
+-	cmd.Flags().StringVar(&dir, "dir", "", "directory of the orch whose slack button the bar shows, empty for a session with no such orch")
+-	return cmd
++// BarLine returns the Slack state line reed's status bar draws for the session whose orch runs in the worktree at dir.
++// When that orch has a slack button, as the prime's and a beam's have, the line starts with the slack word.
++// The slack word is lit while the orch's button is on and unlit otherwise.
++// The away word follows, lit while the machine's presence is slack.
++// An empty dir, as a task's session has, or a directory with no such orch gives the away word alone.
++// A state that cannot be read reads as off.
++// Reed's watchdog computes it and pushes it into the bar, so a redraw starts no process.
++func BarLine(dir string) string {
++	c := productionCLI()
++	// A nil location wires only the machine's paths, and that wiring has no failing step.
++	_ = c.wire(c, nil)
++	return c.barLine(dir)
+ }
+ 
+-// barLine returns the state line `bar` prints.
++// barLine returns the state line of the session whose orch runs in dir.
+ // It holds the slack word of the orch that runs in dir, when it has a button, then the away word.
+ // Each word is lit while its state is on.
+ // A state that cannot be read prints as off.
+@@ -126,7 +110,8 @@ changes the presence.
+ toggle away sets the presence to terminal while it is slack, as back does, and
+ otherwise does what away does.
+ 
+-It then redraws the clicking client's status bar on the server at --socket.
++It then asks reed's watchdog to push the new state into the bars at once,
++and redraws the clicking client's status bar on the server at --socket.
+ The click discards what the verb prints, so a toggle that failed, or a refusal
+ before it started such as a directory that is no worktree, is shown on that bar
+ first. A click run in a lym worktree also writes the refusal to that worktree's
+@@ -149,7 +134,9 @@ trace log.`,
+ 	return cmd
+ }
+ 
+-// reportToggle ends a click on the named Slack toggle by redrawing the status bar of the client that cmd's flags name.
++// reportToggle ends a click on the named Slack toggle.
++// When the hub is known, it asks reed's watchdog to push the new state into the bars.
++// It then redraws the status bar of the client that cmd's flags name.
+ // When err is not nil it first shows err on that bar and logs it at Warn.
+ // The click line discards the verb's output.
+ // The bar, and the trace log in a lym worktree, are therefore the only places a failed click shows.
+@@ -159,6 +146,9 @@ func (c *slackCLI) reportToggle(cmd *cobra.Command, toggle string, err error) {
+ 		message = "lym: " + err.Error()
+ 		logger.Warn("slack: a click on a Slack toggle failed", "toggle", toggle, "err", err)
+ 	}
++	if c.geom.HubPath != "" {
++		c.requestBarRefresh(c.geom.HubPath)
++	}
+ 	// Each flag is declared as a string on the toggle verb, so reading it cannot fail.
+ 	tmuxPath, _ := cmd.Flags().GetString(toggleTmuxFlag)
+ 	socketPath, _ := cmd.Flags().GetString(toggleSocketFlag)
+diff --git a/internal/slackcli/toggle_test.go b/internal/slackcli/toggle_test.go
+index 1b4b41211..11c9b3673 100644
+--- a/internal/slackcli/toggle_test.go
++++ b/internal/slackcli/toggle_test.go
+@@ -1,4 +1,4 @@
+-// toggle_test.go covers the hidden bar and toggle verbs behind reed's slack and away toggles.
++// toggle_test.go covers the Slack state line and the hidden toggle verb behind reed's slack and away toggles.
+ 
+ package slackcli
+ 
+@@ -18,7 +18,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-func TestBar(t *testing.T) {
++func TestBarLine(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+@@ -41,37 +41,37 @@ func TestBar(t *testing.T) {
+ 		want            string
+ 	}{
+ 		{name: "BothLitForAnOrchWhoseButtonIsOnWhileAway", dir: "/wt", orch: "hub:orch", onOrch: "hub:orch",
+-			presence: slackengine.PresenceSlack, want: slackOn + " " + awayOn + "\n"},
++			presence: slackengine.PresenceSlack, want: slackOn + " " + awayOn},
+ 		{name: "OnlySlackLitForAnOrchWhoseButtonIsOnAtTheTerminal", dir: "/wt", orch: "hub:orch", onOrch: "hub:orch",
+-			presence: slackengine.PresenceTerminal, want: slackOn + " " + awayToggleOff + "\n"},
++			presence: slackengine.PresenceTerminal, want: slackOn + " " + awayToggleOff},
+ 		{name: "OnlyAwayLitForAnOrchWhoseButtonIsOff", dir: "/wt", orch: "hub:orch", onOrch: "hub:b:orch",
+-			presence: slackengine.PresenceSlack, want: slackOff + " " + awayOn + "\n"},
++			presence: slackengine.PresenceSlack, want: slackOff + " " + awayOn},
+ 		{name: "NeitherLitWithNoButtonOnAndNoPresence", dir: "/wt", orch: "hub:orch",
+-			want: slackOff + " " + awayToggleOff + "\n"},
++			want: slackOff + " " + awayToggleOff},
+ 		{name: "ABeamOrchReadsItsOwnButton", dir: "/wt", orch: "hub:b:orch", onOrch: "hub:b:orch",
+-			presence: slackengine.PresenceTerminal, want: slackOn + " " + awayToggleOff + "\n"},
++			presence: slackengine.PresenceTerminal, want: slackOn + " " + awayToggleOff},
+ 		{name: "AWorktreeWithNoOrchButtonDrawsOnlyTheAwayWord", dir: "/wt", orch: "", onOrch: "hub:orch",
+-			presence: slackengine.PresenceSlack, want: awayOn + "\n"},
++			presence: slackengine.PresenceSlack, want: awayOn},
+ 		{name: "NoDirDrawsOnlyTheAwayWord", orch: "hub:orch", onOrch: "hub:orch",
+-			presence: slackengine.PresenceSlack, want: awayOn + "\n"},
++			presence: slackengine.PresenceSlack, want: awayOn},
+ 		{name: "ADirThatIsNoWorktreeDrawsOnlyTheAwayWord", dir: "/wt", locationUnknown: true, orch: "hub:orch", onOrch: "hub:orch",
+-			presence: slackengine.PresenceTerminal, want: awayToggleOff + "\n"},
++			presence: slackengine.PresenceTerminal, want: awayToggleOff},
+ 		{name: "AFailedWiringDrawsOnlyTheAwayWord", dir: "/wt", wireErr: errors.New("no hub"), orch: "hub:orch", onOrch: "hub:orch",
+-			presence: slackengine.PresenceSlack, want: awayOn + "\n"},
++			presence: slackengine.PresenceSlack, want: awayOn},
+ 		{name: "AFailedOrchLookupDrawsOnlyTheAwayWord", dir: "/wt", orchErr: errors.New("beams unreadable"), onOrch: "hub:orch",
+-			presence: slackengine.PresenceSlack, want: awayOn + "\n"},
++			presence: slackengine.PresenceSlack, want: awayOn},
+ 		{name: "UnreadablePresenceReadsAsOff", dir: "/wt", orch: "hub:orch", onOrch: "hub:orch", corruptPresence: true,
+-			want: slackOn + " " + awayToggleOff + "\n"},
++			want: slackOn + " " + awayToggleOff},
+ 		{name: "UnreadableMachinePathsReadAwayOff", dir: "/wt", orch: "hub:orch", onOrch: "hub:orch",
+ 			presence: slackengine.PresenceSlack, machineErr: errors.New("no state directory"),
+-			want: slackOn + " " + awayToggleOff + "\n"},
++			want: slackOn + " " + awayToggleOff},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			h := newHarness(t, nil)
+ 			h.locationOK = !tt.locationUnknown
+-			h.wireErr, h.orch, h.orchErr, h.machineErr = tt.wireErr, tt.orch, tt.orchErr, tt.machineErr
++			h.orch, h.orchErr, h.machineErr = tt.orch, tt.orchErr, tt.machineErr
+ 			if tt.onOrch != "" {
+ 				h.storeForwarding(tt.onOrch)
+ 			}
+@@ -87,10 +87,13 @@ func TestBar(t *testing.T) {
+ 				}
+ 			}
+ 
+-			code, out := h.runRaw("", "bar", "--dir", tt.dir)
+-
+-			if code != 0 || out != tt.want {
+-				t.Errorf("bar = exit %d printing %q; want exit 0 printing %q", code, out, tt.want)
++			if err := h.cli.wire(h.cli, nil); err != nil {
++				t.Fatalf("wire = %v", err)
++			}
++			// Only the wiring of the orch's worktree can fail, so the error is set after the machine's wiring.
++			h.wireErr = tt.wireErr
++			if got := h.cli.barLine(tt.dir); got != tt.want {
++				t.Errorf("barLine(%q) = %q; want %q", tt.dir, got, tt.want)
+ 			}
+ 		})
+ 	}
+@@ -169,6 +172,9 @@ func TestToggle(t *testing.T) {
+ 			if diff := cmp.Diff(wantRedraw(""), h.redraws, cmp.AllowUnexported(toggleRedraw{})); diff != "" {
+ 				t.Errorf("redraws mismatch (-want +got):\n%s", diff)
+ 			}
++			if diff := cmp.Diff([]string{h.geom.HubPath}, h.refreshRequests); diff != "" {
++				t.Errorf("bar refresh requests mismatch (-want +got):\n%s", diff)
++			}
+ 		})
+ 	}
+ 
+diff --git a/internal/slackcli/wiring.go b/internal/slackcli/wiring.go
+index 741e743b1..320b6c433 100644
+--- a/internal/slackcli/wiring.go
++++ b/internal/slackcli/wiring.go
+@@ -56,13 +56,14 @@ const maxHubFileBytes = 64 << 20
+ // productionCLI returns the slackCLI whose seams PersistentPreRunE fills over a real hub.
+ func productionCLI() *slackCLI {
+ 	return &slackCLI{
+-		slackBaseURL:    slackengine.DefaultBaseURL,
+-		clock:           slackengine.SystemClock{},
+-		resolveLocation: lymcwd.Resolve,
+-		wire:            wireProduction,
+-		readHiddenLine:  readHiddenTerminalLine,
+-		showToggle:      reedengine.ShowToggleOutcome,
+-		insideArea:      processInsideArea,
++		slackBaseURL:      slackengine.DefaultBaseURL,
++		clock:             slackengine.SystemClock{},
++		resolveLocation:   lymcwd.Resolve,
++		wire:              wireProduction,
++		readHiddenLine:    readHiddenTerminalLine,
++		showToggle:        reedengine.ShowToggleOutcome,
++		requestBarRefresh: reedengine.RequestBarRefresh,
++		insideArea:        processInsideArea,
+ 		areaStatus: func() (slackengine.AreaStatus, error) {
+ 			status, _, err := slackengine.StatusFromArea()
+ 			return status, err
+diff --git a/pattern/PATTERN-daemon-wakeups.md b/pattern/PATTERN-daemon-wakeups.md
+index 179f767a8..19d779a9a 100644
+--- a/pattern/PATTERN-daemon-wakeups.md
++++ b/pattern/PATTERN-daemon-wakeups.md
+@@ -16,6 +16,11 @@ An unbounded wait is a loop that lives as long as a run or a session and has no
+ - the detached daemons `lym reed watchdog` and `lym orch watch`,
+ - the resize watch loop's poll mode in `internal/reedengine/watchloop.go`:
+   its timer starts at a two-second base and backs off to a minute while nothing changes,
++- the watchdog's bar push in `internal/reedcli/barpush.go`:
++  it computes the status bar's fields from five seconds, doubling to thirty while none changes;
++  an `internal/fswatch` event on the bar refresh signal or the discover signal also wakes it, as does an entered session,
++  never within a second of its previous run,
++  and it spawns tmux only to set a field that changed or that a fresh session may lack,
+ - dobby's loop in `internal/dobbyengine/loop.go`:
+   it wakes on a file event, the exit of a pass it spawned or its timer, at most one tick a second,
+   and it doubles the timer from batten's probe interval to a minute while no run is in flight,
