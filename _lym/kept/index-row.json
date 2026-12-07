@@ -1,0 +1,16 @@
+{
+  "slug": "redfirst-dotnet-clr-crash",
+  "handle": "T8",
+  "title": "TestGateRedFirst_Dotnet fails on an Internal CLR error in the fixture build",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0577e3f5334a34420486d1363e6de4f60a31635d",
+  "landing_time": "2026-12-07T18:28:52Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
