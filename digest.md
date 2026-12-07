@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## autonomy-executors
 
+- 12-07 10:26 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-07 10:26 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-07 10:25 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap, cause decision. Its one finding F1 (MEDIUM, decision, carries F7) is already settled by the parent's ruling parent-d9d2cd in the decision record: accept the dropped bundled-fixes exception; the structured key is filed as board task bundled-fixes-project-key. No BLOCKING finding is open, the live gate is green, the review is APPROVED and the judge CONVERGED.
 - 12-07 10:25 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
