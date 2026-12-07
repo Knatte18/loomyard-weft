@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T09:11:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T09:16:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tmux-control-mode-probe
@@ -759,8 +759,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 11:11 run-start by ly:DOBBY: started the run's first pass
 - 12-06 10:04 board-write by ly:orch: changed T6 area-session-fol-ruling-36c58f: released, status draft → none
 - 12-06 10:04 board-write by ly:orch: changed T6 area-session-fol-ruling-36c58f: depends_on
-- 12-06 09:15 board-write by ly:triage: changed T6 area-session-fol-ruling-36c58f: body, handle E1 → T6, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E3 area-session-fol-ruling-e6dba8 into area-session-fol-ruling-36c58f; merged E4 area-session-fol-ruling-0648bf into area-session-fol-ruling-36c58f, because Notes E1, E3 and E4 are three rulings of run area-session-folders, all doc changes to the area paragraph of docs/overview.md and doc comments of one package; group of two or more becomes one task.
-- 12-06 09:12 board-write by operator: created E1 area-session-fol-ruling-36c58f (note)
 
 ## R1 codex-web-hook-probe
 
@@ -843,9 +841,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## area-session-folders
 
 - 12-06 10:26 landing by ly:DOBBY: area-session-folders: landed as 6ac7bdcb87d8
-- 12-06 09:12 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 09:12 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 09:11 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at decision escalation, round 1 (below hard cap; F1/F2 BLOCKING still open in the ledger, so no accept). F5: accept the gap; document in docs/overview.md's area paragraph that a strand stored before its hub's area was on, or before this change, resumes unnarrowed until launched afresh; no revival-time wrapping. F6: keep every prime session hub-wide; name the reason in NarrowsToPair's doc comment and docs/overview.md: a prime session's verbs create, start, land and remove the hub's task worktrees and act across them, so they need the hub's domain; narrowing single prime roles is a later task. F7: keep the whole-Bolt-checkout write grant, since task sessions write the board, Bolt's git directory, logs, run-process records and gate slots there; state in SessionPlaces.Bolt's doc and docs/overview.md that a narrowed session can still rewrite what hub-wide sessions read from the Bolt checkout; a read-only Bolt grant with named write subpaths is a later task.
 
 ## E3 stale-5h-reading-ruling-8d2b15
 
@@ -863,10 +858,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## cancelled-pair-holds-run-place
 
 - 12-06 09:55 landing by ly:DOBBY: cancelled-pair-holds-run-place: landed as abf85362cff2
-- 12-06 09:15 run-start by ly:DOBBY: started the run's first pass
-- 12-06 09:15 board-write by ly:orch: changed T4 cancelled-pair-holds-run-place: released, status draft → none
-- 12-06 09:15 board-write by ly:orch: changed T4 cancelled-pair-holds-run-place: profile none → light
-- 12-06 09:15 board-write by ly:orch: changed T4 cancelled-pair-holds-run-place: handle B2 → T4, kind note → task, status none → draft
 
 ## stale-5h-reading-caps-account
 
@@ -875,27 +866,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 09:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 09:32 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F2: keep the code. An account with a seven-day reading and no five-hour reading keeps the fallback cap; the record's lift rests on a reset five-hour window, which the forecast reads as 0% used, and a plan lacking that window has no five-hour forecast to bound it. No fixer work, no BLOCKING finding, live gate green; F1 already fixed in f02fc1871.
 - 12-06 09:19 settle by ly:orch: decision add: A reset five-hour window lifts the fallback cap; lym takes no reading itself, because The forecast already reads a reset window as 0% used with its whole length left, so the cap guards nothing once the window has reset. A reading taken by lym needs a new call to Claude's usage endpoint with the account's login, a new external boundary that this bug fix does not need once (a) holds.
-- 12-06 09:15 run-start by ly:DOBBY: started the run's first pass
-- 12-06 09:15 board-write by ly:orch: changed T3 stale-5h-reading-caps-account: released
-- 12-06 09:15 run-start by ly:DOBBY: started the run's first pass
-- 12-06 09:15 board-write by ly:orch: changed T3 stale-5h-reading-caps-account: released, status draft → none
-- 12-06 09:15 board-write by ly:orch: changed T3 stale-5h-reading-caps-account: profile none → light
-- 12-06 09:15 board-write by ly:orch: changed T3 stale-5h-reading-caps-account: handle B1 → T3, kind note → task, status none → draft
 
 ## orch-restart-reread-owed
 
 - 12-06 09:29 landing by ly:DOBBY: orch-restart-reread-owed: landed as 0acc342e714d
 
-## E4 area-session-fol-ruling-0648bf
-
-- 12-06 09:12 board-write by operator: created E4 area-session-fol-ruling-0648bf (note)
-
-## E3 area-session-fol-ruling-e6dba8
-
-- 12-06 09:12 board-write by operator: created E3 area-session-fol-ruling-e6dba8 (note)
-
 ## Events with no entry
 
+- 12-07 09:16 board-write by ly:orch: changed F1 typescript-support: depends_on; removed R4 pyt-tapestry-trial
 - 12-07 08:59 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `farm-pair-per-host`, `loomcli-tier1-sp-followup-4f9a06`, `weft-anchor-verb-dirs`; notes gone: none, because Each note falls in its own group (farm pairing; loomcli tier1 re-measure in the test-speed project; weft-anchor verb directories in the loom verbs and stencil prompts), and none is due, so each waits for a later line; no writes made.
 - 12-07 08:59 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-07 08:58 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
@@ -963,5 +941,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 10:04 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `area-session-daemon-domain`, `stale-5h-reading-ruling-8d2b15`; notes gone: none, because Each note is alone in its group (E2 touches session and daemon start-up, E3 the account fallback cap) and neither is marked due, so both wait for a later line; no write was made.
 - 12-06 09:54 board-write by operator: removed T3 stale-5h-reading-caps-account; removed T4 cancelled-pair-holds-run-place
 - 12-06 09:29 board-write by operator: changed T8 area-relay-daemon-start: depends_on; changed T16 orch-role-cut-further: depends_on; removed T7 orch-restart-reread-owed
-- 12-06 09:15 settle by ly:triage: the triage agent settled its line: tasks made: `area-session-fol-ruling-36c58f` (`area-session-fol-ruling-36c58f`, `area-session-fol-ruling-e6dba8`, `area-session-fol-ruling-0648bf`); notes skipped: none; notes waiting: `area-session-daemon-domain`; notes gone: none, because The three area-session-folders rulings (E1, E3, E4) are doc changes in one area, so I merged them into one draft darn task, profile solid. E2 is a design idea of its own, alone in its group and not due, so it waits for a later line.
 

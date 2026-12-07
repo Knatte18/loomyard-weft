@@ -2593,3 +2593,4 @@
 {"time":"2026-12-07T09:11:05.237375492Z","id":"505b54ffa5622fe9","machine":"neve","actor":"ly:DOBBY","slug":"py-self-glyph-subpackage-row","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-07T09:11:10.418385449Z","id":"200502cac9c785c4","machine":"neve","actor":"operator","handle":"T7","slug":"tmux-control-mode-probe","kind":"board-write","what":"removed T7 tmux-control-mode-probe","why":""}
 {"time":"2026-12-07T09:11:14.79915932Z","id":"4041d7add8eb113f","machine":"neve","actor":"ly:DOBBY","slug":"tmux-control-mode-probe","kind":"landing","what":"tmux-control-mode-probe: landed as e121e820552a","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-07T09:16:58.113542623Z","id":"d02a6f432b45f660","machine":"neve","actor":"ly:orch","kind":"board-write","what":"changed F1 typescript-support: depends_on; removed R4 pyt-tapestry-trial","why":""}
