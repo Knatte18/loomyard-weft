@@ -1,18 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T09:39:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T09:40:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T7 loomcli-tier1-sp-followup-4f9a06
-
-- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: released, status draft → none
-- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: profile none → research
-- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: handle E1 → T7, kind note → task, status none → draft
-- 12-07 09:39 board-write by ly:orch: changed E1 loomcli-tier1-sp-followup-4f9a06: body, title
-- 12-07 08:44 board-write by operator: created E1 loomcli-tier1-sp-followup-4f9a06 (note)
 
 ## F1 typescript-support
 
+- 12-07 09:40 board-write by ly:orch: changed F1 typescript-support: depends_on
 - 12-07 09:38 board-write by ly:orch: changed F1 typescript-support: depends_on
 - 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: depends_on
 - 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: depends_on
@@ -22,6 +15,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 12:04 board-write by ly:triage: changed F1 typescript-support: triage_skip, because Note F1 is not for now: the operator defers it until Python lands (triage rule: skip a note not for now).
 - 12-06 11:41 board-write by ly:orch: changed F1 typescript-support: depends_on
 - 12-06 11:40 board-write by ly:orch: created F1 typescript-support (note)
+
+## T7 loomcli-tier1-sp-followup-4f9a06
+
+- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: released, status draft → none
+- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: profile none → research
+- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: handle E1 → T7, kind note → task, status none → draft
+- 12-07 09:39 board-write by ly:orch: changed E1 loomcli-tier1-sp-followup-4f9a06: body, title
+- 12-07 08:44 board-write by operator: created E1 loomcli-tier1-sp-followup-4f9a06 (note)
 
 ## T3 pyt-septim-farm-trial
 
