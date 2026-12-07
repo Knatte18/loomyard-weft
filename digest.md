@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:33:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:35:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## reed-typing-lag
+
+- 12-07 15:35 settle by ly:AUTONOMY: started an answerer for question #6630 from ly:reed-typing-lag:darn, because the answerer-start row gives lym the start at the run's level
+- 12-07 15:26 run-start by ly:DOBBY: started the run's first pass
+- 12-07 14:11 board-write by ly:orch: changed T1 reed-typing-lag: body
+- 12-07 14:11 board-write by ly:orch: changed T1 reed-typing-lag: body
+- 12-07 14:10 board-write by ly:orch: changed T1 reed-typing-lag: released, status draft → none
+- 12-07 14:10 board-write by ly:orch: created T1 reed-typing-lag (task)
 
 ## gate-poll-tree-change-restart
 
@@ -23,14 +32,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 13:33 board-write by ly:orch: changed T4 agent-rc-on: profile none → light
 - 12-07 13:33 board-write by ly:orch: changed T4 agent-rc-on: handle B1 → T4, kind note → task, status none → draft
 - 12-07 12:30 board-write by ly:orch: created B1 agent-rc-on (note)
-
-## reed-typing-lag
-
-- 12-07 15:26 run-start by ly:DOBBY: started the run's first pass
-- 12-07 14:11 board-write by ly:orch: changed T1 reed-typing-lag: body
-- 12-07 14:11 board-write by ly:orch: changed T1 reed-typing-lag: body
-- 12-07 14:10 board-write by ly:orch: changed T1 reed-typing-lag: released, status draft → none
-- 12-07 14:10 board-write by ly:orch: created T1 reed-typing-lag (task)
 
 ## gate-wait-session-limit
 
@@ -236,7 +237,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 10:31 run-start by ly:DOBBY: started the run's first pass
 - 12-06 16:49 board-write by ly:orch: merged E2 autonomy-orch-prompt into autonomy-answerer
 - 12-06 16:49 board-write by ly:orch: changed T6 autonomy-answerer: body, labels, profile light → solid, record_body_sha256, title; replaced the decision record of T6 autonomy-answerer
-- 12-06 15:35 board-write by ly:orch: changed T6 autonomy-answerer: released, status draft → none
 
 ## python-rename-tool-runnable
 
@@ -347,7 +347,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: record_body_sha256; replaced the decision record of T5 autonomy-executors
 - 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: depends_on
 - 12-06 15:46 board-write by ly:orch: changed T5 autonomy-executors: body
-- 12-06 15:35 board-write by ly:orch: changed T5 autonomy-executors: released, status draft → none
 
 ## loomcli-tier1-sp-followup-4f9a06
 
@@ -589,8 +588,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 18:01 landing by ly:DOBBY: autonomy-core: landed as 035f9901d12e
 - 12-06 15:56 board-write by operator: replaced the decision record of T4 autonomy-core
 - 12-06 15:56 settle by ly:orch: decision add: D1 dobby acceptance test lives in beamcli; autonomyengine module test at tier0, because The hand-off is wired in beamcli's unexported hubDobbyDepsStarting, and dobbyengine cannot import autonomyengine.; It spawns nothing, and PATTERN-test-speed puts a test at the lowest tier that fits.
-- 12-06 15:35 run-start by ly:DOBBY: started the run's first pass
-- 12-06 15:35 board-write by ly:orch: changed T4 autonomy-core: released, status draft → none
 
 ## testonly-stale-shortcut-load
 
@@ -665,7 +662,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E2 autonomy-orch-prompt
 
 - 12-06 16:49 board-write by ly:orch: changed E2 autonomy-orch-prompt: handle T9 → E2, kind task → note
-- 12-06 15:35 board-write by ly:orch: changed T9 autonomy-orch-prompt: released, status draft → none
 
 ## orch-resume-carryover
 
@@ -754,7 +750,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 15:35 landing by ly:DOBBY: autonomy-module: landed, commit unknown
 - 12-06 15:35 board-write by operator: removed T1 autonomy-module
-- 12-06 15:34 board-write by operator: changed T1 autonomy-module: status running · Raddle-File → done
 
 ## Events with no entry
 
@@ -834,5 +829,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:50 board-write by operator: changed T3 ts-remeasure: depends_on; removed T8 ts-loomcli
 - 12-06 15:47 board-write by operator: changed T3 ts-remeasure: depends_on; removed T16 ts-scenario-splits
 - 12-06 15:41 board-write by operator: changed T3 ts-remeasure: depends_on; removed T14 ts-hubreconcile
-- 12-06 15:34 board-write by operator: created T4 autonomy-core (task); created T5 autonomy-executors (task); created T6 autonomy-answerer (task); created T9 autonomy-orch-prompt (task)
 
