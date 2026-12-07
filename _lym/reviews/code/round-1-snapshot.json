@@ -27,5 +27,6 @@
       "title": "No further walk call",
       "digest": "88dd7a67c7335138047e2dd93c51f1374b1de41105e2471f522e73882e16f0d3"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
