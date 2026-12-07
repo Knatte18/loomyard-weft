@@ -376,7 +376,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen (2026-12-07)\n\nResearch task `area-outside-needs-survey` ran its darn writer on Fable.\nMost of its work drove real hubs through tier3 tests: it built a walk harness, ran shakedown calls and two walks, over two hours.\nFable is too costly and slow for driving tests.\n\n## Operator decision (2026-12-07)\n\nShip a new profile, `driver`, for work that runs things: trials, walks and test drives against a real hub.\nIt is the `research` profile with a Sonnet writer, as `docs` already has: `report_dir` `docs/research`, drift off,\nthe same review bounds, and `darn.writer` `sonnet[medium]`.\nA driver run writes its own report of what it ran and recorded.\nAny analysis afterwards is an ordinary darn task with the `research` profile and its default writer.\n\n## Work\n\n- Ship the profile `driver` in lym's shipped profiles, beside `research`.\n- `lym board profiles`, the profile docs and the board policy's profile list name `driver` and what it is for.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-07T11:27:08Z",
       "revised": "2026-12-07T11:29:04Z",
       "released": "2026-12-07T11:27:10Z",
