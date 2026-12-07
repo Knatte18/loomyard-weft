@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T08:24:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T08:24:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## R3 tmux-control-mode-probe
+## T7 tmux-control-mode-probe
 
+- 12-07 08:24 board-write by ly:orch: changed T7 tmux-control-mode-probe: handle R3 → T7, kind note → task, status none → draft
 - 12-07 08:24 board-write by ly:orch: changed R3 tmux-control-mode-probe: body
 - 12-06 16:00 board-write by ly:orch: changed R3 tmux-control-mode-probe: body
 - 12-06 15:58 board-write by ly:orch: created R3 tmux-control-mode-probe (note)
