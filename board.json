@@ -262,7 +262,7 @@
       "isolated": false,
       "brief": "Upkeep tier1: the base build exited 134 before any test ran",
       "body": "## What was seen (board tidy upkeep, 2026-12-07)\n\n`lym gate test --gate upkeep` failed in guard tier1 on\n`TestGateRedFirst_Dotnet/OnlyTheTestThatFailsOnTheBaseIsNamedRed` (`internal/gatecli/redfirstdotnet_integration_test.go`):\n\n```\nredfirstdotnet_integration_test.go:107: red-first = exit 5, envelope \"{\\\"error\\\":\\\"gate red-first: the run of Fixture.Tests/Fixture.Tests.csproj ended with exit 134 before any test ran, so the check cannot judge the tests on the base; ...\nredfirstdotnet_integration_test.go:110: red-first printed \"... Fatal error.\\nInternal CLR error. (0x80131506)\\nAborted (core dumped)\\ngate test: build before tier0 wall 1.4s exit 134 ...; want the tier run to report \"discovered 2 passed 1 failed 1\"\n```\n\nThe fixture's `dotnet` build on the base checkout crashed the CLR (exit 134) before any test ran, so the test saw no red test.\nThe run was local, on Neve, with no farm connected.\n\n## Idea\n\nFind whether the CLR crash is the host's `dotnet` failing under the test's parallel load or environment, or something the red-first checkout hands it.\nIf it is the host's, the test should tell a crashed toolchain apart from a wrong red-first verdict instead of failing as one.\n",
-      "status": "landing · Finalize",
+      "status": "running · Friction-Reflect",
       "created": "2026-12-07T15:30:28Z",
       "revised": "2026-12-07T15:30:28Z",
       "released": "2026-12-07T15:57:26Z",
