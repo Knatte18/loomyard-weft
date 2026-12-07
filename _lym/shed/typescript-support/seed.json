@@ -1,0 +1,8 @@
+{
+  "recipe": "motif",
+  "driver": "go",
+  "params": {
+    "parent": "main"
+  },
+  "started_at": "2026-12-07T10:26:34Z"
+}
