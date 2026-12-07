@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-07 12:31 UTC; every age below is as of then.
+Rendered 2026-12-07 12:34 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -30,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Trial a Python hub gate run on the septim farm**<br>• **Parked**: Operator hold (2026-12-07): waits until the septim farm is on<br>• One darn run on pyt with its gate calls on the real septim farm | [`pyt-septim-farm-trial`](design-pyt-septim-farm-trial.md) | darn · research | T17 |  |  | 2h<br>21m | farm, gate |
+| T3 | **Trial a Python hub gate run on the septim farm**<br>• **Parked**: Operator hold (2026-12-07): waits until the septim farm is on<br>• One darn run on pyt with its gate calls on the real septim farm | [`pyt-septim-farm-trial`](design-pyt-septim-farm-trial.md) | darn · research | T17 |  |  | 2h<br>24m | farm, gate |
 
 ### Enhancements (1)
 
@@ -46,13 +46,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **The autonomy module offers draft releases to the orch instead of releasing them** | [`autonomy-draft-release-orch`](design-autonomy-draft-release-orch.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 1h<br>1h | dobby, orch, stencil |
+| T7 | **The autonomy module offers draft releases to the orch instead of releasing them** | [`autonomy-draft-release-orch`](design-autonomy-draft-release-orch.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 1h<br>1h | dobby, orch, stencil |
 
 ### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Remove the six functions no main reaches since autonomy-answerer**<br>• Fix the reachability guard: dead stopclass, drift and loom key names | [`dead-code-after-answerer`](design-dead-code-after-answerer.md) | darn · speed |  | 4 |  | 13m<br>12m | orch, drift, loom |
+| T4 | **Remove the six functions no main reaches since autonomy-answerer**<br>• Fix the reachability guard: dead stopclass, drift and loom key names | [`dead-code-after-answerer`](design-dead-code-after-answerer.md) | darn · speed |  | 4 |  | 16m<br>15m | orch, drift, loom |
 
 ### Enhancements (1)
 
@@ -66,44 +66,44 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## [P4 TypeScript support in lym through the language table](project-typescript.md) (7)
 
-[`typescript`](design-typescript.md) · Age 21m · Owner `neve`
+[`typescript`](design-typescript.md) · Age 24m · Owner `neve`
 
 ### Ready (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **The test counter becomes a declared concern, with the vitest counter, and farm dependency dirs belong to their kind** | [`counter-kind-registry`](design-counter-kind-registry.md)<br>[Sketch](decision-counter-kind-registry.md) | darn · light |  | 2 |  | 21m<br>21m | gate, farm, cwd |
-| T6 | **No named glyph alphabet outside the alphabet registry and the plan kinds, and a TypeScript lens set** | [`glyph-alphabet-neutral`](design-glyph-alphabet-neutral.md)<br>[Sketch](decision-glyph-alphabet-neutral.md) | darn · light |  | 3 |  | 21m<br>21m | parsers, webster, quarry, lenses, pattern |
+| T1 | **The test counter becomes a declared concern, with the vitest counter, and farm dependency dirs belong to their kind** | [`counter-kind-registry`](design-counter-kind-registry.md)<br>[Sketch](decision-counter-kind-registry.md) | darn · light |  | 2 |  | 24m<br>24m | gate, farm, cwd |
+| T6 | **No named glyph alphabet outside the alphabet registry and the plan kinds, and a TypeScript lens set** | [`glyph-alphabet-neutral`](design-glyph-alphabet-neutral.md)<br>[Sketch](decision-glyph-alphabet-neutral.md) | darn · light |  | 3 |  | 24m<br>24m | parsers, webster, quarry, lenses, pattern |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **The import closure is shared in importimpact, and the node-dist toolchain kind** | [`import-closure-node-dist`](design-import-closure-node-dist.md)<br>[Sketch](decision-import-closure-node-dist.md) | darn · light | T1<br>T6 |  |  | 21m<br>21m | gate, farm, pattern |
+| T13 | **The import closure is shared in importimpact, and the node-dist toolchain kind** | [`import-closure-node-dist`](design-import-closure-node-dist.md)<br>[Sketch](decision-import-closure-node-dist.md) | darn · light | T1<br>T6 |  |  | 24m<br>24m | gate, farm, pattern |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T14 | **Language-neutral card seeds, the typescript-test-files scope kind and the typescript row** | [`typescript-scope-row`](design-typescript-scope-row.md)<br>[Sketch](decision-typescript-scope-row.md) | darn · light | T13<br>T1<br>T6 |  |  | 21m<br>21m | gate, parsers |
+| T14 | **Language-neutral card seeds, the typescript-test-files scope kind and the typescript row** | [`typescript-scope-row`](design-typescript-scope-row.md)<br>[Sketch](decision-typescript-scope-row.md) | darn · light | T13<br>T1<br>T6 |  |  | 24m<br>24m | gate, parsers |
 
 ### Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | **The npm-lock dependency kind, hub and farm side, with the run-preparation seam** | [`npm-lock-dependency-kind`](design-npm-lock-dependency-kind.md)<br>[Sketch](decision-npm-lock-dependency-kind.md) | darn · light | T14<br>T1<br>T6<br>T13 |  |  | 21m<br>21m | farm, gate, pattern |
+| T15 | **The npm-lock dependency kind, hub and farm side, with the run-preparation seam** | [`npm-lock-dependency-kind`](design-npm-lock-dependency-kind.md)<br>[Sketch](decision-npm-lock-dependency-kind.md) | darn · light | T14<br>T1<br>T6<br>T13 |  |  | 24m<br>24m | farm, gate, pattern |
 
 ### Layer D (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T16 | **The typescript-checkout red-first kind on a shared helper, row-neutral stencils, and the TypeScript docs** | [`typescript-red-first-docs`](design-typescript-red-first-docs.md)<br>[Sketch](decision-typescript-red-first-docs.md) | darn · light | T15<br>T7<br>T11<br>T1<br>T13<br>T14 |  |  | 21m<br>21m | gate, loom, stencil, darn, docs |
+| T16 | **The typescript-checkout red-first kind on a shared helper, row-neutral stencils, and the TypeScript docs** | [`typescript-red-first-docs`](design-typescript-red-first-docs.md)<br>[Sketch](decision-typescript-red-first-docs.md) | darn · light | T15<br>T7<br>T11<br>T1<br>T13<br>T14 |  |  | 24m<br>24m | gate, loom, stencil, darn, docs |
 
 ### Layer E (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T17 | **Plans cite TypeScript through quarry v0.6.0** | [`quarry-typescript-alphabet`](design-quarry-typescript-alphabet.md)<br>[Sketch](decision-quarry-typescript-alphabet.md) | darn · light | T16<br>T1<br>T6<br>T13<br>T14<br>T15 |  |  | 21m<br>21m | quarry, parsers, gate, docs |
+| T17 | **Plans cite TypeScript through quarry v0.6.0** | [`quarry-typescript-alphabet`](design-quarry-typescript-alphabet.md)<br>[Sketch](decision-quarry-typescript-alphabet.md) | darn · light | T16<br>T1<br>T6<br>T13<br>T14<br>T15 |  |  | 24m<br>24m | quarry, parsers, gate, docs |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (4)
 
@@ -119,19 +119,19 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **A shell in the closed area reads the host bashrc and is denied**<br>• **Parked**: Operator hold (2026-12-07): waits for the T10 survey report and a design round<br>• Area panes print bashrc permission denied; give area shells their own rc | [`area-shell-bashrc`](design-area-shell-bashrc.md) | darn · light | T10 |  |  | 4h<br>1h | reed, process |
+| T2 | **A shell in the closed area reads the host bashrc and is denied**<br>• **Parked**: Operator hold (2026-12-07): waits for the T10 survey report and a design round<br>• Area panes print bashrc permission denied; give area shells their own rc | [`area-shell-bashrc`](design-area-shell-bashrc.md) | darn · light | T10 |  |  | 4h<br>2h | reed, process |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Claude in the closed area starts in print mode, so login fails**<br>• **Parked**: Operator hold (2026-12-07): waits for the T10 survey report and a design round<br>• lym claude login inside the area: Claude reads stdin as no terminal | [`area-claude-login-print`](design-area-claude-login-print.md) | darn · solid | T2 |  |  | 3h<br>1h | claude, process, reed |
+| T9 | **Claude in the closed area starts in print mode, so login fails**<br>• **Parked**: Operator hold (2026-12-07): waits for the T10 survey report and a design round<br>• lym claude login inside the area: Claude reads stdin as no terminal | [`area-claude-login-print`](design-area-claude-login-print.md) | darn · solid | T2 |  |  | 4h<br>2h | claude, process, reed |
 
 ### Research (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | **Trial the closed area on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | T9<br>T2 |  | 20h<br>3h | shed, creel, slack, farm |
+| R2 |  | **Trial the closed area on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | T9<br>T2 |  | 20h<br>4h | shed, creel, slack, farm |
 
 ## [P0 Root: entries under no project](project-root.md) (6)
 
@@ -148,19 +148,19 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **The board README leads a parked entry's title with a parked tag**<br>• Show parked as a code span before the title, as draft is shown | [`readme-parked-tag`](design-readme-parked-tag.md) | darn · speed |  | 1 |  | 21m<br>21m | board |
+| T18 | **The board README leads a parked entry's title with a parked tag**<br>• Show parked as a code span before the title, as draft is shown | [`readme-parked-tag`](design-readme-parked-tag.md) | darn · speed |  | 1 |  | 24m<br>24m | board |
 
 ### Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Probe a Codex session web call before a Codex web hook**<br>• **Parked**: Operator hold (2026-12-07): Codex is disabled | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) | darn · light | T9 |  |  | 1d<br>1h | codex, claude |
+| T5 | **Probe a Codex session web call before a Codex web hook**<br>• **Parked**: Operator hold (2026-12-07): Codex is disabled | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) | darn · light | T9 |  |  | 1d<br>2h | codex, claude |
 
 ### Bugs (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **An agent cannot turn on Remote Control without a click at the machine**<br>• Let an agent or orch ask lym to inject the named remote-control command for a strand | [`agent-rc-on`](design-agent-rc-on.md) |  | 0m<br>0m | orch, creel, reed |
+| B1 |  | **An agent cannot turn on Remote Control without a click at the machine**<br>• Let an agent or orch ask lym to inject the named remote-control command for a strand | [`agent-rc-on`](design-agent-rc-on.md) |  | 3m<br>3m | orch, creel, reed |
 
 ### Enhancements (1)
 
