@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## area-shell-bashrc
 
+- 12-07 15:51 settle by ly:AUTONOMY: handed question #6644 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open, and one option narrows the run's scope. The entry's Work line "Ship entries 1 to 6 as defaults" and default 4 ("An area session gets a Claude Code state home under the hub's area directory") require entry 4 to ship, but neither the entry nor the decision record says how Claude's state home is set when XDG_STATE_HOME also moves lym's own state dir; the record's Decisions and Constraints sections are empty. Deferring entry 4 behind a board note, or dropping it, departs from that Work line, and other routes (a Claude-specific variable, or lym resolving its state dir without XDG_STATE_HOME inside an area) are design choices the records do not make. The orch or operator has to choose.
 - 12-07 15:51 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-07 15:50 settle by ly:AUTONOMY: started an answerer for question #6644 from ly:area-shell-bashrc:darn, because the answerer-start row gives lym the start at the run's level
 - 12-07 15:46 run-start by ly:DOBBY: started the run's first pass
