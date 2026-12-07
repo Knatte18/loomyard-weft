@@ -1,7 +1,24 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T08:58:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T08:58:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## loomcli-tier1-speed
+
+- 12-07 08:58 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:44 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-07 08:43 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-07 08:43 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F1 keep the diff and accept the departure from the entry's named methods (decisions already moved to tier0 in 7a25dac71; measured tier1 time was waits and serial chains; each split flow still shares one hub across its phases at 0.09-0.62 s setup). F3 accept the measurements as they stand, with a follow-up to re-measure on a quiet machine. No BLOCKING finding open, live gate green; F2/F4/F5/F6 fixed in round 1.
+- 12-07 08:42 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 08:30 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:27 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6445 to ly:loomcli-tier1-speed:darn, because the orch answered the forward of the question
+- 12-07 08:26 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:17 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:17 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6429 to ly:loomcli-tier1-speed:darn, because the orch answered the forward of the question
+- 12-07 08:16 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-07 08:15 run-start by ly:DOBBY: started the run's first pass
+- 12-07 08:15 board-write by ly:orch: changed T1 loomcli-tier1-speed: released, status draft → none
+- 12-07 08:15 board-write by ly:orch: created T1 loomcli-tier1-speed (task)
 
 ## tmux-control-mode-probe
 
@@ -36,22 +53,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 08:44 board-write by ly:orch: changed T10 area-outside-needs-survey: released, status draft → none
 - 12-07 08:43 board-write by ly:orch: created T10 area-outside-needs-survey (task)
-
-## loomcli-tier1-speed
-
-- 12-07 08:44 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-07 08:43 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-07 08:43 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F1 keep the diff and accept the departure from the entry's named methods (decisions already moved to tier0 in 7a25dac71; measured tier1 time was waits and serial chains; each split flow still shares one hub across its phases at 0.09-0.62 s setup). F3 accept the measurements as they stand, with a follow-up to re-measure on a quiet machine. No BLOCKING finding open, live gate green; F2/F4/F5/F6 fixed in round 1.
-- 12-07 08:42 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-07 08:30 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 08:27 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6445 to ly:loomcli-tier1-speed:darn, because the orch answered the forward of the question
-- 12-07 08:26 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 08:17 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 08:17 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6429 to ly:loomcli-tier1-speed:darn, because the orch answered the forward of the question
-- 12-07 08:16 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 08:15 run-start by ly:DOBBY: started the run's first pass
-- 12-07 08:15 board-write by ly:orch: changed T1 loomcli-tier1-speed: released, status draft → none
-- 12-07 08:15 board-write by ly:orch: created T1 loomcli-tier1-speed (task)
 
 ## E1 loomcli-tier1-sp-followup-4f9a06
 
