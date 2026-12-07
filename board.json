@@ -459,21 +459,25 @@
     },
     {
       "id": 2519,
-      "handle": "B1",
+      "handle": "T1",
       "slug": "test-dash-core-dumps",
       "title": "Shells killed in runs leave core dumps the desktop crash handler processes",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
+        "enhancement",
         "gate"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## What was seen (2026-12-07)\n\nOn Neve, `coredumpctl list --since -3h` held 65 core dumps of `/usr/bin/dash`, SIGSEGV and SIGABRT in pairs,\nwhile lym runs and their gate calls ran; KDE's crash handler (`drkonqi-coredump-launcher`, 16 processes at once)\nand systemd-coredump processed each one, at a load average of 55 on 12 cores.\n\n## Idea\n\nFind which test or lym path kills a shell with SIGSEGV or SIGABRT, and run test children with core dumps off\n(`RLIMIT_CORE` 0), so a deliberate kill leaves no core for the desktop's crash handler to process.\n",
+      "body": "Two gate fixes bundled by triage.\n\n## Core dumps from shells killed in runs\n\n### What was seen (2026-12-07)\n\nOn Neve, `coredumpctl list --since -3h` held 65 core dumps of `/usr/bin/dash`, SIGSEGV and SIGABRT in pairs,\nwhile lym runs and their gate calls ran;\nKDE's crash handler (`drkonqi-coredump-launcher`, 16 processes at once)\nand systemd-coredump processed each one, at a load average of 55 on 12 cores.\n\n### Idea\n\nFind which test or lym path kills a shell with SIGSEGV or SIGABRT,\nand run test children with core dumps off (`RLIMIT_CORE` 0),\nso a deliberate kill leaves no core for the desktop's crash handler to process.\n\n## Per-call test counts in `lym gate report`\n\n### What was seen (2026-12-07)\n\nAfter pyt's farm trial landed, the pass and fail counts of its pytest calls could not be read back:\n`lym gate report` gives runs and times per call,\nand the traces holding the counts lived in the task worktree, which teardown removed.\n\n### Idea\n\nRecord each gate call's test counts where `lym gate report` reads them, so a landed run's counts survive its worktree.\n",
+      "status": "draft",
       "created": "2026-12-07T16:39:43Z",
-      "revised": "2026-12-07T16:39:43Z"
+      "revised": "2026-12-07T17:26:23Z",
+      "profile": "solid"
     },
     {
       "id": 2520,
@@ -494,24 +498,6 @@
       "created": "2026-12-07T17:07:52Z",
       "revised": "2026-12-07T17:07:52Z",
       "project": "autonomy"
-    },
-    {
-      "id": 2521,
-      "handle": "E2",
-      "slug": "gate-report-test-counts",
-      "title": "Keep per-call test counts in lym gate report",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "gate"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## What was seen (2026-12-07)\n\nAfter pyt's farm trial landed, the pass and fail counts of its pytest calls could not be read back: `lym gate report` gives runs and times per call, and the traces holding the counts lived in the task worktree, which teardown removed.\n\n## Idea\n\nRecord each gate call's test counts where `lym gate report` reads them, so a landed run's counts survive its worktree.",
-      "created": "2026-12-07T17:12:22Z",
-      "revised": "2026-12-07T17:12:22Z"
     },
     {
       "id": 2522,
