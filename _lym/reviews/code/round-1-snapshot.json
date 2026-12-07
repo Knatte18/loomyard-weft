@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "faf75e971d63514cf051c110a3be2b3f9bbe81ef",
+  "added_decisions": [
+    {
+      "title": "No test seam",
+      "digest": "974d6c295240224ae3d1b32522d687cd6af76bd9491c4738950b4335a52933c9"
+    }
+  ]
+}
