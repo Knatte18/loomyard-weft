@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T17:26:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T17:26:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 test-dash-core-dumps
+
+- 12-07 17:26 board-write by ly:triage: changed T1 test-dash-core-dumps: body, handle B1 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E2 gate-report-test-counts into test-dash-core-dumps, because Notes test-dash-core-dumps and gate-report-test-counts both touch the gate package; a group of two becomes one bundled darn task, profile solid.
+- 12-07 16:39 board-write by ly:orch: created B1 test-dash-core-dumps (note)
 
 ## E3 area-to-tenter
 
@@ -130,10 +135,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 15:37 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-07 15:37 board-write by ly:orch: changed T4 farm-pair-per-host: handle E2 → T4, kind note → task, status none → draft
 - 12-07 07:41 board-write by ly:orch: created E2 farm-pair-per-host (note)
-
-## B1 test-dash-core-dumps
-
-- 12-07 16:39 board-write by ly:orch: created B1 test-dash-core-dumps (note)
 
 ## area-shell-bashrc
 
@@ -736,11 +737,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## autonomy-core
 
 - 12-06 18:01 landing by ly:DOBBY: autonomy-core: landed as 035f9901d12e
-
-## testonly-stale-shortcut-load
-
-- 12-06 17:26 landing by ly:DOBBY: testonly-stale-shortcut-load: landed as 8928b1198822
-- 12-06 17:26 board-write by operator: removed T2 testonly-stale-shortcut-load
 
 ## Events with no entry
 
