@@ -147,7 +147,7 @@
       "isolated": false,
       "brief": "One SSH pairing per machine; a new hub reuses it and sets up its own token and listener over SSH",
       "body": "## What was seen\n\n`lym gate farm pair` pairs one hub with a farm:\nit writes a per-hub `.lym/farm/lymfarm-setup.cmd`, which the operator runs on the farm host by hand.\nA second hub on the same machine needs its own script run on the farm host again,\nthough what the farm host must trust is the same for both: one SSH key per machine.\nThe per-hub parts, the farm token, the listen address and the packages, could travel over that SSH link.\n\n## Idea\n\nPair once per host machine:\nthe farm host trusts the machine's SSH key once, through one setup script run by hand.\nA new hub on a paired machine reuses that pairing and sets up its own token, listener and packages over SSH,\nwith no new script on the farm host.\n`docs/gate-farm.md` then describes the per-machine pairing and the per-hub step.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-07T07:41:45Z",
       "revised": "2026-12-07T07:41:45Z",
       "released": "2026-12-07T15:37:14Z",
