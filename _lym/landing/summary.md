@@ -1,63 +1,48 @@
-# The closed area's outside reach is a grant list each hub can extend
+# Make the closed area's outside access a grant list each hub can extend
 
-## What changes
+A closed area hit denials in ordinary use.
+A pane's bash tried to read the host's `~/.bashrc`, a passphrase prompt could not open `/dev/tty`,
+ssh could not read its config, and on a machine with no machine id no run could start inside.
 
-What a hub's closed area reaches outside the hub, beyond the grants derived from the hub's own layout, is now the per-name map `area.grants` in the hub-wide `area.yaml`.
-The template holds the default list.
-A hub's own `area.yaml` adds a grant under a new name, or replaces a default under its name, and every other default stays as the template has it.
-`area.grants` is a Guard key, so the local layer refuses it, and a load refuses a grant of an unknown kind, an unknown access or a path that is neither absolute nor opens with `~`, `{area}`, `{lym_config}` or `{creel_root}`.
+What the area reaches outside the hub beyond lym's own layout is now `area.grants` in the hub-wide `area.yaml`.
+The template holds the defaults, and a hub adds a grant under a new name, or replaces a default under its name.
+[docs/area-contract.md](docs/area-contract.md) describes the grant kinds and shows an example.
 
-A grant has a kind:
+## What changes inside an area
 
-- `path` gives some of `read`, `write`, `exec`, `ioctl` and `connect` on a path; a `*` in the last element matches files, and a path absent on the machine gets no rule.
-- `shell_rc` starts an area shell from an rc file the area owns.
-- `machine_id` has `area start` write the machine id on the host before the area starts.
-- `path_from_exec` builds the area's `PATH` from the host's directories the area may execute in.
-- `env_keep` keeps the `LYM_` variables it names; the area keeps no other `LYM_` variable.
+- bash panes start from an rc file the area owns, with an `(area)` prompt, history under the hub's area folder
+  and the area's `PATH`. This includes the first pane and the Selvage pane. zsh and fish get no such prompt or history.
+- `/dev/tty` is granted read, write and ioctl.
+- `~/.ssh/config` and `~/.ssh/*.pub` are readable. No default grants a private key.
+- `lym area start` writes the machine id on the host before the area starts.
+- `PATH` keeps only the host's folders that lie within an execute grant or hold one.
+- Only `LYM_LOG_LEVEL` and `LYM_TRACE` are kept of the host's `LYM_` variables, where every one but `LYM_LOG_FILE`
+  and the spawning process's identity was kept before.
+  A hub that relies on another one has to add an `env_keep` grant.
+- The grants on git configuration, known hosts, the machine record and every hub's message socket
+  move from code into the default list.
 
-The shipped defaults:
+## Design points
 
-1. The area shell starts from `<hub area dir>/shell/bashrc`, which `area start` writes with no link followed.
-   It sets a prompt opening `(area)`, `HISTFILE` under the hub's area directory, and the area's `PATH`.
-   reed now starts bash with `--rcfile` both for a session's first pane and for the `default-command` pin.
-   Before, the first pane ran the configured shell bare, so bash read the host's `~/.bashrc` and was denied.
-2. Read, write and ioctl on `/dev/tty`, so a passphrase prompt works.
-   A write grant on a device file is exempt from the host-input write check, as `/dev/null` and `/dev/pts` are.
-3. `area start` writes the machine id on the host first, so lym inside only reads the machine record.
-4. Read on `~/.ssh/config` and `~/.ssh/*.pub`; private keys stay denied.
-5. `PATH` is the host's `PATH` cut to the directories that lie within an execute row or hold one, and `LYM_LOG_LEVEL` and `LYM_TRACE` are kept.
-6. Connect on `{creel_root}`, so an orch posts creel mail to every hub on the machine that trusts it.
+- `area.grants` can widen the area, so the local config layer refuses it.
+- Agents inside the area can write the hub's config. A grant they add takes effect at the operator's next start,
+  and `lym area show` lists it with the source `config` beforehand.
+- An invalid grant fails the load of the whole area config, including the read of `area.enabled`,
+  until the file is fixed from a host shell.
+- A path grant covers its resolved target. A write grant passes the same check as an area file's write row,
+  except on terminal and sink devices.
+- `lym config area --set enabled=...` from a host shell no longer starts an absent file from the template,
+  so a later template's defaults still reach the hub.
 
-The read grants on `~/.gitconfig`, `~/.config/git`, `~/.ssh/known_hosts` and the machine record, and the connect on the creel root, move from code into the list.
-`area init` no longer writes the git configuration and machine record as area-file read rows, since the list covers them.
-`area show` lists the list's rules with the source `config`.
+## Not included
 
-The switch write from a host shell, `config area --set enabled=…`, now writes the hub's file sparse.
-It used to write the whole template, which would have pinned the template's grants in every hub's file and kept later defaults from reaching it.
+Claude Code still has no state home of its own inside the area.
+Setting `XDG_STATE_HOME` on the session would also move lym's state folder for every lym call its tools run.
 
-## Design decisions
+## To check by hand
 
-- The Claude Code state home under the hub's area directory, the design round's fourth default, is left out.
-  Claude Code finds its state through `XDG_STATE_HOME`, and lym resolves its own per-user state directory from the same variable.
-  Setting it on a Claude session would move lym's state for every lym call the session's tools make.
-  It is filed as its own follow-up, `area-claude-state-home`.
-- Each kind's behaviour is code, and which behaviours apply is the list.
-  A hub can add path and variable grants; it cannot remove a default, which the record did not ask for.
-- Agents inside the area can write the hub's `area.yaml`, as they can write `area.enabled`.
-  A grant they add widens the area only at the operator's next `area start`, and `area show` lists it before then.
-- The tier-3 survey walk keeps its stand-in programs through a hub `env_keep` grant for `LYM_REED_CLAUDE` and `LYM_SHUTTLE_CLAUDE`.
-  The walk's own `PATH` entries outside the execute rows are now cut from the area's `PATH`.
-
-## Tests
-
-- `TestArea`'s new step opens a window in the area's prime session.
-  It checks that the shell answers with the area's `HISTFILE` and prompt and shows no denial.
-  It also checks that a pane reads a hub-added grant and is denied a sibling file, and that it reads `~/.ssh/config` and a `.pub` file and writes `/dev/tty`.
-  The machine record holds an id after the start, and every `PATH` entry is covered by an execute row.
-  An unlisted `LYM_` variable from the starting shell reaches no area process.
-- `TestGrants` covers the template load with a hub grant added, each refused grant, path expansion, `AreaPath`, the rc content and the kept names.
-- `TestRuleset`, `TestCheckWrites` and `TestEnv` follow the moved grants, the device exemption, the area `PATH`, the kept names and the rc variable.
-- reed's shell-line table and `TestServerSpawnArgv` cover `--rcfile` for the first pane and the pinned default command.
+- Enter a real ssh key passphrase in an area pane. The tests only write to `/dev/tty`.
+- `internal/areacli/geometry.go`: the comment on `userDirsRunByTheDesktop` lacks a space before "are".
 
 ## Merge danger
 
