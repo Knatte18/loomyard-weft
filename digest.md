@@ -3,6 +3,14 @@
 The important events of the 24 hours up to 2026-12-07T15:57:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## python
+
+- 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 10:32 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 10:32 settle by ly:AUTONOMY: released python: the project with its draft member tasks pyt-septim-farm-trial, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
+- 12-07 10:32 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 10:32 settle by ly:AUTONOMY: released python: the project with its draft member tasks pyt-septim-farm-trial; pyt-septim-farm-trial waits on typescript-support, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
+
 ## T7 nudge-reply-read-by-lym
 
 - 12-07 15:57 board-write by ly:orch: changed T7 nudge-reply-read-by-lym: profile none → light
@@ -400,13 +408,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 10:32 board-write by ly:triage: changed R2 area-trial-lyt: triage_skip, because triage: R2 area-trial-lyt needs much manual input from the operator and orch, so the skip rule applies
 - 12-07 08:32 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
-
-## python
-
-- 12-07 10:32 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-07 10:32 settle by ly:AUTONOMY: released python: the project with its draft member tasks pyt-septim-farm-trial, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
-- 12-07 10:32 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-07 10:32 settle by ly:AUTONOMY: released python: the project with its draft member tasks pyt-septim-farm-trial; pyt-septim-farm-trial waits on typescript-support, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
 
 ## closed-area
 
