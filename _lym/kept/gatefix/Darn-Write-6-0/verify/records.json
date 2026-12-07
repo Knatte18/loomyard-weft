@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "e0d6e782b88f368e4cd138dfbe4eb8cf",
+    "sessionId": "bed0aafc-860e-40a1-aaa8-ea811ce06ec2",
+    "engine": "claude",
+    "spawnedAt": "2026-12-07T12:17:06Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/area-outside-needs-survey/.lym/shuttle/9460b51a337e53e3beb005c453a18375",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/area-outside-needs-survey/.lym/shuttle/9460b51a337e53e3beb005c453a18375/events.jsonl",
+    "eventsOffset": 2151,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/area-outside-needs-survey/_lym/kept/gatefix/Darn-Write-6-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/area-outside-needs-survey/_lym/kept/gatefix/Darn-Write-6-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-07T12:23:26Z",
+    "verdict": "passed"
+  }
+]
