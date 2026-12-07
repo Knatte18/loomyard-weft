@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T13:55:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T14:00:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## counter-kind-registry
@@ -673,7 +673,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 16:05 board-write by ly:orch: changed T10 orch-resume-carryover: profile none → light
 - 12-06 16:05 board-write by ly:orch: changed T10 orch-resume-carryover: handle B1 → T10, kind note → task, status none → draft
 - 12-06 14:01 board-write by ly:orch: changed B1 orch-resume-carryover: body
-- 12-06 14:00 board-write by ly:orch: created B1 orch-resume-carryover (note)
 
 ## farm-ssh-config-owner
 
@@ -918,12 +917,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 14:05 board-write by ly:triage: changed E3 python-gate-plan-ruling-cf51e3: triage_skip, because Skip of E3: needs operator setup (deny_python false) and a real pytest run; triage rule 7.
 
-## E4 raddle-proposal-ruling-56d48b
-
-- 12-06 14:00 board-write by ly:orch: removed E4 raddle-proposal-ruling-56d48b
-
 ## Events with no entry
 
+- 12-07 14:00 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-07 13:55 board-write by operator: changed T13 import-closure-node-dist: depends_on; changed T14 typescript-scope-row: depends_on; changed T15 npm-lock-dependency-kind: depends_on; changed T16 typescript-red-first-docs: depends_on; changed T17 quarry-typescript-alphabet: depends_on; removed T1 counter-kind-registry
 - 12-07 13:28 board-write by operator: changed T13 import-closure-node-dist: depends_on; changed T14 typescript-scope-row: depends_on; changed T15 npm-lock-dependency-kind: depends_on; changed T17 quarry-typescript-alphabet: depends_on; removed T6 glyph-alphabet-neutral
 - 12-07 13:12 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
