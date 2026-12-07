@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T14:11:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T14:11:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 reed-typing-lag
 
+- 12-07 14:11 board-write by ly:orch: changed T1 reed-typing-lag: body
 - 12-07 14:11 board-write by ly:orch: changed T1 reed-typing-lag: body
 - 12-07 14:10 board-write by ly:orch: changed T1 reed-typing-lag: released, status draft → none
 - 12-07 14:10 board-write by ly:orch: created T1 reed-typing-lag (task)
