@@ -1,19 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T12:00:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T12:01:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## sync-never-stops
+
+- 12-07 12:01 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings on the decision findings, from the board entry's operator decision (2026-12-07) that nothing may stop a run's commits from reaching origin and a divergence never pauses the run: F6 build the rescue for beam pairs (option b); F7 the non-pusher pre-push checks stop their push without pausing the run when the verdict names sides to rescue (option b); F8 keep the hub-pause exemption and accept that a push started after hibernate's confirmation may be cut by the suspend and is retried after wake (option a), named in the change description. BLOCKING F1 and F2 are fixed in round 1's commits and are re-reviewed next round.
+- 12-07 11:59 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-07 11:15 run-start by ly:DOBBY: started the run's first pass
+- 12-07 10:09 board-write by ly:orch: changed T12 sync-never-stops: released, status draft → none
+- 12-07 10:09 board-write by ly:orch: created T12 sync-never-stops (task)
 
 ## E1 python-rename-to-followup-f1b2d0
 
 - 12-07 12:00 board-write by ly:triage: changed E1 python-rename-to-followup-f1b2d0: triage_skip, because Triage of E1, E2, E3: E1 is left out by the skip rule because its work waits on a prime-side config write no run can make.
 - 12-07 11:10 board-write by operator: created E1 python-rename-to-followup-f1b2d0 (note)
-
-## sync-never-stops
-
-- 12-07 11:59 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-07 11:15 run-start by ly:DOBBY: started the run's first pass
-- 12-07 10:09 board-write by ly:orch: changed T12 sync-never-stops: released, status draft → none
-- 12-07 10:09 board-write by ly:orch: created T12 sync-never-stops (task)
 
 ## bundled-fixes-project-key
 
