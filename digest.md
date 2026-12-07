@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T19:07:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T19:07:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E6 farm-uv-go-tiers-followup-1e9e5f
+
+- 12-07 19:07 board-write by operator: created E6 farm-uv-go-tiers-followup-1e9e5f (note)
 
 ## farm-uv-go-tiers
 
