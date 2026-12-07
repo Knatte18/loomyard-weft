@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T20:04:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T20:05:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## nudge-reply-read-followup-5daf36
+
+- 12-07 20:05 landing by ly:DOBBY: nudge-reply-read-followup-5daf36: landed as 6154d214e0d2
+- 12-07 19:45 run-start by ly:DOBBY: started the run's first pass
+- 12-07 19:45 board-write by ly:orch: changed T4 nudge-reply-read-followup-5daf36: released, status draft → none
+- 12-07 19:45 board-write by ly:orch: changed T4 nudge-reply-read-followup-5daf36: profile none → light
+- 12-07 19:45 board-write by ly:orch: changed T4 nudge-reply-read-followup-5daf36: handle E1 → T4, kind note → task, status none → draft
+- 12-07 17:07 board-write by operator: created E1 nudge-reply-read-followup-5daf36 (note)
 
 ## claude-statusline-cost
 
@@ -24,14 +33,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## quarry-typescript-alphabet
 
 - 12-07 19:46 run-start by ly:DOBBY: started the run's first pass
-
-## nudge-reply-read-followup-5daf36
-
-- 12-07 19:45 run-start by ly:DOBBY: started the run's first pass
-- 12-07 19:45 board-write by ly:orch: changed T4 nudge-reply-read-followup-5daf36: released, status draft → none
-- 12-07 19:45 board-write by ly:orch: changed T4 nudge-reply-read-followup-5daf36: profile none → light
-- 12-07 19:45 board-write by ly:orch: changed T4 nudge-reply-read-followup-5daf36: handle E1 → T4, kind note → task, status none → draft
-- 12-07 17:07 board-write by operator: created E1 nudge-reply-read-followup-5daf36 (note)
 
 ## autonomy
 
@@ -861,5 +862,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 06:59 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 06:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-06 20:06 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `farm-dotnet-clr-crash`; notes gone: none, because The one listed note is alone in its group and is marked new, not due, so it waits for a later line; nothing was written to the board.
-- 12-06 20:05 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
