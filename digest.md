@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T14:16:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:26:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## reed-typing-lag
+
+- 12-07 15:26 run-start by ly:DOBBY: started the run's first pass
+- 12-07 14:11 board-write by ly:orch: changed T1 reed-typing-lag: body
+- 12-07 14:11 board-write by ly:orch: changed T1 reed-typing-lag: body
+- 12-07 14:10 board-write by ly:orch: changed T1 reed-typing-lag: released, status draft → none
+- 12-07 14:10 board-write by ly:orch: created T1 reed-typing-lag (task)
 
 ## gate-wait-session-limit
 
@@ -14,13 +22,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 13:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-07 13:33 board-write by ly:orch: changed T6 gate-wait-session-limit: profile none → solid
 - 12-07 13:33 board-write by ly:orch: changed T6 gate-wait-session-limit: handle B2 → T6, kind note → task, status none → draft
-
-## T1 reed-typing-lag
-
-- 12-07 14:11 board-write by ly:orch: changed T1 reed-typing-lag: body
-- 12-07 14:11 board-write by ly:orch: changed T1 reed-typing-lag: body
-- 12-07 14:10 board-write by ly:orch: changed T1 reed-typing-lag: released, status draft → none
-- 12-07 14:10 board-write by ly:orch: created T1 reed-typing-lag (task)
 
 ## counter-kind-registry
 
@@ -486,9 +487,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 07:21 run-start by ly:DOBBY: started the run's first pass
 - 12-06 19:44 board-write by ly:orch: changed T3 ts-remeasure: depends_on
 - 12-06 18:27 board-write by ly:orch: changed T3 ts-remeasure: depends_on
-- 12-06 15:23 board-write by ly:orch: changed T3 ts-remeasure: released, status draft → none
-- 12-06 15:23 board-write by ly:orch: changed T3 ts-remeasure: depends_on
-- 12-06 15:23 board-write by ly:orch: created T3 ts-remeasure (task)
 
 ## R4 pyt-tapestry-trial
 
@@ -563,8 +561,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 18:28 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 18:27 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-06 17:16 run-start by ly:DOBBY: started the run's first pass
-- 12-06 15:20 board-write by ly:orch: changed T7 ts-gatecli: depends_on
-- 12-06 14:27 board-write by ly:orch: changed T7 ts-gatecli: body
 
 ## darn-write-no-test-tier
 
@@ -637,9 +633,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 17:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 17:04 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: accept the gap — the farm round-trip test lands with its unrun state stated in the summary's Verification section, inside the orch's 4-run measurement cap; no fixer work. Continue rather than accept: the ledger still holds F1 open as BLOCKING (fixed in 3cae73a33, F3/F4 fixed in b7a043c33), so round 2 reviews those fixes; an accept would be held at full.
 - 12-06 16:35 run-start by ly:DOBBY: started the run's first pass
-- 12-06 15:20 board-write by ly:orch: changed T2 python-real-pytest: depends_on
-- 12-06 15:20 board-write by ly:orch: changed T2 python-real-pytest: released, status draft → none
-- 12-06 15:20 board-write by ly:orch: created T2 python-real-pytest (task); merged E3 python-gate-plan-ruling-cf51e3 into python-real-pytest; merged F2 python-farm-roundtrip-test into python-real-pytest
 
 ## E1 area-boot-on-lyt-ruling-d6c452
 
@@ -684,7 +677,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 16:35 landing by ly:DOBBY: farm-ssh-config-owner: landed as bf54a3bdda60
 - 12-06 16:04 run-start by ly:DOBBY: started the run's first pass
-- 12-06 15:20 board-write by ly:orch: changed T18 farm-ssh-config-owner: depends_on
 
 ## review-cites-missing-test-times
 
@@ -706,8 +698,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 16:06 landing by ly:DOBBY: gate-call-fixed-cost: landed as 066ab848e580
 - 12-06 15:41 settle by ly:orch: decision add: No after figures in this task, because Installing the branch's lym is a production change, and a branch build against the live hub writes the hub's config writer file. The task ts-remeasure measures the gate call after this lands.
 - 12-06 15:27 settle by ly:orch: decision add: Drop item 3, the repeated go vet, because go vet caches its results, so a repeat costs only 0.14-0.29 s on internal/gatecli; a new per-tier config key and a reinterpretation of every hub's commands costs far more than it saves.
-- 12-06 15:16 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:27 board-write by ly:orch: changed T17 gate-call-fixed-cost: body
 
 ## planholdwrite-dead-code
 
@@ -728,8 +718,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:30 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 15:30 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 15:29 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: accept internal/reedcli tier2 against the board entry's 15 s target as it stands, with no further test cuts, since its light-load run took 7.4 s and its loaded runs (21 s at load 32-42) follow machine load and still beat the before figures taken at half that load. Fixer work: on the final commit, re-run the two tier2 runs per package that the board entry's measurement calls grant, one at a time in the foreground (lym gate test --wait --no-carry --host local --tier 2 ./internal/reedcli -- -count=1 -v, and the same for ./internal/reedengine), replace the change description's tier2 figures that predate the review round with them and their load averages, and state there that the 15 s target was accepted for reedcli on its light-load run because its times follow machine load. F1 and F2 were fixed by round 1's fixer; round 2 re-reviews them.
-- 12-06 14:37 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:27 board-write by ly:orch: changed T13 ts-reed: body
 
 ## E5 ts-scenario-spli-ruling-06ae53
 
@@ -744,12 +732,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E2 ts-hubreconcile-ruling-4da8d0
 
 - 12-06 15:50 board-write by ly:orch: removed E2 ts-hubreconcile-ruling-4da8d0
-- 12-06 15:25 board-write by operator: created E2 ts-hubreconcile-ruling-4da8d0 (note)
 
 ## E1 ts-loomcli-ruling-aea04b
 
 - 12-06 15:50 board-write by ly:orch: removed E1 ts-loomcli-ruling-aea04b
-- 12-06 15:21 board-write by operator: created E1 ts-loomcli-ruling-aea04b (note)
 
 ## ts-loomcli
 
@@ -757,10 +743,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 15:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-06 15:31 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 converged with no BLOCKING finding and a green live gate. Arbiter ruling on decision finding F1 (carries round 1's F7): the measured after-figures (tier1 30.9 s and 49.3 s, tier2 53.2 s and 47.6 s, against 47.9-110.1 s and 78.2-140.0 s before) are accepted as the task's result; the missed 15 s tier1 and 30 s tier2 targets are a gap left to a new task, so F1 leaves the fixer no work. F2 (consistency, MEDIUM, non-gating) was fixed in 2e93675d7 except the reed-session loosened check, which passes as unconverged.
-- 12-06 15:21 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 15:21 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 15:21 settle by arbiter: circling continue: Code-Bouncer round 1, because Round 1's fixer committed fixes for F1-F6 and F8-F19 (F1's dedicated test deleted in 285c5da7a), and the ledger still holds BLOCKING F1 open, so round 2 re-reviews them. Arbiter ruling on decision finding F7: the measured after-figures are accepted as the task's result; the missed 15 s tier1 and 30 s tier2 targets are a gap left to a new task, so F7 leaves the fixer no work.
-- 12-06 14:39 settle by ly:orch: decision add: Fix-up gate calls granted, because The rewrite must be green before its times mean anything; the calls are bounded.
 
 ## ts-scenario-splits
 
@@ -768,113 +750,24 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:36 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 15:36 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 15:35 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1 (decision, LOW): keep the three per-test rigs; each tier2 test is a broad test over one rig shared by its steps, and the per-test hubs let the three run in parallel, which serves the board entry's speed aim. No fixer work, no BLOCKING finding, live gate not red; F2 already fixed by the round's fixer.
-- 12-06 15:13 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:27 board-write by ly:orch: changed T16 ts-scenario-splits: body
 
 ## ts-hubreconcile
 
 - 12-06 15:41 landing by ly:DOBBY: ts-hubreconcile: landed as 2f804cb62896
-- 12-06 15:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 15:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 15:25 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: accept the missed 5 s tier1 target (the board entry names it a target, and its How requires every pinned behaviour kept, which F1-F3 restored); the fixer re-measures two runs per tier on the final commit, as the board entry's measurement calls grant, and replaces the after rows. Continue also re-reviews the round-1 fixes of the gating F1-F3 per the judge's CONTINUE verdict.
-- 12-06 14:53 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:27 board-write by ly:orch: changed T14 ts-hubreconcile: body
 
 ## autonomy-module
 
 - 12-06 15:35 landing by ly:DOBBY: autonomy-module: landed, commit unknown
 - 12-06 15:35 board-write by operator: removed T1 autonomy-module
 - 12-06 15:34 board-write by operator: changed T1 autonomy-module: status running · Raddle-File → done
-- 12-06 15:24 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:30 board-write by ly:orch: changed T1 autonomy-module: handle S1 → T1, kind note → task, recipe none → raddle, released
-- 12-06 14:30 board-write by ly:orch: changed S1 autonomy-module: project none → autonomy
-- 12-06 14:30 landing by ly:DOBBY: autonomy-module: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get autonomy-module shows it
-- 12-06 14:29 board-write by operator: changed S1 autonomy-module: handle T1 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-06 14:29 board-write by operator: changed T1 autonomy-module: discussed, record_body_sha256
 
 ## ts-configsync
 
 - 12-06 15:33 landing by ly:DOBBY: ts-configsync: landed as bb218d079e33
-- 12-06 15:04 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:27 board-write by ly:orch: changed T15 ts-configsync: body
 
 ## R2 septim-farm-trial
 
 - 12-06 15:29 board-write by ly:orch: removed R2 septim-farm-trial
-
-## ts-boardengine
-
-- 12-06 15:24 landing by ly:DOBBY: ts-boardengine: landed as b1feb707ac09
-- 12-06 14:33 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:27 board-write by ly:orch: changed T12 ts-boardengine: body
-
-## E2 ts-battencli-ruling-294d31
-
-- 12-06 15:20 board-write by ly:orch: removed E2 ts-battencli-ruling-294d31
-- 12-06 15:01 board-write by operator: created E2 ts-battencli-ruling-294d31 (note)
-
-## E1 ts-beamcli-ruling-8ce21e
-
-- 12-06 15:20 board-write by ly:orch: removed E1 ts-beamcli-ruling-8ce21e
-- 12-06 14:52 board-write by operator: created E1 ts-beamcli-ruling-8ce21e (note)
-
-## python-farm
-
-- 12-06 15:18 landing by ly:DOBBY: python-farm: landed as 985b02190ad1
-
-## ts-battencli
-
-- 12-06 15:17 landing by ly:DOBBY: ts-battencli: landed as 4c02f204a82d
-- 12-06 15:01 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 15:01 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 15:01 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on decision finding F4: the board entry's How asks that the package's decisions move into code that does no I/O and be tested as tier0 rows, so F4's second option is work the record already asks for and is ruled in scope. The fixer splits HubSlots' leave-out rules (dobbyreads.go:170-203) into a pure function over the read run, entry, owner and lock facts, pins them as tier0 table rows, and moves any other hub-backed row whose assertions such a function carries to tier0; it runs no measurement call beyond the record's grants, and the change description keeps its measured figures and says the 10 s target is not met. F1, F2, F3 and F5 were fixed in round 1 and go to round 2's review.
-- 12-06 14:46 settle by ly:orch: decision add: Two more tier1 measurement calls, because The first 8 calls found a serial-phase template build that skewed tier1; the final commit needs a clean measurement.
-- 12-06 14:26 settle by ly:orch: decision add: Before and after measurement calls granted, because The task body asks for before and after times with two runs each; the calls are bounded and stay local so farm load does not skew them.
-- 12-06 14:25 run-start by ly:DOBBY: started the run's first pass
-
-## ts-beamcli
-
-- 12-06 15:05 landing by ly:DOBBY: ts-beamcli: landed as b7fffd2591f0
-- 12-06 15:05 board-write by operator: removed T11 ts-beamcli
-- 12-06 14:52 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 14:52 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-06 14:51 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling: F3 in scope. The board entry's How asks in its first point to move the package's decisions into I/O-free code tested as tier0 table rows, and the summary waives that on an unverified 'most' with no record entry behind it. The fixer names each decision the remaining tier1 tests drive that no tier0 table row covers, moves it into an I/O-free function in internal/beamcli with rows in its tier0 table test, or names in the summary why a decision needs a live rig. F1 and F2 were verified closed.
-- 12-06 14:30 run-start by ly:DOBBY: started the run's first pass
-- 12-06 14:27 board-write by ly:orch: changed T11 ts-beamcli: body
-
-## ts-fabriccli
-
-- 12-06 14:54 landing by ly:DOBBY: ts-fabriccli: landed as 12bd72102690
-- 12-06 14:54 board-write by operator: removed T9 ts-fabriccli
-- 12-06 14:26 settle by ly:orch: decision add: Correctness passes granted, because The rewrite must be green before its times mean anything; the calls are bounded.
-
-## E2 account-reading-ruling-cb4403
-
-- 12-06 14:43 board-write by ly:orch: removed E2 account-reading-ruling-cb4403
-- 12-06 14:27 board-write by operator: created E2 account-reading-ruling-cb4403 (note)
-
-## E1 account-reading-ruling-bc55c7
-
-- 12-06 14:43 board-write by ly:orch: removed E1 account-reading-ruling-bc55c7
-
-## account-reading-self-taken
-
-- 12-06 14:39 landing by ly:DOBBY: account-reading-self-taken: landed as 2e995d350b5e
-- 12-06 14:39 board-write by operator: removed T2 account-reading-self-taken
-- 12-06 14:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-06 14:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-3
-- 12-06 14:27 settle by arbiter: circling continue: Code-Bouncer round 3, its segment's extra round past the hard cap granted, because Arbiter: round 3 at the hard cap; F1 is fixed in d16b37572 and the verifier closed it, leaving F2 alone open. Ruling on F2: choice (b). In selfreading_contract_test.go#TestUsageEndpoint_Contract, for each registered account whose config directory holds credentialsFileName, decode the file and fail with t.Errorf when claudeAiOauth.accessToken is not a non-empty string or claudeAiOauth.expiresAt is not a JSON number, the two fields accountAccessToken reads; skip only when no registered account holds the file; loginWithToken's doc comment then says its file takes the shape that contract test checks. A real credentials file holds a live secret and cannot be recorded, so a contract test holding the fields lym reads is PATTERN-test-stand-ins' own check for a stand-in. One focused test-only fixer change closes it, so the one extra round is granted.
-- 12-06 14:19 settle by ly:orch: resume
-- 12-06 14:19 settle by ly:orch: circling continue: Code-Bouncer round 2, because Parent rulings. F10: choice (b), accept the gap: the hand-written both-windows.json stays as a stand-in marked rebuilt with its source, as the board policy allows until the tier3 contract test records the endpoint again; the fixer only rewrites line 34 to '// 2026-12-06T17:00:00Z and 2026-12-10T08:00:00Z, the rebuilt answer's resets rounded to the second.' F11: choice (a), accept the gap: the hand-written credentials file in loginWithToken is acceptable, since no recording of a real credentials file can be kept without its live secret; the code stays as it is and no further round raises F11 again. The operator prefers accept over narrower test seams.
-- 12-06 14:19 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-
-## area-session-daemon-domain
-
-- 12-06 14:34 landing by ly:DOBBY: area-session-daemon-domain: landed as 94bcd75c9229
-
-## farm-start-sends-build
-
-- 12-06 14:26 landing by ly:DOBBY: farm-start-sends-build: landed as 281edd55b098
 
 ## Events with no entry
 
@@ -955,9 +848,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 15:41 board-write by operator: changed T3 ts-remeasure: depends_on; removed T14 ts-hubreconcile
 - 12-06 15:34 board-write by operator: created T4 autonomy-core (task); created T5 autonomy-executors (task); created T6 autonomy-answerer (task); created T9 autonomy-orch-prompt (task)
 - 12-06 15:33 board-write by operator: changed T3 ts-remeasure: depends_on; removed T15 ts-configsync
-- 12-06 15:24 board-write by operator: changed T3 ts-remeasure: depends_on; removed T12 ts-boardengine
-- 12-06 15:17 board-write by operator: changed F1 typescript-support: depends_on; changed F2 python-farm-roundtrip-test: depends_on; changed T17 gate-call-fixed-cost: depends_on; removed T5 python-farm; removed T10 ts-battencli
-- 12-06 15:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `orch-resume-carryover`, `ts-beamcli-ruling-8ce21e`, `ts-battencli-ruling-294d31`; notes gone: none, because Each note falls in its own package group (shuttleengine/orchcli, beamcli, battencli) and none is marked due, so no group reaches two notes or a due note; all three wait for a later line. E1 and E2 read as arbiter rulings for runs that are still going; the orch may want to check they belong in triage at all.
-- 12-06 14:34 board-write by operator: changed T17 gate-call-fixed-cost: depends_on; removed T3 area-session-daemon-domain
-- 12-06 14:26 board-write by operator: changed T17 gate-call-fixed-cost: depends_on; removed T6 farm-start-sends-build
 
