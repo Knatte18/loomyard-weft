@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 of Code-Review escalated at cause decision on one finding, F1: keep or revert the widening of the fabric role guard so a driver run's darn writer adds, removes and pushes its own bench pairs as a research writer does.\nThe board entry's operator decision (2026-12-07) makes driver \"the research profile with a Sonnet writer\" for \"work that runs things: trials, walks and test drives against a real hub\", the work the observed research run did on real hubs.\nThe bench-pair admission is keyed on the profile name, so without the widening a driver run would be refused the pairs a research run gets for that same work; keeping it holds the operator's parity and stays within the entry's goal.\nThe ruling leaves no fixer work: the round's fixer already made F2 (da9997de2), F3 (01b4679ea), F4 (c8c1983f8) and F5 (blast radius hub in the landing summary), and passed its gates.\nThe round holds no BLOCKING finding, the brief reads no refusal, live_red is false and every input read, so the round is accepted below the hard cap.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept trial-profile-sonnet-driver --why \"Arbiter ruling F1: keep the bench-pair guard widening for driver runs; the operator decision makes driver the research profile with a Sonnet writer for trials against a real hub, so parity with research's bench-pair admission stays within the entry's goal. F2-F5 are already fixed by the round's fixer; no BLOCKING finding, live gate green.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/trial-profile-sonnet-driver/_lym/shed/trial-profile-sonnet-driver/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/trial-profile-sonnet-driver/_lym/shed/trial-profile-sonnet-driver/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step trial-profile-sonnet-driver --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Keep the bench-pair guard widening for driver runs; the operator decision makes driver the research profile with a Sonnet writer for trials on a real hub, so it gets research's bench-pair admission, and F4 and F5 apply as fixed."
+    }
+  ]
+}

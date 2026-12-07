@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-07T13:26:00.084385932+01:00",
+  "deadline": "2026-12-07T13:56:00.084385932+01:00",
+  "strand_guid": "e63c28a2e073b0a5666d213c2738a49c",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/trial-profile-sonnet-driver/_lym/shed/trial-profile-sonnet-driver/drive-reports/drive-envelope-20261207-132559-e4fd.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/trial-profile-sonnet-driver/_lym/shed/trial-profile-sonnet-driver/drive-reports/drive-report-20261207-132559-e2b7.md",
+  "snapshot": {
+    "head": "61dafb4946a5662f8f355129204d21f39afc38f1",
+    "branch": "trial-profile-sonnet-driver",
+    "dirty": {}
+  }
+}
