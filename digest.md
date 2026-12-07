@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T10:39:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T10:40:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## python-rename-tool-runnable
@@ -927,10 +927,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## heddle-md-entry-once
 
 - 12-06 10:40 landing by ly:DOBBY: heddle-md-entry-once: landed as 1e6a8c045280
-- 12-06 10:40 board-write by operator: removed T12 heddle-md-entry-once
 
 ## Events with no entry
 
+- 12-07 10:40 board-write by operator: changed T12 sync-never-stops: depends_on; removed T4 paused-run-commits-unpushed
 - 12-07 10:32 settle by ly:triage: the triage agent settled its line: tasks made: `codex-web-hook-probe` (`codex-web-hook-probe`); notes skipped: `area-trial-lyt`; notes waiting: none; notes gone: none, because R1 codex-web-hook-probe was due and alone in its codex/claude group, so it became one light darn task. R2 area-trial-lyt is an orch-driven, step-by-step trial on lyt that needs the operator, so it got triage_skip.
 - 12-07 10:31 board-write by operator: changed T6 autonomy-answerer: depends_on; changed T13 bundled-fixes-project-key: depends_on; removed T5 autonomy-executors
 - 12-07 10:13 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
