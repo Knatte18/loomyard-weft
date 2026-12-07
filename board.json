@@ -309,6 +309,25 @@
       "body": "## What was seen\n\n`dotnet test` of the C# fixture in `internal/gatecli`'s farm tests, run on a test farm, ended with:\n\n```\nFatal error.\nInternal CLR error. (0x80131506)\nAborted\n```\n\nThe gate reads exit 134 as a runner crash on the farm and reruns the tier on this machine, where it passes, so the farm test fails on the run's host.\n\n## How it was reached\n\n- `lym gate test --wait --no-carry --host local --tier \u003c1|2\u003e ./internal/gatecli -- -count=1 -v`, which runs the `//lym:only upkeep` .NET farm tests since it names no gate key.\n- `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks/TheFarmGetsWhatItLacksOnce...`: the second of its two farm runs, on a farm whose caches the first run filled, crashed in two of the five calls that reached it on the ts-gatecli-farm branch (once with that farm started under umask 077, once without); its first run passed each time.\n- ts-gatecli saw the same CLR crash in a tier2 .NET farm run.\n- No crash showed in four calls on main at e7e532502.\n\n## Open\n\nWhether the cause is the farm's handling of the kept .NET toolchain, two .NET farms of one test binary sharing the toolchain parent, or load on the host.",
       "created": "2026-12-06T20:05:11Z",
       "revised": "2026-12-06T20:05:16Z"
+    },
+    {
+      "id": 2471,
+      "handle": "E2",
+      "slug": "farm-pair-per-host",
+      "title": "Pair the gate farm once per host machine, not per hub",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "farm",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "One SSH pairing per machine; a new hub reuses it and sets up its own token and listener over SSH",
+      "body": "## What was seen\n\n`lym gate farm pair` pairs one hub with a farm:\nit writes a per-hub `.lym/farm/lymfarm-setup.cmd`, which the operator runs on the farm host by hand.\nA second hub on the same machine needs its own script run on the farm host again,\nthough what the farm host must trust is the same for both: one SSH key per machine.\nThe per-hub parts, the farm token, the listen address and the packages, could travel over that SSH link.\n\n## Idea\n\nPair once per host machine:\nthe farm host trusts the machine's SSH key once, through one setup script run by hand.\nA new hub on a paired machine reuses that pairing and sets up its own token, listener and packages over SSH,\nwith no new script on the farm host.\n`docs/gate-farm.md` then describes the per-machine pairing and the per-hub step.\n",
+      "created": "2026-12-07T07:41:45Z",
+      "revised": "2026-12-07T07:41:45Z"
     }
   ],
   "prime_owner": "neve",
