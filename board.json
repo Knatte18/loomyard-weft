@@ -235,7 +235,7 @@
       "isolated": false,
       "brief": "Walk the whole lyt trial in an area with tmux-tier tests and log what lym needs outside it",
       "body": "## What was seen (operator, 2026-12-07)\n\nThe trial of the closed area on the sandbox hub `lyt` stopped at its first step.\nInside the area the pane's bash is denied `~/.bashrc`, and `lym claude login B` exits with Claude's print-mode error,\nalthough lym passes no `--print`.\nThe operator judged that the area is not thought through: much of what lym runs needs things outside the area.\nFixing one denial at a time would find the next only at the next manual step.\n\nOperator decision (2026-12-07): survey the whole trial first, then hold one design round with the operator,\nthen make one combined fix.\n\n## Work\n\n- Walk every step of a hub's life inside a closed area, each as a tmux-tier test written for this study:\n  attach to the prime, the pane's shell and its rc files, `lym claude login \u003caccount\u003e`, `lym beam start`,\n  one darn run on a fixture task, its landing, a push to a local bare remote, a Slack post against a local stand-in,\n  and a gate call to a local farm.\n- Run each step once inside the area, with Landlock in a mode that logs a denial and lets the step go on where it can,\n  or else by stepping past each denial in turn.\n  Run the whole walk 2 times, 2 walks in all; no other runs.\n- Log every denied access: path or resource, the right asked for, the process that asked, and the step it broke.\n- Log every need outside the area that a step has even when nothing is denied:\n  binaries on PATH, the user's home and its dotfiles, `/dev/tty` and other devices, sockets, the session bus,\n  git and ssh config, Claude's config and account folders, network endpoints, and the processes the supervisor starts.\n- Read `internal/areaengine/ruleset.go` and the supervisor's code, and say for each need whether the area should grant it,\n  whether the supervisor outside should do the work for the area, or whether lym should stop needing it.\n\n## Report\n\nThe report under `docs/research/` holds the table of every denial and outside need, grouped by step,\nwith the choice above for each, and names the design questions the operator must answer.\nIt changes no code outside its test files and report.\nTasks `area-shell-bashrc` and `area-claude-login-print` wait in draft for the fix that follows the design round.\n",
-      "status": "halted · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-07T08:43:58Z",
       "revised": "2026-12-07T08:43:58Z",
       "released": "2026-12-07T08:44:01Z",
@@ -271,28 +271,6 @@
       "profile": "research",
       "project": "python",
       "parked": "Operator hold (2026-12-07): waits until the septim farm is on"
-    },
-    {
-      "id": 2489,
-      "handle": "T12",
-      "slug": "sync-never-stops",
-      "title": "A diverged branch pushes to a rescue branch instead of stopping sync",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "fabric",
-        "tender"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## What was seen (2026-12-07)\n\nOn 2026-12-06 a darn writer amended a commit its pusher had already pushed.\nThe branch and origin diverged, the pusher paused the run, and no commit of that run reached origin for about three hours.\n`paused-run-commits-unpushed` keeps a run's pusher going under a pause and adds an alarm to the orch,\nbut a diverged or origin-ended branch still stops that run's pushes.\n\n## Operator decision (2026-12-07)\n\nNothing may stop a run's commits from reaching origin: halting sync is an extreme weakness, since work off origin can be lost.\nA divergence raises an alarm; it never stops pushes and never pauses the run.\n\n## Work\n\n- On a diverged or origin-ended branch, the pusher pushes the local tip to a rescue branch on origin,\n  named from the branch and the time, and keeps it current each cycle until the divergence is settled.\n- It never forces the run's own branch and never pauses the run for this.\n- The orch alarm names the rescue branch and the way to settle the divergence.\n- Any other place where a pusher declines to push (a hub pause, a Bolt hold, a hand-over) is listed,\n  and each one either keeps pushing or is shown to keep the commits on origin another way.\n",
-      "status": "done",
-      "created": "2026-12-07T10:09:57Z",
-      "revised": "2026-12-07T10:09:57Z",
-      "released": "2026-12-07T10:09:59Z",
-      "profile": "solid"
     },
     {
       "id": 2492,
@@ -332,7 +310,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen (2026-12-07)\n\nAt `beam.autonomy: full` the autonomy module's release pass (`internal/autonomyengine/release.go`) released every draft task under the prime on its own,\nwith no orch in the loop:\n`area-shell-bashrc` and `area-claude-login-print`, which the operator held as drafts until a research report and a design round;\n`pyt-septim-farm-trial`, held until the septim farm is on;\nand `codex-web-hook-probe`, while Codex is disabled.\nThe orch set them back to draft, and the pass released them again within seconds.\nOnly a park stops the pass, and only the operator sets a park.\n\n## Operator decision (2026-12-07)\n\nA draft task stands as a draft for a reason.\nThe autonomy module never releases one mechanically: an LLM, the orch, judges each release.\n\n## Work\n\n- The release pass no longer writes a release.\n  It mails the orch each draft task it finds releasable, with what the task waits on, and the orch releases it or leaves it.\n- A draft the orch leaves is not offered again until the entry changes, so the orch is not asked every tick.\n- The orch's autonomy rules say the orch releases a draft only when its body records no operator hold,\n  and what counts as one: an \"Operator decision\" passage that keeps it waiting, a wait on the farm or another machine, a disabled tool.\n- Triage at full autonomy keeps making draft tasks from notes; those drafts reach the orch through the same mail.\n",
-      "status": "running · Describe",
+      "status": "landing · Finalize",
       "created": "2026-12-07T11:23:16Z",
       "revised": "2026-12-07T11:23:16Z",
       "released": "2026-12-07T11:23:18Z",
