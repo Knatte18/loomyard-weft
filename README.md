@@ -46,7 +46,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Remove the six functions no main reaches since autonomy-answerer**<br>• Fix the reachability guard: dead stopclass, drift and loom key names | [`dead-code-after-answerer`](design-dead-code-after-answerer.md) | darn · speed |  | 3 |  | 30m<br>29m | orch, drift, loom |
+| T4 | **Remove the six functions no main reaches since autonomy-answerer**<br>• Fix the reachability guard: dead stopclass, drift and loom key names | [`dead-code-after-answerer`](design-dead-code-after-answerer.md) | darn · speed |  | 2 |  | 30m<br>29m | orch, drift, loom |
 
 ### Enhancements (1)
 
@@ -68,12 +68,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`typescript`](design-typescript.md) · Age 38m · Owner `neve`
 
-### Ready (2)
+### Running (1)
+
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | **The test counter becomes a declared concern, with the vitest counter, and farm dependency dirs belong to their kind** | [`counter-kind-registry`](design-counter-kind-registry.md)<br>[Sketch](decision-counter-kind-registry.md) | darn · light | starting · Worktree-Create | neve |  | 38m<br>38m | gate, farm, cwd |
+
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **The test counter becomes a declared concern, with the vitest counter, and farm dependency dirs belong to their kind** | [`counter-kind-registry`](design-counter-kind-registry.md)<br>[Sketch](decision-counter-kind-registry.md) | darn · light |  | 1 |  | 38m<br>38m | gate, farm, cwd |
-| T6 | **No named glyph alphabet outside the alphabet registry and the plan kinds, and a TypeScript lens set** | [`glyph-alphabet-neutral`](design-glyph-alphabet-neutral.md)<br>[Sketch](decision-glyph-alphabet-neutral.md) | darn · light |  | 2 |  | 38m<br>38m | parsers, webster, quarry, lenses, pattern |
+| T6 | **No named glyph alphabet outside the alphabet registry and the plan kinds, and a TypeScript lens set** | [`glyph-alphabet-neutral`](design-glyph-alphabet-neutral.md)<br>[Sketch](decision-glyph-alphabet-neutral.md) | darn · light |  | 1 |  | 38m<br>38m | parsers, webster, quarry, lenses, pattern |
 
 ### Layer A (1)
 
@@ -148,7 +153,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **A stop the arbiter holds still reaches the orch**<br>• Hold run-watch and autonomy mail for a stop while its arbiter holds it | [`arbiter-held-stop-notice`](design-arbiter-held-stop-notice.md) | darn · light |  | 4 |  | 5m<br>5m | arbiter, dobby, orch |
+| T8 | **A stop the arbiter holds still reaches the orch**<br>• Hold run-watch and autonomy mail for a stop while its arbiter holds it | [`arbiter-held-stop-notice`](design-arbiter-held-stop-notice.md) | darn · light |  | 3 |  | 5m<br>5m | arbiter, dobby, orch |
 
 ### Layer C (1)
 
@@ -167,4 +172,4 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E2 |  | **Pair the gate farm once per host machine, not per hub**<br>• One SSH pairing per machine; a new hub reuses it and sets up its own token and listener over SSH | [`farm-pair-per-host`](design-farm-pair-per-host.md) |  | 5h<br>5h | farm, gate |
-| E4 |  | **Design round for the closed area: nine questions from the outside-needs survey**<br>• **Parked**: Operator hold (2026-12-07): waits for the operator's design round<br>• Operator answers wait; orch recommendations per question | [`area-design-round`](design-area-design-round.md) |  | 8m<br>8m | process, reed, claude |
+| E4 |  | **Design round for the closed area: nine questions from the outside-needs survey**<br>• **Parked**: Operator hold (2026-12-07): waits for the operator's design round<br>• Operator answers wait; orch recommendations per question | [`area-design-round`](design-area-design-round.md) |  | 9m<br>9m | process, reed, claude |
