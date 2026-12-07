@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T09:40:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T09:40:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## F1 typescript-support
 
+- 12-07 09:40 board-write by ly:orch: changed F1 typescript-support: body, triage_skip
 - 12-07 09:40 board-write by ly:orch: changed F1 typescript-support: depends_on
 - 12-07 09:38 board-write by ly:orch: changed F1 typescript-support: depends_on
 - 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: depends_on
