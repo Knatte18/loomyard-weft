@@ -1,0 +1,16 @@
+{
+  "slug": "bundled-fixes-project-key",
+  "handle": "T13",
+  "title": "Board config names the bundled-fixes project in a structured key",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "38f837f3f01890a0b777a87010263c85144b773d",
+  "landing_time": "2026-12-07T11:57:30Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
