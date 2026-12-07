@@ -7,7 +7,12 @@
       "state": "failed"
     },
     "class": "unnamed",
-    "facts": {}
+    "facts": {
+      "class": "unnamed",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Run-Shed/20261206T191345.029782210Z-1"
+    }
   },
   "open": true,
   "opened": 1
