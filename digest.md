@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:55:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:55:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R1 codex-web-hook-probe
+
+- 12-07 15:55 board-write by ly:orch: changed R1 codex-web-hook-probe: handle T5 → R1, kind task → note, priority
+- 12-07 15:46 board-write by ly:orch: changed T5 codex-web-hook-probe: parked
+- 12-07 11:23 board-write by ly:orch: changed T5 codex-web-hook-probe: parked
+- 12-07 10:32 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 10:32 settle by ly:AUTONOMY: released codex-web-hook-probe: a draft task; codex-web-hook-probe waits on autonomy-answerer, area-claude-login-print, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
+- 12-07 10:32 board-write by ly:triage: changed T5 codex-web-hook-probe: handle R1 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: R1 codex-web-hook-probe is due and alone in its codex/claude group, so it becomes one light darn task; Codex is logged in on this machine, so a run can probe a real session
 
 ## E4 farm-pair-venv-warning
 
@@ -78,14 +87,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:32 board-write by ly:orch: changed T9 area-claude-login-print: depends_on
 - 12-07 08:32 board-write by ly:orch: changed T9 area-claude-login-print: released, status draft → none
 - 12-07 08:32 board-write by ly:orch: created T9 area-claude-login-print (task)
-
-## T5 codex-web-hook-probe
-
-- 12-07 15:46 board-write by ly:orch: changed T5 codex-web-hook-probe: parked
-- 12-07 11:23 board-write by ly:orch: changed T5 codex-web-hook-probe: parked
-- 12-07 10:32 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-07 10:32 settle by ly:AUTONOMY: released codex-web-hook-probe: a draft task; codex-web-hook-probe waits on autonomy-answerer, area-claude-login-print, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
-- 12-07 10:32 board-write by ly:triage: changed T5 codex-web-hook-probe: handle R1 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: R1 codex-web-hook-probe is due and alone in its codex/claude group, so it becomes one light darn task; Codex is logged in on this machine, so a run can probe a real session
 
 ## E4 area-design-round
 
