@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T17:33:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T17:35:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## redfirst-dotnet-clr-crash
+
+- 12-07 17:35 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: revert the gate-wide rerun of a crashed shared build to main's single build run; keep the red-first crash wording (noTestRanReason, crashSignalOf), its unit-test row and TestGateRedFirst_Dotnet's crash check. The board entry asks the test to tell a crashed toolchain from a wrong verdict, which those parts do alone; the rerun changes lym gate test on every hub and a PATTERN entry with no recorded decision, so it is filed as a follow-up note for the operator.
+- 12-07 16:15 run-start by ly:DOBBY: started the run's first pass
+- 12-07 15:57 board-write by ly:orch: changed T8 redfirst-dotnet-clr-crash: released, status draft → none
+- 12-07 15:57 board-write by ly:orch: changed T8 redfirst-dotnet-clr-crash: profile none → light
+- 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 15:57 board-write by ly:orch: changed T8 redfirst-dotnet-clr-crash: handle B1 → T8, kind note → task, status none → draft
 
 ## T5 reed-status-bar-cost
 
@@ -202,14 +211,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:32 board-write by ly:orch: changed T9 area-claude-login-print: depends_on
 - 12-07 08:32 board-write by ly:orch: changed T9 area-claude-login-print: released, status draft → none
 - 12-07 08:32 board-write by ly:orch: created T9 area-claude-login-print (task)
-
-## redfirst-dotnet-clr-crash
-
-- 12-07 16:15 run-start by ly:DOBBY: started the run's first pass
-- 12-07 15:57 board-write by ly:orch: changed T8 redfirst-dotnet-clr-crash: released, status draft → none
-- 12-07 15:57 board-write by ly:orch: changed T8 redfirst-dotnet-clr-crash: profile none → light
-- 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-07 15:57 board-write by ly:orch: changed T8 redfirst-dotnet-clr-crash: handle B1 → T8, kind note → task, status none → draft
 
 ## autonomy
 
