@@ -1,6 +1,6 @@
 # Pin a package self glyph covering a subpackage init in the scope guard
 
-`py-self-glyph-subpackage-row` · Task · enhancement, quarry, webster
+`py-self-glyph-subpackage-row` · Task · enhancement, quarry, webster · starting · Worktree-Create
 
 ## What was seen (board tidy, 2026-12-07)
 
