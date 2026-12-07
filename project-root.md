@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-07 11:09 UTC; every age below is as of then.
+Rendered 2026-12-07 11:10 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,20 +14,20 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) | motif | Discussion-Burler-Review | neve | `B [2]` | 23h<br>1h | gate, farm, quarry |
+| T11 | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) | motif | Discussion-Burler-Fix | neve | `B [2]` | 23h<br>1h | gate, farm, quarry |
 
 ## Ready (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Overrun chase sends a piecer while the run waits on a live gate** | [`overrun-chase-live-gate`](design-overrun-chase-live-gate.md) | darn · light |  | 2 |  | 57m<br>57m | dobby |
-| T12 | **A diverged branch pushes to a rescue branch instead of stopping sync** | [`sync-never-stops`](design-sync-never-stops.md) | darn · solid |  | 1 |  | 59m<br>59m | fabric, tender |
+| T8 | **Overrun chase sends a piecer while the run waits on a live gate** | [`overrun-chase-live-gate`](design-overrun-chase-live-gate.md) | darn · light |  | 2 |  | 58m<br>58m | dobby |
+| T12 | **A diverged branch pushes to a rescue branch instead of stopping sync** | [`sync-never-stops`](design-sync-never-stops.md) | darn · solid |  | 1 |  | 1h<br>1h | fabric, tender |
 
 ## Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Probe a Codex session web call before a Codex web hook** | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) | darn · light | T6<br>T9 |  |  | 23h<br>36m | codex, claude |
+| T5 | **Probe a Codex session web call before a Codex web hook** | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) | darn · light | T6<br>T9 |  |  | 23h<br>37m | codex, claude |
 
 ## Enhancements (1)
 
