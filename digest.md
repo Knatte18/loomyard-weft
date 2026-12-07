@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T10:18:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T10:18:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E1 bundled-fixes-project-key
+## T13 bundled-fixes-project-key
 
+- 12-07 10:18 board-write by ly:orch: changed T13 bundled-fixes-project-key: handle E1 → T13, kind note → task, status none → draft
 - 12-07 10:18 board-write by ly:orch: changed E1 bundled-fixes-project-key: depends_on
 - 12-07 10:18 board-write by ly:orch: created E1 bundled-fixes-project-key (note)
 
