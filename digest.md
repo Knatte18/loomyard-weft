@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T11:21:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T11:23:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 autonomy-draft-release-orch
+
+- 12-07 11:23 board-write by ly:orch: created T7 autonomy-draft-release-orch (task)
 
 ## overrun-chase-live-gate
 
@@ -832,7 +836,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 13:18 landing by ly:DOBBY: test-time-remeasure: landed as cbea167128db
 - 12-06 13:18 board-write by operator: removed T4 test-time-remeasure
-- 12-06 11:21 run-start by ly:DOBBY: started the run's first pass
 
 ## area-contract-show
 
