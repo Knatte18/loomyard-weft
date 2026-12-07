@@ -1,0 +1,550 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 56470b584..881dab89d 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -322,7 +322,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/farmwire/            the protocol between the farm server and its caller: the handshake, the authenticated frames, the frozen messages, the lease, run and queue messages and the stored pairing
+ ├── internal/farmserve/           the farm side: the serve mode's lock and handoff socket, stored pairings, connection to each paired caller, slot queue, runs and in-memory root, and the runner mode that runs one attempt
+ ├── internal/farmlisten/          the caller's farm listener: the one farm it holds, the bootstrap request it answers, the unix socket it relays gate calls' runs over, its state record and its lock
+-├── internal/farmcore/            the hub side's gate farm decisions as functions from plain facts, with no I/O, tested as table rows at tier0: a tier run's placement bar, the listener's and farm server's starts, the listen verb's refusals and the listener's drain
++├── internal/farmcore/            the hub side's gate farm decisions as functions from plain facts, with no I/O, tested as table rows at tier0: a tier run's placement bar, the listener's and farm server's starts, the listen verb's refusals, the listener's drain and what a farm attempt's end makes of its run
+ ├── internal/gatecore/            `lym gate test`'s decisions outside the farm as functions from plain facts, with no I/O, tested as table rows at tier0: a call's scope shares and diff bases, the tests a gate key holds, whether a tier starts its tests or reuses a green pass, the shared build, and how a detached call's front and runner answer and exit
+ ├── internal/helpcli/             the help CLI command (`lym help [<command>...]`, `lym help index`)
+ ├── internal/shortcutcli/         the top-level operator shortcuts (`lym a`, `lym s`, `lym p`, `lym r`) from one embedded file
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 812e016bc..4d0f1fe7e 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -450,7 +450,7 @@ and leaves the rest of the report as it was.
+ - [fabric-engine-redesign-2026-12](speed/fabric-engine-redesign-2026-12.md) — fabric's lines, the engine's tests and time, and the git processes of each verb call before and after the engine redesign, against their targets.
+   Outcome: open; both line targets and the 40 percent cut in git processes were missed, and nothing has yet acted on them.
+ - [test-time-remeasure-2026-12-06](speed/test-time-remeasure-2026-12-06/report.md) — test and wall time of every package's tier0, tier1 and tier2 tests with their test and builder counts, the gate's fixed cost by step, why folding gatecli's and loomcli's tests showed no gain, and the packages worth a rewrite.
+-  Outcome: open; of the gate's fixed cost, an unchanged tree now reuses the stored `lym` build and a call that runs on this machine reads `git status` once, while the repeated `go vet` stays, as its own cache keeps a repeat cheap; `internal/fabriccli`'s tier1 scenarios were cut (`ts-fabriccli`); `internal/hubreconcile`'s walk decisions moved to tier0 and its tier1 walks were cut from 36 to 23 (`ts-hubreconcile`); `internal/beamcli`'s tier1 serial phase was cut by running its slowest serial tests in parallel and folding tests that each built a hub into subtests over shared rigs, but its tier1 total moved within the spread of a shared host and the full rewrite the study proposes is not built; `internal/boardengine`'s tier1 hubs were cut and shared; `internal/configsync`'s tier0 time was cut: the run-profile key move reads the registry once and parses a block's keys only when it holds an old one, and its hub base file decisions are tested as rows over bytes (`ts-configsync`); the rewrite of `internal/reedengine` and `internal/reedcli` acted on its rank 7 and 8 rows (`ts-reed`); the single scenarios of `internal/pairteardown` and `internal/boardcli` it left to a split were split; `internal/gatecli`'s farm decisions moved to `internal/farmcore` and are tested at tier0, and its farm integration tests share one live farm; its non-farm decisions moved to `internal/gatecore` and are tested at tier0, and its non-farm integration tests run as flows over shared hubs (`ts-gatecli-nonfarm`), but its tier1 and tier2 package times stay within the spread of a shared host and above their 20 s and 30 s targets, as its farm tests take most of them; no other ranked package has been acted on yet.
++  Outcome: open; of the gate's fixed cost, an unchanged tree now reuses the stored `lym` build and a call that runs on this machine reads `git status` once, while the repeated `go vet` stays, as its own cache keeps a repeat cheap; `internal/fabriccli`'s tier1 scenarios were cut (`ts-fabriccli`); `internal/hubreconcile`'s walk decisions moved to tier0 and its tier1 walks were cut from 36 to 23 (`ts-hubreconcile`); `internal/beamcli`'s tier1 serial phase was cut by running its slowest serial tests in parallel and folding tests that each built a hub into subtests over shared rigs, but its tier1 total moved within the spread of a shared host and the full rewrite the study proposes is not built; `internal/boardengine`'s tier1 hubs were cut and shared; `internal/configsync`'s tier0 time was cut: the run-profile key move reads the registry once and parses a block's keys only when it holds an old one, and its hub base file decisions are tested as rows over bytes (`ts-configsync`); the rewrite of `internal/reedengine` and `internal/reedcli` acted on its rank 7 and 8 rows (`ts-reed`); the single scenarios of `internal/pairteardown` and `internal/boardcli` it left to a split were split; `internal/gatecli`'s farm decisions moved to `internal/farmcore` and are tested at tier0, and its farm integration tests share one live farm; its non-farm decisions moved to `internal/gatecore` and are tested at tier0, and its non-farm integration tests run as flows over shared hubs (`ts-gatecli-nonfarm`), but its tier1 and tier2 package times stayed within the spread of a shared host and above their 20 s and 30 s targets, as its farm tests take most of them; its farm integration tests were then cut, with a farm attempt's end decided in `internal/farmcore` (`ts-gatecli-farm`), taking its tier1 wall from 43.5 and 41.1 s to 37.2 and 34.6 s and its tier2 wall from 56.5 and 50.7 s to 36.7 and 38.5 s, the 36.7 s a call whose .NET farm run crashed the CLR and ran again on this machine, both still above their targets; no other ranked package has been acted on yet.
+ 
+ ## survey — ideas from outside projects
+ 
+diff --git a/docs/research/speed/test-time-remeasure-2026-12-06/report.md b/docs/research/speed/test-time-remeasure-2026-12-06/report.md
+index 1d5193c49..7b7783d94 100644
+--- a/docs/research/speed/test-time-remeasure-2026-12-06/report.md
++++ b/docs/research/speed/test-time-remeasure-2026-12-06/report.md
+@@ -21,7 +21,12 @@ outcome: >-
+   and `internal/boardcli`'s tier1 `TestBoardServeScenario`, whose serve step waited out the server's lock wait, into a tier0 test and one tier1 test;
+   `internal/gatecli`'s farm decisions were moved to `internal/farmcore` and tested at tier0, and its farm integration tests share one live farm;
+   its non-farm decisions were moved to `internal/gatecore` and tested at tier0, and its non-farm integration tests run as flows over shared hubs (`ts-gatecli-nonfarm`),
+-  but its tier1 and tier2 package times stay within the spread of a shared host and above their 20 s and 30 s targets, as its farm tests take most of them;
++  but its tier1 and tier2 package times stayed within the spread of a shared host and above their 20 s and 30 s targets, as its farm tests take most of them;
++  its farm integration tests were then cut (`ts-gatecli-farm`): a farm attempt's end is decided in `internal/farmcore`,
++  the live rows that only provoked one end are gone but for the one that pins how the results file facts are derived, the .NET farm test runs no local comparison,
++  and the umask 077 farm test no longer runs alone ahead of the package;
++  its tier1 wall went from 43.5 and 41.1 s to 37.2 and 34.6 s, and its tier2 wall from 56.5 and 50.7 s to 36.7 and 38.5 s,
++  the 36.7 s a call whose .NET farm run crashed the CLR and ran again on this machine, so both stay above their targets;
+   no other ranked package has been acted on yet.
+ ```
+ 
+diff --git a/internal/farmcore/attempt.go b/internal/farmcore/attempt.go
+new file mode 100644
+index 000000000..f37ba4e4c
+--- /dev/null
++++ b/internal/farmcore/attempt.go
+@@ -0,0 +1,71 @@
++// attempt.go decides what the end of one farm attempt makes of its tier run.
++
++package farmcore
++
++// AttemptEnd names what the end of a farm attempt makes of its tier run.
++type AttemptEnd int
++
++// The ends AttemptEndOf returns.
++const (
++	// EndVerdict lets the farm's result judge the code.
++	EndVerdict AttemptEnd = iota
++	// EndLowFreeSpace says the farm ran short of free space during the run, so its result judges nothing.
++	EndLowFreeSpace
++	// EndRefused says the farm's result refuses the run, so it judges nothing.
++	EndRefused
++	// EndNoResultsFile says the tier's JUnit results file did not come back whole beside the result, so it judges nothing.
++	EndNoResultsFile
++	// EndDeadline says the farm sent no result within the run's allowance from the tree's send.
++	EndDeadline
++	// EndCancelled says the call was cancelled before the farm sent a result.
++	EndCancelled
++	// EndFallback says the attempt failed before the farm ran anything,
++	// so the tier runs on this machine and the attempt keeps no record.
++	EndFallback
++	// EndNoResult says the farm run ended with no result and no other cause.
++	EndNoResult
++)
++
++// AttemptFacts are the facts about the end of one farm attempt that AttemptEndOf reads.
++type AttemptFacts struct {
++	// Finished says the farm sent a result.
++	Finished bool
++	// LowFreeSpace says the result reports that the free space for run files fell too low during the run.
++	LowFreeSpace bool
++	// Refused says the result refuses the run.
++	Refused bool
++	// ResultsFile says the tier reads its results from a JUnit file the farm sends back.
++	ResultsFile bool
++	// ResultsWhole says that file came back whole.
++	ResultsWhole bool
++	// DeadlinePassed says the run's allowance from the tree's send passed.
++	DeadlinePassed bool
++	// Cancelled says the call's own context ended.
++	Cancelled bool
++	// Failed says the attempt returned an error.
++	Failed bool
++}
++
++// AttemptEndOf returns what the end of a farm attempt makes of its tier run.
++// A result judges the code unless it reports low free space or a refusal, or the results file it needs is not whole.
++// With no result, a passed deadline or a cancelled call judges nothing.
++// An error with neither falls back to this machine, and any other end judges nothing.
++func AttemptEndOf(facts AttemptFacts) AttemptEnd {
++	switch {
++	case facts.Finished && facts.LowFreeSpace:
++		return EndLowFreeSpace
++	case facts.Finished && facts.Refused:
++		return EndRefused
++	case facts.Finished && facts.ResultsFile && !facts.ResultsWhole:
++		return EndNoResultsFile
++	case facts.Finished:
++		return EndVerdict
++	case facts.DeadlinePassed:
++		return EndDeadline
++	case facts.Cancelled:
++		return EndCancelled
++	case facts.Failed:
++		return EndFallback
++	}
++	return EndNoResult
++}
+diff --git a/internal/farmcore/attempt_test.go b/internal/farmcore/attempt_test.go
+new file mode 100644
+index 000000000..646c03330
+--- /dev/null
++++ b/internal/farmcore/attempt_test.go
+@@ -0,0 +1,58 @@
++// attempt_test.go covers what the end of a farm attempt makes of its tier run.
++
++package farmcore_test
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/farmcore"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestAttemptEndOf(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name  string
++		facts farmcore.AttemptFacts
++		want  farmcore.AttemptEnd
++	}{
++		{
++			"AResultJudgesTheCodeWhateverEndedTheRunAfterIt",
++			farmcore.AttemptFacts{Finished: true, DeadlinePassed: true, Cancelled: true, Failed: true},
++			farmcore.EndVerdict,
++		},
++		{
++			"AResultOfLowFreeSpaceJudgesNothingEvenWhenItRefuses",
++			farmcore.AttemptFacts{Finished: true, LowFreeSpace: true, Refused: true},
++			farmcore.EndLowFreeSpace,
++		},
++		{
++			"ARefusalJudgesNothingBeforeItsResultsFileIsRead",
++			farmcore.AttemptFacts{Finished: true, Refused: true, ResultsFile: true},
++			farmcore.EndRefused,
++		},
++		{"AResultWhoseJUnitFileIsNotWholeJudgesNothing", farmcore.AttemptFacts{Finished: true, ResultsFile: true}, farmcore.EndNoResultsFile},
++		{
++			"AResultWithItsWholeJUnitFileJudgesTheCode",
++			farmcore.AttemptFacts{Finished: true, ResultsFile: true, ResultsWhole: true},
++			farmcore.EndVerdict,
++		},
++		{
++			"APassedDeadlineJudgesNothingAheadOfACancelAndAnError",
++			farmcore.AttemptFacts{DeadlinePassed: true, Cancelled: true, Failed: true},
++			farmcore.EndDeadline,
++		},
++		{"ACancelledCallJudgesNothingAheadOfAnError", farmcore.AttemptFacts{Cancelled: true, Failed: true}, farmcore.EndCancelled},
++		{"AnErrorWithNoResultFallsBackToThisMachine", farmcore.AttemptFacts{Failed: true}, farmcore.EndFallback},
++		{"AnEndWithNoResultAndNoCauseJudgesNothing", farmcore.AttemptFacts{}, farmcore.EndNoResult},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := farmcore.AttemptEndOf(tt.facts); got != tt.want {
++				t.Errorf("AttemptEndOf(%+v) = %d; want %d", tt.facts, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/farmcore/doc.go b/internal/farmcore/doc.go
+index 24884d4c8..8b76484a4 100644
+--- a/internal/farmcore/doc.go
++++ b/internal/farmcore/doc.go
+@@ -1,6 +1,7 @@
+ // Package farmcore holds the hub side's decisions about the gate farm as functions from plain facts to a result.
+ // It decides whether a tier run may go to the farm and when a gate call may start the farm listener or the farm's server.
+ // It also decides whether `lym gate farm listen` serves and whether a running listener drains.
++// It decides as well what the end of a farm attempt makes of its tier run.
+ // It runs no git, starts no process, touches no filesystem and takes no lock,
+ // so each decision is tested as table rows that build their facts by hand.
+ // It imports only the standard library.
+diff --git a/internal/gatecli/farmattempt.go b/internal/gatecli/farmattempt.go
+index e90409bda..66983e0ba 100644
+--- a/internal/gatecli/farmattempt.go
++++ b/internal/gatecli/farmattempt.go
+@@ -21,6 +21,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/buildvcs"
++	"github.com/Knatte18/loomyard/internal/farmcore"
+ 	"github.com/Knatte18/loomyard/internal/farmlisten"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gaterun"
+@@ -622,24 +623,27 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 	}
+ 
+ 	var noVerdict string
+-	switch {
+-	case finished && result.LowFreeSpace:
++	switch farmcore.AttemptEndOf(farmcore.AttemptFacts{
++		Finished: finished, LowFreeSpace: result.LowFreeSpace, Refused: result.Refusal != "",
++		ResultsFile: results != nil, ResultsWhole: resultsWhole,
++		DeadlinePassed: expired, Cancelled: ctx.Err() != nil, Failed: err != nil,
++	}) {
++	case farmcore.EndVerdict:
++	case farmcore.EndLowFreeSpace:
+ 		noVerdict = "the farm ran short of free space during the run"
+-	case finished && result.Refusal != "":
++	case farmcore.EndRefused:
+ 		noVerdict = "the farm could not run it: " + result.Refusal
+-	case finished:
+-	case expired:
++	case farmcore.EndNoResultsFile:
++		noVerdict = fmt.Sprintf("the farm sent back no JUnit XML file of at most %d MiB", farmwire.MaxResultsFileBytes>>20)
++	case farmcore.EndDeadline:
+ 		noVerdict = fmt.Sprintf("the farm sent no result within %s of the tree", allowance)
+-	case ctx.Err() != nil:
++	case farmcore.EndCancelled:
+ 		noVerdict = "the call was cancelled"
+-	case err != nil:
++	case farmcore.EndFallback:
+ 		return tierResult{fallback: err.Error()}
+-	default:
++	case farmcore.EndNoResult:
+ 		noVerdict = "the farm run ended with no result"
+ 	}
+-	if finished && noVerdict == "" && results != nil && !resultsWhole {
+-		noVerdict = fmt.Sprintf("the farm sent back no JUnit XML file of at most %d MiB", farmwire.MaxResultsFileBytes>>20)
+-	}
+ 
+ 	var farm tierResult
+ 	if noVerdict != "" {
+diff --git a/internal/gatecli/farmattempt_integration_linux_test.go b/internal/gatecli/farmattempt_integration_linux_test.go
+index 30d69f43c..4400fbdd5 100644
+--- a/internal/gatecli/farmattempt_integration_linux_test.go
++++ b/internal/gatecli/farmattempt_integration_linux_test.go
+@@ -14,10 +14,8 @@ import (
+ 	"fmt"
+ 	"io"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"slices"
+-	"strconv"
+ 	"strings"
+ 	"testing"
+ 	"time"
+@@ -166,82 +164,6 @@ func (r *farmRig) onFarm(then string) string {
+ 	return fmt.Sprintf(`case "$PWD" in %s/*) %s ;; esac`, r.testRoot, then)
+ }
+ 
+-// shrinkRAMRootSource is a program that leaves the RAM root named by its first argument short of free space for a while.
+-const shrinkRAMRootSource = `package main
+-
+-import (
+-	"os"
+-	"strconv"
+-	"syscall"
+-	"time"
+-)
+-
+-func main() {
+-	var stat syscall.Statfs_t
+-	if err := syscall.Statfs(os.Args[1], &stat); err != nil {
+-		panic(err)
+-	}
+-	resize := func(size string) {
+-		if err := syscall.Mount("tmpfs", os.Args[1], "tmpfs", syscall.MS_REMOUNT, "size="+size); err != nil {
+-			panic(err)
+-		}
+-	}
+-	// 64 MB stay free, under the 256 MB the farm flags a run at.
+-	resize(strconv.FormatUint((stat.Blocks-stat.Bfree)*uint64(stat.Bsize)+64<<20, 10))
+-	// The farm reads the free space once a second.
+-	time.Sleep(3 * time.Second)
+-	resize("16g")
+-}
+-`
+-
+-// shrinkRAMRoot returns a shell piece that holds a run on the farm while the test shrinks the farm's RAM root.
+-// The RAM root is short of free space for a while.
+-// The test remounts it from the server's own user and mount namespaces, which hold the capabilities the remount needs.
+-func (r *farmRig) shrinkRAMRoot(t *testing.T) string {
+-	t.Helper()
+-	dir := t.TempDir()
+-	source := filepath.Join(dir, "main.go")
+-	if err := os.WriteFile(source, []byte(shrinkRAMRootSource), 0o644); err != nil {
+-		t.Fatal(err)
+-	}
+-	program := filepath.Join(dir, "shrink")
+-	if out, err := exec.Command("go", "build", "-o", program, source).CombinedOutput(); err != nil {
+-		t.Fatalf("build the shrink program: %v\n%s", err, out)
+-	}
+-	reached, resume := filepath.Join(dir, "reached"), filepath.Join(dir, "resume")
+-	stop, done := make(chan struct{}), make(chan struct{})
+-	t.Cleanup(func() {
+-		close(stop)
+-		<-done
+-	})
+-	pid := strconv.Itoa(r.server.Process.Pid)
+-	go func() {
+-		defer close(done)
+-		// The run is released whatever happens here.
+-		defer func() {
+-			if err := os.WriteFile(resume, nil, 0o644); err != nil {
+-				t.Errorf("write the resume marker: %v", err)
+-			}
+-		}()
+-		for {
+-			if _, err := os.Stat(reached); err == nil {
+-				break
+-			}
+-			select {
+-			case <-stop:
+-				return
+-			case <-time.After(20 * time.Millisecond):
+-			}
+-		}
+-		out, err := exec.Command("nsenter", "--target", pid, "--user", "--mount", "--preserve-credentials", "--keep-caps",
+-			program, r.ramRoot).CombinedOutput()
+-		if err != nil {
+-			t.Errorf("shrink the RAM root from the server's namespaces: %v\n%s", err, out)
+-		}
+-	}()
+-	return r.onFarm(fmt.Sprintf(": > '%s'; until [ -e '%s' ]; do sleep 0.1; done", reached, resume))
+-}
+-
+ // makeUnreadable writes a file into the worktree that nothing can read, so the worktree cannot be sent.
+ func (r *farmRig) makeUnreadable(t *testing.T) {
+ 	t.Helper()
+@@ -508,11 +430,6 @@ func runAttemptRows(t *testing.T, rig *farmRig) {
+ 				}
+ 			},
+ 		},
+-		{
+-			name:    "a farm refusal is no verdict",
+-			prepare: func(_ *testing.T, c *attemptCase) { c.run.invocations[0].dir = "absent" },
+-			check:   noVerdict("could not start the shell"),
+-		},
+ 		{
+ 			name: "a run past the caller's deadline is no verdict",
+ 			prepare: func(_ *testing.T, c *attemptCase) {
+diff --git a/internal/gatecli/farmdotnet_integration_linux_test.go b/internal/gatecli/farmdotnet_integration_linux_test.go
+index 862bb354f..d37d9773e 100644
+--- a/internal/gatecli/farmdotnet_integration_linux_test.go
++++ b/internal/gatecli/farmdotnet_integration_linux_test.go
+@@ -1,4 +1,4 @@
+-// farmdotnet_integration_linux_test.go runs a vstest tier of a C# fixture on a farm, and on this machine to compare.
++// farmdotnet_integration_linux_test.go runs a vstest tier of a C# fixture on a farm.
+ // The fixture's own NuGet packages come from the folder feed under testdata/nugetfeed,
+ // and its test packages from this machine's global packages folder.
+ 
+@@ -163,6 +163,7 @@ type dotnetFarmRig struct {
+ 	// restore restores the fixture from the feed and the test packages into hubCache, which writes its lock files.
+ 	restore func(t *testing.T)
+ 	// gate runs tier0 with args, wants it to exit with want, and returns its output and the hub's latest run record.
++	// The record is the zero one while the hub holds none, as after a call refused before any run.
+ 	gate func(t *testing.T, want int, args ...string) (string, gateslot.RunRecord)
+ }
+ 
+@@ -208,8 +209,11 @@ func newDotnetFarmRig(t *testing.T) *dotnetFarmRig {
+ 			if err != nil || code != want {
+ 				t.Fatalf("gate test %q = exit %d, %v, %s; want exit %d; the run records are %+v", args, code, err, out, want, rig.records(t))
+ 			}
+-			records := rig.records(t)
+-			return out, records[len(records)-1]
++			var latest gateslot.RunRecord
++			if records := rig.records(t); len(records) > 0 {
++				latest = records[len(records)-1]
++			}
++			return out, latest
+ 		},
+ 	}
+ }
+@@ -245,25 +249,28 @@ func TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks(t *testing.T) {
+ 	rig := newDotnetFarmRig(t)
+ 	// The test reads what the farm lacks, which packages another server's run left in shared caches would hide.
+ 	rig.ownCaches = true
+-	hubCache, restore, gate := rig.hubCache, rig.restore, rig.gate
+-	restore(t)
+-	_, local := gate(t, 0)
+-	if local.Host != "" || local.Passed != 2 || local.Failed != 0 {
+-		t.Fatalf("local record = %+v; want both tests passed on this machine", local)
+-	}
++	rig.restore(t)
+ 	rig.startFarm(t)
+ 	rig.awaitProvisioned(t)
+ 	farmHost := []string{"--host", beamsetting.GateHostFarm}
+ 
+ 	// The subtests share the rig's one farm and run in order.
+ 	t.Run("APackageThisMachineLacksFailsTheRunNamingIt", func(t *testing.T) {
+-		if err := os.RemoveAll(filepath.Join(hubCache, "fixture.words")); err != nil {
++		words := filepath.Join(rig.hubCache, "fixture.words")
++		aside := filepath.Join(t.TempDir(), "fixture.words")
++		if err := os.Rename(words, aside); err != nil {
+ 			t.Fatal(err)
+ 		}
++		// Registered after TempDir, so the package is back in place for the next subtest before its copy is removed.
++		t.Cleanup(func() {
++			if err := os.Rename(aside, words); err != nil {
++				t.Errorf("put the package back: %v", err)
++			}
++		})
+ 
+ 		recorded := len(rig.records(t))
+ 
+-		out, _ := gate(t, 1, farmHost...)
++		out, _ := rig.gate(t, 1, farmHost...)
+ 
+ 		for _, want := range []string{
+ 			"lacks Fixture.Words@1.0.0; way forward: run `dotnet restore` in the worktree",
+@@ -282,8 +289,7 @@ func TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("TheFarmGetsWhatItLacksOnceAndMatchesTheLocalRun", func(t *testing.T) {
+-		restore(t)
++	t.Run("TheFarmGetsWhatItLacksOnceAndPassesBothTests", func(t *testing.T) {
+ 		// A restore's obj directories name the packages too; without them the lock files alone name what is sent.
+ 		for _, project := range []string{"Library", "Library.Tests"} {
+ 			if err := os.RemoveAll(filepath.Join(rig.prime, farmDotnetDir, project, "obj")); err != nil {
+@@ -292,7 +298,7 @@ func TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks(t *testing.T) {
+ 		}
+ 
+ 		for run, wantSent := range [][]string{farmDotnetPackages, nil} {
+-			out, record := gate(t, 0, farmHost...)
++			out, record := rig.gate(t, 0, farmHost...)
+ 
+ 			if record.Host != rig.machine {
+ 				t.Errorf("run %d went to %q; want the farm %s; the gate call printed:\n%s", run+1, record.Host, rig.machine, out)
+@@ -300,9 +306,10 @@ func TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks(t *testing.T) {
+ 			if got := lowerSorted(record.SentDependencies); !slices.Equal(got, wantSent) {
+ 				t.Errorf("run %d sent %q; want %q", run+1, got, wantSent)
+ 			}
+-			if record.Command != local.Command || record.RunDir != local.RunDir || record.Discovered != local.Discovered ||
+-				record.Passed != local.Passed || record.Failed != local.Failed || !slices.Equal(record.Failures, local.Failures) {
+-				t.Errorf("run %d record on the farm = %+v; want the results of the local %+v", run+1, record, local)
++			if record.Outcome != "passed" || record.Command != "dotnet test '"+farmDotnetTestProject+"'" ||
++				record.RunDir != filepath.Join(rig.prime, farmDotnetDir) ||
++				record.Discovered != 2 || record.Passed != 2 || record.Failed != 0 || len(record.Failures) != 0 {
++				t.Errorf("run %d record on the farm = %+v; want both tests passed; the gate call printed:\n%s", run+1, record, out)
+ 			}
+ 		}
+ 		// The farm's restore names no source it can reach, so its global packages folder holds what it was sent alone.
+diff --git a/internal/gatecli/farmdotnetumask_integration_linux_test.go b/internal/gatecli/farmdotnetumask_integration_linux_test.go
+index 230af5cd0..d14f27bb6 100644
+--- a/internal/gatecli/farmdotnetumask_integration_linux_test.go
++++ b/internal/gatecli/farmdotnetumask_integration_linux_test.go
+@@ -3,7 +3,6 @@
+ package gatecli
+ 
+ import (
+-	"syscall"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+@@ -11,17 +10,18 @@ import (
+ )
+ 
+ // TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests runs the fixture's tier on a farm started under umask 077.
+-// The farm process keeps the umask of the test process that starts it, so the umask belongs to the process:
+-// this test does not run in parallel, and a parallel test of the package waits until it ends.
++// A farm server started over SSH inherits that umask from its start program,
++// and the .NET toolchain it keeps must still run.
++// Only the farm server starts under the umask, so the test process keeps its own and the test runs in parallel.
+ // A test farm runs commands as the test's own uid, so the test pins that the run passes under the umask.
+ //
+ //lym:only upkeep
+ func TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests(t *testing.T) {
+ 	tiergate.Require(t, 2)
++	t.Parallel()
+ 	rig := newDotnetFarmRig(t)
++	rig.serverUmask = "077"
+ 	rig.restore(t)
+-	previous := syscall.Umask(0o077)
+-	t.Cleanup(func() { syscall.Umask(previous) })
+ 	rig.startFarm(t)
+ 	rig.awaitProvisioned(t)
+ 
+diff --git a/internal/gatecli/farmroute_integration_linux_test.go b/internal/gatecli/farmroute_integration_linux_test.go
+index 52daf8d4b..a552427fe 100644
+--- a/internal/gatecli/farmroute_integration_linux_test.go
++++ b/internal/gatecli/farmroute_integration_linux_test.go
+@@ -199,11 +199,6 @@ func fallbackCases() []fallbackCase {
+ 			wantLine: "not the farm: no farm is connected", wantLocal: 1, wantRecords: []string{"passed"},
+ 			wantPlacements: []wantPlacement{{"local", "no farm is connected"}},
+ 		},
+-		{
+-			name: "low free space", piece: func(t *testing.T, rig *farmRig) string { return rig.shrinkRAMRoot(t) },
+-			wantLine: "had no verdict on the farm; running it once more", wantLocal: 1, wantRecords: []string{gateslot.OutcomeNoVerdict, "passed"},
+-			wantPlacements: []wantPlacement{farmed, {"local", "had no verdict on the farm"}},
+-		},
+ 		{
+ 			name: "a runner crash, and a second one locally", piece: func(*testing.T, *farmRig) string { return "exit 134" },
+ 			wantLine: "crashed its test runner on the farm", wantLocal: 1, wantRecords: []string{"failed", "failed"}, wantCrash: "SIGABRT",
+diff --git a/internal/gatecli/farmrun_integration_linux_test.go b/internal/gatecli/farmrun_integration_linux_test.go
+index f296b05b8..714b95744 100644
+--- a/internal/gatecli/farmrun_integration_linux_test.go
++++ b/internal/gatecli/farmrun_integration_linux_test.go
+@@ -126,6 +126,9 @@ type farmRig struct {
+ 	// ownCaches keeps the caches of the rig's farm servers unshared in their RAM roots.
+ 	// A test that reads what a farm with empty caches lacks sets it.
+ 	ownCaches bool
++	// serverUmask, when set, is the umask in octal the rig's farm servers start under.
++	// The test process keeps its own.
++	serverUmask string
+ 	// listenerEnv holds environment entries the listener a pairing starts runs with, beside the pairing's own.
+ 	listenerEnv []string
+ }
+@@ -259,6 +262,10 @@ func (r *farmRig) startServer(t *testing.T, binary, testRoot string, port int, f
+ 		[]string{binary, "serve", "-test-root", testRoot, "-test-backoff", farmTestWait},
+ 		sharedFarmFlags(t, r.ownCaches), farmkit.ProbeFlags(t), flags,
+ 	)
++	if r.serverUmask != "" {
++		// The shell sets the umask and execs the server in its place, so the server keeps the pid StartFarm returns.
++		argv = slices.Concat([]string{"/bin/sh", "-c", "umask " + r.serverUmask + ` && exec "$0" "$@"`}, argv)
++	}
+ 	return lymbin.StartFarm(t, argv, pairing, stderr)
+ }
+ 
+diff --git a/pattern/PATTERN-leaf-packages.md b/pattern/PATTERN-leaf-packages.md
+index 96de5d983..8f4896dc8 100644
+--- a/pattern/PATTERN-leaf-packages.md
++++ b/pattern/PATTERN-leaf-packages.md
+@@ -189,7 +189,8 @@ It holds the loom verbs' decisions as functions from plain facts; the verb that
+ 
+ Imports only the standard library and does no I/O.
+ It holds the hub side's gate farm decisions as functions from plain facts: a tier run's placement bar,
+-the listener's and the farm server's starts, the listen verb's refusals and the listener's drain.
++the listener's and the farm server's starts, the listen verb's refusals, the listener's drain
++and what a farm attempt's end makes of its tier run.
+ `internal/gatecli` reads the hub, hands the facts in and renders the result.
+ 
+ ## `internal/gatecore`
