@@ -1,0 +1,16 @@
+{
+  "slug": "ts-gatecli-farm",
+  "handle": "T1",
+  "title": "Fast tests for the farm integration tests of internal/gatecli",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "741be82441e448170f3f80863140155d1f298520",
+  "landing_time": "2026-12-07T07:21:00Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
