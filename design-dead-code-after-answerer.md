@@ -1,6 +1,6 @@
 # Remove the six functions no main reaches since autonomy-answerer
 
-`dead-code-after-answerer` · Task · enhancement, orch, drift, loom · landing · Finalize
+`dead-code-after-answerer` · Task · enhancement, orch, drift, loom · running · Friction-Reflect
 
 ## What was seen (2026-12-07)
 
