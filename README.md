@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-07 08:12 UTC; every age below is as of then.
+Rendered 2026-12-07 08:13 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -30,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Per-language behaviour in planglyph, no C#-else-Go branches**<br>• Replace planglyph C#-else-Go branches with per-language behaviour; fixes the three Python method faults | [`py-planglyph-methods`](design-py-planglyph-methods.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 24m<br>12m | parsers, quarry |
+| T2 | **Per-language behaviour in planglyph, no C#-else-Go branches**<br>• Replace planglyph C#-else-Go branches with per-language behaviour; fixes the three Python method faults | [`py-planglyph-methods`](design-py-planglyph-methods.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 24m<br>12m | parsers, quarry |
 
 ### Layer A (1)
 
@@ -42,7 +42,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R4 |  | **Tapestry trial on pyt to run the Python glyph chain on real code**<br>• One tapestry task on pyt that creates, re-signs and renames Python methods | [`pyt-tapestry-trial`](design-pyt-tapestry-trial.md) | T4 |  | 14m<br>14m | parsers, quarry |
+| R4 |  | **Tapestry trial on pyt to run the Python glyph chain on real code**<br>• One tapestry task on pyt that creates, re-signs and renames Python methods | [`pyt-tapestry-trial`](design-pyt-tapestry-trial.md) | T4 |  | 15m<br>15m | parsers, quarry |
 
 ## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (2)
 
@@ -101,4 +101,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) | T2<br>T4<br>R4 |  | 20h<br>14m | gate, farm, quarry |
+| F1 |  | **TypeScript support in lym through the language table** | [`typescript-support`](design-typescript-support.md) | T2<br>T4<br>R4 |  | 20h<br>15m | gate, farm, quarry |
