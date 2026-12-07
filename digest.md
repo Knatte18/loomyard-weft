@@ -1,20 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T17:31:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T17:31:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T4 farm-uv-go-tiers
-
-- 12-07 17:31 board-write by ly:orch: changed T4 farm-uv-go-tiers: released, status draft → none, because Full autonomy release: it keeps Neve overloaded; no operator hold
-- 12-07 17:31 board-write by ly:orch: created T4 farm-uv-go-tiers (task), because Full autonomy: gate bug doubling every tier1/tier2 run onto Neve
 
 ## T1 test-dash-core-dumps
 
+- 12-07 17:31 board-write by ly:orch: changed T1 test-dash-core-dumps: depends_on, because Both change gate packages
 - 12-07 17:27 board-write by ly:orch: changed T1 test-dash-core-dumps: released, status draft → none, because Draft offer: no operator hold in body
 - 12-07 17:27 board-write by ly:orch: changed T1 test-dash-core-dumps: depends_on, because Draft offer: no operator hold in body; wait on gate-label tasks running or released
 - 12-07 17:26 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-07 17:26 board-write by ly:triage: changed T1 test-dash-core-dumps: body, handle B1 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E2 gate-report-test-counts into test-dash-core-dumps, because Notes test-dash-core-dumps and gate-report-test-counts both touch the gate package; a group of two becomes one bundled darn task, profile solid.
 - 12-07 16:39 board-write by ly:orch: created B1 test-dash-core-dumps (note)
+
+## T4 farm-uv-go-tiers
+
+- 12-07 17:31 board-write by ly:orch: changed T4 farm-uv-go-tiers: released, status draft → none, because Full autonomy release: it keeps Neve overloaded; no operator hold
+- 12-07 17:31 board-write by ly:orch: created T4 farm-uv-go-tiers (task), because Full autonomy: gate bug doubling every tier1/tier2 run onto Neve
 
 ## E3 area-to-tenter
 
