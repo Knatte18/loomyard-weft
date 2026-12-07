@@ -43,3 +43,11 @@ Make a status-bar refresh cost close to nothing:
 - Ruled by arbiter on 2026-12-07, on finding F6, at round 1 at Code-Bouncer of run reed-status-bar-cost: Accept the missing after figure for landing. The load with the same number of runs in flight is measured before and after once this binary is installed on the hub. No run agent can take that measurement before the merge.
   Follow-up work outside the run, filed as the board note reed-status-bar-followup-458f2e (Measure hub load before and after the pushed reed status bars).
 <!-- /lym:ruling arbiter-r1-458f2e -->
+
+<!-- lym:ruling arbiter-r2-aceae9 -->
+- Ruled by arbiter on 2026-12-07, on finding F1, at round 2 at Code-Bouncer of run reed-status-bar-cost: Keep the narrowing to reed's tmux bars as ruling arbiter-r1-1469d0 settles it. Claude Code starts its own status line, so a tmux option cannot push it, and that work stays with board note reed-status-bar-followup-1469d0.
+<!-- /lym:ruling arbiter-r2-aceae9 -->
+
+<!-- lym:ruling arbiter-r2-aa1f15 -->
+- Ruled by arbiter on 2026-12-07, on finding F2, at round 2 at Code-Bouncer of run reed-status-bar-cost: Accept the missing after-load figure as ruling arbiter-r1-458f2e settles it. The figure needs the binary installed on the hub, and board note reed-status-bar-followup-458f2e tracks that measurement.
+<!-- /lym:ruling arbiter-r2-aa1f15 -->
