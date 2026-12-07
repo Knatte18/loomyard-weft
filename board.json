@@ -525,6 +525,28 @@
       "created": "2026-12-07T17:22:56Z",
       "revised": "2026-12-07T17:25:23Z",
       "triage_skip": "triage agent 2026-12-07: waits on tenter, a module outside this hub; ten:orch posts ly:orch when its version is ready."
+    },
+    {
+      "id": 2523,
+      "handle": "T4",
+      "slug": "farm-uv-go-tiers",
+      "title": "Stop farm tiers rerunning in full on the local machine when uv is missing",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [
+        "farm-pair-venv-warning"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## What was seen (2026-12-07)\n\nOn loomyard's own hub every tier1 and tier2 gate call that includes `internal/gatecli` ran twice:\nfirst on the septim farm, then in full on Neve.\nThe farm run skipped `TestFarmRunOfAPythonFixtureReadsTheJUnitFileTheFarmReturns` because `uv is not on PATH` there,\nand `placeRun` (`internal/gatecli/farmroute.go`) reruns the whole tier locally when a farm run skipped tests for a missing program.\nThe farm sends `uv` only with a Python hub's toolchain, so a Go hub's tiers never have it.\nWith several runs in flight this kept Neve at a load of 40 to 76 on 12 cores while septim stood idle.\n\n## Idea\n\n- The farm sends every program a tier's tests need, `uv` included, whatever the hub's language,\n  so a Go hub's tier finds `uv` on septim.\n- A farm run that skipped tests for a missing program reruns only those tests locally, never the whole tier.\n",
+      "created": "2026-12-07T17:31:30Z",
+      "revised": "2026-12-07T17:31:30Z",
+      "released": "2026-12-07T17:31:33Z",
+      "profile": "solid"
     }
   ],
   "prime_owner": "neve",
