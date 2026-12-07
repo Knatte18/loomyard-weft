@@ -1,6 +1,6 @@
 # Pair the gate farm once per host machine, not per hub
 
-`farm-pair-per-host` · Task · enhancement, farm, gate · running · Code-Bouncer
+`farm-pair-per-host` · Task · enhancement, farm, gate · running · Drift-Recheck
 
 ## What was seen
 
