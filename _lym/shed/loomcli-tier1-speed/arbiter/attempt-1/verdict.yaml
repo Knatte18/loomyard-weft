@@ -1,0 +1,31 @@
+verdict: resume
+reason: |-
+  Round 1 of Code-Review escalated at cause decision with two decision findings, F1 and F3.
+  The decision record holds no decisions and the scope is closed, so both are mine to rule at autonomy full.
+  Round 1 holds no BLOCKING finding, the live gate is not red, and the inputs read.
+  The fixer already settled F2, F4, F5 and F6 in round 1, with F5 in commit 90b723859.
+  F1: keep the diff. Commit 7a25dac71 already moved the queued-Finalize and parent-push decisions into loomcore, landingshed and runpusher with tier0 rows.
+  The measured tier1 time was production waits and serial flow chains, and this change removes both.
+  Each split flow still shares one hub across its phases, and a split flow spends only 0.09 to 0.62 s outside its subtests.
+  F3: accept the measurements as they stand. The per-scenario cut is real: the refused-push scenarios fell from 7.3 s to between 0.4 and 1.8 s.
+  The package-level figure needs a quiet machine, which no run agent controls, so that check goes to a follow-up.
+  The rulings leave the fixer no work, so the round is accepted rather than continued.
+verbs:
+  - |-
+    lym loom circling accept loomcli-tier1-speed --why "Arbiter rulings: F1 keep the diff and accept the departure from the entry's named methods (decisions already moved to tier0 in 7a25dac71; measured tier1 time was waits and serial chains; each split flow still shares one hub across its phases at 0.09-0.62 s setup). F3 accept the measurements as they stand, with a follow-up to re-measure on a quiet machine. No BLOCKING finding open, live gate green; F2/F4/F5/F6 fixed in round 1."
+rulings:
+  - finding: F1
+    call: |-
+      Keep the change. The departure from the entry's named methods is accepted: 7a25dac71 already moved the decisions into tier0 rows, the measured time was waits and serial chains, and each split flow still shares one hub across its phases.
+  - finding: F3
+    call: |-
+      Accept the measurements as they stand. The per-scenario cut from 7.3 s to 0.4-1.8 s is shown; the package-level figure against the 15 s target is left to a quiet-machine re-measure.
+    follow_up:
+      title: Re-measure internal/loomcli tier1 on a quiet machine
+      body: |-
+        The tier1 measurements of internal/loomcli for this change ran at loads of 15 to 34, where the spread within each side was wider than the cut, so whether the package now meets its 15 s target is not shown.
+        Run `lym gate test --wait --no-carry --host local --tier 1 ./internal/loomcli -- -count=1 -v` twice at the base 239b08d26 and twice at the landed commit, back to back, at low load.
+        If the target is still missed, cut the remaining serial flows, the longest being TestParentPush_PlainRunsOnThePrime and the queued-Finalize flows.
+      labels:
+        - loom
+        - testkit
