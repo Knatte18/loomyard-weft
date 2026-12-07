@@ -1,6 +1,6 @@
 # Claude Code's status line starts a lym process on every refresh
 
-`claude-statusline-cost` · Task · enhancement, claude · running · Friction-Reflect
+`claude-statusline-cost` · Task · enhancement, claude · done
 
 ## Goal
 
