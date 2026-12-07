@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T11:15:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T11:15:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## typescript-support
+## T4 typescript-support
 
+- 12-07 11:15 board-write by ly:orch: changed T4 typescript-support: handle S1 → T4, kind note → task, recipe none → raddle, released
 - 12-07 11:15 landing by ly:DOBBY: typescript-support: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get typescript-support shows it
 - 12-07 11:14 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 11:14 board-write by operator: changed S1 typescript-support: handle T11 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
