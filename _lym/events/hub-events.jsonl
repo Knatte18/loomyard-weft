@@ -2510,3 +2510,4 @@
 {"time":"2026-12-07T08:15:13.850463386Z","id":"c1ca5c663a4fc234","machine":"neve","actor":"ly:orch","handle":"T1","slug":"loomcli-tier1-speed","kind":"board-write","what":"changed T1 loomcli-tier1-speed: released, status draft → none","why":""}
 {"time":"2026-12-07T08:15:14.761808965Z","id":"7f839f0e22b8d892","machine":"neve","actor":"ly:orch","handle":"T3","slug":"gatecli-speed-rest","kind":"board-write","what":"changed T3 gatecli-speed-rest: released, status draft → none","why":""}
 {"time":"2026-12-07T08:15:15.479798151Z","id":"daf33902376af919","machine":"neve","actor":"ly:DOBBY","slug":"loomcli-tier1-speed","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-07T08:15:15.790521541Z","id":"2fcb0cb8f42f1e9d","machine":"neve","actor":"ly:DOBBY","slug":"gatecli-speed-rest","kind":"run-start","what":"started the run's first pass","why":""}
