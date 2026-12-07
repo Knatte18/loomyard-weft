@@ -16,17 +16,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Claude Code's status line starts a lym process on every refresh** | [`claude-statusline-cost`](design-claude-statusline-cost.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 1h<br>19m | claude |
 
+## Layer A (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | **Shells killed in runs leave core dumps the desktop crash handler processes** | [`test-dash-core-dumps`](design-test-dash-core-dumps.md) | darn · solid | T17 |  |  | 3h<br>2h | gate |
+
 ## Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Shells killed in runs leave core dumps the desktop crash handler processes** | [`test-dash-core-dumps`](design-test-dash-core-dumps.md) | darn · solid | T16<br>T17 |  |  | 3h<br>2h | gate |
-
-## Layer C (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Gate package time budget fails under host load with every test passing** | [`gate-budget-host-load`](design-gate-budget-host-load.md) | darn · solid | T16<br>T17<br>T1 |  |  | 2h<br>1h | gate, farm |
+| T2 | **Gate package time budget fails under host load with every test passing** | [`gate-budget-host-load`](design-gate-budget-host-load.md) | darn · solid | T17<br>T1 |  |  | 2h<br>1h | gate, farm |
 
 ## Research (2)
 
