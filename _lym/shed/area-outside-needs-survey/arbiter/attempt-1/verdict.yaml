@@ -1,0 +1,18 @@
+verdict: resume
+reason: |-
+  The round-1 escalation has cause decision and one decision finding, F2: a partial third walk ran inside the area, against the board entry's "2 walks in all; no other runs" and the record's "exactly 2 walks".
+  Neither the board entry nor the decision record says what to do when the cap is broken by accident, so I rule on it, as my open rulings allow.
+  The test runner started the third walk itself when it took an edited builder file for a new call. Someone stopped it by hand at darn-run.
+  Up to that point the claude-login step only reached the login screen, as the "Real claude at login" decision allows, so nothing was billed.
+  The report (docs/research/area-outside-needs-survey.md, "The runs") says the walk happened and keeps its records out of the tables, so the study's data holds walks 1 and 2 only.
+  No change to the diff can undo a run that already happened, so accepting the gap keeps the task within its goal and leaves no fixer work.
+  The round has no BLOCKING finding and its live gate is not red. The judge still gave CONTINUE because of the gating design finding F1.
+  The fixer has already committed fixes for F1 and F3-F6 (3ed1ad455, 4c914a617), and round-2-focus.md names them for re-review.
+  So I recorded a plain continue below the hard cap instead of an accept: an accept would land the F1 fix without that review.
+verbs:
+  - |-
+    lym loom circling continue area-outside-needs-survey --why "Arbiter ruling F2: the disclosed third, partial walk is accepted as a gap; the runner restarted the call on a file change, the report discloses it and keeps its records out of the tables, and no change to the diff can undo it, so it leaves no fixer work. The round continues because the judge's verdict is CONTINUE on gating finding F1, whose fix (commits 3ed1ad455, 4c914a617) round 2 re-reviews with F3-F6."
+rulings:
+  - finding: F2
+    call: |-
+      Accepted as a gap: the third, partial walk was a runner restart nobody intended, it was stopped at darn-run, the report says it happened and keeps its records out of the tables, and no change to the diff can undo it; the report and the code stay as they are.
