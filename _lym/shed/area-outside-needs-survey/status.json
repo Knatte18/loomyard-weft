@@ -51,7 +51,11 @@
       "at": "2026-12-07T11:59:56Z",
       "started_at": "2026-12-07T08:59:52Z",
       "budget_exempt": true,
-      "stuck_cause": "session-timeout"
+      "stuck_cause": "session-timeout",
+      "class": "stale-build",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Darn-Write/20261207T115956.657590782Z-1"
     }
   ],
   "product": {
