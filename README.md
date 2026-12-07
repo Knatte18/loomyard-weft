@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-07 15:39 UTC; every age below is as of then.
+Rendered 2026-12-07 15:40 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -108,7 +108,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Typing through reed and tmux 3.6 lags on Ubuntu 26** | [`reed-typing-lag`](design-reed-typing-lag.md) | darn · research | Darn-Write | neve | `A [1]` | 1h<br>1h | reed |
 | T4 | **Pair the gate farm once per host machine, not per hub**<br>• One SSH pairing per machine; a new hub reuses it and sets up its own token and listener over SSH | [`farm-pair-per-host`](design-farm-pair-per-host.md) | darn · light | Darn-Write | neve | `B [2]` | 7h<br>7h | farm, gate |
-| T6 | **loom: waiting on a long gate run counts against the seat's session time limit and halts the run** | [`gate-wait-session-limit`](design-gate-wait-session-limit.md) | darn · solid | landing · Finalize | neve | `A [1]` | 2h<br>2h | shed, gate, loom |
+| T6 | **loom: waiting on a long gate run counts against the seat's session time limit and halts the run** | [`gate-wait-session-limit`](design-gate-wait-session-limit.md) | darn · solid | Friction-Reflect | neve | `A [1]` | 2h<br>2h | shed, gate, loom |
 
 ### Layer B (1)
 
