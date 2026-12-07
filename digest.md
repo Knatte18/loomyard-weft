@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T09:07:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T09:11:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## py-self-glyph-subpackage-row
+
+- 12-07 09:11 run-start by ly:DOBBY: started the run's first pass
+- 12-07 08:49 board-write by ly:orch: changed T4 py-self-glyph-subpackage-row: released, status draft → none
+- 12-07 08:48 board-write by ly:orch: changed T4 py-self-glyph-subpackage-row: profile none → speed
+- 12-07 08:48 board-write by ly:orch: changed T4 py-self-glyph-subpackage-row: handle E3 → T4, kind note → task, status none → draft
+- 12-07 08:48 board-write by ly:orch: created E3 py-self-glyph-subpackage-row (note)
 
 ## area-outside-needs-survey
 
@@ -71,13 +79,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:24 board-write by ly:orch: changed R3 tmux-control-mode-probe: body
 - 12-06 16:00 board-write by ly:orch: changed R3 tmux-control-mode-probe: body
 - 12-06 15:58 board-write by ly:orch: created R3 tmux-control-mode-probe (note)
-
-## T4 py-self-glyph-subpackage-row
-
-- 12-07 08:49 board-write by ly:orch: changed T4 py-self-glyph-subpackage-row: released, status draft → none
-- 12-07 08:48 board-write by ly:orch: changed T4 py-self-glyph-subpackage-row: profile none → speed
-- 12-07 08:48 board-write by ly:orch: changed T4 py-self-glyph-subpackage-row: handle E3 → T4, kind note → task, status none → draft
-- 12-07 08:48 board-write by ly:orch: created E3 py-self-glyph-subpackage-row (note)
 
 ## py-module-scope-as-path
 
@@ -891,10 +892,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 09:12 board-write by operator: created E3 area-session-fol-ruling-e6dba8 (note)
 
-## farm-dotnet-shm-skip
-
-- 12-06 09:07 landing by ly:DOBBY: farm-dotnet-shm-skip: landed as 60e98a509eb0
-
 ## Events with no entry
 
 - 12-07 08:59 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `farm-pair-per-host`, `loomcli-tier1-sp-followup-4f9a06`, `weft-anchor-verb-dirs`; notes gone: none, because Each note falls in its own group (farm pairing; loomcli tier1 re-measure in the test-speed project; weft-anchor verb directories in the loom verbs and stencil prompts), and none is due, so each waits for a later line; no writes made.
@@ -965,5 +962,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 09:54 board-write by operator: removed T3 stale-5h-reading-caps-account; removed T4 cancelled-pair-holds-run-place
 - 12-06 09:29 board-write by operator: changed T8 area-relay-daemon-start: depends_on; changed T16 orch-role-cut-further: depends_on; removed T7 orch-restart-reread-owed
 - 12-06 09:15 settle by ly:triage: the triage agent settled its line: tasks made: `area-session-fol-ruling-36c58f` (`area-session-fol-ruling-36c58f`, `area-session-fol-ruling-e6dba8`, `area-session-fol-ruling-0648bf`); notes skipped: none; notes waiting: `area-session-daemon-domain`; notes gone: none, because The three area-session-folders rulings (E1, E3, E4) are doc changes in one area, so I merged them into one draft darn task, profile solid. E2 is a design idea of its own, alone in its group and not due, so it waits for a later line.
-- 12-06 09:07 board-write by operator: changed T18 python-farm-toolchain: depends_on; removed T4 farm-dotnet-shm-skip
 
