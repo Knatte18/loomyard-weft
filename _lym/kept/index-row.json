@@ -1,0 +1,17 @@
+{
+  "slug": "glyph-alphabet-neutral",
+  "handle": "T6",
+  "title": "No named glyph alphabet outside the alphabet registry and the plan kinds, and a TypeScript lens set",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "6233971e81af10e2ef0089342732b1d515c683aa",
+  "landing_time": "2026-12-07T13:27:59Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
