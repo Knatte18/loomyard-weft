@@ -30,3 +30,8 @@ so the pane's shell starts without the operator's PATH, and `claude` may resolve
 - Reproduce in a tmux-tier test inside an area, find why Claude reads stdin as no terminal there, and fix it,
   so `lym claude login <account>` inside the area opens Claude's interactive login.
 - Cover it with one broad test: an interactive program started in an area pane sees its stdin as a terminal.
+
+## Operator decision (2026-12-07)
+
+This task stays in draft until `area-outside-needs-survey` has reported and the operator has held its design round.
+It is then rewritten into, or merged with, the one combined fix that round decides.
