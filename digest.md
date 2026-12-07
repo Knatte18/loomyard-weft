@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T14:16:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T14:16:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gate-wait-session-limit
 
+- 12-07 14:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-07 14:16 settle by arbiter: circling continue: Code-Bouncer round 2, because budget stop at round 2: the one open BLOCKING finding F7 (has-gate-waits-test-only-unlisted) is not deferred and the accept is closed at full; the fixer disputed it with a passing run of the test-only-code guard at a1c7cfd5c (Runner.HasGateWaits is reached, so an allowlist entry would be stale), so one more round lets the review verify the dispute and close F7
 - 12-07 13:34 run-start by ly:DOBBY: started the run's first pass
 - 12-07 13:33 board-write by ly:orch: changed T6 gate-wait-session-limit: released, status draft → none
@@ -872,10 +873,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## farm-start-sends-build
 
 - 12-06 14:26 landing by ly:DOBBY: farm-start-sends-build: landed as 281edd55b098
-
-## farm-setup-no-logon-task
-
-- 12-06 14:16 landing by ly:DOBBY: farm-setup-no-logon-task: landed as b9e6bc38f736
 
 ## Events with no entry
 
