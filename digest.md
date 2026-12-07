@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T15:49:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T15:50:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## pyt-septim-farm-trial
 
+- 12-07 15:50 settle by ly:AUTONOMY: started an answerer for question #6643 from ly:pyt-septim-farm-trial:darn, because the answerer-start row gives lym the start at the run's level
 - 12-07 15:49 run-start by ly:DOBBY: started the run's first pass
 - 12-07 15:49 board-write by ly:orch: changed T3 pyt-septim-farm-trial: body
 - 12-07 15:48 board-write by ly:orch: changed T3 pyt-septim-farm-trial: depends_on
@@ -754,26 +755,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 15:55 landing by ly:DOBBY: ts-reed: landed as 7e2b7b888357
 
-## E5 ts-scenario-spli-ruling-06ae53
-
-- 12-06 15:50 board-write by ly:orch: removed E5 ts-scenario-spli-ruling-06ae53
-
-## E4 ts-loomcli-ruling-b18aaa
-
-- 12-06 15:50 board-write by ly:orch: removed E4 ts-loomcli-ruling-b18aaa
-
-## E2 ts-hubreconcile-ruling-4da8d0
-
-- 12-06 15:50 board-write by ly:orch: removed E2 ts-hubreconcile-ruling-4da8d0
-
-## E1 ts-loomcli-ruling-aea04b
-
-- 12-06 15:50 board-write by ly:orch: removed E1 ts-loomcli-ruling-aea04b
-
-## ts-loomcli
-
-- 12-06 15:50 landing by ly:DOBBY: ts-loomcli: landed as 7a25dac71516
-
 ## Events with no entry
 
 - 12-07 15:46 board-write by operator: changed T14 typescript-scope-row: depends_on; changed T15 npm-lock-dependency-kind: depends_on; changed T16 typescript-red-first-docs: depends_on; changed T17 quarry-typescript-alphabet: depends_on; removed T13 import-closure-node-dist
@@ -850,5 +831,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 16:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `review-cites-missing-test-times`; notes gone: none, because B1 is a lone note in its group and not marked due, so it waits for a later line; no write was made.
 - 12-06 16:05 board-write by operator: changed T18 farm-ssh-config-owner: depends_on; changed T7 ts-gatecli: depends_on; changed T2 python-real-pytest: depends_on; changed T3 ts-remeasure: depends_on; removed T17 gate-call-fixed-cost; removed T8 planholdwrite-dead-code
 - 12-06 15:55 board-write by operator: changed T3 ts-remeasure: depends_on; removed T13 ts-reed
-- 12-06 15:50 board-write by operator: changed T3 ts-remeasure: depends_on; removed T8 ts-loomcli
 
