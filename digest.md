@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-07T13:38:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-07T13:54:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## import-closure-node-dist
+
+- 12-07 13:54 run-start by ly:DOBBY: started the run's first pass
 
 ## arbiter-held-stop-notice
 
@@ -800,9 +804,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:30 landing by ly:DOBBY: autonomy-module: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get autonomy-module shows it
 - 12-06 14:29 board-write by operator: changed S1 autonomy-module: handle T1 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-06 14:29 board-write by operator: changed T1 autonomy-module: discussed, record_body_sha256
-- 12-06 13:47 run-start by ly:DOBBY: started the run's first pass
-- 12-06 13:47 board-write by ly:orch: changed T1 autonomy-module: released, status draft → none
-- 12-06 13:46 board-write by ly:orch: created T1 autonomy-module (task)
 
 ## ts-configsync
 
@@ -837,7 +838,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## python-farm
 
 - 12-06 15:18 landing by ly:DOBBY: python-farm: landed as 985b02190ad1
-- 12-06 13:49 settle by ly:orch: decision add: Python farm round-trip test deferred to a note, because This machine has no uv-managed CPython, the test needs a local wheel index, and shuttle.deny_python refuses every Python run here, so the test would skip everywhere and could never be checked.
 
 ## ts-battencli
 
@@ -896,18 +896,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-06 14:08 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-06 14:08 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-06 14:08 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: keep TestUsageEndpoint_Contract at tier3 (option a) and add one doc-comment sentence saying it takes tier3 because it spends the operator's real Claude login against an undocumented beta endpoint, so running it is the operator's call; tier4 is the GitHub network tier Finalize runs automatically, and an unstable endpoint must not gate landings. Continue so round 2 reviews the round-1 fixes (F1 lock path among them) and the F4 sentence.
-- 12-06 13:47 run-start by ly:DOBBY: started the run's first pass
-- 12-06 13:47 board-write by ly:orch: changed T2 account-reading-self-taken: released, status draft → none
-- 12-06 13:47 board-write by ly:orch: changed T2 account-reading-self-taken: labels, profile none → solid, triage_skip
-- 12-06 13:47 board-write by ly:orch: changed T2 account-reading-self-taken: handle E1 → T2, kind note → task, status none → draft
 
 ## area-session-daemon-domain
 
 - 12-06 14:34 landing by ly:DOBBY: area-session-daemon-domain: landed as 94bcd75c9229
-- 12-06 13:47 run-start by ly:DOBBY: started the run's first pass
-- 12-06 13:47 board-write by ly:orch: changed T3 area-session-daemon-domain: released, status draft → none
-- 12-06 13:47 board-write by ly:orch: changed T3 area-session-daemon-domain: labels, profile none → solid
-- 12-06 13:47 board-write by ly:orch: changed T3 area-session-daemon-domain: handle E2 → T3, kind note → task, status none → draft
 
 ## farm-start-sends-build
 
@@ -920,15 +912,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-06 14:16 landing by ly:DOBBY: farm-setup-no-logon-task: landed as b9e6bc38f736
 - 12-06 13:55 run-start by ly:DOBBY: started the run's first pass
-- 12-06 13:52 board-write by ly:orch: changed T4 farm-setup-no-logon-task: body
-- 12-06 13:50 board-write by ly:orch: changed T4 farm-setup-no-logon-task: released, status draft → none
-- 12-06 13:50 board-write by ly:orch: created T4 farm-setup-no-logon-task (task)
 
 ## F2 python-farm-roundtrip-test
 
 - 12-06 14:05 board-write by ly:triage: changed F2 python-farm-roundtrip-test: triage_skip, because Skip of F2: needs operator-provided Python environment, not for a darn run; triage rule 7.
-- 12-06 13:49 board-write by ly:orch: changed F2 python-farm-roundtrip-test: depends_on
-- 12-06 13:49 board-write by ly:orch: created F2 python-farm-roundtrip-test (note)
 
 ## E3 python-gate-plan-ruling-cf51e3
 
