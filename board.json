@@ -332,7 +332,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen (2026-12-07)\n\nAt `beam.autonomy: full` the autonomy module's release pass (`internal/autonomyengine/release.go`) released every draft task under the prime on its own,\nwith no orch in the loop:\n`area-shell-bashrc` and `area-claude-login-print`, which the operator held as drafts until a research report and a design round;\n`pyt-septim-farm-trial`, held until the septim farm is on;\nand `codex-web-hook-probe`, while Codex is disabled.\nThe orch set them back to draft, and the pass released them again within seconds.\nOnly a park stops the pass, and only the operator sets a park.\n\n## Operator decision (2026-12-07)\n\nA draft task stands as a draft for a reason.\nThe autonomy module never releases one mechanically: an LLM, the orch, judges each release.\n\n## Work\n\n- The release pass no longer writes a release.\n  It mails the orch each draft task it finds releasable, with what the task waits on, and the orch releases it or leaves it.\n- A draft the orch leaves is not offered again until the entry changes, so the orch is not asked every tick.\n- The orch's autonomy rules say the orch releases a draft only when its body records no operator hold,\n  and what counts as one: an \"Operator decision\" passage that keeps it waiting, a wait on the farm or another machine, a disabled tool.\n- Triage at full autonomy keeps making draft tasks from notes; those drafts reach the orch through the same mail.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-07T11:23:16Z",
       "revised": "2026-12-07T11:23:16Z",
       "released": "2026-12-07T11:23:18Z",
@@ -700,6 +700,44 @@
       "body": "Test: TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain (cmd/lym/testonlycode_linux_test.go), upkeep gate 2026-12-07, reports `internal/stopclass.rowNames.cell` (internal/stopclass/actions.go) reached by no main package. Its last caller likely went with the orch role files and stopclass.RenderActionsAt that commit 382252259 (autonomy-answerer) removed. Remove the function, or give it its first production caller.",
       "created": "2026-12-07T12:17:45Z",
       "revised": "2026-12-07T12:17:45Z",
+      "project": "autonomy"
+    },
+    {
+      "id": 2508,
+      "handle": "E7",
+      "slug": "dead-drift-judge-ask-keyname",
+      "title": "Dead code: driftengine.JudgeAskParentKeyName has no caller from a main",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "drift"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Test: TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain (cmd/lym/testonlycode_linux_test.go), upkeep gate 2026-12-07, reports `internal/driftengine.JudgeAskParentKeyName` (internal/driftengine/config.go) reached by no main package. Its last caller likely went with the orch role files and stopclass.RenderActionsAt that commit 382252259 (autonomy-answerer) removed. Remove the function, or give it its first production caller.",
+      "created": "2026-12-07T12:17:54Z",
+      "revised": "2026-12-07T12:17:54Z",
+      "project": "autonomy"
+    },
+    {
+      "id": 2509,
+      "handle": "E8",
+      "slug": "dead-loom-discussion-keyname",
+      "title": "Dead code: loomengine.DiscussionInteractiveKeyName has no caller from a main",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "loom"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Test: TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain (cmd/lym/testonlycode_linux_test.go), upkeep gate 2026-12-07, reports `internal/loomengine.DiscussionInteractiveKeyName` (internal/loomengine/keys.go) reached by no main package. Its last caller likely went with the orch role files and stopclass.RenderActionsAt that commit 382252259 (autonomy-answerer) removed. Remove the function, or give it its first production caller.",
+      "created": "2026-12-07T12:17:56Z",
+      "revised": "2026-12-07T12:17:56Z",
       "project": "autonomy"
     }
   ],
