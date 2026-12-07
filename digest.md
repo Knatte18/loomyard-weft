@@ -3,6 +3,10 @@
 The important events of the 24 hours up to 2026-12-07T12:09:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## T18 readme-parked-tag
+
+- 12-07 12:09 board-write by ly:orch: created T18 readme-parked-tag (task)
+
 ## sync-never-stops
 
 - 12-07 12:01 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
