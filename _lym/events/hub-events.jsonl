@@ -3516,3 +3516,4 @@
 {"time":"2026-12-08T12:39:20.960081151Z","id":"3b1224f0cf7537bf","machine":"neve","actor":"ly:orch","handle":"E4","slug":"dobby-cpu-cost-followup-4195df","kind":"board-write","what":"removed E4 dobby-cpu-cost-followup-4195df","why":""}
 {"time":"2026-12-08T12:39:34.565452264Z","id":"1644da91971d657e","machine":"neve","actor":"ly:orch","handle":"P7","slug":"closed-area","kind":"board-write","what":"changed P7 closed-area: body","why":""}
 {"time":"2026-12-08T12:40:28.314081993Z","id":"38980236617081c8","machine":"neve","actor":"ly:orch","handle":"E1","slug":"area-network-policy","kind":"board-write","what":"changed E1 area-network-policy: body","why":""}
+{"time":"2026-12-08T12:40:29.375357793Z","id":"efd4c673cef94b6f","machine":"neve","actor":"ly:orch","handle":"E3","slug":"lym-calls-tenter-followup-083fbf","kind":"board-write","what":"removed E3 lym-calls-tenter-followup-083fbf","why":""}
