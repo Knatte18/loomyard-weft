@@ -1,64 +1,67 @@
-# Landing queue: a run that joins during a young batch gate lands in it
+# Landing queue: a run joining while a batch gate is young lands in it
 
-Two runs that reached Finalize on the same parent seconds apart never landed together.
-The first took the parent lock, found no one else queued, and started its gate as a batch of one.
-The second joined the queue a moment later, saw the lock held, and pre-verified its merge against the old parent tip.
-Once the first landed, the parent had moved, so the second gated again under the lock: two full gates instead of one shared gate.
+A run that reached Finalize seconds after the parent lock's holder started its gate never joined that holder's batch.
+It pre-verified its merge against the old parent tip with no lock held,
+and once the holder landed and the parent moved, it took the lock and gated again on the new tip.
+Two runs that arrived together so paid three full gates, where one shared gate would have landed both.
+
+Now a batch leader watches its gate while the gate is young.
+A run that joins the parent's landing queue in that window stops the gate,
+and the leader takes its batch again with that run in it and gates the new chain once.
+The joining run skips its own pre-verify while the holder's batch gates it or can still take it.
+
+Closes #404
 
 ## What changes
 
-- **The leader marks its gate.**
-  A batch leader writes a gate mark in the parent's landing queue for each gate it runs, a batch of itself alone included.
-  The mark names the runs the gate judges and, while the batch is not full, until when the leader still takes a run that joins.
-  The window is the new key `landing.batch_restart_min`, 3 minutes by default; 0 turns the behaviour off.
-  The mark is removed when the gate ends, and a mark whose leader process is dead reads as none.
-- **A joining run stops a young gate.**
-  While the window lasts, the leader reads the queue every five seconds and once at the window's end.
-  A live entry with no outcome that is not already in the batch cancels the gate.
-  The leader then takes its batch again, now with that run, builds the chain and gates it once.
-  This holds for the lone gate of a batch of one and for a chain gate alike.
-  A run that stopped a gate once in a locked pass never stops another gate of that pass,
-  so a run the rebuilt batch leaves out cannot make the leader restart again and again.
-- **The joining run does not gate on its own.**
-  Before its pre-verify, a run reads the gate mark.
-  When the lock holder's mark names the run, or can still take a joining run, the run skips its pre-verify and waits for the lock.
-  The holder's batch lands it, and its own Finalize then finishes as a landed run.
-
-The lead step of the locked pass moves out of `finalize.go` into `finalize_join.go`, with the join watch and the mark reads,
-so `finalize.go` shrinks and its file-length ratchet entry drops to its new length.
+- **Gate mark.** `internal/landingqueue` gains a `GateMark` record, one per parent branch beside the move mark,
+  with `WriteGateMark`, `ReadGateMark` and `RemoveGateMark`.
+  It names the leader and its process, the slugs of the runs the gate judges,
+  and `TakesUntil`, the time up to which the leader stops its gate for a joining run.
+  A mark whose leader's process is dead reads as none.
+  The file is `gate.mark`, without the `.json` record suffix, so no entry listing of any version reads it as an entry.
+- **New key `landing.batch_restart_min`**, default 3 in `internal/landingshed/template.yaml`.
+  It is the window after a gate starts in which a joining run stops it; 0 turns the behaviour off, and a value below 0 reads as 0.
+- **Leader side**, in the new `internal/landingshed/finalize_join.go`.
+  The batch-leading block of `landUnderLock` moves into `leadQueued`, which loops: take the batch, gate, and take it again when a run joined.
+  `gateWatched` wraps the chain gate in `gateChainCommit` and the lone-run gate in `checkGate`.
+  It writes the mark, polls the queue every five seconds until `TakesUntil` and once at that time,
+  and cancels the gate's context for the first live entry with no outcome that is not already a member.
+- **Joining side.** `preVerify` asks `leftToLeader` before it gates with no lock held,
+  and skips the pre-verify when the holder's mark names the run or its `TakesUntil` is still ahead.
 
 ## Design decisions
 
-- **Restart while young, not a collection window.**
-  The issue offered both.
-  A collection window before every gate would delay each lone landing by the window even when no run arrives.
-  Restarting only when a run does arrive costs nothing in the common case.
-  It wastes at most the window's worth of the leader's gate per run that joins.
-- **The gate mark lives in the landing queue directory.**
-  It is the record both runs already read under the queue's own locking.
-  The file is named without the entry suffix, so no version's entry listing reads it as an entry.
-  An older binary therefore keeps reading the queue while a newer leader's mark stands, or after a dead leader left one.
-- **The poll reuses the batch wait's clock and sleep seams.**
-  Production sleeps on a real timer, and tests inject both, so no test waits out the five-second spacing.
-- **Not done: pre-verifying onto the holder's head.**
-  The issue named, as a lesser fix, gating a waiting run's merge onto the holder's head instead of the old parent tip.
-  A run that arrives after the window still pre-verifies against the parent tip as before.
-  With the restart in place that case covers only runs arriving minutes into the holder's gate.
-- **Bound.**
-  A run that skipped its pre-verify because the young gate could take it may still be left out of the rebuilt batch,
-  for example when its task head moved.
-  It then gates under the lock, as every run did before pre-verify existed.
+- Only the first gate after each take of the batch is watched, and only while the batch is below `landing.batch_max`.
+  A bisection or a re-gate after a merge-in-required retry is never stopped.
+- A run a gate was stopped for once never stops another gate of the same locked pass, so a run the rebuilt batch does not take cannot loop the leader.
+- A stop counts only when the gate returned an error.
+  A gate that finished on its own as the joiner arrived keeps its verdict, and is judged like any other gate.
+- A cancelled gate yields no verdict: neither the fixer nor bisection runs, and the stopped chain is never landed.
+- A lone leader first rewrites its own queue entry to its current task head.
+  The merge of the parent under the lock moves that head past the one the entry joined with, and a batch lands a run only at the head its entry names.
+  When that read or write fails, the gate is marked with no take window, so a joining run gates on its own as before.
+- The issue's fallback, pre-gating a waiting run on the holder's head rather than the old parent tip, is not done.
+  A run that arrives after the window closes still pre-verifies against the parent tip as before.
+- Failures to write or remove the mark, or to read the queue, are logged and stop no gate.
 
-## Tests
+The batch-leading block moved out of `internal/landingshed/finalize.go`, so its line ratchet in `cmd/lym/filelength_test.go` drops from 1716 to 1712.
+`contracts/orchrole/role-landing-halts.md`, `docs/overview.md`, `pattern/PATTERN-landing.md`, `pattern/PATTERN-daemon-wakeups.md`,
+`pattern/PATTERN-lym-files.md` and the `internal/lymdirs` and `internal/landingqueue` package docs describe the gate mark and the new behaviour.
 
-- The landing queue test writes, reads and removes a gate mark, keeps it out of the entry listing,
-  and reads a dead leader's mark as none.
-- Table tests pin which queued run stops a young gate and when a run leaves its gate to the holder's batch.
-- The pre-verify flow test gains a row where the holder's young gate can take the run: the run gates once, under the lock.
-- The queue's tier-1 batch flow gains a phase over a real hub.
-  A lone leader's gate is stopped by a run that joins while it is young,
-  the chain commit is the only gate that runs to its end, and both runs land.
-- The config test pins the new key's default and that a value below 0 reads as 0.
+## To check by hand
+
+- A joining run that skipped its pre-verify because the holder's window was open,
+  but that the rebuilt batch then does not take (for example because its task head moved since it joined),
+  gates alone under the lock once the holder releases it.
+  Before the change such a run paid a pre-verify with no lock and then a second gate under the lock once the parent moved;
+  it now pays the locked gate alone, but that gate no longer overlaps the holder's.
+- The tests cancel a shell-step gate.
+  Confirm on a real hub that a `finalize` gate cancelled mid-run releases its gate slot and leaves the leader's worktree back on its task branch,
+  and that the stop is logged with the joining run's slug.
+- Confirm the window fits real arrival patterns.
+  The window runs from the start of the leader's gate, after its batch wait and its merge under the lock, and closes once the batch is full.
+  A second run that joins the queue within `landing.batch_restart_min` of that start should land with the leader through one completed gate.
 
 ## Merge danger
 
