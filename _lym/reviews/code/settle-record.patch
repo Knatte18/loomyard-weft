@@ -1,0 +1,1491 @@
+diff --git a/docs/dotnet-hub.md b/docs/dotnet-hub.md
+index 1910671a0..c5a6cbb14 100644
+--- a/docs/dotnet-hub.md
++++ b/docs/dotnet-hub.md
+@@ -73,6 +73,12 @@ It runs once more after the tier rerun's delay, and the rerun's result is the bu
+ 
+ A selected class that the tier's `filter` excludes entirely runs no test and passes.
+ So does a project the tier does not run as a test project.
++A gate key of scope `all` may narrow a tier, by `gate.tiers.<tier>.diff_only` or a low-risk change.
++When the tier's command holds `{filter}`, its filter is then read against the selected classes' source:
++the call's own `--filter`, else the tier's `filter`.
++That covers names, `Category`, `TestCategory`, `Property("Category", …)` and `Trait("Category", …)` attributes.
++A tier whose filter can select none of the selected classes runs no test command;
++otherwise it runs every selected class.
+ On Microsoft.Testing.Platform a session that ran zero tests exits 8.
+ So put `--ignore-exit-code 8` in the command of every tier that holds `{filter}`.
+ Alternatively set `TESTINGPLATFORM_EXITCODE_IGNORE: "8"` in the tier's `env`.
+diff --git a/internal/dotnetimpact/derive_integration_test.go b/internal/dotnetimpact/derive_integration_test.go
+index 682148d0e..698203cda 100644
+--- a/internal/dotnetimpact/derive_integration_test.go
++++ b/internal/dotnetimpact/derive_integration_test.go
+@@ -9,6 +9,7 @@ import (
+ 	"testing"
+ 
+ 	"github.com/google/go-cmp/cmp"
++	"github.com/google/go-cmp/cmp/cmpopts"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/plankit"
+@@ -132,7 +133,7 @@ func TestDeriveDiff(t *testing.T) {
+ 			if err != nil {
+ 				t.Fatalf("DeriveDiff() error = %v; want nil", err)
+ 			}
+-			if diff := cmp.Diff(tt.want, got); diff != "" {
++			if diff := cmp.Diff(tt.want, got, cmpopts.IgnoreUnexported(Project{})); diff != "" {
+ 				t.Errorf("DeriveDiff() mismatch (-want +got):\n%s", diff)
+ 			}
+ 		})
+diff --git a/internal/dotnetimpact/derive_test.go b/internal/dotnetimpact/derive_test.go
+index 46e6a4181..59440dbd7 100644
+--- a/internal/dotnetimpact/derive_test.go
++++ b/internal/dotnetimpact/derive_test.go
+@@ -11,6 +11,7 @@ import (
+ 	"testing"
+ 
+ 	"github.com/google/go-cmp/cmp"
++	"github.com/google/go-cmp/cmp/cmpopts"
+ 
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+ 	"github.com/Knatte18/loomyard/internal/testkit/plankit"
+@@ -116,7 +117,7 @@ func TestDeriveCards(t *testing.T) {
+ 				t.Fatalf("DeriveCards() error = %v; want nil", err)
+ 			}
+ 			got.Fallback = filepath.ToSlash(got.Fallback)
+-			if diff := cmp.Diff(tt.want, got); diff != "" {
++			if diff := cmp.Diff(tt.want, got, cmpopts.IgnoreUnexported(Project{})); diff != "" {
+ 				t.Errorf("DeriveCards() mismatch (-want +got):\n%s", diff)
+ 			}
+ 		})
+diff --git a/internal/dotnetimpact/doc.go b/internal/dotnetimpact/doc.go
+index 35f326c4f..61d74bd4c 100644
+--- a/internal/dotnetimpact/doc.go
++++ b/internal/dotnetimpact/doc.go
+@@ -30,6 +30,28 @@
+ // a seed file or selected class has no `.csproj` above it;
+ // the nearest directory holds more than one `.csproj`.
+ //
++// A Project's TermsUnderFilter names the terms of its classes that a `dotnet test` filter expression may select.
++// It reads the expression's conditions on `FullyQualifiedName`, `Name`, `ClassName`, `Category` and `TestCategory`;
++// a condition on any other property may select every test.
++// A class's tests are its own test methods and those it inherits through the scanned sources.
++// The `partial` declarations of one class count as one class.
++// A test's categories come from NUnit's `Category`, MSTest's `TestCategory` and xUnit's `Trait("Category", …)`.
++// NUnit's `Property("Category", …)` gives one too.
++// Those on the method count, and those on each class from the selected one up to the class declaring the method.
++// A generic or parameterized class or method has a name the runner may extend, so only its start is matched.
++// A test or fixture an attribute argument or a data source names, such as NUnit's `TestName`, may have any name.
++// A test's categories are unknown, and a category condition may select it, in four cases:
++// an attribute on it takes a non-literal argument, a data source, or a named argument about categories;
++// its file holds an `#if`, whose branches the scan does not choose between;
++// the scan declares a category or trait attribute type;
++// or an attribute gives a category to a whole assembly or module.
++// Such a type derives from a category attribute or carries `TraitDiscoverer`.
++// So does one whose base list names `ITraitAttribute` or `PropertyAttribute`.
++// A class that shows no test, or whose base lies outside the scanned sources, may be selected by every expression.
++// The scan cannot tell an interface from a class, so a class whose first base is an interface outside them is one.
++// An expression that does not parse selects every class.
++// Bound: a category given by an attribute type declared outside the scanned sources is not seen.
++//
+ // DeriveDiff and DeriveCards are the entry points.
+ // Both are told the worktree and the tier's `dir` relative to it.
+ // Both are also told a predicate over worktree-relative paths that says which are inert.
+diff --git a/internal/dotnetimpact/filter.go b/internal/dotnetimpact/filter.go
+new file mode 100644
+index 000000000..bf7dd244c
+--- /dev/null
++++ b/internal/dotnetimpact/filter.go
+@@ -0,0 +1,419 @@
++// filter.go judges which selected test classes a `dotnet test` filter expression may select, from their source.
++
++package dotnetimpact
++
++import (
++	"slices"
++	"sort"
++	"strings"
++)
++
++// testClass is one selected class and what a filter expression can read of the tests it runs.
++type testClass struct {
++	term  string
++	tests []testCase
++}
++
++// testCase is what a filter expression can read of one test.
++type testCase struct {
++	fullName  openName
++	name      openName
++	className openName
++	traits    traits
++}
++
++// openName is a test property's value, or only its start when the test runner may extend it, as with arguments.
++type openName struct {
++	text string
++	open bool
++}
++
++// verdict is a three-valued answer to whether an expression selects a test: no, maybe or yes.
++// The order makes AND the smaller and OR the larger of two verdicts.
++type verdict int
++
++const (
++	verdictNo verdict = iota
++	verdictMaybe
++	verdictYes
++)
++
++// TermsUnderFilter returns the terms of the classes that the `dotnet test` filter expression may select.
++// They are sorted and without repeats.
++// A class is left out only when the expression selects none of the tests the source shows it runs.
++// The expression's conditions on `FullyQualifiedName`, `Name`, `ClassName`, `Category` and `TestCategory` are read;
++// a condition on any other property may select every test.
++// An empty expression, one that does not parse, and a project with no classes leave out no term.
++func (p Project) TermsUnderFilter(expression string) []string {
++	root, ok := parseFilter(expression)
++	if !ok || len(p.classes) == 0 {
++		return p.Terms
++	}
++	var terms []string
++	for _, class := range p.classes {
++		if slices.ContainsFunc(class.tests, func(test testCase) bool { return root.evaluate(test) != verdictNo }) {
++			terms = append(terms, class.term)
++		}
++	}
++	sort.Strings(terms)
++	return slices.Compact(terms)
++}
++
++// classTests returns what a filter can read of the tests the class decl runs: its own and those it inherits.
++// The parts of a partial class count as one class.
++// Each test takes the categories of its method and of every class from decl up to the class declaring the method.
++// A base outside the scanned sources adds a test whose method name and categories are unknown.
++// So does a class showing no test.
++// customCategories makes every test's categories unknown.
++func classTests(decl typeDecl, byName map[string][]classRef, customCategories bool) []testCase {
++	fixture := partialClass(decl, byName)
++	class := qualifiedName(decl)
++	unknown := testMethod{Open: true}
++	var tests []testCase
++	visited := map[string]bool{}
++	var walk func(current typeDecl, inherited traits)
++	walk = func(current typeDecl, inherited traits) {
++		visited[qualifiedName(current)] = true
++		classTraits := inherited.with(current.Traits)
++		for _, method := range current.TestMethods {
++			tests = append(tests, newTestCase(class, fixture, method, classTraits.with(method.Traits)))
++		}
++		if current.Base == "" {
++			return
++		}
++		// A class cannot derive from itself, so a candidate of its own name is a part of it.
++		bases := slices.DeleteFunc(slices.Clone(byName[current.Base]), func(base classRef) bool {
++			return qualifiedName(base.decl) == qualifiedName(current)
++		})
++		if len(bases) == 0 {
++			tests = append(tests, newTestCase(class, fixture, unknown, traits{Unknown: true}))
++			return
++		}
++		for _, base := range bases {
++			if !visited[qualifiedName(base.decl)] {
++				walk(partialClass(base.decl, byName), classTraits)
++			}
++		}
++	}
++	walk(fixture, traits{Unknown: customCategories})
++	if len(tests) == 0 {
++		tests = append(tests, newTestCase(class, fixture, unknown, traits{Unknown: true}))
++	}
++	return tests
++}
++
++// partialClass returns decl joined with the other parts of its partial class:
++// the `partial` declarations of the same fully qualified name.
++// It holds the test methods and categories of every part and the first base a part names,
++// and it is open or renamed when a part is.
++// A declaration without `partial` is returned as it is.
++func partialClass(decl typeDecl, byName map[string][]classRef) typeDecl {
++	if !decl.Partial {
++		return decl
++	}
++	class := qualifiedName(decl)
++	joined := decl
++	joined.TestMethods, joined.Traits = nil, traits{}
++	for _, ref := range byName[decl.Name] {
++		part := ref.decl
++		if !part.Partial || qualifiedName(part) != class {
++			continue
++		}
++		joined.TestMethods = append(joined.TestMethods, part.TestMethods...)
++		joined.Traits = joined.Traits.with(part.Traits)
++		joined.Open = joined.Open || part.Open
++		joined.Renamed = joined.Renamed || part.Renamed
++		if joined.Base == "" {
++			joined.Base = part.Base
++		}
++	}
++	return joined
++}
++
++// newTestCase returns the test of method in class, whose declaration is fixture.
++// A name the runner may extend with arguments is matched by its start, and a name an attribute gives is not read.
++func newTestCase(class string, fixture typeDecl, method testMethod, categories traits) testCase {
++	className := openName{text: class, open: fixture.Open}
++	if fixture.Renamed {
++		className = openName{open: true}
++	}
++	name := openName{text: method.Name, open: method.Open}
++	if method.Renamed {
++		name = openName{open: true}
++	}
++	fullName := openName{text: class + "." + name.text, open: name.open}
++	if className.open {
++		fullName = className
++	}
++	return testCase{
++		fullName:  fullName,
++		name:      name,
++		className: className,
++		traits:    categories,
++	}
++}
++
++// with returns the union of t and other.
++func (t traits) with(other traits) traits {
++	union := traits{Unknown: t.Unknown || other.Unknown}
++	for _, source := range []traits{t, other} {
++		for property, values := range source.Categories {
++			if union.Categories == nil {
++				union.Categories = map[string][]string{}
++			}
++			union.Categories[property] = append(union.Categories[property], values...)
++		}
++	}
++	return union
++}
++
++// filterNode is one node of a parsed filter expression:
++// an AND or OR of its children, or a single condition when op is zero.
++type filterNode struct {
++	op        byte
++	children  []filterNode
++	condition filterCondition
++}
++
++// filterCondition is one `<property><operator><value>` condition.
++type filterCondition struct {
++	// property is lower case.
++	property string
++	// operator is `=`, `!=`, `~` or `!~`.
++	operator string
++	value    string
++}
++
++// The filter properties whose values the source shows.
++const (
++	propertyFullName  = "fullyqualifiedname"
++	propertyName      = "name"
++	propertyClassName = "classname"
++)
++
++// evaluate returns whether the expression rooted at n selects test.
++func (n filterNode) evaluate(test testCase) verdict {
++	switch n.op {
++	case '&':
++		result := verdictYes
++		for _, child := range n.children {
++			result = min(result, child.evaluate(test))
++		}
++		return result
++	case '|':
++		result := verdictNo
++		for _, child := range n.children {
++			result = max(result, child.evaluate(test))
++		}
++		return result
++	}
++	return n.condition.evaluate(test)
++}
++
++// evaluate returns whether the condition c selects test.
++// Values compare without regard to case, as `dotnet test` compares them.
++func (c filterCondition) evaluate(test testCase) verdict {
++	value := strings.ToLower(c.value)
++	switch c.property {
++	case propertyFullName:
++		return matchName(test.fullName, c.operator, value)
++	case propertyName:
++		return matchName(test.name, c.operator, value)
++	case propertyClassName:
++		return matchName(test.className, c.operator, value)
++	case "category", "testcategory":
++		if test.traits.Unknown {
++			return verdictMaybe
++		}
++		return matchValues(test.traits.Categories[c.property], c.operator, value)
++	}
++	return verdictMaybe
++}
++
++// matchName returns whether the operator selects a test whose property is name, for the lower-case value.
++func matchName(name openName, operator, value string) verdict {
++	text := strings.ToLower(name.text)
++	equal := verdictOf(text == value)
++	if name.open {
++		equal = verdictNo
++		if strings.HasPrefix(value, text) {
++			equal = verdictMaybe
++		}
++	}
++	contains := verdictOf(strings.Contains(text, value))
++	if name.open && contains == verdictNo {
++		contains = verdictMaybe
++	}
++	return applyOperator(operator, equal, contains)
++}
++
++// matchValues returns whether the operator selects a test whose property holds values, for the lower-case value.
++// A property with no value is selected by neither `=` nor `~`.
++func matchValues(values []string, operator, value string) verdict {
++	equal := verdictOf(slices.ContainsFunc(values, func(v string) bool { return strings.ToLower(v) == value }))
++	contains := verdictOf(slices.ContainsFunc(values, func(v string) bool { return strings.Contains(strings.ToLower(v), value) }))
++	return applyOperator(operator, equal, contains)
++}
++
++// applyOperator returns the verdict of operator from the verdicts of equality and containment.
++func applyOperator(operator string, equal, contains verdict) verdict {
++	switch operator {
++	case "=":
++		return equal
++	case "!=":
++		return verdictYes - equal
++	case "~":
++		return contains
++	default:
++		return verdictYes - contains
++	}
++}
++
++// verdictOf returns yes for true and no for false.
++func verdictOf(b bool) verdict {
++	if b {
++		return verdictYes
++	}
++	return verdictNo
++}
++
++// parseFilter parses a `dotnet test` filter expression.
++// `&` binds tighter than `|`, parentheses group, and a backslash escapes the character after it.
++// A condition with no operator is `FullyQualifiedName~` and the condition.
++// ok is false for an empty expression and for one that does not parse.
++func parseFilter(expression string) (filterNode, bool) {
++	parser := filterParser{tokens: filterTokens(expression)}
++	root, ok := parser.or()
++	return root, ok && parser.next == len(parser.tokens)
++}
++
++// filterParser walks the tokens of a filter expression.
++type filterParser struct {
++	tokens []string
++	next   int
++}
++
++// or parses conditions or groups joined by `|`.
++func (p *filterParser) or() (filterNode, bool) {
++	return p.joined('|', p.and)
++}
++
++// and parses conditions or groups joined by `&`.
++func (p *filterParser) and() (filterNode, bool) {
++	return p.joined('&', p.operand)
++}
++
++// joined parses one or more operands joined by op.
++func (p *filterParser) joined(op byte, operand func() (filterNode, bool)) (filterNode, bool) {
++	node := filterNode{op: op}
++	for {
++		child, ok := operand()
++		if !ok {
++			return filterNode{}, false
++		}
++		node.children = append(node.children, child)
++		if p.next == len(p.tokens) || p.tokens[p.next] != string(op) {
++			break
++		}
++		p.next++
++	}
++	if len(node.children) == 1 {
++		return node.children[0], true
++	}
++	return node, true
++}
++
++// operand parses a parenthesised expression or one condition.
++func (p *filterParser) operand() (filterNode, bool) {
++	if p.next == len(p.tokens) {
++		return filterNode{}, false
++	}
++	token := p.tokens[p.next]
++	p.next++
++	switch token {
++	case "(":
++		node, ok := p.or()
++		if !ok || p.next == len(p.tokens) || p.tokens[p.next] != ")" {
++			return filterNode{}, false
++		}
++		p.next++
++		return node, true
++	case ")", "&", "|":
++		return filterNode{}, false
++	}
++	condition, ok := parseCondition(token)
++	return filterNode{condition: condition}, ok
++}
++
++// filterTokens splits expression at each unescaped `(`, `)`, `&` and `|`, which become tokens of their own.
++// The text between them is a condition token, escapes kept; blank text makes no token.
++func filterTokens(expression string) []string {
++	var tokens []string
++	var current strings.Builder
++	flush := func() {
++		if strings.TrimSpace(current.String()) != "" {
++			tokens = append(tokens, current.String())
++		}
++		current.Reset()
++	}
++	for i := 0; i < len(expression); i++ {
++		c := expression[i]
++		switch {
++		case c == '\\' && i+1 < len(expression):
++			current.WriteByte(c)
++			current.WriteByte(expression[i+1])
++			i++
++		case strings.IndexByte("()&|", c) >= 0:
++			flush()
++			tokens = append(tokens, string(c))
++		default:
++			current.WriteByte(c)
++		}
++	}
++	flush()
++	return tokens
++}
++
++// parseCondition parses one condition token, whose escapes are still in place.
++// It takes the first unescaped operator; a second makes the condition invalid, as does an empty property or value.
++func parseCondition(token string) (filterCondition, bool) {
++	start, operator := -1, ""
++	for i := 0; i < len(token); i++ {
++		found := ""
++		switch {
++		case token[i] == '\\':
++			i++
++			continue
++		case strings.HasPrefix(token[i:], "!="), strings.HasPrefix(token[i:], "!~"):
++			found = token[i : i+2]
++		case token[i] == '=' || token[i] == '~':
++			found = token[i : i+1]
++		default:
++			continue
++		}
++		if start >= 0 {
++			return filterCondition{}, false
++		}
++		start, operator = i, found
++		i += len(found) - 1
++	}
++	if start < 0 {
++		value := unescapeFilter(strings.TrimSpace(token))
++		return filterCondition{property: propertyFullName, operator: "~", value: value}, value != ""
++	}
++	property := strings.ToLower(strings.TrimSpace(token[:start]))
++	value := unescapeFilter(strings.TrimSpace(token[start+len(operator):]))
++	return filterCondition{property: property, operator: operator, value: value}, property != "" && value != ""
++}
++
++// unescapeFilter drops each escaping backslash of text.
++func unescapeFilter(text string) string {
++	var out strings.Builder
++	for i := 0; i < len(text); i++ {
++		if text[i] == '\\' && i+1 < len(text) {
++			i++
++		}
++		out.WriteByte(text[i])
++	}
++	return out.String()
++}
+diff --git a/internal/dotnetimpact/filter_test.go b/internal/dotnetimpact/filter_test.go
+new file mode 100644
+index 000000000..4cce65e22
+--- /dev/null
++++ b/internal/dotnetimpact/filter_test.go
+@@ -0,0 +1,191 @@
++// filter_test.go covers which selected classes a test filter expression may select, read from their C# source.
++
++package dotnetimpact
++
++import (
++	"slices"
++	"sort"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// filterCorpus is one test project whose classes show names, categories and openness in each form the filter reads.
++var filterCorpus = map[string]string{
++	"Tests/Plain.cs":    "namespace Ns; [TestFixture] class Plain { [Test] void Area() { } }",
++	"Tests/Slow.cs":     `namespace Ns; [TestFixture, Category("Slow")] class Slow { [Test] void Run() { } }`,
++	"Tests/Ms.cs":       `namespace Ns.Ms; [TestClass] class Ms { [TestMethod, TestCategory("Nightly")] void Check() { } }`,
++	"Tests/Xu.cs":       `namespace Ns; class Xu { [Fact] [Trait("Category", "Slow")] void Go() { } }`,
++	"Tests/Constant.cs": "namespace Ns; [TestFixture, Category(Cats.Slow)] class Constant { [Test] void M() { } }",
++	"Tests/Sourced.cs":  "namespace Ns; class Sourced { [TestCaseSource(nameof(Data))] void M(int x) { } }",
++	"Tests/Inherit.cs":  `namespace Ns; [Category("Slow")] abstract class SlowBase { [Test] void Base() { } } class Derived : SlowBase { }`,
++	"Tests/Remote.cs":   "namespace Ns; [TestFixture] class Remote : External.Fixture { }",
++	"Tests/Cases.cs":    "namespace Ns; class Cases { [TestCase(1)] void Sum(int x) { } }",
++	"Tests/Fx.cs":       "namespace Ns; [TestFixture(1)] class Fx { [Test] void M() { } }",
++}
++
++func TestProject_TermsUnderFilter(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	every := []string{"Plain", "Slow", "Ms.Ms", "Xu", "Constant", "Sourced", "Derived", "Remote", "Cases", "Fx"}
++	slow := []string{"Slow", "Xu", "Constant", "Sourced", "Derived", "Remote"}
++	tests := []struct {
++		name string
++		// extra are files added to the corpus for this row alone.
++		extra  map[string]string
++		filter string
++		// want are the classes kept, by their name under the namespace Ns.
++		want []string
++	}{
++		{
++			name:   "CategoryNotEqual_DropsClassesWhoseTestsCarryIt",
++			filter: "Category!=Slow",
++			want:   []string{"Plain", "Ms.Ms", "Constant", "Sourced", "Remote", "Cases", "Fx"},
++		},
++		{
++			name:   "TestCategoryEqual_ReadsMSTestCategories",
++			filter: "TestCategory=Nightly",
++			want:   []string{"Ms.Ms", "Constant", "Sourced", "Remote"},
++		},
++		{
++			name:   "CategoryEqual_ReadsNUnitXunitAndInheritedCategories",
++			filter: "category=slow",
++			want:   slow,
++		},
++		{
++			name:   "CategoryEqual_ReadsNUnitCategoryProperty",
++			extra:  map[string]string{"Tests/Prop.cs": `namespace Ns; class Prop { [Test, Property("Category", "Slow")] void M() { } }`},
++			filter: "Category=Slow",
++			want:   append(slices.Clone(slow), "Prop"),
++		},
++		{
++			name: "CategoryEqual_JoinsThePartsOfAPartialClass",
++			extra: map[string]string{
++				"Tests/SplitA.cs": `namespace Ns; [Category("Slow")] partial class Split { }`,
++				"Tests/SplitB.cs": "namespace Ns; partial class Split { [Test] void M() { } }",
++			},
++			filter: "Category=Slow",
++			want:   append(slices.Clone(slow), "Split"),
++		},
++		{
++			name:   "CategoryNotEqual_KeepsAClassApartFromAGenericOfItsName",
++			extra:  map[string]string{"Tests/Gen.cs": `namespace Ns; [Category("A")] class Gen<T> { } class Gen { [Test] void M() { } }`},
++			filter: "Category!=A",
++			want:   append(slices.Clone(every), "Gen"),
++		},
++		{
++			name:   "CategoryNotEqual_ReadsEveryConditionalBranchAsUnknown",
++			extra:  map[string]string{"Tests/Cond.cs": "namespace Ns; class Cond {\n#if X\n[Category(\"A\")]\n#else\n[Category(\"B\")]\n#endif\n[Test] void M() { } }"},
++			filter: "Category!=A",
++			want:   append(slices.Clone(every), "Cond"),
++		},
++		{
++			name:   "FullyQualifiedNameContains_KeepsNamesTheRunnerExtends",
++			filter: "FullyQualifiedName~Ns.Ms",
++			want:   []string{"Ms.Ms", "Sourced", "Remote", "Cases", "Fx"},
++		},
++		{
++			name:   "FullyQualifiedNameEqual_MatchesAFixtureWithArgumentsByStart",
++			filter: `FullyQualifiedName=Ns.Fx\(1\).M`,
++			want:   []string{"Fx"},
++		},
++		{
++			name:   "NameEqual_KeepsATestAnAttributeNames",
++			extra:  map[string]string{"Tests/Named.cs": `namespace Ns; class Named { [TestCase(1, TestName = "Nice")] void Sum(int x) { } }`},
++			filter: "Name=Nice",
++			want:   []string{"Named", "Sourced", "Remote"},
++		},
++		{
++			name:   "NameEqual_KeepsAClassWhoseBaseIsOutsideTheScan",
++			extra:  map[string]string{"Tests/Own.cs": "namespace Ns; class Own : External.Base { [Test] void M() { } }"},
++			filter: "Name=Inherited",
++			want:   []string{"Own", "Sourced", "Remote"},
++		},
++		{
++			name:   "NameEqual_KeepsAClassShowingNoTestAndADataSourcedTest",
++			filter: "Name=Area",
++			want:   []string{"Plain", "Sourced", "Remote"},
++		},
++		{
++			name:   "FullyQualifiedNameEqual_MatchesParameterizedTestsByStart",
++			filter: `FullyQualifiedName=Ns.Cases.Sum\(1\)`,
++			want:   []string{"Cases"},
++		},
++		{
++			name:   "AndBindsTighterThanOr",
++			filter: "Name=Run|Name=Area&Category=Slow",
++			want:   []string{"Slow", "Sourced", "Remote"},
++		},
++		{
++			name:   "Parentheses_Group",
++			filter: "(Name=Run|Name=Area)&Category!=Slow",
++			want:   []string{"Plain", "Sourced", "Remote"},
++		},
++		{
++			name:   "BareValue_IsFullyQualifiedNameContains",
++			filter: "Plain",
++			want:   []string{"Plain", "Sourced", "Remote", "Cases", "Fx"},
++		},
++		{
++			name:   "UnreadProperty_KeepsEvery",
++			filter: "Priority=1",
++			want:   every,
++		},
++		{
++			name:   "Unparsable_KeepsEvery",
++			filter: "(Category=Slow",
++			want:   every,
++		},
++		{
++			name:   "CustomCategoryAttributeType_KeepsEvery",
++			extra:  map[string]string{"Tests/Custom.cs": "namespace Ns; class IntegrationAttribute : CategoryAttribute { }"},
++			filter: "Category!=Slow",
++			want:   every,
++		},
++		{
++			name:   "TraitAttributeInterface_KeepsEvery",
++			extra:  map[string]string{"Tests/Trait.cs": "namespace Ns; class SlowAttribute : Attribute, ITraitAttribute { }"},
++			filter: "Category!=Slow",
++			want:   every,
++		},
++		{
++			name:   "AssemblyCategory_KeepsEvery",
++			extra:  map[string]string{"Tests/AssemblyInfo.cs": `[assembly: Category("Slow")]`},
++			filter: "Category!=Slow",
++			want:   every,
++		},
++		{
++			name:   "AssemblyCategoryProperty_KeepsEvery",
++			extra:  map[string]string{"Tests/AssemblyInfo.cs": `[assembly: Property("Category", "Slow")]`},
++			filter: "Category=Slow",
++			want:   every,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			s := seed{Files: map[string]bool{}}
++			var sources []sourceFile
++			for rel, content := range filterCorpus {
++				sources = append(sources, parseSource(rel, []byte(content)))
++				s.Files[rel] = true
++			}
++			for rel, content := range tt.extra {
++				sources = append(sources, parseSource(rel, []byte(content)))
++				s.Files[rel] = true
++			}
++			scope := narrow(sources, []string{"Tests/Tests.csproj"}, s)
++			if len(scope.Projects) != 1 {
++				t.Fatalf("narrow() = %+v; want one project", scope)
++			}
++			var want []string
++			for _, name := range tt.want {
++				want = append(want, "FullyQualifiedName~Ns."+name)
++			}
++			sort.Strings(want)
++			if got := scope.Projects[0].TermsUnderFilter(tt.filter); !slices.Equal(got, want) {
++				t.Errorf("TermsUnderFilter(%q) = %q; want %q", tt.filter, got, want)
++			}
++		})
++	}
++}
+diff --git a/internal/dotnetimpact/lex.go b/internal/dotnetimpact/lex.go
+index 7fab5b86d..13f723fda 100644
+--- a/internal/dotnetimpact/lex.go
++++ b/internal/dotnetimpact/lex.go
+@@ -24,6 +24,8 @@ type lexer struct {
+ 	src    string
+ 	pos    int
+ 	tokens []token
++	// conditional reports an `#if` line seen so far.
++	conditional bool
+ }
+ 
+ // lex returns the identifier and punctuation tokens of data.
+@@ -31,10 +33,11 @@ type lexer struct {
+ // The literal text of regular, verbatim and raw strings is dropped as well.
+ // The code of every interpolation hole is kept as tokens, nested strings and braces included.
+ // The hole's own braces are left out.
+-func lex(data []byte) []token {
++// conditional reports an `#if` line, whose branches the tokens all hold.
++func lex(data []byte) (tokens []token, conditional bool) {
+ 	l := &lexer{src: string(data)}
+ 	l.code(false)
+-	return l.tokens
++	return l.tokens, l.conditional
+ }
+ 
+ // code scans tokens until the end of the source.
+@@ -51,6 +54,9 @@ func (l *lexer) code(inHole bool) {
+ 		case c == '/' && l.peek(1) == '*':
+ 			l.skipPast("*/")
+ 		case c == '#' && l.atLineStart():
++			if l.atIfDirective() {
++				l.conditional = true
++			}
+ 			l.skipTo("\n")
+ 		case c == '\'':
+ 			l.skipCharLiteral()
+@@ -102,6 +108,16 @@ func (l *lexer) atLineStart() bool {
+ 	return true
+ }
+ 
++// atIfDirective reports whether the `#` at the scan position opens an `#if` directive, blanks after the `#` allowed.
++func (l *lexer) atIfDirective() bool {
++	rest := strings.TrimLeft(l.src[l.pos+1:], " \t")
++	if !strings.HasPrefix(rest, "if") {
++		return false
++	}
++	r, _ := utf8.DecodeRuneInString(rest[2:])
++	return r != '_' && !unicode.IsLetter(r) && !unicode.IsDigit(r)
++}
++
+ // emitPunct emits the character at the scan position as a punctuation token.
+ func (l *lexer) emitPunct() {
+ 	_, size := utf8.DecodeRuneInString(l.src[l.pos:])
+diff --git a/internal/dotnetimpact/narrow.go b/internal/dotnetimpact/narrow.go
+index 00f4b97f2..0d127b0ba 100644
+--- a/internal/dotnetimpact/narrow.go
++++ b/internal/dotnetimpact/narrow.go
+@@ -27,6 +27,8 @@ type Project struct {
+ 	Path string
+ 	// Terms are the class filter terms of the project's selected classes, sorted and without repeats.
+ 	Terms []string
++	// classes are the selected classes, each with what a test filter can read of its tests.
++	classes []testClass
+ }
+ 
+ // seed is what a derivation starts from.
+@@ -72,8 +74,10 @@ func narrow(sources []sourceFile, projects []string, s seed) Scope {
+ 
+ 	closure := typeClosure(sources, s)
+ 	selected := selectClasses(sources, classes, byName, closure, s)
++	customCategories := slices.ContainsFunc(sources, func(source sourceFile) bool { return source.CustomCategories })
+ 
+ 	terms := map[string][]string{}
++	selectedClasses := map[string][]testClass{}
+ 	for _, ref := range classes {
+ 		if !selected[ref.index] || ref.decl.Abstract {
+ 			continue
+@@ -86,7 +90,9 @@ func narrow(sources []sourceFile, projects []string, s seed) Scope {
+ 		case len(owners) > 1:
+ 			return wholeScope(fmt.Sprintf("%s holds more than one .csproj", index.nearestDir(file)))
+ 		}
+-		terms[owners[0]] = append(terms[owners[0]], filterTerm(ref.decl))
++		term := filterTerm(ref.decl)
++		terms[owners[0]] = append(terms[owners[0]], term)
++		selectedClasses[owners[0]] = append(selectedClasses[owners[0]], testClass{term: term, tests: classTests(ref.decl, byName, customCategories)})
+ 	}
+ 	if len(terms) == 0 {
+ 		return Scope{NoTestClass: true}
+@@ -95,7 +101,7 @@ func narrow(sources []sourceFile, projects []string, s seed) Scope {
+ 	for _, projectPath := range sortedKeys(terms) {
+ 		list := terms[projectPath]
+ 		sort.Strings(list)
+-		scope.Projects = append(scope.Projects, Project{Path: projectPath, Terms: slices.Compact(list)})
++		scope.Projects = append(scope.Projects, Project{Path: projectPath, Terms: slices.Compact(list), classes: selectedClasses[projectPath]})
+ 	}
+ 	return scope
+ }
+diff --git a/internal/dotnetimpact/narrow_test.go b/internal/dotnetimpact/narrow_test.go
+index 6fd0dc527..5ffb8147b 100644
+--- a/internal/dotnetimpact/narrow_test.go
++++ b/internal/dotnetimpact/narrow_test.go
+@@ -7,6 +7,7 @@ import (
+ 	"testing"
+ 
+ 	"github.com/google/go-cmp/cmp"
++	"github.com/google/go-cmp/cmp/cmpopts"
+ 
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -147,7 +148,7 @@ func TestNarrow(t *testing.T) {
+ 			for _, name := range tt.types {
+ 				s.Types[name] = true
+ 			}
+-			if diff := cmp.Diff(tt.want, narrow(sources, projects, s)); diff != "" {
++			if diff := cmp.Diff(tt.want, narrow(sources, projects, s), cmpopts.IgnoreUnexported(Project{})); diff != "" {
+ 				t.Errorf("narrow() mismatch (-want +got):\n%s", diff)
+ 			}
+ 		})
+diff --git a/internal/dotnetimpact/source.go b/internal/dotnetimpact/source.go
+index a5e7598ca..af337142a 100644
+--- a/internal/dotnetimpact/source.go
++++ b/internal/dotnetimpact/source.go
+@@ -19,6 +19,8 @@ type typeDecl struct {
+ 	Kind string
+ 	// Abstract reports an `abstract` modifier.
+ 	Abstract bool
++	// Partial reports a `partial` modifier.
++	Partial bool
+ 	// Base is the base list's first name without generic arguments or qualifier; empty when there is none and for an enum.
+ 	Base string
+ 	// TestAttributed reports a `TestFixture` or `TestClass` attribute on the type.
+@@ -27,6 +29,12 @@ type typeDecl struct {
+ 	HasTestMethod bool
+ 	// TestMethods are the type's own methods that carry a test-method attribute, in source order.
+ 	TestMethods []testMethod
++	// Open reports a name the test runner may extend with arguments: the type is generic or a fixture that takes them.
++	Open bool
++	// Renamed reports a fixture attribute argument that names the fixture, so the runner's name for it is not read.
++	Renamed bool
++	// Traits are the categories the type's own attributes give every test it runs.
++	Traits traits
+ }
+ 
+ // testMethod is one method of a type that carries a test-method attribute.
+@@ -35,6 +43,20 @@ type testMethod struct {
+ 	Name string
+ 	// Text is the method's source text, from the opening `[` of its first attribute list to the end of its body.
+ 	Text string
++	// Open reports a name the test runner may extend with arguments: the method is generic or takes parameters.
++	Open bool
++	// Renamed reports a test attribute argument that names the test, so the runner's name for it is not read.
++	Renamed bool
++	// Traits are the categories the method's own attributes give it.
++	Traits traits
++}
++
++// traits are the test categories that attributes give one test, or every test of a type.
++type traits struct {
++	// Categories maps a lower-case filter property, `category` or `testcategory`, to the values attributes give it.
++	Categories map[string][]string
++	// Unknown reports an attribute whose categories the source does not spell out, such as one taking a constant.
++	Unknown bool
+ }
+ 
+ // sourceFile is the read of one C# source file.
+@@ -45,12 +67,43 @@ type sourceFile struct {
+ 	Identifiers map[string]bool
+ 	// Types are the file's type declarations in source order.
+ 	Types []typeDecl
++	// CustomCategories reports a file through which a test may get a category no attribute on it spells out:
++	// it declares a category or trait attribute type, or gives one to its whole assembly or module.
++	CustomCategories bool
++}
++
++// attribute is one attribute of an attribute list.
++type attribute struct {
++	// name is the attribute's last name segment without an `Attribute` suffix.
++	name string
++	// args are the attribute's arguments, set when literal is.
++	args []string
++	// literal reports that every argument, if any, is a plain string literal.
++	literal bool
++	// hasArgs reports an argument list with something in it.
++	hasArgs bool
++	// namesCategory reports an argument list naming a `Category` or `Traits` identifier, as a named argument does.
++	namesCategory bool
++	// namesTest reports a `TestName`, `DisplayName` or `DynamicDataDisplayName` named argument.
++	// Such an argument gives a test or fixture its runner name.
++	namesTest bool
+ }
+ 
+ var (
+ 	typeAttributes   = []string{"TestFixture", "TestClass"}
+ 	methodAttributes = []string{"Test", "TestCase", "TestCaseSource", "Theory", "Fact", "TestMethod", "DataTestMethod"}
+ 	typeKeywords     = []string{"class", "struct", "interface", "enum", "record"}
++	// categoryAttributes are the attributes that give categories to every test of an assembly or module they target.
++	categoryAttributes = []string{"Category", "TestCategory", "Trait", "AssemblyTrait", "Property"}
++	// categoryAttributeBases are the base types of a custom category attribute type.
++	categoryAttributeBases = []string{"Category", "TestCategory", "TestCategoryBase"}
++	// traitAttributeAncestors are the bases that make a type naming one in its base list a category or trait attribute type.
++	// A base list spells them in full.
++	traitAttributeAncestors = []string{"ITraitAttribute", "PropertyAttribute"}
++	// namedTestAttributes are the attributes whose named argument may name a test or fixture.
++	namedTestAttributes = slices.Concat(methodAttributes, typeAttributes, []string{"DataRow", "DynamicData"})
++	// dataSourceAttributes are the attributes whose source data can give a test or fixture categories.
++	dataSourceAttributes = []string{"TestCaseSource", "TestFixtureSource"}
+ )
+ 
+ type frameKind int
+@@ -81,6 +134,13 @@ type sourceParser struct {
+ 	fileNamespace string
+ 	// pending are the attribute names collected since the last member boundary.
+ 	pending map[string]bool
++	// pendingTraits are the categories those attributes give.
++	pendingTraits traits
++	// pendingOpen reports a fixture attribute among them that takes arguments.
++	pendingOpen bool
++	// pendingRenamed reports a test or fixture attribute among them whose argument names the test or fixture.
++	// A data source among them sets it too, since its data may name the test.
++	pendingRenamed bool
+ 	// attributeEnd is the token index just past the last attribute list, where a following list is still an attribute list.
+ 	attributeEnd int
+ 	// memberStart is the source offset of the `[` that opened the current member's first attribute list.
+@@ -90,10 +150,13 @@ type sourceParser struct {
+ }
+ 
+ // parseSource reads the C# source data of the file rel into its identifier set and type declarations.
++// A file holding conditional compilation leaves the categories of every type and test method it declares unknown.
++// The scan reads the attributes of every branch and cannot tell which one builds.
+ func parseSource(rel string, data []byte) sourceFile {
++	tokens, conditional := lex(data)
+ 	p := &sourceParser{
+ 		src:          string(data),
+-		tokens:       lex(data),
++		tokens:       tokens,
+ 		file:         sourceFile{Rel: rel, Identifiers: map[string]bool{}},
+ 		pending:      map[string]bool{},
+ 		attributeEnd: -1,
+@@ -106,6 +169,15 @@ func parseSource(rel string, data []byte) sourceFile {
+ 	for p.i < len(p.tokens) {
+ 		p.step()
+ 	}
++	if conditional {
++		for i := range p.file.Types {
++			decl := &p.file.Types[i]
++			decl.Traits.Unknown = true
++			for j := range decl.TestMethods {
++				decl.TestMethods[j].Traits.Unknown = true
++			}
++		}
++	}
+ 	return p.file
+ }
+ 
+@@ -154,8 +226,10 @@ func (p *sourceParser) startsAttributeList() bool {
+ }
+ 
+ // attributeList reads the attribute list at the cursor.
+-// The names land in the pending set, and a test-method attribute marks the enclosing type.
+-// A list with a target prefix, such as `[assembly: X]`, sets nothing.
++// The names land in the pending set, their categories in the pending traits,
++// and a test-method attribute marks the enclosing type.
++// A list with a target prefix, such as `[assembly: X]`, sets none of them;
++// an assembly or module list naming a category attribute marks the file's categories custom.
+ func (p *sourceParser) attributeList() {
+ 	end := p.matching(p.i, "[", "]")
+ 	if p.i != p.attributeEnd {
+@@ -165,27 +239,163 @@ func (p *sourceParser) attributeList() {
+ 	p.attributeEnd = end + 1
+ 	defer func() { p.i = end + 1 }()
+ 
+-	if p.isPunct(p.i+2, ":") && p.tokens[p.i+1].ident && !p.isPunct(p.i+3, ":") {
++	targeted := p.isPunct(p.i+2, ":") && p.tokens[p.i+1].ident && !p.isPunct(p.i+3, ":")
++	first := p.i + 1
++	if targeted {
++		first = p.i + 3
++	}
++	var attributes []attribute
++	for start := first; start < end; {
++		stop := p.nextComma(start, end)
++		attributes = append(attributes, p.attribute(start, stop))
++		start = stop + 1
++	}
++	if targeted {
++		target := p.tokens[p.i+1].text
++		if (target == "assembly" || target == "module") && slices.ContainsFunc(attributes, func(a attribute) bool { return slices.Contains(categoryAttributes, a.name) }) {
++			p.file.CustomCategories = true
++		}
+ 		return
+ 	}
+-	var names []string
+-	for start := p.i + 1; start < end; {
+-		names = append(names, p.lastQualifiedName(start))
+-		start = p.nextComma(start, end) + 1
+-	}
+-	for _, name := range names {
+-		name = strings.TrimSuffix(name, "Attribute")
+-		p.pending[name] = true
+-		if slices.Contains(methodAttributes, name) {
++	for _, a := range attributes {
++		p.pending[a.name] = true
++		p.addTraits(a)
++		if (a.name == "TestFixture" && a.hasArgs) || a.name == "TestFixtureSource" {
++			p.pendingOpen = true
++		}
++		// MSTest's `TestMethod("x")` takes the display name as its one positional argument.
++		if (a.namesTest && slices.Contains(namedTestAttributes, a.name)) || slices.Contains(dataSourceAttributes, a.name) ||
++			((a.name == "TestMethod" || a.name == "DataTestMethod") && a.hasArgs) {
++			p.pendingRenamed = true
++		}
++		if slices.Contains(methodAttributes, a.name) {
+ 			p.markTestMethod()
+ 			p.testMember = p.inTypeBody()
+ 		}
+ 	}
+ }
+ 
+-// endMember forgets the attributes and the test-method mark of the member that just ended.
++// attribute reads the attribute whose tokens run from start up to stop.
++func (p *sourceParser) attribute(start, stop int) attribute {
++	a := attribute{name: strings.TrimSuffix(p.lastQualifiedName(start), "Attribute"), literal: true}
++	open := start
++	for open < stop && !p.isPunct(open, "(") {
++		open++
++	}
++	if open == stop {
++		return a
++	}
++	closing := p.matching(open, "(", ")")
++	if closing <= open {
++		return attribute{name: a.name, hasArgs: true}
++	}
++	text := p.src[p.tokens[open].pos+1 : p.tokens[closing].pos]
++	a.hasArgs = strings.TrimSpace(text) != ""
++	a.args, a.literal = stringLiterals(text)
++	for i := open + 1; i < closing; i++ {
++		if !p.tokens[i].ident {
++			continue
++		}
++		switch p.tokens[i].text {
++		case "Category", "Traits":
++			a.namesCategory = true
++		case "TestName", "DisplayName", "DynamicDataDisplayName":
++			if p.isPunct(i+1, "=") && !p.isPunct(i+2, "=") {
++				a.namesTest = true
++			}
++		}
++	}
++	return a
++}
++
++// addTraits adds the categories the attribute a gives to the pending traits.
++// NUnit's `Category`, and its `Property` whose first argument is `Category`, give both category properties.
++// MSTest's `TestCategory` gives the `testcategory` one, and xUnit's `Trait` the one its first argument names.
++// Such an attribute whose arguments are not plain string literals makes the pending traits unknown.
++// So does a data source attribute, or any other attribute whose arguments name a category.
++func (p *sourceParser) addTraits(a attribute) {
++	add := func(property, value string) {
++		if p.pendingTraits.Categories == nil {
++			p.pendingTraits.Categories = map[string][]string{}
++		}
++		p.pendingTraits.Categories[property] = append(p.pendingTraits.Categories[property], value)
++	}
++	switch {
++	case a.name == "Category" && a.literal && len(a.args) == 1:
++		add("category", a.args[0])
++		add("testcategory", a.args[0])
++	case a.name == "TestCategory" && a.literal && len(a.args) > 0:
++		for _, value := range a.args {
++			add("testcategory", value)
++		}
++	case a.name == "Trait" && a.literal && len(a.args) == 2:
++		if property := strings.ToLower(a.args[0]); property == "category" || property == "testcategory" {
++			add(property, a.args[1])
++		}
++	case a.name == "Property" && a.literal && len(a.args) == 2:
++		if a.args[0] == "Category" {
++			add("category", a.args[1])
++			add("testcategory", a.args[1])
++		}
++	case a.name == "Category", a.name == "TestCategory", a.name == "Trait", a.name == "Property", slices.Contains(dataSourceAttributes, a.name), a.namesCategory:
++		p.pendingTraits.Unknown = true
++	}
++}
++
++// stringLiterals returns the values of text, a comma-separated list of plain or verbatim string literals.
++// ok is false when text holds anything else, such as a constant, an interpolated or raw string, or an unknown escape.
++func stringLiterals(text string) (values []string, ok bool) {
++	rest := strings.TrimSpace(text)
++	for rest != "" {
++		verbatim := strings.HasPrefix(rest, `@"`)
++		if verbatim {
++			rest = rest[1:]
++		}
++		if !strings.HasPrefix(rest, `"`) {
++			return nil, false
++		}
++		var value strings.Builder
++		i := 1
++		for ; i < len(rest) && (rest[i] != '"' || (verbatim && strings.HasPrefix(rest[i:], `""`))); i++ {
++			switch {
++			case rest[i] == '"':
++				value.WriteByte('"')
++				i++
++			case rest[i] == '\\' && !verbatim:
++				i++
++				if i == len(rest) || !strings.ContainsRune(`"\'`, rune(rest[i])) {
++					return nil, false
++				}
++				value.WriteByte(rest[i])
++			default:
++				value.WriteByte(rest[i])
++			}
++		}
++		if i == len(rest) {
++			return nil, false
++		}
++		values = append(values, value.String())
++		rest = strings.TrimSpace(rest[i+1:])
++		if rest == "" {
++			break
++		}
++		if !strings.HasPrefix(rest, ",") {
++			return nil, false
++		}
++		rest = strings.TrimSpace(rest[1:])
++		if rest == "" {
++			return nil, false
++		}
++	}
++	return values, true
++}
++
++// endMember forgets the attributes, their categories and the test-method mark of the member that just ended.
+ func (p *sourceParser) endMember() {
+ 	clear(p.pending)
++	p.pendingTraits = traits{}
++	p.pendingOpen = false
++	p.pendingRenamed = false
+ 	p.testMember = false
+ }
+ 
+@@ -208,12 +418,16 @@ func (p *sourceParser) testMethod() {
+ 		p.i++
+ 		return
+ 	}
+-	end := p.methodEnd(p.matching(open, "(", ")") + 1)
++	closing := p.matching(open, "(", ")")
++	end := p.methodEnd(closing + 1)
+ 	endToken := p.tokens[end]
+ 	decl := &p.file.Types[p.frames[len(p.frames)-1].decl]
+ 	decl.TestMethods = append(decl.TestMethods, testMethod{
+-		Name: p.tokens[nameIndex].text,
+-		Text: p.src[p.memberStart : endToken.pos+len(endToken.text)],
++		Name:    p.tokens[nameIndex].text,
++		Text:    p.src[p.memberStart : endToken.pos+len(endToken.text)],
++		Open:    nameIndex != open-1 || closing != open+1,
++		Renamed: p.pendingRenamed,
++		Traits:  p.pendingTraits,
+ 	})
+ 	p.endMember()
+ 	p.i = end + 1
+@@ -409,16 +623,27 @@ func (p *sourceParser) typeDecl() {
+ 		Outer:          p.outerTypes(),
+ 		Kind:           kind,
+ 		Abstract:       p.hasModifier("abstract"),
++		Partial:        p.hasModifier("partial"),
+ 		TestAttributed: p.hasPending(typeAttributes),
++		Renamed:        p.pendingRenamed,
++		Traits:         p.pendingTraits,
+ 	}
++	afterName := next
+ 	next = p.skipTypeParameters(next)
++	decl.Open = p.pendingOpen || next != afterName
+ 	if p.isPunct(next, "(") {
+ 		next = p.matching(next, "(", ")") + 1
+ 	}
+ 	if p.isPunct(next, ":") && kind != "enum" {
+ 		decl.Base = p.lastQualifiedName(next + 1)
+ 	}
++	if slices.Contains(categoryAttributeBases, strings.TrimSuffix(decl.Base, "Attribute")) || p.pending["TraitDiscoverer"] {
++		p.file.CustomCategories = true
++	}
+ 	for next < len(p.tokens) && !p.isPunct(next, "{") && !p.isPunct(next, ";") {
++		if p.tokens[next].ident && slices.Contains(traitAttributeAncestors, p.tokens[next].text) {
++			p.file.CustomCategories = true
++		}
+ 		next++
+ 	}
+ 	p.file.Types = append(p.file.Types, decl)
+diff --git a/internal/dotnetimpact/source_test.go b/internal/dotnetimpact/source_test.go
+index 710ff06e5..ede03fcfc 100644
+--- a/internal/dotnetimpact/source_test.go
++++ b/internal/dotnetimpact/source_test.go
+@@ -6,10 +6,18 @@ import (
+ 	"testing"
+ 
+ 	"github.com/google/go-cmp/cmp"
++	"github.com/google/go-cmp/cmp/cmpopts"
+ 
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
++// ignoreFilterFacts leaves out the names' openness and renaming and the categories.
++// TestProject_TermsUnderFilter covers them.
++var ignoreFilterFacts = cmp.Options{
++	cmpopts.IgnoreFields(typeDecl{}, "Open", "Renamed", "Traits"),
++	cmpopts.IgnoreFields(testMethod{}, "Open", "Renamed", "Traits"),
++}
++
+ func TestParseSource_TestMethods(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -82,7 +90,7 @@ func TestParseSource_TestMethods(t *testing.T) {
+ 					got[decl.Name] = decl.TestMethods
+ 				}
+ 			}
+-			if diff := cmp.Diff(tt.want, got); diff != "" {
++			if diff := cmp.Diff(tt.want, got, ignoreFilterFacts); diff != "" {
+ 				t.Errorf("parseSource TestMethods mismatch (-want +got):\n%s", diff)
+ 			}
+ 		})
+@@ -179,9 +187,9 @@ func TestParseSource(t *testing.T) {
+ 			want: []typeDecl{{Name: "Box", Kind: "class"}},
+ 		},
+ 		{
+-			name: "Abstract_GenericQualifiedBase",
++			name: "AbstractPartial_GenericQualifiedBase",
+ 			src:  "public abstract partial class Shape : Geometry.Core.Base<int>, IFoo { }",
+-			want: []typeDecl{{Name: "Shape", Kind: "class", Abstract: true, Base: "Base"}},
++			want: []typeDecl{{Name: "Shape", Kind: "class", Abstract: true, Partial: true, Base: "Base"}},
+ 		},
+ 		{
+ 			name: "Kinds_RecordStructInterfaceEnum",
+@@ -260,7 +268,7 @@ func TestParseSource(t *testing.T) {
+ 					t.Errorf("parseSource Identifiers holds %q", name)
+ 				}
+ 			}
+-			if diff := cmp.Diff(tt.want, got.Types); diff != "" {
++			if diff := cmp.Diff(tt.want, got.Types, ignoreFilterFacts); diff != "" {
+ 				t.Errorf("parseSource Types mismatch (-want +got):\n%s", diff)
+ 			}
+ 		})
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 3942c24fc..69d4c4590 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -229,6 +229,11 @@
+ // A share of that narrowing by a key of scope `all` may select classes in more than one test project.
+ // That change counts as one to a shared type, so its tiers stay whole and the call prints why.
+ // A `--diff` call does not apply this rule.
++// Each tier of that narrowing reads its test filter against the selected classes' source, through `dotnetimpact`.
++// The filter is the call's own `--filter`, else `gate.tiers.<tier>.filter`, read only when the command holds `{filter}`.
++// A tier whose filter selects none of the classes runs no test, bar the build of a `gate.tiers.<tier>.shared_build` tier,
++// and the call prints why.
++// A tier whose filter may select any of them runs every selected class.
+ // The scope plans no guard step and no vet step, and `--guards` is refused, naming the scoper.
+ // A narrowed project invocation is partial and writes no green entry.
+ // The class closure misses only references that never spell a changed type's name;
+diff --git a/internal/gatecli/dotnetscope.go b/internal/gatecli/dotnetscope.go
+index 0f4ef3044..385826110 100644
+--- a/internal/gatecli/dotnetscope.go
++++ b/internal/gatecli/dotnetscope.go
+@@ -67,11 +67,35 @@ func dotnetShare(dir string, derived dotnetimpact.Scope) derivedShare {
+ 	}
+ 	share := tierScope{}
+ 	for _, project := range derived.Projects {
+-		share.modules = append(share.modules, moduleTargets{dir: dir, targets: []string{project.Path}, terms: project.Terms})
++		share.modules = append(share.modules, moduleTargets{dir: dir, targets: []string{project.Path}, terms: project.Terms, project: project})
+ 	}
+ 	return derivedShare{share: share}
+ }
+ 
++// shareUnderTierFilter returns share, or no test when the tier's test filter may select none of its classes.
++// That filter is the call's own `--filter` expressions, or the tier's gate.tiers.<tier>.filter when it gives none.
++// It applies only when the tier's command holds {filter}, where the run ANDs it with the class terms.
++// A share the filter may select any class of runs unchanged, since dropping a class saves no build.
++// A share that selects no test is named on request.stderr.
++func shareUnderTierFilter(number int, tier gateslot.Tier, request testRequest, share tierScope) tierScope {
++	if share.whole || share.noTests || len(share.modules) == 0 || !strings.Contains(tier.Command, "{filter}") {
++		return share
++	}
++	_, callerFilters := takeCallerFilters(request.args)
++	filters := testFilters(tier, callerFilters)
++	if len(filters) == 0 {
++		return share
++	}
++	expression := andFilters(filters)
++	if slices.ContainsFunc(share.modules, func(module moduleTargets) bool {
++		return len(module.terms) == 0 || len(module.project.TermsUnderFilter(expression)) > 0
++	}) {
++		return share
++	}
++	printLine(request.stderr, fmt.Sprintf("gate test: the filter of %s, %s, selects none of the test classes the change reaches, so %s runs no test", tierName(number), expression, tierName(number)))
++	return tierScope{noTests: true}
++}
++
+ // derivedShare is one derivation's share for the tiers of one directory, and the reason of a whole share.
+ type derivedShare struct {
+ 	share    tierScope
+diff --git a/internal/gatecli/scope.go b/internal/gatecli/scope.go
+index da5ed7f67..a83e2d907 100644
+--- a/internal/gatecli/scope.go
++++ b/internal/gatecli/scope.go
+@@ -18,6 +18,7 @@ import (
+ 	"sort"
+ 	"strings"
+ 
++	"github.com/Knatte18/loomyard/internal/dotnetimpact"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/gatecore"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+@@ -45,6 +46,8 @@ type moduleTargets struct {
+ 	targets []string
+ 	// terms are the class filter terms of a dotnet share's project; nil under every other scoper.
+ 	terms []string
++	// project is a dotnet share's test project, whose classes a tier's test filter may narrow; zero under every other scoper.
++	project dotnetimpact.Project
+ }
+ 
+ // tierScope is the narrowing one tier runs under when a diff scope takes its base per tier.
+@@ -726,6 +729,7 @@ func narrowDiffOnlyTiers(ctx context.Context, cfg gateslot.Config, location *lym
+ // It derives that share once per tier directory.
+ // A share that selects no test runs a tier not at all, bar the shared build of a gate.tiers.<tier>.shared_build tier.
+ // Under a kind whose change reaching several test projects counts as a shared-type change, such a share is whole.
++// Each tier keeps of a dotnet share only the classes its test filter may select.
+ // A share that falls back leaves its tiers whole and prints the reason on request.stderr;
+ // sc takes form base once some share narrows.
+ // A derive error, a cancelled ctx, is returned.
+@@ -746,11 +750,14 @@ func narrowTiersByDir(ctx context.Context, cfg gateslot.Config, root string, req
+ 		}
+ 		assignShare(tiers, group, derived, request)
+ 		for _, number := range group.tiers {
++			tier, _ := cfg.Tier(number)
++			share := shareUnderTierFilter(number, tier, request, tiers[number])
+ 			// The run planning runs a tier without a shared build whole over a share that selects no test,
+ 			// so such a tier takes the empty share, which runs nothing.
+-			if tier, err := cfg.Tier(number); err == nil && tiers[number].noTests && !tier.SharedBuild {
+-				tiers[number] = tierScope{}
++			if share.noTests && !tier.SharedBuild {
++				share = tierScope{}
+ 			}
++			tiers[number] = share
+ 		}
+ 		narrowed = narrowed || !derived.share.whole
+ 	}
+diff --git a/internal/gatecli/scopes_integration_test.go b/internal/gatecli/scopes_integration_test.go
+index aff883d50..6b9a341d5 100644
+--- a/internal/gatecli/scopes_integration_test.go
++++ b/internal/gatecli/scopes_integration_test.go
+@@ -689,11 +689,19 @@ func TestGateTest_ScopeFlows(t *testing.T) {
+ 	})
+ 
+ 	f.step(t, "under dotnet a diff_only tier of a key of scope all runs the selected test class, a high-risk change runs it whole and a low-risk one narrows every tier", func(t *testing.T) {
+-		writeFinalize := func(risk map[string]any) {
++		// writeFinalize gives both tiers {args}, and tier1 the filter tier1Filter when it is not empty.
++		writeFinalize := func(risk map[string]any, tier1Filter string) {
+ 			f.writeDotnet(t, func(cfg map[string]any) {
+-				tier1 := cfg["tiers"].(map[string]any)["tier1"].(map[string]any)
++				tiers := cfg["tiers"].(map[string]any)
++				for _, name := range []string{"tier0", "tier1"} {
++					tiers[name].(map[string]any)["command"] = "'" + os.Args[0] + "' {targets} {filter} {args}"
++				}
++				tier1 := tiers["tier1"].(map[string]any)
+ 				delete(tier1, "covers")
+ 				tier1["diff_only"] = true
++				if tier1Filter != "" {
++					tier1["filter"] = tier1Filter
++				}
+ 				cfg["gates"] = map[string]any{
+ 					"finalize": map[string]any{"tiers": []int{0, 1}, "scope": "all"},
+ 					"webster":  map[string]any{"tiers": []int{0}, "scope": "all"},
+@@ -703,7 +711,7 @@ func TestGateTest_ScopeFlows(t *testing.T) {
+ 		}
+ 		// No test class names Unused, so the gate.tiers.<tier>.diff_only tier1 has nothing to run.
+ 		f.edit(t, "cs/Lib/Unused.cs", "namespace Lib;\n\npublic class Unused { public int Edge; }\n")
+-		writeFinalize(map[string]any{})
++		writeFinalize(map[string]any{}, "")
+ 		g := f.gate(t, f.pair, nil, "--gate", "finalize")
+ 		f.wantArgs(t, g, []string{"./..."})
+ 
+@@ -715,14 +723,32 @@ func TestGateTest_ScopeFlows(t *testing.T) {
+ 			t.Errorf("tier1 run record scope form = %q; want base", run.ScopeForm)
+ 		}
+ 
+-		writeFinalize(map[string]any{"high_paths": []string{"cs/Lib/*"}})
++		// A tier1 filter that the one selected class, which carries no category, fails leaves tier1 nothing to run.
++		skipped := "selects none of the test classes the change reaches, so tier1 runs no test"
++		writeFinalize(map[string]any{}, "TestCategory=Slow")
++		g = f.gate(t, f.pair, nil, "--gate", "finalize")
++		f.wantArgs(t, g, []string{"./..."})
++		if !strings.Contains(g.stdout.String(), skipped) {
++			t.Errorf("stdout = %q; want it to hold %q", g.stdout.String(), skipped)
++		}
++
++		// The call's own filter replaces tier1's in that judgement, so one selecting the class runs tier1 over it.
++		g = f.gate(t, f.pair, nil, "--gate", "finalize", "--", "--filter", "FullyQualifiedName~CircleTests")
++		f.wantArgs(t, g,
++			[]string{"./...", "--filter", "FullyQualifiedName~CircleTests"},
++			[]string{"cs/Lib.Tests/Lib.Tests.csproj", "--filter", "(FullyQualifiedName~CircleTests)&(FullyQualifiedName~Lib.Tests.CircleTests)"})
++		if strings.Contains(g.stdout.String(), skipped) {
++			t.Errorf("stdout = %q; want it not to hold %q", g.stdout.String(), skipped)
++		}
++
++		writeFinalize(map[string]any{"high_paths": []string{"cs/Lib/*"}}, "")
+ 		g = f.gate(t, f.pair, nil, "--gate", "finalize")
+ 		f.wantArgs(t, g, []string{"./..."}, []string{"./..."})
+ 		if want := "runs tier1 whole although it sets gate.tiers.<tier>.diff_only"; !strings.Contains(g.stdout.String(), want) {
+ 			t.Errorf("stdout = %q; want it to hold %q", g.stdout.String(), want)
+ 		}
+ 
+-		writeFinalize(map[string]any{"low_paths": []string{"cs/*/*.cs"}})
++		writeFinalize(map[string]any{"low_paths": []string{"cs/*/*.cs"}}, "")
+ 		g = f.gate(t, f.pair, nil, "--gate", "finalize")
+ 		f.wantArgs(t, g, scopesCircleTestsArgs, scopesCircleTestsArgs)
+ 		f.wantDerivation(t, g, f.mergeBase, "tier0, tier1")
+@@ -735,9 +761,10 @@ func TestGateTest_ScopeFlows(t *testing.T) {
+ 		// Its files sit on the merge base, since a project file in the diff would fall back to whole by itself.
+ 		f.commitOnPrime(t, "cs/Other.Tests/Other.Tests.csproj", "<Project />\n", "seed a second test project")
+ 		f.commitOnPrime(t, "cs/Other.Tests/ShapeTests.cs", "namespace Other.Tests;\n\n[TestFixture]\npublic class ShapeTests\n{\n    [Test]\n    public void Draw() { var circle = new Circle(); }\n}\n", "seed its test class")
+-		writeFinalize(map[string]any{})
++		// tier1's filter selects neither project's class, so tier1 runs whole only when the shared-type rule is read first.
++		writeFinalize(map[string]any{}, "TestCategory=Slow")
+ 		g = f.gate(t, f.pair, nil, "--gate", "finalize")
+-		f.wantArgs(t, g, []string{"./..."}, []string{"./..."})
++		f.wantArgs(t, g, []string{"./..."}, []string{"./...", "--filter", "TestCategory=Slow"})
+ 		if want := "counts as a shared-type change"; !strings.Contains(g.stdout.String(), want) {
+ 			t.Errorf("stdout = %q; want it to hold %q", g.stdout.String(), want)
+ 		}
+diff --git a/internal/gatecli/tiers.go b/internal/gatecli/tiers.go
+index c399318f3..3eeda84d4 100644
+--- a/internal/gatecli/tiers.go
++++ b/internal/gatecli/tiers.go
+@@ -509,11 +509,7 @@ func renderTierCommand(number int, tier gateslot.Tier, targets, testTargets, ter
+ // Terms that push the expression past greenCommandBudget are dropped.
+ // The other filters then stand alone, so the project runs whole within them.
+ func filterArgument(goos string, number int, tier gateslot.Tier, callerFilters, terms []string) (string, error) {
+-	filters := slices.Clone(callerFilters)
+-	if len(filters) == 0 {
+-		filters = []string{tier.Filter}
+-	}
+-	filters = slices.DeleteFunc(filters, func(filter string) bool { return filter == "" })
++	filters := testFilters(tier, callerFilters)
+ 	expression := andFilters(filters)
+ 	if len(terms) > 0 {
+ 		composed := andFilters(append(slices.Clone(filters), strings.Join(terms, "|")))
+@@ -533,6 +529,16 @@ func filterArgument(goos string, number int, tier gateslot.Tier, callerFilters,
+ 	return "--filter " + quoted, nil
+ }
+ 
++// testFilters returns the filter expressions a run of tier ANDs with its class terms, leaving out what is empty:
++// callerFilters, or the tier's own filter when there are none.
++func testFilters(tier gateslot.Tier, callerFilters []string) []string {
++	filters := slices.Clone(callerFilters)
++	if len(filters) == 0 {
++		filters = []string{tier.Filter}
++	}
++	return slices.DeleteFunc(filters, func(filter string) bool { return filter == "" })
++}
++
+ // andFilters returns filters joined as one VSTest expression that every one of them must match.
+ // A single filter is returned as it is, and more are each put in parentheses.
+ func andFilters(filters []string) string {
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index 26e782533..066cf39ae 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -15,7 +15,7 @@ package_budget_exempt: []
+ # A gate.tiers.<tier> entry holds command (with {targets}, {test_targets}, {parallel}, {args} and {test_timeout} placeholders; {test_targets} is {targets} narrowed to the packages holding a test of the tier, for go test), timeout_min (at least 1) and counter (go-json, vstest, pytest or vitest), and all_targets when the command holds {targets} or {test_targets}.
+ # It may also hold about, dir (absolute or relative to the worktree root, the base drift.capture.dir uses too; default the worktree's anchor; a hub write refuses one that is no existing directory in the prime), env, parallel (at least 1, default 1), covers (lower tier numbers whose tests its run executes too), slots (a count of at least 1, or all; default 1), prebuilt_lym and manual (true keeps a tier above tier0 out of lym gate test --upto, so it runs only when --tier names it).
+ # More keys: filter (the tier's own test-filter expression, allowed only when the command holds {filter}), shared_build (true runs the hub's gate.build step first, once per call on this machine, once more there when it crashes, and once per call on the farm, as the first command of the call's first such run sent there), carry (false keeps a green run from being carried over an unchanged tree; default true), test_timeout_min (the minutes {test_timeout} renders as, such as 20m for go test -timeout {test_timeout}, at least 1, allowed only when the command holds {test_timeout}; default 20), memory_mb (the megabytes the tier's command may hold with every process it starts, its builds and test binaries together, before the kernel kills the largest of them and the run fails; at least 1; default no cap of the tier's own, so the command keeps the cap of the session that runs it; on a host whose user manager cannot cap a scope, each process gets memory_mb alone as its data segment limit, nothing is killed and no cap line prints), test_cache (true lets go test keep and reuse the tier's test results instead of running every test with -count=1, each tier under a cache entry of its own; a tier whose covers names this one runs each package whose tests all belong to this tier under this tier's command and env, so it reuses the same results, when this tier's command holds {targets} and {args}, bar an invocation whose packages would all go so, which runs unsplit under the covering tier's command; a carry: false or manual tier, the billed tier, a --no-carry call, a --copies call and a call of a gate key with reuse: false still run with -count=1; only with a counter that may keep a test cache, which is go-json; default false) and farm (false keeps the tier's runs on the calling machine whatever beam.gate_host says, while a call's --host farm, or a call of the upkeep key with no --host, still sends them to the farm; default true).
+-# A tier may hold gate.tiers.<tier>.diff_only: true, which makes a gate key of scope all run it over the scoper's share of the diff from the merge base with the parent branch, never over the whole tree: the impacted Go packages, or the test projects and classes or test files the change reaches; a share that selects no test runs the tier not at all, though under the dotnet, python and typescript scopers a tier with gate.tiers.<tier>.shared_build still runs its build, so there a compile break is caught only by a tier that runs whole or has that key (a --diff call takes the computed scope's rule instead, under which those scopers run a tier without gate.tiers.<tier>.shared_build whole over a share that selects no test); under the dotnet scoper a share that selects classes in more than one test project counts as a shared-type change and keeps its tiers whole, a rule a --diff call does not apply; such a call runs it whole under the none scoper, when that share cannot be derived, when its command takes no targets, under --no-carry and for a change gate.risk.high_paths ranks high; refused beside gate.tiers.<tier>.carry: false; default false; it fits a slow tier, or one whose tests reach a network service, listed on gate.gates.finalize so it runs only on a landing whose change reaches its tests.
++# A tier may hold gate.tiers.<tier>.diff_only: true, which makes a gate key of scope all run it over the scoper's share of the diff from the merge base with the parent branch, never over the whole tree: the impacted Go packages, or the test projects and classes or test files the change reaches; a share that selects no test runs the tier not at all, though under the dotnet, python and typescript scopers a tier with gate.tiers.<tier>.shared_build still runs its build, so there a compile break is caught only by a tier that runs whole or has that key (a --diff call takes the computed scope's rule instead, under which those scopers run a tier without gate.tiers.<tier>.shared_build whole over a share that selects no test); under the dotnet scoper a share that selects classes in more than one test project counts as a shared-type change and keeps its tiers whole, a rule a --diff call does not apply, and a tier whose gate.tiers.<tier>.filter, or the call's own --filter, may select none of the test classes the change reaches runs no test; such a call runs it whole under the none scoper, when that share cannot be derived, when its command takes no targets, under --no-carry and for a change gate.risk.high_paths ranks high; refused beside gate.tiers.<tier>.carry: false; default false; it fits a slow tier, or one whose tests reach a network service, listed on gate.gates.finalize so it runs only on a landing whose change reaches its tests.
+ # A tier with counter vstest and {args} in its command may hold results: trx, which makes the gate put the options that write a TRX results file at the front of {args} and take the run's counts, failed tests and a crashed test host's cause from that file; a call's own words after -- may then hold no results directory and no trx logger.
+ # A tier with counter pytest must set results: junit and hold {args} in its command; the gate then puts --junit-xml=<file> at the front of {args} and takes the run's counts and failed tests, collection errors included, from that file; a call's own words after -- may then hold no --junit-xml or --junitxml option.
+ # A tier with counter vitest must set results: junit and hold {args} in its command; the gate then puts --reporter=default --reporter=junit --outputFile.junit=<file> at the front of {args}, adds --passWithNoTests on a narrowed share of the tier's test files, and takes the run's counts and failed tests from that file; a call's own words after -- may then hold no --outputFile option.
