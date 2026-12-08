@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T11:19:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T11:20:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E1 area-network-policy
+
+- 12-08 11:20 board-write by ly:orch: changed E1 area-network-policy: project none → closed-area
+- 12-08 09:38 board-write by ly:orch: changed E1 area-network-policy: depends_on
+- 12-08 09:32 board-write by ly:triage: changed E1 area-network-policy: triage_skip, because E1 area-network-policy: skip rule, its work waits on tenter outside this hub agents
+- 12-08 09:30 board-write by ly:orch: changed E1 area-network-policy: body, brief, title
+- 12-08 09:30 board-write by ly:orch: renamed research-strand-no-source to area-network-policy
 
 ## farm-dotnet-fixture-clr-crash
 
@@ -162,13 +170,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 09:38 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
 - 12-08 08:39 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
 - 12-07 17:22 board-write by ly:orch: changed R2 area-trial-lyt: parked, because Operator said R2 waits long since tenter takes over
-
-## E1 area-network-policy
-
-- 12-08 09:38 board-write by ly:orch: changed E1 area-network-policy: depends_on
-- 12-08 09:32 board-write by ly:triage: changed E1 area-network-policy: triage_skip, because E1 area-network-policy: skip rule, its work waits on tenter outside this hub agents
-- 12-08 09:30 board-write by ly:orch: changed E1 area-network-policy: body, brief, title
-- 12-08 09:30 board-write by ly:orch: renamed research-strand-no-source to area-network-policy
 
 ## T10 area-remove-landlock
 
