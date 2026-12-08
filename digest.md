@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T09:58:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T09:58:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 farm-dotnet-fixture-clr-crash
+
+- 12-08 09:58 board-write by ly:orch: changed T3 farm-dotnet-fixture-clr-crash: handle B1 → T3, kind note → task, status none → draft
 
 ## area-to-tenter
 
