@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T07:40:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T07:54:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 account-pick-absent-window
+
+- 12-08 07:54 board-write by ly:orch: created T1 account-pick-absent-window (task)
 
 ## gate-budget-host-load
 
@@ -359,7 +363,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 15:37 board-write by ly:orch: changed T4 farm-pair-per-host: profile none → light
 - 12-07 15:37 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-07 15:37 board-write by ly:orch: changed T4 farm-pair-per-host: handle E2 → T4, kind note → task, status none → draft
-- 12-07 07:41 board-write by ly:orch: created E2 farm-pair-per-host (note)
 
 ## import-closure-n-followup-2745ef
 
@@ -790,14 +793,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## python-glyph-chain-test
 
 - 12-07 08:00 landing by ly:DOBBY: python-glyph-chain-test: landed as e804c4c1c02e
-- 12-07 07:48 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6420 to ly:python-glyph-chain-test:darn, because the orch answered the forward of the question
-- 12-07 07:48 settle by ly:orch: decision add: Trial report and the six Python gaps, because Full autonomy takes the narrower reading: the task is the test; the fixes touch other code and get their own runs.
-- 12-07 07:47 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 07:42 board-write by ly:orch: changed T1 python-glyph-chain-test: brief
-- 12-07 07:42 run-start by ly:DOBBY: started the run's first pass
-- 12-07 07:42 board-write by ly:orch: changed T1 python-glyph-chain-test: released, status draft → none
-- 12-07 07:42 board-write by ly:orch: changed T1 python-glyph-chain-test: profile none → light, triage_skip
-- 12-07 07:42 board-write by ly:orch: changed T1 python-glyph-chain-test: handle E1 → T1, kind note → task, status none → draft
 
 ## ts-remeasure
 
