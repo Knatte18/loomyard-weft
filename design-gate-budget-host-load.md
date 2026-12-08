@@ -1,6 +1,6 @@
 # Gate package time budget fails under host load with every test passing
 
-`gate-budget-host-load` · Task · bug, enhancement, gate, farm · running · Describe
+`gate-budget-host-load` · Task · bug, enhancement, gate, farm · landing · Finalize
 
 Two gate fixes in `lym gate test` (internal/gatecli and its tier runs), bundled by triage.
 Issue #420, a farm gate green over a test skipped for a missing host capability, is in task `farm-uv-go-tiers`.
