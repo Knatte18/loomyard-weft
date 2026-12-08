@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T11:59:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T12:00:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-cpu-cost
+
+- 12-08 12:00 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-08 11:51 run-start by ly:DOBBY: started the run's first pass
+- 12-08 11:43 board-write by ly:orch: changed T3 dobby-cpu-cost: released, status draft → none
+- 12-08 11:43 board-write by ly:orch: changed T3 dobby-cpu-cost: profile none → solid
+- 12-08 11:43 board-write by ly:orch: changed T3 dobby-cpu-cost: handle E3 → T3, kind note → task, status none → draft
+- 12-08 11:27 board-write by ly:orch: changed E3 dobby-cpu-cost: body, title
+- 12-08 11:26 board-write by ly:orch: created E3 dobby-cpu-cost (note)
 
 ## T4 statusline-account-name
 
@@ -44,15 +54,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 11:28 run-start by ly:DOBBY: started the run's first pass
 - 12-08 11:28 board-write by ly:orch: changed T1 dotnet-clr-crash-cause: released, status draft → none
 - 12-08 11:28 board-write by ly:orch: created T1 dotnet-clr-crash-cause (task)
-
-## dobby-cpu-cost
-
-- 12-08 11:51 run-start by ly:DOBBY: started the run's first pass
-- 12-08 11:43 board-write by ly:orch: changed T3 dobby-cpu-cost: released, status draft → none
-- 12-08 11:43 board-write by ly:orch: changed T3 dobby-cpu-cost: profile none → solid
-- 12-08 11:43 board-write by ly:orch: changed T3 dobby-cpu-cost: handle E3 → T3, kind note → task, status none → draft
-- 12-08 11:27 board-write by ly:orch: changed E3 dobby-cpu-cost: body, title
-- 12-08 11:26 board-write by ly:orch: created E3 dobby-cpu-cost (note)
 
 ## lym-calls-tenter
 
@@ -711,7 +712,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E1 python-rename-to-followup-f1b2d0
 
 - 12-07 13:00 board-write by ly:orch: removed E1 python-rename-to-followup-f1b2d0
-- 12-07 12:00 board-write by ly:triage: changed E1 python-rename-to-followup-f1b2d0: triage_skip, because Triage of E1, E2, E3: E1 is left out by the skip rule because its work waits on a prime-side config write no run can make.
 
 ## area-outside-needs-survey
 
@@ -830,5 +830,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 12:48 board-write by operator: changed T16 typescript-red-first-docs: depends_on; removed T7 autonomy-draft-release-orch
 - 12-07 12:18 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 12:09 board-write by operator: changed T3 pyt-septim-farm-trial: depends_on; created P4 typescript (project); created T1 counter-kind-registry (task); created T6 glyph-alphabet-neutral (task); created T13 import-closure-node-dist (task); created T14 typescript-scope-row (task); created T15 npm-lock-dependency-kind (task); created T16 typescript-red-first-docs (task); created T17 quarry-typescript-alphabet (task)
-- 12-07 12:00 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `python-rename-to-followup-f1b2d0`; notes waiting: `farm-pair-per-host`, `nudge-reply-read-by-lym`; notes gone: none, because The three notes touch different packages (farm, config, dobby) and none is due, so no group forms; E1 is skipped because its work is a hub-wide config write from the prime that no run can make.
 
