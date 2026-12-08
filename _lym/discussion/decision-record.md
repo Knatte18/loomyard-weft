@@ -59,3 +59,11 @@ The archive tags stay on origin, where teardown already pushes them, so an older
 - Ruled by arbiter on 2026-12-08, on finding F4, at round 1 at Code-Bouncer of run git-repo-compaction: Accept the gap: the board entry places the first compaction after landing, so the after figures cannot be in the description before landing; they are recorded after the first daily compaction by the installed build.
   Follow-up work outside the run, filed as the board note git-repo-compact-followup-06e775 (Record the hub stores' figures after the first compaction).
 <!-- /lym:ruling arbiter-r1-06e775 -->
+
+<!-- lym:ruling arbiter-r2-237f92 -->
+- Ruled by arbiter on 2026-12-08, on finding F13, at round 2 at Code-Bouncer of run git-repo-compaction: Keep the code as it is. Ruling arbiter-r1-8dbf22 holds: an archive tag is dated by the committer time of the commit it names, and no fixer work follows.
+<!-- /lym:ruling arbiter-r2-237f92 -->
+
+<!-- lym:ruling arbiter-r2-43b002 -->
+- Ruled by arbiter on 2026-12-08, on finding F14, at round 2 at Code-Bouncer of run git-repo-compaction: Accept the gap. Ruling arbiter-r1-06e775 holds: the after figures are recorded after the installed build's first daily compaction, and the follow-up board note filed at round 1 carries that work.
+<!-- /lym:ruling arbiter-r2-43b002 -->
