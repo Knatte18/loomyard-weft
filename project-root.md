@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-08 12:07 UTC; every age below is as of then.
+Rendered 2026-12-08 12:08 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,15 +14,15 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Make the dobby event-driven: it polls and uses about 15 % of a core while mostly waiting** | [`dobby-cpu-cost`](design-dobby-cpu-cost.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 40m<br>39m | dobby |
-| T8 | **Finalize gate never narrows: a one-line change runs every landing tier whole** | [`finalize-gate-scales-with-change`](design-finalize-gate-scales-with-change.md) | darn · solid | Describe | neve | `B [2]` | 2h<br>2h | gate, landing, dotnet |
+| T3 | **Make the dobby event-driven: it polls and uses about 15 % of a core while mostly waiting** | [`dobby-cpu-cost`](design-dobby-cpu-cost.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 41m<br>40m | dobby |
+| T8 | **Finalize gate never narrows: a one-line change runs every landing tier whole** | [`finalize-gate-scales-with-change`](design-finalize-gate-scales-with-change.md) | darn · solid | landing · Finalize | neve | `B [2]` | 2h<br>2h | gate, landing, dotnet |
 
 ## Ready (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Turn off the dotnet SDK workload update check in farm and fixture runs** | [`dotnet-workload-notify-off`](design-dotnet-workload-notify-off.md) | darn · docs |  | 1 |  | 12m<br>12m | farm, dotnet |
-| T4 | **Status line names the account as A [1], not account1** | [`statusline-account-name`](design-statusline-account-name.md) | darn · speed |  | 2 |  | 7m<br>7m | claude |
+| T1 | **Turn off the dotnet SDK workload update check in farm and fixture runs** | [`dotnet-workload-notify-off`](design-dotnet-workload-notify-off.md) | darn · docs |  | 1 |  | 14m<br>14m | farm, dotnet |
+| T4 | **Status line names the account as A [1], not account1** | [`statusline-account-name`](design-statusline-account-name.md) | darn · speed |  | 2 |  | 8m<br>8m | claude |
 
 ## Research (1)
 
@@ -34,5 +34,5 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Skip a narrowed .NET tier whose filter selects none of the closure's classes** | [`finalize-gate-sc-followup-6043ca`](design-finalize-gate-sc-followup-6043ca.md) |  | 9m<br>9m | gate, dotnet, landing |
-| E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 16h<br>16h | gate |
+| E2 |  | **Skip a narrowed .NET tier whose filter selects none of the closure's classes** | [`finalize-gate-sc-followup-6043ca`](design-finalize-gate-sc-followup-6043ca.md) |  | 10m<br>10m | gate, dotnet, landing |
+| E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 17h<br>17h | gate |
