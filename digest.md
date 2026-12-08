@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T09:32:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T09:32:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 drift-judge-guard-attribution
+
+- 12-08 09:32 board-write by ly:orch: created T1 drift-judge-guard-attribution (task); merged B1 drift-judge-guard-misattributes into drift-judge-guard-attribution; merged B6 drift-guard-config-reconcile into drift-judge-guard-attribution
 
 ## E1 area-network-policy
 
@@ -697,7 +701,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 10:11 board-write by operator: removed T8 farm-dotnet-clr-crash
 - 12-07 09:33 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6489 to ly:farm-dotnet-clr-crash:darn, because the orch answered the forward of the question
 - 12-07 09:32 settle by ly:orch: decision add: No test seam, because Under full autonomy the narrower reading wins; a repro loop spends gate time on a cause that may not show, while diagnostics catch it on its next natural occurrence
-- 12-07 09:32 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 
 ## weft-anchor-verb-dirs
 
