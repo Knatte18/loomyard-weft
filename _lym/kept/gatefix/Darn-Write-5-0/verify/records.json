@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "58d60b6c95e51dd5000ba2147353ec26",
+    "sessionId": "a25f16bb-c4ff-41c5-bc6c-73359176802e",
+    "engine": "claude",
+    "spawnedAt": "2026-12-08T09:40:58Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/dobby-live-driver-noise/.lym/shuttle/c8703012fd923a53f1645293cce04d09",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/dobby-live-driver-noise/.lym/shuttle/c8703012fd923a53f1645293cce04d09/events.jsonl",
+    "eventsOffset": 2135,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/dobby-live-driver-noise/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/dobby-live-driver-noise/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-08T09:42:02Z",
+    "verdict": "handed-back"
+  }
+]
