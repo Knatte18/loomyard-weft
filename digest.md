@@ -3,12 +3,9 @@
 The important events of the 24 hours up to 2026-12-08T12:19:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E3 lym-calls-tenter-followup-083fbf
-
-- 12-08 12:19 board-write by operator: created E3 lym-calls-tenter-followup-083fbf (note)
-
 ## lym-calls-tenter
 
+- 12-08 12:19 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-08 12:19 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-08 12:18 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: keep the creel directory's write rule (option a). The record pins tenter v0.1.0, which has no access name narrower than write, and makes any tenter upgrade a task of its own; the fixer states in the change description that the area may make any file, directory, symbolic link or fifo in its creel directory, not 'a little wider'. F1's BLOCKING fix (fe9c435b6) already follows option a; the next round re-reviews it.
 - 12-08 11:30 run-start by ly:DOBBY: started the run's first pass
@@ -23,6 +20,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 10:28 board-write by ly:orch: changed E2 lym-calls-tenter: body; merged E3 area-to-tenter-followup-373cde into lym-calls-tenter
 - 12-08 09:37 board-write by ly:orch: changed E2 lym-calls-tenter: depends_on
 - 12-08 09:37 board-write by ly:orch: created E2 lym-calls-tenter (note)
+
+## E3 lym-calls-tenter-followup-083fbf
+
+- 12-08 12:19 board-write by operator: created E3 lym-calls-tenter-followup-083fbf (note)
 
 ## T5 kwin-anchor-prime-window
 
