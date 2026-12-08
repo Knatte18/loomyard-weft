@@ -30,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | `parked` **Trial the closed area on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-07: waits a long time; tenter takes over the area<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | E3 |  | 1d<br>53m | shed, creel, slack, farm |
+| R2 |  | `parked` **Trial the closed area on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-07: waits a long time; tenter takes over the area<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | E3 |  | 1d<br>54m | shed, creel, slack, farm |
 
 ## [P0 Root: entries under no project](project-root.md) (13)
 
@@ -40,9 +40,9 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Drift judge guard blames the judge for config changes it did not make**<br>• The drift judge guard halts on config changes made outside the judge or by lym reconcile, with no way to accept them. | [`drift-judge-guard-attribution`](design-drift-judge-guard-attribution.md) | darn · solid | starting · Worktree-Create | neve |  | 2m<br>0m | drift, reconcile, config |
-| T2 | **Dobby reports runs a live batten driver handles as failing or stuck**<br>• The prime dobby drives beam members and counts live-driver refusals as failures; run watch forwards stops the driver retries itself. | [`dobby-live-driver-noise`](design-dobby-live-driver-noise.md) | darn · solid | starting · Seed-Child | neve |  | 2m<br>0m | dobby, batten, orch |
-| T3 | **loom decision add: a --decision that opens with a code fence breaks the record's section check** | [`decision-add-leading-fence`](design-decision-add-leading-fence.md) | darn · light | starting · Worktree-Create | neve |  | 2m<br>2m | loom, parsers |
+| T1 | **Drift judge guard blames the judge for config changes it did not make**<br>• The drift judge guard halts on config changes made outside the judge or by lym reconcile, with no way to accept them. | [`drift-judge-guard-attribution`](design-drift-judge-guard-attribution.md) | darn · solid | Darn-Write | neve | `A [1]` | 2m<br>1m | drift, reconcile, config |
+| T2 | **Dobby reports runs a live batten driver handles as failing or stuck**<br>• The prime dobby drives beam members and counts live-driver refusals as failures; run watch forwards stops the driver retries itself. | [`dobby-live-driver-noise`](design-dobby-live-driver-noise.md) | darn · solid | Darn-Write | neve | `A [1]` | 2m<br>0m | dobby, batten, orch |
+| T3 | **loom decision add: a --decision that opens with a code fence breaks the record's section check** | [`decision-add-leading-fence`](design-decision-add-leading-fence.md) | darn · light | Darn-Write | neve |  | 2m<br>2m | loom, parsers |
 
 ### Ready (4)
 

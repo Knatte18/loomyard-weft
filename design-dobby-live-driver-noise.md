@@ -1,6 +1,6 @@
 # Dobby reports runs a live batten driver handles as failing or stuck
 
-`dobby-live-driver-noise` · Task · bug, dobby, batten, orch · starting · Seed-Child
+`dobby-live-driver-noise` · Task · bug, dobby, batten, orch · running · Darn-Write
 
 Bundles issues [#407](https://github.com/Knatte18/loomyard/issues/407) and [#425](https://github.com/Knatte18/loomyard/issues/425).
 Both are the dobby reporting a run as stuck or failing while a live batten driver handles it.

@@ -1,6 +1,6 @@
 # loom decision add: a --decision that opens with a code fence breaks the record's section check
 
-`decision-add-leading-fence` · Task · bug, loom, parsers · starting · Worktree-Create
+`decision-add-leading-fence` · Task · bug, loom, parsers · running · Darn-Write
 
 Imported from [issue #415](https://github.com/Knatte18/loomyard/issues/415).
 
