@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T11:51:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T11:51:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 dotnet-clr-crash-cause
+## dotnet-clr-crash-cause
 
+- 12-08 11:51 landing by ly:DOBBY: dotnet-clr-crash-cause: landed as f7f1b63788ff
 - 12-08 11:51 board-write by operator: removed T1 dotnet-clr-crash-cause
 - 12-08 11:33 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6861 to ly:dotnet-clr-crash-cause:darn, because the orch answered the forward of the question
 - 12-08 11:32 settle by ly:orch: decision add: No bug fixed: a study that commits only its report, because The entry says a study, no fix; the scratchpad is the session's own temp space, outside the repository and the hub.
