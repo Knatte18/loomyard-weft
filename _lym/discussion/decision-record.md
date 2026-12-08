@@ -50,3 +50,10 @@ Rationale: Narrower reading: the record's removal list is introduced as parts th
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-373cde -->
+- Ruled by arbiter on 2026-12-08, on finding F5, at round 1 at Code-Bouncer of run area-to-tenter: Accept the gap: TestArea's removal stands, since the board entry removes the tests that need a Landlock domain and makes every area start refuse until lym calls tenter, so no started area can host these tests in this task; no fixer work.
+  Follow-up work outside the run, filed as the board note area-to-tenter-followup-373cde (Restore area integration tests once lym calls tenter).
+<!-- /lym:ruling arbiter-r1-373cde -->
