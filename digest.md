@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T09:38:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T09:54:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-live-driver-noise
+
+- 12-08 09:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-08 09:33 run-start by ly:DOBBY: started the run's first pass
+- 12-08 09:33 board-write by ly:orch: changed T2 dobby-live-driver-noise: released, status draft → none
+- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-08 09:32 board-write by ly:orch: created T2 dobby-live-driver-noise (task); merged B3 prime-dobby-drives-beam-members into dobby-live-driver-noise; merged B5 run-watch-transient-wt-create into dobby-live-driver-noise
 
 ## T10 area-to-tenter
 
@@ -110,13 +118,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 09:32 board-write by ly:orch: changed T4 empty-diff-run-loses-report: profile none → light
 - 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-08 09:32 board-write by ly:orch: changed T4 empty-diff-run-loses-report: handle B4 → T4, kind note → task, status none → draft
-
-## dobby-live-driver-noise
-
-- 12-08 09:33 run-start by ly:DOBBY: started the run's first pass
-- 12-08 09:33 board-write by ly:orch: changed T2 dobby-live-driver-noise: released, status draft → none
-- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: created T2 dobby-live-driver-noise (task); merged B3 prime-dobby-drives-beam-members into dobby-live-driver-noise; merged B5 run-watch-transient-wt-create into dobby-live-driver-noise
 
 ## drift-judge-guard-attribution
 
@@ -411,7 +412,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 15:48 board-write by ly:orch: changed T3 pyt-septim-farm-trial: parked
 - 12-07 11:23 board-write by ly:orch: changed T3 pyt-septim-farm-trial: parked
 - 12-07 10:32 board-write by ly:orch: changed T3 pyt-septim-farm-trial: status none → draft
-- 12-07 09:38 board-write by ly:orch: created T3 pyt-septim-farm-trial (task)
 
 ## nudge-reply-read-by-lym
 
@@ -701,12 +701,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 11:02 settle by ly:orch: decision add: Unobserved npm and vitest facts stay unpinned, because Installing Node on the operator's machine is a step outside lym the motif does not need; the later tests observe the facts, and a stated fallback per fact keeps the design sound either way.
 - 12-07 11:02 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-07 10:26 run-start by ly:DOBBY: started the run's first pass
-- 12-07 09:40 board-write by ly:orch: changed T11 typescript-support: released, status draft → none
-- 12-07 09:40 board-write by ly:orch: changed T11 typescript-support: recipe none → motif
-- 12-07 09:40 board-write by ly:orch: changed T11 typescript-support: handle F1 → T11, kind note → task, status none → draft
-- 12-07 09:40 board-write by ly:orch: changed F1 typescript-support: body, triage_skip
-- 12-07 09:40 board-write by ly:orch: changed F1 typescript-support: depends_on
-- 12-07 09:38 board-write by ly:orch: changed F1 typescript-support: depends_on
 
 ## bundled-fixes-project-key
 
@@ -744,9 +738,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 10:40 landing by ly:DOBBY: paused-run-commits-unpushed: landed as 3da2d33cb3b8
 - 12-07 09:55 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6504 to ly:paused-run-commits-unpushed:darn, because the orch answered the forward of the question
-- 12-07 09:54 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 09:52 settle by ly:orch: decision add: The pause cause was a diverged branch, because The body blamed an external pause; the creel journal and the pusher trace show the pusher paused the run on divergence.
-- 12-07 09:46 run-start by ly:DOBBY: started the run's first pass
 
 ## autonomy-executors
 
@@ -778,25 +769,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 10:13 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6516 to ly:loomcli-tier1-sp-followup-4f9a06:darn, because the orch answered the forward of the question
 - 12-07 10:13 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-07 10:11 run-start by ly:DOBBY: started the run's first pass
-- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: released, status draft → none
-- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: profile none → research
-- 12-07 09:39 board-write by ly:orch: changed T7 loomcli-tier1-sp-followup-4f9a06: handle E1 → T7, kind note → task, status none → draft
-- 12-07 09:39 board-write by ly:orch: changed E1 loomcli-tier1-sp-followup-4f9a06: body, title
 
 ## farm-dotnet-clr-crash
 
 - 12-07 10:11 landing by ly:DOBBY: farm-dotnet-clr-crash: landed as 9ad177766e11
 - 12-07 10:11 board-write by operator: removed T8 farm-dotnet-clr-crash
-
-## weft-anchor-verb-dirs
-
-- 12-07 09:47 landing by ly:DOBBY: weft-anchor-verb-dirs: landed as 0fe00c12ccfc
-- 12-07 09:47 board-write by operator: removed T1 weft-anchor-verb-dirs
-- 12-07 09:46 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 09:42 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-07 09:42 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-07 09:41 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the loosened PATTERN-cwd-resolution background (option a); the board entry's first route has fmt and lint-comments resolve the code checkout from a weft anchor, which needs fmt as a ResolveWithin caller, and the new text bounds it to rewriting only caller-named files inside the worktree. Rulings leave no fixer work; F2-F5 fixed in round 1 with a green tier-1 run; no BLOCKING finding, live gate not red.
-- 12-07 09:41 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
 ## Events with no entry
 
@@ -868,6 +845,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 10:00 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `farm-pair-per-host`; notes gone: `python-rename-tool-runnable`, because python-rename-tool-runnable is already a draft task (T1), so it is no longer a note and is gone from this line. farm-pair-per-host is alone in its farm/gate group and not due, so it waits for a later line.
 - 12-07 09:59 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-07 09:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-07 09:52 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-07 09:49 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
