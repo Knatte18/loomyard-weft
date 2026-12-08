@@ -1,0 +1,14 @@
+{
+  "session_id": "40f4486d-66ec-47ff-8e12-0754b2ee357f",
+  "row": "Code-Burler-Review",
+  "role": "code-burler-review",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 72,
+  "cache_write_tokens": 204530,
+  "cache_read_tokens": 2269734,
+  "output_tokens": 28942,
+  "cost_usd": 2.3400288000000007,
+  "started": "2026-12-08T11:10:31Z",
+  "ended": "2026-12-08T11:13:08Z"
+}
