@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T10:27:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T10:27:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## empty-diff-run-loses-report
@@ -761,6 +761,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-08 10:27 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-08 10:27 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-08 09:58 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-08 09:32 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `area-network-policy`; notes waiting: none; notes gone: none, because E1 area-network-policy waits on tenter's network policy, which the tenter hub builds, and on area-to-tenter, and its scope spans several modules, so I set triage_skip on it rather than make a task.
