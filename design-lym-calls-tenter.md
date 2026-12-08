@@ -43,6 +43,13 @@ the cap-memory and kill-scope refusals, host exits that take no command, and the
 Once an area starts again, add integration tests of these flows back;
 the deleted `TestArea` at 662f724f2^, with its `newDeploySource` and `hostDeploy` helpers, is the starting point.
 
+## Docs left behind by 662f724f2
+
+- `docs/overview.md` still says the attach client restricts itself before it becomes tmux,
+  and still describes `docs/area-contract.md` as what a confined process may reach: bring both in line with tenter.
+- `CheckConfinement`'s way forward names `lym config area --set enabled=false`, which fails from a `--hub-path` caller outside the hub;
+  if a refusal stays after this task, its way forward must work from there.
+
 ## Waits on
 
 tenter's version tag: ten:orch posts it to ly:orch.
