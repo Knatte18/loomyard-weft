@@ -1,6 +1,6 @@
 # Take the area kernel out of lym and call tenter
 
-`area-to-tenter` · Note · enhancement, reed
+`area-to-tenter` · Note · enhancement, reed, config
 
 ## What was decided (operator, 2026-12-07 and 2026-12-08)
 
