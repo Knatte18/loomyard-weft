@@ -120,9 +120,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network.",
-      "body": "## What was decided (operator, 2026-12-08)\n\nAgents must never be able to send the local source code anywhere in bulk.\nResearch agents keep access to the source, since research is often about what fits the code.\ntenter's project `netconfine` builds the mechanism, and the caller's list decides:\nper start, an `env` section and a `network` section in the grants file;\na network namespace with loopback only, whose only way out is a Unix socket to a proxy tenter runs outside;\ntrusted hosts unlimited, every other public host allowed but logged with upload budgets, localhost, LAN and metadata denied.\nlym is the caller, so lym writes that policy and closes the channels tenter cannot see.\n\n## Since (board tidy, 2026-12-08)\n\n29eac013c (`lym-calls-tenter`) landed: lym pins tenter v0.1.0, filesystem only, and writes no network or environment policy.\nThe area's grant list now lives in `area-\u003chub key\u003e.grants.yaml` beside the area file in the user's lym config directory,\nwritten only by `lym config area` from a host shell; the hub key `area.grants` is retired.\nThis note moves lym to the tenter version that carries `netconfine`, in a change of its own.\n\n## Idea\n\n- Move lym's tenter dependency to the tag that carries `netconfine`, and write the `env` and `network` sections of every start's grant list,\n  in the grant list file above:\n  the environment keep list, trusted hosts Anthropic's API and GitHub for the hub's own repositories,\n  and package registries as budgeted public hosts.\n- Code sessions run Claude Code with `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, so the policy needs no telemetry hosts.\n- Credentials for trusted hosts stay outside the confined process, if tenter's proxy injects them:\n  git origins move from ssh to HTTPS through the proxy, Claude reaches the API through `ANTHROPIC_BASE_URL`.\n- lym's supervisor, outside the area, watches tenter's events file and sends a budget alert to the hub's orch over creel and to Slack.\n- lym closes the channels outside the network: what the Slack relay forwards, creel to a less confined hub,\n  `lym selfreport`, and host-side git that would run hooks or repo-local config an agent wrote.\n\n## Waits on\n\ntenter's tag of `netconfine`: ten:orch posts it to ly:orch.\n",
+      "body": "## What was decided (operator, 2026-12-08)\n\nAgents must never be able to send the local source code anywhere in bulk.\nResearch agents keep access to the source, since research is often about what fits the code.\ntenter's project `netconfine` builds the mechanism, and the caller's list decides:\nper start, an `env` section and a `network` section in the grants file;\na network namespace with loopback only, whose only way out is a Unix socket to a proxy tenter runs outside;\ntrusted hosts unlimited, every other public host allowed but logged with upload budgets, localhost, LAN and metadata denied.\nlym is the caller, so lym writes that policy and closes the channels tenter cannot see.\n\n## Since (board tidy, 2026-12-08)\n\n29eac013c (`lym-calls-tenter`) landed: lym pins tenter v0.1.0, filesystem only, and writes no network or environment policy.\nThe area's grant list now lives in `area-\u003chub key\u003e.grants.yaml` beside the area file in the user's lym config directory,\nwritten only by `lym config area` from a host shell; the hub key `area.grants` is retired.\nThis note moves lym to the tenter version that carries `netconfine`, in a change of its own.\n\n## Idea\n\n- Move lym's tenter dependency to the tag that carries `netconfine`, and write the `env` and `network` sections of every start's grant list,\n  in the grant list file above:\n  the environment keep list, trusted hosts Anthropic's API and GitHub for the hub's own repositories,\n  and package registries as budgeted public hosts.\n- Code sessions run Claude Code with `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, so the policy needs no telemetry hosts.\n- Credentials for trusted hosts stay outside the confined process, if tenter's proxy injects them:\n  git origins move from ssh to HTTPS through the proxy, Claude reaches the API through `ANTHROPIC_BASE_URL`.\n- lym's supervisor, outside the area, watches tenter's events file and sends a budget alert to the hub's orch over creel and to Slack.\n- lym closes the channels outside the network: what the Slack relay forwards, creel to a less confined hub,\n  `lym selfreport`, and host-side git that would run hooks or repo-local config an agent wrote.\n- When the tag also exports an access name for making a socket and removing a file (asked of ten:orch, creel #6884),\n  narrow the rule on the hub's creel directory (`internal/areaengine/ruleset.go`) from tenter's write access to that name,\n  and turn the area test's file write there back into an expected denial.\n\n## Waits on\n\ntenter's tag of `netconfine`: ten:orch posts it to ly:orch.\n",
       "created": "2026-12-08T09:13:16Z",
-      "revised": "2026-12-08T12:36:52Z",
+      "revised": "2026-12-08T12:40:28Z",
       "project": "closed-area",
       "triage_skip": "triage agent 2026-12-08: waits on tenter network policy, built by the tenter hub, and on area-to-tenter; its scope spans shuttle, slack, creel, selfreport and git, so it likely needs a project or Discussion once tenter lands."
     },
@@ -167,26 +167,6 @@
       "revised": "2026-12-08T12:15:23Z",
       "released": "2026-12-08T12:09:27Z",
       "profile": "solid"
-    },
-    {
-      "id": 2555,
-      "handle": "E3",
-      "slug": "lym-calls-tenter-followup-083fbf",
-      "title": "Narrow the area's creel directory rule to sockets",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "config"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The area's rule on the hub's creel directory grants tenter's write access name, so a confined session may make any file, directory, symbolic link or fifo in a directory under the host's lym temp root that hubs outside the area dial into. The intent is only that the creel daemon makes its socket there and removes a stale one. tenter v0.1.0 exports no access name for make-socket plus remove-file, and lym names no Landlock right. Once a tenter version exports such a name, the change that moves lym to that tenter version narrows the rule and turns the area test's file write in that directory back into an expected denial.\n\nThe arbiter of run lym-calls-tenter left this work outside the run when it ruled finding F2 of round 1 at Code-Bouncer: Keep the write rule on the hub's creel directory at internal/areaengine/ruleset.go:70 (option a), since tenter v0.1.0 has no narrower access name and the record makes a tenter upgrade its own task; the fixer replaces \"a little wider\" in _lym/landing/summary.md under Design decisions with the plain statement that the area may make any regular file, directory, symbolic link or fifo in its creel directory, where the removed ruleset allowed only make-socket and remove-file, and keeps F1's assertion that a file write there succeeds.\n",
-      "created": "2026-12-08T12:19:03Z",
-      "revised": "2026-12-08T12:36:53Z",
-      "project": "closed-area",
-      "triage_skip": "triage agent 2026-12-08: waits on a tenter release that exports a make-socket plus remove-file access name, built by the tenter hub; the tenter-upgrade task narrows the rule once it exists."
     }
   ],
   "prime_owner": "neve",

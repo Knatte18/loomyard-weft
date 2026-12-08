@@ -31,6 +31,9 @@ This note moves lym to the tenter version that carries `netconfine`, in a change
 - lym's supervisor, outside the area, watches tenter's events file and sends a budget alert to the hub's orch over creel and to Slack.
 - lym closes the channels outside the network: what the Slack relay forwards, creel to a less confined hub,
   `lym selfreport`, and host-side git that would run hooks or repo-local config an agent wrote.
+- When the tag also exports an access name for making a socket and removing a file (asked of ten:orch, creel #6884),
+  narrow the rule on the hub's creel directory (`internal/areaengine/ruleset.go`) from tenter's write access to that name,
+  and turn the area test's file write there back into an expected denial.
 
 ## Waits on
 
