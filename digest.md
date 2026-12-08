@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T11:43:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T11:51:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T3 dobby-cpu-cost
+## dobby-cpu-cost
 
+- 12-08 11:51 run-start by ly:DOBBY: started the run's first pass
 - 12-08 11:43 board-write by ly:orch: changed T3 dobby-cpu-cost: released, status draft → none
 - 12-08 11:43 board-write by ly:orch: changed T3 dobby-cpu-cost: profile none → solid
 - 12-08 11:43 board-write by ly:orch: changed T3 dobby-cpu-cost: handle E3 → T3, kind note → task, status none → draft
@@ -705,7 +706,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 12:36 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-07 12:36 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: the disclosed third, partial walk is accepted as a gap; the runner restarted the call on a file change, the report discloses it and keeps its records out of the tables, and no change to the diff can undo it, so it leaves no fixer work. The round continues because the judge's verdict is CONTINUE on gating finding F1, whose fix (commits 3ed1ad455, 4c914a617) round 2 re-reviews with F3-F6.
 - 12-07 12:35 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-07 11:45 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## trial-profile-sonnet-driver
 
@@ -818,5 +818,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 12:09 board-write by operator: changed T3 pyt-septim-farm-trial: depends_on; created P4 typescript (project); created T1 counter-kind-registry (task); created T6 glyph-alphabet-neutral (task); created T13 import-closure-node-dist (task); created T14 typescript-scope-row (task); created T15 npm-lock-dependency-kind (task); created T16 typescript-red-first-docs (task); created T17 quarry-typescript-alphabet (task)
 - 12-07 12:00 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `python-rename-to-followup-f1b2d0`; notes waiting: `farm-pair-per-host`, `nudge-reply-read-by-lym`; notes gone: none, because The three notes touch different packages (farm, config, dobby) and none is due, so no group forms; E1 is skipped because its work is a hub-wide config write from the prime that no run can make.
 - 12-07 11:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-07 11:47 settle by ly:AUTONOMY: dropped ly:area-outside-needs-survey:darn's reply #6569, because its forward has no entry in the relay record
 
