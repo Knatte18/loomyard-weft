@@ -18,11 +18,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T2 | **Compact the hub repositories: prune old local archive tags and repack under live sessions** | [`git-repo-compaction`](design-git-repo-compaction.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 9m<br>9m | fabric |
 | T5 | **Window placement: count from the parent orch window, open in the background** | [`kwin-anchor-prime-window`](design-kwin-anchor-prime-window.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 47m<br>41m | desktop, reed |
 
-## Draft (1)
+## Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | `draft` **Hardener for any repository: a campaign names its own substrate, not a lym sandbox hub** | [`hardener-any-repo`](design-hardener-any-repo.md) | darn · solid |  |  |  | 0m<br>0m | stencil, shed |
+| T3 | **Hardener for any repository: a campaign names its own substrate, not a lym sandbox hub** | [`hardener-any-repo`](design-hardener-any-repo.md) | darn · solid |  | 1 |  | 0m<br>0m | stencil, shed |
 
 ## Research (1)
 
