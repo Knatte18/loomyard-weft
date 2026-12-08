@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## lym-calls-tenter
 
+- 12-08 12:19 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-08 12:19 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-08 12:19 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-08 12:18 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: keep the creel directory's write rule (option a). The record pins tenter v0.1.0, which has no access name narrower than write, and makes any tenter upgrade a task of its own; the fixer states in the change description that the area may make any file, directory, symbolic link or fifo in its creel directory, not 'a little wider'. F1's BLOCKING fix (fe9c435b6) already follows option a; the next round re-reviews it.
