@@ -1,0 +1,34 @@
+verdict: resume
+reason: |-
+  Round 1 escalated at cause decision over one decision finding, F5 (MEDIUM): deleting TestArea removed the only
+  integration tests of kept area parts (lym area deploy and its record, the Slack relay as the supervisor's child,
+  the cap and kill-scope refusals, host exits, the attach scope). The board entry settles it: it removes, with
+  their tests, the tests that need a Landlock domain, and it makes lym area start and every area hub start refuse
+  until lym calls tenter. TestArea needed both a Landlock domain and a started area, so no test of those flows can
+  run in this task; the gap is the record's consequence, not a fixer slip. I ruled to accept the gap, which leaves
+  no fixer work, and filed its return as follow-up work for the task that makes lym call tenter.
+  The task's scope is closed, so no decision is recorded. An accept is held at full autonomy, since the ledger still
+  holds BLOCKING F1 open; the round-1 fixer already fixed F1 (616f098b7) and F2-F4 and F6-F8, the live gate is not
+  red, and the round is below the hard cap with the round-2 focus already written. So I closed the segment with a
+  bare continue: round 2 re-reviews those fixes and can accept once F1 reads closed.
+verbs:
+  - |-
+    lym loom circling continue area-to-tenter --why "Arbiter: F5 ruled — accept the integration-test gap TestArea's removal leaves; the record removes the tests that need a Landlock domain and makes every area start refuse until lym calls tenter, so no started area can host them now; no fixer work. Continue so round 2 re-reviews the round-1 fixes of the open BLOCKING F1 and F2-F4, F6-F8."
+rulings:
+  - finding: F5
+    call: |-
+      Accept the gap: TestArea's removal stands, since the board entry removes the tests that need a Landlock domain and makes every area start refuse until lym calls tenter, so no started area can host these tests in this task; no fixer work.
+    follow_up:
+      title: |-
+        Restore area integration tests once lym calls tenter
+      body: |-
+        Removing TestArea from internal/areacli left the kept area parts with no integration test: the lym area
+        deploy flow and its deploy record, the Slack relay running as the supervisor's child, the cap-memory and
+        kill-scope refusals, host exits that take no command, and the attach scope. Those tests need a started
+        area, and every area start refuses until lym calls tenter. When the task that makes lym call tenter lets an
+        area start again, add integration tests of these flows back (the deleted TestArea at this task's base
+        revision, with its newDeploySource and hostDeploy helpers, is the starting point), or earlier, a host-side
+        test of lym area deploy in TestAreaCLI if deploy runs over a hub whose area never started.
+      labels:
+        - reed
+        - slack
