@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T11:33:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T11:43:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 dobby-cpu-cost
+
+- 12-08 11:43 board-write by ly:orch: changed T3 dobby-cpu-cost: handle E3 → T3, kind note → task, status none → draft
+- 12-08 11:27 board-write by ly:orch: changed E3 dobby-cpu-cost: body, title
+- 12-08 11:26 board-write by ly:orch: created E3 dobby-cpu-cost (note)
 
 ## dotnet-clr-crash-cause
 
@@ -63,11 +69,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-08 11:28 board-write by ly:orch: removed E4 empty-diff-run-l-followup-a6354f
 - 12-08 10:27 board-write by operator: created E4 empty-diff-run-l-followup-a6354f (note)
-
-## E3 dobby-cpu-cost
-
-- 12-08 11:27 board-write by ly:orch: changed E3 dobby-cpu-cost: body, title
-- 12-08 11:26 board-write by ly:orch: created E3 dobby-cpu-cost (note)
 
 ## autonomy-draft-offer-calm
 
@@ -703,9 +704,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 12:36 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: the disclosed third, partial walk is accepted as a gap; the runner restarted the call on a file change, the report discloses it and keeps its records out of the tables, and no change to the diff can undo it, so it leaves no fixer work. The round continues because the judge's verdict is CONTINUE on gating finding F1, whose fix (commits 3ed1ad455, 4c914a617) round 2 re-reviews with F3-F6.
 - 12-07 12:35 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-07 11:45 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 11:42 settle by ly:orch: decision add: No further walk call, because The run has already run long; full autonomy takes the narrower reading; a further walk is new trial work for the driver profile, not this research run.
-- 12-07 11:42 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6562 to ly:area-outside-needs-survey:darn, because the orch answered the forward of the question
-- 12-07 11:42 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 
 ## trial-profile-sonnet-driver
 
@@ -750,17 +748,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 11:58 landing by ly:DOBBY: bundled-fixes-project-key: landed as 38f837f3f018
 - 12-07 11:58 board-write by operator: removed T13 bundled-fixes-project-key
-- 12-07 11:42 run-start by ly:DOBBY: started the run's first pass
-
-## autonomy-answerer
-
-- 12-07 11:43 landing by ly:DOBBY: autonomy-answerer: landed as 3822522595f7
-
-## python-rename-tool-runnable
-
-- 12-07 11:34 landing by ly:DOBBY: python-rename-tool-runnable: landed as a6e3e38ab143
-- 12-07 11:34 board-write by operator: removed T1 python-rename-tool-runnable
-- 12-07 11:34 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## Events with no entry
 
@@ -830,5 +817,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 12:00 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `python-rename-to-followup-f1b2d0`; notes waiting: `farm-pair-per-host`, `nudge-reply-read-by-lym`; notes gone: none, because The three notes touch different packages (farm, config, dobby) and none is due, so no group forms; E1 is skipped because its work is a hub-wide config write from the prime that no run can make.
 - 12-07 11:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-07 11:47 settle by ly:AUTONOMY: dropped ly:area-outside-needs-survey:darn's reply #6569, because its forward has no entry in the relay record
-- 12-07 11:43 board-write by operator: changed T5 codex-web-hook-probe: depends_on; changed T2 area-shell-bashrc: depends_on; changed T9 area-claude-login-print: depends_on; removed T6 autonomy-answerer
 
