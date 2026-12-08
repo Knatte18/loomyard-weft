@@ -1,6 +1,6 @@
 # Window placement: count from the parent orch window, open in the background
 
-`kwin-anchor-prime-window` · Task · bug, desktop, reed · landing · Finalize
+`kwin-anchor-prime-window` · Task · bug, desktop, reed · running · Friction-Reflect
 
 ## What was seen (operator, 2026-12-08)
 
