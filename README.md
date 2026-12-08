@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-08 13:07 UTC; every age below is as of then.
+Rendered 2026-12-08 13:08 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -30,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | `parked` **Trial the closed area on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-07: waits a long time; tenter takes over the area<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 1d<br>30m | shed, creel, slack, farm |
+| R2 |  | `parked` **Trial the closed area on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-07: waits a long time; tenter takes over the area<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 1d<br>31m | shed, creel, slack, farm |
 
 ### Enhancements (1)
 
@@ -47,8 +47,8 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Skip a narrowed .NET tier whose filter selects none of the closure's classes** | [`finalize-gate-sc-followup-6043ca`](design-finalize-gate-sc-followup-6043ca.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 1h<br>1h | gate, dotnet, landing |
-| T2 | **Compact the hub repositories: prune old local archive tags and repack under live sessions** | [`git-repo-compaction`](design-git-repo-compaction.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 20m<br>20m | fabric |
-| T3 | **Hardener for any repository: a campaign names its own substrate, not a lym sandbox hub** | [`hardener-any-repo`](design-hardener-any-repo.md) | darn · solid | Darn-Write | neve | `A [1]` | 11m<br>11m | stencil, shed |
+| T2 | **Compact the hub repositories: prune old local archive tags and repack under live sessions** | [`git-repo-compaction`](design-git-repo-compaction.md) | darn · solid | halted · Code-Bouncer | neve | `B [2]` | 20m<br>20m | fabric |
+| T3 | **Hardener for any repository: a campaign names its own substrate, not a lym sandbox hub** | [`hardener-any-repo`](design-hardener-any-repo.md) | darn · solid | Darn-Write | neve | `A [1]` | 12m<br>12m | stencil, shed |
 
 ### Research (1)
 
@@ -60,4 +60,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 17h<br>17h | gate |
+| E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 18h<br>18h | gate |
