@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T13:27:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T13:31:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E3 git-repo-compact-followup-06e775
 
+- 12-08 13:31 board-write by ly:orch: removed E3 git-repo-compact-followup-06e775, because operator wants no after-measurement notes; the orch measures the stores itself
 - 12-08 13:27 board-write by ly:triage: changed E3 git-repo-compact-followup-06e775: triage_skip, because E3 git-repo-compact-followup-06e775: skip rule, the work waits on an event outside the agents (the installed build's first compaction) and is a measurement, not code.
 - 12-08 13:09 board-write by operator: created E3 git-repo-compact-followup-06e775 (note)
 
@@ -760,15 +761,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 13:38 landing by ly:DOBBY: arbiter-held-stop-notice: landed as 4403ead51948
 - 12-07 13:38 board-write by operator: removed T8 arbiter-held-stop-notice
-- 12-07 13:28 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## P3 test-speed
 
 - 12-07 13:32 board-write by ly:orch: removed P3 test-speed
-
-## glyph-alphabet-neutral
-
-- 12-07 13:28 landing by ly:DOBBY: glyph-alphabet-neutral: landed as 6233971e81af
 
 ## Events with no entry
 
@@ -835,5 +831,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 15:30 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 14:00 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-07 13:55 board-write by operator: changed T13 import-closure-node-dist: depends_on; changed T14 typescript-scope-row: depends_on; changed T15 npm-lock-dependency-kind: depends_on; changed T16 typescript-red-first-docs: depends_on; changed T17 quarry-typescript-alphabet: depends_on; removed T1 counter-kind-registry
-- 12-07 13:28 board-write by operator: changed T13 import-closure-node-dist: depends_on; changed T14 typescript-scope-row: depends_on; changed T15 npm-lock-dependency-kind: depends_on; changed T17 quarry-typescript-alphabet: depends_on; removed T6 glyph-alphabet-neutral
 
