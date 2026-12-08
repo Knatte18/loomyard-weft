@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T09:54:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T09:56:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 decision-add-leading-fence
+
+- 12-08 09:56 board-write by operator: removed T3 decision-add-leading-fence
+- 12-08 09:33 run-start by ly:DOBBY: started the run's first pass
+- 12-08 09:33 board-write by ly:orch: changed T3 decision-add-leading-fence: released, status draft → none
+- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-08 09:32 board-write by ly:orch: changed T3 decision-add-leading-fence: profile none → light
+- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-08 09:32 board-write by ly:orch: changed T3 decision-add-leading-fence: handle B2 → T3, kind note → task, status none → draft
 
 ## area-to-tenter
 
@@ -102,15 +112,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 09:32 board-write by ly:orch: changed T5 parent-overrides-arbiter-hold: profile none → light
 - 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-08 09:32 board-write by ly:orch: changed T5 parent-overrides-arbiter-hold: handle E2 → T5, kind note → task, status none → draft
-
-## decision-add-leading-fence
-
-- 12-08 09:33 run-start by ly:DOBBY: started the run's first pass
-- 12-08 09:33 board-write by ly:orch: changed T3 decision-add-leading-fence: released, status draft → none
-- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: changed T3 decision-add-leading-fence: profile none → light
-- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: changed T3 decision-add-leading-fence: handle B2 → T3, kind note → task, status none → draft
 
 ## T4 empty-diff-run-loses-report
 
@@ -738,7 +739,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## paused-run-commits-unpushed
 
 - 12-07 10:40 landing by ly:DOBBY: paused-run-commits-unpushed: landed as 3da2d33cb3b8
-- 12-07 09:55 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6504 to ly:paused-run-commits-unpushed:darn, because the orch answered the forward of the question
 
 ## autonomy-executors
 
