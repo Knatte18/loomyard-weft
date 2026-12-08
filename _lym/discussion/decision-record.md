@@ -34,3 +34,14 @@ Narrow the `finalize` key by hand for every run, or accept the full landing gate
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-a69d77 -->
+- Ruled by arbiter on 2026-12-08, on finding F2, at round 1 at Code-Bouncer of run finalize-gate-scales-with-change: Option (a). In narrowTiersByDir (internal/gatecli/scope.go), keep a directory group's tiers whole, and print the reason through assignShare's fallback line, when the dotnet diff_only or low-risk narrowing derives a share whose selected classes span more than one test project (len(derived.share.modules) > 1). Such a change counts as a shared-type change. The python and typescript scopers get no extra cut: their import closure follows every import of the changed module, so it has no gap from type names that are never spelled out. The computed, --base and --card forms and Finalize's --diff call keep their current rule. State the rule in the narrowTiersByDir doc comment, in the diff_only line of internal/gateslot/template.yaml, in the dotnet paragraph of internal/gatecli/doc.go and in the first Design decisions bullet of _lym/landing/summary.md. Add one assertion to the dotnet step of TestGateTest_ScopeFlows: an edit whose closure selects classes in two test projects runs the diff_only tier whole on a --gate finalize call.
+<!-- /lym:ruling arbiter-r1-a69d77 -->
+
+<!-- lym:ruling arbiter-r1-6043ca -->
+- Ruled by arbiter on 2026-12-08, on finding F6, at round 1 at Code-Bouncer of run finalize-gate-scales-with-change: Accept the gap as the summary's fifth Design decisions bullet states it. A narrowed .NET tier whose filter excludes every selected class still builds. Its filtered vstest run discovers no test and passes (internal/gatecli/countersdoc.go:62-65), so the landing pays one build and never fails for this reason.
+  Follow-up work outside the run, filed as the board note finalize-gate-sc-followup-6043ca (Skip a narrowed .NET tier whose filter selects none of the closure's classes).
+<!-- /lym:ruling arbiter-r1-6043ca -->
