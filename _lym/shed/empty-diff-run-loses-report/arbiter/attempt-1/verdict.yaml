@@ -1,0 +1,25 @@
+verdict: resume
+reason: |-
+  The review escalation has cause decision. Its one decision finding is F3: the board entry's point that a bench or study run's report should land as a file is built by no change.
+  The decision record holds no decision beyond the board entry's goal, so the record does not settle F3, and my rulings are open.
+  F1, the round's only BLOCKING finding, was fixed in 851c9e29d and e72f9dc5f, and the verifier closed it. The ledger holds no open BLOCKING entry, and the live gate is not red.
+  The fixer fixed F2 and F4.
+  Ruling on F3: accept the gap. The entry's core expectation holds. The empty landing now always mails the parent, and the description stays in the run's records, which `lym report landed --extract` restores, so no report is lost.
+  Making every docs-profile darn run commit a report file is a design choice the entry leaves open, so it goes to a follow-up board note.
+  F3's own fix asks that the change description's Design decisions bullet on darn.report_dir be corrected whatever the choice. That bullet is still the text the review flagged. It is a file under _lym/ that only the run's fixer may edit, so the ruling leaves fixer work. I therefore continued below the hard cap with F3 in scope.
+  The continue also gives the round-1 F1 redesign the fresh review that the judge's CONTINUE verdict asked for.
+verbs:
+  - |-
+    lym loom circling continue empty-diff-run-loses-report --in-scope F3 --why "Arbiter ruling on F3: accept the gap ..."
+rulings:
+  - finding: F3
+    call: |-
+      Accept the gap. This run does not make a study run's report land as a file. The fixer corrects the change description's Design decisions bullet on darn.report_dir. The bullet must say that the docs profile sets no report_dir, so the existing passage does not reach the reported docs-profile case, and that landing a study run's report as a file is left to a follow-up.
+    follow_up:
+      title: Make a bench or study darn run's report land as a file
+      body: |-
+        Issue #406 expected a bench or study run's report to land as a file. The reported run used the docs profile, and that profile's darn row in internal/runprofile/template.yaml sets no report_dir. An empty report_dir asks for no report file (internal/darnengine/template.yaml), so the writer's report-file passage never reaches such a run.
+        Run empty-diff-run-loses-report accepted this gap. It mails the parent on an empty landing and points it at the committed description, but it does not make the report land as a file.
+        Decide how a study run gets a report_dir. One way is a study or bench profile; another is a docs-profile default, with mirrored defaults in internal/configsync/testdata.
+      labels:
+        - darn
