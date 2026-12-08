@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T12:22:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T12:26:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## statusline-account-name
+
+- 12-08 12:26 run-start by ly:DOBBY: started the run's first pass
+- 12-08 11:59 board-write by ly:orch: changed T4 statusline-account-name: released, status draft → none
+- 12-08 11:59 board-write by ly:orch: created T4 statusline-account-name (task)
 
 ## finalize-gate-scales-with-change
 
@@ -79,11 +85,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## R3 dobby-cpu-after-shared-store
 
 - 12-08 12:05 board-write by ly:orch: removed R3 dobby-cpu-after-shared-store
-
-## T4 statusline-account-name
-
-- 12-08 11:59 board-write by ly:orch: changed T4 statusline-account-name: released, status draft → none
-- 12-08 11:59 board-write by ly:orch: created T4 statusline-account-name (task)
 
 ## E2 finalize-gate-sc-followup-6043ca
 
@@ -757,15 +758,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 12:58 landing by ly:DOBBY: trial-profile-sonnet-driver: landed as 3bc76f95a296
 - 12-07 12:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 12:26 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-07 12:26 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-07 12:26 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the bench-pair guard widening for driver runs; the operator decision makes driver the research profile with a Sonnet writer for trials against a real hub, so parity with research's bench-pair admission stays within the entry's goal. F2-F5 are already fixed by the round's fixer; no BLOCKING finding, live gate green.
-- 12-07 12:26 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
 ## autonomy-draft-release-orch
 
 - 12-07 12:48 landing by ly:DOBBY: autonomy-draft-release-orch: landed as 2fa83ff7ad63
-- 12-07 12:25 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## sync-never-stops
 
