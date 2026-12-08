@@ -162,6 +162,24 @@
       "revised": "2026-12-08T07:54:38Z",
       "released": "2026-12-08T07:54:39Z",
       "profile": "light"
+    },
+    {
+      "id": 2534,
+      "handle": "B1",
+      "slug": "area-grants-inside-writable",
+      "title": "Area grant list sits where the area can write it",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "config"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "area.grants lives in the hub config, which sessions inside the area can write, so the area could widen its own next start.",
+      "body": "## What was seen (2026-12-08)\n\nThe operator's rule for the area: once the area starts lym under Landlock, lym itself can never widen what it may reach;\nonly the operator adds to the grant list, from outside.\n\nLandlock holds the first half: a restricted process and its children can only narrow their domain.\nThe second half looks open.\nThe grant list `area.grants` lives in the hub-wide config module `area` (`internal/areaengine/config.go`),\nwhose files sit in the hub, which every area session may write.\n`lym area start`, run from a host shell, reads that list and grants it at the area's next start.\n`checkStartInputs` (`internal/areacli/start.go`) refuses a write grant that reaches a host input,\nbut nothing found refuses a read, exec or connect grant an agent inside wrote into the hub's config.\nSo a session inside could widen the next area by editing a file it may write.\n\n## Idea\n\n- Check the finding first: whether any part of the start already refuses or flags grants changed from inside.\n- If none does, keep the grant list where the area cannot write it, such as beside the area file in lym's per-user config,\n  written only by `lym config area` from a host shell, and have `lym area start` read it only from there.\n- This carries over unchanged when the area runs through tenter (E3 `area-to-tenter`): lym's supervisor, outside the area,\n  reads the list and hands it to tenter.\n",
+      "created": "2026-12-08T08:08:51Z",
+      "revised": "2026-12-08T08:08:51Z"
     }
   ],
   "prime_owner": "neve",
