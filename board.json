@@ -189,25 +189,6 @@
       "body": "Housekeeping now drops local archive tags past fabric.archive_tag_retention_days once origin holds them,\nand reportengine and gatecli's readSlugFixers read local archive tags only, so a run older than the\nretention leaves every lym report. The run accepted that gap; reading origin's archive tags, fetched on\ndemand, would bring older runs back into reports.\n\nThe arbiter of run git-repo-compaction left this work outside the run when it ruled finding F2 of round 1 at Code-Bouncer: Accept that run reports cover only the local archive-tag retention window; the fixer adds a sentence saying so to internal/reportengine/doc.go's run-unit section and rewrites PATTERN-pair-remote's `lym report landed` sentence to match.\n",
       "created": "2026-12-08T13:09:58Z",
       "revised": "2026-12-08T13:09:58Z"
-    },
-    {
-      "id": 2558,
-      "handle": "E3",
-      "slug": "git-repo-compact-followup-06e775",
-      "title": "Record the hub stores' figures after the first compaction",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "fabric"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The change description gives weft's and warp's object counts, pack counts and sizes before the first\ncompaction only. After the installed build's first daily compaction of each store, record the same\nfigures again beside the before figures, as the task asked; running it before landing would delete\nlive local tags, so it waits for the installed build.\n\nThe arbiter of run git-repo-compaction left this work outside the run when it ruled finding F4 of round 1 at Code-Bouncer: Accept the gap: the board entry places the first compaction after landing, so the after figures cannot be in the description before landing; they are recorded after the first daily compaction by the installed build.\n",
-      "created": "2026-12-08T13:09:58Z",
-      "revised": "2026-12-08T13:09:58Z",
-      "triage_skip": "triage agent 2026-12-08: waits for the installed build's first daily compaction of weft and warp, then a manual measurement of the stores; no code to build before that."
     }
   ],
   "prime_owner": "neve",
