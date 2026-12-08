@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T13:27:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T13:27:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 git-repo-compact-followup-06e775
+
+- 12-08 13:27 board-write by ly:triage: changed E3 git-repo-compact-followup-06e775: triage_skip, because E3 git-repo-compact-followup-06e775: skip rule, the work waits on an event outside the agents (the installed build's first compaction) and is a measurement, not code.
+- 12-08 13:09 board-write by operator: created E3 git-repo-compact-followup-06e775 (note)
 
 ## git-repo-compaction
 
@@ -18,10 +23,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 12:47 run-start by ly:DOBBY: started the run's first pass
 - 12-08 12:47 board-write by ly:orch: changed T2 git-repo-compaction: released, status draft → none, because operator go-ahead 2026-12-08
 - 12-08 12:47 board-write by ly:orch: created T2 git-repo-compaction (task), because operator chose 30-day archive tag retention, 2026-12-08
-
-## E3 git-repo-compact-followup-06e775
-
-- 12-08 13:09 board-write by operator: created E3 git-repo-compact-followup-06e775 (note)
 
 ## E2 git-repo-compact-followup-6c90cf
 
