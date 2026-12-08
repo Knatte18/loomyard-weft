@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-08 11:29 UTC; every age below is as of then.
+Rendered 2026-12-08 11:30 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -10,17 +10,12 @@ Autonomy **full** · Triage cadence _batch_ (default) · Triage types _bug_ (def
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
+## Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Find why dotnet crashes with an internal CLR error in lym .NET fixture tests** | [`dotnet-clr-crash-cause`](design-dotnet-clr-crash-cause.md) | darn · research | Darn-Write | neve | `B [2]` | 1m<br>1m | gate, dotnet |
-
-## Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Finalize gate never narrows: a one-line change runs every landing tier whole** | [`finalize-gate-scales-with-change`](design-finalize-gate-scales-with-change.md) | darn · solid |  | 1 |  | 1h<br>1h | gate, landing, dotnet |
+| T8 | **Finalize gate never narrows: a one-line change runs every landing tier whole** | [`finalize-gate-scales-with-change`](design-finalize-gate-scales-with-change.md) | darn · solid | starting · Worktree-Create | neve |  | 1h<br>1h | gate, landing, dotnet |
 
 ## Research (1)
 
