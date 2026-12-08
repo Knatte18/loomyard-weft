@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-08 13:20 UTC; every age below is as of then.
+Rendered 2026-12-08 13:22 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,9 +14,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Skip a narrowed .NET tier whose filter selects none of the closure's classes** | [`finalize-gate-sc-followup-6043ca`](design-finalize-gate-sc-followup-6043ca.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 1h<br>1h | gate, dotnet, landing |
-| T2 | **Compact the hub repositories: prune old local archive tags and repack under live sessions** | [`git-repo-compaction`](design-git-repo-compaction.md) | darn · solid | landing · Finalize | neve | `B [2]` | 32m<br>32m | fabric |
-| T3 | **Hardener for any repository: a campaign names its own substrate, not a lym sandbox hub** | [`hardener-any-repo`](design-hardener-any-repo.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 24m<br>24m | stencil, shed |
+| T1 | **Skip a narrowed .NET tier whose filter selects none of the closure's classes** | [`finalize-gate-sc-followup-6043ca`](design-finalize-gate-sc-followup-6043ca.md) | darn · light | Code-Bouncer | neve | `A [1]` | 1h<br>1h | gate, dotnet, landing |
+| T2 | **Compact the hub repositories: prune old local archive tags and repack under live sessions** | [`git-repo-compaction`](design-git-repo-compaction.md) | darn · solid | landing · Finalize | neve | `B [2]` | 34m<br>34m | fabric |
+| T3 | **Hardener for any repository: a campaign names its own substrate, not a lym sandbox hub** | [`hardener-any-repo`](design-hardener-any-repo.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 26m<br>26m | stencil, shed |
 
 ## Research (1)
 
@@ -28,6 +28,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Read run reports from origin's archive tags** | [`git-repo-compact-followup-6c90cf`](design-git-repo-compact-followup-6c90cf.md) |  | 10m<br>10m | report, fabric |
-| E3 |  | **Record the hub stores' figures after the first compaction** | [`git-repo-compact-followup-06e775`](design-git-repo-compact-followup-06e775.md) |  | 10m<br>10m | fabric |
+| E2 |  | **Read run reports from origin's archive tags** | [`git-repo-compact-followup-6c90cf`](design-git-repo-compact-followup-6c90cf.md) |  | 12m<br>12m | report, fabric |
+| E3 |  | **Record the hub stores' figures after the first compaction** | [`git-repo-compact-followup-06e775`](design-git-repo-compact-followup-06e775.md) |  | 12m<br>12m | fabric |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 18h<br>18h | gate |
