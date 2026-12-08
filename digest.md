@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T12:39:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T12:39:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P7 closed-area
+
+- 12-08 12:39 board-write by ly:orch: changed P7 closed-area: body
+- 12-08 11:09 board-write by ly:orch: changed P7 closed-area: body, title
+- 12-08 09:38 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-08 09:37 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## E4 dobby-cpu-cost-followup-4195df
 
@@ -173,12 +180,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 09:58 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-08 09:58 board-write by ly:orch: changed T3 farm-dotnet-fixture-clr-crash: profile none → light
 - 12-08 09:58 board-write by ly:orch: changed T3 farm-dotnet-fixture-clr-crash: handle B1 → T3, kind note → task, status none → draft
-
-## P7 closed-area
-
-- 12-08 11:09 board-write by ly:orch: changed P7 closed-area: body, title
-- 12-08 09:38 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:37 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## parent-overrides-arbiter-hold
 
