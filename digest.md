@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## finalize-gate-scales-with-change
 
+- 12-08 12:07 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-08 12:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-08 12:06 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2, cause decision, no refusal. F1 and F3 (BLOCKING) are fixed in a4eb94704 and 3f51c73bb, the verifier closed both, and every ledger entry is resolved with a green live gate. Ruling on F2: accept the gap, as ruling arbiter-r1-6043ca already does (option a), with the follow-up board note finalize-gate-sc-followup-6043ca; no fixer work is left.
 - 12-08 11:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
