@@ -212,6 +212,7 @@
       "status": "draft",
       "created": "2026-12-08T09:30:58Z",
       "revised": "2026-12-08T09:30:58Z",
+      "profile": "light",
       "outsider_text": true
     },
     {
@@ -235,6 +236,7 @@
       "status": "draft",
       "created": "2026-12-08T09:31:02Z",
       "revised": "2026-12-08T09:31:02Z",
+      "profile": "light",
       "outsider_text": true
     },
     {
@@ -258,6 +260,7 @@
       "status": "draft",
       "created": "2026-12-08T09:31:10Z",
       "revised": "2026-12-08T09:31:10Z",
+      "profile": "light",
       "outsider_text": true
     },
     {
