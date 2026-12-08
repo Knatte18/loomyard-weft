@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T11:09:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T11:13:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-draft-offer-calm
+
+- 12-08 11:13 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: option (b), a burst of drafts shares one offer. The operator's own words in the board entry, 'one shared offer would do, it need not be sent at once', reach drafts written minutes apart in one triage; the per-tick batch leaves the observed eight-draft case as up to eight offers. Fixer: every waiting offer falls due together once no waiting offer has changed for offerQuietWindow; a cap of three windows on an offer's own wait keeps a draft edited without end from starving the rest, and at the cap every waiting offer whose own wait reached the window goes out in the one forward. Update offerDrafts' doc, doc.go, docs/overview.md where they describe the wait, and add the staggered-drafts case and the cap case to TestModule_OffersTheReleasableDraftTasksToTheOrchAtFull; the proof is the tier1 run over ./internal/autonomyengine.
+- 12-08 10:57 run-start by ly:DOBBY: started the run's first pass
+- 12-08 09:34 board-write by ly:orch: changed T9 autonomy-draft-offer-calm: released, status draft → none
+- 12-08 09:34 board-write by ly:orch: created T9 autonomy-draft-offer-calm (task)
 
 ## P7 closed-area
 
@@ -51,12 +58,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 09:32 board-write by ly:orch: changed T6 raddle-fewer-larger-tasks: profile none → light
 - 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-08 09:32 board-write by ly:orch: changed T6 raddle-fewer-larger-tasks: handle E4 → T6, kind note → task, status none → draft
-
-## autonomy-draft-offer-calm
-
-- 12-08 10:57 run-start by ly:DOBBY: started the run's first pass
-- 12-08 09:34 board-write by ly:orch: changed T9 autonomy-draft-offer-calm: released, status draft → none
-- 12-08 09:34 board-write by ly:orch: created T9 autonomy-draft-offer-calm (task)
 
 ## area-to-tenter
 
@@ -656,7 +657,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 13:00 board-write by ly:orch: removed E1 python-rename-to-followup-f1b2d0
 - 12-07 12:00 board-write by ly:triage: changed E1 python-rename-to-followup-f1b2d0: triage_skip, because Triage of E1, E2, E3: E1 is left out by the skip rule because its work waits on a prime-side config write no run can make.
-- 12-07 11:10 board-write by operator: created E1 python-rename-to-followup-f1b2d0 (note)
 
 ## area-outside-needs-survey
 
@@ -747,9 +747,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 11:34 landing by ly:DOBBY: python-rename-tool-runnable: landed as a6e3e38ab143
 - 12-07 11:34 board-write by operator: removed T1 python-rename-tool-runnable
 - 12-07 11:34 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 11:10 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-07 11:10 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-07 11:10 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F3: option (b) in scope, as the board entry asks lym to check the configured rename tool and report before the card starts; when language.rename_tools lists a rule and language.rename_checks is empty, CheckRenameTooling's callers report a non-refusing warning naming language.rename_checks on begin-batch, recover-batch and Weaver before the first strand. Round 1 is below the hard cap; F1 is closed and no BLOCKING finding is open.
 
 ## Events with no entry
 
