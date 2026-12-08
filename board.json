@@ -240,6 +240,26 @@
       "body": "A diff_only or low-risk narrowing under the dotnet scoper ANDs the selected class terms with the tier's own test filter. When none of the selected classes passes that filter, the tier still builds and starts the test host, then discovers no test. Skipping such a tier means evaluating each tier's vstest filter (categories, traits, names) against the selected test classes before the run, and no code does that today. The ruling on finding F6 of task finalize-gate-scales-with-change accepted the cost of that build rather than add this machinery inside that task.\n\nThe arbiter of run finalize-gate-scales-with-change left this work outside the run when it ruled finding F6 of round 1 at Code-Bouncer: Accept the gap as the summary's fifth Design decisions bullet states it. A narrowed .NET tier whose filter excludes every selected class still builds. Its filtered vstest run discovers no test and passes (internal/gatecli/countersdoc.go:62-65), so the landing pays one build and never fails for this reason.\n",
       "created": "2026-12-08T11:57:33Z",
       "revised": "2026-12-08T11:57:33Z"
+    },
+    {
+      "id": 2553,
+      "handle": "T4",
+      "slug": "statusline-account-name",
+      "title": "Status line names the account as A [1], not account1",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "claude"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## What was seen (operator, 2026-12-08)\n\nClaude Code's status line in every session lym launches names the account by its machine directory, such as `account2: [5h: 1%] [7d: 0%]`\n(`lym claude statusline`, `internal/claudecli/cli.go`, line built by `RecordStatusLine` in `internal/shuttleengine`).\nNobody names the accounts that way: a hub names them by letter, A and B, and the machine by number, 1 and 2,\nand the board already shows them together as `account A [1]`.\n\n## Idea\n\nPrint the account as the board does, the hub's letter with the machine number in brackets, then the windows:\n`Account A [1]: [5h: 1%] [7d: 88%]`.\nWhere no hub letter is known, such as a call from outside every hub, print `Account [1]`.\nUpdate the verb's help text and the docs that quote the old line.\n",
+      "created": "2026-12-08T11:59:47Z",
+      "revised": "2026-12-08T11:59:47Z",
+      "released": "2026-12-08T11:59:49Z",
+      "profile": "speed"
     }
   ],
   "prime_owner": "neve",
