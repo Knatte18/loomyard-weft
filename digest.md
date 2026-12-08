@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T12:21:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T12:21:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dotnet-workload-notify-off
+
+- 12-08 12:21 run-start by ly:DOBBY: started the run's first pass
+- 12-08 11:56 board-write by ly:orch: changed T1 dotnet-workload-notify-off: profile light → docs
+- 12-08 11:54 board-write by ly:orch: changed T1 dotnet-workload-notify-off: released, status draft → none
+- 12-08 11:54 board-write by ly:orch: created T1 dotnet-workload-notify-off (task)
 
 ## dobby-cpu-cost
 
@@ -79,12 +86,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E2 finalize-gate-sc-followup-6043ca
 
 - 12-08 11:57 board-write by operator: created E2 finalize-gate-sc-followup-6043ca (note)
-
-## T1 dotnet-workload-notify-off
-
-- 12-08 11:56 board-write by ly:orch: changed T1 dotnet-workload-notify-off: profile light → docs
-- 12-08 11:54 board-write by ly:orch: changed T1 dotnet-workload-notify-off: released, status draft → none
-- 12-08 11:54 board-write by ly:orch: created T1 dotnet-workload-notify-off (task)
 
 ## dotnet-clr-crash-cause
 
