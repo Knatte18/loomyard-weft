@@ -1,0 +1,17 @@
+{
+  "slug": "decision-add-leading-fence",
+  "handle": "T3",
+  "title": "loom decision add: a --decision that opens with a code fence breaks the record's section check",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8baf374e702ef81e52b73b813f612aef81512363",
+  "landing_time": "2026-12-08T09:54:36Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
