@@ -2,15 +2,16 @@
 
 A task window with no home now counts from the desktop of its parent orch's window, never from the active desktop.
 The parent orch is the hub's orch for a root task and a beam's orch for that beam's tasks.
-Under `next`, a root task of a hub whose orch window sits on B3 lands on B4 or later; under `same`, on B3.
+Under `next`, a root task of a hub whose orch window sits on B3 lands on B4; under `same`, on B3; under either, on a later desktop when that one is full.
 A window that the placement opens no longer takes the focus.
 
 ## What was wrong
 
 The placement found the parent's desktop through the parent's entry in the hub's places file.
 The prime's window never has an entry there, so every root task's window waited out the parent wait.
-It then fell through a chain of stand-ins (the parent's window found by its title, the parent's home, the first hub home) to the active desktop.
-A shell that retitles the orch window (`loomyard : tmux: client`) defeated the title lookup, so the active desktop won.
+It then fell through a chain of stand-ins: the parent's window found by its title, the parent's home, the first hub home.
+A shell that retitles the orch window (`loomyard : tmux: client`) defeated the title lookup.
+With no window of the hub open on its home, as in the logged run, the chain ended on the active desktop.
 
 ## What changed
 
@@ -28,11 +29,14 @@ A shell that retitles the orch window (`loomyard : tmux: client`) defeated the t
   So are the request fields they needed (`ParentTitle`, `PrimeWorktree`, `ModeOf`).
   `Plan` now refuses an anchor that is no desktop instead of taking the current one.
   The prime's own window has no parent and still counts from the current desktop.
+  `parentwait.go` also leaves the list of declared unbounded waits in `cmd/lym/daemonwakeups_test.go` and `pattern/PATTERN-daemon-wakeups.md`.
 - **Background open** (`internal/kwinplace/arm.js`, `ArmDesktop`).
-  The arm script is now loaded for every placed window, including one under `off` or with no anchor, which it moves nowhere.
-  It records the window that holds the focus and follows later focus changes, leaving out Konsole windows added since it loaded.
-  Should KWin activate the claimed window, it hands the focus back.
-  It unloads itself once that happens, or once a 200 ms guard runs out, well inside the placement's disarm grace.
+  The arm script is now loaded for every placed window: under `off`, with no anchor found, or with a target on the current desktop.
+  Without a planned desktop it moves the window nowhere.
+  It records the window that holds the focus and follows later focus changes.
+  A Konsole window not open when the script loaded never becomes that holder, even one KWin activates before reporting it added.
+  Should KWin activate the claimed window, the script hands the focus back.
+  It unloads itself once that happens, or once a 200 ms guard runs out.
   Without `QTimer` in the scripting engine it unloads at once after the claim-time check.
 - **Mode source in the log.**
   An inherited mode is now logged as `desktop.window_placement of this hub on this machine`.
@@ -48,15 +52,24 @@ The log wording above stops "on this machine" from reading as machine-wide.
 
 ## Tests
 
-- `TestFlow_PlaceCountsFromTheParentOrchWindow` places a root task's window with the orch window on B0 while the operator views B2.
-  Under `next` it lands on B1, and under `same` on B0.
-  It also covers no attached client, a failed listing, an orch window KWin does not show and one on every desktop, each left where it opened.
-- `TestOrchDesktop` pins the process walk's corners, and `TestFlow_ArmDesktop` pins the focus-only arm.
-- `TestRecordings_PlaceCountsFromTheRetitledOrchWindow` replays the recorded neve state, in which the orch window is retitled.
+- `TestFlow_PlaceCountsFromTheParentOrchWindow` places a root task's window with the orch window on one desktop while the operator views another.
+  Under `next` it lands on the desktop after the orch's, and under `same` on the orch's.
+  A failed client listing and an orch window KWin does not show each leave the window where it opened.
+- `TestOrchDesktop` pins the process walk: no client, no window up the chain, an unknown parent, and a terminal on several desktops or on all.
+- `TestFlow_ArmDesktop` pins that the script is armed under `off`, with no orch window found, and for a target on the current desktop.
+- `TestAttach_RealTmux` pins `ClientPIDs` against a real tmux client: none before attach, the client's pid after, none once the session is gone.
+- `TestRecordings_PlaceCountsFromTheRetitledOrchWindow` replays a recorded desktop state in which the orch window is retitled.
   The window now reaches B3 through that window's process.
+
+## To check by hand
+
 - The arm script's focus hand-back runs only inside KWin, and no test drives it.
+  Start a task while typing in another window and confirm the focus stays there and the new window opens on its target desktop.
+- Set tenter's mode with the command above, then start a tenter root task and confirm it lands on the orch window's desktop.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** kwinplace
+**Blast radius:** desktop
+
+A wrong change breaks window placement, which spans `kwinplace`, `reedcli`, `areacli` and the new `reedengine.Engine.ClientPIDs`.
