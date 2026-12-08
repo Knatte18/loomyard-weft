@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T09:37:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T09:37:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 area-to-tenter
+
+- 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: depends_on
+- 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: depends_on
+- 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: labels
+- 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: body; merged B1 area-grants-inside-writable into area-to-tenter
+- 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: body
+- 12-08 08:08 board-write by ly:orch: changed E3 area-to-tenter: body
+- 12-07 17:42 board-write by ly:orch: changed E3 area-to-tenter: body, because tenter froze loomyard at 9a1d2a46c7a8
+- 12-07 17:26 board-write by ly:triage: changed E3 area-to-tenter: triage_skip, because Note area-to-tenter waits on something outside this machine's agents (tenter's release), so triage sets triage_skip.
+- 12-07 17:25 board-write by ly:orch: changed E3 area-to-tenter: body, because Operator: tenter reuses lym Landlock code
+- 12-07 17:22 board-write by ly:orch: created E3 area-to-tenter (note), because Operator 2026-12-07: loomyard itself removes the area code tenter takes over
 
 ## T10 area-remove-landlock
 
@@ -16,18 +29,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 10:32 settle by ly:AUTONOMY: released closed-area: the project with its draft member tasks area-shell-bashrc, area-claude-login-print, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
 - 12-07 10:32 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 10:32 settle by ly:AUTONOMY: released closed-area: the project with its draft member tasks area-shell-bashrc, area-claude-login-print; area-shell-bashrc waits on autonomy-answerer; area-claude-login-print waits on autonomy-answerer, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
-
-## E3 area-to-tenter
-
-- 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: depends_on
-- 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: labels
-- 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: body; merged B1 area-grants-inside-writable into area-to-tenter
-- 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: body
-- 12-08 08:08 board-write by ly:orch: changed E3 area-to-tenter: body
-- 12-07 17:42 board-write by ly:orch: changed E3 area-to-tenter: body, because tenter froze loomyard at 9a1d2a46c7a8
-- 12-07 17:26 board-write by ly:triage: changed E3 area-to-tenter: triage_skip, because Note area-to-tenter waits on something outside this machine's agents (tenter's release), so triage sets triage_skip.
-- 12-07 17:25 board-write by ly:orch: changed E3 area-to-tenter: body, because Operator: tenter reuses lym Landlock code
-- 12-07 17:22 board-write by ly:orch: created E3 area-to-tenter (note), because Operator 2026-12-07: loomyard itself removes the area code tenter takes over
 
 ## T9 autonomy-draft-offer-calm
 
