@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T07:59:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T07:59:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 gate-budget-host-load
+## gate-budget-host-load
 
+- 12-08 07:59 landing by ly:DOBBY: gate-budget-host-load: landed as c4a339413bb3
 - 12-08 07:59 board-write by operator: removed T2 gate-budget-host-load
 - 12-08 07:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-08 07:29 settle by ly:AUTONOMY: relayed the answerer's answer to question #6770 to ly:gate-budget-host-load:darn, because the answerer answered within the run's records
