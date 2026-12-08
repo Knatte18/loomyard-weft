@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T13:18:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T13:26:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## git-repo-compaction
+## T2 git-repo-compaction
 
+- 12-08 13:26 board-write by operator: removed T2 git-repo-compaction
 - 12-08 13:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-08 13:18 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-08 13:18 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
