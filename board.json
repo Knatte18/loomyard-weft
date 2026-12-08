@@ -188,7 +188,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #415](https://github.com/Knatte18/loomyard/issues/415).\n\n## Seen\n\n`lym loom decision add \u003cbeam\u003e --by operator --decision \"\u003ctext\u003e\"` was refused when `\u003ctext\u003e` opened with a fenced code block (a line ` ```text `).\nThe verb writes the entry as `Decision: \u003ctext\u003e`, so the opening fence lands mid-line after `Decision: ` and is no fence.\nThe closing ` ``` ` then sits alone on its line and opens a fence that runs to the end of the file.\nThe discussion check then reports every later section missing:\n\n```\ndiscussion-section-missing: decision record is missing required section ## Constraints; ... ## Auto-mode assumptions; ... ## Open risks; ... ## Acceptance criteria\n```\n\nThe error names the sections and says nothing about the fence, so the cause is hard to find.\n\n## Workaround\n\nStart `--decision` with a plain line and a blank line before the fence, such as `\"DB's message, as sent:\\n\\n```text\\n...```\\n\"`.\nThe fence then starts on its own line and the check passes.\n\n## Expected\n\n`decision add` writes a multi-line `--decision` (or `--rationale`) so that a block construct on its first line stays one, for example by putting the text on the line after `Decision:`.\nIf it does not, it should refuse with an error that names the unbalanced fence.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-08T09:30:54Z",
       "revised": "2026-12-08T09:30:54Z",
       "released": "2026-12-08T09:33:02Z",
