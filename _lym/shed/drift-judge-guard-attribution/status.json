@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Fix",
+  "current_producer": "Code-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Fix",
-    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
+    "now": "Code-Bouncer",
+    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
     "wait": ""
   },
   "history": [
@@ -122,6 +122,54 @@
       ],
       "budget_exempt": true,
       "routed_to": "Code-Burler-Fix"
+    },
+    {
+      "producer": "Code-Burler-Fix",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/drift-judge-guard-attribution/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-08T10:21:33Z",
+      "started_at": "2026-12-08T10:04:31Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-08T10:18:47.191478726Z",
+          "end": "2026-12-08T10:18:47.203497881Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-08T10:20:35.994378894Z",
+          "end": "2026-12-08T10:20:36.008217289Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-08T10:18:47.24725794Z",
+          "end": "2026-12-08T10:19:34.262838115Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-08T10:19:34.66067834Z",
+          "end": "2026-12-08T10:20:35.939188491Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-08T10:20:36.053680983Z",
+          "end": "2026-12-08T10:21:32.32189841Z"
+        },
+        {
+          "gate": "fixer-report",
+          "kind": "gate",
+          "start": "2026-12-08T10:21:32.404198783Z",
+          "end": "2026-12-08T10:21:32.406795667Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Bouncer"
     }
   ],
   "product": {
