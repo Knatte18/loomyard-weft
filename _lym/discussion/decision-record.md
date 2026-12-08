@@ -79,3 +79,7 @@ The archive tags stay on origin, where teardown already pushes them, so an older
 <!-- lym:ruling parent-3d8165 -->
 - Ruled by parent on 2026-12-08, on finding F13: Date an archive tag by the committer time of the commit it names (option a); lightweight tags carry no date of their own and the 30-day cut needs no more precision
 <!-- /lym:ruling parent-3d8165 -->
+
+<!-- lym:ruling parent-995327 -->
+- Ruled by parent on 2026-12-08, on finding F14: No after figures in the description (option a); the orch measures the stores itself after the installed build's first compaction, per the operator's rule against after-measurement notes
+<!-- /lym:ruling parent-995327 -->
