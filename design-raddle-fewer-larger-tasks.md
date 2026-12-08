@@ -1,6 +1,6 @@
 # Raddle splits a Sketch into too many, too small tasks
 
-`raddle-fewer-larger-tasks` · Task · enhancement, stencil, shed · starting · Seed-Child
+`raddle-fewer-larger-tasks` · Task · enhancement, stencil, shed · running · Darn-Write
 
 Imported from [issue #410](https://github.com/Knatte18/loomyard/issues/410).
 
