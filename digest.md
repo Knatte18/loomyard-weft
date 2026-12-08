@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T12:19:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T12:21:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-cpu-cost
+
+- 12-08 12:21 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-08 12:00 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-08 11:51 run-start by ly:DOBBY: started the run's first pass
+- 12-08 11:43 board-write by ly:orch: changed T3 dobby-cpu-cost: released, status draft → none
+- 12-08 11:43 board-write by ly:orch: changed T3 dobby-cpu-cost: profile none → solid
+- 12-08 11:43 board-write by ly:orch: changed T3 dobby-cpu-cost: handle E3 → T3, kind note → task, status none → draft
+- 12-08 11:27 board-write by ly:orch: changed E3 dobby-cpu-cost: body, title
+- 12-08 11:26 board-write by ly:orch: created E3 dobby-cpu-cost (note)
 
 ## lym-calls-tenter
 
@@ -53,16 +64,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## R3 dobby-cpu-after-shared-store
 
 - 12-08 12:05 board-write by ly:orch: removed R3 dobby-cpu-after-shared-store
-
-## dobby-cpu-cost
-
-- 12-08 12:00 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-08 11:51 run-start by ly:DOBBY: started the run's first pass
-- 12-08 11:43 board-write by ly:orch: changed T3 dobby-cpu-cost: released, status draft → none
-- 12-08 11:43 board-write by ly:orch: changed T3 dobby-cpu-cost: profile none → solid
-- 12-08 11:43 board-write by ly:orch: changed T3 dobby-cpu-cost: handle E3 → T3, kind note → task, status none → draft
-- 12-08 11:27 board-write by ly:orch: changed E3 dobby-cpu-cost: body, title
-- 12-08 11:26 board-write by ly:orch: created E3 dobby-cpu-cost (note)
 
 ## T4 statusline-account-name
 
