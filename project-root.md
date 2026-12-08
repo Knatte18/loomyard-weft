@@ -17,6 +17,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | R1 | L | `parked` **Probe a Codex session web call before a Codex web hook**<br>• **Parked**: Operator hold (2026-12-07): waits until Claude account A2 has run out; Codex is to be looked at then | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  | 1d<br>17h | codex, claude |
 | R3 |  | **Measure the lym process load once reed status bars are pushed** | [`reed-bar-load-after`](design-reed-bar-load-after.md) |  | 14h<br>13h |  |
 
+## Bugs (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| B1 |  | **Drift judge guard blames the judge for changes outside its work and offers no way to accept them** | [`drift-judge-guard-misattributes`](design-drift-judge-guard-misattributes.md) |  | 0m<br>0m | drift |
+
 ## Enhancements (3)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |

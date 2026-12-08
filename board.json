@@ -165,6 +165,27 @@
       "body": "## What was seen (2026-12-08)\n\nOperator requirement, relayed by ten:orch: agents must never be able to send the local source code anywhere in bulk.\nThe operator rejected research agents without source access, since research is often about what fits the code.\ntenter plans the mechanism (the caller's list decides):\nper start, a network section and an env section in the grants file;\na netns with loopback only; the only way out a Unix socket to a proxy tenter runs outside;\ntrusted hosts unlimited, every other public host allowed but logged with upload budgets, localhost, LAN and metadata denied.\n\nlym is the caller, so lym writes that policy and closes the channels tenter cannot see.\n\n## Idea\n\n- lym writes the network and env sections of every start's grant list:\n  trusted hosts Anthropic's API and GitHub for the hub's own repositories, package registries as budgeted public hosts.\n- Code sessions run Claude Code with `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, so the policy needs no telemetry hosts.\n- Credentials for trusted hosts stay outside the confined process, if tenter's proxy injects them:\n  git origins move from ssh to HTTPS through the proxy, Claude reaches the API through `ANTHROPIC_BASE_URL`.\n- lym's supervisor, outside the area, watches tenter's events file and sends a budget alert to the hub's orch over creel and to Slack.\n- lym closes the channels outside the network: what the Slack relay forwards, creel to a less confined hub,\n  `lym selfreport`, and host-side git that would run hooks or repo-local config an agent wrote.\n\nWaits for lym to call tenter (E3 `area-to-tenter`) and for tenter's network policy.\n",
       "created": "2026-12-08T09:13:16Z",
       "revised": "2026-12-08T09:30:21Z"
+    },
+    {
+      "id": 2534,
+      "handle": "B1",
+      "slug": "drift-judge-guard-misattributes",
+      "title": "Drift judge guard blames the judge for changes outside its work and offers no way to accept them",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "drift"
+      ],
+      "issues": [
+        419
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #419](https://github.com/Knatte18/loomyard/issues/419).\n\nThe drift judge guard halted a run at `Drift-Recheck` five times (anomaly `escalation-to-human`) because a tracked file under `_lym/config/` differed from the snapshot taken before the judge session.\nTwo parts of the guard's report are wrong or unhelpful.\n\n## What happened\n\n1. The judge session's window ran from 10:21:42Z to 15:59:05Z, about 5.5 hours, because the session sat idle waiting on a parent ask.\n   Any edit to a config file in that span, by the parent, the operator or another tool, is attributed to \"the judge session or a process working beside it\".\n   The first halt quoted: `beam.yaml was changed (modified at 2026-12-07T15:57:52Z, inside the judge session's window from 2026-12-07T10:21:42Z to 2026-12-07T15:59:05Z, so by the judge session or a process working beside it)`.\n2. Two later resumes flagged the same file with a modification time before the window opened, and still halted:\n   `beam.yaml was changed (modified at 2026-12-07T09:00:00Z, before the judge session opened at 2026-12-07T10:21:42Z); restored since the last check: none`.\n   A change that predates the session cannot have been made by the judge, yet the guard treats it as the judge's change and demands a restore.\n3. Each halt's way forward asks the parent or operator to restore the file from HEAD, delete the capture scratch directory and run `lym loom resume`.\n   It offers no way to accept a change that is legitimate or that predates the session, and each resume re-halted with the same text (four consecutive resumes, `loom-halt-3` to `loom-halt-6`).\n\n## Why it is abnormal\n\nA guard meant to catch writes by the judge session fires on writes that are provably not the judge's, and its only exit is to revert someone else's work.\nThe long idle window makes the attribution unreliable whenever a judge waits on a parent.\n\n## What to do\n\n- Compare the file's content or hash against the snapshot, and attribute only changes whose modification time falls while the judge was running, not across an idle wait.\n- Never report a change whose modification time precedes the session window as made by the judge.\n- Offer a verb to accept the current state of a named path as the new baseline, so a legitimate change does not force a revert.\n\nProvenance: task `scenario-fixture-missing-fails`; notes `loom-halt-2.md`, `loom-halt-3.md`, `loom-halt-4.md`, `loom-halt-5.md`, `loom-halt-6.md`.\n",
+      "created": "2026-12-08T09:30:48Z",
+      "revised": "2026-12-08T09:30:48Z",
+      "outsider_text": true
     }
   ],
   "prime_owner": "neve",
