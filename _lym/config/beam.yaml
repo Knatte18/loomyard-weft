@@ -4,5 +4,5 @@ pull_request: off
 land_notice: on
 account: A
 hub_max_runs: 7
-gate_host: farm
+gate_host: local
 task_account: auto
