@@ -1,6 +1,6 @@
 # Raddle splits a Sketch into too many, too small tasks
 
-`raddle-fewer-larger-tasks` · Task · enhancement, stencil, shed · running · Code-Burler-Review
+`raddle-fewer-larger-tasks` · Task · enhancement, stencil, shed · running · Code-Burler-Fix
 
 Imported from [issue #410](https://github.com/Knatte18/loomyard/issues/410).
 
