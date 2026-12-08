@@ -168,7 +168,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen (Neve, 2026-12-08)\n\nA 10 s `top` sample on Neve, with three to four runs in flight:\nthe prime's `lym beam dobby` used 44 % of one core, and had used 11 h 25 min of CPU in 73 h since it started (about 15 % of a core on average).\nFor comparison, `lym batten overview` used about 4 % of a core on average (1 h 54 min in 45 h),\nthe hub's tmux server about 3 %, and every other `lym` process under 3 % each.\n\nThe dobby mostly waits, yet it polls: its loop (`internal/dobbyengine/loop.go`) ticks at batten's `notice_probe_s`,\nand each tick lists runs from the prime's status files, reads children, stalls and watches, and judges each run anew.\n\n## Idea (operator, 2026-12-08: the dobby should be event-driven)\n\n- Profile the dobby while runs are in flight (a CPU profile or sampled stacks) to find what each tick costs.\n- Make it event-driven: wake on a change to what it reads (inotify on the run status files and the board, creel mail, a pass exit),\n  and keep a timer only for deadlines it must meet itself, such as a stall's chase time or the heartbeat.\n- A tick with nothing changed does no work.\n",
-      "status": "halted · Code-Bouncer",
+      "status": "running · Describe",
       "created": "2026-12-08T11:26:43Z",
       "revised": "2026-12-08T11:27:47Z",
       "released": "2026-12-08T11:43:46Z",
@@ -231,7 +231,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen (operator, 2026-12-08)\n\nClaude Code's status line in every session lym launches names the account by its machine directory, such as `account2: [5h: 1%] [7d: 0%]`\n(`lym claude statusline`, `internal/claudecli/cli.go`, line built by `RecordStatusLine` in `internal/shuttleengine`).\nNobody names the accounts that way: a hub names them by letter, A and B, and the machine by number, 1 and 2,\nand the board already shows them together as `account A [1]`.\n\n## Idea\n\nPrint the account as the board does, the hub's letter with the machine number in brackets, then the windows:\n`Account A [1]: [5h: 1%] [7d: 88%]`.\nWhere no hub letter is known, such as a call from outside every hub, print `Account [1]`.\nUpdate the verb's help text and the docs that quote the old line.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-08T11:59:47Z",
       "revised": "2026-12-08T11:59:47Z",
       "released": "2026-12-08T11:59:49Z",
@@ -275,7 +275,26 @@
       "body": "The area's rule on the hub's creel directory grants tenter's write access name, so a confined session may make any file, directory, symbolic link or fifo in a directory under the host's lym temp root that hubs outside the area dial into. The intent is only that the creel daemon makes its socket there and removes a stale one. tenter v0.1.0 exports no access name for make-socket plus remove-file, and lym names no Landlock right. Once a tenter version exports such a name, the tenter-upgrade task narrows the rule and turns the area test's file write in that directory back into an expected denial.\n\nThe arbiter of run lym-calls-tenter left this work outside the run when it ruled finding F2 of round 1 at Code-Bouncer: Keep the write rule on the hub's creel directory at internal/areaengine/ruleset.go:70 (option a), since tenter v0.1.0 has no narrower access name and the record makes a tenter upgrade its own task; the fixer replaces \"a little wider\" in _lym/landing/summary.md under Design decisions with the plain statement that the area may make any regular file, directory, symbolic link or fifo in its creel directory, where the removed ruleset allowed only make-socket and remove-file, and keeps F1's assertion that a file write there succeeds.\n",
       "created": "2026-12-08T12:19:03Z",
       "revised": "2026-12-08T12:19:03Z",
-      "project": "closed-area"
+      "project": "closed-area",
+      "triage_skip": "triage agent 2026-12-08: waits on a tenter release that exports a make-socket plus remove-file access name, built by the tenter hub; the tenter-upgrade task narrows the rule once it exists."
+    },
+    {
+      "id": 2556,
+      "handle": "E4",
+      "slug": "dobby-cpu-cost-followup-4195df",
+      "title": "Measure the dobby's CPU after the shared go-git object store",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "dobby"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Task dobby-cpu-cost landed a shared go-git object store per common git directory. With it, a process decodes a repository's pack indexes once per pack set instead of once per fresh handle. Before the change, that decoding was the dominant measured cost of each probe tick.\nThe board entry asked for an event-driven dobby (wake on change, a timer only for the dobby's own deadlines, no work on an unchanged tick) and a CPU profile. Ruling parent-98a71c deferred both.\nOnce the change is installed, measure the prime's `lym beam dobby` CPU while runs are in flight, the same way as the 2026-12-08 figure (about 15 % of a core on average, 44 % in a 10 s sample).\nOnly if it still costs much while waiting, profile it and make the probe tick event-driven in internal/dobbyengine/loop.go, where probeDue is set on time alone.\nThat design must settle how the probe sees agent activity and process liveness without polling, since no file event announces them.\nTwo test weaknesses from the round-2 review belong here too:\n- The step \"a broken pack index fails object reads and is not kept\" in internal/gitrepo/gogit_test.go changes the .idx file's size, so it does not pin that a failed build is dropped. A same-length corruption, plus an assertion that the error is not plumbing.ErrObjectNotFound, would pin it.\n- The forcePackIndexFreeze comment in internal/gitrepo/parity_test.go overstates why the packed object resolves.\n\nThe arbiter of run dobby-cpu-cost left this work outside the run when it ruled finding F11 of round 2 at Code-Bouncer: Accept the gap. The shared go-git object store is this task's answer, as ruling parent-98a71c settles, and the code stays as it is. The event-driven loop and the CPU profile are not built in this task.\n",
+      "created": "2026-12-08T12:27:27Z",
+      "revised": "2026-12-08T12:27:27Z"
     }
   ],
   "prime_owner": "neve",

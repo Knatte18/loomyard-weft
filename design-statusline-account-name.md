@@ -1,6 +1,6 @@
 # Status line names the account as A [1], not account1
 
-`statusline-account-name` · Task · enhancement, claude · starting · Worktree-Create
+`statusline-account-name` · Task · enhancement, claude · running · Darn-Write
 
 ## What was seen (operator, 2026-12-08)
 
