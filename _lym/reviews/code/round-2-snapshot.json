@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "f95d884689c5a4f06ecc022990d407a303a10791",
+  "added_decisions": [
+    {
+      "title": "Keep the symlink-free open family; remove only Landlock and seccomp",
+      "digest": "73278f2f6efc1a20ca58fec82ffc70af75632c0b49bed4a2120cfa24b5650093"
+    }
+  ]
+}

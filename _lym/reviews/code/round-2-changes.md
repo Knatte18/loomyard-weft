@@ -1,0 +1,11 @@
+cmd/lym/areahubrefusal_integration_test.go
+docs/area-contract.md
+docs/overview.md
+docs/research/README.md
+docs/research/platform/area-access-probes-2026-12.md
+docs/research/platform/landlock-abi9-kernel-2026-11-30.md
+internal/areacli/doc.go
+internal/areacli/guard.go
+internal/beamcli/cli.go
+internal/beamcli/doc.go
+internal/hubgeom/areaboot.go
