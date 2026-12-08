@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-08T10:10:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 dobby-live-driver-noise
+## dobby-live-driver-noise
 
+- 12-08 10:10 landing by ly:DOBBY: dobby-live-driver-noise: landed as 9fa30290371d
 - 12-08 10:10 board-write by operator: removed T2 dobby-live-driver-noise
 - 12-08 09:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-08 09:33 run-start by ly:DOBBY: started the run's first pass

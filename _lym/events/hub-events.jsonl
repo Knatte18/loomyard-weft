@@ -3366,3 +3366,4 @@
 {"time":"2026-12-08T09:58:39.861264908Z","id":"4f2c7d5329170ef4","machine":"neve","actor":"ly:orch","handle":"T3","slug":"farm-dotnet-fixture-clr-crash","kind":"board-write","what":"changed T3 farm-dotnet-fixture-clr-crash: released, status draft → none","why":""}
 {"time":"2026-12-08T10:10:06.116316806Z","id":"e1a488cb3c82e5e0","machine":"neve","actor":"ly:DOBBY","slug":"empty-diff-run-loses-report","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-08T10:10:30.30675913Z","id":"d004ee76b811e6b4","machine":"neve","actor":"operator","handle":"T2","slug":"dobby-live-driver-noise","kind":"board-write","what":"removed T2 dobby-live-driver-noise","why":""}
+{"time":"2026-12-08T10:10:30.649729774Z","id":"af3155a44e4d4e3c","machine":"neve","actor":"ly:DOBBY","slug":"dobby-live-driver-noise","kind":"landing","what":"dobby-live-driver-noise: landed as 9fa30290371d","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
