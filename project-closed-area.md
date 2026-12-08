@@ -1,6 +1,6 @@
 # P7 A closed area per hub: lym confined by tenter, its supervisor outside
 
-Rendered 2026-12-08 11:55 UTC; every age below is as of then.
+Rendered 2026-12-08 11:56 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 11d · Owner `neve`
