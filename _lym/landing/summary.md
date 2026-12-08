@@ -1,56 +1,59 @@
-# Hardener: a campaign names its own substrate, not a lym sandbox hub
+# hardener: let a campaign name its own substrate, not only lym hubs
 
-The hardener recipe is meant to harden any repository's code.
-Its seed and rubric stencils assumed the code under review is lym:
-every finding was to be driven on a hub built with `lym harden sandbox new`, and the charter writer read the modules' `lym` verbs.
-A repository with no lym verbs and its own harness, such as one driven by `tenter run --grants <f> -- prog`, could not run a campaign.
+The hardener recipe could only harden lym itself.
+Its rubric and seed stencils required every finding to be driven on a sandbox hub built with `lym harden sandbox new`,
+and had the charter writer read the modules' `lym` verbs and their `--help`.
+A repository with no lym verbs and no hub to drive, such as one whose own harness is `tenter run --grants <f> -- prog`, had no way to run a campaign.
+
+This change makes the substrate a config choice, so a campaign can harden any repository's code.
 
 ## What changes
 
-- **`hardener.substrate`** names how a round drives a finding:
-  - `lym-hub`, the template's value: throwaway lym hubs under the run's sandbox root, the substrate of lym's own modules;
-  - `live-tier`: the repository's own live tests, in the tiers the live gate runs;
-  - `harness`: the command **`hardener.harness`** names.
-
-  Both keys are open to a task's `run_settings`.
-  A value outside the three is refused by the config's value check, naming the key.
-- **The seed's brief** (`Campaign.SeedBrief`) now renders a substrate paragraph after the module paragraph (`internal/hardenshed/substrate.go`).
-  It states the substrate's setups, its deploy step after a source change, its rules and what the teardown check covers.
-  Only the `lym-hub` paragraph names `lym harden sandbox new`, `--single-repo`, the `.dev-bin` lym, the `lym fabric` sandbox rule and `lym harden sandbox list`.
-- **The seed stencil** (`harden-template-seed.md`) names no lym verb.
-  The charter writer reads each module's public surface, whatever it is.
-  The charter's `## Layouts` section becomes `## Substrate`, which carries the brief's setups, deploy step and rules forward.
-- **The rubric** (`harden-rubric-review.md`) names no lym verb either.
-  "Deploy first", "Drive the real substrate", "Drive every charted setup" and "Keep the substrate clean" point at the charter's `## Substrate` section.
-  The `lym selfreport create` ban becomes "File no issue".
-  The job-kill and coverage examples no longer assume git pushes or lym's own lease and takeover machinery.
-- **The recipe's** review and fix instructions name the substrate and its deploy step in place of the sandbox build.
-  A regression test goes in a tier the live gate runs, not "tier 2", and the overview and `PATTERN.md` updates apply where the repository has them.
-- **`CheckCampaign`** refuses a `harness` substrate whose `hardener.harness` is empty, first, routed to the key's layer.
-  It checks that each package holds a test of the live gate's tiers on `lym-hub` alone,
-  since that check reads lym's own `tiergate.Require` markers, which another repository's tests lack.
-  Its other refusals and `lym harden sandbox` are unchanged.
+- New key `hardener.substrate`, one of:
+  - `lym-hub` (the template's value): throwaway lym hubs under the run's sandbox root, as before;
+  - `live-tier`: the repository's own live tests;
+  - `harness`: the command named by the new key `hardener.harness`.
+- `internal/hardenshed/substrate.go` holds the substrate constants and renders one brief per substrate.
+  `Campaign.SeedBrief` now returns the module paragraph, a blank line, then that substrate brief.
+  Only the `lym-hub` brief names `lym harden sandbox new`, `.dev-bin`, `lym fabric`, `lym harden sandbox list` and the `tools/sandbox/` suite files.
+- The seed stencil (`harden-template-seed.md`) replaces the charter's `## Layouts` section with `## Substrate`:
+  the setups a round makes, the deploy step after a source change, and the rules the substrate sets.
+  The charter writer reads the modules' public surface, whatever it is, instead of their `lym` verbs.
+- The rubric stencil (`harden-rubric-review.md`) and the fix-row instructions in `hardener-recipe.yaml` now defer to the charter's `## Substrate` section for deploying, driving, making instances and teardown.
+  They name no lym verb.
+  Sandbox-hub wording becomes the charter's substrate, or "a second instance of the substrate" where a rule needs one beside the first.
+  Tier numbers become "in a tier the live gate runs" and "the billed tier".
+- `CheckCampaign` refuses a `harness` substrate whose `hardener.harness` is empty or blank, first in its order.
+  The refusal routes through the layer that set `hardener.substrate`.
+  The check that each package holds a tier-marked test now runs on `lym-hub` alone, since it reads lym's own tier markers.
+- `LoadConfig` and `CheckValues` refuse a `hardener.substrate` that names none of the three values.
+  `LoadConfig` also checks the resolved value, so `substrate: null` in an upper layer, which overrides the template's value but passes the per-document check, is refused too.
+- `internal/hardenshed/doc.go`, `docs/overview.md`, `internal/shedrun/seed.go` and the template comments describe the substrate instead of assuming sandbox hubs.
+- `configreg_test.go` lists the two new keys, and the test fixtures in `envkit` and `shedrecipe` set `Substrate: lym-hub` explicitly.
 
 ## Design decisions
 
-- The template keeps `lym-hub`, so every existing campaign behaves as before with no config write.
-  A hub whose repository is not lym sets `hardener.substrate` and `hardener.harness` in the task's `run_settings` or its hub file.
-  Detecting "is this repository lym" in code was rejected: it would hard-code one repository's shape.
-- The stencils hold no conditionals, so the substrate-specific text lives in Go and reaches the stencils through the existing `seed_brief` marker.
-  The rubric is a marker value with no markers of its own, so it defers to the charter's `## Substrate` section, which the seed writes from that brief.
-- The live gate is unchanged: it still runs the `harden-live` key over the configured packages, and each round's reaps still run.
-  On a substrate other than `lym-hub` the sandbox root stays empty, so a reap finds nothing.
+- `lym-hub` is the template's default, so existing lym campaigns behave as before without a config write;
+  a repository that is not lym sets the substrate in its run settings.
+- `lym harden sandbox` and the sandbox root stay as they are; on another substrate the sandbox root stays empty and each reap finds nothing.
+- `substrateBrief` panics on an unknown substrate rather than returning an error, since `LoadConfig` has already refused one.
+- The shared stencils name no substrate command at all; the seed brief is the one place those commands come from.
 
 ## Tests
 
-- `TestCampaignSeedBrief` pins each substrate's paragraph.
-  `lym-hub` names the sandbox verbs and the `.dev-bin` lym; `harness` names its command; neither `harness` nor `live-tier` names a `` `lym `` command.
-- `TestHardenRoundKey/BouncerRowSeedsTheShippedCharterPassOverARepositoryThatIsNotLym` runs the hardener Bouncer's seed with the shipped seed and rubric stencils.
-  It runs over a worktree holding a Rust crate on a `harness` substrate,
-  and asserts the seed prompt holds the rubric, the package and the harness command, and no `lym harden`, `.dev-bin`, `sandbox hub`, `lym fabric` or `lym selfreport`.
-- `TestCheckCampaign` gains the empty-harness refusal and the skipped tier-test check on `harness` and `live-tier`.
-- `TestLoadConfig` loads both new keys and refuses an unknown substrate.
-  `TestModules_EveryTemplateKeyClassified` lists the two keys.
+- `TestCampaignSeedBrief` covers each substrate:
+  the `lym-hub` brief holds the sandbox verbs, the `harness` brief names its command, and the `live-tier` brief holds no `` `lym `` verb and no `.dev-bin`.
+- `TestCheckCampaign` covers the blank-harness refusal and the skipped tier-test check on `live-tier`.
+- `TestLoadConfig` covers a harness config, an unknown substrate and a null substrate.
+- `BouncerRowSeedsTheShippedCharterPassOverARepositoryThatIsNotLym` runs the shipped seed and rubric stencils over a Rust worktree with a `harness` substrate.
+  It checks that the seed prompt names the package and the harness command, and holds none of `lym harden`, `.dev-bin` or `lym fabric`.
+
+## To check by hand
+
+- No hardener campaign has been run end to end on a repository that is not lym.
+  The seed test stops at the seed prompt; whether a charter written from it gives rounds a workable `## Substrate` section on such a repository is unproven.
+- On `live-tier` and `harness`, no check confirms that a package holds a live test,
+  so a campaign whose packages have none starts without a refusal.
 
 ## Merge danger
 
