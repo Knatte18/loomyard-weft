@@ -3498,3 +3498,4 @@
 {"time":"2026-12-08T12:27:27.345864839Z","id":"723cba8f9741e1df","machine":"neve","actor":"arbiter","slug":"dobby-cpu-cost","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2","why":""}
 {"time":"2026-12-08T12:27:27.561322293Z","id":"c358aedc3540a51f","machine":"neve","actor":"operator","handle":"E4","slug":"dobby-cpu-cost-followup-4195df","kind":"board-write","what":"created E4 dobby-cpu-cost-followup-4195df (note)","why":""}
 {"time":"2026-12-08T12:27:27.729908815Z","id":"65bc6c79abea8b61","machine":"neve","actor":"arbiter","slug":"dobby-cpu-cost","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
+{"time":"2026-12-08T12:27:31.12283811Z","id":"377f4ce680527c17","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
