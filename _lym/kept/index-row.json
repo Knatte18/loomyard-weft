@@ -1,0 +1,17 @@
+{
+  "slug": "account-pick-absent-window",
+  "handle": "T1",
+  "title": "Account pick: an expired five-hour window counts as full room, and weekly spend weighs in",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "9ed257bc98e646ecc5b5e7b5cebc9a4e9aac142b",
+  "landing_time": "2026-12-08T08:20:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
