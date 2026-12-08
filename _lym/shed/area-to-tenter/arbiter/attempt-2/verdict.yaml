@@ -1,0 +1,23 @@
+verdict: resume
+reason: |-
+  Round 2 escalated at cause decision over one decision finding, F9 (LOW, carries round 1's F5): deleting TestArea
+  removed the only integration tests of kept area parts. The board entry settles it: it removes the tests that need
+  a Landlock domain and makes lym area start and every area hub start refuse until lym calls tenter, so no started
+  area can host those tests in this task. Ruling arbiter-r1-373cde in the decision record already accepts the gap and
+  filed the follow-up board note area-to-tenter-followup-373cde. The review held F9 open only because a ruling is not
+  an added entry it may quote. I ruled F9 the same way. That leaves no fixer work and files no second note.
+  The round's one BLOCKING finding, F10, is fixed in e49c1d305. I checked the diff: docs/research/README.md:320 and
+  the landlock-trials-2026-12.md preamble carry the review's exact replacement text, with status open and the index
+  outcome still opening with "open;". The round-2 verification closed F10, and the ledger marks it resolved. No
+  BLOCKING ledger entry is open, the live gate is not red, no refusal is named, and the round is not at the extra-round
+  hard cap. So I accepted rather than spend a review round on fixer work the ruling leaves none of. The accept verb
+  took it.
+  The round-2 review's Rejected section names stale lines below BLOCKING for the parent to file if wanted. The main
+  one is docs/overview.md:720-722, which still says the attach client restricts itself to the area.
+verbs:
+  - |-
+    lym loom circling accept area-to-tenter --why "Arbiter: F9 (carries F5) ruled — accept the integration-test gap TestArea's removal leaves, as ruling arbiter-r1-373cde already does with follow-up note area-to-tenter-followup-373cde; no fixer work. BLOCKING F10 is fixed in e49c1d305 with the review's exact replacement text, and the round-2 verification closed it; the ledger holds no open BLOCKING entry and the live gate is not red."
+rulings:
+  - finding: F9
+    call: |-
+      Accept the gap, as ruling arbiter-r1-373cde does: TestArea's removal stands, since the board entry removes the tests that need a Landlock domain and makes every area start refuse until lym calls tenter; no fixer work, and the follow-up note area-to-tenter-followup-373cde already carries the tests' return.

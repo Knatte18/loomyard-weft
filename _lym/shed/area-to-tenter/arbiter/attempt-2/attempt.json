@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 15,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-08T11:28:52.286316661+01:00",
+  "deadline": "2026-12-08T11:58:52.286316661+01:00",
+  "strand_guid": "da50aaf37c113cfa8f0603920ab79808",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/area-to-tenter/_lym/shed/area-to-tenter/drive-reports/drive-envelope-20261208-112852-57db.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/area-to-tenter/_lym/shed/area-to-tenter/drive-reports/drive-report-20261208-112852-6752.md",
+  "snapshot": {
+    "head": "e49c1d30515fe91c7eb6c2887d3a93864064d64d",
+    "branch": "area-to-tenter",
+    "dirty": {}
+  }
+}
