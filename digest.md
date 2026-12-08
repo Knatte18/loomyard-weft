@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T08:21:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T08:26:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## account-pick-absent-window
@@ -710,9 +710,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 09:32 settle by ly:orch: decision add: No test seam, because Under full autonomy the narrower reading wins; a repro loop spends gate time on a cause that may not show, while diagnostics catch it on its next natural occurrence
 - 12-07 09:32 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-07 09:29 run-start by ly:DOBBY: started the run's first pass
-- 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: released, status draft → none
-- 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: profile none → light
-- 12-07 08:25 board-write by ly:orch: changed T8 farm-dotnet-clr-crash: depends_on, handle B1 → T8, kind note → task, status none → draft
 
 ## weft-anchor-verb-dirs
 
@@ -753,10 +750,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:51 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6467 to ly:tmux-control-mode-probe:darn, because the orch answered the forward of the question
 - 12-07 08:50 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-07 08:43 run-start by ly:DOBBY: started the run's first pass
-- 12-07 08:25 board-write by ly:orch: changed T7 tmux-control-mode-probe: released, status draft → none
-- 12-07 08:24 board-write by ly:orch: changed T7 tmux-control-mode-probe: profile none → research
-- 12-07 08:24 board-write by ly:orch: changed T7 tmux-control-mode-probe: handle R3 → T7, kind note → task, status none → draft
-- 12-07 08:24 board-write by ly:orch: changed R3 tmux-control-mode-probe: body
 
 ## loomcli-tier1-speed
 
@@ -774,7 +767,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## py-module-scope-as-path
 
 - 12-07 08:44 landing by ly:DOBBY: py-module-scope-as-path: landed as a76e88ffd904
-- 12-07 08:26 run-start by ly:DOBBY: started the run's first pass
 
 ## py-planglyph-methods
 
@@ -782,6 +774,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-08 08:26 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-08 07:27 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-07 20:42 board-write by operator: changed T2 gate-budget-host-load: depends_on; removed T1 test-dash-core-dumps
 - 12-07 20:28 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
