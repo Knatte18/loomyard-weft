@@ -168,7 +168,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen (Neve, 2026-12-08)\n\nA 10 s `top` sample on Neve, with three to four runs in flight:\nthe prime's `lym beam dobby` used 44 % of one core, and had used 11 h 25 min of CPU in 73 h since it started (about 15 % of a core on average).\nFor comparison, `lym batten overview` used about 4 % of a core on average (1 h 54 min in 45 h),\nthe hub's tmux server about 3 %, and every other `lym` process under 3 % each.\n\nThe dobby mostly waits, yet it polls: its loop (`internal/dobbyengine/loop.go`) ticks at batten's `notice_probe_s`,\nand each tick lists runs from the prime's status files, reads children, stalls and watches, and judges each run anew.\n\n## Idea (operator, 2026-12-08: the dobby should be event-driven)\n\n- Profile the dobby while runs are in flight (a CPU profile or sampled stacks) to find what each tick costs.\n- Make it event-driven: wake on a change to what it reads (inotify on the run status files and the board, creel mail, a pass exit),\n  and keep a timer only for deadlines it must meet itself, such as a stall's chase time or the heartbeat.\n- A tick with nothing changed does no work.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-08T11:26:43Z",
       "revised": "2026-12-08T11:27:47Z",
       "released": "2026-12-08T11:43:46Z",
