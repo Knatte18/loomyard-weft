@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-08 10:38 UTC; every age below is as of then.
+Rendered 2026-12-08 10:39 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -42,26 +42,26 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **lym calls tenter for the area confinement**<br>• Add tenter at its tagged version, hand it lym full grant list at every start, and keep the list where the area cannot write it. | [`lym-calls-tenter`](design-lym-calls-tenter.md) | T10 |  | 1h<br>2m | reed, config |
+| E2 |  | **lym calls tenter for the area confinement**<br>• Add tenter at its tagged version, hand it lym full grant list at every start, and keep the list where the area cannot write it. | [`lym-calls-tenter`](design-lym-calls-tenter.md) | T10 |  | 1h<br>3m | reed, config |
 
 ## [P0 Root: entries under no project](project-root.md) (11)
 
 Owner `neve`
 
-### Running (1)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | **Arbiter holds a decision escalation the parent has already settled** | [`parent-overrides-arbiter-hold`](design-parent-overrides-arbiter-hold.md) | darn · light | Darn-Write | neve | `A [1]` | 1h<br>1h | arbiter, loom |
+| T6 | **Raddle splits a Sketch into too many, too small tasks** | [`raddle-fewer-larger-tasks`](design-raddle-fewer-larger-tasks.md) | darn · light | starting · Worktree-Create | neve |  | 1h<br>1h | stencil, shed |
 
-### Ready (4)
+### Ready (3)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Farm dotnet fixture test fails when the fixture runtime crashes on the farm** | [`farm-dotnet-fixture-clr-crash`](design-farm-dotnet-fixture-clr-crash.md) | darn · light |  | 4 |  | 40m<br>40m | gate, farm, dotnet |
-| T6 | **Raddle splits a Sketch into too many, too small tasks** | [`raddle-fewer-larger-tasks`](design-raddle-fewer-larger-tasks.md) | darn · light |  | 1 |  | 1h<br>1h | stencil, shed |
-| T7 | **Landing queue: a run reaching Finalize seconds after the lock holder starts gating never joins its batch** | [`landing-batch-late-arrival`](design-landing-batch-late-arrival.md) | darn · solid |  | 2 |  | 1h<br>1h | landing |
-| T9 | **Autonomy sends one late, batched draft offer instead of one per write**<br>• The autonomy module fires a draft-offer per board write at once; offer each draft once, after a quiet window, batched. | [`autonomy-draft-offer-calm`](design-autonomy-draft-offer-calm.md) | darn · light |  | 3 |  | 1h<br>1h | orch, dobby |
+| T3 | **Farm dotnet fixture test fails when the fixture runtime crashes on the farm** | [`farm-dotnet-fixture-clr-crash`](design-farm-dotnet-fixture-clr-crash.md) | darn · light |  | 3 |  | 40m<br>40m | gate, farm, dotnet |
+| T7 | **Landing queue: a run reaching Finalize seconds after the lock holder starts gating never joins its batch** | [`landing-batch-late-arrival`](design-landing-batch-late-arrival.md) | darn · solid |  | 1 |  | 1h<br>1h | landing |
+| T9 | **Autonomy sends one late, batched draft offer instead of one per write**<br>• The autonomy module fires a draft-offer per board write at once; offer each draft once, after a quiet window, batched. | [`autonomy-draft-offer-calm`](design-autonomy-draft-offer-calm.md) | darn · light |  | 2 |  | 1h<br>1h | orch, dobby |
 
 ### Layer A (1)
 
