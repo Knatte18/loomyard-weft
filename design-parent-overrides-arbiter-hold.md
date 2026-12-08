@@ -1,6 +1,6 @@
 # Arbiter holds a decision escalation the parent has already settled
 
-`parent-overrides-arbiter-hold` · Task · enhancement, arbiter, loom · landing · Finalize
+`parent-overrides-arbiter-hold` · Task · enhancement, arbiter, loom · running · Friction-Reflect
 
 Imported from [issue #412](https://github.com/Knatte18/loomyard/issues/412).
 
