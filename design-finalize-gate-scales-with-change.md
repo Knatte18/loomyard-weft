@@ -2,6 +2,8 @@
 
 `finalize-gate-scales-with-change` · Task · enhancement, gate, landing, dotnet · draft
 
+Depends on: [`landing-batch-late-arrival`](design-landing-batch-late-arrival.md)
+
 Imported from [issue #405](https://github.com/Knatte18/loomyard/issues/405).
 
 ## Seen
