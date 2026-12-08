@@ -1,0 +1,16 @@
+{
+  "slug": "raddle-fewer-larger-tasks",
+  "handle": "T6",
+  "title": "Raddle splits a Sketch into too many, too small tasks",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f073028fa40538a92a155a3ff82ca56637d469bf",
+  "landing_time": "2026-12-08T10:57:39Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
