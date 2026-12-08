@@ -17,13 +17,25 @@
 - The survey `area-outside-needs-survey` landed in cf2d150fd.
   Its report, `docs/research/area-outside-needs-survey.md`, lists every denial and outside need of a hub's life in the area.
 - 9a1d2a46c (`area-shell-bashrc`) fixed the denials the survey found:
-  the area's outside access is now the grant list `area.grants` in `area.yaml`, described in `docs/area-contract.md`.
+  the area's outside access became a grant list, described in `docs/area-contract.md`.
   bash panes start from an rc file the area owns, so the denied `~/.bashrc` is gone;
   `/dev/tty`, `~/.ssh/config` and `~/.ssh/*.pub` are granted;
   and `lym area start` writes the machine id on the host before the area starts,
   which removes the blocker where no run could start on a machine with no machine id.
 - Claude Code still has no state home of its own inside the area (left out of 9a1d2a46c).
 - The survey also proposes reaching the darn run of step 3 with one `lym beam start` and stop from a host shell before the area is turned on.
+
+## Since (board tidy, 2026-12-08)
+
+- 662f724f2 removed lym's own Landlock and seccomp code, and 29eac013c (`lym-calls-tenter`) confines the area through tenter v0.1.0.
+  An area start no longer refuses; `lym area start` checks the kernel through tenter.
+  `TestArea` needs Landlock ABI 9 (Linux 7.1 or later), tmux and the user bus, and was not yet run on such a machine under tenter.
+- The grant list moved out of the hub: the hub key `area.grants` in `area.yaml` is retired,
+  and the list lives in `area-<hub key>.grants.yaml` beside the area file in the user's lym config directory,
+  written only by `lym config area` from a host shell.
+  Step 1 below sets any extra grant there.
+- tenter v0.1.0 confines the filesystem only: no network or environment policy is written yet,
+  so step 3's network and step 4's closed checks cover files alone until that lands.
 
 ## Plan
 
