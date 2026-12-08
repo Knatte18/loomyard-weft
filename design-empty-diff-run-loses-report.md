@@ -1,6 +1,6 @@
 # A darn run with an empty diff ends done and loses a report kept only in its change description
 
-`empty-diff-run-loses-report` · Task · bug, darn, landing
+`empty-diff-run-loses-report` · Task · bug, darn, landing · starting · Worktree-Create
 
 Imported from [issue #406](https://github.com/Knatte18/loomyard/issues/406).
 
