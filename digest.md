@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T09:38:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T09:38:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R2 area-trial-lyt
+
+- 12-08 09:38 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
+- 12-08 08:39 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
+- 12-07 17:22 board-write by ly:orch: changed R2 area-trial-lyt: parked, because Operator said R2 waits long since tenter takes over
+- 12-07 10:32 board-write by ly:triage: changed R2 area-trial-lyt: triage_skip, because triage: R2 area-trial-lyt needs much manual input from the operator and orch, so the skip rule applies
 
 ## E1 area-network-policy
 
@@ -117,12 +124,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-08 09:13 board-write by ly:orch: changed E1 research-strand-no-source: depends_on
 - 12-08 09:13 board-write by ly:orch: created E1 research-strand-no-source (note)
-
-## R2 area-trial-lyt
-
-- 12-08 08:39 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
-- 12-07 17:22 board-write by ly:orch: changed R2 area-trial-lyt: parked, because Operator said R2 waits long since tenter takes over
-- 12-07 10:32 board-write by ly:triage: changed R2 area-trial-lyt: triage_skip, because triage: R2 area-trial-lyt needs much manual input from the operator and orch, so the skip rule applies
 
 ## account-pick-absent-window
 

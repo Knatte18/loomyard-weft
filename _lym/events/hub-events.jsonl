@@ -3342,3 +3342,4 @@
 {"time":"2026-12-08T09:37:58.771401782Z","id":"5e1a5ed4ce7bb5bb","machine":"neve","actor":"ly:orch","handle":"E2","slug":"lym-calls-tenter","kind":"board-write","what":"created E2 lym-calls-tenter (note)","why":""}
 {"time":"2026-12-08T09:37:59.695362187Z","id":"bb06731af090a586","machine":"neve","actor":"ly:orch","handle":"E2","slug":"lym-calls-tenter","kind":"board-write","what":"changed E2 lym-calls-tenter: depends_on","why":""}
 {"time":"2026-12-08T09:38:00.574420647Z","id":"6535029f9fb180ec","machine":"neve","actor":"ly:orch","handle":"E1","slug":"area-network-policy","kind":"board-write","what":"changed E1 area-network-policy: depends_on","why":""}
+{"time":"2026-12-08T09:38:01.506323661Z","id":"1d9e78f787c2d07b","machine":"neve","actor":"ly:orch","handle":"R2","slug":"area-trial-lyt","kind":"board-write","what":"changed R2 area-trial-lyt: depends_on","why":""}
