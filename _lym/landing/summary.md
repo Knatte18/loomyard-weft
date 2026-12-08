@@ -1,40 +1,46 @@
-# Keep an empty landing's change description and always report the landing
+# Always report an empty landing and name where its change description is
 
-A run whose landing changed no file of its parent branch used to end done in silence.
-Finalize recorded the landing as empty, but the run's change description stayed only in the records worktree's `_lym/landing/summary.md`, which Worktree-Teardown deletes.
-Dobby sent its landing line only when `beam.land_notice` read on.
-A study run that wrote its whole report into the description and committed no file therefore lost the report, and the parent session got no word that nothing had landed.
+A run whose landing changed no file of its parent branch ended done in silence.
+Finalize recorded the landing as empty, but dobby sent its landing line only when `beam.land_notice` read on.
+The run's change description was never lost: the writer row commits `_lym/landing/summary.md` into the run's records, and the archive tag carries it.
+But nothing told the parent session that none of the run's work had landed, or where the description of a study run that committed no file lives.
+
+Closes #406
 
 ## What changes
 
-- **Finalize keeps the description.**
-  When the landed diff is empty, `recordLanding` copies the change description into the run's kept directory as `_lym/kept/description.md` (`shedrun.KeepDescription`, path from `shedrun.KeptDescriptionRel`).
-  The kept directory is tracked and staged by the run's status commit, so the copy reaches the run's records and outlives teardown.
-  A failed copy is logged at Warn and never changes the landing's verdict, like the other landing records `recordLanding` writes.
 - **Dobby always reports an empty landing.**
   `rememberRuns` now owes an empty landing's line whatever `beam.land_notice` reads, the same way it already does for a landed motif run's Sketch line.
   The line is classed as a hand-back, so it always wakes the parent session and is never batched.
-  It names where the description is kept: `RunView.KeptDescription`, which `battencli` fills from `shedrun.KeptDescriptionRel` when the landed-commit file marks the landing empty.
-- The package docs of `dobbyengine`, `shedrun`'s kept directory, `lymdirs.KeptDirName`, `landingshed.Deps.KeptDir` and the `beam.land_notice` template comment and key docs now describe the new behaviour.
+- **The line names the committed description.**
+  It names the description's path in the run's records, `RunView.ChangeDescription`, which `battencli` fills from the landing directory when the landed-commit file marks the landing empty.
+  It also names `lym report landed --slug <slug> --extract <dir>`, which restores the description once the run is archived.
+- `contracts/orchrole/orch-role.md`'s After landing section says what the empty landing's line means and asks the reader to file what the description reports, such as a study's findings.
+- The package docs of `dobbyengine`, the hand-back and landing class docs, `docs/overview.md` and the `beam.land_notice` template comment and key docs now describe the new behaviour.
 
 ## Design decisions
 
-- The fix reports the empty landing and keeps the report, but does not halt the run at Describe or PR-Review.
+- The fix reports the empty landing but does not halt the run at Describe or PR-Review.
   A run can land empty for a legitimate reason, such as work that the parent already holds.
   Halting every such run would turn a case Finalize already handles into a stop that the parent has to resolve by hand.
-  Keeping the description makes the loss impossible either way.
-  The notice tells the parent where to find the kept description.
-- Dobby only learns of the landing once the run is past its Land row, which can be after teardown has started.
-  So the copy is made by Finalize, before teardown, and the notice points at the copy instead of at the worktree.
-- Study runs that set `darn.report_dir` already have a prompt passage telling the writer to commit the report as a file.
-  This change leaves that passage as it is and covers the case where a run still ends with an empty diff.
+- Dobby only learns of the landing once the run is past its Land row, which can be after teardown.
+  The notice therefore points at the run's records and the verb that reads them, never at the worktree.
+- An existing prompt passage tells a writer to commit its report as a file, but only on a run that sets `darn.report_dir`.
+  The docs profile sets none (`internal/runprofile/template.yaml`), so the passage never reaches a docs-profile run like the reported one.
+  This change only makes such a run's empty landing reported, with its description findable.
+  Making a bench or study run's report land as a file is left to a follow-up.
 
 ## Tests
 
-- `TestFinalize_RecordsWhetherTheLandedDiffIsEmpty` now also asserts that an empty landing leaves the description's exact bytes in the kept directory, and that a landing that changed a path, a failed path read or an unknown base leaves none there.
 - `TestLandNotices` gains `AnEmptyLandingTellsTheOrchWithTheNoticeOff` and `AnEmptyLandingNeverReadAheadOfLandTellsTheOrch`.
-  Each pins that the line, including the kept path, goes out once with the setting off or never read.
-  On the merge base, both rows and the Finalize assertion fail.
+  Each pins that the line, with the description's path and the restoring verb, goes out once with the setting off or never read.
+
+## To check by hand
+
+- A bench or study run on the docs profile still does not land its report as a file (`internal/runprofile/template.yaml`, the docs profile's darn row sets no `report_dir`).
+  Confirm that reporting the empty landing and naming the committed description is enough for this change, with the file landing left to the follow-up.
+- No end-to-end run of an empty landing was made.
+  Confirm on a live empty landing that the line arrives with the notice off and that `lym report landed --slug <slug> --extract <dir>` restores `_lym/landing/summary.md` from the archived run.
 
 ## Merge danger
 
