@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T12:39:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T12:39:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 dobby-cpu-cost-followup-4195df
+
+- 12-08 12:39 board-write by ly:orch: removed E4 dobby-cpu-cost-followup-4195df
+- 12-08 12:27 board-write by operator: created E4 dobby-cpu-cost-followup-4195df (note)
 
 ## dobby-cpu-cost
 
@@ -71,10 +76,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-08 12:27 board-write by ly:triage: changed E3 lym-calls-tenter-followup-083fbf: triage_skip, because Triage line E2/E3/E4: E3 waits on work outside this hub's agents (a new tenter version), so the skip rule applies.
 - 12-08 12:19 board-write by operator: created E3 lym-calls-tenter-followup-083fbf (note)
-
-## E4 dobby-cpu-cost-followup-4195df
-
-- 12-08 12:27 board-write by operator: created E4 dobby-cpu-cost-followup-4195df (note)
 
 ## finalize-gate-scales-with-change
 
@@ -669,7 +670,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 15:46 board-write by ly:orch: removed E4 area-design-round
 - 12-07 12:40 board-write by ly:orch: changed E4 area-design-round: parked
-- 12-07 12:39 board-write by ly:orch: created E4 area-design-round (note)
 
 ## gate-wait-session-limit
 
