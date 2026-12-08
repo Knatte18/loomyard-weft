@@ -1,0 +1,16 @@
+{
+  "slug": "empty-diff-run-loses-report",
+  "handle": "T4",
+  "title": "A darn run with an empty diff ends done and loses a report kept only in its change description",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "67cf8e0c0641fc7fa5a7bab985c72d1b9d8d98a1",
+  "landing_time": "2026-12-08T10:31:34Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
