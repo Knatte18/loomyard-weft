@@ -3387,3 +3387,4 @@
 {"time":"2026-12-08T10:29:37.002999713Z","id":"25f7201c3bcb5738","machine":"neve","actor":"arbiter","slug":"area-to-tenter","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-08T10:29:37.691468895Z","id":"6e3e2ed0e6c91e02","machine":"neve","actor":"ly:AUTONOMY","slug":"area-to-tenter","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-08T10:32:08.207945816Z","id":"9773c8476d74440f","machine":"neve","actor":"ly:DOBBY","slug":"parent-overrides-arbiter-hold","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-08T10:35:52.839149406Z","id":"577bdf2eb987896b","machine":"neve","actor":"ly:orch","handle":"E2","slug":"lym-calls-tenter","kind":"board-write","what":"changed E2 lym-calls-tenter: body","why":""}
