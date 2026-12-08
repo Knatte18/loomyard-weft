@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T12:18:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T12:19:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## lym-calls-tenter
 
+- 12-08 12:19 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-08 12:18 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: keep the creel directory's write rule (option a). The record pins tenter v0.1.0, which has no access name narrower than write, and makes any tenter upgrade a task of its own; the fixer states in the change description that the area may make any file, directory, symbolic link or fifo in its creel directory, not 'a little wider'. F1's BLOCKING fix (fe9c435b6) already follows option a; the next round re-reviews it.
 - 12-08 11:30 run-start by ly:DOBBY: started the run's first pass
 - 12-08 11:30 board-write by ly:orch: changed T2 lym-calls-tenter: released, status draft → none
