@@ -22,15 +22,9 @@ As read on `neve`.
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (3)
+## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (2)
 
 [`closed-area`](design-closed-area.md) · Age 11d · Owner `neve`
-
-### Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Remove lym Landlock code before taking tenter in**<br>• Remove every Landlock and seccomp part from lym; keep the area config, grants and supervisor; area start refuses until lym calls tenter. | [`area-to-tenter`](design-area-to-tenter.md) | darn · solid | Friction-Reflect | neve | `A [1]` | 17h<br>1h | reed, config, cleanup |
 
 ### Research (1)
 
@@ -40,9 +34,15 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ### Enhancements (1)
 
-| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **lym calls tenter for the area confinement**<br>• Add tenter at its tagged version, hand it lym full grant list at every start, and keep the list where the area cannot write it. | [`lym-calls-tenter`](design-lym-calls-tenter.md) | T10 |  | 1h<br>7m | reed, config |
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| E2 |  | **lym calls tenter for the area confinement**<br>• Add tenter at its tagged version, hand it lym full grant list at every start, and keep the list where the area cannot write it. | [`lym-calls-tenter`](design-lym-calls-tenter.md) |  | 1h<br>7m | reed, config |
+
+### Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T10 | **Remove lym Landlock code before taking tenter in**<br>• Remove every Landlock and seccomp part from lym; keep the area config, grants and supervisor; area start refuses until lym calls tenter. | [`area-to-tenter`](design-area-to-tenter.md) |  | 17h<br>1h | reed, config, cleanup |
 
 ## [P0 Root: entries under no project](project-root.md) (11)
 
@@ -81,5 +81,5 @@ Owner `neve`
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **lym side of tenter network confinement: policy, alerts and the channels tenter cannot see**<br>• lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) | E2 |  | 1h<br>1h | shuttle, claude |
-| E4 |  | **Make a bench or study darn run's report land as a file** | [`empty-diff-run-l-followup-a6354f`](design-empty-diff-run-l-followup-a6354f.md) |  |  | 15m<br>15m | darn |
+| E4 |  | **Make a bench or study darn run's report land as a file** | [`empty-diff-run-l-followup-a6354f`](design-empty-diff-run-l-followup-a6354f.md) |  |  | 16m<br>16m | darn |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  |  | 15h<br>15h | gate |
