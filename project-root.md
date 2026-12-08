@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-08 13:31 UTC; every age below is as of then.
+Rendered 2026-12-08 13:32 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Skip a narrowed .NET tier whose filter selects none of the closure's classes** | [`finalize-gate-sc-followup-6043ca`](design-finalize-gate-sc-followup-6043ca.md) | darn · light | landing · Finalize | neve | `B [2]` | 1h<br>1h | gate, dotnet, landing |
+| T1 | **Skip a narrowed .NET tier whose filter selects none of the closure's classes** | [`finalize-gate-sc-followup-6043ca`](design-finalize-gate-sc-followup-6043ca.md) | darn · light | Friction-Reflect | neve | `B [2]` | 1h<br>1h | gate, dotnet, landing |
 | T3 | **Hardener for any repository: a campaign names its own substrate, not a lym sandbox hub** | [`hardener-any-repo`](design-hardener-any-repo.md) | darn · solid | landing · Finalize | neve | `A [1]` | 35m<br>35m | stencil, shed |
 
 ## Research (1)
