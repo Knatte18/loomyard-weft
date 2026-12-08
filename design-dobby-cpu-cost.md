@@ -1,6 +1,6 @@
 # Make the dobby event-driven: it polls and uses about 15 % of a core while mostly waiting
 
-`dobby-cpu-cost` · Note · enhancement, dobby
+`dobby-cpu-cost` · Task · enhancement, dobby · draft
 
 ## What was seen (Neve, 2026-12-08)
 
