@@ -1,0 +1,862 @@
+diff --git a/docs/dotnet-hub.md b/docs/dotnet-hub.md
+index 657456368..1910671a0 100644
+--- a/docs/dotnet-hub.md
++++ b/docs/dotnet-hub.md
+@@ -68,6 +68,8 @@ A tier without `results` keeps counting the console summary and logs no crash ca
+ `shared_build: true` makes the tier depend on the hub's `gate.build` step, which lym runs once per call on this machine before it, and once per call on the farm, as the first command of the call's first such run sent there,
+ so the tier's command carries `--no-build`.
+ A command without `--no-build` builds again inside its own run, since lym does not read the command.
++A build on this machine that exits 128 plus a crash signal's number crashed, as an Internal CLR error's SIGABRT does.
++It runs once more after the tier rerun's delay, and the rerun's result is the build's.
+ 
+ A selected class that the tier's `filter` excludes entirely runs no test and passes.
+ So does a project the tier does not run as a test project.
+diff --git a/docs/overview.md b/docs/overview.md
+index 9d08035cc..898c1bca2 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1223,6 +1223,7 @@ User-facing modules each get one `lym <module>` namespace:
+   the `typescript` scoper narrows them to the vitest test files the diff's imports reach, a `--card` scope starting from the files the cards name (`internal/typescriptimpact` over `internal/importimpact`),
+   and a hub's `build` step runs once per call inside the slots of the first tier that sets `shared_build`, with its own summary line and run record,
+   and once per call on the farm, as the first command of the call's first such tier run sent there, whose built tree the farm keeps for the call's later runs.
++  A build on this machine that crashes runs once more.
+   `gate.inert_paths` makes a diff of files no test reads run no tier,
+   and a tier with `carry: false` runs whole under every scope form but explicit targets and never carries.
+   `gate.risk` ranks a task's change by the paths it touches:
+diff --git a/internal/gatecli/budget.go b/internal/gatecli/budget.go
+index 0fa296c73..91bac98a9 100644
+--- a/internal/gatecli/budget.go
++++ b/internal/gatecli/budget.go
+@@ -90,6 +90,10 @@ type measurement struct {
+ 	void string
+ 	// farmUnconfirmed is set on a void re-run of a farm run that neither the farm nor this machine could run.
+ 	farmUnconfirmed bool
++	// hostBusy is the larger busy share of this machine's CPU time read around a re-run on it:
++	// just after it, and just before it when the first run was on this machine too.
++	// It is 0 for a run elsewhere and where the share does not read.
++	hostBusy float64
+ }
+ 
+ // judgeBudget judges the packages of first, a tier run's measurement, against policy.
+@@ -100,6 +104,7 @@ type measurement struct {
+ // A touched package whose lower time is over its budget is a finding;
+ // a re-run that judged no time of it leaves the first time standing.
+ // A farm time whose re-run neither machine could run is unconfirmed, and gets a notice instead.
++// So is a re-run time over the budget on this machine while other work kept at least half its CPU time busy.
+ // An exempt package a droppable policy measured within the default budget gets a notice that its exemption can go.
+ // Both lists come sorted by package.
+ func judgeBudget(policy budgetPolicy, first measurement, touched map[string]bool, rerun *measurement) ([]gateslot.BudgetFinding, []gateslot.BudgetNotice) {
+@@ -144,6 +149,12 @@ func judgeBudget(policy budgetPolicy, first measurement, touched map[string]bool
+ 			notices = append(notices, notice)
+ 			continue
+ 		}
++		if rerun.hostBusy >= loadedHostBusyShare {
++			notice.Kind, notice.RerunSeconds, notice.RerunHost = gateslot.BudgetNoticeRerunLoaded, again.seconds, rerun.host
++			notice.HostBusyShare = rerun.hostBusy
++			notices = append(notices, notice)
++			continue
++		}
+ 		finding.RerunSeconds, finding.RerunHost = again.seconds, rerun.host
+ 		if again.seconds < measured.seconds {
+ 			finding.SlowestTests = slowestTests(again.tests)
+@@ -200,6 +211,9 @@ func (p budgetPolicy) noticeLine(run string, notice gateslot.BudgetNotice) strin
+ 	case gateslot.BudgetNoticeRerunVoid:
+ 		return fmt.Sprintf("%s, over its budget of %ds, %s, and its re-run judged no time, since %s, so that time is unconfirmed and is no finding",
+ 			took, notice.BudgetSec, source, notice.RerunVoid)
++	case gateslot.BudgetNoticeRerunLoaded:
++		return fmt.Sprintf("%s, over its budget of %ds, %s, and %.1fs on %s in its re-run, around which other work kept %.0f%% of that host's CPU time busy, so that time is unconfirmed and is no finding",
++			took, notice.BudgetSec, source, notice.RerunSeconds, notice.RerunHost, notice.HostBusyShare*100)
+ 	}
+ 	return fmt.Sprintf("%s, over its budget of %ds, %s; the change touches no file of it, so it passes", took, notice.BudgetSec, source)
+ }
+@@ -254,6 +268,8 @@ func (e *execution) checkBudget(run tierRun, result tierResult, rerunner budgetR
+ 
+ // budgetRerun runs packages, the touched packages of run over their budget, once more alone with the test cache off.
+ // It returns their measurement, which names why it judged no time when the re-run could not run or was stopped.
++// A re-run on this machine also carries the load other work put on it, read just after the re-run.
++// It is read just before the re-run too when the run of result was on this machine.
+ // The re-run's log and launches join result's.
+ // A re-run that failed, or any re-run that left a file, fails result as a failure of its own.
+ // So does a failed build the re-run needed, with the build's exit code.
+@@ -265,6 +281,12 @@ func (e *execution) budgetRerun(run tierRun, packages []string, rerunner budgetR
+ 	const rerunLine = "gate test: %s ran %s over its time budget, and the change touches it; running it once more alone with the test cache off"
+ 	printLine(e.request.stderr, fmt.Sprintf(rerunLine, runLabel(run), renderTargetList(packages, ", ", "packages")))
+ 	result.log = append(result.log, fmt.Sprintf(rerunLine, runLabel(run), strings.Join(packages, ", "))+"\n"...)
++	// A farm run's re-run is sent to the farm first, where this machine's load says nothing,
++	// so no probe window is spent before it.
++	var busyBefore float64
++	if result.record.Host == "" {
++		busyBefore = e.hostBusyShare()
++	}
+ 	again, cause := rerunner(narrowed)
+ 	if cause != "" {
+ 		if again.buildFailed {
+@@ -296,7 +318,20 @@ func (e *execution) budgetRerun(run tierRun, packages []string, rerunner budgetR
+ 			result.record.ExitCode, result.record.Outcome = again.record.ExitCode, "failed"
+ 		}
+ 	}
+-	return measurement{times: again.packageTimes, host: e.hostOf(again.record)}
++	measured := measurement{times: again.packageTimes, host: e.hostOf(again.record)}
++	if again.record.Host == "" {
++		measured.hostBusy = max(busyBefore, e.hostBusyShare())
++	}
++	return measured
++}
++
++// hostBusyShare returns the busy share of this machine's CPU time the call's load probe reads, 0 for a call with none.
++// The call runs no command of its own while the probe reads, so the share is other work's.
++func (e *execution) hostBusyShare() float64 {
++	if e.request.hostLoad == nil {
++		return 0
++	}
++	return e.request.hostLoad(e.ctx)
+ }
+ 
+ // budgetRerunVoid returns why the budget re-run that ended as again judged no package's time, or "" when it judged them.
+diff --git a/internal/gatecli/budget_test.go b/internal/gatecli/budget_test.go
+index 64e1bd23f..cd7694690 100644
+--- a/internal/gatecli/budget_test.go
++++ b/internal/gatecli/budget_test.go
+@@ -5,6 +5,7 @@ package gatecli
+ 
+ import (
+ 	"bytes"
++	"context"
+ 	"encoding/json"
+ 	"io"
+ 	"os"
+@@ -86,6 +87,8 @@ func TestBudgetJudgment(t *testing.T) {
+ 		// first is the tier run's output, and rerun the budget re-run's; a nil rerun fails the test when one runs.
+ 		first []string
+ 		rerun func(t *testing.T) (tierResult, string)
++		// hostBusy are the busy shares of this machine's CPU time the load probe reads, in order; it reads 0 past them.
++		hostBusy []float64
+ 		// wantRerunTargets are the targets the re-run is narrowed to; nil when none runs.
+ 		wantRerunTargets []string
+ 		wantFindings     []gateslot.BudgetFinding
+@@ -95,6 +98,8 @@ func TestBudgetJudgment(t *testing.T) {
+ 		wantFailures     int
+ 		// wantOthersStand is whether the call's budget line says another failure stands.
+ 		wantOthersStand bool
++		// wantUnconfirmed is whether the run's pass goes uncarried, since its budget re-run confirmed nothing.
++		wantUnconfirmed bool
+ 	}{
+ 		{
+ 			name: "a touched package over its budget whose re-run comes in within it passes with a notice", first: slowA(2, 1.5),
+@@ -105,16 +110,42 @@ func TestBudgetJudgment(t *testing.T) {
+ 			wantNotices:      []gateslot.BudgetNotice{{Package: pkgA, Kind: gateslot.BudgetNoticeRerunUnder, Seconds: 2, Host: "neve", RerunSeconds: 0.8, RerunHost: "neve", BudgetSec: 1}},
+ 		},
+ 		{
+-			name: "a touched package over in both runs fails on the lower time, naming that run's slowest tests", first: slowA(3, 2.9),
++			name:  "a touched package over in both runs on a host other work kept under half busy fails on the lower time, naming that run's slowest tests",
++			first: slowA(3, 2.9),
+ 			rerun: func(t *testing.T) (tierResult, string) {
+ 				return tierResult{packageTimes: measuredTimes(t, slowA(2.5, 2.4)...)}, ""
+ 			},
++			hostBusy:         []float64{0.3, 0.45},
+ 			wantRerunTargets: []string{"./a"},
+ 			wantFindings: []gateslot.BudgetFinding{{
+ 				Package: pkgA, BudgetSec: 1, FirstSeconds: 3, FirstHost: "neve", RerunSeconds: 2.5, RerunHost: "neve", SlowestTests: slowestA(2.4),
+ 			}},
+ 			wantExit: 1, wantBudgetOnly: true,
+ 		},
++		{
++			name: "a touched package over in both runs passes unconfirmed when other work kept this host busy around its re-run", first: slowA(3, 2.9),
++			rerun: func(t *testing.T) (tierResult, string) {
++				return tierResult{packageTimes: measuredTimes(t, slowA(2.5, 2.4)...)}, ""
++			},
++			hostBusy:         []float64{0.2, 0.8},
++			wantRerunTargets: []string{"./a"},
++			wantNotices: []gateslot.BudgetNotice{{
++				Package: pkgA, Kind: gateslot.BudgetNoticeRerunLoaded, Seconds: 3, Host: "neve", RerunSeconds: 2.5, RerunHost: "neve", HostBusyShare: 0.8, BudgetSec: 1,
++			}},
++			wantUnconfirmed: true,
++		},
++		{
++			name: "a touched package over in both runs fails when its re-run ran on the farm, whatever load this machine carried", first: slowA(3, 2.9),
++			rerun: func(t *testing.T) (tierResult, string) {
++				return tierResult{record: gateslot.RunRecord{Host: "kiln"}, packageTimes: measuredTimes(t, slowA(2.5, 2.4)...)}, ""
++			},
++			hostBusy:         []float64{0.9, 0.9},
++			wantRerunTargets: []string{"./a"},
++			wantFindings: []gateslot.BudgetFinding{{
++				Package: pkgA, BudgetSec: 1, FirstSeconds: 3, FirstHost: "neve", RerunSeconds: 2.5, RerunHost: "kiln", SlowestTests: slowestA(2.4),
++			}},
++			wantExit: 1, wantBudgetOnly: true,
++		},
+ 		{
+ 			name: "a re-run killed by the tier timeout leaves the first time standing", first: slowA(3, 2.9),
+ 			rerun: func(t *testing.T) (tierResult, string) {
+@@ -200,7 +231,14 @@ func TestBudgetJudgment(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 
+-			request := testRequest{gate: tt.gate, diff: tt.diff, root: root, stderr: io.Discard}
++			probes := 0
++			request := testRequest{gate: tt.gate, diff: tt.diff, root: root, stderr: io.Discard, hostLoad: func(context.Context) float64 {
++				probes++
++				if probes > len(tt.hostBusy) {
++					return 0
++				}
++				return tt.hostBusy[probes-1]
++			}}
+ 			e := &execution{ctx: t.Context(), request: request, budget: newBudgetPolicy(cfg, request), touched: touched, host: "neve", runLogDir: t.TempDir()}
+ 			var rerunTargets []string
+ 			rerunner := func(narrowed tierRun) (tierResult, string) {
+@@ -230,10 +268,14 @@ func TestBudgetJudgment(t *testing.T) {
+ 			}
+ 
+ 			var runs budgetRuns
+-			runs.add(e.report(run, got, slotWait{}))
++			end := e.report(run, got, slotWait{})
++			runs.add(end)
+ 			if runs.othersStand != tt.wantOthersStand {
+ 				t.Errorf("budgetRuns.othersStand after report = %v; want %v", runs.othersStand, tt.wantOthersStand)
+ 			}
++			if end.budgetUnconfirmed != tt.wantUnconfirmed {
++				t.Errorf("report() budgetUnconfirmed = %v; want %v", end.budgetUnconfirmed, tt.wantUnconfirmed)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/gatecli/build.go b/internal/gatecli/build.go
+index 4ef2a4a6b..c7f5bbf2a 100644
+--- a/internal/gatecli/build.go
++++ b/internal/gatecli/build.go
+@@ -30,18 +30,93 @@ import (
+ // scopeBuild labels the run record of the build step.
+ const scopeBuild = "build"
+ 
++// buildAttempt is one run of the hub's build command: its run record and its output.
++type buildAttempt struct {
++	record gateslot.RunRecord
++	log    []byte
++}
++
+ // runBuild runs the hub's build command in the build's dir, as a tied child of the platform shell.
+ // It runs inside the tier holds of run, with env followed by the build's own env, and no word the call gave after `--`.
+ // Its output passes to the call's stdout and into its log,
+-// and the build is bounded by its own gate.build.timeout_min counted from now.
++// and each run of the build is bounded by its own gate.build.timeout_min counted from its start.
+ // It writes the build's run record, scope form build, for the tier it precedes, and prints its summary line.
+ // A kernel kill at the session's memory cap adds a line to stderr and the log, and leaves the exit code to decide.
++// A build that exits 128 plus a crash signal's number crashed its toolchain, which judges no code:
++// its record names the signal as its runner crash, and the build runs once more after the call's rerun delay.
++// That rerun's record is marked a rerun, and its result is the build's.
+ // A build whose shell started is marked done, so no later tier runs it again.
+ // ok is false when the tier must not run its command.
+ // The result then holds a refusal when the shell could not start,
+ // and the build stays undone, so the next tier that opts into it runs it.
+ // It marks the tier blocked when the build failed or timed out, and records the log path and exit code.
+ func (e *execution) runBuild(run tierRun, env []string) (result tierResult, ok bool) {
++	attempt, refusal := e.attemptBuild(run, env, nil)
++	if refusal != "" {
++		return tierResult{refusal: refusal}, false
++	}
++	e.buildDone = true
++	attempt.record.RunnerCrash = e.buildCrash(attempt.record)
++	logPath := e.recordBuild(attempt)
++	if attempt.record.RunnerCrash != "" {
++		if again, rerun := e.rerunCrashedBuild(run, env, attempt.record); rerun {
++			attempt, logPath = again, e.recordBuild(again)
++		}
++	}
++	if attempt.record.ExitCode == 0 {
++		return tierResult{}, true
++	}
++	e.failed = append(e.failed, buildFailedRun(attempt.record.ExitCode, attempt.record.TimedOut, logPath, attempt.log))
++	e.buildFailure, e.buildExit = logPath, attempt.record.ExitCode
++	return tierResult{buildFailed: true}, false
++}
++
++// buildCrash returns the name of the crash signal that ended the build of record, and "" for any other end.
++// A build of a cancelled call reports none, since the cancellation's kill ended it.
++func (e *execution) buildCrash(record gateslot.RunRecord) string {
++	if e.ctx.Err() != nil {
++		return ""
++	}
++	return crashSignalOf(record.ExitCode)
++}
++
++// rerunCrashedBuild runs the build before run once more after the call's rerun delay, since its run of crashed crashed.
++// The line announcing the rerun goes to stderr and opens the rerun's log.
++// The rerun's record is marked a rerun, and names its own crash signal when it crashed too.
++// It reports false, having run nothing, when the call ends during the delay or the rerun's shell could not start.
++func (e *execution) rerunCrashedBuild(run tierRun, env []string, crashed gateslot.RunRecord) (buildAttempt, bool) {
++	line := fmt.Sprintf("gate test: the build before %s crashed (exit %d, %s), which judges no code; running it once more in %s",
++		tierName(run.number), crashed.ExitCode, crashed.RunnerCrash, e.request.rerunDelay)
++	printLine(e.request.stderr, line)
++	logger.Warn("gate test: rerunning a crashed build", "before", tierName(run.number), "signal", crashed.RunnerCrash, "delay", e.request.rerunDelay)
++	timer := time.NewTimer(e.request.rerunDelay)
++	defer timer.Stop()
++	select {
++	case <-e.ctx.Done():
++		return buildAttempt{}, false
++	case <-timer.C:
++	}
++	again, refusal := e.attemptBuild(run, env, []byte(line+"\n"))
++	if refusal != "" {
++		logger.Warn("gate test: the crashed build's rerun could not start, so the crash stands", "before", tierName(run.number), "refusal", refusal)
++		printLine(e.request.stderr, fmt.Sprintf("gate test: the rerun of the build before %s could not start, so its crash stands: %s", tierName(run.number), refusal))
++		return buildAttempt{}, false
++	}
++	again.record.Rerun = true
++	again.record.RunnerCrash = e.buildCrash(again.record)
++	return again, true
++}
++
++// recordBuild writes the run record of attempt, prints its summary line and returns the path of its log.
++func (e *execution) recordBuild(attempt buildAttempt) string {
++	logPath := e.writeRecord(attempt.record, attempt.log, "build")
++	printLine(e.request.stderr, gateslot.BuildSummaryLine(attempt.record, logPath))
++	return logPath
++}
++
++// attemptBuild runs the hub's build command once before run, with preface opening its log, and returns how it ended.
++// It returns a refusal instead when the build's shell could not start or could not take the memory cap.
++func (e *execution) attemptBuild(run tierRun, env []string, preface []byte) (buildAttempt, string) {
+ 	step := e.cfg.Build
+ 	dir := resolveRunDir(e.request.root, step.Dir)
+ 	timeout := time.Duration(step.TimeoutMin) * e.request.timeoutUnit
+@@ -51,6 +126,7 @@ func (e *execution) runBuild(run tierRun, env []string) (result tierResult, ok b
+ 	defer cancel()
+ 
+ 	var logBuffer bytes.Buffer
++	logBuffer.Write(preface)
+ 	cmd := gaterun.NewShellChild(buildCtx, step.Command)
+ 	cmd.Dir = dir
+ 	cmd.Env = slices.Concat(env, renderBuildEnv(step))
+@@ -58,15 +134,14 @@ func (e *execution) runBuild(run tierRun, env []string) (result tierResult, ok b
+ 	cmd.Stderr = io.MultiWriter(e.out, &logBuffer)
+ 	logger.Info("gate test: spawning the build", "before", tierName(run.number), "dir", dir, "command", step.Command)
+ 	_, carriedCapKilled, runErr := gaterun.RunTiedChild(cmd, e.request.pipeWaitDelay, e.request.niceness, 0, nil)
+-	exit := exitCodeOf(runErr)
++	exit := gaterun.TierExitCode(runErr)
+ 	logger.Info("gate test: the build ended", "before", tierName(run.number), "exit", exit, "error", runErr)
+ 	if errors.Is(runErr, proc.ErrMemoryCap) && e.ctx.Err() == nil {
+-		return tierResult{refusal: gaterun.ScopeStartRefusal("the build", dir, runErr)}, false
++		return buildAttempt{}, gaterun.ScopeStartRefusal("the build", dir, runErr)
+ 	}
+ 	if cmd.Process == nil && e.ctx.Err() == nil {
+-		return tierResult{refusal: fmt.Sprintf("gate test: could not start the shell for the build in %s: %v; way forward: make build.dir an existing directory and put the platform shell on PATH, then re-run the same command", dir, runErr)}, false
++		return buildAttempt{}, fmt.Sprintf("gate test: could not start the shell for the build in %s: %v; way forward: make build.dir an existing directory and put the platform shell on PATH, then re-run the same command", dir, runErr)
+ 	}
+-	e.buildDone = true
+ 
+ 	if carriedCapKilled {
+ 		line := gaterun.CarriedCapKillLine("the build", "", configengine.KeyName(reedengine.ConfigSpec().Name, reedengine.PaneMemoryMaxKey))
+@@ -90,14 +165,7 @@ func (e *execution) runBuild(run tierRun, env []string) (result tierResult, ok b
+ 		Tier: run.number, Command: step.Command, RunDir: dir, ScopeForm: scopeBuild, Slots: run.tier.Slots,
+ 		Start: started, End: end, WallSec: end.Sub(started).Seconds(), ExitCode: exit, TimedOut: timedOut, Outcome: gatecore.RunOutcome(exit), Build: true,
+ 	}
+-	logPath := e.writeRecord(record, logBuffer.Bytes(), "build")
+-	printLine(e.request.stderr, gateslot.BuildSummaryLine(record, logPath))
+-	if exit == 0 {
+-		return tierResult{}, true
+-	}
+-	e.failed = append(e.failed, buildFailedRun(exit, timedOut, logPath, logBuffer.Bytes()))
+-	e.buildFailure, e.buildExit = logPath, exit
+-	return tierResult{buildFailed: true}, false
++	return buildAttempt{record: record, log: logBuffer.Bytes()}, ""
+ }
+ 
+ // reportBlocked writes the run record of a tier that opts into the failed build and ran no command.
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index b19bbfd55..44e5bddae 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -66,7 +66,7 @@ func Command() *cobra.Command {
+ // timeoutUnit is the length of one `gate.tiers.<tier>.timeout_min` minute;
+ // rerunDelay is how long a tier waits before its one rerun after a resource shortage or a crashed test runner;
+ // pipeWaitDelay is how long a tier's or the build's output is still read after its shell exits;
+-// seams holds the bounds and launcher of a capped call's front, and the slot poll of a `test` call.
++// seams holds the bounds and launcher of a capped call's front, and the slot poll and load probe of a `test` call.
+ func newCommand(goBinary string, samplePeriod, preTierCeiling, timeoutUnit, rerunDelay, pipeWaitDelay time.Duration, seams detachSeams) *cobra.Command {
+ 	cmd := &cobra.Command{
+ 		Use:   "gate",
+@@ -118,7 +118,7 @@ Examples:
+ 			}
+ 			request := testRequest{
+ 				goBinary: goBinary, samplePeriod: samplePeriod, preTierCeiling: preTierCeiling, timeoutUnit: timeoutUnit, rerunDelay: rerunDelay, pipeWaitDelay: pipeWaitDelay,
+-				farmGrace: defaultFarmGrace, farmSetup: defaultFarmSetup, slotPoll: seams.slotPoll,
++				farmGrace: defaultFarmGrace, farmSetup: defaultFarmSetup, slotPoll: seams.slotPoll, hostLoad: seams.hostLoad,
+ 				stderr: cmd.ErrOrStderr(), dir: dir, tags: tags, gate: gate, tiers: tiers, cards: cards, mainPackages: mainPackages, base: base, all: all, guards: guards, targets: args,
+ 				upto: upto, uptoGiven: cmd.Flags().Changed("upto"), stopOnFail: stopOnFail, copies: copies, noCarry: noCarry, diff: diff, tier0Base: tier0Base, host: host, restart: restart,
+ 				phase: phaseFrom(cmd.Context()), frontTree: frontTreeFrom(cmd.Context()), runAgent: os.Getenv(agentname.StrandNameEnv) != "",
+@@ -177,6 +177,9 @@ type testRequest struct {
+ 	timeoutUnit time.Duration
+ 	// rerunDelay is how long a tier waits before its one rerun after a resource shortage or a crashed test runner.
+ 	rerunDelay time.Duration
++	// hostLoad reads the busy share of this machine's CPU time that a budget re-run on it is judged against;
++	// nil reads none, so no re-run counts as loaded.
++	hostLoad hostLoadProbe
+ 	// pipeWaitDelay is how long a tier's or the build's output is still read after its shell exits.
+ 	pipeWaitDelay time.Duration
+ 	// farmGrace is how much longer than a tier's timeout the farm waits before it ends a run.
+diff --git a/internal/gatecli/detachfront.go b/internal/gatecli/detachfront.go
+index 3efbfc277..6e00f9eb3 100644
+--- a/internal/gatecli/detachfront.go
++++ b/internal/gatecli/detachfront.go
+@@ -75,8 +75,10 @@ const (
+ 	runnerLogFile = "runner.log"
+ )
+ 
+-// detachSeams are the bounds and the launcher of a capped call's front, and the slot poll of a `test` call.
++// detachSeams are the bounds and the launcher of a capped call's front.
++// They also hold the slot poll and the load probe of a `test` call.
+ // A test replaces them so it never waits out a production duration or re-executes its own binary.
++// It also replaces the probe so its result never depends on the host's load.
+ type detachSeams struct {
+ 	// keepWarm resolves the keep-warm cap of the strand named by its second argument.
+ 	keepWarm func(configengine.Dirs, string) shuttleengines.KeepWarmAnswer
+@@ -93,6 +95,8 @@ type detachSeams struct {
+ 	pollPeriod time.Duration
+ 	// slotPoll is the pause between a call's slot acquire attempts while every slot is held; zero takes the pool's own.
+ 	slotPoll time.Duration
++	// hostLoad reads the busy share of this machine's CPU time for a `test` call's budget re-run; nil reads none.
++	hostLoad hostLoadProbe
+ 	// leaseReadPeriod is how often a runner reads its lease; zero takes leaseReadPeriod.
+ 	leaseReadPeriod time.Duration
+ 	// cardFixer builds the kit a runner hands a red verdict to, and reports false for a request whose verdict stands.
+@@ -114,6 +118,7 @@ func defaultDetachSeams() detachSeams {
+ 		cardFixer:    newCardFixer,
+ 		fixerStopper: newFixerStopper,
+ 		treeIdentity: treeIdentityAt,
++		hostLoad:     probeHostLoad,
+ 
+ 		pollPeriod:      frontPollPeriod,
+ 		leaseReadPeriod: leaseReadPeriod,
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index f36ec053b..c4e238526 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -93,7 +93,7 @@
+ // Either needs no failing test, failed build or lint finding beside those runs;
+ // the line lets a site tell a runtime's crash or a full memory limit from a failing test.
+ // Bound: one rerun per tier run, and a test that aborts its own runner is reported as a crash, not a failing test.
+-// The build step is not rerun.
++// The shared build gets the same one rerun after such a crash, and its rerun's verdict is the build's.
+ // The budget re-run of Package time budget below is a run of its own, after the run whose verdict stands.
+ //
+ // A tier is one shell command that may hold these placeholders:
+@@ -586,6 +586,8 @@
+ // When it cannot run there either, the farm time is unconfirmed:
+ // the package gets a notice naming both causes, and no finding.
+ // A build that fails there still fails the run, with the build's exit code.
++// A re-run on this machine is unconfirmed too when other work kept half its CPU time busy just after it.
++// So is one with that load just before it, a read taken only when the first run was on this machine.
+ // A package's time is the lower of its two;
+ // a re-run that was stopped or killed judged no time, so the first time stands.
+ // A re-run that fails, or any re-run that leaves a stray file, fails the call as a failure of its own.
+diff --git a/internal/gatecli/hostload.go b/internal/gatecli/hostload.go
+new file mode 100644
+index 000000000..21f9e3afe
+--- /dev/null
++++ b/internal/gatecli/hostload.go
+@@ -0,0 +1,98 @@
++// hostload.go reads how busy this machine's CPUs are from the kernel's CPU counters.
++// A budget re-run's time is judged against that load, since a host busy with other work slows every test it runs.
++
++package gatecli
++
++import (
++	"context"
++	"os"
++	"strconv"
++	"strings"
++	"time"
++)
++
++// hostLoadProbe returns the share of this machine's CPU time, from 0 to 1, that was busy over a short window.
++// It returns 0 when the machine's CPU counters cannot be read.
++type hostLoadProbe func(ctx context.Context) float64
++
++// loadedHostBusyShare is the busy share of the host's CPU time at which a budget re-run's time stops counting.
++// Past it, other work held at least half the CPUs, so the re-run's wall time measures that work as much as its own tests.
++const loadedHostBusyShare = 0.5
++
++// hostLoadWindow is how long a probe of the host's load watches its CPU counters.
++const hostLoadWindow = time.Second
++
++// procStatPath is the Linux file whose first line sums the time every CPU of the host spent in each state.
++const procStatPath = "/proc/stat"
++
++// probeHostLoad returns the busy share of this machine's CPU time over hostLoadWindow, read from procStatPath.
++// It returns 0 where the file does not read or parse, as off Linux, and when ctx ends during the window.
++func probeHostLoad(ctx context.Context) float64 {
++	before, ok := readCPUTimes()
++	if !ok {
++		return 0
++	}
++	timer := time.NewTimer(hostLoadWindow)
++	defer timer.Stop()
++	select {
++	case <-ctx.Done():
++		return 0
++	case <-timer.C:
++	}
++	after, ok := readCPUTimes()
++	if !ok {
++		return 0
++	}
++	share, _ := busyShare(before, after)
++	return share
++}
++
++// cpuTimes is the host's CPU time summed over its CPUs, in clock ticks, split into busy and idle time.
++type cpuTimes struct {
++	busy uint64
++	idle uint64
++}
++
++// readCPUTimes returns the host's CPU times from procStatPath, and false when the file does not read or parse.
++func readCPUTimes() (cpuTimes, bool) {
++	data, err := os.ReadFile(procStatPath)
++	if err != nil {
++		return cpuTimes{}, false
++	}
++	return parseCPUTimes(string(data))
++}
++
++// parseCPUTimes reads the summed `cpu` line that opens stat, a /proc/stat text, and reports false when it holds none.
++// Idle time is the idle and iowait fields, and busy time the user, nice, system, irq, softirq and steal fields;
++// the guest fields are left out, since user already counts them.
++func parseCPUTimes(stat string) (cpuTimes, bool) {
++	line, _, _ := strings.Cut(stat, "\n")
++	fields := strings.Fields(line)
++	const counted = 8
++	if len(fields) <= counted || fields[0] != "cpu" {
++		return cpuTimes{}, false
++	}
++	var ticks [counted]uint64
++	for i := range ticks {
++		value, err := strconv.ParseUint(fields[i+1], 10, 64)
++		if err != nil {
++			return cpuTimes{}, false
++		}
++		ticks[i] = value
++	}
++	user, nice, system, idle, iowait, irq, softirq, steal := ticks[0], ticks[1], ticks[2], ticks[3], ticks[4], ticks[5], ticks[6], ticks[7]
++	return cpuTimes{busy: user + nice + system + irq + softirq + steal, idle: idle + iowait}, true
++}
++
++// busyShare returns the share of the CPU time passed from before to after that was busy.
++// It reports false when no time passed or a counter went back.
++func busyShare(before, after cpuTimes) (float64, bool) {
++	if after.busy < before.busy || after.idle < before.idle {
++		return 0, false
++	}
++	busy, idle := after.busy-before.busy, after.idle-before.idle
++	if busy+idle == 0 {
++		return 0, false
++	}
++	return float64(busy) / float64(busy+idle), true
++}
+diff --git a/internal/gatecli/hostload_test.go b/internal/gatecli/hostload_test.go
+new file mode 100644
+index 000000000..903c6ff60
+--- /dev/null
++++ b/internal/gatecli/hostload_test.go
+@@ -0,0 +1,51 @@
++// hostload_test.go covers the busy share of the host's CPU time read from two /proc/stat texts.
++
++package gatecli
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestHostBusyShare(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const before = "cpu  100 10 50 800 50 5 5 0 7 0\ncpu0 50 5 25 400 25 2 2 0 3 0\nintr 1\n"
++	tests := []struct {
++		name   string
++		before string
++		after  string
++		want   float64
++		wantOK bool
++	}{
++		{
++			name:   "BusyTimeOverAllTimePassed",
++			before: before,
++			// 180 busy ticks passed: user 120, system 40, irq 10 and softirq 10; guest is in user already.
++			// 180 idle ticks passed: idle 160 and iowait 20.
++			after: "cpu  220 10 90 960 70 15 15 0 99 0\ncpu0 110 5 45 480 35 7 7 0 49 0\n",
++			want:  0.5, wantOK: true,
++		},
++		{name: "NoTimePassed", before: before, after: before},
++		{name: "ACounterThatWentBack", before: before, after: "cpu  90 10 50 900 50 5 5 0 7 0\n"},
++		{name: "NoSummedCPULine", before: "cpu0 100 10 50 800 50 5 5 0\n", after: before},
++		{name: "TooFewFields", before: "cpu  100 10 50 800 50\n", after: before},
++		{name: "AFieldThatIsNoNumber", before: "cpu  100 10 x 800 50 5 5 0 7 0\n", after: before},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			first, firstOK := parseCPUTimes(tt.before)
++			second, secondOK := parseCPUTimes(tt.after)
++			got, ok := 0.0, false
++			if firstOK && secondOK {
++				got, ok = busyShare(first, second)
++			}
++			if got != tt.want || ok != tt.wantOK {
++				t.Errorf("busyShare(%q, %q) = %v, %v; want %v, %v", tt.before, tt.after, got, ok, tt.want, tt.wantOK)
++			}
++		})
++	}
++}
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 3dffdbe74..636913c84 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -326,7 +326,7 @@ type runEnd struct {
+ 	budgetOnly bool
+ 	// toolSkipped is set when a test of the run skipped for what its host lacks, so its pass is not carried.
+ 	toolSkipped bool
+-	// budgetUnconfirmed is set when neither machine could run the run's budget re-run, so its pass is not carried.
++	// budgetUnconfirmed is set when the run's budget re-run confirmed no time, so its pass is not carried.
+ 	budgetUnconfirmed bool
+ }
+ 
+@@ -836,7 +836,7 @@ func (e *execution) report(run tierRun, result tierResult, wait slotWait) runEnd
+ 		restoreError: nugetRestoreError(result.log), restoreOnFarm: record.Host != "",
+ 		budget: budget, budgetOnly: result.budgetOnly, toolSkipped: len(result.toolSkips) > 0,
+ 		budgetUnconfirmed: slices.ContainsFunc(record.BudgetNotices, func(notice gateslot.BudgetNotice) bool {
+-			return notice.Kind == gateslot.BudgetNoticeRerunVoid
++			return notice.Kind == gateslot.BudgetNoticeRerunVoid || notice.Kind == gateslot.BudgetNoticeRerunLoaded
+ 		}),
+ 	}
+ }
+diff --git a/internal/gatecli/rungate.go b/internal/gatecli/rungate.go
+index 7de395343..58016b0a7 100644
+--- a/internal/gatecli/rungate.go
++++ b/internal/gatecli/rungate.go
+@@ -27,7 +27,7 @@ type TierObserver struct {
+ func RunGate(ctx context.Context, dir, gate string, out, stderr io.Writer, observer TierObserver) int {
+ 	request := testRequest{
+ 		goBinary: defaultGoBinary, samplePeriod: defaultSamplePeriod, preTierCeiling: defaultPreTierCeiling, timeoutUnit: time.Minute, rerunDelay: defaultRerunDelay, pipeWaitDelay: defaultPipeWaitDelay,
+-		farmGrace: defaultFarmGrace, farmSetup: defaultFarmSetup,
++		farmGrace: defaultFarmGrace, farmSetup: defaultFarmSetup, hostLoad: probeHostLoad,
+ 		stderr: stderr, gate: gate, observer: observer,
+ 	}
+ 	return runTest(lymcwd.WithCwd(ctx, dir), out, request)
+diff --git a/internal/gatecli/test_integration_test.go b/internal/gatecli/test_integration_test.go
+index 121322037..d54804dbf 100644
+--- a/internal/gatecli/test_integration_test.go
++++ b/internal/gatecli/test_integration_test.go
+@@ -180,12 +180,14 @@ func runGateHelper() int {
+ }
+ 
+ // helperSeams returns the front seams the gate helper runs with.
+-// They are the production values, except that helperLaunch replaces the launcher,
++// They are the production values, except that helperLaunch replaces the launcher and no host load is read,
+ // and the helper's environment replaces the bounds and cap.
+ // It reports false when a duration in the environment does not parse.
+ func helperSeams() (detachSeams, bool) {
+ 	seams := defaultDetachSeams()
+ 	seams.launch = helperLaunch
++	// The machine running the tests is often loaded, which would turn a budget finding into a notice.
++	seams.hostLoad = nil
+ 	durationSeams := map[string]*time.Duration{
+ 		helperLockMarginEnv: &seams.lockMargin,
+ 		helperClaimBoundEnv: &seams.claimBound,
+diff --git a/internal/gatecli/tierrun_test.go b/internal/gatecli/tierrun_test.go
+index ad5c2be07..e0026287b 100644
+--- a/internal/gatecli/tierrun_test.go
++++ b/internal/gatecli/tierrun_test.go
+@@ -248,25 +248,43 @@ func TestWithTimeoutMin(t *testing.T) {
+ 	}
+ }
+ 
+-// TestRunBuildTimeout pins gate.build.timeout_min.
+-// A build that outlives it fails as timed out, prints the build's timeout line and blocks the tiers that opt into it.
++// TestRunBuild pins gate.build.timeout_min and the one rerun of a crashed build.
++// A build that outlives its timeout fails as timed out and prints the build's timeout line.
++// It blocks the tiers that opt into it.
++// A build that crashes runs once more, and the rerun's result is the build's; any other failure runs once.
+ // A build that ends in time lets its tier run.
+-func TestRunBuildTimeout(t *testing.T) {
++func TestRunBuild(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	if runtime.GOOS == "windows" {
+-		t.Skip("the build command is a POSIX shell sleep")
++		t.Skip("the build command is a POSIX shell command")
+ 	}
+ 
+ 	const unit = 200 * time.Millisecond
++	// countRun appends a line to the file runs in the build's dir, so the test counts the build's runs.
++	const countRun = "echo run >> runs; "
++	abort := 128 + int(syscall.SIGABRT)
++	crashAnnounced := fmt.Sprintf("gate test: the build before tier0 crashed (exit %d, SIGABRT), which judges no code; running it once more in 0s", abort)
+ 	tests := []struct {
+ 		name         string
+ 		command      string
+ 		wantOK       bool
+ 		wantTimedOut bool
++		// wantRuns is how many times the build ran.
++		wantRuns int
++		// wantExit is the exit code a failed build blocks its tiers with.
++		wantExit int
++		// wantAnnounced is whether stderr announces the rerun of a crashed build.
++		wantAnnounced bool
+ 	}{
+-		{name: "ABuildThatEndsInTime", command: "exit 0", wantOK: true},
+-		{name: "ABuildThatOutlivesItsTimeout", command: "sleep 300", wantTimedOut: true},
++		{name: "ABuildThatEndsInTime", command: countRun + "exit 0", wantOK: true, wantRuns: 1},
++		{name: "ABuildThatOutlivesItsTimeout", command: countRun + "sleep 300", wantTimedOut: true, wantRuns: 1, wantExit: 1},
++		{name: "AFailedBuildIsNotRerun", command: countRun + "exit 1", wantRuns: 1, wantExit: 1},
++		{
++			name: "ACrashedBuildWhoseRerunPassesLetsItsTierRun", command: countRun + fmt.Sprintf("[ $(wc -l < runs) -ge 2 ] || exit %d", abort),
++			wantOK: true, wantRuns: 2, wantAnnounced: true,
++		},
++		{name: "ABuildThatCrashesTwiceFailsOnTheRerun", command: countRun + "kill -ABRT $$", wantRuns: 2, wantExit: abort, wantAnnounced: true},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -290,8 +308,18 @@ func TestRunBuildTimeout(t *testing.T) {
+ 			if got := strings.Contains(stderr.String(), timeoutLine); got != tt.wantTimedOut {
+ 				t.Errorf("runBuild() stderr = %q; want it to hold the timeout line: %v", stderr.String(), tt.wantTimedOut)
+ 			}
+-			if blocked := e.buildFailure != ""; blocked != tt.wantTimedOut {
+-				t.Errorf("runBuild() left buildFailure %q; want it set: %v", e.buildFailure, tt.wantTimedOut)
++			if blocked := e.buildFailure != ""; blocked == tt.wantOK || e.buildExit != tt.wantExit {
++				t.Errorf("runBuild() left buildFailure %q, buildExit %d; want it set: %v, exit %d", e.buildFailure, e.buildExit, !tt.wantOK, tt.wantExit)
++			}
++			runs, err := os.ReadFile(filepath.Join(dir, "runs"))
++			if err != nil {
++				t.Fatal(err)
++			}
++			if got := strings.Count(string(runs), "run\n"); got != tt.wantRuns {
++				t.Errorf("the build ran %d times; want %d", got, tt.wantRuns)
++			}
++			if got := strings.Contains(stderr.String(), crashAnnounced); got != tt.wantAnnounced {
++				t.Errorf("runBuild() stderr = %q; want it to announce the rerun %q: %v", stderr.String(), crashAnnounced, tt.wantAnnounced)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/gaterun/attempt.go b/internal/gaterun/attempt.go
+index 3c2f88321..bf2c92662 100644
+--- a/internal/gaterun/attempt.go
++++ b/internal/gaterun/attempt.go
+@@ -186,9 +186,9 @@ var CrashSignals = map[syscall.Signal]string{
+ 	syscall.SIGFPE:  "SIGFPE",
+ }
+ 
+-// TierExitCode returns the exit code of a finished tier command from the error of its wait, 0 when it is nil.
++// TierExitCode returns the exit code of a finished tier or build command from the error of its wait, 0 when it is nil.
+ // A command a crash signal ended reads as 128 plus the signal's number, as a shell reports it,
+-// so a test runner that died of one reads as a runner crash.
++// so a test runner or toolchain that died of one reads as a runner crash.
+ // Any other command that did not exit normally reads as 1.
+ func TierExitCode(waitErr error) int {
+ 	if waitErr == nil {
+diff --git a/internal/gateslot/budgetrecord.go b/internal/gateslot/budgetrecord.go
+index 0b1b7a436..cc195d700 100644
+--- a/internal/gateslot/budgetrecord.go
++++ b/internal/gateslot/budgetrecord.go
+@@ -38,6 +38,9 @@ const (
+ 	// BudgetNoticeRerunVoid is a touched package over its budget on the farm whose re-run neither machine could run,
+ 	// so its time is unconfirmed and makes no finding.
+ 	BudgetNoticeRerunVoid = "rerun-void"
++	// BudgetNoticeRerunLoaded is a touched package over its budget in both runs on a host other work kept half busy.
++	// Its time is unconfirmed and makes no finding.
++	BudgetNoticeRerunLoaded = "rerun-loaded"
+ 	// BudgetNoticeDroppable is an exempt package a whole Finalize call measured within the default budget,
+ 	// so its exemption can go.
+ 	BudgetNoticeDroppable = "droppable"
+@@ -46,14 +49,16 @@ const (
+ // BudgetNotice is one Go test package whose time a tier run reports without failing on it.
+ type BudgetNotice struct {
+ 	Package string `json:"package"`
+-	// Kind is BudgetNoticeUntouched, BudgetNoticeRerunUnder, BudgetNoticeRerunVoid or BudgetNoticeDroppable.
++	// Kind is one of the BudgetNotice kinds, such as BudgetNoticeUntouched.
+ 	Kind string `json:"kind"`
+ 	// Seconds is the package's time in the tier run, and Host the machine it ran on.
+ 	Seconds float64 `json:"seconds"`
+ 	Host    string  `json:"host"`
+-	// RerunSeconds and RerunHost are its time in the budget re-run and that machine, set for BudgetNoticeRerunUnder alone.
++	// RerunSeconds and RerunHost are its re-run time and machine, set for BudgetNoticeRerunUnder and BudgetNoticeRerunLoaded.
+ 	RerunSeconds float64 `json:"rerun_seconds,omitempty"`
+ 	RerunHost    string  `json:"rerun_host,omitempty"`
++	// HostBusyShare is the share of the re-run host's CPU time other work kept busy, set for BudgetNoticeRerunLoaded alone.
++	HostBusyShare float64 `json:"host_busy_share,omitempty"`
+ 	// RerunVoid says why the budget re-run judged no time of it, set for BudgetNoticeRerunVoid alone.
+ 	RerunVoid string `json:"rerun_void,omitempty"`
+ 	// BudgetSec is the budget the package was judged against, its exemption's for BudgetNoticeDroppable.
+diff --git a/internal/gateslot/runlog.go b/internal/gateslot/runlog.go
+index 3da86b46e..0677d2e93 100644
+--- a/internal/gateslot/runlog.go
++++ b/internal/gateslot/runlog.go
+@@ -134,7 +134,7 @@ type RunRecord struct {
+ 	// Abandoned is set on a record written after its call was cancelled.
+ 	// Cancellation comes from a terminating signal or a passed lease, and reports count such a record apart.
+ 	Abandoned bool `json:"abandoned,omitempty"`
+-	// RunnerCrash names the signal, such as SIGABRT, that ended a tier run with no failing test.
++	// RunnerCrash names the signal, such as SIGABRT, that ended a tier run with no failing test, or the shared build.
+ 	// Such a run judged no code; the field is empty for any other run.
+ 	RunnerCrash string `json:"runner_crash,omitempty"`
+ 	// ToolchainCrash is set on the record of a farm attempt in which a Go toolchain program, such as the compiler, crashed.
+@@ -147,7 +147,7 @@ type RunRecord struct {
+ 	// it is empty for a run in which the guard killed none.
+ 	// A record written before the field existed lacks it whatever the guard did.
+ 	GuardKills []GuardKill `json:"guard_kills,omitempty"`
+-	// Rerun is set on the record of a tier's one rerun.
++	// Rerun is set on the record of a tier's or the shared build's one rerun.
+ 	// The rerun follows a first run that judged no code:
+ 	// a runner crash, a resource shortage or a stop for a memory limit other load filled.
+ 	// The first run has its own record.
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index 959198624..3d01ba525 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -14,7 +14,7 @@ package_budget_exempt: []
+ # A tier is written whole with one flow mapping: lym config gate --set 'tiers.tier0={command: "go test -json {targets} {args}", all_targets: ./..., timeout_min: 60, counter: go-json}'
+ # A gate.tiers.<tier> entry holds command (with {targets}, {test_targets}, {parallel}, {args} and {test_timeout} placeholders; {test_targets} is {targets} narrowed to the packages holding a test of the tier, for go test), timeout_min (at least 1) and counter (go-json, vstest, pytest or vitest), and all_targets when the command holds {targets} or {test_targets}.
+ # It may also hold about, dir (absolute or relative to the worktree root, the base drift.capture.dir uses too; default the worktree's anchor; a hub write refuses one that is no existing directory in the prime), env, parallel (at least 1, default 1), covers (lower tier numbers whose tests its run executes too), slots (a count of at least 1, or all; default 1), prebuilt_lym and manual (true keeps a tier above tier0 out of lym gate test --upto, so it runs only when --tier names it).
+-# More keys: filter (the tier's own test-filter expression, allowed only when the command holds {filter}), shared_build (true runs the hub's gate.build step first, once per call on this machine, and once per call on the farm, as the first command of the call's first such run sent there), carry (false keeps a green run from being carried over an unchanged tree; default true), test_timeout_min (the minutes {test_timeout} renders as, such as 20m for go test -timeout {test_timeout}, at least 1, allowed only when the command holds {test_timeout}; default 20), memory_mb (the megabytes the tier's command may hold with every process it starts, its builds and test binaries together, before the kernel kills the largest of them and the run fails; at least 1; default no cap of the tier's own, so the command keeps the cap of the session that runs it; on a host whose user manager cannot cap a scope, each process gets memory_mb alone as its data segment limit, nothing is killed and no cap line prints), test_cache (true lets go test keep and reuse the tier's test results instead of running every test with -count=1, each tier under a cache entry of its own; a tier whose covers names this one runs each package whose tests all belong to this tier under this tier's command and env, so it reuses the same results, when this tier's command holds {targets} and {args}, bar an invocation whose packages would all go so, which runs unsplit under the covering tier's command; a carry: false or manual tier, the billed tier, a --no-carry call, a --copies call and a call of a gate key with reuse: false still run with -count=1; only with a counter that may keep a test cache, which is go-json; default false) and farm (false keeps the tier's runs on the calling machine whatever beam.gate_host says, while a call's --host farm, or a call of the upkeep key with no --host, still sends them to the farm; default true).
++# More keys: filter (the tier's own test-filter expression, allowed only when the command holds {filter}), shared_build (true runs the hub's gate.build step first, once per call on this machine, once more there when it crashes, and once per call on the farm, as the first command of the call's first such run sent there), carry (false keeps a green run from being carried over an unchanged tree; default true), test_timeout_min (the minutes {test_timeout} renders as, such as 20m for go test -timeout {test_timeout}, at least 1, allowed only when the command holds {test_timeout}; default 20), memory_mb (the megabytes the tier's command may hold with every process it starts, its builds and test binaries together, before the kernel kills the largest of them and the run fails; at least 1; default no cap of the tier's own, so the command keeps the cap of the session that runs it; on a host whose user manager cannot cap a scope, each process gets memory_mb alone as its data segment limit, nothing is killed and no cap line prints), test_cache (true lets go test keep and reuse the tier's test results instead of running every test with -count=1, each tier under a cache entry of its own; a tier whose covers names this one runs each package whose tests all belong to this tier under this tier's command and env, so it reuses the same results, when this tier's command holds {targets} and {args}, bar an invocation whose packages would all go so, which runs unsplit under the covering tier's command; a carry: false or manual tier, the billed tier, a --no-carry call, a --copies call and a call of a gate key with reuse: false still run with -count=1; only with a counter that may keep a test cache, which is go-json; default false) and farm (false keeps the tier's runs on the calling machine whatever beam.gate_host says, while a call's --host farm, or a call of the upkeep key with no --host, still sends them to the farm; default true).
+ # A tier may hold gate.tiers.<tier>.diff_only: true, which makes a gate key of scope all run it under the go scoper over the impacted set of the diff from the merge base with the parent branch, never over the whole tree; such a call runs it whole only when that set cannot be derived, when its command takes no targets or under --no-carry; refused beside gate.tiers.<tier>.carry: false; default false; it fits a tier whose tests reach a network service, listed on gate.gates.finalize so it runs only on a landing whose change reaches them.
+ # A tier with counter vstest and {args} in its command may hold results: trx, which makes the gate put the options that write a TRX results file at the front of {args} and take the run's counts, failed tests and a crashed test host's cause from that file; a call's own words after -- may then hold no results directory and no trx logger.
+ # A tier with counter pytest must set results: junit and hold {args} in its command; the gate then puts --junit-xml=<file> at the front of {args} and takes the run's counts and failed tests, collection errors included, from that file; a call's own words after -- may then hold no --junit-xml or --junitxml option.
+@@ -53,7 +53,7 @@ gates:
+ # The hub's language row, one of go, dotnet, python, typescript and none; it decides how a computed, base or card scope maps to {targets} and how lym gate red-first runs the changed tests on the base: go derives the impacted Go packages per module, dotnet derives the impacted C# test projects and classes from the type-name closure over test classes, python and typescript derive the pytest or vitest test files a change's import closure reaches, none runs every tier whole and leaves red-first unjudged.
+ scoper: none
+ 
+-# The build a gate.tiers.<tier> entry with shared_build runs once per call on this machine, and once per call on the farm, as the first command of the call's first such run sent there; {} declares none.
++# The build a gate.tiers.<tier> entry with shared_build runs once per call on this machine, once more there when it crashes, and once per call on the farm, as the first command of the call's first such run sent there; {} declares none.
+ # It holds command and timeout_min (at least 1), and may hold about, dir (absolute or relative to the worktree root; default the worktree's anchor; a hub write refuses one that is no existing directory in the prime) and env.
+ build: {}
+ 
+diff --git a/pattern/PATTERN-gate-slot.md b/pattern/PATTERN-gate-slot.md
+index 3eca8c895..7699bcfe5 100644
+--- a/pattern/PATTERN-gate-slot.md
++++ b/pattern/PATTERN-gate-slot.md
+@@ -25,6 +25,8 @@ so the hub never runs more at once than its configured count.
+ - The hub's shared build step runs once per `lym gate test` call, inside the slots of the first tier that opts into it.
+   The farm runs it once per call too, as the first command of the call's first such tier run there,
+   and keeps the tree it left for the call's later runs.
++  A local build that crashes, exiting 128 plus a crash signal's number, runs once more after the tier rerun's delay,
++  as a crashed tier run does, and the rerun's result is the build's.
+ - A tier run on the farm holds a farm lease from `internal/gateslot`, and the slot count then holds per machine.
+ 
+ ### Trimpath-safe root
+diff --git a/pattern/PATTERN-test-speed.md b/pattern/PATTERN-test-speed.md
+index 71dcddd7b..373030ca6 100644
+--- a/pattern/PATTERN-test-speed.md
++++ b/pattern/PATTERN-test-speed.md
+@@ -296,6 +296,10 @@ its test binaries' run times summed over the run's commands, builds and cached r
+   and the lower of its two times counts.
+   Still over, it fails the call with a budget finding that names both times, the budget and its slowest tests.
+   The way forward is to cut its tests to fewer, broader ones under [Test economy](#test-economy).
++- A re-run on the gate's own machine confirms nothing when other work kept half its CPU time busy just after it,
++  since a loaded host slows every test it runs.
++  The same load just before it counts too, and is read only when the first run was on that machine.
++  A time over the budget from such a re-run passes with a notice, and the run's pass is not carried.
+ - A package over its budget that the change does not touch passes with a notice,
+   so a slow package fails only the change that touches it.
+ - A `finalize` call over the whole tree notices an exempt package that ran within the default,
