@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 15,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-08T13:06:34.192753357+01:00",
+  "deadline": "2026-12-08T13:36:34.192753357+01:00",
+  "strand_guid": "7f0c225579be02a6030152f85df9ea5c",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/finalize-gate-scales-with-change/_lym/shed/finalize-gate-scales-with-change/drive-reports/drive-envelope-20261208-130633-5875.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/finalize-gate-scales-with-change/_lym/shed/finalize-gate-scales-with-change/drive-reports/drive-report-20261208-130633-1dbb.md",
+  "snapshot": {
+    "head": "3f51c73bbcc24bf1c36275139758998bd9e23aa2",
+    "branch": "finalize-gate-scales-with-change",
+    "dirty": {}
+  }
+}
