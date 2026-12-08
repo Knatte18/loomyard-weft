@@ -1,0 +1,530 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index dce34ee72..130f571bc 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -333,7 +333,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/reedcli/             the reed CLI command
+ ├── internal/reedengine/          the reed domain kernel (overlay + strand bookkeeping)
+ ├── internal/reedengine/render/   pure display-vocabulary leaf (Anchor, Display, ValidateDisplay)
+-├── internal/reportcli/           the report CLI command (`lym report convergence`, the read-only convergence report, `lym report timing`, the read-only timing report, `lym report cost`, the read-only cost report, `lym report raddle`, the read-only predicted-against-actual cost of each filed Sketch, `lym report replies`, the read-only count of creel's expected replies, `lym report landed`, which lists archived runs and extracts one run's kept records, `lym report fixers`, the read-only tally of archived runs' gate fixer episodes, and `lym report digest`, a span of the hub's event record summarized by entry with the wakes and batched events per class, `--important` for the events that matter, prime only)
++├── internal/reportcli/           the report CLI command (`lym report convergence`, the convergence report, `lym report timing`, the timing report, `lym report cost`, the cost report, `lym report raddle`, the predicted-against-actual cost of each filed Sketch, `lym report replies`, the read-only count of creel's expected replies, `lym report landed`, which lists archived runs and extracts one run's kept records, `lym report fixers`, the tally of archived runs' gate fixer episodes, and `lym report digest`, a span of the hub's event record summarized by entry with the wakes and batched events per class, `--important` for the events that matter, prime only)
+ ├── internal/reportengine/        the report domain kernel (finished runs, wakes, stops, repairs, review rounds and landings and the orch's settle times per stop class for convergence, per-run time, waits, attempts and stop settlers for timing, per-cell dollars, hours and cost fits from the runs' usage records for cost, each filed Sketch's predicted cost against its parts' actual cost from the raddle store for raddle, read from git objects, and the per-role count of creel's expected replies, read from the creel log, and each archived run's per-row tally of its gate fixers' outcomes and time, read from the kept gate fixer records, and the hub digest, a span of the hub's event record grouped by entry beside the board, with its wakes and batched lines per class)
+ ├── internal/retrocli/            the retro CLI command (`lym retro`, filing and releasing the darn task that audits landed runs from their transcripts, prime only)
+ ├── internal/retroengine/         the retro domain kernel (the last retro's stamp, the landed runs a retro covers under its cap, and the retro task's body and board fields)
+@@ -969,7 +969,7 @@ User-facing modules each get one `lym <module>` namespace:
+   Its `on_land` action runs once it lands or its entry is removed by hand with `lym board remove`, from a closed action table and on the subject's owner machine only.
+   The verbs call each owning module's function in-process, and `internal/dobbyengine` holds the daemon.
+   ✅ Implemented. See the `internal/beamcli` package documentation.
+-- **report** — the read-only convergence, timing, cost, raddle, replies, fixers and digest reports (`internal/reportcli` + `internal/reportengine` + `internal/reportconfig`; `lym report convergence [--since <date>] [--fresh-days <n>] [--format json|markdown]`, `lym report timing [--since <date>] [--by day|week] [--format json|markdown]`, `lym report cost [--since <date>] [--format json|markdown]`, `lym report raddle [--format json|markdown]`, `lym report replies`, `lym report landed [--slug <slug>] [--tag <tag>] [--extract <dir>]`, `lym report fixers [--since <date>] [--format json|markdown]` and `lym report digest [--since <time|duration>] [--important] [--format json|markdown]`, prime only).
++- **report** — the convergence, timing, cost, raddle, replies, fixers and digest reports (`internal/reportcli` + `internal/reportengine` + `internal/reportconfig`; `lym report convergence [--since <date>] [--fresh-days <n>] [--format json|markdown]`, `lym report timing [--since <date>] [--by day|week] [--format json|markdown]`, `lym report cost [--since <date>] [--format json|markdown]`, `lym report raddle [--format json|markdown]`, `lym report replies`, `lym report landed [--slug <slug>] [--tag <tag>] [--extract <dir>]`, `lym report fixers [--since <date>] [--format json|markdown]` and `lym report digest [--since <time|duration>] [--important] [--format json|markdown]`, prime only).
+   The convergence report says, per finished run and per ISO week, what woke the orch, what stopped and repaired runs, how many review rounds each segment took and how landings fared,
+   and per stop class how many stops the orch settled, how many took longer than `beam.halt_chase_min` and the median settle time.
+   The timing report says where run time went, per run, per phase and per day or week, with machine sleep, waits and the time a run stood paused apart, and who settled each stop.
+diff --git a/internal/fabricengine/broadflows_test.go b/internal/fabricengine/broadflows_test.go
+index 00f32c74e..6c2da51bf 100644
+--- a/internal/fabricengine/broadflows_test.go
++++ b/internal/fabricengine/broadflows_test.go
+@@ -13,6 +13,7 @@ import (
+ 	"slices"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+@@ -168,6 +169,8 @@ func TestAdd_WiresAPairAndRollsBackAFailedOne(t *testing.T) {
+ // Its housekeeping runs under another pair's live session.
+ // It deletes the local archive tags past retention that origin holds, and keeps a younger one and one origin lacks.
+ // It repacks with every reachable object still readable.
++// Read with origin's, the records store's archive tags then list the dropped tag and one only origin holds.
++// Each is dated by its commit, and the read writes no local tag.
+ // With origin unreachable, the local teardown still runs and the tip stays under a local archive tag.
+ // Remove then fails with ErrArchiveFailed.
+ // A discard of a removed pair's unlanded task branch archives its tip on origin and deletes the branch on both sides.
+@@ -189,8 +192,8 @@ func TestRemove_ArchivesTheRecordsTipAndTearsThePairDown(t *testing.T) {
+ 		recordsTip := commitFile(t, h.PairRecordsSibling(slug), "_lym/record.txt", "run record\n")
+ 		recordsRoot := mustRecordsRepoRoot(t, l)
+ 		const expiredPushed, expiredUnpushed = "archive/expired-pushed/1", "archive/expired-unpushed/1"
+-		expiredPushedTip := tagDatedCommit(t, recordsRoot, expiredPushed, "2020-01-01T00:00:00Z")
+-		expiredUnpushedTip := tagDatedCommit(t, recordsRoot, expiredUnpushed, "2020-01-02T00:00:00Z")
++		expiredPushedTip := tagDatedCommit(t, recordsRoot, expiredPushed, "2020-01-01T00:00:00Z", "HEAD^{tree}")
++		expiredUnpushedTip := tagDatedCommit(t, recordsRoot, expiredUnpushed, "2020-01-02T00:00:00Z", "HEAD^{tree}")
+ 		mustGit(recordsRoot, "push", "--quiet", "origin", "refs/tags/"+expiredPushed)
+ 		h.Topology.SetInFlightProbe(func(string) ([]string, error) { return []string{"other-pair"}, nil })
+ 
+@@ -219,6 +222,29 @@ func TestRemove_ArchivesTheRecordsTipAndTearsThePairDown(t *testing.T) {
+ 		requireReachableObjectsReadable(t, recordsRoot)
+ 		requireReachableObjectsReadable(t, l.WorktreePath())
+ 
++		const originOnly = "archive/origin-only/1"
++		originOnlyTip := tagDatedCommit(t, h.RecordsBare, originOnly, "2020-01-03T00:00:00Z", recordsTip+"^{tree}")
++		listed, err := fabricengine.RecordsArchiveTags(recordsRoot, "expired-pushed", "origin-only")
++		if err != nil {
++			t.Fatalf("RecordsArchiveTags(%s) error = %v", recordsRoot, err)
++		}
++		wantListed := []struct{ name, commit, date string }{
++			{expiredPushed, expiredPushedTip, "2020-01-01T00:00:00Z"},
++			{originOnly, originOnlyTip, "2020-01-03T00:00:00Z"},
++		}
++		if len(listed) != len(wantListed) {
++			t.Fatalf("RecordsArchiveTags(%s) = %+v; want %d tags", recordsRoot, listed, len(wantListed))
++		}
++		for i, want := range wantListed {
++			got := listed[i]
++			if got.Name != want.name || got.Commit != want.commit || got.Committed.UTC().Format(time.RFC3339) != want.date {
++				t.Errorf("RecordsArchiveTags(%s)[%d] = %+v; want %s at %s dated %s", recordsRoot, i, got, want.name, want.commit, want.date)
++			}
++		}
++		if got := refAt(t, recordsRoot, "refs/tags/"+originOnly); got != "" {
++			t.Errorf("archive tag %s in %s = %q after RecordsArchiveTags; want no local tag", originOnly, recordsRoot, got)
++		}
++
+ 		requireStands(t, h.PairCodeWorktree(slug), false)
+ 		requireStands(t, h.PairRecordsSibling(slug), false)
+ 		for _, gone := range []struct{ repo, ref string }{
+@@ -335,7 +361,7 @@ func TestRemove_ArchivesTheRecordsTipAndTearsThePairDown(t *testing.T) {
+ 		// With no in-flight probe the removal's housekeeping runs the full gc, which writes a commit graph.
+ 		recordsRoot := mustRecordsRepoRoot(t, l)
+ 		const expired = "archive/expired-pushed/1"
+-		tagDatedCommit(t, recordsRoot, expired, "2020-01-01T00:00:00Z")
++		tagDatedCommit(t, recordsRoot, expired, "2020-01-01T00:00:00Z", "HEAD^{tree}")
+ 		mustGit(recordsRoot, "push", "--quiet", "origin", "refs/tags/"+expired)
+ 
+ 		removed, err := h.Topology.Remove(l, slug, true, false, "")
+diff --git a/internal/fabricengine/broadrig_test.go b/internal/fabricengine/broadrig_test.go
+index ee72b1b55..5a0b8fd93 100644
+--- a/internal/fabricengine/broadrig_test.go
++++ b/internal/fabricengine/broadrig_test.go
+@@ -179,11 +179,11 @@ func mustGit(dir string, args ...string) {
+ 	}
+ }
+ 
+-// tagDatedCommit commits HEAD's tree on no branch of the repository at dir, dated date, and tags the commit as tag.
+-// It returns the commit.
+-func tagDatedCommit(t *testing.T, dir, tag, date string) string {
++// tagDatedCommit commits the tree treeish names, dated date, on no branch of the repository at dir.
++// It tags the commit as tag and returns it.
++func tagDatedCommit(t *testing.T, dir, tag, date, treeish string) string {
+ 	t.Helper()
+-	cmd := exec.Command("git", "commit-tree", "-m", "dated "+tag, "HEAD^{tree}")
++	cmd := exec.Command("git", "commit-tree", "-m", "dated "+tag, treeish)
+ 	cmd.Dir = dir
+ 	cmd.Env = append(os.Environ(), gitkit.FixtureGitEnv+"=1", "GIT_COMMITTER_DATE="+date, "GIT_AUTHOR_DATE="+date)
+ 	out, err := cmd.Output()
+diff --git a/internal/fabricengine/snapshotrecords.go b/internal/fabricengine/snapshotrecords.go
+index 819c4f085..95c366766 100644
+--- a/internal/fabricengine/snapshotrecords.go
++++ b/internal/fabricengine/snapshotrecords.go
+@@ -1,6 +1,6 @@
+-// snapshotrecords.go holds the exported read-only reads of another pair's records:
+-// a slug's archive and set-aside tags, one file of a records branch, a branch's upstream,
+-// and a pair's branch at its tip.
++// snapshotrecords.go holds the exported read-only reads of another pair's records and of the archive tags.
++// They read a slug's archive and set-aside tags, and every archive tag of the records repository and its origin.
++// They also read one file of a records branch, a branch's upstream, and a pair's branch at its tip.
+ // None writes a branch, a tag or a remote-tracking ref; a commit only origin holds is fetched by its SHA alone.
+ 
+ package fabricengine
+@@ -10,6 +10,8 @@ import (
+ 	"fmt"
+ 	"path"
+ 	"path/filepath"
++	"slices"
++	"strings"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriccore"
+@@ -196,6 +198,89 @@ func SlugRecordsTags(l *lymcwd.Location, slug string, anchoredRels []string) ([]
+ 	return tags, nil
+ }
+ 
++// RecordsArchiveTags lists the archive tags of the records repository at recordsRoot:
++// its own and those only its origin holds, ordered by committer time, then by name.
++// With slugs given it lists only the tags of those slugs.
++// A tag deleted locally but kept on origin is still listed, from origin's copy.
++// The commits of the tags only origin holds that the repository lacks are fetched by their SHAs.
++// The fetch writes no branch, tag or remote-tracking ref.
++// A repository with no origin lists its own tags alone;
++// a failed read of the origin's config, ls-remote or fetch is returned.
++func RecordsArchiveTags(recordsRoot string, slugs ...string) ([]gitrepo.TagRef, error) {
++	reader := newSnapshotReader("", nil)
++	repo := reader.repo(recordsRoot)
++	wantedSlugs := make(map[string]bool, len(slugs))
++	for _, slug := range slugs {
++		wantedSlugs[slug] = true
++	}
++	wanted := func(name string) bool {
++		if len(slugs) == 0 {
++			return true
++		}
++		slug, named := fabriclayout.ArchiveTagSlug(name)
++		return named && wantedSlugs[slug]
++	}
++
++	local, err := repo.TagRefs(fabriclayout.ArchiveTagPrefix)
++	if err != nil {
++		return nil, fmt.Errorf("list the local archive tags of %s: %w", recordsRoot, err)
++	}
++	local = slices.DeleteFunc(local, func(tag gitrepo.TagRef) bool { return !wanted(tag.Name) })
++	if _, urlErr := repo.RemoteURL(originRemoteName); urlErr != nil {
++		if errors.Is(urlErr, gitrepo.ErrRemoteNotConfigured) {
++			return local, nil
++		}
++		return nil, fmt.Errorf("read the origin of %s: %w", recordsRoot, urlErr)
++	}
++	origin, err := remoteTagsUnder(reader, recordsRoot, fabriclayout.ArchiveTagPrefix, 0)
++	if err != nil {
++		return nil, fmt.Errorf("read the archive tags of %s from origin with git ls-remote: %w", recordsRoot, err)
++	}
++
++	held := make(map[string]bool, len(local))
++	for _, tag := range local {
++		held[tag.Name] = true
++	}
++	var originOnly, commits []string
++	for name, commit := range origin {
++		if !held[name] && wanted(name) {
++			originOnly = append(originOnly, name)
++			commits = append(commits, commit)
++		}
++	}
++	if len(originOnly) == 0 {
++		return local, nil
++	}
++	slices.Sort(commits)
++	commits = slices.DeleteFunc(slices.Compact(commits), repo.SHAExists)
++	if len(commits) > 0 {
++		// --no-tags keeps git from following origin's tags into local ones, which the fetch must never write.
++		if _, err := repo.FetchWithArgs(append([]string{"--no-tags", originRemoteName}, commits...)...); err != nil {
++			return nil, fmt.Errorf("fetch the commits of the %d archive tags only origin holds: %w", len(originOnly), err)
++		}
++	}
++
++	tags := local
++	for _, name := range originOnly {
++		commit := origin[name]
++		logged, err := repo.Log(commit, gitrepo.LogQuery{Limit: 1})
++		if err != nil {
++			return nil, fmt.Errorf("read the commit %s of the archive tag %q: %w", commit, name, err)
++		}
++		if len(logged) == 0 {
++			return nil, fmt.Errorf("read the commit %s of the archive tag %q: git logged no commit", commit, name)
++		}
++		tags = append(tags, gitrepo.TagRef{Name: name, Commit: commit, Committed: logged[0].Committed})
++	}
++	slices.SortFunc(tags, func(a, b gitrepo.TagRef) int {
++		if byTime := a.Committed.Compare(b.Committed); byTime != 0 {
++			return byTime
++		}
++		return strings.Compare(a.Name, b.Name)
++	})
++	return tags, nil
++}
++
+ // RecordsBranchFile reads the file anchoredRel of the records branch, under the anchor the branch itself records.
+ // It reads the local branch when it exists, else origin's copy.
+ // found is false when the branch, or the file on it, is absent.
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 69d4c4590..11c67025f 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -876,8 +876,10 @@
+ // `droppable_exemptions` lists each package whose exemption a kept record noticed can go, with its newest such time.
+ // Inside a hub, `fixers` tallies the gate fixers of each reported slug from the hub's records repository.
+ // It reads each archive tag and records branch of the slug, and counts a fixer kept at several of them once.
++// The archive tags read are those the records repository or its origin holds;
++// the commits only origin holds are fetched.
+ // A malformed `--since` is refused naming the expected form before hub resolution.
+-// The verb carries the operator audience annotation, takes no slot and changes nothing.
++// The verb carries the operator audience annotation, takes no slot and changes no branch or tag.
+ //
+ // # Card verify
+ //
+diff --git a/internal/gatecli/report.go b/internal/gatecli/report.go
+index cd4bc9169..2df763ace 100644
+--- a/internal/gatecli/report.go
++++ b/internal/gatecli/report.go
+@@ -1,6 +1,7 @@
+-// report.go implements `lym gate report`, the read-only totals of this machine's tier run records.
++// report.go implements `lym gate report`, the totals of this machine's tier run records.
+ // It totals them per slug, gate key and the machine the tiers ran on, and gives each gate call's test counts.
+ // It also tallies the row gate fixers the runs of those slugs kept.
++// The tally reads the archive tags the records repository or its origin holds, fetching the commits only origin holds.
+ 
+ package gatecli
+ 
+@@ -51,7 +52,8 @@ Inside a hub, fixers lists one row per slug of the rows and run row, such as Dar
+ A fixer row holds the episodes, the replies, the ends without a reply with their timeouts and interruptions, the passes over and hand-backs to the writer, and the summed spawn-to-end seconds of the timed episodes.
+ fixer_findings lists each fixer records file that does not decode and each fixer directory that names no run row.
+ --slug keeps one slug's records, and --since YYYY-MM-DD drops the records started, and the fixers spawned, before that day.
+-It takes no slot and changes nothing.`,
++The fixer tally reads the archive tags the records repository or its origin holds, fetching the commits only origin holds.
++It takes no slot and changes no branch or tag.`,
+ 		Args: cobra.NoArgs,
+ 		RunE: func(cmd *cobra.Command, _ []string) error {
+ 			if clihelp.ShouldAbort(cmd.Context()) {
+@@ -118,17 +120,18 @@ type fixerSection struct {
+ }
+ 
+ // readSlugFixers tallies the row gate fixers the runs of slugs kept, from the records repository of location's hub.
++// It reads the slugs' archive tags the records repository or its origin holds.
+ // A fixer spawned before since is dropped.
+ func readSlugFixers(location *lymcwd.Location, slugs []string, since time.Time) (fixerSection, error) {
+ 	root, err := fabricengine.RecordsRepoRoot(location)
+ 	if err != nil {
+ 		return fixerSection{}, fmt.Errorf("resolve the hub's records repository: %w", err)
+ 	}
+-	repo := gitrepo.New(root)
+-	tags, err := repo.TagRefs(fabriclayout.ArchiveTagPrefix)
++	tags, err := fabricengine.RecordsArchiveTags(root, slugs...)
+ 	if err != nil {
+ 		return fixerSection{}, fmt.Errorf("list the archive tags of %s: %w", root, err)
+ 	}
++	repo := gitrepo.New(root)
+ 	branches, err := repo.BranchRefs()
+ 	if err != nil {
+ 		return fixerSection{}, fmt.Errorf("list the branches of %s: %w", root, err)
+diff --git a/internal/reportcli/cli.go b/internal/reportcli/cli.go
+index 58930a9b0..79345a0cd 100644
+--- a/internal/reportcli/cli.go
++++ b/internal/reportcli/cli.go
+@@ -38,8 +38,8 @@ const (
+ func Command() *cobra.Command {
+ 	report := &cobra.Command{
+ 		Use:   "report",
+-		Short: "read-only reports over the hub's records and history",
+-		Long: `report holds the read-only reports lym computes from the records it already
++		Short: "reports over the hub's records and history",
++		Long: `report holds the reports lym computes from the records it already
+ writes: convergence, which asks whether the orch's work converges, timing,
+ which asks where run time went, cost, which asks what landed runs cost in
+ dollars and hours, raddle, which asks what each filed Sketch's parts cost
+@@ -48,7 +48,8 @@ need chasing for a reply, landed, which lists and extracts landed runs'
+ kept records, fixers, which asks how archived runs' gate fixers ended and
+ how long they took, and digest, which summarizes a span of the hub's event
+ record grouped by entry. Every verb runs from the hub's prime worktree only and
+-changes nothing.`,
++changes no branch or tag; every verb but replies reads the archive tags the
++records repository or its origin holds, fetching the commits only origin holds.`,
+ 		RunE: clihelp.GroupRunE,
+ 	}
+ 	report.AddCommand(convergenceCommand())
+@@ -108,7 +109,9 @@ prime worktree's beam.halt_chase_min, and the median settle time (the
+                       count as repairing fresh code; at least 1 (default 3)
+   --format <form>     json (default) or markdown
+ 
+-It runs from the hub's prime worktree only, reads git history and writes nothing.
++It runs from the hub's prime worktree only and reads git history, with the
++archive tags the records repository or its origin holds, fetching the commits
++only origin holds.
+ 
+ Example:
+   lym report convergence --format markdown`,
+diff --git a/internal/reportcli/cost.go b/internal/reportcli/cost.go
+index 19ed9e22e..1f4d5615d 100644
+--- a/internal/reportcli/cost.go
++++ b/internal/reportcli/cost.go
+@@ -33,7 +33,9 @@ carries no figure. A run with an unknown session cost enters no dollar figure.
+                       (default: seven days ago)
+   --format <form>     json (default) or markdown
+ 
+-It runs from the hub's prime worktree only, reads git history and writes nothing.
++It runs from the hub's prime worktree only and reads git history, with the
++archive tags the records repository or its origin holds, fetching the commits
++only origin holds.
+ 
+ Example:
+   lym report cost --since 2026-10-01 --format markdown`,
+diff --git a/internal/reportcli/digest.go b/internal/reportcli/digest.go
+index 318d3f7cb..042813c5d 100644
+--- a/internal/reportcli/digest.go
++++ b/internal/reportcli/digest.go
+@@ -62,7 +62,9 @@ events left for the batched report and how many of those a report mail named
+ (the "deliveries" list); the counts cover the whole span, with or without
+ --important.
+ 
+-It runs from the hub's prime worktree only and writes nothing.
++It runs from the hub's prime worktree only and reads git history, with the
++archive tags the records repository or its origin holds, fetching the commits
++only origin holds.
+ 
+ Example:
+   lym report digest --since 8h --format markdown`,
+diff --git a/internal/reportcli/doc.go b/internal/reportcli/doc.go
+index 4ddd2bfa5..a6fb1582b 100644
+--- a/internal/reportcli/doc.go
++++ b/internal/reportcli/doc.go
+@@ -1,4 +1,4 @@
+-// Package reportcli is the report module, which serves these read-only verbs:
++// Package reportcli is the report module, which serves these verbs:
+ //
+ //   - `lym report convergence [--since <date>] [--fresh-days <n>] [--format json|markdown]`, the convergence report.
+ //   - `lym report timing [--since <date>] [--by day|week] [--format json|markdown]`, the timing report.
+@@ -80,5 +80,7 @@
+ // The report verbs exit 0 whatever findings the report holds.
+ // A record that does not decode is a finding and not a failure.
+ // An error from reading the repositories themselves is a JSON error with exit 1.
+-// The verbs write nothing, take no lock and make no commit.
++// Every verb but `replies` reads the archive tags the records repository or its origin holds.
++// It fetches the commits only origin holds by their SHAs.
++// That fetch is the verbs' one write to a repository: they write no branch or tag and make no commit.
+ package reportcli
+diff --git a/internal/reportcli/fixers.go b/internal/reportcli/fixers.go
+index 4d9f7c361..9d97cd3e5 100644
+--- a/internal/reportcli/fixers.go
++++ b/internal/reportcli/fixers.go
+@@ -31,7 +31,9 @@ time. A total over every run follows.
+                       (default: seven days ago)
+   --format <form>     json (default) or markdown
+ 
+-It runs from the hub's prime worktree only, reads git history and writes nothing.
++It runs from the hub's prime worktree only and reads git history, with the
++archive tags the records repository or its origin holds, fetching the commits
++only origin holds.
+ 
+ Example:
+   lym report fixers --since 2026-11-25 --format markdown`,
+diff --git a/internal/reportcli/landed.go b/internal/reportcli/landed.go
+index 643f2c5f5..96cc3009c 100644
+--- a/internal/reportcli/landed.go
++++ b/internal/reportcli/landed.go
+@@ -92,8 +92,9 @@ Finalize as Done is marked derived, and any other is marked not landed.
+                       and kept records at their _lym-relative paths
+ 
+ An extract refuses a directory that is not new or empty, a symlink, the current
+-directory or one that holds it. It reads only the archive tags the local records
+-repository holds and writes only under <dir> and its .extract sibling.
++directory or one that holds it. It reads the archive tags the records repository
++or its origin holds, fetching the commits only origin holds, and writes files
++only under <dir> and its .extract sibling.
+ 
+ It runs from the hub's prime worktree only.
+ 
+diff --git a/internal/reportcli/raddle.go b/internal/reportcli/raddle.go
+index ee0afaaef..02ea7ed42 100644
+--- a/internal/reportcli/raddle.go
++++ b/internal/reportcli/raddle.go
+@@ -27,7 +27,9 @@ unknown cost is marked partial.
+ 
+   --format <form>     json (default) or markdown
+ 
+-It runs from the hub's prime worktree only, reads git history and writes nothing.
++It runs from the hub's prime worktree only and reads git history, with the
++archive tags the records repository or its origin holds, fetching the commits
++only origin holds.
+ 
+ Example:
+   lym report raddle --format markdown`,
+diff --git a/internal/reportcli/timing.go b/internal/reportcli/timing.go
+index acc76c0bb..d2c74d0a7 100644
+--- a/internal/reportcli/timing.go
++++ b/internal/reportcli/timing.go
+@@ -44,8 +44,9 @@ settled each stop. A phase a run holds no row of is reported absent, never as ze
+   --by <width>        day (default) or week, the bucket width
+   --format <form>     json (default) or markdown
+ 
+-It runs from the hub's prime worktree only, reads git history and the systemd
+-journal, and writes nothing. When the journal cannot be read, the hub's
++It runs from the hub's prime worktree only and reads the systemd journal and
++git history, with the archive tags the records repository or its origin holds,
++fetching the commits only origin holds. When the journal cannot be read, the hub's
+ recorded pauses stand in for machine sleep, and the sleep note says the
+ figures may include sleep.
+ 
+diff --git a/internal/reportengine/doc.go b/internal/reportengine/doc.go
+index b603754a9..380bca707 100644
+--- a/internal/reportengine/doc.go
++++ b/internal/reportengine/doc.go
+@@ -1,4 +1,4 @@
+-// Package reportengine computes the read-only reports behind `lym report`,
++// Package reportengine computes the reports behind `lym report`,
+ // and the per-slug fixer tally `lym gate report` shows.
+ // The reports behind `lym report` are convergence, timing, cost, raddle, replies, landed, fixers and digest.
+ // Compute reports, per finished run and per ISO week:
+@@ -15,7 +15,8 @@
+ //
+ // The package never imports internal/lymcwd and derives no path of its own.
+ // Geometry carries the absolute checkout paths of the code, records and board repositories, and their branch names.
+-// The engine writes nothing, takes no lock and makes no commit.
++// The engine's one write is Open's fetch, through fabricengine, of the commits of the archive tags only origin holds;
++// it writes no other file or ref, takes no lock of its own and makes no commit.
+ // It names no fabric side and no run-record directory:
+ // record paths come from shedrun and the record packages,
+ // and the archive tag namespace and task-commit trailer come through fabricengine's neutral exports.
+@@ -30,9 +31,8 @@
+ // # The run unit
+ //
+ // Every archive tag whose slug parses is one run, so a reused slug yields one run per tag.
+-// Only the records repository's local archive tags are read,
+-// and a local tag older than `fabric.archive_tag_retention_days` may have been deleted,
+-// so a report may miss a run whose tag is older than that window.
++// The archive tags read are the records repository's own and those only its origin holds,
++// so a run whose local tag was deleted past `fabric.archive_tag_retention_days` still reports.
+ // A tag committed before Options.Since is left out; a tag whose slug does not parse is a Finding.
+ // A run is full when the seed at the tag names the tapestry, arras, darn or hardener recipe;
+ // its status history must also hold a Finalize entry.
+diff --git a/internal/reportengine/source.go b/internal/reportengine/source.go
+index 6eeb646ee..39d796361 100644
+--- a/internal/reportengine/source.go
++++ b/internal/reportengine/source.go
+@@ -6,7 +6,7 @@ import (
+ 	"fmt"
+ 	"time"
+ 
+-	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+ )
+ 
+@@ -46,7 +46,7 @@ type Sources struct {
+ 	RecordsTip string
+ 	BoardTip   string
+ 
+-	// Tags are the archive tags of the records repository, oldest commit first.
++	// Tags are the archive tags of the records repository and those only its origin holds, oldest commit first.
+ 	Tags []gitrepo.TagRef
+ 
+ 	// Branches are the local branches of the records repository, each resolved to its tip, sorted by name.
+@@ -57,10 +57,15 @@ type Sources struct {
+ }
+ 
+ // Open builds a reader per repository of g and takes one snapshot of their refs.
+-// It resolves each branch tip, lists the archive tags, and lists the records repository's local branches.
++// It lists the archive tags the records repository or its origin holds, fetching the commits only origin holds.
++// It then resolves each branch tip and lists the records repository's local branches.
+ // It stamps SnapshotAt after the last ref is resolved.
+-// A branch that does not resolve is an error naming it, and so is a failed listing.
++// A branch that does not resolve is an error naming it, and so is a failed read of origin's config, listing or fetch.
+ func Open(g Geometry) (Sources, error) {
++	tags, err := fabricengine.RecordsArchiveTags(g.RecordsRepo)
++	if err != nil {
++		return Sources{}, fmt.Errorf("reportengine: list archive tags: %w", err)
++	}
+ 	code, records, board := gitrepo.New(g.CodeRepo), gitrepo.New(g.RecordsRepo), gitrepo.New(g.BoardRepo)
+ 
+ 	parentTip, err := branchTip(code, g.ParentBranch)
+@@ -75,10 +80,6 @@ func Open(g Geometry) (Sources, error) {
+ 	if err != nil {
+ 		return Sources{}, err
+ 	}
+-	tags, err := records.TagRefs(fabriclayout.ArchiveTagPrefix)
+-	if err != nil {
+-		return Sources{}, fmt.Errorf("reportengine: list archive tags: %w", err)
+-	}
+ 	branches, err := records.BranchRefs()
+ 	if err != nil {
+ 		return Sources{}, fmt.Errorf("reportengine: list records branches: %w", err)
+diff --git a/pattern/PATTERN-pair-remote.md b/pattern/PATTERN-pair-remote.md
+index 530712e64..91ad94bc2 100644
+--- a/pattern/PATTERN-pair-remote.md
++++ b/pattern/PATTERN-pair-remote.md
+@@ -171,7 +171,8 @@ Rule: No code deletes an `archive/<slug>/*` tag on origin.
+ Only `internal/fabricengine/housekeeping.go` deletes a local one,
+ when it is past `fabric.archive_tag_retention_days` and origin holds it at the same commit.
+ `CleanupRemoteWarp` pushes the tags origin lacks and deletes none;
+-`lym report landed` reads the local ones.
++the run reports and the gate report's fixer tally read the local ones and those only origin holds,
++fetching the commits of the latter by SHA and writing no tag for them.
+ 
+ Held by review alone; no test enforces it.
+ The code review reads each diff for any other deletion of an `archive/` tag.
