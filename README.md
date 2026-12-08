@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-08 11:57 UTC; every age below is as of then.
+Rendered 2026-12-08 11:59 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -24,13 +24,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## [P7 A closed area per hub: lym confined by tenter, its supervisor outside](project-closed-area.md) (3)
 
-[`closed-area`](design-closed-area.md) · Age 11d · Owner `neve`
+[`closed-area`](design-closed-area.md) · Age 12d · Owner `neve`
 
 ### Running (1)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **lym calls tenter for the area confinement**<br>• Add tenter at its tagged version, hand it lym full grant list at every start, and keep the list where the area cannot write it. | [`lym-calls-tenter`](design-lym-calls-tenter.md) | darn · solid | Darn-Write | neve | `A [1]` | 2h<br>27m | reed, config |
+| T2 | **lym calls tenter for the area confinement**<br>• Add tenter at its tagged version, hand it lym full grant list at every start, and keep the list where the area cannot write it. | [`lym-calls-tenter`](design-lym-calls-tenter.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 2h<br>28m | reed, config |
 
 ### Research (1)
 
@@ -42,7 +42,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **lym side of tenter network confinement: policy, alerts and the channels tenter cannot see**<br>• lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) | T2 |  | 2h<br>29m | shuttle, claude |
+| E1 |  | **lym side of tenter network confinement: policy, alerts and the channels tenter cannot see**<br>• lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) | T2 |  | 2h<br>30m | shuttle, claude |
 
 ## [P0 Root: entries under no project](project-root.md) (6)
 
@@ -52,14 +52,14 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Make the dobby event-driven: it polls and uses about 15 % of a core while mostly waiting** | [`dobby-cpu-cost`](design-dobby-cpu-cost.md) | darn · solid | Darn-Write | neve | `B [2]` | 30m<br>29m | dobby |
+| T3 | **Make the dobby event-driven: it polls and uses about 15 % of a core while mostly waiting** | [`dobby-cpu-cost`](design-dobby-cpu-cost.md) | darn · solid | Darn-Write | neve | `B [2]` | 32m<br>31m | dobby |
 | T8 | **Finalize gate never narrows: a one-line change runs every landing tier whole** | [`finalize-gate-scales-with-change`](design-finalize-gate-scales-with-change.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 2h<br>2h | gate, landing, dotnet |
 
 ### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Turn off the dotnet SDK workload update check in farm and fixture runs** | [`dotnet-workload-notify-off`](design-dotnet-workload-notify-off.md) | darn · docs |  | 1 |  | 3m<br>3m | farm, dotnet |
+| T1 | **Turn off the dotnet SDK workload update check in farm and fixture runs** | [`dotnet-workload-notify-off`](design-dotnet-workload-notify-off.md) | darn · docs |  | 1 |  | 4m<br>4m | farm, dotnet |
 
 ### Research (1)
 
@@ -71,5 +71,5 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Skip a narrowed .NET tier whose filter selects none of the closure's classes** | [`finalize-gate-sc-followup-6043ca`](design-finalize-gate-sc-followup-6043ca.md) |  | 0m<br>0m | gate, dotnet, landing |
+| E2 |  | **Skip a narrowed .NET tier whose filter selects none of the closure's classes** | [`finalize-gate-sc-followup-6043ca`](design-finalize-gate-sc-followup-6043ca.md) |  | 1m<br>1m | gate, dotnet, landing |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 16h<br>16h | gate |
