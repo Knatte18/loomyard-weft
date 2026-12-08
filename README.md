@@ -43,17 +43,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 Owner `neve`
 
-### Running (1)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | **Find why dotnet crashes with an internal CLR error in lym .NET fixture tests** | [`dotnet-clr-crash-cause`](design-dotnet-clr-crash-cause.md) | darn · research | starting · Worktree-Create | neve |  | 0m<br>0m | gate, dotnet |
 | T7 | **Landing queue: a run reaching Finalize seconds after the lock holder starts gating never joins its batch** | [`landing-batch-late-arrival`](design-landing-batch-late-arrival.md) | darn · solid | landing · Finalize | neve | `A [1]` | 1h<br>1h | landing |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Find why dotnet crashes with an internal CLR error in lym .NET fixture tests** | [`dotnet-clr-crash-cause`](design-dotnet-clr-crash-cause.md) | darn · research |  | 1 |  | 0m<br>0m | gate, dotnet |
 
 ### Layer A (1)
 
