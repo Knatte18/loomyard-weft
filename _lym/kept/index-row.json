@@ -1,0 +1,16 @@
+{
+  "slug": "hardener-any-repo",
+  "handle": "T3",
+  "title": "Hardener for any repository: a campaign names its own substrate, not a lym sandbox hub",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "c499fb6dba0f8af95fd3c7b412feeb4b80172880",
+  "landing_time": "2026-12-08T13:28:51Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
