@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 15,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-08T13:26:40.36588679+01:00",
+  "deadline": "2026-12-08T13:56:40.36588679+01:00",
+  "strand_guid": "ebb7691a11c4460ea25f70f6363608ad",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/dobby-cpu-cost/_lym/shed/dobby-cpu-cost/drive-reports/drive-envelope-20261208-132640-7c50.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/dobby-cpu-cost/_lym/shed/dobby-cpu-cost/drive-reports/drive-report-20261208-132640-4559.md",
+  "snapshot": {
+    "head": "6d53da2f11ce397c62ccbd9d8e6b36f839b5fcd4",
+    "branch": "dobby-cpu-cost",
+    "dirty": {}
+  }
+}

@@ -1,0 +1,36 @@
+verdict: resume
+reason: |-
+  Round 2 of Code-Bouncer stopped with cause decision and one finding, F11 (MEDIUM, class decision), which carries round 1's F2.
+  F11 asks whether the shared go-git object store stands as the task's answer in place of the event-driven loop and CPU profile the board entry names.
+  The decision record's `## Rulings` section already answers this. Ruling parent-98a71c, made on F2, says: "The shared go-git object store is this task's answer".
+  The review itself says it carried F11 only because the round checks accept no ruling as the resolution of a held finding.
+  The scope is closed, so decision add is refused. My rulings are open at full, so I ruled F11 the way parent-98a71c reads.
+  That ruling leaves no fixer work.
+  The round meets the conditions for an accept:
+  - It has no BLOCKING finding, and the ledger's only open key is decision-class F11.
+  - The escalation reads live_red false and unreadable false, with no refusal.
+  - The review ran the gitrepo tier-1 tests: 382 passed, 0 failed.
+  - The Bouncer judged it CONVERGED.
+  So I accepted rather than continued, since a continue would spend a round with no work for the fixer.
+  Round 1's arbiter found that the follow-up note the landing summary cites (dobby-cpu-after-shared-store) is not on the board. It still returns task null.
+  So the ruling's follow_up files the after-install CPU measurement and the conditional event-driven probe tick that parent-98a71c leaves outside this run.
+  I made no commit.
+verbs:
+  - |-
+    lym loom circling accept dobby-cpu-cost --why "Arbiter ruling on F11 (carries F2): the shared go-git object store stands as this task's answer, as parent ruling parent-98a71c already settles; no fixer work is left, the round holds no BLOCKING finding and its gate is green (gitrepo tier 1: 382 passed), and the Bouncer judged it CONVERGED."
+rulings:
+  - finding: F11
+    call: Accept the gap. The shared go-git object store is this task's answer, as ruling parent-98a71c settles, and the code stays as it is. The event-driven loop and the CPU profile are not built in this task.
+    follow_up:
+      title: Measure the dobby's CPU after the shared go-git object store
+      body: |-
+        Task dobby-cpu-cost landed a shared go-git object store per common git directory. With it, a process decodes a repository's pack indexes once per pack set instead of once per fresh handle. Before the change, that decoding was the dominant measured cost of each probe tick.
+        The board entry asked for an event-driven dobby (wake on change, a timer only for the dobby's own deadlines, no work on an unchanged tick) and a CPU profile. Ruling parent-98a71c deferred both.
+        Once the change is installed, measure the prime's `lym beam dobby` CPU while runs are in flight, the same way as the 2026-12-08 figure (about 15 % of a core on average, 44 % in a 10 s sample).
+        Only if it still costs much while waiting, profile it and make the probe tick event-driven in internal/dobbyengine/loop.go, where probeDue is set on time alone.
+        That design must settle how the probe sees agent activity and process liveness without polling, since no file event announces them.
+        Two test weaknesses from the round-2 review belong here too:
+        - The step "a broken pack index fails object reads and is not kept" in internal/gitrepo/gogit_test.go changes the .idx file's size, so it does not pin that a failed build is dropped. A same-length corruption, plus an assertion that the error is not plumbing.ErrObjectNotFound, would pin it.
+        - The forcePackIndexFreeze comment in internal/gitrepo/parity_test.go overstates why the packed object resolves.
+      labels:
+        - dobby
