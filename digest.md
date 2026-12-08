@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T09:38:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T09:38:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## closed-area
+
+- 12-08 09:38 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-08 09:37 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-07 10:32 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 10:32 settle by ly:AUTONOMY: released closed-area: the project with its draft member tasks area-shell-bashrc, area-claude-login-print, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
+- 12-07 10:32 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
+- 12-07 10:32 settle by ly:AUTONOMY: released closed-area: the project with its draft member tasks area-shell-bashrc, area-claude-login-print; area-shell-bashrc waits on autonomy-answerer; area-claude-login-print waits on autonomy-answerer, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
 
 ## T10 area-to-tenter
 
@@ -43,14 +52,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 09:37 board-write by ly:orch: changed T10 area-remove-landlock: released
 - 12-08 09:37 board-write by ly:orch: changed T10 area-remove-landlock: released, status draft → none
 - 12-08 09:37 board-write by ly:orch: created T10 area-remove-landlock (task)
-
-## closed-area
-
-- 12-08 09:37 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-07 10:32 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-07 10:32 settle by ly:AUTONOMY: released closed-area: the project with its draft member tasks area-shell-bashrc, area-claude-login-print, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
-- 12-07 10:32 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-07 10:32 settle by ly:AUTONOMY: released closed-area: the project with its draft member tasks area-shell-bashrc, area-claude-login-print; area-shell-bashrc waits on autonomy-answerer; area-claude-login-print waits on autonomy-answerer, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
 
 ## T9 autonomy-draft-offer-calm
 
