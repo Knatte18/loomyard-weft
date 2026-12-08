@@ -53,7 +53,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Drift judge guard blames the judge for config changes it did not make**<br>• The drift judge guard halts on config changes made outside the judge or by lym reconcile, with no way to accept them. | [`drift-judge-guard-attribution`](design-drift-judge-guard-attribution.md) | darn · solid | landing · Finalize | neve | `A [1]` | 1h<br>58m | drift, reconcile, config |
-| T4 | **A darn run with an empty diff ends done and loses a report kept only in its change description** | [`empty-diff-run-loses-report`](design-empty-diff-run-loses-report.md) | darn · light | Describe | neve | `A [1]` | 1h<br>1h | darn, landing |
+| T4 | **A darn run with an empty diff ends done and loses a report kept only in its change description** | [`empty-diff-run-loses-report`](design-empty-diff-run-loses-report.md) | darn · light | landing · Finalize | neve | `A [1]` | 1h<br>1h | darn, landing |
 
 ### Ready (5)
 
