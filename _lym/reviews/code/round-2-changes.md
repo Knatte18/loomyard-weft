@@ -1,0 +1,13 @@
+docs/dotnet-hub.md
+docs/overview.md
+internal/gatecli/budget.go
+internal/gatecli/build.go
+internal/gatecli/cli.go
+internal/gatecli/detachfront.go
+internal/gatecli/doc.go
+internal/gatecli/test_integration_test.go
+internal/gatecli/tierrun_test.go
+internal/gaterun/attempt.go
+internal/gateslot/runlog.go
+internal/gateslot/template.yaml
+pattern/PATTERN-test-speed.md
