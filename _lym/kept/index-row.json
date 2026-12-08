@@ -1,0 +1,17 @@
+{
+  "slug": "landing-batch-late-arrival",
+  "handle": "T7",
+  "title": "Landing queue: a run reaching Finalize seconds after the lock holder starts gating never joins its batch",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ee92ee651a464f8e2ad9d82232badba242f776a9",
+  "landing_time": "2026-12-08T11:29:45Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
