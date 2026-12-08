@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T12:39:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T12:40:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E1 area-network-policy
+
+- 12-08 12:40 board-write by ly:orch: changed E1 area-network-policy: body
+- 12-08 11:28 board-write by ly:orch: changed E1 area-network-policy: body
+- 12-08 11:20 board-write by ly:orch: changed E1 area-network-policy: project none → closed-area
+- 12-08 09:38 board-write by ly:orch: changed E1 area-network-policy: depends_on
+- 12-08 09:32 board-write by ly:triage: changed E1 area-network-policy: triage_skip, because E1 area-network-policy: skip rule, its work waits on tenter outside this hub agents
+- 12-08 09:30 board-write by ly:orch: changed E1 area-network-policy: body, brief, title
+- 12-08 09:30 board-write by ly:orch: renamed research-strand-no-source to area-network-policy
 
 ## P7 closed-area
 
@@ -133,15 +143,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 09:32 board-write by ly:orch: changed T7 landing-batch-late-arrival: profile none → solid
 - 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-08 09:32 board-write by ly:orch: changed T7 landing-batch-late-arrival: handle E7 → T7, kind note → task, status none → draft
-
-## E1 area-network-policy
-
-- 12-08 11:28 board-write by ly:orch: changed E1 area-network-policy: body
-- 12-08 11:20 board-write by ly:orch: changed E1 area-network-policy: project none → closed-area
-- 12-08 09:38 board-write by ly:orch: changed E1 area-network-policy: depends_on
-- 12-08 09:32 board-write by ly:triage: changed E1 area-network-policy: triage_skip, because E1 area-network-policy: skip rule, its work waits on tenter outside this hub agents
-- 12-08 09:30 board-write by ly:orch: changed E1 area-network-policy: body, brief, title
-- 12-08 09:30 board-write by ly:orch: renamed research-strand-no-source to area-network-policy
 
 ## E4 empty-diff-run-l-followup-a6354f
 
@@ -670,7 +671,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E4 area-design-round
 
 - 12-07 15:46 board-write by ly:orch: removed E4 area-design-round
-- 12-07 12:40 board-write by ly:orch: changed E4 area-design-round: parked
 
 ## gate-wait-session-limit
 
