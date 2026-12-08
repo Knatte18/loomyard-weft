@@ -1,6 +1,6 @@
 # Status line names the account as A [1], not account1
 
-`statusline-account-name` · Task · enhancement, claude · running · Darn-Write
+`statusline-account-name` · Task · enhancement, claude · running · PR-Review
 
 ## What was seen (operator, 2026-12-08)
 
