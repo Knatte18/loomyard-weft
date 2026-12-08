@@ -1,40 +1,32 @@
-# Farm .NET fixture tests: judge the farm attempt, not the call's last run
+# Farm .NET fixture tests: judge the farm attempt, not the last run
 
-`TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks` and `TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests` failed whenever the fixture's .NET runtime crashed on the farm.
-After such a crash, with no failing test, the gate keeps the farm attempt's run record and reruns the tier on this machine.
-Both tests read only the call's latest record, which is that rerun on this machine, so they reported that the run never went to the farm.
+`TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks` failed when the fixture's `dotnet test` crashed on the farm with `Internal CLR error. (0x80131506)`, exit 134 (SIGABRT).
+A crashed test runner with no failing test judges no code, so the gate reran tier0 on the local machine, where it passed.
+The test then read only the hub's latest run record, the local rerun's, and failed its check that the run went to the farm.
+`TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests` has the same defect.
 
-- The dotnet farm rig's `gate` call now returns every run record of the call, matched by call id, in write order.
-- A new `farmRunOf` helper returns the call's farm attempt record, plus the record that holds the tier's verdict.
-  The verdict comes from the farm attempt, unless that attempt crashed its test runner.
-  A crashed attempt judges no code, so the verdict comes from the call's rerun on this machine, and the crash is logged.
-  The helper fails the test when the call made no farm attempt, or when a crashed attempt has no rerun after it.
-- The packages test reads the dependencies each run sent from the farm attempt, and the pass from the verdict record.
-  The umask test reads the pass from the verdict record.
+The crash is the .NET runtime itself under load, not the farm sandbox:
+the same `0x80131506` crash also shows up off the farm, in the local build of `TestGateRedFirst_Dotnet`.
+No test can force such a crash, so the fix changes how the two tests read a gate call's records rather than the gate.
 
-## Cause of the crash
+## What changes
 
-The crash reports kept in the gate's logs show `Internal CLR error. (0x80131506)` (`System.ExecutionEngineException`) in the .NET 10.0.1526 SDK's own `dotnet.dll`.
-The crashing process is MSBuild evaluating a project, inside JIT frames, not the test host.
-The same crash also hit `TestGateRedFirst_Dotnet`'s build on the local machine, outside any farm,
-so the farm's sandbox does not cause it.
-Every recorded crash came while many parallel test packages loaded the host,
-so it most likely comes from the runtime itself under load, which this repository cannot fix.
+Both tests live in `internal/gatecli`, and only test code changes.
 
-## Design decisions
-
-- The crash is logged, not failed.
-  The gate rules a crashed farm attempt as one that judges no code, and the tests follow that ruling,
-  so a crashed run is verified only on this machine.
-  A farm attempt that did not crash must still pass both tests on the farm.
-- The dependencies a run sent are read from the farm attempt even when it crashed.
-  The transfer happens before the command runs,
-  so the second run still sends nothing, and the farm's package folder still holds exactly what was sent.
-- No test can fail on the merge base for this fix, since only a runtime crash reaches this path.
+- The rig's `gate` helper returns every run record of the call, the records that share the latest record's `CallID`, in the order written, instead of the hub's latest record alone.
+- A new helper, `dotnetFarmRig.farmRunOf`, picks from those records the farm attempt, the record whose `Host` is the farm machine, and the record holding the tier's verdict:
+  - with no runner crash, the farm attempt is the verdict, so a normal run must still pass on the farm;
+  - when the farm attempt has `RunnerCrash` set, the call's last record must be a `Rerun` that follows it, and that rerun holds the verdict; the crash is logged with `t.Logf`, not failed;
+  - the test fails, printing the call's output, when the call made no farm attempt or a crashed attempt had no rerun.
+- The packages test checks the sent dependencies on the farm attempt, which records them before its command runs, and checks the pass counts, command and run directory on the verdict.
+- The umask test checks the pass counts on the verdict.
 
 ## To check by hand
 
-- No crash was reproduced, so the logged-crash path has not been seen to run.
+- Both tests no longer require the verdict record to come from the farm when the farm attempt crashed its test runner (`farmRunOf` in `internal/gatecli/farmdotnet_integration_linux_test.go`, used by `internal/gatecli/farmdotnetumask_integration_linux_test.go`).
+  The local rerun then meets the check.
+  Confirm this widening is acceptable: the farm must still be attempted, and a farm attempt that does not crash must pass on the farm.
+- The crash path, a farm attempt with `RunnerCrash` set followed by a local rerun, cannot be forced by a test and was not run; read `farmRunOf`'s crash branch against the gate's rerun, where the rerun's record is written last with `Rerun` set.
 
 ## Merge danger
 
