@@ -1,0 +1,16 @@
+{
+  "slug": "farm-dotnet-fixture-clr-crash",
+  "handle": "T3",
+  "title": "Farm dotnet fixture test fails when the fixture runtime crashes on the farm",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "00c04d2fe812749d9bee650492242c9b0fb6865b",
+  "landing_time": "2026-12-08T11:18:55Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
