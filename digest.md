@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T11:28:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T11:29:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## finalize-gate-scales-with-change
+
+- 12-08 11:29 run-start by ly:DOBBY: started the run's first pass
+- 12-08 09:33 board-write by ly:orch: changed T8 finalize-gate-scales-with-change: released, status draft → none
+- 12-08 09:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-08 09:32 board-write by ly:orch: changed T8 finalize-gate-scales-with-change: depends_on
+- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-08 09:32 board-write by ly:orch: changed T8 finalize-gate-scales-with-change: profile none → solid
+- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-08 09:32 board-write by ly:orch: changed T8 finalize-gate-scales-with-change: handle E5 → T8, kind note → task, status none → draft
 
 ## dotnet-clr-crash-cause
 
@@ -199,16 +210,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 09:37 board-write by ly:orch: changed T10 area-remove-landlock: released
 - 12-08 09:37 board-write by ly:orch: changed T10 area-remove-landlock: released, status draft → none
 - 12-08 09:37 board-write by ly:orch: created T10 area-remove-landlock (task)
-
-## T8 finalize-gate-scales-with-change
-
-- 12-08 09:33 board-write by ly:orch: changed T8 finalize-gate-scales-with-change: released, status draft → none
-- 12-08 09:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: changed T8 finalize-gate-scales-with-change: depends_on
-- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: changed T8 finalize-gate-scales-with-change: profile none → solid
-- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: changed T8 finalize-gate-scales-with-change: handle E5 → T8, kind note → task, status none → draft
 
 ## E1 research-strand-no-source
 
@@ -704,7 +705,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 12:26 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the bench-pair guard widening for driver runs; the operator decision makes driver the research profile with a Sonnet writer for trials against a real hub, so parity with research's bench-pair admission stays within the entry's goal. F2-F5 are already fixed by the round's fixer; no BLOCKING finding, live gate green.
 - 12-07 12:26 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-07 12:12 run-start by ly:DOBBY: started the run's first pass
-- 12-07 11:29 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: body
 
 ## autonomy-draft-release-orch
 
