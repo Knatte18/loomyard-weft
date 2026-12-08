@@ -30,3 +30,9 @@ and each tick lists runs from the prime's status files, reads children, stalls a
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling parent-98a71c -->
+- Ruled by parent on 2026-12-08, on finding F2: The shared go-git object store is this task's answer: it removes the measured dominant cost (pack index decoding per fresh handle), and the loop already wakes on events; the orch measures the prime dobby's CPU after install, and only if it still costs much while waiting does an event-driven probe tick become its own task.
+<!-- /lym:ruling parent-98a71c -->
