@@ -14,14 +14,14 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Find why dotnet crashes with an internal CLR error in lym .NET fixture tests** | [`dotnet-clr-crash-cause`](design-dotnet-clr-crash-cause.md) | darn · research | Describe | neve | `B [2]` | 21m<br>21m | gate, dotnet |
+| T1 | **Find why dotnet crashes with an internal CLR error in lym .NET fixture tests** | [`dotnet-clr-crash-cause`](design-dotnet-clr-crash-cause.md) | darn · research | landing · Finalize | neve | `B [2]` | 22m<br>22m | gate, dotnet |
 | T8 | **Finalize gate never narrows: a one-line change runs every landing tier whole** | [`finalize-gate-scales-with-change`](design-finalize-gate-scales-with-change.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 2h<br>2h | gate, landing, dotnet |
 
 ## Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Make the dobby event-driven: it polls and uses about 15 % of a core while mostly waiting** | [`dobby-cpu-cost`](design-dobby-cpu-cost.md) | darn · solid |  | 1 |  | 23m<br>22m | dobby |
+| T3 | **Make the dobby event-driven: it polls and uses about 15 % of a core while mostly waiting** | [`dobby-cpu-cost`](design-dobby-cpu-cost.md) | darn · solid |  | 1 |  | 24m<br>23m | dobby |
 
 ## Research (1)
 
