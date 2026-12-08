@@ -1,14 +1,13 @@
 {
   "current_producer": "Code-Bouncer",
-  "state": "awaiting",
-  "error": "bouncer Code-Bouncer: round 1 escalated to the parent (cause: decision); brief at /home/knatte/Code/loomyard-LYMHUB/finalize-gate-scales-with-change/_lym/reviews/code/round-1-escalation.md; record a finding that asks only for a bug entry's `No test seam` or `No bug fixed` entry with `lym loom decision add finalize-gate-scales-with-change --by parent`, since the task's scope is closed, record every other call on the run with \"lym loom decision rule finalize-gate-scales-with-change --by parent\", file only work the run does not do as a board note in the task's project, then decide with `lym loom circling accept finalize-gate-scales-with-change` or `lym loom circling continue finalize-gate-scales-with-change`, then run `lym loom resume` in the task worktree to resume",
-  "parent_notice": "Review segment of task `finalize-gate-scales-with-change` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/finalize-gate-scales-with-change/_lym/reviews/code/round-1-escalation.md` with a one-shot fork. Way forward: the task's scope is closed, so only a bug entry's \"No test seam\" or \"No bug fixed\" entry is still recorded, with \"lym loom decision add finalize-gate-scales-with-change --by parent\": rule each finding the record already asks for in scope with \"lym loom circling continue finalize-gate-scales-with-change --in-scope \u003cfinding-id\u003e\", which hands it to the next round's fixer, record every other call on the run with \"lym loom decision rule finalize-gate-scales-with-change --by parent\", file only work the run does not do as a board note in the task's project, and decide with \"lym loom circling accept finalize-gate-scales-with-change\" or \"lym loom circling continue finalize-gate-scales-with-change\".",
+  "state": "running",
+  "error": "",
   "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Code-Bouncer",
     "last": "Code-Bouncer → awaiting",
-    "wait": "bouncer Code-Bouncer: round 1 escalated to the parent (cause: decision); brief at /home/knatte/Code/loomyard-LYMHUB/finalize-gate-scales-with-change/_lym/reviews/code/round-1-escalation.md; record a finding that asks only for a bug entry's `No test seam` or `No bug fixed` entry with `lym loom decision add finalize-gate-scales-with-change --by parent`, since the task's scope is closed, record every other call on the run with \"lym loom decision rule finalize-gate-scales-with-change --by parent\", file only work the run does not do as a board note in the task's project, then decide with `lym loom circling accept finalize-gate-scales-with-change` or `lym loom circling continue finalize-gate-scales-with-change`, then run `lym loom resume` in the task worktree to resume"
+    "wait": ""
   },
   "history": [
     {

@@ -1,0 +1,33 @@
+{
+  "verdict": "resume",
+  "reason": "Cause decision at round 1, below the hard cap, with no refusal named. The task's scope is closed, so I gave rulings and did not record decisions.\nF2: the board entry's Expected says that \"a change that touches project files, shared types or high-risk paths still runs every landing tier whole\". That rules out option (b). The entry gives no test for what makes a type shared, so I ruled on the cut and put F2 in scope for the next fixer.\nF6: I read internal/gatecli/countersdoc.go:62-65. A passing vstest invocation that runs a filter and discovers no test still passes. So the landing does not always fail, and the bound costs one build of the narrowed tier. Option (a) would mean evaluating each tier's vstest filter against the test classes before the run. No code does that today, and it is new machinery beyond the entry's goal. I accepted the gap and filed the preselection as a follow-up.\nF1 and F3 (BLOCKING) are fixed in 2f20bd925/bb22eedf0, but they stay open in the ledger until the next round reviews them. F2 stays open as fixer work. Because the run's autonomy is full, an accept is held over those open findings, so the segment continues.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue finalize-gate-scales-with-change --in-scope F2 --why \"\u003crulings on F2 and F6, as in reason\u003e\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/finalize-gate-scales-with-change/_lym/shed/finalize-gate-scales-with-change/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/finalize-gate-scales-with-change/_lym/shed/finalize-gate-scales-with-change/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step finalize-gate-scales-with-change --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "Option (a). In narrowTiersByDir (internal/gatecli/scope.go), keep a directory group's tiers whole, and print the reason through assignShare's fallback line, when the dotnet diff_only or low-risk narrowing derives a share whose selected classes span more than one test project (len(derived.share.modules) \u003e 1). Such a change counts as a shared-type change. The python and typescript scopers get no extra cut: their import closure follows every import of the changed module, so it has no gap from type names that are never spelled out. The computed, --base and --card forms and Finalize's --diff call keep their current rule. State the rule in the narrowTiersByDir doc comment, in the diff_only line of internal/gateslot/template.yaml, in the dotnet paragraph of internal/gatecli/doc.go and in the first Design decisions bullet of _lym/landing/summary.md. Add one assertion to the dotnet step of TestGateTest_ScopeFlows: an edit whose closure selects classes in two test projects runs the diff_only tier whole on a --gate finalize call."
+    },
+    {
+      "finding": "F6",
+      "call": "Accept the gap as the summary's fifth Design decisions bullet states it. A narrowed .NET tier whose filter excludes every selected class still builds. Its filtered vstest run discovers no test and passes (internal/gatecli/countersdoc.go:62-65), so the landing pays one build and never fails for this reason.",
+      "follow_up": {
+        "title": "Skip a narrowed .NET tier whose filter selects none of the closure's classes",
+        "body": "A diff_only or low-risk narrowing under the dotnet scoper ANDs the selected class terms with the tier's own test filter. When none of the selected classes passes that filter, the tier still builds and starts the test host, then discovers no test. Skipping such a tier means evaluating each tier's vstest filter (categories, traits, names) against the selected test classes before the run, and no code does that today. The ruling on finding F6 of task finalize-gate-scales-with-change accepted the cost of that build rather than add this machinery inside that task.",
+        "labels": [
+          "gate",
+          "dotnet",
+          "landing"
+        ]
+      }
+    }
+  ]
+}
