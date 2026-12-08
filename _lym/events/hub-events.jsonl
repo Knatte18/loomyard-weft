@@ -3325,3 +3325,4 @@
 {"time":"2026-12-08T09:33:02.439351016Z","id":"7d17b4446bee6b67","machine":"neve","actor":"ly:DOBBY","slug":"dobby-live-driver-noise","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-08T09:33:02.61595441Z","id":"143064d7a452971d","machine":"neve","actor":"ly:orch","handle":"T3","slug":"decision-add-leading-fence","kind":"board-write","what":"changed T3 decision-add-leading-fence: released, status draft → none","why":""}
 {"time":"2026-12-08T09:33:03.509146241Z","id":"90f7d6a42be4fda3","machine":"neve","actor":"ly:orch","handle":"T4","slug":"empty-diff-run-loses-report","kind":"board-write","what":"changed T4 empty-diff-run-loses-report: released, status draft → none","why":""}
+{"time":"2026-12-08T09:33:03.66446149Z","id":"67d5ecd656aa2c14","machine":"neve","actor":"ly:DOBBY","slug":"decision-add-leading-fence","kind":"run-start","what":"started the run's first pass","why":""}

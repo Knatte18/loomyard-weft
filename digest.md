@@ -3,6 +3,15 @@
 The important events of the 24 hours up to 2026-12-08T09:33:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## decision-add-leading-fence
+
+- 12-08 09:33 run-start by ly:DOBBY: started the run's first pass
+- 12-08 09:33 board-write by ly:orch: changed T3 decision-add-leading-fence: released, status draft → none
+- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-08 09:32 board-write by ly:orch: changed T3 decision-add-leading-fence: profile none → light
+- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-08 09:32 board-write by ly:orch: changed T3 decision-add-leading-fence: handle B2 → T3, kind note → task, status none → draft
+
 ## T4 empty-diff-run-loses-report
 
 - 12-08 09:33 board-write by ly:orch: changed T4 empty-diff-run-loses-report: released, status draft → none
@@ -10,14 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 09:32 board-write by ly:orch: changed T4 empty-diff-run-loses-report: profile none → light
 - 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-08 09:32 board-write by ly:orch: changed T4 empty-diff-run-loses-report: handle B4 → T4, kind note → task, status none → draft
-
-## T3 decision-add-leading-fence
-
-- 12-08 09:33 board-write by ly:orch: changed T3 decision-add-leading-fence: released, status draft → none
-- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: changed T3 decision-add-leading-fence: profile none → light
-- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: changed T3 decision-add-leading-fence: handle B2 → T3, kind note → task, status none → draft
 
 ## dobby-live-driver-noise
 
