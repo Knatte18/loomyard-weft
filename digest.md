@@ -1,7 +1,33 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T10:10:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T10:23:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-to-tenter
+
+- 12-08 10:23 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter: F5 ruled — accept the integration-test gap TestArea's removal leaves; the record removes the tests that need a Landlock domain and makes every area start refuse until lym calls tenter, so no started area can host them now; no fixer work. Continue so round 2 re-reviews the round-1 fixes of the open BLOCKING F1 and F2-F4, F6-F8.
+- 12-08 09:58 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6834 to ly:area-to-tenter:darn, because the orch answered the forward of the question
+- 12-08 09:57 settle by ly:orch: decision add: Keep the symlink-free open family; remove only Landlock and seccomp, because Narrower reading: the record's removal list is introduced as parts that build or apply a Landlock or seccomp restriction, which these opens do not; dropping them would weaken parts the record keeps (Slack relay, creel dial, reed attach, supervisor).
+- 12-08 09:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-08 09:57 settle by ly:AUTONOMY: handed question #6834 on to ly:orch, because the answerer escalated: The record contradicts itself here, so settling it is a design choice the record leaves open. Idea bullet 1 of the decision record names `OpenBeneath` and `OpenRegularBeneath` for removal, but it introduces that list as parts "that build or apply a Landlock or seccomp restriction", and per the asker these are openat2 RESOLVE_BENEATH|NO_SYMLINKS opens that apply neither. Idea bullet 2 keeps the Slack relay, the supervisor and reed's view of the area, and the asker reports that those, creel's dial and areaengine.HubConfig are built on these opens. The record does not say whether those kept callers should switch to plain opens, be rewritten, or keep the symlink-free open family, which is what the asker recommends. Keeping the family would go against the record's explicit list. Dropping it would weaken parts the record keeps. The record also leaves open the asker's other plans: turning PathGrant's Landlock access mask into access names, dropping tools/machinecost's -landlock probe, and keeping CheckLegacyTIOCSTI and the /proc Seccomp_filters reads. The orch should settle these and record the answer with lym loom decision add.
+- 12-08 09:57 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-08 09:57 settle by ly:AUTONOMY: started an answerer for question #6834 from ly:area-to-tenter:darn, because the answerer-start row gives lym the start at the run's level
+- 12-08 09:54 run-start by ly:DOBBY: started the run's first pass
+- 12-08 09:38 board-write by ly:orch: changed T10 area-to-tenter: released
+- 12-08 09:38 board-write by ly:orch: changed T10 area-to-tenter: released, status draft → none
+- 12-08 09:38 board-write by ly:orch: changed T10 area-to-tenter: profile none → solid, triage_skip
+- 12-08 09:38 board-write by ly:orch: changed T10 area-to-tenter: handle E3 → T10, kind note → task, status none → draft
+- 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: body, brief, labels, project none → closed-area, title; merged T10 area-remove-landlock into area-to-tenter
+- 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: depends_on
+- 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: depends_on
+- 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: labels
+- 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: body; merged B1 area-grants-inside-writable into area-to-tenter
+- 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: body
+- 12-08 08:08 board-write by ly:orch: changed E3 area-to-tenter: body
+- 12-07 17:42 board-write by ly:orch: changed E3 area-to-tenter: body, because tenter froze loomyard at 9a1d2a46c7a8
+- 12-07 17:26 board-write by ly:triage: changed E3 area-to-tenter: triage_skip, because Note area-to-tenter waits on something outside this machine's agents (tenter's release), so triage sets triage_skip.
+- 12-07 17:25 board-write by ly:orch: changed E3 area-to-tenter: body, because Operator: tenter reuses lym Landlock code
+- 12-07 17:22 board-write by ly:orch: created E3 area-to-tenter (note), because Operator 2026-12-07: loomyard itself removes the area code tenter takes over
 
 ## dobby-live-driver-noise
 
@@ -28,31 +54,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 09:58 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-08 09:58 board-write by ly:orch: changed T3 farm-dotnet-fixture-clr-crash: profile none → light
 - 12-08 09:58 board-write by ly:orch: changed T3 farm-dotnet-fixture-clr-crash: handle B1 → T3, kind note → task, status none → draft
-
-## area-to-tenter
-
-- 12-08 09:58 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6834 to ly:area-to-tenter:darn, because the orch answered the forward of the question
-- 12-08 09:57 settle by ly:orch: decision add: Keep the symlink-free open family; remove only Landlock and seccomp, because Narrower reading: the record's removal list is introduced as parts that build or apply a Landlock or seccomp restriction, which these opens do not; dropping them would weaken parts the record keeps (Slack relay, creel dial, reed attach, supervisor).
-- 12-08 09:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:57 settle by ly:AUTONOMY: handed question #6834 on to ly:orch, because the answerer escalated: The record contradicts itself here, so settling it is a design choice the record leaves open. Idea bullet 1 of the decision record names `OpenBeneath` and `OpenRegularBeneath` for removal, but it introduces that list as parts "that build or apply a Landlock or seccomp restriction", and per the asker these are openat2 RESOLVE_BENEATH|NO_SYMLINKS opens that apply neither. Idea bullet 2 keeps the Slack relay, the supervisor and reed's view of the area, and the asker reports that those, creel's dial and areaengine.HubConfig are built on these opens. The record does not say whether those kept callers should switch to plain opens, be rewritten, or keep the symlink-free open family, which is what the asker recommends. Keeping the family would go against the record's explicit list. Dropping it would weaken parts the record keeps. The record also leaves open the asker's other plans: turning PathGrant's Landlock access mask into access names, dropping tools/machinecost's -landlock probe, and keeping CheckLegacyTIOCSTI and the /proc Seccomp_filters reads. The orch should settle these and record the answer with lym loom decision add.
-- 12-08 09:57 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:57 settle by ly:AUTONOMY: started an answerer for question #6834 from ly:area-to-tenter:darn, because the answerer-start row gives lym the start at the run's level
-- 12-08 09:54 run-start by ly:DOBBY: started the run's first pass
-- 12-08 09:38 board-write by ly:orch: changed T10 area-to-tenter: released
-- 12-08 09:38 board-write by ly:orch: changed T10 area-to-tenter: released, status draft → none
-- 12-08 09:38 board-write by ly:orch: changed T10 area-to-tenter: profile none → solid, triage_skip
-- 12-08 09:38 board-write by ly:orch: changed T10 area-to-tenter: handle E3 → T10, kind note → task, status none → draft
-- 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: body, brief, labels, project none → closed-area, title; merged T10 area-remove-landlock into area-to-tenter
-- 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: depends_on
-- 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: depends_on
-- 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: labels
-- 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: body; merged B1 area-grants-inside-writable into area-to-tenter
-- 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: body
-- 12-08 08:08 board-write by ly:orch: changed E3 area-to-tenter: body
-- 12-07 17:42 board-write by ly:orch: changed E3 area-to-tenter: body, because tenter froze loomyard at 9a1d2a46c7a8
-- 12-07 17:26 board-write by ly:triage: changed E3 area-to-tenter: triage_skip, because Note area-to-tenter waits on something outside this machine's agents (tenter's release), so triage sets triage_skip.
-- 12-07 17:25 board-write by ly:orch: changed E3 area-to-tenter: body, because Operator: tenter reuses lym Landlock code
-- 12-07 17:22 board-write by ly:orch: created E3 area-to-tenter (note), because Operator 2026-12-07: loomyard itself removes the area code tenter takes over
 
 ## decision-add-leading-fence
 
@@ -650,7 +651,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 11:42 settle by ly:orch: decision add: No further walk call, because The run has already run long; full autonomy takes the narrower reading; a further walk is new trial work for the driver profile, not this research run.
 - 12-07 11:42 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6562 to ly:area-outside-needs-survey:darn, because the orch answered the forward of the question
 - 12-07 11:42 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 10:11 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
 
 ## trial-profile-sonnet-driver
 
@@ -694,10 +694,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 11:25 settle by ly:orch: decision add: Idea 2 leaves this fix, because Idea 2 is a separate feature with its own design, and with idea 1 the case no longer sends a piecer.
 - 12-07 11:25 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-07 11:21 run-start by ly:DOBBY: started the run's first pass
-- 12-07 10:11 board-write by ly:orch: changed T8 overrun-chase-live-gate: released, status draft → none
-- 12-07 10:11 board-write by ly:orch: changed T8 overrun-chase-live-gate: profile none → light
-- 12-07 10:11 board-write by ly:orch: changed T8 overrun-chase-live-gate: handle B1 → T8, kind note → task, status none → draft
-- 12-07 10:11 board-write by ly:orch: created B1 overrun-chase-live-gate (note)
 
 ## typescript-support
 
@@ -724,11 +720,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 11:58 landing by ly:DOBBY: bundled-fixes-project-key: landed as 38f837f3f018
 - 12-07 11:58 board-write by operator: removed T13 bundled-fixes-project-key
 - 12-07 11:42 run-start by ly:DOBBY: started the run's first pass
-- 12-07 10:18 board-write by ly:orch: changed T13 bundled-fixes-project-key: released, status draft → none
-- 12-07 10:18 board-write by ly:orch: changed T13 bundled-fixes-project-key: profile none → light
-- 12-07 10:18 board-write by ly:orch: changed T13 bundled-fixes-project-key: handle E1 → T13, kind note → task, status none → draft
-- 12-07 10:18 board-write by ly:orch: changed E1 bundled-fixes-project-key: depends_on
-- 12-07 10:18 board-write by ly:orch: created E1 bundled-fixes-project-key (note)
 
 ## autonomy-answerer
 
@@ -745,7 +736,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 11:10 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F3: option (b) in scope, as the board entry asks lym to check the configured rename tool and report before the card starts; when language.rename_tools lists a rule and language.rename_checks is empty, CheckRenameTooling's callers report a non-refusing warning naming language.rename_checks on begin-batch, recover-batch and Weaver before the first strand. Round 1 is below the hard cap; F1 is closed and no BLOCKING finding is open.
 - 12-07 11:09 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-07 10:39 run-start by ly:DOBBY: started the run's first pass
-- 12-07 10:11 board-write by ly:orch: changed T1 python-rename-tool-runnable: body
 
 ## paused-run-commits-unpushed
 
@@ -760,28 +750,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 10:25 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap, cause decision. Its one finding F1 (MEDIUM, decision, carries F7) is already settled by the parent's ruling parent-d9d2cd in the decision record: accept the dropped bundled-fixes exception; the structured key is filed as board task bundled-fixes-project-key. No BLOCKING finding is open, the live gate is green, the review is APPROVED and the judge CONVERGED.
 - 12-07 10:25 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 10:25 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-07 10:19 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-07 10:19 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-07 10:19 settle by arbiter: circling continue: Code-Bouncer round 1, because F7 is settled by the parent's recorded ruling parent-d9d2cd (accept the dropped bundled-fixes exception; the structured key is board note bundled-fixes-project-key), which leaves no fixer work. The judge's verdict is CONTINUE over open MEDIUM design findings F1-F5, round 1 is below the hard cap and no BLOCKING finding is open, so round 2 re-reviews the fixer's round-1 fixes.
-- 12-07 10:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-07 10:14 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## loomcli-tier1-sp-followup-4f9a06
 
 - 12-07 10:26 landing by ly:DOBBY: loomcli-tier1-sp-followup-4f9a06: landed as 4bf44c65bd7a
 - 12-07 10:26 board-write by operator: removed T7 loomcli-tier1-sp-followup-4f9a06
-- 12-07 10:18 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6528 to ly:loomcli-tier1-sp-followup-4f9a06:darn, because the orch answered the forward of the question
-- 12-07 10:18 settle by ly:orch: decision add: No further split; report the work-bound finding, because The 6 calls show no serial chain over 15 s; splitting the queued-Finalize flows adds hub copies and more total work, and with no new commit a second batch measures nothing new.
-- 12-07 10:18 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 10:13 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 10:13 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6516 to ly:loomcli-tier1-sp-followup-4f9a06:darn, because the orch answered the forward of the question
-- 12-07 10:13 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 10:11 run-start by ly:DOBBY: started the run's first pass
-
-## farm-dotnet-clr-crash
-
-- 12-07 10:11 landing by ly:DOBBY: farm-dotnet-clr-crash: landed as 9ad177766e11
-- 12-07 10:11 board-write by operator: removed T8 farm-dotnet-clr-crash
 
 ## Events with no entry
 
@@ -850,5 +823,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 10:40 board-write by operator: changed T12 sync-never-stops: depends_on; removed T4 paused-run-commits-unpushed
 - 12-07 10:32 settle by ly:triage: the triage agent settled its line: tasks made: `codex-web-hook-probe` (`codex-web-hook-probe`); notes skipped: `area-trial-lyt`; notes waiting: none; notes gone: none, because R1 codex-web-hook-probe was due and alone in its codex/claude group, so it became one light darn task. R2 area-trial-lyt is an orch-driven, step-by-step trial on lyt that needs the operator, so it got triage_skip.
 - 12-07 10:31 board-write by operator: changed T6 autonomy-answerer: depends_on; changed T13 bundled-fixes-project-key: depends_on; removed T5 autonomy-executors
-- 12-07 10:13 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
