@@ -1,6 +1,6 @@
 # lym calls tenter for the area confinement
 
-`lym-calls-tenter` · Note · enhancement, reed, config
+`lym-calls-tenter` · Task · enhancement, reed, config · starting · Worktree-Create
 
 ## What was decided (operator, 2026-12-07 and 2026-12-08)
 
@@ -50,8 +50,9 @@ the deleted `TestArea` at 662f724f2^, with its `newDeploySource` and `hostDeploy
 - `CheckConfinement`'s way forward names `lym config area --set enabled=false`, which fails from a `--hub-path` caller outside the hub;
   if a refusal stays after this task, its way forward must work from there.
 
-## Waits on
+## Version
 
-tenter's tag v0.1.0, which confines the filesystem only: ten:orch posts it to ly:orch.
+tenter v0.1.0 (`github.com/Knatte18/tenter`, tag at 9256c9b) confines the filesystem only; pin `go.mod` to it.
+Its `tenter.Version` constant still reads `0.0.0-dev`; a later tag corrects it, so lym never relies on that constant.
 This task takes v0.1.0 and writes no network or environment policy (operator, 2026-12-08);
 moving to tenter's network confinement, and the `env` and `network` sections it adds to the grants file, is `area-network-policy`'s.

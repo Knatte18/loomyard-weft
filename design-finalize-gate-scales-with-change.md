@@ -1,8 +1,6 @@
 # Finalize gate never narrows: a one-line change runs every landing tier whole
 
-`finalize-gate-scales-with-change` · Task · enhancement, gate, landing, dotnet · starting · Worktree-Create
-
-Depends on: [`landing-batch-late-arrival`](design-landing-batch-late-arrival.md)
+`finalize-gate-scales-with-change` · Task · enhancement, gate, landing, dotnet · running · Darn-Write
 
 Imported from [issue #405](https://github.com/Knatte18/loomyard/issues/405).
 
