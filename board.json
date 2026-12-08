@@ -274,6 +274,117 @@
       "created": "2026-12-08T09:31:06Z",
       "revised": "2026-12-08T09:31:06Z",
       "outsider_text": true
+    },
+    {
+      "id": 2539,
+      "handle": "B4",
+      "slug": "empty-diff-run-loses-report",
+      "title": "A darn run with an empty diff ends done and loses a report kept only in its change description",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "darn",
+        "landing"
+      ],
+      "issues": [
+        406
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #406](https://github.com/Knatte18/loomyard/issues/406).\n\nSeen: a darn run with profile docs, for a profiling study, wrote its whole report into its change description and committed no file. With an empty diff, PR-Review and Finalize passed without a pull request, the run ended done, and the report survived only in the records worktree's _lym/landing/summary.md, which Worktree-Teardown deletes. The parent received a PR-Review row-reached notice but no landing notice or warning. Workaround: the orch copied summary.md out before teardown and filed it on the board. Expected: a run whose diff is empty at Describe or PR-Review halts for the parent, or at least mails the parent that nothing lands, so a report kept only in the description is not lost; a bench or study run's report should land as a file.",
+      "created": "2026-12-08T09:31:10Z",
+      "revised": "2026-12-08T09:31:10Z",
+      "outsider_text": true
+    },
+    {
+      "id": 2540,
+      "handle": "E5",
+      "slug": "finalize-gate-scales-with-change",
+      "title": "Finalize gate never narrows: a one-line change runs every landing tier whole",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "gate",
+        "landing",
+        "dotnet"
+      ],
+      "issues": [
+        405
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #405](https://github.com/Knatte18/loomyard/issues/405).\n\n## Seen\n\nA .NET hub landed two one-file changes: a help string built from existing defaults, and a test helper that lists source files through git.\nEach Finalize gate ran tier0 and the slow tier1 whole, about 12.5 minutes, of which tier0 whole took under two.\nThe default `finalize` key is `{tiers: [0, 1], scope: all}`, and nothing in the gate config narrows it by what the change touches:\n`risk.low_paths` narrows only keys of scope `diff`, and the dotnet scoper's impact closure is used only by computed, `--base` and `--card` scopes.\nA hub that wants a short landing for a small change must narrow Finalize for every change, large ones included.\n\n## Expected\n\nThe landing gate scales with the change.\nA change whose impact closure is small, or whose paths a hub marks low risk, runs only the tiers and test classes the closure reaches at Finalize,\nwhile a change that touches project files, shared types or high-risk paths still runs every landing tier whole.\nA slow tier runs at landing only when the closure reaches one of its test classes.\n\n## Workaround\n\nNarrow the `finalize` key by hand for every run, or accept the full landing gate for every change.",
+      "created": "2026-12-08T09:31:13Z",
+      "revised": "2026-12-08T09:31:13Z",
+      "outsider_text": true
+    },
+    {
+      "id": 2541,
+      "handle": "E7",
+      "slug": "landing-batch-late-arrival",
+      "title": "Landing queue: a run reaching Finalize seconds after the lock holder starts gating never joins its batch",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "landing"
+      ],
+      "issues": [
+        404
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #404](https://github.com/Knatte18/loomyard/issues/404).\n\n## Seen\n\nTwo small root runs reached Finalize on `main` within seconds of each other.\nThe first took the parent lock and started its finalize gate (tier0 and tier1 whole, about 12.5 minutes).\nThe second logged `landingshed: another run holds the parent lock, so the run gates its merge with the parent before it waits`,\nand ran its own finalize gate against the old parent tip, in parallel on the second gate slot.\nWhen the first run landed, the parent had moved, so the second run took the lock and ran the finalize gate again on the new tip.\n\nThe two runs never formed one landing batch, though they arrived at Finalize seconds apart.\nThe second run's first gate was wasted, and its Finalize took two full gates in a row instead of one shared gate.\n\n## Expected\n\nRuns that reach Finalize on the same parent close together in time land as one batch through one gate.\nA run that arrives while the holder's gate has only just started joins the batch,\nfor example by restarting the batch gate while it is young, or by waiting a short collection window before the gate starts.\nAt the least, a run that pre-gates while it waits gates its merge onto the holder's head rather than the old parent tip,\nso it can land without a second gate when the holder lands as gated.\n\n## Workaround\n\nNone; the late run pays a second full finalize gate.",
+      "created": "2026-12-08T09:31:17Z",
+      "revised": "2026-12-08T09:31:17Z",
+      "outsider_text": true
+    },
+    {
+      "id": 2542,
+      "handle": "B5",
+      "slug": "run-watch-transient-wt-create",
+      "title": "Run watch forwards a transient Worktree-Create failure the batten driver retries on its own",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "batten",
+        "orch"
+      ],
+      "issues": [
+        425
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #425](https://github.com/Knatte18/loomyard/issues/425).\n\nA run watch line reached the orch as an autonomy run-watch forward while the batten driver was still settling the stop itself.\n\nSeen: a released task's batten run failed at Worktree-Create because origin was briefly unreachable when the start wrote the task's owner to the board (\"a start records this machine as the task's owner, which needs origin (board: origin is unreachable, so the owner write was not pushed ...\"). The orch got a run-watch forward for that failure, then a second one 19 s later reading \"paused; batten paused at Worktree-Create; child none\". The driver retried on its own and the run was in Run-Shed moments later. A hand pass from the orch (lym batten run \u003cslug\u003e) was refused with \"a batten driver already drives this run\".\n\nBoth forwards asked nothing of the orch and reported a stop the driver settled itself, so they are noise in the orch's pane and in the operator's.\n\nExpected: no run-watch line, and no autonomy forward, for a stop the live batten driver retries itself, such as a transient origin failure at Worktree-Create. A line only once the retries give up, or the stop needs the orch.",
+      "created": "2026-12-08T09:31:23Z",
+      "revised": "2026-12-08T09:31:23Z",
+      "outsider_text": true
+    },
+    {
+      "id": 2543,
+      "handle": "B6",
+      "slug": "drift-guard-config-reconcile",
+      "title": "Drift judge guard blocks a run on lym's own config reconcile after an upgrade",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "drift",
+        "reconcile",
+        "config"
+      ],
+      "issues": [
+        418
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #418](https://github.com/Knatte18/loomyard/issues/418).\n\n## What was seen\n\nA darn run was at Drift-Recheck with its drift judge session open when the machine rebooted for an OS upgrade.\nAfter the reboot, the new lym build's config reconcile rewrote the run's records-side `_lym/config/beam.yaml`\n(`beam.autonomy: true` to `halts`) and committed it on the records branch.\n\nDrift-Recheck then blocked with a decision halt:\n\"the judge session changed what it may not: records: src/csharp/NORCE.Models/_lym/config/beam.yaml was changed\".\nThe judge did not change the file; lym's own reconcile did.\n\n## Tried\n\n- `lym loom goto --to Drift-Recheck` and `lym loom resume`: the resume re-checks against the old snapshot and blocks again.\n  The judge window's start stays at the first session's open time, so the goto starts no fresh judge.\n- Restoring the file's content to the snapshot HEAD's blob, with and without an mtime before the window: still flagged.\n- `lym drift amend \u003cslug\u003e --restore`: refused, since the records match their commit.\n\nThe only way forward the halt names is resetting the records branch to the snapshot HEAD,\nwhich would drop the run's own later loom commits as well as the reconcile commit.\n\n## Expected\n\n- The judge guard ignores changes made by lym's own config reconcile, or the reconcile skips a worktree whose judge session is open.\n- A goto onto Drift-Recheck takes a fresh snapshot and opens a fresh judge window.\n- The reconcile and the dobby agree on the retired value: the dobby refuses `beam.autonomy: true` while the guard demands it back.",
+      "created": "2026-12-08T09:31:26Z",
+      "revised": "2026-12-08T09:31:26Z",
+      "outsider_text": true
     }
   ],
   "prime_owner": "neve",
