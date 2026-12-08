@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-08 11:09 UTC; every age below is as of then.
+Rendered 2026-12-08 11:10 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -46,7 +46,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Farm dotnet fixture test fails when the fixture runtime crashes on the farm** | [`farm-dotnet-fixture-clr-crash`](design-farm-dotnet-fixture-clr-crash.md) | darn · light | Darn-Write | neve | `A [1]` | 1h<br>1h | gate, farm, dotnet |
+| T3 | **Farm dotnet fixture test fails when the fixture runtime crashes on the farm** | [`farm-dotnet-fixture-clr-crash`](design-farm-dotnet-fixture-clr-crash.md) | darn · light | Code-Bouncer | neve | `A [1]` | 1h<br>1h | gate, farm, dotnet |
 | T7 | **Landing queue: a run reaching Finalize seconds after the lock holder starts gating never joins its batch** | [`landing-batch-late-arrival`](design-landing-batch-late-arrival.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 1h<br>1h | landing |
 | T9 | **Autonomy sends one late, batched draft offer instead of one per write**<br>• The autonomy module fires a draft-offer per board write at once; offer each draft once, after a quiet window, batched. | [`autonomy-draft-offer-calm`](design-autonomy-draft-offer-calm.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 1h<br>1h | orch, dobby |
 
@@ -67,6 +67,6 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **lym side of tenter network confinement: policy, alerts and the channels tenter cannot see**<br>• lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) | E2 |  | 1h<br>10m | shuttle, claude |
+| E1 |  | **lym side of tenter network confinement: policy, alerts and the channels tenter cannot see**<br>• lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) | E2 |  | 1h<br>11m | shuttle, claude |
 | E4 |  | **Make a bench or study darn run's report land as a file** | [`empty-diff-run-l-followup-a6354f`](design-empty-diff-run-l-followup-a6354f.md) |  |  | 42m<br>42m | darn |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  |  | 16h<br>16h | gate |
