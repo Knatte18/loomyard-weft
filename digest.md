@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T12:05:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T12:05:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R3 dobby-cpu-after-shared-store
+
+- 12-08 12:05 board-write by ly:orch: removed R3 dobby-cpu-after-shared-store
 
 ## dobby-cpu-cost
 
