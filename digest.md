@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T09:33:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T09:34:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 autonomy-draft-offer-calm
+
+- 12-08 09:34 board-write by ly:orch: created T9 autonomy-draft-offer-calm (task)
 
 ## T8 finalize-gate-scales-with-change
 
@@ -760,7 +764,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 10:11 landing by ly:DOBBY: farm-dotnet-clr-crash: landed as 9ad177766e11
 - 12-07 10:11 board-write by operator: removed T8 farm-dotnet-clr-crash
-- 12-07 09:33 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6489 to ly:farm-dotnet-clr-crash:darn, because the orch answered the forward of the question
 
 ## weft-anchor-verb-dirs
 
