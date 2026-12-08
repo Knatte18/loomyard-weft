@@ -52,7 +52,6 @@ the deleted `TestArea` at 662f724f2^, with its `newDeploySource` and `hostDeploy
 
 ## Waits on
 
-tenter's version tag: ten:orch posts it to ly:orch.
-tenter's project `netconfine` (namespaces and a cleared environment, a CONNECT proxy, budgets, trusted hosts) lands in four steps;
-from its first step on, a grants file needs `env` and `network` sections,
-so lym hands tenter its environment keep list and network policy too, at whichever version this task takes.
+tenter's tag v0.1.0, which confines the filesystem only: ten:orch posts it to ly:orch.
+This task takes v0.1.0 and writes no network or environment policy (operator, 2026-12-08);
+moving to tenter's network confinement, and the `env` and `network` sections it adds to the grants file, is `area-network-policy`'s.
