@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T12:34:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T12:34:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## statusline-account-name
+
+- 12-08 12:34 landing by ly:DOBBY: statusline-account-name: landed as 265613a36a79
+- 12-08 12:26 run-start by ly:DOBBY: started the run's first pass
+- 12-08 11:59 board-write by ly:orch: changed T4 statusline-account-name: released, status draft → none
+- 12-08 11:59 board-write by ly:orch: created T4 statusline-account-name (task)
 
 ## lym-calls-tenter
 
@@ -67,12 +74,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E4 dobby-cpu-cost-followup-4195df
 
 - 12-08 12:27 board-write by operator: created E4 dobby-cpu-cost-followup-4195df (note)
-
-## statusline-account-name
-
-- 12-08 12:26 run-start by ly:DOBBY: started the run's first pass
-- 12-08 11:59 board-write by ly:orch: changed T4 statusline-account-name: released, status draft → none
-- 12-08 11:59 board-write by ly:orch: created T4 statusline-account-name (task)
 
 ## finalize-gate-scales-with-change
 
@@ -777,7 +778,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 12:35 landing by ly:DOBBY: sync-never-stops: landed as 194d5740085f
 - 12-07 12:35 board-write by operator: removed T12 sync-never-stops
-- 12-07 12:34 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## Events with no entry
 
