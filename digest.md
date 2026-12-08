@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## account-pick-absent-window
 
+- 12-08 08:11 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-08 08:11 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-08 08:11 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-08 08:11 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: the rescaled factors change what a hub-set claude.pacing.weights value does, so PATTERN-config-layers' reinterpretation rule binds the hub base file; the fixer adds a flag-only Reinterpretation on the claude module's row (internal/shuttleengines/shuttleengines.go) that flags a hub base claude.yaml setting pacing.weights with a way forward naming the new scales. No machine-file load warning: the PATTERN touches no machine file and an unmarked warning would fire on every later deliberate setting. F2's one-way door stands.
