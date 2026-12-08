@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T10:45:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T10:57:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-draft-offer-calm
+
+- 12-08 10:57 run-start by ly:DOBBY: started the run's first pass
+- 12-08 09:34 board-write by ly:orch: changed T9 autonomy-draft-offer-calm: released, status draft → none
+- 12-08 09:34 board-write by ly:orch: created T9 autonomy-draft-offer-calm (task)
 
 ## area-to-tenter
 
@@ -151,11 +157,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 09:37 board-write by ly:orch: changed T10 area-remove-landlock: released
 - 12-08 09:37 board-write by ly:orch: changed T10 area-remove-landlock: released, status draft → none
 - 12-08 09:37 board-write by ly:orch: created T10 area-remove-landlock (task)
-
-## T9 autonomy-draft-offer-calm
-
-- 12-08 09:34 board-write by ly:orch: changed T9 autonomy-draft-offer-calm: released, status draft → none
-- 12-08 09:34 board-write by ly:orch: created T9 autonomy-draft-offer-calm (task)
 
 ## T8 finalize-gate-scales-with-change
 

@@ -3395,3 +3395,4 @@
 {"time":"2026-12-08T10:43:47.983338089Z","id":"53de52fdcaf1edb8","machine":"neve","actor":"ly:DOBBY","slug":"landing-batch-late-arrival","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-08T10:45:05.778011057Z","id":"cbd99ad04292c3e4","machine":"neve","actor":"operator","kind":"board-write","what":"changed E2 lym-calls-tenter: depends_on; removed T10 area-to-tenter","why":""}
 {"time":"2026-12-08T10:45:08.490683001Z","id":"aaf27bb850ff0003","machine":"neve","actor":"ly:DOBBY","slug":"area-to-tenter","kind":"landing","what":"area-to-tenter: landed as 662f724f226f","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-08T10:57:47.618954162Z","id":"f010166117273b57","machine":"neve","actor":"ly:DOBBY","slug":"autonomy-draft-offer-calm","kind":"run-start","what":"started the run's first pass","why":""}
