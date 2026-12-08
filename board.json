@@ -148,8 +148,8 @@
     {
       "id": 2533,
       "handle": "E1",
-      "slug": "research-strand-no-source",
-      "title": "Research strand with open web and no source; code sessions get no open web",
+      "slug": "area-network-policy",
+      "title": "lym side of tenter network confinement: policy, alerts and the channels tenter cannot see",
       "kind": "note",
       "labels": [
         "enhancement",
@@ -161,10 +161,10 @@
         "area-to-tenter"
       ],
       "isolated": false,
-      "brief": "Split web research from source access: a research strand without source grants takes web questions over creel, and code sessions lose WebFetch.",
-      "body": "## What was seen (2026-12-08)\n\nOperator requirement, relayed by ten:orch: agents must never be able to send the local source code anywhere.\ntenter plans network confinement: a process gets no network of its own and leaves only through a proxy tenter runs outside,\nwith a policy per start.\nOpen web and source access cannot share a process, so there are two roles:\nan agent that reads source gets a strict allowlist (Anthropic's API, GitHub with a token scoped to our repositories,\nthe package registries),\nand a research agent gets the open web but no read grant on source.\n\nToday lym has no such split.\nEvery run, profile `research` included, runs a Claude session in a task worktree with source,\nand Claude Code's WebFetch fetches from the session's own process, as do its subagents.\nSo a code session reaches any URL.\n\n## Idea\n\n- lym starts a research strand under its own tenter start: no read grant on any hub's source, the open-web policy.\n- A code session hands a web question to that strand over creel and gets the answer back as untrusted text.\n- Code sessions deny WebFetch, so an agent gets a clear refusal and the way to the research strand instead of a network error.\n- Code sessions run Claude Code with `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, so the allowlist needs no telemetry hosts.\n- git origins move from ssh to HTTPS with the scoped token, since the proxy carries HTTPS.\n\nWaits for lym to call tenter (E3 `area-to-tenter`) and for tenter's network policy.\n",
+      "brief": "lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network.",
+      "body": "## What was seen (2026-12-08)\n\nOperator requirement, relayed by ten:orch: agents must never be able to send the local source code anywhere in bulk.\nThe operator rejected research agents without source access, since research is often about what fits the code.\ntenter plans the mechanism (the caller's list decides):\nper start, a network section and an env section in the grants file;\na netns with loopback only; the only way out a Unix socket to a proxy tenter runs outside;\ntrusted hosts unlimited, every other public host allowed but logged with upload budgets, localhost, LAN and metadata denied.\n\nlym is the caller, so lym writes that policy and closes the channels tenter cannot see.\n\n## Idea\n\n- lym writes the network and env sections of every start's grant list:\n  trusted hosts Anthropic's API and GitHub for the hub's own repositories, package registries as budgeted public hosts.\n- Code sessions run Claude Code with `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, so the policy needs no telemetry hosts.\n- Credentials for trusted hosts stay outside the confined process, if tenter's proxy injects them:\n  git origins move from ssh to HTTPS through the proxy, Claude reaches the API through `ANTHROPIC_BASE_URL`.\n- lym's supervisor, outside the area, watches tenter's events file and sends a budget alert to the hub's orch over creel and to Slack.\n- lym closes the channels outside the network: what the Slack relay forwards, creel to a less confined hub,\n  `lym selfreport`, and host-side git that would run hooks or repo-local config an agent wrote.\n\nWaits for lym to call tenter (E3 `area-to-tenter`) and for tenter's network policy.\n",
       "created": "2026-12-08T09:13:16Z",
-      "revised": "2026-12-08T09:13:17Z"
+      "revised": "2026-12-08T09:30:21Z"
     }
   ],
   "prime_owner": "neve",
