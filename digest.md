@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T13:06:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T13:09:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## git-repo-compaction
+
+- 12-08 13:09 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 accept that run reports cover only the local archive-tag retention window, and the fixer states so in internal/reportengine/doc.go's run-unit section and in PATTERN-pair-remote's 'lym report landed' sentence (in scope); F3 accept dating a tag by the committer time of the commit it names, which matches how reportengine already dates a run and is documented in fabriccore/housekeeping.go, template.yaml and PATTERN-fabric-boundary.md (no fixer work); F4 accept the gap: the board entry places the first compaction after landing, so the after figures are recorded after landing as a follow-up note (no fixer work). F1, F5 and F6 were fixed by round 1's fixer and are re-reviewed in round 2; F1 stays an open BLOCKING ledger entry, so an accept is held.
+- 12-08 12:55 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-08 12:47 run-start by ly:DOBBY: started the run's first pass
+- 12-08 12:47 board-write by ly:orch: changed T2 git-repo-compaction: released, status draft → none, because operator go-ahead 2026-12-08
+- 12-08 12:47 board-write by ly:orch: created T2 git-repo-compaction (task), because operator chose 30-day archive tag retention, 2026-12-08
 
 ## kwin-anchor-prime-window
 
@@ -25,13 +33,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-08 12:55 board-write by ly:orch: removed R3 compaction-after-figures, because operator wants no after-measurement notes; the orch measures after landing
 - 12-08 12:55 board-write by ly:triage: changed R3 compaction-after-figures: triage_skip, because R3 compaction-after-figures: skip rule, its work waits on git-repo-compaction (still open) and a later daily compaction.
-
-## git-repo-compaction
-
-- 12-08 12:55 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-08 12:47 run-start by ly:DOBBY: started the run's first pass
-- 12-08 12:47 board-write by ly:orch: changed T2 git-repo-compaction: released, status draft → none, because operator go-ahead 2026-12-08
-- 12-08 12:47 board-write by ly:orch: created T2 git-repo-compaction (task), because operator chose 30-day archive tag retention, 2026-12-08
 
 ## finalize-gate-sc-followup-6043ca
 
@@ -737,18 +738,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## counter-kind-registry
 
 - 12-07 13:55 landing by ly:DOBBY: counter-kind-registry: landed as a1c7eff95456
-- 12-07 13:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 13:09 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6607 to ly:counter-kind-registry:darn, because the orch answered the forward of the question
-- 12-07 13:08 settle by ly:AUTONOMY: handed question #6607 on to ly:orch, because the answerer escalated: Both options the asker offers need the orch. The record's Takes line says "the parent arranges the official Node distribution before this part's Weave row", and the arbiter's Added after Discussion entry on F1 says the D11 tests pin the vitest facts "once the parent has arranged the official Node 20+ distribution before the Weave row". So installing Node 20+ and naming its bin path is the parent's own step, outside the run's records, which is the case of needing a view across runs (a machine-wide install no run agent makes). Option (b), moving D11's recordings and their two tests to a later task, changes what the Delivers line promises ("D11 whole: ... recorded vitest JUnit files named in testdata/junit/sources.txt") and is a design choice the record leaves open; an answerer may not record that decision.
-- 12-07 13:08 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 13:07 settle by ly:AUTONOMY: started an answerer for question #6607 from ly:counter-kind-registry:darn, because the answerer-start row gives lym the start at the run's level
 
 ## arbiter-held-stop-notice
 
 - 12-07 13:38 landing by ly:DOBBY: arbiter-held-stop-notice: landed as 4403ead51948
 - 12-07 13:38 board-write by operator: removed T8 arbiter-held-stop-notice
 - 12-07 13:28 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 13:07 run-start by ly:DOBBY: started the run's first pass
 
 ## P3 test-speed
 
@@ -762,11 +757,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 13:14 landing by ly:DOBBY: dead-code-after-answerer: landed as 49252a6843f2
 - 12-07 13:14 board-write by operator: removed T4 dead-code-after-answerer
-
-## readme-parked-tag
-
-- 12-07 13:07 landing by ly:DOBBY: readme-parked-tag: landed as c4654b896b29
-- 12-07 13:07 board-write by operator: removed T18 readme-parked-tag
 
 ## Events with no entry
 
