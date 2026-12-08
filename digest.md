@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T09:56:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T09:56:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T3 decision-add-leading-fence
+## decision-add-leading-fence
 
+- 12-08 09:56 landing by ly:DOBBY: decision-add-leading-fence: landed as 8baf374e702e
 - 12-08 09:56 board-write by operator: removed T3 decision-add-leading-fence
 - 12-08 09:33 run-start by ly:DOBBY: started the run's first pass
 - 12-08 09:33 board-write by ly:orch: changed T3 decision-add-leading-fence: released, status draft → none
