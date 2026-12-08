@@ -1,0 +1,17 @@
+{
+  "slug": "finalize-gate-sc-followup-6043ca",
+  "handle": "T1",
+  "title": "Skip a narrowed .NET tier whose filter selects none of the closure's classes",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "c62de2c622b9fedd1aeca75af9f0ee62d318fe63",
+  "landing_time": "2026-12-08T13:28:51Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
