@@ -3268,3 +3268,4 @@
 {"time":"2026-12-08T08:45:56.52358335Z","id":"0ef4574553cfc5fd","machine":"neve","actor":"ly:orch","handle":"E3","slug":"area-to-tenter","kind":"board-write","what":"changed E3 area-to-tenter: labels","why":""}
 {"time":"2026-12-08T09:13:16.64958915Z","id":"4366e9b5aa11ce85","machine":"neve","actor":"ly:orch","handle":"E1","slug":"research-strand-no-source","kind":"board-write","what":"created E1 research-strand-no-source (note)","why":""}
 {"time":"2026-12-08T09:13:17.633637231Z","id":"ba4d241d010a6391","machine":"neve","actor":"ly:orch","handle":"E1","slug":"research-strand-no-source","kind":"board-write","what":"changed E1 research-strand-no-source: depends_on","why":""}
+{"time":"2026-12-08T09:27:04.09240484Z","id":"aae2a11c0ce688ca","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}

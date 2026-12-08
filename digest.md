@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T09:13:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T09:27:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E1 research-strand-no-source
@@ -642,8 +642,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 09:54 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-07 09:52 settle by ly:orch: decision add: The pause cause was a diverged branch, because The body blamed an external pause; the creel journal and the pusher trace show the pusher paused the run on divergence.
 - 12-07 09:46 run-start by ly:DOBBY: started the run's first pass
-- 12-07 09:24 board-write by ly:orch: changed T4 paused-run-commits-unpushed: released, status draft → none
-- 12-07 09:24 board-write by ly:orch: created T4 paused-run-commits-unpushed (task)
 
 ## closed-area
 
@@ -705,19 +703,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 09:42 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-07 09:41 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the loosened PATTERN-cwd-resolution background (option a); the board entry's first route has fmt and lint-comments resolve the code checkout from a weft anchor, which needs fmt as a ResolveWithin caller, and the new text bounds it to rewriting only caller-named files inside the worktree. Rulings leave no fixer work; F2-F5 fixed in round 1 with a green tier-1 run; no BLOCKING finding, live gate not red.
 - 12-07 09:41 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-07 09:22 run-start by ly:DOBBY: started the run's first pass
 
 ## gatecli-speed-rest
 
 - 12-07 09:29 landing by ly:DOBBY: gatecli-speed-rest: landed as 34b2b4896756
 
-## py-self-glyph-subpackage-row
-
-- 12-07 09:23 landing by ly:DOBBY: py-self-glyph-subpackage-row: landed as a1f5138d6079
-- 12-07 09:23 board-write by operator: removed T4 py-self-glyph-subpackage-row
-
 ## Events with no entry
 
+- 12-08 09:27 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-08 08:27 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `area-grants-inside-writable`; notes gone: none, because B1 is the only note in the line, so it forms a group of one; it is marked new, not due, so it waits for a later line instead of becoming a task.
 - 12-08 08:26 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-08 07:27 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
@@ -785,5 +778,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 09:52 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 09:49 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 09:29 board-write by operator: changed T8 farm-dotnet-clr-crash: depends_on; removed T3 gatecli-speed-rest
-- 12-07 09:16 board-write by ly:orch: changed F1 typescript-support: depends_on; removed R4 pyt-tapestry-trial
 
