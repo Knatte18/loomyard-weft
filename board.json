@@ -206,7 +206,8 @@
       "brief": "",
       "body": "The change description gives weft's and warp's object counts, pack counts and sizes before the first\ncompaction only. After the installed build's first daily compaction of each store, record the same\nfigures again beside the before figures, as the task asked; running it before landing would delete\nlive local tags, so it waits for the installed build.\n\nThe arbiter of run git-repo-compaction left this work outside the run when it ruled finding F4 of round 1 at Code-Bouncer: Accept the gap: the board entry places the first compaction after landing, so the after figures cannot be in the description before landing; they are recorded after the first daily compaction by the installed build.\n",
       "created": "2026-12-08T13:09:58Z",
-      "revised": "2026-12-08T13:09:58Z"
+      "revised": "2026-12-08T13:09:58Z",
+      "triage_skip": "triage agent 2026-12-08: waits for the installed build's first daily compaction of weft and warp, then a manual measurement of the stores; no code to build before that."
     }
   ],
   "prime_owner": "neve",
