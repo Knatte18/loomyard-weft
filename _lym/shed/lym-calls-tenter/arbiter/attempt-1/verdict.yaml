@@ -1,0 +1,21 @@
+verdict: resume
+reason: |-
+  Decision escalation at round 1, below the hard cap, with F1 BLOCKING open in the ledger, so an accept is held at full.
+  F2 asks whether to keep the creel directory's write rule or narrow it to make-socket and remove-file.
+  The decision record pins tenter v0.1.0, which exports no access name narrower than write, forbids naming a Landlock right in lym, and makes any tenter upgrade a task of its own.
+  So narrowing is not possible inside this task, and the rule stays (option a).
+  The fixer already changed F1's assertion to match option a (fe9c435b6) and the TestArea red check confirms it.
+  The change description still calls the widening "a little wider", so the next round's fixer states its true width; F2 is ruled in scope and the segment continues.
+verbs:
+  - |-
+    lym loom circling continue lym-calls-tenter --in-scope F2 --why "Arbiter ruling F2: keep the creel directory's write rule (option a). ..."
+rulings:
+  - finding: F2
+    call: |-
+      Keep the write rule on the hub's creel directory at internal/areaengine/ruleset.go:70 (option a), since tenter v0.1.0 has no narrower access name and the record makes a tenter upgrade its own task; the fixer replaces "a little wider" in _lym/landing/summary.md under Design decisions with the plain statement that the area may make any regular file, directory, symbolic link or fifo in its creel directory, where the removed ruleset allowed only make-socket and remove-file, and keeps F1's assertion that a file write there succeeds.
+    follow_up:
+      title: Narrow the area's creel directory rule to sockets
+      body: |-
+        The area's rule on the hub's creel directory grants tenter's write access name, so a confined session may make any file, directory, symbolic link or fifo in a directory under the host's lym temp root that hubs outside the area dial into. The intent is only that the creel daemon makes its socket there and removes a stale one. tenter v0.1.0 exports no access name for make-socket plus remove-file, and lym names no Landlock right. Once a tenter version exports such a name, the tenter-upgrade task narrows the rule and turns the area test's file write in that directory back into an expected denial.
+      labels:
+        - config
