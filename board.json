@@ -216,7 +216,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\nThe study `docs/research/dotnet-clr-crash-cause.md` (f7f1b6378) found 27 `Internal CLR error. (0x80131506)` crashes of `dotnet` from 2026-12-06 to 2026-12-08,\n25 in `dotnet` runs on the test farm, 2 on Neve.\nAll three that left a crash report had the SDK's background workload-update check running\n(`WorkloadManifestUpdater.BackgroundUpdateAdvertisingManifestsAsync`) while the JIT compiled.\nA farm run gets a fresh `HOME`, so the SDK runs that check on every command,\nand the run's network is loopback only, so every NuGet lookup in it throws.\n\n## Idea\n\n- Set `DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=1` in the environment of every farm .NET run,\n  in `dotnetSDKToolchain.settings` (`internal/farmserve/dotnet.go`).\n- Set it too in the environment the local .NET fixture tests hand `dotnet`, where the gate builds one.\n- Update the study's `status` and `outcome` to name this change.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Drift-Baseline",
       "created": "2026-12-08T11:54:17Z",
       "revised": "2026-12-08T11:54:17Z",
       "released": "2026-12-08T11:54:18Z",
