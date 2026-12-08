@@ -28,6 +28,12 @@ or by asserting on the farm attempt rather than the host that ran last.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-08): No test seam
+
+Decision: No test seam: the defect is in the integration tests themselves, and only a .NET runtime crash, which no test can force, reaches the crash-rerun path, so no changed test can fail on the merge base. Fix TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks and its sibling TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests the same way: assert on the farm attempt's record by CallID, log a runner crash, and still require a non-crashed farm attempt to pass on the farm.
+
+Rationale: The crash is the SDK's dotnet.dll under load (also seen off-farm), not lym's; the umask sibling has the same defect and the same fix, so leaving it out would leave the same flake.
+
 ## Constraints
 
 ## Auto-mode assumptions
