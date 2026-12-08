@@ -1,12 +1,13 @@
-# Window placement counts from the active desktop, not the prime window
+# Window placement counts from the active desktop, not the parent orch window
 
 `kwin-anchor-prime-window` · Task · bug, desktop, reed
 
 ## What was seen (operator, 2026-12-08)
 
-The operator's rule: a task window counts from the desktop of its hub's prime window, never from the active desktop.
-The ly prime sits on B3, so under `next` an ly task window goes to B4 (or later, if B4 is full).
-The tenter prime sits on B6 under `same`, so a tenter task window goes to B6.
+The operator's rule: a task window counts from the desktop of its parent's window, never from the active desktop.
+The parent is the orch the task runs under: the hub's orch for a root task, a beam's orch for that beam's members.
+ly's orch window sits on B3, so under `next` an ly root task's window goes to B4 (or later, if B4 is full).
+tenter's orch window sits on B6 under `same`, so a tenter root task's window goes to B6.
 
 What happened instead:
 
@@ -22,8 +23,12 @@ What happened instead:
 
 ## Idea
 
-- A task window's anchor is its parent orch's window, the prime's for a root task:
-  lym knows the prime's window (its pid, or its desktop recorded when the prime starts or is placed), so the anchor never falls back to the active desktop.
-  When the prime's window truly cannot be found, the window is left where it opens and the log says why.
+- A task window's anchor is its parent orch's window, found from the process tree rather than a places entry or a title:
+  the parent orch's tmux session has an attached client (`tmux list-clients`, the client pid),
+  the client's ancestor chain reaches the terminal process that shows it (Konsole),
+  and KWin names the window of that pid and the desktop it is on.
+  This works whether lym or the operator opened that window, and reads the desktop it stands on at the time.
+  When no client is attached, or KWin knows no window of that pid, the window is left where it opens and the log says why;
+  it never falls back to the active desktop.
 - Each hub's own `window_placement` decides its windows: find why the tenter hub's window read `off` from the machine setting and not the hub's `same`.
 - A test covers a root task under `next` and under `same` with the prime on a desktop other than the active one.
