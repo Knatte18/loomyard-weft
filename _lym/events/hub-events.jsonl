@@ -3339,3 +3339,4 @@
 {"time":"2026-12-08T09:37:32.890555028Z","id":"4ae4db34124e1046","machine":"neve","actor":"ly:orch","handle":"T10","slug":"area-remove-landlock","kind":"board-write","what":"changed T10 area-remove-landlock: released","why":""}
 {"time":"2026-12-08T09:37:56.018879292Z","id":"57727d817423fdc4","machine":"neve","actor":"ly:orch","handle":"E3","slug":"area-to-tenter","kind":"board-write","what":"changed E3 area-to-tenter: depends_on","why":""}
 {"time":"2026-12-08T09:37:57.0662437Z","id":"7f27ff2e3a7ee9d5","machine":"neve","actor":"ly:orch","handle":"E3","slug":"area-to-tenter","kind":"board-write","what":"changed E3 area-to-tenter: body, brief, labels, project none → closed-area, title; merged T10 area-remove-landlock into area-to-tenter","why":""}
+{"time":"2026-12-08T09:37:58.771401782Z","id":"5e1a5ed4ce7bb5bb","machine":"neve","actor":"ly:orch","handle":"E2","slug":"lym-calls-tenter","kind":"board-write","what":"created E2 lym-calls-tenter (note)","why":""}
