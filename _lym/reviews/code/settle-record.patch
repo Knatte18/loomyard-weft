@@ -1,0 +1,213 @@
+diff --git a/docs/reference/claude-accounts.md b/docs/reference/claude-accounts.md
+index 3d821cd7f..059ce1ceb 100644
+--- a/docs/reference/claude-accounts.md
++++ b/docs/reference/claude-accounts.md
+@@ -339,7 +339,9 @@ so a beam never launches its first orch on an account that refuses it.
+   each candidate's factors, total, admission and whether it was chosen.
+ - Every session lym launches, your own `lym claude login` and `lym claude run` sessions included, runs lym's status line.
+   It records the account's usage windows as the session works, in one record per account that every hub on the machine shares.
+-  It shows `<account>: [5h: <n>%] [7d: <n>%]`, such as `account2: [5h: 1%] [7d: 0%]`.
++  It shows `<account>: [5h: <n>%] [7d: <n>%]`, such as `Account A [1]: [5h: 1%] [7d: 88%]`.
++  The account shows as the board names it, by the hub letters that map to it and its number;
++  outside every hub it shows by its number alone, such as `Account [1]`.
+ - The status line also stamps its launch in the machine's session ledger with the account, hub, kind of session, model and last activity,
+   and samples the account's windows with the kind and model of each session active on it in the last ten minutes.
+   It samples when a window changes or a minute has passed.
+diff --git a/internal/claudecli/cli.go b/internal/claudecli/cli.go
+index af7f7a46f..2123a2dcc 100644
+--- a/internal/claudecli/cli.go
++++ b/internal/claudecli/cli.go
+@@ -305,8 +305,10 @@ newest write of the session's transcripts. With --launch it then caches the line
+ prints for a span shorter than the status line's refresh interval, and the status
+ line command a launch sets prints that cached line without running lym until it
+ falls due. A call on default records
+-nothing and shows the reading. It prints the status bar's line, such as
+-account2: [5h: 1%] [7d: 0%]. It refuses any other account and writes nothing, and
++nothing and shows the reading. It prints the status bar's line, the account named
++by the hub letters that map to it and its number, such as
++Account A [1]: [5h: 1%] [7d: 88%], or by its number alone outside every hub, such
++as Account [1]. It refuses any other account and writes nothing, and
+ it never writes or clears a usage limit's block.`,
+ 		Args: cobra.ExactArgs(1),
+ 		RunE: func(cmd *cobra.Command, args []string) error {
+diff --git a/internal/shuttleengine/claudeengine/accountverbs.go b/internal/shuttleengine/claudeengine/accountverbs.go
+index 1b8728391..597a57387 100644
+--- a/internal/shuttleengine/claudeengine/accountverbs.go
++++ b/internal/shuttleengine/claudeengine/accountverbs.go
+@@ -31,8 +31,8 @@ var statusBarWindowLabels = map[string]string{
+ 	sevenDayWindow: "7d",
+ }
+ 
+-// numberedAccountLabelPrefix starts the status bar's label of a numbered account; the account's number follows it.
+-const numberedAccountLabelPrefix = "account"
++// statusBarAccountPrefix starts the status bar's label of a numbered account; the account's letters and number follow it.
++const statusBarAccountPrefix = "Account "
+ 
+ // SetAccount implements shuttleengine.AccountKeeper.
+ // value is `auto` or a hub letter.
+@@ -342,7 +342,9 @@ func (c *Claude) AccountOverview() (shuttleengine.AccountOverview, error) {
+ // A cache that cannot be written is logged, and the line is still returned.
+ // A call naming no launch, from a session an older build launched, records the reading alone.
+ // It returns the status bar's line, `<account>: [5h: <n>%] [7d: <n>%]`.
+-// `<account>` is `account<n>` for a number and `default` for a session an older build launched with no account.
++// `<account>` names a number as the board does: the hub letters that map to it and the number, as `Account A [1]`.
++// Outside every hub, and in a hub none of whose letters maps to the number, it is the number alone, as `Account [1]`.
++// It is `default` for a session an older build launched with no account.
+ // It refuses any other account, and writes nothing.
+ // A payload with no readable window records no reading and returns the account alone.
+ func (c *Claude) RecordStatusLine(call shuttleengine.StatusLineCall) (string, error) {
+@@ -351,10 +353,14 @@ func (c *Claude) RecordStatusLine(call shuttleengine.StatusLineCall) (string, er
+ 	if call.Account == beamsetting.AccountLegacyDefault {
+ 		return statusBarLine(beamsetting.AccountLegacyDefault, record), nil
+ 	}
+-	if c.dirs.Board != "" || c.dirs.Anchor != "" {
+-		if _, err := c.loadAccountConfig(); err != nil {
++	inHub := c.dirs.Board != "" || c.dirs.Anchor != ""
++	var letters letterMap
++	if inHub {
++		claude, err := c.loadAccountConfig()
++		if err != nil {
+ 			return "", err
+ 		}
++		letters = newLetterMap(claude)
+ 	}
+ 	accounts, err := c.registeredAccounts()
+ 	if err != nil {
+@@ -365,6 +371,10 @@ func (c *Claude) RecordStatusLine(call shuttleengine.StatusLineCall) (string, er
+ 		return "", fmt.Errorf("claudeengine: %q is neither %s nor a number registered on this machine, so nothing is recorded; %s; way forward: run the status line with %s or a registered number",
+ 			call.Account, beamsetting.AccountLegacyDefault, registeredNumbersText(accounts), beamsetting.AccountLegacyDefault)
+ 	}
++	var accountLetters []string
++	if inHub {
++		accountLetters = letters.lettersOf(number, letters.hubLetters(accounts))
++	}
+ 	dir, err := c.machineDir()
+ 	if err != nil {
+ 		return "", err
+@@ -374,7 +384,7 @@ func (c *Claude) RecordStatusLine(call shuttleengine.StatusLineCall) (string, er
+ 			return "", fmt.Errorf("claudeengine: record the usage of account %s: %w", call.Account, err)
+ 		}
+ 	}
+-	line := statusBarLine(fmt.Sprintf("%s%d", numberedAccountLabelPrefix, number), record)
++	line := statusBarLine(statusBarAccountPrefix+accountLabel(accountLetters, number), record)
+ 	if call.Launch != "" {
+ 		entry := ledgerEntry{
+ 			Account: call.Account, Hub: call.Hub, Kind: call.Kind, Model: call.Model,
+diff --git a/internal/shuttleengine/claudeengine/accountverbs_test.go b/internal/shuttleengine/claudeengine/accountverbs_test.go
+index 66f1ab7f3..95e19a19f 100644
+--- a/internal/shuttleengine/claudeengine/accountverbs_test.go
++++ b/internal/shuttleengine/claudeengine/accountverbs_test.go
+@@ -52,6 +52,10 @@ func TestClaude_RecordStatusLine(t *testing.T) {
+ 	}
+ 	tests := []struct {
+ 		name string
++		// machine is the hub's machine file of claude.yaml.
++		machine string
++		// outsideHub tells the engine no config directories, as for a call from outside every hub.
++		outsideHub bool
+ 		// registered is the registry's numbers.
+ 		registered []int
+ 		account    string
+@@ -67,7 +71,17 @@ func TestClaude_RecordStatusLine(t *testing.T) {
+ 			name: "ANumberedAccountShowsBothWindows", registered: registeredOneTwo, account: "2",
+ 			input:       limits(`"five_hour":`+window(1, 2*time.Hour), `"seven_day":`+window(0, 72*time.Hour)),
+ 			wantWindows: map[string]usageWindow{"five_hour": stored(1, 2*time.Hour), "seven_day": stored(0, 72*time.Hour)},
+-			wantLine:    "account2: [5h: 1%] [7d: 0%]",
++			wantLine:    "Account B [2]: [5h: 1%] [7d: 0%]",
++		},
++		{
++			name: "EveryHubLetterMappedToTheNumberNamesTheAccount", machine: "account_numbers:\n  C: 2\n", registered: registeredOneTwo, account: "2",
++			input:       limits(`"five_hour":` + window(1, 2*time.Hour)),
++			wantWindows: map[string]usageWindow{"five_hour": stored(1, 2*time.Hour)}, wantLine: "Account B, C [2]: [5h: 1%]",
++		},
++		{
++			name: "OutsideEveryHubTheNumberNamesTheAccountAlone", outsideHub: true, registered: registeredOneTwo, account: "1",
++			input:       limits(`"five_hour":` + window(40, 2*time.Hour)),
++			wantWindows: map[string]usageWindow{"five_hour": stored(40, 2*time.Hour)}, wantLine: "Account [1]: [5h: 40%]",
+ 		},
+ 		{
+ 			name: "TheDefaultAccountShowsItsWindowAndWritesNoRecord", registered: registeredOneTwo, account: beamsetting.AccountLegacyDefault,
+@@ -79,30 +93,33 @@ func TestClaude_RecordStatusLine(t *testing.T) {
+ 			input:    limits(`"seven_day":` + window(12.5, 72*time.Hour)),
+ 			wantLine: "default: [7d: 12.5%]",
+ 		},
+-		{name: "AReadingWithNoWindowShowsTheAccountAloneAndWritesNothing", registered: registeredOneTwo, account: "1", input: `{"model":{"id":"m"}}`, wantLine: "account1"},
++		{name: "AReadingWithNoWindowShowsTheAccountAloneAndWritesNothing", registered: registeredOneTwo, account: "1", input: `{"model":{"id":"m"}}`, wantLine: "Account A [1]"},
+ 		{name: "AnUnregisteredNumberIsRefusedAndWritesNothing", registered: registeredOneTwo, account: "3", input: limits(`"five_hour":` + window(1, time.Hour)), wantErr: true},
+ 		{name: "ANameIsRefusedAndWritesNothing", registered: registeredOneTwo, account: "work", input: limits(`"five_hour":` + window(1, time.Hour)), wantErr: true},
+ 		{
+ 			name: "APercentageOf101IsDroppedAndTheOtherWindowWritten", registered: registeredOneTwo, account: "1",
+ 			input:       limits(`"five_hour":`+window(101, 2*time.Hour), `"seven_day":`+window(10, 72*time.Hour)),
+-			wantWindows: map[string]usageWindow{"seven_day": stored(10, 72*time.Hour)}, wantLine: "account1: [7d: 10%]",
++			wantWindows: map[string]usageWindow{"seven_day": stored(10, 72*time.Hour)}, wantLine: "Account A [1]: [7d: 10%]",
+ 		},
+ 		{
+ 			name: "AResetEightDaysAheadIsDroppedAndTheOtherWindowWritten", registered: registeredOneTwo, account: "1",
+ 			input:       limits(`"five_hour":`+window(40, 2*time.Hour), `"seven_day":`+window(10, 8*24*time.Hour)),
+-			wantWindows: map[string]usageWindow{"five_hour": stored(40, 2*time.Hour)}, wantLine: "account1: [5h: 40%]",
++			wantWindows: map[string]usageWindow{"five_hour": stored(40, 2*time.Hour)}, wantLine: "Account A [1]: [5h: 40%]",
+ 		},
+ 		{
+ 			name: "TheStoredBlockedUntilSurvivesAWrite", registered: registeredOneTwo, account: "1", blocked: true,
+ 			input:       limits(`"five_hour":` + window(40, 2*time.Hour)),
+-			wantWindows: map[string]usageWindow{"five_hour": stored(40, 2*time.Hour)}, wantLine: "account1: [5h: 40%]",
++			wantWindows: map[string]usageWindow{"five_hour": stored(40, 2*time.Hour)}, wantLine: "Account A [1]: [5h: 40%]",
+ 		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 
+-			engine, _ := verbsEngine(t, "", shuttleengine.Worktree{Name: "t", Kind: shuttleengine.WorktreeTask}, now, tt.registered...)
++			engine, _ := verbsEngine(t, tt.machine, shuttleengine.Worktree{Name: "t", Kind: shuttleengine.WorktreeTask}, now, tt.registered...)
++			if tt.outsideHub {
++				engine.dirs = configengine.Dirs{}
++			}
+ 			usageDir := machineDirOf(t, engine)
+ 			blockedUntil := now.Add(time.Hour)
+ 			if tt.blocked {
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index 3a8f2546a..1c42d6f4b 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -305,7 +305,8 @@
+ // A reservation never dropped lapses a short span after it was made or last renewed, and a lapsed one is never taken.
+ // The sample log is written only under the ledger's lock.
+ // A call naming no launch, from a session an older build launched, records the reading alone.
+-// It shows `<account>: [5h: <n>%] [7d: <n>%]`, `<account>` being `account<n>` or `default`.
++// It shows `<account>: [5h: <n>%] [7d: <n>%]`, `<account>` being `default` or the number as the board names it.
++// That is the hub letters that map to it with the number, such as `Account A [1]`, or `Account [1]` outside every hub.
+ // ScrubbedEnv names `CLAUDE_CONFIG_DIR`,
+ // so a server spawned from a pane on one account never hands it to a pane with no export.
+ //
+diff --git a/internal/shuttleengine/claudeengine/sessionledger_test.go b/internal/shuttleengine/claudeengine/sessionledger_test.go
+index 88bb3ad14..1d1e2b9fd 100644
+--- a/internal/shuttleengine/claudeengine/sessionledger_test.go
++++ b/internal/shuttleengine/claudeengine/sessionledger_test.go
+@@ -135,7 +135,7 @@ func TestClaude_RecordStatusLineStampsTheLedger(t *testing.T) {
+ 			t.Errorf("first sample = %+v; want %+v", samples, wantFirst)
+ 		}
+ 		cachePath := filepath.Join(machineDirOf(t, rig.engine), "statusline", "L1")
+-		wantCache := fmt.Sprintf("%d\naccount1: [5h: 12%%]\n", rig.clock.Add(30*time.Second).Unix())
++		wantCache := fmt.Sprintf("%d\nAccount A [1]: [5h: 12%%]\n", rig.clock.Add(30*time.Second).Unix())
+ 		if cache, err := os.ReadFile(cachePath); err != nil || string(cache) != wantCache {
+ 			t.Errorf("status line cache = %q, %v; want %q, the last line standing half a minute", cache, err, wantCache)
+ 		}
+diff --git a/internal/shuttleengine/claudeengine/statusline_integration_test.go b/internal/shuttleengine/claudeengine/statusline_integration_test.go
+index 84b877d49..247656641 100644
+--- a/internal/shuttleengine/claudeengine/statusline_integration_test.go
++++ b/internal/shuttleengine/claudeengine/statusline_integration_test.go
+@@ -28,10 +28,10 @@ func TestStatusLineCommand_PrintsTheCachedLineUntilItFallsDue(t *testing.T) {
+ 		seed func(t *testing.T, dir string)
+ 		want string
+ 	}{
+-		{"AStandingLinePrintsWithoutLym", cacheDue("account1: [5h: 3%]", now.Add(time.Hour)), "account1: [5h: 3%]\n"},
+-		{"ADueLineRunsLym", cacheDue("account1: [5h: 3%]", now.Add(-time.Hour)), lymRan},
++		{"AStandingLinePrintsWithoutLym", cacheDue("Account A [1]: [5h: 3%]", now.Add(time.Hour)), "Account A [1]: [5h: 3%]\n"},
++		{"ADueLineRunsLym", cacheDue("Account A [1]: [5h: 3%]", now.Add(-time.Hour)), lymRan},
+ 		{"NoCacheRunsLym", nil, lymRan},
+-		{"AnUnreadableDueTimeRunsLym", cacheText("soon\naccount1\n"), lymRan},
++		{"AnUnreadableDueTimeRunsLym", cacheText("soon\nAccount A [1]\n"), lymRan},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
