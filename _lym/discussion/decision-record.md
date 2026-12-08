@@ -68,3 +68,10 @@ moving to tenter's network confinement, and the `env` and `network` sections it 
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-083fbf -->
+- Ruled by arbiter on 2026-12-08, on finding F2, at round 1 at Code-Bouncer of run lym-calls-tenter: Keep the write rule on the hub's creel directory at internal/areaengine/ruleset.go:70 (option a), since tenter v0.1.0 has no narrower access name and the record makes a tenter upgrade its own task; the fixer replaces "a little wider" in _lym/landing/summary.md under Design decisions with the plain statement that the area may make any regular file, directory, symbolic link or fifo in its creel directory, where the removed ruleset allowed only make-socket and remove-file, and keeps F1's assertion that a file write there succeeds.
+  Follow-up work outside the run, filed as the board note lym-calls-tenter-followup-083fbf (Narrow the area's creel directory rule to sockets).
+<!-- /lym:ruling arbiter-r1-083fbf -->
