@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T13:09:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T13:09:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## git-repo-compaction
 
+- 12-08 13:09 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-08 13:09 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 accept that run reports cover only the local archive-tag retention window, and the fixer states so in internal/reportengine/doc.go's run-unit section and in PATTERN-pair-remote's 'lym report landed' sentence (in scope); F3 accept dating a tag by the committer time of the commit it names, which matches how reportengine already dates a run and is documented in fabriccore/housekeeping.go, template.yaml and PATTERN-fabric-boundary.md (no fixer work); F4 accept the gap: the board entry places the first compaction after landing, so the after figures are recorded after landing as a follow-up note (no fixer work). F1, F5 and F6 were fixed by round 1's fixer and are re-reviewed in round 2; F1 stays an open BLOCKING ledger entry, so an accept is held.
 - 12-08 12:55 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-08 12:47 run-start by ly:DOBBY: started the run's first pass
