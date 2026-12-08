@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T10:29:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T10:32:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## parent-overrides-arbiter-hold
+
+- 12-08 10:32 run-start by ly:DOBBY: started the run's first pass
+- 12-08 09:33 board-write by ly:orch: changed T5 parent-overrides-arbiter-hold: released, status draft → none
+- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-08 09:32 board-write by ly:orch: changed T5 parent-overrides-arbiter-hold: profile none → light
+- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-08 09:32 board-write by ly:orch: changed T5 parent-overrides-arbiter-hold: handle E2 → T5, kind note → task, status none → draft
 
 ## area-to-tenter
 
@@ -149,14 +158,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 09:32 board-write by ly:orch: changed T6 raddle-fewer-larger-tasks: profile none → light
 - 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-08 09:32 board-write by ly:orch: changed T6 raddle-fewer-larger-tasks: handle E4 → T6, kind note → task, status none → draft
-
-## T5 parent-overrides-arbiter-hold
-
-- 12-08 09:33 board-write by ly:orch: changed T5 parent-overrides-arbiter-hold: released, status draft → none
-- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: changed T5 parent-overrides-arbiter-hold: profile none → light
-- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: changed T5 parent-overrides-arbiter-hold: handle E2 → T5, kind note → task, status none → draft
 
 ## drift-judge-guard-attribution
 
@@ -742,7 +743,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## autonomy-answerer
 
 - 12-07 11:43 landing by ly:DOBBY: autonomy-answerer: landed as 3822522595f7
-- 12-07 10:31 run-start by ly:DOBBY: started the run's first pass
 
 ## python-rename-tool-runnable
 
@@ -758,11 +758,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## paused-run-commits-unpushed
 
 - 12-07 10:40 landing by ly:DOBBY: paused-run-commits-unpushed: landed as 3da2d33cb3b8
-
-## autonomy-executors
-
-- 12-07 10:31 landing by ly:DOBBY: autonomy-executors: landed as ceefcc4c0279
-- 12-07 10:31 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## Events with no entry
 
@@ -832,5 +827,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 10:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-07 10:40 board-write by operator: changed T12 sync-never-stops: depends_on; removed T4 paused-run-commits-unpushed
 - 12-07 10:32 settle by ly:triage: the triage agent settled its line: tasks made: `codex-web-hook-probe` (`codex-web-hook-probe`); notes skipped: `area-trial-lyt`; notes waiting: none; notes gone: none, because R1 codex-web-hook-probe was due and alone in its codex/claude group, so it became one light darn task. R2 area-trial-lyt is an orch-driven, step-by-step trial on lyt that needs the operator, so it got triage_skip.
-- 12-07 10:31 board-write by operator: changed T6 autonomy-answerer: depends_on; changed T13 bundled-fixes-project-key: depends_on; removed T5 autonomy-executors
 
