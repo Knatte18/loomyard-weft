@@ -3432,3 +3432,4 @@
 {"time":"2026-12-08T11:28:07.272279663Z","id":"a4cd35c14772e54c","machine":"neve","actor":"ly:orch","handle":"E4","slug":"empty-diff-run-l-followup-a6354f","kind":"board-write","what":"removed E4 empty-diff-run-l-followup-a6354f","why":""}
 {"time":"2026-12-08T11:28:25.860547318Z","id":"c0266e473fde704e","machine":"neve","actor":"ly:orch","handle":"E1","slug":"area-network-policy","kind":"board-write","what":"changed E1 area-network-policy: body","why":""}
 {"time":"2026-12-08T11:28:27.960690438Z","id":"146ae4e1e8e480c6","machine":"neve","actor":"ly:orch","handle":"T1","slug":"dotnet-clr-crash-cause","kind":"board-write","what":"created T1 dotnet-clr-crash-cause (task)","why":""}
+{"time":"2026-12-08T11:28:29.937562905Z","id":"19118b997d25cc4c","machine":"neve","actor":"ly:orch","handle":"T1","slug":"dotnet-clr-crash-cause","kind":"board-write","what":"changed T1 dotnet-clr-crash-cause: released, status draft → none","why":""}
