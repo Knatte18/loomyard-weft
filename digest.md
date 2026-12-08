@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T10:58:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T10:58:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T6 raddle-fewer-larger-tasks
+## raddle-fewer-larger-tasks
 
+- 12-08 10:58 landing by ly:DOBBY: raddle-fewer-larger-tasks: landed as f073028fa405
 - 12-08 10:58 board-write by operator: removed T6 raddle-fewer-larger-tasks
 - 12-08 10:38 run-start by ly:DOBBY: started the run's first pass
 - 12-08 09:33 board-write by ly:orch: changed T6 raddle-fewer-larger-tasks: released, status draft → none

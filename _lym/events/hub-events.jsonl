@@ -3397,3 +3397,4 @@
 {"time":"2026-12-08T10:45:08.490683001Z","id":"aaf27bb850ff0003","machine":"neve","actor":"ly:DOBBY","slug":"area-to-tenter","kind":"landing","what":"area-to-tenter: landed as 662f724f226f","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-08T10:57:47.618954162Z","id":"f010166117273b57","machine":"neve","actor":"ly:DOBBY","slug":"autonomy-draft-offer-calm","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-08T10:58:24.372580224Z","id":"75ed8b1cbd1bee5b","machine":"neve","actor":"operator","handle":"T6","slug":"raddle-fewer-larger-tasks","kind":"board-write","what":"removed T6 raddle-fewer-larger-tasks","why":""}
+{"time":"2026-12-08T10:58:31.445656806Z","id":"96a1ba73e6c856a8","machine":"neve","actor":"ly:DOBBY","slug":"raddle-fewer-larger-tasks","kind":"landing","what":"raddle-fewer-larger-tasks: landed as f073028fa405","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
