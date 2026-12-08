@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T12:34:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T12:34:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dotnet-workload-notify-off
+
+- 12-08 12:34 landing by ly:DOBBY: dotnet-workload-notify-off: landed as 407ceda71d47
+- 12-08 12:21 run-start by ly:DOBBY: started the run's first pass
+- 12-08 11:56 board-write by ly:orch: changed T1 dotnet-workload-notify-off: profile light → docs
+- 12-08 11:54 board-write by ly:orch: changed T1 dotnet-workload-notify-off: released, status draft → none
+- 12-08 11:54 board-write by ly:orch: created T1 dotnet-workload-notify-off (task)
 
 ## kwin-anchor-prime-window
 
@@ -64,13 +72,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 09:32 board-write by ly:orch: changed T8 finalize-gate-scales-with-change: profile none → solid
 - 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-08 09:32 board-write by ly:orch: changed T8 finalize-gate-scales-with-change: handle E5 → T8, kind note → task, status none → draft
-
-## dotnet-workload-notify-off
-
-- 12-08 12:21 run-start by ly:DOBBY: started the run's first pass
-- 12-08 11:56 board-write by ly:orch: changed T1 dotnet-workload-notify-off: profile light → docs
-- 12-08 11:54 board-write by ly:orch: changed T1 dotnet-workload-notify-off: released, status draft → none
-- 12-08 11:54 board-write by ly:orch: created T1 dotnet-workload-notify-off (task)
 
 ## lym-calls-tenter
 
