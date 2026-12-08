@@ -1,0 +1,16 @@
+verdict: resume
+reason: |-
+  Decision escalation at round 1, below the hard cap, no refusal, gate green. The one decision finding, F1, is relabelled BLOCKING by the judge.
+  Ruling option (a) would leave no fixer work over that open BLOCKING entry, so its accept would be held; it is also weak on the merits.
+  claude.pacing is CategoryMachine, but a hub base claude.yaml can still set it, and PATTERN-config-layers' "Config reinterpretation" rule asks a change of a hub config value's meaning to ship a configreg.Reinterpretation.
+  The diff changes what a set weight does: the template used to define the weights against points-an-hour scales.
+  So F1 is ruled in scope in a narrowed form of option (b): a flag-only Reinterpretation on the hub base file and no machine-file load warning.
+  The PATTERN says no machine file is touched, and a warning with no marker would fire on every later deliberate setting.
+  The fix stays within the entry's goal, since it is the flag the PATTERN asks of the rescaling the entry orders.
+  F2's one-way door, already in place, agrees with this ruling. F3, F4 and F5 were fixed in round 1.
+verbs:
+  - |-
+    lym loom circling continue account-pick-absent-window --in-scope F1 --why "<ruling on F1, as in rulings>"
+rulings:
+  - finding: F1
+    call: "In scope, flag only: add to the claude module's config row in internal/shuttleengines/shuttleengines.go a Reinterpretation (with a new ID, flag only, no rewrite, no RunsWithoutFile) that, when the hub base claude.yaml sets pacing.weights, flags it with a way forward. The way forward says each factor now scores about 1 at its own even reference instead of in points an hour, and asks the operator to re-tune or unset the weights (lym config claude --unset pacing.weights). Add a unit test of the flag set and unset. Add no machine-file load warning, since PATTERN-config-layers touches no machine file. Keep the landing description's one-way door and name the flag under Design decisions."
