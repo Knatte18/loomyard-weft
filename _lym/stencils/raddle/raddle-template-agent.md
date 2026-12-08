@@ -11,7 +11,7 @@
      return_note is the one optional marker:
      empty on a first session, and after a return the reason of the returned filing with the path to start from.
      There are no {{if}}/{{range}} conditionals anywhere in this file.
-lym-stencil: sha256=8cd90969c53ca803541569ac5e6b8a164931c7cb5820aba9eda980997db12d43 build=52575e07a7d39b2be37e10b52e917066079c5ad2 time=2026-12-07T16:52:07Z -->
+lym-stencil: sha256=9639ce5d9f66c367ac2b7c5a95ea45a37819e0b82098230cf1a705f95b96bc26 build=f073028fa40538a92a155a3ff82ca56637d469bf time=2026-12-08T10:57:39Z -->
 
 # Raddle — split a Sketch into the entries that get approved
 
@@ -55,12 +55,27 @@ Put no design question to the operator before the proposal passes the spec's che
 
 - File as few parts as the work allows: each part pays a run's fixed cost, whatever its size.
   Merge into one part the work that changes the same packages, or that must run in series anyway.
+  Parts that must run in series on the same packages stay apart only when their merge would exceed what one run builds.
   Split only where the parts can run in parallel on different packages,
   or where one part would exceed what one run builds:
   a `darn` part past 2,000 changed lines, tests included and deleted lines left out,
   or past about eight packages, cut into chained darns wherever a seam holds.
+  The package count counts only packages the part edits by hand, never packages a tool only moves files into or out of.
   The checks refuse a `darn` part past 2,000 changed lines: where no seam holds, it is an `arras` part.
   Weigh each part's fixed run cost against its size, and say in each part's `cost_line` why its split stands.
+- Never split mechanical work by its steps.
+  Work a tool or script does, such as moves by `git mv`, a rename across files or a rewrite driven by a mapping table,
+  is one part that writes the tool and runs it phase by phase, never one part per phase, step or batch of files.
+  Its size is the tool's own lines and the edits by hand it leaves, never the lines it moves or writes.
+- File at most three parts.
+  A split past three states in the proposal's `parts_reason` why each part past the third cannot merge into another.
+  The checks refuse a split past three parts with no reason.
+  Chained parts the size cut forces count toward the bound,
+  so such a split past three states in `parts_reason` that its parts are cut by size.
+- State in the proposal's `cost.line` the run count first, as `<N> runs`, one run per part,
+  and the fixed cost each run pays whatever its size, from `lym report cost` and `lym report timing`,
+  so the approver sees what each part adds.
+  The checks read the first `<N> runs` the line states, and refuse it when it differs from the number of parts.
 - Keep work in one `arras` part only when it shares one interface or data shape that a single plan must fix,
   and name that interface in the part's `cost_line`.
   A part is filed with its decision record, so a part that needs a plan names `arras`, never `tapestry`.
@@ -126,7 +141,7 @@ Put no design question to the operator before the proposal passes the spec's che
 - A `cost_line` states the sum of that part's package sizes as `<N> changed lines`, which the checks compare with the sum.
   A package's size counts every line the part adds or writes anew there:
   production code, its tests and test data, which land about as many lines as the code,
-  and the lines a move or a rewrite writes anew.
+  and the lines a rewrite by hand writes anew, never the lines a tool moves or writes.
   Count deleted lines apart from changed lines, and moved tests that will be deleted as deleted.
 
 ## Step 4 — Write the proposal

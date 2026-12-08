@@ -5,7 +5,7 @@
       "id": 1678,
       "handle": "P7",
       "slug": "closed-area",
-      "title": "A closed area per hub: one Landlock ABI 9 domain, its supervisor outside",
+      "title": "A closed area per hub: lym confined by tenter, its supervisor outside",
       "kind": "project",
       "labels": [
         "feature",
@@ -32,9 +32,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "Groups the parts of the closed area: area-creel-identity, area-seccomp-core and area-host-exits.\n\n## Design\n\nThe stored decision record is the design: `lym board get closed-area --record`.\nEach hub's area is one Landlock ABI 9 domain around its tmux server and every process under it (D1).\nIts socket grants on `LANDLOCK_ACCESS_FS_RESOLVE_UNIX` are its connect barrier (D5, D6);\na static seccomp filter keeps every area process in its scope and decides no connect (D4).\nA supervisor outside the area boots it and serves the host exits as fixed verbs (D3, D9, D12, D13).\nEvery machine that runs an area needs Linux 7.1 or later, and no barrier is built for a lower ABI (D15).\n\n## Aim (operator, 2026-12-05)\n\n- lym works on a hub with an area and on a hub without one; a hub without one works as it does today.\n- One per-hub switch, `area.enabled`, chooses between the two: off by default now, on by default once the area is ready.\n- In time all of lym runs inside Landlock.\n  The point is the filesystem: an agent reaches, for reading as well as writing, only the folders it is allowed, such as its own repository.\n- The network stays open: no blocking by site or domain and no proxy, since research work needs the web and a proxy costs time.\n  This matches D16, which grants no network right, so TCP and UDP stay open.\n  Claude's WebSearch runs at Anthropic and is fine for every role; hooks log web searches and fetches.\n- Each session gets only the folders its role needs, in a domain nested below the hub's.\n- The area is pitched to people outside, so its interface is to be extremely clear:\n  the set of folders a lym process may work in inside,\n  and a strict, short and plainly listed set of what it can reach outside, each host exit and the network named.\n- The area's access is thought through in full before anything more is built, so no chain of tasks rewrites itself.\n  The research run `area-access-probes` has landed its report, `docs/research/platform/area-access-probes-2026-12.md`,\n  on folders per session, the network's exit, the hooks' web log and the web per role.\n  The operator's design calls on it were made on 2026-12-05 and stand in the bullets above.\n\n## Parts\n\nThe parts follow D14's build order:\n\n- area-creel-identity: D8, with the pieces of D3 and D6 it rests on, landed before the area's boot.\n- area-seccomp-core: Stage 1, D1 to D7, D9 to D12, D16 and D17.\n- area-host-exits: Stage 2, D13, after the operator's stop of D14 step 3.\n\n## Landlock proven outside lym first (operator, 2026-12-05)\n\nLym is to get the closed area, but no more area code goes into lym until we know in full how Landlock behaves.\nThat overview comes from small standalone test binaries, each run in its own folder or repository outside every hub:\nlandlock-trial-binaries holds them.\nEvery area task not yet landed waits for its report, and a difference it shows from the decision record goes to the operator first.\nThe closed area is built last of all, with no other run in flight (operator, 2026-11-26).\n",
+      "body": "Groups the parts of the closed area that remain: the area's network policy and the trial on `lyt`.\n\n## Design\n\ntenter (`Knatte18/tenter`), a library compiled into lym, owns the confinement: Landlock, seccomp, namespaces and the network proxy.\nlym's own Landlock and seccomp code is gone (662f724f2), and lym confines its area through tenter v0.1.0 (29eac013c), files only for now.\ntenter knows nothing of lym's needs and ships no default grants: lym hands it the full grant list at every start,\nfiles, folders, sockets, environment and network included.\nA supervisor outside the area boots it, hands tenter the list and serves the host exits as fixed verbs.\nlym inside the area can never widen its own grant list; only the operator adds to it, from a host shell.\nThe stored decision record (`lym board get closed-area --record`) describes the area as lym built it before tenter;\nwhere it names Landlock ABI 9, a seccomp filter or a socket barrier, tenter now owns that part.\n\n## Aim (operator, 2026-12-05 and 2026-12-08)\n\n- lym works on a hub with an area and on a hub without one; a hub without one works as it does today.\n- One per-hub switch, `area.enabled`, chooses between the two: off by default now, on by default once the area is ready.\n- In time all of lym runs inside the area.\n  An agent reaches, for reading as well as writing, only the folders it is allowed, such as its own repository.\n- Agents must never be able to send the local source code anywhere in bulk,\n  while research work keeps both the code and the web.\n  The network's policy is lym's to write and tenter's to enforce: trusted hosts, budgeted public hosts, and the channels lym closes itself.\n- Each session gets only the folders its role needs.\n- The area is pitched to people outside, so its interface is to be extremely clear:\n  the set of folders a lym process may work in inside,\n  and a strict, short and plainly listed set of what it can reach outside, each host exit and the network named.\n",
       "created": "2026-11-26T11:58:18Z",
-      "revised": "2026-12-05T19:34:00Z",
+      "revised": "2026-12-08T12:39:34Z",
       "discussed": true,
       "record_body_sha256": "d56c4e47a63fea2bd522bf1b182233eb085f5177ce1406ff4494c57869eade89"
     },
@@ -79,76 +79,12 @@
       "depends_on": [],
       "isolated": false,
       "brief": "Step-by-step trial of the Landlock area on lyt, way out first",
-      "body": "## Seen (orch, 2026-12-06)\n\n- Every task of P7 has landed, and `TestArea` boots an area with a real Landlock domain on Neve (ABI 11).\n- No real hub has run in a closed area yet: `area.enabled` is off by default, no hub has an area file,\n  and the README still says the closed area is not supported.\n- A fault the tests miss could lock a hub's every session, so the area is tried on the sandbox hub `lyt` before any real hub turns it on (operator, 2026-12-06).\n\n## Since (board tidy, 2026-12-07)\n\n- The trial stopped at its first step, with a denied `~/.bashrc` and a failing `lym claude login`.\n- The failing `lym claude login` is fixed in 10fa3286f: Claude started in print mode because the verb handed it the summary writer's pipe, not the terminal.\n  The closed area was not its cause.\n- The survey `area-outside-needs-survey` landed in cf2d150fd.\n  Its report, `docs/research/area-outside-needs-survey.md`, lists every denial and outside need of a hub's life in the area.\n- 9a1d2a46c (`area-shell-bashrc`) fixed the denials the survey found:\n  the area's outside access is now the grant list `area.grants` in `area.yaml`, described in `docs/area-contract.md`.\n  bash panes start from an rc file the area owns, so the denied `~/.bashrc` is gone;\n  `/dev/tty`, `~/.ssh/config` and `~/.ssh/*.pub` are granted;\n  and `lym area start` writes the machine id on the host before the area starts,\n  which removes the blocker where no run could start on a machine with no machine id.\n- Claude Code still has no state home of its own inside the area (left out of 9a1d2a46c).\n- The survey also proposes reaching the darn run of step 3 with one `lym beam start` and stop from a host shell before the area is turned on.\n\n## Plan\n\nThe ly orch drives the trial on `lyt` step by step, from a shell outside every area, and stops at the first red step.\n\n1. Way out first: `lym area init` and `area.enabled=true` on `lyt`, start the hub, stop it with `lym area stop` from a host shell,\n   turn `area.enabled` off and on again, and see the hub start as a hub with no area. No step below runs until this one is green.\n2. Boot: `lym area show` lists the expected contract; the hub's orch, dobby and creel come up inside the area.\n3. Two runs inside the area: a small darn task that lands, and one whose gate uses the farm and a gate test.\n   Tools, git, network and the Claude login work.\n4. Closed means closed: a session cannot read or write outside its grants, such as another hub's folder or `~/.ssh`.\n5. Daily use: pause and resume, a restart of the hub, and a landing with its deploy.\n6. Slack relay: start it from `lyt` in the area, send a line each way, restart the hub, and see the relay come back.\n7. Creel across hubs: post and reply between ly and `lyt` with `lyt` alone in an area,\n   then between two hubs that each run an area, such as `lyt` and `sbone`.\n8. Cost: compare one package's gate time on `lyt` with and without the area.\n\n## Outcome\n\nEach fault found becomes a task of its own in P7.\nOnce every step is green, the README's closed-area section says the area is supported, and P7 closes.\n",
+      "body": "## Seen (orch, 2026-12-06)\n\n- Every task of P7 has landed, and `TestArea` boots an area with a real Landlock domain on Neve (ABI 11).\n- No real hub has run in a closed area yet: `area.enabled` is off by default, no hub has an area file,\n  and the README still says the closed area is not supported.\n- A fault the tests miss could lock a hub's every session, so the area is tried on the sandbox hub `lyt` before any real hub turns it on (operator, 2026-12-06).\n\n## Since (board tidy, 2026-12-07)\n\n- The trial stopped at its first step, with a denied `~/.bashrc` and a failing `lym claude login`.\n- The failing `lym claude login` is fixed in 10fa3286f: Claude started in print mode because the verb handed it the summary writer's pipe, not the terminal.\n  The closed area was not its cause.\n- The survey `area-outside-needs-survey` landed in cf2d150fd.\n  Its report, `docs/research/area-outside-needs-survey.md`, lists every denial and outside need of a hub's life in the area.\n- 9a1d2a46c (`area-shell-bashrc`) fixed the denials the survey found:\n  the area's outside access became a grant list, described in `docs/area-contract.md`.\n  bash panes start from an rc file the area owns, so the denied `~/.bashrc` is gone;\n  `/dev/tty`, `~/.ssh/config` and `~/.ssh/*.pub` are granted;\n  and `lym area start` writes the machine id on the host before the area starts,\n  which removes the blocker where no run could start on a machine with no machine id.\n- Claude Code still has no state home of its own inside the area (left out of 9a1d2a46c).\n- The survey also proposes reaching the darn run of step 3 with one `lym beam start` and stop from a host shell before the area is turned on.\n\n## Since (board tidy, 2026-12-08)\n\n- 662f724f2 removed lym's own Landlock and seccomp code, and 29eac013c (`lym-calls-tenter`) confines the area through tenter v0.1.0.\n  An area start no longer refuses; `lym area start` checks the kernel through tenter.\n  `TestArea` needs Landlock ABI 9 (Linux 7.1 or later), tmux and the user bus, and was not yet run on such a machine under tenter.\n- The grant list moved out of the hub: the hub key `area.grants` in `area.yaml` is retired,\n  and the list lives in `area-\u003chub key\u003e.grants.yaml` beside the area file in the user's lym config directory,\n  written only by `lym config area` from a host shell.\n  Step 1 below sets any extra grant there.\n- tenter v0.1.0 confines the filesystem only: no network or environment policy is written yet,\n  so step 3's network and step 4's closed checks cover files alone until that lands.\n\n## Plan\n\nThe ly orch drives the trial on `lyt` step by step, from a shell outside every area, and stops at the first red step.\n\n1. Way out first: `lym area init` and `area.enabled=true` on `lyt`, start the hub, stop it with `lym area stop` from a host shell,\n   turn `area.enabled` off and on again, and see the hub start as a hub with no area. No step below runs until this one is green.\n2. Boot: `lym area show` lists the expected contract; the hub's orch, dobby and creel come up inside the area.\n3. Two runs inside the area: a small darn task that lands, and one whose gate uses the farm and a gate test.\n   Tools, git, network and the Claude login work.\n4. Closed means closed: a session cannot read or write outside its grants, such as another hub's folder or `~/.ssh`.\n5. Daily use: pause and resume, a restart of the hub, and a landing with its deploy.\n6. Slack relay: start it from `lyt` in the area, send a line each way, restart the hub, and see the relay come back.\n7. Creel across hubs: post and reply between ly and `lyt` with `lyt` alone in an area,\n   then between two hubs that each run an area, such as `lyt` and `sbone`.\n8. Cost: compare one package's gate time on `lyt` with and without the area.\n\n## Outcome\n\nEach fault found becomes a task of its own in P7.\nOnce every step is green, the README's closed-area section says the area is supported, and P7 closes.\n",
       "created": "2026-12-06T15:54:58Z",
-      "revised": "2026-12-07T17:52:38Z",
+      "revised": "2026-12-08T12:36:54Z",
       "project": "closed-area",
       "parked": "Operator 2026-12-07: waits a long time; tenter takes over the area",
       "triage_skip": "triage agent 2026-12-07: the orch drives this trial on the sandbox hub lyt step by step with the operator, stopping at the first red step, and it waits on area-claude-login-print and area-shell-bashrc; it is no darn run"
-    },
-    {
-      "id": 2522,
-      "handle": "E3",
-      "slug": "area-to-tenter",
-      "title": "Take the area kernel out of lym and call tenter",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "reed"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## What was decided (operator, 2026-12-07)\n\nThe confinement kernel of lym's closed area (Landlock, seccomp, the ruleset, the contract) moves out of lym\ninto its own Go module, tenter (`Knatte18/tenter`), built and tested apart from lym.\ntenter rewrites lym's own Landlock code in its own repository, reading a frozen clone of loomyard\nat `9a1d2a46c7a8` (the landing of `area-shell-bashrc`), and never changes this repository:\nloomyard itself removes the moved code from lym and makes lym a caller of tenter.\n\n## Idea\n\nOnce tenter's first version is released and tested, one task on this board:\n\n- adds tenter as a dependency of lym, at a pinned version;\n- replaces the generic kernel parts of `internal/areaengine` with calls into tenter,\n  handing it lym's area grant list;\n- removes the code tenter now owns from `internal/areaengine` and `internal/areacli`;\n- keeps in lym what tenter's design leaves here: hub geometry turned into grants, the supervisor and its scopes,\n  the inside test creel uses, `lym area deploy`, reed's view of the area, the narrowed session rulesets,\n  and Claude's per-hub state home.\n\nThe split between the two sides is the one in tenter's decision record for `tenter-first-version`;\nask ten:orch for it when this note becomes a task.\nIt waits on tenter, which is outside this hub: ten:orch posts ly:orch when tenter's version is ready.\n",
-      "created": "2026-12-07T17:22:56Z",
-      "revised": "2026-12-07T17:42:46Z",
-      "triage_skip": "triage agent 2026-12-07: waits on tenter, a module outside this hub; ten:orch posts ly:orch when its version is ready."
-    },
-    {
-      "id": 2526,
-      "handle": "T2",
-      "slug": "gate-budget-host-load",
-      "title": "Gate package time budget fails under host load with every test passing",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "enhancement",
-        "gate",
-        "farm"
-      ],
-      "issues": [
-        421,
-        423
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Two gate fixes in `lym gate test` (internal/gatecli and its tier runs), bundled by triage.\nIssue #420, a farm gate green over a test skipped for a missing host capability, is in task `farm-uv-go-tiers`.\n\n## 1. Package time budget fails under host load with every test passing\n\nFrom issues #421 and #423.\n\nGate runs with `--host local` waited a long time for a gate slot.\nUnder that load, `internal/areacli` went over its 60 s budget although every test in it passed.\n\nThe `Code-Burler-Fix` gate of task `typescript-scope-row` failed on a time budget finding alone (\"other failures: none\"):\n\n```\ngate test: tier1 ran github.com/Knatte18/loomyard/internal/gatecli over its time budget, and the change touches it; running it once more alone with the test cache off\nok  \tgithub.com/Knatte18/loomyard/internal/gatecli\t205.128s\ngate test: budget finding: tier1 github.com/Knatte18/loomyard/internal/gatecli took 117.1s on neve and 205.1s on neve in its re-run, over its budget of 110s, its exemption; slowest tests: TestFarmWorktreeFlowsOnOneLiveFarm 114.7s, TestFarmListenAuthenticatesTheFarm 90.5s, TestFarmLeaseFlowsOnOneLiveFarm 88.3s, TestGateTest_DetachedRun_FrontLifeCycle 82.5s, TestFarmRunOfAPythonFixtureReadsTheJUnitFileTheFarmReturns 79.7s\n```\n\nThe confirming re-run took far longer than the first run on the same host,\nso the wall time follows the host's load more than the change, though the load was not measured.\n\nWhat to do:\n\n- Check whether `internal/gatecli` is over its budget on an idle host; if it is, cut its tests as PATTERN-test-speed asks.\n- Make the per-package budget tolerant of host load:\n  scale it, report a load-induced overrun apart from a test failure,\n  or have the confirming re-run discount or refuse a measurement taken on a loaded host.\n\n## 2. Rerun a crashed shared build in lym gate test\n\nTask `redfirst-dotnet-clr-crash` first gave the shared build step of `lym gate test` one rerun after a crash signal\n(exit 128 plus SIGABRT and the like), as a crashed tier run already gets,\nafter an Internal CLR error (exit 134) in a dotnet fixture build failed the upkeep gate once.\nIts review ruled the gate-wide rerun out of that task's scope and it was reverted:\n`runBuild` in internal/gatecli/build.go went back to a single run, while `crashSignalOf` stayed.\n\nWhat to do: decide whether `lym gate test` should rerun a crashed shared build on every hub.\nIf yes, add the rerun to `runBuild` and a line to the shared-build entry in pattern/PATTERN-gate-slot.md.\n",
-      "status": "running · Darn-Write",
-      "created": "2026-12-07T17:36:10Z",
-      "revised": "2026-12-07T18:28:11Z",
-      "released": "2026-12-07T18:28:13Z",
-      "profile": "solid"
-    },
-    {
-      "id": 2528,
-      "handle": "R3",
-      "slug": "reed-bar-load-after",
-      "title": "Measure the lym process load once reed status bars are pushed",
-      "kind": "note",
-      "labels": [
-        "research"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "`reed-status-bar-cost` landed in 59ce71b62. Once its `lym` is installed on Neve, measure the load again with the same number of runs in flight as before (about eight on Neve).\n\nBefore figures, taken on Neve on 2026-12-07 with the old binary, 20 calls each, wall and CPU (user+sys) per call:\n\n- `lym fabric sync-status`: 27 ms wall, 36 ms CPU\n- `lym slack bar --dir \u003cprime\u003e`: 47 ms wall, 46 ms CPU; with an empty dir 21 ms wall, 26 ms CPU\n- `lym beam autonomy-bar --dir \u003cprime\u003e`: 47 ms wall, 60 ms CPU; with an empty dir 40 ms wall, 49 ms CPU\n- `lym claude statusline default`: 44 ms wall, 58 ms CPU\n\nThe old bar ran the first three as `#()` jobs per attached client at every 5 s redraw.\nThe landing removed those three verbs: the watchdog's bar push goroutine now sets the fields as tmux options.\n\n## Since (board tidy, 2026-12-07)\n\n`claude-statusline-cost` landed in 31ac2c92c: a launch's Claude status line command now prints a cached line from `statusline/\u003claunch\u003e` in the machine-wide Claude account directory,\nand `exec`s `lym claude statusline` only once that line falls due, half the account sample spacing after it was written.\nInstall a `lym` holding both landings before the after figures, so they show both changes.\n\nAfter: count the lym processes reed starts per minute (expect none from the bar) and the watchdog's CPU time,\ncount the `lym claude statusline` calls per session per minute,\nand note any lym processes still started per refresh.\n",
-      "created": "2026-12-07T18:36:43Z",
-      "revised": "2026-12-07T20:27:39Z",
-      "triage_skip": "triage agent 2026-12-07: a live load measurement on Neve, not code; it waits on reed-status-bar-cost landing, the operator installing its lym, and about eight runs in flight, so it is not for a darn run now."
     },
     {
       "id": 2532,
@@ -168,6 +104,49 @@
       "created": "2026-12-07T19:07:49Z",
       "revised": "2026-12-07T19:07:49Z",
       "triage_skip": "triage agent 2026-12-07: hub-wide gate config that no run agent may write; the operator applies it from the prime and pairs the farm."
+    },
+    {
+      "id": 2533,
+      "handle": "E1",
+      "slug": "area-network-policy",
+      "title": "lym side of tenter network confinement: policy, alerts and the channels tenter cannot see",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "shuttle",
+        "claude"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network.",
+      "body": "## What was decided (operator, 2026-12-08)\n\nAgents must never be able to send the local source code anywhere in bulk.\nResearch agents keep access to the source, since research is often about what fits the code.\ntenter's project `netconfine` builds the mechanism, and the caller's list decides:\nper start, an `env` section and a `network` section in the grants file;\na network namespace with loopback only, whose only way out is a Unix socket to a proxy tenter runs outside;\ntrusted hosts unlimited, every other public host allowed but logged with upload budgets, localhost, LAN and metadata denied.\nlym is the caller, so lym writes that policy and closes the channels tenter cannot see.\n\n## Since (board tidy, 2026-12-08)\n\n29eac013c (`lym-calls-tenter`) landed: lym pins tenter v0.1.0, filesystem only, and writes no network or environment policy.\nThe area's grant list now lives in `area-\u003chub key\u003e.grants.yaml` beside the area file in the user's lym config directory,\nwritten only by `lym config area` from a host shell; the hub key `area.grants` is retired.\nThis note moves lym to the tenter version that carries `netconfine`, in a change of its own.\n\n## Idea\n\n- Move lym's tenter dependency to the tag that carries `netconfine`, and write the `env` and `network` sections of every start's grant list,\n  in the grant list file above:\n  the environment keep list, trusted hosts Anthropic's API and GitHub for the hub's own repositories,\n  and package registries as budgeted public hosts.\n- Code sessions run Claude Code with `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, so the policy needs no telemetry hosts.\n- Credentials for trusted hosts stay outside the confined process, if tenter's proxy injects them:\n  git origins move from ssh to HTTPS through the proxy, Claude reaches the API through `ANTHROPIC_BASE_URL`.\n- lym's supervisor, outside the area, watches tenter's events file and sends a budget alert to the hub's orch over creel and to Slack.\n- lym closes the channels outside the network: what the Slack relay forwards, creel to a less confined hub,\n  `lym selfreport`, and host-side git that would run hooks or repo-local config an agent wrote.\n- When the tag also exports an access name for making a socket and removing a file (asked of ten:orch, creel #6884),\n  narrow the rule on the hub's creel directory (`internal/areaengine/ruleset.go`) from tenter's write access to that name,\n  and turn the area test's file write there back into an expected denial.\n\n## Waits on\n\ntenter's tag of `netconfine`: ten:orch posts it to ly:orch.\n",
+      "created": "2026-12-08T09:13:16Z",
+      "revised": "2026-12-08T12:40:28Z",
+      "project": "closed-area",
+      "triage_skip": "triage agent 2026-12-08: waits on tenter network policy, built by the tenter hub, and on area-to-tenter; its scope spans shuttle, slack, creel, selfreport and git, so it likely needs a project or Discussion once tenter lands."
+    },
+    {
+      "id": 2557,
+      "handle": "T1",
+      "slug": "git-repo-compact-followup-6c90cf",
+      "title": "Read run reports from origin's archive tags",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "report",
+        "fabric"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Housekeeping now drops local archive tags past fabric.archive_tag_retention_days once origin holds them,\nand reportengine and gatecli's readSlugFixers read local archive tags only, so a run older than the\nretention leaves every lym report. The run accepted that gap; reading origin's archive tags, fetched on\ndemand, would bring older runs back into reports.\n\nThe arbiter of run git-repo-compaction left this work outside the run when it ruled finding F2 of round 1 at Code-Bouncer: Accept that run reports cover only the local archive-tag retention window; the fixer adds a sentence saying so to internal/reportengine/doc.go's run-unit section and rewrites PATTERN-pair-remote's `lym report landed` sentence to match.\n",
+      "status": "running · Describe",
+      "created": "2026-12-08T13:09:58Z",
+      "revised": "2026-12-08T13:09:58Z",
+      "released": "2026-12-08T13:32:38Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",

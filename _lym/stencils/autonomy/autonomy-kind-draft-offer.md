@@ -1,7 +1,9 @@
-<!-- lym-stencil: sha256=30cab7b17491c5f7f1f4fb181ac39739c84e2a94174739893011425dca7c071c build=2fa83ff7ad63a95e0ba1d8a691be342600b9ab49 time=2026-12-07T12:47:54Z -->
+<!-- lym-stencil: sha256=753b45ea57e7272a0a9213224da167d48884de47e8d0e6859bedf9ac6fc8dbc2 build=abfb7a05db106b8453280800ecea658e86c0027b time=2026-12-08T11:26:08Z -->
 
-A draft offer: a draft task, or a project with its draft member tasks, that stands under no park and could be released.
-The line names what each task depends on, and the tasks sharing a module label with it that run or stand released.
+A draft offer: one line per draft that stands under no park and could be released,
+a draft task or a project with its draft member tasks.
+Each line names what each task depends on, and the tasks sharing a module label with it that run or stand released.
+Take each draft the offer lists on its own by the rules below.
 A draft stands as a draft for a reason, so release it only when your reading finds no operator hold.
 Read the entry with `lym board get <slug>` first, and each member task of a project.
 An operator hold is any of these in an entry's body:
@@ -15,7 +17,7 @@ set-deps replaces the whole list, so pass every entry the line says it depends o
 and add each task the line names as sharing a module label with it and each entry its body says must land first,
 that is still open.
 Drafts offered together name no wait on each other, so two drafts on one module need an order from you:
-add each still open draft you released from another offer that shares a module label with it,
+add each still open draft you released, from this offer or another, that shares a module label with it,
 and where two member tasks of a project share a module label, make one wait on the other.
 Then release it with `lym board set-status '{"slug":"<slug>","status":null}'`, a project in one release with its draft members.
 Give each write a why naming the offer and the hold you checked for.
