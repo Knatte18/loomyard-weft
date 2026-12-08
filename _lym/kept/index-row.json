@@ -1,0 +1,16 @@
+{
+  "slug": "dobby-cpu-cost",
+  "handle": "T3",
+  "title": "Make the dobby event-driven: it polls and uses about 15 % of a core while mostly waiting",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a3659d1f547724fe58600aa5b88a360d2b9b041e",
+  "landing_time": "2026-12-08T12:30:28Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
