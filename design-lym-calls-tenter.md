@@ -1,0 +1,39 @@
+# lym calls tenter for the area confinement
+
+`lym-calls-tenter` · Note · enhancement, reed, config
+
+## What was decided (operator, 2026-12-07 and 2026-12-08)
+
+tenter (`Knatte18/tenter`) owns the confinement kernel; lym's own Landlock code is removed first (`area-to-tenter`).
+tenter knows nothing of what lym or any other program needs to reach, and ships no default grants.
+Every start under tenter takes the full grant list (programs, files, folders, sockets) from its caller,
+and refuses to start without one.
+lym owns its whole list, the grants tenter once carried as defaults included
+(`/dev/tty`, `~/.gitconfig`, `~/.config/git`, `~/.ssh/known_hosts`, `~/.ssh/config`, `~/.ssh/*.pub`, `/proc`, `/sys`, `/dev`, `/run`).
+tenter is compiled into the lym binary as a library; lym does not use `cmd/tenter`.
+lym moves to a newer tenter version only through a task of its own.
+
+## Idea
+
+Once tenter's first version is tagged:
+
+- add tenter as a dependency of lym, at the tagged version, imported as `github.com/Knatte18/tenter/tenter`;
+- wire the area parts `area-to-tenter` kept to tenter, handing it lym's full grant list at every start;
+- lift the refusal that keeps `area.enabled` hubs from starting.
+
+## The grant list moves out of the area's reach (operator, 2026-12-08)
+
+lym inside the area can never widen what it may reach; only the operator adds to the grant list, from a host shell.
+Today the list `area.grants` lives in the hub-wide config module `area` (`internal/areaengine/config.go`),
+whose files sit in the hub, which every area session may write.
+`lym area start` reads that list at the area's next start, and `checkStartInputs` (`internal/areacli/start.go`)
+refuses only a write grant that reaches a host input.
+So a session inside could add a read, exec or connect grant that the next start hands on.
+Check first whether anything already refuses or flags such a grant.
+If nothing does, keep the grant list where the area cannot write it, such as beside the area file in lym's per-user config,
+written only by `lym config area` from a host shell, and have `lym area start` read it only from there.
+lym's supervisor, outside the area, reads that list and hands it to tenter.
+
+## Waits on
+
+tenter's version tag: ten:orch posts it to ly:orch.

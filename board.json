@@ -390,6 +390,26 @@
       "revised": "2026-12-08T09:34:55Z",
       "released": "2026-12-08T09:34:56Z",
       "profile": "light"
+    },
+    {
+      "id": 2546,
+      "handle": "E2",
+      "slug": "lym-calls-tenter",
+      "title": "lym calls tenter for the area confinement",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "reed",
+        "config"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Add tenter at its tagged version, hand it lym full grant list at every start, and keep the list where the area cannot write it.",
+      "body": "## What was decided (operator, 2026-12-07 and 2026-12-08)\n\ntenter (`Knatte18/tenter`) owns the confinement kernel; lym's own Landlock code is removed first (`area-to-tenter`).\ntenter knows nothing of what lym or any other program needs to reach, and ships no default grants.\nEvery start under tenter takes the full grant list (programs, files, folders, sockets) from its caller,\nand refuses to start without one.\nlym owns its whole list, the grants tenter once carried as defaults included\n(`/dev/tty`, `~/.gitconfig`, `~/.config/git`, `~/.ssh/known_hosts`, `~/.ssh/config`, `~/.ssh/*.pub`, `/proc`, `/sys`, `/dev`, `/run`).\ntenter is compiled into the lym binary as a library; lym does not use `cmd/tenter`.\nlym moves to a newer tenter version only through a task of its own.\n\n## Idea\n\nOnce tenter's first version is tagged:\n\n- add tenter as a dependency of lym, at the tagged version, imported as `github.com/Knatte18/tenter/tenter`;\n- wire the area parts `area-to-tenter` kept to tenter, handing it lym's full grant list at every start;\n- lift the refusal that keeps `area.enabled` hubs from starting.\n\n## The grant list moves out of the area's reach (operator, 2026-12-08)\n\nlym inside the area can never widen what it may reach; only the operator adds to the grant list, from a host shell.\nToday the list `area.grants` lives in the hub-wide config module `area` (`internal/areaengine/config.go`),\nwhose files sit in the hub, which every area session may write.\n`lym area start` reads that list at the area's next start, and `checkStartInputs` (`internal/areacli/start.go`)\nrefuses only a write grant that reaches a host input.\nSo a session inside could add a read, exec or connect grant that the next start hands on.\nCheck first whether anything already refuses or flags such a grant.\nIf nothing does, keep the grant list where the area cannot write it, such as beside the area file in lym's per-user config,\nwritten only by `lym config area` from a host shell, and have `lym area start` read it only from there.\nlym's supervisor, outside the area, reads that list and hands it to tenter.\n\n## Waits on\n\ntenter's version tag: ten:orch posts it to ly:orch.\n",
+      "created": "2026-12-08T09:37:58Z",
+      "revised": "2026-12-08T09:37:58Z",
+      "project": "closed-area"
     }
   ],
   "prime_owner": "neve",
