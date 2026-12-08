@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T12:05:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T12:05:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-cpu-cost
@@ -763,6 +763,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-08 12:05 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-08 11:53 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-08 11:30 board-write by operator: changed T8 finalize-gate-scales-with-change: depends_on; removed T7 landing-batch-late-arrival
 - 12-08 11:27 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `lym-calls-tenter`; notes waiting: `empty-diff-run-l-followup-a6354f`, `dobby-cpu-cost`; notes gone: none, because E2 waits on tenter's version tag from another hub, so it is skipped. E4 (darn) and E3 (dobby) each stand alone in their group and neither is due, so both wait for a later line.
