@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-08 13:34 UTC; every age below is as of then.
+Rendered 2026-12-08 13:39 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -30,13 +30,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | `parked` **Trial the closed area on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-07: waits a long time; tenter takes over the area<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 1d<br>57m | shed, creel, slack, farm |
+| R2 |  | `parked` **Trial the closed area on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-07: waits a long time; tenter takes over the area<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 1d<br>1h | shed, creel, slack, farm |
 
 ### Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **lym side of tenter network confinement: policy, alerts and the channels tenter cannot see**<br>• lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) |  | 4h<br>53m | shuttle, claude |
+| E1 |  | **lym side of tenter network confinement: policy, alerts and the channels tenter cannot see**<br>• lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) |  | 4h<br>59m | shuttle, claude |
 
 ## [P0 Root: entries under no project](project-root.md) (3)
 
@@ -46,7 +46,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Read run reports from origin's archive tags** | [`git-repo-compact-followup-6c90cf`](design-git-repo-compact-followup-6c90cf.md) | darn · light | Darn-Write | neve | `B [2]` | 24m<br>24m | report, fabric |
+| T1 | **Read run reports from origin's archive tags** | [`git-repo-compact-followup-6c90cf`](design-git-repo-compact-followup-6c90cf.md) | darn · light | Code-Bouncer | neve | `B [2]` | 29m<br>29m | report, fabric |
 
 ### Research (1)
 
