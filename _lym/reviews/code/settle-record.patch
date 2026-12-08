@@ -1,0 +1,622 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 5eb48fc35..b8f4215a8 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -952,7 +952,7 @@ User-facing modules each get one `lym <module>` namespace:
+   Stop takes a beam's orch and dobby down.
+   Status prints, once, the dobby section a beam's window draws, for the prime and for each local beam:
+   alive or not, the runs it drives with their state, stage, time in stage and last pass, under a run at the implementer row its batches, and each released task it has not started with what the task waits on, and the beam's orch: strand live, watcher live and the recorded session, then the same accounts block the window draws, then one adopt check item per subject, shown only when the hub holds a record of it: the subject, its state, the tier in flight, the tiers done and the paths of its log and output.
+-  Dobby starts the beam's released tasks from an empty status, drives their batten runs in short passes, sends its beam's orch, or while that orch is not started or is stopped the nearest live orch above, its own notices, the `[dobby notice]` lines of a running child (a dead driver, an API-error stall, a usage limit, idle agents) and the `[run watch]` lines of every run it drives, one per stop or, under `beam.run_watch: rows`, one per change, a landing excepted and a stop told only once the run's arbiter no longer holds it, and a `[dobby notice]` for a gate slot a driven run holds past its bound, spawns the board-tidy agent every few landings, and, while a beam's pull request is recorded, spawns a describer agent after each member landing to rewrite the beam's change description.
++  Dobby starts the beam's released tasks from an empty status, drives their batten runs in short passes, sends its beam's orch, or while that orch is not started or is stopped the nearest live orch above, its own notices, the `[dobby notice]` lines of a running child (a dead driver, an API-error stall, a usage limit, idle agents) and the `[run watch]` lines of every run it drives, one per stop or, under `beam.run_watch: rows`, one per change, a landing excepted and a stop told only once the run's arbiter no longer holds it and a stop of batten's own only once its live batten driver lets go of the run, unless a pause or a cancel covers it, and a `[dobby notice]` for a gate slot a driven run holds past its bound, spawns the board-tidy agent every few landings, and, while a beam's pull request is recorded, spawns a describer agent after each member landing to rewrite the beam's change description.
+   The prime's dobby also concludes the intake agent with a `[dobby intake]` line and, under full autonomy, starts it on its timer.
+   The prime's dobby also trims the build cache of the hub's scoper daily, and after a landing into any beam on the machine once six hours have passed since the last trim.
+   Every dobby sends its own orch `[dobby triage]` lines on its beam's cadence, listing the covered notes under its beam, one line per level:
+diff --git a/internal/battencli/dobbyreading_test.go b/internal/battencli/dobbyreading_test.go
+index bb8e94451..a5b6c8c44 100644
+--- a/internal/battencli/dobbyreading_test.go
++++ b/internal/battencli/dobbyreading_test.go
+@@ -138,6 +138,38 @@ func TestDobbyTasks_ReadsDependenciesAndParent(t *testing.T) {
+ 	}
+ }
+ 
++// TestDobbyParents_ReadsABoardDecidedParentAgainOnceForgotten pins the parent of a slug with no pair.
++// The hub's board decides it, and it is read again after ForgetBoardAnswers.
++// A released task moved under a beam then reads the beam, not the prime it read first.
++func TestDobbyParents_ReadsABoardDecidedParentAgainOnceForgotten(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	prime := &lymcwd.Location{HubPath: t.TempDir(), WorktreeName: "main", AnchorRel: "."}
++	hubBoard := fabriclayout.BoardDir(prime.HubPath)
++	if err := os.MkdirAll(hubBoard, 0o755); err != nil {
++		t.Fatalf("create the hub board directory: %v", err)
++	}
++	writeBoard := func(memberFields string) {
++		t.Helper()
++		entries := `{"id":0,"slug":"beam","title":"B","kind":"project","labels":["bug"],"beam":true,"status":"running · Beam-Await"},` +
++			`{"id":1,"slug":"member","title":"M","kind":"task","labels":["bug"]` + memberFields + `}`
++		if err := os.WriteFile(filepath.Join(hubBoard, "board.json"), []byte(`{"version":1,"entries":[`+entries+`]}`), 0o644); err != nil {
++			t.Fatalf("write the hub board: %v", err)
++		}
++	}
++	parents := NewDobbyParents(prime)
++
++	writeBoard("")
++	if got, err := parents.Of("member"); err != nil || got != "" {
++		t.Fatalf(`Of("member") on a board with no beam above it = %q, %v; want "", nil`, got, err)
++	}
++	writeBoard(`,"project":"beam"`)
++	parents.ForgetBoardAnswers()
++	if got, err := parents.Of("member"); err != nil || got != "beam" {
++		t.Errorf(`Of("member") once moved under the beam and forgotten = %q, %v; want "beam", nil`, got, err)
++	}
++}
++
+ func TestDobbyTasks_ComeInReleaseQueueOrder(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index 511daf296..1ddfbd5bd 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -39,18 +39,25 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ )
+ 
+-// DobbyParents caches the slug each pair was forked from, read once per slug.
+-// A run's parent never changes, and each answer reads the worktree list.
++// DobbyParents caches the slug each pair was forked from, or "" for the prime.
++// A parent its pair's origin record names never changes, and its answer reads the worktree list;
++// it is read once per slug.
++// A parent the local board decides, for a slug with no pair yet, is kept only until ForgetBoardAnswers:
++// before its pair is made, the entry may move under a beam or a beam above it may open or end.
++// Whether the origin record exists is read before and after the parent,
++// so a record that appears or goes between those reads leaves the answer kept only until ForgetBoardAnswers.
+ // It is safe for concurrent use.
+ type DobbyParents struct {
+ 	prime *lymcwd.Location
+ 	mu    sync.Mutex
+-	known map[string]string
++	// known holds the parents an origin record named, and boardDecided those the local board decided.
++	known        map[string]string
++	boardDecided map[string]string
+ }
+ 
+ // NewDobbyParents returns an empty cache over the hub of prime.
+ func NewDobbyParents(prime *lymcwd.Location) *DobbyParents {
+-	return &DobbyParents{prime: prime, known: map[string]string{}}
++	return &DobbyParents{prime: prime, known: map[string]string{}, boardDecided: map[string]string{}}
+ }
+ 
+ // Of returns the slug that slug was forked from, or "" for the prime.
+@@ -60,14 +67,37 @@ func (c *DobbyParents) Of(slug string) (string, error) {
+ 	if parent, ok := c.known[slug]; ok {
+ 		return parent, nil
+ 	}
++	if parent, ok := c.boardDecided[slug]; ok {
++		return parent, nil
++	}
++	_, recordedBefore, err := fabricengine.ReadOriginFor(c.prime, slug)
++	if err != nil {
++		return "", fmt.Errorf("read the origin record of %q: %w", slug, err)
++	}
+ 	parent, err := hubgeom.ParentOf(c.prime, slug)
+ 	if err != nil {
+ 		return "", err
+ 	}
+-	c.known[slug] = parent
++	_, recordedAfter, err := fabricengine.ReadOriginFor(c.prime, slug)
++	if err != nil {
++		return "", fmt.Errorf("read the origin record of %q: %w", slug, err)
++	}
++	if recordedBefore && recordedAfter {
++		c.known[slug] = parent
++	} else {
++		c.boardDecided[slug] = parent
++	}
+ 	return parent, nil
+ }
+ 
++// ForgetBoardAnswers drops every parent the local board decided, so the next Of of such a slug reads it again.
++// A long-lived reader calls it once per pass over the hub, so a task moved under a beam leaves the prime's runs.
++func (c *DobbyParents) ForgetBoardAnswers() {
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	clear(c.boardDecided)
++}
++
+ // dobbyRun is one batten run whose parent worktree is the dobby's own, with its status as last written.
+ type dobbyRun struct {
+ 	slug   string
+diff --git a/internal/battencli/drive.go b/internal/battencli/drive.go
+index 02969c020..af86a1c18 100644
+--- a/internal/battencli/drive.go
++++ b/internal/battencli/drive.go
+@@ -73,11 +73,13 @@ const battenDriveRefusal = "battencli: a batten driver already drives this run"
+ 
+ // battenDriveLock names the driver lock "lym batten run" holds for its life.
+ // It also names the stale files removed once the lock is held, and what it says when another driver holds the lock.
++// That refusal exits with the live-driver code, so a dobby never counts it as a failing pass.
+ func battenDriveLock(location *lymcwd.Location, slug string) sheddriver.DriveLock {
+ 	return sheddriver.DriveLock{
+ 		Path:        shedrun.DriverLock(location, slug),
+ 		Stale:       []string{shedrun.ParkMarker(location, slug), shedrun.ResumeReport(location, slug)},
+ 		Refusal:     battenDriveRefusal + fmt.Sprintf("; way forward: `lym batten status %s` shows the run, and the live batten driver settles it", slug),
++		RefusalExit: dobbyengine.PassExitDriverLive,
+ 		RetryClause: fmt.Sprintf("re-run lym batten run %s", slug),
+ 	}
+ }
+diff --git a/internal/battencli/run_test.go b/internal/battencli/run_test.go
+index c3033c387..fd457486a 100644
+--- a/internal/battencli/run_test.go
++++ b/internal/battencli/run_test.go
+@@ -580,8 +580,9 @@ func TestRunCmd_StateDoneRefusesNamingTheRunDir(t *testing.T) {
+ 
+ // TestRunCmd_HeldRunLockRefusesNamingTheLockPath takes a lock in the test itself before invoking the verb.
+ // It asserts the verb refuses on the envelope without waiting.
+-// A held run lock refuses naming the run lock path, whether the step meets it or the driver's recheck finds it;
+-// a held driver lock refuses with the batten driver refusal.
++// A held run lock refuses with exit 1 naming the run lock path.
++// It does so whether the step meets it or the driver's recheck finds it.
++// A held driver lock refuses with the batten driver refusal and the live-driver exit code.
+ func TestRunCmd_HeldRunLockRefusesNamingTheLockPath(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	tests := []struct {
+@@ -592,22 +593,26 @@ func TestRunCmd_HeldRunLockRefusesNamingTheLockPath(t *testing.T) {
+ 		// so the driver's recheck is what finds the held run lock.
+ 		stepReportsBlocked bool
+ 		want               func(c *battenCLI) string
++		wantExit           int
+ 	}{
+ 		{
+ 			name:     "the step finds the run lock held",
+ 			heldLock: func(c *battenCLI) string { return c.shedPaths.LockPath },
+ 			want:     func(c *battenCLI) string { return c.shedPaths.LockPath },
++			wantExit: 1,
+ 		},
+ 		{
+ 			name:               "the recheck finds the run running elsewhere",
+ 			heldLock:           func(c *battenCLI) string { return c.shedPaths.LockPath },
+ 			stepReportsBlocked: true,
+ 			want:               func(c *battenCLI) string { return c.shedPaths.LockPath },
++			wantExit:           1,
+ 		},
+ 		{
+ 			name:     "a batten driver holds the driver lock",
+ 			heldLock: func(c *battenCLI) string { return battenDriveLock(c.location, c.slug).Path },
+ 			want:     func(*battenCLI) string { return battenDriveRefusal },
++			wantExit: dobbyengine.PassExitDriverLive,
+ 		},
+ 	}
+ 	for _, tt := range tests {
+@@ -636,8 +641,8 @@ func TestRunCmd_HeldRunLockRefusesNamingTheLockPath(t *testing.T) {
+ 			var out bytes.Buffer
+ 			exitCode := clihelp.Execute(runCommand(c), &out, []string{c.slug})
+ 
+-			if exitCode != 1 {
+-				t.Fatalf("run() exit code = %d; want 1; output: %s", exitCode, out.String())
++			if exitCode != tt.wantExit {
++				t.Fatalf("run() exit code = %d; want %d; output: %s", exitCode, tt.wantExit, out.String())
+ 			}
+ 			if want := tt.want(c); !strings.Contains(out.String(), want) {
+ 				t.Errorf("run() output = %q; want it to carry %q", out.String(), want)
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index 7412a3427..bf7268b66 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -479,10 +479,13 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 	runNotices := battencli.DobbyRunNotices(prime, pause.RecordPath, quiet)
+ 	runNotices.Post = handRunLine(module, autonomyengine.KindRunNotice, runNoticeTags, runNoticePost(worktree, geom.Slug, autonomy))
+ 	deps := dobbyengine.Deps{
+-		Now:        time.Now,
+-		Awake:      pauserecord.MonotonicAwake(),
+-		Sleep:      sleepContext,
+-		TickStarts: settings.forget,
++		Now:   time.Now,
++		Awake: pauserecord.MonotonicAwake(),
++		Sleep: sleepContext,
++		TickStarts: func() {
++			settings.forget()
++			parents.ForgetBoardAnswers()
++		},
+ 		Watch: func() (<-chan struct{}, func() dobbyengine.WatchChanges, func(), error) {
+ 			return openDobbyWatch(dobbyWatchDirs(prime, pause.RecordPath, boardDir, hibernateRequestPath))
+ 		},
+diff --git a/internal/beamcli/dobbydeps_integration_test.go b/internal/beamcli/dobbydeps_integration_test.go
+index 08f746a50..1510a2a9a 100644
+--- a/internal/beamcli/dobbydeps_integration_test.go
++++ b/internal/beamcli/dobbydeps_integration_test.go
+@@ -1017,6 +1017,7 @@ func TestDobbyGateHolders(t *testing.T) {
+ 
+ // TestHubDobbyDeps_RunSettingsReadTheBoardOncePerTick pins how long the run settings seams keep a board reading.
+ // They keep it until the next tick starts.
++// A released task's parent the board decided is kept until the next tick starts too.
+ // It rewrites the whole board and reads settings no other landing test has set, so it has a rig of its own.
+ func TestHubDobbyDeps_RunSettingsReadTheBoardOncePerTick(t *testing.T) {
+ 	tiergate.Require(t, 1)
+@@ -1026,21 +1027,53 @@ func TestHubDobbyDeps_RunSettingsReadTheBoardOncePerTick(t *testing.T) {
+ 	if on, err := deps.LandNotice("b"); on || err != nil {
+ 		t.Fatalf("LandNotice(b) with no place setting it = %v, %v; want false, nil", on, err)
+ 	}
+-	board := `{"version":1,"entries":[` +
+-		`{"id":0,"slug":"p","title":"p","kind":"project","labels":["bug"],"run_settings":{"beam":{"land_notice":"on","run_watch":"rows","autonomy":"full"}}},` +
+-		`{"id":1,"slug":"b","title":"b","kind":"project","labels":["bug"],"beam":true,"project":"p"}]}`
+-	if err := os.WriteFile(filepath.Join(h.BoardDir(), "board.json"), []byte(board), 0o644); err != nil {
+-		t.Fatalf("write board.json: %v", err)
++	writeBoard := func(memberFields string) {
++		t.Helper()
++		board := `{"version":1,"entries":[` +
++			`{"id":0,"slug":"p","title":"p","kind":"project","labels":["bug"],"run_settings":{"beam":{"land_notice":"on","run_watch":"rows","autonomy":"full"}}},` +
++			`{"id":1,"slug":"b","title":"b","kind":"project","labels":["bug"],"beam":true,"project":"p"},` +
++			`{"id":2,"slug":"m","title":"m","kind":"task","labels":["bug"]` + memberFields + `}]}`
++		if err := os.WriteFile(filepath.Join(h.BoardDir(), "board.json"), []byte(board), 0o644); err != nil {
++			t.Fatalf("write board.json: %v", err)
++		}
++	}
++	memberParent := func() string {
++		t.Helper()
++		tasks, err := deps.Tasks()
++		if err != nil {
++			t.Fatalf("Tasks() = %v; want nil", err)
++		}
++		for _, task := range tasks {
++			if task.Slug == "m" {
++				return task.Parent
++			}
++		}
++		t.Fatalf("Tasks() = %+v; want the released task m", tasks)
++		return ""
+ 	}
++	prime := h.Location.WorktreeName
++
++	writeBoard("")
+ 	if level, err := deps.RunWatch.Level("b"); level != "stops" || err != nil {
+ 		t.Errorf("RunWatch.Level(b) within the tick that read the board = %q, %v; want stops, nil", level, err)
+ 	}
+ 	if level, err := deps.KnockOff.Level("b"); level != dobbyengine.AutonomyOff || err != nil {
+ 		t.Errorf("KnockOff.Level(b) within the tick that read the board = %q, %v; want %q, nil", level, err, dobbyengine.AutonomyOff)
+ 	}
++	if got := memberParent(); got != prime {
++		t.Errorf("Tasks() parent of m with no beam above it = %q; want %q", got, prime)
++	}
++	writeBoard(`,"project":"b"`)
++	if got := memberParent(); got != prime {
++		t.Errorf("Tasks() parent of m moved under b within the tick = %q; want %q", got, prime)
++	}
+ 
+ 	deps.TickStarts()
+ 
++	if got := memberParent(); got != "b" {
++		t.Errorf("Tasks() parent of m moved under b in the next tick = %q; want b", got)
++	}
++
+ 	if level, err := deps.KnockOff.Level("b"); level != dobbyengine.AutonomyFull || err != nil {
+ 		t.Errorf("KnockOff.Level(b) in the next tick = %q, %v; want %q, nil", level, err, dobbyengine.AutonomyFull)
+ 	}
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 2ecced498..bc4e08f2b 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -90,7 +90,7 @@
+ //   - A pass that exits as owned by another machine keeps the run's full pass owed and marks it owned elsewhere.
+ //     Dobby pauses nothing: it releases the parent lock record naming its child and owes the catch-up from origin.
+ //     It posts one notice per owner episode naming `lym adopt <subject>`.
+-//   - A covered pass, or a pass its catch-up stopped, counts as no failure.
++//   - A covered pass, a pass a live batten driver of the run refused, or a pass its catch-up stopped, counts as no failure.
+ //     The third failure in a row with one error text posts one notice to the nearest live orch.
+ //   - A task waits on the board as `draft` until released, and dobby starts it from an empty status.
+ //     A task starts only when its dependencies are done or it starts ahead of them, its parent is this dobby's worktree,
+@@ -529,6 +529,9 @@
+ //     Only a stop the child's halt alone makes is asked about:
+ //     one that batten's state, a paused, cancelling or cancelled run or a died wait also makes is told.
+ //   - A run listed Waiting, whose live driver waits out a network failure, keeps its last reading and owes no line.
++//   - So does a batten stop while batten's driver lock is held and no pause or cancel covers the run:
++//     the live driver re-steps or judges it, and lets go of the run only once it hands the stop back.
++//     A stop it settled is never told, and one it handed back is told once the lock is free.
+ //   - A run listed WaitDied, whose driver died while it waited, reads as one stop,
+ //     and its line names the producer and failure class the wait record holds.
+ //   - A landed run owes no line at any level, since `beam.land_notice` is the one setting for landing mail.
+diff --git a/internal/dobbyengine/geometry.go b/internal/dobbyengine/geometry.go
+index 1c8a0714d..259e6a06b 100644
+--- a/internal/dobbyengine/geometry.go
++++ b/internal/dobbyengine/geometry.go
+@@ -17,6 +17,9 @@ const (
+ 	// It covers a refusal and every failure but an unreachable origin.
+ 	// Dobby counts it as no failing pass of a run, and reads a first pass that exits with it as a refused start.
+ 	PassExitCatchUpRefused = 81
++	// PassExitDriverLive is the exit code of a `lym batten run` pass that a live batten driver of the run refused.
++	// That driver settles the run, so dobby counts the refusal as no failing pass.
++	PassExitDriverLive = 82
+ )
+ 
+ const (
+diff --git a/internal/dobbyengine/passes.go b/internal/dobbyengine/passes.go
+index ddacfa40a..08b2f32c9 100644
+--- a/internal/dobbyengine/passes.go
++++ b/internal/dobbyengine/passes.go
+@@ -575,7 +575,8 @@ func readExit(exit PassExit, ok bool) PassExit {
+ // passExited reads how a pass of slug exited.
+ // Exit 0 clears the run's failing-pass count and noticed texts.
+ // It also clears the owed full pass when the pass was full.
+-// A refused continue pass owes a full pass, and a covered pass counts as no failure.
++// A refused continue pass owes a full pass.
++// A covered pass, and one a live batten driver of the run refused, count as no failure.
+ // The owned-elsewhere, origin-wait and refused-catch-up exits are never a failing pass.
+ // Each of them owes the catch-up from origin.
+ // Any other exit counts a failure by its error text.
+@@ -595,7 +596,7 @@ func (d *daemon) passExited(slug string, full bool, code int, errText string, at
+ 			}
+ 		case PassExitContinueRefused:
+ 			rs.FullPassOwed = true
+-		case PassExitCovered, PassExitOwnedElsewhere, PassExitOriginWait, PassExitCatchUpRefused:
++		case PassExitCovered, PassExitDriverLive, PassExitOwnedElsewhere, PassExitOriginWait, PassExitCatchUpRefused:
+ 		default:
+ 			if errText == rs.FailingPassError {
+ 				rs.FailingPassCount++
+diff --git a/internal/dobbyengine/passes_test.go b/internal/dobbyengine/passes_test.go
+index 390e40928..2071df26e 100644
+--- a/internal/dobbyengine/passes_test.go
++++ b/internal/dobbyengine/passes_test.go
+@@ -748,15 +748,18 @@ func TestDrivePasses_ExitHandling(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("a covered exit counts no failure and sends no notice", func(t *testing.T) {
++	t.Run("a covered or live-driver exit counts no failure and sends no notice", func(t *testing.T) {
+ 		t.Parallel()
+-		h := newPassHarness(t, runningRun("task"))
+-		h.fake.exits = []PassExit{{Code: PassExitCovered}, {Code: PassExitCovered}, {Code: PassExitCovered}, {Code: PassExitCovered}}
+-		for range 5 {
+-			h.tick(true)
+-		}
+-		if rs := h.state(); rs.FailingPassCount != 0 || len(h.fake.notices) != 0 {
+-			t.Errorf("failures, notices = %d, %d; want none", rs.FailingPassCount, len(h.fake.notices))
++		for _, code := range []int{PassExitCovered, PassExitDriverLive} {
++			h := newPassHarness(t, runningRun("task"))
++			exit := PassExit{Code: code, Error: "refused"}
++			h.fake.exits = []PassExit{exit, exit, exit, exit}
++			for range 5 {
++				h.tick(true)
++			}
++			if rs := h.state(); rs.FailingPassCount != 0 || len(h.fake.notices) != 0 {
++				t.Errorf("failures, notices after exit %d = %d, %d; want none", code, rs.FailingPassCount, len(h.fake.notices))
++			}
+ 		}
+ 	})
+ 
+diff --git a/internal/dobbyengine/runwatch.go b/internal/dobbyengine/runwatch.go
+index bda8ea055..97b79e00e 100644
+--- a/internal/dobbyengine/runwatch.go
++++ b/internal/dobbyengine/runwatch.go
+@@ -173,8 +173,9 @@ func (d *daemon) watchRun(now time.Time, run RunView, watch RunWatchState) RunWa
+ 			watch.Level = level
+ 		}
+ 	}
+-	// A waiting run has not stopped: its last reading stays, and it owes nothing.
+-	if watch.Level == "" || run.Waiting {
++	// A waiting run has not stopped, and a stop its live driver holds is the driver's to settle:
++	// its last reading stays, and it owes nothing.
++	if watch.Level == "" || run.Waiting || driverSettles(run) {
+ 		return watch
+ 	}
+ 	unread := watch
+@@ -292,6 +293,14 @@ func (d *daemon) arbiterHoldsStop(now time.Time, slug string, reading WatchReadi
+ 	return held
+ }
+ 
++// driverSettles reports whether run's batten driver holds the run at a stop of batten's own.
++// That driver re-steps such a stop, waits it out or has it judged, and lets go of the run only once it hands it back,
++// so the stop needs the orch only then.
++// A stop under a pause or a cancel is never the driver's alone.
++func driverSettles(run RunView) bool {
++	return run.DriverLockHeld && run.State != runStateRunning && !run.Covered && !run.CancelMarker
++}
++
+ // watchStop reports whether reading shows a run that stopped.
+ // A run has stopped when its derived state is paused, halted, cancelling or cancelled.
+ // It has also stopped when batten's state is not running, or when its child's state is neither running nor done.
+diff --git a/internal/dobbyengine/runwatch_test.go b/internal/dobbyengine/runwatch_test.go
+index fe582b834..3dc62efd5 100644
+--- a/internal/dobbyengine/runwatch_test.go
++++ b/internal/dobbyengine/runwatch_test.go
+@@ -566,6 +566,33 @@ func TestRunWatch(t *testing.T) {
+ 			},
+ 			want: []string{head + "failed at Finalize; the driver died waiting at Finalize on a git-transport failure"},
+ 		},
++		{
++			name: "ABattenStopItsLiveDriverSettlesIsNeverTold",
++			act: func(_ *testing.T, w *watchFake) {
++				w.childMissing = true
++				held := func(r *RunView) { r.DriverLockHeld = true }
++				w.tick()
++				w.tick(held, func(r *RunView) { r.State, r.Producer, r.Error = "failed", "Worktree-Create", "origin is unreachable" })
++				w.tick(held, func(r *RunView) { r.State, r.Run, r.Producer = runStatePaused, runfsm.Paused, "Worktree-Create" })
++				w.tick(held, func(r *RunView) { r.Producer = "Seed-Child" })
++			},
++		},
++		{
++			name: "ABattenStopIsToldOnceItsDriverLetsGoOrAPauseCoversIt",
++			act: func(_ *testing.T, w *watchFake) {
++				w.childMissing = true
++				failed := func(r *RunView) { r.State, r.Producer, r.Error = "failed", "Worktree-Create", "origin is unreachable" }
++				held := func(r *RunView) { r.DriverLockHeld = true }
++				w.tick()
++				w.tick(failed, held)
++				w.tick(failed)
++				w.tick(held, func(r *RunView) { r.State, r.Run, r.Covered = runStatePaused, runfsm.Paused, true })
++			},
++			want: []string{
++				"[run watch] task: running; batten failed at Worktree-Create; child none; origin is unreachable",
++				"[run watch] task: paused; batten paused at Run-Shed; child none",
++			},
++		},
+ 		{
+ 			name: "ACancelledRunPostsItsLine",
+ 			act: func(_ *testing.T, w *watchFake) {
+diff --git a/internal/dobbyengine/starts.go b/internal/dobbyengine/starts.go
+index bac1bdf4e..d9db73ed8 100644
+--- a/internal/dobbyengine/starts.go
++++ b/internal/dobbyengine/starts.go
+@@ -710,6 +710,8 @@ func (d *daemon) startFirstPass(task TaskView, now time.Time) {
+ // firstPassExited reads how a first pass exited.
+ // A pass that left a status file claimed the task: its start record is cleared, and the exit is read as any pass's.
+ // A covered pass is no refusal.
++// A pass a live batten driver of the run refused is no refusal either, and notices nothing:
++// the start backs off until that driver writes the run's status and so claims the task.
+ // A pass whose catch-up could not reach origin is no refusal either while the dobby's catch-up can answer it:
+ // it owes that catch-up, which retries on its own delay and lets the task start once it succeeds.
+ // Any other exit that left no status file is a refused start.
+@@ -730,6 +732,17 @@ func (d *daemon) firstPassExited(slug string, f flight, exit PassExit, now time.
+ 		}
+ 		d.passExited(slug, f.full, exit.Code, exit.Error, now)
+ 	case exit.Code == PassExitCovered:
++	case exit.Code == PassExitDriverLive:
++		err := d.updateStart(slug, func(s *StartState) {
++			if s.EntryFingerprint != f.fingerprint {
++				*s = StartState{}
++			}
++			*s = nextStartTry(*s, now, d.probe)
++			s.EntryFingerprint = f.fingerprint
++		})
++		if err != nil {
++			logger.Warn("dobbyengine: the start's backoff behind a live batten driver could not be recorded", "slug", slug, "error", err)
++		}
+ 	case exit.Code == PassExitOriginWait && d.oweCatchUpForStart(slug, f.fingerprint):
+ 	case exit.Code == 0:
+ 		if err := d.updateStart(slug, func(s *StartState) { *s = StartState{} }); err != nil {
+diff --git a/internal/dobbyengine/starts_test.go b/internal/dobbyengine/starts_test.go
+index 088a6e4eb..c08d77137 100644
+--- a/internal/dobbyengine/starts_test.go
++++ b/internal/dobbyengine/starts_test.go
+@@ -294,15 +294,33 @@ func TestStartReady_RefusalsAndBackoff(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("a covered first pass notices nothing and sets no backoff", func(t *testing.T) {
++	t.Run("a first pass that left no status file and is no refusal notices nothing", func(t *testing.T) {
+ 		t.Parallel()
+-		h := newPassHarness(t)
+-		h.fake.tasks = []TaskView{readyTask("a")}
+-		h.fake.exits = []PassExit{{Code: PassExitCovered}}
+-		h.tick(true)
+-		h.tick(true)
+-		if len(h.fake.notices) != 0 || len(h.fake.spawned) != 2 {
+-			t.Errorf("notices, passes = %d, %d; want no notice and an immediate second start", len(h.fake.notices), len(h.fake.spawned))
++		tests := []struct {
++			name        string
++			code        int
++			wantPasses  int
++			wantBackoff bool
++		}{
++			{"CoveredStartsAgainAtOnce", PassExitCovered, 2, false},
++			{"DriverLiveBacksOff", PassExitDriverLive, 1, true},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				h := newPassHarness(t)
++				h.fake.tasks = []TaskView{readyTask("a")}
++				h.fake.exits = []PassExit{{Code: tt.code, Error: "refused"}}
++				h.tick(true)
++				h.tick(true)
++				if len(h.fake.notices) != 0 || len(h.fake.spawned) != tt.wantPasses {
++					t.Errorf("notices, passes = %d, %d; want no notice and %d passes", len(h.fake.notices), len(h.fake.spawned), tt.wantPasses)
++				}
++				got := h.stateRecord().Starts["a"]
++				if got.Refusal != "" || got.NextTry.After(h.clock.now()) != tt.wantBackoff {
++					t.Errorf("start record = %+v; want no refusal and a pending backoff %v", got, tt.wantBackoff)
++				}
++			})
+ 		}
+ 	})
+ 
+diff --git a/internal/sheddriver/doc.go b/internal/sheddriver/doc.go
+index cae2c182c..5e367f120 100644
+--- a/internal/sheddriver/doc.go
++++ b/internal/sheddriver/doc.go
+@@ -22,6 +22,7 @@
+ // A pause covering the run holds the driver before it spawns or re-steps anything.
+ // Only a failed hand-back or a cancelled context is returned as an error.
+ // `DriveVerb` holds the run's driver lock for the driver's life and refuses a second driver at once.
++// That refusal exits with the code the recipe names for it.
+ //
+ // # The rule table
+ //
+diff --git a/internal/sheddriver/drive.go b/internal/sheddriver/drive.go
+index 9bcd7a2c2..434c1e32b 100644
+--- a/internal/sheddriver/drive.go
++++ b/internal/sheddriver/drive.go
+@@ -573,12 +573,15 @@ type DriveLock struct {
+ 	Stale []string
+ 	// Refusal is the refusal printed when another driver holds the lock.
+ 	Refusal string
++	// RefusalExit is the exit code of that refusal, 1 when zero.
++	// A caller that reads exit codes tells by it a run another driver settles from a pass that failed.
++	RefusalExit int
+ 	// RetryClause ends the way forward of every transient failure, naming what the operator re-runs.
+ 	RetryClause string
+ }
+ 
+ // DriveVerb runs a driver under its driver lock and returns the exit code.
+-// It waits lock.ProbeGrace for the lock and refuses when another driver still holds it,
++// It waits lock.ProbeGrace for the lock and refuses with the lock's refusal exit when another driver still holds it,
+ // so a second driver never stacks and a momentary probe never refuses one.
+ // With the lock held it removes each stale file, ignoring an absent one, and calls run.
+ // run receives release, which lets a hand-over free the lock early.
+@@ -594,7 +597,11 @@ func DriveVerb(out io.Writer, driveLock DriveLock, run func(release func() error
+ 		return output.Err(out, "sheddriver: drive: take the driver lock: "+err.Error()+transient)
+ 	}
+ 	if !acquired {
+-		return output.Err(out, driveLock.Refusal)
++		code := output.Err(out, driveLock.Refusal)
++		if driveLock.RefusalExit != 0 {
++			return driveLock.RefusalExit
++		}
++		return code
+ 	}
+ 	released := false
+ 	release := func() error {
+diff --git a/internal/sheddriver/drive_test.go b/internal/sheddriver/drive_test.go
+index 80176741b..84b92f390 100644
+--- a/internal/sheddriver/drive_test.go
++++ b/internal/sheddriver/drive_test.go
+@@ -1464,7 +1464,11 @@ func TestGoDriver_Wait(t *testing.T) {
+ 	}
+ }
+ 
+-// TestDriveVerb pins the driver lock around a driver: a lock held past the grace refuses with the recipe's refusal and touches nothing, a lock released within the grace is taken, a lock directory that cannot be created ends the recipe's retry clause, a free lock clears the stale files, runs once and prints the run's fields, and a run that released the lock early for a hand-over leaves it free with no double release.
++// TestDriveVerb pins the driver lock around a driver.
++// A lock held past the grace refuses with the recipe's refusal and its exit code, and touches nothing.
++// A lock released within the grace is taken, and a lock directory that cannot be created ends the recipe's retry clause.
++// A free lock clears the stale files, runs once and prints the run's fields.
++// A run that released the lock early for a hand-over leaves it free with no double release.
+ func TestDriveVerb(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -1479,13 +1483,16 @@ func TestDriveVerb(t *testing.T) {
+ 		holdBriefly  bool
+ 		blockLockDir bool
+ 		releaseEarly bool
+-		wantCode     int
+-		wantRuns     int
++		// refusalExit is the recipe's exit code for the refusal, none when zero.
++		refusalExit int
++		wantCode    int
++		wantRuns    int
+ 		// wantStale is true when the stale files must still exist afterwards.
+ 		wantStale bool
+ 		wantText  string
+ 	}{
+ 		{name: "a held lock refuses with the recipe's refusal, never runs and leaves the stale files", holdLock: true, wantCode: 1, wantRuns: 0, wantStale: true, wantText: refusal},
++		{name: "a held lock refuses with the recipe's own exit code for the refusal", holdLock: true, refusalExit: 82, wantCode: 82, wantRuns: 0, wantStale: true, wantText: refusal},
+ 		{name: "a lock released within the grace is taken and the driver runs", holdLock: true, holdBriefly: true, wantCode: 0, wantRuns: 1, wantText: `"drove":true`},
+ 		{name: "a lock directory that cannot be created ends in the retry clause", blockLockDir: true, wantCode: 1, wantRuns: 0, wantStale: true, wantText: "way forward: transient, " + retryClause},
+ 		{name: "a free lock removes the stale files, runs once, prints the run's fields and leaves the lock free", wantCode: 0, wantRuns: 1, wantText: `"drove":true`},
+@@ -1528,7 +1535,7 @@ func TestDriveVerb(t *testing.T) {
+ 
+ 			runs := 0
+ 			var out strings.Builder
+-			code := DriveVerb(&out, DriveLock{Path: lockPath, Stale: stale, Refusal: refusal, RetryClause: retryClause}, func(release func() error) (map[string]any, error) {
++			code := DriveVerb(&out, DriveLock{Path: lockPath, Stale: stale, Refusal: refusal, RefusalExit: tt.refusalExit, RetryClause: retryClause}, func(release func() error) (map[string]any, error) {
+ 				runs++
+ 				if tt.releaseEarly {
+ 					if err := release(); err != nil {
