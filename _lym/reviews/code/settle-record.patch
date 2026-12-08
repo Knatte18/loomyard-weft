@@ -1,0 +1,1010 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 1543ed4ec..9b469391e 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1216,6 +1216,8 @@ User-facing modules each get one `lym <module>` namespace:
+   `gate.risk` ranks a task's change by the paths it touches:
+   a high-risk change widens the scope-`own` keys to the packages that depend on it,
+   a low-risk change narrows the scope-`diff` keys to the changed packages alone,
++  on the `finalize` key a low-risk change runs every tier over its diff, as `gate.tiers.<tier>.diff_only` does,
++  a high-risk change runs a `gate.tiers.<tier>.diff_only` tier whole and keeps Finalize from narrowing its gate call,
+   and each level may name the run profile whose Code-Review settings, every `loom.code` key of its block, the run takes.
+   [dotnet-hub.md](dotnet-hub.md) sets a .NET hub up.
+   ✅ Implemented.
+diff --git a/internal/configreg/configreg.go b/internal/configreg/configreg.go
+index a382318e8..80e97b210 100644
+--- a/internal/configreg/configreg.go
++++ b/internal/configreg/configreg.go
+@@ -170,7 +170,7 @@ func Modules() []Module {
+ 		{Name: "drift", Template: driftengine.ConfigTemplate, OpenMaps: driftengine.ConfigOpenMaps(), HubWide: true, CheckLoad: checkLoad(driftengine.LoadConfig), CheckDirs: driftengine.CheckDirs, Spec: driftengine.ConfigSpec},
+ 		{Name: "env", Template: envconfig.ConfigTemplate, PerNameMaps: envconfig.ConfigPerNameMaps(), HubWide: true, CheckLoad: checkLoad(envconfig.LoadConfig), Spec: envconfig.ConfigSpec},
+ 		{Name: "fabric", Template: fabricengine.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(fabricengine.LoadConfig), Reinterpretations: []Reinterpretation{{ID: fabricengine.TemplateExcludePathsReinterpretationID, Rewrite: fabricengine.AddTemplateExcludePaths}}, Spec: fabricengine.ConfigSpec},
+-		{Name: "gate", Template: gateslot.ConfigTemplate, OpenMaps: gateslot.ConfigOpenMaps(), PerNameMaps: gateslot.ConfigPerNameMaps(), HubWide: true, CheckLoad: checkLoad(gateslot.LoadConfig), CheckDirs: gateslot.CheckDirs, Reinterpretations: []Reinterpretation{{ID: gateslot.RetiredCopiesReinterpretationID, Rewrite: gateslot.RetireHardenLiveCopies}, {ID: gateslot.OwnScopeReinterpretationID, Rewrite: gateslot.MoveWriterKeysToOwnScope}, {ID: gateslot.RiskProfileSettingsReinterpretationID, Rewrite: gateslot.FlagRiskProfileSettings}, {ID: gateslot.FarmTierParallelPerFarmReinterpretationID, Rewrite: gateslot.FlagFarmTierParallelPerTier}}, Spec: gateslot.ConfigSpec},
++		{Name: "gate", Template: gateslot.ConfigTemplate, OpenMaps: gateslot.ConfigOpenMaps(), PerNameMaps: gateslot.ConfigPerNameMaps(), HubWide: true, CheckLoad: checkLoad(gateslot.LoadConfig), CheckDirs: gateslot.CheckDirs, Reinterpretations: []Reinterpretation{{ID: gateslot.RetiredCopiesReinterpretationID, Rewrite: gateslot.RetireHardenLiveCopies}, {ID: gateslot.OwnScopeReinterpretationID, Rewrite: gateslot.MoveWriterKeysToOwnScope}, {ID: gateslot.RiskProfileSettingsReinterpretationID, Rewrite: gateslot.FlagRiskProfileSettings}, {ID: gateslot.FarmTierParallelPerFarmReinterpretationID, Rewrite: gateslot.FlagFarmTierParallelPerTier}, {ID: gateslot.DiffOnlyNarrowingReinterpretationID, Rewrite: gateslot.FlagDiffOnlyNarrowing}}, Spec: gateslot.ConfigSpec},
+ 		{Name: hardenshed.ConfigModule, Template: hardenshed.ConfigTemplate, OpenMaps: hardenshed.ConfigOpenMaps(), HubWide: true, CheckValues: hardenshed.CheckValues, CheckLoad: checkLoadNamed(hardenshed.LoadConfig, hardenshed.ConfigModule), Spec: hardenshed.ConfigSpec},
+ 		{Name: "heddle", Template: heddleengine.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(heddleengine.LoadConfig), Spec: heddleengine.ConfigSpec},
+ 		{Name: "hibernate", Template: hibernateconfig.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(hibernateconfig.LoadConfig), Spec: hibernateconfig.ConfigSpec},
+diff --git a/internal/configreg/configreg_test.go b/internal/configreg/configreg_test.go
+index 2a2519867..0541ffa07 100644
+--- a/internal/configreg/configreg_test.go
++++ b/internal/configreg/configreg_test.go
+@@ -60,7 +60,7 @@ func TestLookup_GateCarriesTheOwnScopeReinterpretationAfterTheRetiredCopiesOne(t
+ 	for _, change := range module.Reinterpretations {
+ 		ids = append(ids, change.ID)
+ 	}
+-	want := []string{gateslot.RetiredCopiesReinterpretationID, gateslot.OwnScopeReinterpretationID, gateslot.RiskProfileSettingsReinterpretationID, gateslot.FarmTierParallelPerFarmReinterpretationID}
++	want := []string{gateslot.RetiredCopiesReinterpretationID, gateslot.OwnScopeReinterpretationID, gateslot.RiskProfileSettingsReinterpretationID, gateslot.FarmTierParallelPerFarmReinterpretationID, gateslot.DiffOnlyNarrowingReinterpretationID}
+ 	if !slices.Equal(ids, want) {
+ 		t.Errorf("Lookup(gate).Reinterpretations IDs = %q; want %q", ids, want)
+ 	}
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index 44e5bddae..37c240885 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -88,7 +88,7 @@ func newCommand(goBinary string, samplePeriod, preTierCeiling, timeoutUnit, reru
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `test runs the tiers of gate.tiers in ascending order, going on past a failed one unless --stop-on-fail.
+ --gate K runs the tiers and the scope that key K of ` + keyName(gatesKey) + ` names, and goes with none of --tier, --upto, --all and --base.
+-Scope card needs --card <id> per card, all runs every tier whole bar --diff, --tier0-base and ` + tierKeyName("<tier>", tierDiffOnlyLeaf) + `, diff the diff scope, own the changed packages alone.
++Scope card needs --card <id> per card, all runs every tier whole bar --diff, --tier0-base, ` + tierKeyName("<tier>", tierDiffOnlyLeaf) + ` and, on ` + gateslot.FinalizeGateKey + `, a change inside ` + gateslot.RiskLowPathsKeyName() + `, diff the diff scope, own the changed packages alone.
+ Scope marked runs only the key's //lym:only tests.
+ While ` + keyName(scoperKey) + ` is go, a --gate call skips other keys' //lym:only tests.
+ <targets> beside --gate replace the scope, or narrow scope marked.
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 2e6ed14b7..82048c24d 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -44,14 +44,15 @@
+ // A landing gate takes it when its merge-in brought parent commits.
+ // The revision it names is the task's merge base with the parent before that merge.
+ // A call that narrows any tier records scope form `base` for every listed tier, the tiers that run whole included.
+-// The narrowed tier is tier0, or one that sets `gate.tiers.<tier>.diff_only`.
++// The narrowed tier is tier0, a tier that sets `gate.tiers.<tier>.diff_only`, or any tier a low-risk change narrows.
+ // A call that runs every tier whole records `all`.
+ // `--tier0-base` with no `--gate`, beside `--diff` or beside a key of another scope is refused.
+-// Under the `go` scoper a key of scope `all` narrows a tier with `gate.tiers.<tier>.diff_only: true`.
+-// It runs over the impacted set of the diff from the merge base with the parent branch.
++// Under every scoper but `none` a key of scope `all` narrows a tier with `gate.tiers.<tier>.diff_only: true`.
++// It runs over the scoper's share of the diff from the merge base with the parent branch.
++// On `gateslot.FinalizeGateKey`, a change inside `gate.risk.low_paths` narrows every tier of the key so.
++// On every key of scope `all`, one touching `gate.risk.high_paths` narrows none.
+ // A change of inert files alone leaves every tier of the key that carries nothing to run, this one included.
+-// It runs whole when the worktree has no parent branch or the set falls back to whole.
+-// It also runs whole under `--no-carry` and when its command takes no targets.
++// It runs whole with no parent branch, when the share falls back, under `--no-carry` and when it takes no targets.
+ // A key of scope `marked` runs only the tests marked for it, as Held tests below says.
+ // Explicit `<targets>` beside `--gate` replace the key's scope, bar a key of scope `marked`, whose call they narrow.
+ // Each run record carries the key as `gate_key`.
+@@ -208,7 +209,7 @@
+ // The import graph cannot see everything a narrower run skips, such as `go build ./...`;
+ // the whole runs at `final` and `landing` cover that.
+ // A landing gate that a `--diff` or `--tier0-base` call narrows lacks that cover.
+-// So does a tier that sets `gate.tiers.<tier>.diff_only`.
++// So does a tier that sets `gate.tiers.<tier>.diff_only` or that a low-risk change narrows.
+ //
+ // Under the `dotnet` scoper the forms are derived through `dotnetimpact` over test projects and their classes.
+ // A narrowed share runs each selected test project once in the tier's `dir`.
+@@ -221,17 +222,26 @@
+ // An empty scope is no invocation when nothing testable changed,
+ // and a tier with `shared_build` runs only its build when no test class is named.
+ // Any other tier runs whole, so a compile break still fails the gate.
++// A key of scope `all` may narrow a tier, by `gate.tiers.<tier>.diff_only` or a low-risk change.
++// Such a tier runs not at all instead.
++// A compile break is then caught only by a tier that runs whole or has `gate.tiers.<tier>.shared_build`.
++// A `--diff` call is the computed form, so it keeps that form's rule and runs such a tier whole.
++// A share of that narrowing by a key of scope `all` may select classes in more than one test project.
++// That change counts as one to a shared type, so its tiers stay whole and the call prints why.
++// A `--diff` call does not apply this rule.
+ // The scope plans no guard step and no vet step, and `--guards` is refused, naming the scoper.
+ // A narrowed project invocation is partial and writes no green entry.
+ // The class closure misses only references that never spell a changed type's name;
+ // the gates that run whole, such as `parent-align` and `finalize`, catch those.
+-// A landing gate a `--diff` call narrows is not one of them.
++// A landing gate a `--diff` call, a `gate.tiers.<tier>.diff_only` tier or a low-risk change narrows is not one of them.
+ //
+ // Under the `python` scoper the forms are derived through `pythonimpact` over pytest test files.
+ // A narrowed share runs each tier once in its `dir`.
+ // Its `{targets}` are the selected test files' paths relative to that `dir`.
+ // A derivation that falls back gives its tiers a whole share and prints the reason.
+ // A change that selects no test file runs a tier with `shared_build` only its build, and any other tier whole.
++// A key of scope `all` may narrow a tier, by `gate.tiers.<tier>.diff_only` or a low-risk change.
++// Such a tier runs not at all instead of whole.
+ // A `--card` scope starts the import closure from the cards' seeds for the hub's row, `planparser.CardSeeds`:
+ // a file target seeds that file, and a glyph or `plan:` handle seeds the files of its dotted module.
+ // A plan that seeds nothing there, such as a Go plan, runs whole and prints that reason.
+diff --git a/internal/gatecli/dotnetscope.go b/internal/gatecli/dotnetscope.go
+index b74be3565..0f4ef3044 100644
+--- a/internal/gatecli/dotnetscope.go
++++ b/internal/gatecli/dotnetscope.go
+@@ -46,11 +46,16 @@ func dotnetScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Loca
+ 		return scope{form: form, tiers: shares}, nil
+ 	}
+ 	return diffScopeByDir(ctx, cfg, location, root, request, form, green, func(ctx context.Context, dir, base string) (derivedShare, error) {
+-		derived, err := dotnetimpact.DeriveDiff(ctx, root, dir, base, cfg.Inert)
+-		return dotnetShare(dir, derived), err
++		return dotnetDiffShare(ctx, cfg, root, dir, base)
+ 	})
+ }
+ 
++// dotnetDiffShare returns the share of the tiers that run in dir from the dotnet derivation of the diff from base.
++func dotnetDiffShare(ctx context.Context, cfg gateslot.Config, root, dir, base string) (derivedShare, error) {
++	derived, err := dotnetimpact.DeriveDiff(ctx, root, dir, base, cfg.Inert)
++	return dotnetShare(dir, derived), err
++}
++
+ // dotnetShare returns the share of the tiers that run in dir, from a dotnet derivation.
+ // A narrowed share holds one module target per selected project, with its class filter terms.
+ func dotnetShare(dir string, derived dotnetimpact.Scope) derivedShare {
+diff --git a/internal/gatecli/importscope.go b/internal/gatecli/importscope.go
+index 0f05e454f..b120e2f5b 100644
+--- a/internal/gatecli/importscope.go
++++ b/internal/gatecli/importscope.go
+@@ -59,12 +59,21 @@ func importScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Loca
+ 		}
+ 		return scope{form: form, tiers: shares}, nil
+ 	}
++	diffShare := importDiffShare(derivations.diff)
+ 	return diffScopeByDir(ctx, cfg, location, root, request, form, green, func(ctx context.Context, dir, base string) (derivedShare, error) {
+-		derived, err := derivations.diff(ctx, root, dir, base, cfg.Language(), cfg.Inert)
+-		return importShare(dir, derived), err
++		return diffShare(ctx, cfg, root, dir, base)
+ 	})
+ }
+ 
++// importDiffShare returns the derivation, through diff, of the share of the tiers of one directory from a base's diff.
++func importDiffShare(diff func(ctx context.Context, worktree, dir, base string, row langtable.Row, inert func(rel string) bool) (importimpact.Scope, error),
++) func(ctx context.Context, cfg gateslot.Config, root, dir, base string) (derivedShare, error) {
++	return func(ctx context.Context, cfg gateslot.Config, root, dir, base string) (derivedShare, error) {
++		derived, err := diff(ctx, root, dir, base, cfg.Language(), cfg.Inert)
++		return importShare(dir, derived), err
++	}
++}
++
+ // importShare returns the share of the tiers that run in dir, from an import-closure derivation.
+ // A narrowed share holds dir as its one module, with the selected test files as its targets.
+ func importShare(dir string, derived importimpact.Scope) derivedShare {
+diff --git a/internal/gatecli/keynames.go b/internal/gatecli/keynames.go
+index 08c864127..b8f7c1f6b 100644
+--- a/internal/gatecli/keynames.go
++++ b/internal/gatecli/keynames.go
+@@ -5,6 +5,7 @@ package gatecli
+ import (
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/gaterun"
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ )
+ 
+ // configModule is the config module whose file is gate.yaml.
+@@ -16,8 +17,8 @@ const (
+ 	memoryQuitMBKey = gaterun.MemoryQuitMBKey
+ 	inertPathsKey   = "inert_paths"
+ 	refuseRawKey    = "refuse_raw"
+-	scoperKey       = "scoper"
+-	gatesKey        = "gates"
++	scoperKey       = gateslot.ScoperKey
++	gatesKey        = gateslot.GatesKey
+ 	tiersKey        = gaterun.TiersKey
+ 	buildKey        = "build"
+ 	// The keys of one tier's mapping that texts cite.
+@@ -25,7 +26,7 @@ const (
+ 	tierMemoryMBLeaf   = gaterun.TierMemoryMBLeaf
+ 	tierTimeoutMinLeaf = "timeout_min"
+ 	tierFilterLeaf     = "filter"
+-	tierDiffOnlyLeaf   = "diff_only"
++	tierDiffOnlyLeaf   = gateslot.TierDiffOnlyLeaf
+ 	tierResultsLeaf    = "results"
+ 	tierFarmLeaf       = "farm"
+ )
+diff --git a/internal/gatecli/scope.go b/internal/gatecli/scope.go
+index 908535103..da5ed7f67 100644
+--- a/internal/gatecli/scope.go
++++ b/internal/gatecli/scope.go
+@@ -232,7 +232,8 @@ func printLines(w io.Writer, lines []string) {
+ // computeScope returns the scope of request over the worktree at root, for the config cfg.
+ // Explicit targets take no computation, and --all takes only allScope's inert check.
+ // A --gate key of scope all under --tier0-base takes that check, then tier0BaseScope's narrowing of tier0.
+-// Either --all form then takes narrowDiffOnlyTiers's narrowing of the tiers that set gate.tiers.<tier>.diff_only.
++// Either --all form then takes narrowDiffOnlyTiers's narrowing.
++// It reaches the tiers that set gate.tiers.<tier>.diff_only or that gate.risk moves.
+ // Otherwise the form is --card when a card is named, --base when a base is given, and the computed form otherwise.
+ // The computed form takes its base per listed tier.
+ // A computed tier's base is the newest ancestor of HEAD that green holds whole-green for the tier.
+@@ -642,15 +643,22 @@ func tier0BaseScope(ctx context.Context, cfg gateslot.Config, root string, reque
+ }
+ 
+ // narrowDiffOnlyTiers returns sc with narrower shares for the kept gate.tiers.<tier>.diff_only tiers it runs whole.
+-// That share is the impacted set of the diff from the merge base with the parent branch.
++// That share is the scoper's share of the diff from the merge base with the parent branch:
++// the impacted Go packages, or the test projects and classes or the test files the change reaches.
+ // Such a tier's tests cost too much to run over the whole tree, so a --gate call runs them only where its change reaches.
+-// A scope it narrows takes form base and plans a guard step, which takes the guard tests the narrowed share leaves out.
+-// A call without --gate, a --no-carry call, a hub under another scoper and a scope that runs nothing return sc as it is.
++// On the finalize key, a change ranked low under gate.risk narrows every tier the call runs whole in the same way.
++// That holds whether or not the tier sets gate.tiers.<tier>.diff_only.
++// On every key, one ranked high narrows none.
++// Each case says so on request.stderr.
++// A scope it narrows takes form base.
++// Under the go scoper it plans a guard step, which takes the guard tests the narrowed share leaves out.
++// A call without --gate, a --no-carry call, a hub under the none scoper and a scope that runs nothing return sc as it is.
+ // A tier whose command takes no targets runs whole and is not narrowed.
+-// A worktree with no parent branch, an unreadable merge base and a set that falls back leave the tiers whole.
++// A worktree with no parent branch, an unreadable merge base and a share that falls back leave the tiers whole.
+ // Each of those cases prints its reason on request.stderr.
+ // A guard or watch scan error refuses with its file, line and way forward.
+ func narrowDiffOnlyTiers(ctx context.Context, cfg gateslot.Config, location *lymcwd.Location, root string, request testRequest, sc scope) (scope, error) {
++	kind := scopeKindOf(cfg)
+ 	var kept []gatecore.DiffOnlyTier
+ 	for _, number := range keptTiers(cfg, request) {
+ 		if tier, err := cfg.Tier(number); err == nil {
+@@ -659,7 +667,14 @@ func narrowDiffOnlyTiers(ctx context.Context, cfg gateslot.Config, location *lym
+ 			})
+ 		}
+ 	}
+-	numbers := gatecore.DiffOnlyTiers(request.gate != "", request.noCarry, scopeKindOf(cfg).narrowsAllForm, kept)
++	narrowable := gatecore.NarrowableTiers(request.gate != "", request.noCarry, kind.narrowsAllForm || kind.diffShare != nil, kept)
++	if len(narrowable) == 0 {
++		return sc, nil
++	}
++	numbers, riskLine := gatecore.DiffOnlyTiers(narrowable, diffOnlyRisk(ctx, cfg, location, root, request))
++	if riskLine != "" {
++		printLine(request.stderr, riskLine)
++	}
+ 	if len(numbers) == 0 {
+ 		return sc, nil
+ 	}
+@@ -672,6 +687,9 @@ func narrowDiffOnlyTiers(ctx context.Context, cfg gateslot.Config, location *lym
+ 		printLine(request.stderr, line)
+ 		return sc, nil
+ 	}
++	if kind.diffShare != nil {
++		return narrowTiersByDir(ctx, cfg, root, request, sc, kind, base, numbers)
++	}
+ 	targets, err := impactset.DeriveTargets(ctx, root, base)
+ 	if err != nil {
+ 		if impactset.IsGuardScanError(err) {
+@@ -704,6 +722,78 @@ func narrowDiffOnlyTiers(ctx context.Context, cfg gateslot.Config, location *lym
+ 	return sc, nil
+ }
+ 
++// narrowTiersByDir returns sc with the tiers numbers narrowed to kind's share of the diff from base.
++// It derives that share once per tier directory.
++// A share that selects no test runs a tier not at all, bar the shared build of a gate.tiers.<tier>.shared_build tier.
++// Under a kind whose change reaching several test projects counts as a shared-type change, such a share is whole.
++// A share that falls back leaves its tiers whole and prints the reason on request.stderr;
++// sc takes form base once some share narrows.
++// A derive error, a cancelled ctx, is returned.
++func narrowTiersByDir(ctx context.Context, cfg gateslot.Config, root string, request testRequest, sc scope, kind scopeKind, base string, numbers []int) (scope, error) {
++	tiers := maps.Clone(sc.tiers)
++	if tiers == nil {
++		tiers = map[int]tierScope{}
++	}
++	narrowed := false
++	for _, group := range groupByDir(cfg, numbers) {
++		derived, err := kind.diffShare(ctx, cfg, root, group.dir, base)
++		if err != nil {
++			return scope{}, fmt.Errorf("gate test: cannot derive the scope of the diff from %s: %w; way forward: re-run the same command", base, err)
++		}
++		printLine(request.stderr, fmt.Sprintf("gate test: diff scope from %s for %s", base, tierNames(group.tiers)))
++		if kind.wholeAcrossProjects && len(derived.share.modules) > 1 {
++			derived = sharedTypeShare(derived.share.modules)
++		}
++		assignShare(tiers, group, derived, request)
++		for _, number := range group.tiers {
++			// The run planning runs a tier without a shared build whole over a share that selects no test,
++			// so such a tier takes the empty share, which runs nothing.
++			if tier, err := cfg.Tier(number); err == nil && tiers[number].noTests && !tier.SharedBuild {
++				tiers[number] = tierScope{}
++			}
++		}
++		narrowed = narrowed || !derived.share.whole
++	}
++	if !narrowed {
++		return sc, nil
++	}
++	sc.form, sc.tiers = scopeBase, tiers
++	return sc, nil
++}
++
++// sharedTypeShare returns the whole share of a change that selects tests in each of the test projects of modules.
++// Its reason names those projects.
++func sharedTypeShare(modules []moduleTargets) derivedShare {
++	var projects []string
++	for _, module := range modules {
++		projects = append(projects, module.targets...)
++	}
++	return derivedShare{
++		share:    tierScope{whole: true},
++		fallback: fmt.Sprintf("the change reaches the test projects %s, and one that reaches more than one counts as a shared-type change", strings.Join(projects, ", ")),
++	}
++}
++
++// diffOnlyRisk returns how gate.risk ranks the task's change, for a --gate call's narrowing to its diff.
++// A hub with no risk pattern, a worktree with no parent branch and a diff that cannot be read rank it at neither level.
++// Only the finalize key takes a low ranking.
++func diffOnlyRisk(ctx context.Context, cfg gateslot.Config, location *lymcwd.Location, root string, request testRequest) gatecore.DiffOnlyRisk {
++	risk := gatecore.DiffOnlyRisk{
++		Gate: request.gate, HighKeyName: gateslot.RiskHighPathsKeyName(), LowKeyName: gateslot.RiskLowPathsKeyName(),
++		DiffOnlyKeyName: tierKeyName("<tier>", tierDiffOnlyLeaf),
++	}
++	if len(cfg.Risk.HighPaths) == 0 && len(cfg.Risk.LowPaths) == 0 {
++		return risk
++	}
++	paths, ok := taskChangePaths(ctx, location, root, request, gateslot.RiskKeyName(), "its diff_only tiers as they are")
++	if ok {
++		level := cfg.RiskOf(paths)
++		risk.High = level == gateslot.RiskHigh
++		risk.Low = level == gateslot.RiskLow && request.gate == gateslot.FinalizeGateKey
++	}
++	return risk
++}
++
+ // allInertSince reports whether every changed file matches the hub's gate.inert_paths.
+ // The changed files are those that differ between base and the working tree, untracked files included.
+ // A hub with no gate.inert_paths, an empty diff and a diff that cannot be read report false.
+diff --git a/internal/gatecli/scopekind.go b/internal/gatecli/scopekind.go
+index b4807666a..92dc93391 100644
+--- a/internal/gatecli/scopekind.go
++++ b/internal/gatecli/scopekind.go
+@@ -34,6 +34,13 @@ type scopeKind struct {
+ 	// narrowsAllForm means a --gate key of scope all narrows the tiers it runs whole from the Go import graph:
+ 	// tier0 under --tier0-base, and each tier that sets diff_only.
+ 	narrowsAllForm bool
++	// diffShare derives the share of the tiers that run in dir from the diff from base to the working tree.
++	// A --gate key of scope all narrows each gate.tiers.<tier>.diff_only tier through it;
++	// nil for a kind that derives no such share.
++	diffShare func(ctx context.Context, cfg gateslot.Config, root, dir, base string) (derivedShare, error)
++	// wholeAcrossProjects means a change that diffShare finds in several test projects counts as one to a shared type.
++	// That narrowing then keeps its tiers whole.
++	wholeAcrossProjects bool
+ 	// guardsWayForwardSetsScoper means a refusal of --guards names setting the scoper to go as a way forward.
+ 	// It is set for a kind that derives no targets of its own.
+ 	guardsWayForwardSetsScoper bool
+@@ -50,13 +57,16 @@ type scopeKind struct {
+ 
+ // scopeKinds holds the gate's code for each scope kind the language table declares.
+ var scopeKinds = map[langtable.ScopeKind]scopeKind{
+-	langtable.ScopeWhole:           {derive: deriveWholeScope, guardsWayForwardSetsScoper: true},
+-	langtable.ScopeGoPackages:      {derive: deriveGoPackagesScope, narrowsAllForm: true, vetsCardTagTiers: true, readsTierTests: true},
+-	langtable.ScopeDotnetProjects:  {derive: deriveDotnetScope, closingLines: unrunProjectLines},
+-	langtable.ScopePythonTestFiles: {derive: deriveImportScope(importDerivations{cards: pythonimpact.DeriveCards, diff: pythonimpact.DeriveDiff})},
+-	langtable.ScopeTypeScriptTestFiles: {
+-		derive: deriveImportScope(importDerivations{cards: typescriptimpact.DeriveCards, diff: typescriptimpact.DeriveDiff}),
+-	},
++	langtable.ScopeWhole:               {derive: deriveWholeScope, guardsWayForwardSetsScoper: true},
++	langtable.ScopeGoPackages:          {derive: deriveGoPackagesScope, narrowsAllForm: true, vetsCardTagTiers: true, readsTierTests: true},
++	langtable.ScopeDotnetProjects:      {derive: deriveDotnetScope, diffShare: dotnetDiffShare, wholeAcrossProjects: true, closingLines: unrunProjectLines},
++	langtable.ScopePythonTestFiles:     importScopeKind(importDerivations{cards: pythonimpact.DeriveCards, diff: pythonimpact.DeriveDiff}),
++	langtable.ScopeTypeScriptTestFiles: importScopeKind(importDerivations{cards: typescriptimpact.DeriveCards, diff: typescriptimpact.DeriveDiff}),
++}
++
++// importScopeKind returns the gate's code for a scope kind that narrows by import closure through derivations.
++func importScopeKind(derivations importDerivations) scopeKind {
++	return scopeKind{derive: deriveImportScope(derivations), diffShare: importDiffShare(derivations.diff)}
+ }
+ 
+ // scopeKindOf returns the gate's code for the scope kind of cfg's language row.
+diff --git a/internal/gatecli/scopes_integration_test.go b/internal/gatecli/scopes_integration_test.go
+index b0600979e..aff883d50 100644
+--- a/internal/gatecli/scopes_integration_test.go
++++ b/internal/gatecli/scopes_integration_test.go
+@@ -688,6 +688,61 @@ func TestGateTest_ScopeFlows(t *testing.T) {
+ 		}
+ 	})
+ 
++	f.step(t, "under dotnet a diff_only tier of a key of scope all runs the selected test class, a high-risk change runs it whole and a low-risk one narrows every tier", func(t *testing.T) {
++		writeFinalize := func(risk map[string]any) {
++			f.writeDotnet(t, func(cfg map[string]any) {
++				tier1 := cfg["tiers"].(map[string]any)["tier1"].(map[string]any)
++				delete(tier1, "covers")
++				tier1["diff_only"] = true
++				cfg["gates"] = map[string]any{
++					"finalize": map[string]any{"tiers": []int{0, 1}, "scope": "all"},
++					"webster":  map[string]any{"tiers": []int{0}, "scope": "all"},
++				}
++				cfg["risk"] = risk
++			})
++		}
++		// No test class names Unused, so the gate.tiers.<tier>.diff_only tier1 has nothing to run.
++		f.edit(t, "cs/Lib/Unused.cs", "namespace Lib;\n\npublic class Unused { public int Edge; }\n")
++		writeFinalize(map[string]any{})
++		g := f.gate(t, f.pair, nil, "--gate", "finalize")
++		f.wantArgs(t, g, []string{"./..."})
++
++		f.edit(t, "cs/Lib/Circle.cs", "namespace Lib;\n\npublic class Circle { public int Radius; }\n")
++		g = f.gate(t, f.pair, nil, "--gate", "finalize")
++		f.wantArgs(t, g, []string{"./..."}, scopesCircleTestsArgs)
++		f.wantDerivation(t, g, f.mergeBase, "tier1")
++		if run, _ := runRecordOf(t, g.stdout.String(), 1); run.ScopeForm != "base" {
++			t.Errorf("tier1 run record scope form = %q; want base", run.ScopeForm)
++		}
++
++		writeFinalize(map[string]any{"high_paths": []string{"cs/Lib/*"}})
++		g = f.gate(t, f.pair, nil, "--gate", "finalize")
++		f.wantArgs(t, g, []string{"./..."}, []string{"./..."})
++		if want := "runs tier1 whole although it sets gate.tiers.<tier>.diff_only"; !strings.Contains(g.stdout.String(), want) {
++			t.Errorf("stdout = %q; want it to hold %q", g.stdout.String(), want)
++		}
++
++		writeFinalize(map[string]any{"low_paths": []string{"cs/*/*.cs"}})
++		g = f.gate(t, f.pair, nil, "--gate", "finalize")
++		f.wantArgs(t, g, scopesCircleTestsArgs, scopesCircleTestsArgs)
++		f.wantDerivation(t, g, f.mergeBase, "tier0, tier1")
++
++		// The low-risk move is the finalize key's alone.
++		g = f.gate(t, f.pair, nil, "--gate", "webster")
++		f.wantArgs(t, g, []string{"./..."})
++
++		// A second test project naming Circle makes the same edit a shared-type change.
++		// Its files sit on the merge base, since a project file in the diff would fall back to whole by itself.
++		f.commitOnPrime(t, "cs/Other.Tests/Other.Tests.csproj", "<Project />\n", "seed a second test project")
++		f.commitOnPrime(t, "cs/Other.Tests/ShapeTests.cs", "namespace Other.Tests;\n\n[TestFixture]\npublic class ShapeTests\n{\n    [Test]\n    public void Draw() { var circle = new Circle(); }\n}\n", "seed its test class")
++		writeFinalize(map[string]any{})
++		g = f.gate(t, f.pair, nil, "--gate", "finalize")
++		f.wantArgs(t, g, []string{"./..."}, []string{"./..."})
++		if want := "counts as a shared-type change"; !strings.Contains(g.stdout.String(), want) {
++			t.Errorf("stdout = %q; want it to hold %q", g.stdout.String(), want)
++		}
++	})
++
+ 	f.greenCarrySteps(t)
+ }
+ 
+diff --git a/internal/gatecore/scope.go b/internal/gatecore/scope.go
+index 5bc3503b6..c593607ec 100644
+--- a/internal/gatecore/scope.go
++++ b/internal/gatecore/scope.go
+@@ -298,20 +298,60 @@ type DiffOnlyTier struct {
+ 	RunsWhole bool
+ }
+ 
+-// DiffOnlyTiers returns the kept tiers a --gate call narrows to the diff from the parent merge base.
+-// They are the diff_only tiers whose command takes targets and that run whole.
+-// A call without --gate, a --no-carry call and a scoper that does not narrow the all form narrow none.
+-func DiffOnlyTiers(gateSet, noCarry, narrowsAllForm bool, kept []DiffOnlyTier) []int {
+-	if !gateSet || noCarry || !narrowsAllForm {
++// NarrowableTiers returns the kept tiers a --gate call may narrow to the diff from the parent merge base:
++// those whose command takes targets and that run whole.
++// A call without --gate, a --no-carry call and a scoper that derives no share of a diff narrow none.
++func NarrowableTiers(gateSet, noCarry, scoperNarrows bool, kept []DiffOnlyTier) []DiffOnlyTier {
++	if !gateSet || noCarry || !scoperNarrows {
+ 		return nil
+ 	}
+-	var numbers []int
++	var narrowable []DiffOnlyTier
+ 	for _, tier := range kept {
+-		if tier.DiffOnly && tier.HoldsTargets && tier.RunsWhole {
+-			numbers = append(numbers, tier.Number)
++		if tier.HoldsTargets && tier.RunsWhole {
++			narrowable = append(narrowable, tier)
+ 		}
+ 	}
+-	return numbers
++	return narrowable
++}
++
++// DiffOnlyRisk is how gate.risk ranks the task's change, and the names the lines of the narrowing to the diff cite.
++type DiffOnlyRisk struct {
++	// High means the change touches a path a gate.risk.high_paths pattern matches.
++	High bool
++	// Low means a gate.risk.low_paths pattern matches every path of the change, on a key that takes the low-risk move.
++	Low bool
++	// Gate is the call's --gate key.
++	Gate string
++	// HighKeyName, LowKeyName and DiffOnlyKeyName are the full names of the config keys the lines cite.
++	HighKeyName, LowKeyName, DiffOnlyKeyName string
++}
++
++// DiffOnlyTiers returns the numbers of the narrowable tiers a --gate call narrows to the diff, and the line it prints.
++// The tiers that set gate.tiers.<tier>.diff_only narrow.
++// A high-risk change narrows none, and the line names the tiers with that key that it keeps whole.
++// A low-risk change narrows every narrowable tier, and the line names those without that key.
++// The line is empty when the ranking moves no tier.
++func DiffOnlyTiers(narrowable []DiffOnlyTier, risk DiffOnlyRisk) ([]int, string) {
++	var all, diffOnly, added []int
++	for _, tier := range narrowable {
++		all = append(all, tier.Number)
++		if tier.DiffOnly {
++			diffOnly = append(diffOnly, tier.Number)
++		} else {
++			added = append(added, tier.Number)
++		}
++	}
++	switch {
++	case risk.High && len(diffOnly) > 0:
++		return nil, "gate test: the change touches a path " + risk.HighKeyName + " names, so --gate " + risk.Gate +
++			" runs " + tierNames(diffOnly) + " whole although it sets " + risk.DiffOnlyKeyName
++	case risk.High:
++		return nil, ""
++	case risk.Low && len(added) > 0:
++		return all, "gate test: the change stays inside the paths " + risk.LowKeyName + " names, so --gate " + risk.Gate +
++			" runs " + tierNames(added) + " over the diff from the merge base, as " + risk.DiffOnlyKeyName + " does"
++	}
++	return diffOnly, ""
+ }
+ 
+ // DiffOnlyParentLine returns the line that says why the diff_only tiers numbers run whole for want of a parent base.
+diff --git a/internal/gatecore/scope_test.go b/internal/gatecore/scope_test.go
+index d228cefec..0d193d027 100644
+--- a/internal/gatecore/scope_test.go
++++ b/internal/gatecore/scope_test.go
+@@ -264,29 +264,48 @@ func TestDiffOnlyTiers(t *testing.T) {
+ 		change(&eligible)
+ 		return []gatecore.DiffOnlyTier{{Number: 0, HoldsTargets: true, RunsWhole: true}, eligible}
+ 	}
++	unchanged := func(*gatecore.DiffOnlyTier) {}
++	keys := gatecore.DiffOnlyRisk{Gate: "finalize", HighKeyName: "gate.risk.high_paths", LowKeyName: "gate.risk.low_paths", DiffOnlyKeyName: "gate.tiers.<tier>.diff_only"}
++	high, low := keys, keys
++	high.High, low.Low = true, true
+ 	tests := []struct {
+-		name           string
+-		gateSet        bool
+-		noCarry        bool
+-		narrowsAllForm bool
+-		kept           []gatecore.DiffOnlyTier
+-		want           []int
++		name          string
++		gateSet       bool
++		noCarry       bool
++		scoperNarrows bool
++		kept          []gatecore.DiffOnlyTier
++		risk          gatecore.DiffOnlyRisk
++		want          []int
++		wantLine      string
+ 	}{
+-		{"ADiffOnlyTierThatRunsWholeIsNarrowed", true, false, true, tiers(func(*gatecore.DiffOnlyTier) {}), []int{1}},
+-		{"ACallWithNoKeyNarrowsNone", false, false, true, tiers(func(*gatecore.DiffOnlyTier) {}), nil},
+-		{"ANoCarryCallNarrowsNone", true, true, true, tiers(func(*gatecore.DiffOnlyTier) {}), nil},
+-		{"AScoperThatDoesNotNarrowTheAllFormNarrowsNone", true, false, false, tiers(func(*gatecore.DiffOnlyTier) {}), nil},
+-		{"ATierWhoseCommandTakesNoTargetsIsLeftWhole", true, false, true, tiers(func(t *gatecore.DiffOnlyTier) { t.HoldsTargets = false }), nil},
+-		{"ATierAlreadyNarrowedIsLeftAlone", true, false, true, tiers(func(t *gatecore.DiffOnlyTier) { t.RunsWhole = false }), nil},
+-		{"ATierThatIsNotDiffOnlyIsLeftWhole", true, false, true, tiers(func(t *gatecore.DiffOnlyTier) { t.DiffOnly = false }), nil},
++		{"ADiffOnlyTierThatRunsWholeIsNarrowed", true, false, true, tiers(unchanged), keys, []int{1}, ""},
++		{"ACallWithNoKeyNarrowsNone", false, false, true, tiers(unchanged), low, nil, ""},
++		{"ANoCarryCallNarrowsNone", true, true, true, tiers(unchanged), low, nil, ""},
++		{"AScoperThatDerivesNoDiffShareNarrowsNone", true, false, false, tiers(unchanged), low, nil, ""},
++		{"ATierWhoseCommandTakesNoTargetsIsLeftWhole", true, false, true, tiers(func(t *gatecore.DiffOnlyTier) { t.HoldsTargets = false }), keys, nil, ""},
++		{"ATierAlreadyNarrowedIsLeftAlone", true, false, true, tiers(func(t *gatecore.DiffOnlyTier) { t.RunsWhole = false }), keys, nil, ""},
++		{"ATierThatIsNotDiffOnlyIsLeftWhole", true, false, true, tiers(func(t *gatecore.DiffOnlyTier) { t.DiffOnly = false }), keys, nil, ""},
++		{
++			"AHighRiskChangeKeepsTheDiffOnlyTierWhole", true, false, true, tiers(unchanged), high, nil,
++			"gate test: the change touches a path gate.risk.high_paths names, so --gate finalize runs tier1 whole although it sets gate.tiers.<tier>.diff_only",
++		},
++		{"AHighRiskChangeWithNoDiffOnlyTierSaysNothing", true, false, true, tiers(func(t *gatecore.DiffOnlyTier) { t.DiffOnly = false }), high, nil, ""},
++		{
++			"ALowRiskChangeNarrowsEveryTierThatRunsWhole", true, false, true, tiers(unchanged), low, []int{0, 1},
++			"gate test: the change stays inside the paths gate.risk.low_paths names, so --gate finalize runs tier0 over the diff from the merge base, as gate.tiers.<tier>.diff_only does",
++		},
++		{"ALowRiskChangeWithOnlyDiffOnlyTiersSaysNothing", true, false, true, tiers(unchanged)[1:], low, []int{1}, ""},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			got := gatecore.DiffOnlyTiers(tt.gateSet, tt.noCarry, tt.narrowsAllForm, tt.kept)
++			got, line := gatecore.DiffOnlyTiers(gatecore.NarrowableTiers(tt.gateSet, tt.noCarry, tt.scoperNarrows, tt.kept), tt.risk)
+ 			if diff := cmp.Diff(tt.want, got, cmpopts.EquateEmpty()); diff != "" {
+ 				t.Errorf("DiffOnlyTiers() mismatch (-want +got):\n%s", diff)
+ 			}
++			if line != tt.wantLine {
++				t.Errorf("DiffOnlyTiers() line = %q; want %q", line, tt.wantLine)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/gateslot/config.go b/internal/gateslot/config.go
+index 5987f0616..80ee82e9f 100644
+--- a/internal/gateslot/config.go
++++ b/internal/gateslot/config.go
+@@ -219,7 +219,7 @@ func ConfigOpenMaps() []string {
+ // ConfigPerNameMaps returns the gate.yaml keys whose entries are named by the operator and merged name by name:
+ // a hub file that tunes one gate keeps the template's list for every other gate.
+ func ConfigPerNameMaps() []string {
+-	return []string{"gates"}
++	return []string{GatesKey}
+ }
+ 
+ // ConfigSpec returns gate's layered-load spec.
+@@ -260,8 +260,8 @@ func ConfigSpec() configengine.Spec {
+ 			PackageBudgetSecKey:     configengine.CategoryGuard,
+ 			PackageBudgetExemptKey:  configengine.CategoryGuard,
+ 			"tiers":                 configengine.CategoryExecutable,
+-			"gates":                 configengine.CategoryGuard,
+-			"scoper":                configengine.CategoryGuard,
++			GatesKey:                configengine.CategoryGuard,
++			ScoperKey:               configengine.CategoryGuard,
+ 			"refuse_raw":            configengine.CategoryGuard,
+ 			"build":                 configengine.CategoryExecutable,
+ 			"inert_paths":           configengine.CategoryGuard,
+@@ -465,7 +465,7 @@ func decodeConfig(data []byte, machineLayerApplies bool, languages langtable.Tab
+ 		return Config{}, err
+ 	}
+ 	if _, known := languages.Lookup(file.Scoper); !known {
+-		return Config{}, fmt.Errorf("config key %q: %q; want %s", keyName("scoper"), file.Scoper, englishList(languages.Names()))
++		return Config{}, fmt.Errorf("config key %q: %q; want %s", keyName(ScoperKey), file.Scoper, englishList(languages.Names()))
+ 	}
+ 	build, err := decodeBuild(file.Build)
+ 	if err != nil {
+@@ -759,13 +759,13 @@ func refuseRetiredGateLists(hubFile string) error {
+ 	if yaml.Unmarshal(data, &document) != nil || document.Kind != yaml.DocumentNode || len(document.Content) == 0 || document.Content[0].Kind != yaml.MappingNode {
+ 		return nil
+ 	}
+-	gates := mappingValue(document.Content[0], "gates")
++	gates := mappingValue(document.Content[0], GatesKey)
+ 	if gates == nil || gates.Kind != yaml.MappingNode {
+ 		return nil
+ 	}
+ 	for i := 0; i+1 < len(gates.Content); i += 2 {
+ 		if gates.Content[i+1].Kind == yaml.SequenceNode {
+-			return fmt.Errorf("config key %q: the retired list shape; write it as a mapping with tiers and scope, such as {tiers: [0], scope: diff}, with \"lym config gate\" from the prime%s", keyName("gates."+gates.Content[i].Value), roleClause)
++			return fmt.Errorf("config key %q: the retired list shape; write it as a mapping with tiers and scope, such as {tiers: [0], scope: diff}, with \"lym config gate\" from the prime%s", keyName(GatesKey+"."+gates.Content[i].Value), roleClause)
+ 		}
+ 	}
+ 	return nil
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index e428ab576..53623916b 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -163,7 +163,7 @@
+ // Config load fills a template key a tuned `gate.gates` entry lacks into that entry.
+ // It ignores a key the GateKey does not hold, such as the `reports` list of an older template.
+ // A Tier's `manual: true` keeps it out of a `lym gate test --upto` range.
+-// A Tier's `gate.tiers.<tier>.diff_only: true` makes a gate key of scope all run it over the packages its change reaches.
++// A Tier's `gate.tiers.<tier>.diff_only: true` makes a gate key of scope all run it over the tests its change reaches.
+ // A tier may not set it beside `gate.tiers.<tier>.carry: false`.
+ // A Tier's `carry: false` keeps a green run from being carried over an unchanged tree.
+ // A Tier's `gate.tiers.<tier>.counter` names a counter kind `internal/langtable` declares,
+diff --git a/internal/gateslot/keynames.go b/internal/gateslot/keynames.go
+index d132455e8..20e9c8de5 100644
+--- a/internal/gateslot/keynames.go
++++ b/internal/gateslot/keynames.go
+@@ -13,6 +13,15 @@ const busyQuitSecKey = "busy_quit_sec"
+ // tiersKey is the gate.yaml key that holds the tiers.
+ const tiersKey = "tiers"
+ 
++// TierDiffOnlyLeaf is the key of one tier's mapping that narrows the tier to its change under a gate key of scope all.
++const TierDiffOnlyLeaf = "diff_only"
++
++// GatesKey is the gate.yaml key that holds the gate keys.
++const GatesKey = "gates"
++
++// ScoperKey is the gate.yaml key that names the hub's language row.
++const ScoperKey = "scoper"
++
+ // FarmKey is the gate.yaml mapping that holds the farm's keys.
+ const FarmKey = "farm"
+ 
+diff --git a/internal/gateslot/reinterpret.go b/internal/gateslot/reinterpret.go
+index bf913650c..c5255f774 100644
+--- a/internal/gateslot/reinterpret.go
++++ b/internal/gateslot/reinterpret.go
+@@ -2,6 +2,7 @@
+ // It also carries the file across the move of the darn-write and code-burler-fix keys to scope own.
+ // It also carries the file across the widening of the risk profile keys from the bounce budget to every loom.code key.
+ // It also flags a farm tier_parallel entry left in the shape that keyed counts by tier alone.
++// It also flags the risk paths and gate.tiers.<tier>.diff_only tiers whose narrowing of a gate key of scope all grew.
+ 
+ package gateslot
+ 
+@@ -14,6 +15,7 @@ import (
+ 	"gopkg.in/yaml.v3"
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/langtable"
+ )
+ 
+ // RetiredCopiesReinterpretationID names the change that retired the harden-live-copies gate key.
+@@ -36,7 +38,7 @@ func RetireHardenLiveCopies(existing []byte, _ []configengine.HubWorktree) (rewr
+ 	if document.Kind != yaml.DocumentNode || len(document.Content) == 0 || document.Content[0].Kind != yaml.MappingNode {
+ 		return existing, nil, nil, nil
+ 	}
+-	gates := mappingValue(document.Content[0], "gates")
++	gates := mappingValue(document.Content[0], GatesKey)
+ 	if gates == nil || gates.Kind != yaml.MappingNode {
+ 		return existing, nil, nil, nil
+ 	}
+@@ -108,7 +110,7 @@ func MoveWriterKeysToOwnScope(existing []byte, _ []configengine.HubWorktree) (re
+ 	if document.Kind != yaml.DocumentNode || len(document.Content) == 0 || document.Content[0].Kind != yaml.MappingNode {
+ 		return existing, nil, nil, nil
+ 	}
+-	gates := mappingValue(document.Content[0], "gates")
++	gates := mappingValue(document.Content[0], GatesKey)
+ 	if gates == nil || gates.Kind != yaml.MappingNode {
+ 		return existing, nil, nil, nil
+ 	}
+@@ -223,6 +225,79 @@ func FlagFarmTierParallelPerTier(existing []byte, _ []configengine.HubWorktree)
+ 	return existing, nil, flagged, nil
+ }
+ 
++// DiffOnlyNarrowingReinterpretationID names a change to what moves a gate.tiers.<tier>.diff_only tier.
++// That change let gate.risk and every scoper move one.
++const DiffOnlyNarrowingReinterpretationID = "gate-diff-only-narrows-by-risk-and-scoper"
++
++// FlagDiffOnlyNarrowing flags the values of a hub gate.yaml whose meaning grew with the narrowing to the diff.
++// That narrowing runs a tier of a gate key of scope all over the tests its change reaches.
++// A non-empty gate.risk.low_paths used to narrow only a gate key of scope diff;
++// a change inside it now also runs every tier of the finalize key over the diff from the merge base.
++// A non-empty gate.risk.high_paths now also runs a gate.tiers.<tier>.diff_only tier whole for a change it ranks high.
++// It also keeps the landing from narrowing its gate call for such a change.
++// Neither risk key is flagged under a scoper that derives no share of a diff, where no landing moves.
++// A gate.tiers.<tier>.diff_only tier used to narrow only under the go scoper.
++// It now narrows under every scoper that derives the tests a diff reaches.
++// The file is never rewritten, since each value is a valid choice under the new meaning.
++// Each flagged line names the way forward.
++// A file with no such value is returned unchanged with nothing flagged.
++// The worktrees argument is unused, as the rewrite judges the file alone.
++func FlagDiffOnlyNarrowing(existing []byte, _ []configengine.HubWorktree) (rewritten []byte, rewrote, flagged []string, err error) {
++	var document yaml.Node
++	if err := yaml.Unmarshal(existing, &document); err != nil {
++		return nil, nil, nil, fmt.Errorf("parse the gate config: %w", err)
++	}
++	if document.Kind != yaml.DocumentNode || len(document.Content) == 0 || document.Content[0].Kind != yaml.MappingNode {
++		return existing, nil, nil, nil
++	}
++	root := document.Content[0]
++	diffOnlyKey := keyName(tiersKey + ".<tier>." + TierDiffOnlyLeaf)
++	scoper := mappingValue(root, ScoperKey)
++	if scoper == nil {
++		return existing, nil, nil, nil
++	}
++	row, known := langtable.Shipped().Lookup(scoper.Value)
++	if !known || row.Gate.Scope == langtable.ScopeWhole {
++		return existing, nil, nil, nil
++	}
++	if risk := mappingValue(root, RiskKey); risk != nil && risk.Kind == yaml.MappingNode {
++		if holdsItems(mappingValue(risk, strings.TrimPrefix(RiskLowPathsKey, RiskKey+"."))) {
++			flagged = append(flagged, fmt.Sprintf(
++				"%s now also makes %s run every tier over the diff from the merge base for a change inside it, as %s does; "+
++					"way forward: drop each pattern whose change should run the landing tiers whole with `lym config gate` from the prime",
++				RiskLowPathsKeyName(), keyName(GatesKey+"."+FinalizeGateKey), diffOnlyKey))
++		}
++		if holdsItems(mappingValue(risk, strings.TrimPrefix(RiskHighPathsKey, RiskKey+"."))) {
++			flagged = append(flagged, fmt.Sprintf(
++				"%s now also runs a tier that sets %s whole, and keeps the landing from narrowing its gate call, for a change it ranks high; "+
++					"way forward: drop each pattern whose change may be judged over its diff with `lym config gate` from the prime",
++				RiskHighPathsKeyName(), diffOnlyKey))
++		}
++	}
++	tiers := mappingValue(root, tiersKey)
++	if tiers == nil || tiers.Kind != yaml.MappingNode || row.Gate.Scope == langtable.ScopeGoPackages {
++		return existing, nil, flagged, nil
++	}
++	for i := 0; i+1 < len(tiers.Content); i += 2 {
++		name, tier := tiers.Content[i].Value, tiers.Content[i+1]
++		var diffOnly bool
++		if tier.Kind != yaml.MappingNode || mappingValue(tier, TierDiffOnlyLeaf) == nil || mappingValue(tier, TierDiffOnlyLeaf).Decode(&diffOnly) != nil || !diffOnly {
++			continue
++		}
++		path := tiersKey + "." + name + "." + TierDiffOnlyLeaf
++		flagged = append(flagged, fmt.Sprintf(
++			"%s is true, and under the %s scoper a gate key of scope all now runs the tier over the tests the diff from the merge base reaches, no longer whole; "+
++				"way forward: when the tier should run whole, unset it with `lym config gate --unset %s` from the prime",
++			keyName(path), row.Name, path))
++	}
++	return existing, nil, flagged, nil
++}
++
++// holdsItems reports whether node is a sequence with at least one item.
++func holdsItems(node *yaml.Node) bool {
++	return node != nil && node.Kind == yaml.SequenceNode && len(node.Content) > 0
++}
++
+ // decodeGateKey returns the gates entry decoded and whether it decoded.
+ // When the entry does not decode it returns the zero GateKey, which names no tiers and no scope, and false.
+ func decodeGateKey(entry *yaml.Node) (GateKey, bool) {
+diff --git a/internal/gateslot/reinterpret_test.go b/internal/gateslot/reinterpret_test.go
+index 7943b9020..91a0db611 100644
+--- a/internal/gateslot/reinterpret_test.go
++++ b/internal/gateslot/reinterpret_test.go
+@@ -225,6 +225,57 @@ func TestFlagFarmTierParallelPerTier(t *testing.T) {
+ 	}
+ }
+ 
++// TestFlagDiffOnlyNarrowing pins which risk paths and gate.tiers.<tier>.diff_only tiers the reinterpretation flags.
++// It also pins that the file is never rewritten.
++func TestFlagDiffOnlyNarrowing(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const lowLine = "gate.risk.low_paths now also makes gate.gates.finalize run every tier over the diff"
++	const highLine = "gate.risk.high_paths now also runs a tier that sets gate.tiers.<tier>.diff_only whole, and keeps the landing from narrowing"
++	const dotnetLine = "gate.tiers.tier1.diff_only is true, and under the dotnet scoper a gate key of scope all now runs the tier over the tests"
++	tests := []struct {
++		name        string
++		input       string
++		wantFlagged []string
++		wayForward  string
++	}{
++		{"LowPathsAreFlagged", "scoper: dotnet\nrisk:\n  low_paths: [\"docs/*\"]\n", []string{lowLine}, "drop each pattern whose change should run the landing tiers whole"},
++		{"HighPathsAreFlagged", "scoper: go\nrisk:\n  high_paths: [\"go.mod\"]\n", []string{highLine}, "drop each pattern whose change may be judged over its diff"},
++		{"EmptyPathsAreUnflagged", "scoper: dotnet\nrisk:\n  low_paths: []\n  high_paths: []\n", nil, ""},
++		{"RiskPathsUnderTheNoneScoperAreUnflagged", "scoper: none\nrisk:\n  low_paths: [\"docs/*\"]\n  high_paths: [\"go.mod\"]\n", nil, ""},
++		{
++			"ADotnetDiffOnlyTierIsFlagged", "scoper: dotnet\ntiers:\n  tier0: {command: x}\n  tier1: {command: x, diff_only: true}\n",
++			[]string{dotnetLine}, "`lym config gate --unset tiers.tier1.diff_only` from the prime",
++		},
++		{"AGoDiffOnlyTierIsUnflagged", "scoper: go\ntiers:\n  tier1: {command: x, diff_only: true}\n", nil, ""},
++		{"ADotnetTierWithoutDiffOnlyIsUnflagged", "scoper: dotnet\ntiers:\n  tier1: {command: x, diff_only: false}\n", nil, ""},
++		{"NothingToFlag", "slots: 2\n", nil, ""},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, rewrote, flagged, err := gateslot.FlagDiffOnlyNarrowing([]byte(tt.input), nil)
++			if err != nil {
++				t.Fatalf("FlagDiffOnlyNarrowing() error = %v; want nil", err)
++			}
++			if string(got) != tt.input {
++				t.Errorf("FlagDiffOnlyNarrowing() rewrote the file to %q; want it unchanged", got)
++			}
++			if len(rewrote) != 0 {
++				t.Errorf("FlagDiffOnlyNarrowing() rewrote %q; want none", rewrote)
++			}
++			if len(flagged) != len(tt.wantFlagged) {
++				t.Fatalf("FlagDiffOnlyNarrowing() flagged %d lines; want %d: %v", len(flagged), len(tt.wantFlagged), flagged)
++			}
++			for i, want := range tt.wantFlagged {
++				if !strings.Contains(flagged[i], want) || !strings.Contains(flagged[i], tt.wayForward) {
++					t.Errorf("flagged line = %q; want it to hold %q and %q", flagged[i], want, tt.wayForward)
++				}
++			}
++		})
++	}
++}
++
+ // TestMoveWriterKeysToOwnScope pins which darn-write and code-burler-fix entries the rewrite moves to scope own.
+ func TestMoveWriterKeysToOwnScope(t *testing.T) {
+ 	tiergate.Require(t, 0)
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index 3d01ba525..26e782533 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -15,7 +15,7 @@ package_budget_exempt: []
+ # A gate.tiers.<tier> entry holds command (with {targets}, {test_targets}, {parallel}, {args} and {test_timeout} placeholders; {test_targets} is {targets} narrowed to the packages holding a test of the tier, for go test), timeout_min (at least 1) and counter (go-json, vstest, pytest or vitest), and all_targets when the command holds {targets} or {test_targets}.
+ # It may also hold about, dir (absolute or relative to the worktree root, the base drift.capture.dir uses too; default the worktree's anchor; a hub write refuses one that is no existing directory in the prime), env, parallel (at least 1, default 1), covers (lower tier numbers whose tests its run executes too), slots (a count of at least 1, or all; default 1), prebuilt_lym and manual (true keeps a tier above tier0 out of lym gate test --upto, so it runs only when --tier names it).
+ # More keys: filter (the tier's own test-filter expression, allowed only when the command holds {filter}), shared_build (true runs the hub's gate.build step first, once per call on this machine, once more there when it crashes, and once per call on the farm, as the first command of the call's first such run sent there), carry (false keeps a green run from being carried over an unchanged tree; default true), test_timeout_min (the minutes {test_timeout} renders as, such as 20m for go test -timeout {test_timeout}, at least 1, allowed only when the command holds {test_timeout}; default 20), memory_mb (the megabytes the tier's command may hold with every process it starts, its builds and test binaries together, before the kernel kills the largest of them and the run fails; at least 1; default no cap of the tier's own, so the command keeps the cap of the session that runs it; on a host whose user manager cannot cap a scope, each process gets memory_mb alone as its data segment limit, nothing is killed and no cap line prints), test_cache (true lets go test keep and reuse the tier's test results instead of running every test with -count=1, each tier under a cache entry of its own; a tier whose covers names this one runs each package whose tests all belong to this tier under this tier's command and env, so it reuses the same results, when this tier's command holds {targets} and {args}, bar an invocation whose packages would all go so, which runs unsplit under the covering tier's command; a carry: false or manual tier, the billed tier, a --no-carry call, a --copies call and a call of a gate key with reuse: false still run with -count=1; only with a counter that may keep a test cache, which is go-json; default false) and farm (false keeps the tier's runs on the calling machine whatever beam.gate_host says, while a call's --host farm, or a call of the upkeep key with no --host, still sends them to the farm; default true).
+-# A tier may hold gate.tiers.<tier>.diff_only: true, which makes a gate key of scope all run it under the go scoper over the impacted set of the diff from the merge base with the parent branch, never over the whole tree; such a call runs it whole only when that set cannot be derived, when its command takes no targets or under --no-carry; refused beside gate.tiers.<tier>.carry: false; default false; it fits a tier whose tests reach a network service, listed on gate.gates.finalize so it runs only on a landing whose change reaches them.
++# A tier may hold gate.tiers.<tier>.diff_only: true, which makes a gate key of scope all run it over the scoper's share of the diff from the merge base with the parent branch, never over the whole tree: the impacted Go packages, or the test projects and classes or test files the change reaches; a share that selects no test runs the tier not at all, though under the dotnet, python and typescript scopers a tier with gate.tiers.<tier>.shared_build still runs its build, so there a compile break is caught only by a tier that runs whole or has that key (a --diff call takes the computed scope's rule instead, under which those scopers run a tier without gate.tiers.<tier>.shared_build whole over a share that selects no test); under the dotnet scoper a share that selects classes in more than one test project counts as a shared-type change and keeps its tiers whole, a rule a --diff call does not apply; such a call runs it whole under the none scoper, when that share cannot be derived, when its command takes no targets, under --no-carry and for a change gate.risk.high_paths ranks high; refused beside gate.tiers.<tier>.carry: false; default false; it fits a slow tier, or one whose tests reach a network service, listed on gate.gates.finalize so it runs only on a landing whose change reaches its tests.
+ # A tier with counter vstest and {args} in its command may hold results: trx, which makes the gate put the options that write a TRX results file at the front of {args} and take the run's counts, failed tests and a crashed test host's cause from that file; a call's own words after -- may then hold no results directory and no trx logger.
+ # A tier with counter pytest must set results: junit and hold {args} in its command; the gate then puts --junit-xml=<file> at the front of {args} and takes the run's counts and failed tests, collection errors included, from that file; a call's own words after -- may then hold no --junit-xml or --junitxml option.
+ # A tier with counter vitest must set results: junit and hold {args} in its command; the gate then puts --reporter=default --reporter=junit --outputFile.junit=<file> at the front of {args}, adds --passWithNoTests on a narrowed share of the tier's test files, and takes the run's counts and failed tests from that file; a call's own words after -- may then hold no --outputFile option.
+@@ -24,7 +24,7 @@ package_budget_exempt: []
+ tiers: {}
+ 
+ # gate.gates maps a gate key to the tiers that site runs and the scope it runs them over, written {tiers: [<n>...], scope: card|diff|own|all|marked}.
+-# The keys lym reads: card and batch (scope card: card runs the cards' packages alone, then the guard tests of the tiers it lists or they cover; batch runs them and the packages that depend on them, then the guard step, bar a tier above tier0 that does not cover tier0, which runs the cards' packages alone), webster, parent-align, finalize and adopt (scope all, the whole tree, or no tier once gate.inert_paths is set and every changed file matches it; a finalize call Finalize narrows with --diff takes the diff from the merge base, and one it narrows with --tier0-base runs tier0 over the diff from the task's merge base with the parent before its merge-in and its other tiers whole), webster-fix, harden-burler-fix, harden-live and pr-review (scope diff, the packages the diff from the merge base changes and every package whose build or tests reach them), darn-write and code-burler-fix (scope own, the packages that diff changes alone, leaving the packages that depend on them to finalize; the guard step still runs every guard test outside them), and upkeep (scope marked, run under the go scoper by the board-tidy agent on the main branch).
++# The keys lym reads: card and batch (scope card: card runs the cards' packages alone, then the guard tests of the tiers it lists or they cover; batch runs them and the packages that depend on them, then the guard step, bar a tier above tier0 that does not cover tier0, which runs the cards' packages alone), webster, parent-align, finalize and adopt (scope all, the whole tree, or no tier once gate.inert_paths is set and every changed file matches it; a finalize call Finalize narrows with --diff takes the diff from the merge base, and one it narrows with --tier0-base runs tier0 over the diff from the task's merge base with the parent before its merge-in and its other tiers whole; a gate.tiers.<tier>.diff_only tier, and on the finalize key every tier on a change inside gate.risk.low_paths, runs over the diff from the merge base), webster-fix, harden-burler-fix, harden-live and pr-review (scope diff, the packages the diff from the merge base changes and every package whose build or tests reach them), darn-write and code-burler-fix (scope own, the packages that diff changes alone, leaving the packages that depend on them to finalize; the guard step still runs every guard test outside them), and upkeep (scope marked, run under the go scoper by the board-tidy agent on the main branch).
+ # Under the go scoper a Go test marked //lym:only <key>... runs only in a --gate call whose key the marker names, and a call without --gate; every other key's call skips it.
+ # Scope marked runs only the tests marked for the key, each under its file's tier whatever tiers the key lists, so gate.gates.upkeep needs no tier1 to run marked tier1 tests; a manual tier's marked tests run only when the key lists that tier or one that covers it; a marked test of a manual tier the key names in neither way or of a tier the hub does not declare, and a key no test is marked for, refuse the call.
+ # The two harden keys name tier 0, the tier a key may name before the hub declares more, so a hardener run needs no gate write; a hub whose live tests sit in a higher tier may point harden-live at one tier below tier3, since the run's concurrent copies call runs that same key.
+@@ -65,6 +65,8 @@ inert_paths: []
+ # A change touching a file a high_paths pattern matches is high risk; one whose every file a low_paths pattern matches is low risk; any other change has no risk level.
+ # A high-risk change widens a gate key of scope own, such as darn-write and code-burler-fix, to the packages that depend on the changed ones.
+ # A low-risk change narrows a gate key of scope diff, such as pr-review and webster-fix, to the changed packages alone.
++# On the finalize key, a low-risk change runs every tier as gate.tiers.<tier>.diff_only does.
++# A high-risk change runs a gate.tiers.<tier>.diff_only tier of any gate key of scope all whole, and keeps Finalize from narrowing its call with --diff or --tier0-base.
+ # high_profile and low_profile name the run profile whose Code-Review settings, every loom.code key in its block for the run's recipe, such as loom.code.max_bounces, loom.code.hard_max_bounces, loom.code.reviewer_model and loom.code.reviewer_fan, a run of that level takes in place of its own; "" keeps the run's own, and so does a profile holding no block for the recipe.
+ risk:
+   high_paths: []
+diff --git a/internal/gateslot/tiers.go b/internal/gateslot/tiers.go
+index ed59af163..4bc5c03c5 100644
+--- a/internal/gateslot/tiers.go
++++ b/internal/gateslot/tiers.go
+@@ -71,7 +71,7 @@ type Tier struct {
+ 	// the zero value lets them go to the farm.
+ 	// It fits a tier too small to gain from the farm, or one whose tests read state only the calling machine holds.
+ 	NoFarm bool
+-	// DiffOnly makes a gate key of scope all run the tier over the packages its change reaches, never the whole tree.
++	// DiffOnly makes a gate key of scope all run the tier over the tests its change reaches, never the whole tree.
+ 	// It fits a tier whose tests cost too much to run on every landing, such as one that reaches a network service.
+ 	DiffOnly bool
+ }
+diff --git a/internal/landingshed/deps.go b/internal/landingshed/deps.go
+index 71fdf748c..8c2264bca 100644
+--- a/internal/landingshed/deps.go
++++ b/internal/landingshed/deps.go
+@@ -392,6 +392,7 @@ type Deps struct {
+ 	GateRunsWhole func(gate string) (bool, error)
+ 	// GateNarrowingTrusted reports whether a gate narrowed to the import graph may judge a change of the given paths.
+ 	// The paths are worktree-relative, and the hub's gate config rules.
++	// A change the config ranks high risk is not trusted.
+ 	// It is read at each narrowing decision the key's scope allows.
+ 	// Nil, false or an error keeps the gate's call as it is.
+ 	// `internal/loomcli`'s `landingDeps` fills it.
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index 184f37653..bc9fec3da 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -130,6 +130,7 @@
+ // Neither applies when the diff from that merge base to the task head touches an untrusted file.
+ // A trusted file is a source file of the scoper outside a fixture directory, or a file under `docs/`.
+ // A template, a skill, a config file or testdata may be read by a test the import graph does not reach.
++// Nor does either apply when that diff touches a `gate.risk.high_paths` path.
+ // Otherwise it runs the key's call as it is.
+ // Bound: no such landing runs a test the import graph cannot reach from the change in a tier it narrows.
+ // A test that reads another package's source files is one example.
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index fb8ef0b79..b3949e155 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -32,6 +32,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/landingqueue"
+ 	"github.com/Knatte18/loomyard/internal/landingwait"
+ 	"github.com/Knatte18/loomyard/internal/langtable"
+@@ -1192,6 +1193,7 @@ func (fz *Finalize) mergeAndGate(ctx context.Context, parentHandle parentMerger)
+ // Neither narrowing applies to a beam's landing, or when no merge base was read before the merge-in.
+ // Neither applies when the diff from that merge base to the task head touches an untrusted file.
+ // The gate config does not trust a narrowed gate over such a file, for example a template a test reads by path.
++// Nor does either apply when that diff touches a path the gate config ranks high risk.
+ // Any other pass runs the key's call as it is.
+ // A merge-in that brought no parent commits onto the head the pass's pre-verify passed runs no gate.
+ // A failing gate writes the landing failure record, and a verify that writes none, a passing one included, removes it.
+@@ -1293,6 +1295,7 @@ func (fz *Finalize) gateAndFix(ctx context.Context) *ending {
+ // so it holds the run's whole change and the parent commits that merge-in brought.
+ // A beam's landing on its parent never narrows: it lands many runs' work at once.
+ // Nor does a landing with no merge base read, or one whose change the gate config does not trust a narrowed gate over.
++// A high-risk change is one the config does not trust so.
+ // A failed read is logged, and the gate then runs its call as it is.
+ func (fz *Finalize) changeTrustsNarrowing() bool {
+ 	switch {
+@@ -1318,7 +1321,7 @@ func (fz *Finalize) changeTrustsNarrowing() bool {
+ 		return false
+ 	}
+ 	if !trusted {
+-		logger.Info("landingshed: the landed change touches a file a narrowed gate may miss, so the gate runs its call as it is", "producer", finalizeName, "base", fz.mergeInBase)
++		logger.Info("landingshed: the landed change touches a file a narrowed gate may miss or a path "+gateslot.RiskHighPathsKeyName()+" names, so the gate runs its call as it is", "producer", finalizeName, "base", fz.mergeInBase)
+ 	}
+ 	return trusted
+ }
+diff --git a/internal/loomcli/landingdeps_verify_test.go b/internal/loomcli/landingdeps_verify_test.go
+index 50ef4f254..dfb2312d1 100644
+--- a/internal/loomcli/landingdeps_verify_test.go
++++ b/internal/loomcli/landingdeps_verify_test.go
+@@ -81,8 +81,11 @@ func TestLandingDeps_VerifyCommandReadsPlanAtCallTime(t *testing.T) {
+ 			t.Errorf("GateRunsWhole(%s) = (%t, %v), want (%t, nil)", gate, got, err, want)
+ 		}
+ 	}
+-	writeHubGateConfig(t, loc.HubPath, strings.Replace(gateConfigWithTwoTiers(), "scoper: none", "scoper: go", 1))
+-	for path, want := range map[string]bool{"internal/a/a.go": true, "internal/a/template.yaml": false} {
++	writeHubGateConfig(t, loc.HubPath, strings.NewReplacer(
++		"scoper: none", "scoper: go",
++		"high_paths: []", `high_paths: ["internal/risky/*"]`,
++	).Replace(gateConfigWithTwoTiers()))
++	for path, want := range map[string]bool{"internal/a/a.go": true, "internal/a/template.yaml": false, "internal/risky/r.go": false} {
+ 		if got, err := deps.GateNarrowingTrusted([]string{path}); err != nil || got != want {
+ 			t.Errorf("GateNarrowingTrusted([%s]) under scoper go = (%t, %v), want (%t, nil)", path, got, err, want)
+ 		}
+diff --git a/internal/loomcli/roundgate.go b/internal/loomcli/roundgate.go
+index e843b4b05..7571c0d93 100644
+--- a/internal/loomcli/roundgate.go
++++ b/internal/loomcli/roundgate.go
+@@ -61,6 +61,7 @@ func gateRunsWholeLookup(dirs configengine.Dirs) func(gate string) (bool, error)
+ }
+ 
+ // gateNarrowingTrustedLookup returns a lookup of whether a gate narrowed to the import graph may judge a change of paths.
++// A change the config ranks high risk is never trusted to one.
+ // The lookup loads the config over dirs at each call.
+ func gateNarrowingTrustedLookup(dirs configengine.Dirs) func(paths []string) (bool, error) {
+ 	return func(paths []string) (bool, error) {
+@@ -68,7 +69,7 @@ func gateNarrowingTrustedLookup(dirs configengine.Dirs) func(paths []string) (bo
+ 		if err != nil {
+ 			return false, err
+ 		}
+-		return cfg.NarrowingTrusted(paths), nil
++		return cfg.NarrowingTrusted(paths) && cfg.RiskOf(paths) != gateslot.RiskHigh, nil
+ 	}
+ }
+ 
+diff --git a/pattern/PATTERN-gate-slot.md b/pattern/PATTERN-gate-slot.md
+index 7699bcfe5..889b6ec74 100644
+--- a/pattern/PATTERN-gate-slot.md
++++ b/pattern/PATTERN-gate-slot.md
+@@ -144,6 +144,7 @@ the `landing` gate's at Parent-Align, Finalize, Code-Burler-Fix and Darn-Write.
+   Neither flag is added for a beam's landing on its parent,
+   nor when the diff from that merge base to the task head touches a file `gateslot.Config.NarrowingTrusted` does not trust:
+   any file but the scoper's source files outside a fixture directory and the files under `docs/`.
++  Nor is either added when that diff touches a `gate.risk.high_paths` path.
+   The call is resolved each time it runs and is one `lym gate test --wait` call;
+   an empty one, rendered when no touched tree contributes a target, runs nothing.
+   A Finalize gate failure whose report lists tier and guard runs alone reruns once on the same head before any fixer,
