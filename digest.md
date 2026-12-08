@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T11:26:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T11:26:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T9 autonomy-draft-offer-calm
+## autonomy-draft-offer-calm
 
+- 12-08 11:26 landing by ly:DOBBY: autonomy-draft-offer-calm: landed as abfb7a05db10
 - 12-08 11:26 board-write by operator: removed T9 autonomy-draft-offer-calm
 - 12-08 11:13 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-08 11:13 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume

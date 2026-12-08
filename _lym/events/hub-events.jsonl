@@ -3420,3 +3420,4 @@
 {"time":"2026-12-08T11:20:03.904102434Z","id":"46059fab10ea48b8","machine":"neve","actor":"ly:orch","handle":"E1","slug":"area-network-policy","kind":"board-write","what":"changed E1 area-network-policy: project none → closed-area","why":""}
 {"time":"2026-12-08T11:20:30.085727111Z","id":"729eecbd35eba603","machine":"neve","actor":"ly:orch","handle":"R3","slug":"reed-bar-load-after","kind":"board-write","what":"removed R3 reed-bar-load-after","why":""}
 {"time":"2026-12-08T11:26:37.730481231Z","id":"6bb6b3274cfa136f","machine":"neve","actor":"operator","handle":"T9","slug":"autonomy-draft-offer-calm","kind":"board-write","what":"removed T9 autonomy-draft-offer-calm","why":""}
+{"time":"2026-12-08T11:26:39.24159808Z","id":"80b5f56a8be3e0b1","machine":"neve","actor":"ly:DOBBY","slug":"autonomy-draft-offer-calm","kind":"landing","what":"autonomy-draft-offer-calm: landed as abfb7a05db10","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
