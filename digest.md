@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T12:22:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T12:22:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T8 finalize-gate-scales-with-change
+## finalize-gate-scales-with-change
 
+- 12-08 12:22 landing by ly:DOBBY: finalize-gate-scales-with-change: landed as fea0f1f83efe
 - 12-08 12:22 board-write by operator: removed T8 finalize-gate-scales-with-change
 - 12-08 12:07 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-08 12:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2

@@ -3492,3 +3492,4 @@
 {"time":"2026-12-08T12:21:17.716370895Z","id":"4813b3fc94da008d","machine":"neve","actor":"ly:orch","slug":"dobby-cpu-cost","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-08T12:21:38.177859864Z","id":"8b0f8962388cbdb4","machine":"neve","actor":"ly:DOBBY","slug":"dotnet-workload-notify-off","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-08T12:22:25.138251669Z","id":"e4462b24b82b3d82","machine":"neve","actor":"operator","handle":"T8","slug":"finalize-gate-scales-with-change","kind":"board-write","what":"removed T8 finalize-gate-scales-with-change","why":""}
+{"time":"2026-12-08T12:22:26.706475122Z","id":"d4f45bb726537e77","machine":"neve","actor":"ly:DOBBY","slug":"finalize-gate-scales-with-change","kind":"landing","what":"finalize-gate-scales-with-change: landed as fea0f1f83efe","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
