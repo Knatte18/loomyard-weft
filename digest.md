@@ -1,7 +1,40 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T10:45:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T10:45:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-to-tenter
+
+- 12-08 10:45 landing by ly:DOBBY: area-to-tenter: landed as 662f724f226f
+- 12-08 10:29 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-08 10:29 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-08 10:29 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-08 10:29 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter: F9 (carries F5) ruled — accept the integration-test gap TestArea's removal leaves, as ruling arbiter-r1-373cde already does with follow-up note area-to-tenter-followup-373cde; no fixer work. BLOCKING F10 is fixed in e49c1d305 with the review's exact replacement text, and the round-2 verification closed it; the ledger holds no open BLOCKING entry and the live gate is not red.
+- 12-08 10:23 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-08 10:23 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-08 10:23 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter: F5 ruled — accept the integration-test gap TestArea's removal leaves; the record removes the tests that need a Landlock domain and makes every area start refuse until lym calls tenter, so no started area can host them now; no fixer work. Continue so round 2 re-reviews the round-1 fixes of the open BLOCKING F1 and F2-F4, F6-F8.
+- 12-08 09:58 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6834 to ly:area-to-tenter:darn, because the orch answered the forward of the question
+- 12-08 09:57 settle by ly:orch: decision add: Keep the symlink-free open family; remove only Landlock and seccomp, because Narrower reading: the record's removal list is introduced as parts that build or apply a Landlock or seccomp restriction, which these opens do not; dropping them would weaken parts the record keeps (Slack relay, creel dial, reed attach, supervisor).
+- 12-08 09:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-08 09:57 settle by ly:AUTONOMY: handed question #6834 on to ly:orch, because the answerer escalated: The record contradicts itself here, so settling it is a design choice the record leaves open. Idea bullet 1 of the decision record names `OpenBeneath` and `OpenRegularBeneath` for removal, but it introduces that list as parts "that build or apply a Landlock or seccomp restriction", and per the asker these are openat2 RESOLVE_BENEATH|NO_SYMLINKS opens that apply neither. Idea bullet 2 keeps the Slack relay, the supervisor and reed's view of the area, and the asker reports that those, creel's dial and areaengine.HubConfig are built on these opens. The record does not say whether those kept callers should switch to plain opens, be rewritten, or keep the symlink-free open family, which is what the asker recommends. Keeping the family would go against the record's explicit list. Dropping it would weaken parts the record keeps. The record also leaves open the asker's other plans: turning PathGrant's Landlock access mask into access names, dropping tools/machinecost's -landlock probe, and keeping CheckLegacyTIOCSTI and the /proc Seccomp_filters reads. The orch should settle these and record the answer with lym loom decision add.
+- 12-08 09:57 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-08 09:57 settle by ly:AUTONOMY: started an answerer for question #6834 from ly:area-to-tenter:darn, because the answerer-start row gives lym the start at the run's level
+- 12-08 09:54 run-start by ly:DOBBY: started the run's first pass
+- 12-08 09:38 board-write by ly:orch: changed T10 area-to-tenter: released
+- 12-08 09:38 board-write by ly:orch: changed T10 area-to-tenter: released, status draft → none
+- 12-08 09:38 board-write by ly:orch: changed T10 area-to-tenter: profile none → solid, triage_skip
+- 12-08 09:38 board-write by ly:orch: changed T10 area-to-tenter: handle E3 → T10, kind note → task, status none → draft
+- 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: body, brief, labels, project none → closed-area, title; merged T10 area-remove-landlock into area-to-tenter
+- 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: depends_on
+- 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: depends_on
+- 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: labels
+- 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: body; merged B1 area-grants-inside-writable into area-to-tenter
+- 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: body
+- 12-08 08:08 board-write by ly:orch: changed E3 area-to-tenter: body
+- 12-07 17:42 board-write by ly:orch: changed E3 area-to-tenter: body, because tenter froze loomyard at 9a1d2a46c7a8
+- 12-07 17:26 board-write by ly:triage: changed E3 area-to-tenter: triage_skip, because Note area-to-tenter waits on something outside this machine's agents (tenter's release), so triage sets triage_skip.
+- 12-07 17:25 board-write by ly:orch: changed E3 area-to-tenter: body, because Operator: tenter reuses lym Landlock code
+- 12-07 17:22 board-write by ly:orch: created E3 area-to-tenter (note), because Operator 2026-12-07: loomyard itself removes the area code tenter takes over
 
 ## landing-batch-late-arrival
 
@@ -58,38 +91,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 09:32 board-write by ly:orch: changed T5 parent-overrides-arbiter-hold: profile none → light
 - 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-08 09:32 board-write by ly:orch: changed T5 parent-overrides-arbiter-hold: handle E2 → T5, kind note → task, status none → draft
-
-## area-to-tenter
-
-- 12-08 10:29 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-08 10:29 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-08 10:29 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-08 10:29 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter: F9 (carries F5) ruled — accept the integration-test gap TestArea's removal leaves, as ruling arbiter-r1-373cde already does with follow-up note area-to-tenter-followup-373cde; no fixer work. BLOCKING F10 is fixed in e49c1d305 with the review's exact replacement text, and the round-2 verification closed it; the ledger holds no open BLOCKING entry and the live gate is not red.
-- 12-08 10:23 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-08 10:23 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-08 10:23 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter: F5 ruled — accept the integration-test gap TestArea's removal leaves; the record removes the tests that need a Landlock domain and makes every area start refuse until lym calls tenter, so no started area can host them now; no fixer work. Continue so round 2 re-reviews the round-1 fixes of the open BLOCKING F1 and F2-F4, F6-F8.
-- 12-08 09:58 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6834 to ly:area-to-tenter:darn, because the orch answered the forward of the question
-- 12-08 09:57 settle by ly:orch: decision add: Keep the symlink-free open family; remove only Landlock and seccomp, because Narrower reading: the record's removal list is introduced as parts that build or apply a Landlock or seccomp restriction, which these opens do not; dropping them would weaken parts the record keeps (Slack relay, creel dial, reed attach, supervisor).
-- 12-08 09:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:57 settle by ly:AUTONOMY: handed question #6834 on to ly:orch, because the answerer escalated: The record contradicts itself here, so settling it is a design choice the record leaves open. Idea bullet 1 of the decision record names `OpenBeneath` and `OpenRegularBeneath` for removal, but it introduces that list as parts "that build or apply a Landlock or seccomp restriction", and per the asker these are openat2 RESOLVE_BENEATH|NO_SYMLINKS opens that apply neither. Idea bullet 2 keeps the Slack relay, the supervisor and reed's view of the area, and the asker reports that those, creel's dial and areaengine.HubConfig are built on these opens. The record does not say whether those kept callers should switch to plain opens, be rewritten, or keep the symlink-free open family, which is what the asker recommends. Keeping the family would go against the record's explicit list. Dropping it would weaken parts the record keeps. The record also leaves open the asker's other plans: turning PathGrant's Landlock access mask into access names, dropping tools/machinecost's -landlock probe, and keeping CheckLegacyTIOCSTI and the /proc Seccomp_filters reads. The orch should settle these and record the answer with lym loom decision add.
-- 12-08 09:57 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:57 settle by ly:AUTONOMY: started an answerer for question #6834 from ly:area-to-tenter:darn, because the answerer-start row gives lym the start at the run's level
-- 12-08 09:54 run-start by ly:DOBBY: started the run's first pass
-- 12-08 09:38 board-write by ly:orch: changed T10 area-to-tenter: released
-- 12-08 09:38 board-write by ly:orch: changed T10 area-to-tenter: released, status draft → none
-- 12-08 09:38 board-write by ly:orch: changed T10 area-to-tenter: profile none → solid, triage_skip
-- 12-08 09:38 board-write by ly:orch: changed T10 area-to-tenter: handle E3 → T10, kind note → task, status none → draft
-- 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: body, brief, labels, project none → closed-area, title; merged T10 area-remove-landlock into area-to-tenter
-- 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: depends_on
-- 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: depends_on
-- 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: labels
-- 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: body; merged B1 area-grants-inside-writable into area-to-tenter
-- 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: body
-- 12-08 08:08 board-write by ly:orch: changed E3 area-to-tenter: body
-- 12-07 17:42 board-write by ly:orch: changed E3 area-to-tenter: body, because tenter froze loomyard at 9a1d2a46c7a8
-- 12-07 17:26 board-write by ly:triage: changed E3 area-to-tenter: triage_skip, because Note area-to-tenter waits on something outside this machine's agents (tenter's release), so triage sets triage_skip.
-- 12-07 17:25 board-write by ly:orch: changed E3 area-to-tenter: body, because Operator: tenter reuses lym Landlock code
-- 12-07 17:22 board-write by ly:orch: created E3 area-to-tenter (note), because Operator 2026-12-07: loomyard itself removes the area code tenter takes over
 
 ## E4 empty-diff-run-l-followup-a6354f
 
