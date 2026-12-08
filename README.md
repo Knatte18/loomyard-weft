@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-08 13:18 UTC; every age below is as of then.
+Rendered 2026-12-08 13:19 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -48,7 +48,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Skip a narrowed .NET tier whose filter selects none of the closure's classes** | [`finalize-gate-sc-followup-6043ca`](design-finalize-gate-sc-followup-6043ca.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 1h<br>1h | gate, dotnet, landing |
 | T2 | **Compact the hub repositories: prune old local archive tags and repack under live sessions** | [`git-repo-compaction`](design-git-repo-compaction.md) | darn · solid | Describe | neve | `B [2]` | 31m<br>31m | fabric |
-| T3 | **Hardener for any repository: a campaign names its own substrate, not a lym sandbox hub** | [`hardener-any-repo`](design-hardener-any-repo.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 22m<br>22m | stencil, shed |
+| T3 | **Hardener for any repository: a campaign names its own substrate, not a lym sandbox hub** | [`hardener-any-repo`](design-hardener-any-repo.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 22m<br>22m | stencil, shed |
 
 ### Research (1)
 
@@ -60,6 +60,6 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Read run reports from origin's archive tags** | [`git-repo-compact-followup-6c90cf`](design-git-repo-compact-followup-6c90cf.md) |  | 8m<br>8m | report, fabric |
-| E3 |  | **Record the hub stores' figures after the first compaction** | [`git-repo-compact-followup-06e775`](design-git-repo-compact-followup-06e775.md) |  | 8m<br>8m | fabric |
+| E2 |  | **Read run reports from origin's archive tags** | [`git-repo-compact-followup-6c90cf`](design-git-repo-compact-followup-6c90cf.md) |  | 9m<br>9m | report, fabric |
+| E3 |  | **Record the hub stores' figures after the first compaction** | [`git-repo-compact-followup-06e775`](design-git-repo-compact-followup-06e775.md) |  | 9m<br>9m | fabric |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 18h<br>18h | gate |
