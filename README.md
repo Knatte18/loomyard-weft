@@ -36,7 +36,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **lym side of tenter network confinement: policy, alerts and the channels tenter cannot see**<br>• lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) |  | 4h<br>46m | shuttle, claude |
+| E1 |  | **lym side of tenter network confinement: policy, alerts and the channels tenter cannot see**<br>• lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) |  | 4h<br>47m | shuttle, claude |
 
 ## [P0 Root: entries under no project](project-root.md) (6)
 
@@ -47,7 +47,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Skip a narrowed .NET tier whose filter selects none of the closure's classes** | [`finalize-gate-sc-followup-6043ca`](design-finalize-gate-sc-followup-6043ca.md) | darn · light | landing · Finalize | neve | `B [2]` | 1h<br>1h | gate, dotnet, landing |
-| T3 | **Hardener for any repository: a campaign names its own substrate, not a lym sandbox hub** | [`hardener-any-repo`](design-hardener-any-repo.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 31m<br>31m | stencil, shed |
+| T3 | **Hardener for any repository: a campaign names its own substrate, not a lym sandbox hub** | [`hardener-any-repo`](design-hardener-any-repo.md) | darn · solid | Describe | neve | `A [1]` | 31m<br>31m | stencil, shed |
 
 ### Research (1)
 
