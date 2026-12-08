@@ -252,6 +252,28 @@
       "created": "2026-12-08T09:31:02Z",
       "revised": "2026-12-08T09:31:02Z",
       "outsider_text": true
+    },
+    {
+      "id": 2538,
+      "handle": "B3",
+      "slug": "prime-dobby-drives-beam-members",
+      "title": "Prime dobby also drives a beam's member runs and reports 'a batten driver already drives this run' every pass",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "dobby",
+        "batten"
+      ],
+      "issues": [
+        407
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #407](https://github.com/Knatte18/loomyard/issues/407).\n\nSeen in a hub with a beam created from the prime: the beam's dobby drives its released member tasks, and the prime's dobby lists the same member slugs in its own runs and attempts a batten pass on each.\n\nEach attempt fails with: battencli: a batten driver already drives this run; way forward: lym batten status \u003cslug\u003e shows the run, and the live batten driver settles it.\n\nThe prime dobby counts it as a failing pass (failing_pass_count rises every pass) and mails the prime orch 'batten pass keeps failing' repeatedly, although the run progresses normally under the beam's dobby.\n\nExpected: a parent dobby leaves a nested beam's member runs to that beam's dobby, or at least does not count the live-driver refusal as a failure or mail the orch about it.\n\nEvidence: lym beam status shows both the prime and the beam dobby listing the member slug; the prime line reads 'failing 3x in a row: battencli: a batten driver already drives this run'.",
+      "created": "2026-12-08T09:31:06Z",
+      "revised": "2026-12-08T09:31:06Z",
+      "outsider_text": true
     }
   ],
   "prime_owner": "neve",
