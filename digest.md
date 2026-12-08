@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T11:27:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T11:27:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 lym-calls-tenter
+
+- 12-08 11:27 board-write by ly:triage: changed E2 lym-calls-tenter: triage_skip, because E2 waits on tenter version tag outside this machine's agents (rule: skip a note waiting on something outside).
+- 12-08 11:02 board-write by ly:orch: changed E2 lym-calls-tenter: body
+- 12-08 10:35 board-write by ly:orch: changed E2 lym-calls-tenter: body
+- 12-08 10:28 board-write by ly:orch: changed E2 lym-calls-tenter: body; merged E3 area-to-tenter-followup-373cde into lym-calls-tenter
+- 12-08 09:37 board-write by ly:orch: changed E2 lym-calls-tenter: depends_on
+- 12-08 09:37 board-write by ly:orch: created E2 lym-calls-tenter (note)
 
 ## E3 dobby-cpu-cost
 
@@ -64,14 +73,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 09:32 board-write by ly:orch: changed T5 parent-overrides-arbiter-hold: profile none → light
 - 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-08 09:32 board-write by ly:orch: changed T5 parent-overrides-arbiter-hold: handle E2 → T5, kind note → task, status none → draft
-
-## E2 lym-calls-tenter
-
-- 12-08 11:02 board-write by ly:orch: changed E2 lym-calls-tenter: body
-- 12-08 10:35 board-write by ly:orch: changed E2 lym-calls-tenter: body
-- 12-08 10:28 board-write by ly:orch: changed E2 lym-calls-tenter: body; merged E3 area-to-tenter-followup-373cde into lym-calls-tenter
-- 12-08 09:37 board-write by ly:orch: changed E2 lym-calls-tenter: depends_on
-- 12-08 09:37 board-write by ly:orch: created E2 lym-calls-tenter (note)
 
 ## raddle-fewer-larger-tasks
 
