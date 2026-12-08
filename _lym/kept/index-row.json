@@ -1,0 +1,16 @@
+{
+  "slug": "parent-overrides-arbiter-hold",
+  "handle": "T5",
+  "title": "Arbiter holds a decision escalation the parent has already settled",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "9616112f53591514dd4feaa1686861d85ab7b9ee",
+  "landing_time": "2026-12-08T11:04:20Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
