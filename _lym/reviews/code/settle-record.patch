@@ -1,0 +1,885 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index 16a503c47..d078a6e33 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -29,7 +29,7 @@
+ - `PATTERN-fabric-core` — Deciding a fabric verb: rules only in `fabriccore`, snapshot to action list, no git or I/O, tested at tier0; `fabricengine` reads a field once a phase unless reread, one runner per action kind, under the verb's locks, broad flow tests only; seams speak fabric's vocabulary. — [background](pattern/PATTERN-fabric-core.md)
+ - `PATTERN-single-repo-hub` — Running a hub as one repository: a code store and a records store of one origin, records and the board under origin's `refs/lym/`, mapped by the records store's refspecs; only fabric reads the layout. — [background](pattern/PATTERN-single-repo-hub.md)
+ - `PATTERN-gitrepo-client-boundary` — Running git or writing remote-tracking refs: through `gitexec` and `gitrepo`, raw only at pinned sites; fabric parses no git output, `gitrepo` and `dotgit` do; fetch, pull and push under the remote-refs lock. (test) — [background](pattern/PATTERN-gitrepo-client-boundary.md)
+-- `PATTERN-pair-remote` — Pushing run records, tearing down a pair, deleting an archive tag: an unawaited background pusher sends records then code, yields only to a Bolt hold, rescues refused branches; remote steps hold the slug's teardown lock; only `internal/pairteardown` tears down; archive tags stay. (test) — [background](pattern/PATTERN-pair-remote.md)
++- `PATTERN-pair-remote` — Pushing run records, tearing down a pair, deleting an archive tag: background push, records then code, yields only to Bolt holds, rescues refused branches; remote steps take teardown lock; only `internal/pairteardown` tears down; only housekeeping expires local archive tags. (test) — [background](pattern/PATTERN-pair-remote.md)
+ - `PATTERN-owner-machine` — Starting, resuming, pushing or landing a run, a Finalize past its merge included, or picking a pair's parent: only on the entry's owner machine, read via hubgeom's `ParentOf` and Bolt's machine registry; a loom pusher reconciles first; after absence, a catch-up from origin first. — [background](pattern/PATTERN-owner-machine.md)
+ - `PATTERN-landing` — Landing on a local parent branch or deciding on a pull request: only in a run's Finalize under `internal/parentlock`'s lock, alone or in a queue batch; landingshed's one resolver decides it; a pull request's review ends only on the operator's word, whatever the run's autonomy. — [background](pattern/PATTERN-landing.md)
+ - `PATTERN-github-auth` — Calling GitHub: auth and gh only via internal/githubclient; only lym selfreport create files an issue; only PR-Review, Finalize, `lym beam pr`, `lym beam ready` and pair teardown import `internal/pullrequest`, reads too, or open, reopen, merge or close a PR; no beam verb merges. (test) — [background](pattern/PATTERN-github-auth.md)
+diff --git a/internal/configreg/configreg_test.go b/internal/configreg/configreg_test.go
+index 0541ffa07..3ae442d43 100644
+--- a/internal/configreg/configreg_test.go
++++ b/internal/configreg/configreg_test.go
+@@ -307,7 +307,7 @@ func TestModules_EveryTemplateKeyClassified(t *testing.T) {
+ 				wantMachineKeys = []string{"account_numbers", "pacing"}
+ 			}
+ 			if m.Name == "fabric" {
+-				wantMachineKeys = []string{"branch_prefix", "push_ceiling_s", "push_interval_s", "push_notice_after_min"}
++				wantMachineKeys = []string{"archive_tag_retention_days", "branch_prefix", "push_ceiling_s", "push_interval_s", "push_notice_after_min"}
+ 			}
+ 			if got := configengine.MachineKeys(spec); !slices.Equal(got, wantMachineKeys) {
+ 				t.Errorf("%s MachineKeys = %v; want %v, so no stray machine file is read by a registered loader; %s", m.Name, got, wantMachineKeys, keyListWayForward(fmt.Sprintf("the wantMachineKeys of %s", m.Name), got, wantMachineKeys))
+diff --git a/internal/fabriccore/doc.go b/internal/fabriccore/doc.go
+index 3662a9d6d..ca079af20 100644
+--- a/internal/fabriccore/doc.go
++++ b/internal/fabriccore/doc.go
+@@ -65,6 +65,10 @@
+ // So are the rules of pruning stale pairs.
+ // They pick the candidates, say which records worktrees are unowned or protected and list the removals.
+ //
++// So are the rules of a store's daily compaction.
++// They say which kind of compaction a store gets and which times a success records.
++// They also say which local archive tags are past retention and held on origin.
++//
+ // So are the rules of the owner archive.
+ // They say which local tips are archived, which tags on origin are listed and in what order.
+ //
+diff --git a/internal/fabriccore/housekeeping.go b/internal/fabriccore/housekeeping.go
+new file mode 100644
+index 000000000..ea3bf082d
+--- /dev/null
++++ b/internal/fabriccore/housekeeping.go
+@@ -0,0 +1,95 @@
++// housekeeping.go holds the rules of a store's compaction after a pair's removal:
++// which kind a store gets, which times a success records, and which local archive tags a daily compaction drops.
++
++package fabriccore
++
++import "time"
++
++// CompactionInterval is the least time between two compactions of one kind of one store.
++const CompactionInterval = 24 * time.Hour
++
++// StoreCompaction is the kind of compaction a store gets after a pair's removal.
++type StoreCompaction int
++
++// The kinds of store compaction.
++const (
++	// CompactionNone leaves the store as it is.
++	CompactionNone StoreCompaction = iota
++	// CompactionAutoGC runs `git gc --auto`, which packs only once the loose objects pass a threshold.
++	CompactionAutoGC
++	// CompactionGeometric is a daily compaction by a geometric repack, which deletes no object.
++	CompactionGeometric
++	// CompactionFullGC is a daily compaction by a full gc, which also prunes unreachable objects.
++	CompactionFullGC
++)
++
++// StoreCompactionFor returns the kind of compaction a store gets at now.
++// compacted is when the store was last repacked by either daily kind, and pruned is when it last had the full gc.
++// found reports whether the store has a record of those times at all.
++// othersLive reports whether another pair may be mid-step, which holds off every kind that deletes an object.
++// With no other pair live, a store whose last full gc or last repack is a day old or more gets the full gc,
++// and any other gets `git gc --auto`.
++// With another pair live, a store whose last repack is that old gets the geometric repack, and any other nothing.
++func StoreCompactionFor(compacted, pruned time.Time, found, othersLive bool, now time.Time) StoreCompaction {
++	repackDue := compactionDue(compacted, found, now)
++	if othersLive {
++		if repackDue {
++			return CompactionGeometric
++		}
++		return CompactionNone
++	}
++	if repackDue || compactionDue(pruned, found, now) {
++		return CompactionFullGC
++	}
++	return CompactionAutoGC
++}
++
++// RecordedTimes reports which times a successful compaction of this kind sets to now:
++// the last repack after either daily kind, and the last full gc after the full gc only.
++func (c StoreCompaction) RecordedTimes() (compacted, pruned bool) {
++	return c == CompactionGeometric || c == CompactionFullGC, c == CompactionFullGC
++}
++
++// compactionDue reports whether a store last compacted at last is due another compaction at now.
++// A store with no record of a compaction, found false, is due.
++// So is one whose record lies in the future, since a clock set back would otherwise hold it off.
++func compactionDue(last time.Time, found bool, now time.Time) bool {
++	return !found || last.After(now) || now.Sub(last) >= CompactionInterval
++}
++
++// ArchiveTagCopy is a local archive tag, the commit it names and its date.
++// A lightweight tag carries no date of its own, so the date is the committer time of that commit.
++type ArchiveTagCopy struct {
++	// Name is the tag's short name, such as archive/<slug>/<sha>.
++	Name string
++	// Commit is the full hex name of the commit the tag names.
++	Commit string
++	// Dated is the tag's date.
++	Dated time.Time
++}
++
++// ExpiredArchiveTags returns the tags of local dated before now less retention, in their order.
++// A tag dated exactly at the cut stays.
++func ExpiredArchiveTags(local []ArchiveTagCopy, now time.Time, retention time.Duration) []ArchiveTagCopy {
++	cut := now.Add(-retention)
++	var expired []ArchiveTagCopy
++	for _, tag := range local {
++		if tag.Dated.Before(cut) {
++			expired = append(expired, tag)
++		}
++	}
++	return expired
++}
++
++// DroppableArchiveTags returns the tags of expired that origin holds at the same commit.
++// onOrigin maps each of origin's archive tags by name to its commit.
++// Only those may be deleted locally: a tag origin lacks, or holds at another commit, may be the only copy of its tip.
++func DroppableArchiveTags(expired []ArchiveTagCopy, onOrigin map[string]string) []ArchiveTagCopy {
++	var droppable []ArchiveTagCopy
++	for _, tag := range expired {
++		if commit, held := onOrigin[tag.Name]; held && commit == tag.Commit {
++			droppable = append(droppable, tag)
++		}
++	}
++	return droppable
++}
+diff --git a/internal/fabriccore/housekeeping_test.go b/internal/fabriccore/housekeeping_test.go
+new file mode 100644
+index 000000000..afe6404de
+--- /dev/null
++++ b/internal/fabriccore/housekeeping_test.go
+@@ -0,0 +1,76 @@
++// housekeeping_test.go tests the rules of a store's compaction: which kind a store gets and which archive tags it drops.
++
++package fabriccore_test
++
++import (
++	"reflect"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/fabriccore"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestStoreCompactionFor(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	now := time.Date(2026, 12, 8, 12, 0, 0, 0, time.UTC)
++	hourAgo := now.Add(-time.Hour)
++	dayAgo := now.Add(-24 * time.Hour)
++	tests := []struct {
++		name          string
++		compacted     time.Time
++		pruned        time.Time
++		found         bool
++		othersLive    bool
++		want          fabriccore.StoreCompaction
++		wantCompacted bool
++		wantPruned    bool
++	}{
++		{"NeverCompactedLive", time.Time{}, time.Time{}, false, true, fabriccore.CompactionGeometric, true, false},
++		{"NeverCompactedIdle", time.Time{}, time.Time{}, false, false, fabriccore.CompactionFullGC, true, true},
++		{"CompactedAnHourAgoLive", hourAgo, dayAgo, true, true, fabriccore.CompactionNone, false, false},
++		{"CompactedADayAgoLive", dayAgo, hourAgo, true, true, fabriccore.CompactionGeometric, true, false},
++		{"CompactedAnHourAgoIdlePrunedADayAgo", hourAgo, dayAgo, true, false, fabriccore.CompactionFullGC, true, true},
++		{"CompactedAndPrunedAnHourAgoIdle", hourAgo, hourAgo, true, false, fabriccore.CompactionAutoGC, false, false},
++		{"RecordInTheFutureLive", now.Add(time.Hour), now.Add(time.Hour), true, true, fabriccore.CompactionGeometric, true, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got := fabriccore.StoreCompactionFor(tt.compacted, tt.pruned, tt.found, tt.othersLive, now)
++			if got != tt.want {
++				t.Errorf("StoreCompactionFor(%v, %v, %v, %v, %v) = %v; want %v",
++					tt.compacted, tt.pruned, tt.found, tt.othersLive, now, got, tt.want)
++			}
++			if compacted, pruned := got.RecordedTimes(); compacted != tt.wantCompacted || pruned != tt.wantPruned {
++				t.Errorf("%v.RecordedTimes() = (%v, %v); want (%v, %v)", got, compacted, pruned, tt.wantCompacted, tt.wantPruned)
++			}
++		})
++	}
++}
++
++func TestExpiredAndDroppableArchiveTags(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	now := time.Date(2026, 12, 8, 12, 0, 0, 0, time.UTC)
++	retention := 30 * 24 * time.Hour
++	old := fabriccore.ArchiveTagCopy{Name: "archive/old/aaaaaaaaaaaa", Commit: "aaaa", Dated: time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)}
++	atCut := fabriccore.ArchiveTagCopy{Name: "archive/at-cut/bbbbbbbbbbbb", Commit: "bbbb", Dated: time.Date(2026, 11, 8, 12, 0, 0, 0, time.UTC)}
++	young := fabriccore.ArchiveTagCopy{Name: "archive/young/cccccccccccc", Commit: "cccc", Dated: time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)}
++	unpushed := fabriccore.ArchiveTagCopy{Name: "archive/unpushed/dddddddddddd", Commit: "dddd", Dated: time.Date(2026, 9, 30, 0, 0, 0, 0, time.UTC)}
++	moved := fabriccore.ArchiveTagCopy{Name: "archive/moved/eeeeeeeeeeee", Commit: "eeee", Dated: time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)}
++
++	expired := fabriccore.ExpiredArchiveTags([]fabriccore.ArchiveTagCopy{old, atCut, young, unpushed, moved}, now, retention)
++	if want := []fabriccore.ArchiveTagCopy{old, unpushed, moved}; !reflect.DeepEqual(expired, want) {
++		t.Errorf("ExpiredArchiveTags() = %v; want %v, the tags dated before the cut", expired, want)
++	}
++
++	onOrigin := map[string]string{old.Name: old.Commit, young.Name: young.Commit, moved.Name: "ffff"}
++	droppable := fabriccore.DroppableArchiveTags(expired, onOrigin)
++	if want := []fabriccore.ArchiveTagCopy{old}; !reflect.DeepEqual(droppable, want) {
++		t.Errorf("DroppableArchiveTags() = %v; want %v, the expired tags origin holds at the same commit", droppable, want)
++	}
++}
+diff --git a/internal/fabricengine/broadflows_test.go b/internal/fabricengine/broadflows_test.go
+index 8c0eb59ef..00f32c74e 100644
+--- a/internal/fabricengine/broadflows_test.go
++++ b/internal/fabricengine/broadflows_test.go
+@@ -165,6 +165,9 @@ func TestAdd_WiresAPairAndRollsBackAFailedOne(t *testing.T) {
+ // TestRemove_ArchivesTheRecordsTipAndTearsThePairDown drives Remove over a pushed pair.
+ // With remote set, the worktrees and branches go and the records tip is kept under an archive tag on origin.
+ // The remote steps then delete origin's records branch.
++// Its housekeeping runs under another pair's live session.
++// It deletes the local archive tags past retention that origin holds, and keeps a younger one and one origin lacks.
++// It repacks with every reachable object still readable.
+ // With origin unreachable, the local teardown still runs and the tip stays under a local archive tag.
+ // Remove then fails with ErrArchiveFailed.
+ // A discard of a removed pair's unlanded task branch archives its tip on origin and deletes the branch on both sides.
+@@ -184,6 +187,12 @@ func TestRemove_ArchivesTheRecordsTipAndTearsThePairDown(t *testing.T) {
+ 		_, branch := addBroadPair(t, h, slug)
+ 		recordsBranch := fabriclayout.RecordsBranchName(branch)
+ 		recordsTip := commitFile(t, h.PairRecordsSibling(slug), "_lym/record.txt", "run record\n")
++		recordsRoot := mustRecordsRepoRoot(t, l)
++		const expiredPushed, expiredUnpushed = "archive/expired-pushed/1", "archive/expired-unpushed/1"
++		expiredPushedTip := tagDatedCommit(t, recordsRoot, expiredPushed, "2020-01-01T00:00:00Z")
++		expiredUnpushedTip := tagDatedCommit(t, recordsRoot, expiredUnpushed, "2020-01-02T00:00:00Z")
++		mustGit(recordsRoot, "push", "--quiet", "origin", "refs/tags/"+expiredPushed)
++		h.Topology.SetInFlightProbe(func(string) ([]string, error) { return []string{"other-pair"}, nil })
+ 
+ 		res, err := traced(t, "Remove", func() (fabriclayout.RemoveResult, error) {
+ 			return h.Topology.Remove(l, slug, false, true, "")
+@@ -192,6 +201,24 @@ func TestRemove_ArchivesTheRecordsTipAndTearsThePairDown(t *testing.T) {
+ 			t.Fatalf("Remove(%s) error = %v", slug, err)
+ 		}
+ 
++		for _, tt := range []struct{ repo, tag, want string }{
++			{recordsRoot, expiredPushed, ""},
++			{h.RecordsBare, expiredPushed, expiredPushedTip},
++			{recordsRoot, expiredUnpushed, expiredUnpushedTip},
++			{recordsRoot, wantArchiveTag(slug, recordsTip), recordsTip},
++		} {
++			if got := refAt(t, tt.repo, "refs/tags/"+tt.tag); got != tt.want {
++				t.Errorf("archive tag %s in %s = %q after Remove's housekeeping; want %q", tt.tag, tt.repo, got, tt.want)
++			}
++		}
++		midx, err := gitexec.Run([]string{"rev-parse", "--path-format=absolute", "--git-path", "objects/pack/multi-pack-index"}, recordsRoot)
++		if err != nil {
++			t.Fatalf("locate the multi-pack index of %s: %v", recordsRoot, err)
++		}
++		requireStands(t, strings.TrimSpace(midx), true)
++		requireReachableObjectsReadable(t, recordsRoot)
++		requireReachableObjectsReadable(t, l.WorktreePath())
++
+ 		requireStands(t, h.PairCodeWorktree(slug), false)
+ 		requireStands(t, h.PairRecordsSibling(slug), false)
+ 		for _, gone := range []struct{ repo, ref string }{
+@@ -305,10 +332,26 @@ func TestRemove_ArchivesTheRecordsTipAndTearsThePairDown(t *testing.T) {
+ 		l := h.Location
+ 		_, branch := addBroadPair(t, h, slug)
+ 		localTip := commitFile(t, h.PairCodeWorktree(slug), "unlanded.txt", "work no parent holds\n")
++		// With no in-flight probe the removal's housekeeping runs the full gc, which writes a commit graph.
++		recordsRoot := mustRecordsRepoRoot(t, l)
++		const expired = "archive/expired-pushed/1"
++		tagDatedCommit(t, recordsRoot, expired, "2020-01-01T00:00:00Z")
++		mustGit(recordsRoot, "push", "--quiet", "origin", "refs/tags/"+expired)
++
+ 		removed, err := h.Topology.Remove(l, slug, true, false, "")
+ 		if err != nil {
+ 			t.Fatalf("Remove(%s) error = %v", slug, err)
+ 		}
++		if got := refAt(t, recordsRoot, "refs/tags/"+expired); got != "" {
++			t.Errorf("archive tag %s = %q after Remove's housekeeping; want it dropped", expired, got)
++		}
++		graph, err := gitexec.Run([]string{"rev-parse", "--path-format=absolute", "--git-path", "objects/info/commit-graph"}, recordsRoot)
++		if err != nil {
++			t.Fatalf("locate the commit graph of %s: %v", recordsRoot, err)
++		}
++		requireStands(t, strings.TrimSpace(graph), true)
++		requireReachableObjectsReadable(t, recordsRoot)
++		requireReachableObjectsReadable(t, l.WorktreePath())
+ 		if got := refAt(t, l.WorktreePath(), "refs/heads/"+branch); got != localTip {
+ 			t.Fatalf("local task branch %s = %s after Remove; want it kept at %s for the discard", branch, got, localTip)
+ 		}
+diff --git a/internal/fabricengine/broadrig_test.go b/internal/fabricengine/broadrig_test.go
+index 9a6084529..ee72b1b55 100644
+--- a/internal/fabricengine/broadrig_test.go
++++ b/internal/fabricengine/broadrig_test.go
+@@ -179,6 +179,30 @@ func mustGit(dir string, args ...string) {
+ 	}
+ }
+ 
++// tagDatedCommit commits HEAD's tree on no branch of the repository at dir, dated date, and tags the commit as tag.
++// It returns the commit.
++func tagDatedCommit(t *testing.T, dir, tag, date string) string {
++	t.Helper()
++	cmd := exec.Command("git", "commit-tree", "-m", "dated "+tag, "HEAD^{tree}")
++	cmd.Dir = dir
++	cmd.Env = append(os.Environ(), gitkit.FixtureGitEnv+"=1", "GIT_COMMITTER_DATE="+date, "GIT_AUTHOR_DATE="+date)
++	out, err := cmd.Output()
++	if err != nil {
++		t.Fatalf("git commit-tree in %s: %v", dir, err)
++	}
++	commit := strings.TrimSpace(string(out))
++	mustGit(dir, "tag", tag, commit)
++	return commit
++}
++
++// requireReachableObjectsReadable fails t unless git finds every object a ref of the repository at dir reaches.
++func requireReachableObjectsReadable(t *testing.T, dir string) {
++	t.Helper()
++	if _, err := gitexec.Run([]string{"fsck", "--connectivity-only", "--no-progress", "--no-dangling"}, dir); err != nil {
++		t.Errorf("git fsck in %s: %v; want every reachable object readable", dir, err)
++	}
++}
++
+ // mustRecordsRepoRoot returns the path of the records store's prime worktree of l.
+ func mustRecordsRepoRoot(t *testing.T, l *lymcwd.Location) string {
+ 	t.Helper()
+diff --git a/internal/fabricengine/config.go b/internal/fabricengine/config.go
+index afbc460f3..6d7307a52 100644
+--- a/internal/fabricengine/config.go
++++ b/internal/fabricengine/config.go
+@@ -27,15 +27,29 @@ const PushCeilingKey = "push_ceiling_s"
+ // PushNoticeAfterKey is fabric.yaml's key holding the minutes a push stays owed before a notice reports it.
+ const PushNoticeAfterKey = "push_notice_after_min"
+ 
++// ArchiveTagRetentionKey is fabric.yaml's key holding the days a local archive tag is kept.
++const ArchiveTagRetentionKey = "archive_tag_retention_days"
++
+ // Config holds the keys of fabric.yaml.
+ type Config struct {
+-	BranchPrefix       string `yaml:"branch_prefix"`
+-	Pathspec           string `yaml:"pathspec"`
+-	WarpExclude        string `yaml:"warp_exclude"`
+-	SecretPaths        string `yaml:"secret_paths"`
+-	PushIntervalS      int    `yaml:"push_interval_s"`
+-	PushCeilingS       int    `yaml:"push_ceiling_s"`
+-	PushNoticeAfterMin int    `yaml:"push_notice_after_min"`
++	BranchPrefix            string `yaml:"branch_prefix"`
++	Pathspec                string `yaml:"pathspec"`
++	WarpExclude             string `yaml:"warp_exclude"`
++	SecretPaths             string `yaml:"secret_paths"`
++	PushIntervalS           int    `yaml:"push_interval_s"`
++	PushCeilingS            int    `yaml:"push_ceiling_s"`
++	PushNoticeAfterMin      int    `yaml:"push_notice_after_min"`
++	ArchiveTagRetentionDays int    `yaml:"archive_tag_retention_days"`
++}
++
++// maxArchiveTagRetentionDays keeps a large configured retention from overflowing time.Duration.
++const maxArchiveTagRetentionDays = 100 * 365
++
++// ArchiveTagRetention returns how long a local archive tag is kept before housekeeping deletes it.
++// It is never under a day nor over a hundred years of 365 days.
++func (c Config) ArchiveTagRetention() time.Duration {
++	days := min(max(c.ArchiveTagRetentionDays, 1), maxArchiveTagRetentionDays)
++	return time.Duration(days) * 24 * time.Hour
+ }
+ 
+ // PushTiming is how often lym pushes and retries.
+@@ -106,7 +120,8 @@ func (c Config) WarpExcludePaths() []string {
+ // ConfigSpec returns fabric's layered-load spec.
+ // The pathspec, the warp exclude list and the secret-file key reach every worktree of the hub.
+ // Every pair therefore converges to one value of each.
+-// The branch prefix and the push timing are machine conventions, so a machine's override may set them over the hub file.
++// The branch prefix, the push timing and the archive tag retention are machine conventions,
++// so a machine's override may set them over the hub file.
+ // No key may be set in the local layer.
+ func ConfigSpec() configengine.Spec {
+ 	return configengine.Spec{
+@@ -114,13 +129,14 @@ func ConfigSpec() configengine.Spec {
+ 		Template: []byte(ConfigTemplate()),
+ 		HubWide:  true,
+ 		Categories: map[string]configengine.Category{
+-			"branch_prefix":    configengine.CategoryMachine,
+-			"pathspec":         configengine.CategoryCrossPair,
+-			ExcludeListKey:     configengine.CategoryCrossPair,
+-			SecretPathsKey:     configengine.CategoryGuard,
+-			PushIntervalKey:    configengine.CategoryMachine,
+-			PushCeilingKey:     configengine.CategoryMachine,
+-			PushNoticeAfterKey: configengine.CategoryMachine,
++			"branch_prefix":        configengine.CategoryMachine,
++			"pathspec":             configengine.CategoryCrossPair,
++			ExcludeListKey:         configengine.CategoryCrossPair,
++			SecretPathsKey:         configengine.CategoryGuard,
++			PushIntervalKey:        configengine.CategoryMachine,
++			PushCeilingKey:         configengine.CategoryMachine,
++			PushNoticeAfterKey:     configengine.CategoryMachine,
++			ArchiveTagRetentionKey: configengine.CategoryMachine,
+ 		},
+ 	}
+ }
+diff --git a/internal/fabricengine/destroy.go b/internal/fabricengine/destroy.go
+index 90f7c439a..83cb17d74 100644
+--- a/internal/fabricengine/destroy.go
++++ b/internal/fabricengine/destroy.go
+@@ -2317,7 +2317,7 @@ func resetKeepUnderArchive(rec *Mutations, req pathRequest, reader *snapshotRead
+ 	if err != nil {
+ 		return fmt.Errorf("read the tip %s leaves: %w", req.target, err)
+ 	}
+-	onOrigin, err := remoteTagsUnder(reader, req.target, archiveTag)
++	onOrigin, err := remoteTagsUnder(reader, req.target, archiveTag, 0)
+ 	if err != nil {
+ 		return fmt.Errorf("look up the archive tag %q on %q: %w", archiveTag, originRemoteName, err)
+ 	}
+diff --git a/internal/fabricengine/doc.go b/internal/fabricengine/doc.go
+index 53e07db2f..2a8664df4 100644
+--- a/internal/fabricengine/doc.go
++++ b/internal/fabricengine/doc.go
+@@ -24,6 +24,7 @@
+ //
+ // The engine runs git only through typed `gitrepo` methods and parses no git output.
+ // Two files run git through `gitexec` themselves: destroy.go for its destructive calls and housekeeping.go.
++// housekeeping.go runs gc and repack, and deletes a local archive tag origin holds at the same commit.
+ // A store whose ref storage is `files` has its refs read in process; any other is read through git.
+ //
+ // # The runner registry
+@@ -46,6 +47,7 @@
+ // Each executor there checks containment, ownership, dirtiness and force against live state, then acts itself,
+ // so a raw primitive is bannable everywhere else.
+ // Another file may remove fabric's own bookkeeping, scratch or generated files, or a directory it has just emptied.
++// A local archive tag that origin holds at the same commit is no primitive: its tip stays fetchable from origin.
+ // Where the destructive guard matches the call, the file needs a reasoned allowlist entry there.
+ // Ownership is a closed set of kinds the gate resolves; a call site picks the kind, never the check.
+ // Containment resolves symlinks up to the target's last component.
+diff --git a/internal/fabricengine/housekeeping.go b/internal/fabricengine/housekeeping.go
+index 54dab7917..831f563ab 100644
+--- a/internal/fabricengine/housekeeping.go
++++ b/internal/fabricengine/housekeeping.go
+@@ -1,18 +1,29 @@
+-// housekeeping.go keeps the hub's two object stores from running auto gc under live steps.
+-// It disables git's automatic gc and maintenance, and runs gc in the foreground after a pair's removal.
++// housekeeping.go keeps the hub's two object stores compact without letting git compact them under live steps.
++// It disables git's automatic gc and maintenance, and after a pair's removal it compacts each store in the foreground.
++// Compacting a store deletes the local archive tags past their retention that origin holds at the same commit.
++// It then repacks: a full gc when no other pair is live, else a geometric repack that deletes no object.
++// A store is compacted once its last compaction is a day old.
++// It is also compacted once its last full gc is that old and no other pair is live.
++// Between those runs, a removal with no other pair live runs `git gc --auto`.
+ // gc deletes only unreachable objects older than a day and expired reflog entries.
+-// It therefore deletes nothing the destruction gate protects.
++// So neither step deletes anything the destruction gate protects.
+ 
+ package fabricengine
+ 
+ import (
+ 	"errors"
+ 	"fmt"
++	"path/filepath"
+ 	"strconv"
++	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/fabriccore"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/state"
+ )
+ 
+ // defaultGCAutoThreshold is git's default gc.auto, the loose-object estimate above which `gc --auto` packs.
+@@ -58,33 +69,152 @@ const gcPruneExpire = "1.day.ago"
+ // An empty answer means no other pair is mid-step; an error means the answer is unknown.
+ type InFlightProbe func(slug string) ([]string, error)
+ 
+-// housekeepStores disables auto gc in both stores, then runs `git gc --auto` in the foreground in each.
+-// The gc is skipped when probe reports another pair's live session or fails.
+-// A live step may hold objects no ref reaches yet.
++// archiveTagListDeadline bounds the read of origin's archive tags, which a removal waits for in the foreground.
++const archiveTagListDeadline = 30 * time.Second
++
++// compactionStamp is a store's record of its last daily compactions, kept in the hub's machine-local scratch directory.
++type compactionStamp struct {
++	// Compacted is when the store was last repacked, by either kind of compaction.
++	Compacted time.Time `json:"compacted"`
++	// Pruned is when the store last had the full gc, which prunes objects.
++	Pruned time.Time `json:"pruned"`
++}
++
++// compactionStampPath returns the path of the compaction record of the store named store in the hub at hubPath.
++func compactionStampPath(hubPath, store string) string {
++	return filepath.Join(fabriclayout.HubScratchDir(hubPath), lymdirs.HousekeepingDirName, store+".json")
++}
++
++// housekeepStores disables auto gc in both stores, then compacts each in the foreground.
++// A store whose last compaction is a day old or more, or never ran, gets the daily compaction.
++// So does one whose last full gc is that old, while no other pair is live.
++// Any other is gc'ed with `git gc --auto` while no other pair is live.
++// Another pair counts as live when t's in-flight probe reports one of its sessions or fails:
++// a live step may hold objects no ref reaches yet, so no object is pruned then.
+ // It never prunes a worktree's admin entry, which stays under the destruction gate.
+ // It is best-effort: a failure is logged as a warning and never fails the caller.
+-func housekeepStores(l *lymcwd.Location, slug string, probe InFlightProbe, gcAutoThreshold int) {
++func housekeepStores(l *lymcwd.Location, reader *snapshotReader, slug string, t *Topology) {
+ 	if err := disableStoreAutoGC(l); err != nil {
+ 		logger.Warn("fabricengine: disabling store auto gc failed (non-fatal)", "error", err)
+ 	}
++	othersLive := otherPairsLive(slug, t.inFlight)
+ 
+-	if probe != nil {
+-		sessions, err := probe(slug)
++	stores, err := hubStores(l)
++	if err != nil {
++		logger.Warn("fabricengine: store housekeeping skipped (non-fatal)", "error", err)
++		return
++	}
++	now := time.Now()
++	for _, store := range stores {
++		stampPath := compactionStampPath(l.HubPath, store.name)
++		stamp, found, err := state.ReadJSON[compactionStamp](stampPath, stampPath+".lock")
+ 		if err != nil {
+-			logger.Warn("fabricengine: store gc skipped, the live sessions of other pairs are unknown (non-fatal)", "slug", slug, "error", err)
+-			return
++			logger.Warn("fabricengine: the store's compaction record is unreadable; compacting it (non-fatal)", "store", store.name, "error", err)
++			found = false
+ 		}
+-		if len(sessions) > 0 {
+-			logger.Info("fabricengine: store gc skipped while other pairs have live sessions", "slug", slug, "sessions", sessions)
+-			return
++		kind := fabriccore.StoreCompactionFor(stamp.Compacted, stamp.Pruned, found, othersLive, now)
++		switch kind {
++		case fabriccore.CompactionAutoGC:
++			runAutoGC(store, t.gcAutoThreshold)
++		case fabriccore.CompactionGeometric, fabriccore.CompactionFullGC:
++			geometric := kind == fabriccore.CompactionGeometric
++			if !compactStore(reader, store, geometric, t.cfg.ArchiveTagRetention(), now) {
++				continue
++			}
++			setCompacted, setPruned := kind.RecordedTimes()
++			if setCompacted {
++				stamp.Compacted = now
++			}
++			if setPruned {
++				stamp.Pruned = now
++			}
++			if err := state.WriteJSON(stampPath, stampPath+".lock", stamp); err != nil {
++				logger.Warn("fabricengine: recording the store's compaction failed (non-fatal)", "store", store.name, "error", err)
++			}
+ 		}
+ 	}
++}
+ 
+-	stores, err := hubStores(l)
++// otherPairsLive reports whether a pair other than slug may be mid-step: probe reports one of its sessions, or fails.
++// A nil probe reports none.
++func otherPairsLive(slug string, probe InFlightProbe) bool {
++	if probe == nil {
++		return false
++	}
++	sessions, err := probe(slug)
+ 	if err != nil {
+-		logger.Warn("fabricengine: store housekeeping skipped (non-fatal)", "error", err)
++		logger.Warn("fabricengine: the live sessions of other pairs are unknown; housekeeping prunes no object (non-fatal)", "slug", slug, "error", err)
++		return true
++	}
++	if len(sessions) > 0 {
++		logger.Info("fabricengine: other pairs have live sessions; housekeeping prunes no object", "slug", slug, "sessions", sessions)
++		return true
++	}
++	return false
++}
++
++// compactStore deletes the store's expired archive tags that origin holds, then repacks the store.
++// It reports whether the repack succeeded.
++// With geometric it runs a geometric repack, which rolls loose objects and small packs into larger packs.
++// That repack writes a multi-pack index and deletes no object, so concurrent git work loses nothing.
++// Otherwise it runs a full gc, which also prunes unreachable objects older than a day.
++func compactStore(reader *snapshotReader, store namedStore, geometric bool, retention time.Duration, now time.Time) bool {
++	dropExpiredArchiveTags(reader, store, retention, now)
++
++	args := []string{
++		"-c", "gc.worktreePruneExpire=never",
++		"-c", "gc.pruneExpire=" + gcPruneExpire,
++		"gc", "--quiet",
++	}
++	if geometric {
++		args = []string{"repack", "-d", "--geometric=2", "--write-midx", "--quiet"}
++	}
++	logger.Info("fabricengine: compacting store", "store", store.name, "path", store.path, "prunes", !geometric)
++	if _, err := gitexec.Run(args, store.path); err != nil {
++		logger.Warn("fabricengine: store compaction failed (non-fatal)", "store", store.name, "path", store.path, "error", err)
++		return false
++	}
++	logger.Info("fabricengine: store compaction finished", "store", store.name, "path", store.path)
++	return true
++}
++
++// dropExpiredArchiveTags deletes the store's local archive tags dated past retention.
++// It deletes only a tag origin holds at the same commit.
++// A deleted tag stays fetchable from origin.
++// It reads origin only when a tag is past retention, and an origin it cannot read keeps every tag.
++func dropExpiredArchiveTags(reader *snapshotReader, store namedStore, retention time.Duration, now time.Time) {
++	refs, err := reader.repo(store.path).TagRefs(fabriclayout.ArchiveTagPrefix)
++	if err != nil {
++		logger.Warn("fabricengine: listing the store's archive tags failed; none dropped (non-fatal)", "store", store.name, "error", err)
++		return
++	}
++	local := make([]fabriccore.ArchiveTagCopy, 0, len(refs))
++	for _, ref := range refs {
++		local = append(local, fabriccore.ArchiveTagCopy{Name: ref.Name, Commit: ref.Commit, Dated: ref.Committed})
++	}
++	expired := fabriccore.ExpiredArchiveTags(local, now, retention)
++	if len(expired) == 0 {
+ 		return
+ 	}
++	onOrigin, err := remoteTagsUnder(reader, store.path, fabriclayout.ArchiveTagPrefix, archiveTagListDeadline)
++	if err != nil {
++		logger.Warn("fabricengine: origin's archive tags are unknown; every local one kept (non-fatal)", "store", store.name, "error", err)
++		return
++	}
++	dropped := 0
++	for _, tag := range fabriccore.DroppableArchiveTags(expired, onOrigin) {
++		// The expected old value makes git refuse a tag that moved since it was read.
++		if _, err := gitexec.Run([]string{"update-ref", "-d", "refs/tags/" + tag.Name, tag.Commit}, store.path); err != nil {
++			logger.Warn("fabricengine: deleting a local archive tag failed (non-fatal)", "store", store.name, "tag", tag.Name, "error", err)
++			continue
++		}
++		dropped++
++	}
++	logger.Info("fabricengine: local archive tags past retention dropped", "store", store.name, "expired", len(expired), "dropped", dropped)
++}
++
++// runAutoGC runs `git gc --auto` in the foreground in store, packing once its loose objects pass gcAutoThreshold.
++func runAutoGC(store namedStore, gcAutoThreshold int) {
+ 	args := []string{
+ 		"-c", "gc.auto=" + strconv.Itoa(gcAutoThreshold),
+ 		"-c", "gc.autoDetach=false",
+@@ -92,12 +222,10 @@ func housekeepStores(l *lymcwd.Location, slug string, probe InFlightProbe, gcAut
+ 		"-c", "gc.pruneExpire=" + gcPruneExpire,
+ 		"gc", "--auto", "--quiet",
+ 	}
+-	for _, store := range stores {
+-		logger.Info("fabricengine: running foreground gc", "store", store.name, "path", store.path)
+-		if _, err := gitexec.Run(args, store.path); err != nil {
+-			logger.Warn("fabricengine: store gc failed (non-fatal)", "store", store.name, "path", store.path, "error", err)
+-			continue
+-		}
+-		logger.Info("fabricengine: foreground gc finished", "store", store.name, "path", store.path)
++	logger.Info("fabricengine: running foreground gc", "store", store.name, "path", store.path)
++	if _, err := gitexec.Run(args, store.path); err != nil {
++		logger.Warn("fabricengine: store gc failed (non-fatal)", "store", store.name, "path", store.path, "error", err)
++		return
+ 	}
++	logger.Info("fabricengine: foreground gc finished", "store", store.name, "path", store.path)
+ }
+diff --git a/internal/fabricengine/ownerarchive.go b/internal/fabricengine/ownerarchive.go
+index 68ed27601..9c0606978 100644
+--- a/internal/fabricengine/ownerarchive.go
++++ b/internal/fabricengine/ownerarchive.go
+@@ -224,7 +224,7 @@ func readSideOwnerArchives(reader *snapshotReader, side, dir string, keep func(s
+ 		}
+ 		return nil, fmt.Errorf("read the %q remote of %s: %w", originRemoteName, dir, err)
+ 	}
+-	tags, err := remoteTagsUnder(reader, dir, fabriclayout.OwnerArchiveTagPrefix)
++	tags, err := remoteTagsUnder(reader, dir, fabriclayout.OwnerArchiveTagPrefix, 0)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("list the owner archive tags on %q: %w", originRemoteName, err)
+ 	}
+diff --git a/internal/fabricengine/remoteleftover.go b/internal/fabricengine/remoteleftover.go
+index e5969ab62..8287f2282 100644
+--- a/internal/fabricengine/remoteleftover.go
++++ b/internal/fabricengine/remoteleftover.go
+@@ -7,6 +7,7 @@ package fabricengine
+ import (
+ 	"fmt"
+ 	"strings"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriccore"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+@@ -234,7 +235,7 @@ func remoteHeadTip(repo *gitrepo.Repo, dir, branch string) (string, error) {
+ 
+ // remoteArchiveTags maps each archive/<slug>/* tag name on origin to its commit target.
+ func remoteArchiveTags(reader *snapshotReader, weftRoot, slug string) (map[string]string, error) {
+-	tags, err := remoteTagsUnder(reader, weftRoot, fabriclayout.ArchiveTagPrefix+slug+"/")
++	tags, err := remoteTagsUnder(reader, weftRoot, fabriclayout.ArchiveTagPrefix+slug+"/", 0)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("list archive tags of %q on %q: %w", slug, originRemoteName, err)
+ 	}
+@@ -243,14 +244,15 @@ func remoteArchiveTags(reader *snapshotReader, weftRoot, slug string) (map[strin
+ 
+ // remoteTagsUnder maps each archive tag on dir's origin whose name starts with namePrefix to its commit.
+ // It prefers a peeled ^{} line, so an annotated tag maps to the commit it names.
+-func remoteTagsUnder(reader *snapshotReader, dir, namePrefix string) (map[string]string, error) {
++// A positive deadline bounds the read of origin; zero leaves git's usual remote bound.
++func remoteTagsUnder(reader *snapshotReader, dir, namePrefix string, deadline time.Duration) (map[string]string, error) {
+ 	repo := reader.repo(dir)
+ 	ns, err := archiveTagNamespaceAt(reader, dir)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	localPrefix := "refs/tags/" + namePrefix
+-	listing, err := repo.ListRemote(originRemoteName, gitrepo.RemoteQuery{Patterns: []string{ns.Tag(namePrefix) + "*"}})
++	listing, err := repo.ListRemote(originRemoteName, gitrepo.RemoteQuery{Patterns: []string{ns.Tag(namePrefix) + "*"}, Deadline: deadline})
+ 	if err != nil {
+ 		return nil, err
+ 	}
+diff --git a/internal/fabricengine/remoteteardown.go b/internal/fabricengine/remoteteardown.go
+index 2d224da3a..0909a2e07 100644
+--- a/internal/fabricengine/remoteteardown.go
++++ b/internal/fabricengine/remoteteardown.go
+@@ -246,7 +246,7 @@ func (r *teardownRun) readOriginTags(facts *fabriccore.TeardownFacts) (fabriccor
+ 		return store, nil
+ 	}
+ 	dir := r.dir(store)
+-	tags, err := remoteTagsUnder(r.reads, dir, fabriclayout.ArchiveTagPrefix+r.job.Slug+"/")
++	tags, err := remoteTagsUnder(r.reads, dir, fabriclayout.ArchiveTagPrefix+r.job.Slug+"/", 0)
+ 	if err != nil {
+ 		return store, fmt.Errorf("push the archive tags of %q that only %s holds: list the archive tags on %q: %w", r.job.Slug, dir, originRemoteName, err)
+ 	}
+diff --git a/internal/fabricengine/remove.go b/internal/fabricengine/remove.go
+index 5f0ad478b..e5a06b45c 100644
+--- a/internal/fabricengine/remove.go
++++ b/internal/fabricengine/remove.go
+@@ -74,7 +74,9 @@ var ErrStrayPathKept = errors.New("a directory that is no worktree stays at the
+ // when the wait runs out, Remove returns an error wrapping ErrPairPushRunning before any mutation.
+ // A failure after taking the lock that leaves a worktree in place releases it and spawns no push,
+ // so the pair's next synchronous push carries its commits.
+-// After a successful teardown, Remove disables auto gc in both hub stores and runs a best-effort `git gc --auto` in each.
++// After a successful teardown, Remove disables auto gc in both hub stores and compacts each, best-effort.
++// A daily compaction drops expired local archive tags origin holds and repacks.
++// Between those, it runs `git gc --auto` while no other pair is live.
+ // rerun is the command that retries the removal, named by a held teardown lock's refusal and the pending-teardown record;
+ // it must also finish the teardown once nothing of the pair remains.
+ // An empty rerun names `lym fabric remove <slug>`.
+diff --git a/internal/fabricengine/runners.go b/internal/fabricengine/runners.go
+index 94433790d..43d7d9eb3 100644
+--- a/internal/fabricengine/runners.go
++++ b/internal/fabricengine/runners.go
+@@ -659,7 +659,7 @@ func runSeamCall(env *runEnv, action fabriccore.Action) (fabriccore.Produced, er
+ 		if housekeepHook != nil {
+ 			housekeepHook(job.Slug)
+ 		}
+-		housekeepStores(env.location, job.Slug, env.topology.inFlight, env.topology.gcAutoThreshold)
++		housekeepStores(env.location, env.reader, job.Slug, env.topology)
+ 		return finishTeardownHold(env, action.Job), nil
+ 	case fabriccore.SeamTeardownChild:
+ 		return finishTeardownHold(env, action.Job), nil
+diff --git a/internal/fabricengine/template.yaml b/internal/fabricengine/template.yaml
+index 5ed23faa2..b3ee01d9e 100644
+--- a/internal/fabricengine/template.yaml
++++ b/internal/fabricengine/template.yaml
+@@ -5,3 +5,4 @@ secret_paths: ""  # OPTIONAL secret-file patterns, whitespace-separated, that fa
+ push_interval_s: 60  # seconds between two pushes of one branch lym owns while pushing works; a value below 1 is floored to 1; a machine key
+ push_ceiling_s: 300  # the most seconds a retry of a failed push or network call waits; a value below fabric.push_interval_s is raised to it; a machine key
+ push_notice_after_min: 30  # minutes a push stays owed before one summary notice reports it; a value below 1 is floored to one second; a machine key
++archive_tag_retention_days: 30  # days a local archive/ tag is kept, dated by the commit it names, before the daily store compaction deletes it; a tag origin does not hold at the same commit is never deleted; a value below 1 is floored to 1 and one above 36500 lowered to it; a machine key
+diff --git a/internal/fabricengine/topology.go b/internal/fabricengine/topology.go
+index d331ec622..21ef44dac 100644
+--- a/internal/fabricengine/topology.go
++++ b/internal/fabricengine/topology.go
+@@ -34,7 +34,8 @@ type Topology struct {
+ 	teardownChildEnds bool
+ }
+ 
+-// SetInFlightProbe sets the probe that a removal's store housekeeping consults before it runs gc.
++// SetInFlightProbe sets the probe that a removal's store housekeeping consults before it compacts the stores.
++// While the probe reports another pair's live session, or fails, housekeeping prunes no object.
+ func (t *Topology) SetInFlightProbe(probe InFlightProbe) {
+ 	t.inFlight = probe
+ }
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index 8923a660d..d02f6a38f 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -49,6 +49,10 @@ const SlackRelayDirName = "relay"
+ // It holds one record per repository side and branch.
+ const FailedPushDirName = "failed-push"
+ 
++// HousekeepingDirName is the directory under the hub's board-level `.lym` that holds the store compaction records.
++// It holds one record per object store, naming when that store was last compacted.
++const HousekeepingDirName = "housekeeping"
++
+ // RunProcDirName is the directory under the hub's board-level `.lym` that holds the owner record of a run's processes.
+ const RunProcDirName = "runproc"
+ 
+diff --git a/internal/reportengine/doc.go b/internal/reportengine/doc.go
+index b9ea6d0d4..b603754a9 100644
+--- a/internal/reportengine/doc.go
++++ b/internal/reportengine/doc.go
+@@ -30,6 +30,9 @@
+ // # The run unit
+ //
+ // Every archive tag whose slug parses is one run, so a reused slug yields one run per tag.
++// Only the records repository's local archive tags are read,
++// and a local tag older than `fabric.archive_tag_retention_days` may have been deleted,
++// so a report may miss a run whose tag is older than that window.
+ // A tag committed before Options.Since is left out; a tag whose slug does not parse is a Finding.
+ // A run is full when the seed at the tag names the tapestry, arras, darn or hardener recipe;
+ // its status history must also hold a Finalize entry.
+diff --git a/pattern/PATTERN-fabric-boundary.md b/pattern/PATTERN-fabric-boundary.md
+index a8b687aa7..2e5b4e6e8 100644
+--- a/pattern/PATTERN-fabric-boundary.md
++++ b/pattern/PATTERN-fabric-boundary.md
+@@ -33,7 +33,7 @@ Rule: Naming the wired composite: "fabric". (test)
+ 
+ ## Git through fabric
+ 
+-Rule: Running git on warp or weft: only `internal/fabricengine`, in-process; destroying only in its `destroy.go`, hub writes via a hub `os.Root`, store gc only in `housekeeping.go`.
++Rule: Running git on warp or weft: only `internal/fabricengine`, in-process; destroying only in its `destroy.go`, hub writes via a hub `os.Root`, store gc, repack and archive-tag expiry only in `housekeeping.go`.
+ 
+ Held by review alone; no test enforces it.
+ 
+@@ -122,7 +122,8 @@ The entry binds lym's own code only.
+ ### Store housekeeping
+ 
+ The hub's code store and records store never auto-gc.
+-Only `internal/fabricengine/housekeeping.go` runs `gc` on them or writes their `gc.*` and `maintenance.*` keys.
++Only `internal/fabricengine/housekeeping.go` runs `gc` or `repack` on them, deletes their local archive tags,
++or writes their `gc.*` and `maintenance.*` keys.
+ 
+ - Both stores hold more unreferenced loose objects than git's auto-gc threshold,
+   so a commit, merge or fetch by an agent or the operator would otherwise start a detached repack under live steps.
+@@ -131,10 +132,20 @@ Only `internal/fabricengine/housekeeping.go` runs `gc` on them or writes their `
+   `maintenance.auto=false` stops git's post-command `git maintenance run --auto`.
+   Its repack tasks under a `geometric` or `incremental` `maintenance.strategy` are outside `gc.auto`'s control.
+ - `Topology.Remove` runs `housekeepStores` after a successful teardown:
+-  it sets the keys again, then runs a foreground, best-effort `git gc --auto` in each store.
++  it sets the keys again, then compacts each store in the foreground, best-effort.
+   A refused or failed Remove runs none of it, so the `PATTERN-pair-remote` order is untouched.
+-- The gc is skipped while an in-flight probe reports another pair's live reed session or fails:
+-  a live step may hold objects no ref reaches yet.
++- A store gets the daily compaction once its last one is a day old,
++  its last runs recorded under the hub's board-level `.lym` in `lymdirs.HousekeepingDirName`.
++  The pruning full gc is recorded apart, and also runs on the first removal with no other pair live once it is a day old,
++  so a geometric repack earlier that day does not hold it off.
++  It first deletes each local `archive/` tag dated, by the commit it names, past `fabric.archive_tag_retention_days`,
++  and only one that origin holds at the same commit; origin's copy is never deleted.
++  It reads origin only when a tag is past retention, and an origin it cannot read keeps every tag.
++  It then runs a full `git gc` while no other pair is live,
++  and otherwise a geometric repack with a multi-pack index, which deletes no object and is safe under concurrent git work.
++- Between two daily compactions a store gets `git gc --auto`, and only while no other pair is live.
++- Another pair counts as live while an in-flight probe reports its live reed session or fails:
++  a live step may hold objects no ref reaches yet, so no object is pruned then.
+   The keys are still written.
+   The probe rides on `Topology` through `SetInFlightProbe`,
+   and `pairteardown`, the only production route to `Remove`, sets the real one;
+@@ -145,6 +156,8 @@ Only `internal/fabricengine/housekeeping.go` runs `gc` on them or writes their `
+   it deletes reflog entries only past git's own default expiry,
+   and housekeeping passes `gc.worktreePruneExpire=never`,
+   so a worktree's admin entry stays under the destruction gate.
++  An archive tag it deletes stays fetchable from origin, and the delete names the commit it expects,
++  so git refuses a tag that moved since it was read.
+   That is why it lives in its own file and not in `destroy.go`,
+   and it holds none of the destructive guard's banned tokens.
+ - The keys disable git's automatic gc and maintenance for everyone using the store, operators' manual git included.
+diff --git a/pattern/PATTERN-pair-remote.md b/pattern/PATTERN-pair-remote.md
+index c015e52a2..530712e64 100644
+--- a/pattern/PATTERN-pair-remote.md
++++ b/pattern/PATTERN-pair-remote.md
+@@ -167,9 +167,11 @@ the rule constrains which directory a running process is driven from, which has
+ 
+ ## Archive tags are kept
+ 
+-Rule: No code deletes an `archive/<slug>/*` tag, locally or on origin.
++Rule: No code deletes an `archive/<slug>/*` tag on origin.
++Only `internal/fabricengine/housekeeping.go` deletes a local one,
++when it is past `fabric.archive_tag_retention_days` and origin holds it at the same commit.
+ `CleanupRemoteWarp` pushes the tags origin lacks and deletes none;
+-`lym report landed` reads them.
++`lym report landed` reads the local ones.
+ 
+ Held by review alone; no test enforces it.
+-The code review reads each diff for a deletion of an `archive/` tag.
++The code review reads each diff for any other deletion of an `archive/` tag.
