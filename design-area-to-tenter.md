@@ -2,6 +2,8 @@
 
 `area-to-tenter` · Note · enhancement, reed, config
 
+Depends on: [`area-remove-landlock`](design-area-remove-landlock.md)
+
 ## What was decided (operator, 2026-12-07 and 2026-12-08)
 
 The confinement kernel of lym's closed area (Landlock, seccomp, the ruleset, the contract) moves out of lym
