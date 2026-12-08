@@ -31,3 +31,9 @@ and the orch was working the case (operator, 2026-12-08).
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-a929b2 -->
+- Ruled by arbiter on 2026-12-08, on finding F4, at round 1 at Code-Bouncer of run autonomy-draft-offer-calm: Widen the batch (option b). Every waiting offer falls due together once no waiting offer has changed for offerQuietWindow. A cap of three windows on an offer's own wait stops a draft edited without end from starving the rest. At the cap, every waiting offer whose own wait has reached the window goes out in the one forward. Update the offerDrafts doc, doc.go and docs/overview.md where they describe the wait. Add a staggered-drafts case and a cap case to TestModule_OffersTheReleasableDraftTasksToTheOrchAtFull. The proof is the tier1 run over ./internal/autonomyengine.
+<!-- /lym:ruling arbiter-r1-a929b2 -->
