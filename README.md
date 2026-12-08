@@ -26,19 +26,19 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`closed-area`](design-closed-area.md) · Age 11d · Owner `neve`
 
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Remove lym Landlock code before taking tenter in**<br>• Remove every Landlock and seccomp part from lym; keep the area config, grants and supervisor; area start refuses until tenter is in. | [`area-remove-landlock`](design-area-remove-landlock.md) | darn · solid |  | 1 |  | 0m<br>0m | reed, config, cleanup |
-
 ### Research (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | R2 |  | `parked` **Trial the closed area on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-07: waits a long time; tenter takes over the area<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | E3 |  | 1d<br>58m | shed, creel, slack, farm |
 
-## [P0 Root: entries under no project](project-root.md) (14)
+### Enhancements (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| E3 |  | **Remove lym Landlock code before taking tenter in**<br>• Remove every Landlock and seccomp part from lym; keep the area config, grants and supervisor; area start refuses until lym calls tenter. | [`area-to-tenter`](design-area-to-tenter.md) |  | 16h<br>0m | reed, config, cleanup |
+
+## [P0 Root: entries under no project](project-root.md) (13)
 
 Owner `neve`
 
@@ -46,19 +46,19 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Drift judge guard blames the judge for config changes it did not make**<br>• The drift judge guard halts on config changes made outside the judge or by lym reconcile, with no way to accept them. | [`drift-judge-guard-attribution`](design-drift-judge-guard-attribution.md) | darn · solid | Darn-Write | neve | `A [1]` | 6m<br>4m | drift, reconcile, config |
-| T2 | **Dobby reports runs a live batten driver handles as failing or stuck**<br>• The prime dobby drives beam members and counts live-driver refusals as failures; run watch forwards stops the driver retries itself. | [`dobby-live-driver-noise`](design-dobby-live-driver-noise.md) | darn · solid | Darn-Write | neve | `A [1]` | 6m<br>4m | dobby, batten, orch |
-| T3 | **loom decision add: a --decision that opens with a code fence breaks the record's section check** | [`decision-add-leading-fence`](design-decision-add-leading-fence.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 6m<br>6m | loom, parsers |
+| T1 | **Drift judge guard blames the judge for config changes it did not make**<br>• The drift judge guard halts on config changes made outside the judge or by lym reconcile, with no way to accept them. | [`drift-judge-guard-attribution`](design-drift-judge-guard-attribution.md) | darn · solid | Darn-Write | neve | `A [1]` | 7m<br>5m | drift, reconcile, config |
+| T2 | **Dobby reports runs a live batten driver handles as failing or stuck**<br>• The prime dobby drives beam members and counts live-driver refusals as failures; run watch forwards stops the driver retries itself. | [`dobby-live-driver-noise`](design-dobby-live-driver-noise.md) | darn · solid | Darn-Write | neve | `A [1]` | 6m<br>5m | dobby, batten, orch |
+| T3 | **loom decision add: a --decision that opens with a code fence breaks the record's section check** | [`decision-add-leading-fence`](design-decision-add-leading-fence.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 7m<br>7m | loom, parsers |
 
 ### Ready (5)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **A darn run with an empty diff ends done and loses a report kept only in its change description** | [`empty-diff-run-loses-report`](design-empty-diff-run-loses-report.md) | darn · light |  | 2 |  | 6m<br>6m | darn, landing |
-| T5 | **Arbiter holds a decision escalation the parent has already settled** | [`parent-overrides-arbiter-hold`](design-parent-overrides-arbiter-hold.md) | darn · light |  | 3 |  | 6m<br>6m | arbiter, loom |
-| T6 | **Raddle splits a Sketch into too many, too small tasks** | [`raddle-fewer-larger-tasks`](design-raddle-fewer-larger-tasks.md) | darn · light |  | 4 |  | 6m<br>6m | stencil, shed |
-| T7 | **Landing queue: a run reaching Finalize seconds after the lock holder starts gating never joins its batch** | [`landing-batch-late-arrival`](design-landing-batch-late-arrival.md) | darn · solid |  | 5 |  | 6m<br>6m | landing |
-| T9 | **Autonomy sends one late, batched draft offer instead of one per write**<br>• The autonomy module fires a draft-offer per board write at once; offer each draft once, after a quiet window, batched. | [`autonomy-draft-offer-calm`](design-autonomy-draft-offer-calm.md) | darn · light |  | 6 |  | 2m<br>2m | orch, dobby |
+| T4 | **A darn run with an empty diff ends done and loses a report kept only in its change description** | [`empty-diff-run-loses-report`](design-empty-diff-run-loses-report.md) | darn · light |  | 1 |  | 6m<br>6m | darn, landing |
+| T5 | **Arbiter holds a decision escalation the parent has already settled** | [`parent-overrides-arbiter-hold`](design-parent-overrides-arbiter-hold.md) | darn · light |  | 2 |  | 6m<br>6m | arbiter, loom |
+| T6 | **Raddle splits a Sketch into too many, too small tasks** | [`raddle-fewer-larger-tasks`](design-raddle-fewer-larger-tasks.md) | darn · light |  | 3 |  | 6m<br>6m | stencil, shed |
+| T7 | **Landing queue: a run reaching Finalize seconds after the lock holder starts gating never joins its batch** | [`landing-batch-late-arrival`](design-landing-batch-late-arrival.md) | darn · solid |  | 4 |  | 6m<br>6m | landing |
+| T9 | **Autonomy sends one late, batched draft offer instead of one per write**<br>• The autonomy module fires a draft-offer per board write at once; offer each draft once, after a quiet window, batched. | [`autonomy-draft-offer-calm`](design-autonomy-draft-offer-calm.md) | darn · light |  | 5 |  | 3m<br>3m | orch, dobby |
 
 ### Layer A (1)
 
@@ -73,10 +73,9 @@ Owner `neve`
 | R1 | L | `parked` **Probe a Codex session web call before a Codex web hook**<br>• **Parked**: Operator hold (2026-12-07): waits until Claude account A2 has run out; Codex is to be looked at then | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  | 1d<br>17h | codex, claude |
 | R3 |  | **Measure the lym process load once reed status bars are pushed** | [`reed-bar-load-after`](design-reed-bar-load-after.md) |  | 15h<br>13h |  |
 
-### Enhancements (3)
+### Enhancements (2)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **lym side of tenter network confinement: policy, alerts and the channels tenter cannot see**<br>• lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) | E3 |  | 24m<br>7m | shuttle, claude |
-| E3 |  | **Take the area kernel out of lym and call tenter** | [`area-to-tenter`](design-area-to-tenter.md) | T10 |  | 16h<br>0m | reed, config |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  |  | 14h<br>14h | gate |

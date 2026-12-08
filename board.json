@@ -92,22 +92,22 @@
       "id": 2522,
       "handle": "E3",
       "slug": "area-to-tenter",
-      "title": "Take the area kernel out of lym and call tenter",
+      "title": "Remove lym Landlock code before taking tenter in",
       "kind": "note",
       "labels": [
         "enhancement",
         "reed",
-        "config"
+        "config",
+        "cleanup"
       ],
       "issues": [],
-      "depends_on": [
-        "area-remove-landlock"
-      ],
+      "depends_on": [],
       "isolated": false,
-      "brief": "",
-      "body": "## What was decided (operator, 2026-12-07 and 2026-12-08)\n\nThe confinement kernel of lym's closed area (Landlock, seccomp, the ruleset, the contract) moves out of lym\ninto its own Go module, tenter (`Knatte18/tenter`), built and tested apart from lym.\ntenter rewrites lym's own Landlock code in its own repository, reading a frozen clone of loomyard\nat `9a1d2a46c7a8` (the landing of `area-shell-bashrc`), and never changes this repository:\nloomyard itself removes the moved code from lym and makes lym a caller of tenter.\n\ntenter knows nothing of what lym or any other program needs to reach, and ships no default grants.\nEvery start under tenter takes the full grant list (programs, files, folders, sockets) from its caller,\nand refuses to start without one.\nlym owns its whole list, the grants tenter once carried as defaults included\n(`/dev/tty`, `~/.gitconfig`, `~/.config/git`, `~/.ssh/known_hosts`, `~/.ssh/config`, `~/.ssh/*.pub`, `/proc`, `/sys`, `/dev`, `/run`).\n\n## Idea\n\nOnce tenter's first version is tagged, one task on this board:\n\n- adds tenter as a dependency of lym, at the tagged version, imported as `github.com/Knatte18/tenter/tenter`;\n- replaces the generic kernel parts of `internal/areaengine` with calls into tenter\n  (kernel check, ruleset builder, grant types and loader, `Restrict`, `OpenBeneath`/`OpenRegularBeneath`, `GrantsOf`, `Contract`),\n  handing it lym's full grant list at every start;\n- removes the code tenter now owns from `internal/areaengine` and `internal/areacli`;\n- keeps in lym what is lym's: its grant list, hub geometry turned into grants, the supervisor and its scopes,\n  the inside test creel uses, `lym area deploy`, reed's view of the area, the narrowed session rulesets,\n  and Claude's per-hub state home.\n\n## The grant list moves out of the area's reach (operator, 2026-12-08)\n\nlym inside the area can never widen what it may reach; only the operator adds to the grant list, from a host shell.\nToday the list `area.grants` lives in the hub-wide config module `area` (`internal/areaengine/config.go`),\nwhose files sit in the hub, which every area session may write.\n`lym area start` reads that list at the area's next start, and `checkStartInputs` (`internal/areacli/start.go`)\nrefuses only a write grant that reaches a host input.\nSo a session inside could add a read, exec or connect grant that the next start hands on.\n\nThe same task first checks whether anything already refuses or flags such a grant.\nIf nothing does, it keeps the grant list where the area cannot write it, such as beside the area file in lym's per-user config,\nwritten only by `lym config area` from a host shell, and `lym area start` reads it only from there.\nlym's supervisor, outside the area, reads that list and hands it to tenter.\n\n## Waits on\n\nIt waits on tenter, which is outside this hub: ten:orch posts ly:orch the tag once `tenter-lym-gaps` and `tenter-program-tests` land.\n",
+      "brief": "Remove every Landlock and seccomp part from lym; keep the area config, grants and supervisor; area start refuses until lym calls tenter.",
+      "body": "## What was decided (operator, 2026-12-07 and 2026-12-08)\n\nThe confinement kernel of lym's closed area (Landlock, seccomp, the ruleset, the contract) moves out of lym\ninto its own Go module, tenter (`Knatte18/tenter`), built and tested apart from lym.\nlym's Landlock code is removed from lym first, before lym takes tenter in, so the two never live side by side.\nThis task is that removal; a later task makes lym call tenter.\n\n## Idea\n\n- Remove every part of lym that builds or applies a Landlock or seccomp restriction, with its tests:\n  in `internal/areaengine` the kernel check and ABI probe, the ruleset and its rights, `Restrict` and its seccomp filter,\n  `OpenBeneath` and `OpenRegularBeneath`, the session narrowing (`SessionRuleset` and the hidden session verb), the contract,\n  and in `internal/areacli` the callers of these and the probe and survey tests that need a Landlock domain.\n- Keep what is lym's and what the later task hands to tenter: the area file, the grant list `area.grants` and its config,\n  the hub geometry, the supervisor and its scopes and host exits, the deploy record, the Slack relay, reed's view of the area,\n  and Claude's per-hub state home.\n  Where a kept part only fed the removed ruleset, it stays as data with no consumer.\n- No hub runs in an area today (`area.enabled` is off everywhere).\n  Until lym calls tenter, `lym area start` and a hub start with `area.enabled` on refuse,\n  naming that the area's confinement waits on tenter, so no hub ever starts in an area with no fence.\n- `lym area show` and `docs/area-contract.md` say the same; the docs drop the Landlock specifics that move to tenter.\n",
       "created": "2026-12-07T17:22:56Z",
-      "revised": "2026-12-08T09:37:14Z",
+      "revised": "2026-12-08T09:37:57Z",
+      "project": "closed-area",
       "triage_skip": "triage agent 2026-12-07: waits on tenter, a module outside this hub; ten:orch posts ly:orch when its version is ready."
     },
     {
@@ -390,29 +390,6 @@
       "revised": "2026-12-08T09:34:55Z",
       "released": "2026-12-08T09:34:56Z",
       "profile": "light"
-    },
-    {
-      "id": 2546,
-      "handle": "T10",
-      "slug": "area-remove-landlock",
-      "title": "Remove lym Landlock code before taking tenter in",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "reed",
-        "config",
-        "cleanup"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Remove every Landlock and seccomp part from lym; keep the area config, grants and supervisor; area start refuses until tenter is in.",
-      "body": "## What was decided (operator, 2026-12-08)\n\nlym's Landlock code is removed from lym before lym takes tenter in, so the two never live side by side.\ntenter (`Knatte18/tenter`) now owns the confinement kernel; a later task (E3 `area-to-tenter`) makes lym call it.\n\n## Idea\n\n- Remove every part of lym that builds or applies a Landlock or seccomp restriction, with its tests:\n  in `internal/areaengine` the kernel check and ABI probe, the ruleset and its rights, `Restrict` and its seccomp filter,\n  `OpenBeneath` and `OpenRegularBeneath`, the session narrowing (`SessionRuleset` and the hidden session verb), the contract,\n  and in `internal/areacli` the callers of these and the probe and survey tests that need a Landlock domain.\n- Keep what is lym's and that E3 will hand to tenter: the area file, the grant list `area.grants` and its config,\n  the hub geometry, the supervisor and its scopes and host exits, the deploy record, the Slack relay, reed's view of the area,\n  and Claude's per-hub state home.\n  Where a kept part only fed the removed ruleset, it stays as data with no consumer, and E3 wires it to tenter.\n- No hub runs in an area today (`area.enabled` is off everywhere).\n  Until E3 lands, `lym area start` and a hub start with `area.enabled` on refuse,\n  naming that the area's confinement waits on tenter, so no hub ever starts in an area with no fence.\n- `lym area show` and `docs/area-contract.md` say the same; the docs drop the Landlock specifics that move to tenter.\n",
-      "created": "2026-12-08T09:37:13Z",
-      "revised": "2026-12-08T09:37:13Z",
-      "released": "2026-12-08T09:33:02Z",
-      "profile": "solid",
-      "project": "closed-area"
     }
   ],
   "prime_owner": "neve",
