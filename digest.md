@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T09:57:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T09:57:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-to-tenter
 
+- 12-08 09:57 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-08 09:57 settle by ly:AUTONOMY: started an answerer for question #6834 from ly:area-to-tenter:darn, because the answerer-start row gives lym the start at the run's level
 - 12-08 09:54 run-start by ly:DOBBY: started the run's first pass
 - 12-08 09:38 board-write by ly:orch: changed T10 area-to-tenter: released
