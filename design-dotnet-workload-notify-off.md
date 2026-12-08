@@ -1,6 +1,6 @@
 # Turn off the dotnet SDK workload update check in farm and fixture runs
 
-`dotnet-workload-notify-off` · Task · bug, farm, dotnet · running · Friction-Reflect
+`dotnet-workload-notify-off` · Task · bug, farm, dotnet · done
 
 ## What was seen
 
