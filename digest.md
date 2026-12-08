@@ -1,16 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T07:54:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T07:59:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## account-pick-absent-window
+## T2 gate-budget-host-load
 
-- 12-08 07:54 run-start by ly:DOBBY: started the run's first pass
-- 12-08 07:54 board-write by ly:orch: changed T1 account-pick-absent-window: released, status draft → none
-- 12-08 07:54 board-write by ly:orch: created T1 account-pick-absent-window (task)
-
-## gate-budget-host-load
-
+- 12-08 07:59 board-write by operator: removed T2 gate-budget-host-load
 - 12-08 07:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-08 07:29 settle by ly:AUTONOMY: relayed the answerer's answer to question #6770 to ly:gate-budget-host-load:darn, because the answerer answered within the run's records
 - 12-08 07:29 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
@@ -21,6 +16,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 18:28 board-write by ly:orch: changed T2 gate-budget-host-load: body, because Issue #420 part moved to farm-uv-go-tiers, which covers the same farm-skip handling
 - 12-07 18:27 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-07 18:27 board-write by ly:triage: changed T2 gate-budget-host-load: body, handle B1 → T2, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E2 redfirst-dotnet-followup-6eba2d into gate-budget-host-load, because Triage: notes B1 gate-budget-host-load, B3 farm-gate-capability-skips and E2 redfirst-dotnet-followup-6eba2d all touch lym gate test (internal/gatecli), so they form one package group of three, which becomes one darn task.
+
+## account-pick-absent-window
+
+- 12-08 07:54 run-start by ly:DOBBY: started the run's first pass
+- 12-08 07:54 board-write by ly:orch: changed T1 account-pick-absent-window: released, status draft → none
+- 12-08 07:54 board-write by ly:orch: created T1 account-pick-absent-window (task)
 
 ## P4 typescript
 
@@ -603,9 +604,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 09:40 board-write by ly:orch: changed F1 typescript-support: body, triage_skip
 - 12-07 09:40 board-write by ly:orch: changed F1 typescript-support: depends_on
 - 12-07 09:38 board-write by ly:orch: changed F1 typescript-support: depends_on
-- 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: depends_on
-- 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: depends_on
-- 12-07 07:57 board-write by ly:orch: changed F1 typescript-support: body
 
 ## bundled-fixes-project-key
 
@@ -777,20 +775,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 08:44 landing by ly:DOBBY: py-module-scope-as-path: landed as a76e88ffd904
 - 12-07 08:26 run-start by ly:DOBBY: started the run's first pass
-- 12-07 07:55 board-write by ly:orch: changed T4 py-module-scope-as-path: released, status draft → none
-- 12-07 07:55 board-write by ly:orch: changed T4 py-module-scope-as-path: labels
-- 12-07 07:55 board-write by ly:orch: changed T4 py-module-scope-as-path: profile none → light
-- 12-07 07:55 board-write by ly:orch: changed T4 py-module-scope-as-path: depends_on, handle B5 → T4, kind note → task, status none → draft
 
 ## py-planglyph-methods
 
 - 12-07 08:27 landing by ly:DOBBY: py-planglyph-methods: landed as 140f1dfc1ac1
 - 12-07 08:00 board-write by ly:orch: changed T2 py-planglyph-methods: body
 - 12-07 08:00 run-start by ly:DOBBY: started the run's first pass
-- 12-07 07:58 board-write by ly:orch: changed T2 py-planglyph-methods: body, brief, title
-- 12-07 07:55 board-write by ly:orch: changed T2 py-planglyph-methods: released, status draft → none
-- 12-07 07:55 board-write by ly:orch: changed T2 py-planglyph-methods: depends_on
-- 12-07 07:55 board-write by ly:orch: created T2 py-planglyph-methods (task); merged B2 py-glyph-method-owner into py-planglyph-methods; merged B3 py-glyph-interface-method into py-planglyph-methods; merged B4 py-handle-named-as-go into py-planglyph-methods
 
 ## python-glyph-chain-test
 
@@ -799,11 +789,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## ts-remeasure
 
 - 12-07 08:00 landing by ly:DOBBY: ts-remeasure: landed as 239b08d26b0c
-
-## R4 pyt-tapestry-trial
-
-- 12-07 07:57 board-write by ly:orch: changed R4 pyt-tapestry-trial: depends_on
-- 12-07 07:57 board-write by ly:orch: created R4 pyt-tapestry-trial (note)
 
 ## Events with no entry
 
@@ -882,5 +867,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:17 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 08:00 board-write by operator: changed F1 typescript-support: depends_on; changed T4 py-module-scope-as-path: depends_on; changed T2 py-planglyph-methods: depends_on; removed T3 ts-remeasure; removed T1 python-glyph-chain-test
 - 12-07 07:59 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `farm-dotnet-clr-crash`, `farm-pair-per-host`; notes gone: none, because The two notes touch different packages: the CLR crash lies in the farm's .NET toolchain handling (internal/farmserve), the per-host pairing in `lym gate farm pair` and its setup script (internal/gatecli, docs/gate-farm.md). Each forms a group of one and neither is due, so both wait for a later line and no write was made.
-- 12-07 07:58 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 

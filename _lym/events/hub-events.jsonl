@@ -3248,3 +3248,4 @@
 {"time":"2026-12-08T07:54:38.155740347Z","id":"099006e02b53faf3","machine":"neve","actor":"ly:orch","handle":"T1","slug":"account-pick-absent-window","kind":"board-write","what":"created T1 account-pick-absent-window (task)","why":""}
 {"time":"2026-12-08T07:54:39.123511491Z","id":"799a742d3ccc7085","machine":"neve","actor":"ly:orch","handle":"T1","slug":"account-pick-absent-window","kind":"board-write","what":"changed T1 account-pick-absent-window: released, status draft → none","why":""}
 {"time":"2026-12-08T07:54:39.753049956Z","id":"94348c9aa553f074","machine":"neve","actor":"ly:DOBBY","slug":"account-pick-absent-window","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-08T07:59:15.15411619Z","id":"85b7fa3a7a12afaf","machine":"neve","actor":"operator","handle":"T2","slug":"gate-budget-host-load","kind":"board-write","what":"removed T2 gate-budget-host-load","why":""}
