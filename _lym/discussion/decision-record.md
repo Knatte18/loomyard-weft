@@ -28,6 +28,21 @@ This task is that removal; a later task makes lym call tenter.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-08): Keep the symlink-free open family; remove only Landlock and seccomp
+
+Decision:
+
+Keep the symlink-free open family in lym as it is (`OpenBeneath`, `OpenRegularBeneath`, `DialBeneath`, `ChdirBeneath`, `OpenWorktree`, `ChdirWorktree`) with its callers.
+These are openat2 opens that apply no Landlock or seccomp restriction, and the parts this task keeps depend on them;
+the removal covers only code that builds or applies a Landlock or seccomp restriction.
+Whether lym later switches them to tenter's copy is the later task's call.
+The writer's plan for the rest stands: remove the machinecost `-landlock` probe and its ABI field,
+the attach client's and the launcher's self-restriction, and the rules verb;
+keep the inside test, CapAdmission and the attach-scope check (they only read `Seccomp_filters` from /proc) and `CheckLegacyTIOCSTI`;
+turn PathGrant's Landlock access mask into the grant's access names, so no Landlock right is left in lym.
+
+Rationale: Narrower reading: the record's removal list is introduced as parts that build or apply a Landlock or seccomp restriction, which these opens do not; dropping them would weaken parts the record keeps (Slack relay, creel dial, reed attach, supervisor).
+
 ## Constraints
 
 ## Auto-mode assumptions
