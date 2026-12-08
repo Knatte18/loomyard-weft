@@ -1,0 +1,43 @@
+{
+  "verdict": "resume",
+  "reason": "Decision escalation at Code-Review round 1, below the hard cap, scope closed. The three decision findings are\nruled within the board entry's goal. F2: the operator decision keeps local archive tags 30 days and keeps them\non origin, so reports reading local tags cover that window; the gap is accepted and the fixer documents it\n(ruled in scope). F3: lightweight archive tags carry no date of their own, and reportengine already dates a run\nby its tag's commit committer time, so housekeeping's dating by the named commit is consistent and is documented\nin fabriccore/housekeeping.go, template.yaml and PATTERN-fabric-boundary.md; a tag is dropped only when origin\nholds it at the same commit, so the operator's fetch-back purpose holds. Moving to annotated tags would touch\nteardown and every archive-tag consumer, outside this task's goal. F4: the board entry places the first\ncompaction after landing, so the after figures can only be measured after landing; the gap is accepted with a\nfollow-up note. F1 (BLOCKING), F5 and F6 were fixed by round 1's fixer and need round 2's re-review; F1 is still\nan open BLOCKING ledger entry, so an accept is held at full, and a continue is the closing verb.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue git-repo-compaction --in-scope F2 --why \"\u003crulings on F2, F3, F4\u003e\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/git-repo-compaction/_lym/shed/git-repo-compaction/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/git-repo-compaction/_lym/shed/git-repo-compaction/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step git-repo-compaction --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "Accept that run reports cover only the local archive-tag retention window; the fixer adds a sentence saying so to internal/reportengine/doc.go's run-unit section and rewrites PATTERN-pair-remote's `lym report landed` sentence to match.",
+      "follow_up": {
+        "title": "Read run reports from origin's archive tags",
+        "body": "Housekeeping now drops local archive tags past fabric.archive_tag_retention_days once origin holds them,\nand reportengine and gatecli's readSlugFixers read local archive tags only, so a run older than the\nretention leaves every lym report. The run accepted that gap; reading origin's archive tags, fetched on\ndemand, would bring older runs back into reports.",
+        "labels": [
+          "report",
+          "fabric"
+        ]
+      }
+    },
+    {
+      "finding": "F3",
+      "call": "Accept dating an archive tag by the committer time of the commit it names: a lightweight tag has no date of its own, reportengine dates a run the same way, and a tag is dropped only when origin holds it at the same commit; no fixer work."
+    },
+    {
+      "finding": "F4",
+      "call": "Accept the gap: the board entry places the first compaction after landing, so the after figures cannot be in the description before landing; they are recorded after the first daily compaction by the installed build.",
+      "follow_up": {
+        "title": "Record the hub stores' figures after the first compaction",
+        "body": "The change description gives weft's and warp's object counts, pack counts and sizes before the first\ncompaction only. After the installed build's first daily compaction of each store, record the same\nfigures again beside the before figures, as the task asked; running it before landing would delete\nlive local tags, so it waits for the installed build.",
+        "labels": [
+          "fabric"
+        ]
+      }
+    }
+  ]
+}
