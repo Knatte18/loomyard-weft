@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "477908397b5343a34fa22d8e637ca00c",
+    "sessionId": "598e95b7-dfff-46ec-9588-aac2cd763c92",
+    "engine": "claude",
+    "spawnedAt": "2026-12-08T09:51:02Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/drift-judge-guard-attribution/.lym/shuttle/e4e678a80f997159b89380db1b7bba74",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/drift-judge-guard-attribution/.lym/shuttle/e4e678a80f997159b89380db1b7bba74/events.jsonl",
+    "eventsOffset": 2183,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/drift-judge-guard-attribution/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/drift-judge-guard-attribution/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-08T09:54:08Z",
+    "verdict": "passed"
+  }
+]
