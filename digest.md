@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T12:36:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T12:36:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-cpu-cost
@@ -760,9 +760,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 12:41 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1 (carried F2): the disclosed third, partial walk stays accepted as a gap, as rulings parent-9aa0d1 and arbiter-r1-f22262 already hold; the report says it ran and keeps its records out of the tables, no change to the diff can undo a run that happened, so it leaves no fixer work. Round 2 is at the hard cap with no BLOCKING finding, a judge verdict of CONVERGED and no red live gate.
 - 12-07 12:41 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 12:40 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-07 12:36 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-07 12:36 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-07 12:36 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: the disclosed third, partial walk is accepted as a gap; the runner restarted the call on a file change, the report discloses it and keeps its records out of the tables, and no change to the diff can undo it, so it leaves no fixer work. The round continues because the judge's verdict is CONTINUE on gating finding F1, whose fix (commits 3ed1ad455, 4c914a617) round 2 re-reviews with F3-F6.
 
 ## trial-profile-sonnet-driver
 
