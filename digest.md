@@ -1,21 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T11:27:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T11:28:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## E3 dobby-cpu-cost
-
-- 12-08 11:27 board-write by ly:orch: changed E3 dobby-cpu-cost: body, title
-- 12-08 11:26 board-write by ly:orch: created E3 dobby-cpu-cost (note)
 
 ## E2 lym-calls-tenter
 
+- 12-08 11:28 board-write by ly:orch: changed E2 lym-calls-tenter: body
 - 12-08 11:27 board-write by ly:triage: changed E2 lym-calls-tenter: triage_skip, because E2 waits on tenter version tag outside this machine's agents (rule: skip a note waiting on something outside).
 - 12-08 11:02 board-write by ly:orch: changed E2 lym-calls-tenter: body
 - 12-08 10:35 board-write by ly:orch: changed E2 lym-calls-tenter: body
 - 12-08 10:28 board-write by ly:orch: changed E2 lym-calls-tenter: body; merged E3 area-to-tenter-followup-373cde into lym-calls-tenter
 - 12-08 09:37 board-write by ly:orch: changed E2 lym-calls-tenter: depends_on
 - 12-08 09:37 board-write by ly:orch: created E2 lym-calls-tenter (note)
+
+## E3 dobby-cpu-cost
+
+- 12-08 11:27 board-write by ly:orch: changed E3 dobby-cpu-cost: body, title
+- 12-08 11:26 board-write by ly:orch: created E3 dobby-cpu-cost (note)
 
 ## autonomy-draft-offer-calm
 
@@ -696,8 +697,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 12:26 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-07 12:12 run-start by ly:DOBBY: started the run's first pass
 - 12-07 11:29 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: body
-- 12-07 11:28 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: body, profile solid → light, title
-- 12-07 11:27 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: body, title
 
 ## autonomy-draft-release-orch
 
