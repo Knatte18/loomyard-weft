@@ -3390,3 +3390,4 @@
 {"time":"2026-12-08T10:35:52.839149406Z","id":"577bdf2eb987896b","machine":"neve","actor":"ly:orch","handle":"E2","slug":"lym-calls-tenter","kind":"board-write","what":"changed E2 lym-calls-tenter: body","why":""}
 {"time":"2026-12-08T10:38:51.707768579Z","id":"1efb693684c545b5","machine":"neve","actor":"ly:DOBBY","slug":"raddle-fewer-larger-tasks","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-08T10:39:18.842860389Z","id":"8c6bc44cf1eb83ab","machine":"neve","actor":"operator","kind":"board-write","what":"removed T4 empty-diff-run-loses-report; removed T1 drift-judge-guard-attribution","why":""}
+{"time":"2026-12-08T10:39:22.235114055Z","id":"8b87eeb8b7346f85","machine":"neve","actor":"ly:DOBBY","slug":"empty-diff-run-loses-report","kind":"landing","what":"empty-diff-run-loses-report: landed as 67cf8e0c0641","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
