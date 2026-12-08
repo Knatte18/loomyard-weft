@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T09:32:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T09:32:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E1 area-network-policy
 
+- 12-08 09:32 board-write by ly:triage: changed E1 area-network-policy: triage_skip, because E1 area-network-policy: skip rule, its work waits on tenter outside this hub agents
 - 12-08 09:30 board-write by ly:orch: changed E1 area-network-policy: body, brief, title
 - 12-08 09:30 board-write by ly:orch: renamed research-strand-no-source to area-network-policy
 
