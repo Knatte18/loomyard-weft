@@ -3347,3 +3347,4 @@
 {"time":"2026-12-08T09:38:10.782101837Z","id":"3ade7d7c12278eb6","machine":"neve","actor":"ly:orch","handle":"T10","slug":"area-to-tenter","kind":"board-write","what":"changed T10 area-to-tenter: profile none → solid, triage_skip","why":""}
 {"time":"2026-12-08T09:38:11.549017519Z","id":"bef541b8d843699b","machine":"neve","actor":"ly:AUTONOMY","slug":"closed-area","kind":"settle","what":"mailed ly:orch the draft-offer item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-08T09:38:11.819579266Z","id":"c5e295dd9ac6af8c","machine":"neve","actor":"ly:orch","handle":"T10","slug":"area-to-tenter","kind":"board-write","what":"changed T10 area-to-tenter: released, status draft → none","why":""}
+{"time":"2026-12-08T09:38:14.126533891Z","id":"ca9ff287f9eaa030","machine":"neve","actor":"ly:orch","handle":"T10","slug":"area-to-tenter","kind":"board-write","what":"changed T10 area-to-tenter: released","why":""}
