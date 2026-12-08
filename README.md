@@ -53,7 +53,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Make the dobby event-driven: it polls and uses about 15 % of a core while mostly waiting** | [`dobby-cpu-cost`](design-dobby-cpu-cost.md) | darn · solid | landing · Finalize | neve | `A [1]` | 1h<br>1h | dobby |
+| T3 | **Make the dobby event-driven: it polls and uses about 15 % of a core while mostly waiting** | [`dobby-cpu-cost`](design-dobby-cpu-cost.md) | darn · solid | Friction-Reflect | neve | `A [1]` | 1h<br>1h | dobby |
 | T4 | **Status line names the account as A [1], not account1** | [`statusline-account-name`](design-statusline-account-name.md) | darn · speed | landing · Finalize | neve | `A [1]` | 34m<br>34m | claude |
 
 ### Ready (1)
