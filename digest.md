@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-08T07:54:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 account-pick-absent-window
+## account-pick-absent-window
 
+- 12-08 07:54 run-start by ly:DOBBY: started the run's first pass
 - 12-08 07:54 board-write by ly:orch: changed T1 account-pick-absent-window: released, status draft → none
 - 12-08 07:54 board-write by ly:orch: created T1 account-pick-absent-window (task)
 
