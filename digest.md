@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T08:27:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T08:39:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R2 area-trial-lyt
+
+- 12-08 08:39 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
+- 12-07 17:22 board-write by ly:orch: changed R2 area-trial-lyt: parked, because Operator said R2 waits long since tenter takes over
+- 12-07 10:32 board-write by ly:triage: changed R2 area-trial-lyt: triage_skip, because triage: R2 area-trial-lyt needs much manual input from the operator and orch, so the skip rule applies
 
 ## account-pick-absent-window
 
@@ -325,20 +331,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 09:00 board-write by ly:orch: changed T2 area-shell-bashrc: body
 - 12-07 08:44 board-write by ly:orch: changed T2 area-shell-bashrc: depends_on
 - 12-07 08:43 board-write by ly:orch: changed T2 area-shell-bashrc: status none → draft
-- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: released, status draft → none
-- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: profile none → light
-- 12-07 08:31 board-write by ly:orch: changed T2 area-shell-bashrc: handle B1 → T2, kind note → task, status none → draft
-- 12-07 08:31 board-write by ly:orch: created B1 area-shell-bashrc (note)
 
 ## E2 redfirst-dotnet-followup-6eba2d
 
 - 12-07 17:36 board-write by operator: created E2 redfirst-dotnet-followup-6eba2d (note)
-
-## R2 area-trial-lyt
-
-- 12-07 17:22 board-write by ly:orch: changed R2 area-trial-lyt: parked, because Operator said R2 waits long since tenter takes over
-- 12-07 10:32 board-write by ly:triage: changed R2 area-trial-lyt: triage_skip, because triage: R2 area-trial-lyt needs much manual input from the operator and orch, so the skip rule applies
-- 12-07 08:32 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
 
 ## E2 gate-report-test-counts
 
@@ -398,9 +394,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 10:32 board-write by ly:orch: changed T9 area-claude-login-print: status none → draft
 - 12-07 09:00 board-write by ly:orch: changed T9 area-claude-login-print: body
 - 12-07 08:43 board-write by ly:orch: changed T9 area-claude-login-print: status none → draft
-- 12-07 08:32 board-write by ly:orch: changed T9 area-claude-login-print: depends_on
-- 12-07 08:32 board-write by ly:orch: changed T9 area-claude-login-print: released, status draft → none
-- 12-07 08:32 board-write by ly:orch: created T9 area-claude-login-print (task)
 
 ## R1 codex-web-hook-probe
 
@@ -760,7 +753,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:43 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-07 08:43 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F1 keep the diff and accept the departure from the entry's named methods (decisions already moved to tier0 in 7a25dac71; measured tier1 time was waits and serial chains; each split flow still shares one hub across its phases at 0.09-0.62 s setup). F3 accept the measurements as they stand, with a follow-up to re-measure on a quiet machine. No BLOCKING finding open, live gate green; F2/F4/F5/F6 fixed in round 1.
 - 12-07 08:42 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-07 08:30 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## py-module-scope-as-path
 
