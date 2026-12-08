@@ -1,0 +1,2181 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 787cb197e..da79acdcc 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -34,7 +34,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/boardengine/store.go":           1298,
+ 	"internal/burlerengine/cluster.go":        1005,
+ 	"internal/creelengine/verbs.go":           1505,
+-	"internal/driftengine/verify.go":          1377,
++	"internal/driftengine/verify.go":          1319,
+ 	"internal/fabriccli/fabric.go":            1036,
+ 	"internal/fabricengine/destroy.go":        2971,
+ 	"internal/fabricengine/pushclassified.go": 1098,
+diff --git a/internal/battencli/wire_seams_test.go b/internal/battencli/wire_seams_test.go
+index c2af41e15..a8da868cd 100644
+--- a/internal/battencli/wire_seams_test.go
++++ b/internal/battencli/wire_seams_test.go
+@@ -250,6 +250,8 @@ var intentionallyNil = map[string]string{
+ 	"Drift.JudgeTable":                    "loom- and darn-only seam, batten has no Drift row",
+ 	"Drift.Checkouts":                     "loom- and darn-only seam, batten has no Drift row",
+ 	"Drift.RecordsChangedSince":           "loom- and darn-only seam, batten has no Drift row",
++	"Drift.RecordsCommitsSince":           "loom- and darn-only seam, batten has no Drift row",
++	"Drift.RecordsFileAt":                 "loom- and darn-only seam, batten has no Drift row",
+ 	"Drift.LockDecisionRecord":            "loom- and darn-only seam, batten has no Drift row",
+ 	"Drift.ReplacedDecisionRecord":        "loom- and darn-only seam, batten has no Drift row",
+ 	"Drift.EndRoles":                      "loom- and darn-only seam, batten has no Drift row",
+diff --git a/internal/driftcli/amend.go b/internal/driftcli/amend.go
+index ba9596e0c..0e2e0c994 100644
+--- a/internal/driftcli/amend.go
++++ b/internal/driftcli/amend.go
+@@ -24,6 +24,7 @@ func amendCmd() *cobra.Command {
+ 		entriesPath string
+ 		restore     bool
+ 		discard     bool
++		accept      []string
+ 	)
+ 	cmd := &cobra.Command{
+ 		Use:         "amend <slug>",
+@@ -39,15 +40,20 @@ cells or cases they cover are dropped, so the judge rules on them again.
+ --restore writes back whatever failed its check: the sealed copy of an edited
+ expected.yaml, and the records that differ from their commit; it is refused when
+ neither failed. --discard sets the whole expectation aside, so the run is
+-checked against its amendments alone.
++checked against its amendments alone. --accept <checkout>:<path> takes the
++current state of a path the judge guard named, written as its halt names it
++(code:, records: or scratch:), into the snapshot the guard compares against, so
++a legitimate change needs no revert; it may be given more than once.
+ 
+ It is admitted at a blocked Darn-Write, Webster, Drift-Verify or Drift-Recheck,
+-and at a blocked Drift-Expect for --restore alone, and run lym loom resume after
+-it. Only an orch on the run's beam chain above the pair, or the operator's own
+-shell, runs it, from any worktree of the hub: <slug> names the task.
++at a blocked Drift-Expect for --restore alone, and at a blocked Drift-Verify or
++Drift-Recheck alone for --accept; run lym loom resume after it. Only an orch on
++the run's beam chain above the pair, or the operator's own shell, runs it, from
++any worktree of the hub: <slug> names the task.
+ 
+ Example:
+-  lym drift amend my-task --entries amended.yaml`,
++  lym drift amend my-task --entries amended.yaml
++  lym drift amend my-task --accept records:_lym/config/beam.yaml`,
+ 		Args: cobra.ExactArgs(1),
+ 		RunE: func(cmd *cobra.Command, args []string) error {
+ 			return runVerbAt(cmd, "amend", args[0], func(w *worktree) (any, error) {
+@@ -55,7 +61,7 @@ Example:
+ 				if err != nil {
+ 					return nil, err
+ 				}
+-				request := driftengine.AmendRequest{By: by, Restore: restore, Discard: discard}
++				request := driftengine.AmendRequest{By: by, Restore: restore, Discard: discard, Accept: accept}
+ 				shape := request
+ 				shape.Entries = entriesPath
+ 				if err := shape.Check(); err != nil {
+@@ -84,6 +90,7 @@ Example:
+ 	cmd.Flags().StringVar(&entriesPath, "entries", "", "a YAML file of entries to add, shaped like expected.yaml")
+ 	cmd.Flags().BoolVar(&restore, "restore", false, "write back the sealed expectation and the records that failed their check")
+ 	cmd.Flags().BoolVar(&discard, "discard", false, "set the whole expectation aside")
++	cmd.Flags().StringArrayVar(&accept, "accept", nil, "take a path the judge guard named, as <checkout>:<path>, into its snapshot")
+ 	return cmd
+ }
+ 
+diff --git a/internal/driftcli/doc.go b/internal/driftcli/doc.go
+index 48d1686aa..88c8ac787 100644
+--- a/internal/driftcli/doc.go
++++ b/internal/driftcli/doc.go
+@@ -49,7 +49,8 @@
+ // it is refused, naming the parent and the operator's shell, when it is another session;
+ // a chain or parent that cannot be resolved refuses a caller neither one admits, naming the error.
+ // Bound: the check rests on the strand name and on the shell guard that refuses setting lym's strand variables.
+-// `amend` takes exactly one of `--entries <file>`, `--restore` or `--discard`, and calls driftengine.Amend.
++// `amend` takes exactly one of `--entries <file>`, `--restore`, `--discard` or `--accept <checkout>:<path>`.
++// It calls driftengine.Amend; `--accept` may be given more than once.
+ // It refuses a file it cannot read, naming its path.
+ // `defer` calls driftengine.Defer.
+ // Both write their record through the records guard.
+diff --git a/internal/driftcli/wiring.go b/internal/driftcli/wiring.go
+index 845ca15d0..d128f10bb 100644
+--- a/internal/driftcli/wiring.go
++++ b/internal/driftcli/wiring.go
+@@ -179,7 +179,8 @@ func (w *worktree) compareRequest(step driftengine.CommandStep) driftengine.Comp
+ }
+ 
+ // checkDeps builds the seams the drift check reads over this worktree.
+-// They cover the records and seal reads, the run status, and the row order of the recipe the run's seed names.
++// They cover the records and seal reads, the judge snapshot, the run status,
++// and the row order of the recipe the run's seed names.
+ // They also cover the current capture and the compare.
+ // The current capture runs in the gate slot the process's own gate holds, when it runs inside one.
+ func (w *worktree) checkDeps() (driftengine.Deps, error) {
+@@ -222,6 +223,7 @@ func (w *worktree) checkDeps() (driftengine.Deps, error) {
+ 		FileAt: func(rev, relPath string) ([]byte, bool, error) {
+ 			return fabricengine.AnchoredFileAt(w.location, rev, relPath)
+ 		},
++		JudgeSnapshotDir: driftengine.JudgeSnapshotDir(fabriclayout.HubScratchDir(w.location.HubPath), w.location.WorktreeName),
+ 		CaptureCurrent: func(ctx context.Context) (driftengine.CurrentCapture, error) {
+ 			step, err := stepOf("capture")
+ 			if err != nil {
+diff --git a/internal/driftengine/amend.go b/internal/driftengine/amend.go
+index bdb0156a8..76967c656 100644
+--- a/internal/driftengine/amend.go
++++ b/internal/driftengine/amend.go
+@@ -3,6 +3,7 @@
+ package driftengine
+ 
+ import (
++	"errors"
+ 	"fmt"
+ 	"slices"
+ 	"strings"
+@@ -25,8 +26,11 @@ const recheckRow = "Drift-Recheck"
+ // amendmentKindRestore is the Kind of an amendment that wrote back what failed its check.
+ const amendmentKindRestore = "restore"
+ 
+-// amendForms names the three forms of an amendment as the verb's flags spell them.
+-const amendForms = "--entries <file>, --restore or --discard"
++// amendmentKindAccept is the Kind of an amendment that took paths' current state into the judge snapshot.
++const amendmentKindAccept = "accept"
++
++// amendForms names the forms of an amendment as the verb's flags spell them.
++const amendForms = "--entries <file>, --restore, --discard or --accept <checkout>:<path>"
+ 
+ // amendRows are the rows an amendment is admitted at while blocked:
+ // Drift-Expect for Restore alone, the writer rows, Drift-Verify and Drift-Recheck.
+@@ -42,12 +46,15 @@ type AmendRequest struct {
+ 	Restore bool
+ 	// Discard sets the whole expectation aside.
+ 	Discard bool
++	// Accept takes the current state of each named path into the judge snapshot, so the judge guard passes its change.
++	// Each names its path as the guard's halt does: `code:<path>`, `records:<path>` or `scratch:<path>`.
++	Accept []string
+ }
+ 
+-// Check refuses a request that holds none or several of Entries, Restore and Discard, naming the three flags.
++// Check refuses a request that holds none or several of Entries, Restore, Discard and Accept, naming every flag.
+ func (r AmendRequest) Check() error {
+ 	held := 0
+-	for _, form := range []bool{r.Entries != "", r.Restore, r.Discard} {
++	for _, form := range []bool{r.Entries != "", r.Restore, r.Discard, len(r.Accept) > 0} {
+ 		if form {
+ 			held++
+ 		}
+@@ -61,8 +68,8 @@ func (r AmendRequest) Check() error {
+ // Amend records one amendment of the sealed expectation or the records in one WriteRecords commit.
+ // It never edits the seal commit.
+ // It is admitted only at a blocked writer row, Drift-Verify or Drift-Recheck.
+-// At a blocked Drift-Expect it is admitted for Restore alone.
+-// It refuses a request that holds none or several of the three forms before it reads anything.
++// At a blocked Drift-Expect it is admitted for Restore alone, and Accept only at a blocked Drift-Verify or Drift-Recheck.
++// It refuses a request that holds none or several of the forms before it reads anything.
+ // Entries are parsed by ParseExpectation under the recorded diff mode against the baseline's listing,
+ // and an entry the parser refuses is refused with its message.
+ // The stored rulings they cover are dropped so they are judged again:
+@@ -73,8 +80,12 @@ func (r AmendRequest) Check() error {
+ // It is refused when neither failed.
+ // Discard records that the expectation is set aside.
+ // The seal check is skipped, and containment reads an empty expectation and every amendment.
+-// An amendment only adds coverage, restores the sealed file and records, or sets the whole expectation aside;
+-// it cannot remove one entry or change the seal.
++// Accept records the named paths.
++// Once that amendment is committed, it takes their current state into the open judge session's snapshot.
++// It is refused over records that differ from their commit, which no amendment can be committed over.
++// An amendment only adds coverage, restores the sealed file and records, or sets the whole expectation aside.
++// An accept only takes a path's state as the judge guard's baseline.
++// No amendment can remove one entry or change the seal.
+ func Amend(d Deps, st VerbStatus, req AmendRequest) error {
+ 	if err := req.Check(); err != nil {
+ 		return err
+@@ -95,6 +106,7 @@ func Amend(d Deps, st VerbStatus, req AmendRequest) error {
+ 
+ 	amendment := Amendment{By: req.By, At: stamp(d.now())}
+ 	var dropRulings func(judged *JudgedRecord)
++	var accepted JudgeSnapshot
+ 	switch {
+ 	case req.Entries != "":
+ 		expectation, err := parseAmendedEntries(d, records, req.Entries)
+@@ -108,21 +120,34 @@ func Amend(d Deps, st VerbStatus, req AmendRequest) error {
+ 			return err
+ 		}
+ 		amendment.Kind = amendmentKindRestore
++	case len(req.Accept) > 0:
++		if records.Mismatch {
++			return errors.New("drift amend refused: the records differ from their newest drift-records commit, so --accept would record nothing; way forward: lym drift amend <slug> --restore, then run --accept again")
++		}
++		if accepted, err = acceptedJudgeSnapshot(d, records.Scope.JudgeSession, req.Accept); err != nil {
++			return err
++		}
++		amendment.Kind, amendment.Accepted = amendmentKindAccept, strings.Join(req.Accept, "\n")
+ 	default:
+ 		amendment.Kind = amendmentKindDiscard
+ 	}
+ 
+-	return WriteRecords(d, func(scope *ScopeRecord, judged *JudgedRecord) error {
++	err = WriteRecords(d, func(scope *ScopeRecord, judged *JudgedRecord) error {
+ 		scope.Amendments = append(scope.Amendments, amendment)
+ 		if dropRulings != nil {
+ 			dropRulings(judged)
+ 		}
+ 		return nil
+ 	})
++	if err != nil || len(req.Accept) == 0 {
++		return err
++	}
++	return writeAcceptedJudgeSnapshot(d, accepted, req.Accept)
+ }
+ 
+ // admitAmend refuses an amendment at a row it is not admitted at, or at an admitted row that is not blocked.
+ // At Drift-Expect it admits only Restore, since no expectation is sealed yet.
++// It admits Accept only at Drift-Verify and Drift-Recheck, the rows that run the judge guard.
+ func admitAmend(st VerbStatus, req AmendRequest) error {
+ 	row, runState := st.Status.CurrentProducer, st.Status.State
+ 	switch {
+@@ -132,6 +157,8 @@ func admitAmend(st VerbStatus, req AmendRequest) error {
+ 		return fmt.Errorf("drift amend refused: %s is %s, and amend is admitted only at its halt; way forward: wait for the row's halt, which lym loom status shows, then run lym drift amend again", row, runState)
+ 	case row == expectRow && !req.Restore:
+ 		return fmt.Errorf("drift amend refused: at %s only --restore is admitted, since no expectation is sealed yet; way forward: lym loom status shows the halt's own ways forward", row)
++	case len(req.Accept) > 0 && row != verifyRow && row != recheckRow:
++		return fmt.Errorf("drift amend refused: at %s --accept is not admitted, since only %s and %s run the judge guard; way forward: lym loom status shows the halt's own ways forward", row, verifyRow, recheckRow)
+ 	}
+ 	return nil
+ }
+diff --git a/internal/driftengine/amend_test.go b/internal/driftengine/amend_test.go
+index 427072b55..bcbbb5f7b 100644
+--- a/internal/driftengine/amend_test.go
++++ b/internal/driftengine/amend_test.go
+@@ -6,6 +6,7 @@ import (
+ 	"context"
+ 	"os"
+ 	"path/filepath"
++	"reflect"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+@@ -151,7 +152,7 @@ func TestAmend(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("a request with none or two forms is refused naming the three flags before anything is read", func(t *testing.T) {
++	t.Run("a request with none or two forms is refused naming every flag before anything is read", func(t *testing.T) {
+ 		t.Parallel()
+ 		tests := []struct {
+ 			name string
+@@ -168,7 +169,7 @@ func TestAmend(t *testing.T) {
+ 				if err == nil {
+ 					t.Fatalf("Amend() = nil; want a refusal")
+ 				}
+-				for _, flag := range []string{"--entries", "--restore", "--discard"} {
++				for _, flag := range []string{"--entries", "--restore", "--discard", "--accept"} {
+ 					if !strings.Contains(err.Error(), flag) {
+ 						t.Errorf("refusal %q does not name %q", err.Error(), flag)
+ 					}
+@@ -313,6 +314,102 @@ func TestAmend(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("accept takes a path's current state into the judge snapshot, so the guard passes it", func(t *testing.T) {
++		t.Parallel()
++		f := newVerifyFixture(t)
++		f.seedChanged(expectsY)
++		writeTestFile(t, f.codeCheckout.Root, "u.txt", "kept")
++		f.codeCheckout.Untracked = []string{"u.txt"}
++		f.badJudgement = true
++		if outcome, pointer, err := f.call(); err != nil || outcome != shedengine.Stuck || !f.scope().JudgeSession.Open {
++			t.Fatalf("Call() = %q, %v (%s); want the shed's Stuck with the session left open", outcome, err, pointer.Reason)
++		}
++		removeTestFile(t, f.codeCheckout.Root, "u.txt")
++		f.codeCheckout.Untracked = nil
++		f.badJudgement = false
++		outcome, pointer, err := f.call()
++		requireStuck(t, outcome, pointer, err, true, "code: u.txt was deleted", "lym drift amend <slug> --accept <checkout>:<path>")
++		before := len(f.store.commits)
++
++		amend(t, f, AmendRequest{By: AmendedByParent, Accept: []string{"code: u.txt"}})
++
++		requireOneRecordsCommit(t, f, before)
++		want := []Amendment{{By: AmendedByParent, At: amendedAt, Kind: amendmentKindAccept, Accepted: "code: u.txt"}}
++		if got := f.scope().Amendments; !slices.Equal(got, want) {
++			t.Errorf("amendments = %+v; want %+v", got, want)
++		}
++		if _, err := os.Stat(filepath.Join(f.deps.JudgeSnapshotDir, judgeSnapshotUntrackedDir, "code", "u.txt")); !os.IsNotExist(err) {
++			t.Errorf("the snapshot's copy of u.txt after accepting its deletion: stat error %v; want it removed", err)
++		}
++		requireDone(f)
++	})
++
++	t.Run("accept is refused at a row without the judge guard, with no open session, over differing records and for a path the halt did not name", func(t *testing.T) {
++		t.Parallel()
++		halted := []string{"code: a.go was changed"}
++		tests := []struct {
++			name    string
++			st      VerbStatus
++			session bool
++			// halted is what the session's last guard halt named; mismatch hand-edits the scope record.
++			halted   []string
++			mismatch bool
++			spec     string
++			want     []string
++		}{
++			{"AtABlockedWriterRow", statusAt(darnWriteRow, shedengine.StateBlocked, ""), true, halted, false, "code:a.go", []string{"Darn-Write", "--accept", "Drift-Verify", "Drift-Recheck"}},
++			{"WithNoOpenJudgeSession", blocked, false, nil, false, "code:a.go", []string{"no judge session is open", "lym loom status"}},
++			{"OverRecordsThatDifferFromTheirCommit", blocked, true, halted, true, "code:a.go", []string{"so --accept would record nothing", "--restore, then run --accept again"}},
++			{"ForAPathOfAnotherForm", blocked, true, halted, false, "a.go", []string{`"a.go"`, "code:<path>, records:<path> or scratch:<path>"}},
++			{"ForAHaltLinePastedWhole", blocked, true, halted, false, "code: a.go was changed", []string{`"code: a.go was changed"`, "names no change", "leave out the words after the path"}},
++			{"ForAMovedHead", blocked, true, []string{`code: HEAD moved from "code-1" to "code-2"`}, false, "code:HEAD", []string{`"code:HEAD"`, "names no change"}},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				f := newVerifyFixture(t)
++				f.seedChanged(expectsY)
++				if tt.session {
++					f.seedMark("judge-1", true)
++					err := WriteRecords(f.deps, func(scope *ScopeRecord, _ *JudgedRecord) error {
++						scope.JudgeSession.GuardHalt = &GuardHalt{Changes: tt.halted}
++						return nil
++					})
++					if err != nil {
++						t.Fatalf("WriteRecords() = %v; want nil", err)
++					}
++				}
++				if tt.mismatch {
++					if err := os.WriteFile(f.paths.Scope, []byte(`{"scope":"full"}`), 0o644); err != nil {
++						t.Fatal(err)
++					}
++				}
++				snapshotBefore, _, err := ReadJudgeSnapshot(f.deps)
++				if err != nil {
++					t.Fatalf("ReadJudgeSnapshot() = _, _, %v; want nil", err)
++				}
++				before := len(f.store.commits)
++
++				err = Amend(f.deps, tt.st, AmendRequest{By: AmendedByParent, Accept: []string{tt.spec}})
++
++				if err == nil {
++					t.Fatalf("Amend() = nil; want a refusal naming %q", tt.want)
++				}
++				for _, fragment := range tt.want {
++					if !strings.Contains(err.Error(), fragment) {
++						t.Errorf("refusal %q does not name %q", err.Error(), fragment)
++					}
++				}
++				if len(f.store.commits) != before {
++					t.Errorf("%d commits after a refused amendment; want none", len(f.store.commits)-before)
++				}
++				if snapshotAfter, _, err := ReadJudgeSnapshot(f.deps); err != nil || !reflect.DeepEqual(snapshotAfter, snapshotBefore) {
++					t.Errorf("judge snapshot after a refused accept = %+v, %v; want it unchanged from %+v", snapshotAfter, err, snapshotBefore)
++				}
++			})
++		}
++	})
++
+ 	t.Run("an amendment is admitted at a blocked writer row, Drift-Verify and Drift-Recheck only, and at Drift-Expect for restore alone", func(t *testing.T) {
+ 		t.Parallel()
+ 		tests := []struct {
+diff --git a/internal/driftengine/deps.go b/internal/driftengine/deps.go
+index 06e81f9de..9b2f76c0f 100644
+--- a/internal/driftengine/deps.go
++++ b/internal/driftengine/deps.go
+@@ -68,6 +68,11 @@ type Deps struct {
+ 	Checkouts func() (code, records fabriclayout.CheckoutState, err error)
+ 	// RecordsChangedSince lists the records paths committed since the revision rev.
+ 	RecordsChangedSince func(rev string) ([]string, error)
++	// RecordsCommitsSince lists the records commits made since the revision rev, each with the paths it changed.
++	RecordsCommitsSince func(rev string) ([]RecordsCommit, error)
++	// RecordsFileAt reads a path, relative to the records checkout's root, as the records commit rev stored it.
++	// found is false when the commit lacks it.
++	RecordsFileAt func(rev, relPath string) (data []byte, found bool, err error)
+ 	// EndRoles ends every live strand of this worktree whose role is exactly one of the told roles, and none of any other role.
+ 	EndRoles func(roles []string) error
+ 	// JudgeSnapshotDir is the directory the snapshot of both checkouts taken before the judge runs is kept in.
+diff --git a/internal/driftengine/doc.go b/internal/driftengine/doc.go
+index 6059be87f..75784b4ac 100644
+--- a/internal/driftengine/doc.go
++++ b/internal/driftengine/doc.go
+@@ -112,6 +112,9 @@
+ // entries a `lym loom decision add` or `replace` added to the decision record during the session are exempt too.
+ // So is every file under the kept parent-review ask directory:
+ // only lym's ask machinery writes there, on each ask write, whichever session's ask it is.
++// So is a records path that only the hub config reconcile's commits changed, while it holds no uncommitted change.
++// A records path the snapshot did not record is judged against its content at the snapshot's records head,
++// so a committed change whose content was written back is no change.
+ // Any other change to the decision record, and any change to a file outside it, is named as a change.
+ // Bound: an edit under the exempt loom paths or the drift logs goes unseen;
+ // they are lym's own run bookkeeping and hold no code, no expectation and neither record.
+@@ -165,10 +168,12 @@
+ // A verb run at a row it does not admit refuses naming that row and `lym loom status`, and writes nothing.
+ // Defer refuses while the capture lock is held.
+ // Amend records the parent's amendment through WriteRecords in one commit, and never edits the seal commit.
+-// An AmendRequest holds exactly one of Entries, Restore and Discard.
++// An AmendRequest holds exactly one of Entries, Restore, Discard and Accept.
+ // Restore writes the seal commit's copy back over an edited expected.yaml;
+ // it runs RestoreRecords over differing records.
+ // Discard sets the expectation aside, so CheckSeal returns the empty expectation.
++// Accept takes the current state of the paths the judge guard named into the open judge session's snapshot,
++// so a legitimate change needs no revert; it is admitted only at Drift-Verify and Drift-Recheck.
+ //
+ // # Agents
+ //
+@@ -267,13 +272,21 @@
+ // A session an earlier entry left open keeps its spawn id and snapshot, and a live chair is resumed, not respawned.
+ // On the session's return, a change to either checkout or to the scratch directory, a snapshot gone while the judge ran,
+ // and a baseline that no longer matches its digest are a Stuck that leaves the mark open.
+-// Each change the Stuck names carries its file's modification time, so a change by another process can be told.
++// Only a change the judge session could have made is named, judged by its file's modification time against its window.
++// A file modified before the window opened or after it ended is left out.
++// So is one modified while the judge waited on its ask to the parent.
++// A change with no file to date, a moved HEAD or a deleted path, is always named.
++// Each change the Stuck names carries its file's modification time.
+ // A resume's guard check that finds nothing starts a new window,
+ // so a file written while the run sat halted is not told as the resumed judge run's.
+ // A judge that ends with no rulings and no live chair ends its window.
+ // So does the first guard check that names changes with no judge chair live and no such end recorded.
+-// A later change then reads as another process's.
++// Bound: a modification time is what the file system holds, so a process that sets one back is not caught by it.
++// A later write to the file by another process also takes the change off the judge.
+ // A resume re-checks the guard against the snapshot before anything else.
++// A goto onto Drift-Verify or Drift-Recheck sets the snapshot aside through ReopenJudgeWindow instead,
++// so the row's next pass takes a fresh one and opens a fresh window.
++// Over records that differ from their commit the goto sets nothing aside and fails, naming the restore.
+ // The rulings are stored in judged.json as exact tuples, and judgement.yaml is removed after.
+ // A ruling of `does not match` is a Stuck over its cells, and all `matches` records the pass and is Done.
+ // A Stuck over rulings groups cells that share a case, key, kind and reason into one finding.
+diff --git a/internal/driftengine/judgesnapshot.go b/internal/driftengine/judgesnapshot.go
+index c281aa448..0b2a42b59 100644
+--- a/internal/driftengine/judgesnapshot.go
++++ b/internal/driftengine/judgesnapshot.go
+@@ -58,6 +58,14 @@ type JudgeSnapshot struct {
+ 	Scratch map[string]string `json:"scratch,omitempty"`
+ }
+ 
++// RecordsCommit is one records commit the judge guard weighs.
++type RecordsCommit struct {
++	// Paths are the records paths the commit changed, relative to the records checkout's root.
++	Paths []string
++	// ConfigReconcile is true for the commit the hub's config reconcile makes of the config files it rewrote.
++	ConfigReconcile bool
++}
++
+ // GuardChange is one change the judge snapshot names.
+ type GuardChange struct {
+ 	// Text names the change, such as "code: a.go was changed".
+@@ -89,8 +97,13 @@ func contentHash(path string) (string, error) {
+ 	if err != nil {
+ 		return "", fmt.Errorf("drift: hash %s: %w", path, err)
+ 	}
++	return hashBytes(data), nil
++}
++
++// hashBytes returns the sha256 of data, the content hash the snapshot records.
++func hashBytes(data []byte) string {
+ 	sum := sha256.Sum256(data)
+-	return hex.EncodeToString(sum[:]), nil
++	return hex.EncodeToString(sum[:])
+ }
+ 
+ // hashDirectory maps each regular file under dir, by slash-separated relative path, to the hash of its content.
+@@ -232,6 +245,169 @@ func ReadJudgeSnapshot(d Deps) (JudgeSnapshot, bool, error) {
+ 	return snapshot, found, nil
+ }
+ 
++// The verbs a guard change names a changed, added or deleted path with.
++const (
++	pathChanged = "changed"
++	pathAdded   = "added"
++	pathDeleted = "deleted"
++)
++
++// pathChangeText names the change verb made to the path rel of the part of the snapshot label names.
++func pathChangeText(label, rel, verb string) string {
++	return fmt.Sprintf("%s: %s was %s", label, rel, verb)
++}
++
++// haltedPaths returns the `<label>:<path>` of each path the guard halt named as changed, added or deleted.
++// A nil halt names none.
++func haltedPaths(halt *GuardHalt) map[string]bool {
++	paths := map[string]bool{}
++	if halt == nil {
++		return paths
++	}
++	for _, text := range halt.Changes {
++		label, rest, found := strings.Cut(text, ": ")
++		if !found {
++			continue
++		}
++		for _, verb := range []string{pathChanged, pathAdded, pathDeleted} {
++			if rel, cut := strings.CutSuffix(rest, " was "+verb); cut {
++				paths[label+":"+rel] = true
++				break
++			}
++		}
++	}
++	return paths
++}
++
++// parseAcceptSpec splits a spec of `lym drift amend --accept` into the label of its part of the snapshot and its path.
++// The spec names its path as the guard's halt does, a space after the colon allowed.
++func parseAcceptSpec(spec string) (label, rel string) {
++	label, rel, _ = strings.Cut(spec, ":")
++	return label, strings.TrimSpace(rel)
++}
++
++// acceptedJudgeSnapshot returns the judge snapshot with the current state of each path specs names as its recorded state,
++// so the judge guard no longer names a change of it.
++// It writes nothing.
++// A spec names its path as the guard's halt does, a space after the colon allowed:
++// `code:<path>` or `records:<path>`, relative to that checkout's root, or `scratch:<path>` under the scratch directory.
++// Each spec must name a path the last guard halt on mark named, so a moved HEAD cannot be accepted.
++// It refuses when mark is not open, the snapshot is gone, or a spec has another form or names no such path.
++func acceptedJudgeSnapshot(d Deps, mark SessionMark, specs []string) (JudgeSnapshot, error) {
++	if !mark.Open {
++		return JudgeSnapshot{}, errors.New("drift amend refused: --accept takes a path into the judge's snapshot, and no judge session is open; way forward: lym loom status shows the halt's own ways forward")
++	}
++	snapshot, found, err := ReadJudgeSnapshot(d)
++	if err != nil {
++		return JudgeSnapshot{}, err
++	}
++	if !found {
++		return JudgeSnapshot{}, fmt.Errorf("drift amend refused: --accept found no judge snapshot in %s; way forward: lym loom resume, which takes a new snapshot of a session whose snapshot is gone", d.JudgeSnapshotDir)
++	}
++	halted := haltedPaths(mark.GuardHalt)
++	for _, spec := range specs {
++		label, rel := parseAcceptSpec(spec)
++		target, named := snapshot.fileOf(label, rel)
++		if !named {
++			return JudgeSnapshot{}, fmt.Errorf("drift amend refused: --accept %q names no path the judge guard checks; way forward: name it as the guard's halt does, code:<path>, records:<path> or scratch:<path>", spec)
++		}
++		if !halted[label+":"+rel] {
++			return JudgeSnapshot{}, fmt.Errorf("drift amend refused: --accept %q names no change the judge guard's last halt named; way forward: name a path as the guard's halt names it, such as records:_lym/config/beam.yaml, and leave out the words after the path", spec)
++		}
++		hash, err := contentHash(target)
++		if err != nil {
++			return JudgeSnapshot{}, err
++		}
++		snapshot.record(label, rel, hash)
++	}
++	return snapshot, nil
++}
++
++// writeAcceptedJudgeSnapshot writes snapshot as the judge snapshot record.
++// The snapshot is what acceptedJudgeSnapshot returned for specs.
++// It first refreshes the snapshot's copy of each accepted untracked checkout path from the path's current file.
++// It removes the copy instead when the path is gone, so a restore from the copy writes back the accepted state.
++func writeAcceptedJudgeSnapshot(d Deps, snapshot JudgeSnapshot, specs []string) error {
++	for _, spec := range specs {
++		label, rel := parseAcceptSpec(spec)
++		checkout := snapshot.checkoutOf(label)
++		if checkout == nil {
++			continue
++		}
++		hash, untracked := checkout.Untracked[rel]
++		if !untracked {
++			continue
++		}
++		copied := filepath.Join(d.JudgeSnapshotDir, judgeSnapshotUntrackedDir, label, filepath.FromSlash(rel))
++		if hash == absentHash {
++			if err := os.Remove(copied); err != nil && !errors.Is(err, fs.ErrNotExist) {
++				return fmt.Errorf("drift: remove the judge snapshot's copy %s: %w", copied, err)
++			}
++			continue
++		}
++		source, _ := snapshot.fileOf(label, rel)
++		if err := copyFile(source, copied); err != nil {
++			return err
++		}
++	}
++	if err := state.WriteJSON(filepath.Join(d.JudgeSnapshotDir, judgeSnapshotFileName), judgeSnapshotLock(d), snapshot); err != nil {
++		return fmt.Errorf("drift: write the judge snapshot: %w", err)
++	}
++	return nil
++}
++
++// fileOf returns the file that label and rel name, as a judge guard's halt names a path, and false when they name none.
++func (s JudgeSnapshot) fileOf(label, rel string) (string, bool) {
++	switch {
++	case rel == "":
++		return "", false
++	case label == "code":
++		return filepath.Join(s.Code.Root, filepath.FromSlash(rel)), true
++	case label == "records":
++		return filepath.Join(s.Records.Root, filepath.FromSlash(rel)), true
++	case label == "scratch" && s.ScratchDir != "":
++		return filepath.Join(s.ScratchDir, filepath.FromSlash(rel)), true
++	}
++	return "", false
++}
++
++// record sets hash as the recorded state of rel in the part of the snapshot label names.
++// A checkout path keeps the list it was recorded in, and one recorded in neither joins the changed paths.
++// A scratch file that is gone leaves the scratch record.
++func (s *JudgeSnapshot) record(label, rel, hash string) {
++	if label == "scratch" {
++		if hash == absentHash {
++			delete(s.Scratch, rel)
++			return
++		}
++		if s.Scratch == nil {
++			s.Scratch = map[string]string{}
++		}
++		s.Scratch[rel] = hash
++		return
++	}
++	checkout := s.checkoutOf(label)
++	if _, untracked := checkout.Untracked[rel]; untracked {
++		checkout.Untracked[rel] = hash
++		return
++	}
++	if checkout.Changed == nil {
++		checkout.Changed = map[string]string{}
++	}
++	checkout.Changed[rel] = hash
++}
++
++// checkoutOf returns the part of the snapshot that records the checkout label names, and nil for the scratch directory.
++func (s *JudgeSnapshot) checkoutOf(label string) *CheckoutSnapshot {
++	switch label {
++	case "code":
++		return &s.Code
++	case "records":
++		return &s.Records
++	}
++	return nil
++}
++
+ // Changes names each change the judge session made.
+ // It compares both checkouts and the scratch directory with the snapshot, and it sorts the names within each part.
+ // It names a moved code HEAD and each changed, added or deleted path of either checkout that is not exempt.
+@@ -252,17 +428,24 @@ func ReadJudgeSnapshot(d Deps) (JudgeSnapshot, bool, error) {
+ // The spawn is the one the open session mark names.
+ // The exempt copies are the ask record's copy and the report copy of each of that spawn's asks it holds.
+ // The record must keep, in its place, every ask that its copy in the snapshot held.
++// A records path that only config reconcile commits changed since the snapshot's head is exempt too.
++// The reconcile rewrites a config file whatever session is open.
++// Such a path counts again once it holds an uncommitted change.
+ // The comparison holds the run's decision lock, so a decision verb's write is read only once committed.
+ // A path is judged by content.
+ // A path the snapshot recorded is a change only when its content now differs from the recorded content,
+ // so a later commit of content that was already there is no change.
+ // A deletion already uncommitted at the snapshot and still absent is no change either.
++// A records path the snapshot did not record is judged against its content at the snapshot's records head,
++// so a committed change whose content was restored is no change.
+ // A moved records HEAD counts only through the records paths that changed since the snapshot's head.
+ // Of those, only the paths that are not exempt and not unchanged count.
+ func (s JudgeSnapshot) Changes(d Deps) ([]GuardChange, error) {
+ 	err := requireSeams("the judge snapshot",
+ 		seam{"Checkouts", d.Checkouts != nil},
+ 		seam{"RecordsChangedSince", d.RecordsChangedSince != nil},
++		seam{"RecordsCommitsSince", d.RecordsCommitsSince != nil},
++		seam{"RecordsFileAt", d.RecordsFileAt != nil},
+ 		seam{"TrailerCommit", d.TrailerCommit != nil},
+ 		seam{"FileAt", d.FileAt != nil},
+ 	)
+@@ -299,22 +482,41 @@ func (s JudgeSnapshot) Changes(d Deps) ([]GuardChange, error) {
+ 	if code.Head != s.Code.Head {
+ 		changes = append(changes, GuardChange{Text: fmt.Sprintf("code: HEAD moved from %q to %q", s.Code.Head, code.Head)})
+ 	}
+-	codeChanges, err := checkoutChanges("code", s.Code, code, nil, func(rel string) bool { return isJudgementPath(judgementRel, rel) })
++	codeChanges, err := checkoutChanges("code", s.Code, code, nil, func(rel string) bool { return isJudgementPath(judgementRel, rel) }, nil)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	changes = append(changes, codeChanges...)
+ 
+ 	var committed []string
++	reconciled := map[string]bool{}
+ 	if records.Head != s.Records.Head && s.Records.Head != "" {
+ 		if committed, err = d.RecordsChangedSince(s.Records.Head); err != nil {
+ 			return nil, fmt.Errorf("drift: list the records paths changed since the snapshot: %w", err)
+ 		}
++		if reconciled, err = reconciledPaths(d, s.Records.Head); err != nil {
++			return nil, err
++		}
+ 	}
+ 	recordsExempt := func(rel string) bool {
+-		return isJudgementPath(judgementRel, rel) || isLoomRecordsPath(lymWritten, rel) || rel == appendedRecord || (keptAsks != "" && strings.HasPrefix(rel, keptAsks+"/"))
++		uncommitted := slices.Contains(records.Changed, rel) || slices.Contains(records.Untracked, rel)
++		return isJudgementPath(judgementRel, rel) || isLoomRecordsPath(lymWritten, rel) || rel == appendedRecord ||
++			(keptAsks != "" && strings.HasPrefix(rel, keptAsks+"/")) || (reconciled[rel] && !uncommitted)
++	}
++	recordsBase := func(rel string) (string, error) {
++		if s.Records.Head == "" {
++			return absentHash, nil
++		}
++		data, found, err := d.RecordsFileAt(s.Records.Head, rel)
++		if err != nil {
++			return "", fmt.Errorf("drift: read %s at the snapshot's records head: %w", rel, err)
++		}
++		if !found {
++			return absentHash, nil
++		}
++		return hashBytes(data), nil
+ 	}
+-	recordsChanges, err := checkoutChanges("records", s.Records, records, committed, recordsExempt)
++	recordsChanges, err := checkoutChanges("records", s.Records, records, committed, recordsExempt, recordsBase)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -327,6 +529,29 @@ func (s JudgeSnapshot) Changes(d Deps) ([]GuardChange, error) {
+ 	return append(changes, scratchChanges...), nil
+ }
+ 
++// reconciledPaths returns the records paths that only config reconcile commits changed since the records commit since.
++// A path any other commit since then also changed is left out.
++func reconciledPaths(d Deps, since string) (map[string]bool, error) {
++	commits, err := d.RecordsCommitsSince(since)
++	if err != nil {
++		return nil, fmt.Errorf("drift: list the records commits since the snapshot: %w", err)
++	}
++	reconciled, other := map[string]bool{}, map[string]bool{}
++	for _, commit := range commits {
++		for _, rel := range commit.Paths {
++			if commit.ConfigReconcile {
++				reconciled[rel] = true
++			} else {
++				other[rel] = true
++			}
++		}
++	}
++	for rel := range other {
++		delete(reconciled, rel)
++	}
++	return reconciled, nil
++}
++
+ // worktreeRel returns path relative to the worktree root, slash-separated, the form a checkout's listed paths take.
+ func worktreeRel(d Deps, path string) (string, error) {
+ 	rel, err := filepath.Rel(d.WorktreeRoot, path)
+@@ -478,7 +703,9 @@ func isLoomRecordsPath(loomRecordsDirs []string, rel string) bool {
+ 
+ // checkoutChanges names each path of one checkout the judge changed, judged by content against the snapshot.
+ // committed holds paths a later commit changed, which the checkout's own lists no longer show.
+-func checkoutChanges(label string, snapshot CheckoutSnapshot, now fabriclayout.CheckoutState, committed []string, exempt func(rel string) bool) ([]GuardChange, error) {
++// base, when set, hashes a path the snapshot did not record as the snapshot's HEAD held it, absent included;
++// nil leaves such a path changed whatever it holds.
++func checkoutChanges(label string, snapshot CheckoutSnapshot, now fabriclayout.CheckoutState, committed []string, exempt func(rel string) bool, base func(rel string) (string, error)) ([]GuardChange, error) {
+ 	candidates := map[string]bool{}
+ 	for _, group := range [][]string{now.Changed, now.Untracked, committed} {
+ 		for _, rel := range group {
+@@ -510,14 +737,20 @@ func checkoutChanges(label string, snapshot CheckoutSnapshot, now fabriclayout.C
+ 		if untracked, ok := snapshot.Untracked[rel]; ok {
+ 			recorded, wasRecorded = untracked, true
+ 		}
++		if !wasRecorded && base != nil {
++			if recorded, err = base(rel); err != nil {
++				return nil, err
++			}
++			wasRecorded = true
++		}
+ 		switch {
+ 		case wasRecorded && hash == recorded:
+ 		case hash == absentHash:
+-			changes = append(changes, GuardChange{Text: fmt.Sprintf("%s: %s was deleted", label, rel)})
+-		case !wasRecorded && slices.Contains(now.Untracked, rel):
+-			changes = append(changes, GuardChange{Text: fmt.Sprintf("%s: %s was added", label, rel), Path: path})
++			changes = append(changes, GuardChange{Text: pathChangeText(label, rel, pathDeleted)})
++		case (!wasRecorded || recorded == absentHash) && slices.Contains(now.Untracked, rel):
++			changes = append(changes, GuardChange{Text: pathChangeText(label, rel, pathAdded), Path: path})
+ 		default:
+-			changes = append(changes, GuardChange{Text: fmt.Sprintf("%s: %s was changed", label, rel), Path: path})
++			changes = append(changes, GuardChange{Text: pathChangeText(label, rel, pathChanged), Path: path})
+ 		}
+ 	}
+ 	return changes, nil
+@@ -542,14 +775,14 @@ func (s JudgeSnapshot) scratchChanges() ([]GuardChange, error) {
+ 		recorded, ok := s.Scratch[rel]
+ 		switch {
+ 		case !ok:
+-			changes = append(changes, GuardChange{Text: fmt.Sprintf("scratch: %s was added", rel), Path: path})
++			changes = append(changes, GuardChange{Text: pathChangeText("scratch", rel, pathAdded), Path: path})
+ 		case recorded != hash:
+-			changes = append(changes, GuardChange{Text: fmt.Sprintf("scratch: %s was changed", rel), Path: path})
++			changes = append(changes, GuardChange{Text: pathChangeText("scratch", rel, pathChanged), Path: path})
+ 		}
+ 	}
+ 	for rel := range s.Scratch {
+ 		if _, ok := now[rel]; !ok {
+-			changes = append(changes, GuardChange{Text: fmt.Sprintf("scratch: %s was deleted", rel)})
++			changes = append(changes, GuardChange{Text: pathChangeText("scratch", rel, pathDeleted)})
+ 		}
+ 	}
+ 	slices.SortFunc(changes, func(a, b GuardChange) int { return strings.Compare(a.Text, b.Text) })
+diff --git a/internal/driftengine/judgesnapshot_test.go b/internal/driftengine/judgesnapshot_test.go
+index 165da92fe..403754c58 100644
+--- a/internal/driftengine/judgesnapshot_test.go
++++ b/internal/driftengine/judgesnapshot_test.go
+@@ -26,6 +26,7 @@ const (
+ 	testRecordRel      = "_lym/discussion/decision-record.md"
+ 	testKeptAsksRel    = "_lym/kept/asks/asks.json"
+ 	testKeptReportRel  = "_lym/kept/asks/ask-1.report.yaml"
++	testConfigRel      = "_lym/config/beam.yaml"
+ )
+ 
+ // testAskedAt is when every test ask is made; each stays open for an hour.
+@@ -50,8 +51,12 @@ type judgeFixture struct {
+ 	code, records fabriclayout.CheckoutState
+ 	// recordsChanged is what RecordsChangedSince answers.
+ 	recordsChanged []string
+-	// sinceRevs records each revision RecordsChangedSince was asked about.
++	// recordsCommits is what RecordsCommitsSince answers.
++	recordsCommits []RecordsCommit
++	// sinceRevs records each revision RecordsChangedSince, RecordsCommitsSince and RecordsFileAt were asked about.
+ 	sinceRevs []string
++	// recordsAt maps a records path to its content at the snapshot's records head; a path it lacks is absent there.
++	recordsAt map[string]string
+ 	// replaced is what ReplacedDecisionRecord answers, and empty answers found false.
+ 	// replacedAt is the records head that replace was committed at, and the seam finds it only when asked since another head.
+ 	// replacedSince records each records head ReplacedDecisionRecord was asked about.
+@@ -90,6 +95,15 @@ func newJudgeFixture(t *testing.T) *judgeFixture {
+ 			f.sinceRevs = append(f.sinceRevs, rev)
+ 			return f.recordsChanged, nil
+ 		},
++		RecordsCommitsSince: func(rev string) ([]RecordsCommit, error) {
++			f.sinceRevs = append(f.sinceRevs, rev)
++			return f.recordsCommits, nil
++		},
++		RecordsFileAt: func(rev, relPath string) ([]byte, bool, error) {
++			f.sinceRevs = append(f.sinceRevs, rev)
++			content, found := f.recordsAt[relPath]
++			return []byte(content), found, nil
++		},
+ 		LockDecisionRecord: func() (func() error, error) {
+ 			f.lockHeld = true
+ 			return func() error { f.lockHeld = false; return nil }, nil
+@@ -118,6 +132,17 @@ func writeTestFile(t *testing.T, root, rel, content string) {
+ 	}
+ }
+ 
++// writeTestFileAt writes content to rel under root, creating its directory, and sets the file's modification time to at.
++// The fixture's clock stands before the real one.
++// An edit the judge session makes is dated on that clock, so the guard finds it inside the session's window.
++func writeTestFileAt(t *testing.T, root, rel, content string, at time.Time) {
++	t.Helper()
++	writeTestFile(t, root, rel, content)
++	if err := os.Chtimes(filepath.Join(root, filepath.FromSlash(rel)), at, at); err != nil {
++		t.Fatal(err)
++	}
++}
++
+ // recordTestAsk records an open ask under seed in the records checkout through the run's own ask writer.
+ func recordTestAsk(t *testing.T, f *judgeFixture, seed string) burlerengine.ParentAsk {
+ 	t.Helper()
+@@ -360,6 +385,58 @@ func TestJudgeSnapshot(t *testing.T) {
+ 			},
+ 			[]string{"records: _lym/loom/reviews/review-2.md was changed"},
+ 		},
++		{
++			"CommittedChangeRestoredToTheSnapshotHeadIsNoChange",
++			func(t *testing.T, f *judgeFixture) {
++				writeTestFile(t, f.records.Root, testConfigRel, "autonomy: true\n")
++				f.recordsAt = map[string]string{testConfigRel: "autonomy: true\n"}
++			},
++			func(_ *testing.T, f *judgeFixture) {
++				// A commit changed the file, and its content was then written back by hand, uncommitted.
++				f.records.Head, f.records.Changed, f.recordsChanged = "records-2", []string{testConfigRel}, []string{testConfigRel}
++				f.recordsCommits = []RecordsCommit{{Paths: []string{testConfigRel}}}
++			},
++			nil,
++		},
++		{
++			"ConfigReconcileCommitIsNoChange",
++			func(t *testing.T, f *judgeFixture) {
++				writeTestFile(t, f.records.Root, testConfigRel, "autonomy: true\n")
++				f.recordsAt = map[string]string{testConfigRel: "autonomy: true\n"}
++			},
++			func(t *testing.T, f *judgeFixture) {
++				writeTestFile(t, f.records.Root, testConfigRel, "autonomy: halts\n")
++				f.records.Head, f.recordsChanged = "records-2", []string{testConfigRel}
++				f.recordsCommits = []RecordsCommit{{Paths: []string{testConfigRel}, ConfigReconcile: true}}
++			},
++			nil,
++		},
++		{
++			"PathAnotherCommitChangedBesideTheConfigReconcileIsNamed",
++			func(t *testing.T, f *judgeFixture) {
++				writeTestFile(t, f.records.Root, testConfigRel, "autonomy: true\n")
++				f.recordsAt = map[string]string{testConfigRel: "autonomy: true\n"}
++			},
++			func(t *testing.T, f *judgeFixture) {
++				writeTestFile(t, f.records.Root, testConfigRel, "autonomy: full\n")
++				f.records.Head, f.recordsChanged = "records-2", []string{testConfigRel}
++				f.recordsCommits = []RecordsCommit{{Paths: []string{testConfigRel}}, {Paths: []string{testConfigRel}, ConfigReconcile: true}}
++			},
++			[]string{"records: " + testConfigRel + " was changed"},
++		},
++		{
++			"EditAfterTheConfigReconcileCommitIsNamed",
++			func(t *testing.T, f *judgeFixture) {
++				writeTestFile(t, f.records.Root, testConfigRel, "autonomy: true\n")
++				f.recordsAt = map[string]string{testConfigRel: "autonomy: true\n"}
++			},
++			func(t *testing.T, f *judgeFixture) {
++				writeTestFile(t, f.records.Root, testConfigRel, "autonomy: full\n")
++				f.records.Head, f.records.Changed, f.recordsChanged = "records-2", []string{testConfigRel}, []string{testConfigRel}
++				f.recordsCommits = []RecordsCommit{{Paths: []string{testConfigRel}, ConfigReconcile: true}}
++			},
++			[]string{"records: " + testConfigRel + " was changed"},
++		},
+ 		{
+ 			"DeletionCommittedAfterwardsIsNoChange",
+ 			func(_ *testing.T, f *judgeFixture) { f.records.Changed = []string{testReviewRel} },
+@@ -595,7 +672,7 @@ func TestJudgeSnapshot(t *testing.T) {
+ 			}
+ 			for _, rev := range f.sinceRevs {
+ 				if rev != "records-1" {
+-					t.Errorf("RecordsChangedSince asked about %q; want the snapshot's records head records-1", rev)
++					t.Errorf("a records history read asked about %q; want the snapshot's records head records-1", rev)
+ 				}
+ 			}
+ 			for _, since := range f.replacedSince {
+diff --git a/internal/driftengine/paths.go b/internal/driftengine/paths.go
+index bcf759108..8b46b4d6e 100644
+--- a/internal/driftengine/paths.go
++++ b/internal/driftengine/paths.go
+@@ -9,6 +9,12 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ )
+ 
++// JudgeSnapshotDir returns the directory the judge snapshot of the worktree worktreeName is kept in.
++// hubScratch is the hub's scratch directory.
++func JudgeSnapshotDir(hubScratch, worktreeName string) string {
++	return filepath.Join(hubScratch, lymdirs.DriftJudgeDirName, worktreeName)
++}
++
+ // driftDirName is the directory segment both the durable and the ephemeral drift directory carry.
+ const driftDirName = "drift"
+ 
+diff --git a/internal/driftengine/records.go b/internal/driftengine/records.go
+index 63c8c94d2..e06f699ff 100644
+--- a/internal/driftengine/records.go
++++ b/internal/driftengine/records.go
+@@ -73,7 +73,8 @@ type ScopeRecord struct {
+ 	LastPassAmendments int `json:"last_pass_amendments,omitempty"`
+ 	// Unsealed is true when the run passed Drift-Expect without sealing an expectation, so containment reads an empty one.
+ 	Unsealed bool `json:"unsealed,omitempty"`
+-	// SnapshotLost is true when the judge's snapshot of the checkouts could not be restored.
++	// SnapshotLost is true when the judge's snapshot of the checkouts could not be restored, or a goto set it aside.
++	// The next judge step then takes a new one.
+ 	SnapshotLost bool `json:"snapshot_lost,omitempty"`
+ }
+ 
+@@ -114,10 +115,13 @@ type Amendment struct {
+ 	By string `json:"by"`
+ 	// At is the RFC 3339 time of the amendment.
+ 	At string `json:"at"`
+-	// Kind is `entries`, `restore` or `discard`.
++	// Kind is `entries`, `restore`, `discard` or `accept`.
+ 	Kind string `json:"kind"`
+ 	// Entries is the amended YAML of an `entries` amendment, shaped like expected.yaml, and empty for the other kinds.
+ 	Entries string `json:"entries,omitempty"`
++	// Accepted names the paths an `accept` amendment took into the judge snapshot, one per line.
++	// It is empty for the other kinds.
++	Accepted string `json:"accepted,omitempty"`
+ }
+ 
+ // CheckResult is what the last drift check found, which the verdict renders.
+diff --git a/internal/driftengine/verify.go b/internal/driftengine/verify.go
+index df5f493e3..e609f0fa4 100644
+--- a/internal/driftengine/verify.go
++++ b/internal/driftengine/verify.go
+@@ -93,6 +93,8 @@ func (p *DriftVerify) Call(ctx context.Context) (shedengine.Outcome, shedengine.
+ 		seam{"JudgeTable", d.JudgeTable != nil},
+ 		seam{"Checkouts", d.Checkouts != nil},
+ 		seam{"RecordsChangedSince", d.RecordsChangedSince != nil},
++		seam{"RecordsCommitsSince", d.RecordsCommitsSince != nil},
++		seam{"RecordsFileAt", d.RecordsFileAt != nil},
+ 		seam{"EndRoles", d.EndRoles != nil},
+ 		seam{"ChangedFiles", d.ChangedFiles != nil},
+ 		seam{"CommitMessages", d.CommitMessages != nil},
+@@ -691,66 +693,6 @@ func (p *DriftVerify) recordSnapshotLost() error {
+ 	})
+ }
+ 
+-// changedSince returns why the checkouts no longer match snapshot, and empty when they match.
+-// mark is the open judge-session mark, and returned says the judge session has just returned.
+-// The reason names each change with its file's modification time against the judge session's window,
+-// so a change made after the guard halted a stopped session reads as another process's.
+-// It names the directory that holds the snapshot's copies and the way to restore.
+-// It tells the parent or the operator to keep that directory, since the resume compares against it.
+-// A check after a recorded guard check names what still differs and what was restored since the last check.
+-// A check that names changes ends the session's window when the session has returned.
+-// It also ends it when no judge chair is live and no end of the judge is recorded.
+-// The check is recorded on the mark through recordGuardHalt.
+-func (p *DriftVerify) changedSince(snapshot JudgeSnapshot, mark SessionMark, returned bool) (string, error) {
+-	d := p.deps
+-	now := p.now()
+-	changes, err := snapshot.Changes(d)
+-	if err != nil {
+-		return "", err
+-	}
+-	texts := make([]string, len(changes))
+-	described := make([]string, len(changes))
+-	for i, change := range changes {
+-		texts[i] = change.Text
+-		described[i] = change.Text + changeTime(change.Path, mark, now)
+-	}
+-	endsWindow := returned
+-	// A recorded end already bounds the window, and it is earlier than this check.
+-	if !returned && len(changes) > 0 && mark.EndedAt == "" {
+-		live, err := p.judgeChairLive()
+-		if err != nil {
+-			return "", err
+-		}
+-		endsWindow = !live
+-	}
+-	if err := p.recordGuardHalt(mark, texts, returned, endsWindow, now); err != nil {
+-		return "", err
+-	}
+-	if len(changes) == 0 {
+-		return "", nil
+-	}
+-
+-	lead := "the judge session changed what it may not: " + strings.Join(described, "; ")
+-	if mark.GuardHalt != nil {
+-		var restored []string
+-		for _, earlier := range mark.GuardHalt.Changes {
+-			if !slices.Contains(texts, earlier) {
+-				restored = append(restored, earlier)
+-			}
+-		}
+-		restoredText := "none"
+-		if len(restored) > 0 {
+-			restoredText = strings.Join(restored, "; ")
+-		}
+-		lead = fmt.Sprintf("the resume re-checked the judge guard against the snapshot, and what the judge session changed still differs: %s; restored since the last check: %s", strings.Join(described, "; "), restoredText)
+-	}
+-	deletes := "an added path"
+-	if snapshot.ScratchDir != "" {
+-		deletes += " and the current capture's scratch directory " + snapshot.ScratchDir
+-	}
+-	return fmt.Sprintf("%s; the snapshot taken before it ran, with a copy of each untracked file, is in %s; way forward: the parent or the operator resets a moved branch to its snapshot HEAD, restores a changed tracked file from its HEAD and an untracked path from the snapshot's copy, deletes %s, keeps the snapshot directory, which the resume compares against, then runs lym loom resume", lead, d.JudgeSnapshotDir, deletes), nil
+-}
+-
+ // tableFor builds the judge's table over the request file, gated by the row's judgement entry.
+ func (p *DriftVerify) tableFor() (seatengine.Table, error) {
+ 	table, err := p.deps.JudgeTable(p.deps.Paths.JudgeRequest)
+diff --git a/internal/driftengine/verify_test.go b/internal/driftengine/verify_test.go
+index be74f98a2..33be6976a 100644
+--- a/internal/driftengine/verify_test.go
++++ b/internal/driftengine/verify_test.go
+@@ -240,6 +240,8 @@ func newVerifyFixture(t *testing.T) *verifyFixture {
+ 		return f.codeCheckout, f.recordsCheckout, f.checkoutsErr
+ 	}
+ 	d.RecordsChangedSince = func(string) ([]string, error) { return f.recordsChanged, nil }
++	d.RecordsCommitsSince = func(string) ([]RecordsCommit, error) { return nil, nil }
++	d.RecordsFileAt = func(string, string) ([]byte, bool, error) { return nil, false, nil }
+ 	// The fixture's records checkout heads are no commit of the store and hold no file.
+ 	storeFileAt := d.FileAt
+ 	d.FileAt = func(rev, relPath string) ([]byte, bool, error) {
+@@ -1708,9 +1710,11 @@ func TestDriftVerify(t *testing.T) {
+ 			tests := []struct {
+ 				name      string
+ 				liveChair bool
++				// wantLater is what the halt over the later write names;
++				// empty means the guard leaves the write out and the pass goes on.
+ 				wantLater string
+ 			}{
+-				{"NoLiveChairTellsALaterWriteAsAnotherProcesss", false, "so by another process"},
++				{"NoLiveChairTellsALaterWriteAsAnotherProcesss", false, ""},
+ 				{"ALiveChairKeepsTheWindowOpen", true, "so by the judge session or a process working beside it"},
+ 			}
+ 			for _, tt := range tests {
+@@ -1721,10 +1725,7 @@ func TestDriftVerify(t *testing.T) {
+ 					f.seedMark("judge-recorded", true)
+ 					f.liveChair = tt.liveChair
+ 					edit := func(at time.Time) {
+-						writeTestFile(t, f.codeCheckout.Root, "a.go", "edited at "+at.String())
+-						if err := os.Chtimes(filepath.Join(f.codeCheckout.Root, "a.go"), at, at); err != nil {
+-							t.Fatal(err)
+-						}
++						writeTestFileAt(t, f.codeCheckout.Root, "a.go", "edited at "+at.String(), at)
+ 					}
+ 					edit(f.deps.Now())
+ 					f.codeCheckout.Changed = []string{"a.go"}
+@@ -1733,7 +1734,15 @@ func TestDriftVerify(t *testing.T) {
+ 
+ 					requireStuck(t, outcome, pointer, err, true, "code: a.go was changed")
+ 
+-					edit(f.deps.Now().Add(6 * time.Minute))
++					later := f.deps.Now().Add(6 * time.Minute)
++					edit(later)
++					// The clock moves on to the resume, so a resumed judge's window opens after the later write.
++					resumedAt := later.Add(4 * time.Minute)
++					f.deps.Now = func() time.Time { return resumedAt }
++					if tt.wantLater == "" {
++						requireDone(f)
++						return
++					}
+ 					outcome, pointer, err = f.call()
+ 
+ 					requireStuck(t, outcome, pointer, err, true, tt.wantLater)
+@@ -1753,7 +1762,7 @@ func TestDriftVerify(t *testing.T) {
+ 			{
+ 				name: "ATrackedFile",
+ 				edit: func(t *testing.T, f *verifyFixture) {
+-					writeTestFile(t, f.codeCheckout.Root, "a.go", "edited")
++					writeTestFileAt(t, f.codeCheckout.Root, "a.go", "edited", f.deps.Now())
+ 					f.codeCheckout.Changed = []string{"a.go"}
+ 				},
+ 				undo: func(t *testing.T, f *verifyFixture) {
+@@ -1765,7 +1774,7 @@ func TestDriftVerify(t *testing.T) {
+ 			{
+ 				name: "AnAddedUntrackedFile",
+ 				edit: func(t *testing.T, f *verifyFixture) {
+-					writeTestFile(t, f.codeCheckout.Root, "new.txt", "added")
++					writeTestFileAt(t, f.codeCheckout.Root, "new.txt", "added", f.deps.Now())
+ 					f.codeCheckout.Untracked = []string{"new.txt"}
+ 				},
+ 				undo: func(t *testing.T, f *verifyFixture) {
+@@ -1783,7 +1792,7 @@ func TestDriftVerify(t *testing.T) {
+ 			{
+ 				name: "ACommitOnTheRecordsSide",
+ 				edit: func(t *testing.T, f *verifyFixture) {
+-					writeTestFile(t, f.recordsCheckout.Root, "notes.md", "added")
++					writeTestFileAt(t, f.recordsCheckout.Root, "notes.md", "added", f.deps.Now())
+ 					f.recordsCheckout.Head, f.recordsChanged = "records-2", []string{"notes.md"}
+ 				},
+ 				undo: func(t *testing.T, f *verifyFixture) {
+@@ -1872,7 +1881,8 @@ func TestDriftVerify(t *testing.T) {
+ 			f.onArrival = func() {
+ 				edit("a.go", now)
+ 				edit("b.go", now)
+-				f.codeCheckout.Changed = []string{"a.go", "b.go"}
++				edit("d.go", now)
++				f.codeCheckout.Changed = []string{"a.go", "b.go", "d.go"}
+ 			}
+ 
+ 			outcome, pointer, err := f.call()
+@@ -1880,19 +1890,24 @@ func TestDriftVerify(t *testing.T) {
+ 			opened := stamp(now)
+ 			requireStuck(t, outcome, pointer, err, true, "the judge session changed what it may not",
+ 				fmt.Sprintf("code: a.go was changed (modified at %s, inside the judge session's window from %s to %s", opened, opened, opened))
+-			if halt := f.scope().JudgeSession.GuardHalt; halt == nil || halt.At != opened || !slices.Equal(halt.Changes, []string{"code: a.go was changed", "code: b.go was changed"}) {
+-				t.Fatalf("guard halt %+v; want it at %s naming both files", halt, opened)
++			if halt := f.scope().JudgeSession.GuardHalt; halt == nil || halt.At != opened || !slices.Equal(halt.Changes, []string{"code: a.go was changed", "code: b.go was changed", "code: d.go was changed"}) {
++				t.Fatalf("guard halt %+v; want it at %s naming every file", halt, opened)
+ 			}
+ 
++			// d.go is written again after the halt by another process, so its change is no longer the judge's.
+ 			f.onArrival = nil
+ 			removeTestFile(t, f.codeCheckout.Root, "a.go")
+-			f.codeCheckout.Changed = []string{"b.go"}
+-			edit("b.go", later)
++			edit("c.go", later)
++			edit("d.go", later)
++			f.codeCheckout.Changed = []string{"b.go", "c.go", "d.go"}
+ 			outcome, pointer, err = f.call()
+ 
+ 			requireStuck(t, outcome, pointer, err, true, "the resume re-checked the judge guard",
+-				fmt.Sprintf("code: b.go was changed (modified at %s, after the guard halted the stopped judge session at %s, so by another process)", stamp(later), opened),
+-				"restored since the last check: code: a.go was changed")
++				fmt.Sprintf("code: b.go was changed (modified at %s, inside the judge session's window from %s to %s", opened, opened, opened),
++				"restored or accepted since the last check: code: a.go was changed; left out as another process's since the last check: code: d.go was changed;")
++			if strings.Contains(pointer.Reason, "c.go") {
++				t.Errorf("reason %q names c.go, which another process wrote after the guard halted the stopped session; want it left out", pointer.Reason)
++			}
+ 			if f.seats.Calls != 1 {
+ 				t.Fatalf("%d judge runs after a resume with b.go still changed; want the guard to stop it with no spawn", f.seats.Calls)
+ 			}
+@@ -1902,25 +1917,28 @@ func TestDriftVerify(t *testing.T) {
+ 			}
+ 
+ 			removeTestFile(t, f.codeCheckout.Root, "b.go")
+-			f.codeCheckout.Changed = nil
++			f.codeCheckout.Changed = []string{"c.go", "d.go"}
+ 			f.captureFails = true
+ 			outcome, pointer, err = f.call()
+ 
+ 			requireStuck(t, outcome, pointer, err, true, "the current capture did not pass")
+ 			if mark := f.scope().JudgeSession; !mark.Open || mark.GuardHalt != nil {
+-				t.Fatalf("mark %+v after a check that found nothing; want it open with the guard halt cleared", mark)
++				t.Fatalf("mark %+v after a check that found nothing of the judge's; want it open with the guard halt cleared", mark)
+ 			}
+ 
++			// The fixture's clock stands still, so c.go and d.go would date inside the resumed judge run's window.
++			removeTestFile(t, f.codeCheckout.Root, "c.go")
++			removeTestFile(t, f.codeCheckout.Root, "d.go")
++			f.codeCheckout.Changed = nil
+ 			f.captureFails = false
+ 			requireDone(f)
+ 		})
+ 
+-		t.Run("AChangeDatedBeforeTheSessionOpenedSaysSo", func(t *testing.T) {
++		t.Run("AChangeDatedBeforeTheSessionOpenedIsNoJudgeEdit", func(t *testing.T) {
+ 			t.Parallel()
+ 			f := newVerifyFixture(t)
+ 			f.seedChanged(expectsY)
+-			now := f.deps.Now()
+-			before := now.Add(-time.Hour)
++			before := f.deps.Now().Add(-time.Hour)
+ 			f.onArrival = func() {
+ 				writeTestFile(t, f.codeCheckout.Root, "a.go", "edited")
+ 				if err := os.Chtimes(filepath.Join(f.codeCheckout.Root, "a.go"), before, before); err != nil {
+@@ -1929,10 +1947,7 @@ func TestDriftVerify(t *testing.T) {
+ 				f.codeCheckout.Changed = []string{"a.go"}
+ 			}
+ 
+-			outcome, pointer, err := f.call()
+-
+-			requireStuck(t, outcome, pointer, err, true,
+-				fmt.Sprintf("code: a.go was changed (modified at %s, before the judge session opened at %s)", stamp(before), stamp(now)))
++			requireDone(f)
+ 		})
+ 
+ 		t.Run("AResumedRunsWindowStartsAtTheCheckThatFoundNothing", func(t *testing.T) {
+@@ -1970,8 +1985,10 @@ func TestDriftVerify(t *testing.T) {
+ 
+ 			resumed := stamp(clock)
+ 			requireStuck(t, outcome, pointer, err, true, "the judge session changed what it may not",
+-				fmt.Sprintf("code: b.go was changed (modified at %s, before the guard check at %s found the judge session unchanged)", stamp(whileHalted), resumed),
+ 				fmt.Sprintf("code: c.go was changed (modified at %s, inside the judge session's window from %s to %s", resumed, resumed, resumed))
++			if strings.Contains(pointer.Reason, "b.go") {
++				t.Errorf("reason %q names b.go, written while the run sat halted; want it left out", pointer.Reason)
++			}
+ 		})
+ 
+ 		t.Run("AResumeOverASessionThatNeverReturnedNamesWhatWasRestored", func(t *testing.T) {
+@@ -1986,7 +2003,7 @@ func TestDriftVerify(t *testing.T) {
+ 
+ 			both := []string{"code: a.go was changed", "code: b.go was changed"}
+ 			for _, rel := range []string{"a.go", "b.go"} {
+-				writeTestFile(t, f.codeCheckout.Root, rel, "edited")
++				writeTestFileAt(t, f.codeCheckout.Root, rel, "edited", f.deps.Now())
+ 			}
+ 			f.codeCheckout.Changed = []string{"a.go", "b.go"}
+ 			outcome, pointer, err = f.call()
+@@ -2000,10 +2017,10 @@ func TestDriftVerify(t *testing.T) {
+ 			f.codeCheckout.Changed = []string{"b.go"}
+ 			outcome, pointer, err = f.call()
+ 
+-			requireStuck(t, outcome, pointer, err, true, "the resume re-checked the judge guard", "restored since the last check: code: a.go was changed")
++			requireStuck(t, outcome, pointer, err, true, "the resume re-checked the judge guard", "restored or accepted since the last check: code: a.go was changed")
+ 		})
+ 
+-		t.Run("AJudgeThatEndedWithoutRulingsDatesALaterChangeAsAnotherProcesss", func(t *testing.T) {
++		t.Run("AChangeAfterAJudgeEndedWithoutRulingsIsNoJudgeEdit", func(t *testing.T) {
+ 			t.Parallel()
+ 			f := newVerifyFixture(t)
+ 			f.seedChanged(expectsY)
+@@ -2020,10 +2037,43 @@ func TestDriftVerify(t *testing.T) {
+ 				t.Fatal(err)
+ 			}
+ 			f.codeCheckout.Changed = []string{"a.go"}
+-			outcome, pointer, err = f.call()
++			resumedAt := later.Add(time.Minute)
++			f.deps.Now = func() time.Time { return resumedAt }
++			f.badJudgement = false
+ 
+-			requireStuck(t, outcome, pointer, err, true,
+-				fmt.Sprintf("code: a.go was changed (modified at %s, after the judge session ended at %s, so by another process)", stamp(later), stamp(ended)))
++			requireDone(f)
++		})
++
++		t.Run("AGotoOntoTheRowTakesAFreshSnapshotAndWindow", func(t *testing.T) {
++			t.Parallel()
++			f := newVerifyFixture(t)
++			f.seedChanged(expectsY)
++			before := len(f.store.commits)
++			if err := ReopenJudgeWindow(f.deps); err != nil || len(f.store.commits) != before {
++				t.Fatalf("ReopenJudgeWindow() with no open session = %v, %d new commits; want nil and none", err, len(f.store.commits)-before)
++			}
++			f.badJudgement = true
++			if outcome, pointer, err := f.call(); err != nil || outcome != shedengine.Stuck || !f.scope().JudgeSession.Open {
++				t.Fatalf("Call() = %q, %v (%s), mark %+v; want the shed's Stuck with the mark left open", outcome, err, pointer.Reason, f.scope().JudgeSession)
++			}
++
++			// The code the run committed after the halt moved HEAD past the snapshot's.
++			f.codeCheckout.Head = "code-2"
++			f.badJudgement = false
++			if err := os.WriteFile(f.paths.Scope, []byte(`{"scope":"full"}`), 0o644); err != nil {
++				t.Fatal(err)
++			}
++			if err := ReopenJudgeWindow(f.deps); !errors.Is(err, ErrRecordsDiffer) {
++				t.Fatalf("ReopenJudgeWindow() over hand-edited records = %v; want %v", err, ErrRecordsDiffer)
++			}
++			if err := RestoreRecords(f.deps); err != nil {
++				t.Fatalf("RestoreRecords() = %v; want nil", err)
++			}
++			if err := ReopenJudgeWindow(f.deps); err != nil || !f.scope().SnapshotLost {
++				t.Fatalf("ReopenJudgeWindow() = %v, snapshot lost %v; want nil and the snapshot set aside", err, f.scope().SnapshotLost)
++			}
++
++			requireDone(f)
+ 		})
+ 
+ 		t.Run("AChangeMadeBeforeTheSpawnIsNoJudgeEdit", func(t *testing.T) {
+@@ -2133,6 +2183,19 @@ func TestDriftVerify(t *testing.T) {
+ 			}
+ 		})
+ 
++		t.Run("a resume's guard check leaves out a file written while the judge waited on its ask", func(t *testing.T) {
++			t.Parallel()
++			a := newAutonomousJudge(t, true, false)
++			a.seedChanged(expectsY)
++			a.haltOnTimeout()
++			asked := a.asks()[0].AskedAt
++			writeTestFileAt(t, a.codeCheckout.Root, "a.go", "edited while the judge waited", asked.Add(10*time.Minute))
++			a.codeCheckout.Changed = []string{"a.go"}
++			a.onSleep(a.answerLatestSatisfied)
++
++			requireDone(a.verifyFixture)
++		})
++
+ 		t.Run("a resume whose new ask ends unanswered halts again", func(t *testing.T) {
+ 			t.Parallel()
+ 			a := newAutonomousJudge(t, true, false)
+diff --git a/internal/driftengine/verifywindow.go b/internal/driftengine/verifywindow.go
+index 79a5e5df9..9946d5f05 100644
+--- a/internal/driftengine/verifywindow.go
++++ b/internal/driftengine/verifywindow.go
+@@ -1,53 +1,205 @@
+ // verifywindow.go keeps the window a judge session could edit in on its session mark.
+-// It records each guard check there and words when a changed file was modified against that window.
++// It records each guard check there.
++// It tells by a changed file's modification time whether the session could have made the change.
++// It words the guard's halt over the changes the session could have made.
+ 
+ package driftengine
+ 
+ import (
++	"errors"
+ 	"fmt"
+ 	"os"
++	"slices"
++	"strings"
+ 	"time"
++
++	"github.com/Knatte18/loomyard/internal/burlerengine"
+ )
+ 
+-// changeTime words when the file at path was last modified, against the judge session's window, the mark records.
++// idleSpan is a span the judge session sat waiting on its ask to the run's parent, in which it edits nothing.
++type idleSpan struct {
++	from, to time.Time
++}
++
++// judgeAskSpans returns the spans the judge spawn spawnID sat waiting on its asks to the run's parent.
++// An ask holds the judge from its making until its answer, until its deadline once timed out, or until now while open.
++// An ask that never reached the parent held the judge for no time.
++// A nil seat or an empty spawn id has none.
++func judgeAskSpans(seat *JudgeParentSeat, spawnID string, now time.Time) ([]idleSpan, error) {
++	if seat == nil || spawnID == "" {
++		return nil, nil
++	}
++	record, _, err := burlerengine.ReadParentAsks(seat.Files)
++	if err != nil {
++		return nil, err
++	}
++	var spans []idleSpan
++	for _, ask := range record.Asks {
++		if ask.Seed != judgeAskSeed(spawnID) {
++			continue
++		}
++		switch ask.State {
++		case burlerengine.ParentAskDone:
++			spans = append(spans, idleSpan{from: ask.AskedAt, to: ask.AnsweredAt})
++		case burlerengine.ParentAskTimeout:
++			spans = append(spans, idleSpan{from: ask.AskedAt, to: ask.Deadline})
++		case burlerengine.ParentAskOpen, burlerengine.ParentAskPendingPost:
++			spans = append(spans, idleSpan{from: ask.AskedAt, to: now})
++		}
++	}
++	return spans, nil
++}
++
++// judgeChanges returns the changes the judge session the mark records could have made:
++// texts holds each one's text, and described each text followed by when its file was modified against the window.
++// seat locates the session's asks to the run's parent; nil reads none.
++func judgeChanges(seat *JudgeParentSeat, changes []GuardChange, mark SessionMark, now time.Time) (texts, described []string, err error) {
++	idle, err := judgeAskSpans(seat, mark.SpawnID, now)
++	if err != nil {
++		return nil, nil, err
++	}
++	for _, change := range changes {
++		if when, judges := judgeChange(change.Path, mark, idle, now); judges {
++			texts, described = append(texts, change.Text), append(described, change.Text+when)
++		}
++	}
++	return texts, described, nil
++}
++
++// judgeChange reports whether the judge session could have made the change to the file at path.
++// It also words when the file was last modified against the session's window, which the mark records.
+ // The window starts at the mark's opening, or at its latest guard check that found the session unchanged.
+-// It ends at the guard's first halt that found the session no longer running.
+-// It ends at the end of a judge that returned no rulings, or at now before either.
+-// A file modified after that halt or end was changed by another process, since the judge session had stopped.
+-// It returns empty for a change with no file, such as a moved HEAD or a deleted path.
+-func changeTime(path string, mark SessionMark, now time.Time) string {
++// It ends at the guard's first halt that found the session no longer running, or at the end of a judge with no rulings.
++// It is open before either.
++// A file modified outside the window is another process's.
++// So is one modified inside an idle span, in which the session sat waiting on its ask to the parent.
++// A change with no file to date, such as a moved HEAD or a deleted path, is the session's, worded with no time.
++func judgeChange(path string, mark SessionMark, idle []idleSpan, now time.Time) (string, bool) {
+ 	if path == "" {
+-		return ""
++		return "", true
+ 	}
+ 	info, err := os.Stat(path)
+ 	if err != nil {
+-		return ""
++		return "", true
+ 	}
+ 	modified := info.ModTime()
+-	windowEnd := stamp(now)
++	ended := mark.EndedAt
+ 	if mark.GuardHalt != nil && mark.GuardHalt.At != "" {
+-		windowEnd = mark.GuardHalt.At
+-		// The halt's stamp drops its fraction of a second, so a second's grace keeps a judge edit inside the window.
+-		if halted, err := time.Parse(time.RFC3339, mark.GuardHalt.At); err == nil && modified.After(halted.Add(time.Second)) {
+-			return fmt.Sprintf(" (modified at %s, after the guard halted the stopped judge session at %s, so by another process)", stamp(modified), mark.GuardHalt.At)
++		ended = mark.GuardHalt.At
++	}
++	windowEnd := stamp(now)
++	if ended != "" {
++		windowEnd = ended
++		// A stamp drops its fraction of a second, so a second's grace keeps a judge edit at the window's end inside it.
++		if at, err := time.Parse(time.RFC3339, ended); err == nil && modified.After(at.Add(time.Second)) {
++			return "", false
+ 		}
+-	} else if mark.EndedAt != "" {
+-		windowEnd = mark.EndedAt
+-		if ended, err := time.Parse(time.RFC3339, mark.EndedAt); err == nil && modified.After(ended.Add(time.Second)) {
+-			return fmt.Sprintf(" (modified at %s, after the judge session ended at %s, so by another process)", stamp(modified), mark.EndedAt)
++	}
++	windowStart := mark.OpenedAt
++	if mark.CheckedAt != "" {
++		windowStart = mark.CheckedAt
++	}
++	if started, err := time.Parse(time.RFC3339, windowStart); err == nil && modified.Before(started) {
++		return "", false
++	}
++	for _, span := range idle {
++		if modified.After(span.from) && modified.Before(span.to) {
++			return "", false
+ 		}
+ 	}
+-	if opened, err := time.Parse(time.RFC3339, mark.OpenedAt); err == nil && modified.Before(opened) {
+-		return fmt.Sprintf(" (modified at %s, before the judge session opened at %s)", stamp(modified), mark.OpenedAt)
++	return fmt.Sprintf(" (modified at %s, inside the judge session's window from %s to %s, so by the judge session or a process working beside it)", stamp(modified), windowStart, windowEnd), true
++}
++
++// changedSince returns why the checkouts no longer match snapshot, and empty when they match.
++// mark is the open judge-session mark, and returned says the judge session has just returned.
++// It names only the changes the judge session could have made, each with its file's modification time against its window.
++// It names the directory that holds the snapshot's copies and the way to restore.
++// It tells the parent or the operator to keep that directory, since the resume compares against it.
++// A check after a recorded guard check names what still differs and what was restored since the last check.
++// It also names what still differs but is now left out as another process's, by its file's modification time.
++// A check that names changes ends the session's window when the session has returned.
++// It also ends it when no judge chair is live and no end of the judge is recorded.
++// The check is recorded on the mark through recordGuardHalt.
++func (p *DriftVerify) changedSince(snapshot JudgeSnapshot, mark SessionMark, returned bool) (string, error) {
++	d := p.deps
++	now := p.now()
++	changes, err := snapshot.Changes(d)
++	if err != nil {
++		return "", err
+ 	}
+-	windowStart := mark.OpenedAt
+-	if checked, err := time.Parse(time.RFC3339, mark.CheckedAt); err == nil {
+-		if modified.Before(checked) {
+-			return fmt.Sprintf(" (modified at %s, before the guard check at %s found the judge session unchanged)", stamp(modified), mark.CheckedAt)
++	texts, described, err := judgeChanges(d.JudgeParent, changes, mark, now)
++	if err != nil {
++		return "", err
++	}
++	endsWindow := returned
++	// A recorded end already bounds the window, and it is earlier than this check.
++	if !returned && len(texts) > 0 && mark.EndedAt == "" {
++		live, err := p.judgeChairLive()
++		if err != nil {
++			return "", err
++		}
++		endsWindow = !live
++	}
++	if err := p.recordGuardHalt(mark, texts, returned, endsWindow, now); err != nil {
++		return "", err
++	}
++	if len(texts) == 0 {
++		return "", nil
++	}
++
++	lead := "the judge session changed what it may not: " + strings.Join(described, "; ")
++	if mark.GuardHalt != nil {
++		var restored, leftOut []string
++		for _, earlier := range mark.GuardHalt.Changes {
++			switch {
++			case slices.Contains(texts, earlier):
++			case slices.ContainsFunc(changes, func(change GuardChange) bool { return change.Text == earlier }):
++				leftOut = append(leftOut, earlier)
++			default:
++				restored = append(restored, earlier)
++			}
++		}
++		restoredText := "none"
++		if len(restored) > 0 {
++			restoredText = strings.Join(restored, "; ")
++		}
++		lead = fmt.Sprintf("the resume re-checked the judge guard against the snapshot, and what the judge session changed still differs: %s; restored or accepted since the last check: %s", strings.Join(described, "; "), restoredText)
++		if len(leftOut) > 0 {
++			lead += "; left out as another process's since the last check: " + strings.Join(leftOut, "; ")
+ 		}
+-		windowStart = mark.CheckedAt
+ 	}
+-	return fmt.Sprintf(" (modified at %s, inside the judge session's window from %s to %s, so by the judge session or a process working beside it)", stamp(modified), windowStart, windowEnd)
++	deletes := "an added path"
++	if snapshot.ScratchDir != "" {
++		deletes += " and the current capture's scratch directory " + snapshot.ScratchDir
++	}
++	return fmt.Sprintf("%s; the snapshot taken before it ran, with a copy of each untracked file, is in %s; way forward: the parent or the operator takes a legitimate change into the snapshot with lym drift amend <slug> --accept <checkout>:<path>, the path as this message names it; or resets a moved branch to its snapshot HEAD, restores a changed tracked file from its HEAD and an untracked path from the snapshot's copy, deletes %s and keeps the snapshot directory, which the resume compares against; then runs lym loom resume", lead, d.JudgeSnapshotDir, deletes), nil
++}
++
++// ErrRecordsDiffer is what ReopenJudgeWindow returns over records that differ from their newest records commit.
++// It sets nothing aside then, so the old snapshot stays in force until the records are restored.
++var ErrRecordsDiffer = errors.New("drift: the records differ from their newest drift-records commit, so the judge's snapshot was not set aside")
++
++// ReopenJudgeWindow sets aside the snapshot of an open judge session,
++// so the next Drift-Verify or Drift-Recheck pass takes a fresh snapshot and opens a fresh window for the session.
++// A goto onto either row calls it: the goto restarts the row's work on purpose,
++// and the old snapshot would hold against the session every change the run made since.
++// Records with no scope, no open judge session or a snapshot already set aside are left as they are.
++// Over records that differ from their commit it sets nothing aside and returns ErrRecordsDiffer.
++func ReopenJudgeWindow(d Deps) error {
++	rec, err := ReadRecords(d)
++	if err != nil {
++		return err
++	}
++	switch {
++	case !rec.ScopeFound || !rec.Scope.JudgeSession.Open || rec.Scope.SnapshotLost:
++		return nil
++	case rec.Mismatch:
++		return ErrRecordsDiffer
++	}
++	return WriteRecords(d, func(scope *ScopeRecord, _ *JudgedRecord) error {
++		scope.SnapshotLost = true
++		return nil
++	})
+ }
+ 
+ // recordGuardHalt records a guard check on the open judge-session mark, given the changes it named.
+diff --git a/internal/driftengine/verifywindow_test.go b/internal/driftengine/verifywindow_test.go
+new file mode 100644
+index 000000000..ecd73b990
+--- /dev/null
++++ b/internal/driftengine/verifywindow_test.go
+@@ -0,0 +1,125 @@
++// verifywindow_test.go — tier 0 tests for telling a judge session's change from another process's by modification time.
++
++package driftengine
++
++import (
++	"os"
++	"path/filepath"
++	"slices"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/burlerengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// testWindowOpened is when every test judge session of the window tests opens.
++var testWindowOpened = time.Date(2026, 1, 2, 3, 0, 0, 0, time.UTC)
++
++// TestJudgeChange covers which file modifications the guard lays at the judge session's door.
++func TestJudgeChange(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	at := func(minutes int) time.Time { return testWindowOpened.Add(time.Duration(minutes) * time.Minute) }
++	opened := SessionMark{Open: true, OpenedAt: stamp(testWindowOpened)}
++	withMark := func(change func(mark *SessionMark)) SessionMark {
++		mark := opened
++		change(&mark)
++		return mark
++	}
++	tests := []struct {
++		name     string
++		modified time.Time
++		noFile   bool
++		mark     SessionMark
++		idle     []idleSpan
++		wantText string
++		want     bool
++	}{
++		{
++			name: "InsideTheWindow", modified: at(5), mark: opened,
++			wantText: " (modified at 2026-01-02T03:05:00Z, inside the judge session's window from 2026-01-02T03:00:00Z to 2026-01-02T03:10:00Z, so by the judge session or a process working beside it)",
++			want:     true,
++		},
++		{name: "NoFileToDateIsTheSessions", noFile: true, mark: opened, want: true},
++		{name: "BeforeTheSessionOpened", modified: at(-60), mark: opened},
++		{name: "BeforeTheLatestCheckThatFoundNothing", modified: at(3), mark: withMark(func(m *SessionMark) { m.CheckedAt = stamp(at(4)) })},
++		{name: "AfterTheGuardHalted", modified: at(8), mark: withMark(func(m *SessionMark) { m.GuardHalt = &GuardHalt{At: stamp(at(6))} })},
++		{
++			name: "WithinTheHaltsSecondOfGrace", modified: at(6).Add(500 * time.Millisecond),
++			mark:     withMark(func(m *SessionMark) { m.GuardHalt = &GuardHalt{At: stamp(at(6))} }),
++			wantText: " (modified at 2026-01-02T03:06:00Z, inside the judge session's window from 2026-01-02T03:00:00Z to 2026-01-02T03:06:00Z, so by the judge session or a process working beside it)",
++			want:     true,
++		},
++		{name: "AfterTheJudgeEnded", modified: at(8), mark: withMark(func(m *SessionMark) { m.EndedAt = stamp(at(6)) })},
++		{name: "WhileTheJudgeWaitedOnItsAsk", modified: at(5), mark: opened, idle: []idleSpan{{from: at(2), to: at(7)}}},
++		{
++			name: "AfterTheAskWasAnswered", modified: at(8), mark: opened, idle: []idleSpan{{from: at(2), to: at(7)}},
++			wantText: " (modified at 2026-01-02T03:08:00Z, inside the judge session's window from 2026-01-02T03:00:00Z to 2026-01-02T03:10:00Z, so by the judge session or a process working beside it)",
++			want:     true,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			// A deleted path or a moved HEAD carries no file, which a change names by an empty path.
++			path := ""
++			if !tt.noFile {
++				path = filepath.Join(t.TempDir(), "a.go")
++				writeTestFile(t, filepath.Dir(path), "a.go", "edited")
++				if err := os.Chtimes(path, tt.modified, tt.modified); err != nil {
++					t.Fatal(err)
++				}
++			}
++
++			text, judges := judgeChange(path, tt.mark, tt.idle, at(10))
++
++			if text != tt.wantText || judges != tt.want {
++				t.Errorf("judgeChange() = %q, %v; want %q, %v", text, judges, tt.wantText, tt.want)
++			}
++		})
++	}
++}
++
++// TestJudgeAskSpans covers the spans the judge spawn sat waiting on its asks to the run's parent.
++func TestJudgeAskSpans(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	at := func(minutes int) time.Time { return testWindowOpened.Add(time.Duration(minutes) * time.Minute) }
++	seat := &JudgeParentSeat{Files: burlerengine.ParentReviewFilesOf(t.TempDir())}
++	record := func(seed string, state burlerengine.ParentAskState, asked time.Time) burlerengine.ParentAsk {
++		t.Helper()
++		ask, err := burlerengine.RecordParentAsk(seat.Files, burlerengine.ParentAsk{Round: 1, Seed: seed, State: state, AskedAt: asked, Deadline: asked.Add(10 * time.Minute)})
++		if err != nil {
++			t.Fatalf("RecordParentAsk() = _, %v; want nil error", err)
++		}
++		return ask
++	}
++	own := judgeAskSeed("spawn-1")
++	answered := record(own, burlerengine.ParentAskOpen, at(0))
++	if _, err := burlerengine.AnswerParentAsk(seat.Files, answered.Number, at(4), nil); err != nil {
++		t.Fatalf("AnswerParentAsk() = _, %v; want nil error", err)
++	}
++	timedOut := record(own, burlerengine.ParentAskOpen, at(20))
++	if _, _, err := burlerengine.EndParentAsk(seat.Files, timedOut.Number, burlerengine.ParentAskTimeout, "deadline"); err != nil {
++		t.Fatalf("EndParentAsk() = _, _, %v; want nil error", err)
++	}
++	record(own, burlerengine.ParentAskNotSent, at(35))
++	record(judgeAskSeed("spawn-2"), burlerengine.ParentAskOpen, at(38))
++	record(own, burlerengine.ParentAskOpen, at(40))
++
++	got, err := judgeAskSpans(seat, "spawn-1", at(45))
++	if err != nil {
++		t.Fatalf("judgeAskSpans() = _, %v; want nil error", err)
++	}
++	want := []idleSpan{{from: at(0), to: at(4)}, {from: at(20), to: at(30)}, {from: at(40), to: at(45)}}
++	sameSpan := func(a, b idleSpan) bool { return a.from.Equal(b.from) && a.to.Equal(b.to) }
++	if !slices.EqualFunc(got, want, sameSpan) {
++		t.Errorf("judgeAskSpans() = %v; want %v", got, want)
++	}
++	if none, err := judgeAskSpans(nil, "spawn-1", at(45)); err != nil || none != nil {
++		t.Errorf("judgeAskSpans(nil seat) = %v, %v; want none", none, err)
++	}
++}
+diff --git a/internal/fabricengine/broadrecords_test.go b/internal/fabricengine/broadrecords_test.go
+new file mode 100644
+index 000000000..547344a6c
+--- /dev/null
++++ b/internal/fabricengine/broadrecords_test.go
+@@ -0,0 +1,43 @@
++// broadrecords_test.go drives the read-only weft readings of a pair over a real hub.
++// They are the records commits made since a revision and a records path as a commit stored it.
++
++package fabricengine_test
++
++import (
++	"reflect"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestRecordsReadings_ListCommitsSinceARevisionAndReadAPathAtIt pins the weft readings since a revision.
++// The commits come newest first, each with its subject and its weft-root-relative paths.
++// A path absent at the revision reads as not found, with no error.
++func TestRecordsReadings_ListCommitsSinceARevisionAndReadAPathAtIt(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	l, _ := addBroadPair(t, newBroadHub(t), "records-readings")
++	weft := fabricengine.RecordsWorktree(l)
++	const beam, notes = "_lym/config/beam.yaml", "_lym/notes.md"
++	since := commitFile(t, weft, beam, "level: 1\n")
++	commitFile(t, weft, beam, "level: 2\n")
++	commitFile(t, weft, notes, "notes\n")
++
++	commits, err := fabricengine.RecordsCommitsSince(l, since)
++
++	want := []fabricengine.RecordsCommit{
++		{Subject: "commit " + notes, Paths: []string{notes}},
++		{Subject: "commit " + beam, Paths: []string{beam}},
++	}
++	if err != nil || !reflect.DeepEqual(commits, want) {
++		t.Errorf("RecordsCommitsSince(%s) = %+v, %v; want %+v", since, commits, err, want)
++	}
++	if data, found, err := fabricengine.RecordsFileAt(l, since, beam); err != nil || !found || string(data) != "level: 1\n" {
++		t.Errorf("RecordsFileAt(%s, %s) = %q, %v, %v; want the content it held then", since, beam, data, found, err)
++	}
++	if data, found, err := fabricengine.RecordsFileAt(l, since, notes); err != nil || found || data != nil {
++		t.Errorf("RecordsFileAt(%s, %s) = %q, %v, %v; want not found and no error", since, notes, data, found, err)
++	}
++}
+diff --git a/internal/fabricengine/checkoutstate.go b/internal/fabricengine/checkoutstate.go
+index 53614bf02..d9bc2fa27 100644
+--- a/internal/fabricengine/checkoutstate.go
++++ b/internal/fabricengine/checkoutstate.go
+@@ -6,6 +6,7 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"sort"
++	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriccore"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+@@ -60,3 +61,48 @@ func RecordsPathsChangedSince(l *lymcwd.Location, rev string) ([]string, error)
+ 	sort.Strings(paths)
+ 	return paths, nil
+ }
++
++// RecordsCommit is one weft commit: its subject line and the paths it changed.
++type RecordsCommit struct {
++	// Subject is the first line of the commit's message.
++	Subject string
++	// Paths are the slash-separated paths the commit changed against its first parent, relative to the weft worktree's root.
++	Paths []string
++}
++
++// RecordsCommitsSince returns the weft commits reachable from the weft HEAD and not from rev, newest first.
++func RecordsCommitsSince(l *lymcwd.Location, rev string) ([]RecordsCommit, error) {
++	repo := newSnapshotReader(l.HubPath, nil).repo(RecordsWorktree(l))
++	wrap := func(err error) error { return fmt.Errorf("fabricengine: list the weft commits since %s: %w", rev, err) }
++	head, err := repo.CurrentSHA()
++	if err != nil {
++		return nil, wrap(err)
++	}
++	shas, err := repo.CommitsNotIn(head, rev)
++	if err != nil {
++		return nil, wrap(err)
++	}
++	commits := make([]RecordsCommit, 0, len(shas))
++	for _, sha := range shas {
++		detail, err := repo.CommitDetail(sha)
++		if err != nil {
++			return nil, wrap(err)
++		}
++		subject, _, _ := strings.Cut(detail.Message, "\n")
++		commits = append(commits, RecordsCommit{Subject: subject, Paths: detail.Paths})
++	}
++	return commits, nil
++}
++
++// RecordsFileAt returns relPath, relative to the weft worktree's root, as stored in the weft commit rev.
++// found is false with a nil error when the path is absent at rev; an invalid rev is an error.
++func RecordsFileAt(l *lymcwd.Location, rev, relPath string) ([]byte, bool, error) {
++	data, err := newSnapshotReader(l.HubPath, nil).repo(RecordsWorktree(l)).FileAtRevision(rev, relPath)
++	if err != nil {
++		if errors.Is(err, gitrepo.ErrPathNotAtRevision) {
++			return nil, false, nil
++		}
++		return nil, false, fmt.Errorf("fabricengine: read the weft path %s at %s: %w", relPath, rev, err)
++	}
++	return data, true, nil
++}
+diff --git a/internal/hubreconcile/walk.go b/internal/hubreconcile/walk.go
+index fdae013f9..faeff81ac 100644
+--- a/internal/hubreconcile/walk.go
++++ b/internal/hubreconcile/walk.go
+@@ -370,6 +370,10 @@ func renderHeddleOverview(boardDir string) bool {
+ 	return changed
+ }
+ 
++// WorktreeCommitSubjectPrefix opens the subject of the commit a walk makes of one worktree's reconciled config files.
++// The build's revision follows it.
++const WorktreeCommitSubjectPrefix = "lym: reconcile config for build "
++
+ // reconcileWorktree reconciles and commits one code worktree's config.
+ // It reports skipped when a merge in progress keeps the worktree from being written or committed.
+ // A skipped worktree leaves the build stamp stale.
+@@ -494,7 +498,7 @@ func reconcileWorktree(boardDir string, w fabriclayout.CodeWorktree, revision st
+ 		recordConfigChanges(boardDir, w.Anchor, configengine.LayerWorktree, prior)
+ 		return held, moved, nil
+ 	}
+-	res, err := f.Commit(files, "lym: reconcile config for build "+revision, nil, fabricengine.SyncOptions{})
++	res, err := f.Commit(files, WorktreeCommitSubjectPrefix+revision, nil, fabricengine.SyncOptions{})
+ 	if err != nil {
+ 		switch classifyCommitFailure(res.Committed(), err) {
+ 		case keepCommitted:
+diff --git a/internal/loomcli/driftreconcile_integration_test.go b/internal/loomcli/driftreconcile_integration_test.go
+new file mode 100644
+index 000000000..64f2ffff0
+--- /dev/null
++++ b/internal/loomcli/driftreconcile_integration_test.go
+@@ -0,0 +1,48 @@
++// driftreconcile_integration_test.go drives the drift seam that marks the hub config reconcile's records commits.
++// It runs over a real hub pair's records checkout.
++
++package loomcli
++
++import (
++	"reflect"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/driftengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/hubreconcile"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestRecordsCommitsSince_MarksOnlyAReconcileCommitOfConfigFiles pins which records commits read as the reconcile's.
++// A commit under the reconcile's subject that changes only config files does.
++// One under that subject that changes another path does not, and neither does a config edit under another subject.
++func TestRecordsCommitsSince_MarksOnlyAReconcileCommitOfConfigFiles(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	hub := hubforge.CopyHub(t, pairHubShape)
++	location, err := lymcwd.ResolveWorktree(hub.PairCodeWorktree(hubforge.TemplatePairSlug))
++	if err != nil {
++		t.Fatalf("ResolveWorktree() error = %v; want nil", err)
++	}
++	records := fabricengine.RecordsWorktree(location)
++	since := gitkit.RevParse(t, records, "HEAD")
++	reconcileSubject := hubreconcile.WorktreeCommitSubjectPrefix + "rev"
++	gitkit.CommitFile(t, records, "_lym/config/beam.yaml", "reconciled\n", reconcileSubject)
++	gitkit.CommitFile(t, records, "_lym/decision-record.md", "hand edit\n", reconcileSubject)
++	gitkit.CommitFile(t, records, "_lym/config/drift.yaml", "edited\n", "edit the drift config")
++
++	commits, err := recordsCommitsSince(location)(since)
++
++	want := []driftengine.RecordsCommit{
++		{Paths: []string{"_lym/config/drift.yaml"}},
++		{Paths: []string{"_lym/decision-record.md"}},
++		{Paths: []string{"_lym/config/beam.yaml"}, ConfigReconcile: true},
++	}
++	if err != nil || !reflect.DeepEqual(commits, want) {
++		t.Errorf("recordsCommitsSince(%s) = %+v, %v; want %+v", since, commits, err, want)
++	}
++}
+diff --git a/internal/loomcli/driftwiring.go b/internal/loomcli/driftwiring.go
+index c254e4b92..ec3c25758 100644
+--- a/internal/loomcli/driftwiring.go
++++ b/internal/loomcli/driftwiring.go
+@@ -10,22 +10,25 @@ import (
+ 	"fmt"
+ 	"io/fs"
+ 	"os"
++	"path"
+ 	"path/filepath"
+ 	"slices"
++	"strings"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/burlerengine"
++	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/creelengine"
+ 	"github.com/Knatte18/loomyard/internal/driftengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/hubreconcile"
+ 	"github.com/Knatte18/loomyard/internal/loomcore"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+-	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
+ 	"github.com/Knatte18/loomyard/internal/orchcli"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+@@ -82,6 +85,16 @@ func driftRecordsDeps(location *lymcwd.Location) driftengine.Deps {
+ 	}
+ }
+ 
++// driftRecordsCommit returns the seam that commits the told anchor-relative drift paths of location's worktree.
++// The commit is one records commit carrying the told trailers.
++func driftRecordsCommit(location *lymcwd.Location) func(relPaths []string, trailers []fabriclayout.Trailer) error {
++	return func(relPaths []string, trailers []fabriclayout.Trailer) error {
++		message := fmt.Sprintf("loom: drift records for %s", seedSlug(location.WorktreeName))
++		_, _, err := fabricengine.CommitAnchoredPathsWithTrailers(fabricengine.NewMutations(""), location, relPaths, message, trailers, fabricengine.EnvSyncOptions())
++		return err
++	}
++}
++
+ // driftJudgeSessionOpen returns the seam that reports whether location's scope record holds an open judge session.
+ // A worktree with no scope record has none, and the read then creates no directory.
+ func driftJudgeSessionOpen(location *lymcwd.Location) func() (bool, error) {
+@@ -191,11 +204,7 @@ func driftDeps(location *lymcwd.Location, statusPath, statusLockPath string, tab
+ 			_, _, err := fabricengine.CommitAnchoredPaths(fabricengine.NewMutations(""), location, relPaths, fmt.Sprintf("loom: drift records for %s", seedSlug(location.WorktreeName)), fabricengine.EnvSyncOptions())
+ 			return err
+ 		},
+-		CommitWithTrailers: func(relPaths []string, trailers []fabriclayout.Trailer) error {
+-			message := fmt.Sprintf("loom: drift records for %s", seedSlug(location.WorktreeName))
+-			_, _, err := fabricengine.CommitAnchoredPathsWithTrailers(fabricengine.NewMutations(""), location, relPaths, message, trailers, fabricengine.EnvSyncOptions())
+-			return err
+-		},
++		CommitWithTrailers: driftRecordsCommit(location),
+ 		TrailerCommit: func(key string, newest bool) (fabriclayout.TrailerCommit, bool, error) {
+ 			return fabricengine.FindTrailerCommit(location, key, newest)
+ 		},
+@@ -273,6 +282,10 @@ func driftDeps(location *lymcwd.Location, statusPath, statusLockPath string, tab
+ 		RecordsChangedSince: func(rev string) ([]string, error) {
+ 			return fabricengine.RecordsPathsChangedSince(location, rev)
+ 		},
++		RecordsCommitsSince: recordsCommitsSince(location),
++		RecordsFileAt: func(rev, relPath string) ([]byte, bool, error) {
++			return fabricengine.RecordsFileAt(location, rev, relPath)
++		},
+ 		StartCapture: func() error {
+ 			executable, err := selfexec.LymBinary()
+ 			if err != nil {
+@@ -309,7 +322,7 @@ func driftDeps(location *lymcwd.Location, statusPath, statusLockPath string, tab
+ 			request.LockRetry = driftCompareLockRetry
+ 			return driftengine.RunCompare(ctx, request)
+ 		},
+-		JudgeSnapshotDir: filepath.Join(fabriclayout.HubScratchDir(location.HubPath), lymdirs.DriftJudgeDirName, seedSlug(location.WorktreeName)),
++		JudgeSnapshotDir: driftengine.JudgeSnapshotDir(fabriclayout.HubScratchDir(location.HubPath), seedSlug(location.WorktreeName)),
+ 		LoomRecordsDirs:  loomRecordsDirs(location, tables.runID),
+ 		DecisionRecord:   tables.decisionRecordPath,
+ 		LockDecisionRecord: func() (func() error, error) {
+@@ -320,6 +333,27 @@ func driftDeps(location *lymcwd.Location, statusPath, statusLockPath string, tab
+ 	}
+ }
+ 
++// recordsCommitsSince returns the seam that lists the records commits of location's worktree made since a revision.
++// A commit is marked as the hub config reconcile's when its subject opens as the reconcile's worktree commit does,
++// and every path it changed is a file of the worktree's config directory, the only files that commit holds.
++// A commit given that subject by hand that changes any other path is weighed as any other commit.
++func recordsCommitsSince(location *lymcwd.Location) func(rev string) ([]driftengine.RecordsCommit, error) {
++	configDir := filepath.ToSlash(configengine.ConfigDir(location.AnchorRel))
++	return func(rev string) ([]driftengine.RecordsCommit, error) {
++		commits, err := fabricengine.RecordsCommitsSince(location, rev)
++		if err != nil {
++			return nil, err
++		}
++		weighed := make([]driftengine.RecordsCommit, len(commits))
++		for i, commit := range commits {
++			outsideConfig := slices.ContainsFunc(commit.Paths, func(rel string) bool { return path.Dir(rel) != configDir })
++			reconcile := strings.HasPrefix(commit.Subject, hubreconcile.WorktreeCommitSubjectPrefix) && !outsideConfig
++			weighed[i] = driftengine.RecordsCommit{Paths: commit.Paths, ConfigReconcile: reconcile}
++		}
++		return weighed, nil
++	}
++}
++
+ // replacedDecisionRecord returns the seam that reads the decision record at recordPath in location's worktree.
+ // It reads the record as the newest records commit whose replace trailer names it wrote it.
+ // That commit must have been made after the records commit sinceHead, and an empty sinceHead admits any commit.
+diff --git a/internal/loomcli/gotoresume.go b/internal/loomcli/gotoresume.go
+index c827f8053..1f94db138 100644
+--- a/internal/loomcli/gotoresume.go
++++ b/internal/loomcli/gotoresume.go
+@@ -1,6 +1,7 @@
+ // gotoresume.go holds what a written goto does after the move:
+ // it sets aside the interrupted shuttle runs the goto restarts, so the rows it moves onto start fresh sessions,
+ // and it clears the park mark of a parked run the goto moved.
++// On a goto onto a drift check row it also sets aside the drift judge's snapshot.
+ 
+ package loomcli
+ 
+@@ -8,6 +9,7 @@ import (
+ 	"errors"
+ 	"fmt"
+ 
++	"github.com/Knatte18/loomyard/internal/driftengine"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+@@ -19,7 +21,9 @@ import (
+ // It sets aside every interrupted shuttle run of the worktree:
+ // a goto restarts the work on purpose,
+ // and a start that resumed such a run's session would carry on the work the goto discards.
+-// It then clears the park mark, as clearParkMarkAfterGoto does, and returns that step's error.
++// It then clears the park mark, as clearParkMarkAfterGoto does.
++// Last it sets aside the drift judge's snapshot, as reopenJudgeWindowAfterGoto does.
++// It runs both and returns their errors joined.
+ // A receiver with no location returns nil.
+ func (c *loomCLI) gotoAdmitted() func(target string) error {
+ 	if c.location == nil {
+@@ -27,10 +31,37 @@ func (c *loomCLI) gotoAdmitted() func(target string) error {
+ 	}
+ 	return func(target string) error {
+ 		c.retireInterruptedRuns()
+-		return c.clearParkMarkAfterGoto(target)
++		parkErr := c.clearParkMarkAfterGoto(target)
++		reopenErr := c.reopenJudgeWindowAfterGoto(target)
++		return errors.Join(parkErr, reopenErr)
+ 	}
+ }
+ 
++// reopenJudgeWindowAfterGoto sets aside the drift judge's snapshot on a goto onto Drift-Verify or Drift-Recheck.
++// The row's next pass then takes a fresh snapshot and opens a fresh window for the judge session.
++// A goto onto any other row leaves the snapshot.
++// A failure fails the goto with the move already written, and its way forward is the same goto.
++// Over drift records that differ from their commit, the way forward first restores them at the halt a resume reaches.
++// The goto leaves the run paused, and the restore is admitted only at a halt.
++func (c *loomCLI) reopenJudgeWindowAfterGoto(target string) error {
++	if target != loomshed.NameDriftVerify && target != loomshed.NameDriftRecheck {
++		return nil
++	}
++	deps := driftRecordsDeps(c.location)
++	deps.CommitWithTrailers = driftRecordsCommit(c.location)
++	err := driftengine.ReopenJudgeWindow(deps)
++	switch {
++	case errors.Is(err, driftengine.ErrRecordsDiffer):
++		return fmt.Errorf("loom: the goto moved the run to %s, but %w; "+
++			"way forward: run \"lym loom resume\", whose pass halts on the differing records, "+
++			"then \"lym drift amend <slug> --restore\" at that halt, then \"lym loom goto --to %s\" again", target, err, target)
++	case err != nil:
++		return fmt.Errorf("loom: the goto moved the run to %s, but the drift judge's snapshot could not be set aside: %w; "+
++			"way forward: run \"lym loom goto --to %s\" again, which sets it aside so the row's next pass takes a fresh one", target, err, target)
++	}
++	return nil
++}
++
+ // retireInterruptedRuns sets aside the worktree's interrupted shuttle runs and logs how many it set aside.
+ // A failure is logged and never fails the goto, since the move is already written;
+ // it can only let a row the goto restarts resume an interrupted session.
+diff --git a/internal/loomcli/gotoresume_integration_test.go b/internal/loomcli/gotoresume_integration_test.go
+new file mode 100644
+index 000000000..1d7607859
+--- /dev/null
++++ b/internal/loomcli/gotoresume_integration_test.go
+@@ -0,0 +1,70 @@
++// gotoresume_integration_test.go drives the goto hook's drift step over a real hub pair.
++// A goto onto a drift check row sets aside the judge's snapshot in the committed drift scope record.
++// It does so whatever the park-mark step before it returns.
++
++package loomcli
++
++import (
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/driftengine"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestGotoAdmitted_SetsAsideTheJudgeSnapshotOnADriftCheckRow pins where the hook sets a judge's snapshot aside.
++// A goto onto a writer row leaves it, and a goto onto Drift-Recheck sets it aside in the committed scope record.
++// It sets it aside even when the park-mark step fails, and returns that step's error.
++func TestGotoAdmitted_SetsAsideTheJudgeSnapshotOnADriftCheckRow(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	hub := hubforge.CopyHub(t, pairHubShape)
++	location, err := lymcwd.ResolveWorktree(hub.PairCodeWorktree(hubforge.TemplatePairSlug))
++	if err != nil {
++		t.Fatalf("ResolveWorktree() error = %v; want nil", err)
++	}
++	deps := driftRecordsDeps(location)
++	deps.CommitWithTrailers = driftRecordsCommit(location)
++	err = driftengine.WriteRecords(deps, func(scope *driftengine.ScopeRecord, _ *driftengine.JudgedRecord) error {
++		scope.Scope = driftengine.ScopeFull
++		scope.JudgeSession = driftengine.SessionMark{Open: true, OpenedAt: "2026-01-01T00:00:00Z", SpawnID: "judge-1"}
++		return nil
++	})
++	if err != nil {
++		t.Fatalf("WriteRecords() error = %v; want nil", err)
++	}
++	snapshotLost := func() bool {
++		t.Helper()
++		records, err := driftengine.ReadRecords(deps)
++		if err != nil || records.Mismatch {
++			t.Fatalf("ReadRecords() = mismatch %v, error %v; want the committed records", records.Mismatch, err)
++		}
++		return records.Scope.SnapshotLost
++	}
++	c := &loomCLI{location: location, runID: shedrun.SelfRunID, retireRuns: func() (int, error) { return 0, nil }}
++	hook := c.gotoAdmitted()
++
++	if err := hook(loomshed.NameDarnWrite); err != nil || snapshotLost() {
++		t.Fatalf("hook(%s) = %v with snapshot lost %v; want nil and the snapshot kept", loomshed.NameDarnWrite, err, snapshotLost())
++	}
++	// A plan-ahead record that does not decode fails the park-mark step, which must not keep the snapshot.
++	planAhead := loomengine.PlanAheadRecordPath(location)
++	if err := os.MkdirAll(filepath.Dir(planAhead), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(planAhead, []byte("{not json"), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	err = hook(loomshed.NameDriftRecheck)
++	if err == nil || !strings.Contains(err.Error(), "does not decode") || !snapshotLost() {
++		t.Errorf("hook(%s) over an undecodable plan-ahead record = %v with snapshot lost %v; want the park-mark error and the snapshot set aside", loomshed.NameDriftRecheck, err, snapshotLost())
++	}
++}
+diff --git a/internal/shedrecipe/entries_drift.go b/internal/shedrecipe/entries_drift.go
+index 2cbc5749d..7dcb515cc 100644
+--- a/internal/shedrecipe/entries_drift.go
++++ b/internal/shedrecipe/entries_drift.go
+@@ -185,6 +185,8 @@ func driftVerifyEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProd
+ 		{"Drift.JudgeTable", d.JudgeTable},
+ 		{"Drift.Checkouts", d.Checkouts},
+ 		{"Drift.RecordsChangedSince", d.RecordsChangedSince},
++		{"Drift.RecordsCommitsSince", d.RecordsCommitsSince},
++		{"Drift.RecordsFileAt", d.RecordsFileAt},
+ 		{"Drift.EndRoles", d.EndRoles},
+ 		{"Drift.Compare", d.Compare},
+ 		{"Drift.ChangedFiles", d.ChangedFiles},
+diff --git a/internal/shedrecipe/entries_drift_test.go b/internal/shedrecipe/entries_drift_test.go
+index 1b6ad35fa..85f395c19 100644
+--- a/internal/shedrecipe/entries_drift_test.go
++++ b/internal/shedrecipe/entries_drift_test.go
+@@ -48,6 +48,8 @@ func driftTestEnv(t *testing.T) Env {
+ 			return fabriclayout.CheckoutState{}, fabriclayout.CheckoutState{}, nil
+ 		},
+ 		RecordsChangedSince: func(string) ([]string, error) { return nil, nil },
++		RecordsCommitsSince: func(string) ([]driftengine.RecordsCommit, error) { return nil, nil },
++		RecordsFileAt:       func(string, string) ([]byte, bool, error) { return nil, false, nil },
+ 		EndRoles:            func([]string) error { return nil },
+ 		CaptureCurrent: func(context.Context) (driftengine.CurrentCapture, error) {
+ 			return driftengine.CurrentCapture{}, nil
+@@ -116,6 +118,8 @@ func TestDriftEntries(t *testing.T) {
+ 		{"VerifyNilCommitMessages", driftVerifyEntry, verifyCfg(verifyGate), func(e *Env) { e.Drift.CommitMessages = nil }, nil, "Drift.CommitMessages"},
+ 		{"VerifyNilRangeDiff", driftVerifyEntry, verifyCfg(verifyGate), func(e *Env) { e.Drift.RangeDiff = nil }, nil, "Drift.RangeDiff"},
+ 		{"VerifyNilRecordsChangedSince", driftVerifyEntry, verifyCfg(verifyGate), func(e *Env) { e.Drift.RecordsChangedSince = nil }, nil, "Drift.RecordsChangedSince"},
++		{"VerifyNilRecordsCommitsSince", driftVerifyEntry, verifyCfg(verifyGate), func(e *Env) { e.Drift.RecordsCommitsSince = nil }, nil, "Drift.RecordsCommitsSince"},
++		{"VerifyNilRecordsFileAt", driftVerifyEntry, verifyCfg(verifyGate), func(e *Env) { e.Drift.RecordsFileAt = nil }, nil, "Drift.RecordsFileAt"},
+ 		{"VerifyNilEndRoles", driftVerifyEntry, verifyCfg(verifyGate), func(e *Env) { e.Drift.EndRoles = nil }, nil, "Drift.EndRoles"},
+ 		{"BaselineNilHead", driftBaselineEntry, Config{"subject": "decision-record"}, func(e *Env) { e.Drift.Head = nil }, nil, "Drift.Head"},
+ 		{"ExpectNilHead", driftExpectEntry, expectCfg, func(e *Env) { e.Drift.Head = nil }, nil, "Drift.Head"},
+diff --git a/internal/testkit/envkit/envkit.go b/internal/testkit/envkit/envkit.go
+index 112a1c43e..85ce46c20 100644
+--- a/internal/testkit/envkit/envkit.go
++++ b/internal/testkit/envkit/envkit.go
+@@ -887,6 +887,8 @@ func driftDeps(root string) driftengine.Deps {
+ 			return fabriclayout.CheckoutState{}, fabriclayout.CheckoutState{}, nil
+ 		},
+ 		RecordsChangedSince: func(string) ([]string, error) { return nil, nil },
++		RecordsCommitsSince: func(string) ([]driftengine.RecordsCommit, error) { return nil, nil },
++		RecordsFileAt:       func(string, string) ([]byte, bool, error) { return nil, false, nil },
+ 		LockDecisionRecord: func() (func() error, error) {
+ 			return func() error { return nil }, nil
+ 		},
