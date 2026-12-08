@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T10:39:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T10:40:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## drift-judge-guard-attribution
+
+- 12-08 10:40 landing by ly:DOBBY: drift-judge-guard-attribution: landed as ae67839366f8
+- 12-08 09:33 run-start by ly:DOBBY: started the run's first pass
+- 12-08 09:33 board-write by ly:orch: changed T1 drift-judge-guard-attribution: released, status draft → none
+- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-08 09:32 board-write by ly:orch: created T1 drift-judge-guard-attribution (task); merged B1 drift-judge-guard-misattributes into drift-judge-guard-attribution; merged B6 drift-guard-config-reconcile into drift-judge-guard-attribution
 
 ## empty-diff-run-loses-report
 
@@ -156,13 +164,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 09:32 board-write by ly:orch: changed T7 landing-batch-late-arrival: profile none → solid
 - 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-08 09:32 board-write by ly:orch: changed T7 landing-batch-late-arrival: handle E7 → T7, kind note → task, status none → draft
-
-## drift-judge-guard-attribution
-
-- 12-08 09:33 run-start by ly:DOBBY: started the run's first pass
-- 12-08 09:33 board-write by ly:orch: changed T1 drift-judge-guard-attribution: released, status draft → none
-- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: created T1 drift-judge-guard-attribution (task); merged B1 drift-judge-guard-misattributes into drift-judge-guard-attribution; merged B6 drift-guard-config-reconcile into drift-judge-guard-attribution
 
 ## E1 research-strand-no-source
 
@@ -741,7 +742,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 11:10 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-07 11:10 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F3: option (b) in scope, as the board entry asks lym to check the configured rename tool and report before the card starts; when language.rename_tools lists a rule and language.rename_checks is empty, CheckRenameTooling's callers report a non-refusing warning naming language.rename_checks on begin-batch, recover-batch and Weaver before the first strand. Round 1 is below the hard cap; F1 is closed and no BLOCKING finding is open.
 - 12-07 11:09 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-07 10:39 run-start by ly:DOBBY: started the run's first pass
 
 ## paused-run-commits-unpushed
 
