@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-08 08:07 UTC; every age below is as of then.
+Rendered 2026-12-08 08:08 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Account pick: an expired five-hour window counts as full room, and weekly spend weighs in**<br>• The auto account pick reads an expired five-hour window as one the plan lacks and barely weighs weekly spend, so it keeps picking the account with less weekly room. | [`account-pick-absent-window`](design-account-pick-absent-window.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 12m<br>12m | claude |
+| T1 | **Account pick: an expired five-hour window counts as full room, and weekly spend weighs in**<br>• The auto account pick reads an expired five-hour window as one the plan lacks and barely weighs weekly spend, so it keeps picking the account with less weekly room. | [`account-pick-absent-window`](design-account-pick-absent-window.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 13m<br>13m | claude |
 
 ## Research (2)
 
@@ -27,5 +27,5 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Take the area kernel out of lym and call tenter** | [`area-to-tenter`](design-area-to-tenter.md) |  | 14h<br>14h | reed |
-| E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 12h<br>12h | gate |
+| E3 |  | **Take the area kernel out of lym and call tenter** | [`area-to-tenter`](design-area-to-tenter.md) |  | 14h<br>0m | reed |
+| E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 13h<br>13h | gate |
