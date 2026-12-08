@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T11:43:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T11:43:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 dobby-cpu-cost
 
+- 12-08 11:43 board-write by ly:orch: changed T3 dobby-cpu-cost: released, status draft → none
 - 12-08 11:43 board-write by ly:orch: changed T3 dobby-cpu-cost: profile none → solid
 - 12-08 11:43 board-write by ly:orch: changed T3 dobby-cpu-cost: handle E3 → T3, kind note → task, status none → draft
 - 12-08 11:27 board-write by ly:orch: changed E3 dobby-cpu-cost: body, title
