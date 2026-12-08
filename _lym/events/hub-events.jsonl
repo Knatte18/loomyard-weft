@@ -3341,3 +3341,4 @@
 {"time":"2026-12-08T09:37:57.0662437Z","id":"7f27ff2e3a7ee9d5","machine":"neve","actor":"ly:orch","handle":"E3","slug":"area-to-tenter","kind":"board-write","what":"changed E3 area-to-tenter: body, brief, labels, project none → closed-area, title; merged T10 area-remove-landlock into area-to-tenter","why":""}
 {"time":"2026-12-08T09:37:58.771401782Z","id":"5e1a5ed4ce7bb5bb","machine":"neve","actor":"ly:orch","handle":"E2","slug":"lym-calls-tenter","kind":"board-write","what":"created E2 lym-calls-tenter (note)","why":""}
 {"time":"2026-12-08T09:37:59.695362187Z","id":"bb06731af090a586","machine":"neve","actor":"ly:orch","handle":"E2","slug":"lym-calls-tenter","kind":"board-write","what":"changed E2 lym-calls-tenter: depends_on","why":""}
+{"time":"2026-12-08T09:38:00.574420647Z","id":"6535029f9fb180ec","machine":"neve","actor":"ly:orch","handle":"E1","slug":"area-network-policy","kind":"board-write","what":"changed E1 area-network-policy: depends_on","why":""}
