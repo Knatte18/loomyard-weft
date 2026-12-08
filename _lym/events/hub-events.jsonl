@@ -3237,3 +3237,4 @@
 {"time":"2026-12-07T20:50:53.128816914Z","id":"39bedd0e8723951f","machine":"neve","actor":"ly:orch","handle":"P2","slug":"autonomy","kind":"board-write","what":"removed P2 autonomy","why":""}
 {"time":"2026-12-07T20:50:54.146962455Z","id":"3a594d576cf06bff","machine":"neve","actor":"ly:orch","handle":"P4","slug":"typescript","kind":"board-write","what":"removed P4 typescript","why":""}
 {"time":"2026-12-08T07:27:48.639659052Z","id":"484db5e3c3d12cd9","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-08T07:27:48.728621432Z","id":"dee683e1ee38fdcf","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 3 batched events to the orch: 1e45582bdbd53ea5, 7abfdac258b9264f, 6bce2ba476608ccd","why":""}
