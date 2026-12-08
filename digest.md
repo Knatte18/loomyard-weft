@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T08:11:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T08:21:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## account-pick-absent-window
+## T1 account-pick-absent-window
 
+- 12-08 08:21 board-write by operator: removed T1 account-pick-absent-window
 - 12-08 08:11 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-08 08:11 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-08 08:11 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
@@ -732,12 +733,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:43 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6454 to ly:gatecli-speed-rest:darn, because the orch answered the forward of the question
 - 12-07 08:43 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 08:42 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 08:18 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 08:18 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6432 to ly:gatecli-speed-rest:darn, because the orch answered the forward of the question
-- 12-07 08:17 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 08:15 run-start by ly:DOBBY: started the run's first pass
-- 12-07 08:15 board-write by ly:orch: changed T3 gatecli-speed-rest: released, status draft → none
-- 12-07 08:15 board-write by ly:orch: created T3 gatecli-speed-rest (task)
 
 ## py-self-glyph-subpackage-row
 
@@ -774,12 +769,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:30 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 08:27 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6445 to ly:loomcli-tier1-speed:darn, because the orch answered the forward of the question
 - 12-07 08:26 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 08:17 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 08:17 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6429 to ly:loomcli-tier1-speed:darn, because the orch answered the forward of the question
-- 12-07 08:16 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 08:15 run-start by ly:DOBBY: started the run's first pass
-- 12-07 08:15 board-write by ly:orch: changed T1 loomcli-tier1-speed: released, status draft → none
-- 12-07 08:15 board-write by ly:orch: created T1 loomcli-tier1-speed (task)
 
 ## py-module-scope-as-path
 
@@ -864,5 +853,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:48 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 08:44 board-write by operator: changed F1 typescript-support: depends_on; changed R4 pyt-tapestry-trial: depends_on; removed T4 py-module-scope-as-path
 - 12-07 08:26 board-write by operator: changed F1 typescript-support: depends_on; changed T4 py-module-scope-as-path: depends_on; removed T2 py-planglyph-methods
-- 12-07 08:17 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
