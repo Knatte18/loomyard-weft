@@ -45,3 +45,7 @@ Narrow the `finalize` key by hand for every run, or accept the full landing gate
 - Ruled by arbiter on 2026-12-08, on finding F6, at round 1 at Code-Bouncer of run finalize-gate-scales-with-change: Accept the gap as the summary's fifth Design decisions bullet states it. A narrowed .NET tier whose filter excludes every selected class still builds. Its filtered vstest run discovers no test and passes (internal/gatecli/countersdoc.go:62-65), so the landing pays one build and never fails for this reason.
   Follow-up work outside the run, filed as the board note finalize-gate-sc-followup-6043ca (Skip a narrowed .NET tier whose filter selects none of the closure's classes).
 <!-- /lym:ruling arbiter-r1-6043ca -->
+
+<!-- lym:ruling arbiter-r2-9faff1 -->
+- Ruled by arbiter on 2026-12-08, on finding F2, at round 2 at Code-Bouncer of run finalize-gate-scales-with-change: Accept the gap, option (a). Ruling arbiter-r1-6043ca already covers it. A narrowed .NET diff_only tier whose filter excludes every selected class still builds, then discovers no test and passes. The fifth Design decisions bullet of the landing summary states this. Building a filter preselection is outside the board entry's goal, and it is already filed as the board note finalize-gate-sc-followup-6043ca.
+<!-- /lym:ruling arbiter-r2-9faff1 -->
