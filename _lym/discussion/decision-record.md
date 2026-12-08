@@ -43,3 +43,19 @@ The archive tags stay on origin, where teardown already pushes them, so an older
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-6c90cf -->
+- Ruled by arbiter on 2026-12-08, on finding F2, at round 1 at Code-Bouncer of run git-repo-compaction: Accept that run reports cover only the local archive-tag retention window; the fixer adds a sentence saying so to internal/reportengine/doc.go's run-unit section and rewrites PATTERN-pair-remote's \`lym report landed\` sentence to match.
+  Follow-up work outside the run, filed as the board note git-repo-compact-followup-6c90cf (Read run reports from origin's archive tags).
+<!-- /lym:ruling arbiter-r1-6c90cf -->
+
+<!-- lym:ruling arbiter-r1-8dbf22 -->
+- Ruled by arbiter on 2026-12-08, on finding F3, at round 1 at Code-Bouncer of run git-repo-compaction: Accept dating an archive tag by the committer time of the commit it names: a lightweight tag has no date of its own, reportengine dates a run the same way, and a tag is dropped only when origin holds it at the same commit; no fixer work.
+<!-- /lym:ruling arbiter-r1-8dbf22 -->
+
+<!-- lym:ruling arbiter-r1-06e775 -->
+- Ruled by arbiter on 2026-12-08, on finding F4, at round 1 at Code-Bouncer of run git-repo-compaction: Accept the gap: the board entry places the first compaction after landing, so the after figures cannot be in the description before landing; they are recorded after the first daily compaction by the installed build.
+  Follow-up work outside the run, filed as the board note git-repo-compact-followup-06e775 (Record the hub stores' figures after the first compaction).
+<!-- /lym:ruling arbiter-r1-06e775 -->
