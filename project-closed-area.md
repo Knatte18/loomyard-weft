@@ -1,6 +1,6 @@
 # P7 A closed area per hub: lym confined by tenter, its supervisor outside
 
-Rendered 2026-12-08 12:24 UTC; every age below is as of then.
+Rendered 2026-12-08 12:25 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 12d · Owner `neve`
@@ -52,4 +52,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **lym side of tenter network confinement: policy, alerts and the channels tenter cannot see**<br>• lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) | T2 |  | 3h<br>56m | shuttle, claude |
-| E3 |  | **Narrow the area's creel directory rule to sockets** | [`lym-calls-tenter-followup-083fbf`](design-lym-calls-tenter-followup-083fbf.md) |  |  | 5m<br>5m | config |
+| E3 |  | **Narrow the area's creel directory rule to sockets** | [`lym-calls-tenter-followup-083fbf`](design-lym-calls-tenter-followup-083fbf.md) |  |  | 6m<br>6m | config |

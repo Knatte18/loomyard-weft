@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-08 12:24 UTC; every age below is as of then.
+Rendered 2026-12-08 12:25 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -43,7 +43,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **lym side of tenter network confinement: policy, alerts and the channels tenter cannot see**<br>• lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) | T2 |  | 3h<br>56m | shuttle, claude |
-| E3 |  | **Narrow the area's creel directory rule to sockets** | [`lym-calls-tenter-followup-083fbf`](design-lym-calls-tenter-followup-083fbf.md) |  |  | 5m<br>5m | config |
+| E3 |  | **Narrow the area's creel directory rule to sockets** | [`lym-calls-tenter-followup-083fbf`](design-lym-calls-tenter-followup-083fbf.md) |  |  | 6m<br>6m | config |
 
 ## [P0 Root: entries under no project](project-root.md) (7)
 
@@ -53,14 +53,14 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Turn off the dotnet SDK workload update check in farm and fixture runs** | [`dotnet-workload-notify-off`](design-dotnet-workload-notify-off.md) | darn · docs | Darn-Write | neve | `A [1]` | 30m<br>30m | farm, dotnet |
-| T3 | **Make the dobby event-driven: it polls and uses about 15 % of a core while mostly waiting** | [`dobby-cpu-cost`](design-dobby-cpu-cost.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 57m<br>56m | dobby |
+| T1 | **Turn off the dotnet SDK workload update check in farm and fixture runs** | [`dotnet-workload-notify-off`](design-dotnet-workload-notify-off.md) | darn · docs | PR-Review | neve | `A [1]` | 30m<br>30m | farm, dotnet |
+| T3 | **Make the dobby event-driven: it polls and uses about 15 % of a core while mostly waiting** | [`dobby-cpu-cost`](design-dobby-cpu-cost.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 58m<br>57m | dobby |
 
 ### Ready (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Status line names the account as A [1], not account1** | [`statusline-account-name`](design-statusline-account-name.md) | darn · speed |  | 1 |  | 24m<br>24m | claude |
+| T4 | **Status line names the account as A [1], not account1** | [`statusline-account-name`](design-statusline-account-name.md) | darn · speed |  | 1 |  | 25m<br>25m | claude |
 | T5 | **Window placement: count from the parent orch window, open in the background** | [`kwin-anchor-prime-window`](design-kwin-anchor-prime-window.md) | darn · solid |  | 2 |  | 15m<br>9m | desktop, reed |
 
 ### Research (1)
@@ -73,5 +73,5 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Skip a narrowed .NET tier whose filter selects none of the closure's classes** | [`finalize-gate-sc-followup-6043ca`](design-finalize-gate-sc-followup-6043ca.md) |  | 26m<br>26m | gate, dotnet, landing |
+| E2 |  | **Skip a narrowed .NET tier whose filter selects none of the closure's classes** | [`finalize-gate-sc-followup-6043ca`](design-finalize-gate-sc-followup-6043ca.md) |  | 27m<br>27m | gate, dotnet, landing |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 17h<br>17h | gate |
