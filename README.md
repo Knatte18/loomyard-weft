@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-08 10:44 UTC; every age below is as of then.
+Rendered 2026-12-08 10:45 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -36,13 +36,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **lym calls tenter for the area confinement**<br>• Add tenter at its tagged version, hand it lym full grant list at every start, and keep the list where the area cannot write it. | [`lym-calls-tenter`](design-lym-calls-tenter.md) |  | 1h<br>8m | reed, config |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T10 | **Remove lym Landlock code before taking tenter in**<br>• Remove every Landlock and seccomp part from lym; keep the area config, grants and supervisor; area start refuses until lym calls tenter. | [`area-to-tenter`](design-area-to-tenter.md) |  | 17h<br>1h | reed, config, cleanup |
+| E2 |  | **lym calls tenter for the area confinement**<br>• Add tenter at its tagged version, hand it lym full grant list at every start, and keep the list where the area cannot write it. | [`lym-calls-tenter`](design-lym-calls-tenter.md) |  | 1h<br>9m | reed, config |
 
 ## [P0 Root: entries under no project](project-root.md) (11)
 

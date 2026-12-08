@@ -2,8 +2,6 @@
 
 `lym-calls-tenter` · Note · enhancement, reed, config
 
-Depends on: [`area-to-tenter`](design-area-to-tenter.md)
-
 ## What was decided (operator, 2026-12-07 and 2026-12-08)
 
 tenter (`Knatte18/tenter`) owns the confinement kernel; lym's own Landlock code is removed first (`area-to-tenter`).
