@@ -1,0 +1,16 @@
+{
+  "slug": "git-repo-compaction",
+  "handle": "T2",
+  "title": "Compact the hub repositories: prune old local archive tags and repack under live sessions",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "cb8c93186f2c028c23fcba442b34a1d4fe9863b4",
+  "landing_time": "2026-12-08T13:25:11Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
