@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T12:40:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T12:47:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 finalize-gate-sc-followup-6043ca
+
+- 12-08 12:47 board-write by ly:orch: changed T1 finalize-gate-sc-followup-6043ca: handle E2 → T1, kind note → task, status none → draft, because operator approved E2 (2026-12-08)
+- 12-08 11:57 board-write by operator: created E2 finalize-gate-sc-followup-6043ca (note)
 
 ## E3 lym-calls-tenter-followup-083fbf
 
@@ -117,10 +122,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## R3 dobby-cpu-after-shared-store
 
 - 12-08 12:05 board-write by ly:orch: removed R3 dobby-cpu-after-shared-store
-
-## E2 finalize-gate-sc-followup-6043ca
-
-- 12-08 11:57 board-write by operator: created E2 finalize-gate-sc-followup-6043ca (note)
 
 ## dotnet-clr-crash-cause
 
@@ -724,10 +725,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 13:38 board-write by operator: removed T8 arbiter-held-stop-notice
 - 12-07 13:28 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 13:07 run-start by ly:DOBBY: started the run's first pass
-- 12-07 12:46 board-write by ly:orch: changed T8 arbiter-held-stop-notice: released, status draft → none
-- 12-07 12:46 board-write by ly:orch: changed T8 arbiter-held-stop-notice: profile none → light
-- 12-07 12:46 board-write by ly:orch: changed T8 arbiter-held-stop-notice: handle B2 → T8, kind note → task, status none → draft
-- 12-07 12:42 board-write by ly:orch: created B2 arbiter-held-stop-notice (note)
 
 ## P3 test-speed
 
@@ -757,11 +754,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 12:59 landing by ly:DOBBY: area-outside-needs-survey: landed as cf2d150fdc3f
 - 12-07 12:58 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 12:41 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-07 12:41 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-07 12:41 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1 (carried F2): the disclosed third, partial walk stays accepted as a gap, as rulings parent-9aa0d1 and arbiter-r1-f22262 already hold; the report says it ran and keeps its records out of the tables, no change to the diff can undo a run that happened, so it leaves no fixer work. Round 2 is at the hard cap with no BLOCKING finding, a judge verdict of CONVERGED and no red live gate.
-- 12-07 12:41 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 12:40 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
 ## trial-profile-sonnet-driver
 
