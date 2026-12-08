@@ -168,27 +168,6 @@
       "triage_skip": "triage agent 2026-12-08: waits on tenter network policy, built by the tenter hub, and on area-to-tenter; its scope spans shuttle, slack, creel, selfreport and git, so it likely needs a project or Discussion once tenter lands."
     },
     {
-      "id": 2534,
-      "handle": "B1",
-      "slug": "drift-judge-guard-misattributes",
-      "title": "Drift judge guard blames the judge for changes outside its work and offers no way to accept them",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "drift"
-      ],
-      "issues": [
-        419
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #419](https://github.com/Knatte18/loomyard/issues/419).\n\nThe drift judge guard halted a run at `Drift-Recheck` five times (anomaly `escalation-to-human`) because a tracked file under `_lym/config/` differed from the snapshot taken before the judge session.\nTwo parts of the guard's report are wrong or unhelpful.\n\n## What happened\n\n1. The judge session's window ran from 10:21:42Z to 15:59:05Z, about 5.5 hours, because the session sat idle waiting on a parent ask.\n   Any edit to a config file in that span, by the parent, the operator or another tool, is attributed to \"the judge session or a process working beside it\".\n   The first halt quoted: `beam.yaml was changed (modified at 2026-12-07T15:57:52Z, inside the judge session's window from 2026-12-07T10:21:42Z to 2026-12-07T15:59:05Z, so by the judge session or a process working beside it)`.\n2. Two later resumes flagged the same file with a modification time before the window opened, and still halted:\n   `beam.yaml was changed (modified at 2026-12-07T09:00:00Z, before the judge session opened at 2026-12-07T10:21:42Z); restored since the last check: none`.\n   A change that predates the session cannot have been made by the judge, yet the guard treats it as the judge's change and demands a restore.\n3. Each halt's way forward asks the parent or operator to restore the file from HEAD, delete the capture scratch directory and run `lym loom resume`.\n   It offers no way to accept a change that is legitimate or that predates the session, and each resume re-halted with the same text (four consecutive resumes, `loom-halt-3` to `loom-halt-6`).\n\n## Why it is abnormal\n\nA guard meant to catch writes by the judge session fires on writes that are provably not the judge's, and its only exit is to revert someone else's work.\nThe long idle window makes the attribution unreliable whenever a judge waits on a parent.\n\n## What to do\n\n- Compare the file's content or hash against the snapshot, and attribute only changes whose modification time falls while the judge was running, not across an idle wait.\n- Never report a change whose modification time precedes the session window as made by the judge.\n- Offer a verb to accept the current state of a named path as the new baseline, so a legitimate change does not force a revert.\n\nProvenance: task `scenario-fixture-missing-fails`; notes `loom-halt-2.md`, `loom-halt-3.md`, `loom-halt-4.md`, `loom-halt-5.md`, `loom-halt-6.md`.\n",
-      "created": "2026-12-08T09:30:48Z",
-      "revised": "2026-12-08T09:30:48Z",
-      "outsider_text": true
-    },
-    {
       "id": 2535,
       "handle": "B2",
       "slug": "decision-add-leading-fence",
@@ -252,28 +231,6 @@
       "body": "Imported from [issue #410](https://github.com/Knatte18/loomyard/issues/410).\n\nSeen: a Sketch for splitting one C# project into eight, whose record requires every move to be mechanical (git mv plus a mapping-table tool), was split by raddle into five serial tasks: tool and settings, base projects, upper projects, tests part 1, tests part 2. Each task runs alone, so the project pays five full run overheads (Discussion or Plan, reviews, drift, PR review, landing) for work that one tool run per phase does. The operator merged them down by hand to three; this is the usual outcome with raddle, which consistently files too many and too small tasks.\n\nIdea: raddle should prefer fewer, larger tasks, as the board policy already says (fewer and larger tasks; bundle work on the same packages). In particular: (1) serial parts that must each run alone and touch the same packages are merged unless a part is too large for one run; (2) mechanical or scripted work is never split by step count; (3) the proposal states the run count and the per-run overhead so the approver sees the cost; (4) a default upper bound on parts, raised only with a stated reason.",
       "created": "2026-12-08T09:31:02Z",
       "revised": "2026-12-08T09:31:02Z",
-      "outsider_text": true
-    },
-    {
-      "id": 2538,
-      "handle": "B3",
-      "slug": "prime-dobby-drives-beam-members",
-      "title": "Prime dobby also drives a beam's member runs and reports 'a batten driver already drives this run' every pass",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "dobby",
-        "batten"
-      ],
-      "issues": [
-        407
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #407](https://github.com/Knatte18/loomyard/issues/407).\n\nSeen in a hub with a beam created from the prime: the beam's dobby drives its released member tasks, and the prime's dobby lists the same member slugs in its own runs and attempts a batten pass on each.\n\nEach attempt fails with: battencli: a batten driver already drives this run; way forward: lym batten status \u003cslug\u003e shows the run, and the live batten driver settles it.\n\nThe prime dobby counts it as a failing pass (failing_pass_count rises every pass) and mails the prime orch 'batten pass keeps failing' repeatedly, although the run progresses normally under the beam's dobby.\n\nExpected: a parent dobby leaves a nested beam's member runs to that beam's dobby, or at least does not count the live-driver refusal as a failure or mail the orch about it.\n\nEvidence: lym beam status shows both the prime and the beam dobby listing the member slug; the prime line reads 'failing 3x in a row: battencli: a batten driver already drives this run'.",
-      "created": "2026-12-08T09:31:06Z",
-      "revised": "2026-12-08T09:31:06Z",
       "outsider_text": true
     },
     {
@@ -343,33 +300,11 @@
       "outsider_text": true
     },
     {
-      "id": 2542,
-      "handle": "B5",
-      "slug": "run-watch-transient-wt-create",
-      "title": "Run watch forwards a transient Worktree-Create failure the batten driver retries on its own",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "batten",
-        "orch"
-      ],
-      "issues": [
-        425
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #425](https://github.com/Knatte18/loomyard/issues/425).\n\nA run watch line reached the orch as an autonomy run-watch forward while the batten driver was still settling the stop itself.\n\nSeen: a released task's batten run failed at Worktree-Create because origin was briefly unreachable when the start wrote the task's owner to the board (\"a start records this machine as the task's owner, which needs origin (board: origin is unreachable, so the owner write was not pushed ...\"). The orch got a run-watch forward for that failure, then a second one 19 s later reading \"paused; batten paused at Worktree-Create; child none\". The driver retried on its own and the run was in Run-Shed moments later. A hand pass from the orch (lym batten run \u003cslug\u003e) was refused with \"a batten driver already drives this run\".\n\nBoth forwards asked nothing of the orch and reported a stop the driver settled itself, so they are noise in the orch's pane and in the operator's.\n\nExpected: no run-watch line, and no autonomy forward, for a stop the live batten driver retries itself, such as a transient origin failure at Worktree-Create. A line only once the retries give up, or the stop needs the orch.",
-      "created": "2026-12-08T09:31:23Z",
-      "revised": "2026-12-08T09:31:23Z",
-      "outsider_text": true
-    },
-    {
       "id": 2543,
-      "handle": "B6",
-      "slug": "drift-guard-config-reconcile",
-      "title": "Drift judge guard blocks a run on lym's own config reconcile after an upgrade",
-      "kind": "note",
+      "handle": "T1",
+      "slug": "drift-judge-guard-attribution",
+      "title": "Drift judge guard blames the judge for config changes it did not make",
+      "kind": "task",
       "labels": [
         "bug",
         "drift",
@@ -377,14 +312,43 @@
         "config"
       ],
       "issues": [
+        419,
         418
       ],
       "depends_on": [],
       "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #418](https://github.com/Knatte18/loomyard/issues/418).\n\n## What was seen\n\nA darn run was at Drift-Recheck with its drift judge session open when the machine rebooted for an OS upgrade.\nAfter the reboot, the new lym build's config reconcile rewrote the run's records-side `_lym/config/beam.yaml`\n(`beam.autonomy: true` to `halts`) and committed it on the records branch.\n\nDrift-Recheck then blocked with a decision halt:\n\"the judge session changed what it may not: records: src/csharp/NORCE.Models/_lym/config/beam.yaml was changed\".\nThe judge did not change the file; lym's own reconcile did.\n\n## Tried\n\n- `lym loom goto --to Drift-Recheck` and `lym loom resume`: the resume re-checks against the old snapshot and blocks again.\n  The judge window's start stays at the first session's open time, so the goto starts no fresh judge.\n- Restoring the file's content to the snapshot HEAD's blob, with and without an mtime before the window: still flagged.\n- `lym drift amend \u003cslug\u003e --restore`: refused, since the records match their commit.\n\nThe only way forward the halt names is resetting the records branch to the snapshot HEAD,\nwhich would drop the run's own later loom commits as well as the reconcile commit.\n\n## Expected\n\n- The judge guard ignores changes made by lym's own config reconcile, or the reconcile skips a worktree whose judge session is open.\n- A goto onto Drift-Recheck takes a fresh snapshot and opens a fresh judge window.\n- The reconcile and the dobby agree on the retired value: the dobby refuses `beam.autonomy: true` while the guard demands it back.",
-      "created": "2026-12-08T09:31:26Z",
-      "revised": "2026-12-08T09:31:26Z",
+      "brief": "The drift judge guard halts on config changes made outside the judge or by lym reconcile, with no way to accept them.",
+      "body": "Bundles issues [#419](https://github.com/Knatte18/loomyard/issues/419) and [#418](https://github.com/Knatte18/loomyard/issues/418).\nBoth are the drift judge guard at `Drift-Recheck` blaming the judge for config changes it did not make, with no exit but a revert.\n\n## Case 1 (#419): changes outside the judge's work\n\nThe guard halted a run at `Drift-Recheck` five times (anomaly `escalation-to-human`)\nbecause a tracked file under `_lym/config/` differed from the snapshot taken before the judge session.\n\n1. The judge session's window ran from 10:21:42Z to 15:59:05Z, about 5.5 hours, because the session sat idle waiting on a parent ask.\n   Any edit to a config file in that span, by the parent, the operator or another tool,\n   was attributed to \"the judge session or a process working beside it\".\n2. Two later resumes flagged the same file with a modification time before the window opened, and still halted:\n   `beam.yaml was changed (modified at 2026-12-07T09:00:00Z, before the judge session opened at 2026-12-07T10:21:42Z); restored since the last check: none`.\n3. Each halt's way forward asks to restore the file from HEAD, delete the capture scratch directory and run `lym loom resume`.\n   It offers no way to accept a legitimate change, and each resume re-halted with the same text.\n\n## Case 2 (#418): lym's own config reconcile\n\nA darn run was at Drift-Recheck with its judge session open when the machine rebooted for an OS upgrade.\nThe new lym build's config reconcile rewrote the run's records-side `_lym/config/beam.yaml`\n(`beam.autonomy: true` to `halts`) and committed it on the records branch.\nDrift-Recheck then blocked: \"the judge session changed what it may not: records: .../_lym/config/beam.yaml was changed\".\n\nTried: `lym loom goto --to Drift-Recheck` and `lym loom resume` re-check against the old snapshot and block again,\nsince the judge window's start stays at the first session's open time.\nRestoring the file's content, with and without an older mtime, is still flagged.\n`lym drift amend \u003cslug\u003e --restore` is refused, since the records match their commit.\nThe only way forward named is resetting the records branch to the snapshot HEAD, which drops the run's later loom commits too.\n\n## Expected\n\n- Compare content or hash against the snapshot,\n  and attribute only changes made while the judge was running, never across an idle wait or before the session opened.\n- The guard ignores changes made by lym's own config reconcile, or the reconcile skips a worktree whose judge session is open.\n- A goto onto Drift-Recheck takes a fresh snapshot and opens a fresh judge window.\n- A verb accepts the current state of a named path as the new baseline, so a legitimate change does not force a revert.\n- The reconcile and the dobby agree on the retired `beam.autonomy: true`.\n",
+      "status": "draft",
+      "created": "2026-12-08T09:30:48Z",
+      "revised": "2026-12-08T09:32:42Z",
+      "profile": "solid",
+      "outsider_text": true
+    },
+    {
+      "id": 2544,
+      "handle": "T2",
+      "slug": "dobby-live-driver-noise",
+      "title": "Dobby reports runs a live batten driver handles as failing or stuck",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "dobby",
+        "batten",
+        "orch"
+      ],
+      "issues": [
+        407,
+        425
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "The prime dobby drives beam members and counts live-driver refusals as failures; run watch forwards stops the driver retries itself.",
+      "body": "Bundles issues [#407](https://github.com/Knatte18/loomyard/issues/407) and [#425](https://github.com/Knatte18/loomyard/issues/425).\nBoth are the dobby reporting a run as stuck or failing while a live batten driver handles it.\n\n## Case 1 (#407): the prime dobby drives a beam's members\n\nIn a hub with a beam created from the prime, the beam's dobby drives its released member tasks,\nand the prime's dobby lists the same member slugs in its own runs and attempts a batten pass on each.\nEach attempt fails with: `battencli: a batten driver already drives this run; way forward: lym batten status \u003cslug\u003e shows the run, and the live batten driver settles it.`\nThe prime dobby counts it as a failing pass (`failing_pass_count` rises every pass)\nand mails the prime orch \"batten pass keeps failing\" repeatedly, although the run progresses under the beam's dobby.\n`lym beam status` shows both dobbies listing the member slug; the prime line reads `failing 3x in a row: battencli: a batten driver already drives this run`.\n\nExpected: a parent dobby leaves a nested beam's member runs to that beam's dobby,\nand never counts the live-driver refusal as a failure or mails the orch about it.\n\n## Case 2 (#425): a transient stop the driver retries\n\nA released task's batten run failed at Worktree-Create because origin was briefly unreachable\nwhen the start wrote the task's owner to the board.\nThe orch got a run-watch forward for that failure, then a second one 19 s later reading \"paused; batten paused at Worktree-Create; child none\".\nThe driver retried on its own and the run was in Run-Shed moments later.\nA hand pass from the orch (`lym batten run \u003cslug\u003e`) was refused with \"a batten driver already drives this run\".\n\nExpected: no run-watch line and no autonomy forward for a stop the live batten driver retries itself,\nsuch as a transient origin failure at Worktree-Create; a line only once the retries give up, or the stop needs the orch.\n",
+      "status": "draft",
+      "created": "2026-12-08T09:31:06Z",
+      "revised": "2026-12-08T09:32:43Z",
+      "profile": "solid",
       "outsider_text": true
     }
   ],
