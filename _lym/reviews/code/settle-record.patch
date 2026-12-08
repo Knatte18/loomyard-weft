@@ -1,0 +1,622 @@
+diff --git a/contracts/stencils/autonomy/autonomy-kind-draft-offer.md b/contracts/stencils/autonomy/autonomy-kind-draft-offer.md
+index 0b3655470..423f8ec3d 100644
+--- a/contracts/stencils/autonomy/autonomy-kind-draft-offer.md
++++ b/contracts/stencils/autonomy/autonomy-kind-draft-offer.md
+@@ -1,5 +1,7 @@
+-A draft offer: a draft task, or a project with its draft member tasks, that stands under no park and could be released.
+-The line names what each task depends on, and the tasks sharing a module label with it that run or stand released.
++A draft offer: one line per draft that stands under no park and could be released,
++a draft task or a project with its draft member tasks.
++Each line names what each task depends on, and the tasks sharing a module label with it that run or stand released.
++Take each draft the offer lists on its own by the rules below.
+ A draft stands as a draft for a reason, so release it only when your reading finds no operator hold.
+ Read the entry with `lym board get <slug>` first, and each member task of a project.
+ An operator hold is any of these in an entry's body:
+@@ -13,7 +15,7 @@ set-deps replaces the whole list, so pass every entry the line says it depends o
+ and add each task the line names as sharing a module label with it and each entry its body says must land first,
+ that is still open.
+ Drafts offered together name no wait on each other, so two drafts on one module need an order from you:
+-add each still open draft you released from another offer that shares a module label with it,
++add each still open draft you released, from this offer or another, that shares a module label with it,
+ and where two member tasks of a project share a module label, make one wait on the other.
+ Then release it with `lym board set-status '{"slug":"<slug>","status":null}'`, a project in one release with its draft members.
+ Give each write a why naming the offer and the hold you checked for.
+diff --git a/contracts/stencils/stencils.go b/contracts/stencils/stencils.go
+index ba29391d3..8f92a3629 100644
+--- a/contracts/stencils/stencils.go
++++ b/contracts/stencils/stencils.go
+@@ -1091,7 +1091,7 @@ var AutonomyKindReport []byte
+ //go:embed autonomy/autonomy-kind-notice.md
+ var AutonomyKindNotice []byte
+ 
+-// AutonomyKindDraftOffer is the rules fragment for the module's offer of a releasable draft task.
++// AutonomyKindDraftOffer is the rules fragment for the module's offer of releasable drafts.
+ // It names the operator holds that keep a draft unreleased.
+ //
+ //go:embed autonomy/autonomy-kind-draft-offer.md
+diff --git a/docs/overview.md b/docs/overview.md
+index 33e1527a3..3064a9189 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -2339,7 +2339,13 @@ At `full`, each dobby's autonomy module offers the orch every draft task under i
+ and releases none itself: a draft stands as a draft for a reason, so the orch judges each release.
+ A task of a project other than a done project, a beam or the project `board.bundled_fixes_project` names
+ is offered only through its project, once every draft member qualifies and the project's own level reads `full`.
+-Each offer is one `[autonomy] draft-offer <slug>:` line, whose forward file names what each task depends on
++A draft is offered only once no waiting draft's entries have changed for a quiet window,
++as the module's ticks read them, so a draft the orch edits or releases soon after writing it gets one offer or none,
++and drafts written minutes apart go out together.
++Once a draft has waited three windows, every draft whose own entries have stood a window goes out,
++so a draft edited without end holds back no other.
++Every draft due at one tick goes out in one `[autonomy] draft-offer` line, which names the slug when it offers one draft.
++Its forward file holds one line per draft, naming what each task depends on
+ and the running or released tasks sharing one of its module labels.
+ Its instruction has the orch release the draft only when its body records no operator hold:
+ an `Operator decision` passage that keeps it waiting, a wait on the farm or another machine, or a disabled tool.
+diff --git a/internal/autonomyengine/doc.go b/internal/autonomyengine/doc.go
+index 7758417a8..3f1a754f2 100644
+--- a/internal/autonomyengine/doc.go
++++ b/internal/autonomyengine/doc.go
+@@ -55,11 +55,16 @@
+ // A task of a done project or a beam is offered on its own, as is one of the project board.bundled_fixes_project names.
+ // A task of any other project is offered only through its project.
+ // That takes every draft member qualifying, and the row giving the orch the release at the project's own level too.
+-// Each offer is one draft-offer item, whose line names what each task depends on.
++// Each offer's line names what each task depends on.
+ // The line also names the tasks sharing one of its module labels that run or stand released, bar one that waits on it.
+ // The relay record keeps a fingerprint of each offer's entries, so an offer goes out once until one of them changes.
+-// The board is read again as each offer is mailed.
+-// An offer naming a task no longer in draft is dropped, and the next tick plans what is left of it.
++// The waiting offers go out together once no waiting offer's entries have changed for a quiet window, read at each tick.
++// A write within the window starts it again, so a draft the orch edits or releases at once gets no offer.
++// Once one offer has waited three windows, every offer whose own entries have stood a window goes out,
++// so a draft edited without end holds back no other.
++// Every offer due at one tick goes out as one draft-offer item, its line holding one line per offer.
++// The board is read again as the item is mailed.
++// An offer naming a task no longer in draft is left out, and the next tick plans what is left of it.
+ //
+ // An answer the module relays to a run agent starts the agent's wait, which the relay record keeps.
+ // While it lasts, a held-turn notice of that agent, a run post a program signed, is batched in place of mailing it.
+diff --git a/internal/autonomyengine/export_test.go b/internal/autonomyengine/export_test.go
+index 9d67c1293..668bdebde 100644
+--- a/internal/autonomyengine/export_test.go
++++ b/internal/autonomyengine/export_test.go
+@@ -9,6 +9,10 @@ var (
+ 	InstructionOf = instructionOf
+ 	// RowOf exposes rowOf.
+ 	RowOf = rowOf
++	// OfferQuietWindow exposes offerQuietWindow.
++	OfferQuietWindow = offerQuietWindow
++	// OfferWaitCap exposes offerWaitCap.
++	OfferWaitCap = offerWaitCap
+ )
+ 
+ // Instruction exposes the instruction type.
+diff --git a/internal/autonomyengine/item.go b/internal/autonomyengine/item.go
+index f7fdedf4f..ab5c3aba7 100644
+--- a/internal/autonomyengine/item.go
++++ b/internal/autonomyengine/item.go
+@@ -32,7 +32,8 @@ const (
+ 	KindIntake Kind = "intake"
+ 	// KindReport is a `[dobby report]` batch.
+ 	KindReport Kind = "report"
+-	// KindDraftOffer is the module's offer of a releasable draft task, or a project with its draft member tasks.
++	// KindDraftOffer is the module's offer of releasable drafts, one line each.
++	// Each is a draft task or a project with its draft member tasks.
+ 	KindDraftOffer Kind = "draft-offer"
+ 	// KindNotice is any other line the dobby posts.
+ 	// Examples are a landing line, an orphan-pair notice, a push summary and the Slack reach warning.
+diff --git a/internal/autonomyengine/mailbox.go b/internal/autonomyengine/mailbox.go
+index 6e351eadc..95624c8aa 100644
+--- a/internal/autonomyengine/mailbox.go
++++ b/internal/autonomyengine/mailbox.go
+@@ -21,6 +21,9 @@ import (
+ // It ends the agents' waits past their bound, mailing the orch each held-turn notice still batched.
+ // It marks what the module holds.
+ // It then offers the orch the releasable draft tasks whose release the settlement table gives the orch.
++// The waiting drafts fall due together once none has changed for a quiet window.
++// Once one has waited three windows, each that has stood a window is due.
++// All those due at now go in one offer.
+ // It drops the held halts of runs gone from the dobby, and retries the holds and held lines still owed.
+ // It writes the tick record only once the mailbox read succeeded.
+ // Each step's failure is logged once per episode and the later steps still run.
+@@ -36,7 +39,7 @@ func (m *Module) Tick(ctx context.Context, now time.Time) error {
+ 		m.noteStep("settle the answerers", m.settleAnswerers(ctx, now)),
+ 		m.noteStep("release the waits", m.releaseWaits(ctx, now)),
+ 		m.noteStep("mark the held mail", m.markHeld()),
+-		m.noteStep("offer the draft tasks", m.offerDrafts(ctx)),
++		m.noteStep("offer the draft tasks", m.offerDrafts(now)),
+ 		m.noteStep("prune the held halts", m.pruneHeld()),
+ 		m.noteStep("retry the owed holds", m.retryHeld(ctx)),
+ 	}
+diff --git a/internal/autonomyengine/module.go b/internal/autonomyengine/module.go
+index 739371c9d..86135bd3b 100644
+--- a/internal/autonomyengine/module.go
++++ b/internal/autonomyengine/module.go
+@@ -128,7 +128,8 @@ func (m *Module) Hand(ctx context.Context, item Item) error {
+ // A question goes out as a question and enters the relay record; any other item carries its topic.
+ // A post or notice whose run the module holds for a held round gets the information instruction.
+ // A question keeps its row's instruction, since its asker still waits for the answer.
+-// Every forward carries the item's run, or its slug when the item's tags name none, so a run's teardown can drop it.
++// A forward carries the item's run, or its slug when the item's tags name none, so a run's teardown can drop it;
++// a line about no run carries neither.
+ func (m *Module) dispatch(ctx context.Context, item Item, orch string) error {
+ 	held := m.holdHeldRound(ctx, item) && item.Kind != KindQuestion
+ 	verdict := stopclass.VerdictNone
+@@ -141,6 +142,15 @@ func (m *Module) dispatch(ctx context.Context, item Item, orch string) error {
+ 	if in.label != infoLabel {
+ 		in.closingStencil = m.closingStencilOf(item)
+ 	}
++	return m.send(item, orch, in)
++}
++
++// send writes the forward file of item under the instruction in.
++// It mails orch one line naming the file and records a hub event for it.
++// A question goes out as a question and enters the relay record; any other item carries its topic.
++// A forward carries the item's run, or its slug when the item's tags name none;
++// an item about no entry, such as an offer of several drafts, carries neither.
++func (m *Module) send(item Item, orch string, in instruction) error {
+ 	path, err := writeForward(m.deps.StencilsDir, m.deps.Paths, item, in)
+ 	if err != nil {
+ 		return fmt.Errorf("write the forward file of the %s item of %q: %w", item.Kind, item.Slug, err)
+diff --git a/internal/autonomyengine/module_quiet_test.go b/internal/autonomyengine/module_quiet_test.go
+index 59958ea63..eac563079 100644
+--- a/internal/autonomyengine/module_quiet_test.go
++++ b/internal/autonomyengine/module_quiet_test.go
+@@ -10,6 +10,7 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/autonomyengine"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/creelengine"
+ 	"github.com/Knatte18/loomyard/internal/hubevents"
+@@ -35,7 +36,11 @@ func TestModule_MailsTheOrchNothingForAReleasedDraftOrAnAgentWaitingOnItsAnswer(
+ 	}
+ 	board := boardengine.New(config)
+ 	w.board = func() (*boardengine.Board, boardengine.Config, error) { return board, config, nil }
+-	// The orch releases lone, and proj's last draft member, while the module reads their levels to plan its offers.
++	module := w.newModule()
++
++	// The offers wait out their quiet window from a tick one window back.
++	// Then the orch releases lone, and proj's last draft member, while the module reads their levels to plan its offers.
++	w.tickAt(module, w.clock.Now().Add(-autonomyengine.OfferQuietWindow))
+ 	releasedOnRead := map[string]string{"lone": "lone", "proj": "member"}
+ 	w.onLevel = func(slug string) {
+ 		if released, releases := releasedOnRead[slug]; releases {
+@@ -44,11 +49,9 @@ func TestModule_MailsTheOrchNothingForAReleasedDraftOrAnAgentWaitingOnItsAnswer(
+ 			}
+ 		}
+ 	}
+-	module := w.newModule()
+-
+ 	w.tick(module)
+ 	for _, message := range w.readAll(orchStrand) {
+-		if strings.HasPrefix(message.Body, "[autonomy] draft-offer ") {
++		if strings.HasPrefix(message.Body, "[autonomy] draft-offer") {
+ 			t.Errorf("the orch got %q; want no offer of a draft released while the offers were planned", message.Body)
+ 		}
+ 	}
+diff --git a/internal/autonomyengine/relay.go b/internal/autonomyengine/relay.go
+index 672f982f7..763431dde 100644
+--- a/internal/autonomyengine/relay.go
++++ b/internal/autonomyengine/relay.go
+@@ -55,6 +55,8 @@ type relayRecord struct {
+ 	// Offered maps the slug of each draft offer the orch was mailed to the fingerprint of its entries then,
+ 	// so an offer goes out again only once one of its entries changes.
+ 	Offered map[string]string `json:"offered,omitempty"`
++	// Pending maps the slug of each draft offer that waits to be mailed to its fingerprint and the start of its wait.
++	Pending map[string]pendingOffer `json:"pending_offers,omitempty"`
+ 	// Waits maps each run agent the module relayed an answer to, and that has posted nothing since, to its wait.
+ 	Waits map[string]agentWait `json:"waits,omitempty"`
+ }
+diff --git a/internal/autonomyengine/release.go b/internal/autonomyengine/release.go
+index 0a8673338..bd235083e 100644
+--- a/internal/autonomyengine/release.go
++++ b/internal/autonomyengine/release.go
+@@ -4,7 +4,6 @@
+ package autonomyengine
+ 
+ import (
+-	"context"
+ 	"crypto/sha256"
+ 	"encoding/hex"
+ 	"encoding/json"
+@@ -13,6 +12,7 @@ import (
+ 	"maps"
+ 	"slices"
+ 	"strings"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+@@ -22,6 +22,23 @@ import (
+ // offerFingerprintLength is the count of hex digits of an offer's fingerprint the relay record keeps.
+ const offerFingerprintLength = 16
+ 
++// offerQuietWindow is how long no waiting offer's entries may change before the module mails the waiting offers together.
++// The orch often writes a fresh draft several times and releases it within minutes,
++// and an offer mailed at the first write is stale by the time the orch reads it.
++const offerQuietWindow = 10 * time.Minute
++
++// offerWaitCap is the longest one offer waits for every waiting offer to stand unchanged for offerQuietWindow.
++// It stops a draft edited without end from holding back the rest.
++const offerWaitCap = 3 * offerQuietWindow
++
++// pendingOffer is an offer the module has not yet mailed for its entries as they stand, and the start of its wait.
++type pendingOffer struct {
++	// Fingerprint is the digest of the offer's entries as last read.
++	Fingerprint string `json:"fingerprint"`
++	// Since is the tick that first read the entries as Fingerprint holds them.
++	Since time.Time `json:"since"`
++}
++
+ // offerUnit is one release the plan offers: a draft task on its own, or a project with every draft member task.
+ type offerUnit struct {
+ 	// Slug is the entry the release would name: the task, or the project.
+@@ -164,18 +181,25 @@ func reaches(waitsOn map[string][]string, from, to string) bool {
+ 	return false
+ }
+ 
+-// offerDrafts mails the orch one draft offer per releasable draft task under the module's worktree.
++// offerDrafts mails the orch, at now, one draft offer listing every due releasable draft under the module's worktree.
+ // A task qualifies where the release-draft row gives the orch the release at the task's level.
+ // The module writes no release: the orch judges each offer.
++// Every waiting offer falls due together once none has changed for offerQuietWindow, as the module's ticks read them.
++// A write within the window starts its offer's wait again and mails nothing,
++// so a draft the orch edits or releases soon after writing it is offered once, or not at all.
++// Once one offer has waited offerWaitCap, every waiting offer whose own wait has reached the window goes out,
++// so a draft edited without end holds back no other.
+ // An offer the relay record holds for the entries as they stand now goes out once;
+-// an entry that changes is offered again.
+-// An offer leaves the record once the board no longer holds its slug as a draft task or a project with draft members.
+-// One that stops qualifying for a while, such as on a failed level read, is thus not mailed again unchanged.
+-// An offer naming a task released while the plan was made is dropped as it is mailed, and not recorded,
++// an entry that changes is offered again, once the window has passed over the change.
++// An offer, offered or waiting, leaves the record once its slug names no draft task or project with draft members.
++// One that stops qualifying for a while, such as on a failed level read, is thus not mailed again unchanged,
++// and its wait is not started again.
++// A park drops the wait of a draft it holds, itself or a project member, so an unpark starts the wait afresh.
++// An offer naming a task released while the plan was made is left out as the offer is mailed, and not recorded,
+ // so the next tick plans what is left of it.
+ // A board that does not open or read fails the step, and the next tick tries again.
+-// An offer that does not reach the orch is not recorded, so the next tick makes it again.
+-func (m *Module) offerDrafts(ctx context.Context) error {
++// An offer that does not reach the orch is not recorded, so the next tick makes it again with no new wait.
++func (m *Module) offerDrafts(now time.Time) error {
+ 	if m.deps.Board == nil {
+ 		return nil
+ 	}
+@@ -201,64 +225,138 @@ func (m *Module) offerDrafts(ctx context.Context) error {
+ 	}
+ 
+ 	standing := map[string]string{}
++	waiting := map[string]pendingOffer{}
++	planned := map[string]bool{}
++	var unoffered []offerUnit
+ 	var failures []error
+ 	for _, unit := range planOffers(tasks, config.Vocabulary(), config.BundledFixesProject, m.deps.Beam, offered) {
++		planned[unit.Slug] = true
+ 		fingerprint, err := offerFingerprint(unit, bySlug)
+ 		if err != nil {
+ 			failures = append(failures, err)
+ 			continue
+ 		}
+-		if record.Offered[unit.Slug] != fingerprint {
+-			mailed, err := m.offer(ctx, unit, bySlug)
+-			if err != nil {
+-				failures = append(failures, err)
+-				continue
+-			}
+-			if !mailed {
+-				continue
+-			}
++		if record.Offered[unit.Slug] == fingerprint {
++			standing[unit.Slug] = fingerprint
++			continue
++		}
++		pending, found := record.Pending[unit.Slug]
++		if !found || pending.Fingerprint != fingerprint {
++			pending = pendingOffer{Fingerprint: fingerprint, Since: now}
++		}
++		waiting[unit.Slug] = pending
++		unoffered = append(unoffered, unit)
++	}
++	if due := dueOffers(unoffered, waiting, now); len(due) > 0 {
++		mailed, err := m.offer(due, bySlug)
++		failures = append(failures, err)
++		for _, unit := range mailed {
++			standing[unit.Slug] = waiting[unit.Slug].Fingerprint
++			delete(waiting, unit.Slug)
+ 		}
+-		standing[unit.Slug] = fingerprint
+ 	}
+ 	for slug, fingerprint := range record.Offered {
+ 		if _, set := standing[slug]; !set && namesDraft(tasks, slug) {
+ 			standing[slug] = fingerprint
+ 		}
+ 	}
+-	if !maps.Equal(record.Offered, standing) {
+-		failures = append(failures, m.updateRecord(func(record *relayRecord) { record.Offered = standing }))
++	parks := boardengine.NewParks(tasks)
++	underPark := func(slug string) bool {
++		return slices.ContainsFunc(tasks, func(task boardengine.Task) bool {
++			_, parkedBy := parks.Of(task.Slug)
++			return isDraftTask(task) && (task.Slug == slug || task.Project == slug) && parkedBy != ""
++		})
++	}
++	for slug, pending := range record.Pending {
++		if !planned[slug] && namesDraft(tasks, slug) && !underPark(slug) {
++			waiting[slug] = pending
++		}
++	}
++	samePending := func(a, b pendingOffer) bool { return a.Fingerprint == b.Fingerprint && a.Since.Equal(b.Since) }
++	if !maps.Equal(record.Offered, standing) || !maps.EqualFunc(record.Pending, waiting, samePending) {
++		failures = append(failures, m.updateRecord(func(record *relayRecord) {
++			record.Offered = standing
++			record.Pending = waiting
++		}))
+ 	}
+ 	return errors.Join(failures...)
+ }
+ 
+-// offer mails the orch the draft offer of unit, whose entries bySlug holds as the board read for the plan.
++// dueOffers returns the units of waiting that fall due at now, each waiting since the Since pending maps its slug to.
++// Every unit is due once each has waited offerQuietWindow, so offers written minutes apart go out together.
++// Once one has waited offerWaitCap, each that has waited offerQuietWindow is due.
++func dueOffers(waiting []offerUnit, pending map[string]pendingOffer, now time.Time) []offerUnit {
++	quiet, capped := true, false
++	for _, unit := range waiting {
++		wait := now.Sub(pending[unit.Slug].Since)
++		quiet = quiet && wait >= offerQuietWindow
++		capped = capped || wait >= offerWaitCap
++	}
++	if !quiet && !capped {
++		return nil
++	}
++	var due []offerUnit
++	for _, unit := range waiting {
++		if now.Sub(pending[unit.Slug].Since) >= offerQuietWindow {
++			due = append(due, unit)
++		}
++	}
++	return due
++}
++
++// offer mails the orch one draft offer listing the units of due.
++// bySlug holds their entries as the board read for the plan.
+ // It reads the board again first, since the orch may have released a draft while the plan was made.
+-// It mails nothing when any task unit names is no longer a draft.
+-// It reports whether it mailed the offer.
++// It leaves out each unit naming a task that is no longer a draft.
++// An offer of one unit names its slug; an offer of several names none, and its line holds one line per unit.
++// It returns the units it mailed, none when it left out every unit.
+ // It returns dobbyengine.ErrNoOrchStrand when no orch strand is recorded.
+-func (m *Module) offer(ctx context.Context, unit offerUnit, bySlug map[string]boardengine.Task) (bool, error) {
++func (m *Module) offer(due []offerUnit, bySlug map[string]boardengine.Task) ([]offerUnit, error) {
+ 	orch, recorded := m.deps.Orch()
+ 	if !recorded {
+-		return false, fmt.Errorf("offer the release of %s: %w", unit.Slug, dobbyengine.ErrNoOrchStrand)
++		return nil, fmt.Errorf("offer the release of the drafts due: %w", dobbyengine.ErrNoOrchStrand)
+ 	}
+ 	board, _, err := m.deps.Board()
+ 	if err != nil {
+-		return false, fmt.Errorf("open the board to check the offer of %s: %w", unit.Slug, err)
++		return nil, fmt.Errorf("open the board to check the offer of the drafts due: %w", err)
+ 	}
+ 	tasks, err := board.ListTasksFull()
+ 	if err != nil {
+-		return false, fmt.Errorf("read the board to check the offer of %s: %w", unit.Slug, err)
++		return nil, fmt.Errorf("read the board to check the offer of the drafts due: %w", err)
+ 	}
+ 	released := func(slug string) bool {
+ 		return !slices.ContainsFunc(tasks, func(task boardengine.Task) bool { return task.Slug == slug && isDraftTask(task) })
+ 	}
+-	if slices.ContainsFunc(unit.Tasks, released) {
+-		m.record(unit.Slug, fmt.Sprintf("dropped the draft offer of %s", unit.Slug),
+-			"a task it names is no longer a draft on the board")
+-		return false, nil
++	var kept []offerUnit
++	var lines []string
++	for _, unit := range due {
++		if slices.ContainsFunc(unit.Tasks, released) {
++			m.record(unit.Slug, fmt.Sprintf("dropped the draft offer of %s", unit.Slug),
++				"a task it names is no longer a draft on the board")
++			continue
++		}
++		kept = append(kept, unit)
++		lines = append(lines, offerLine(unit, bySlug))
++	}
++	if len(kept) == 0 {
++		return nil, nil
++	}
++	item := Item{Kind: KindDraftOffer, Line: strings.Join(lines, "\n"), Sender: m.deps.Sender}
++	if len(kept) == 1 {
++		item.Slug = kept[0].Slug
++	}
++	// The plan offered each unit only where the release-draft row gives the orch the release at its own level,
++	// so the offer carries the orch instruction whatever level the item's slug, empty for several, would read.
++	if err := m.send(item, orch, instructionOf(KindDraftOffer, stopclass.VerdictOrch, true)); err != nil {
++		return nil, err
++	}
++	if len(kept) > 1 {
++		for _, unit := range kept {
++			m.record(unit.Slug, fmt.Sprintf("offered the draft offer of %s in one batched draft-offer item", unit.Slug),
++				"its entries stood unchanged for the quiet window")
++		}
+ 	}
+-	item := Item{Kind: KindDraftOffer, Slug: unit.Slug, Line: offerLine(unit, bySlug), Sender: m.deps.Sender}
+-	return true, m.dispatch(ctx, item, orch)
++	return kept, nil
+ }
+ 
+ // offerFingerprint answers a digest of the entries unit names as bySlug holds them: the project, if any, and each task.
+diff --git a/internal/autonomyengine/release_test.go b/internal/autonomyengine/release_test.go
+index 44b27306e..c24fd3f67 100644
+--- a/internal/autonomyengine/release_test.go
++++ b/internal/autonomyengine/release_test.go
+@@ -99,31 +99,75 @@ func TestModule_OffersTheReleasableDraftTasksToTheOrchAtFull(t *testing.T) {
+ 		Paths:       autonomyengine.PathsAt(filepath.Join(root, "worktree")),
+ 		Board:       func() (*boardengine.Board, boardengine.Config, error) { return board, config, nil },
+ 	})
+-	tick := func() {
++	now := time.Date(2026, 12, 6, 10, 0, 0, 0, time.UTC)
++	tickAt := func(at time.Time) {
+ 		t.Helper()
+-		if err := module.Tick(context.Background(), time.Date(2026, 12, 6, 10, 0, 0, 0, time.UTC)); err != nil {
+-			t.Fatalf("Tick() = %v; want nil", err)
++		now = at
++		if err := module.Tick(context.Background(), now); err != nil {
++			t.Fatalf("Tick(%s) = %v; want nil", now, err)
+ 		}
+ 	}
+-
+-	tick()
+-	// The offers stand, so a second tick over an unchanged board offers nothing again.
+-	tick()
+-	if _, err := board.SetDeps("draft", []string{"typed"}); err != nil {
+-		t.Fatalf("SetDeps(draft) = %v; want nil", err)
++	setDeps := func(slug string, deps []string) {
++		t.Helper()
++		if _, err := board.SetDeps(slug, deps); err != nil {
++			t.Fatalf("SetDeps(%s, %v) = %v; want nil", slug, deps, err)
++		}
+ 	}
++	writeDraft := func(slug string) {
++		t.Helper()
++		fields := map[string]any{"slug": slug, "title": slug, "kind": "task", "labels": []string{"bug"}, "status": boardengine.StatusDraft}
++		if _, err := board.UpsertTask(fields); err != nil {
++			t.Fatalf("UpsertTask(%s) = %v; want nil", slug, err)
++		}
++	}
++	window := autonomyengine.OfferQuietWindow
++
++	start := now
++	tickAt(start)
++	// A write on draft within the window starts its wait again, which holds blocked and lone back with it.
++	setDeps("draft", []string{"typed"})
++	tickAt(start.Add(4 * time.Minute))
++	tickAt(start.Add(window))
++	tickAt(start.Add(4*time.Minute + window))
++	// The offers stand, so a later tick over an unchanged board offers nothing again.
++	tickAt(now.Add(time.Minute))
++	setDeps("draft", []string{})
+ 	levels["second"] = stopclass.LevelFull
+ 	levels["slow"] = stopclass.LevelFull
+ 	// Every member of proj qualifies, yet proj waits until its own level reads full too.
+ 	levels["proj"] = stopclass.LevelHalts
+-	tick()
++	changed := now.Add(time.Minute)
++	tickAt(changed)
+ 	delete(levels, "proj")
+-	tick()
++	tickAt(changed.Add(time.Minute))
++	// proj's wait starts a minute after draft's and slow's, so all three go out together a window after it.
++	tickAt(changed.Add(window))
++	tickAt(changed.Add(time.Minute + window))
+ 	// An unchanged draft that stops qualifying for a tick is not offered again when it returns.
+ 	levels["lone"] = stopclass.LevelHalts
+-	tick()
++	tickAt(now.Add(time.Minute))
+ 	delete(levels, "lone")
+-	tick()
++	tickAt(now.Add(time.Minute))
++	tickAt(now.Add(window))
++	// Drafts written minutes apart go out in one offer once the later has stood the window.
++	staggered := now.Add(time.Minute)
++	writeDraft("early")
++	tickAt(staggered)
++	writeDraft("late")
++	tickAt(staggered.Add(4 * time.Minute))
++	tickAt(staggered.Add(window))
++	tickAt(staggered.Add(4*time.Minute + window))
++	// keen, rewritten every few minutes, holds calm back only until calm has waited the cap; calm then goes out alone.
++	capped := now.Add(time.Minute)
++	writeDraft("calm")
++	writeDraft("keen")
++	tickAt(capped)
++	keenDeps := [][]string{{"typed"}, {}}
++	for edit, at := 0, 4*time.Minute; at < autonomyengine.OfferWaitCap; edit, at = edit+1, at+4*time.Minute {
++		setDeps("keen", keenDeps[edit%2])
++		tickAt(capped.Add(at))
++	}
++	tickAt(capped.Add(autonomyengine.OfferWaitCap))
+ 
+ 	for _, slug := range []string{"draft", "parked", "first", "second", "blocked", "lone", "slow"} {
+ 		if status, _ := statusOf(t, board, slug); status != boardengine.StatusDraft {
+@@ -138,33 +182,59 @@ func TestModule_OffersTheReleasableDraftTasksToTheOrchAtFull(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatalf("Read(orch) = %v; want nil", err)
+ 	}
+-	var offered []string
+-	forwards := map[string]string{}
++	var lines []string
++	var offers [][]string
++	var forwards []string
+ 	for _, message := range reading.Messages {
+-		path, isOffer := strings.CutPrefix(message.Body, "[autonomy] draft-offer "+message.Run+": ")
++		rest, isOffer := strings.CutPrefix(message.Body, "[autonomy] draft-offer")
+ 		if !isOffer {
+ 			continue
+ 		}
+-		offered = append(offered, message.Run)
+-		raw, err := os.ReadFile(path)
++		lines = append(lines, message.Body)
++		raw, err := os.ReadFile(rest[strings.Index(rest, ": ")+len(": "):])
+ 		if err != nil {
+-			t.Fatalf("os.ReadFile(%q) = _, %v; want nil error", path, err)
++			t.Fatalf("os.ReadFile(the forward of %q) = _, %v; want nil error", message.Body, err)
+ 		}
+-		if _, seen := forwards[message.Run]; !seen {
+-			forwards[message.Run] = string(raw)
++		forwards = append(forwards, string(raw))
++		offers = append(offers, offeredIn(string(raw)))
++	}
++	want := [][]string{{"draft", "blocked", "lone"}, {"draft", "proj", "slow"}, {"early", "late"}, {"calm"}}
++	if !slices.EqualFunc(offers, want, slices.Equal) {
++		t.Fatalf("draft offers to the orch name %v; want %v", offers, want)
++	}
++	if !strings.HasPrefix(lines[0], "[autonomy] draft-offer: ") || !strings.HasPrefix(lines[3], "[autonomy] draft-offer calm: ") {
++		t.Errorf("the first and last offer lines read %q, %q; want an offer of several naming no slug and an offer of one naming it",
++			lines[0], lines[3])
++	}
++	for i, forward := range forwards {
++		if !strings.HasPrefix(forward, "kind: draft-offer; verdict: orch\n") {
++			t.Errorf("offer %d reads:\n%s\nwant the orch verdict", i, forward)
+ 		}
+ 	}
+-	if want := []string{"draft", "blocked", "lone", "draft", "slow", "proj"}; !slices.Equal(offered, want) {
+-		t.Errorf("draft offers to the orch name %v; want %v", offered, want)
++	if blocked := forwards[0]; strings.Contains(blocked, "blocked shares a module label") {
++		t.Errorf("the offer of blocked reads:\n%s\nwant it offered with no module-label wait, since blocker already waits on it", blocked)
+ 	}
+-	if draft := forwards["draft"]; !strings.HasPrefix(draft, "kind: draft-offer; verdict: orch\n") ||
+-		!strings.Contains(draft, "draft task draft can be released; draft shares a module label with running, which run or stand released") {
+-		t.Errorf("the first offer of draft reads:\n%s\nwant the orch verdict and running named as a module-label wait", draft)
++	if draft := forwards[0]; !strings.Contains(draft,
++		"draft task draft can be released; draft depends on typed; draft shares a module label with running, which run or stand released") {
++		t.Errorf("the first offer of draft reads:\n%s\nwant its depends_on and running named as a module-label wait", draft)
+ 	}
+-	if proj := forwards["proj"]; !strings.Contains(proj, "project proj can be released with its draft member tasks first, second") {
++	if proj := forwards[1]; !strings.Contains(proj, "project proj can be released with its draft member tasks first, second") {
+ 		t.Errorf("the offer of proj reads:\n%s\nwant the project offered with both its draft members", proj)
+ 	}
+-	if blocked := forwards["blocked"]; blocked == "" || strings.Contains(blocked, "blocked shares a module label") {
+-		t.Errorf("the offer of blocked reads:\n%s\nwant it offered with no module-label wait, since blocker already waits on it", blocked)
++}
++
++// offeredIn returns the slugs the quoted lines of the offer forward names as releasable, in line order.
++func offeredIn(forward string) []string {
++	_, quoted, _ := strings.Cut(forward, "quoted as data:")
++	var slugs []string
++	for _, line := range strings.Split(quoted, "\n") {
++		for _, opening := range []string{"draft task ", "project "} {
++			if rest, found := strings.CutPrefix(line, opening); found {
++				if slug, _, released := strings.Cut(rest, " can be released"); released {
++					slugs = append(slugs, slug)
++				}
++			}
++		}
+ 	}
++	return slugs
+ }
