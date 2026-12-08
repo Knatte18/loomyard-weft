@@ -1,6 +1,6 @@
 # Autonomy sends one late, batched draft offer instead of one per write
 
-`autonomy-draft-offer-calm` · Task · bug, orch, dobby · running · Describe
+`autonomy-draft-offer-calm` · Task · bug, orch, dobby · landing · Finalize
 
 ## What was seen (2026-12-08)
 
