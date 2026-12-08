@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T13:32:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T13:32:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## finalize-gate-sc-followup-6043ca
+
+- 12-08 13:32 landing by ly:DOBBY: finalize-gate-sc-followup-6043ca: landed as c62de2c622b9
+- 12-08 12:47 run-start by ly:DOBBY: started the run's first pass
+- 12-08 12:47 board-write by ly:orch: changed T1 finalize-gate-sc-followup-6043ca: released, status draft → none, because operator go-ahead 2026-12-08
+- 12-08 12:47 board-write by ly:orch: changed T1 finalize-gate-sc-followup-6043ca: profile none → light, because small gate change
+- 12-08 12:47 board-write by ly:orch: changed T1 finalize-gate-sc-followup-6043ca: handle E2 → T1, kind note → task, status none → draft, because operator approved E2 (2026-12-08)
+- 12-08 11:57 board-write by operator: created E2 finalize-gate-sc-followup-6043ca (note)
 
 ## E3 git-repo-compact-followup-06e775
 
@@ -51,14 +60,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-08 12:55 board-write by ly:orch: removed R3 compaction-after-figures, because operator wants no after-measurement notes; the orch measures after landing
 - 12-08 12:55 board-write by ly:triage: changed R3 compaction-after-figures: triage_skip, because R3 compaction-after-figures: skip rule, its work waits on git-repo-compaction (still open) and a later daily compaction.
-
-## finalize-gate-sc-followup-6043ca
-
-- 12-08 12:47 run-start by ly:DOBBY: started the run's first pass
-- 12-08 12:47 board-write by ly:orch: changed T1 finalize-gate-sc-followup-6043ca: released, status draft → none, because operator go-ahead 2026-12-08
-- 12-08 12:47 board-write by ly:orch: changed T1 finalize-gate-sc-followup-6043ca: profile none → light, because small gate change
-- 12-08 12:47 board-write by ly:orch: changed T1 finalize-gate-sc-followup-6043ca: handle E2 → T1, kind note → task, status none → draft, because operator approved E2 (2026-12-08)
-- 12-08 11:57 board-write by operator: created E2 finalize-gate-sc-followup-6043ca (note)
 
 ## E3 lym-calls-tenter-followup-083fbf
 
