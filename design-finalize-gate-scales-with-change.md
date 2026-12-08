@@ -1,6 +1,6 @@
 # Finalize gate never narrows: a one-line change runs every landing tier whole
 
-`finalize-gate-scales-with-change` · Task · enhancement, gate, landing, dotnet · running · Code-Burler-Review
+`finalize-gate-scales-with-change` · Task · enhancement, gate, landing, dotnet · running · Code-Burler-Fix
 
 Imported from [issue #405](https://github.com/Knatte18/loomyard/issues/405).
 
