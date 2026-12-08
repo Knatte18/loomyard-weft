@@ -26,4 +26,5 @@ lym is the caller, so lym writes that policy and closes the channels tenter cann
 - lym closes the channels outside the network: what the Slack relay forwards, creel to a less confined hub,
   `lym selfreport`, and host-side git that would run hooks or repo-local config an agent wrote.
 
-Waits for lym to call tenter (E3 `area-to-tenter`) and for tenter's network policy.
+Also waits for tenter's network policy.
+lym's own Landlock and seccomp code is already gone (662f724f2), and every area start refuses until lym calls tenter.

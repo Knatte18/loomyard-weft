@@ -4,7 +4,8 @@
 
 ## What was decided (operator, 2026-12-07 and 2026-12-08)
 
-tenter (`Knatte18/tenter`) owns the confinement kernel; lym's own Landlock code is removed first (`area-to-tenter`).
+tenter (`Knatte18/tenter`) owns the confinement kernel.
+lym's own Landlock and seccomp code is removed (662f724f2), and `areaengine.CheckConfinement` now refuses every area start, naming tenter.
 tenter knows nothing of what lym or any other program needs to reach, and ships no default grants.
 Every start under tenter takes the full grant list (programs, files, folders, sockets) from its caller,
 and refuses to start without one.
@@ -18,8 +19,8 @@ lym moves to a newer tenter version only through a task of its own.
 Once tenter's first version is tagged:
 
 - add tenter as a dependency of lym, at the tagged version, imported as `github.com/Knatte18/tenter/tenter`;
-- wire the area parts `area-to-tenter` kept to tenter, handing it lym's full grant list at every start;
-- lift the refusal that keeps `area.enabled` hubs from starting.
+- wire the area parts 662f724f2 kept to tenter, handing it lym's full grant list at every start;
+- lift the refusal in `areaengine.CheckConfinement` that keeps `area.enabled` hubs from starting.
 
 ## The grant list moves out of the area's reach (operator, 2026-12-08)
 
@@ -36,11 +37,11 @@ lym's supervisor, outside the area, reads that list and hands it to tenter.
 
 ## Restore the area integration tests
 
-`area-to-tenter` removed `TestArea` from `internal/areacli`, so the kept area parts have no integration test:
+662f724f2 removed `TestArea` from `internal/areacli`, so the kept area parts have no integration test:
 the `lym area deploy` flow and its deploy record, the Slack relay as the supervisor's child,
 the cap-memory and kill-scope refusals, host exits that take no command, and the attach scope.
 Once an area starts again, add integration tests of these flows back;
-the deleted `TestArea` at `area-to-tenter`'s base revision, with its `newDeploySource` and `hostDeploy` helpers, is the starting point.
+the deleted `TestArea` at 662f724f2^, with its `newDeploySource` and `hostDeploy` helpers, is the starting point.
 
 ## Waits on
 
