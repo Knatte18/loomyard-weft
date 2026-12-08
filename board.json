@@ -233,9 +233,9 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #410](https://github.com/Knatte18/loomyard/issues/410).\n\nSeen: a Sketch for splitting one C# project into eight, whose record requires every move to be mechanical (git mv plus a mapping-table tool), was split by raddle into five serial tasks: tool and settings, base projects, upper projects, tests part 1, tests part 2. Each task runs alone, so the project pays five full run overheads (Discussion or Plan, reviews, drift, PR review, landing) for work that one tool run per phase does. The operator merged them down by hand to three; this is the usual outcome with raddle, which consistently files too many and too small tasks.\n\nIdea: raddle should prefer fewer, larger tasks, as the board policy already says (fewer and larger tasks; bundle work on the same packages). In particular: (1) serial parts that must each run alone and touch the same packages are merged unless a part is too large for one run; (2) mechanical or scripted work is never split by step count; (3) the proposal states the run count and the per-run overhead so the approver sees the cost; (4) a default upper bound on parts, raised only with a stated reason.",
-      "status": "draft",
       "created": "2026-12-08T09:31:02Z",
       "revised": "2026-12-08T09:31:02Z",
+      "released": "2026-12-08T09:33:05Z",
       "profile": "light",
       "outsider_text": true
     },
@@ -284,9 +284,9 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #405](https://github.com/Knatte18/loomyard/issues/405).\n\n## Seen\n\nA .NET hub landed two one-file changes: a help string built from existing defaults, and a test helper that lists source files through git.\nEach Finalize gate ran tier0 and the slow tier1 whole, about 12.5 minutes, of which tier0 whole took under two.\nThe default `finalize` key is `{tiers: [0, 1], scope: all}`, and nothing in the gate config narrows it by what the change touches:\n`risk.low_paths` narrows only keys of scope `diff`, and the dotnet scoper's impact closure is used only by computed, `--base` and `--card` scopes.\nA hub that wants a short landing for a small change must narrow Finalize for every change, large ones included.\n\n## Expected\n\nThe landing gate scales with the change.\nA change whose impact closure is small, or whose paths a hub marks low risk, runs only the tiers and test classes the closure reaches at Finalize,\nwhile a change that touches project files, shared types or high-risk paths still runs every landing tier whole.\nA slow tier runs at landing only when the closure reaches one of its test classes.\n\n## Workaround\n\nNarrow the `finalize` key by hand for every run, or accept the full landing gate for every change.",
-      "status": "draft",
       "created": "2026-12-08T09:31:13Z",
       "revised": "2026-12-08T09:32:59Z",
+      "released": "2026-12-08T09:33:07Z",
       "profile": "solid",
       "outsider_text": true
     },
@@ -307,9 +307,9 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #404](https://github.com/Knatte18/loomyard/issues/404).\n\n## Seen\n\nTwo small root runs reached Finalize on `main` within seconds of each other.\nThe first took the parent lock and started its finalize gate (tier0 and tier1 whole, about 12.5 minutes).\nThe second logged `landingshed: another run holds the parent lock, so the run gates its merge with the parent before it waits`,\nand ran its own finalize gate against the old parent tip, in parallel on the second gate slot.\nWhen the first run landed, the parent had moved, so the second run took the lock and ran the finalize gate again on the new tip.\n\nThe two runs never formed one landing batch, though they arrived at Finalize seconds apart.\nThe second run's first gate was wasted, and its Finalize took two full gates in a row instead of one shared gate.\n\n## Expected\n\nRuns that reach Finalize on the same parent close together in time land as one batch through one gate.\nA run that arrives while the holder's gate has only just started joins the batch,\nfor example by restarting the batch gate while it is young, or by waiting a short collection window before the gate starts.\nAt the least, a run that pre-gates while it waits gates its merge onto the holder's head rather than the old parent tip,\nso it can land without a second gate when the holder lands as gated.\n\n## Workaround\n\nNone; the late run pays a second full finalize gate.",
-      "status": "draft",
       "created": "2026-12-08T09:31:17Z",
       "revised": "2026-12-08T09:31:17Z",
+      "released": "2026-12-08T09:33:06Z",
       "profile": "solid",
       "outsider_text": true
     },
