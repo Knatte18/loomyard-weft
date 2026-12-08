@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-08T13:06:42Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/hardener-any-repo/_lym/landing/summary.md",
+      "at": "2026-12-08T13:14:15Z",
+      "started_at": "2026-12-08T13:06:42Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-08T13:13:46.492418033Z",
+          "end": "2026-12-08T13:13:46.510248247Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-08T13:13:46.556682462Z",
+          "end": "2026-12-08T13:14:14.136824879Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-08T13:14:14.171126045Z",
+          "end": "2026-12-08T13:14:14.173713974Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-08T13:14:14.211588372Z",
+          "end": "2026-12-08T13:14:14.339630291Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-08T13:14:14.3794359Z",
+          "end": "2026-12-08T13:14:14.379577485Z"
+        }
+      ]
     }
   ],
   "product": {
