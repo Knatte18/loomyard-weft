@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-08T12:47:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 finalize-gate-sc-followup-6043ca
+## finalize-gate-sc-followup-6043ca
 
+- 12-08 12:47 run-start by ly:DOBBY: started the run's first pass
 - 12-08 12:47 board-write by ly:orch: changed T1 finalize-gate-sc-followup-6043ca: released, status draft → none, because operator go-ahead 2026-12-08
 - 12-08 12:47 board-write by ly:orch: changed T1 finalize-gate-sc-followup-6043ca: profile none → light, because small gate change
 - 12-08 12:47 board-write by ly:orch: changed T1 finalize-gate-sc-followup-6043ca: handle E2 → T1, kind note → task, status none → draft, because operator approved E2 (2026-12-08)
