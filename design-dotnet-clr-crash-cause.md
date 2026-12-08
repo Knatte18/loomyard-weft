@@ -1,6 +1,6 @@
 # Find why dotnet crashes with an internal CLR error in lym .NET fixture tests
 
-`dotnet-clr-crash-cause` · Task · bug, gate, dotnet · starting · Seed-Child
+`dotnet-clr-crash-cause` · Task · bug, gate, dotnet · starting · Open-Window
 
 ## What was seen
 
