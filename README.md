@@ -30,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **lym calls tenter for the area confinement**<br>• Add tenter at its tagged version, hand it lym full grant list at every start, and keep the list where the area cannot write it. | [`lym-calls-tenter`](design-lym-calls-tenter.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 2h<br>28m | reed, config |
+| T2 | **lym calls tenter for the area confinement**<br>• Add tenter at its tagged version, hand it lym full grant list at every start, and keep the list where the area cannot write it. | [`lym-calls-tenter`](design-lym-calls-tenter.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 2h<br>29m | reed, config |
 
 ### Research (1)
 
@@ -59,7 +59,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Turn off the dotnet SDK workload update check in farm and fixture runs** | [`dotnet-workload-notify-off`](design-dotnet-workload-notify-off.md) | darn · docs |  | 1 |  | 4m<br>4m | farm, dotnet |
+| T1 | **Turn off the dotnet SDK workload update check in farm and fixture runs** | [`dotnet-workload-notify-off`](design-dotnet-workload-notify-off.md) | darn · docs |  | 1 |  | 5m<br>5m | farm, dotnet |
 
 ### Research (1)
 
