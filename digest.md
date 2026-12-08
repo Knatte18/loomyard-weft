@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T11:28:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T11:28:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E1 area-network-policy
+
+- 12-08 11:28 board-write by ly:orch: changed E1 area-network-policy: body
+- 12-08 11:20 board-write by ly:orch: changed E1 area-network-policy: project none → closed-area
+- 12-08 09:38 board-write by ly:orch: changed E1 area-network-policy: depends_on
+- 12-08 09:32 board-write by ly:triage: changed E1 area-network-policy: triage_skip, because E1 area-network-policy: skip rule, its work waits on tenter outside this hub agents
+- 12-08 09:30 board-write by ly:orch: changed E1 area-network-policy: body, brief, title
+- 12-08 09:30 board-write by ly:orch: renamed research-strand-no-source to area-network-policy
 
 ## E4 empty-diff-run-l-followup-a6354f
 
@@ -40,14 +49,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 11:20 board-write by ly:orch: removed R3 reed-bar-load-after
 - 12-07 20:09 board-write by ly:orch: merged E5 reed-status-bar-followup-458f2e into reed-bar-load-after
 - 12-07 18:37 board-write by ly:triage: changed R3 reed-bar-load-after: triage_skip, because R3 reed-bar-load-after: triage_skip rule, the note waits on an install and live load conditions outside this machine's agents.
-
-## E1 area-network-policy
-
-- 12-08 11:20 board-write by ly:orch: changed E1 area-network-policy: project none → closed-area
-- 12-08 09:38 board-write by ly:orch: changed E1 area-network-policy: depends_on
-- 12-08 09:32 board-write by ly:triage: changed E1 area-network-policy: triage_skip, because E1 area-network-policy: skip rule, its work waits on tenter outside this hub agents
-- 12-08 09:30 board-write by ly:orch: changed E1 area-network-policy: body, brief, title
-- 12-08 09:30 board-write by ly:orch: renamed research-strand-no-source to area-network-policy
 
 ## farm-dotnet-fixture-clr-crash
 
