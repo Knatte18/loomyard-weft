@@ -1,0 +1,17 @@
+internal/battencli/wire_seams_test.go
+internal/driftengine/amend.go
+internal/driftengine/amend_test.go
+internal/driftengine/doc.go
+internal/driftengine/judgesnapshot.go
+internal/driftengine/verify.go
+internal/driftengine/verify_test.go
+internal/driftengine/verifywindow.go
+internal/fabricengine/broadrecords_test.go
+internal/fabricengine/checkoutstate.go
+internal/loomcli/driftreconcile_integration_test.go
+internal/loomcli/driftwiring.go
+internal/loomcli/gotoresume.go
+internal/loomcli/gotoresume_integration_test.go
+internal/shedrecipe/entries_drift.go
+internal/shedrecipe/entries_drift_test.go
+internal/testkit/envkit/envkit.go
