@@ -1,47 +1,40 @@
-# Study why dotnet aborts with an internal CLR error in .NET fixture tests
+# docs/research: study the dotnet CLR crash in the .NET fixture tests
 
-Adds the study `docs/research/dotnet-clr-crash-cause.md` and its entry in the research index, under `gate`.
-It changes no code.
+Adds `docs/research/dotnet-clr-crash-cause.md` and its index entry in `docs/research/README.md`.
+The study asks why `dotnet` aborts with `Internal CLR error. (0x80131506)` in the .NET fixture tests.
+It changes no code and fixes nothing.
 
-Since 2026-12-06 the SDK's `dotnet` has aborted with `Internal CLR error. (0x80131506)`, exit 134, in the repository's .NET fixture tests.
-The study finds the strongest candidate cause and the change it would take.
-It does not prove the cause, because no run reproduced the crash.
+What the report finds:
 
-## Findings
+- The logs hold 27 crashes from 2026-12-06 to 2026-12-08: 25 in test farm runs and 2 in local runs on Neve.
+- The crash did not reproduce: 0 crashes in 15 runs.
+- The three crash reports all show the SDK's background workload update check running.
+  They do not show which code faulted.
+- The strongest candidate is a .NET 10.0.15 runtime fault set off by that check.
+  A farm run has a fresh `HOME` and no network, so the check runs on every command and its lookups fail.
+  This is not proven.
+  The two local crashes left no crash report, so whether the candidate explains them is unknown.
 
-- The gate run logs hold 24 crashes from 2026-12-06 to 2026-12-08.
-  22 happened in a `dotnet test` that a farm server, started by `internal/gatecli`'s farm .NET tests, ran.
-  2 happened in a local `dotnet` run, in `TestGateTest_DotnetFixture` and `TestGateRedFirst_Dotnet`.
-- All three crashes that left a runtime crash report have the same crashing thread.
-  It is in the SDK's background workload update check (`WorkloadManifestUpdater.BackgroundUpdateAdvertisingManifestsAsync`).
-  Several thread-pool threads throw from `NuGetPackageDownloader.GetLatestPackageVersion` at once,
-  and the JIT is compiling on two of them when the runtime raises `ExecutionEngineException`.
-- A farm run gets a fresh `HOME` and loopback-only networking.
-  So the SDK finds no update-check sentinel and runs the check on every command, and every lookup in it fails.
-- The .NET runtime and SDK on the machine have not changed since 2026-11-12.
-  The crashes start when the farm began running `dotnet test` often:
-  `60e98a509` stopped the farm .NET test from skipping when `dotnet` failed on its shared-memory directory.
-- The study set memory caps, temp folders, the environment, the core-dump limit, test parallelism and the farm's seccomp filter against the crashes.
-  None of them explains the crashes beyond the workload check.
+The proposed change, not made here, is to set `DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=1` for farm .NET runs
+in `dotnetSDKToolchain.settings` (`internal/farmserve/dotnet.go`), and in the local fixture tests' environments.
 
-## Proposed change
+The direct `dotnet build` runs used `unshare -rn` on a one-project class library, not the farm itself.
+Only the first of the three runs without the setting left evidence that the check had run.
 
-Set `DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=1` in `dotnetSDKToolchain.settings` in `internal/farmserve/dotnet.go`,
-and in the env lists of the local .NET fixture tests.
-The before figure to judge it by is 22 crashes against 165 runs of the farm .NET packages test from 2026-12-06 to 2026-12-08.
+## To check by hand
 
-## Reproduction
+None of these was verified beyond what the report states.
 
-Each fixture test ran five times alone, the red-first .NET fixture test and the farm .NET fixture test, with 0 crashes.
-Five direct `dotnet build` runs of a small class library ran with a fresh home and no network,
-three without the setting and two with it, with 0 crashes.
-At the logged crash rate, 0 in 5 has a probability of about 0.5, so the result neither confirms nor counts against the candidate.
-
-## Design decisions
-
-- The study commits only its report, as the task asked for no fix.
-- The two local crashes have no crash report, and the sentinel's access time shows the check was not due for one of them.
-  The study leaves them as an open point and proposes capturing crash reports in local fixture runs.
+- The report's table of changes around 2026-12-06 ("What changed around 2026-12-06"):
+  check that no commit changing the farm's run environment is missing.
+- The before figure in "The change it would take", 23 crashes against 160 runs:
+  check that both numbers count the same test over the same runs.
+  Crashes that show as passes since `00c04d2fe` are part of the question.
+- "The candidate cause": the access time of the update-check sentinel on Neve does not show
+  what the SDK measures its interval from.
+  Check that nothing in the section, including its opening statement of when the check runs, rests on a guess.
+- This description may repeat a claim the report does not support:
+  check its crash counts against "Occurrences" and its run counts against "Reproduction".
 
 ## Merge danger
 
