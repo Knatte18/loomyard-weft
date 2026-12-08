@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T09:27:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T09:28:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E1 research-strand-no-source
@@ -710,6 +710,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-08 09:28 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `research-strand-no-source`; notes gone: none, because E1 research-strand-no-source is a lone new note, not due, so it forms no group and waits for a later line; it also carries depends_on area-to-tenter and needs a Discussion before any code, which a later line should weigh.
 - 12-08 09:27 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-08 08:27 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `area-grants-inside-writable`; notes gone: none, because B1 is the only note in the line, so it forms a group of one; it is marked new, not due, so it waits for a later line instead of becoming a task.
 - 12-08 08:26 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
