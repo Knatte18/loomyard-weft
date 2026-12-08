@@ -11,12 +11,18 @@ per start, an `env` section and a `network` section in the grants file;
 a network namespace with loopback only, whose only way out is a Unix socket to a proxy tenter runs outside;
 trusted hosts unlimited, every other public host allowed but logged with upload budgets, localhost, LAN and metadata denied.
 lym is the caller, so lym writes that policy and closes the channels tenter cannot see.
-`lym-calls-tenter` takes tenter's filesystem-only v0.1.0 and writes no network policy;
-this task moves lym to the tenter version that carries `netconfine`, in a change of its own.
+
+## Since (board tidy, 2026-12-08)
+
+29eac013c (`lym-calls-tenter`) landed: lym pins tenter v0.1.0, filesystem only, and writes no network or environment policy.
+The area's grant list now lives in `area-<hub key>.grants.yaml` beside the area file in the user's lym config directory,
+written only by `lym config area` from a host shell; the hub key `area.grants` is retired.
+This note moves lym to the tenter version that carries `netconfine`, in a change of its own.
 
 ## Idea
 
-- Move lym's tenter dependency to the tag that carries `netconfine`, and write the `env` and `network` sections of every start's grant list:
+- Move lym's tenter dependency to the tag that carries `netconfine`, and write the `env` and `network` sections of every start's grant list,
+  in the grant list file above:
   the environment keep list, trusted hosts Anthropic's API and GitHub for the hub's own repositories,
   and package registries as budgeted public hosts.
 - Code sessions run Claude Code with `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, so the policy needs no telemetry hosts.
