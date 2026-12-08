@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## farm-dotnet-fixture-clr-crash
 
+- 12-08 11:07 settle by ly:AUTONOMY: handed question #6850 on to ly:orch, because the answerer escalated: The request is to record a 'No test seam' decision, and an answerer never records a decision. The run's records do not state one either: the decision record's Decisions, Scope and Constraints sections are empty and it has no Added after Discussion entries. The entry body's last paragraph allows the main plan: "decide whether the test should hold up against a crash rerun, ... by asserting on the farm attempt rather than the host that ran last". It names only TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks, though. Adding TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests widens the run's scope. Whether a CLR crash that no test can force exempts the change from the red-first check is a design choice the record leaves open. The orch decides both: whether to record the No test seam entry, and whether to include the umask sibling test.
 - 12-08 11:07 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-08 11:07 settle by ly:AUTONOMY: started an answerer for question #6850 from ly:farm-dotnet-fixture-clr-crash:darn, because the answerer-start row gives lym the start at the run's level
 - 12-08 11:04 run-start by ly:DOBBY: started the run's first pass
