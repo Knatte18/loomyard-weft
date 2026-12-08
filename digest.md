@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T11:04:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T11:04:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T5 parent-overrides-arbiter-hold
+## parent-overrides-arbiter-hold
 
+- 12-08 11:04 landing by ly:DOBBY: parent-overrides-arbiter-hold: landed as 9616112f5359
 - 12-08 11:04 board-write by operator: removed T5 parent-overrides-arbiter-hold
 - 12-08 10:32 run-start by ly:DOBBY: started the run's first pass
 - 12-08 09:33 board-write by ly:orch: changed T5 parent-overrides-arbiter-hold: released, status draft → none

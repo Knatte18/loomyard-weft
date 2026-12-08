@@ -3404,3 +3404,4 @@
 {"time":"2026-12-08T11:02:09.745138662Z","id":"ad243977e7bf135f","machine":"neve","actor":"ly:orch","handle":"E2","slug":"lym-calls-tenter","kind":"board-write","what":"changed E2 lym-calls-tenter: body","why":""}
 {"time":"2026-12-08T11:04:28.218560248Z","id":"ef6d6003a1e92a0a","machine":"neve","actor":"ly:DOBBY","slug":"farm-dotnet-fixture-clr-crash","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-08T11:04:54.772536009Z","id":"b10a7d825286088f","machine":"neve","actor":"operator","handle":"T5","slug":"parent-overrides-arbiter-hold","kind":"board-write","what":"removed T5 parent-overrides-arbiter-hold","why":""}
+{"time":"2026-12-08T11:04:55.648783053Z","id":"472a430b3946afc2","machine":"neve","actor":"ly:DOBBY","slug":"parent-overrides-arbiter-hold","kind":"landing","what":"parent-overrides-arbiter-hold: landed as 9616112f5359","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
