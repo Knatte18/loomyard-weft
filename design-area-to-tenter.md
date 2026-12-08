@@ -29,4 +29,20 @@ Once tenter's first version is tagged, one task on this board:
   the inside test creel uses, `lym area deploy`, reed's view of the area, the narrowed session rulesets,
   and Claude's per-hub state home.
 
+## The grant list moves out of the area's reach (operator, 2026-12-08)
+
+lym inside the area can never widen what it may reach; only the operator adds to the grant list, from a host shell.
+Today the list `area.grants` lives in the hub-wide config module `area` (`internal/areaengine/config.go`),
+whose files sit in the hub, which every area session may write.
+`lym area start` reads that list at the area's next start, and `checkStartInputs` (`internal/areacli/start.go`)
+refuses only a write grant that reaches a host input.
+So a session inside could add a read, exec or connect grant that the next start hands on.
+
+The same task first checks whether anything already refuses or flags such a grant.
+If nothing does, it keeps the grant list where the area cannot write it, such as beside the area file in lym's per-user config,
+written only by `lym config area` from a host shell, and `lym area start` reads it only from there.
+lym's supervisor, outside the area, reads that list and hands it to tenter.
+
+## Waits on
+
 It waits on tenter, which is outside this hub: ten:orch posts ly:orch the tag once `tenter-lym-gaps` and `tenter-program-tests` land.
