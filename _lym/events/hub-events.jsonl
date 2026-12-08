@@ -3441,3 +3441,4 @@
 {"time":"2026-12-08T11:30:16.652892875Z","id":"3a1f1ed93d92e27e","machine":"neve","actor":"ly:orch","handle":"T2","slug":"lym-calls-tenter","kind":"board-write","what":"changed T2 lym-calls-tenter: profile none → solid, triage_skip","why":""}
 {"time":"2026-12-08T11:30:16.879633247Z","id":"e878fae036139b16","machine":"neve","actor":"ly:DOBBY","slug":"landing-batch-late-arrival","kind":"landing","what":"landing-batch-late-arrival: landed as ee92ee651a46","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-08T11:30:18.040978118Z","id":"8974effaf532948e","machine":"neve","actor":"ly:orch","handle":"T2","slug":"lym-calls-tenter","kind":"board-write","what":"changed T2 lym-calls-tenter: released, status draft → none","why":""}
+{"time":"2026-12-08T11:30:25.483786224Z","id":"f7dc839d9ddd9ea4","machine":"neve","actor":"ly:DOBBY","slug":"lym-calls-tenter","kind":"run-start","what":"started the run's first pass","why":""}

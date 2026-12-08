@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T11:30:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T11:30:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 lym-calls-tenter
+## lym-calls-tenter
 
+- 12-08 11:30 run-start by ly:DOBBY: started the run's first pass
 - 12-08 11:30 board-write by ly:orch: changed T2 lym-calls-tenter: released, status draft → none
 - 12-08 11:30 board-write by ly:orch: changed T2 lym-calls-tenter: profile none → solid, triage_skip
 - 12-08 11:30 board-write by ly:orch: changed T2 lym-calls-tenter: handle E2 → T2, kind note → task, status none → draft
