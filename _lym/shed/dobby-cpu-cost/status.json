@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-08T11:51:50Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/dobby-cpu-cost/_lym/landing/summary.md",
+      "at": "2026-12-08T12:05:59Z",
+      "started_at": "2026-12-08T11:51:50Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-08T12:05:23.407099991Z",
+          "end": "2026-12-08T12:05:23.418143491Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-08T12:05:23.45933464Z",
+          "end": "2026-12-08T12:05:58.771844071Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-08T12:05:58.81104267Z",
+          "end": "2026-12-08T12:05:58.813632858Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-08T12:05:58.84916774Z",
+          "end": "2026-12-08T12:05:58.951066036Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-08T12:05:58.984870098Z",
+          "end": "2026-12-08T12:05:58.985014138Z"
+        }
+      ]
     }
   ],
   "product": {
