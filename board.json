@@ -144,6 +144,27 @@
       "created": "2026-12-07T19:07:49Z",
       "revised": "2026-12-07T19:07:49Z",
       "triage_skip": "triage agent 2026-12-07: hub-wide gate config that no run agent may write; the operator applies it from the prime and pairs the farm."
+    },
+    {
+      "id": 2533,
+      "handle": "E1",
+      "slug": "research-strand-no-source",
+      "title": "Research strand with open web and no source; code sessions get no open web",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "shuttle",
+        "claude"
+      ],
+      "issues": [],
+      "depends_on": [
+        "area-to-tenter"
+      ],
+      "isolated": false,
+      "brief": "Split web research from source access: a research strand without source grants takes web questions over creel, and code sessions lose WebFetch.",
+      "body": "## What was seen (2026-12-08)\n\nOperator requirement, relayed by ten:orch: agents must never be able to send the local source code anywhere.\ntenter plans network confinement: a process gets no network of its own and leaves only through a proxy tenter runs outside,\nwith a policy per start.\nOpen web and source access cannot share a process, so there are two roles:\nan agent that reads source gets a strict allowlist (Anthropic's API, GitHub with a token scoped to our repositories,\nthe package registries),\nand a research agent gets the open web but no read grant on source.\n\nToday lym has no such split.\nEvery run, profile `research` included, runs a Claude session in a task worktree with source,\nand Claude Code's WebFetch fetches from the session's own process, as do its subagents.\nSo a code session reaches any URL.\n\n## Idea\n\n- lym starts a research strand under its own tenter start: no read grant on any hub's source, the open-web policy.\n- A code session hands a web question to that strand over creel and gets the answer back as untrusted text.\n- Code sessions deny WebFetch, so an agent gets a clear refusal and the way to the research strand instead of a network error.\n- Code sessions run Claude Code with `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, so the allowlist needs no telemetry hosts.\n- git origins move from ssh to HTTPS with the scoped token, since the proxy carries HTTPS.\n\nWaits for lym to call tenter (E3 `area-to-tenter`) and for tenter's network policy.\n",
+      "created": "2026-12-08T09:13:16Z",
+      "revised": "2026-12-08T09:13:17Z"
     }
   ],
   "prime_owner": "neve",
