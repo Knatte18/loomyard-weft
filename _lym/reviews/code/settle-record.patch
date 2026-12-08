@@ -1,0 +1,329 @@
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index 830e97928..38ab7289b 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -242,6 +242,11 @@ On a line opening `raddle: the proposal for the Sketch <slug> passes its checks
+ the approval is yours, and the raddle agent's ask, which expects your reply, carries the split.
+ Read the proposal at the path the line names against the Sketch's decision record and the board.
+ Answer the ask with `lym creel post --reply <id>`: approve, or name what to change in the split, its order, its recipes or its profiles.
++Name a merge where parts that must run in series change the same packages and fit one run together,
++or where mechanical work, such as moves by a tool, is split by its steps.
++Weigh the run count and per-run cost the proposal's cost line states,
++and on a split past three parts, whether its parts_reason shows why each part past the third cannot merge;
++name a merge where it does not.
+ Never edit or file the split yourself: the agent revises it, puts it to you again, and files it only on your approval.
+ When that ask reaches you as an `[autonomy] question` forward, the question it quotes is the ask:
+ carry out the forward's instruction to answer it by this section, replying to the id of the mail that named the file.
+diff --git a/contracts/specs/raddle-proposal-spec.md b/contracts/specs/raddle-proposal-spec.md
+index 0f32ed65f..03f16b42d 100644
+--- a/contracts/specs/raddle-proposal-spec.md
++++ b/contracts/specs/raddle-proposal-spec.md
+@@ -35,6 +35,10 @@ The proposal holds these keys:
+   `risk` is the bullet's whole text and `landed` the slugs of the tasks it names, each set in backticks in the bullet.
+   No part carries a settled risk, and the operator reads it apart from the parts' open risks.
+   It is absent or empty when no risk is settled.
++- `parts_reason` — optional, why the split files more than three parts:
++  for each part past the third, why it cannot merge into another.
++  A part cut from another because their merge would exceed what one run builds states that it is cut by size.
++  It is absent or empty when the split files three parts or fewer.
+ - `cost` — the proposal's cost.
+ 
+ A part holds:
+@@ -64,6 +68,9 @@ A part holds:
+ 
+ - `expected_usd` — a number, or null when a cell the figure rests on reads "too few runs".
+ - `line` — one line saying what the figure rests on.
++  It states the run count, one run per part, as `<N> runs` with `N` in digits,
++  and the fixed cost each run pays whatever its size.
++  The run count is the first `<N> runs` the line states.
+ - `next_best` — `{split, expected_usd, line}`: the next-best split in one line, its expected cost and the line that says what that figure rests on.
+ - `cells` — the `lym report cost` cells both figures rest on, each `{recipe, profile, stored_record}`.
+   An arras part is filed as discussed, so its cost rests on the arras cell with `stored_record` true,
+@@ -117,9 +124,12 @@ The gate, `raddle-propose` and `raddle-approve` run the checks of the proposal a
+ - `shape-invalid` — a `tapestry` shape with other than one part or with a part that does not build every decision, a `project` or `beam` shape with no project, or another shape with one.
+ - `cost-missing` — a missing proposal cost line or next-best cost line.
+ - `cost-line-sum` — a part whose `cost_line` states no `<N> changed lines` equal to the sum of its package sizes.
++- `cost-runs` — a proposal whose `cost.line` states no `<N> runs`, or whose first `<N> runs` differs from its number of parts.
++- `parts-over-bound` — a proposal of more than three parts with no `parts_reason`.
+ - `darn-over-size` — a `darn` part whose package sizes sum past 2,000 changed lines.
+ 
+-Raddle-File runs every check but `depends-landed`, `depends-missing` and `cost-line-sum`, which weigh the board and the cost line as the approval saw them.
++Raddle-File runs every check but `depends-landed`, `depends-missing`, `cost-line-sum`,
++`cost-runs` and `parts-over-bound`, which weigh the board, the cost lines and the part count as the approval saw them.
+ 
+ The re-check against the board runs at `raddle-approve` and in Raddle-File, which runs it before its first step and again inside its board write.
+ It passes only when it names none of these failures:
+@@ -168,7 +178,7 @@ Auto mode files with no approval match.
+   ],
+   "cost": {
+     "expected_usd": null,
+-    "line": "one arras part; its cell reads too few runs",
++    "line": "1 run of one arras part; its cell reads too few runs",
+     "next_best": {"split": "two parts", "expected_usd": null, "line": "two arras parts; the same cell reads too few runs"},
+     "cells": [{"recipe": "arras", "profile": "standard", "stored_record": true}]
+   }
+diff --git a/contracts/stencils/raddle/raddle-template-agent.md b/contracts/stencils/raddle/raddle-template-agent.md
+index 3447f03ef..4a3a1f3ae 100644
+--- a/contracts/stencils/raddle/raddle-template-agent.md
++++ b/contracts/stencils/raddle/raddle-template-agent.md
+@@ -54,12 +54,27 @@ Put no design question to the operator before the proposal passes the spec's che
+ 
+ - File as few parts as the work allows: each part pays a run's fixed cost, whatever its size.
+   Merge into one part the work that changes the same packages, or that must run in series anyway.
++  Parts that must run in series on the same packages stay apart only when their merge would exceed what one run builds.
+   Split only where the parts can run in parallel on different packages,
+   or where one part would exceed what one run builds:
+   a `darn` part past 2,000 changed lines, tests included and deleted lines left out,
+   or past about eight packages, cut into chained darns wherever a seam holds.
++  The package count counts only packages the part edits by hand, never packages a tool only moves files into or out of.
+   The checks refuse a `darn` part past 2,000 changed lines: where no seam holds, it is an `arras` part.
+   Weigh each part's fixed run cost against its size, and say in each part's `cost_line` why its split stands.
++- Never split mechanical work by its steps.
++  Work a tool or script does, such as moves by `git mv`, a rename across files or a rewrite driven by a mapping table,
++  is one part that writes the tool and runs it phase by phase, never one part per phase, step or batch of files.
++  Its size is the tool's own lines and the edits by hand it leaves, never the lines it moves or writes.
++- File at most three parts.
++  A split past three states in the proposal's `parts_reason` why each part past the third cannot merge into another.
++  The checks refuse a split past three parts with no reason.
++  Chained parts the size cut forces count toward the bound,
++  so such a split past three states in `parts_reason` that its parts are cut by size.
++- State in the proposal's `cost.line` the run count first, as `<N> runs`, one run per part,
++  and the fixed cost each run pays whatever its size, from `lym report cost` and `lym report timing`,
++  so the approver sees what each part adds.
++  The checks read the first `<N> runs` the line states, and refuse it when it differs from the number of parts.
+ - Keep work in one `arras` part only when it shares one interface or data shape that a single plan must fix,
+   and name that interface in the part's `cost_line`.
+   A part is filed with its decision record, so a part that needs a plan names `arras`, never `tapestry`.
+@@ -125,7 +140,7 @@ Put no design question to the operator before the proposal passes the spec's che
+ - A `cost_line` states the sum of that part's package sizes as `<N> changed lines`, which the checks compare with the sum.
+   A package's size counts every line the part adds or writes anew there:
+   production code, its tests and test data, which land about as many lines as the code,
+-  and the lines a move or a rewrite writes anew.
++  and the lines a rewrite by hand writes anew, never the lines a tool moves or writes.
+   Count deleted lines apart from changed lines, and moved tests that will be deleted as deleted.
+ 
+ ## Step 4 — Write the proposal
+diff --git a/internal/loomcli/raddleverbs_test.go b/internal/loomcli/raddleverbs_test.go
+index 9d43ad709..f2c014ab1 100644
+--- a/internal/loomcli/raddleverbs_test.go
++++ b/internal/loomcli/raddleverbs_test.go
+@@ -41,7 +41,7 @@ func raddleTestProposal(t *testing.T, costLine string, checked ...raddleparser.B
+ 			Decisions: []string{"D1"}, Packages: []raddleparser.Package{{Path: "internal/a", Size: 10}},
+ 			Criteria: []string{"D1: first holds."}, CostLine: "10 changed lines",
+ 		}},
+-		Cost: raddleparser.Cost{Line: costLine, NextBest: raddleparser.NextBest{Split: "two parts", Line: "two tapestry parts"}},
++		Cost: raddleparser.Cost{Line: "1 run: " + costLine, NextBest: raddleparser.NextBest{Split: "two parts", Line: "two tapestry parts"}},
+ 	})
+ 	if err != nil {
+ 		t.Fatalf("marshal the proposal: %v", err)
+diff --git a/internal/loomshed/raddlecheck_test.go b/internal/loomshed/raddlecheck_test.go
+index b64cfeff3..32408c288 100644
+--- a/internal/loomshed/raddlecheck_test.go
++++ b/internal/loomshed/raddlecheck_test.go
+@@ -64,7 +64,7 @@ func validRaddleProposal() raddleparser.Proposal {
+ 				CostLine: "10 changed lines",
+ 			},
+ 		},
+-		Cost: raddleparser.Cost{Line: "two tapestry parts", NextBest: raddleparser.NextBest{Split: "one part", Line: "one tapestry part"}},
++		Cost: raddleparser.Cost{Line: "2 runs of two arras parts", NextBest: raddleparser.NextBest{Split: "one part", Line: "one tapestry part"}},
+ 	}
+ }
+ 
+diff --git a/internal/raddleparser/check.go b/internal/raddleparser/check.go
+index 529101388..2f8f853df 100644
+--- a/internal/raddleparser/check.go
++++ b/internal/raddleparser/check.go
+@@ -52,6 +52,8 @@ const (
+ 	CheckShapeInvalid           = "shape-invalid"
+ 	CheckCostMissing            = "cost-missing"
+ 	CheckCostLineSum            = "cost-line-sum"
++	CheckCostRuns               = "cost-runs"
++	CheckPartsOverBound         = "parts-over-bound"
+ 	CheckDarnOverSize           = "darn-over-size"
+ 	CheckRevisedMoved           = "revised-moved"
+ )
+@@ -62,6 +64,13 @@ const darnSizeCut = 2000
+ // changedLinesPattern matches a line count a cost line states, such as `1,440 changed lines`.
+ var changedLinesPattern = regexp.MustCompile(`\b(\d{1,3}(?:,\d{3})+|\d+)\s+changed lines\b`)
+ 
++// partsBound is the most parts a proposal files with no stated reason.
++// Each part pays a run's fixed cost whatever its size, so a split past the bound must say why its parts cannot merge.
++const partsBound = 3
++
++// runCountPattern matches a run count a cost line states, such as `2 runs` or `1 run`.
++var runCountPattern = regexp.MustCompile(`\b(\d+)\s+runs?\b`)
++
+ // The board entry kinds the checks count as work another proposal could collide with.
+ const (
+ 	KindTask    = "task"
+@@ -110,7 +119,8 @@ type BoardEntry struct {
+ // LabelVocabulary holds the board's module labels, the configured labels that are not type labels.
+ // Profiles maps each part recipe to the profiles of `profiles.yaml` that hold a block for it.
+ // Filing is true at Raddle-File's run, where a dependency on an entry gone from the board is dropped.
+-// A filing run skips the edge checks and the cost-line sum check, which the approval already weighed.
++// A filing run skips the edge checks, the cost-line sum and run count checks and the parts bound check.
++// The approval already weighed them.
+ // LivePattern reports whether the run's PATTERN.md holds the entry id.
+ // ValidateSlug returns the refusal of a filed slug by the board's slug rules and the pair slug rule.
+ // It returns nil for a slug they admit, and a nil ValidateSlug checks nothing.
+@@ -154,6 +164,7 @@ func Check(p Proposal, record []byte, board BoardContext) []Finding {
+ 	findings = append(findings, c.vocabulary()...)
+ 	findings = append(findings, c.slugs()...)
+ 	findings = append(findings, c.shape()...)
++	findings = append(findings, c.partCount()...)
+ 	findings = append(findings, c.costLines()...)
+ 	findings = append(findings, c.partSizes()...)
+ 	return findings
+@@ -682,11 +693,31 @@ func (c *checker) shape() []Finding {
+ 	return nil
+ }
+ 
++// partCount reports a proposal of more parts than the parts bound whose parts_reason is empty.
++// A filing run reports nothing, since the approval already weighed the count.
++func (c *checker) partCount() []Finding {
++	count := len(c.proposal.Parts)
++	if c.board.Filing || count <= partsBound || strings.TrimSpace(c.proposal.PartsReason) != "" {
++		return nil
++	}
++	return []Finding{{Check: CheckPartsOverBound, Detail: fmt.Sprintf("the proposal files %d parts, past the bound of %d, and states no parts_reason; way forward: merge the parts that change the same packages or must run in series, or state in parts_reason why each part past the bound of %d cannot merge into another, then run lym loom raddle-propose again", count, partsBound, partsBound)}}
++}
++
+ // costLines reports a missing proposal cost line and a missing next-best cost line.
++// Outside a filing run it also reports a proposal cost line whose first `<N> runs` is missing or wrong.
++// The right count is the number of parts, since each part is filed as one run.
++// Only the first run figure is read, so a later one, such as a cost cell's sample count, cannot pass a wrong run count.
+ func (c *checker) costLines() []Finding {
+ 	var findings []Finding
+-	if strings.TrimSpace(c.proposal.Cost.Line) == "" {
++	line := strings.TrimSpace(c.proposal.Cost.Line)
++	runs := strconv.Itoa(len(c.proposal.Parts))
++	match := runCountPattern.FindStringSubmatch(line)
++	statesRuns := match != nil && match[1] == runs
++	switch {
++	case line == "":
+ 		findings = append(findings, Finding{Check: CheckCostMissing, Detail: "the proposal's cost line is missing"})
++	case !statesRuns && !c.board.Filing:
++		findings = append(findings, Finding{Check: CheckCostRuns, Detail: fmt.Sprintf("the proposal's cost line does not open its run figures with a run count equal to its %s parts; way forward: state \"%s runs\" first in cost.line, with the fixed cost each run pays, then run lym loom raddle-propose again", runs, runs)})
+ 	}
+ 	if strings.TrimSpace(c.proposal.Cost.NextBest.Line) == "" {
+ 		findings = append(findings, Finding{Check: CheckCostMissing, Detail: "the next-best split's cost line is missing"})
+diff --git a/internal/raddleparser/check_test.go b/internal/raddleparser/check_test.go
+index 051cc396a..c23d9d57f 100644
+--- a/internal/raddleparser/check_test.go
++++ b/internal/raddleparser/check_test.go
+@@ -4,6 +4,7 @@
+ package raddleparser
+ 
+ import (
++	"fmt"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+@@ -123,7 +124,9 @@ func TestCheck(t *testing.T) {
+ 			b.Entries = append(b.Entries, BoardEntry{Slug: "draft-elsewhere", Kind: KindTask, Labels: []string{"mod-z"}, Open: true, Paths: []string{"internal/b/b.go"}})
+ 			p.Parts[1].CostLine += "; draft-elsewhere's overlap is a few lines that merge by hand"
+ 		}, nil},
+-		{"EdgeChecksSkippedWhileFiling", func(p *Proposal, b *BoardContext) {
++		{"ApprovalChecksSkippedWhileFiling", func(p *Proposal, b *BoardContext) {
++			addParts(p, 2)
++			p.Cost.Line = "four arras parts"
+ 			p.Parts[0].CostLine = "about 12 changed lines"
+ 			b.Entries = append(b.Entries, BoardEntry{Slug: "draft-elsewhere", Kind: KindTask, Labels: []string{"mod-z"}, Open: true, Paths: []string{"internal/b"}})
+ 			p.Parts[1].DependsOn = append(p.Parts[1].DependsOn, "done-task")
+@@ -151,6 +154,15 @@ func TestCheck(t *testing.T) {
+ 		}, nil},
+ 		{"CostLineStatesAnotherSum", func(p *Proposal, _ *BoardContext) { p.Parts[0].CostLine = "about 12 changed lines" }, []string{CheckCostLineSum}},
+ 		{"CostLineStatesNoLineCount", func(p *Proposal, _ *BoardContext) { p.Parts[0].CostLine = "0.1 hundred lines" }, []string{CheckCostLineSum}},
++		{"ProposalCostLineMisstatesTheRunCount", func(p *Proposal, _ *BoardContext) { p.Cost.Line = "3 runs of two arras parts" }, []string{CheckCostRuns}},
++		{"ProposalCostLineMisstatesTheRunCountBeforeACellsSampleCount", func(p *Proposal, _ *BoardContext) {
++			p.Cost.Line = "5 runs; the cell rests on 2 runs"
++		}, []string{CheckCostRuns}},
++		{"PartsPastTheBound", func(p *Proposal, _ *BoardContext) { addParts(p, 2) }, []string{CheckPartsOverBound}},
++		{"PartsPastTheBoundWithAReasonPass", func(p *Proposal, _ *BoardContext) {
++			addParts(p, 2)
++			p.PartsReason = "each extra part changes a module of its own and runs beside the others"
++		}, nil},
+ 		{"ProfileUnknown", func(p *Proposal, _ *BoardContext) { p.Parts[0].Profile = "ghost" }, []string{CheckProfileUnknown}},
+ 		{"PartTypedSketch", func(p *Proposal, _ *BoardContext) { p.Parts[0].Type = TypeSketch }, []string{CheckTypeInvalid}},
+ 		{"PartWithNoModuleLabel", func(p *Proposal, _ *BoardContext) { p.Parts[0].Labels = nil }, []string{CheckLabelsMissing}},
+@@ -169,6 +181,7 @@ func TestCheck(t *testing.T) {
+ 		{"SlugEqualToTheSketchs", func(p *Proposal, _ *BoardContext) { p.Parts[1].Slug = "sketch-x" }, []string{CheckSlugSketch}},
+ 		{"SlugFiledTwice", func(p *Proposal, _ *BoardContext) {
+ 			p.Parts = append(p.Parts, Part{Slug: "part-b", Type: "feature", Labels: []string{"mod-a"}, Recipe: RecipeArras, Profile: "standard", Packages: []Package{{Path: "internal/c", Size: 1}}, CostLine: "1 changed lines"})
++			p.Cost.Line = "3 runs"
+ 		}, []string{CheckSlugDuplicate}},
+ 		{"SlugTheBoardRefuses", func(p *Proposal, _ *BoardContext) { p.Parts[1].Slug = refusedSlug }, []string{CheckSlugInvalid}},
+ 		{"ProjectSlugTheBoardRefuses", func(p *Proposal, _ *BoardContext) {
+@@ -257,6 +270,16 @@ func settleRiskOnDoneTask(p *Proposal) {
+ 	p.SettledRisks = []SettledRisk{{Risk: riskOnDoneTask, Landed: []string{"done-task"}}}
+ }
+ 
++// addParts appends count parts that each change a package of their own and build no decision.
++// It states the new run count in the proposal's cost line.
++func addParts(p *Proposal, count int) {
++	for i := range count {
++		slug := fmt.Sprintf("part-extra-%d", i)
++		p.Parts = append(p.Parts, Part{Slug: slug, Title: "Extra", Type: "feature", Labels: []string{"mod-a"}, Recipe: RecipeArras, Profile: "standard", Packages: []Package{{Path: "internal/" + slug, Size: 1}}, CostLine: "1 changed lines"})
++	}
++	p.Cost.Line = fmt.Sprintf("%d runs", len(p.Parts))
++}
++
+ // dependOnGoneEntry makes the second part depend on an entry the proposal weighed that is not on the board.
+ func dependOnGoneEntry(p *Proposal) {
+ 	p.BoardChecked = append(p.BoardChecked, BoardCheck{Slug: "landed-thing", Revised: "2026-11-01T08:00:00Z"})
+diff --git a/internal/raddleparser/doc.go b/internal/raddleparser/doc.go
+index 6903de78f..61a65fa4e 100644
+--- a/internal/raddleparser/doc.go
++++ b/internal/raddleparser/doc.go
+@@ -20,5 +20,7 @@
+ // The BoardContext names the paths each board entry's work changes.
+ // Check refuses a part that shares a package with an open task it has no depends_on path to.
+ // Check also refuses a part whose cost line misstates the sum of its package sizes, and a darn part past the darn cut.
++// It refuses a proposal cost line that misstates the run count, one run per part,
++// and a split past the parts bound that states no reason.
+ // RecheckBoard is the second look at the board at approval and at filing.
+ package raddleparser
+diff --git a/internal/raddleparser/fixture_test.go b/internal/raddleparser/fixture_test.go
+index 5043dd0df..115d9c54a 100644
+--- a/internal/raddleparser/fixture_test.go
++++ b/internal/raddleparser/fixture_test.go
+@@ -58,7 +58,7 @@ func validProposal() Proposal {
+ 				CostLine: "about 10 changed lines in one package",
+ 			},
+ 		},
+-		Cost: Cost{Line: "two tapestry parts", NextBest: NextBest{Split: "one part", Line: "one tapestry part"}},
++		Cost: Cost{Line: "2 runs of two arras parts", NextBest: NextBest{Split: "one part", Line: "one tapestry part"}},
+ 	}
+ }
+ 
+diff --git a/internal/raddleparser/proposal.go b/internal/raddleparser/proposal.go
+index 1406d0ee9..d5bbc9daf 100644
+--- a/internal/raddleparser/proposal.go
++++ b/internal/raddleparser/proposal.go
+@@ -47,7 +47,9 @@ type Proposal struct {
+ 	OrderDepartures []OrderDeparture `json:"order_departures,omitempty"`
+ 	// SettledRisks lists the record's Open risks bullets whose named tasks have all landed; no part carries them.
+ 	SettledRisks []SettledRisk `json:"settled_risks,omitempty"`
+-	Cost         Cost          `json:"cost"`
++	// PartsReason says why the split files more parts than the parts bound; it is empty for a split within the bound.
++	PartsReason string `json:"parts_reason,omitempty"`
++	Cost        Cost   `json:"cost"`
+ }
+ 
+ // SettledRisk is an Open risks bullet of the Sketch's decision record that needs no part to carry it.
+diff --git a/internal/raddleparser/proposal_test.go b/internal/raddleparser/proposal_test.go
+index c9b305421..b766bd6ed 100644
+--- a/internal/raddleparser/proposal_test.go
++++ b/internal/raddleparser/proposal_test.go
+@@ -78,6 +78,11 @@ func TestParse_OptionalKeys(t *testing.T) {
+ 			`{"order_departures":[{"parts":["a","b"],"record_order":"D9: b waits for nothing","cost":"b's saving lands one run later"}]}`,
+ 			Proposal{OrderDepartures: []OrderDeparture{{Parts: []string{"a", "b"}, RecordOrder: "D9: b waits for nothing", Cost: "b's saving lands one run later"}}},
+ 		},
++		{
++			"PartsReason",
++			`{"parts_reason":"each part changes a module of its own"}`,
++			Proposal{PartsReason: "each part changes a module of its own"},
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
