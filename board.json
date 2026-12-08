@@ -165,7 +165,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen (2026-12-08)\n\nThe operator meant the hardener recipe to harden any repository's code.\nOn the tenter hub, ten:orch read the hardener's stencils and judged the recipe unfit for tenter, so it ran no hardener run:\n\n- `_lym/stencils/harden/harden-rubric-review.md` requires every finding to be driven on a sandbox hub built with `lym harden sandbox new`,\n  and drives the modules' own lym verbs against it.\n- `harden-template-seed.md` has the charter writer read the modules' lym verbs and their `--help`.\n\nNo lym verb refused anything; the recipe assumes the code under review is lym.\ntenter has no lym verbs and no hub to drive; its own harness is `tenter run --grants \u003cf\u003e -- prog`.\ntenter's breakout work went to darn tasks with profile `driver` instead.\n\n## Idea\n\n- The hardener's substrate is the repository's own: the campaign names how a finding is driven,\n  such as a harness command or the repository's live test tier, and a lym sandbox hub is one such substrate, the one for lym itself.\n- The seed and rubric stencils name no lym verb unless the campaign's substrate is a lym hub:\n  the charter writer reads the modules' public surface, whatever it is.\n- The campaign check (`internal/hardenshed/campaign.go`) and `lym harden sandbox` stay as they are for a lym substrate.\n- A test runs a hardener campaign's seed against a repository that is not lym.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-08T12:56:05Z",
       "revised": "2026-12-08T12:56:05Z",
       "released": "2026-12-08T12:56:56Z",
