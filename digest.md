@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T13:32:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T13:34:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hardener-any-repo
+
+- 12-08 13:34 landing by ly:DOBBY: hardener-any-repo: landed as c499fb6dba0f
+- 12-08 13:06 run-start by ly:DOBBY: started the run's first pass
+- 12-08 12:56 board-write by ly:orch: changed T3 hardener-any-repo: released, status draft → none, because operator go-ahead 2026-12-08
+- 12-08 12:56 board-write by ly:orch: changed T3 hardener-any-repo: profile none → solid, because hardener stencils and campaign substrate, operator approved darn solid
+- 12-08 12:56 board-write by ly:orch: changed T3 hardener-any-repo: handle E2 → T3, kind note → task, status none → draft, because operator go-ahead 2026-12-08
+- 12-08 12:56 board-write by ly:orch: created E2 hardener-any-repo (note), because operator: the hardener is meant to harden any repository (2026-12-08)
 
 ## git-repo-compact-followup-6c90cf
 
@@ -51,14 +60,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 12:13 board-write by ly:orch: changed T5 kwin-anchor-prime-window: body, title
 - 12-08 12:09 board-write by ly:orch: changed T5 kwin-anchor-prime-window: released, status draft → none
 - 12-08 12:09 board-write by ly:orch: created T5 kwin-anchor-prime-window (task)
-
-## hardener-any-repo
-
-- 12-08 13:06 run-start by ly:DOBBY: started the run's first pass
-- 12-08 12:56 board-write by ly:orch: changed T3 hardener-any-repo: released, status draft → none, because operator go-ahead 2026-12-08
-- 12-08 12:56 board-write by ly:orch: changed T3 hardener-any-repo: profile none → solid, because hardener stencils and campaign substrate, operator approved darn solid
-- 12-08 12:56 board-write by ly:orch: changed T3 hardener-any-repo: handle E2 → T3, kind note → task, status none → draft, because operator go-ahead 2026-12-08
-- 12-08 12:56 board-write by ly:orch: created E2 hardener-any-repo (note), because operator: the hardener is meant to harden any repository (2026-12-08)
 
 ## R3 compaction-after-figures
 
@@ -732,31 +733,17 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 14:16 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-07 14:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-07 14:16 settle by arbiter: circling continue: Code-Bouncer round 2, because budget stop at round 2: the one open BLOCKING finding F7 (has-gate-waits-test-only-unlisted) is not deferred and the accept is closed at full; the fixer disputed it with a passing run of the test-only-code guard at a1c7cfd5c (Runner.HasGateWaits is reached, so an allowlist entry would be stale), so one more round lets the review verify the dispute and close F7
-- 12-07 13:34 run-start by ly:DOBBY: started the run's first pass
-- 12-07 13:33 board-write by ly:orch: changed T6 gate-wait-session-limit: released, status draft → none
-- 12-07 13:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-07 13:33 board-write by ly:orch: changed T6 gate-wait-session-limit: profile none → solid
-- 12-07 13:33 board-write by ly:orch: changed T6 gate-wait-session-limit: handle B2 → T6, kind note → task, status none → draft
 
 ## gate-poll-tree-change-restart
 
 - 12-07 15:33 landing by ly:DOBBY: gate-poll-tree-change-restart: landed as 1183a61e24ba
 - 12-07 15:33 board-write by operator: removed T7 gate-poll-tree-change-restart
 - 12-07 13:38 run-start by ly:DOBBY: started the run's first pass
-- 12-07 13:34 board-write by ly:orch: changed T7 gate-poll-tree-change-restart: released, status draft → none
-- 12-07 13:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-07 13:33 board-write by ly:orch: changed T7 gate-poll-tree-change-restart: profile none → light
-- 12-07 13:33 board-write by ly:orch: changed T7 gate-poll-tree-change-restart: handle B3 → T7, kind note → task, status none → draft
 
 ## agent-rc-on
 
 - 12-07 15:27 landing by ly:DOBBY: agent-rc-on: landed as b343282e98da
 - 12-07 15:27 board-write by operator: removed T4 agent-rc-on
-- 12-07 13:33 run-start by ly:DOBBY: started the run's first pass
-- 12-07 13:33 board-write by ly:orch: changed T4 agent-rc-on: released, status draft → none
-- 12-07 13:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-07 13:33 board-write by ly:orch: changed T4 agent-rc-on: profile none → light
-- 12-07 13:33 board-write by ly:orch: changed T4 agent-rc-on: handle B1 → T4, kind note → task, status none → draft
 
 ## counter-kind-registry
 
