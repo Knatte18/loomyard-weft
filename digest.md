@@ -1,7 +1,28 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T12:34:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T12:36:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-cpu-cost
+
+- 12-08 12:36 landing by ly:DOBBY: dobby-cpu-cost: landed as a3659d1f5477
+- 12-08 12:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-08 12:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-08 12:27 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling on F11 (carries F2): the shared go-git object store stands as this task's answer, as parent ruling parent-98a71c already settles; no fixer work is left, the round holds no BLOCKING finding and its gate is green (gitrepo tier 1: 382 passed), and the Bouncer judged it CONVERGED.
+- 12-08 12:21 settle by ly:orch: resume
+- 12-08 12:21 settle by ly:orch: circling continue: Code-Bouncer round 1
+- 12-08 12:21 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-08 12:21 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-08 12:21 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-08 12:21 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-08 12:21 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-08 12:00 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-08 11:51 run-start by ly:DOBBY: started the run's first pass
+- 12-08 11:43 board-write by ly:orch: changed T3 dobby-cpu-cost: released, status draft → none
+- 12-08 11:43 board-write by ly:orch: changed T3 dobby-cpu-cost: profile none → solid
+- 12-08 11:43 board-write by ly:orch: changed T3 dobby-cpu-cost: handle E3 → T3, kind note → task, status none → draft
+- 12-08 11:27 board-write by ly:orch: changed E3 dobby-cpu-cost: body, title
+- 12-08 11:26 board-write by ly:orch: created E3 dobby-cpu-cost (note)
 
 ## statusline-account-name
 
@@ -50,26 +71,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-08 12:27 board-write by ly:triage: changed E3 lym-calls-tenter-followup-083fbf: triage_skip, because Triage line E2/E3/E4: E3 waits on work outside this hub's agents (a new tenter version), so the skip rule applies.
 - 12-08 12:19 board-write by operator: created E3 lym-calls-tenter-followup-083fbf (note)
-
-## dobby-cpu-cost
-
-- 12-08 12:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-08 12:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-08 12:27 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling on F11 (carries F2): the shared go-git object store stands as this task's answer, as parent ruling parent-98a71c already settles; no fixer work is left, the round holds no BLOCKING finding and its gate is green (gitrepo tier 1: 382 passed), and the Bouncer judged it CONVERGED.
-- 12-08 12:21 settle by ly:orch: resume
-- 12-08 12:21 settle by ly:orch: circling continue: Code-Bouncer round 1
-- 12-08 12:21 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-08 12:21 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-08 12:21 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-08 12:21 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-08 12:21 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-08 12:00 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-08 11:51 run-start by ly:DOBBY: started the run's first pass
-- 12-08 11:43 board-write by ly:orch: changed T3 dobby-cpu-cost: released, status draft → none
-- 12-08 11:43 board-write by ly:orch: changed T3 dobby-cpu-cost: profile none → solid
-- 12-08 11:43 board-write by ly:orch: changed T3 dobby-cpu-cost: handle E3 → T3, kind note → task, status none → draft
-- 12-08 11:27 board-write by ly:orch: changed E3 dobby-cpu-cost: body, title
-- 12-08 11:26 board-write by ly:orch: created E3 dobby-cpu-cost (note)
 
 ## E4 dobby-cpu-cost-followup-4195df
 
@@ -745,7 +746,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 13:07 landing by ly:DOBBY: readme-parked-tag: landed as c4654b896b29
 - 12-07 13:07 board-write by operator: removed T18 readme-parked-tag
-- 12-07 12:34 run-start by ly:DOBBY: started the run's first pass
 
 ## E1 python-rename-to-followup-f1b2d0
 
@@ -763,7 +763,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 12:36 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-07 12:36 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-07 12:36 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: the disclosed third, partial walk is accepted as a gap; the runner restarted the call on a file change, the report discloses it and keeps its records out of the tables, and no change to the diff can undo it, so it leaves no fixer work. The round continues because the judge's verdict is CONTINUE on gating finding F1, whose fix (commits 3ed1ad455, 4c914a617) round 2 re-reviews with F3-F6.
-- 12-07 12:35 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
 ## trial-profile-sonnet-driver
 
@@ -773,11 +772,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## autonomy-draft-release-orch
 
 - 12-07 12:48 landing by ly:DOBBY: autonomy-draft-release-orch: landed as 2fa83ff7ad63
-
-## sync-never-stops
-
-- 12-07 12:35 landing by ly:DOBBY: sync-never-stops: landed as 194d5740085f
-- 12-07 12:35 board-write by operator: removed T12 sync-never-stops
 
 ## Events with no entry
 
