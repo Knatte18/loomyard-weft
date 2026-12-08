@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T11:27:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T11:27:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 dobby-cpu-cost
+
+- 12-08 11:27 board-write by ly:orch: changed E3 dobby-cpu-cost: body, title
+- 12-08 11:26 board-write by ly:orch: created E3 dobby-cpu-cost (note)
 
 ## E2 lym-calls-tenter
 
@@ -11,10 +16,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 10:28 board-write by ly:orch: changed E2 lym-calls-tenter: body; merged E3 area-to-tenter-followup-373cde into lym-calls-tenter
 - 12-08 09:37 board-write by ly:orch: changed E2 lym-calls-tenter: depends_on
 - 12-08 09:37 board-write by ly:orch: created E2 lym-calls-tenter (note)
-
-## E3 dobby-cpu-cost
-
-- 12-08 11:26 board-write by ly:orch: created E3 dobby-cpu-cost (note)
 
 ## autonomy-draft-offer-calm
 
