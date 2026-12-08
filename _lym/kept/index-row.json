@@ -1,0 +1,16 @@
+{
+  "slug": "statusline-account-name",
+  "handle": "T4",
+  "title": "Status line names the account as A [1], not account1",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "265613a36a79632ee58335db5bed49900b7e416b",
+  "landing_time": "2026-12-08T12:30:28Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
