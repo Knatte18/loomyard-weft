@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T12:56:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T13:06:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T3 hardener-any-repo
+## hardener-any-repo
 
+- 12-08 13:06 run-start by ly:DOBBY: started the run's first pass
 - 12-08 12:56 board-write by ly:orch: changed T3 hardener-any-repo: released, status draft → none, because operator go-ahead 2026-12-08
 - 12-08 12:56 board-write by ly:orch: changed T3 hardener-any-repo: profile none → solid, because hardener stencils and campaign substrate, operator approved darn solid
 - 12-08 12:56 board-write by ly:orch: changed T3 hardener-any-repo: handle E2 → T3, kind note → task, status none → draft, because operator go-ahead 2026-12-08
@@ -759,26 +760,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 13:14 landing by ly:DOBBY: dead-code-after-answerer: landed as 49252a6843f2
 - 12-07 13:14 board-write by operator: removed T4 dead-code-after-answerer
-- 12-07 12:57 run-start by ly:DOBBY: started the run's first pass
 
 ## readme-parked-tag
 
 - 12-07 13:07 landing by ly:DOBBY: readme-parked-tag: landed as c4654b896b29
 - 12-07 13:07 board-write by operator: removed T18 readme-parked-tag
-
-## E1 python-rename-to-followup-f1b2d0
-
-- 12-07 13:00 board-write by ly:orch: removed E1 python-rename-to-followup-f1b2d0
-
-## area-outside-needs-survey
-
-- 12-07 12:59 landing by ly:DOBBY: area-outside-needs-survey: landed as cf2d150fdc3f
-- 12-07 12:58 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-
-## trial-profile-sonnet-driver
-
-- 12-07 12:58 landing by ly:DOBBY: trial-profile-sonnet-driver: landed as 3bc76f95a296
-- 12-07 12:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## Events with no entry
 
@@ -845,8 +831,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 13:55 board-write by operator: changed T13 import-closure-node-dist: depends_on; changed T14 typescript-scope-row: depends_on; changed T15 npm-lock-dependency-kind: depends_on; changed T16 typescript-red-first-docs: depends_on; changed T17 quarry-typescript-alphabet: depends_on; removed T1 counter-kind-registry
 - 12-07 13:28 board-write by operator: changed T13 import-closure-node-dist: depends_on; changed T14 typescript-scope-row: depends_on; changed T15 npm-lock-dependency-kind: depends_on; changed T17 quarry-typescript-alphabet: depends_on; removed T6 glyph-alphabet-neutral
 - 12-07 13:12 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-07 13:01 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `farm-pair-per-host`, `nudge-reply-read-by-lym`, `agent-rc-on`, `gate-wait-session-limit`, `gate-poll-tree-change-restart`; notes gone: none, because Each note touches a package no other listed note touches (farm pairing, dobby nudge, orch rc-on, shed session limit, gate test polling), so every group holds one note, and none is marked due, so every note waits for a later line.
-- 12-07 13:00 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
-- 12-07 12:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-07 12:58 board-write by operator: changed T2 area-shell-bashrc: depends_on; changed T16 typescript-red-first-docs: depends_on; removed T10 area-outside-needs-survey; removed T11 trial-profile-sonnet-driver
 
