@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T12:09:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T12:13:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T5 kwin-anchor-prime-window
 
+- 12-08 12:13 board-write by ly:orch: changed T5 kwin-anchor-prime-window: body, title
 - 12-08 12:09 board-write by ly:orch: changed T5 kwin-anchor-prime-window: released, status draft → none
 - 12-08 12:09 board-write by ly:orch: created T5 kwin-anchor-prime-window (task)
 
@@ -299,8 +300,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 20:50 board-write by ly:orch: removed P4 typescript
 - 12-07 15:57 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-07 12:09 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-07 12:09 settle by ly:AUTONOMY: released typescript: the project with its draft member tasks counter-kind-registry, glyph-alphabet-neutral, import-closure-node-dist, typescript-scope-row, npm-lock-dependency-kind, typescript-red-first-docs, quarry-typescript-alphabet; typescript-scope-row waits on counter-kind-registry, glyph-alphabet-neutral; npm-lock-dependency-kind waits on counter-kind-registry, glyph-alphabet-neutral, import-closure-node-dist; typescript-red-first-docs waits on autonomy-draft-release-orch, trial-profile-sonnet-driver, counter-kind-registry, import-closure-node-dist, typescript-scope-row; quarry-typescript-alphabet waits on counter-kind-registry, glyph-alphabet-neutral, import-closure-node-dist, typescript-scope-row, npm-lock-dependency-kind, because the release-draft row gives lym the release of a draft task; its depends_on names each running or released task, and each task released ahead of it, that shares a module label with it
 
 ## P2 autonomy
 
@@ -718,8 +717,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 13:07 landing by ly:DOBBY: readme-parked-tag: landed as c4654b896b29
 - 12-07 13:07 board-write by operator: removed T18 readme-parked-tag
 - 12-07 12:34 run-start by ly:DOBBY: started the run's first pass
-- 12-07 12:09 board-write by ly:orch: changed T18 readme-parked-tag: released, status draft → none
-- 12-07 12:09 board-write by ly:orch: created T18 readme-parked-tag (task)
 
 ## E1 python-rename-to-followup-f1b2d0
 
@@ -747,31 +744,17 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 12:26 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-07 12:26 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the bench-pair guard widening for driver runs; the operator decision makes driver the research profile with a Sonnet writer for trials against a real hub, so parity with research's bench-pair admission stays within the entry's goal. F2-F5 are already fixed by the round's fixer; no BLOCKING finding, live gate green.
 - 12-07 12:26 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-07 12:12 run-start by ly:DOBBY: started the run's first pass
 
 ## autonomy-draft-release-orch
 
 - 12-07 12:48 landing by ly:DOBBY: autonomy-draft-release-orch: landed as 2fa83ff7ad63
 - 12-07 12:25 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 12:09 run-start by ly:DOBBY: started the run's first pass
 
 ## sync-never-stops
 
 - 12-07 12:35 landing by ly:DOBBY: sync-never-stops: landed as 194d5740085f
 - 12-07 12:35 board-write by operator: removed T12 sync-never-stops
 - 12-07 12:34 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-
-## overrun-chase-live-gate
-
-- 12-07 12:12 landing by ly:DOBBY: overrun-chase-live-gate: landed as dc7be30fbeab
-- 12-07 12:12 board-write by operator: removed T8 overrun-chase-live-gate
-
-## typescript-support
-
-- 12-07 12:09 landing by ly:DOBBY: typescript-support: landed, commit unknown
-- 12-07 12:09 board-write by operator: removed T4 typescript-support
-- 12-07 12:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 12:09 board-write by operator: changed T4 typescript-support: status running · Raddle-File → done
 
 ## Events with no entry
 
@@ -839,5 +822,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 12:58 board-write by operator: changed T2 area-shell-bashrc: depends_on; changed T16 typescript-red-first-docs: depends_on; removed T10 area-outside-needs-survey; removed T11 trial-profile-sonnet-driver
 - 12-07 12:48 board-write by operator: changed T16 typescript-red-first-docs: depends_on; removed T7 autonomy-draft-release-orch
 - 12-07 12:18 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-07 12:09 board-write by operator: changed T3 pyt-septim-farm-trial: depends_on; created P4 typescript (project); created T1 counter-kind-registry (task); created T6 glyph-alphabet-neutral (task); created T13 import-closure-node-dist (task); created T14 typescript-scope-row (task); created T15 npm-lock-dependency-kind (task); created T16 typescript-red-first-docs (task); created T17 quarry-typescript-alphabet (task)
 
