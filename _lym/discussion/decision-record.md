@@ -17,3 +17,10 @@ Seen: a darn run with profile docs, for a profiling study, wrote its whole repor
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-a6354f -->
+- Ruled by arbiter on 2026-12-08, on finding F3, at round 1 at Code-Bouncer of run empty-diff-run-loses-report: Accept the gap. This run does not make a study run's report land as a file. The fixer corrects the change description's Design decisions bullet on darn.report_dir. The bullet must say that the docs profile sets no report_dir, so the existing passage does not reach the reported docs-profile case, and that landing a study run's report as a file is left to a follow-up.
+  Follow-up work outside the run, filed as the board note empty-diff-run-l-followup-a6354f (Make a bench or study darn run's report land as a file).
+<!-- /lym:ruling arbiter-r1-a6354f -->
