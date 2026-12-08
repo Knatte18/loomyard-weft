@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-08T09:33:42Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/decision-add-leading-fence/_lym/landing/summary.md",
+      "at": "2026-12-08T09:35:52Z",
+      "started_at": "2026-12-08T09:33:42Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-08T09:35:31.026000572Z",
+          "end": "2026-12-08T09:35:31.038175734Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-08T09:35:31.086344811Z",
+          "end": "2026-12-08T09:35:51.263253216Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-08T09:35:51.298900022Z",
+          "end": "2026-12-08T09:35:52.031376675Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-08T09:35:52.070524712Z",
+          "end": "2026-12-08T09:35:52.159896172Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-08T09:35:52.195268476Z",
+          "end": "2026-12-08T09:35:52.195392808Z"
+        }
+      ]
     }
   ],
   "product": {
