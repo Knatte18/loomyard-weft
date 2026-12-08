@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-08 08:13 UTC; every age below is as of then.
+Rendered 2026-12-08 08:16 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -40,7 +40,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Account pick: an expired five-hour window counts as full room, and weekly spend weighs in**<br>• The auto account pick reads an expired five-hour window as one the plan lacks and barely weighs weekly spend, so it keeps picking the account with less weekly room. | [`account-pick-absent-window`](design-account-pick-absent-window.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 18m<br>18m | claude |
+| T1 | **Account pick: an expired five-hour window counts as full room, and weekly spend weighs in**<br>• The auto account pick reads an expired five-hour window as one the plan lacks and barely weighs weekly spend, so it keeps picking the account with less weekly room. | [`account-pick-absent-window`](design-account-pick-absent-window.md) | darn · light | Code-Bouncer | neve | `B [2]` | 21m<br>21m | claude |
 
 ### Research (2)
 
@@ -53,11 +53,11 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Area grant list sits where the area can write it**<br>• area.grants lives in the hub config, which sessions inside the area can write, so the area could widen its own next start. | [`area-grants-inside-writable`](design-area-grants-inside-writable.md) |  | 4m<br>4m | config |
+| B1 |  | **Area grant list sits where the area can write it**<br>• area.grants lives in the hub config, which sessions inside the area can write, so the area could widen its own next start. | [`area-grants-inside-writable`](design-area-grants-inside-writable.md) |  | 7m<br>7m | config |
 
 ### Enhancements (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Take the area kernel out of lym and call tenter** | [`area-to-tenter`](design-area-to-tenter.md) |  | 14h<br>5m | reed |
+| E3 |  | **Take the area kernel out of lym and call tenter** | [`area-to-tenter`](design-area-to-tenter.md) |  | 14h<br>7m | reed |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 13h<br>13h | gate |
