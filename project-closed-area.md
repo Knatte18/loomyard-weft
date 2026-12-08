@@ -1,6 +1,6 @@
 # P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside
 
-Rendered 2026-12-08 10:17 UTC; every age below is as of then.
+Rendered 2026-12-08 10:21 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 11d · Owner `neve`
@@ -57,16 +57,16 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Remove lym Landlock code before taking tenter in**<br>• Remove every Landlock and seccomp part from lym; keep the area config, grants and supervisor; area start refuses until lym calls tenter. | [`area-to-tenter`](design-area-to-tenter.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 16h<br>39m | reed, config, cleanup |
+| T10 | **Remove lym Landlock code before taking tenter in**<br>• Remove every Landlock and seccomp part from lym; keep the area config, grants and supervisor; area start refuses until lym calls tenter. | [`area-to-tenter`](design-area-to-tenter.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 16h<br>43m | reed, config, cleanup |
 
 ## Research (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | `parked` **Trial the closed area on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-07: waits a long time; tenter takes over the area<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | E2 |  | 1d<br>39m | shed, creel, slack, farm |
+| R2 |  | `parked` **Trial the closed area on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-07: waits a long time; tenter takes over the area<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | E2 |  | 1d<br>43m | shed, creel, slack, farm |
 
 ## Enhancements (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **lym calls tenter for the area confinement**<br>• Add tenter at its tagged version, hand it lym full grant list at every start, and keep the list where the area cannot write it. | [`lym-calls-tenter`](design-lym-calls-tenter.md) | T10 |  | 39m<br>39m | reed, config |
+| E2 |  | **lym calls tenter for the area confinement**<br>• Add tenter at its tagged version, hand it lym full grant list at every start, and keep the list where the area cannot write it. | [`lym-calls-tenter`](design-lym-calls-tenter.md) | T10 |  | 43m<br>43m | reed, config |
