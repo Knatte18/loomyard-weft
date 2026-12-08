@@ -1,0 +1,345 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 9d08035cc..7a345b8cb 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -540,6 +540,9 @@ User-facing modules each get one `lym <module>` namespace:
+   Accounts that admit the session come first.
+   The five-hour window's forecast refuses a session close to its limit, and a seven-day window refuses one only at its limit.
+   The forecast counts the burn over the next hour by default, so a fresh five-hour window is spent from its start.
++  Of the admitting accounts, the pick weighs the five-hour room against the weekly headroom per hour to the weekly reset.
++  Each scores about 1 at its even reference, so the account with more of its week left takes more sessions.
++  A five-hour window an account's plan lacks never binds, and counts as full room.
+   The forecast is tuned by `claude.pacing.five_hour_target`, `claude.pacing.rate_span`, `claude.pacing.minimum_active_time`,
+   `claude.pacing.fallback_cap`, `claude.pacing.horizon` and `claude.pacing.weights`.
+   A worktree's creation only checks that its account setting resolves, and picks nothing.
+diff --git a/docs/reference/claude-accounts.md b/docs/reference/claude-accounts.md
+index 2c8b68579..3d821cd7f 100644
+--- a/docs/reference/claude-accounts.md
++++ b/docs/reference/claude-accounts.md
+@@ -225,8 +225,15 @@ whatever its total.
+ The factors:
+ 
+ - `claude.pacing.weights.weekly_spend`: the weekly headroom the five-hour windows can still reach before the weekly reset, over the hours to it.
++  It scores as a multiple of the whole quota spread evenly over the week.
+   An earlier weekly reset ranks first, and weekly quota past reach counts as lost.
+-- `claude.pacing.weights.window_room`: the five-hour target less the five-hour forecast with the session, over the horizon.
++- `claude.pacing.weights.window_room`: the five-hour target less the five-hour forecast with the session, as a share of the target,
++  over the horizon as a share of `claude.pacing.horizon`, taken as at most five hours.
++  An unused window whose reset lies past that horizon scores 1, and so does a five-hour window the account's plan lacks, since it never binds.
++
++Each factor scores about 1 at its even reference, so the default equal weights give each a like share of the total.
++Take two accounts with room in their five-hour windows:
++the one with more weekly headroom per hour to its weekly reset outweighs one with a little more five-hour room.
+ 
+ With pacing off every unblocked account admits and the account with the most room left ranks first.
+ 
+diff --git a/internal/configreg/configreg.go b/internal/configreg/configreg.go
+index c720eda04..a382318e8 100644
+--- a/internal/configreg/configreg.go
++++ b/internal/configreg/configreg.go
+@@ -194,7 +194,11 @@ func Modules() []Module {
+ 		{Name: "webster", Template: websterengine.ConfigTemplate, CheckLoad: checkLoadNamed(websterengine.LoadConfig, "webster"), Spec: websterengine.ConfigSpec},
+ 	}
+ 	for _, engine := range shuttleengines.ConfigModules() {
+-		modules = append(modules, Module{Name: engine.Name, Template: engine.Template, OpenMaps: engine.OpenMaps, CheckLoad: engine.CheckLoad, Spec: engine.Spec})
++		var reinterpretations []Reinterpretation
++		for _, change := range engine.Reinterpretations {
++			reinterpretations = append(reinterpretations, Reinterpretation{ID: change.ID, Rewrite: change.Rewrite})
++		}
++		modules = append(modules, Module{Name: engine.Name, Template: engine.Template, OpenMaps: engine.OpenMaps, CheckLoad: engine.CheckLoad, Reinterpretations: reinterpretations, Spec: engine.Spec})
+ 	}
+ 	sort.Slice(modules, func(i, j int) bool { return modules[i].Name < modules[j].Name })
+ 	for i := range modules {
+diff --git a/internal/shuttleengine/claudeengine/accountverbs_test.go b/internal/shuttleengine/claudeengine/accountverbs_test.go
+index 17500635a..66f1ab7f3 100644
+--- a/internal/shuttleengine/claudeengine/accountverbs_test.go
++++ b/internal/shuttleengine/claudeengine/accountverbs_test.go
+@@ -177,7 +177,7 @@ func TestClaude_SetAccount(t *testing.T) {
+ 		},
+ 		{
+ 			name: "AutoClearsThePinAndResolvesTheSettingUpTheHub", kind: shuttleengine.WorktreeTask, value: "auto",
+-			usage: map[string]usageRecord{"1": seven(95)}, wantRow: accountRow{Value: "auto", Letter: "B", Account: "2"},
++			usage: map[string]usageRecord{"1": seven(95), "2": seven(10)}, wantRow: accountRow{Value: "auto", Letter: "B", Account: "2"},
+ 		},
+ 		{
+ 			name: "ALetterOnAnUnregisteredNumberIsRefusedNamingTheRegisteredOnesAndTheMap", kind: shuttleengine.WorktreeTask, value: "C",
+@@ -267,8 +267,8 @@ func TestClaude_AccountOverview(t *testing.T) {
+ 						absent("5h"), {Label: "7d", Read: true, Stale: true, UsedPercentage: 20, ResetsAt: weekResets.UTC(), ReadAt: weekRead.UTC(), Forecast: 20},
+ 					}},
+ 				},
+-				Next:       "A [1]",
+-				NextReason: "admits the session; total 110: weekly_spend 0 × 1, window_room 110 × 1",
++				Next:       "B [2]",
++				NextReason: "admits the session; total 135.4: weekly_spend 134.4 × 1, window_room 1 × 1",
+ 				Warnings: []string{
+ 					"the machine file holds the retired keys claude.account_pins, which read as absent; " +
+ 						"the accounts are registered with `lym claude account register <n>`; " +
+@@ -281,7 +281,7 @@ func TestClaude_AccountOverview(t *testing.T) {
+ 			want: shuttleengine.AccountOverview{
+ 				Accounts:   []shuttleengine.AccountUsage{first},
+ 				Next:       "A [1]",
+-				NextReason: "admits the session; total 110: weekly_spend 0 × 1, window_room 110 × 1",
++				NextReason: "admits the session; total 1.16: weekly_spend 0 × 1, window_room 1.16 × 1",
+ 			},
+ 		},
+ 		{
+@@ -428,7 +428,7 @@ func TestClaude_ShowAccounts(t *testing.T) {
+ 		}
+ 		lines := strings.Split(got, "\n")
+ 		want := "a fresh auto session gets A [1]: no account with a login admits the session, and it ranks first of them though " +
+-			"five_hour forecasts 100% with the session, over the target of 95%; total -5: weekly_spend 0 × 1, window_room -5 × 1"
++			"five_hour forecasts 100% with the session, over the target of 95%; total -0.05: weekly_spend 0 × 1, window_room -0.05 × 1"
+ 		if lines[len(lines)-1] != want {
+ 			t.Errorf("ShowAccounts() last line = %q; want %q", lines[len(lines)-1], want)
+ 		}
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index 65ea34d15..3a8f2546a 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -174,7 +174,12 @@
+ // With pacing on, a refusing account whose seven-day window is at its limit comes after the other refusing ones.
+ // `weekly_spend` scores the weekly headroom the five-hour windows can reach before the weekly reset.
+ // It divides by the hours to that reset, so an earlier reset ranks first and headroom past reach counts as lost.
+-// `window_room` scores the five-hour target less the five-hour forecast with the session, over the horizon.
++// It scores as a multiple of the whole quota spread evenly over the week.
++// `window_room` scores the five-hour target less the five-hour forecast with the session, as a share of the target.
++// It divides by the horizon as a share of the pacing horizon, taken as at most five hours.
++// So an unused window whose reset lies past that horizon scores 1.
++// A five-hour window the plan lacks never binds, so it scores as an unused one.
++// Both factors score about 1 at their even reference, so equal weights give the weekly spend a like share of the pick.
+ // With pacing off every unblocked account admits and the least room left ranks last.
+ // Each pick appends a record to the session ledger: its time, kind and model,
+ // and each candidate's factors with their inputs, scores and weights, its total, its admission and whether it was chosen.
+diff --git a/internal/shuttleengine/claudeengine/pickorder.go b/internal/shuttleengine/claudeengine/pickorder.go
+index 69bb150f5..ad62da35a 100644
+--- a/internal/shuttleengine/claudeengine/pickorder.go
++++ b/internal/shuttleengine/claudeengine/pickorder.go
+@@ -35,7 +35,8 @@ const explainedPicks = 10
+ // pickFactor is one named input of the account pick.
+ type pickFactor struct {
+ 	name string
+-	// score returns the factor's score of an account for a session, in points an hour, and the inputs it scored by name.
++	// score returns the factor's score of an account for a session and the inputs it scored by name.
++	// A factor scores about 1 for an account at its own even reference, so equal weights give each a like share.
+ 	score func(forecast accountForecast, session activeLaunch, pacing pacingSettings) (score float64, inputs map[string]float64)
+ }
+ 
+@@ -63,6 +64,8 @@ func pickFactorNames() []string {
+ // That is what the five-hour windows left before the weekly reset can use, each paced to the five-hour target.
+ // The rest is lost.
+ // The score is that reachable headroom over the hours to the weekly reset, so the earliest weekly reset ranks first.
++// It is taken as a multiple of the even pace, the whole quota spread over the week's length,
++// so an account that must burn at that pace to spend its headroom scores 1.
+ // An account whose plan lacks the week scores 0.
+ func weeklySpendScore(forecast accountForecast, _ activeLaunch, pacing pacingSettings) (float64, map[string]float64) {
+ 	week := forecast.window(sevenDayWindow)
+@@ -77,21 +80,23 @@ func weeklySpendScore(forecast accountForecast, _ activeLaunch, pacing pacingSet
+ 		reachable = min(headroom, fivePoints*forecast.weekPerWindowPoint)
+ 	}
+ 	hours := max(week.resetsIn, minimumResetLead).Hours()
+-	return reachable / hours, map[string]float64{"used": week.used, "headroom": headroom, "lost": headroom - reachable, "hours_to_reset": hours}
++	evenPace := usageLimitPercentage / statusLineWindowLengths[sevenDayWindow].Hours()
++	return reachable / hours / evenPace, map[string]float64{"used": week.used, "headroom": headroom, "lost": headroom - reachable, "hours_to_reset": hours}
+ }
+ 
+ // windowRoomScore scores the room the five-hour window's forecast with the session leaves under the five-hour target.
+-// The room is over the hours of the window's horizon, so the pick spreads sessions over the accounts' windows.
+-// An account whose plan lacks the five-hour window scores 0.
++// The room is taken as a share of the target, over the window's horizon as a share of the pacing horizon.
++// The pacing horizon counts here as at most the window's five hours.
++// So an unused window whose reset lies past that horizon scores 1,
++// and a window near its reset scores higher, which spends room the reset would lose first.
++// A five-hour window the account's plan lacks never binds: it forecasts 0% used and scores as an unused window.
+ func windowRoomScore(forecast accountForecast, session activeLaunch, pacing pacingSettings) (float64, map[string]float64) {
+ 	five := forecast.window(fiveHourWindow)
+-	if five.lacking {
+-		return 0, nil
+-	}
+ 	rate, _ := five.rates.rateOf(session, pacing.minimumActiveTime)
+ 	withSession := five.forecast(rate)
+ 	hours := max(five.horizon, minimumResetLead).Hours()
+-	return (pacing.fiveHourTarget - withSession) / hours, map[string]float64{
++	reference := min(pacing.horizon, statusLineWindowLengths[fiveHourWindow]).Hours()
++	return (pacing.fiveHourTarget - withSession) / pacing.fiveHourTarget * reference / hours, map[string]float64{
+ 		"used": five.used, "burn": five.burn, "session_rate": rate, "horizon_hours": hours, "forecast": withSession,
+ 	}
+ }
+diff --git a/internal/shuttleengine/claudeengine/pickorder_test.go b/internal/shuttleengine/claudeengine/pickorder_test.go
+index 9420ca73a..b18379b52 100644
+--- a/internal/shuttleengine/claudeengine/pickorder_test.go
++++ b/internal/shuttleengine/claudeengine/pickorder_test.go
+@@ -15,6 +15,8 @@ import (
+ // TestOrderCandidates pins the candidate order: an account a usage limit blocks after every other, by block end;
+ // of the rest an admitting one first, then the higher weighted total, then the lower number.
+ // Among refusing accounts, one whose seven-day window is at its limit comes last.
++// A five-hour window the plan lacks counts as full room.
++// More weekly headroom per hour to the weekly reset outweighs a little less five-hour room.
+ func TestOrderCandidates(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -62,6 +64,21 @@ func TestOrderCandidates(t *testing.T) {
+ 			samples: map[int][]usageSample{1: tenFivePointsPerWeekPoint},
+ 			want:    []int{2, 1},
+ 		},
++		{
++			name:  "AnAccountWhosePlanReportsNoFiveHourWindowWithLessWeeklyUseRanksFirst",
++			usage: map[int]usageRecord{1: windowsRecord(in(29*time.Hour), map[string]float64{sevenDayWindow: 79}), 2: windows(1, in(4*time.Hour), 87, in(32*time.Hour))},
++			want:  []int{1, 2},
++		},
++		{
++			name:  "AnAccountWhoseFiveHourResetPassedWithLessWeeklyUseRanksFirst",
++			usage: map[int]usageRecord{1: windows(97, in(-time.Hour), 79, in(29*time.Hour)), 2: windows(1, in(4*time.Hour), 87, in(32*time.Hour))},
++			want:  []int{1, 2},
++		},
++		{
++			name:  "MoreWeeklyHeadroomPerHourOutweighsALittleLessFiveHourRoom",
++			usage: map[int]usageRecord{1: windows(20, in(4*time.Hour), 79, in(29*time.Hour)), 2: windows(1, in(4*time.Hour), 87, in(32*time.Hour))},
++			want:  []int{1, 2},
++		},
+ 		{
+ 			name:  "ABlockedAccountRanksLastWhateverItsTotal",
+ 			usage: map[int]usageRecord{1: {BlockedUntil: in(time.Hour)}, 2: windowsRecord(in(4*time.Hour), map[string]float64{fiveHourWindow: 80})},
+diff --git a/internal/shuttleengine/claudeengine/reinterpret.go b/internal/shuttleengine/claudeengine/reinterpret.go
+new file mode 100644
+index 000000000..3e02bd28a
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/reinterpret.go
+@@ -0,0 +1,37 @@
++// reinterpret.go carries a hub's claude.yaml across the change of the scales the pick factors score on.
++
++package claudeengine
++
++import (
++	"fmt"
++
++	"gopkg.in/yaml.v3"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++)
++
++// PacingWeightsRescaledReinterpretationID names the rescaling of the pick factors.
++// Each now scores about 1 at its own even reference, which changes the balance a set claude.pacing.weights gives.
++const PacingWeightsRescaledReinterpretationID = "claude-pacing-weights-rescaled"
++
++// FlagRescaledPacingWeights carries a hub claude.yaml across the rescaling of the pick factors.
++// A weight tuned against the points-an-hour scales has no equivalent on the new ones,
++// so a file that sets claude.pacing.weights is flagged with a way forward and left unchanged.
++// A file that sets none is neither changed nor flagged.
++// The worktrees argument is unused, as the check judges the file alone.
++func FlagRescaledPacingWeights(existing []byte, _ []configengine.HubWorktree) (rewritten []byte, rewrote, flagged []string, err error) {
++	var document struct {
++		Pacing map[string]yaml.Node `yaml:"pacing"`
++	}
++	if err := yaml.Unmarshal(existing, &document); err != nil {
++		return nil, nil, nil, fmt.Errorf("parse the claude config: %w", err)
++	}
++	if _, set := document.Pacing["weights"]; !set {
++		return existing, nil, nil, nil
++	}
++	return existing, nil, []string{fmt.Sprintf(
++		"sets %s, but each pick factor now scores about 1 at its own even reference instead of in points an hour, "+
++			"so the same weights give a different balance; re-tune them, "+
++			"or unset them with `lym config claude --layer default --unset %s` from the prime",
++		keyName(pacingWeightsKey), pacingWeightsKey)}, nil
++}
+diff --git a/internal/shuttleengine/claudeengine/reinterpret_test.go b/internal/shuttleengine/claudeengine/reinterpret_test.go
+new file mode 100644
+index 000000000..257b5c302
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/reinterpret_test.go
+@@ -0,0 +1,48 @@
++// reinterpret_test.go covers FlagRescaledPacingWeights over hub claude.yaml bytes.
++
++package claudeengine_test
++
++import (
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/shuttleengine/claudeengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestFlagRescaledPacingWeights pins that a file setting claude.pacing.weights is flagged with the step that unsets it,
++// and that one setting none is not, both left unchanged.
++func TestFlagRescaledPacingWeights(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const wayForward = "`lym config claude --layer default --unset pacing.weights`"
++	tests := []struct {
++		name        string
++		input       string
++		wantFlagged bool
++	}{
++		{name: "WeightsSet", input: "pacing:\n  weights:\n    window_room: 2\n", wantFlagged: true},
++		{name: "OtherPacingKeyOnly", input: "pacing:\n  horizon: 5h\n"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			rewritten, rewrote, flagged, err := claudeengine.FlagRescaledPacingWeights([]byte(tt.input), nil)
++			if err != nil {
++				t.Fatalf("FlagRescaledPacingWeights(%q): %v", tt.input, err)
++			}
++			if string(rewritten) != tt.input {
++				t.Errorf("FlagRescaledPacingWeights(%q) rewritten = %q; want the input unchanged", tt.input, rewritten)
++			}
++			if len(rewrote) != 0 {
++				t.Errorf("FlagRescaledPacingWeights(%q) rewrote = %v; want none", tt.input, rewrote)
++			}
++			switch {
++			case tt.wantFlagged && (len(flagged) != 1 || !strings.Contains(flagged[0], wayForward)):
++				t.Errorf("FlagRescaledPacingWeights(%q) flagged = %v; want one line naming %s", tt.input, flagged, wayForward)
++			case !tt.wantFlagged && len(flagged) != 0:
++				t.Errorf("FlagRescaledPacingWeights(%q) flagged = %v; want none", tt.input, flagged)
++			}
++		})
++	}
++}
+diff --git a/internal/shuttleengine/claudeengine/template.yaml b/internal/shuttleengine/claudeengine/template.yaml
+index ab99dea79..ad7191b73 100644
+--- a/internal/shuttleengine/claudeengine/template.yaml
++++ b/internal/shuttleengine/claudeengine/template.yaml
+@@ -26,9 +26,9 @@ pacing:  # the forecast that orders the auto pick of a Claude account and admits
+   minimum_active_time: 15m  # the least summed active time a rate key's launches need within claude.pacing.rate_span to give a rate, keys tried by kind and model, then kind, then the whole account
+   fallback_cap: 2  # the most active launches and open reservations an account admits while none of its keys gives a rate, lifted once its five-hour reading has reset since it was taken; at least 1
+   horizon: 1h  # how far ahead a window's forecast reaches, capped at the window's reset; short, so each five-hour window is spent from its start, since room left at its reset or when the machine goes off is lost, and its forecast reaches the reset only in its last hour; 5h spreads the burn evenly to the reset
+-  weights:  # each pick factor's weight; every factor scores in points an hour, and the pick takes the admitting account with the highest weighted sum
+-    weekly_spend: 1  # the weekly headroom the five-hour windows can still reach before the weekly reset, over the hours to that reset; headroom they cannot reach counts as lost
+-    window_room: 1  # the room the five-hour window's forecast with the session leaves under claude.pacing.five_hour_target, over the window's horizon
++  weights:  # each pick factor's weight; every factor scores about 1 at its own even reference, so equal weights give each a like share, and the pick takes the admitting account with the highest weighted sum
++    weekly_spend: 1  # the weekly headroom the five-hour windows can still reach before the weekly reset, over the hours to that reset, as a multiple of the whole quota spread evenly over the week; headroom they cannot reach counts as lost
++    window_room: 1  # the room the five-hour window's forecast with the session leaves under claude.pacing.five_hour_target, as a share of that target, over the window's horizon as a share of claude.pacing.horizon, taken as at most 5h; an unused window whose reset lies past that horizon, or one the account's plan lacks, scores 1
+ session_scope:  # what every Claude session lym launches loads besides lym's own text, written into the settings it passes with --settings, over the user's and the repository's settings; read when a session starts
+   enabled: true  # write the scope: an installed plugin is on only when the session preloads one of its skills, and lists all its skills then, every skill of claude.session_scope.skills_off the session does not preload is off, so is the board-policy project skill in a session that does not preload it, and every session but the orch's gets no auto-memory; false leaves all of it to the other settings; the claude.ai connectors, bundled skills and Workflow tool every session goes without are set by heddle's lym-session-scope entry in the worktree's .claude/settings.local.json, not here
+   skills_off:  # skills turned off in every session that does not preload them, named as Claude Code lists them; a plugin's skill named here stays listed, since Claude Code ignores the override for it; the operator's own list
+diff --git a/internal/shuttleengines/shuttleengines.go b/internal/shuttleengines/shuttleengines.go
+index 054367412..0402070f3 100644
+--- a/internal/shuttleengines/shuttleengines.go
++++ b/internal/shuttleengines/shuttleengines.go
+@@ -41,6 +41,17 @@ type ConfigModule struct {
+ 	Spec func() configengine.Spec
+ 	// CheckLoad runs the module's own loader under dirs and returns its error, discarding the loaded config.
+ 	CheckLoad func(configengine.Dirs) error
++	// Reinterpretations lists the changes a binary made to what a value in the module's hub base file means, in order.
++	Reinterpretations []Reinterpretation
++}
++
++// Reinterpretation is one change a binary made to what a value in an engine's hub base config file means.
++type Reinterpretation struct {
++	// ID names the change, so each hub applies it once.
++	ID string
++	// Rewrite receives the hub base file's bytes and the hub's code worktrees, the prime first.
++	// It returns the bytes, rewritten only if a value changed, and one line per change or unsettled value.
++	Rewrite func(existing []byte, worktrees []configengine.HubWorktree) (rewritten []byte, rewrote, flagged []string, err error)
+ }
+ 
+ // entry pairs a registered engine's constructor with its config module and the environment keys it declares scrubbed.
+@@ -84,6 +95,7 @@ var registry = map[string]entry{
+ 				}
+ 				return claudeengine.ValidateBatchingNudge(claude)
+ 			},
++			Reinterpretations: []Reinterpretation{{ID: claudeengine.PacingWeightsRescaledReinterpretationID, Rewrite: claudeengine.FlagRescaledPacingWeights}},
+ 		},
+ 	},
+ 	"codex": {
