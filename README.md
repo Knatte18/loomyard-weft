@@ -42,11 +42,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 Owner `neve`
 
-### Ready (1)
+### Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Read run reports from origin's archive tags** | [`git-repo-compact-followup-6c90cf`](design-git-repo-compact-followup-6c90cf.md) | darn · light |  | 1 |  | 22m<br>22m | report, fabric |
+| T1 | **Read run reports from origin's archive tags** | [`git-repo-compact-followup-6c90cf`](design-git-repo-compact-followup-6c90cf.md) | darn · light | starting · Worktree-Create | neve |  | 22m<br>22m | report, fabric |
 
 ### Research (1)
 
