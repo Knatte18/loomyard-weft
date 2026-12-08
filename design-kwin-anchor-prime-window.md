@@ -1,4 +1,4 @@
-# Window placement counts from the active desktop, not the parent orch window
+# Window placement: count from the parent orch window, open in the background
 
 `kwin-anchor-prime-window` · Task · bug, desktop, reed
 
@@ -31,4 +31,9 @@ What happened instead:
   When no client is attached, or KWin knows no window of that pid, the window is left where it opens and the log says why;
   it never falls back to the active desktop.
 - Each hub's own `window_placement` decides its windows: find why the tenter hub's window read `off` from the machine setting and not the hub's `same`.
+- A window lym spawns never takes the focus (operator, 2026-12-08): the operator may be typing in another window when it opens,
+  and the focus must stay there.
+  The new window opens in the background on its target desktop, never activated and never raised over the window that has the focus;
+  the KWin arm script that sets its desktop and output as KWin adds it can also keep it from being activated,
+  for example by handing the focus back to the window that held it, or a KWin rule with focus stealing prevention for lym's windows.
 - A test covers a root task under `next` and under `same` with the prime on a desktop other than the active one.
