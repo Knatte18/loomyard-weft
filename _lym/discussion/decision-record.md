@@ -47,3 +47,9 @@ Two causes in `internal/shuttleengine/claudeengine`:
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-656315 -->
+- Ruled by arbiter on 2026-12-08, on finding F1, at round 1 at Code-Bouncer of run account-pick-absent-window: In scope, flag only: add to the claude module's config row in internal/shuttleengines/shuttleengines.go a Reinterpretation (with a new ID, flag only, no rewrite, no RunsWithoutFile) that, when the hub base claude.yaml sets pacing.weights, flags it with a way forward. The way forward says each factor now scores about 1 at its own even reference instead of in points an hour, and asks the operator to re-tune or unset the weights (lym config claude --unset pacing.weights). Add a unit test of the flag set and unset. Add no machine-file load warning, since PATTERN-config-layers touches no machine file. Keep the landing description's one-way door and name the flag under Design decisions.
+<!-- /lym:ruling arbiter-r1-656315 -->
