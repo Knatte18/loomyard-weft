@@ -20,7 +20,7 @@ lym owns its whole list, the grants tenter once carried as defaults included
 
 Once tenter's first version is tagged, one task on this board:
 
-- adds tenter as a dependency of lym, at the tagged version;
+- adds tenter as a dependency of lym, at the tagged version, imported as `github.com/Knatte18/tenter/tenter`;
 - replaces the generic kernel parts of `internal/areaengine` with calls into tenter
   (kernel check, ruleset builder, grant types and loader, `Restrict`, `OpenBeneath`/`OpenRegularBeneath`, `GrantsOf`, `Contract`),
   handing it lym's full grant list at every start;

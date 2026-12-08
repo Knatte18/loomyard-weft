@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-08 08:39 UTC; every age below is as of then.
+Rendered 2026-12-08 08:45 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -30,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | `parked` **Trial the closed area on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-07: waits a long time; tenter takes over the area<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | E3 |  | 1d<br>0m | shed, creel, slack, farm |
+| R2 |  | `parked` **Trial the closed area on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-07: waits a long time; tenter takes over the area<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | E3 |  | 1d<br>6m | shed, creel, slack, farm |
 
 ## [P0 Root: entries under no project](project-root.md) (5)
 
@@ -47,11 +47,11 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Area grant list sits where the area can write it**<br>• area.grants lives in the hub config, which sessions inside the area can write, so the area could widen its own next start. | [`area-grants-inside-writable`](design-area-grants-inside-writable.md) |  | 30m<br>30m | config |
+| B1 |  | **Area grant list sits where the area can write it**<br>• area.grants lives in the hub config, which sessions inside the area can write, so the area could widen its own next start. | [`area-grants-inside-writable`](design-area-grants-inside-writable.md) |  | 36m<br>36m | config |
 
 ### Enhancements (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Take the area kernel out of lym and call tenter** | [`area-to-tenter`](design-area-to-tenter.md) |  | 15h<br>31m | reed |
+| E3 |  | **Take the area kernel out of lym and call tenter** | [`area-to-tenter`](design-area-to-tenter.md) |  | 15h<br>0m | reed |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 13h<br>13h | gate |
