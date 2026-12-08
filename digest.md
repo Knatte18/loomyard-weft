@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T09:37:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T09:37:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T10 area-remove-landlock
 
+- 12-08 09:37 board-write by ly:orch: changed T10 area-remove-landlock: released
 - 12-08 09:37 board-write by ly:orch: changed T10 area-remove-landlock: released, status draft → none
 - 12-08 09:37 board-write by ly:orch: created T10 area-remove-landlock (task)
 

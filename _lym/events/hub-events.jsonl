@@ -3336,3 +3336,4 @@
 {"time":"2026-12-08T09:37:14.563297865Z","id":"d28ce1baa7ccdc6c","machine":"neve","actor":"ly:orch","handle":"E3","slug":"area-to-tenter","kind":"board-write","what":"changed E3 area-to-tenter: depends_on","why":""}
 {"time":"2026-12-08T09:37:14.730508324Z","id":"ac75754279e5a943","machine":"neve","actor":"ly:AUTONOMY","slug":"closed-area","kind":"settle","what":"mailed ly:orch the draft-offer item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-08T09:37:15.498707355Z","id":"5e8482f7b460e794","machine":"neve","actor":"ly:orch","handle":"T10","slug":"area-remove-landlock","kind":"board-write","what":"changed T10 area-remove-landlock: released, status draft → none","why":""}
+{"time":"2026-12-08T09:37:32.890555028Z","id":"4ae4db34124e1046","machine":"neve","actor":"ly:orch","handle":"T10","slug":"area-remove-landlock","kind":"board-write","what":"changed T10 area-remove-landlock: released","why":""}
