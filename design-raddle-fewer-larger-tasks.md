@@ -1,6 +1,6 @@
 # Raddle splits a Sketch into too many, too small tasks
 
-`raddle-fewer-larger-tasks` · Task · enhancement, stencil, shed · landing · Finalize
+`raddle-fewer-larger-tasks` · Task · enhancement, stencil, shed · running · Friction-Reflect
 
 Imported from [issue #410](https://github.com/Knatte18/loomyard/issues/410).
 
