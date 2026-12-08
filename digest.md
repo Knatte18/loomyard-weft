@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T12:47:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T12:55:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## git-repo-compaction
@@ -726,7 +726,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 13:08 settle by ly:AUTONOMY: handed question #6607 on to ly:orch, because the answerer escalated: Both options the asker offers need the orch. The record's Takes line says "the parent arranges the official Node distribution before this part's Weave row", and the arbiter's Added after Discussion entry on F1 says the D11 tests pin the vitest facts "once the parent has arranged the official Node 20+ distribution before the Weave row". So installing Node 20+ and naming its bin path is the parent's own step, outside the run's records, which is the case of needing a view across runs (a machine-wide install no run agent makes). Option (b), moving D11's recordings and their two tests to a later task, changes what the Delivers line promises ("D11 whole: ... recorded vitest JUnit files named in testdata/junit/sources.txt") and is a design choice the record leaves open; an answerer may not record that decision.
 - 12-07 13:08 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-07 13:07 settle by ly:AUTONOMY: started an answerer for question #6607 from ly:counter-kind-registry:darn, because the answerer-start row gives lym the start at the run's level
-- 12-07 12:48 run-start by ly:DOBBY: started the run's first pass
 
 ## arbiter-held-stop-notice
 
@@ -742,7 +741,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## glyph-alphabet-neutral
 
 - 12-07 13:28 landing by ly:DOBBY: glyph-alphabet-neutral: landed as 6233971e81af
-- 12-07 12:50 run-start by ly:DOBBY: started the run's first pass
 
 ## dead-code-after-answerer
 
@@ -768,10 +766,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 12:58 landing by ly:DOBBY: trial-profile-sonnet-driver: landed as 3bc76f95a296
 - 12-07 12:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-
-## autonomy-draft-release-orch
-
-- 12-07 12:48 landing by ly:DOBBY: autonomy-draft-release-orch: landed as 2fa83ff7ad63
 
 ## Events with no entry
 
@@ -841,5 +835,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 13:00 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-07 12:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-07 12:58 board-write by operator: changed T2 area-shell-bashrc: depends_on; changed T16 typescript-red-first-docs: depends_on; removed T10 area-outside-needs-survey; removed T11 trial-profile-sonnet-driver
-- 12-07 12:48 board-write by operator: changed T16 typescript-red-first-docs: depends_on; removed T7 autonomy-draft-release-orch
 
