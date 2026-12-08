@@ -189,7 +189,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #412](https://github.com/Knatte18/loomyard/issues/412).\n\nA review segment escalated to the parent with cause decision, one MEDIUM finding (F1) and no BLOCKING finding. The parent had already ruled on F1 by mail to the run's fixer, and the fixer committed that ruling before the escalation was read. The parent then ran 'lym loom circling accept \u003cslug\u003e', which was refused: 'the run's arbiter holds the stop at Code-Bouncer (attempt 1, until \u003cdeadline\u003e)', with the deadline about 30 minutes later. 'circling continue' is refused the same way.\n\nThe run sits idle for up to the arbiter's deadline although the parent, who outranks the arbiter for this stop, has a settled answer.\n\nProposal, either of:\n- the parent's circling accept or continue overrides the arbiter's hold, ending the arbiter's attempt; or\n- the arbiter checks first whether the findings it would judge are already settled on the branch, and hands on at once when they are.\n\nSeen on a darn run (profile solid) under autonomy true.",
-      "status": "starting · Seed-Child",
+      "status": "starting · Open-Window",
       "created": "2026-12-08T09:30:58Z",
       "revised": "2026-12-08T09:30:58Z",
       "released": "2026-12-08T09:33:04Z",
