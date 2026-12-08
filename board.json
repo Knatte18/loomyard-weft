@@ -260,6 +260,25 @@
       "revised": "2026-12-08T11:59:47Z",
       "released": "2026-12-08T11:59:49Z",
       "profile": "speed"
+    },
+    {
+      "id": 2554,
+      "handle": "R3",
+      "slug": "dobby-cpu-after-shared-store",
+      "title": "Measure the prime dobby CPU once the shared go-git object store is installed",
+      "kind": "note",
+      "labels": [
+        "research"
+      ],
+      "issues": [],
+      "depends_on": [
+        "dobby-cpu-cost"
+      ],
+      "isolated": false,
+      "brief": "Sample the prime dobby with runs in flight after the landed lym is installed, to get the after figures of dobby-cpu-cost.",
+      "body": "## Before (2026-12-08, Neve, old binary)\n\nThe prime dobby (pid 11215) was sampled from /proc/\u003cpid\u003e/stat and /proc/\u003cpid\u003e/io every 0.5 s for 90 s, with three runs in flight.\nEvery ~30 s probe tick used one full core for about 12 s, in bursts of ~27 MB read (the records repository pack indexes, 24 MB over 16 packs) at ~1.5 s CPU each.\nOver its life: 11 h 25 min CPU in 73 h; rchar 711 GB over 5.4 billion read calls.\n\n## After\n\nOnce the landing of dobby-cpu-cost is installed and the dobby re-execs onto it, repeat the same 90 s sample with runs in flight.\nReport CPU ticks per probe tick and rchar per tick against the figures above.\nIf a tick still costs more than a fraction of a second, name what remains: the ~26k small reads per burst seen after each index burst were not traced.",
+      "created": "2026-12-08T12:04:53Z",
+      "revised": "2026-12-08T12:04:53Z"
     }
   ],
   "prime_owner": "neve",
