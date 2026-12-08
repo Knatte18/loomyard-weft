@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T11:57:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T11:59:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 statusline-account-name
+
+- 12-08 11:59 board-write by ly:orch: created T4 statusline-account-name (task)
 
 ## finalize-gate-scales-with-change
 
@@ -746,7 +750,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 12:01 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-07 12:01 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-07 12:01 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings on the decision findings, from the board entry's operator decision (2026-12-07) that nothing may stop a run's commits from reaching origin and a divergence never pauses the run: F6 build the rescue for beam pairs (option b); F7 the non-pusher pre-push checks stop their push without pausing the run when the verdict names sides to rescue (option b); F8 keep the hub-pause exemption and accept that a push started after hibernate's confirmation may be cut by the suspend and is retried after wake (option a), named in the change description. BLOCKING F1 and F2 are fixed in round 1's commits and are re-reviewed next round.
-- 12-07 11:59 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
 ## overrun-chase-live-gate
 
@@ -759,12 +762,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 12:09 board-write by operator: removed T4 typescript-support
 - 12-07 12:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 12:09 board-write by operator: changed T4 typescript-support: status running · Raddle-File → done
-- 12-07 11:57 run-start by ly:DOBBY: started the run's first pass
-
-## bundled-fixes-project-key
-
-- 12-07 11:58 landing by ly:DOBBY: bundled-fixes-project-key: landed as 38f837f3f018
-- 12-07 11:58 board-write by operator: removed T13 bundled-fixes-project-key
 
 ## Events with no entry
 
@@ -833,5 +830,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 12:18 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 12:09 board-write by operator: changed T3 pyt-septim-farm-trial: depends_on; created P4 typescript (project); created T1 counter-kind-registry (task); created T6 glyph-alphabet-neutral (task); created T13 import-closure-node-dist (task); created T14 typescript-scope-row (task); created T15 npm-lock-dependency-kind (task); created T16 typescript-red-first-docs (task); created T17 quarry-typescript-alphabet (task)
 - 12-07 12:00 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `python-rename-to-followup-f1b2d0`; notes waiting: `farm-pair-per-host`, `nudge-reply-read-by-lym`; notes gone: none, because The three notes touch different packages (farm, config, dobby) and none is due, so no group forms; E1 is skipped because its work is a hub-wide config write from the prime that no run can make.
-- 12-07 11:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
