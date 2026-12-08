@@ -1,6 +1,6 @@
 # Arbiter holds a decision escalation the parent has already settled
 
-`parent-overrides-arbiter-hold` · Task · enhancement, arbiter, loom · starting · Seed-IDE
+`parent-overrides-arbiter-hold` · Task · enhancement, arbiter, loom · starting · Open-IDE
 
 Imported from [issue #412](https://github.com/Knatte18/loomyard/issues/412).
 
