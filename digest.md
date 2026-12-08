@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T09:37:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T09:37:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E2 lym-calls-tenter
 
+- 12-08 09:37 board-write by ly:orch: changed E2 lym-calls-tenter: depends_on
 - 12-08 09:37 board-write by ly:orch: created E2 lym-calls-tenter (note)
 
 ## E3 area-to-tenter
