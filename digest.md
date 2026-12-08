@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-08T09:58:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## farm-dotnet-fixture-clr-crash
+## T3 farm-dotnet-fixture-clr-crash
 
+- 12-08 09:58 board-write by ly:orch: changed T3 farm-dotnet-fixture-clr-crash: released, status draft → none
 - 12-08 09:58 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-08 09:58 board-write by ly:orch: changed T3 farm-dotnet-fixture-clr-crash: profile none → light
 - 12-08 09:58 board-write by ly:orch: changed T3 farm-dotnet-fixture-clr-crash: handle B1 → T3, kind note → task, status none → draft
