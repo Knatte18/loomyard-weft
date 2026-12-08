@@ -1,6 +1,6 @@
 # Account pick: an expired five-hour window counts as full room, and weekly spend weighs in
 
-`account-pick-absent-window` · Task · bug, claude · landing · Finalize
+`account-pick-absent-window` · Task · bug, claude · running · Friction-Reflect
 
 ## What was seen (2026-12-08)
 
