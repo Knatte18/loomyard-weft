@@ -3475,3 +3475,4 @@
 {"time":"2026-12-08T12:09:25.797104333Z","id":"36afd6f5f15d8cff","machine":"neve","actor":"ly:orch","handle":"T5","slug":"kwin-anchor-prime-window","kind":"board-write","what":"created T5 kwin-anchor-prime-window (task)","why":""}
 {"time":"2026-12-08T12:09:27.508326213Z","id":"b2bc82b90960664d","machine":"neve","actor":"ly:orch","handle":"T5","slug":"kwin-anchor-prime-window","kind":"board-write","what":"changed T5 kwin-anchor-prime-window: released, status draft → none","why":""}
 {"time":"2026-12-08T12:13:49.850110595Z","id":"490e13a281bfb171","machine":"neve","actor":"ly:orch","handle":"T5","slug":"kwin-anchor-prime-window","kind":"board-write","what":"changed T5 kwin-anchor-prime-window: body, title","why":""}
+{"time":"2026-12-08T12:15:23.293473608Z","id":"43a71a62d6c70304","machine":"neve","actor":"ly:orch","handle":"T5","slug":"kwin-anchor-prime-window","kind":"board-write","what":"changed T5 kwin-anchor-prime-window: body, title","why":""}

@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T12:13:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T12:15:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T5 kwin-anchor-prime-window
 
+- 12-08 12:15 board-write by ly:orch: changed T5 kwin-anchor-prime-window: body, title
 - 12-08 12:13 board-write by ly:orch: changed T5 kwin-anchor-prime-window: body, title
 - 12-08 12:09 board-write by ly:orch: changed T5 kwin-anchor-prime-window: released, status draft → none
 - 12-08 12:09 board-write by ly:orch: created T5 kwin-anchor-prime-window (task)
