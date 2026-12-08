@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-08 11:28 UTC; every age below is as of then.
+Rendered 2026-12-08 11:29 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Find why dotnet crashes with an internal CLR error in lym .NET fixture tests** | [`dotnet-clr-crash-cause`](design-dotnet-clr-crash-cause.md) | darn · research | starting · Open-IDE | neve |  | 0m<br>0m | gate, dotnet |
+| T1 | **Find why dotnet crashes with an internal CLR error in lym .NET fixture tests** | [`dotnet-clr-crash-cause`](design-dotnet-clr-crash-cause.md) | darn · research | Darn-Write | neve |  | 0m<br>0m | gate, dotnet |
 | T7 | **Landing queue: a run reaching Finalize seconds after the lock holder starts gating never joins its batch** | [`landing-batch-late-arrival`](design-landing-batch-late-arrival.md) | darn · solid | landing · Finalize | neve | `A [1]` | 1h<br>1h | landing |
 
 ## Layer A (1)
