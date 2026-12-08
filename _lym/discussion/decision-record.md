@@ -42,4 +42,13 @@ Rationale: The entry says a study, no fix; the scratchpad is the session's own t
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - change-description-repeats-wrong-claims (class consistency, severity MEDIUM, open in rounds 1)
+  - history-misses-farm-environment-commits (class scope, severity MEDIUM, open in rounds 1)
+  - rate-numerator-denominator-mismatch (class consistency, severity MEDIUM, open in rounds 1)
+  - sentinel-atime-guess-as-fact (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
