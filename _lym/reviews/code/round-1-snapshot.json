@@ -7,5 +7,6 @@
       "title": "No bug fixed: a study that commits only its report",
       "digest": "d7292b2ff4f5d0959048753151c079a3469126e19f02553fa9d3e4aef8274613"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
