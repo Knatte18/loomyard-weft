@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T10:40:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T10:43:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## landing-batch-late-arrival
+
+- 12-08 10:43 run-start by ly:DOBBY: started the run's first pass
+- 12-08 09:33 board-write by ly:orch: changed T7 landing-batch-late-arrival: released, status draft → none
+- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-08 09:32 board-write by ly:orch: changed T7 landing-batch-late-arrival: profile none → solid
+- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-08 09:32 board-write by ly:orch: changed T7 landing-batch-late-arrival: handle E7 → T7, kind note → task, status none → draft
 
 ## drift-judge-guard-attribution
 
@@ -156,14 +165,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 09:32 board-write by ly:orch: changed T8 finalize-gate-scales-with-change: profile none → solid
 - 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-08 09:32 board-write by ly:orch: changed T8 finalize-gate-scales-with-change: handle E5 → T8, kind note → task, status none → draft
-
-## T7 landing-batch-late-arrival
-
-- 12-08 09:33 board-write by ly:orch: changed T7 landing-batch-late-arrival: released, status draft → none
-- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: changed T7 landing-batch-late-arrival: profile none → solid
-- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: changed T7 landing-batch-late-arrival: handle E7 → T7, kind note → task, status none → draft
 
 ## E1 research-strand-no-source
 
@@ -743,10 +744,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 11:10 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F3: option (b) in scope, as the board entry asks lym to check the configured rename tool and report before the card starts; when language.rename_tools lists a rule and language.rename_checks is empty, CheckRenameTooling's callers report a non-refusing warning naming language.rename_checks on begin-batch, recover-batch and Weaver before the first strand. Round 1 is below the hard cap; F1 is closed and no BLOCKING finding is open.
 - 12-07 11:09 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
-## paused-run-commits-unpushed
-
-- 12-07 10:40 landing by ly:DOBBY: paused-run-commits-unpushed: landed as 3da2d33cb3b8
-
 ## Events with no entry
 
 - 12-08 10:39 board-write by operator: removed T4 empty-diff-run-loses-report; removed T1 drift-judge-guard-attribution
@@ -814,5 +811,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 11:18 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 11:15 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 10:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-07 10:40 board-write by operator: changed T12 sync-never-stops: depends_on; removed T4 paused-run-commits-unpushed
 
