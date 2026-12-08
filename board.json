@@ -76,9 +76,7 @@
         "farm"
       ],
       "issues": [],
-      "depends_on": [
-        "lym-calls-tenter"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Step-by-step trial of the Landlock area on lyt, way out first",
       "body": "## Seen (orch, 2026-12-06)\n\n- Every task of P7 has landed, and `TestArea` boots an area with a real Landlock domain on Neve (ABI 11).\n- No real hub has run in a closed area yet: `area.enabled` is off by default, no hub has an area file,\n  and the README still says the closed area is not supported.\n- A fault the tests miss could lock a hub's every session, so the area is tried on the sandbox hub `lyt` before any real hub turns it on (operator, 2026-12-06).\n\n## Since (board tidy, 2026-12-07)\n\n- The trial stopped at its first step, with a denied `~/.bashrc` and a failing `lym claude login`.\n- The failing `lym claude login` is fixed in 10fa3286f: Claude started in print mode because the verb handed it the summary writer's pipe, not the terminal.\n  The closed area was not its cause.\n- The survey `area-outside-needs-survey` landed in cf2d150fd.\n  Its report, `docs/research/area-outside-needs-survey.md`, lists every denial and outside need of a hub's life in the area.\n- 9a1d2a46c (`area-shell-bashrc`) fixed the denials the survey found:\n  the area's outside access is now the grant list `area.grants` in `area.yaml`, described in `docs/area-contract.md`.\n  bash panes start from an rc file the area owns, so the denied `~/.bashrc` is gone;\n  `/dev/tty`, `~/.ssh/config` and `~/.ssh/*.pub` are granted;\n  and `lym area start` writes the machine id on the host before the area starts,\n  which removes the blocker where no run could start on a machine with no machine id.\n- Claude Code still has no state home of its own inside the area (left out of 9a1d2a46c).\n- The survey also proposes reaching the darn run of step 3 with one `lym beam start` and stop from a host shell before the area is turned on.\n\n## Plan\n\nThe ly orch drives the trial on `lyt` step by step, from a shell outside every area, and stops at the first red step.\n\n1. Way out first: `lym area init` and `area.enabled=true` on `lyt`, start the hub, stop it with `lym area stop` from a host shell,\n   turn `area.enabled` off and on again, and see the hub start as a hub with no area. No step below runs until this one is green.\n2. Boot: `lym area show` lists the expected contract; the hub's orch, dobby and creel come up inside the area.\n3. Two runs inside the area: a small darn task that lands, and one whose gate uses the farm and a gate test.\n   Tools, git, network and the Claude login work.\n4. Closed means closed: a session cannot read or write outside its grants, such as another hub's folder or `~/.ssh`.\n5. Daily use: pause and resume, a restart of the hub, and a landing with its deploy.\n6. Slack relay: start it from `lyt` in the area, send a line each way, restart the hub, and see the relay come back.\n7. Creel across hubs: post and reply between ly and `lyt` with `lyt` alone in an area,\n   then between two hubs that each run an area, such as `lyt` and `sbone`.\n8. Cost: compare one package's gate time on `lyt` with and without the area.\n\n## Outcome\n\nEach fault found becomes a task of its own in P7.\nOnce every step is green, the README's closed-area section says the area is supported, and P7 closes.\n",
@@ -119,9 +117,7 @@
         "claude"
       ],
       "issues": [],
-      "depends_on": [
-        "lym-calls-tenter"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network.",
       "body": "## What was decided (operator, 2026-12-08)\n\nAgents must never be able to send the local source code anywhere in bulk.\nResearch agents keep access to the source, since research is often about what fits the code.\ntenter's project `netconfine` builds the mechanism, and the caller's list decides:\nper start, an `env` section and a `network` section in the grants file;\na network namespace with loopback only, whose only way out is a Unix socket to a proxy tenter runs outside;\ntrusted hosts unlimited, every other public host allowed but logged with upload budgets, localhost, LAN and metadata denied.\nlym is the caller, so lym writes that policy and closes the channels tenter cannot see.\n`lym-calls-tenter` takes tenter's filesystem-only v0.1.0 and writes no network policy;\nthis task moves lym to the tenter version that carries `netconfine`, in a change of its own.\n\n## Idea\n\n- Move lym's tenter dependency to the tag that carries `netconfine`, and write the `env` and `network` sections of every start's grant list:\n  the environment keep list, trusted hosts Anthropic's API and GitHub for the hub's own repositories,\n  and package registries as budgeted public hosts.\n- Code sessions run Claude Code with `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, so the policy needs no telemetry hosts.\n- Credentials for trusted hosts stay outside the confined process, if tenter's proxy injects them:\n  git origins move from ssh to HTTPS through the proxy, Claude reaches the API through `ANTHROPIC_BASE_URL`.\n- lym's supervisor, outside the area, watches tenter's events file and sends a budget alert to the hub's orch over creel and to Slack.\n- lym closes the channels outside the network: what the Slack relay forwards, creel to a less confined hub,\n  `lym selfreport`, and host-side git that would run hooks or repo-local config an agent wrote.\n\n## Waits on\n\ntenter's tag of `netconfine`: ten:orch posts it to ly:orch.\n",
@@ -129,72 +125,6 @@
       "revised": "2026-12-08T11:28:25Z",
       "project": "closed-area",
       "triage_skip": "triage agent 2026-12-08: waits on tenter network policy, built by the tenter hub, and on area-to-tenter; its scope spans shuttle, slack, creel, selfreport and git, so it likely needs a project or Discussion once tenter lands."
-    },
-    {
-      "id": 2546,
-      "handle": "T2",
-      "slug": "lym-calls-tenter",
-      "title": "lym calls tenter for the area confinement",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "reed",
-        "config"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Add tenter at its tagged version, hand it lym full grant list at every start, and keep the list where the area cannot write it.",
-      "body": "## What was decided (operator, 2026-12-07 and 2026-12-08)\n\ntenter (`Knatte18/tenter`) owns the confinement kernel.\nlym's own Landlock and seccomp code is removed (662f724f2), and `areaengine.CheckConfinement` now refuses every area start, naming tenter.\ntenter knows nothing of what lym or any other program needs to reach, and ships no default grants.\nEvery start under tenter takes the full grant list (programs, files, folders, sockets) from its caller,\nand refuses to start without one.\nlym owns its whole list, the grants tenter once carried as defaults included\n(`/dev/tty`, `~/.gitconfig`, `~/.config/git`, `~/.ssh/known_hosts`, `~/.ssh/config`, `~/.ssh/*.pub`, `/proc`, `/sys`, `/dev`, `/run`).\ntenter is compiled into the lym binary as a library; lym does not use `cmd/tenter`.\nlym moves to a newer tenter version only through a task of its own.\n\n## Idea\n\nOnce tenter's first version is tagged:\n\n- add tenter as a dependency of lym, at the tagged version, imported as `github.com/Knatte18/tenter/tenter`;\n- wire the area parts 662f724f2 kept to tenter, handing it lym's full grant list at every start;\n- lift the refusal in `areaengine.CheckConfinement` that keeps `area.enabled` hubs from starting.\n\n## The grant list moves out of the area's reach (operator, 2026-12-08)\n\nlym inside the area can never widen what it may reach; only the operator adds to the grant list, from a host shell.\nToday the list `area.grants` lives in the hub-wide config module `area` (`internal/areaengine/config.go`),\nwhose files sit in the hub, which every area session may write.\n`lym area start` reads that list at the area's next start, and `checkStartInputs` (`internal/areacli/start.go`)\nrefuses only a write grant that reaches a host input.\nSo a session inside could add a read, exec or connect grant that the next start hands on.\nCheck first whether anything already refuses or flags such a grant.\nIf nothing does, keep the grant list where the area cannot write it, such as beside the area file in lym's per-user config,\nwritten only by `lym config area` from a host shell, and have `lym area start` read it only from there.\nlym's supervisor, outside the area, reads that list and hands it to tenter.\n\n## Restore the area integration tests\n\n662f724f2 removed `TestArea` from `internal/areacli`, so the kept area parts have no integration test:\nthe `lym area deploy` flow and its deploy record, the Slack relay as the supervisor's child,\nthe cap-memory and kill-scope refusals, host exits that take no command, and the attach scope.\nOnce an area starts again, add integration tests of these flows back;\nthe deleted `TestArea` at 662f724f2^, with its `newDeploySource` and `hostDeploy` helpers, is the starting point.\n\n## Docs left behind by 662f724f2\n\n- `docs/overview.md` still says the attach client restricts itself before it becomes tmux,\n  and still describes `docs/area-contract.md` as what a confined process may reach: bring both in line with tenter.\n- `CheckConfinement`'s way forward names `lym config area --set enabled=false`, which fails from a `--hub-path` caller outside the hub;\n  if a refusal stays after this task, its way forward must work from there.\n\n## Version\n\ntenter v0.1.0 (`github.com/Knatte18/tenter`, tag at 9256c9b) confines the filesystem only; pin `go.mod` to it.\nIts `tenter.Version` constant still reads `0.0.0-dev`; a later tag corrects it, so lym never relies on that constant.\nThis task takes v0.1.0 and writes no network or environment policy (operator, 2026-12-08);\nmoving to tenter's network confinement, and the `env` and `network` sections it adds to the grants file, is `area-network-policy`'s.\n",
-      "status": "done",
-      "created": "2026-12-08T09:37:58Z",
-      "revised": "2026-12-08T11:30:14Z",
-      "released": "2026-12-08T11:30:18Z",
-      "profile": "solid",
-      "project": "closed-area"
-    },
-    {
-      "id": 2550,
-      "handle": "T3",
-      "slug": "dobby-cpu-cost",
-      "title": "Make the dobby event-driven: it polls and uses about 15 % of a core while mostly waiting",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "dobby"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## What was seen (Neve, 2026-12-08)\n\nA 10 s `top` sample on Neve, with three to four runs in flight:\nthe prime's `lym beam dobby` used 44 % of one core, and had used 11 h 25 min of CPU in 73 h since it started (about 15 % of a core on average).\nFor comparison, `lym batten overview` used about 4 % of a core on average (1 h 54 min in 45 h),\nthe hub's tmux server about 3 %, and every other `lym` process under 3 % each.\n\nThe dobby mostly waits, yet it polls: its loop (`internal/dobbyengine/loop.go`) ticks at batten's `notice_probe_s`,\nand each tick lists runs from the prime's status files, reads children, stalls and watches, and judges each run anew.\n\n## Idea (operator, 2026-12-08: the dobby should be event-driven)\n\n- Profile the dobby while runs are in flight (a CPU profile or sampled stacks) to find what each tick costs.\n- Make it event-driven: wake on a change to what it reads (inotify on the run status files and the board, creel mail, a pass exit),\n  and keep a timer only for deadlines it must meet itself, such as a stall's chase time or the heartbeat.\n- A tick with nothing changed does no work.\n",
-      "status": "done",
-      "created": "2026-12-08T11:26:43Z",
-      "revised": "2026-12-08T11:27:47Z",
-      "released": "2026-12-08T11:43:46Z",
-      "profile": "solid"
-    },
-    {
-      "id": 2551,
-      "handle": "T1",
-      "slug": "dotnet-workload-notify-off",
-      "title": "Turn off the dotnet SDK workload update check in farm and fixture runs",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "farm",
-        "dotnet"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## What was seen\n\nThe study `docs/research/dotnet-clr-crash-cause.md` (f7f1b6378) found 27 `Internal CLR error. (0x80131506)` crashes of `dotnet` from 2026-12-06 to 2026-12-08,\n25 in `dotnet` runs on the test farm, 2 on Neve.\nAll three that left a crash report had the SDK's background workload-update check running\n(`WorkloadManifestUpdater.BackgroundUpdateAdvertisingManifestsAsync`) while the JIT compiled.\nA farm run gets a fresh `HOME`, so the SDK runs that check on every command,\nand the run's network is loopback only, so every NuGet lookup in it throws.\n\n## Idea\n\n- Set `DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=1` in the environment of every farm .NET run,\n  in `dotnetSDKToolchain.settings` (`internal/farmserve/dotnet.go`).\n- Set it too in the environment the local .NET fixture tests hand `dotnet`, where the gate builds one.\n- Update the study's `status` and `outcome` to name this change.\n",
-      "status": "done",
-      "created": "2026-12-08T11:54:17Z",
-      "revised": "2026-12-08T11:54:17Z",
-      "released": "2026-12-08T11:54:18Z",
-      "profile": "docs"
     },
     {
       "id": 2552,
@@ -217,27 +147,6 @@
       "revised": "2026-12-08T11:57:33Z"
     },
     {
-      "id": 2553,
-      "handle": "T4",
-      "slug": "statusline-account-name",
-      "title": "Status line names the account as A [1], not account1",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "claude"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## What was seen (operator, 2026-12-08)\n\nClaude Code's status line in every session lym launches names the account by its machine directory, such as `account2: [5h: 1%] [7d: 0%]`\n(`lym claude statusline`, `internal/claudecli/cli.go`, line built by `RecordStatusLine` in `internal/shuttleengine`).\nNobody names the accounts that way: a hub names them by letter, A and B, and the machine by number, 1 and 2,\nand the board already shows them together as `account A [1]`.\n\n## Idea\n\nPrint the account as the board does, the hub's letter with the machine number in brackets, then the windows:\n`Account A [1]: [5h: 1%] [7d: 88%]`.\nWhere no hub letter is known, such as a call from outside every hub, print `Account [1]`.\nUpdate the verb's help text and the docs that quote the old line.\n",
-      "status": "done",
-      "created": "2026-12-08T11:59:47Z",
-      "revised": "2026-12-08T11:59:47Z",
-      "released": "2026-12-08T11:59:49Z",
-      "profile": "speed"
-    },
-    {
       "id": 2554,
       "handle": "T5",
       "slug": "kwin-anchor-prime-window",
@@ -253,7 +162,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen (operator, 2026-12-08)\n\nThe operator's rule: a task window counts from the desktop of its parent's window, never from the active desktop.\nThe parent is the orch the task runs under: the hub's orch for a root task, a beam's orch for that beam's members.\nly's orch window sits on B3, so under `next` an ly root task's window goes to B4 (or later, if B4 is full).\ntenter's orch window sits on B6 under `same`, so a tenter root task's window goes to B6.\n\nWhat happened instead:\n\n- `lym-calls-tenter` (ly, mode `next`), 2026-12-08 12:30, log in its worktree's `.lym/logs`:\n  `the parent window's place is not known before the launch, so the window counts from a stand-in`\n  (`the placement of the window of \"loomyard\" did not finish`),\n  then `gave up waiting for the parent window's place` (`the places file holds no entry of \"loomyard\"`),\n  and `anchor=B6 anchor_from=\"the current desktop\" target=B7`.\n  The prime's window never has an entry in the hub's places file (`_bolt/.lym/window-places/places.json`),\n  so every ly task window falls through the stand-ins to the active desktop, B6 at that time.\n- `netconfine-budgets` (tenter hub), 12:06:43: `mode=off mode_from=\"desktop.window_placement on this machine\"`,\n  so the window stayed where it opened, though the operator has tenter on `same`.\n\n## Idea\n\n- A task window's anchor is its parent orch's window, found from the process tree rather than a places entry or a title:\n  the parent orch's tmux session has an attached client (`tmux list-clients`, the client pid),\n  the client's ancestor chain reaches the terminal process that shows it (Konsole),\n  and KWin names the window of that pid and the desktop it is on.\n  This works whether lym or the operator opened that window, and reads the desktop it stands on at the time.\n  When no client is attached, or KWin knows no window of that pid, the window is left where it opens and the log says why;\n  it never falls back to the active desktop.\n- Each hub's own `window_placement` decides its windows: find why the tenter hub's window read `off` from the machine setting and not the hub's `same`.\n- A window lym spawns never takes the focus (operator, 2026-12-08): the operator may be typing in another window when it opens,\n  and the focus must stay there.\n  The new window opens in the background on its target desktop, never activated and never raised over the window that has the focus;\n  the KWin arm script that sets its desktop and output as KWin adds it can also keep it from being activated,\n  for example by handing the focus back to the window that held it, or a KWin rule with focus stealing prevention for lym's windows.\n- A test covers a root task under `next` and under `same` with the prime on a desktop other than the active one.\n",
-      "status": "starting · Seed-Child",
+      "status": "starting · Open-Window",
       "created": "2026-12-08T12:09:25Z",
       "revised": "2026-12-08T12:15:23Z",
       "released": "2026-12-08T12:09:27Z",

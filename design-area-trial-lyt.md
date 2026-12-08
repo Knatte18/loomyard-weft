@@ -2,8 +2,6 @@
 
 `area-trial-lyt` · Note · research, shed, creel, slack, farm
 
-Depends on: [`lym-calls-tenter`](design-lym-calls-tenter.md)
-
 ## Seen (orch, 2026-12-06)
 
 - Every task of P7 has landed, and `TestArea` boots an area with a real Landlock domain on Neve (ABI 11).
