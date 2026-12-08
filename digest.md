@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T13:32:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T13:32:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 git-repo-compact-followup-6c90cf
 
+- 12-08 13:32 board-write by ly:orch: changed T1 git-repo-compact-followup-6c90cf: released, status draft → none, because operator go-ahead 2026-12-08
 - 12-08 13:32 board-write by ly:orch: changed T1 git-repo-compact-followup-6c90cf: profile none → light, because reports read origin archive tags on demand
 - 12-08 13:32 board-write by ly:orch: changed T1 git-repo-compact-followup-6c90cf: handle E2 → T1, kind note → task, status none → draft, because operator go-ahead 2026-12-08: reports fetch older runs from origin
 - 12-08 13:09 board-write by operator: created E2 git-repo-compact-followup-6c90cf (note)
