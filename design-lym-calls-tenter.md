@@ -1,6 +1,6 @@
 # lym calls tenter for the area confinement
 
-`lym-calls-tenter` · Task · enhancement, reed, config · running · Describe
+`lym-calls-tenter` · Task · enhancement, reed, config · landing · Finalize
 
 ## What was decided (operator, 2026-12-07 and 2026-12-08)
 
