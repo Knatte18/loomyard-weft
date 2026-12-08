@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## gate-budget-host-load
 
+- 12-08 07:29 settle by ly:AUTONOMY: relayed the answerer's answer to question #6770 to ly:gate-budget-host-load:darn, because the answerer answered within the run's records
 - 12-08 07:29 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-08 07:28 settle by ly:AUTONOMY: started an answerer for question #6770 from ly:gate-budget-host-load:darn, because the answerer-start row gives lym the start at the run's level
 - 12-07 20:42 run-start by ly:DOBBY: started the run's first pass
