@@ -231,7 +231,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen (operator, 2026-12-08)\n\nClaude Code's status line in every session lym launches names the account by its machine directory, such as `account2: [5h: 1%] [7d: 0%]`\n(`lym claude statusline`, `internal/claudecli/cli.go`, line built by `RecordStatusLine` in `internal/shuttleengine`).\nNobody names the accounts that way: a hub names them by letter, A and B, and the machine by number, 1 and 2,\nand the board already shows them together as `account A [1]`.\n\n## Idea\n\nPrint the account as the board does, the hub's letter with the machine number in brackets, then the windows:\n`Account A [1]: [5h: 1%] [7d: 88%]`.\nWhere no hub letter is known, such as a call from outside every hub, print `Account [1]`.\nUpdate the verb's help text and the docs that quote the old line.\n",
-      "status": "landing · Finalize",
+      "status": "running · Friction-Reflect",
       "created": "2026-12-08T11:59:47Z",
       "revised": "2026-12-08T11:59:47Z",
       "released": "2026-12-08T11:59:49Z",
