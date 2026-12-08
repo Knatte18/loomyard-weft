@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T09:30:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T09:30:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E1 area-network-policy
 
+- 12-08 09:30 board-write by ly:orch: changed E1 area-network-policy: body, brief, title
 - 12-08 09:30 board-write by ly:orch: renamed research-strand-no-source to area-network-policy
 
 ## E1 research-strand-no-source
