@@ -89,24 +89,6 @@
       "triage_skip": "triage agent 2026-12-07: the orch drives this trial on the sandbox hub lyt step by step with the operator, stopping at the first red step, and it waits on area-claude-login-print and area-shell-bashrc; it is no darn run"
     },
     {
-      "id": 2528,
-      "handle": "R3",
-      "slug": "reed-bar-load-after",
-      "title": "Measure the lym process load once reed status bars are pushed",
-      "kind": "note",
-      "labels": [
-        "research"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "`reed-status-bar-cost` landed in 59ce71b62. Once its `lym` is installed on Neve, measure the load again with the same number of runs in flight as before (about eight on Neve).\n\nBefore figures, taken on Neve on 2026-12-07 with the old binary, 20 calls each, wall and CPU (user+sys) per call:\n\n- `lym fabric sync-status`: 27 ms wall, 36 ms CPU\n- `lym slack bar --dir \u003cprime\u003e`: 47 ms wall, 46 ms CPU; with an empty dir 21 ms wall, 26 ms CPU\n- `lym beam autonomy-bar --dir \u003cprime\u003e`: 47 ms wall, 60 ms CPU; with an empty dir 40 ms wall, 49 ms CPU\n- `lym claude statusline default`: 44 ms wall, 58 ms CPU\n\nThe old bar ran the first three as `#()` jobs per attached client at every 5 s redraw.\nThe landing removed those three verbs: the watchdog's bar push goroutine now sets the fields as tmux options.\n\n## Since (board tidy, 2026-12-07)\n\n`claude-statusline-cost` landed in 31ac2c92c: a launch's Claude status line command now prints a cached line from `statusline/\u003claunch\u003e` in the machine-wide Claude account directory,\nand `exec`s `lym claude statusline` only once that line falls due, half the account sample spacing after it was written.\nInstall a `lym` holding both landings before the after figures, so they show both changes.\n\nAfter: count the lym processes reed starts per minute (expect none from the bar) and the watchdog's CPU time,\ncount the `lym claude statusline` calls per session per minute,\nand note any lym processes still started per refresh.\n",
-      "created": "2026-12-07T18:36:43Z",
-      "revised": "2026-12-07T20:27:39Z",
-      "triage_skip": "triage agent 2026-12-07: a live load measurement on Neve, not code; it waits on reed-status-bar-cost landing, the operator installing its lym, and about eight runs in flight, so it is not for a darn run now."
-    },
-    {
       "id": 2532,
       "handle": "E6",
       "slug": "farm-uv-go-tiers-followup-1e9e5f",
@@ -144,7 +126,8 @@
       "brief": "lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network.",
       "body": "## What was seen (2026-12-08)\n\nOperator requirement, relayed by ten:orch: agents must never be able to send the local source code anywhere in bulk.\nThe operator rejected research agents without source access, since research is often about what fits the code.\ntenter plans the mechanism (the caller's list decides):\nper start, a network section and an env section in the grants file;\na netns with loopback only; the only way out a Unix socket to a proxy tenter runs outside;\ntrusted hosts unlimited, every other public host allowed but logged with upload budgets, localhost, LAN and metadata denied.\n\nlym is the caller, so lym writes that policy and closes the channels tenter cannot see.\n\n## Idea\n\n- lym writes the network and env sections of every start's grant list:\n  trusted hosts Anthropic's API and GitHub for the hub's own repositories, package registries as budgeted public hosts.\n- Code sessions run Claude Code with `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, so the policy needs no telemetry hosts.\n- Credentials for trusted hosts stay outside the confined process, if tenter's proxy injects them:\n  git origins move from ssh to HTTPS through the proxy, Claude reaches the API through `ANTHROPIC_BASE_URL`.\n- lym's supervisor, outside the area, watches tenter's events file and sends a budget alert to the hub's orch over creel and to Slack.\n- lym closes the channels outside the network: what the Slack relay forwards, creel to a less confined hub,\n  `lym selfreport`, and host-side git that would run hooks or repo-local config an agent wrote.\n\nAlso waits for tenter's network policy.\nlym's own Landlock and seccomp code is already gone (662f724f2), and every area start refuses until lym calls tenter.\n",
       "created": "2026-12-08T09:13:16Z",
-      "revised": "2026-12-08T10:58:57Z",
+      "revised": "2026-12-08T11:20:03Z",
+      "project": "closed-area",
       "triage_skip": "triage agent 2026-12-08: waits on tenter network policy, built by the tenter hub, and on area-to-tenter; its scope spans shuttle, slack, creel, selfreport and git, so it likely needs a project or Discussion once tenter lands."
     },
     {
@@ -214,7 +197,7 @@
       "isolated": false,
       "brief": "The autonomy module fires a draft-offer per board write at once; offer each draft once, after a quiet window, batched.",
       "body": "## What was seen (2026-12-08)\n\nDuring one triage the orch promoted eight notes to draft tasks, set each one's profile, chained two with `set-deps`,\nand released all eight, within about two minutes.\nThe autonomy module sent a `draft-offer` forward for every one of those writes:\nfifteen mails, two or three per task, the repeats naming the same forward file,\nall stale by the time they arrived, since the orch was releasing the tasks.\nThe operator: the autonomy module is far too eager; one shared offer would do, it need not be sent at once,\nand the orch was working the case (operator, 2026-12-08).\n\n## Idea\n\n- One offer per draft task, never one per write: a later write of the same draft updates the pending offer and sends nothing.\n- Wait before offering: a draft is offered only once it has stood as a draft for a quiet window with no board write on it,\n  so a draft the orch releases or edits within the window gets no offer.\n- Batch: every draft due at the same time goes into one forward that lists them, not one forward each.\n- Look for the same pattern in the module's other kinds (run-watch, report, intake) and apply the same calm where it fits.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Describe",
       "created": "2026-12-08T09:34:55Z",
       "revised": "2026-12-08T09:34:55Z",
       "released": "2026-12-08T09:34:56Z",
