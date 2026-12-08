@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## git-repo-compaction
 
+- 12-08 13:18 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-08 13:18 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-08 13:18 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 decision escalation, scope closed. F13 and F14 are settled by the record's rulings arbiter-r1-8dbf22 (date an archive tag by the committer time of the commit it names) and arbiter-r1-06e775 (after figures recorded after the installed build's first daily compaction); neither leaves fixer work. F11, the only BLOCKING finding, is closed by the verifier: 128da9b93 moves the compaction kind and recorded times into fabriccore.StoreCompactionFor/RecordedTimes with a tier0 table. F12 (LOW) is answered by 0a50fa084/0999669f5 in reportengine/doc.go. No open BLOCKING, live gate not red.
 - 12-08 13:09 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
