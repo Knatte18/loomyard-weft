@@ -1,0 +1,11 @@
+contracts/recipes/hardener-recipe.yaml
+contracts/stencils/harden/harden-rubric-review.md
+docs/overview.md
+internal/hardenshed/campaign.go
+internal/hardenshed/campaign_rows_test.go
+internal/hardenshed/campaign_test.go
+internal/hardenshed/config.go
+internal/hardenshed/config_test.go
+internal/hardenshed/substrate.go
+internal/shedrecipe/entries_harden_test.go
+internal/testkit/envkit/envkit.go
