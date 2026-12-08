@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T12:33:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T12:34:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## kwin-anchor-prime-window
@@ -779,6 +779,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-08 12:34 board-write by operator: changed R2 area-trial-lyt: depends_on; changed E1 area-network-policy: depends_on; removed T2 lym-calls-tenter; removed T3 dobby-cpu-cost; removed T1 dotnet-workload-notify-off; removed T4 statusline-account-name
 - 12-08 12:27 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `lym-calls-tenter-followup-083fbf`; notes waiting: `finalize-gate-sc-followup-6043ca`, `dobby-cpu-cost-followup-4195df`; notes gone: none, because Each note touches a different package (gate, config, dobby) and none is due, so E2 and E4 are single-note groups that wait for a later line. E3 waits on a tenter release that exports a socket-only access name, work of the tenter hub, so it got a triage_skip.
 - 12-08 12:27 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-08 12:05 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
