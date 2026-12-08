@@ -3251,3 +3251,4 @@
 {"time":"2026-12-08T07:59:15.15411619Z","id":"85b7fa3a7a12afaf","machine":"neve","actor":"operator","handle":"T2","slug":"gate-budget-host-load","kind":"board-write","what":"removed T2 gate-budget-host-load","why":""}
 {"time":"2026-12-08T07:59:16.456111891Z","id":"cf3d6251f5118224","machine":"neve","actor":"ly:DOBBY","slug":"gate-budget-host-load","kind":"landing","what":"gate-budget-host-load: landed as c4a339413bb3","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-08T08:08:11.113936256Z","id":"38e1c415922470ad","machine":"neve","actor":"ly:orch","handle":"E3","slug":"area-to-tenter","kind":"board-write","what":"changed E3 area-to-tenter: body","why":""}
+{"time":"2026-12-08T08:08:51.529641593Z","id":"6b3fc213ef331ce2","machine":"neve","actor":"ly:orch","handle":"B1","slug":"area-grants-inside-writable","kind":"board-write","what":"created B1 area-grants-inside-writable (note)","why":""}
