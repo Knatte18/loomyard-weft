@@ -2,7 +2,7 @@
 
 `area-trial-lyt` · Note · research, shed, creel, slack, farm
 
-Depends on: [`area-to-tenter`](design-area-to-tenter.md)
+Depends on: [`lym-calls-tenter`](design-lym-calls-tenter.md)
 
 ## Seen (orch, 2026-12-06)
 

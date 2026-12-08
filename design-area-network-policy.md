@@ -2,7 +2,7 @@
 
 `area-network-policy` · Note · enhancement, shuttle, claude
 
-Depends on: [`area-to-tenter`](design-area-to-tenter.md)
+Depends on: [`lym-calls-tenter`](design-lym-calls-tenter.md)
 
 ## What was seen (2026-12-08)
 
