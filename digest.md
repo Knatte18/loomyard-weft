@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T07:59:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T08:08:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 area-to-tenter
+
+- 12-08 08:08 board-write by ly:orch: changed E3 area-to-tenter: body
+- 12-07 17:42 board-write by ly:orch: changed E3 area-to-tenter: body, because tenter froze loomyard at 9a1d2a46c7a8
+- 12-07 17:26 board-write by ly:triage: changed E3 area-to-tenter: triage_skip, because Note area-to-tenter waits on something outside this machine's agents (tenter's release), so triage sets triage_skip.
+- 12-07 17:25 board-write by ly:orch: changed E3 area-to-tenter: body, because Operator: tenter reuses lym Landlock code
+- 12-07 17:22 board-write by ly:orch: created E3 area-to-tenter (note), because Operator 2026-12-07: loomyard itself removes the area code tenter takes over
 
 ## gate-budget-host-load
 
@@ -288,13 +296,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 15:57 board-write by ly:orch: changed T7 nudge-reply-read-by-lym: profile none → light
 - 12-07 15:57 board-write by ly:orch: changed T7 nudge-reply-read-by-lym: handle E3 → T7, kind note → task, status none → draft
 - 12-07 11:25 board-write by ly:orch: created E3 nudge-reply-read-by-lym (note)
-
-## E3 area-to-tenter
-
-- 12-07 17:42 board-write by ly:orch: changed E3 area-to-tenter: body, because tenter froze loomyard at 9a1d2a46c7a8
-- 12-07 17:26 board-write by ly:triage: changed E3 area-to-tenter: triage_skip, because Note area-to-tenter waits on something outside this machine's agents (tenter's release), so triage sets triage_skip.
-- 12-07 17:25 board-write by ly:orch: changed E3 area-to-tenter: body, because Operator: tenter reuses lym Landlock code
-- 12-07 17:22 board-write by ly:orch: created E3 area-to-tenter (note), because Operator 2026-12-07: loomyard itself removes the area code tenter takes over
 
 ## area-shell-bashrc
 
@@ -780,16 +781,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## py-planglyph-methods
 
 - 12-07 08:27 landing by ly:DOBBY: py-planglyph-methods: landed as 140f1dfc1ac1
-- 12-07 08:00 board-write by ly:orch: changed T2 py-planglyph-methods: body
-- 12-07 08:00 run-start by ly:DOBBY: started the run's first pass
-
-## python-glyph-chain-test
-
-- 12-07 08:00 landing by ly:DOBBY: python-glyph-chain-test: landed as e804c4c1c02e
-
-## ts-remeasure
-
-- 12-07 08:00 landing by ly:DOBBY: ts-remeasure: landed as 239b08d26b0c
 
 ## Events with no entry
 
@@ -866,6 +857,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:44 board-write by operator: changed F1 typescript-support: depends_on; changed R4 pyt-tapestry-trial: depends_on; removed T4 py-module-scope-as-path
 - 12-07 08:26 board-write by operator: changed F1 typescript-support: depends_on; changed T4 py-module-scope-as-path: depends_on; removed T2 py-planglyph-methods
 - 12-07 08:17 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-07 08:00 board-write by operator: changed F1 typescript-support: depends_on; changed T4 py-module-scope-as-path: depends_on; changed T2 py-planglyph-methods: depends_on; removed T3 ts-remeasure; removed T1 python-glyph-chain-test
-- 12-07 07:59 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `farm-dotnet-clr-crash`, `farm-pair-per-host`; notes gone: none, because The two notes touch different packages: the CLR crash lies in the farm's .NET toolchain handling (internal/farmserve), the per-host pairing in `lym gate farm pair` and its setup script (internal/gatecli, docs/gate-farm.md). Each forms a group of one and neither is due, so both wait for a later line and no write was made.
 
