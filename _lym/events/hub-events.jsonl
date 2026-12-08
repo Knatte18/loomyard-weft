@@ -3399,3 +3399,4 @@
 {"time":"2026-12-08T10:58:24.372580224Z","id":"75ed8b1cbd1bee5b","machine":"neve","actor":"operator","handle":"T6","slug":"raddle-fewer-larger-tasks","kind":"board-write","what":"removed T6 raddle-fewer-larger-tasks","why":""}
 {"time":"2026-12-08T10:58:31.445656806Z","id":"96a1ba73e6c856a8","machine":"neve","actor":"ly:DOBBY","slug":"raddle-fewer-larger-tasks","kind":"landing","what":"raddle-fewer-larger-tasks: landed as f073028fa405","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-08T10:58:57.701586774Z","id":"8b74b5af1c41e305","machine":"neve","actor":"ly:board-tidy","handle":"E1","slug":"area-network-policy","kind":"board-write","what":"changed E1 area-network-policy: body","why":""}
+{"time":"2026-12-08T10:58:59.641318771Z","id":"04f5467e6c57a505","machine":"neve","actor":"ly:board-tidy","handle":"E2","slug":"lym-calls-tenter","kind":"board-write","what":"changed E2 lym-calls-tenter: body","why":""}
