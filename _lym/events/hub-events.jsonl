@@ -3349,3 +3349,4 @@
 {"time":"2026-12-08T09:38:11.819579266Z","id":"c5e295dd9ac6af8c","machine":"neve","actor":"ly:orch","handle":"T10","slug":"area-to-tenter","kind":"board-write","what":"changed T10 area-to-tenter: released, status draft → none","why":""}
 {"time":"2026-12-08T09:38:14.126533891Z","id":"ca9ff287f9eaa030","machine":"neve","actor":"ly:orch","handle":"T10","slug":"area-to-tenter","kind":"board-write","what":"changed T10 area-to-tenter: released","why":""}
 {"time":"2026-12-08T09:54:38.150395207Z","id":"98abbdf053e81f69","machine":"neve","actor":"ly:AUTONOMY","slug":"dobby-live-driver-noise","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-08T09:54:55.84870796Z","id":"c7debc96a0cf8888","machine":"neve","actor":"ly:DOBBY","slug":"area-to-tenter","kind":"run-start","what":"started the run's first pass","why":""}
