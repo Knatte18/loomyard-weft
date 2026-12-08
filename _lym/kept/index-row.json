@@ -1,0 +1,16 @@
+{
+  "slug": "lym-calls-tenter",
+  "handle": "T2",
+  "title": "lym calls tenter for the area confinement",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "29eac013cdc745f1d57d0a38574abb4071e3530b",
+  "landing_time": "2026-12-08T12:30:28Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
