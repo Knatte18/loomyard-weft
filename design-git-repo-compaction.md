@@ -1,6 +1,6 @@
 # Compact the hub repositories: prune old local archive tags and repack under live sessions
 
-`git-repo-compaction` · Task · enhancement, fabric · running · Darn-Write
+`git-repo-compaction` · Task · enhancement, fabric · running · Code-Bouncer
 
 ## What was seen (2026-12-08)
 
