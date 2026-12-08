@@ -1,6 +1,6 @@
 # Landing queue: a run reaching Finalize seconds after the lock holder starts gating never joins its batch
 
-`landing-batch-late-arrival` · Task · enhancement, landing
+`landing-batch-late-arrival` · Task · enhancement, landing · starting · Worktree-Create
 
 Imported from [issue #404](https://github.com/Knatte18/loomyard/issues/404).
 
