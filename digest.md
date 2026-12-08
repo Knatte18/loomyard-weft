@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T08:45:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T09:13:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E1 research-strand-no-source
+
+- 12-08 09:13 board-write by ly:orch: created E1 research-strand-no-source (note)
 
 ## E3 area-to-tenter
 
@@ -331,7 +335,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 15:46 board-write by ly:orch: changed T2 area-shell-bashrc: body, parked, profile light → solid, title
 - 12-07 11:23 board-write by ly:orch: changed T2 area-shell-bashrc: parked
 - 12-07 10:32 board-write by ly:orch: changed T2 area-shell-bashrc: status none → draft
-- 12-07 09:00 board-write by ly:orch: changed T2 area-shell-bashrc: body
 
 ## E2 redfirst-dotnet-followup-6eba2d
 
@@ -393,7 +396,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 15:46 board-write by ly:orch: changed T9 area-claude-login-print: body, parked, title
 - 12-07 11:23 board-write by ly:orch: changed T9 area-claude-login-print: parked
 - 12-07 10:32 board-write by ly:orch: changed T9 area-claude-login-print: status none → draft
-- 12-07 09:00 board-write by ly:orch: changed T9 area-claude-login-print: body
 
 ## R1 codex-web-hook-probe
 
@@ -524,14 +526,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 11:42 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6562 to ly:area-outside-needs-survey:darn, because the orch answered the forward of the question
 - 12-07 11:42 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-07 10:11 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
-- 12-07 09:07 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6479 to ly:area-outside-needs-survey:darn, because the orch answered the forward of the question
-- 12-07 09:07 settle by ly:orch: decision add: Slack step, because The Slack base URL is fixed and the entry allows no production change
-- 12-07 09:07 settle by ly:orch: decision add: Shakedown calls, because The entry caps the walks at 2 and a new rig needs debugging; 6 is the narrower bound
-- 12-07 09:07 settle by ly:orch: decision add: Real claude at login, because Only the real binary shows why Claude reads stdin as no terminal in the area; stopping at the login screen bills nothing
-- 12-07 09:06 settle by ly:orch: decision add: Walk tier, because Under strace it is far over the package budget, writes study data, and launches the real claude binary; the operator approved this survey, which covers running it
-- 12-07 09:06 settle by ly:orch: decision add: Walk runner, because The entry names no runner; a local call keeps the farm out
-- 12-07 09:06 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 08:58 run-start by ly:DOBBY: started the run's first pass
 
 ## trial-profile-sonnet-driver
 
@@ -711,9 +705,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 09:41 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the loosened PATTERN-cwd-resolution background (option a); the board entry's first route has fmt and lint-comments resolve the code checkout from a weft anchor, which needs fmt as a ResolveWithin caller, and the new text bounds it to rewriting only caller-named files inside the worktree. Rulings leave no fixer work; F2-F5 fixed in round 1 with a green tier-1 run; no BLOCKING finding, live gate not red.
 - 12-07 09:41 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-07 09:22 run-start by ly:DOBBY: started the run's first pass
-- 12-07 08:59 board-write by ly:orch: changed T1 weft-anchor-verb-dirs: released, status draft → none
-- 12-07 08:59 board-write by ly:orch: changed T1 weft-anchor-verb-dirs: handle B1 → T1, kind note → task, status none → draft
-- 12-07 08:59 board-write by ly:orch: changed B1 weft-anchor-verb-dirs: profile none → light
 
 ## gatecli-speed-rest
 
@@ -723,25 +714,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 09:23 landing by ly:DOBBY: py-self-glyph-subpackage-row: landed as a1f5138d6079
 - 12-07 09:23 board-write by operator: removed T4 py-self-glyph-subpackage-row
-- 12-07 09:11 run-start by ly:DOBBY: started the run's first pass
-- 12-07 08:49 board-write by ly:orch: changed T4 py-self-glyph-subpackage-row: released, status draft → none
-- 12-07 08:48 board-write by ly:orch: changed T4 py-self-glyph-subpackage-row: profile none → speed
-- 12-07 08:48 board-write by ly:orch: changed T4 py-self-glyph-subpackage-row: handle E3 → T4, kind note → task, status none → draft
-- 12-07 08:48 board-write by ly:orch: created E3 py-self-glyph-subpackage-row (note)
-
-## tmux-control-mode-probe
-
-- 12-07 09:11 landing by ly:DOBBY: tmux-control-mode-probe: landed as e121e820552a
-- 12-07 09:11 board-write by operator: removed T7 tmux-control-mode-probe
-- 12-07 08:51 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 08:51 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6467 to ly:tmux-control-mode-probe:darn, because the orch answered the forward of the question
-- 12-07 08:50 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-
-## loomcli-tier1-speed
-
-- 12-07 08:59 landing by ly:DOBBY: loomcli-tier1-speed: landed as 83b144d637a5
-- 12-07 08:59 board-write by operator: removed T1 loomcli-tier1-speed
-- 12-07 08:58 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## Events with no entry
 
@@ -813,8 +785,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 09:49 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 09:29 board-write by operator: changed T8 farm-dotnet-clr-crash: depends_on; removed T3 gatecli-speed-rest
 - 12-07 09:16 board-write by ly:orch: changed F1 typescript-support: depends_on; removed R4 pyt-tapestry-trial
-- 12-07 08:59 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `farm-pair-per-host`, `loomcli-tier1-sp-followup-4f9a06`, `weft-anchor-verb-dirs`; notes gone: none, because Each note falls in its own group (farm pairing; loomcli tier1 re-measure in the test-speed project; weft-anchor verb directories in the loom verbs and stencil prompts), and none is due, so each waits for a later line; no writes made.
-- 12-07 08:59 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
-- 12-07 08:58 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-07 08:48 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 

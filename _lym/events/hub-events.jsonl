@@ -3266,3 +3266,4 @@
 {"time":"2026-12-08T08:45:42.652370635Z","id":"fbc0b519b43bd07d","machine":"neve","actor":"ly:orch","handle":"E3","slug":"area-to-tenter","kind":"board-write","what":"changed E3 area-to-tenter: body","why":""}
 {"time":"2026-12-08T08:45:53.53359681Z","id":"a6d2896f96773e8f","machine":"neve","actor":"ly:orch","handle":"E3","slug":"area-to-tenter","kind":"board-write","what":"changed E3 area-to-tenter: body; merged B1 area-grants-inside-writable into area-to-tenter","why":""}
 {"time":"2026-12-08T08:45:56.52358335Z","id":"0ef4574553cfc5fd","machine":"neve","actor":"ly:orch","handle":"E3","slug":"area-to-tenter","kind":"board-write","what":"changed E3 area-to-tenter: labels","why":""}
+{"time":"2026-12-08T09:13:16.64958915Z","id":"4366e9b5aa11ce85","machine":"neve","actor":"ly:orch","handle":"E1","slug":"research-strand-no-source","kind":"board-write","what":"created E1 research-strand-no-source (note)","why":""}
