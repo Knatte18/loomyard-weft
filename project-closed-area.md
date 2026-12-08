@@ -5,12 +5,12 @@ Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 12d · Owner `neve`
 
-Groups the parts of the closed area that remain: lym calling tenter, the area's network policy and the trial on `lyt`.
+Groups the parts of the closed area that remain: the area's network policy and the trial on `lyt`.
 
 ## Design
 
 tenter (`Knatte18/tenter`), a library compiled into lym, owns the confinement: Landlock, seccomp, namespaces and the network proxy.
-lym's own Landlock and seccomp code is gone (662f724f2), and every area start refuses until lym calls tenter.
+lym's own Landlock and seccomp code is gone (662f724f2), and lym confines its area through tenter v0.1.0 (29eac013c), files only for now.
 tenter knows nothing of lym's needs and ships no default grants: lym hands it the full grant list at every start,
 files, folders, sockets, environment and network included.
 A supervisor outside the area boots it, hands tenter the list and serves the host exits as fixed verbs.
