@@ -3451,3 +3451,4 @@
 {"time":"2026-12-08T11:43:45.974499719Z","id":"5d2d1d549a1e6c15","machine":"neve","actor":"ly:orch","handle":"T3","slug":"dobby-cpu-cost","kind":"board-write","what":"changed T3 dobby-cpu-cost: profile none → solid","why":""}
 {"time":"2026-12-08T11:43:46.913111474Z","id":"ab76ae97348a2016","machine":"neve","actor":"ly:orch","handle":"T3","slug":"dobby-cpu-cost","kind":"board-write","what":"changed T3 dobby-cpu-cost: released, status draft → none","why":""}
 {"time":"2026-12-08T11:51:15.769871753Z","id":"aa26f67141bbf132","machine":"neve","actor":"ly:DOBBY","slug":"dobby-cpu-cost","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-08T11:51:26.296304888Z","id":"396044070d19c217","machine":"neve","actor":"operator","handle":"T1","slug":"dotnet-clr-crash-cause","kind":"board-write","what":"removed T1 dotnet-clr-crash-cause","why":""}

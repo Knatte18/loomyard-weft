@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T11:51:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T11:51:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 dotnet-clr-crash-cause
+
+- 12-08 11:51 board-write by operator: removed T1 dotnet-clr-crash-cause
+- 12-08 11:33 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6861 to ly:dotnet-clr-crash-cause:darn, because the orch answered the forward of the question
+- 12-08 11:32 settle by ly:orch: decision add: No bug fixed: a study that commits only its report, because The entry says a study, no fix; the scratchpad is the session's own temp space, outside the repository and the hub.
+- 12-08 11:32 settle by ly:AUTONOMY: handed question #6861 on to ly:orch, because the answerer escalated: Two of the three questions fall outside what the run's records answer. (1) asks for a decision to be recorded with `lym loom decision add`; an answerer never records a decision, and the decision record's Decisions section is empty, so the orch must record it or tell the writer to. The entry's Task line "A study, no fix: find what makes `dotnet` crash, and commit a report." backs the substance. (3) asks where the direct `dotnet build` runs may happen: the entry's third Task bullet caps them ("at most five direct `dotnet build` runs of one fixture with and without the suspected setting") but names no runner or directory, the record adds nothing, and the asker's standing rules forbid both `.scratch` and system temp, so choosing the location (or allowing the /tmp scratchpad) is a choice the records leave open. For the orch's convenience: the counts asked for fit the entry's caps (up to 5 `lym gate test` runs each of the red-first and farm .NET fixture tests in `./internal/gatecli`, and 5 direct builds split 3 without and 2 with DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=1), and (2) is a status report needing no answer.
+- 12-08 11:32 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-08 11:32 settle by ly:AUTONOMY: started an answerer for question #6861 from ly:dotnet-clr-crash-cause:darn, because the answerer-start row gives lym the start at the run's level
+- 12-08 11:28 run-start by ly:DOBBY: started the run's first pass
+- 12-08 11:28 board-write by ly:orch: changed T1 dotnet-clr-crash-cause: released, status draft → none
+- 12-08 11:28 board-write by ly:orch: created T1 dotnet-clr-crash-cause (task)
 
 ## dobby-cpu-cost
 
@@ -11,17 +23,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 11:43 board-write by ly:orch: changed T3 dobby-cpu-cost: handle E3 → T3, kind note → task, status none → draft
 - 12-08 11:27 board-write by ly:orch: changed E3 dobby-cpu-cost: body, title
 - 12-08 11:26 board-write by ly:orch: created E3 dobby-cpu-cost (note)
-
-## dotnet-clr-crash-cause
-
-- 12-08 11:33 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6861 to ly:dotnet-clr-crash-cause:darn, because the orch answered the forward of the question
-- 12-08 11:32 settle by ly:orch: decision add: No bug fixed: a study that commits only its report, because The entry says a study, no fix; the scratchpad is the session's own temp space, outside the repository and the hub.
-- 12-08 11:32 settle by ly:AUTONOMY: handed question #6861 on to ly:orch, because the answerer escalated: Two of the three questions fall outside what the run's records answer. (1) asks for a decision to be recorded with `lym loom decision add`; an answerer never records a decision, and the decision record's Decisions section is empty, so the orch must record it or tell the writer to. The entry's Task line "A study, no fix: find what makes `dotnet` crash, and commit a report." backs the substance. (3) asks where the direct `dotnet build` runs may happen: the entry's third Task bullet caps them ("at most five direct `dotnet build` runs of one fixture with and without the suspected setting") but names no runner or directory, the record adds nothing, and the asker's standing rules forbid both `.scratch` and system temp, so choosing the location (or allowing the /tmp scratchpad) is a choice the records leave open. For the orch's convenience: the counts asked for fit the entry's caps (up to 5 `lym gate test` runs each of the red-first and farm .NET fixture tests in `./internal/gatecli`, and 5 direct builds split 3 without and 2 with DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=1), and (2) is a status report needing no answer.
-- 12-08 11:32 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-08 11:32 settle by ly:AUTONOMY: started an answerer for question #6861 from ly:dotnet-clr-crash-cause:darn, because the answerer-start row gives lym the start at the run's level
-- 12-08 11:28 run-start by ly:DOBBY: started the run's first pass
-- 12-08 11:28 board-write by ly:orch: changed T1 dotnet-clr-crash-cause: released, status draft → none
-- 12-08 11:28 board-write by ly:orch: created T1 dotnet-clr-crash-cause (task)
 
 ## lym-calls-tenter
 
