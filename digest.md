@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T11:59:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T11:59:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 statusline-account-name
 
+- 12-08 11:59 board-write by ly:orch: changed T4 statusline-account-name: released, status draft → none
 - 12-08 11:59 board-write by ly:orch: created T4 statusline-account-name (task)
 
 ## finalize-gate-scales-with-change
