@@ -149,7 +149,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #405](https://github.com/Knatte18/loomyard/issues/405).\n\n## Seen\n\nA .NET hub landed two one-file changes: a help string built from existing defaults, and a test helper that lists source files through git.\nEach Finalize gate ran tier0 and the slow tier1 whole, about 12.5 minutes, of which tier0 whole took under two.\nThe default `finalize` key is `{tiers: [0, 1], scope: all}`, and nothing in the gate config narrows it by what the change touches:\n`risk.low_paths` narrows only keys of scope `diff`, and the dotnet scoper's impact closure is used only by computed, `--base` and `--card` scopes.\nA hub that wants a short landing for a small change must narrow Finalize for every change, large ones included.\n\n## Expected\n\nThe landing gate scales with the change.\nA change whose impact closure is small, or whose paths a hub marks low risk, runs only the tiers and test classes the closure reaches at Finalize,\nwhile a change that touches project files, shared types or high-risk paths still runs every landing tier whole.\nA slow tier runs at landing only when the closure reaches one of its test classes.\n\n## Workaround\n\nNarrow the `finalize` key by hand for every run, or accept the full landing gate for every change.",
-      "status": "halted · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-08T09:31:13Z",
       "revised": "2026-12-08T09:32:59Z",
       "released": "2026-12-08T09:33:07Z",
@@ -220,6 +220,26 @@
       "revised": "2026-12-08T11:54:17Z",
       "released": "2026-12-08T11:54:18Z",
       "profile": "docs"
+    },
+    {
+      "id": 2552,
+      "handle": "E2",
+      "slug": "finalize-gate-sc-followup-6043ca",
+      "title": "Skip a narrowed .NET tier whose filter selects none of the closure's classes",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "gate",
+        "dotnet",
+        "landing"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "A diff_only or low-risk narrowing under the dotnet scoper ANDs the selected class terms with the tier's own test filter. When none of the selected classes passes that filter, the tier still builds and starts the test host, then discovers no test. Skipping such a tier means evaluating each tier's vstest filter (categories, traits, names) against the selected test classes before the run, and no code does that today. The ruling on finding F6 of task finalize-gate-scales-with-change accepted the cost of that build rather than add this machinery inside that task.\n\nThe arbiter of run finalize-gate-scales-with-change left this work outside the run when it ruled finding F6 of round 1 at Code-Bouncer: Accept the gap as the summary's fifth Design decisions bullet states it. A narrowed .NET tier whose filter excludes every selected class still builds. Its filtered vstest run discovers no test and passes (internal/gatecli/countersdoc.go:62-65), so the landing pays one build and never fails for this reason.\n",
+      "created": "2026-12-08T11:57:33Z",
+      "revised": "2026-12-08T11:57:33Z"
     }
   ],
   "prime_owner": "neve",
