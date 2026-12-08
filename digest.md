@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T09:37:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T09:37:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E3 area-to-tenter
 
+- 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: body, brief, labels, project none → closed-area, title; merged T10 area-remove-landlock into area-to-tenter
 - 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: depends_on
 - 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: depends_on
 - 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: labels
