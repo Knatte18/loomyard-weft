@@ -124,9 +124,9 @@
       ],
       "isolated": false,
       "brief": "lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network.",
-      "body": "## What was seen (2026-12-08)\n\nOperator requirement, relayed by ten:orch: agents must never be able to send the local source code anywhere in bulk.\nThe operator rejected research agents without source access, since research is often about what fits the code.\ntenter plans the mechanism (the caller's list decides):\nper start, a network section and an env section in the grants file;\na netns with loopback only; the only way out a Unix socket to a proxy tenter runs outside;\ntrusted hosts unlimited, every other public host allowed but logged with upload budgets, localhost, LAN and metadata denied.\n\nlym is the caller, so lym writes that policy and closes the channels tenter cannot see.\n\n## Idea\n\n- lym writes the network and env sections of every start's grant list:\n  trusted hosts Anthropic's API and GitHub for the hub's own repositories, package registries as budgeted public hosts.\n- Code sessions run Claude Code with `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, so the policy needs no telemetry hosts.\n- Credentials for trusted hosts stay outside the confined process, if tenter's proxy injects them:\n  git origins move from ssh to HTTPS through the proxy, Claude reaches the API through `ANTHROPIC_BASE_URL`.\n- lym's supervisor, outside the area, watches tenter's events file and sends a budget alert to the hub's orch over creel and to Slack.\n- lym closes the channels outside the network: what the Slack relay forwards, creel to a less confined hub,\n  `lym selfreport`, and host-side git that would run hooks or repo-local config an agent wrote.\n\nAlso waits for tenter's network policy.\nlym's own Landlock and seccomp code is already gone (662f724f2), and every area start refuses until lym calls tenter.\n",
+      "body": "## What was decided (operator, 2026-12-08)\n\nAgents must never be able to send the local source code anywhere in bulk.\nResearch agents keep access to the source, since research is often about what fits the code.\ntenter's project `netconfine` builds the mechanism, and the caller's list decides:\nper start, an `env` section and a `network` section in the grants file;\na network namespace with loopback only, whose only way out is a Unix socket to a proxy tenter runs outside;\ntrusted hosts unlimited, every other public host allowed but logged with upload budgets, localhost, LAN and metadata denied.\nlym is the caller, so lym writes that policy and closes the channels tenter cannot see.\n`lym-calls-tenter` takes tenter's filesystem-only v0.1.0 and writes no network policy;\nthis task moves lym to the tenter version that carries `netconfine`, in a change of its own.\n\n## Idea\n\n- Move lym's tenter dependency to the tag that carries `netconfine`, and write the `env` and `network` sections of every start's grant list:\n  the environment keep list, trusted hosts Anthropic's API and GitHub for the hub's own repositories,\n  and package registries as budgeted public hosts.\n- Code sessions run Claude Code with `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, so the policy needs no telemetry hosts.\n- Credentials for trusted hosts stay outside the confined process, if tenter's proxy injects them:\n  git origins move from ssh to HTTPS through the proxy, Claude reaches the API through `ANTHROPIC_BASE_URL`.\n- lym's supervisor, outside the area, watches tenter's events file and sends a budget alert to the hub's orch over creel and to Slack.\n- lym closes the channels outside the network: what the Slack relay forwards, creel to a less confined hub,\n  `lym selfreport`, and host-side git that would run hooks or repo-local config an agent wrote.\n\n## Waits on\n\ntenter's tag of `netconfine`: ten:orch posts it to ly:orch.\n",
       "created": "2026-12-08T09:13:16Z",
-      "revised": "2026-12-08T11:20:03Z",
+      "revised": "2026-12-08T11:28:25Z",
       "project": "closed-area",
       "triage_skip": "triage agent 2026-12-08: waits on tenter network policy, built by the tenter hub, and on area-to-tenter; its scope spans shuttle, slack, creel, selfreport and git, so it likely needs a project or Discussion once tenter lands."
     },
@@ -219,6 +219,27 @@
       "body": "## What was seen (Neve, 2026-12-08)\n\nA 10 s `top` sample on Neve, with three to four runs in flight:\nthe prime's `lym beam dobby` used 44 % of one core, and had used 11 h 25 min of CPU in 73 h since it started (about 15 % of a core on average).\nFor comparison, `lym batten overview` used about 4 % of a core on average (1 h 54 min in 45 h),\nthe hub's tmux server about 3 %, and every other `lym` process under 3 % each.\n\nThe dobby mostly waits, yet it polls: its loop (`internal/dobbyengine/loop.go`) ticks at batten's `notice_probe_s`,\nand each tick lists runs from the prime's status files, reads children, stalls and watches, and judges each run anew.\n\n## Idea (operator, 2026-12-08: the dobby should be event-driven)\n\n- Profile the dobby while runs are in flight (a CPU profile or sampled stacks) to find what each tick costs.\n- Make it event-driven: wake on a change to what it reads (inotify on the run status files and the board, creel mail, a pass exit),\n  and keep a timer only for deadlines it must meet itself, such as a stall's chase time or the heartbeat.\n- A tick with nothing changed does no work.\n",
       "created": "2026-12-08T11:26:43Z",
       "revised": "2026-12-08T11:27:47Z"
+    },
+    {
+      "id": 2551,
+      "handle": "T1",
+      "slug": "dotnet-clr-crash-cause",
+      "title": "Find why dotnet crashes with an internal CLR error in lym .NET fixture tests",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "gate",
+        "dotnet"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## What was seen\n\nSince 2026-12-06 the SDK's `dotnet` process has crashed with `Internal CLR error. (0x80131506)` (exit 134, `ExecutionEngineException`, in JIT frames while MSBuild evaluates a project)\nin lym's own .NET fixture tests, about six times:\n`TestGateRedFirst_Dotnet` locally on Neve with no farm (2026-12-07),\nand `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks` on the farm, among others.\nThe .NET runtime on Neve (10.0.15, `/usr/lib/dotnet`) has not changed since 2026-11-12,\nso something else changed around 2026-12-06.\nCrash output and `createdump` reports sit in the hub's gate logs, under `.lym/gate/detach/*/*/stdout` and `stderr` (grep `0x80131506`),\nand the crash reports were written to the test's `ram` temp folders, which may be gone.\n`farm-dotnet-fixture-clr-crash` (00c04d2fe) made the farm tests tolerate the crash; it did not find the cause.\n\n## Task\n\nA study, no fix: find what makes `dotnet` crash, and commit a report.\n\n- Gather every occurrence from the hub's gate logs and the run logs: time, test, host, the crashed command, its stack, memory limits and load.\n- Compare with what landed in lym around 2026-12-06 that changes the environment a gate test hands `dotnet`:\n  memory caps and cgroups, RAM-backed temp folders, the environment it clears or sets, the core-dump limit, test parallelism.\n- Try to reproduce, capped at two inputs: the red-first .NET fixture test and the farm .NET fixture test,\n  each run at most five times in its package through `lym gate test`, plus at most five direct `dotnet build` runs of one fixture\n  with and without the suspected setting.\n- The report names the cause, or the strongest candidate with its evidence, and the change it would take.\n",
+      "status": "draft",
+      "created": "2026-12-08T11:28:27Z",
+      "revised": "2026-12-08T11:28:27Z",
+      "profile": "research"
     }
   ],
   "prime_owner": "neve",

@@ -4,21 +4,23 @@
 
 Depends on: [`lym-calls-tenter`](design-lym-calls-tenter.md)
 
-## What was seen (2026-12-08)
+## What was decided (operator, 2026-12-08)
 
-Operator requirement, relayed by ten:orch: agents must never be able to send the local source code anywhere in bulk.
-The operator rejected research agents without source access, since research is often about what fits the code.
-tenter plans the mechanism (the caller's list decides):
-per start, a network section and an env section in the grants file;
-a netns with loopback only; the only way out a Unix socket to a proxy tenter runs outside;
+Agents must never be able to send the local source code anywhere in bulk.
+Research agents keep access to the source, since research is often about what fits the code.
+tenter's project `netconfine` builds the mechanism, and the caller's list decides:
+per start, an `env` section and a `network` section in the grants file;
+a network namespace with loopback only, whose only way out is a Unix socket to a proxy tenter runs outside;
 trusted hosts unlimited, every other public host allowed but logged with upload budgets, localhost, LAN and metadata denied.
-
 lym is the caller, so lym writes that policy and closes the channels tenter cannot see.
+`lym-calls-tenter` takes tenter's filesystem-only v0.1.0 and writes no network policy;
+this task moves lym to the tenter version that carries `netconfine`, in a change of its own.
 
 ## Idea
 
-- lym writes the network and env sections of every start's grant list:
-  trusted hosts Anthropic's API and GitHub for the hub's own repositories, package registries as budgeted public hosts.
+- Move lym's tenter dependency to the tag that carries `netconfine`, and write the `env` and `network` sections of every start's grant list:
+  the environment keep list, trusted hosts Anthropic's API and GitHub for the hub's own repositories,
+  and package registries as budgeted public hosts.
 - Code sessions run Claude Code with `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, so the policy needs no telemetry hosts.
 - Credentials for trusted hosts stay outside the confined process, if tenter's proxy injects them:
   git origins move from ssh to HTTPS through the proxy, Claude reaches the API through `ANTHROPIC_BASE_URL`.
@@ -26,5 +28,6 @@ lym is the caller, so lym writes that policy and closes the channels tenter cann
 - lym closes the channels outside the network: what the Slack relay forwards, creel to a less confined hub,
   `lym selfreport`, and host-side git that would run hooks or repo-local config an agent wrote.
 
-Also waits for tenter's network policy.
-lym's own Landlock and seccomp code is already gone (662f724f2), and every area start refuses until lym calls tenter.
+## Waits on
+
+tenter's tag of `netconfine`: ten:orch posts it to ly:orch.
