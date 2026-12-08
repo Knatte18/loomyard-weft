@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T09:32:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T09:32:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## finalize-gate-scales-with-change
+## T8 finalize-gate-scales-with-change
 
+- 12-08 09:32 board-write by ly:orch: changed T8 finalize-gate-scales-with-change: depends_on
 - 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-08 09:32 board-write by ly:orch: changed T8 finalize-gate-scales-with-change: profile none → solid
 - 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
