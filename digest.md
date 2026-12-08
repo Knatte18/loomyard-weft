@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T12:47:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T12:47:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 git-repo-compaction
+
+- 12-08 12:47 board-write by ly:orch: created T2 git-repo-compaction (task), because operator chose 30-day archive tag retention, 2026-12-08
 
 ## finalize-gate-sc-followup-6043ca
 
