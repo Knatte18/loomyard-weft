@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T12:00:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T12:04:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-cpu-cost
@@ -748,9 +748,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 12:35 landing by ly:DOBBY: sync-never-stops: landed as 194d5740085f
 - 12-07 12:35 board-write by operator: removed T12 sync-never-stops
 - 12-07 12:34 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 12:01 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-07 12:01 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-07 12:01 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings on the decision findings, from the board entry's operator decision (2026-12-07) that nothing may stop a run's commits from reaching origin and a divergence never pauses the run: F6 build the rescue for beam pairs (option b); F7 the non-pusher pre-push checks stop their push without pausing the run when the verdict names sides to rescue (option b); F8 keep the hub-pause exemption and accept that a push started after hibernate's confirmation may be cut by the suspend and is retried after wake (option a), named in the change description. BLOCKING F1 and F2 are fixed in round 1's commits and are re-reviewed next round.
 
 ## overrun-chase-live-gate
 
