@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T11:30:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T11:30:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E2 lym-calls-tenter
+## T2 lym-calls-tenter
 
+- 12-08 11:30 board-write by ly:orch: changed T2 lym-calls-tenter: handle E2 → T2, kind note → task, status none → draft
 - 12-08 11:30 board-write by ly:orch: changed E2 lym-calls-tenter: body
 - 12-08 11:28 board-write by ly:orch: changed E2 lym-calls-tenter: body
 - 12-08 11:27 board-write by ly:triage: changed E2 lym-calls-tenter: triage_skip, because E2 waits on tenter version tag outside this machine's agents (rule: skip a note waiting on something outside).
