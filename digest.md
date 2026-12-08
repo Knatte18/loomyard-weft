@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T13:06:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T13:06:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 kwin-anchor-prime-window
+
+- 12-08 13:06 board-write by operator: removed T5 kwin-anchor-prime-window
+- 12-08 12:33 run-start by ly:DOBBY: started the run's first pass
+- 12-08 12:15 board-write by ly:orch: changed T5 kwin-anchor-prime-window: body, title
+- 12-08 12:13 board-write by ly:orch: changed T5 kwin-anchor-prime-window: body, title
+- 12-08 12:09 board-write by ly:orch: changed T5 kwin-anchor-prime-window: released, status draft → none
+- 12-08 12:09 board-write by ly:orch: created T5 kwin-anchor-prime-window (task)
 
 ## hardener-any-repo
 
@@ -114,14 +123,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 11:56 board-write by ly:orch: changed T1 dotnet-workload-notify-off: profile light → docs
 - 12-08 11:54 board-write by ly:orch: changed T1 dotnet-workload-notify-off: released, status draft → none
 - 12-08 11:54 board-write by ly:orch: created T1 dotnet-workload-notify-off (task)
-
-## kwin-anchor-prime-window
-
-- 12-08 12:33 run-start by ly:DOBBY: started the run's first pass
-- 12-08 12:15 board-write by ly:orch: changed T5 kwin-anchor-prime-window: body, title
-- 12-08 12:13 board-write by ly:orch: changed T5 kwin-anchor-prime-window: body, title
-- 12-08 12:09 board-write by ly:orch: changed T5 kwin-anchor-prime-window: released, status draft → none
-- 12-08 12:09 board-write by ly:orch: created T5 kwin-anchor-prime-window (task)
 
 ## finalize-gate-scales-with-change
 
