@@ -1,0 +1,18 @@
+{
+  "slug": "dobby-live-driver-noise",
+  "handle": "T2",
+  "title": "Dobby reports runs a live batten driver handles as failing or stuck",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "9fa30290371d7687a19f98b51cc71467aeafae23",
+  "landing_time": "2026-12-08T10:09:56Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
