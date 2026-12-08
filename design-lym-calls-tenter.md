@@ -1,6 +1,6 @@
 # lym calls tenter for the area confinement
 
-`lym-calls-tenter` · Task · enhancement, reed, config · running · Code-Burler-Review
+`lym-calls-tenter` · Task · enhancement, reed, config · running · Code-Burler-Fix
 
 ## What was decided (operator, 2026-12-07 and 2026-12-08)
 
