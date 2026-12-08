@@ -35,11 +35,5 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **lym side of tenter network confinement: policy, alerts and the channels tenter cannot see**<br>• lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) | E2 |  | 2h<br>20m | shuttle, claude |
-| E4 |  | **Make a bench or study darn run's report land as a file** | [`empty-diff-run-l-followup-a6354f`](design-empty-diff-run-l-followup-a6354f.md) |  |  | 51m<br>51m | darn |
+| E4 |  | **Make a bench or study darn run's report land as a file** | [`empty-diff-run-l-followup-a6354f`](design-empty-diff-run-l-followup-a6354f.md) |  |  | 52m<br>52m | darn |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  |  | 16h<br>16h | gate |
-
-## Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T3 | **Farm dotnet fixture test fails when the fixture runtime crashes on the farm** | [`farm-dotnet-fixture-clr-crash`](design-farm-dotnet-fixture-clr-crash.md) |  | 1h<br>1h | gate, farm, dotnet |
