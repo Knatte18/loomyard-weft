@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "2448703c33e1ec9d137bc3f09e82f114cab5e6f2",
+  "added_decisions": [
+    {
+      "title": "No bug fixed: a study that commits only its report",
+      "digest": "d7292b2ff4f5d0959048753151c079a3469126e19f02553fa9d3e4aef8274613"
+    }
+  ]
+}

@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Review",
+  "current_producer": "Code-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Review",
-    "last": "Code-Bouncer → bounced to Code-Burler-Review",
+    "now": "Code-Burler-Fix",
+    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -98,6 +98,30 @@
       "at": "2026-12-08T11:41:43Z",
       "started_at": "2026-12-08T11:41:24Z",
       "routed_to": "Code-Burler-Review"
+    },
+    {
+      "producer": "Code-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/dotnet-clr-crash-cause/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-08T11:46:20Z",
+      "started_at": "2026-12-08T11:41:44Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-08T11:46:20.296043572Z",
+          "end": "2026-12-08T11:46:20.297313307Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-08T11:46:20.343515038Z",
+          "end": "2026-12-08T11:46:20.34408809Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Burler-Fix"
     }
   ],
   "product": {
