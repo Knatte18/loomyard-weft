@@ -1,6 +1,6 @@
 # Hardener for any repository: a campaign names its own substrate, not a lym sandbox hub
 
-`hardener-any-repo` · Task · enhancement, stencil, shed · running · Darn-Write
+`hardener-any-repo` · Task · enhancement, stencil, shed · running · Code-Bouncer
 
 ## What was seen (2026-12-08)
 
