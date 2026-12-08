@@ -10,13 +10,12 @@ Autonomy **full** · Triage cadence _batch_ (default) · Triage types _bug_ (def
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (3)
+## Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Drift judge guard blames the judge for config changes it did not make**<br>• The drift judge guard halts on config changes made outside the judge or by lym reconcile, with no way to accept them. | [`drift-judge-guard-attribution`](design-drift-judge-guard-attribution.md) | darn · solid | Darn-Write | neve | `A [1]` | 23m<br>22m | drift, reconcile, config |
+| T1 | **Drift judge guard blames the judge for config changes it did not make**<br>• The drift judge guard halts on config changes made outside the judge or by lym reconcile, with no way to accept them. | [`drift-judge-guard-attribution`](design-drift-judge-guard-attribution.md) | darn · solid | Darn-Write | neve | `A [1]` | 24m<br>22m | drift, reconcile, config |
 | T2 | **Dobby reports runs a live batten driver handles as failing or stuck**<br>• The prime dobby drives beam members and counts live-driver refusals as failures; run watch forwards stops the driver retries itself. | [`dobby-live-driver-noise`](design-dobby-live-driver-noise.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 23m<br>22m | dobby, batten, orch |
-| T3 | **loom decision add: a --decision that opens with a code fence breaks the record's section check** | [`decision-add-leading-fence`](design-decision-add-leading-fence.md) | darn · light | Friction-Reflect | neve | `A [1]` | 23m<br>23m | loom, parsers |
 
 ## Ready (5)
 
@@ -47,3 +46,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **lym side of tenter network confinement: policy, alerts and the channels tenter cannot see**<br>• lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) | E2 |  | 41m<br>16m | shuttle, claude |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  |  | 14h<br>14h | gate |
+
+## Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T3 | **loom decision add: a --decision that opens with a code fence breaks the record's section check** | [`decision-add-leading-fence`](design-decision-add-leading-fence.md) |  | 24m<br>24m | loom, parsers |
