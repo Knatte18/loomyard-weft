@@ -190,7 +190,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #410](https://github.com/Knatte18/loomyard/issues/410).\n\nSeen: a Sketch for splitting one C# project into eight, whose record requires every move to be mechanical (git mv plus a mapping-table tool), was split by raddle into five serial tasks: tool and settings, base projects, upper projects, tests part 1, tests part 2. Each task runs alone, so the project pays five full run overheads (Discussion or Plan, reviews, drift, PR review, landing) for work that one tool run per phase does. The operator merged them down by hand to three; this is the usual outcome with raddle, which consistently files too many and too small tasks.\n\nIdea: raddle should prefer fewer, larger tasks, as the board policy already says (fewer and larger tasks; bundle work on the same packages). In particular: (1) serial parts that must each run alone and touch the same packages are merged unless a part is too large for one run; (2) mechanical or scripted work is never split by step count; (3) the proposal states the run count and the per-run overhead so the approver sees the cost; (4) a default upper bound on parts, raised only with a stated reason.",
-      "status": "running · Code-Bouncer",
+      "status": "running · Describe",
       "created": "2026-12-08T09:31:02Z",
       "revised": "2026-12-08T09:31:02Z",
       "released": "2026-12-08T09:33:05Z",
