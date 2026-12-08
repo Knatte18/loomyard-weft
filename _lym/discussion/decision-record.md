@@ -30,6 +30,12 @@ A study, no fix: find what makes `dotnet` crash, and commit a report.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-08): No bug fixed: a study that commits only its report
+
+Decision: No bug fixed: this run studies the dotnet CLR crash and commits only a report, so red-first has no test to judge. The direct dotnet build runs (at most five, one fixture) run from the writer's own pane, in a fixture under its session scratchpad, removed afterwards, with -nodeReuse:false.
+
+Rationale: The entry says a study, no fix; the scratchpad is the session's own temp space, outside the repository and the hub.
+
 ## Constraints
 
 ## Auto-mode assumptions
