@@ -53,11 +53,11 @@ The closed area is built last of all, with no other run in flight (operator, 202
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Draft (1)
+## Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | `draft` **Remove lym Landlock code before taking tenter in**<br>• Remove every Landlock and seccomp part from lym; keep the area config, grants and supervisor; area start refuses until tenter is in. | [`area-remove-landlock`](design-area-remove-landlock.md) | darn · solid |  |  |  | 0m<br>0m | reed, config, cleanup |
+| T10 | **Remove lym Landlock code before taking tenter in**<br>• Remove every Landlock and seccomp part from lym; keep the area config, grants and supervisor; area start refuses until tenter is in. | [`area-remove-landlock`](design-area-remove-landlock.md) | darn · solid |  | 6 |  | 0m<br>0m | reed, config, cleanup |
 
 ## Research (1)
 

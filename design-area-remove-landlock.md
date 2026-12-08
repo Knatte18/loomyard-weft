@@ -1,6 +1,6 @@
 # Remove lym Landlock code before taking tenter in
 
-`area-remove-landlock` · Task · enhancement, reed, config, cleanup · draft
+`area-remove-landlock` · Task · enhancement, reed, config, cleanup
 
 ## What was decided (operator, 2026-12-08)
 
