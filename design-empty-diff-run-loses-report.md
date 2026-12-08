@@ -1,6 +1,6 @@
 # A darn run with an empty diff ends done and loses a report kept only in its change description
 
-`empty-diff-run-loses-report` · Task · bug, darn, landing · halted · Code-Bouncer
+`empty-diff-run-loses-report` · Task · bug, darn, landing · running · Code-Burler-Review
 
 Imported from [issue #406](https://github.com/Knatte18/loomyard/issues/406).
 

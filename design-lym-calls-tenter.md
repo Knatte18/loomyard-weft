@@ -36,6 +36,14 @@ If nothing does, keep the grant list where the area cannot write it, such as bes
 written only by `lym config area` from a host shell, and have `lym area start` read it only from there.
 lym's supervisor, outside the area, reads that list and hands it to tenter.
 
+## Restore the area integration tests
+
+`area-to-tenter` removed `TestArea` from `internal/areacli`, so the kept area parts have no integration test:
+the `lym area deploy` flow and its deploy record, the Slack relay as the supervisor's child,
+the cap-memory and kill-scope refusals, host exits that take no command, and the attach scope.
+Once an area starts again, add integration tests of these flows back;
+the deleted `TestArea` at `area-to-tenter`'s base revision, with its `newDeploySource` and `hostDeploy` helpers, is the starting point.
+
 ## Waits on
 
 tenter's version tag: ten:orch posts it to ly:orch.
