@@ -3,12 +3,9 @@
 The important events of the 24 hours up to 2026-12-08T10:23:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E3 area-to-tenter-followup-373cde
-
-- 12-08 10:23 board-write by operator: created E3 area-to-tenter-followup-373cde (note)
-
 ## area-to-tenter
 
+- 12-08 10:23 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-08 10:23 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-08 10:23 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter: F5 ruled — accept the integration-test gap TestArea's removal leaves; the record removes the tests that need a Landlock domain and makes every area start refuse until lym calls tenter, so no started area can host them now; no fixer work. Continue so round 2 re-reviews the round-1 fixes of the open BLOCKING F1 and F2-F4, F6-F8.
 - 12-08 09:58 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6834 to ly:area-to-tenter:darn, because the orch answered the forward of the question
@@ -33,6 +30,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 17:26 board-write by ly:triage: changed E3 area-to-tenter: triage_skip, because Note area-to-tenter waits on something outside this machine's agents (tenter's release), so triage sets triage_skip.
 - 12-07 17:25 board-write by ly:orch: changed E3 area-to-tenter: body, because Operator: tenter reuses lym Landlock code
 - 12-07 17:22 board-write by ly:orch: created E3 area-to-tenter (note), because Operator 2026-12-07: loomyard itself removes the area code tenter takes over
+
+## E3 area-to-tenter-followup-373cde
+
+- 12-08 10:23 board-write by operator: created E3 area-to-tenter-followup-373cde (note)
 
 ## dobby-live-driver-noise
 
