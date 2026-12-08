@@ -1,0 +1,13 @@
+PATTERN.md
+internal/fabriccore/housekeeping.go
+internal/fabricengine/broadflows_test.go
+internal/fabricengine/config.go
+internal/fabricengine/destroy.go
+internal/fabricengine/housekeeping.go
+internal/fabricengine/ownerarchive.go
+internal/fabricengine/remoteleftover.go
+internal/fabricengine/remoteteardown.go
+internal/fabricengine/remove.go
+internal/fabricengine/template.yaml
+pattern/PATTERN-fabric-boundary.md
+pattern/PATTERN-pair-remote.md
