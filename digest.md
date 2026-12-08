@@ -3,12 +3,9 @@
 The important events of the 24 hours up to 2026-12-08T12:27:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E4 dobby-cpu-cost-followup-4195df
-
-- 12-08 12:27 board-write by operator: created E4 dobby-cpu-cost-followup-4195df (note)
-
 ## dobby-cpu-cost
 
+- 12-08 12:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-08 12:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-08 12:27 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling on F11 (carries F2): the shared go-git object store stands as this task's answer, as parent ruling parent-98a71c already settles; no fixer work is left, the round holds no BLOCKING finding and its gate is green (gitrepo tier 1: 382 passed), and the Bouncer judged it CONVERGED.
 - 12-08 12:21 settle by ly:orch: resume
@@ -25,6 +22,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 11:43 board-write by ly:orch: changed T3 dobby-cpu-cost: handle E3 → T3, kind note → task, status none → draft
 - 12-08 11:27 board-write by ly:orch: changed E3 dobby-cpu-cost: body, title
 - 12-08 11:26 board-write by ly:orch: created E3 dobby-cpu-cost (note)
+
+## E4 dobby-cpu-cost-followup-4195df
+
+- 12-08 12:27 board-write by operator: created E4 dobby-cpu-cost-followup-4195df (note)
 
 ## statusline-account-name
 
