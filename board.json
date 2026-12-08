@@ -185,9 +185,9 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #415](https://github.com/Knatte18/loomyard/issues/415).\n\n## Seen\n\n`lym loom decision add \u003cbeam\u003e --by operator --decision \"\u003ctext\u003e\"` was refused when `\u003ctext\u003e` opened with a fenced code block (a line ` ```text `).\nThe verb writes the entry as `Decision: \u003ctext\u003e`, so the opening fence lands mid-line after `Decision: ` and is no fence.\nThe closing ` ``` ` then sits alone on its line and opens a fence that runs to the end of the file.\nThe discussion check then reports every later section missing:\n\n```\ndiscussion-section-missing: decision record is missing required section ## Constraints; ... ## Auto-mode assumptions; ... ## Open risks; ... ## Acceptance criteria\n```\n\nThe error names the sections and says nothing about the fence, so the cause is hard to find.\n\n## Workaround\n\nStart `--decision` with a plain line and a blank line before the fence, such as `\"DB's message, as sent:\\n\\n```text\\n...```\\n\"`.\nThe fence then starts on its own line and the check passes.\n\n## Expected\n\n`decision add` writes a multi-line `--decision` (or `--rationale`) so that a block construct on its first line stays one, for example by putting the text on the line after `Decision:`.\nIf it does not, it should refuse with an error that names the unbalanced fence.\n",
-      "status": "draft",
       "created": "2026-12-08T09:30:54Z",
       "revised": "2026-12-08T09:30:54Z",
+      "released": "2026-12-08T09:33:02Z",
       "profile": "light",
       "outsider_text": true
     },
@@ -209,9 +209,9 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #412](https://github.com/Knatte18/loomyard/issues/412).\n\nA review segment escalated to the parent with cause decision, one MEDIUM finding (F1) and no BLOCKING finding. The parent had already ruled on F1 by mail to the run's fixer, and the fixer committed that ruling before the escalation was read. The parent then ran 'lym loom circling accept \u003cslug\u003e', which was refused: 'the run's arbiter holds the stop at Code-Bouncer (attempt 1, until \u003cdeadline\u003e)', with the deadline about 30 minutes later. 'circling continue' is refused the same way.\n\nThe run sits idle for up to the arbiter's deadline although the parent, who outranks the arbiter for this stop, has a settled answer.\n\nProposal, either of:\n- the parent's circling accept or continue overrides the arbiter's hold, ending the arbiter's attempt; or\n- the arbiter checks first whether the findings it would judge are already settled on the branch, and hands on at once when they are.\n\nSeen on a darn run (profile solid) under autonomy true.",
-      "status": "draft",
       "created": "2026-12-08T09:30:58Z",
       "revised": "2026-12-08T09:30:58Z",
+      "released": "2026-12-08T09:33:04Z",
       "profile": "light",
       "outsider_text": true
     },
@@ -257,9 +257,9 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #406](https://github.com/Knatte18/loomyard/issues/406).\n\nSeen: a darn run with profile docs, for a profiling study, wrote its whole report into its change description and committed no file. With an empty diff, PR-Review and Finalize passed without a pull request, the run ended done, and the report survived only in the records worktree's _lym/landing/summary.md, which Worktree-Teardown deletes. The parent received a PR-Review row-reached notice but no landing notice or warning. Workaround: the orch copied summary.md out before teardown and filed it on the board. Expected: a run whose diff is empty at Describe or PR-Review halts for the parent, or at least mails the parent that nothing lands, so a report kept only in the description is not lost; a bench or study run's report should land as a file.",
-      "status": "draft",
       "created": "2026-12-08T09:31:10Z",
       "revised": "2026-12-08T09:31:10Z",
+      "released": "2026-12-08T09:33:03Z",
       "profile": "light",
       "outsider_text": true
     },
@@ -359,9 +359,9 @@
       "isolated": false,
       "brief": "The prime dobby drives beam members and counts live-driver refusals as failures; run watch forwards stops the driver retries itself.",
       "body": "Bundles issues [#407](https://github.com/Knatte18/loomyard/issues/407) and [#425](https://github.com/Knatte18/loomyard/issues/425).\nBoth are the dobby reporting a run as stuck or failing while a live batten driver handles it.\n\n## Case 1 (#407): the prime dobby drives a beam's members\n\nIn a hub with a beam created from the prime, the beam's dobby drives its released member tasks,\nand the prime's dobby lists the same member slugs in its own runs and attempts a batten pass on each.\nEach attempt fails with: `battencli: a batten driver already drives this run; way forward: lym batten status \u003cslug\u003e shows the run, and the live batten driver settles it.`\nThe prime dobby counts it as a failing pass (`failing_pass_count` rises every pass)\nand mails the prime orch \"batten pass keeps failing\" repeatedly, although the run progresses under the beam's dobby.\n`lym beam status` shows both dobbies listing the member slug; the prime line reads `failing 3x in a row: battencli: a batten driver already drives this run`.\n\nExpected: a parent dobby leaves a nested beam's member runs to that beam's dobby,\nand never counts the live-driver refusal as a failure or mails the orch about it.\n\n## Case 2 (#425): a transient stop the driver retries\n\nA released task's batten run failed at Worktree-Create because origin was briefly unreachable\nwhen the start wrote the task's owner to the board.\nThe orch got a run-watch forward for that failure, then a second one 19 s later reading \"paused; batten paused at Worktree-Create; child none\".\nThe driver retried on its own and the run was in Run-Shed moments later.\nA hand pass from the orch (`lym batten run \u003cslug\u003e`) was refused with \"a batten driver already drives this run\".\n\nExpected: no run-watch line and no autonomy forward for a stop the live batten driver retries itself,\nsuch as a transient origin failure at Worktree-Create; a line only once the retries give up, or the stop needs the orch.\n",
-      "status": "draft",
       "created": "2026-12-08T09:31:06Z",
       "revised": "2026-12-08T09:32:43Z",
+      "released": "2026-12-08T09:33:01Z",
       "profile": "solid",
       "outsider_text": true
     }
