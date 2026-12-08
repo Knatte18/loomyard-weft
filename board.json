@@ -264,7 +264,7 @@
       "isolated": false,
       "brief": "The autonomy module fires a draft-offer per board write at once; offer each draft once, after a quiet window, batched.",
       "body": "## What was seen (2026-12-08)\n\nDuring one triage the orch promoted eight notes to draft tasks, set each one's profile, chained two with `set-deps`,\nand released all eight, within about two minutes.\nThe autonomy module sent a `draft-offer` forward for every one of those writes:\nfifteen mails, two or three per task, the repeats naming the same forward file,\nall stale by the time they arrived, since the orch was releasing the tasks.\nThe operator: the autonomy module is far too eager; one shared offer would do, it need not be sent at once,\nand the orch was working the case (operator, 2026-12-08).\n\n## Idea\n\n- One offer per draft task, never one per write: a later write of the same draft updates the pending offer and sends nothing.\n- Wait before offering: a draft is offered only once it has stood as a draft for a quiet window with no board write on it,\n  so a draft the orch releases or edits within the window gets no offer.\n- Batch: every draft due at the same time goes into one forward that lists them, not one forward each.\n- Look for the same pattern in the module's other kinds (run-watch, report, intake) and apply the same calm where it fits.\n",
-      "status": "starting · Open-Window",
+      "status": "starting · Seed-IDE",
       "created": "2026-12-08T09:34:55Z",
       "revised": "2026-12-08T09:34:55Z",
       "released": "2026-12-08T09:34:56Z",
