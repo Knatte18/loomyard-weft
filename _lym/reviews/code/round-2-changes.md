@@ -1,0 +1,11 @@
+docs/overview.md
+internal/areacli/area_test.go
+internal/areacli/cli_test.go
+internal/areacli/configarea.go
+internal/areacli/doc.go
+internal/areacli/geometry.go
+internal/areacli/hub.go
+internal/areacli/init.go
+internal/areaengine/grantsfile.go
+internal/beamcli/cli.go
+internal/beamcli/doc.go
