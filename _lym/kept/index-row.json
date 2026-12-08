@@ -1,0 +1,16 @@
+{
+  "slug": "dotnet-clr-crash-cause",
+  "handle": "T1",
+  "title": "Find why dotnet crashes with an internal CLR error in lym .NET fixture tests",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f7f1b63788ff9122e4d761cc461e35d58fb50d4d",
+  "landing_time": "2026-12-08T11:51:07Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
