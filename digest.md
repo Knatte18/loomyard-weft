@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T12:15:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T12:18:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## lym-calls-tenter
+
+- 12-08 12:18 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: keep the creel directory's write rule (option a). The record pins tenter v0.1.0, which has no access name narrower than write, and makes any tenter upgrade a task of its own; the fixer states in the change description that the area may make any file, directory, symbolic link or fifo in its creel directory, not 'a little wider'. F1's BLOCKING fix (fe9c435b6) already follows option a; the next round re-reviews it.
+- 12-08 11:30 run-start by ly:DOBBY: started the run's first pass
+- 12-08 11:30 board-write by ly:orch: changed T2 lym-calls-tenter: released, status draft → none
+- 12-08 11:30 board-write by ly:orch: changed T2 lym-calls-tenter: profile none → solid, triage_skip
+- 12-08 11:30 board-write by ly:orch: changed T2 lym-calls-tenter: handle E2 → T2, kind note → task, status none → draft
+- 12-08 11:30 board-write by ly:orch: changed E2 lym-calls-tenter: body
+- 12-08 11:28 board-write by ly:orch: changed E2 lym-calls-tenter: body
+- 12-08 11:27 board-write by ly:triage: changed E2 lym-calls-tenter: triage_skip, because E2 waits on tenter version tag outside this machine's agents (rule: skip a note waiting on something outside).
+- 12-08 11:02 board-write by ly:orch: changed E2 lym-calls-tenter: body
+- 12-08 10:35 board-write by ly:orch: changed E2 lym-calls-tenter: body
+- 12-08 10:28 board-write by ly:orch: changed E2 lym-calls-tenter: body; merged E3 area-to-tenter-followup-373cde into lym-calls-tenter
+- 12-08 09:37 board-write by ly:orch: changed E2 lym-calls-tenter: depends_on
+- 12-08 09:37 board-write by ly:orch: created E2 lym-calls-tenter (note)
 
 ## T5 kwin-anchor-prime-window
 
@@ -68,21 +84,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 11:28 run-start by ly:DOBBY: started the run's first pass
 - 12-08 11:28 board-write by ly:orch: changed T1 dotnet-clr-crash-cause: released, status draft → none
 - 12-08 11:28 board-write by ly:orch: created T1 dotnet-clr-crash-cause (task)
-
-## lym-calls-tenter
-
-- 12-08 11:30 run-start by ly:DOBBY: started the run's first pass
-- 12-08 11:30 board-write by ly:orch: changed T2 lym-calls-tenter: released, status draft → none
-- 12-08 11:30 board-write by ly:orch: changed T2 lym-calls-tenter: profile none → solid, triage_skip
-- 12-08 11:30 board-write by ly:orch: changed T2 lym-calls-tenter: handle E2 → T2, kind note → task, status none → draft
-- 12-08 11:30 board-write by ly:orch: changed E2 lym-calls-tenter: body
-- 12-08 11:28 board-write by ly:orch: changed E2 lym-calls-tenter: body
-- 12-08 11:27 board-write by ly:triage: changed E2 lym-calls-tenter: triage_skip, because E2 waits on tenter version tag outside this machine's agents (rule: skip a note waiting on something outside).
-- 12-08 11:02 board-write by ly:orch: changed E2 lym-calls-tenter: body
-- 12-08 10:35 board-write by ly:orch: changed E2 lym-calls-tenter: body
-- 12-08 10:28 board-write by ly:orch: changed E2 lym-calls-tenter: body; merged E3 area-to-tenter-followup-373cde into lym-calls-tenter
-- 12-08 09:37 board-write by ly:orch: changed E2 lym-calls-tenter: depends_on
-- 12-08 09:37 board-write by ly:orch: created E2 lym-calls-tenter (note)
 
 ## landing-batch-late-arrival
 
@@ -710,8 +711,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 13:14 landing by ly:DOBBY: dead-code-after-answerer: landed as 49252a6843f2
 - 12-07 13:14 board-write by operator: removed T4 dead-code-after-answerer
 - 12-07 12:57 run-start by ly:DOBBY: started the run's first pass
-- 12-07 12:18 board-write by ly:orch: changed T4 dead-code-after-answerer: released, status draft → none
-- 12-07 12:18 board-write by ly:orch: created T4 dead-code-after-answerer (task); merged E4 dead-stopclass-rownames-name into dead-code-after-answerer; merged E5 dead-stopclass-rownames-text into dead-code-after-answerer; merged E6 dead-stopclass-rownames-cell into dead-code-after-answerer; merged E7 dead-drift-judge-ask-keyname into dead-code-after-answerer; merged E8 dead-loom-discussion-keyname into dead-code-after-answerer; merged E9 dead-loom-raddle-approve-keyname into dead-code-after-answerer
 
 ## readme-parked-tag
 
@@ -822,5 +821,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 12:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-07 12:58 board-write by operator: changed T2 area-shell-bashrc: depends_on; changed T16 typescript-red-first-docs: depends_on; removed T10 area-outside-needs-survey; removed T11 trial-profile-sonnet-driver
 - 12-07 12:48 board-write by operator: changed T16 typescript-red-first-docs: depends_on; removed T7 autonomy-draft-release-orch
-- 12-07 12:18 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
