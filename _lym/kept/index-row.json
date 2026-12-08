@@ -1,0 +1,16 @@
+{
+  "slug": "kwin-anchor-prime-window",
+  "handle": "T5",
+  "title": "Window placement: count from the parent orch window, open in the background",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "64fe5dde43c1e8995e9d1a3b91a34005a7860b37",
+  "landing_time": "2026-12-08T13:06:02Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
