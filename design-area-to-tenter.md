@@ -1,6 +1,6 @@
 # Remove lym Landlock code before taking tenter in
 
-`area-to-tenter` · Task · enhancement, reed, config, cleanup · starting · Open-Window
+`area-to-tenter` · Task · enhancement, reed, config, cleanup · starting · Open-IDE
 
 ## What was decided (operator, 2026-12-07 and 2026-12-08)
 
