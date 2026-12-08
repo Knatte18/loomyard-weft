@@ -1,0 +1,16 @@
+{
+  "slug": "autonomy-draft-offer-calm",
+  "handle": "T9",
+  "title": "Autonomy sends one late, batched draft offer instead of one per write",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "abfb7a05db106b8453280800ecea658e86c0027b",
+  "landing_time": "2026-12-08T11:26:08Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
