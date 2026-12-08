@@ -159,7 +159,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/dobby-cpu-cost/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-08T12:19:46Z",
-      "started_at": "2026-12-08T12:19:21Z"
+      "started_at": "2026-12-08T12:19:21Z",
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261208T121946.748485896Z-1"
     }
   ],
   "product": {
