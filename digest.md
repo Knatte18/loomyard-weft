@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T11:13:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T11:19:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 farm-dotnet-fixture-clr-crash
+
+- 12-08 11:19 board-write by operator: removed T3 farm-dotnet-fixture-clr-crash
+- 12-08 11:08 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6850 to ly:farm-dotnet-fixture-clr-crash:darn, because the orch answered the forward of the question
+- 12-08 11:07 settle by ly:orch: decision add: No test seam, because The crash is the SDK's dotnet.dll under load (also seen off-farm), not lym's; the umask sibling has the same defect and the same fix, so leaving it out would leave the same flake.
+- 12-08 11:07 settle by ly:AUTONOMY: handed question #6850 on to ly:orch, because the answerer escalated: The request is to record a 'No test seam' decision, and an answerer never records a decision. The run's records do not state one either: the decision record's Decisions, Scope and Constraints sections are empty and it has no Added after Discussion entries. The entry body's last paragraph allows the main plan: "decide whether the test should hold up against a crash rerun, ... by asserting on the farm attempt rather than the host that ran last". It names only TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks, though. Adding TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests widens the run's scope. Whether a CLR crash that no test can force exempts the change from the red-first check is a design choice the record leaves open. The orch decides both: whether to record the No test seam entry, and whether to include the umask sibling test.
+- 12-08 11:07 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-08 11:07 settle by ly:AUTONOMY: started an answerer for question #6850 from ly:farm-dotnet-fixture-clr-crash:darn, because the answerer-start row gives lym the start at the run's level
+- 12-08 11:04 run-start by ly:DOBBY: started the run's first pass
+- 12-08 09:58 board-write by ly:orch: changed T3 farm-dotnet-fixture-clr-crash: released, status draft → none
+- 12-08 09:58 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-08 09:58 board-write by ly:orch: changed T3 farm-dotnet-fixture-clr-crash: profile none → light
+- 12-08 09:58 board-write by ly:orch: changed T3 farm-dotnet-fixture-clr-crash: handle B1 → T3, kind note → task, status none → draft
 
 ## autonomy-draft-offer-calm
 
@@ -18,19 +32,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 11:09 board-write by ly:orch: changed P7 closed-area: body, title
 - 12-08 09:38 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-08 09:37 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-
-## farm-dotnet-fixture-clr-crash
-
-- 12-08 11:08 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6850 to ly:farm-dotnet-fixture-clr-crash:darn, because the orch answered the forward of the question
-- 12-08 11:07 settle by ly:orch: decision add: No test seam, because The crash is the SDK's dotnet.dll under load (also seen off-farm), not lym's; the umask sibling has the same defect and the same fix, so leaving it out would leave the same flake.
-- 12-08 11:07 settle by ly:AUTONOMY: handed question #6850 on to ly:orch, because the answerer escalated: The request is to record a 'No test seam' decision, and an answerer never records a decision. The run's records do not state one either: the decision record's Decisions, Scope and Constraints sections are empty and it has no Added after Discussion entries. The entry body's last paragraph allows the main plan: "decide whether the test should hold up against a crash rerun, ... by asserting on the farm attempt rather than the host that ran last". It names only TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks, though. Adding TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests widens the run's scope. Whether a CLR crash that no test can force exempts the change from the red-first check is a design choice the record leaves open. The orch decides both: whether to record the No test seam entry, and whether to include the umask sibling test.
-- 12-08 11:07 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-08 11:07 settle by ly:AUTONOMY: started an answerer for question #6850 from ly:farm-dotnet-fixture-clr-crash:darn, because the answerer-start row gives lym the start at the run's level
-- 12-08 11:04 run-start by ly:DOBBY: started the run's first pass
-- 12-08 09:58 board-write by ly:orch: changed T3 farm-dotnet-fixture-clr-crash: released, status draft → none
-- 12-08 09:58 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:58 board-write by ly:orch: changed T3 farm-dotnet-fixture-clr-crash: profile none → light
-- 12-08 09:58 board-write by ly:orch: changed T3 farm-dotnet-fixture-clr-crash: handle B1 → T3, kind note → task, status none → draft
 
 ## parent-overrides-arbiter-hold
 
@@ -711,7 +712,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 12:01 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-07 12:01 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings on the decision findings, from the board entry's operator decision (2026-12-07) that nothing may stop a run's commits from reaching origin and a divergence never pauses the run: F6 build the rescue for beam pairs (option b); F7 the non-pusher pre-push checks stop their push without pausing the run when the verdict names sides to rescue (option b); F8 keep the hub-pause exemption and accept that a push started after hibernate's confirmation may be cut by the suspend and is retried after wake (option a), named in the change description. BLOCKING F1 and F2 are fixed in round 1's commits and are re-reviewed next round.
 - 12-07 11:59 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-07 11:15 run-start by ly:DOBBY: started the run's first pass
 
 ## overrun-chase-live-gate
 
@@ -729,11 +729,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 12:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 12:09 board-write by operator: changed T4 typescript-support: status running · Raddle-File → done
 - 12-07 11:57 run-start by ly:DOBBY: started the run's first pass
-- 12-07 11:15 board-write by ly:orch: changed T4 typescript-support: handle S1 → T4, kind note → task, recipe none → raddle, released
-- 12-07 11:15 landing by ly:DOBBY: typescript-support: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get typescript-support shows it
-- 12-07 11:14 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 11:14 board-write by operator: changed S1 typescript-support: handle T11 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-07 11:14 board-write by operator: changed T11 typescript-support: discussed, record_body_sha256
 
 ## bundled-fixes-project-key
 
@@ -817,6 +812,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 11:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-07 11:47 settle by ly:AUTONOMY: dropped ly:area-outside-needs-survey:darn's reply #6569, because its forward has no entry in the relay record
 - 12-07 11:43 board-write by operator: changed T5 codex-web-hook-probe: depends_on; changed T2 area-shell-bashrc: depends_on; changed T9 area-claude-login-print: depends_on; removed T6 autonomy-answerer
-- 12-07 11:18 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-07 11:15 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
