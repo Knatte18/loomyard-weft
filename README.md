@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-08 07:54 UTC; every age below is as of then.
+Rendered 2026-12-08 07:55 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -40,7 +40,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Account pick: an expired five-hour window counts as full room, and weekly spend weighs in**<br>• The auto account pick reads an expired five-hour window as one the plan lacks and barely weighs weekly spend, so it keeps picking the account with less weekly room. | [`account-pick-absent-window`](design-account-pick-absent-window.md) | darn · light | starting · Seed-IDE | neve |  | 0m<br>0m | claude |
+| T1 | **Account pick: an expired five-hour window counts as full room, and weekly spend weighs in**<br>• The auto account pick reads an expired five-hour window as one the plan lacks and barely weighs weekly spend, so it keeps picking the account with less weekly room. | [`account-pick-absent-window`](design-account-pick-absent-window.md) | darn · light | Darn-Write | neve |  | 0m<br>0m | claude |
 | T2 | **Gate package time budget fails under host load with every test passing** | [`gate-budget-host-load`](design-gate-budget-host-load.md) | darn · solid | landing · Finalize | neve | `B [2]` | 14h<br>13h | gate, farm |
 
 ### Research (2)
