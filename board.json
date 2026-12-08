@@ -148,31 +148,6 @@
       "triage_skip": "triage agent 2026-12-08: waits on tenter network policy, built by the tenter hub, and on area-to-tenter; its scope spans shuttle, slack, creel, selfreport and git, so it likely needs a project or Discussion once tenter lands."
     },
     {
-      "id": 2536,
-      "handle": "T5",
-      "slug": "parent-overrides-arbiter-hold",
-      "title": "Arbiter holds a decision escalation the parent has already settled",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "arbiter",
-        "loom"
-      ],
-      "issues": [
-        412
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #412](https://github.com/Knatte18/loomyard/issues/412).\n\nA review segment escalated to the parent with cause decision, one MEDIUM finding (F1) and no BLOCKING finding. The parent had already ruled on F1 by mail to the run's fixer, and the fixer committed that ruling before the escalation was read. The parent then ran 'lym loom circling accept \u003cslug\u003e', which was refused: 'the run's arbiter holds the stop at Code-Bouncer (attempt 1, until \u003cdeadline\u003e)', with the deadline about 30 minutes later. 'circling continue' is refused the same way.\n\nThe run sits idle for up to the arbiter's deadline although the parent, who outranks the arbiter for this stop, has a settled answer.\n\nProposal, either of:\n- the parent's circling accept or continue overrides the arbiter's hold, ending the arbiter's attempt; or\n- the arbiter checks first whether the findings it would judge are already settled on the branch, and hands on at once when they are.\n\nSeen on a darn run (profile solid) under autonomy true.",
-      "status": "done",
-      "created": "2026-12-08T09:30:58Z",
-      "revised": "2026-12-08T09:30:58Z",
-      "released": "2026-12-08T09:33:04Z",
-      "profile": "light",
-      "outsider_text": true
-    },
-    {
       "id": 2540,
       "handle": "T8",
       "slug": "finalize-gate-scales-with-change",
@@ -239,7 +214,7 @@
       "isolated": false,
       "brief": "The autonomy module fires a draft-offer per board write at once; offer each draft once, after a quiet window, batched.",
       "body": "## What was seen (2026-12-08)\n\nDuring one triage the orch promoted eight notes to draft tasks, set each one's profile, chained two with `set-deps`,\nand released all eight, within about two minutes.\nThe autonomy module sent a `draft-offer` forward for every one of those writes:\nfifteen mails, two or three per task, the repeats naming the same forward file,\nall stale by the time they arrived, since the orch was releasing the tasks.\nThe operator: the autonomy module is far too eager; one shared offer would do, it need not be sent at once,\nand the orch was working the case (operator, 2026-12-08).\n\n## Idea\n\n- One offer per draft task, never one per write: a later write of the same draft updates the pending offer and sends nothing.\n- Wait before offering: a draft is offered only once it has stood as a draft for a quiet window with no board write on it,\n  so a draft the orch releases or edits within the window gets no offer.\n- Batch: every draft due at the same time goes into one forward that lists them, not one forward each.\n- Look for the same pattern in the module's other kinds (run-watch, report, intake) and apply the same calm where it fits.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-08T09:34:55Z",
       "revised": "2026-12-08T09:34:55Z",
       "released": "2026-12-08T09:34:56Z",
@@ -282,7 +257,7 @@
       "isolated": false,
       "brief": "",
       "body": "The upkeep gate (`lym gate test --gate upkeep`, guard tier1, run 2026-12-08T09:57Z on neve, no farm connected) failed\n`TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks/TheFarmGetsWhatItLacksOnceAndPassesBothTests`\nin `internal/gatecli/farmdotnet_integration_linux_test.go`:\n\n```\nfarmdotnet_integration_linux_test.go:304: run 1 went to \"\"; want the farm neve; the gate call printed:\n    Fatal error.\n    Internal CLR error. (0x80131506)\n    [createdump] Gathering state for process 21 dotnet\n    [createdump] Crashing thread 002f signal 6 (0006)\n    ...\n    gate test: tier0 on the farm machine neve: a crashed runtime of the run wrote crash reports, copied into the run's output: dotnet-crash-21.crashreport.json\n    gate test: tier0 crashed its test runner on the farm (exit 134, SIGABRT) with no failing test, which judges no code; running it once more on this machine\n```\n\nThe .NET 10.0.1526 runtime of the fixture's test run crashed with an internal CLR error on the test's farm,\nso the gate's crash rerun moved tier0 to this machine, where it passed, and the test's assertion that run 1 went to the farm failed.\n\nFind why the runtime crashes in the fixture's farm run (host load, the test's farm sandbox, or the runtime itself),\nand decide whether the test should hold up against a crash rerun, for example by naming the crash in its failure\nor by asserting on the farm attempt rather than the host that ran last.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-08T09:58:11Z",
       "revised": "2026-12-08T09:58:11Z",
       "released": "2026-12-08T09:58:39Z",
