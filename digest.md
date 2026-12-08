@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T12:27:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T12:27:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 lym-calls-tenter-followup-083fbf
+
+- 12-08 12:27 board-write by ly:triage: changed E3 lym-calls-tenter-followup-083fbf: triage_skip, because Triage line E2/E3/E4: E3 waits on work outside this hub's agents (a new tenter version), so the skip rule applies.
+- 12-08 12:19 board-write by operator: created E3 lym-calls-tenter-followup-083fbf (note)
 
 ## dobby-cpu-cost
 
@@ -77,10 +82,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 10:28 board-write by ly:orch: changed E2 lym-calls-tenter: body; merged E3 area-to-tenter-followup-373cde into lym-calls-tenter
 - 12-08 09:37 board-write by ly:orch: changed E2 lym-calls-tenter: depends_on
 - 12-08 09:37 board-write by ly:orch: created E2 lym-calls-tenter (note)
-
-## E3 lym-calls-tenter-followup-083fbf
-
-- 12-08 12:19 board-write by operator: created E3 lym-calls-tenter-followup-083fbf (note)
 
 ## T5 kwin-anchor-prime-window
 
