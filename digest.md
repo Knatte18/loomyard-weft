@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T11:26:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T11:27:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E3 dobby-cpu-cost
@@ -696,8 +696,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 11:29 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: body
 - 12-07 11:28 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: body, profile solid → light, title
 - 12-07 11:27 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: body, title
-- 12-07 11:27 board-write by ly:orch: changed T11 trial-profile-sonnet-driver: released, status draft → none
-- 12-07 11:27 board-write by ly:orch: created T11 trial-profile-sonnet-driver (task)
 
 ## autonomy-draft-release-orch
 
@@ -746,6 +744,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-08 11:27 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-08 11:01 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-08 10:45 board-write by operator: changed E2 lym-calls-tenter: depends_on; removed T10 area-to-tenter
 - 12-08 10:39 board-write by operator: removed T4 empty-diff-run-loses-report; removed T1 drift-judge-guard-attribution
