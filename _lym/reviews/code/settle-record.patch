@@ -1,0 +1,280 @@
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index 15141ba57..830e97928 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -138,6 +138,7 @@ Only these reach you:
+   and the warning that what lym posts to Slack cannot reach the operator, which names its way forward.
+   You put the report's removals and scope changes to the operator.
+   A motif run's landing line says its entry is now a Sketch: follow it up under After landing.
++  An empty landing's line says none of the run's work reached its parent branch: follow it up under After landing.
+ - A line from the same senders opening `[dobby chase]`, a stall you left unsettled:
+   `role-chases.md` says how to handle it.
+ - A line from the same senders opening `[dobby nudge]`: a run left its row after dobby's nudge of the agent holding it.
+@@ -259,10 +260,11 @@ it never opens with `[operator]` and never goes to `<shortname>:SLACK`.
+ ## After landing
+ 
+ A task run lands with no action from you.
+-A landing that succeeds is reported only by the landing notice, sent when the task's `beam.land_notice` reads on;
++A landing that succeeds is reported only by the landing notice, sent when the task's `beam.land_notice` reads on,
++bar a motif run's Sketch line and an empty landing's line, sent whatever it reads;
+ no `[run watch]` line reports a landing.
+ The setting is on for every task through the prime's `beam.yaml`, never set per task, though a task may turn it off.
+-That report asks for nothing.
++Any other landing line asks for nothing.
+ A records-stop line comes besides when the prime's records side did not pull.
+ Batten's Land row pulls the prime, runs the hub's `landing.deploy` command and prunes the board.
+ Worktree-Teardown then removes the pair.
+@@ -273,6 +275,9 @@ Worktree-Teardown then removes the pair.
+   Promote it on their word with `lym board promote '{"slug":"<slug>","depends_on":[...]}'`, naming each open entry it waits for;
+   set those with `lym board set-deps` on the Sketch when it waits.
+   Where the autonomy module's instruction tells you to, promote it yourself as that instruction says.
++- An empty landing's line, sent whatever `beam.land_notice` reads, says none of the run's work reached its parent branch
++  and names where the run's records hold its change description.
++  Read that description through the command the line names, and file what it reports, such as a study's findings, on the board.
+ - At every wake, a task whose board entry is `done` or gone from the board is no longer running,
+   and a pair that is gone alone never reads as landed.
+ - Dobby starts each task that became ready, so you start none.
+diff --git a/docs/overview.md b/docs/overview.md
+index b8f4215a8..d9ece012f 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -2272,7 +2272,7 @@ The worktree-wide `beam.triage_wait_h` is the age at which a dobby lists a cover
+ The hand-backs, chases, run notices, landing notices and lym settles a dobby sends its orch each carry an event class:
+ `hand-back`, `chase`, `run-notice`, `landing` or `lym-settle`.
+ A hand-back and a chase always wake the orch.
+-The line of a run that ended without landing and a motif run's Sketch line are hand-backs.
++The line of a run that ended without landing, a motif run's Sketch line and the line of a landing that changed no file of its parent branch are hand-backs.
+ The gate-hold notice is a run notice that always wakes the orch.
+ For a run at `full`, the worktree-wide `beam.orch_wake_batched` of the run's parent worktree lists the batchable classes,
+ `run-notice`, `landing` and `lym-settle`, that go to the dobby's batched report in place of a wake; its default is `landing,lym-settle`.
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index 95b05b907..2b2cb8c3f 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -24,6 +24,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomrecipe"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -36,6 +37,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/sheddriver"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/summaryparser"
+ )
+ 
+ // dobbyRun is one batten run whose parent worktree is the dobby's own, with its status as last written.
+@@ -424,6 +426,9 @@ func dobbyRunViews(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *D
+ 					return nil
+ 				}
+ 				view.LandingCommit, view.EmptyLanding = landed.Commit, landed.EmptyDiff
++				if landed.EmptyDiff {
++					view.ChangeDescription = filepath.ToSlash(filepath.Join(loomengine.LandingDirRel(), summaryparser.FileName))
++				}
+ 				return nil
+ 			},
+ 			func() error {
+diff --git a/internal/beamsetting/beamsetting.go b/internal/beamsetting/beamsetting.go
+index 77c645937..581b31fcb 100644
+--- a/internal/beamsetting/beamsetting.go
++++ b/internal/beamsetting/beamsetting.go
+@@ -24,7 +24,7 @@ const (
+ 	// PullRequestKey decides whether a task's landing goes through a GitHub pull request.
+ 	PullRequestKey = "pull_request"
+ 	// LandNoticeKey decides whether dobby posts a line to the orch once a task's run lands or ends without landing.
+-	// A landed motif run's line goes whatever it reads.
++	// A landed motif run's line goes whatever it reads, and so does the line of a landing that changed nothing.
+ 	LandNoticeKey = "land_notice"
+ 	// AutonomyKey decides how far the orch settles the halts of a task's runs without the operator.
+ 	AutonomyKey = "autonomy"
+diff --git a/internal/dobbyengine/config.go b/internal/dobbyengine/config.go
+index bba623e8c..119f716d1 100644
+--- a/internal/dobbyengine/config.go
++++ b/internal/dobbyengine/config.go
+@@ -32,7 +32,7 @@ const (
+ 	// PullRequestKey decides whether a task's landing goes through a GitHub pull request.
+ 	PullRequestKey = beamsetting.PullRequestKey
+ 	// LandNoticeKey decides whether dobby posts a line to the orch once a task's run lands or ends without landing.
+-	// A landed motif run's line goes whatever it reads.
++	// A landed motif run's line goes whatever it reads, and so does the line of a landing that changed nothing.
+ 	LandNoticeKey = beamsetting.LandNoticeKey
+ 	// AutonomyKey decides how far the orch settles the halts of a task's runs without the operator.
+ 	AutonomyKey = beamsetting.AutonomyKey
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index bc4e08f2b..14241d47e 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -463,12 +463,16 @@
+ //   - A remembered motif run that landed owes one line saying its entry is now a Sketch,
+ //     whatever `beam.land_notice` reads, since a Sketch runs only once it is promoted;
+ //     its line replaces the landed line.
++//   - A remembered run whose landing changed no code path on its parent branch owes its landing line
++//     whatever `beam.land_notice` reads, since none of its work landed.
++//     The line names the run's committed change description in the run's records and the verb that restores it.
+ //   - A landed line asks the orch for nothing:
+ //     a member landing under a recorded pull request gets the description rewrite.
+ //   - An owed line stays in the state record and is posted every tick until a post succeeds.
+ //   - A landing line whose delivery reads batched is recorded as a batched landing event and not posted.
+ //     Its memory is dropped only once that append succeeded; a failed one posts the line at once.
+-//     A Sketch line and the line of a run that ended without landing are hand-backs, so both always go at once.
++//     A Sketch line, the line of an empty landing and the line of a run that ended without landing are hand-backs,
++//     so each always goes at once.
+ //   - A run first seen past its Land row gets no line, and a done board entry owes none by itself.
+ //
+ // The batched report:
+@@ -476,8 +480,8 @@
+ //   - The hand-backs, chases, run notices, landing notices and lym settles the dobby sends the orch
+ //     each carry an event class.
+ //     A halt it reads is a hand-back, a `[dobby chase]` line a chase, and a run notice a run-notice.
+-//     The line of a run that landed is a landing, bar a motif run's Sketch line;
+-//     that line and the line of a run that ended without landing are hand-backs.
++//     The line of a run that landed is a landing, bar a motif run's Sketch line and the line of an empty landing;
++//     those lines and the line of a run that ended without landing are hand-backs.
+ //     A stop lym or one of its cold agents settled alone is a lym-settle, which its own site records.
+ //   - A hand-back, a chase and the gate-hold notice always wake the orch.
+ //     Any other event of a batchable class asks the orch-wake settlement row at its run's level, read by Report.Level.
+diff --git a/internal/dobbyengine/landnotice.go b/internal/dobbyengine/landnotice.go
+index f2097ba97..a08590b9f 100644
+--- a/internal/dobbyengine/landnotice.go
++++ b/internal/dobbyengine/landnotice.go
+@@ -2,6 +2,7 @@
+ // It goes out once a run seen ahead of its Land row lands or ends without landing.
+ // It goes only when the run's beam.land_notice setting read on, as read ahead of Land or, when that never read, after it.
+ // A landed motif run's line goes whatever beam.land_notice reads, since nothing else follows up the Sketch it leaves.
++// So does the line of a run whose landing changed nothing on its parent branch, since none of its work landed.
+ // A landing line under the batched report is recorded as a batched event in place of its post.
+ 
+ package dobbyengine
+@@ -31,7 +32,7 @@ type LandNoticeState struct {
+ 	// Line is the notice decided and not yet posted, posted again at each tick until a post succeeds.
+ 	Line string `json:"line,omitempty"`
+ 	// Class is the event class of the decided line, landing or hand-back.
+-	// It is hand-back for a run that ended without landing and for a landed motif run's Sketch line.
++	// It is hand-back for a run that ended without landing, a landed motif run's Sketch line and an empty landing's line.
+ 	// A memory an older binary wrote holds none: its line wakes the orch and its event records no class.
+ 	Class string `json:"class,omitempty"`
+ 	// ClearOwed is set only by a state record an older binary wrote, once it had posted the run's line.
+@@ -118,6 +119,8 @@ func (d *daemon) unreadLandNoticeRuns(runs []RunView) map[string]bool {
+ // rememberRuns refreshes memory from the runs listed this tick.
+ // A run is remembered with the beam.land_notice reading in requests, when it has one.
+ // A remembered motif run that landed owes the Sketch line, whatever its reading.
++// A remembered run whose landing changed nothing on its parent branch owes its landing line, whatever its reading.
++// That line is a hand-back.
+ // Any other remembered run past its Land row that was read at least once gets its notice decided:
+ // a line when its remembered reading is on, and none when it is off.
+ // A remembered run past Land that was never read stays undecided until a read succeeds.
+@@ -148,6 +151,9 @@ func rememberRuns(memory map[string]LandNoticeState, runs []RunView, requests ma
+ 		case run.Motif && run.Landed:
+ 			// A hand-back always wakes the orch, which has the Sketch to follow up.
+ 			note.Line, note.Class = sketchNoticeLine(run), hubevents.ClassHandBack
++		case run.Landed && run.EmptyLanding:
++			// None of the run's work reached its parent, so the orch must look at what the run left.
++			note.Line, note.Class = landNoticeLine(run), hubevents.ClassHandBack
+ 		case !note.read():
+ 			continue
+ 		case note.Requested:
+@@ -221,6 +227,8 @@ func (d *daemon) dropLandNotice(slug string) {
+ // landNoticeLine is the line a run's landing notice posts.
+ // It names the slug and the outcome, and for a landing the head of its landing commit.
+ // A landing that changed no code path on the parent branch says so in place of naming its commit as the landing.
++// Its line also names where the run's records hold its change description when that path is known,
++// and the verb that restores it.
+ func landNoticeLine(run RunView) string {
+ 	if !run.Landed {
+ 		return fmt.Sprintf("%s %s: %s; lym batten status %s shows the run", runNoticePrefix, run.Slug, landNoticeOutcome(run), run.Slug)
+@@ -230,7 +238,11 @@ func landNoticeLine(run RunView) string {
+ 	}
+ 	commit := run.LandingCommit[:min(len(run.LandingCommit), landingCommitWidth)]
+ 	if run.EmptyLanding {
+-		return fmt.Sprintf("%s %s: landed with an empty diff: no file of its parent branch changed, which stays at %s", runNoticePrefix, run.Slug, commit)
++		line := fmt.Sprintf("%s %s: landed with an empty diff: no file of its parent branch changed, which stays at %s", runNoticePrefix, run.Slug, commit)
++		if run.ChangeDescription != "" {
++			line += fmt.Sprintf("; its change description is in the run's records as %s; lym report landed --slug %s --extract <dir> restores it once the run is archived", run.ChangeDescription, run.Slug)
++		}
++		return line
+ 	}
+ 	return fmt.Sprintf("%s %s: landed as %s", runNoticePrefix, run.Slug, commit)
+ }
+diff --git a/internal/dobbyengine/landnotice_test.go b/internal/dobbyengine/landnotice_test.go
+index 82984970a..4bbd0430e 100644
+--- a/internal/dobbyengine/landnotice_test.go
++++ b/internal/dobbyengine/landnotice_test.go
+@@ -1,6 +1,7 @@
+ // landnotice_test.go pins the landing notice over a pass harness.
+ // It covers which runs get a line under each reading of beam.land_notice and the line's text.
+ // It covers a landed motif run, whose Sketch line goes whatever beam.land_notice reads.
++// It covers an empty landing, whose line goes whatever beam.land_notice reads.
+ // It covers a member landing under a recorded pull request, whose line carries no follow-up.
+ // It covers the owed line's posts until one succeeds, and the memory's upkeep.
+ 
+@@ -48,8 +49,11 @@ func TestLandNotices(t *testing.T) {
+ 	unlanded := RunView{Slug: "task", State: runStateDone, Producer: "Worktree-Teardown", PastLand: true}
+ 	landedNoCommit := RunView{Slug: "task", State: runStateDone, Producer: "Worktree-Teardown", PastLand: true, Landed: true}
+ 	landedEmpty := RunView{Slug: "task", State: runStateDone, Producer: "Worktree-Teardown", PastLand: true, Landed: true, LandingCommit: commit, EmptyLanding: true}
++	landedEmptyKept := landedEmpty
++	landedEmptyKept.ChangeDescription = "_lym/landing/summary.md"
+ 	const landedLine = "[dobby notice] task: landed as 0123456789ab"
+ 	const emptyLandingLine = "[dobby notice] task: landed with an empty diff: no file of its parent branch changed, which stays at 0123456789ab"
++	const emptyLandingKeptLine = emptyLandingLine + "; its change description is in the run's records as _lym/landing/summary.md; lym report landed --slug task --extract <dir> restores it once the run is archived"
+ 	const unknownCommitLine = "[dobby notice] task: landed, commit unknown"
+ 	const unlandedLine = "[dobby notice] task: ended without landing; lym batten status task shows the run"
+ 	runningMotif := RunView{Slug: "task", State: runStateRunning, Producer: producerRunShed, Motif: true}
+@@ -88,6 +92,8 @@ func TestLandNotices(t *testing.T) {
+ 		{name: "UnlandedNamesTheOutcome", requested: true, ticks: [][]RunView{{running}, {unlanded}}, want: []string{unlandedLine}},
+ 		{name: "LandedWithNoCommitRecorded", requested: true, ticks: [][]RunView{{running}, {landedNoCommit}}, want: []string{unknownCommitLine}},
+ 		{name: "EmptyLandingIsFlagged", requested: true, ticks: [][]RunView{{running}, {landedEmpty}}, want: []string{emptyLandingLine}},
++		{name: "AnEmptyLandingTellsTheOrchWithTheNoticeOff", ticks: [][]RunView{{running}, {landedEmptyKept}, {landedEmptyKept}}, want: []string{emptyLandingKeptLine}},
++		{name: "AnEmptyLandingNeverReadAheadOfLandTellsTheOrch", failLookupThroughTick: 3, ticks: [][]RunView{{running}, {landedEmptyKept}}, want: []string{emptyLandingKeptLine}},
+ 		{name: "FirstSeenPastLandSendsNothing", requested: true, ticks: [][]RunView{{landed}, {landed}}},
+ 		{name: "ALookupReadingOffSendsNothing", ticks: [][]RunView{{running}, {landed}}},
+ 		{name: "AFailedPostIsOwedUntilItGoesOut", requested: true, ticks: [][]RunView{{running}, {landed}, {landed}, {landed}, {landed}, {landed}}, failPosts: 4, want: []string{landedLine}, wantPosts: 5},
+diff --git a/internal/dobbyengine/passes.go b/internal/dobbyengine/passes.go
+index 08b2f32c9..a3c1e9396 100644
+--- a/internal/dobbyengine/passes.go
++++ b/internal/dobbyengine/passes.go
+@@ -118,6 +118,9 @@ type RunView struct {
+ 	LandingCommit string
+ 	// EmptyLanding reports that the run's landing changed no code path on its parent branch, so none of its work reached it.
+ 	EmptyLanding bool
++	// ChangeDescription is the path in the run's records of its committed change description.
++	// It is set for an empty landing and empty otherwise.
++	ChangeDescription string
+ 	// Motif reports whether the run's child ran the motif recipe, whose landing leaves its entry a Sketch.
+ 	Motif bool
+ 	// ReachedParent reports whether the run's work already reached its parent branch.
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index 379a0947d..c3fc855a4 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -4,7 +4,7 @@ board_tidy_every: 5  # dobby starts the board-tidy agent after this many landing
+ board_tidy_timeout_min: 30  # the minutes the board-tidy agent may run before dobby gives up on it
+ task_headroom: 500  # the fewest free tasks under the cgroup task limit (pids.max) for dobby to start a run; 0 never holds a start
+ pull_request: "review"  # per task: whether a task's landing goes through a GitHub pull request: review (one that waits, whatever beam.autonomy says, with a PR-Review agent session in the task's window, until the operator approves or merges it on GitHub or lym loom pr-continue ends the review on the operator's word), off (none, unless GitHub's rules for the parent branch require one) or trail (always, squash-merged on GitHub at once with no agent and no review, so the parent keeps a trail of pull requests to backtrack through); the task's run_settings, else the nearest place up the board's project chain to the prime that sets it, else this template decides, so the prime's value is the hub's
+-land_notice: "off"  # per task: whether dobby posts a line to the orch once a task's run lands or ends without landing: on or off; a landed motif run's line, saying its entry is now a Sketch, goes whatever this reads; it is the one setting for landing mail, since no `[run watch]` line tells a landing; decided like beam.pull_request, so on in the prime's beam.yaml gives every task the notice, and a task turns its own off
++land_notice: "off"  # per task: whether dobby posts a line to the orch once a task's run lands or ends without landing: on or off; a landed motif run's line, saying its entry is now a Sketch, goes whatever this reads, and so does the line of a landing that changed no file of its parent branch; it is the one setting for landing mail, since no `[run watch]` line tells a landing; decided like beam.pull_request, so on in the prime's beam.yaml gives every task the notice, and a task turns its own off
+ autonomy: "off"  # per task: how far the orch settles the halts of the task's runs without the operator: off (it relays every halt it does not settle to the operator), halts (it settles every halt and every run-level call and reaches the operator only for a knock-off or a merge-ready beam, while the operator still makes and releases tasks from notes, except a motif run's Sketch) or full (it settles every halt and never asks the operator; only a knock-off reaches them); set off, halts or full only once every machine of the hub runs a build that knows it, since an older build refuses the beam config while a layer holds it; decided like beam.pull_request
+ adopt_fix_tries: 3  # the most adopt fix tasks a failed adopt check files for this worktree's subject between two hand adopts; 0 files none
+ run_watch: "stops"  # per task: which changes of a task's run dobby mails the orch as a `[run watch]` line: stops, rows or off; decided like beam.pull_request
+diff --git a/internal/hubevents/event.go b/internal/hubevents/event.go
+index 1b7a7a861..63420e8e1 100644
+--- a/internal/hubevents/event.go
++++ b/internal/hubevents/event.go
+@@ -75,13 +75,13 @@ const (
+ // The event classes, one per kind of run event the dobby or the driver sends the orch.
+ const (
+ 	// ClassHandBack is a driver's hand-back to the run's parent, the halt the dobby reads included,
+-	// or the notice of a run that ended without landing or of a landed motif run's Sketch.
++	// or the notice of a run that ended without landing, of a landed motif run's Sketch or of an empty landing.
+ 	ClassHandBack = "hand-back"
+ 	// ClassChase is a chase of the orch over a standing stall.
+ 	ClassChase = "chase"
+ 	// ClassRunNotice is a run notice: a dead driver, a usage limit, an API-error stall, a quiet child or a held gate slot.
+ 	ClassRunNotice = "run-notice"
+-	// ClassLanding is the notice of a run that landed, bar a motif run's Sketch line.
++	// ClassLanding is the notice of a run that landed, bar a motif run's Sketch line and an empty landing's line.
+ 	ClassLanding = "landing"
+ 	// ClassLymSettle is a stop or action lym or one of its cold agents settled alone.
+ 	ClassLymSettle = "lym-settle"
