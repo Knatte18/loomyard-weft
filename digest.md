@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T11:19:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T11:19:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T3 farm-dotnet-fixture-clr-crash
+## farm-dotnet-fixture-clr-crash
 
+- 12-08 11:19 landing by ly:DOBBY: farm-dotnet-fixture-clr-crash: landed as 00c04d2fe812
 - 12-08 11:19 board-write by operator: removed T3 farm-dotnet-fixture-clr-crash
 - 12-08 11:08 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6850 to ly:farm-dotnet-fixture-clr-crash:darn, because the orch answered the forward of the question
 - 12-08 11:07 settle by ly:orch: decision add: No test seam, because The crash is the SDK's dotnet.dll under load (also seen off-farm), not lym's; the umask sibling has the same defect and the same fix, so leaving it out would leave the same flake.
