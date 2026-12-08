@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T09:38:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T09:38:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 area-to-tenter
+
+- 12-08 09:38 board-write by ly:orch: changed T10 area-to-tenter: handle E3 → T10, kind note → task, status none → draft
+- 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: body, brief, labels, project none → closed-area, title; merged T10 area-remove-landlock into area-to-tenter
+- 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: depends_on
+- 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: depends_on
+- 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: labels
+- 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: body; merged B1 area-grants-inside-writable into area-to-tenter
+- 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: body
+- 12-08 08:08 board-write by ly:orch: changed E3 area-to-tenter: body
+- 12-07 17:42 board-write by ly:orch: changed E3 area-to-tenter: body, because tenter froze loomyard at 9a1d2a46c7a8
+- 12-07 17:26 board-write by ly:triage: changed E3 area-to-tenter: triage_skip, because Note area-to-tenter waits on something outside this machine's agents (tenter's release), so triage sets triage_skip.
+- 12-07 17:25 board-write by ly:orch: changed E3 area-to-tenter: body, because Operator: tenter reuses lym Landlock code
+- 12-07 17:22 board-write by ly:orch: created E3 area-to-tenter (note), because Operator 2026-12-07: loomyard itself removes the area code tenter takes over
 
 ## R2 area-trial-lyt
 
@@ -21,20 +36,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-08 09:37 board-write by ly:orch: changed E2 lym-calls-tenter: depends_on
 - 12-08 09:37 board-write by ly:orch: created E2 lym-calls-tenter (note)
-
-## E3 area-to-tenter
-
-- 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: body, brief, labels, project none → closed-area, title; merged T10 area-remove-landlock into area-to-tenter
-- 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: depends_on
-- 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: depends_on
-- 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: labels
-- 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: body; merged B1 area-grants-inside-writable into area-to-tenter
-- 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: body
-- 12-08 08:08 board-write by ly:orch: changed E3 area-to-tenter: body
-- 12-07 17:42 board-write by ly:orch: changed E3 area-to-tenter: body, because tenter froze loomyard at 9a1d2a46c7a8
-- 12-07 17:26 board-write by ly:triage: changed E3 area-to-tenter: triage_skip, because Note area-to-tenter waits on something outside this machine's agents (tenter's release), so triage sets triage_skip.
-- 12-07 17:25 board-write by ly:orch: changed E3 area-to-tenter: body, because Operator: tenter reuses lym Landlock code
-- 12-07 17:22 board-write by ly:orch: created E3 area-to-tenter (note), because Operator 2026-12-07: loomyard itself removes the area code tenter takes over
 
 ## T10 area-remove-landlock
 
