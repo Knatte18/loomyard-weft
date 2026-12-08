@@ -149,7 +149,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #405](https://github.com/Knatte18/loomyard/issues/405).\n\n## Seen\n\nA .NET hub landed two one-file changes: a help string built from existing defaults, and a test helper that lists source files through git.\nEach Finalize gate ran tier0 and the slow tier1 whole, about 12.5 minutes, of which tier0 whole took under two.\nThe default `finalize` key is `{tiers: [0, 1], scope: all}`, and nothing in the gate config narrows it by what the change touches:\n`risk.low_paths` narrows only keys of scope `diff`, and the dotnet scoper's impact closure is used only by computed, `--base` and `--card` scopes.\nA hub that wants a short landing for a small change must narrow Finalize for every change, large ones included.\n\n## Expected\n\nThe landing gate scales with the change.\nA change whose impact closure is small, or whose paths a hub marks low risk, runs only the tiers and test classes the closure reaches at Finalize,\nwhile a change that touches project files, shared types or high-risk paths still runs every landing tier whole.\nA slow tier runs at landing only when the closure reaches one of its test classes.\n\n## Workaround\n\nNarrow the `finalize` key by hand for every run, or accept the full landing gate for every change.",
-      "status": "halted · Code-Bouncer",
+      "status": "running · Describe",
       "created": "2026-12-08T09:31:13Z",
       "revised": "2026-12-08T09:32:59Z",
       "released": "2026-12-08T09:33:07Z",
