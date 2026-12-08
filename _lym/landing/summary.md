@@ -1,78 +1,72 @@
 # Discount a budget re-run on a loaded host; rerun a crashed shared build
 
 `lym gate test` changes in two ways.
-A package time budget no longer fails because other work loaded the host.
-A shared build that crashes now gets one rerun.
+A package time budget finding is dropped when other work loaded the host around the confirming re-run.
+A shared build that crashes on this machine now gets one rerun.
+
+Closes #421
+Closes #423
 
 ## Package time budget under host load
 
-If a Go test package that the change touches goes over its time budget, it runs once more alone, and a time still over the budget fails the call.
-The run that prompted this change failed on that check alone.
-`internal/gatecli` took 117.1s in the first run and 205.1s in its re-run, on the same host.
-Its budget is 110s, and every test passed.
-The re-run measured the other gate runs on the host more than the package.
+A Go test package that the change touches and that goes over its time budget runs once more alone,
+and a time still over the budget fails the call.
+This failed calls in which every test passed, apparently because of host load.
+In one, `internal/gatecli` took 117.1s and then 205.1s in its re-run on the same host, against a budget of 110s.
+The load was not measured in that case.
 
-Now a re-run on this machine reads how busy the host's CPUs are (`internal/gatecli/hostload.go`).
-It reads the CPU line of `/proc/stat` over a one-second window just before the re-run and again just after it.
-During those windows the call runs nothing of its own, so the busy share is other work.
-`judgeBudget` takes the larger of the two shares.
-If other work kept at least half the CPU time busy (`loadedHostBusyShare`), a re-run time over the budget is not a finding.
-It becomes a `rerun-loaded` budget notice instead.
-The notice names both times and the busy share, and `gateslot.BudgetNotice` gains `host_busy_share`.
-As with a farm re-run that could not run, the run's pass is not carried, so a later call measures the package again.
+A re-run on this machine now reads how busy the host's CPUs are, from `/proc/stat` over a one-second window
+(`internal/gatecli/hostload.go`).
+It reads just after the re-run, and also just before it when the first run was on this machine.
+`budgetRerun` takes the larger share, and `judgeBudget` judges it.
+At half or more of the CPU time busy (`loadedHostBusyShare`), a re-run time over the budget is no finding.
+It becomes a `rerun-loaded` budget notice that names both times and the busy share,
+and `gateslot.BudgetNotice` gains `host_busy_share`.
+The run's pass is not carried, so a later call measures the package again.
 
-A re-run on the farm is judged as before, since this machine's load says nothing about the farm.
-Where `/proc/stat` cannot be read, as off Linux, the share reads 0 and the check behaves as before.
-`pattern/PATTERN-test-speed.md` and the package doc say the same.
+A re-run on the farm is judged as before.
+Where `/proc/stat` cannot be read, as off Linux, the share reads 0 and nothing changes.
 
-On an idle host, `internal/gatecli` is within its budget, so its tests are not cut.
-Measured on this branch with `lym gate test --host local --tier 1 ./internal/gatecli -- -count=1`:
-
-- The host's CPUs were 6% busy in the second before the run and 2% in the second after it.
-  The load average was 2.75 before and 3.50 after, on 12 CPUs.
-- The run passed in 44.6s wall: 1248 tests passed, 4 were skipped and none failed.
-  There was no budget notice, so the package's summed test time was within the 60s default, never mind its 110s exemption.
+`internal/gatecli` is within its budget on an idle host, so its tests are not cut.
+`lym gate test --host local --tier 1 ./internal/gatecli -- -count=1`, run on this branch with 12 CPUs
+that were 6% busy just before and 2% just after, passed in 44.6s wall time,
+within both the 60s default and the package's 110s exemption.
 
 ## Rerun a crashed shared build
 
-Before this change, `runBuild` ran the shared build once.
-A build that exited with 128 plus a crash signal, such as an Internal CLR error ending in SIGABRT (exit 134), blocked every tier that opts into the build.
-The crashed tier run itself already gets one rerun.
+A shared build that exited with 128 plus a crash signal's number, such as an Internal CLR error's SIGABRT (exit 134),
+blocked every tier that opts into the build.
+Such an exit judges no code under test, so every hub now reruns a crashed build on this machine once, as it does a crashed tier run.
+The farm's shared build gets no rerun.
 
-Decision: every hub reruns a crashed shared build.
-The exit code shows the toolchain crashed, and that says nothing about the code under test.
-The check reads only the exit code, so it holds for any language.
+The first run's record names the signal in `runner_crash`.
+The rerun starts after the call's rerun delay, its record is marked `rerun`, and its result is the build's.
+If the rerun's shell cannot start, stderr says so and the crash stands.
+An ordinary failure, a timeout or a cancelled call gets no rerun.
 
-`runBuild` now splits into `attemptBuild`, `recordBuild` and `rerunCrashedBuild`.
-After a crash, the first record names the signal in `runner_crash`.
-The build then runs once more after the call's rerun delay.
-That rerun's record is marked `rerun`, and its result is the build's.
-A timeout, a memory-cap kill or a cancelled call gets no rerun.
-The build's exit code now goes through `gaterun.TierExitCode`, as a tier command's does.
-So a shell that dies directly of a crash signal reads as 128 plus that signal, not as 1.
-`pattern/PATTERN-gate-slot.md`'s shared-build entry and the package doc say so.
-
-## Tests
-
-- `TestRunBuild` covers the build's runs; it was `TestRunBuildTimeout`, and the timeout rows are unchanged.
-  New rows: a crashed build whose rerun passes lets its tier run, a build that crashes twice fails on the rerun's exit, and an ordinary failure runs once.
-- `TestBudgetJudgment` gets these rows:
-  - a re-run over the budget on a host other work kept busy passes, unconfirmed;
-  - the same re-run on a host under half busy still fails;
-  - a farm re-run fails whatever this machine's load.
-- `TestHostBusyShare` covers how the CPU line of `/proc/stat` is read.
+The build's exit code now goes through `gaterun.TierExitCode`,
+so a shell that dies of a crash signal reads as 128 plus that signal instead of 1.
 
 ## Design decisions
 
-- The load is read outside the re-run, not during it.
-  A read during the re-run would count the package's own processes, so a package that loads the CPUs itself would excuse its own slowness.
-  The cost is about two seconds of wall time per budget re-run.
-  The bound is that load starting and ending inside the re-run goes unseen.
-- A loaded re-run gives a notice, not a scaled budget.
-  The time is reported as it was measured, and the pass is not carried, so a later call on a quieter host judges the package again.
-- The first run's time is not probed: only a re-run over the budget, which is the measurement that fails a call, is discounted.
+- The load is read outside the re-run, since a read during it would count the package's own processes,
+  and a package that loads the CPUs itself would excuse its own slowness.
+  The cost is about a second of wall time per read.
+  Load that starts and ends inside the re-run goes unseen.
+- A loaded re-run gives a notice rather than a scaled budget, so times are reported as measured.
+- The first run's load is not judged.
+  A re-run that was stopped or killed judges no time, so the first time still stands and can fail the call.
+
+## Not exercised
+
+The budget tests inject the busy shares, and `TestHostBusyShare` covers the parsing of `/proc/stat` text.
+No test added here puts real load on a host to see a finding become a notice.
+Gate calls made through the integration tests' gate helper read no host load.
 
 ## Merge danger
 
-**Door:** two-way
-**Blast radius:** gatecli
+**Door:** one-way
+**Blast radius:** gate
+
+Run records can now hold the `rerun-loaded` notice kind and `host_busy_share`,
+and a revert does not remove them from records already written.
