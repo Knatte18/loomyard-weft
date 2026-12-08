@@ -1,0 +1,104 @@
+diff --git a/cmd/lym/csharpfixtures_integration_test.go b/cmd/lym/csharpfixtures_integration_test.go
+index fd67dd157..0f38f0efe 100644
+--- a/cmd/lym/csharpfixtures_integration_test.go
++++ b/cmd/lym/csharpfixtures_integration_test.go
+@@ -133,6 +133,7 @@ func dotnetTargetFramework(t *testing.T, dotnet string) string {
+ }
+ 
+ // runDotnet runs dotnet with args in dir, with telemetry, the banner and the first-run setup off.
++// It turns off the background workload update check too, whose switch the SDK ignores unless it is `true`.
+ // It returns the combined output.
+ func runDotnet(dotnet, dir string, args ...string) ([]byte, error) {
+ 	cmd := exec.Command(dotnet, args...)
+@@ -141,6 +142,7 @@ func runDotnet(dotnet, dir string, args ...string) ([]byte, error) {
+ 		"DOTNET_CLI_TELEMETRY_OPTOUT=1",
+ 		"DOTNET_NOLOGO=1",
+ 		"DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1",
++		"DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true",
+ 	)
+ 	logger.Info("cmd/lym test: spawning dotnet for the C# fixture compile", "args", args, "dir", dir)
+ 	output, err := cmd.CombinedOutput()
+diff --git a/docs/research/README.md b/docs/research/README.md
+index e2fe30b2b..809f0be9c 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -251,7 +251,7 @@ and leaves the rest of the report as it was.
+ - [farm-build-store-timing](farm-build-store-timing.md) — `internal/gatecli`'s tier2 on Septim's farm, twice before and twice after its test farms began sharing caches: no change stands above the spread of one commit's repeats, and a test pins that the trim leaves linked caches alone.
+   Outcome: open; nothing has yet acted on the study.
+ - [dotnet-clr-crash-cause](dotnet-clr-crash-cause.md) — why `dotnet` aborts with `Internal CLR error. (0x80131506)` in the .NET fixture tests: 27 crashes, 25 of them in farm runs, and every crash report with the SDK's background workload update check still running.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: the farm's .NET row set the workload update switch to `1`, which the SDK ignores; it now sets `true`, as do the local .NET fixture tests (`dotnet-workload-notify-off`).
+ - [pyt-septim-farm-trial](pyt-septim-farm-trial.md) — a Python hub's darn task with every gate call, all tier0, on Septim's farm: it landed with no fault, the farm got Python 3.12.16 and uv 0.13.9, and pytest passed 76 of 76 on three runs and 64 of 64 on the targets run.
+   Outcome: open; nothing has yet acted on the study.
+ 
+diff --git a/docs/research/dotnet-clr-crash-cause.md b/docs/research/dotnet-clr-crash-cause.md
+index 6ea0afdc5..096b75169 100644
+--- a/docs/research/dotnet-clr-crash-cause.md
++++ b/docs/research/dotnet-clr-crash-cause.md
+@@ -4,9 +4,12 @@
+ date: 2026-12-08
+ commit: abfb7a05d
+ by: dotnet-clr-crash-cause, darn writer on claude-opus-5-5
+-status: open
++status: acted-on
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  the farm's .NET row already set `DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=1`, which the SDK ignores,
++  since it reads the switch as `true` or `false`;
++  the row now sets it to `true`, and the local .NET fixture tests hand `dotnet` the same
++  (`dotnet-workload-notify-off`).
+ ```
+ 
+ Since 2026-12-06 the SDK's `dotnet` process has aborted with `Internal CLR error. (0x80131506)`, exit 134,
+diff --git a/internal/farmserve/language_test.go b/internal/farmserve/language_test.go
+index 171413fbc..ef3a85be5 100644
+--- a/internal/farmserve/language_test.go
++++ b/internal/farmserve/language_test.go
+@@ -214,6 +214,7 @@ func TestRunSettings(t *testing.T) {
+ 					"NUGET_PACKAGES=" + filepath.Join(root, "nugetpackages"),
+ 					"DOTNET_DbgEnableMiniDump=1", "DOTNET_EnableCrashReportOnly=1",
+ 					"DOTNET_DbgMiniDumpName=" + filepath.Join(temp, "dotnet-crash-%p"),
++					"DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true",
+ 				}
+ 			}, nil},
+ 		{"DotnetRootIsTheDirectoryOfAProgramThatIsNoLink", "dotnet", false,
+diff --git a/internal/gatecli/dotnetfixture_integration_test.go b/internal/gatecli/dotnetfixture_integration_test.go
+index 14987df59..5b0505bce 100644
+--- a/internal/gatecli/dotnetfixture_integration_test.go
++++ b/internal/gatecli/dotnetfixture_integration_test.go
+@@ -79,8 +79,12 @@ func TestGateTest_DotnetFixture(t *testing.T) {
+ }
+ 
+ // dotnetEnv returns the entries that keep the SDK's telemetry, banner and first-run setup out of a gate run.
++// They also turn off the background workload update check, whose switch the SDK ignores unless it is `true`.
+ func dotnetEnv() []string {
+-	return []string{"DOTNET_CLI_TELEMETRY_OPTOUT=1", "DOTNET_NOLOGO=1", "DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1"}
++	return []string{
++		"DOTNET_CLI_TELEMETRY_OPTOUT=1", "DOTNET_NOLOGO=1", "DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1",
++		"DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true",
++	}
+ }
+ 
+ // writeDotnetFixture commits the files of dotnetFixtureFiles in a fresh git repository outside every hub.
+diff --git a/internal/langtable/languages.yaml b/internal/langtable/languages.yaml
+index 81e6384e6..d52138be6 100644
+--- a/internal/langtable/languages.yaml
++++ b/internal/langtable/languages.yaml
+@@ -100,6 +100,8 @@ languages:
+       program_path: dotnet
+       # The CLI's home, NuGet's other caches and the SDK's first-run files stay in the run.
+       # No telemetry, notice or developer certificate step runs.
++      # The SDK parses the workload update switch as a boolean word and ignores `1`,
++      # so the background workload update check runs unless it is `true`.
+       # A build node ends with its build, so none outlives a command.
+       run_settings:
+         - DOTNET_CLI_HOME={home}
+@@ -110,7 +112,7 @@ languages:
+         - DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+         - DOTNET_GENERATE_ASPNET_CERTIFICATE=false
+         - DOTNET_ADD_GLOBAL_TOOLS_TO_PATH=false
+-        - DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=1
++        - DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true
+         - DOTNET_MULTILEVEL_LOOKUP=0
+         - MSBUILDDISABLENODEREUSE=1
+       go_flags: []
