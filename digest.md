@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T11:20:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T11:26:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 autonomy-draft-offer-calm
+
+- 12-08 11:26 board-write by operator: removed T9 autonomy-draft-offer-calm
+- 12-08 11:13 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-08 11:13 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-08 11:13 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-08 11:13 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: option (b), a burst of drafts shares one offer. The operator's own words in the board entry, 'one shared offer would do, it need not be sent at once', reach drafts written minutes apart in one triage; the per-tick batch leaves the observed eight-draft case as up to eight offers. Fixer: every waiting offer falls due together once no waiting offer has changed for offerQuietWindow; a cap of three windows on an offer's own wait keeps a draft edited without end from starving the rest, and at the cap every waiting offer whose own wait reached the window goes out in the one forward. Update offerDrafts' doc, doc.go, docs/overview.md where they describe the wait, and add the staggered-drafts case and the cap case to TestModule_OffersTheReleasableDraftTasksToTheOrchAtFull; the proof is the tier1 run over ./internal/autonomyengine.
+- 12-08 10:57 run-start by ly:DOBBY: started the run's first pass
+- 12-08 09:34 board-write by ly:orch: changed T9 autonomy-draft-offer-calm: released, status draft → none
+- 12-08 09:34 board-write by ly:orch: created T9 autonomy-draft-offer-calm (task)
 
 ## R3 reed-bar-load-after
 
@@ -31,16 +42,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 09:58 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-08 09:58 board-write by ly:orch: changed T3 farm-dotnet-fixture-clr-crash: profile none → light
 - 12-08 09:58 board-write by ly:orch: changed T3 farm-dotnet-fixture-clr-crash: handle B1 → T3, kind note → task, status none → draft
-
-## autonomy-draft-offer-calm
-
-- 12-08 11:13 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-08 11:13 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-08 11:13 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-08 11:13 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: option (b), a burst of drafts shares one offer. The operator's own words in the board entry, 'one shared offer would do, it need not be sent at once', reach drafts written minutes apart in one triage; the per-tick batch leaves the observed eight-draft case as up to eight offers. Fixer: every waiting offer falls due together once no waiting offer has changed for offerQuietWindow; a cap of three windows on an offer's own wait keeps a draft edited without end from starving the rest, and at the cap every waiting offer whose own wait reached the window goes out in the one forward. Update offerDrafts' doc, doc.go, docs/overview.md where they describe the wait, and add the staggered-drafts case and the cap case to TestModule_OffersTheReleasableDraftTasksToTheOrchAtFull; the proof is the tier1 run over ./internal/autonomyengine.
-- 12-08 10:57 run-start by ly:DOBBY: started the run's first pass
-- 12-08 09:34 board-write by ly:orch: changed T9 autonomy-draft-offer-calm: released, status draft → none
-- 12-08 09:34 board-write by ly:orch: created T9 autonomy-draft-offer-calm (task)
 
 ## P7 closed-area
 
@@ -468,7 +469,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 15:49 board-write by ly:orch: changed T3 pyt-septim-farm-trial: body
 - 12-07 15:48 board-write by ly:orch: changed T3 pyt-septim-farm-trial: depends_on
 - 12-07 15:48 board-write by ly:orch: changed T3 pyt-septim-farm-trial: parked
-- 12-07 11:23 board-write by ly:orch: changed T3 pyt-septim-farm-trial: parked
 
 ## nudge-reply-read-by-lym
 
@@ -481,7 +481,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 15:57 board-write by ly:orch: changed T7 nudge-reply-read-by-lym: released, status draft → none
 - 12-07 15:57 board-write by ly:orch: changed T7 nudge-reply-read-by-lym: profile none → light
 - 12-07 15:57 board-write by ly:orch: changed T7 nudge-reply-read-by-lym: handle E3 → T7, kind note → task, status none → draft
-- 12-07 11:25 board-write by ly:orch: created E3 nudge-reply-read-by-lym (note)
 
 ## area-shell-bashrc
 
@@ -496,7 +495,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 15:50 settle by ly:AUTONOMY: started an answerer for question #6644 from ly:area-shell-bashrc:darn, because the answerer-start row gives lym the start at the run's level
 - 12-07 15:46 run-start by ly:DOBBY: started the run's first pass
 - 12-07 15:46 board-write by ly:orch: changed T2 area-shell-bashrc: body, parked, profile light → solid, title
-- 12-07 11:23 board-write by ly:orch: changed T2 area-shell-bashrc: parked
 
 ## E2 redfirst-dotnet-followup-6eba2d
 
@@ -556,13 +554,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 15:46 run-start by ly:DOBBY: started the run's first pass
 - 12-07 15:46 board-write by ly:orch: changed T9 area-claude-login-print: depends_on
 - 12-07 15:46 board-write by ly:orch: changed T9 area-claude-login-print: body, parked, title
-- 12-07 11:23 board-write by ly:orch: changed T9 area-claude-login-print: parked
 
 ## R1 codex-web-hook-probe
 
 - 12-07 15:55 board-write by ly:orch: changed R1 codex-web-hook-probe: handle T5 → R1, kind task → note, priority
 - 12-07 15:46 board-write by ly:orch: changed T5 codex-web-hook-probe: parked
-- 12-07 11:23 board-write by ly:orch: changed T5 codex-web-hook-probe: parked
 
 ## import-closure-node-dist
 
@@ -703,8 +699,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 12:48 landing by ly:DOBBY: autonomy-draft-release-orch: landed as 2fa83ff7ad63
 - 12-07 12:25 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-07 12:09 run-start by ly:DOBBY: started the run's first pass
-- 12-07 11:23 board-write by ly:orch: changed T7 autonomy-draft-release-orch: released, status draft → none
-- 12-07 11:23 board-write by ly:orch: created T7 autonomy-draft-release-orch (task)
 
 ## sync-never-stops
 
@@ -720,10 +714,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-07 12:12 landing by ly:DOBBY: overrun-chase-live-gate: landed as dc7be30fbeab
 - 12-07 12:12 board-write by operator: removed T8 overrun-chase-live-gate
-- 12-07 11:26 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6552 to ly:overrun-chase-live-gate:darn, because the orch answered the forward of the question
-- 12-07 11:25 settle by ly:orch: decision add: Idea 2 leaves this fix, because Idea 2 is a separate feature with its own design, and with idea 1 the case no longer sends a piecer.
-- 12-07 11:25 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-07 11:21 run-start by ly:DOBBY: started the run's first pass
 
 ## typescript-support
 
