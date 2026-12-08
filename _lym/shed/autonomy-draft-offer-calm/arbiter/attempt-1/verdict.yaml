@@ -1,0 +1,22 @@
+verdict: resume
+reason: |-
+  The stop is a decision escalation at round 1, below the hard cap, with no open BLOCKING finding and no red live gate.
+  Its one decision finding, F4, asks whether drafts written minutes apart share an offer.
+  The board entry's Batch idea only says drafts due at the same time share one forward.
+  The operator's words in the same entry, "one shared offer would do, it need not be sent at once", ask for more than that.
+  With the per-tick batch, the eight-draft triage the entry records could still send up to eight offers.
+  So I read the record's batching to cover a burst of drafts, which keeps the task within the entry's goal and trades delay for fewer mails, as the operator allows.
+  I ruled F4 in scope and continued, so the next round's fixer makes the change.
+  The other findings (F1-F3, F5-F8) are already fixed on the branch, and the next round's reviewers re-review them.
+verbs:
+  - |-
+    lym loom circling continue autonomy-draft-offer-calm --in-scope F4 --why "Arbiter ruling on F4: option (b), a burst of drafts shares one offer. ..."
+rulings:
+  - finding: F4
+    call: |-
+      Widen the batch (option b). Every waiting offer falls due together once no waiting offer has changed for offerQuietWindow.
+      A cap of three windows on an offer's own wait stops a draft edited without end from starving the rest.
+      At the cap, every waiting offer whose own wait has reached the window goes out in the one forward.
+      Update the offerDrafts doc, doc.go and docs/overview.md where they describe the wait.
+      Add a staggered-drafts case and a cap case to TestModule_OffersTheReleasableDraftTasksToTheOrchAtFull.
+      The proof is the tier1 run over ./internal/autonomyengine.
