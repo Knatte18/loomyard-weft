@@ -1,56 +1,41 @@
-# Account pick: lacking five-hour window is full room; weigh weekly spend
+# Account pick: a missing 5h window is full room, weekly spend counts
 
-The auto account pick kept sending every session to the account with less weekly room left.
-One account reported no five-hour window, with 79% of its week used;
-the other had its five-hour window at 1% and 87% of its week used.
-Every pick went to the second account, so the gap between their weekly use kept growing.
+The auto account pick kept choosing the account that had spent more of its week, so the gap between accounts grew.
+It had two causes:
 
-## What changes
+- An account with no five-hour reading, but with readings of other windows, scored 0 for five-hour room.
+- At typical readings `weekly_spend` scored far smaller than `window_room`,
+  so at equal weights the five-hour room decided the order.
 
-- `windowRoomScore` (`internal/shuttleengine/claudeengine/pickorder.go`) no longer scores a five-hour window the account's plan lacks as 0.
-  Such a window never binds, so it now scores as an unused window:
-  its forecast is 0% used with no burn, and it goes through the same formula as any other window.
-- Both pick factors now score against an even reference, so the default weights of 1 give each a like share of the total:
-  - `window_room` is the room under the five-hour target as a share of that target,
-    over the window's horizon as a share of `claude.pacing.horizon`.
-    An unused window whose reset lies past the pacing horizon scores 1;
-    a window near its reset still scores higher, so room that its reset would lose is spent first.
-  - `weekly_spend` is the reachable weekly headroom per hour to the weekly reset,
-    as a multiple of the whole quota spread evenly over the week.
-    An account that must burn at that even pace to spend its headroom scores 1.
-
-  Before, `window_room` scored in the tens (points an hour over a one-hour horizon)
-  while `weekly_spend` scored near 0.5, so the weekly factor never changed the order.
-- The default weights stay at 1.
-  The template's comments, the package doc, `docs/reference/claude-accounts.md` and the account pick part of `docs/overview.md`
-  describe the new scales.
+With this change such an account scores as having an unused five-hour window,
+and the two factors are on comparable scales, so the default weights give weekly spend a real share of the pick.
 
 ## Design decisions
 
-- The report of this bug held that a five-hour window that expired loses its reading and so reads as one the plan lacks.
-  That does not happen: the stored usage record never drops a window (`mergeUsage` keeps every window one side holds),
-  and a stored reading whose reset has passed already reads as a fresh window with its full room and length.
-  The account in question had reported no five-hour window at all:
-  neither its usage record nor its day of samples holds one, though its weekly use rose from 73% to 79% over that day.
-  Its window is one its plan does not report, so the account overview's `absent` for it is correct and stays.
-  The fix therefore lies in how a lacking window scores, not in when a window counts as lacking.
-- A plan lacking the seven-day window still scores 0 on `weekly_spend`; that case was not part of this report and is left as it was.
-- `TestClaude_AccountOverview`'s next pick changes from account 1 to account 2.
-  Account 2 there has 80% of its week left and an hour to its weekly reset, so the pick now spends that headroom before it is lost,
-  where before account 1's nearly unused five-hour window outscored it.
+- `weekly_spend` is now a multiple of the even pace: the whole quota spread over the week.
+- `window_room` is now the room under the five-hour target as a share of that target,
+  over the window's horizon as a share of `claude.pacing.horizon`, taken as at most five hours.
+  An unused window with no measured session rate, whose reset lies past that horizon, scores 1.
+- A window nearer its reset than that horizon can score above 1, which favors spending room the reset would lose.
+- The default weights stay 1 and 1.
+- A set `claude.pacing.weights` now gives a different balance, and no automatic rewrite is possible.
+  The claude config module gains a flag-only reinterpretation, `claude-pacing-weights-rescaled`.
+  It flags a hub base `claude.yaml` that sets the weights, changes nothing in it,
+  and names `lym config claude --layer default --unset pacing.weights`.
+  Engine config modules in `internal/shuttleengines` can now declare reinterpretations, which `configreg` copies over.
+- The scores in the pick's reason text and ledger records are on the new scales.
 
-## Tests
+## To check
 
-`TestOrderCandidates` gains two rows, each failing on the old scoring:
-
-- `AnAccountWhosePlanReportsNoFiveHourWindowWithLessWeeklyUseRanksFirst`:
-  the case above, with account 1 reporting only its week at 79% and account 2 at 1% and 87%; account 1 now ranks first.
-- `MoreWeeklyHeadroomPerHourOutweighsALittleLessFiveHourRoom`:
-  account 1 at 20% of its five-hour window and 79% of its week ranks ahead of account 2 at 1% and 87%.
-
-`TestClaude_AccountOverview`'s expected next pick and reason follow the new scales.
+- `lym beam status` does not yet show a five-hour window with no reading as unused:
+  on an account that has other readings it still prints `absent`.
+  `forecastAccount` also still cannot tell a window the plan never had from one the record no longer holds.
+  Only the score changed.
+- The meaning of a set `claude.pacing.weights` changes.
+  Check that the flag in `internal/shuttleengine/claudeengine/reinterpret.go` is enough warning:
+  it reads only the hub base `claude.yaml`, so weights set in another config layer, such as the machine file, are not flagged.
 
 ## Merge danger
 
-**Door:** two-way
+**Door:** one-way
 **Blast radius:** claudeengine
