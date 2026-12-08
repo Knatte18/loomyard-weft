@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T13:27:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T13:27:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E3 git-repo-compact-followup-06e775
@@ -772,6 +772,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-08 13:27 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `git-repo-compact-followup-06e775`; notes waiting: `git-repo-compact-followup-6c90cf`; notes gone: none, because E3 waits on the installed build's first daily compaction and is a measurement rather than code, so it got triage_skip; E2 is a new note alone in its group (reportengine and gatecli reading origin's archive tags), so it waits for a later line.
 - 12-08 13:27 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-08 12:55 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `compaction-after-figures`; notes waiting: none; notes gone: none, because R3 compaction-after-figures is a measurement that can run only after the open task git-repo-compaction lands and its first daily compaction has run, so it is not for now; I set triage_skip on it and made no task.
 - 12-08 12:39 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
