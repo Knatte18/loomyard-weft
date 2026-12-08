@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-08 13:32 UTC; every age below is as of then.
+Rendered 2026-12-08 13:33 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Read run reports from origin's archive tags** | [`git-repo-compact-followup-6c90cf`](design-git-repo-compact-followup-6c90cf.md) | darn · light | starting · Worktree-Create | neve |  | 22m<br>22m | report, fabric |
+| T1 | **Read run reports from origin's archive tags** | [`git-repo-compact-followup-6c90cf`](design-git-repo-compact-followup-6c90cf.md) | darn · light | starting · Seed-Child | neve |  | 23m<br>23m | report, fabric |
 
 ## Research (1)
 
