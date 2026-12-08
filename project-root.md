@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-08 12:59 UTC; every age below is as of then.
+Rendered 2026-12-08 13:00 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -16,13 +16,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Skip a narrowed .NET tier whose filter selects none of the closure's classes** | [`finalize-gate-sc-followup-6043ca`](design-finalize-gate-sc-followup-6043ca.md) | darn · light | Darn-Write | neve | `A [1]` | 1h<br>1h | gate, dotnet, landing |
 | T2 | **Compact the hub repositories: prune old local archive tags and repack under live sessions** | [`git-repo-compaction`](design-git-repo-compaction.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 12m<br>12m | fabric |
-| T5 | **Window placement: count from the parent orch window, open in the background** | [`kwin-anchor-prime-window`](design-kwin-anchor-prime-window.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 50m<br>44m | desktop, reed |
+| T5 | **Window placement: count from the parent orch window, open in the background** | [`kwin-anchor-prime-window`](design-kwin-anchor-prime-window.md) | darn · solid | Describe | neve | `A [1]` | 50m<br>44m | desktop, reed |
 
 ## Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Hardener for any repository: a campaign names its own substrate, not a lym sandbox hub** | [`hardener-any-repo`](design-hardener-any-repo.md) | darn · solid |  | 1 |  | 3m<br>3m | stencil, shed |
+| T3 | **Hardener for any repository: a campaign names its own substrate, not a lym sandbox hub** | [`hardener-any-repo`](design-hardener-any-repo.md) | darn · solid |  | 1 |  | 4m<br>4m | stencil, shed |
 
 ## Research (1)
 

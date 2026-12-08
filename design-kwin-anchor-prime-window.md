@@ -1,6 +1,6 @@
 # Window placement: count from the parent orch window, open in the background
 
-`kwin-anchor-prime-window` · Task · bug, desktop, reed · running · Code-Bouncer
+`kwin-anchor-prime-window` · Task · bug, desktop, reed · running · Describe
 
 ## What was seen (operator, 2026-12-08)
 
