@@ -1,0 +1,16 @@
+{
+  "slug": "dotnet-workload-notify-off",
+  "handle": "T1",
+  "title": "Turn off the dotnet SDK workload update check in farm and fixture runs",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "407ceda71d4712469ac99f867a0d18ce0c3e5b6c",
+  "landing_time": "2026-12-08T12:30:28Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
