@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-08 12:54 UTC; every age below is as of then.
+Rendered 2026-12-08 12:55 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -30,15 +30,15 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | `parked` **Trial the closed area on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-07: waits a long time; tenter takes over the area<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 1d<br>17m | shed, creel, slack, farm |
+| R2 |  | `parked` **Trial the closed area on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-07: waits a long time; tenter takes over the area<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 1d<br>18m | shed, creel, slack, farm |
 
 ### Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **lym side of tenter network confinement: policy, alerts and the channels tenter cannot see**<br>• lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) |  | 3h<br>13m | shuttle, claude |
+| E1 |  | **lym side of tenter network confinement: policy, alerts and the channels tenter cannot see**<br>• lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) |  | 3h<br>14m | shuttle, claude |
 
-## [P0 Root: entries under no project](project-root.md) (5)
+## [P0 Root: entries under no project](project-root.md) (6)
 
 Owner `neve`
 
@@ -46,15 +46,16 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Skip a narrowed .NET tier whose filter selects none of the closure's classes** | [`finalize-gate-sc-followup-6043ca`](design-finalize-gate-sc-followup-6043ca.md) | darn · light | Darn-Write | neve | `A [1]` | 56m<br>56m | gate, dotnet, landing |
-| T2 | **Compact the hub repositories: prune old local archive tags and repack under live sessions** | [`git-repo-compaction`](design-git-repo-compaction.md) | darn · solid | Darn-Write | neve | `A [1]` | 6m<br>6m | fabric |
-| T5 | **Window placement: count from the parent orch window, open in the background** | [`kwin-anchor-prime-window`](design-kwin-anchor-prime-window.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 45m<br>39m | desktop, reed |
+| T1 | **Skip a narrowed .NET tier whose filter selects none of the closure's classes** | [`finalize-gate-sc-followup-6043ca`](design-finalize-gate-sc-followup-6043ca.md) | darn · light | Darn-Write | neve | `A [1]` | 57m<br>57m | gate, dotnet, landing |
+| T2 | **Compact the hub repositories: prune old local archive tags and repack under live sessions** | [`git-repo-compaction`](design-git-repo-compaction.md) | darn · solid | Darn-Write | neve | `A [1]` | 7m<br>7m | fabric |
+| T5 | **Window placement: count from the parent orch window, open in the background** | [`kwin-anchor-prime-window`](design-kwin-anchor-prime-window.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 45m<br>40m | desktop, reed |
 
-### Research (1)
+### Research (2)
 
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| R1 | L | `parked` **Probe a Codex session web call before a Codex web hook**<br>• **Parked**: Operator hold (2026-12-07): waits until Claude account A2 has run out; Codex is to be looked at then | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  | 2d<br>20h | codex, claude |
+| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| R1 | L | `parked` **Probe a Codex session web call before a Codex web hook**<br>• **Parked**: Operator hold (2026-12-07): waits until Claude account A2 has run out; Codex is to be looked at then | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  |  | 2d<br>20h | codex, claude |
+| R3 |  | **Measure both hub stores after the first daily compaction**<br>• Record object counts, pack counts and sizes of both stores once the landed lym has compacted them | [`compaction-after-figures`](design-compaction-after-figures.md) | T2 |  | 0m<br>0m |  |
 
 ### Enhancements (1)
 

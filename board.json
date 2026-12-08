@@ -191,6 +191,25 @@
       "revised": "2026-12-08T12:47:41Z",
       "released": "2026-12-08T12:47:42Z",
       "profile": "solid"
+    },
+    {
+      "id": 2556,
+      "handle": "R3",
+      "slug": "compaction-after-figures",
+      "title": "Measure both hub stores after the first daily compaction",
+      "kind": "note",
+      "labels": [
+        "research"
+      ],
+      "issues": [],
+      "depends_on": [
+        "git-repo-compaction"
+      ],
+      "isolated": false,
+      "brief": "Record object counts, pack counts and sizes of both stores once the landed lym has compacted them",
+      "body": "Once the change from git-repo-compaction is installed and a pair removal has run its first daily compaction, record for loomyard/.git and loomyard-weft/.git the `git count-objects -vH` figures and the number of local `refs/tags/archive/` tags.\n\nBefore figures (2026-12-08): warp 3 793 loose objects (29.09 MiB), 97 210 packed in 12 packs (115.56 MiB), 6 archive tags, 1 past 30 days. Weft 9 042 loose objects (100.29 MiB), 868 133 packed in 16 packs (309.01 MiB), 1 938 archive tags, 828 past 30 days.\n\nThe first run repacks geometrically while other pairs are live, so unreachable objects of the dropped tags go only once a run finds the hub idle.",
+      "created": "2026-12-08T12:55:24Z",
+      "revised": "2026-12-08T12:55:24Z"
     }
   ],
   "prime_owner": "neve",
