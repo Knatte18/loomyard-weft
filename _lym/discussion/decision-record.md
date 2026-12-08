@@ -75,3 +75,7 @@ The archive tags stay on origin, where teardown already pushes them, so an older
 <!-- lym:ruling arbiter-r2-43b002 -->
 - Ruled by arbiter on 2026-12-08, on finding F14, at round 2 at Code-Bouncer of run git-repo-compaction: Accept the gap. Ruling arbiter-r1-06e775 holds: the after figures are recorded after the installed build's first daily compaction, and the follow-up board note filed at round 1 carries that work.
 <!-- /lym:ruling arbiter-r2-43b002 -->
+
+<!-- lym:ruling parent-3d8165 -->
+- Ruled by parent on 2026-12-08, on finding F13: Date an archive tag by the committer time of the commit it names (option a); lightweight tags carry no date of their own and the 30-day cut needs no more precision
+<!-- /lym:ruling parent-3d8165 -->
