@@ -3,6 +3,16 @@
 The important events of the 24 hours up to 2026-12-08T11:30:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## landing-batch-late-arrival
+
+- 12-08 11:30 landing by ly:DOBBY: landing-batch-late-arrival: landed as ee92ee651a46
+- 12-08 10:43 run-start by ly:DOBBY: started the run's first pass
+- 12-08 09:33 board-write by ly:orch: changed T7 landing-batch-late-arrival: released, status draft → none
+- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-08 09:32 board-write by ly:orch: changed T7 landing-batch-late-arrival: profile none → solid
+- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-08 09:32 board-write by ly:orch: changed T7 landing-batch-late-arrival: handle E7 → T7, kind note → task, status none → draft
+
 ## T2 lym-calls-tenter
 
 - 12-08 11:30 board-write by ly:orch: changed T2 lym-calls-tenter: profile none → solid, triage_skip
@@ -145,15 +155,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 17:26 board-write by ly:triage: changed E3 area-to-tenter: triage_skip, because Note area-to-tenter waits on something outside this machine's agents (tenter's release), so triage sets triage_skip.
 - 12-07 17:25 board-write by ly:orch: changed E3 area-to-tenter: body, because Operator: tenter reuses lym Landlock code
 - 12-07 17:22 board-write by ly:orch: created E3 area-to-tenter (note), because Operator 2026-12-07: loomyard itself removes the area code tenter takes over
-
-## landing-batch-late-arrival
-
-- 12-08 10:43 run-start by ly:DOBBY: started the run's first pass
-- 12-08 09:33 board-write by ly:orch: changed T7 landing-batch-late-arrival: released, status draft → none
-- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: changed T7 landing-batch-late-arrival: profile none → solid
-- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: changed T7 landing-batch-late-arrival: handle E7 → T7, kind note → task, status none → draft
 
 ## drift-judge-guard-attribution
 
