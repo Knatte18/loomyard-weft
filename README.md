@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-08 07:47 UTC; every age below is as of then.
+Rendered 2026-12-08 07:50 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -40,7 +40,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Gate package time budget fails under host load with every test passing** | [`gate-budget-host-load`](design-gate-budget-host-load.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 14h<br>13h | gate, farm |
+| T2 | **Gate package time budget fails under host load with every test passing** | [`gate-budget-host-load`](design-gate-budget-host-load.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 14h<br>13h | gate, farm |
 
 ### Research (2)
 
