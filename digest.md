@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-08T13:06:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T5 kwin-anchor-prime-window
+## kwin-anchor-prime-window
 
+- 12-08 13:06 landing by ly:DOBBY: kwin-anchor-prime-window: landed as 64fe5dde43c1
 - 12-08 13:06 board-write by operator: removed T5 kwin-anchor-prime-window
 - 12-08 12:33 run-start by ly:DOBBY: started the run's first pass
 - 12-08 12:15 board-write by ly:orch: changed T5 kwin-anchor-prime-window: body, title

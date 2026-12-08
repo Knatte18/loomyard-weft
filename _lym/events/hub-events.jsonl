@@ -3536,3 +3536,4 @@
 {"time":"2026-12-08T12:56:56.445590598Z","id":"422a14492a52c9d7","machine":"neve","actor":"ly:orch","handle":"T3","slug":"hardener-any-repo","kind":"board-write","what":"changed T3 hardener-any-repo: released, status draft → none","why":"operator go-ahead 2026-12-08"}
 {"time":"2026-12-08T13:06:12.081932947Z","id":"49e170ec5826856a","machine":"neve","actor":"ly:DOBBY","slug":"hardener-any-repo","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-08T13:06:25.105849523Z","id":"cb978490208a8d93","machine":"neve","actor":"operator","handle":"T5","slug":"kwin-anchor-prime-window","kind":"board-write","what":"removed T5 kwin-anchor-prime-window","why":""}
+{"time":"2026-12-08T13:06:25.846591424Z","id":"cf9cfc1c1890dc93","machine":"neve","actor":"ly:DOBBY","slug":"kwin-anchor-prime-window","kind":"landing","what":"kwin-anchor-prime-window: landed as 64fe5dde43c1","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
