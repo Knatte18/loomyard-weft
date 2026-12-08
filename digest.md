@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T08:26:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T08:27:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## account-pick-absent-window
@@ -761,19 +761,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:43 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F1 keep the diff and accept the departure from the entry's named methods (decisions already moved to tier0 in 7a25dac71; measured tier1 time was waits and serial chains; each split flow still shares one hub across its phases at 0.09-0.62 s setup). F3 accept the measurements as they stand, with a follow-up to re-measure on a quiet machine. No BLOCKING finding open, live gate green; F2/F4/F5/F6 fixed in round 1.
 - 12-07 08:42 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-07 08:30 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-07 08:27 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6445 to ly:loomcli-tier1-speed:darn, because the orch answered the forward of the question
-- 12-07 08:26 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 
 ## py-module-scope-as-path
 
 - 12-07 08:44 landing by ly:DOBBY: py-module-scope-as-path: landed as a76e88ffd904
 
-## py-planglyph-methods
-
-- 12-07 08:27 landing by ly:DOBBY: py-planglyph-methods: landed as 140f1dfc1ac1
-
 ## Events with no entry
 
+- 12-08 08:27 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `area-grants-inside-writable`; notes gone: none, because B1 is the only note in the line, so it forms a group of one; it is marked new, not due, so it waits for a later line instead of becoming a task.
 - 12-08 08:26 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-08 07:27 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-07 20:42 board-write by operator: changed T2 gate-budget-host-load: depends_on; removed T1 test-dash-core-dumps
@@ -846,5 +841,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-07 08:58 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-07 08:48 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-07 08:44 board-write by operator: changed F1 typescript-support: depends_on; changed R4 pyt-tapestry-trial: depends_on; removed T4 py-module-scope-as-path
-- 12-07 08:26 board-write by operator: changed F1 typescript-support: depends_on; changed T4 py-module-scope-as-path: depends_on; removed T2 py-planglyph-methods
 
