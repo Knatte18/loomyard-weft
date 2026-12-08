@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T10:27:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T10:28:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 lym-calls-tenter
+
+- 12-08 10:28 board-write by ly:orch: changed E2 lym-calls-tenter: body; merged E3 area-to-tenter-followup-373cde into lym-calls-tenter
+- 12-08 09:37 board-write by ly:orch: changed E2 lym-calls-tenter: depends_on
+- 12-08 09:37 board-write by ly:orch: created E2 lym-calls-tenter (note)
 
 ## empty-diff-run-loses-report
 
@@ -102,11 +108,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 09:32 board-write by ly:triage: changed E1 area-network-policy: triage_skip, because E1 area-network-policy: skip rule, its work waits on tenter outside this hub agents
 - 12-08 09:30 board-write by ly:orch: changed E1 area-network-policy: body, brief, title
 - 12-08 09:30 board-write by ly:orch: renamed research-strand-no-source to area-network-policy
-
-## E2 lym-calls-tenter
-
-- 12-08 09:37 board-write by ly:orch: changed E2 lym-calls-tenter: depends_on
-- 12-08 09:37 board-write by ly:orch: created E2 lym-calls-tenter (note)
 
 ## T10 area-remove-landlock
 
