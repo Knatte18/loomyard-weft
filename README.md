@@ -47,7 +47,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Window placement: count from the parent orch window, open in the background** | [`kwin-anchor-prime-window`](design-kwin-anchor-prime-window.md) | darn · solid | starting · Open-Window | neve |  | 25m<br>19m | desktop, reed |
+| T5 | **Window placement: count from the parent orch window, open in the background** | [`kwin-anchor-prime-window`](design-kwin-anchor-prime-window.md) | darn · solid | Darn-Write | neve |  | 25m<br>19m | desktop, reed |
 
 ### Research (1)
 
@@ -59,6 +59,6 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Skip a narrowed .NET tier whose filter selects none of the closure's classes** | [`finalize-gate-sc-followup-6043ca`](design-finalize-gate-sc-followup-6043ca.md) |  | 36m<br>36m | gate, dotnet, landing |
-| E4 |  | **Measure the dobby's CPU after the shared go-git object store** | [`dobby-cpu-cost-followup-4195df`](design-dobby-cpu-cost-followup-4195df.md) |  | 6m<br>6m | dobby |
+| E2 |  | **Skip a narrowed .NET tier whose filter selects none of the closure's classes** | [`finalize-gate-sc-followup-6043ca`](design-finalize-gate-sc-followup-6043ca.md) |  | 37m<br>37m | gate, dotnet, landing |
+| E4 |  | **Measure the dobby's CPU after the shared go-git object store** | [`dobby-cpu-cost-followup-4195df`](design-dobby-cpu-cost-followup-4195df.md) |  | 7m<br>7m | dobby |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 17h<br>17h | gate |
