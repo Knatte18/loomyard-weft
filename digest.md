@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T11:28:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T11:28:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 dotnet-clr-crash-cause
+## dotnet-clr-crash-cause
 
+- 12-08 11:28 run-start by ly:DOBBY: started the run's first pass
 - 12-08 11:28 board-write by ly:orch: changed T1 dotnet-clr-crash-cause: released, status draft → none
 - 12-08 11:28 board-write by ly:orch: created T1 dotnet-clr-crash-cause (task)
 
