@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-08T09:34:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-08T09:34:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T9 autonomy-draft-offer-calm
 
+- 12-08 09:34 board-write by ly:orch: changed T9 autonomy-draft-offer-calm: released, status draft → none
 - 12-08 09:34 board-write by ly:orch: created T9 autonomy-draft-offer-calm (task)
 
 ## T8 finalize-gate-scales-with-change
