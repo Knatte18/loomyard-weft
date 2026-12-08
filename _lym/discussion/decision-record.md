@@ -24,4 +24,14 @@ Seen on a darn run (profile solid) under autonomy true.
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - arbiter-conclusion-withdraws-fresh-decision (class design, severity MEDIUM, open in rounds 1)
+  - no-test-overridden-handon-keeps-decision (class design, severity MEDIUM, open in rounds 1)
+  - orch-reads-overridden-handon-as-fault (class consistency, severity MEDIUM, open in rounds 1)
+  - orch-text-says-circling-refuses-under-hold (class scope, severity MEDIUM, open in rounds 1)
+  - strandless-marker-arbiter-runs-on (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
