@@ -1,0 +1,17 @@
+{
+  "slug": "heddle-operator-layer",
+  "handle": "T1",
+  "title": "Heddle: an operator layer, conditions on entries, and the placement rules",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "5d440f3bd044d644fa8b46787ab059a5a6c83f1e",
+  "landing_time": "2026-12-09T09:22:01Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
