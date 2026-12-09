@@ -1,0 +1,568 @@
+diff --git a/contracts/stencils/darn/darn-fragment-make-change.md b/contracts/stencils/darn/darn-fragment-make-change.md
+index 8bf78a1d7..f06118aec 100644
+--- a/contracts/stencils/darn/darn-fragment-make-change.md
++++ b/contracts/stencils/darn/darn-fragment-make-change.md
+@@ -1,5 +1,5 @@
+ <!-- This is the darn writer's Step 4 list for a run whose verify gate has no cold fixer:
+-     the writer and its subagents run the gate themselves,
++     the writer runs the gate itself and its subagents run none,
+      bar the measurement calls of an entry whose deliverable is gate measurements,
+      which the writer asks its parent for first.
+      internal/darnengine's DarnTable reads it for the writer's engine,
+@@ -10,7 +10,7 @@
+    Follow the existing patterns, and the PATTERN entries in this prompt.
+    Each commit is one change, with its own reads, edits and gate run.
+ 2. {{template "engine-darn-subagents"}}
+-   A fresh subagent sees none of this session, so each prompt names the files the subagent owns, the edits to make, and the gate rule from {{template "engine-standing-instructions"}} with the timeout it names, for the subagent to run on its own package.
++   A fresh subagent sees none of this session, so each prompt names the files the subagent owns and the edits to make, and tells the subagent to run no `lym gate test`: your gate run after the commit's last edit tests its package.
+    Keep in this session the work that needs the overview: the design, a change that spans packages, the commits and the change description.
+    Keep here too the measurement calls of an entry whose deliverable is gate measurements, under item 3's rule for them.
+ 3. Test with `lym gate test` after the last edit of each commit; it computes its scope from your changes, and when it answers `done: false` with exit 75 the run goes on, so run the same command again; never run a raw test command or a module-wide run.
+diff --git a/contracts/stencils/stencils.go b/contracts/stencils/stencils.go
+index 8f92a3629..d9f124107 100644
+--- a/contracts/stencils/stencils.go
++++ b/contracts/stencils/stencils.go
+@@ -57,7 +57,7 @@ var LandingTemplatePRReview []byte
+ var DarnTemplateWrite []byte
+ 
+ // DarnFragmentMakeChange is the darn writer prompt's Step 4 list when the verify gate has no cold fixer.
+-// The writer and its subagents run the gate in it.
++// The writer runs the gate in it, and its subagents run none.
+ // The writer asks its parent before the measurement calls of an entry whose deliverable is gate measurements.
+ //
+ //go:embed darn/darn-fragment-make-change.md
+diff --git a/docs/overview.md b/docs/overview.md
+index 6303e169a..f3d8b0d31 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -807,8 +807,10 @@ User-facing modules each get one `lym <module>` namespace:
+   so a session started by hand in the worktree runs at it.
+   The engine sets the main conversation's prompt-cache TTL per role on launch, resume and open from `claude.prompt_cache_ttl` and `claude.prompt_cache_ttl_roles` (template: 5 minutes for `driver`, 1 hour for `webster` and `orch`, 5 minutes for every other role).
+   `claude.keep_warm_cap` (template 250s) and `claude.keep_warm_cap_roles` set the per-role keep-warm cap beside them.
+-  Every request outside the main conversation, a subagent's, a fork's or a helper's, runs under a one-hour prompt cache.
+-  The reason is that Claude Code backgrounds a 5-minute-cache subagent's foreground Bash call after 180 seconds.
++  The subagent, fork and helper requests take the same prompt-cache TTL as the role's main conversation, so a fork reads its parent's cache.
++  Since Claude Code backgrounds a subagent's foreground Bash call after 180 seconds unless its cache is one hour,
++  a role under one hour is told in its appended prompt to keep gate calls out of its subagents and forks;
++  an opened session in a hub with no board carries no appended prompt and is not told.
+   While the `claude.batching_nudge` block is on, a `PostToolUse` hook after each `Read`, `Grep`, `Glob`, `Bash`, `Edit` or `Write` call runs the hidden `lym shuttle hook-batching`, which adds one line naming the breach and quoting the rule to a session above the block's context threshold whose recent messages make a chain of single lookups (a Bash call with a read-only lookup command such as `grep`, `find` or a git read counting as one), a sliced read of a short or already-read file, or a chain of edit-only messages;
+   a subagent's or fork's call is judged against that agent's own transcript, context and nudge count;
+   it never denies a call, and the block's switches and thresholds are config.
+diff --git a/docs/research/README.md b/docs/research/README.md
+index a72e96fa8..2098380de 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -501,7 +501,7 @@ and leaves the rest of the report as it was.
+ - [setup-context-2026-12-09](tokens/setup-context-2026-12-09/report.md) — each run role's setup context by source, what the role uses of each source, and the cuts ranked by tokens saved per run.
+   Outcome: open; nothing has yet acted on the study.
+ - [fork-cache-miss-2026-12-09](tokens/fork-cache-miss-2026-12-09/report.md) — why the first fork of a fan writes its parent's whole context again: forks ask for a one-hour cache under a five-minute parent; the fix and its saving.
+-  Outcome: open; the forks' cache lifetime has not been set to the parent's.
++  Outcome: forks now ask for their role's own prompt-cache lifetime, and a role under one hour keeps its gate calls out of its subagents and forks.
+ 
+ ### model-downgrade — cheaper models per role
+ 
+diff --git a/docs/research/tokens/fork-cache-miss-2026-12-09/report.md b/docs/research/tokens/fork-cache-miss-2026-12-09/report.md
+index 07bb62b88..b648e9893 100644
+--- a/docs/research/tokens/fork-cache-miss-2026-12-09/report.md
++++ b/docs/research/tokens/fork-cache-miss-2026-12-09/report.md
+@@ -4,9 +4,10 @@
+ date: 2026-12-09
+ commit: 65a5c6b00
+ by: fork-cache-miss-cause, darn writer on claude-opus-5-5
+-status: open
++status: acted-on
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  forks now ask for their role's own prompt-cache lifetime,
++  and a role under one hour keeps its gate calls out of its subagents and forks.
+ ```
+ 
+ The [spend study of 2026-12-02](../spend-2026-12-02/report.md) found that the first-spawned fork of each fan
+diff --git a/internal/darnengine/spec.go b/internal/darnengine/spec.go
+index 214851b69..736439218 100644
+--- a/internal/darnengine/spec.go
++++ b/internal/darnengine/spec.go
+@@ -103,7 +103,7 @@ type DarnInputs struct {
+ // It then has the writer name each value no test run confirmed in the change description.
+ // No `tier3` test is the writer's to run unasked: it asks its parent for the operator's leave first.
+ // The writer and its subagents act only on what the verify gate's fixer leaves.
+-// Otherwise the step has them run the gate after each commit.
++// Otherwise the step has the writer run the gate after each commit, and its subagents run none.
+ // Either way the writer asks its parent before the measurement calls of an entry whose deliverable is gate measurements.
+ // With cfg.ReportDir set, a passage after the step has the writer commit the task's report under that directory.
+ // When the directory's index defines a report preamble, the report opens with it, with an open status.
+diff --git a/internal/darnengine/spec_test.go b/internal/darnengine/spec_test.go
+index 8e22c811a..c8042e097 100644
+--- a/internal/darnengine/spec_test.go
++++ b/internal/darnengine/spec_test.go
+@@ -75,11 +75,11 @@ func leadPrompt(t *testing.T, in DarnInputs, parentName string, table seatengine
+ }
+ 
+ // The Step 4 lines that tell the gate rule apart.
+-// The writer's and its subagents' gate runs have the verify gate's fixer off,
++// The writer's gate runs have the verify gate's fixer off,
+ // and the no-gate step has it on.
+ const (
+ 	ungatedTestStep     = "3. Test with `lym gate test` after the last edit of each commit"
+-	ungatedSubagentGate = "the gate rule from your system prompt with the timeout it names, for the subagent to run on its own package"
++	ungatedSubagentGate = "tells the subagent to run no `lym gate test`: your gate run after the commit's last edit tests its package"
+ 	gatedNoGateStep     = "3. Run no `lym gate test` yourself"
+ )
+ 
+diff --git a/internal/shuttleengine/claudeengine/claudeengine.go b/internal/shuttleengine/claudeengine/claudeengine.go
+index 79515d7c5..277adf44c 100644
+--- a/internal/shuttleengine/claudeengine/claudeengine.go
++++ b/internal/shuttleengine/claudeengine/claudeengine.go
+@@ -373,7 +373,7 @@ func (c *Claude) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengi
+ 	for _, passage := range standing.Passages {
+ 		passages = append(passages, passage.Text)
+ 	}
+-	subagentRule := subagentPassage(cfg.Agents, spec.ConfigRole, spec.Skills)
++	subagentRule := subagentPassage(cfg.Agents, spec.ConfigRole, spec.Skills, promptCacheTTL)
+ 	if subagentRule != "" {
+ 		passages = append([]string{subagentRule}, passages...)
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/command.go b/internal/shuttleengine/claudeengine/command.go
+index c42887fa2..7c1baedf6 100644
+--- a/internal/shuttleengine/claudeengine/command.go
++++ b/internal/shuttleengine/claudeengine/command.go
+@@ -102,17 +102,11 @@ const promptCacheTTLEnvKey = "CLAUDE_CODE_PROMPT_CACHE_TTL"
+ // Those are subagents, forks, and background and helper requests such as compaction.
+ // Claude Code counts a few of its helper requests, such as the auto-mode classifier's, as the main conversation.
+ // It rides the pane line because the reed server env is scrubbed of CLAUDE_CODE_* at boot.
++// Every line sets it to the main conversation's TTL:
++// a request that asks for one hour does not read a cache entry written at five minutes,
++// so a fork on a longer TTL than its parent would write the parent's whole context again.
+ const subagentPromptCacheTTLEnvKey = "CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL"
+ 
+-// subagentPromptCacheTTL is the prompt-cache TTL of a lym-spawned session's requests outside its main conversation.
+-// Claude Code moves a background subagent's foreground Bash call to the background after 180 seconds.
+-// A subagent whose prompt cache is one hour is exempt.
+-// A capped `lym gate test` call waits up to the role's keep-warm cap.
+-// On the 5-minute default, a cap past 180 seconds would therefore answer a backgrounded call.
+-// One-hour cache writes cost more than 5-minute ones.
+-// Subagents, forks, and background and helper requests all pay that price for the exemption.
+-const subagentPromptCacheTTL = "1h"
+-
+ // bashMaxTimeoutEnvKey is the variable Claude Code reads as the ceiling on the Bash tool's timeout parameter.
+ // It rides the pane line because the reed server env is scrubbed of CLAUDE_CODE_* at boot.
+ // BASH_DEFAULT_TIMEOUT_MS is left at Claude Code's default.
+@@ -125,10 +119,14 @@ const bashMaxTimeout = time.Hour
+ // bashMaxTimeoutMS is the Bash tool timeout ceiling in milliseconds, as the decimal string the pane line carries.
+ var bashMaxTimeoutMS = strconv.FormatInt(bashMaxTimeout.Milliseconds(), 10)
+ 
++// oneHourPromptCacheTTL is the one-hour prompt-cache TTL.
++// Claude Code leaves a subagent's foreground Bash call in the foreground past 180 seconds only under it.
++const oneHourPromptCacheTTL = "1h"
++
+ // validPromptCacheTTLs is the set of exact, case-sensitive prompt-cache TTL values Claude Code accepts.
+ var validPromptCacheTTLs = map[string]bool{
+-	"5m": true,
+-	"1h": true,
++	"5m":                  true,
++	oneHourPromptCacheTTL: true,
+ }
+ 
+ // validatePromptCacheTTL reports an error unless value is one of the TTLs Claude Code accepts.
+@@ -343,7 +341,7 @@ func envFileContentFor(goos string) string {
+ // Shuttle builds this line before reed forms the strand's name,
+ // so the pane shell expands the reference from the export that reed's launch script makes.
+ // A non-empty remoteControlName adds --remote-control naming it, so the session starts with remote control on.
+-// It sets subagentPromptCacheTTLEnvKey to subagentPromptCacheTTL, so no fork's gate call leaves the foreground early.
++// It sets subagentPromptCacheTTLEnvKey to promptCacheTTL too, so a fork reads the cache its parent wrote.
+ // It wraps the finished line in the envFileKey assignment naming envFilePath, so that assignment leads the line.
+ // The account's environment is applied outermost, so it wins over a value the pane's own environment holds.
+ // An account that names a temp directory exports CLAUDE_CODE_TMPDIR with it.
+@@ -378,7 +376,7 @@ func buildLaunchCmd(sh shell.Shell, bin, pointer, settingsPath, sessionID, model
+ 		cmd = sh.WithEnv(forkSubagentEnvKey, "1", cmd)
+ 	}
+ 	cmd = sh.WithEnv(promptCacheTTLEnvKey, promptCacheTTL, cmd)
+-	cmd = sh.WithEnv(subagentPromptCacheTTLEnvKey, subagentPromptCacheTTL, cmd)
++	cmd = sh.WithEnv(subagentPromptCacheTTLEnvKey, promptCacheTTL, cmd)
+ 	cmd = sh.WithEnv(bashMaxTimeoutEnvKey, bashMaxTimeoutMS, cmd)
+ 	return account.wrap(sh, sh.WithEnv(envFileKey, envFilePath, cmd))
+ }
+@@ -432,8 +430,8 @@ func buildOpenCmd(sh shell.Shell, bin, firstTurn, sessionID, model, effort, sett
+ // The TTL is spec.Role's from claude.yaml, as for a run, and an invalid TTL anywhere in claude.yaml refuses the open.
+ // Both lines open with a statement that exports it as CLAUDE_CODE_PROMPT_CACHE_TTL,
+ // so the resume line and its fresh fallback both run under it, in either shell dialect.
+-// A second statement exports CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL at one hour.
+-// It keeps a fork's gate call from leaving the foreground early.
++// A second statement exports the same TTL as CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL.
++// A fork then reads the cache its parent wrote.
+ // A statement that exports or unsets CLAUDE_CONFIG_DIR for the worktree's resolved account follows that export.
+ // The account is resolved as a fresh launch resolves it, so an auto setting picks anew;
+ // an open takes no reservation, and the status line's launch id is the session id.
+@@ -535,7 +533,7 @@ func (c *Claude) OpenLaunch(dir string, spec shuttleengine.OpenSpec, cfg shuttle
+ 		}
+ 	} else {
+ 		scope := c.sessionScopeFor(claude.SessionScope, spec.Skills, spec.Role, launched.ConfigDir)
+-		settingsPath, appendPromptPath, err = writeOpenFiles(dir, creelFlagDirForHook, scope, statusLine)
++		settingsPath, appendPromptPath, err = writeOpenFiles(dir, creelFlagDirForHook, scope, statusLine, promptCacheTTL)
+ 		if err != nil {
+ 			return shuttleengine.Launch{}, err
+ 		}
+@@ -550,7 +548,7 @@ func (c *Claude) OpenLaunch(dir string, spec shuttleengine.OpenSpec, cfg shuttle
+ 	resumeLine := buildOpenCmd(sh, bin, "", sessionID, resolvedModel, spec.Effort, settingsPath, appendPromptPath, skipPermissions, true)
+ 	fresh, resumeLine = account.withStateHome(sh, fresh), account.withStateHome(sh, resumeLine)
+ 	exportTTL := sh.ExportEnv(promptCacheTTLEnvKey, promptCacheTTL)
+-	exportSubagentTTL := sh.ExportEnv(subagentPromptCacheTTLEnvKey, subagentPromptCacheTTL)
++	exportSubagentTTL := sh.ExportEnv(subagentPromptCacheTTLEnvKey, promptCacheTTL)
+ 	accountStatement := account.statement(sh)
+ 	return shuttleengine.Launch{
+ 		Cmd:        sh.Chain(exportTTL, exportSubagentTTL, accountStatement, fresh),
+@@ -563,10 +561,11 @@ func (c *Claude) OpenLaunch(dir string, spec shuttleengine.OpenSpec, cfg shuttle
+ // writeOpenFiles creates dir and writes an opened session's two files into it.
+ // settings.json holds creel's hook delivery over the flag directory creelFlagDirPosix and the scope passed in.
+ // A non-empty statusLine is the command the settings run as the session's status line.
+-// The append-system-prompt file holds the creel trust sentence.
++// The append-system-prompt file holds the creel trust sentence,
++// and the gate rule when promptCacheTTL is under an hour.
+ // It returns the two files' absolute paths.
+ // A failure after the directory is created removes it, so a failed launch leaves nothing behind.
+-func writeOpenFiles(dir, creelFlagDirPosix string, scope sessionScope, statusLine string) (settingsPath, appendPromptPath string, err error) {
++func writeOpenFiles(dir, creelFlagDirPosix string, scope sessionScope, statusLine, promptCacheTTL string) (settingsPath, appendPromptPath string, err error) {
+ 	absDir, err := filepath.Abs(dir)
+ 	if err != nil {
+ 		return "", "", fmt.Errorf("resolve the open session directory: %w", err)
+@@ -593,7 +592,11 @@ func writeOpenFiles(dir, creelFlagDirPosix string, scope sessionScope, statusLin
+ 		return "", "", fmt.Errorf("write open settings: %w", err)
+ 	}
+ 	appendPromptPath = filepath.Join(absDir, appendPromptFileName)
+-	if err := os.WriteFile(appendPromptPath, []byte(appendPromptText("", nil)), 0o644); err != nil {
++	var passages []string
++	if promptCacheTTL != oneHourPromptCacheTTL {
++		passages = []string{subagentGateRule}
++	}
++	if err := os.WriteFile(appendPromptPath, []byte(appendPromptText("", passages)), 0o644); err != nil {
+ 		return "", "", fmt.Errorf("write open append system prompt: %w", err)
+ 	}
+ 	return settingsPath, appendPromptPath, nil
+@@ -674,7 +677,7 @@ func buildResumeCmd(sh shell.Shell, bin, settingsPath, sessionID, model, effort,
+ 		cmd = sh.WithEnv(forkSubagentEnvKey, "1", cmd)
+ 	}
+ 	cmd = sh.WithEnv(promptCacheTTLEnvKey, promptCacheTTL, cmd)
+-	cmd = sh.WithEnv(subagentPromptCacheTTLEnvKey, subagentPromptCacheTTL, cmd)
++	cmd = sh.WithEnv(subagentPromptCacheTTLEnvKey, promptCacheTTL, cmd)
+ 	cmd = sh.WithEnv(bashMaxTimeoutEnvKey, bashMaxTimeoutMS, cmd)
+ 	return account.wrap(sh, sh.WithEnv(envFileKey, envFilePath, cmd))
+ }
+diff --git a/internal/shuttleengine/claudeengine/command_test.go b/internal/shuttleengine/claudeengine/command_test.go
+index d63019905..1f89db360 100644
+--- a/internal/shuttleengine/claudeengine/command_test.go
++++ b/internal/shuttleengine/claudeengine/command_test.go
+@@ -21,14 +21,14 @@ import (
+ )
+ 
+ // Each launch and resume line starts with the per-dialect env assignments:
+-// CLAUDE_ENV_FILE, BASH_MAX_TIMEOUT_MS and the one-hour CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL.
++// CLAUDE_ENV_FILE, BASH_MAX_TIMEOUT_MS and CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL at the default 5m.
+ // The default 5m CLAUDE_CODE_PROMPT_CACHE_TTL follows them.
+ // The env file paths are the ones the tests below thread through.
+ const (
+ 	pwshEnvFilePath  = `C:\run\bash-env.sh`
+ 	posixEnvFilePath = "/run/bash-env.sh"
+-	pwshEnvLead      = `$env:CLAUDE_ENV_FILE = 'C:\run\bash-env.sh'; $env:BASH_MAX_TIMEOUT_MS = '3600000'; $env:CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL = '1h'; $env:CLAUDE_CODE_PROMPT_CACHE_TTL = '5m'; `
+-	posixEnvLead     = `CLAUDE_ENV_FILE='/run/bash-env.sh' BASH_MAX_TIMEOUT_MS='3600000' CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL='1h' CLAUDE_CODE_PROMPT_CACHE_TTL='5m' `
++	pwshEnvLead      = `$env:CLAUDE_ENV_FILE = 'C:\run\bash-env.sh'; $env:BASH_MAX_TIMEOUT_MS = '3600000'; $env:CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL = '5m'; $env:CLAUDE_CODE_PROMPT_CACHE_TTL = '5m'; `
++	posixEnvLead     = `CLAUDE_ENV_FILE='/run/bash-env.sh' BASH_MAX_TIMEOUT_MS='3600000' CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL='5m' CLAUDE_CODE_PROMPT_CACHE_TTL='5m' `
+ )
+ 
+ func TestClaudeBinary(t *testing.T) {
+@@ -381,12 +381,12 @@ func TestBuildLaunchCmd(t *testing.T) {
+ 
+ // openLines returns an open launch's fresh and resume lines with their leading statements stripped.
+ // It fails the test unless both lines open with three statements in order.
+-// They are the export of ttl, the export of the one-hour subagent TTL, and accountStatement.
++// They are the export of ttl, the export of ttl as the subagent TTL, and accountStatement.
+ // accountStatement is the launch's export or unset of CLAUDE_CONFIG_DIR.
+ func openLines(t *testing.T, sh shell.Shell, launch shuttleengine.Launch, ttl, accountStatement string) (fresh, resume string) {
+ 	t.Helper()
+ 	const marker = "|"
+-	lead := strings.TrimSuffix(sh.Chain(sh.ExportEnv(promptCacheTTLEnvKey, ttl), sh.ExportEnv("CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL", "1h"), accountStatement, marker), marker)
++	lead := strings.TrimSuffix(sh.Chain(sh.ExportEnv(promptCacheTTLEnvKey, ttl), sh.ExportEnv("CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL", ttl), accountStatement, marker), marker)
+ 	fresh, freshFound := strings.CutPrefix(launch.Cmd, lead)
+ 	resume, resumeFound := strings.CutPrefix(launch.ResumeCmd, lead)
+ 	if !freshFound || !resumeFound {
+@@ -397,7 +397,7 @@ func openLines(t *testing.T, sh shell.Shell, launch shuttleengine.Launch, ttl, a
+ 
+ // TestOpenLaunch pins the open launch: the fresh line with the name reference and optional model flags;
+ // the resume line that falls back to the fresh one;
+-// the exports of the role's prompt-cache TTL and the one-hour subagent TTL ahead of both;
++// the exports of the role's prompt-cache TTL, as the main and the subagent TTL, ahead of both;
+ // and the refusals made before a session id is minted.
+ func TestOpenLaunch(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -442,9 +442,10 @@ func TestOpenLaunch(t *testing.T) {
+ 	}{
+ 		{
+ 			name:       "the role's mapped TTL is exported ahead of both lines",
+-			spec:       shuttleengine.OpenSpec{Role: "orch"},
++			spec:       shuttleengine.OpenSpec{Role: "explore"},
++			board:      true,
+ 			defaultTTL: "1h",
+-			ttlRoles:   map[string]string{"orch": "5m"},
++			ttlRoles:   map[string]string{"explore": "5m"},
+ 			wantTTL:    "5m",
+ 			check: func(t *testing.T, _ shuttleengine.Launch, fresh, resume string) {
+ 				resumeLine := strings.Replace(fresh, "--session-id", "--resume", 1)
+@@ -453,7 +454,7 @@ func TestOpenLaunch(t *testing.T) {
+ 				}
+ 			},
+ 		},
+-		{name: "an unmapped role exports the default TTL", spec: shuttleengine.OpenSpec{Role: "explore"}, defaultTTL: "1h", wantTTL: "1h"},
++		{name: "an unmapped role exports the default TTL", spec: shuttleengine.OpenSpec{Role: "explore"}, board: true, defaultTTL: "1h", wantTTL: "1h"},
+ 		{name: "an invalid TTL is refused", spec: shuttleengine.OpenSpec{Role: "explore"}, defaultTTL: "1H", wantErr: `prompt_cache_ttl "1H"`},
+ 		{name: "a failed append-prompt write removes the directory", spec: shuttleengine.OpenSpec{Role: "explore"}, board: true, obstructAppendPrompt: true, wantErr: "write open append system prompt"},
+ 		{name: "a board writes the creel settings and the append prompt", spec: shuttleengine.OpenSpec{Role: "explore"}, board: true},
+@@ -695,11 +696,14 @@ func TestOpenLaunch(t *testing.T) {
+ 				}
+ 			}
+ 			if tt.board {
++				if tt.check != nil {
++					tt.check(t, launch, fresh, resume)
++				}
+ 				statusLineAccount := tt.wantStatusLine
+ 				if statusLineAccount == "" {
+ 					statusLineAccount = "1"
+ 				}
+-				checkOpenCreelFiles(t, launch, dir, boardDir, machineDirOf(t, engine), sh, fmt.Sprintf("'%s' claude statusline '%s'", testLymPath, statusLineAccount))
++				checkOpenCreelFiles(t, launch, dir, boardDir, machineDirOf(t, engine), sh, fmt.Sprintf("'%s' claude statusline '%s'", testLymPath, statusLineAccount), wantTTL != "1h")
+ 				return
+ 			}
+ 			if launch.CreelHooks {
+@@ -745,8 +749,8 @@ func TestOpenLaunch(t *testing.T) {
+ // Otherwise it runs wantStatusLine followed by the kind `explore` and the model `default`.
+ // Every board row's spec gives both.
+ // It then names the launch's session id as its launch, with no activity stamp.
+-// The append prompt holds the trust sentence alone.
+-func checkOpenCreelFiles(t *testing.T, launch shuttleengine.Launch, dir, boardDir, machineDir string, sh shell.Shell, wantStatusLine string) {
++// The append prompt holds the trust sentence, followed by the gate rule when wantGateRule is set.
++func checkOpenCreelFiles(t *testing.T, launch shuttleengine.Launch, dir, boardDir, machineDir string, sh shell.Shell, wantStatusLine string, wantGateRule bool) {
+ 	t.Helper()
+ 	if !launch.CreelHooks {
+ 		t.Errorf("Launch.CreelHooks = false; want true for an engine told a board directory")
+@@ -836,7 +840,11 @@ func checkOpenCreelFiles(t *testing.T, launch shuttleengine.Launch, dir, boardDi
+ 	if err != nil {
+ 		t.Fatalf("read append-system-prompt.txt: %v", err)
+ 	}
+-	if got, want := string(appendBytes), appendPromptText("", nil); got != want {
++	wantAppend := shuttleengine.CreelTrustSentence
++	if wantGateRule {
++		wantAppend += "\n\n" + subagentGateRule
++	}
++	if got, want := string(appendBytes), wantAppend; got != want {
+ 		t.Errorf("append-system-prompt.txt = %q; want %q", got, want)
+ 	}
+ }
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index 47afb7af1..1c3b08d02 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -324,11 +324,14 @@
+ // The value is fixed for the session's life, since a resume line is never rebuilt.
+ // `claude.keep_warm_cap` and `claude.keep_warm_cap_roles` set the longest single wait an agent of a role blocks on.
+ // Both lines also carry `BASH_MAX_TIMEOUT_MS` at one hour, so no Bash call stays in the foreground past that ceiling.
+-// The launch, resume and open lines carry `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL` at one hour.
+-// Claude Code moves a background subagent's foreground Bash call to the background after 180 seconds.
+-// A subagent whose prompt cache is one hour is exempt.
+-// On the 5-minute default, a fork's capped `lym gate test` call would leave the foreground before its keep-warm cap.
+-// The hour lets a fork's cache outlive any cap, at one-hour cache-write prices for subagents, forks and helper requests.
++// The launch, resume and open lines carry `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL` at the main conversation's TTL.
++// A request that asks for one hour does not read a cache entry written at five minutes,
++// so a fork on a longer TTL than its parent would write the parent's whole context again.
++// Claude Code moves a subagent's foreground Bash call to the background after 180 seconds.
++// Only a subagent whose prompt cache is one hour is exempt.
++// A session on a shorter TTL is therefore told in its appended prompt to keep gate calls out of its subagents and forks.
++// An opened session in a hub with no board carries no appended prompt and gets no such passage.
++// A role on one hour keeps forks whose gate calls stay in the foreground for the whole keep-warm cap.
+ //
+ // The context reading comes from the transcript a Stop payload names:
+ // the latest main-chain assistant usage entry or compaction boundary.
+@@ -487,7 +490,8 @@
+ // The engine announces each standing tool deny to the session and tells it to trust and answer creel mail.
+ // It does so through the run directory's append-system-prompt.txt, which the launch and the resume line both name.
+ // The file holds the deny notice and the creel trust sentence.
+-// It also holds the subagent passage from the shuttle config's agents.yaml.
++// It also holds the subagent passage, which names the effort and skills from the shuttle config's agents.yaml.
++// On a prompt-cache TTL under an hour the passage also keeps gate calls out of subagents and forks.
+ // Finally, it holds the standing passages heddle's layers hold for the claude engine.
+ // The text goes in a file because its sentence holds a double quote.
+ // An argument passed through pwsh's Legacy mode (an npm claude.cmd shim) would drop that quote.
+diff --git a/internal/shuttleengine/claudeengine/prepare_test.go b/internal/shuttleengine/claudeengine/prepare_test.go
+index 7796cd438..da9e76b41 100644
+--- a/internal/shuttleengine/claudeengine/prepare_test.go
++++ b/internal/shuttleengine/claudeengine/prepare_test.go
+@@ -457,7 +457,8 @@ func TestPrepare_AppendSystemPromptMatchesDenyNotice(t *testing.T) {
+ 							t.Errorf("ask=%v python=%v interactive=%v fork=%v: %s = %q; want no --append-system-prompt argument", denyAsk, denyPython, interactive, fork, name, cmd)
+ 						}
+ 					}
+-					want := shuttleengine.CreelTrustSentence
++					// The template's default five-minute cache lifetime adds the gate rule passage after the trust sentence.
++					want := shuttleengine.CreelTrustSentence + "\n\n" + subagentGateRule
+ 					if notice != "" {
+ 						want = notice + " " + want
+ 					}
+@@ -618,7 +619,8 @@ func TestPrepare_LogsResolvedPromptCacheTTL(t *testing.T) {
+ //testtiming:keep pins the passages appended to append-system-prompt.txt and the reader-error log, which its covering tests do not assert
+ func TestPrepare_AppendsStandingPassages(t *testing.T) {
+ 	tiergate.Require(t, 0)
+-	sentences := shuttleengine.CreelTrustSentence
++	// The template's default five-minute cache lifetime puts the gate rule passage before every standing passage.
++	sentences := shuttleengine.CreelTrustSentence + "\n\n" + subagentGateRule
+ 	tests := []struct {
+ 		name string
+ 		// board is the told Bolt checkout; empty means a session outside a hub.
+@@ -649,7 +651,8 @@ func TestPrepare_AppendsStandingPassages(t *testing.T) {
+ 			reader: func(_, engine, role string) (shuttleengine.Standing, error) {
+ 				return shuttleengine.Standing{Passages: []shuttleengine.Passage{{Slug: "asked", Text: engine + " " + role}}}, nil
+ 			},
+-			want: sentences + "\n\nclaude orch",
++			// The orch role's one-hour cache lifetime leaves the gate rule passage out.
++			want: shuttleengine.CreelTrustSentence + "\n\nclaude orch",
+ 		},
+ 		{name: "no_reader", board: "bolt", want: sentences},
+ 		{
+diff --git a/internal/shuttleengine/claudeengine/settings_test.go b/internal/shuttleengine/claudeengine/settings_test.go
+index 1a5f9b23b..d82e1b91d 100644
+--- a/internal/shuttleengine/claudeengine/settings_test.go
++++ b/internal/shuttleengine/claudeengine/settings_test.go
+@@ -978,8 +978,8 @@ func TestPrepare_WritesArtifactsAndReturnsConsistentLaunch(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatalf("read append-system-prompt.txt: %v", err)
+ 	}
+-	if want := buildDenyNotice(false, shuttleengine.Config{}, claude, false, false, false, false) + " " + shuttleengine.CreelTrustSentence; string(appendPromptBytes) != want {
+-		t.Errorf("append-system-prompt.txt = %q; want the deny notice and the trust sentence %q", appendPromptBytes, want)
++	if want := buildDenyNotice(false, shuttleengine.Config{}, claude, false, false, false, false) + " " + shuttleengine.CreelTrustSentence + "\n\n" + subagentGateRule; string(appendPromptBytes) != want {
++		t.Errorf("append-system-prompt.txt = %q; want the deny notice, the trust sentence and the gate rule passage %q", appendPromptBytes, want)
+ 	}
+ 
+ 	if launch.SessionID == "" {
+diff --git a/internal/shuttleengine/claudeengine/subagents.go b/internal/shuttleengine/claudeengine/subagents.go
+index 6b408d042..3d8c0e89a 100644
+--- a/internal/shuttleengine/claudeengine/subagents.go
++++ b/internal/shuttleengine/claudeengine/subagents.go
+@@ -1,5 +1,5 @@
+ // subagents.go resolves a launch's effort from agents.yaml and writes what a session gives the subagents it spawns:
+-// the appended passage naming their effort and skills, and the fallback effort in the session's settings.
++// the appended passage naming their effort, skills and gate rule, and the fallback effort in the session's settings.
+ 
+ package claudeengine
+ 
+@@ -13,6 +13,14 @@ import (
+ // modelIDPrefix opens every full Claude model id, such as claude-haiku-5-5.
+ const modelIDPrefix = "claude-"
+ 
++// subagentGateRule keeps gate calls out of the subagents and forks of a session whose prompt cache lives under an hour.
++// Such a session's subagents and forks share its TTL.
++// Claude Code moves their foreground Bash call to the background after 180 seconds,
++// so a gate call there would return before its keep-warm cap.
++const subagentGateRule = "Your prompt cache lives under an hour, and on it Claude Code moves a subagent's foreground Bash call to the background after 180 seconds," +
++	" so every `lym gate test` and `lym gate card-verify` call runs in the main conversation:" +
++	" a subagent's brief tells it to run none, and a fork of this session runs none and leaves its gate calls to the session that spawned it."
++
+ // effortFor returns effort when it is set, else the effort agents gives role on model.
+ func effortFor(agents agentconfig.Config, role agentconfig.Role, effort, model string) string {
+ 	if effort != "" {
+@@ -41,10 +49,25 @@ func subagentEffortEnv(agents agentconfig.Config, role agentconfig.Role) map[str
+ 	return map[string]string{agentconfig.SubagentEffortEnv: effort}
+ }
+ 
+-// subagentPassage returns the appended-prompt passage that tells a session of role what each subagent it spawns gets:
+-// an explicit effort by model, and those of skills that fit the subagent's work.
++// subagentPassage returns the appended-prompt passage that tells a session of role what each subagent it spawns gets.
++// When agents names an effort, the passage names an explicit effort by model.
++// It then also names those of skills that fit the subagent's work.
++// When promptCacheTTL is under an hour, it also keeps every gate call out of the session's subagents and forks.
++// It returns "" when it has neither to say.
++func subagentPassage(agents agentconfig.Config, role agentconfig.Role, skills []string, promptCacheTTL string) string {
++	text := subagentEffortText(agents, role, skills)
++	if promptCacheTTL == oneHourPromptCacheTTL {
++		return text
++	}
++	if text == "" {
++		return subagentGateRule
++	}
++	return text + " " + subagentGateRule
++}
++
++// subagentEffortText returns the sentences naming the effort and skills each subagent a session of role spawns gets.
+ // It returns "" when agents names no effort.
+-func subagentPassage(agents agentconfig.Config, role agentconfig.Role, skills []string) string {
++func subagentEffortText(agents agentconfig.Config, role agentconfig.Role, skills []string) string {
+ 	byModel, other := agents.ModelEfforts(role)
+ 	if other == "" {
+ 		return ""
+diff --git a/internal/shuttleengine/claudeengine/subagents_test.go b/internal/shuttleengine/claudeengine/subagents_test.go
+index d3008337e..de17c93c1 100644
+--- a/internal/shuttleengine/claudeengine/subagents_test.go
++++ b/internal/shuttleengine/claudeengine/subagents_test.go
+@@ -61,28 +61,37 @@ func TestPrepare_EffortFromAgentsConfig(t *testing.T) {
+ func TestPrepare_TellsTheSessionWhatItsSubagentsGet(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
++	const gateRule = "every `lym gate test` and `lym gate card-verify` call runs in the main conversation"
+ 	tests := []struct {
+-		name        string
++		name string
++		// role is the strand's role, whose prompt-cache TTL the template sets: 5m unless the role is mapped.
++		role        string
+ 		skills      []string
+ 		wantPassage []string
+-		wantAbsent  string
++		wantAbsent  []string
+ 	}{
+ 		{
+ 			name:        "WithSkills",
+ 			skills:      []string{"scribe:prose", "scribe:golang-comments"},
+-			wantPassage: []string{"`high` on fable, `medium` on any other model", "Your skills are scribe:prose, scribe:golang-comments."},
++			wantPassage: []string{"`high` on fable, `medium` on any other model", "Your skills are scribe:prose, scribe:golang-comments.", gateRule},
+ 		},
+ 		{
+ 			name:        "WithoutSkills",
++			wantPassage: []string{"`high` on fable, `medium` on any other model", gateRule},
++			wantAbsent:  []string{"Your skills are"},
++		},
++		{
++			name:        "OneHourRole_NoGateRule",
++			role:        "webster",
+ 			wantPassage: []string{"`high` on fable, `medium` on any other model"},
+-			wantAbsent:  "Your skills are",
++			wantAbsent:  []string{gateRule},
+ 		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			runDir := t.TempDir()
+-			spec := shuttleengine.Spec{Prompt: "do the thing", PromptEngine: engineName, ConfigRole: agentconfig.RoleDarn, Skills: tt.skills}
++			spec := shuttleengine.Spec{Prompt: "do the thing", PromptEngine: engineName, Role: tt.role, ConfigRole: agentconfig.RoleDarn, Skills: tt.skills}
+ 			if _, err := engineWith(t, templateConfig(t)).Prepare(runDir, spec, templateAgentsConfig(t)); err != nil {
+ 				t.Fatalf("Prepare() error = %v", err)
+ 			}
+@@ -95,8 +104,10 @@ func TestPrepare_TellsTheSessionWhatItsSubagentsGet(t *testing.T) {
+ 					t.Errorf("appended prompt = %q; want it to contain %q", prompt, want)
+ 				}
+ 			}
+-			if tt.wantAbsent != "" && strings.Contains(string(prompt), tt.wantAbsent) {
+-				t.Errorf("appended prompt = %q; want no %q", prompt, tt.wantAbsent)
++			for _, absent := range tt.wantAbsent {
++				if strings.Contains(string(prompt), absent) {
++					t.Errorf("appended prompt = %q; want no %q", prompt, absent)
++				}
+ 			}
+ 			settings, err := os.ReadFile(filepath.Join(runDir, settingsFileName))
+ 			if err != nil {
+diff --git a/internal/shuttleengine/claudeengine/template.yaml b/internal/shuttleengine/claudeengine/template.yaml
+index 99402a4e0..a4b201109 100644
+--- a/internal/shuttleengine/claudeengine/template.yaml
++++ b/internal/shuttleengine/claudeengine/template.yaml
+@@ -5,7 +5,7 @@ prompt_cache_ttl_roles:  # prompt-cache TTL of the main conversation per role, k
+   driver: 5m
+   webster: 1h
+   orch: 1h
+-keep_warm_cap: 250s  # the keep-warm cap for every role without an entry in claude.keep_warm_cap_roles: the longest one wait an agent of the role blocks on; a Go duration, at least 60s, below the role's prompt-cache lifetime and at most 55m; validated when a run starts and on lym config claude; forks run under a one-hour prompt cache, so a fork's gate call stays in the foreground for the whole cap
++keep_warm_cap: 250s  # the keep-warm cap for every role without an entry in claude.keep_warm_cap_roles: the longest one wait an agent of the role blocks on; a Go duration, at least 60s, below the role's prompt-cache lifetime and at most 55m; validated when a run starts and on lym config claude; forks share their role's prompt-cache lifetime, and Claude Code moves a fork's Bash call to the background after 180s unless that lifetime is one hour, so a role under one hour keeps its gate calls out of its forks
+ keep_warm_cap_roles: {}  # keep-warm cap per role, keyed by a strand's role segment (Spec.Role), replacing claude.keep_warm_cap for that role; the operator's own map, replacing the template's whole when present; values follow the same rules as claude.keep_warm_cap and are validated when a run starts and on lym config claude
+ batching_nudge:  # the after-tool-call hook that adds one line to the calling chain's context when its recent calls break the batching rules, and never denies a call; read when a run starts, so a running session keeps the values it started with; validated when a run starts and on lym config claude
+   enabled: true  # install the hook in every run's settings; false installs none
