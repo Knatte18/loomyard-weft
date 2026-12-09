@@ -3691,3 +3691,4 @@
 {"time":"2026-12-09T08:46:56.664386051Z","id":"40149b498ecbe685","machine":"neve","actor":"ly:orch","handle":"T2","slug":"heddle-rules-placement","kind":"board-write","what":"created T2 heddle-rules-placement (task)","why":""}
 {"time":"2026-12-09T08:46:57.622138578Z","id":"672eab4b10e0d766","machine":"neve","actor":"ly:orch","handle":"T3","slug":"board-rules-loading","kind":"board-write","what":"created T3 board-rules-loading (task)","why":""}
 {"time":"2026-12-09T08:46:58.524778548Z","id":"d931d2f5b9487af7","machine":"neve","actor":"ly:orch","handle":"T2","slug":"heddle-rules-placement","kind":"board-write","what":"changed T2 heddle-rules-placement: depends_on","why":""}
+{"time":"2026-12-09T08:46:59.452649018Z","id":"55e96fe6c01d2dbb","machine":"neve","actor":"ly:orch","handle":"T3","slug":"board-rules-loading","kind":"board-write","what":"changed T3 board-rules-loading: depends_on","why":""}
