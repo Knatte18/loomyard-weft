@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T09:25:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T09:25:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## heddle-rules-placement
+
+- 12-09 09:25 run-start by ly:DOBBY: started the run's first pass
+- 12-09 08:47 board-write by ly:orch: changed T2 heddle-rules-placement: released, status draft → none
+- 12-09 08:46 board-write by ly:orch: changed T2 heddle-rules-placement: depends_on
+- 12-09 08:46 board-write by ly:orch: created T2 heddle-rules-placement (task)
 
 ## E2 tenter-config-dir-in-bolt
 
@@ -46,12 +53,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:47 board-write by ly:orch: changed T3 board-rules-loading: released, status draft → none
 - 12-09 08:46 board-write by ly:orch: changed T3 board-rules-loading: depends_on
 - 12-09 08:46 board-write by ly:orch: created T3 board-rules-loading (task)
-
-## T2 heddle-rules-placement
-
-- 12-09 08:47 board-write by ly:orch: changed T2 heddle-rules-placement: released, status draft → none
-- 12-09 08:46 board-write by ly:orch: changed T2 heddle-rules-placement: depends_on
-- 12-09 08:46 board-write by ly:orch: created T2 heddle-rules-placement (task)
 
 ## heddle-operator-layer
 
