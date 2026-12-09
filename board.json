@@ -144,7 +144,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #426](https://github.com/Knatte18/loomyard/issues/426).\n\n## Seen\n\n`lym beam merge-parent hpc-models-comparison` filed `hpc-models-comparison-merge-in`, a full darn task:\nWorktree-Create, Darn-Write, a Code-Review perch (`max_bounces: 1`, `hard_max_bounces: 4`), Describe and Finalize.\nThe beam held no commits of its own: its tip was an ancestor of `main`, and `main` was three commits ahead.\nA fast-forward of the beam branch to `main` would have done the same, with nothing to merge, settle or review.\nThe operator's view: taking a simple change from the parent into a beam should not need a big task.\n\n## Workaround\n\nNone; the darn task runs.\n\n## Expected\n\n`lym beam merge-parent` checks the beam against its parent first:\n\n- When the beam's tip is an ancestor of the parent, it fast-forwards the beam branch, after the gate when the hub wants one, and files no task.\n- When the merge has no conflicts, it lands the merge as a light run without the Code-Review perch,\n  since the beam's own pull request reviews the merge again.\n- Only a merge with conflicts files the darn task it files today.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-09T07:02:05Z",
       "revised": "2026-12-09T07:02:05Z",
       "released": "2026-12-09T07:02:29Z",
