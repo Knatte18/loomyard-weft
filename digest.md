@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T06:51:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T06:54:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E1 area-network-policy
+
+- 12-09 06:54 board-write by ly:orch: changed E1 area-network-policy: body, because tenter auth pin for the Anthropic route and GitHub credential injection (ten:orch #6898)
+- 12-08 12:40 board-write by ly:orch: changed E1 area-network-policy: body
+- 12-08 11:28 board-write by ly:orch: changed E1 area-network-policy: body
+- 12-08 11:20 board-write by ly:orch: changed E1 area-network-policy: project none → closed-area
+- 12-08 09:38 board-write by ly:orch: changed E1 area-network-policy: depends_on
+- 12-08 09:32 board-write by ly:triage: changed E1 area-network-policy: triage_skip, because E1 area-network-policy: skip rule, its work waits on tenter outside this hub agents
+- 12-08 09:30 board-write by ly:orch: changed E1 area-network-policy: body, brief, title
+- 12-08 09:30 board-write by ly:orch: renamed research-strand-no-source to area-network-policy
 
 ## hardener-any-repo
 
@@ -71,16 +82,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 12:40 board-write by ly:orch: removed E3 lym-calls-tenter-followup-083fbf
 - 12-08 12:27 board-write by ly:triage: changed E3 lym-calls-tenter-followup-083fbf: triage_skip, because Triage line E2/E3/E4: E3 waits on work outside this hub's agents (a new tenter version), so the skip rule applies.
 - 12-08 12:19 board-write by operator: created E3 lym-calls-tenter-followup-083fbf (note)
-
-## E1 area-network-policy
-
-- 12-08 12:40 board-write by ly:orch: changed E1 area-network-policy: body
-- 12-08 11:28 board-write by ly:orch: changed E1 area-network-policy: body
-- 12-08 11:20 board-write by ly:orch: changed E1 area-network-policy: project none → closed-area
-- 12-08 09:38 board-write by ly:orch: changed E1 area-network-policy: depends_on
-- 12-08 09:32 board-write by ly:triage: changed E1 area-network-policy: triage_skip, because E1 area-network-policy: skip rule, its work waits on tenter outside this hub agents
-- 12-08 09:30 board-write by ly:orch: changed E1 area-network-policy: body, brief, title
-- 12-08 09:30 board-write by ly:orch: renamed research-strand-no-source to area-network-policy
 
 ## P7 closed-area
 
