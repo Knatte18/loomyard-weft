@@ -202,7 +202,7 @@
       "isolated": false,
       "brief": "Auto task sessions avoid the account the orchs run on once its seven-day window passes a reserve threshold",
       "body": "## What was seen (operator, 2026-12-09)\n\nEvery orch runs on the hub's `beam.account` (A), and task sessions on `auto` pick by the pacing score.\nOn 2026-12-09 the score put task sessions on A at 94 % of its seven-day window, B at 90 %,\nbecause A reset three hours earlier.\nAdmission lets the seven-day window reach its limit, so task sessions can use A up while B still has room.\nThe orchs then stop, and work halts until someone moves every orch to another account by hand.\n\n## What was decided (operator, 2026-12-09)\n\nThe account the orchs run on keeps headroom for them: task sessions must not use it up.\n\n## Idea\n\n- An `auto` pick for a task session treats each account an orch of the hub runs on as refusing\n  once its seven-day window passes a reserve threshold, a `claude.pacing` key, default 85 %;\n  the session then takes another account, and falls back to the orch's account only when no other account admits.\n- Orch sessions themselves are never held by the reserve.\n- `lym claude account show` names the reserve on the account it applies to.\n- A test shows a task session on `auto` taking B when A, the orch's account, is past the threshold and ranks first.\n",
-      "status": "running · Friction-Reflect",
+      "status": "done",
       "created": "2026-12-09T07:48:44Z",
       "revised": "2026-12-09T07:48:44Z",
       "released": "2026-12-09T07:48:45Z",
