@@ -1,15 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T08:46:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T08:46:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 heddle-rules-placement
+
+- 12-09 08:46 board-write by ly:orch: changed T2 heddle-rules-placement: depends_on
+- 12-09 08:46 board-write by ly:orch: created T2 heddle-rules-placement (task)
 
 ## T3 board-rules-loading
 
 - 12-09 08:46 board-write by ly:orch: created T3 board-rules-loading (task)
-
-## T2 heddle-rules-placement
-
-- 12-09 08:46 board-write by ly:orch: created T2 heddle-rules-placement (task)
 
 ## T1 heddle-operator-layer
 
