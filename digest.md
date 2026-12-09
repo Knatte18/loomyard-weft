@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T10:41:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T10:42:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 push-fewer-connections
+
+- 12-09 10:42 board-write by operator: removed T5 push-fewer-connections
+- 12-09 10:12 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-09 09:10 run-start by ly:DOBBY: started the run's first pass
+- 12-09 08:47 board-write by ly:orch: changed T5 push-fewer-connections: released, status draft → none
+- 12-09 08:47 board-write by ly:orch: created T5 push-fewer-connections (task); merged E3 push-on-milestones into push-fewer-connections; merged E4 push-host-backoff into push-fewer-connections
 
 ## fix-code-three-lenses
 
@@ -30,13 +38,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 10:26 run-start by ly:DOBBY: started the run's first pass
 - 12-09 10:26 board-write by ly:orch: changed T2 setup-context-cuts: released, status draft → none, because Operator go-ahead 2026-12-09.
 - 12-09 10:26 board-write by ly:orch: created T2 setup-context-cuts (task), because Operator 2026-12-09: yes, a darn task with profile solid.
-
-## push-fewer-connections
-
-- 12-09 10:12 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-09 09:10 run-start by ly:DOBBY: started the run's first pass
-- 12-09 08:47 board-write by ly:orch: changed T5 push-fewer-connections: released, status draft → none
-- 12-09 08:47 board-write by ly:orch: created T5 push-fewer-connections (task); merged E3 push-on-milestones into push-fewer-connections; merged E4 push-host-backoff into push-fewer-connections
 
 ## board-rules-loading
 
