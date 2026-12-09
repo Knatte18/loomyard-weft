@@ -3645,3 +3645,4 @@
 {"time":"2026-12-09T08:08:38.209390905Z","id":"a3cffbca9ca879a5","machine":"neve","actor":"ly:orch","handle":"T6","slug":"lean-arras-vs-darn-bench","kind":"board-write","what":"created T6 lean-arras-vs-darn-bench (task)","why":""}
 {"time":"2026-12-09T08:08:40.235544829Z","id":"95d0513e1f8cb3d0","machine":"neve","actor":"ly:orch","handle":"T6","slug":"lean-arras-vs-darn-bench","kind":"board-write","what":"changed T6 lean-arras-vs-darn-bench: released, status draft → none","why":""}
 {"time":"2026-12-09T08:11:33.06049452Z","id":"9efbb58a22ea6999","machine":"neve","actor":"ly:DOBBY","slug":"lens-fan-overlap","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-09T08:11:53.345918684Z","id":"731b1dcbe734b3c8","machine":"neve","actor":"operator","kind":"board-write","what":"removed T1 orch-account-reserve; removed T2 fork-cache-miss-cause","why":""}

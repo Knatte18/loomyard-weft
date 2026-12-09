@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T08:11:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T08:11:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## lens-fan-overlap
@@ -454,12 +454,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-08 08:21 landing by ly:DOBBY: account-pick-absent-window: landed as 9ed257bc98e6
 - 12-08 08:21 board-write by operator: removed T1 account-pick-absent-window
-- 12-08 08:11 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-08 08:11 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-08 08:11 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 
 ## Events with no entry
 
+- 12-09 08:11 board-write by operator: removed T1 orch-account-reserve; removed T2 fork-cache-miss-cause
 - 12-09 07:52 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-09 07:52 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-09 07:02 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
