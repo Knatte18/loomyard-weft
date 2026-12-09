@@ -3679,3 +3679,4 @@
 {"time":"2026-12-09T08:36:50.713193994Z","id":"069a77d5fdc0cbef","machine":"neve","actor":"ly:orch","handle":"E2","slug":"heddle-layer-split","kind":"board-write","what":"changed E2 heddle-layer-split: body","why":""}
 {"time":"2026-12-09T08:37:37.47439821Z","id":"39a158375de45c39","machine":"neve","actor":"ly:orch","handle":"E2","slug":"heddle-layer-split","kind":"board-write","what":"changed E2 heddle-layer-split: body","why":""}
 {"time":"2026-12-09T08:38:46.652470617Z","id":"69a6a95e7c577e86","machine":"neve","actor":"ly:orch","handle":"E2","slug":"heddle-layer-split","kind":"board-write","what":"changed E2 heddle-layer-split: body","why":""}
+{"time":"2026-12-09T08:38:58.811124579Z","id":"4b3c3e090efeb7a4","machine":"neve","actor":"tackler","slug":"lean-arras-vs-darn-bench-b1","kind":"settle","what":"driver spawn at blocked of Darn-Write: tackler spawned, to attempt-1","why":""}

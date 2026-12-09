@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T08:38:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T08:38:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## lean-arras-vs-darn-bench-b1
+
+- 12-09 08:38 settle by tackler: driver spawn at blocked of Darn-Write: tackler spawned, to attempt-1
 
 ## E2 heddle-layer-split
 
