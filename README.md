@@ -47,7 +47,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Heddle: an operator layer, conditions on entries, and the placement rules**<br>• Add an operator heddle layer and per-entry render conditions, and document where each kind of instruction lives | [`heddle-operator-layer`](design-heddle-operator-layer.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 42m<br>19m | heddle, docs |
-| T4 | **Give forks their parent's cache lifetime, so the first fork stops missing**<br>• Set the subagent cache TTL to the role's own lifetime instead of a constant 1h; about $678 a week | [`fork-cache-ttl-fix`](design-fork-cache-ttl-fix.md) | darn · solid | Describe | neve | `B [2]` | 18m<br>18m | claude, shuttle |
+| T4 | **Give forks their parent's cache lifetime, so the first fork stops missing**<br>• Set the subagent cache TTL to the role's own lifetime instead of a constant 1h; about $678 a week | [`fork-cache-ttl-fix`](design-fork-cache-ttl-fix.md) | darn · solid | landing · Finalize | neve | `B [2]` | 18m<br>18m | claude, shuttle |
 | T6 | **Bench lean arras against darn on cost and blind-judged quality**<br>• Two landed tasks re-run as darn (Opus writer) and lean arras (one-shot Opus plan, Sonnet Weaver), perch off, quality judged blind | [`lean-arras-vs-darn-bench`](design-lean-arras-vs-darn-bench.md) | darn · research | Darn-Write | neve | `B [2]` | 57m<br>57m | weaver, loom |
 
 ### Ready (1)
