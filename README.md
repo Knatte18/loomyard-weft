@@ -42,18 +42,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 Owner `neve`
 
-### Running (2)
+### Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Shrink the fix-code lens fan from four lenses to three**<br>• Merge fix-affected-set into a Code-Review-only fix-code-consistency lens, per the lens overlap study. | [`fix-code-three-lenses`](design-fix-code-three-lenses.md) | darn · light | starting · Worktree-Create | neve |  | 0m<br>0m | lenses, burler |
+| T2 | **Cut a run session setup context per the setup-context study**<br>• Make the setup-context study ranked cuts 2-4 and 6-12, keeping the one-tool-set rule. | [`setup-context-cuts`](design-setup-context-cuts.md) | darn · solid | starting · Worktree-Create | neve |  | 0m<br>0m | shuttle, stencil, heddle, burler, claude |
 | T5 | **Push on milestones, and back off per host across the machine**<br>• Fewer GitHub connections: event-driven pushes with a max-age fallback, and one machine-wide backoff per host on network failures | [`push-fewer-connections`](design-push-fewer-connections.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 3h<br>1h | fabric |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Cut a run session setup context per the setup-context study**<br>• Make the setup-context study ranked cuts 2-4 and 6-12, keeping the one-tool-set rule. | [`setup-context-cuts`](design-setup-context-cuts.md) | darn · solid |  | 1 |  | 0m<br>0m | shuttle, stencil, heddle, burler, claude |
 
 ### Research (1)
 
