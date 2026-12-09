@@ -1,0 +1,669 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index b20840ae9..6303e169a 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -539,12 +539,14 @@ User-facing modules each get one `lym <module>` namespace:
+   Under `auto`, each fresh session picks its account at launch by a forecast of the accounts' usage windows.
+   Accounts that admit the session come first.
+   The five-hour window's forecast refuses a session close to its limit, and a seven-day window refuses one only at its limit.
++  An account the hub's orchs run on is kept for them past `claude.pacing.orch_reserve` of its seven-day window:
++  a task session takes it then only when no other account admits the session.
+   The forecast counts the burn over the next hour by default, so a fresh five-hour window is spent from its start.
+   Of the admitting accounts, the pick weighs the five-hour room against the weekly headroom per hour to the weekly reset.
+   Each scores about 1 at its even reference, so the account with more of its week left takes more sessions.
+   A five-hour window an account's plan lacks never binds, and counts as full room.
+-  The forecast is tuned by `claude.pacing.five_hour_target`, `claude.pacing.rate_span`, `claude.pacing.minimum_active_time`,
+-  `claude.pacing.fallback_cap`, `claude.pacing.horizon` and `claude.pacing.weights`.
++  The forecast is tuned by `claude.pacing.five_hour_target`, `claude.pacing.orch_reserve`, `claude.pacing.rate_span`,
++  `claude.pacing.minimum_active_time`, `claude.pacing.fallback_cap`, `claude.pacing.horizon` and `claude.pacing.weights`.
+   A worktree's creation only checks that its account setting resolves, and picks nothing.
+   Dobby starts a task's run only while its account admits a session, and reserves the room for the run's first launch.
+   A task held for room shows the account and its forecast in its dobby line.
+diff --git a/docs/reference/claude-accounts.md b/docs/reference/claude-accounts.md
+index 059ce1ceb..e48308016 100644
+--- a/docs/reference/claude-accounts.md
++++ b/docs/reference/claude-accounts.md
+@@ -140,6 +140,13 @@ and short of its limit the week weighs only in the order.
+ A launch whose expected session time is known is also held to the seven-day limit to its end,
+ as the paragraph on expected session time below describes.
+ With pacing on, a seven-day window already at its limit does refuse, until its reset.
++With pacing on, an account the hub's orchs run on is also kept for them
++once its seven-day window is used past `claude.pacing.orch_reserve`, 85 % by default.
++Those accounts are the ones the rows of the prime and of each beam name, as each one's latest fresh launch on the machine wrote it.
++A task session's pick, its run's start, its launch's wait for room and its usage-limit switch then refuse such an account
++while another logged-in account admits the session, and take it when none does.
++An orch's own session is never held by the reserve,
++so task sessions cannot spend the orchs' account to its weekly limit while another account still has room.
+ A window's forecast is its used percentage plus its burn times the time to its reset,
+ counted up to `claude.pacing.horizon`, an hour by default.
+ The short horizon front-loads each five-hour window:
+@@ -222,6 +229,7 @@ when every candidate is blocked, the pick for an `auto` row takes the first of t
+ Of the rest, an admitting account ranks first, then the higher weighted total of the factors, then the lower number.
+ With pacing on, a refusing account whose seven-day window is at its limit ranks after the other refusing ones,
+ whatever its total.
++An account the orch reserve refuses ranks first of the refusing ones.
+ The factors:
+ 
+ - `claude.pacing.weights.weekly_spend`: the weekly headroom the five-hour windows can still reach before the weekly reset, over the hours to it.
+@@ -240,8 +248,9 @@ With pacing off every unblocked account admits and the account with the most roo
+ ### Settings
+ 
+ Every `claude.pacing` key is a machine key, set with `lym config claude --layer machine --set pacing.<key>=<value>`:
+-`claude.pacing.enabled`, `claude.pacing.five_hour_target`, `claude.pacing.rate_span`, `claude.pacing.minimum_active_time`,
+-`claude.pacing.fallback_cap`, `claude.pacing.horizon` and `claude.pacing.weights`, a weight per factor.
++`claude.pacing.enabled`, `claude.pacing.five_hour_target`, `claude.pacing.orch_reserve`, `claude.pacing.rate_span`,
++`claude.pacing.minimum_active_time`, `claude.pacing.fallback_cap`, `claude.pacing.horizon` and `claude.pacing.weights`,
++a weight per factor.
+ A `claude.pacing.rate_span` over a day, the age past which samples are dropped, is refused at load.
+ The retired `claude.pacing.target`, which held every window to one target, reads as absent,
+ with a warning in the log and in the account overview naming the commands that remove it and set the five-hour target.
+@@ -334,7 +343,9 @@ so a beam never launches its first orch on an account that refuses it.
+   and it is none when nothing refuses or no known reset ends the refusal.
+   An account no hub letter maps to shows by its number alone, such as `[2]`.
+   In place of its admission it says that no session of the hub runs on it.
+-  Its last line names the account a fresh `auto` session would take now, and why.
++  With pacing on, an account the hub's orchs run on names the orch reserve that keeps it for them.
++  Its last line names the account a fresh `auto` session would take now, and why;
++  in a task worktree that pick holds the orch reserve.
+   `lym claude account show --explain` prints the latest picks on the machine, newest first:
+   each candidate's factors, total, admission and whether it was chosen.
+ - Every session lym launches, your own `lym claude login` and `lym claude run` sessions included, runs lym's status line.
+diff --git a/internal/shuttleengine/claudeengine/accountadmit.go b/internal/shuttleengine/claudeengine/accountadmit.go
+index 1e67d5261..d40d15486 100644
+--- a/internal/shuttleengine/claudeengine/accountadmit.go
++++ b/internal/shuttleengine/claudeengine/accountadmit.go
+@@ -40,6 +40,7 @@ func (c *Claude) AdmitAccount(number int, kind, model string) (shuttleengine.Acc
+ // AccountOrder implements shuttleengine.AccountKeeper.
+ // The accounts are the registered ones the hub's letters map to, each with the first of those letters.
+ // They come in the order an auto pick weighs them at now, which writes nothing.
++// In a task worktree the order holds the orch reserve, as the pick does.
+ func (c *Claude) AccountOrder(kind, model string) ([]shuttleengine.AccountCandidate, error) {
+ 	accounts, letters, err := c.accountContext()
+ 	if err != nil {
+@@ -52,6 +53,13 @@ func (c *Claude) AccountOrder(kind, model string) ([]shuttleengine.AccountCandid
+ 	}
+ 	now := c.now()
+ 	order := orderCandidates(forecasts, activeLaunch{Kind: kind, Model: model}, pacing, now)
++	if c.worktree.AccountDir != "" {
++		file, err := readAccountFile(c.worktree.AccountDir)
++		if err != nil {
++			return nil, fmt.Errorf("claudeengine: read the Claude account file: %w", err)
++		}
++		order = holdOrchReserve(order, c.orchReserveAccounts(file), 0, pacing, func(account numberedAccount) bool { return loggedIn(runtime.GOOS, account) })
++	}
+ 	ordered := make([]shuttleengine.AccountCandidate, 0, len(order))
+ 	for _, candidate := range order {
+ 		shown := shuttleengine.AccountCandidate{
+diff --git a/internal/shuttleengine/claudeengine/accountreserve.go b/internal/shuttleengine/claudeengine/accountreserve.go
+index e8c62a2f5..619622c28 100644
+--- a/internal/shuttleengine/claudeengine/accountreserve.go
++++ b/internal/shuttleengine/claudeengine/accountreserve.go
+@@ -71,6 +71,7 @@ func (c *Claude) ReserveAccount(kind, model string) (shuttleengine.AccountReserv
+ // admitAndReserve orders candidates for session over ledger, and the first that holds a login decides.
+ // A non-zero expected is how long the session is expected to run,
+ // and an account admits it only when its windows also have room for the session to that time's end.
++// An account kept for the hub's orchs, past their reserve, admits it only when no other logged-in account does.
+ // When it admits, the session is reserved on it for the told worktree and the pick is recorded;
+ // the returned ledger holds both, with the records past their age pruned.
+ // The outcome names that account with its forecast, and the reason when it refuses; the ledger is then returned as it is.
+@@ -86,8 +87,14 @@ func (c *Claude) admitAndReserve(ledger sessionLedger, candidates []numberedAcco
+ 	if expected > 0 {
+ 		order = fitOrder(order, forecasts, session, expected, pacing)
+ 	}
++	file, err := readAccountFile(c.worktree.AccountDir)
++	if err != nil {
++		return ledger, shuttleengine.AccountReservation{}, fmt.Errorf("read the Claude account file: %w", err)
++	}
++	holdsLogin := func(account numberedAccount) bool { return loggedIn(runtime.GOOS, account) }
++	order = holdOrchReserve(order, c.orchReserveAccounts(file), 0, pacing, holdsLogin)
+ 	// An account that admits ranks before every one that refuses, so the first with a login is the one to reserve on.
+-	first := slices.IndexFunc(order, func(candidate pickCandidate) bool { return loggedIn(runtime.GOOS, candidate.account) })
++	first := slices.IndexFunc(order, func(candidate pickCandidate) bool { return holdsLogin(candidate.account) })
+ 	if first < 0 {
+ 		return ledger, shuttleengine.AccountReservation{}, noLogin()
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/accountreserve_test.go b/internal/shuttleengine/claudeengine/accountreserve_test.go
+index d44208b15..1cf09fad6 100644
+--- a/internal/shuttleengine/claudeengine/accountreserve_test.go
++++ b/internal/shuttleengine/claudeengine/accountreserve_test.go
+@@ -88,6 +88,37 @@ func TestClaude_ReserveAccount(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("TheOrchsAccountPastItsReserveIsReservedOnlyWhenNoOtherAccountAdmits", func(t *testing.T) {
++		t.Parallel()
++
++		tests := []struct {
++			name string
++			// other is the usage of account B; account A, the orchs', is past the reserve and ranks first.
++			other usageRecord
++			want  int
++		}{
++			{name: "AnotherAccountAdmitsSoItTakesTheReservation", other: windowsRecord(forecastNow.Add(100*time.Hour), map[string]float64{sevenDayWindow: 90}), want: 2},
++			{name: "NoOtherAccountAdmitsSoTheOrchsAccountTakesIt", other: windowsRecord(reset, map[string]float64{fiveHourWindow: 97, sevenDayWindow: 90}), want: 1},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++
++				engine := reservingEngine(t, "", "t")
++				seedRows(t, engine.worktree.AccountDir, map[string]accountRow{"prime": {Value: "A", Letter: "A", Account: "1", Orch: true}})
++				seedUsage(t, engine, map[string]usageRecord{"1": windowsRecord(forecastNow.Add(time.Hour), map[string]float64{sevenDayWindow: 94}), "2": tt.other})
++
++				got, err := engine.ReserveAccount("build", "opus")
++				if err != nil {
++					t.Fatalf("ReserveAccount() error: %v", err)
++				}
++				if !got.Admitted || got.Account.Number != tt.want {
++					t.Errorf("ReserveAccount() = %+v; want account %d admitted", got, tt.want)
++				}
++			})
++		}
++	})
++
+ 	t.Run("ASecondWorktreesReservationCountsTheFirstInItsForecast", func(t *testing.T) {
+ 		t.Parallel()
+ 
+diff --git a/internal/shuttleengine/claudeengine/accountrow.go b/internal/shuttleengine/claudeengine/accountrow.go
+index c2a8ae5fc..67f64df1c 100644
+--- a/internal/shuttleengine/claudeengine/accountrow.go
++++ b/internal/shuttleengine/claudeengine/accountrow.go
+@@ -28,6 +28,29 @@ type accountRow struct {
+ 	// Pinned marks a task worktree pinned to Value, which then wins over the worktree's setting up the hub.
+ 	// Only `lym claude account set <letter>` in a task worktree writes it, and `set auto` there clears it.
+ 	Pinned bool `json:"pinned,omitempty"`
++	// Orch marks the row of the prime or a beam, whose account the worktree's orch runs on.
++	Orch bool `json:"orch,omitempty"`
++}
++
++// orchAccounts returns the numbers of the accounts the file's usable rows of the prime and the beams run on.
++func (f accountFile) orchAccounts() map[int]bool {
++	accounts := map[int]bool{}
++	for _, row := range f.Rows {
++		if row.Orch && row.usable() {
++			accounts[row.number()] = true
++		}
++	}
++	return accounts
++}
++
++// orchReserveAccounts returns the accounts kept for the hub's orchs from the told worktree's sessions, by number.
++// Those are the accounts the file's rows of the prime and the beams run on when the worktree is a task's.
++// Any other worktree gets none, since an orch's own session is never held by the reserve.
++func (c *Claude) orchReserveAccounts(file accountFile) map[int]bool {
++	if c.worktree.Kind != shuttleengine.WorktreeTask {
++		return nil
++	}
++	return file.orchAccounts()
+ }
+ 
+ // pinOf returns the account the worktree of kind holding row is pinned to, "" for none.
+@@ -166,6 +189,8 @@ func (c *Claude) restoreRow(settled rowSettlement) error {
+ // A row the worktree holds that is not usable counts as none.
+ // At launch a pinned task row passes its pin to setting, so the pin decides and a fixed letter follows the machine's map.
+ // The settled row stays pinned only then, or when mode is rowPin.
++// The settled row of the prime or a beam is marked as an orch's.
++// A task's auto pick keeps the accounts the file's orch rows run on for the orchs, past their reserve.
+ // reserved is the number of the account a reservation promised the session, 0 for none; see resolveSetting.
+ func (c *Claude) decideRow(file accountFile, accounts []numberedAccount, letters letterMap, mode rowMode, setting func(pin string) (string, error), session activeLaunch, reserved int) (accountRow, *pickRecord, error) {
+ 	pin := ""
+@@ -176,11 +201,12 @@ func (c *Claude) decideRow(file accountFile, accounts []numberedAccount, letters
+ 	if err != nil {
+ 		return accountRow{}, nil, err
+ 	}
+-	row, picked, err := c.resolveSetting(accounts, letters, value, session, reserved)
++	row, picked, err := c.resolveSetting(accounts, letters, value, session, reserved, c.orchReserveAccounts(file))
+ 	if err != nil {
+ 		return accountRow{}, nil, err
+ 	}
+ 	row.Pinned = pin != "" || mode == rowPin
++	row.Orch = c.worktree.Kind == shuttleengine.WorktreePrime || c.worktree.Kind == shuttleengine.WorktreeBeam
+ 	return row, picked, nil
+ }
+ 
+@@ -191,9 +217,11 @@ func (c *Claude) decideRow(file accountFile, accounts []numberedAccount, letters
+ // auto takes the reserved account when reserved names a usable one, and records no pick then.
+ // A usable account is one the hub's letters map to that holds a login and that no usage limit blocks.
+ // Otherwise auto picks among those accounts for session anew, and returns the pick's record.
++// orchs holds the numbers of the accounts kept for the hub's orchs.
++// The pick takes one of them past the orch reserve only when no other account admits the session.
+ // A value in no form, a number above 26 and a letter the hub's list lacks are refused, naming the ways forward.
+ // So is a letter whose number the machine does not register.
+-func (c *Claude) resolveSetting(accounts []numberedAccount, letters letterMap, value string, session activeLaunch, reserved int) (accountRow, *pickRecord, error) {
++func (c *Claude) resolveSetting(accounts []numberedAccount, letters letterMap, value string, session activeLaunch, reserved int, orchs map[int]bool) (accountRow, *pickRecord, error) {
+ 	choice, err := letters.readChoice(value)
+ 	if err != nil {
+ 		return accountRow{}, nil, fmt.Errorf("claudeengine: the account setting of worktree %q: %w", c.worktree.Name, err)
+@@ -203,7 +231,7 @@ func (c *Claude) resolveSetting(accounts []numberedAccount, letters letterMap, v
+ 		if err != nil || taken {
+ 			return row, nil, err
+ 		}
+-		return c.pickRow(accounts, letters, session)
++		return c.pickRow(accounts, letters, session, orchs)
+ 	}
+ 	account, registered := findAccount(accounts, choice.number)
+ 	if !registered {
+@@ -240,18 +268,20 @@ func (c *Claude) reservedRow(accounts []numberedAccount, letters letterMap, rese
+ // pickRow returns the auto row of the account the pick's candidate order takes first for session, the fallback on.
+ // It also returns the record of the pick.
+ // The candidates are the registered accounts the hub's letters map to, and the row's letter is the first that maps there.
++// An account of orchs past the orch reserve ranks after every other that admits the session.
+ // With no candidate whose directory holds a login it refuses, naming the verbs that register and log in one.
+-func (c *Claude) pickRow(accounts []numberedAccount, letters letterMap, session activeLaunch) (accountRow, *pickRecord, error) {
++func (c *Claude) pickRow(accounts []numberedAccount, letters letterMap, session activeLaunch, orchs map[int]bool) (accountRow, *pickRecord, error) {
+ 	candidates, letterOf := letters.hubCandidates(accounts)
+ 	forecasts, pacing, err := c.judgeStoredAccounts(candidates)
+ 	if err != nil {
+ 		return accountRow{}, nil, err
+ 	}
+ 	now := c.now()
+-	order := orderCandidates(forecasts, session, pacing, now)
++	holdsLogin := func(account numberedAccount) bool { return loggedIn(runtime.GOOS, account) }
++	order := holdOrchReserve(orderCandidates(forecasts, session, pacing, now), orchs, 0, pacing, holdsLogin)
+ 	chosen, ok := pickAccount(pickRequest{
+ 		candidates: order,
+-		loggedIn:   func(account numberedAccount) bool { return loggedIn(runtime.GOOS, account) },
++		loggedIn:   holdsLogin,
+ 		fallback:   true,
+ 		now:        now,
+ 	})
+diff --git a/internal/shuttleengine/claudeengine/accountrow_test.go b/internal/shuttleengine/claudeengine/accountrow_test.go
+index 1826f7625..ff4cd53c8 100644
+--- a/internal/shuttleengine/claudeengine/accountrow_test.go
++++ b/internal/shuttleengine/claudeengine/accountrow_test.go
+@@ -6,6 +6,7 @@ package claudeengine
+ import (
+ 	"encoding/json"
+ 	"errors"
++	"maps"
+ 	"os"
+ 	"path/filepath"
+ 	"reflect"
+@@ -117,9 +118,14 @@ func TestPrepare_SettlesTheRowAtLaunch(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	clock := time.Unix(2_000_000, 0)
+-	sevenDay := func(percentage float64) usageRecord {
+-		return usageRecord{Windows: map[string]usageWindow{"seven_day": {UsedPercentage: percentage, ResetsAt: clock.Add(time.Hour).Unix()}}}
++	sevenDayIn := func(percentage float64, resetsIn time.Duration) usageRecord {
++		return usageRecord{Windows: map[string]usageWindow{"seven_day": {UsedPercentage: percentage, ResetsAt: clock.Add(resetsIn).Unix()}}}
+ 	}
++	sevenDay := func(percentage float64) usageRecord { return sevenDayIn(percentage, time.Hour) }
++	// orchOnA is a beam's row on account A, which the hub's orchs therefore run on.
++	orchOnA := map[string]accountRow{"orch-beam": {Value: "A", Letter: "A", Account: "1", Orch: true}}
++	// orchsAccountPastReserve puts account A past the orch reserve, ranking first by its nearer weekly reset.
++	orchsAccountPastReserve := map[string]usageRecord{"1": sevenDay(94), "2": sevenDayIn(90, 100*time.Hour)}
+ 	const (
+ 		task, prime, beam = shuttleengine.WorktreeTask, shuttleengine.WorktreePrime, shuttleengine.WorktreeBeam
+ 		registerTwo       = "lym claude account register 2"
+@@ -134,8 +140,10 @@ func TestPrepare_SettlesTheRowAtLaunch(t *testing.T) {
+ 		// setting is the worktree's beam.account; empty tells the worktree no setting.
+ 		setting string
+ 		// held is the row the worktree holds before the launch; nil holds none.
+-		held  *accountRow
+-		usage map[string]usageRecord
++		held *accountRow
++		// others are the rows of other worktrees the account file holds, which the launch keeps.
++		others map[string]accountRow
++		usage  map[string]usageRecord
+ 		// withoutLogin lists the numbers whose account directory holds no login.
+ 		withoutLogin []int
+ 		// wantErr lists the texts the refusal holds, {dir2} standing for account 2's directory; empty means the launch resolves.
+@@ -154,6 +162,14 @@ func TestPrepare_SettlesTheRowAtLaunch(t *testing.T) {
+ 			wantRow: accountRow{Value: "2", Letter: "B", Account: "2"},
+ 		},
+ 		{name: "ATaskWithNoRowAndAutoTakesTheAccountWithTheMostQuotaLeft", registered: registeredOneTwo, kind: task, setting: "auto", usage: map[string]usageRecord{"1": sevenDay(60), "2": sevenDay(10)}, wantRow: accountRow{Value: "auto", Letter: "B", Account: "2"}},
++		{
++			name: "ATaskOnAutoPassesOverTheOrchsAccountPastItsReserve", registered: registeredOneTwo, kind: task, setting: "auto",
++			others: orchOnA, usage: orchsAccountPastReserve, wantRow: accountRow{Value: "auto", Letter: "B", Account: "2"},
++		},
++		{
++			name: "AnOrchOnAutoTakesItsAccountPastTheReserveAndMarksItsRow", registered: registeredOneTwo, kind: prime, setting: "auto",
++			others: orchOnA, usage: orchsAccountPastReserve, wantRow: accountRow{Value: "auto", Letter: "A", Account: "1", Orch: true},
++		},
+ 		{name: "ATaskToldNoSettingTakesAutoOnANumberedAccount", registered: registeredOneTwo, kind: task, wantRow: accountRow{Value: "auto", Letter: "A", Account: "1"}},
+ 		{name: "TheLegacyDefaultSettingReadsAsAuto", registered: registeredOneTwo, kind: task, setting: "default", wantRow: accountRow{Value: "auto", Letter: "A", Account: "1"}},
+ 		{
+@@ -175,7 +191,7 @@ func TestPrepare_SettlesTheRowAtLaunch(t *testing.T) {
+ 		},
+ 		{
+ 			name: "ThePrimeIsNeverPinned", registered: registeredOneTwo, kind: prime, setting: "B",
+-			held: &accountRow{Value: "A", Letter: "A", Account: "1", Pinned: true}, wantRow: accountRow{Value: "B", Letter: "B", Account: "2"},
++			held: &accountRow{Value: "A", Letter: "A", Account: "1", Pinned: true}, wantRow: accountRow{Value: "B", Letter: "B", Account: "2", Orch: true},
+ 		},
+ 		{
+ 			name: "ATaskRowOnADroppedNumberIsRefusedNamingTheWaysForward", registered: registeredOne, kind: task, setting: "B",
+@@ -194,16 +210,16 @@ func TestPrepare_SettlesTheRowAtLaunch(t *testing.T) {
+ 		{name: "ASettingOfNoKnownFormIsRefused", registered: registeredOneTwo, kind: task, setting: "work", wantErr: []string{`"work"`}},
+ 		{
+ 			name: "ThePrimeRewritesAFixedRowToTheProjectsNewValue", registered: registeredOneTwo, kind: prime, setting: "B",
+-			held: &accountRow{Value: "A", Letter: "A", Account: "1"}, wantRow: accountRow{Value: "B", Letter: "B", Account: "2"},
++			held: &accountRow{Value: "A", Letter: "A", Account: "1"}, wantRow: accountRow{Value: "B", Letter: "B", Account: "2", Orch: true},
+ 		},
+ 		{
+ 			name: "ThePrimePicksAnAutoRowsAccountAnewAtEveryLaunch", registered: registeredOneTwo, kind: prime, setting: "auto",
+ 			held: &accountRow{Value: "auto", Letter: "B", Account: "2"}, usage: map[string]usageRecord{"1": sevenDay(10), "2": sevenDay(60)},
+-			wantRow: accountRow{Value: "auto", Letter: "A", Account: "1"},
++			wantRow: accountRow{Value: "auto", Letter: "A", Account: "1", Orch: true},
+ 		},
+ 		{
+ 			name: "ThePrimeTakesANewPickForAnAutoRowOnADroppedNumber", registered: registeredOne, kind: prime, setting: "auto",
+-			held: &accountRow{Value: "auto", Letter: "B", Account: "2"}, wantRow: accountRow{Value: "auto", Letter: "A", Account: "1"},
++			held: &accountRow{Value: "auto", Letter: "B", Account: "2"}, wantRow: accountRow{Value: "auto", Letter: "A", Account: "1", Orch: true},
+ 		},
+ 		{
+ 			name: "ThePrimeRefusesALetterOnAnUnregisteredNumberNamingTheSetting", registered: registeredOne, kind: prime, setting: "B",
+@@ -211,11 +227,11 @@ func TestPrepare_SettlesTheRowAtLaunch(t *testing.T) {
+ 		},
+ 		{
+ 			name: "AnAutoRowOnARegisteredNumberWithNoLoginPicksAnAccountThatHoldsOne", registered: registeredOneTwo, kind: prime, setting: "auto",
+-			held: &accountRow{Value: "auto", Letter: "B", Account: "2"}, withoutLogin: []int{2}, wantRow: accountRow{Value: "auto", Letter: "A", Account: "1"},
++			held: &accountRow{Value: "auto", Letter: "B", Account: "2"}, withoutLogin: []int{2}, wantRow: accountRow{Value: "auto", Letter: "A", Account: "1", Orch: true},
+ 		},
+ 		{
+ 			name: "ABeamFollowsItsSettingAtEveryLaunch", registered: registeredOneTwo, kind: beam, setting: "B",
+-			held: &accountRow{Value: "A", Letter: "A", Account: "1"}, wantRow: accountRow{Value: "B", Letter: "B", Account: "2"},
++			held: &accountRow{Value: "A", Letter: "A", Account: "1"}, wantRow: accountRow{Value: "B", Letter: "B", Account: "2", Orch: true},
+ 		},
+ 	}
+ 	for _, tt := range tests {
+@@ -242,8 +258,11 @@ func TestPrepare_SettlesTheRowAtLaunch(t *testing.T) {
+ 				t.Fatalf("write the old account file: %v", err)
+ 			}
+ 			wantRows := map[string]accountRow{}
++			maps.Copy(wantRows, tt.others)
+ 			if tt.held != nil {
+ 				wantRows[name] = *tt.held
++			}
++			if len(wantRows) > 0 {
+ 				seedRows(t, accountDir, wantRows)
+ 			}
+ 			seedUsage(t, engine, tt.usage)
+diff --git a/internal/shuttleengine/claudeengine/accountswitch.go b/internal/shuttleengine/claudeengine/accountswitch.go
+index 74aca020c..71e79810e 100644
+--- a/internal/shuttleengine/claudeengine/accountswitch.go
++++ b/internal/shuttleengine/claudeengine/accountswitch.go
+@@ -28,6 +28,7 @@ var _ shuttleengine.AccountSwitcher = (*Claude)(nil)
+ // The run then takes the first unblocked logged-in account of the pick's candidate order for a session of no known kind.
+ // The candidates are the accounts the hub's letters map to, except the launched one.
+ // The launched one is the recorded one, or the row's own account when none is recorded.
++// A task's run passes over an account kept for the hub's orchs, past their reserve, while another account admits it.
+ // The pick's fallback is off.
+ // It rewrites the run directory's record to that account, so a resume of the run stays on it.
+ // It writes the row's pick record, its letter and account, with `auto` as its value and its pin kept.
+@@ -88,10 +89,11 @@ func (c *Claude) SwitchAccount(runDir string, turnEnd shuttleengine.Event) (bool
+ 		return false, err
+ 	}
+ 	now := c.now()
+-	order := orderCandidates(forecasts, activeLaunch{}, pacing, now)
++	holdsLogin := func(account numberedAccount) bool { return loggedIn(runtime.GOOS, account) }
++	order := holdOrchReserve(orderCandidates(forecasts, activeLaunch{}, pacing, now), c.orchReserveAccounts(file), excluded, pacing, holdsLogin)
+ 	chosen, ok := pickAccount(pickRequest{
+ 		candidates: order,
+-		loggedIn:   func(account numberedAccount) bool { return loggedIn(runtime.GOOS, account) },
++		loggedIn:   holdsLogin,
+ 		exclude:    excluded,
+ 		now:        now,
+ 	})
+diff --git a/internal/shuttleengine/claudeengine/accountverbs.go b/internal/shuttleengine/claudeengine/accountverbs.go
+index 597a57387..38cf4a923 100644
+--- a/internal/shuttleengine/claudeengine/accountverbs.go
++++ b/internal/shuttleengine/claudeengine/accountverbs.go
+@@ -6,6 +6,7 @@ package claudeengine
+ import (
+ 	"encoding/json"
+ 	"fmt"
++	"runtime"
+ 	"strings"
+ 	"time"
+ 
+@@ -154,7 +155,9 @@ func (c *Claude) HubLetters() ([]string, bool, error) {
+ // An account no hub letter maps to says so in place of its admission, since no session of the hub runs on it.
+ // Under each account come its windows, each with its use, reset, reading age and forecast,
+ // or that the account's plan lacks it; then its active launches and open reservations per kind.
+-// The last fact is the account a fresh session that lets the engine pick would take now, and why.
++// With pacing on, an account the hub's orchs run on then names the reserve that keeps it for them.
++// The last fact is the account a fresh session that lets the engine pick would take now, and why;
++// in a task worktree that pick holds the orch reserve.
+ func (c *Claude) ShowAccounts() (string, error) {
+ 	if _, err := c.loadAccountConfig(); err != nil {
+ 		return "", err
+@@ -175,6 +178,7 @@ func (c *Claude) ShowAccounts() (string, error) {
+ 		return "", err
+ 	}
+ 	now := c.now()
++	orchs := file.orchAccounts()
+ 
+ 	row, pin := "no row", ""
+ 	if held, ok := file.Rows[c.worktree.Name]; ok && held.usable() {
+@@ -223,10 +227,16 @@ func (c *Claude) ShowAccounts() (string, error) {
+ 		if len(forecast.reserved) > 0 {
+ 			lines = append(lines, "  reserved: "+kindCountsText(kindCounts(forecast.reserved)))
+ 		}
++		if pacing.enabled && orchs[forecast.account.number] {
++			lines = append(lines, fmt.Sprintf("  orch reserve: kept for the hub's orchs past %s%% of its seven-day window, %s; "+
++				"a task session takes it past that only when no other account admits one", percentText(pacing.orchReserve), keyName(pacingOrchReserveKey)))
++		}
+ 	}
+ 	if len(accounts) > 0 {
+ 		candidates, _ := letters.hubCandidates(accounts)
+-		next, reason, ok := nextAutoPick(orderCandidates(forecastsOf(forecasts, candidates), activeLaunch{}, pacing, now), now)
++		holdsLogin := func(account numberedAccount) bool { return loggedIn(runtime.GOOS, account) }
++		order := holdOrchReserve(orderCandidates(forecastsOf(forecasts, candidates), activeLaunch{}, pacing, now), c.orchReserveAccounts(file), 0, pacing, holdsLogin)
++		next, reason, ok := nextAutoPick(order, now)
+ 		picked := "no account"
+ 		if ok {
+ 			picked = accountLabel(letters.lettersOf(next.account.number, hub), next.account.number)
+diff --git a/internal/shuttleengine/claudeengine/accountverbs_test.go b/internal/shuttleengine/claudeengine/accountverbs_test.go
+index 95e19a19f..63dd1442e 100644
+--- a/internal/shuttleengine/claudeengine/accountverbs_test.go
++++ b/internal/shuttleengine/claudeengine/accountverbs_test.go
+@@ -429,6 +429,39 @@ func TestClaude_ShowAccounts(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("TheOrchsAccountNamesItsReserveAndATaskSessionPassesItOver", func(t *testing.T) {
++		t.Parallel()
++
++		engine, accountDir := verbsEngine(t, "", task, now, registeredOneTwo...)
++		loginAccounts(t, engine.home, 1, 2)
++		seedRows(t, accountDir, map[string]accountRow{"prime": {Value: "A", Letter: "A", Account: "1", Orch: true}})
++		usageDir := machineDirOf(t, engine)
++		weeks := map[string]usageWindow{
++			"1": {UsedPercentage: 94, ResetsAt: now.Add(time.Hour).Unix()},
++			"2": {UsedPercentage: 90, ResetsAt: now.Add(100 * time.Hour).Unix()},
++		}
++		for id, week := range weeks {
++			if err := writeUsage(usageDir, id, usageRecord{Windows: map[string]usageWindow{"seven_day": week}}); err != nil {
++				t.Fatalf("seed the usage of account %s: %v", id, err)
++			}
++		}
++
++		got, err := engine.ShowAccounts()
++		if err != nil {
++			t.Fatalf("ShowAccounts() error: %v", err)
++		}
++		reserve := "\n  orch reserve: kept for the hub's orchs past 85% of its seven-day window, claude.pacing.orch_reserve; " +
++			"a task session takes it past that only when no other account admits one\n"
++		at := strings.Index(got, reserve)
++		if strings.Count(got, reserve) != 1 || at < strings.Index(got, "\nA [1] (") || at > strings.Index(got, "\nB [2] (") {
++			t.Errorf("ShowAccounts() =\n%s\nwant the orch reserve named once, under account A", got)
++		}
++		lines := strings.Split(got, "\n")
++		if want := "a fresh auto session gets B [2]: admits the session"; !strings.HasPrefix(lines[len(lines)-1], want) {
++			t.Errorf("ShowAccounts() last line = %q; want it to start %q", lines[len(lines)-1], want)
++		}
++	})
++
+ 	t.Run("AnAccountThatAdmitsNoSessionIsTakenWhenNoOtherHoldsALogin", func(t *testing.T) {
+ 		t.Parallel()
+ 
+diff --git a/internal/shuttleengine/claudeengine/config_test.go b/internal/shuttleengine/claudeengine/config_test.go
+index 35b85caf0..b5d6a3e0d 100644
+--- a/internal/shuttleengine/claudeengine/config_test.go
++++ b/internal/shuttleengine/claudeengine/config_test.go
+@@ -79,7 +79,7 @@ func TestLoadConfig(t *testing.T) {
+ 			},
+ 		},
+ 		Pacing: PacingConfig{
+-			Enabled: true, FiveHourTarget: 95, RateSpan: "1h", MinimumActiveTime: "15m", FallbackCap: 2, Horizon: "1h",
++			Enabled: true, FiveHourTarget: 95, OrchReserve: 85, RateSpan: "1h", MinimumActiveTime: "15m", FallbackCap: 2, Horizon: "1h",
+ 			Weights: map[string]float64{"weekly_spend": 1, "window_room": 1},
+ 		},
+ 	}
+@@ -253,6 +253,7 @@ func TestLoadConfig(t *testing.T) {
+ 	}{
+ 		{name: "the machine layer sets the rate span", machine: "pacing:\n  rate_span: 2h\n", wantSpan: "2h"},
+ 		{name: "a rate span past the pruning age is refused naming the key and the limit", machine: "pacing:\n  rate_span: 25h\n", wantErr: []string{"claude.pacing.rate_span", "24h0m0s"}},
++		{name: "an orch reserve outside 0 to 100 is refused naming the key", machine: "pacing:\n  orch_reserve: 0\n", wantErr: []string{"claude.pacing.orch_reserve", "outside 0 to 100"}},
+ 	}
+ 	for _, row := range pacingRows {
+ 		t.Run(row.name, func(t *testing.T) {
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index 1c42d6f4b..47afb7af1 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -172,6 +172,11 @@
+ // The candidates rank: a blocked account after every other, by its block's end;
+ // then an admitting one first, then the higher weighted total of the named factors, then the lower number.
+ // With pacing on, a refusing account whose seven-day window is at its limit comes after the other refusing ones.
++// With pacing on, an account the row of the prime or a beam runs on is kept for the hub's orchs.
++// Once its seven-day window is used past `claude.pacing.orch_reserve`, a task session passes it over.
++// That holds for a task's pick, reservation and usage-limit switch while another logged-in account admits the session.
++// With no such account the task session takes it.
++// An orch's own session is never held by the reserve.
+ // `weekly_spend` scores the weekly headroom the five-hour windows can reach before the weekly reset.
+ // It divides by the hours to that reset, so an earlier reset ranks first and headroom past reach counts as lost.
+ // It scores as a multiple of the whole quota spread evenly over the week.
+@@ -199,6 +204,7 @@
+ // AccountOverview lists the waits of the hub whose launch asked in the last three minutes.
+ // ShowAccounts names each registered account's admission, each window's forecast and its active launches per kind,
+ // and the account a fresh `auto` session would take, with the reason.
++// It names the orch reserve on each account the hub's orchs run on.
+ // An account's blocked-until time is the end of its current refusal, never a block that has passed.
+ // It names the number each hub letter maps to, and marks an account no hub letter maps to as one the hub does not run on.
+ // ExplainPicks gives the recorded picks newest first.
+diff --git a/internal/shuttleengine/claudeengine/pacing.go b/internal/shuttleengine/claudeengine/pacing.go
+index 473162fa9..402cf581b 100644
+--- a/internal/shuttleengine/claudeengine/pacing.go
++++ b/internal/shuttleengine/claudeengine/pacing.go
+@@ -18,6 +18,7 @@ import (
+ const (
+ 	pacingKey               = "pacing"
+ 	pacingFiveHourTargetKey = pacingKey + ".five_hour_target"
++	pacingOrchReserveKey    = pacingKey + ".orch_reserve"
+ 	pacingRateSpanKey       = pacingKey + ".rate_span"
+ 	pacingMinimumKey        = pacingKey + ".minimum_active_time"
+ 	pacingFallbackCapKey    = pacingKey + ".fallback_cap"
+@@ -37,6 +38,10 @@ type PacingConfig struct {
+ 	// It sits close to the limit and bounds the forecast over the horizon only.
+ 	// Sessions admitted early keep burning past it and can take the window to its limit before the reset.
+ 	FiveHourTarget float64 `yaml:"five_hour_target"`
++	// OrchReserve is the seven-day percentage past which an account the hub's orchs run on is kept for them.
++	// A task session takes such an account past it only when no other logged-in account admits the session,
++	// so the orchs keep the rest of its week.
++	OrchReserve float64 `yaml:"orch_reserve"`
+ 	// RateSpan is how far back the measured rates reach, a Go duration no longer than the samples are kept.
+ 	RateSpan string `yaml:"rate_span"`
+ 	// MinimumActiveTime is the least summed active time of a key's launches within the rate span for the key to give a rate.
+@@ -56,6 +61,7 @@ type PacingConfig struct {
+ type pacingSettings struct {
+ 	enabled           bool
+ 	fiveHourTarget    float64
++	orchReserve       float64
+ 	rateSpan          time.Duration
+ 	minimumActiveTime time.Duration
+ 	fallbackCap       int
+@@ -64,14 +70,20 @@ type pacingSettings struct {
+ }
+ 
+ // resolvePacing checks the written pacing block and resolves it.
+-// It refuses a five-hour target outside (0, 100] and a fallback cap below 1.
++// It refuses a five-hour target or an orch reserve outside (0, 100], and a fallback cap below 1.
+ // It refuses a duration that does not parse or is not positive, and a weight naming no pick factor.
+ // It refuses a rate span longer than the samples are kept, naming the key and that limit.
+ func resolvePacing(written PacingConfig) (pacingSettings, error) {
+-	settings := pacingSettings{enabled: written.Enabled, fiveHourTarget: written.FiveHourTarget, fallbackCap: written.FallbackCap, weights: written.Weights}
++	settings := pacingSettings{
++		enabled: written.Enabled, fiveHourTarget: written.FiveHourTarget, orchReserve: written.OrchReserve,
++		fallbackCap: written.FallbackCap, weights: written.Weights,
++	}
+ 	if written.FiveHourTarget <= 0 || written.FiveHourTarget > 100 {
+ 		return pacingSettings{}, pacingRefusal(pacingFiveHourTargetKey, fmt.Sprintf("is %g, outside 0 to 100", written.FiveHourTarget), "95")
+ 	}
++	if written.OrchReserve <= 0 || written.OrchReserve > 100 {
++		return pacingSettings{}, pacingRefusal(pacingOrchReserveKey, fmt.Sprintf("is %g, outside 0 to 100", written.OrchReserve), "85")
++	}
+ 	if written.FallbackCap < 1 {
+ 		return pacingSettings{}, pacingRefusal(pacingFallbackCapKey, fmt.Sprintf("is %d, below 1", written.FallbackCap), "2")
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/pickorder.go b/internal/shuttleengine/claudeengine/pickorder.go
+index ad62da35a..547ba4eef 100644
+--- a/internal/shuttleengine/claudeengine/pickorder.go
++++ b/internal/shuttleengine/claudeengine/pickorder.go
+@@ -131,6 +131,8 @@ type pickCandidate struct {
+ 	refusal string
+ 	// weekSpent reports that pacing is on and the account's seven-day window is at its limit.
+ 	weekSpent bool
++	// weekUsed is the percentage of the account's seven-day window used, 0 when its plan lacks that window.
++	weekUsed float64
+ 	// blockedUntil is the time a usage limit blocks the account until; the zero time means no block.
+ 	blockedUntil time.Time
+ 	// factors holds each factor's part in the total, in factor order.
+@@ -160,7 +162,8 @@ func orderCandidates(forecasts []accountForecast, session activeLaunch, pacing p
+ 	for _, forecast := range forecasts {
+ 		candidate := pickCandidate{
+ 			account: forecast.account, refusal: forecast.refusal(session, pacing, now),
+-			weekSpent: pacing.enabled && forecast.weekSpent(), blockedUntil: forecast.usage.BlockedUntil,
++			weekSpent: pacing.enabled && forecast.weekSpent(), weekUsed: forecast.window(sevenDayWindow).used,
++			blockedUntil: forecast.usage.BlockedUntil,
+ 		}
+ 		for _, factor := range factors {
+ 			score, inputs := factor.score(forecast, session, pacing)
+@@ -194,6 +197,34 @@ func fitOrder(order []pickCandidate, forecasts []accountForecast, session active
+ 	return order
+ }
+ 
++// holdOrchReserve returns order with the orch reserve held against a task session.
++// orchs holds the numbers of the accounts the hub's orchs run on.
++// An admitting candidate among them whose seven-day window is used past the reserve is refused.
++// It then ranks first of the refusing ones.
++// That happens only while another candidate that holds a login admits the session.
++// The account numbered exclude, which the pick never takes, is no such candidate; 0 excludes none.
++// With no such other candidate, or with pacing off, order is returned as it is,
++// so the session falls back to an account the orchs run on.
++func holdOrchReserve(order []pickCandidate, orchs map[int]bool, exclude int, pacing pacingSettings, holdsLogin func(numberedAccount) bool) []pickCandidate {
++	held := func(candidate pickCandidate) bool {
++		return candidate.refusal == "" && orchs[candidate.account.number] && candidate.weekUsed > pacing.orchReserve
++	}
++	otherAdmits := slices.ContainsFunc(order, func(candidate pickCandidate) bool {
++		return candidate.refusal == "" && !held(candidate) && candidate.account.number != exclude && holdsLogin(candidate.account)
++	})
++	if !pacing.enabled || !otherAdmits {
++		return order
++	}
++	for i, candidate := range order {
++		if held(candidate) {
++			order[i].refusal = fmt.Sprintf("%s is %s%% used, past the reserve of %s%% kept for the hub's orchs, and another account admits the session",
++				sevenDayWindow, percentText(candidate.weekUsed), percentText(pacing.orchReserve))
++		}
++	}
++	slices.SortStableFunc(order, func(a, b pickCandidate) int { return falseFirst(a.refusal != "", b.refusal != "") })
++	return order
++}
++
+ // falseFirst orders false before true.
+ func falseFirst(a, b bool) int {
+ 	switch {
+diff --git a/internal/shuttleengine/claudeengine/template.yaml b/internal/shuttleengine/claudeengine/template.yaml
+index ad7191b73..99402a4e0 100644
+--- a/internal/shuttleengine/claudeengine/template.yaml
++++ b/internal/shuttleengine/claudeengine/template.yaml
+@@ -22,6 +22,7 @@ account_numbers: {}  # this machine's account number per letter, such as {B: 3};
+ pacing:  # the forecast that orders the auto pick of a Claude account and admits a session to one, from the rates the machine's sessions were measured at; this machine's own values, set with lym config claude --layer machine --set pacing.<key>=<value> from the prime, and read at every pick and admission, so a change takes effect at the next one
+   enabled: true  # forecast and admit; false admits every account and orders the pick by each account's least headroom alone
+   five_hour_target: 95  # the percentage the five-hour window's forecast with one more session may not pass for an account to admit it; close to the limit, and it bounds the forecast over claude.pacing.horizon only, so sessions admitted early keep burning past it and can take the window to its limit before the reset; the seven-day horizon forecast refuses no session, but a seven-day window already at its limit does, and a launch whose expected session time is known is held to the seven-day limit to its end; above 0 and at most 100
++  orch_reserve: 85  # the seven-day percentage past which an account the hub's orchs run on, by the account rows of the prime and the beams, is kept for them: a task session on auto takes it past that only when no other logged-in account admits the session, so the orchs keep the rest of its week; an orch's own session is never held by it; above 0 and at most 100
+   rate_span: 1h  # how far back the measured rates reach, a Go duration of at most 24h, the age past which the samples are pruned
+   minimum_active_time: 15m  # the least summed active time a rate key's launches need within claude.pacing.rate_span to give a rate, keys tried by kind and model, then kind, then the whole account
+   fallback_cap: 2  # the most active launches and open reservations an account admits while none of its keys gives a rate, lifted once its five-hour reading has reset since it was taken; at least 1
