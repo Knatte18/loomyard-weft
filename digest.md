@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T09:21:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T09:25:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 tenter-config-dir-in-bolt
+
+- 12-09 09:25 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, brief, because Operator settled the _tenter layout in chat 2026-12-09, anchors included.
+- 12-09 09:18 board-write by ly:orch: created E2 tenter-config-dir-in-bolt (note), because Operator design in chat 2026-12-09 for the tenter config directory.
 
 ## lean-arras-vs-darn-bench
 
@@ -21,10 +26,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:23 run-start by ly:DOBBY: started the run's first pass
 - 12-09 08:08 board-write by ly:orch: changed T6 lean-arras-vs-darn-bench: released, status draft → none
 - 12-09 08:08 board-write by ly:orch: created T6 lean-arras-vs-darn-bench (task)
-
-## E2 tenter-config-dir-in-bolt
-
-- 12-09 09:18 board-write by ly:orch: created E2 tenter-config-dir-in-bolt (note), because Operator design in chat 2026-12-09 for the tenter config directory.
 
 ## fork-cache-ttl-fix
 
