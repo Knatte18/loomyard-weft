@@ -53,3 +53,10 @@ Move every heddle rule and every orch rule to the place the placement rules in `
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-cade22 -->
+- Ruled by arbiter on 2026-12-09, on finding F1, at round 1 at Code-Bouncer of run heddle-rules-placement: The heddle store writes are deferred to after landing, which is accepted since writing them earlier drops the shipped rules from the orch until the new lym is installed. The fixer changes only the opening line of _lym/landing/summary.md, "Every rule now stands once, in the place internal/heddleengine/placement-rules.md gives it.", to say each rule stands once in the shipped text, and that the repository and operator heddle entries are applied after landing.
+  Follow-up work outside the run, filed as the board note heddle-rules-pla-followup-cade22 (Apply the heddle entry moves after the placement change lands).
+<!-- /lym:ruling arbiter-r1-cade22 -->
