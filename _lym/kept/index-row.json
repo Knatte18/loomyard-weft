@@ -1,0 +1,16 @@
+{
+  "slug": "merge-parent-fast-forward",
+  "handle": "T3",
+  "title": "beam merge-parent: a beam only behind its parent gets a full darn task where a fast-forward would do",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "cc7d3d275bf36634e7a5953e85d27d974c09769b",
+  "landing_time": "2026-12-09T07:18:59Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
