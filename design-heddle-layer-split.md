@@ -34,6 +34,16 @@ The work audits every heddle entry, every target and not the orch prompt alone,
 moves each rule to its layer, removes the repeats, and settles where the third kind lives.
 Rules already in a shipped skill, such as release only on a go-ahead and intake only when asked, are dropped from the repository layer.
 
+## Names
+
+Each entry's slug says which layer it belongs to, so two entries never read as the same thing:
+
+- `lym-orch-rules`: shipped, the orch rules for every hub, beside `lym-glossary`.
+- `repo-orch-rules`: this repository's own orch rules, today's `orch-rules`.
+  `lym orch rules --from` writes this entry, so `orchRulesSlug` in `internal/orchcli/rules.go` moves with it,
+  and a hub that has an `orch-rules` entry keeps working.
+- `operator-rules`: the operator's own rules, today's `orch-operator-rules` and `operator-profile` in one entry.
+
 ## Profiles
 
 The shipped rules explain every profile `lym board profiles` lists, and when to choose each:
