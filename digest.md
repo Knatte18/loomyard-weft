@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T08:32:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T08:32:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## lean-arras-vs-darn-bench
 
+- 12-09 08:32 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6936 to ly:lean-arras-vs-darn-bench:darn, because the orch answered the forward of the question
 - 12-09 08:32 settle by ly:orch: decision add: Arras arms start from a hand-written status, because lym board upsert --record-file refuses an entry with no stored record, and board entries for throwaway pairs widen the run's scope; the 2026-11 plan-split bench seeded its pairs the same way.
 - 12-09 08:31 settle by ly:AUTONOMY: handed question #6936 on to ly:orch, because the answerer escalated: The record leaves this open and both options go beyond it. Its "Added after Discussion (parent, 2026-12-09): Who runs the bench arms" entry says the task's agent makes the pairs with lym fabric add and starts each arm with lym loom start paused after its implementer row. It says nothing on filing board entries (option a) or hand-writing a status.json to pass the start gate (option b). Option a adds board entries and stored records outside the run, which widens its scope. Option b works around a start gate by hand, which is a design choice the record does not make. Both are cases for the orch: a design choice the record leaves open, and a scope widening.
 - 12-09 08:31 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
